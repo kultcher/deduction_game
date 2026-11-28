@@ -46,6 +46,10 @@ func _run() -> void:
 	var info: Dictionary = Travel.summary(g, "square")
 	check(str(info.title) == "Visit %s this %s?" % [C.block_name("square"), g.w.phase_name().to_lower()], "it asks '%s'" % info.title)
 	var text: String = "\n".join(PackedStringArray(info.lines))
+	# "Living here:" names residents by design (the player knows who lives where), so the
+	# leak check reads only the lines about who is there now.
+	var present_lines: Array = info.lines.filter(func(l): return not str(l).begins_with("Living here:"))
+	var present_text: String = "\n".join(PackedStringArray(present_lines))
 	var leaks: Array = []
 	var named_ok: bool = true
 	for l in g.w.locations_on("square"):
@@ -53,9 +57,9 @@ func _run() -> void:
 			if n.at_home():
 				continue
 			var seen: bool = g.can_see_ui(n)
-			if not seen and (n.name + ",") in (text + ","):
+			if not seen and n.name in present_text:
 				leaks.append(n.name)
-			if seen and not n.name in text:
+			if seen and not n.name in present_text:
 				named_ok = false
 	check(leaks.is_empty(), "nobody out of sight is named (%s)" % ", ".join(PackedStringArray(leaks)))
 	check(named_ok, "everyone in sight there is named")
