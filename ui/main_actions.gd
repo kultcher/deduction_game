@@ -74,7 +74,10 @@ static func refresh(m) -> void:
 		var more: bool = m.inspect_index < m.inspect_pages.size() - 1
 		var page_now: Dictionary = m.inspect_pages[m.inspect_index]
 		m._button(m.conversation_view.controls, "Next trace" if more else str(page_now.get("button", "Done")), m._inspect_next)
-		m.action_title.text = "Reading the traces" if not page_now.has("loc") else ("Listening to the gossip" if page_now.loc == "tavern" else "Reading the records")
+		if page_now.has("action"):
+			m.action_title.text = str(page_now.action)
+		else:
+			m.action_title.text = "Reading the traces" if not page_now.has("loc") else ("Listening to the gossip" if page_now.loc == "tavern" else "Reading the records")
 		hint(m, "Finish reading before you move on.")
 		return
 	if m._presenting():
@@ -236,7 +239,8 @@ static func day(m, w) -> void:
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
 			hint(m, "Click a spot on the block to go straight there, or a person to inspect their profile.")
-			m._button(m.actions, "Visit %s" % C.block_name(zb), func(): m._run("go " + zb))
+			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
+				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
