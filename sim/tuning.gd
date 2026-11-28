@@ -97,6 +97,10 @@ class Setup:
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
 class Roles:
+	## The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the
+	## summoned at their workplace; otherwise at one of their two haunts, each equally likely.
+	## "About half, for the builder to tune" (Michael, Nov 28). The sim and the judge read it.
+	const CONFESSOR_SUMMON_WORKPLACE = 0.5
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3

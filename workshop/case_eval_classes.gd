@@ -77,6 +77,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	if not view.get("regular_haunts", {}).is_empty():
 		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	if float(view.get("confessor_share", 0.0)) > 0.0:
+		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
 	if view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):

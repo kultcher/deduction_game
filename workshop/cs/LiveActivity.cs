@@ -92,6 +92,10 @@ internal static class LiveActivityKernel
     public const int KindReport = 7;
     public const int KindClaim = 8;
     public const int KindSecretClaim = 9;
+    /// <summary>The Confessor's summons, one per person after the real cards (night -1):
+    /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: none or unknown);
+    /// doubles: the chance a Confessor is dealt, the workplace chance. The path builder only.</summary>
+    public const int KindSummon = 10;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -170,16 +174,23 @@ internal static class LiveActivityKernel
         public readonly int LastBlock;
         public readonly bool IsLampTour;
         public readonly double Weight;
+        /// <summary>A Confessor's summons: the walker believes it stayed home (its own word
+        /// on the night, and the listener's own memory, stay sincere).</summary>
+        public readonly bool Summoned;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0)
+        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false)
         {
             BlockMask = blockMask;
             FirstBlock = firstBlock;
             LastBlock = lastBlock;
             IsLampTour = isLampTour;
             Weight = weight;
+            Summoned = summoned;
         }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned);
 
         public bool Out
         {
@@ -1066,6 +1077,73 @@ internal static class LiveActivityKernel
             }
         }
 
+        // The Confessor's summons (LiveActivityBase.summon_share / summon_blocks): a good person
+        // may be walked to the meeting place's block, believing it stayed home.
+        if (profKind == ProfOrdinary && night >= 1)
+        {
+            for (int c = 0; c < cardCount; c++)
+            {
+                int off = c * CardStride;
+                if (cardInts[off] != KindSummon || cardInts[off + 3] != personIdx)
+                {
+                    continue;
+                }
+                double share = cardDoubles[c * 2];
+                int living = 0;
+                for (int p = 0; p < nPeople; p++)
+                {
+                    if (night < personDeathBeforeNight[p])
+                    {
+                        living++;
+                    }
+                }
+                double sSum = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
+                if (sSum <= 0.0)
+                {
+                    break;
+                }
+                for (int i = 0; i < result.Count; i++)
+                {
+                    result[i] = result[i].WithWeight(result[i].Weight * (1.0 - sSum));
+                }
+                Span<double> bw = stackalloc double[BlockCount];
+                double pWork = cardDoubles[c * 2 + 1];
+                int workBlk = cardInts[off + 10];
+                if (workBlk < 0)
+                {
+                    pWork = 0.0;
+                }
+                if (pWork > 0.0)
+                {
+                    bw[workBlk] += pWork;
+                }
+                for (int h = 0; h < 2; h++)
+                {
+                    double hw = (1.0 - pWork) / 2.0;
+                    int hb = cardInts[off + 11 + h];
+                    if (hb >= 0)
+                    {
+                        bw[hb] += hw;
+                    }
+                    else
+                    {
+                        for (int b = 0; b < BlockCount; b++)
+                        {
+                            bw[b] += hw / BlockCount;
+                        }
+                    }
+                }
+                for (int b = 0; b < BlockCount; b++)
+                {
+                    if (bw[b] > 0.0)
+                    {
+                        result.Add(new PathSpec((1 << home) | (1 << b), home, b, false, sSum * bw[b], true));
+                    }
+                }
+                break;
+            }
+        }
+
         return result;
     }
 
@@ -1159,8 +1237,9 @@ internal static class LiveActivityKernel
                         // "I know where I walked": out on exactly those blocks.
                         return isOut && path.BlockMask == cardInts[off + 17] ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
                     }
-                    // "I know I was home": only its tiny self-doubt leaves room for being out.
-                    return !isOut ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
+                    // "I know I was home": only its tiny self-doubt leaves room for being out,
+                    // and a summons, which it wouldn't remember (the Confessor rework).
+                    return (!isOut || path.Summoned) ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
                 }
                 if (cardInts[off + 3] == personIdx)
                 {
@@ -1173,6 +1252,10 @@ internal static class LiveActivityKernel
                     // Sleepwalker) may still say "home"; an evil one may be covering a night out.
                     if (!quoted && currentAlign == AlignGood)
                     {
+                        if (path.Summoned)
+                        {
+                            return 1.0;  // a summoned good person sincerely believes it stayed home
+                        }
                         // The card's own good out-rate: GoodOwnAlibiOut, higher while an excuse
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
                         return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
