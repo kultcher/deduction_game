@@ -281,7 +281,7 @@ static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Di
 					path = []
 				elif not History.alive_at_night(view, b_id, night):
 					path = C.route(person.home, "hill")
-				elif b.home != person.home:
+				else:
 					path = C.route(person.home, b.home)
 				var by_e_v: Array = []
 				for evening in C.BLOCKS:

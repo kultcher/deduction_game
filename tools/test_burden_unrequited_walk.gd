@@ -79,16 +79,18 @@ func _init() -> void:
 	print("Claims Unrequited for b (the Docks): out on the Docks twice %.3f evil; out on the Market twice %.3f (no claim %.3f)" % [named_there, named_elsewhere, plain_elsewhere])
 	check(named_there < named_elsewhere, "a named beloved explains walks to their block (%.3f), not to another (%.3f)" % [named_there, named_elsewhere])
 	check(named_elsewhere >= plain_elsewhere - 0.005, "walks elsewhere: the claim with a named beloved doesn't help (%.3f against %.3f without it)" % [named_elsewhere, plain_elsewhere])
-	# 3. Two missed nights in a row after a visit can't happen to a holder (a missed night
-	# forces the next): the holder's own column, against a good person's.
+	# 3. Walking every night (UNREQUITED_VISIT_CHANCE = 1.0): visiting all nights fits holding
+	# Unrequited; missing a night (or two) without a spell break counts against it.
 	var view_u: Dictionary = _view([], true)
 	var a: Dictionary = view_u.people[0]
+	var all_visits: Array = [_out("o1", 1, "docks"), _out("o2", 2, "docks"), _out("o3", 3, "docks")]
 	var one_miss: Array = [_out("o1", 1, "docks"), _vigil("v2", 2, "docks"), _out("o3", 3, "docks")]
 	var two_miss: Array = [_out("o1", 1, "docks"), _vigil("v2", 2, "docks"), _vigil("v3", 3, "docks")]
+	var r_all: float = Activity.unrequited_likelihood(_view(all_visits, true), all_visits, a) / Activity._likelihood(_view(all_visits, true), all_visits, a, "good")
 	var r_one: float = Activity.unrequited_likelihood(_view(one_miss, true), one_miss, a) / Activity._likelihood(_view(one_miss, true), one_miss, a, "good")
 	var r_two: float = Activity.unrequited_likelihood(_view(two_miss, true), two_miss, a) / Activity._likelihood(_view(two_miss, true), two_miss, a, "good")
-	print("Holder against plain good: visit, miss, visit x%.2f; visit, miss, miss x%.2f" % [r_one, r_two])
-	check(r_one > 1.0 and r_two < r_one * 0.5, "two missed nights running after a visit count against holding it (x%.2f against x%.2f)" % [r_two, r_one])
+	print("Holder against plain good: 3 visits x%.2f; visit, miss, visit x%.2f; visit, miss, miss x%.2f" % [r_all, r_one, r_two])
+	check(r_all > 1.0 and r_one < r_all * 0.5 and r_two <= r_one + 1e-9, "every-night visits fit holding it, and missed nights count against it (all x%.2f, one miss x%.2f, two miss x%.2f)" % [r_all, r_one, r_two])
 	# 3b. A claim that explains evidence already against its claimant is weighed as a bluff
 	# might be (Michael, Nov 21): told after the sightings, the Unrequited claim takes the
 	# reactive weight; told before them (an earlier telling), full credit; a burden that
@@ -128,8 +130,19 @@ func _init() -> void:
 	var broke_visit: float = col.call(visited_after + [broke])
 	print("Told at the day-2 meeting: missed nights 2-3 x%.2f, visits on 2-3 x%.2f; with the spell broken: x%.2f and x%.2f" % [kept_miss, kept_visit, broke_miss, broke_visit])
 	check(broke_miss >= kept_miss - 1e-9 and broke_visit < kept_visit, "after a public spell break, missed visits count no more against holding it, and later visits no longer count for it (missed x%.2f against x%.2f; visits x%.2f against x%.2f)" % [broke_miss, kept_miss, broke_visit, kept_visit])
+	# 3d. Same-block beloved: c and e both live on the Market. Being seen out on the Market
+	# is explained by visiting e (same-block walk counts as out, like Night Watch on its own block).
+	var c_out: Array = [
+		{"id": "co1", "fact_id": "co1", "kind": "sighting", "source": "player", "subject": "c", "subjects": ["c"], "night": 1, "block": "market", "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "night"}},
+		{"id": "co2", "fact_id": "co2", "kind": "sighting", "source": "player", "subject": "c", "subjects": ["c"], "night": 2, "block": "market", "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}},
+	]
+	var c_claim_e: Dictionary = {"id": "uce", "fact_id": "uce", "kind": "secret_claim", "source": "c", "subject": "c", "observed_at": {"day": 3, "phase": "morning"}, "night": -1, "applies": {"from": 0, "through": 3}, "data": {"secret_kind": "unrequited", "beloved": "e"}, "text": "c claims Unrequited for e"}
+	var c_person: Dictionary = view_u.people[2]
+	var r_same: float = Activity.unrequited_likelihood(_view(c_out + [c_claim_e], true), c_out + [c_claim_e], c_person) / Activity._likelihood(_view(c_out + [c_claim_e], true), c_out + [c_claim_e], c_person, "good")
+	print("Same-block beloved (c -> e on Market): holder against plain good x%.2f" % r_same)
+	check(r_same > 1.0, "same-block beloved explains sightings on the shared home block (x%.2f)" % r_same)
 	# 4. The kernel and the mirror agree.
-	var sets: Array = [twice, elsewhere, twice + [_claim("b")], elsewhere + [_claim("b")], one_miss, two_miss, two_miss + [broke], visited_after + [broke], []]
+	var sets: Array = [twice, elsewhere, twice + [_claim("b")], elsewhere + [_claim("b")], all_visits, one_miss, two_miss, two_miss + [broke], visited_after + [broke], c_out + [c_claim_e], []]
 	var worst: float = 0.0
 	for cards in sets:
 		var view: Dictionary = _view(cards, true)
