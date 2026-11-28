@@ -1047,6 +1047,9 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"confessor":
 			if receipt.observed_at.day < 1 or receipt.observed_at.phase != "night":
 				return false
+			# The place it heard the confession (the Confessor rework), when the reading names one.
+			if data.has("loc") and not C.LOCATIONS.has(str(data.get("loc", ""))):
+				return false
 			if bool(data.get("forgot", false)):
 				return not data.has("target") and not data.has("good")
 			return data.get("target") in ids and data.target != receipt.source and data.get("good") == true

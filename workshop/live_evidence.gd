@@ -18,7 +18,7 @@ const REPORT_FIELDS = {
 	"executor": ["target", "assigned", "role"],
 	"registrar": ["roles", "target", "yes"],
 	"monitor": ["block", "walked", "role"],
-	"confessor": ["target", "good", "forgot"],
+	"confessor": ["target", "good", "forgot", "loc"],
 }
 const FIELDS = ["assigned", "block", "loc", "locs", "home", "night", "role", "secret_kind", "fear", "withheld", "package", "roles", "duty_claim", "duty", "vigil",
 	"nominee", "by", "yes", "no", "player_yes", "count", "threshold", "outcome", "alive_before", "owner", "material", "crime_night", "scene", "scene_block", "victim", "ward", "guard_claim", "save_claim", "watch_claim", "target",

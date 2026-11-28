@@ -519,6 +519,12 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 				elif role_str == "confessor":
 					if bool(data.get("forgot", false)):
 						content_mode = 11
+						# The Confessor rework: where the confession was heard narrows who gave it
+						# (bit 0 of target_or_secret: the place is known; the mask: who could meet there).
+						var cf_meet: int = confessor_meet_mask(view, card)
+						if cf_meet >= 0:
+							target_or_secret = 1
+							pair_or_group_mask = cf_meet
 					elif bool(data.get("good", false)):
 						var c_t: int = person_index(view, str(data.get("target", "")))
 						if c_t < 0 or (not testimony_only and src_idx >= 0 and c_t == src_idx):
@@ -1344,6 +1350,30 @@ static func marked_count_weight(view: Dictionary, world: Dictionary, card: Dicti
 static func _report_content(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary) -> bool:
 	return _report_content_impl(view, world, card, answer, false)
 
+## The Confessor rework (docs/design/confessor_rework.md): who could have met the Confessor
+## at the place a reading names, as a mask, or -1 when it names none. The summons meets at the
+## summoned's workplace or one of their two haunts: a person counts if they work there, if the
+## listener knows it as one of their haunts, or if the listener doesn't know both their haunts.
+## Only the living that night.
+static func confessor_meet_mask(view: Dictionary, card: Dictionary) -> int:
+	var cdata: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+	var loc: String = str(cdata.get("loc", ""))
+	if loc == "":
+		return -1
+	_ensure_people(view)
+	var night: int = int(card.get("observed_at", {}).get("day", -1))
+	var known: Dictionary = view.get("regular_haunts", {})
+	var m: int = 0
+	for p in view.people:
+		var pid: String = str(p.get("id", ""))
+		var i: int = person_index(view, pid)
+		if i < 0 or (night >= 0 and not History.alive_at_night(view, pid, night)):
+			continue
+		var hs: Array = known.get(pid, []) if known.get(pid) is Array else []
+		if str(p.get("work", "")) == loc or loc in hs or hs.size() < 2:
+			m |= 1 << i
+	return m
+
 static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary, from_testimony: bool) -> bool:
 	_ensure_people(view)
 	if card.role == "gravedigger" and view.has("timeline"):
@@ -1385,6 +1415,18 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 	if card.role == "confessor":
 		var c_src_i: int = -1 if from_testimony else person_index(view, str(card.get("source", "")))
 		if bool(card.data.get("forgot", false)):
+			# Someone evil, or the Marked soul, who could have met the Confessor where it heard
+			# the confession (as the kernel's ContentConfessorForgot).
+			var cf_meet2: int = confessor_meet_mask(view, card)
+			if cf_meet2 >= 0:
+				var cf_cand: int = cf_meet2 & ~((1 << c_src_i) if c_src_i >= 0 else 0)
+				var cf_reg: int = int(world.evil) | ((1 << int(world.marked)) if int(world.marked) >= 0 else 0)
+				if (cf_cand & cf_reg) == 0:
+					return false
+				for pid_m in answer.get("positive", []):
+					var pm_i: int = person_index(view, str(pid_m))
+					if pm_i < 0 or (cf_cand & (1 << pm_i)) == 0:
+						return false
 			var cf_pos: Array = answer.get("positive", [])
 			if not cf_pos.is_empty():
 				for pid in cf_pos:
