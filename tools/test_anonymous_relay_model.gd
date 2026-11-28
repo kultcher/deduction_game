@@ -62,6 +62,13 @@ func _init() -> void:
 		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [sight]}}}
 	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 1.0}, {})
 	var adj_n: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:1" % teller.id: 0.9}, {})
+	var priv_s: Dictionary = {"id": "s_priv", "kind": "sighting", "source": teller.id, "testimony_only": true, "private_relay": true, "observed_at": {"day": 1, "phase": "night"}}
+	var pplan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [priv_s]}}}
+	check(float(Shared._doubt_adjusted(pplan, {}, {"%s:*" % teller.id: 1.0}, {}).view.cards[0].get("hearing_weight", -1.0)) == 0.0,
+		"a privately passed-on sighting (no hearing weight of its own) falls with a discredited teller too")
+	var honest_adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.6}, {}, {"%s:*" % teller.id: 0.6})
+	check(float(honest_adj.view.cards[0].hearing_weight) == 0.4, "an honest-error doubt on all the teller's nights (its own gift turned) leaves its accounts alone")
 	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
 		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.
