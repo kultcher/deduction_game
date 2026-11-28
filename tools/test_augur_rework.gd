@@ -156,6 +156,12 @@ func _sim() -> void:
 	minion.history[w.time_key(2, C.AFTERNOON)] = loc
 	check(str(Augur.true_level(w, a, 2, C.AFTERNOON, loc).level) == "warm", "a Minion at the same place: Warm")
 	minion.history[w.time_key(2, C.AFTERNOON)] = other_loc
+	var turned = others.filter(func(m): return not m.is_evil() and m.secret_mod != "marked")[0]
+	turned.alignment = "evil"
+	turned.history[w.time_key(2, C.AFTERNOON)] = loc
+	check(str(Augur.true_level(w, a, 2, C.AFTERNOON, loc).level) == "cold", "a soul the curse turned keeps its good role: no Warm, as the judge's evil team")
+	turned.alignment = "good"
+	turned.history[w.time_key(2, C.AFTERNOON)] = other_loc
 	# A Marked soul at the place beside the Demon: the Hot is accurate whether or not it
 	# registers (Codex on #609); without the Demon, a registered Hot is false.
 	var mk_soul = others.filter(func(m): return not m.is_evil())[0]

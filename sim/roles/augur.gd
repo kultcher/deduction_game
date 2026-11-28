@@ -120,7 +120,9 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 				demon_at = true
 			elif near:
 				warm = true
-		elif m.is_evil():
+		elif str(C.ROLES.get(m.role, {}).get("align", "")) == "evil":
+			# A Minion by role, as the judge's evil team: a soul the curse turned keeps its
+			# good role and doesn't warm the reading (Codex on #609).
 			if same:
 				warm = true
 		elif with_marked and m.secret_mod == "marked" and (same or near) and w.registers_demon(m):
