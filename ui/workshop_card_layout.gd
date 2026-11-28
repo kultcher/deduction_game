@@ -189,14 +189,15 @@ static func evidence_layout(m, id: String) -> Dictionary:
 				"tip": Solver.person_name(m.model.view, p) + ("" if m_same else ": click to mark as registering evil" + again_clause(m))})
 		y += m.FACE_R * 2 + 16.0
 	elif card.kind == "report" and role == "augur":
-		var a_yes: bool = bool(card.get("data", {}).get("yes", false))
 		var a_day: int = int(card.get("observed_at", {}).get("day", 1))
-		els.append({"t": "label", "at": Vector2(16, y + 14), "text": ("Yes: crossed Demon in public (D%d)" % a_day) if a_yes else ("No public Demon crossing (D%d)" % a_day)})
+		var a_data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+		# The level, place and part of the day, in the Augur's own words (TODO(Herald): card wording).
+		els.append({"t": "label", "at": Vector2(16, y + 14), "text": str(preload("res://sim/content.gd").role_def("augur").reading_text(a_data, a_day))})
 		y += 26.0
 		# Who you saw around the Augur that day (triage 5.10); the reading itself names nobody.
 		var a_seen: String = preload("res://game/workshop_canvas.gd").augur_sightings(m.model.view, card)
 		if a_seen != "":
-			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block that morning and afternoon."})
+			els.append({"t": "label", "at": Vector2(16, y + 12), "text": "(" + a_seen + ")", "fs": 13, "tip": a_seen + "\nFrom your own sightings on the Augur's block in that part of the day."})
 			y += 22.0
 		details = true
 	elif (card.kind == "report" and role == "nightwatch") or (card.kind == "sighting" and card.get("night", -1) >= 0):
