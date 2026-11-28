@@ -620,6 +620,24 @@ internal static class SolverKernel
 
             case ContentConfessorForgot:
             {
+                // The Confessor rework: bit 0 of targetOrSecretCode says the reading names where
+                // the confession was heard, and pairOrGroupMask holds who could have met there
+                // (Solver.confessor_meet_mask). Someone evil, or the Marked soul, among them.
+                if ((targetOrSecretCode & 1) != 0)
+                {
+                    int cand = pairOrGroupMask & ~(sourceIdx >= 0 ? (1 << sourceIdx) : 0);
+                    // The curse's convert counts as evil once it has turned (EvilIndex; Codex on #614).
+                    int reg = w.Evil | (w.Marked >= 0 ? (1 << w.Marked) : 0)
+                        | (convEvilAtObs && w.HasConverted && w.ConvertedRaw >= 0 ? (1 << w.ConvertedRaw) : 0);
+                    if ((cand & reg) == 0)
+                    {
+                        return false;
+                    }
+                    if (hasAnsPos && (ansPosMask & ~cand) != 0)
+                    {
+                        return false;
+                    }
+                }
                 if (!hasAnsPos)
                 {
                     return true;
