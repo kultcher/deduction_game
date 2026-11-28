@@ -1029,7 +1029,8 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"chronicler":
 			return _group_valid(data.get("trio"), ids) and data.trio.size() == 3 and receipt.source not in data.trio
 		"augur":
-			return data.get("yes") is bool and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
+			return str(data.get("level", "")) in ["hot", "warm", "cold"] and int(data.get("phase", -1)) in [0, 1] and str(data.get("loc", "")) in C.LOCATIONS \
+				and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
 		"magistrate":
 			return data.get("nominator") in ids and data.get("nominee") in ids and data.nominator != data.nominee and data.nominator != receipt.source and data.get("same") is bool and receipt.observed_at.phase == "night" and receipt.observed_at.day >= 1
 		"executor":
@@ -1046,6 +1047,9 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 			return not data.has("role")
 		"confessor":
 			if receipt.observed_at.day < 1 or receipt.observed_at.phase != "night":
+				return false
+			# The place it heard the confession (the Confessor rework), when the reading names one.
+			if data.has("loc") and not C.LOCATIONS.has(str(data.get("loc", ""))):
 				return false
 			if bool(data.get("forgot", false)):
 				return not data.has("target") and not data.has("good")

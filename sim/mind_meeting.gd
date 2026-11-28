@@ -556,9 +556,9 @@ static func _info_intent(w, n, e: Dictionary) -> Dictionary:
 		# second day"; Michael, Nov 19): a lead naming the evening would read as when it happened.
 		var said: String = "%s." % (body[0].to_upper() + body.substr(1))
 		if str(e.get("role", "")) == "augur":
-			# Each voice says it its own way, keeping "the morning or afternoon of {day}" (Michael,
-			# Nov 19). The card keeps the canonical text.
-			said = Dialogue.voice_line(n.id, "augur_yes" if bool(e.get("data", {}).get("yes", false)) else "augur_no", said, {"day": C.spoken_day(int(e["day"]))})
+			# Each voice says it its own way: augur_reading_hot / _warm / _cold, with {phase},
+			# {building} and {day} (Michael, Nov 28). The card keeps the canonical text.
+			said = Dialogue.voice_line(n.id, "augur_reading_" + str(e.get("data", {}).get("level", "cold")), said, C.role_def("augur").reading_slots(e.get("data", {}), int(e["day"])))
 		return {"kind": "report", "statement": said, "event_id": info_eid(n.id, e)}
 	if e.has("phase"):
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]

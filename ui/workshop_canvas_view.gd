@@ -118,8 +118,10 @@ func body(id: String) -> Array:
 	var slots: Array = node.answers.get(card.id, {}).get("slots", node.answers.get(card.id, {}).get("positive", []))
 	if card.kind == "report" and card.role in ["surveyor", "rumormonger", "dowser", "lamplighter", "clerk", "archivist", "seer", "chronicler", "magistrate", "augur"]:
 		var count: int = 0
-		if card.role in ["seer", "augur"]:
+		if card.role == "seer":
 			count = 1 if card.data.get("yes", false) else 0
+		elif card.role == "augur":
+			count = 1 if str(card.data.get("level", "")) == "hot" else 0  # as canvas_model
 		elif card.role in ["rumormonger", "clerk", "archivist", "chronicler"]:
 			count = 1
 		elif card.role == "magistrate":

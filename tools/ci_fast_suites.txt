@@ -12,6 +12,7 @@ test_anonymous_sighting
 test_ask_night_results
 test_attention_0b
 test_audit_ui
+test_augur_rework
 test_augur_wording
 test_badge_text
 test_bare_compile
@@ -29,6 +30,7 @@ test_canvas_card_text
 test_card_wording_fixes
 test_carried_answers
 test_case_eval
+test_case_memory
 test_case_metrics_dead
 test_case_script
 test_caught_lie_softening
@@ -105,6 +107,7 @@ test_map_graveyard
 test_map_lighting
 test_map_return
 test_martyr_bluff_quiet
+test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
 test_mechanics_defences
@@ -260,3 +263,4 @@ test_workshop_votes
 test_workshop_why
 test_withheld_cost
 test_would_vote
+test_confessor_rework
