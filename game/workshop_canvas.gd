@@ -374,7 +374,7 @@ static func _demon_share(pj: Dictionary, conclusion: Dictionary) -> Dictionary:
 static func _ask(pj: Dictionary, which: String, conclusion: Dictionary) -> Dictionary:
 	var Shared = preload("res://workshop/shared_ledger.gd")
 	var doubt: Dictionary = pj.get("doubt_" + which, {})
-	return Shared.evaluate_question(_counted_plan(pj.get("plan_" + which, {}), pj.get("counted_" + which, [])), {}, doubt.get("pre_eval", {}), doubt.get("full", {}), conclusion.duplicate(true), doubt.get("honest", {}))
+	return Shared.evaluate_question(_counted_plan(pj.get("plan_" + which, {}), pj.get("counted_" + which, [])), {}, doubt.get("pre_eval", {}), doubt.get("full", {}), conclusion.duplicate(true), doubt.get("honest", {}), doubt.get("dishonest", null))
 
 ## The listener's own chance of the premise itself, before and after the case: {before, after},
 ## or {} if it can't be read. For "carries a hidden burden" (Michael, Nov 22, the shared
