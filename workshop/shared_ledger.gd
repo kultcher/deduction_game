@@ -724,9 +724,9 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 				t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0))
 				card["hearing_weight"] = clampf(float(card.hearing_weight) * (1.0 - t_now), 0.0, 1.0)
 			elif prepared.listener.reading_reliability.has(card.id):
-				var t_prev: float = clampf(float(prev_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0)
-				var base_rel: float = float(prepared.listener.reading_reliability[card.id]) / (1.0 - t_prev) if t_prev < 1.0 else 0.0
-				prepared.listener.reading_reliability[card.id] = clampf(base_rel * (1.0 - t_now), 0.0, 1.0)
+				# The prepared reliability carries no teller doubt (the route cap and the relay
+				# weight only, combined by min in prepare), so it's applied here once (Codex, #607).
+				prepared.listener.reading_reliability[card.id] = clampf(float(prepared.listener.reading_reliability[card.id]) * (1.0 - t_now), 0.0, 1.0)
 			continue
 		if card.has("relay_source"):
 			prepared.listener.reading_reliability[card.accuracy_origin] = 1.0 - maxf(float(source_doubt.get("%s:%d" % [card.source, card.observed_at.day], 0.0)), float(source_doubt.get(card.source + ":*", 0.0)))

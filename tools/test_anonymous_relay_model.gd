@@ -50,7 +50,13 @@ func _init() -> void:
 	var snap_x: Dictionary = snapshot.duplicate(true)
 	snap_x.listener["source_doubt"] = {"%s:*" % teller.id: 1.0}
 	var rel_x: Dictionary = Assess._listener(snap_x, [rcard, mcard]).reading_reliability
-	check(float(rel_x.get(rcard.id, -1.0)) == 0.0 and float(rel_x.get(mcard.id, -1.0)) == 0.0, "a teller caught lying counts for nothing in its accounts")
+	check(float(rel_x.get(rcard.id, -1.0)) == 1.0 and float(rel_x.get(mcard.id, -1.0)) == Assess.C.RELAY_WEIGHT, "the listener's preparation carries no teller doubt (the doubt pass applies it once)")
+	var rplan: Dictionary = {"input": {"listener": {"source_doubt": {"%s:*" % teller.id: 0.5}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {rcard.id: 0.3}}, "view": {"cards": [rcard]}}}
+	var radj: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 0.5}, {})
+	check(absf(float(radj.listener.reading_reliability[rcard.id]) - 0.15) < 1e-9, "a half-discredited teller halves its account once, route cap and all (%.3f)" % float(radj.listener.reading_reliability[rcard.id]))
+	var radj1: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 1.0}, {})
+	check(float(radj1.listener.reading_reliability[rcard.id]) == 0.0, "a teller caught lying counts for nothing in its accounts")
 	var sight: Dictionary = {"id": "s_anon", "kind": "sighting", "source": teller.id, "testimony_only": true, "hearing_weight": 0.4, "observed_at": {"day": 1, "phase": "night"}}
 	var plan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
 		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [sight]}}}
