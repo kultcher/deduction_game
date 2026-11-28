@@ -11,6 +11,7 @@ test_anonymous_relay_model
 test_ask_night_results
 test_attention_0b
 test_audit_ui
+test_augur_rework
 test_augur_wording
 test_badge_text
 test_bare_compile

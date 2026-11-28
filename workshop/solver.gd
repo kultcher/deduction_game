@@ -504,7 +504,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 						pair_or_group_mask = trio_m
 				elif role_str == "augur":
 					content_mode = 9
-					target_or_secret = 1 if bool(data.get("yes", false)) else 0
+					target_or_secret = maxi(0, AUGUR_LEVELS.find(str(data.get("level", ""))))
 				elif role_str == "monitor":
 					var m_blk: String = str(data.get("block", ""))
 					if not _cached_block_masks.has(m_blk) or (not testimony_only and src_idx >= 0 and (int(_cached_block_masks[m_blk]) & (1 << src_idx)) == 0):
@@ -839,7 +839,7 @@ static func _solve(view: Dictionary, cards: Array, positions: Dictionary = {}, a
 		for ac in cards:
 			if ac.kind == "report" and ac.get("role", "") == "augur" and not ac.get("quoted", false) and not ac.get("testimony_only", false):
 				var aspec: Dictionary = augur_day_spec(view, cards, ac, answers.get(ac.id, {}))
-				if aspec.has_day_evidence or aspec.picked_idx >= 0:
+				if aspec.has_day_evidence:
 					worlds = worlds.filter(func(w): return not source_valid(view, w, ac) or augur_world_outcome_prob(w, aspec) > 0.0)
 			elif ac.kind == "report" and ac.get("role", "") == "psychologist" and not ac.get("quoted", false) and not ac.get("testimony_only", false):
 				var pdata_s: Dictionary = ac.get("data", {}) if ac.get("data") is Dictionary else {}
@@ -1186,116 +1186,123 @@ static func _magistrate_nomination_ok(view: Dictionary, card: Dictionary, check_
 			return true
 	return false
 
-static func augur_slot_prob(codes: int, idx: int) -> float:
-	if idx < 0:
-		return 0.0
-	match (codes >> (idx * 2)) & 3:
-		0:
-			return 0.0
-		1:
-			return 0.1875
-		2:
-			return 0.25
-		_:
-			return 1.0
+## The Augur rework (docs/design/augur_rework.md): a reading is the level (cold, warm, hot) at
+## one town place in one part of a day. Each person's chance of being at that place, and of
+## being elsewhere on its block, then, comes from DayPresence (schedules, haunts and what the
+## listener holds). Per world: Hot if the Demon of that day was at the place, or a good Marked
+## soul registering as the Demon (Setup.MARKED_DEMON_CHANCE) was; Warm if the Demon (or such a
+## Marked soul) was elsewhere on the block, or a Minion was at the place; else Cold. People
+## are independent of each other (the sim draws each part of the day afresh).
+const AUGUR_LEVELS: Array = ["cold", "warm", "hot"]
 
-static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionary, answer: Dictionary = {}) -> Dictionary:
+## {src_idx, day, level (0 cold .. 2 hot), pres: [at place, on the block elsewhere] per person,
+## later: the hangings after the reading a Scion's rise could follow ([hanged, alive mask],
+## latest first), minion_roles (the Scion's odds), p_ref, has_day_evidence}.
+static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionary, _answer: Dictionary = {}) -> Dictionary:
 	_ensure_people(view)
 	var ids: Array = _cached_ids
 	var n: int = ids.size()
 	var src: String = str(augur_card.get("source", ""))
 	var src_idx: int = person_index(view, src)
 	var day_num: int = int(augur_card.get("observed_at", {}).get("day", -1))
-	var yes: bool = bool(augur_card.get("data", {}).get("yes", false))
-	var pos_arr: Array = answer.get("positive", [])
-	var picked_idx: int = person_index(view, str(pos_arr[0])) if not pos_arr.is_empty() else -1
-	var slot_codes: Array = [0, 0]
+	var data: Dictionary = augur_card.get("data", {}) if augur_card.get("data") is Dictionary else {}
+	var level: int = AUGUR_LEVELS.find(str(data.get("level", "")))
+	var phase: int = int(data.get("phase", -1))
+	var loc: String = str(data.get("loc", ""))
+	var DayPresence = load("res://workshop/day_presence.gd")
+	var li: int = DayPresence.place_index(loc)
+	var pres := PackedFloat64Array()
+	pres.resize(2 * n)
 	var has_day_evidence: bool = false
-	var phases: Array = ["morning", "afternoon"]
-	for s_i in range(2):
-		var ph_name: String = phases[s_i]
-		var known_blk: Array = []
-		var alive_slot: Array = []
-		known_blk.resize(n)
-		alive_slot.resize(n)
+	if level >= 0 and li >= 0 and phase in [0, 1] and day_num >= 1:
+		var blk: String = DayPresence.place_block(li)
+		var table: Dictionary = DayPresence.build(view, cards)
+		var key: String = "%d:%d" % [day_num, phase]
 		for j in range(n):
-			alive_slot[j] = History.observer_alive(view, ids[j], {"day": day_num, "phase": ph_name})
-			known_blk[j] = ""
-		for c in cards:
-			if c.get("quoted", false):
+			if j == src_idx:
 				continue
-			var ck: String = str(c.get("kind", ""))
-			if ck == "location" and int(c.get("day", c.get("observed_at", {}).get("day", -1))) == day_num and str(c.get("observed_at", {}).get("phase", "")) == ph_name:
-				var blk: String = str(c.get("block", ""))
-				if blk in C.BLOCKS:
-					for who in c.get("subjects", [c.get("subject", "")]):
-						var w_i: int = person_index(view, str(who))
-						if w_i >= 0 and alive_slot[w_i]:
-							if known_blk[w_i] == "":
-								known_blk[w_i] = blk
-							elif known_blk[w_i] != blk:
-								known_blk[w_i] = "?"
-			elif ck == "context" and str(c.get("context_kind", "")) == "work":
-				var subj_i: int = person_index(view, str(c.get("subject", "")))
-				if subj_i >= 0 and alive_slot[subj_i] and s_i in c.get("data", {}).get("work_phases", []):
-					var wloc: String = str(c.get("data", {}).get("loc", ""))
-					var wblk: String = str(c.get("block", C.loc_block(wloc) if wloc in C.LOCATIONS else ""))
-					if wblk in C.BLOCKS:
-						if known_blk[subj_i] == "":
-							known_blk[subj_i] = wblk
-						elif known_blk[subj_i] != wblk:
-							known_blk[subj_i] = "?"
-		for j in range(n):
-			if known_blk[j] == "?":
-				known_blk[j] = ""
-			elif known_blk[j] != "":
-				has_day_evidence = true
-		var aug_blk: String = known_blk[src_idx] if (src_idx >= 0 and src_idx < n) else ""
-		var packed_s: int = 0
-		for j in range(n):
-			var code: int = 0
-			if j == src_idx or not alive_slot[j]:
-				code = 0
-			elif aug_blk != "" and known_blk[j] != "":
-				code = 3 if known_blk[j] == aug_blk else 0
-			elif aug_blk != "" or known_blk[j] != "":
-				code = 2
-			else:
-				code = 1
-			if j != src_idx and code != 1:
-				has_day_evidence = true
-			packed_s |= (code << (j * 2))
-		slot_codes[s_i] = packed_s
-	var p_ref: float = (87.0 / 256.0) if yes else (169.0 / 256.0)
-	return {
-		"src_idx": src_idx,
-		"day": day_num,
-		"yes": yes,
-		"picked_idx": picked_idx,
-		"slot0_codes": int(slot_codes[0]),
-		"slot1_codes": int(slot_codes[1]),
-		"has_day_evidence": has_day_evidence,
-		"p_ref": p_ref,
-	}
+			var row = table.get(ids[j], {}).get(key, null)
+			if row == null:
+				continue
+			var at: float = float(row[li])
+			var near: float = 0.0
+			for k in range(DayPresence.HOME):
+				if k != li and DayPresence.place_block(k) == blk:
+					near += float(row[k])
+			pres[2 * j] = clampf(at, 0.0, 1.0)
+			pres[2 * j + 1] = clampf(near, 0.0, 1.0 - pres[2 * j])
+			has_day_evidence = true
+	var minions: Array = view.get("script_minions", [])
+	var spec: Dictionary = {"src_idx": src_idx, "day": day_num, "level": level, "pres": pres,
+		"later": augur_later_hangings(view, ids, day_num),
+		"minion_roles": minions.size() if not minions.is_empty() else 0,
+		"has_day_evidence": has_day_evidence and level >= 0}
+	# The level's chance with nobody evil but an average Demon: only the error mix reads it.
+	var ref: float = 0.0
+	var cnt: int = 0
+	for j in range(n):
+		if j != src_idx and (pres[2 * j] > 0.0 or pres[2 * j + 1] > 0.0):
+			ref += augur_level_probs(pres, src_idx, j, 1 << j, -1)[maxi(level, 0)]
+			cnt += 1
+	spec["p_ref"] = clampf(ref / cnt, 1e-6, 1.0) if cnt > 0 else 1.0
+	return spec
 
+## The hangings on or after the reading's day (it reads the morning or afternoon; a hanging
+## comes in the evening) that a Scion's rise could follow, as the Seer's (RoleConstraints).
+static func augur_later_hangings(view: Dictionary, ids: Array, day_num: int) -> Array:
+	return Roles._seer_later_hangings(view, ids, day_num - 1)
+
+## [cold, warm, hot] for one Demon of the reading's day, the evil team then and the Marked.
+static func augur_level_probs(pres: PackedFloat64Array, src_idx: int, demon_then: int, evil_mask: int, marked: int) -> Array:
+	var no_hot: float = 1.0
+	var cold: float = 1.0
+	var reg: float = Tuning.Setup.MARKED_DEMON_CHANCE
+	for j in range(pres.size() / 2):
+		if j == src_idx:
+			continue
+		var at: float = pres[2 * j]
+		var near: float = pres[2 * j + 1]
+		var h: float = 0.0
+		var wm: float = 0.0
+		if j == demon_then:
+			h = at
+			wm = near
+		elif (evil_mask & (1 << j)) != 0:
+			wm = at
+		elif j == marked:
+			h = reg * at
+			wm = reg * near
+		else:
+			continue
+		no_hot *= 1.0 - h
+		cold *= maxf(0.0, 1.0 - h - wm)
+	return [cold, maxf(0.0, no_hot - cold), 1.0 - no_hot]
+
+## The reading's chance in a world: the Demon now, or, where a Scion may have risen since
+## (a hanged evil soul alive-before the Demon now), the hanged soul as the Demon of that day
+## and the Demon now a Minion then, at the Scion's odds (1 / the script's Minion roles), as
+## the Seer's reading does (RoleConstraints).
 static func augur_world_outcome_prob(world: Dictionary, spec: Dictionary) -> float:
 	var src_idx: int = int(spec.src_idx)
 	var d_idx: int = int(world.get("demon", -1))
-	if src_idx >= 0 and d_idx == src_idx:
+	var level: int = int(spec.level)
+	if level < 0 or (src_idx >= 0 and d_idx == src_idx):
 		return 0.0
-	var picked_idx: int = int(spec.get("picked_idx", -1))
-	if picked_idx >= 0:
-		if augur_slot_prob(int(spec.slot0_codes), picked_idx) <= 0.0 and augur_slot_prob(int(spec.slot1_codes), picked_idx) <= 0.0:
-			return 0.0
+	var evil: int = int(world.get("evil", 0))
 	var m_idx: int = int(world.get("marked", -1))
-	var dp0: float = augur_slot_prob(int(spec.slot0_codes), d_idx)
-	var dp1: float = augur_slot_prob(int(spec.slot1_codes), d_idx)
-	var mp0: float = augur_slot_prob(int(spec.slot0_codes), m_idx) if (m_idx >= 0 and m_idx != src_idx) else 0.0
-	var mp1: float = augur_slot_prob(int(spec.slot1_codes), m_idx) if (m_idx >= 0 and m_idx != src_idx) else 0.0
-	var trig0: float = 1.0 - (1.0 - dp0) * (1.0 - 0.5 * mp0)
-	var trig1: float = 1.0 - (1.0 - dp1) * (1.0 - 0.5 * mp1)
-	var p_yes: float = 1.0 - (1.0 - trig0) * (1.0 - trig1)
-	return p_yes if bool(spec.yes) else (1.0 - p_yes)
+	var pres: PackedFloat64Array = spec.pres
+	var p_a: float = float(augur_level_probs(pres, src_idx, d_idx, evil, m_idx)[level])
+	var then: int = d_idx
+	for later in spec.get("later", []):
+		var hx: int = int(later[0])
+		if hx >= 0 and hx != then and then >= 0 and (evil & (1 << hx)) != 0 and (int(later[1]) & (1 << then)) != 0:
+			then = hx
+	if then == d_idx:
+		return p_a
+	var roles_n: int = int(spec.get("minion_roles", 0))
+	var r: float = 1.0 / float(roles_n if roles_n > 0 else maxi(1, popcount(evil) - 1))
+	var p_b: float = float(augur_level_probs(pres, src_idx, then, evil, m_idx)[level])
+	return (p_a + r * p_b) / (1.0 + r)
 
 ## Which registrations of the world's Marked person a counting reading's content check tries
 ## (both by default; marked_count_weight pins one to weigh it).
