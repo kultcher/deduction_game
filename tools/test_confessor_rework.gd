@@ -7,6 +7,7 @@
 extends SceneTree
 
 const Solver = preload("res://workshop/solver.gd")
+const Activity = preload("res://workshop/live_activity.gd")
 
 var checks = 0
 var fails = 0
@@ -80,5 +81,77 @@ func _init() -> void:
 		agree = agree and (t1[i] != 0) == want1 and (t2[i] != 0) == want2
 		differs = differs or t1[i] != t2[i]
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
+	_summons()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Part 2: the summons in the movement model. On a script that can deal a Confessor, a good
+## person seen out on its workplace's block, who sincerely says it was home, is less likely to
+## be lying than without one; nothing changes off such scripts; the kernel and the mirror agree.
+func _mview(cards: Array, share: float) -> Dictionary:
+	var people: Array = []
+	var homes: Dictionary = {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var works: Dictionary = {"a": "smithy", "b": "wharf", "c": "stalls", "d": "tavern", "e": "chapel", "f": "mill", "g": "well"}
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		people.append({"id": id, "name": id, "home": homes[id], "alive": true, "work": works[id]})
+	return {"people": people, "cards": cards, "evil_count": 2, "day": 4, "alignment_epoch": "Original alignment", "live_activity": true,
+		"world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "confessor_share": share,
+		"regular_haunts": {"a": ["tavern", "chapel"], "c": ["wharf"]},
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+
+
+func _summons() -> void:
+	# a (home on the hill, works at the smithy in the market) seen out in the market on night 2,
+	# and says it was home.
+	var seen: Dictionary = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 2,
+		"block": "market", "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}}
+	var home: Dictionary = {"id": "h1", "fact_id": "h1", "kind": "alibi", "source": "a", "subject": "a", "subjects": ["a"], "night": 2,
+		"block": "hill", "data": {}, "observed_at": {"day": 3, "phase": "morning"}}
+	var cards: Array = [seen, home]
+	var a: Dictionary = _mview(cards, 0.0).people[0]
+	var ratio = func(share: float) -> float:
+		var v: Dictionary = _mview(cards, share)
+		return Activity._likelihood(v, cards, a, "good") / maxf(Activity._likelihood(v, cards, a, "minion"), 1e-12)
+	var r0: float = ratio.call(0.0)
+	var r1: float = ratio.call(0.5)
+	print("seen out at its workplace's block, says home: good against Minion x%.3f without a Confessor, x%.3f with one dealt half the time" % [r0, r1])
+	check(r1 > r0 * 1.05, "a Confessor on the script makes a good person seen at its workplace's block, saying home, likelier good (x%.3f against x%.3f)" % [r1, r0])
+	var v0: Dictionary = _mview(cards, 0.0)
+	check(Activity._likelihood(v0, cards, a, "good") == Activity._likelihood(_mview(cards, 0.0), cards, a, "good"), "(fixture) stable")
+	# The kernel and the mirror agree, with and without a Confessor, for several people and cards.
+	# The Confessor's reading places people: d (the Confessor, home in the square) heard a's
+	# confession at the smithy (the market) on night 2.
+	var rd: Dictionary = {"id": "cf2", "fact_id": "cf2", "kind": "report", "role": "confessor", "source": "d", "night": 2,
+		"data": {"target": "a", "good": true, "loc": "smithy"}, "observed_at": {"day": 2, "phase": "night"}}
+	var d_seen_docks: Dictionary = seen.duplicate(true)
+	d_seen_docks.merge({"id": "s2", "fact_id": "s2", "subject": "d", "subjects": ["d"], "block": "docks"}, true)
+	var a_docks: Dictionary = seen.duplicate(true)
+	a_docks.merge({"id": "s3", "fact_id": "s3", "block": "docks"}, true)
+	var vm: Dictionary = _mview([seen, rd], 0.5)
+	var at_mk: float = Activity._likelihood(vm, [seen, rd], a, "good")
+	var at_dk: float = Activity._likelihood(_mview([a_docks, rd], 0.5), [a_docks, rd], a, "good")
+	check(at_mk > at_dk * 2.0, "the soul a Confessor names fits being seen on the meeting place's block (%.4f) far better than elsewhere (%.4f)" % [at_mk, at_dk])
+	var d_p: Dictionary = vm.people[3]
+	var d_with: float = Activity._likelihood(_mview([d_seen_docks, rd], 0.5), [d_seen_docks, rd], d_p, "good")
+	var d_without: float = Activity._likelihood(_mview([d_seen_docks], 0.5), [d_seen_docks], d_p, "good")
+	check(d_with < d_without * 0.5, "a good Confessor seen on another block that night is contradicted by its own reading (%.4f against %.4f)" % [d_with, d_without])
+	# An evil teller can invent the placement (Codex on #617): it's contested by its teller, so
+	# in a world where the Confessor claimant is evil it says nothing of the named soul's route.
+	var fac: Array = Activity._factors_core(vm, [seen, rd], [seen, rd])
+	var contested: bool = false
+	for ct in fac[0].get("contests", []):
+		if int(ct.person) == 0 and 3 in ct.get("sighters", []):
+			contested = true
+	check(contested, "the soul a Confessor names is contested by the Confessor, as a sighting by its sighter")
+	var worst: float = 0.0
+	var sets: Array = [cards, [seen], [home], [], [seen, rd], [a_docks, rd], [d_seen_docks, rd], [home, rd]]
+	for share in [0.0, 0.5, 1.0]:
+		for cs in sets:
+			var v: Dictionary = _mview(cs, share)
+			for p in v.people:
+				for al in ["good", "minion"]:
+					var k: float = Activity._likelihood(v, cs, p, al)
+					var g: float = Activity._likelihood_gd(v, cs, p, al)
+					worst = maxf(worst, absf(k - g) / maxf(absf(g), 1e-12))
+	check(worst < 1e-9, "the C# kernel's summons matches the GDScript mirror (worst relative %s)" % str(worst))
