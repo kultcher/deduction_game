@@ -141,8 +141,7 @@ func _question(card: Dictionary) -> void:
 			"seer": "What explains this Demon reading? A negative reading does not clear minions.",
 			"chronicler": "If this reading is accurate, who in the trio was the Minion at case start?",
 			"magistrate": "Both nominess shared an alignment registration." if card.data.get("same", false) else "Which of the two registered as evil (or Marked)?",
-			# TODO(Herald): wording for the rework.
-			"augur": "Link sightings or work receipts from that part of the day to weigh who was at or near the Augur's place.",
+			"augur": "Who was at or near the Augur's place in that part of the day? Link sightings or work receipts to find out.",  # Michael, Nov 28
 		}[role]
 		if role == "rumormonger":
 			prompt = "Which person has the named secret (%s) in your explanation?" % card.data.get("secret", "marked")
