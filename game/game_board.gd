@@ -173,6 +173,13 @@ static func add_card(g, fact: Dictionary) -> int:
 			for k in old.keys():
 				if not up.has(k) and k not in ["anonymous", "via", "source", "text"]:
 					up[k] = old[k]
+			# A case filed on the unnamed card still finds it (Codex on #613): its old evidence id
+			# stays an alias of the card (workshop_canvas.gd supports()).
+			var aliases: Array = old.get("alias_ids", []).duplicate()
+			var old_id: String = str(Mind.WorkshopLedger.Evidence.normalize_card(old).id)
+			if old_id not in aliases:
+				aliases.append(old_id)
+			up["alias_ids"] = aliases
 			g.board[n1 - 1] = up
 			_disclose(up, disc)
 			_link_corroboration(g, up)  # named, it may back up what the unnamed card couldn't (Herald)

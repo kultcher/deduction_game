@@ -20,6 +20,7 @@ const Social = preload("res://sim/social.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const GameBoard = preload("res://game/game_board.gd")
+const Canvas = preload("res://game/workshop_canvas.gd")
 
 var checks = 0
 var fails = 0
@@ -241,6 +242,7 @@ func _board() -> void:
 	var kept := true
 	var ambiguous := true
 	var two_anon := true
+	var filed_ok := true
 	for sd in range(9100, 9120):
 		var g = Game.new()
 		g.detailed_logging = false
@@ -258,7 +260,11 @@ func _board() -> void:
 		named["text"] = "Via %s: " % teller.name + named["text"]
 		var before: int = g.board.size()
 		var n1: int = GameBoard.add_card(g, anon)
+		var filed_id: String = str(Mind.WorkshopLedger.Evidence.normalize_card(g.board[n1 - 1]).id)
 		var n2: int = GameBoard.add_card(g, named)
+		# A case filed on the unnamed card still finds it, now named (Codex on #613).
+		var sup: Dictionary = Canvas.supports(g, {"cards": [filed_id]})
+		filed_ok = filed_ok and sup.issues.is_empty() and sup.numbers == [n1]
 		cases += 1
 		upgraded = upgraded and n1 == n2 and g.board.size() == before + 1 and str(g.board[n1 - 1].get("source", "")) == src.id \
 			and not g.board[n1 - 1].get("anonymous", false)
@@ -295,6 +301,7 @@ func _board() -> void:
 		ambiguous = ambiguous and k1 != k2 and k3 != k1 and k3 != k2 and g3.board.size() == b3 + 3
 	_check(cases >= 5 and upgraded, "on the player's board, a reading told unnamed and then named is one card, now named")
 	_check(kept, "told named and then unnamed, it stays one named card")
+	_check(filed_ok, "a Workshop case filed on the unnamed card still finds it once the card is upgraded")
 	_check(ambiguous, "read alike by two named readers, an unnamed copy joins neither")
 	_check(two_anon, "the same reading passed on unnamed by two tellers is one card, upgraded once its reader is named")
 

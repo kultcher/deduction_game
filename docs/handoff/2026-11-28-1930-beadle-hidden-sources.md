@@ -57,7 +57,7 @@
 
 ## Measured
 
-- **New:** `tools/test_hidden_sources.gd`, 27 checks, on the slow CI list:
+- **New:** `tools/test_hidden_sources.gd`, 28 checks, on the slow CI list:
   - a relayed reading reaches the listener unnamed, weighed by the teller alone;
   - it folds into the named reading when heard from the reader later;
   - a dead reader stays named;
@@ -90,8 +90,10 @@
     named or not. Told unnamed and then named, the card is upgraded in place; told named and then
     unnamed, it's the same card heard again. Two tellers' unnamed copies are one card too (Codex's
     sixth). Two named readers who read alike stay two cards, and an unnamed copy then joins
-    neither. An upgraded card is re-checked for corroboration (both of those from Herald). Four
-    checks.
+    neither. An upgraded card is re-checked for corroboration (both of those from Herald). An
+    upgraded card keeps its earlier Workshop id as an alias (`alias_ids`), and the canvas's
+    lookups accept it (`workshop_canvas.gd card_is`), so a case filed on the unnamed card still
+    finds it (Codex's seventh). Five checks.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting
