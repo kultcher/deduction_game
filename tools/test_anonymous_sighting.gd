@@ -20,6 +20,7 @@ const LiveProfiles = preload("res://workshop/live_activity_profiles.gd")
 const Mind = preload("res://sim/mind.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
+const DayPresence = preload("res://workshop/day_presence.gd")
 var checks := 0
 var fails := 0
 
@@ -181,6 +182,30 @@ func _init() -> void:
 	# Trusted as far as its teller is (Codex on #602): the witness is hidden, the teller isn't.
 	var rt: Dictionary = Shared._card_route_trust(em_receipt, {}, ["learned"], {}, listener.id, {teller.id: 0.1}, 0.5)
 	check(is_equal_approx(float(rt.trust), 0.1), "an unnamed account is trusted as far as its teller (%.2f)" % float(rt.trust))
+	# By day, an unnamed account is an ordinary daytime sighting, softened by its hearing weight
+	# (Codex on #602): at relay weight, it moves the day table less than one heard in full.
+	var day_card: Dictionary = {}
+	for e in Live.view(g).get("cards", []):
+		if str(e.get("text", "")) == convo.text:
+			day_card = e
+	var share_at = func(card: Dictionary) -> float:
+		var uniform := PackedFloat64Array()
+		uniform.resize(DayPresence.SLOTS)
+		uniform.fill(1.0 / DayPresence.SLOTS)
+		var key: String = "1:%d" % DayPresence.phase_index("afternoon")
+		var out: Dictionary = {subject.id: {key: uniform}}
+		DayPresence._apply_evidence({}, [card], out)
+		var t: float = 0.0
+		for i in range(DayPresence.HOME):
+			if DayPresence.place_block(i) == block:
+				t += out[subject.id][key][i]
+		return t
+	var full: Dictionary = day_card.duplicate(true)
+	full.erase("hearing_weight")
+	var at_relay: float = share_at.call(day_card)
+	var at_full: float = share_at.call(full)
+	check(str(day_card.get("kind", "")) == "location" and at_relay < at_full - 1e-6 and at_relay > 2.0 / DayPresence.SLOTS - 1e-6,
+		"an unnamed daytime meeting moves the day table less at relay weight (%.3f) than in full (%.3f)" % [at_relay, at_full])
 	print("Anonymous sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
