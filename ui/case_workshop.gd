@@ -148,8 +148,10 @@ func _question(card: Dictionary) -> void:
 			prompt = "Which person has the named secret (%s) in your explanation?" % card.data.get("secret", "marked")
 		_label(box, prompt, 16)
 		var count: int = 0
-		if role in ["seer", "augur"]:
+		if role == "seer":
 			count = 1 if card.data.get("yes", false) else 0
+		elif role == "augur":
+			count = 1 if str(card.data.get("level", "")) == "hot" else 0  # same rule as canvas_model
 		elif role in ["rumormonger", "clerk", "archivist", "chronicler"]:
 			count = 1
 		elif role == "magistrate":
