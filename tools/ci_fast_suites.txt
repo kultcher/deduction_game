@@ -107,6 +107,7 @@ test_map_graveyard
 test_map_lighting
 test_map_return
 test_martyr_bluff_quiet
+test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
 test_mechanics_defences
