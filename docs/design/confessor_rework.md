@@ -29,9 +29,10 @@ saw" reads as clunky. It can also be too strong once the blocks' populations dwi
   - **A new excuse:** anyone seen out can say "perhaps the Confessor called me", but only
     when a Confessor is on the script. The real Confessor can confirm or deny it, which presses
     it to reveal.
-- **Where they meet:** the summoned person's workplace about half the time, otherwise one of
-  their two haunts at random. Michael suggested a slight preference for the workplace; the
-  "about half" is Vicar's small call, to tune.
+- **Where they meet:** the summoned person's workplace or either of their two haunts, a third
+  each (`Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE`). Michael first suggested a slight preference
+  for the workplace ("about half"), then chose the even split on Nov 28 after the measured
+  table on #617.
   - **Why the summoned person's places:** "I heard a confession at the Smithy, but can't recall
     who" narrows the field to the people who use the Smithy. That gives haunts real use. It also
     keeps the Confessor's own route varied, so its walks don't form a pattern that exposes it.
@@ -79,5 +80,6 @@ saw" reads as clunky. It can also be too strong once the blocks' populations dwi
 
 ## Settled (Michael, Nov 28)
 
-1. **The workplace and haunt split:** about half, for the builder to tune.
+1. **The workplace and haunt split:** an even third each (first "about half"; even split chosen
+   after the measured table on #617).
 2. **Summoning the same person twice:** not two nights running; again later is fine.
