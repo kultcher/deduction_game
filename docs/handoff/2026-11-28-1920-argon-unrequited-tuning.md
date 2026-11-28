@@ -30,5 +30,7 @@
 ## Verification
 
 - `dotnet build Demonologist.csproj -c Debug --nologo -v q`: 0 errors.
-- `python tools/run_gd_tests.py`: 8/8 suites passed (`test_burden_unrequited`, `test_burden_unrequited_walk`, `test_burdens_ui`, `test_own_burden_knowledge`, `test_burden_corroboration`, `test_meeting_flow`, `test_workshop_live_activity`, `test_cs_tuning_parity`).
-- **Golden baseline:** Intentionally diverges on seeds with Unrequited on the script (because `UNREQUITED_VISIT_CHANCE` changed `0.65 -> 1.0` and same-block visits now count as out). Needs a Linux golden re-baseline on merge.
+- `python tools/tuning_index.py`: regenerated `tuning_catalogue.md` (`UNREQUITED_VISIT_CHANCE = 1.0`, `BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4`).
+- `python tools/run_gd_tests.py`: 8/8 suites passed (`test_burden_unrequited` now 35/35 checks including `night_accounts` recording on both public bluff paths, `_town_hears` delivery on podium press, and `SharedLedger` `secret_claim` + `beloved` delivery for both podium press and meeting defence `workshop_card`).
+- **Golden baseline:** Re-baselined in-PR from Linux CI capture `3f2539b` as `tools/golden/baseline_3f2539b/`, updated `BASELINE` in `.github/workflows/ci.yml` and `docs/golden_baseline.md`. All five golden seeds have `unrequited` on the default script (`seed_900_7` and `seed_98933_10` diverge at night 0 walk RNG; `seed_42_7`, `seed_54875_10`, `seed_692_10` diverge at Day 1 morning `UnrequitedLikelihood` refresh).
+- **Codex review:** Answered and resolved both P2 threads on `sim/mind_podium.gd` (`_town_hears` delivery and `_own_night_account`), and requested `@codex review`.
