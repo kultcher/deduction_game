@@ -63,6 +63,13 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			continue
 		if e.id not in snapshot.selected and e.kind == "sighting":
 			continue # Own sightings enter only through a separately learned owner.
+		if e.kind in ["sighting", "conversation"] and e.content.get("anonymous", false):
+			var told: Dictionary = anonymous_sighting_card(e, snapshot)
+			if told.is_empty():
+				result.issues.append("The unnamed sighting needs an identified teller and a known place and time.")
+			else:
+				cards.append(told)
+			continue
 		if e.id not in snapshot.selected and e.kind == "info" and e.content.get("role", "") not in ROLES:
 			continue # Independent unsupported readings keep their native baseline owner.
 		if e.kind == "info" and e.content.get("role") == "medium":
@@ -292,6 +299,29 @@ static func _mark_excuses(cards: Array, today: int) -> void:
 
 ## Live activity receipts keep their exact original identity. Old trace cards without
 ## a structured scene cannot be reconstructed from prose or hidden scene records.
+## A sighting or a daytime meeting passed on with its witness hidden (Michael, Nov 28): the teller's account,
+## as for an unnamed reading (testimony_card). It's the sighting it reports, told by the teller,
+## weighed at relay weight (testimony_only), and never says the teller was there.
+static func anonymous_sighting_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
+	var teller: String = str(e.content.get("teller", ""))
+	if teller not in snapshot.people.map(func(p): return p.id):
+		return {}
+	var told: Dictionary = e.duplicate(true)
+	told.source = teller
+	var card: Dictionary = activity_card(told, snapshot)
+	if card.is_empty():
+		return {}
+	card["testimony_only"] = true
+	card["anonymous"] = true
+	# Told at the meeting, it's heard at relay weight: the movement model reads hearing_weight
+	# (live_activity_pack; Codex on #602), not the readings' reliability map. Passed on in
+	# private, the ledger's private hearsay weight stands, with no second discount.
+	if str(e.content.get("hearing", "")) == "private":
+		card["private_relay"] = true
+	else:
+		card["hearing_weight"] = C.RELAY_WEIGHT
+	return card
+
 static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	var ids: Array = snapshot.people.map(func(p): return p.id)
 	var block: String = e.content.get("block", "")
@@ -640,6 +670,8 @@ static func testimony_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 			role = ""
 	var context = {"id": e.id, "fact_id": e.fact_id, "source": teller, "kind": "context", "context_kind": "unattributed_report", "role": "", "data": {}, "observed_at": e.observed_at, "text": e.text,
 		"testimony_only": true, "context_note": "Original evidence or observation time is unestablished; this account is context only."}
+	if str(e.content.get("hearing", "")) == "private":
+		context["private_relay"] = true
 	if role == "psychologist" and data.has("subject"):
 		context.context_note = "Relayed opinions are context, not alignment evidence."
 		return context
@@ -654,7 +686,8 @@ static func testimony_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		return context
 	if role in ["nightwatch", "warden", "lamplighter", "veteran", "martyr", "sexton"]:
 		if role == "nightwatch" and not data.seen.is_empty():
-			context.merge({"kind": "sighting", "subject": data.seen[0], "subjects": data.seen.duplicate(), "night": observed.day, "block": data.block, "hearing_weight": C.RELAY_WEIGHT}, true)
+			context.merge({"kind": "sighting", "subject": data.seen[0], "subjects": data.seen.duplicate(), "night": observed.day, "block": data.block,
+				"hearing_weight": 1.0 if context.get("private_relay", false) else C.RELAY_WEIGHT}, true)
 		return context # No identity/visit/protection proof from an unattributed original.
 	context.merge({"kind": "report", "role": role, "data": data.duplicate(true), "night": -1, "observed_at": observed,
 		"reported_at": Solver.TimeModel.statement_time(e), "provenance": e.provenance.duplicate(true)}, true)
@@ -891,7 +924,13 @@ static func _listener(snapshot: Dictionary, cards: Array) -> Dictionary:
 			# unknown ward, an unclaimed Veteran, or their own failed gift could explain it.
 			reliability[card.id] *= Tuning.Roles.WARDEN_SAVE_RELIABILITY
 		elif card.get("testimony_only", false):
-			reliability[card.id] = C.RELAY_WEIGHT
+			# A relay told at the meeting counts at RELAY_WEIGHT; one passed on in private keeps
+			# its hearsay weight in the ledger and counts in full here (Michael, Nov 28: hearsay
+			# weight unchanged). Either way it's someone else's reading, so doubt about the
+			# relayer's own gift doesn't touch it (Codex on #599).
+			# (A teller discredited outright discredits its accounts: SharedLedger._doubt_adjusted,
+			# once, on top of the route cap.)
+			reliability[card.id] = 1.0 if card.get("private_relay", false) else C.RELAY_WEIGHT
 	var result = {"id": src.id, "name": src.name, "trust": src.trust, "confidence": src.confidence,
 		"insight": src.insight, "reasoning_mode": src.get("reasoning_mode", "full"),
 		"confidence_mode": src.get("confidence_mode", "scale"), "theories": src.get("theories", {}).duplicate(true),
@@ -990,7 +1029,8 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"chronicler":
 			return _group_valid(data.get("trio"), ids) and data.trio.size() == 3 and receipt.source not in data.trio
 		"augur":
-			return data.get("yes") is bool and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
+			return str(data.get("level", "")) in ["hot", "warm", "cold"] and int(data.get("phase", -1)) in [0, 1] and str(data.get("loc", "")) in C.LOCATIONS \
+				and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
 		"magistrate":
 			return data.get("nominator") in ids and data.get("nominee") in ids and data.nominator != data.nominee and data.nominator != receipt.source and data.get("same") is bool and receipt.observed_at.phase == "night" and receipt.observed_at.day >= 1
 		"executor":
@@ -1007,6 +1047,9 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 			return not data.has("role")
 		"confessor":
 			if receipt.observed_at.day < 1 or receipt.observed_at.phase != "night":
+				return false
+			# The place it heard the confession (the Confessor rework), when the reading names one.
+			if data.has("loc") and not C.LOCATIONS.has(str(data.get("loc", ""))):
 				return false
 			if bool(data.get("forgot", false)):
 				return not data.has("target") and not data.has("good")

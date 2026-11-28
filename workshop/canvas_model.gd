@@ -1103,7 +1103,7 @@ func apply_answer(card: Dictionary, previous: Dictionary, kind: String, value: S
 		elif role == "magistrate":
 			count = 0 if bool(cdata.get("same", false)) else 1
 		elif role == "augur":
-			count = 1 if bool(cdata.get("yes", false)) else 0
+			count = 1 if str(cdata.get("level", "")) == "hot" else 0
 	match kind:
 		"psych_pick":
 			if card.kind == "report" and role == "psychologist" and str(cdata.get("mode", "")) == "pair":

@@ -1,8 +1,15 @@
 ## Augur role definition and simulation hooks.
 ##
-## Each evening (from day 1), learns whether or not they crossed paths with the Demon
-## (both out in a public area on the same block) earlier that day (morning or afternoon,
-## excluding the evening timeslot itself). Marked may register as the Demon (50%).
+## The Augur rework (docs/design/augur_rework.md; Michael, Nov 21-22, released Nov 28). Each
+## evening (from day 1) it learns how close it came to evil in its first free part of the day
+## (the morning, else the afternoon, if it didn't work it), at the place it spent it:
+##   hot:  the Demon was at the same place;
+##   warm: the Demon was elsewhere on that block, or a Minion was at the same place;
+##   cold: neither.
+## A Marked townsfolk registers as the Demon (Setup.MARKED_DEMON_CHANCE): a false Hot at the
+## place, a false Warm on the block. A Scion that hasn't risen is a Minion, not the Demon. A
+## first free part spent at home (or anywhere but the town's places) gives no reading. The
+## reading's data: {level, phase (0 morning, 1 afternoon), loc}. The judge: Solver.augur_*.
 extends "res://sim/role_def.gd"
 
 
@@ -13,7 +20,8 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "demon_id"]
 	day = true
-	desc = "Each evening, learns whether they crossed paths with the Demon in public on the same block earlier that day."
+	# TODO(Herald): the approved wording (Michael's card text, Nov 22).
+	desc = "Each evening, learns how close they came to evil that day. Hot: the Demon was at the same place as them. Warm: the Demon was on their block, or a Minion was at the same place. Cold: neither."
 	shape = "AUGUR_CROSSING"
 	marked_registers = true
 	min_gift_day = 1
@@ -23,17 +31,39 @@ func is_valid_gift_time(observed_at: Dictionary) -> bool:
 	return int(observed_at.get("day", -1)) >= 1 and str(observed_at.get("phase", "")) == "evening"
 
 
+const LEVELS: Array = ["cold", "warm", "hot"]
+
+
+## TODO(Herald): wording.
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
-	return "Crossed the Demon? %s" % ("YES" if bool(d.get("yes", false)) else "NO")
+	return "%s at %s (%s)" % [str(d.get("level", "?")).capitalize(), content().loc_name(str(d.get("loc", ""))), "morning" if int(d.get("phase", 0)) == 0 else "afternoon"]
 
 
-## Michael's wording (Nov 19): the reading names the day and the part of it, so "evening" (when
-## the gift speaks) is never heard as when the paths crossed. The day is spoken as an ordinal.
-func _spoken_text(yes: bool, day: int) -> String:
-	var when: String = content().spoken_day(day)
-	if yes:
-		return "I crossed paths with the Demon in the morning or afternoon of %s" % when
-	return "I didn't cross paths with the Demon in the morning or afternoon of %s" % when
+## TODO(Herald): Michael's wording. Every spoken form of a reading comes through here: the
+## day as an ordinal, the part of the day and the place named, so "evening" (when the gift
+## speaks) isn't heard as when it was close. `data` is the reading's {level, phase, loc}.
+func reading_text(data: Dictionary, day: int) -> String:
+	var slots: Dictionary = reading_slots(data, day)
+	match str(data.get("level", "cold")):
+		"hot":
+			return "Hot: the Demon was at %s with me, %s" % [slots.building, slots.when]
+		"warm":
+			return "Warm: evil was near me at %s, %s" % [slots.building, slots.when]
+		_:
+			return "Cold: no evil came near me at %s, %s" % [slots.building, slots.when]
+
+
+## The slots a voice line fills (keys augur_reading_hot / _warm / _cold): {level, phase,
+## building, day, when}.
+func reading_slots(data: Dictionary, day: int) -> Dictionary:
+	var C = content()
+	var phase: String = "morning" if int(data.get("phase", 0)) == 0 else "afternoon"
+	return {"level": str(data.get("level", "cold")), "phase": phase, "building": C.loc_name(str(data.get("loc", ""))),
+		"day": C.spoken_day(day), "when": "the %s of %s" % [phase, C.spoken_day(day)]}
+
+
+func _spoken_text(level: String, day: int, phase: int, loc: String) -> String:
+	return reading_text({"level": level, "phase": phase, "loc": loc}, day)
 
 
 func run_day_gift(w, ag, mind, _evil) -> void:
@@ -46,91 +76,122 @@ func run_day_gift(w, ag, mind, _evil) -> void:
 			mind.update_from_own_info(w)
 
 
-func _public_block_at(w, npc, day_num: int, phase_num: int) -> String:
-	var h: String = str(npc.history.get(w.time_key(day_num, phase_num), ""))
-	if h == "" or h.begins_with("home") or h.begins_with("night:"):
-		return ""
-	return w.loc_block(h)
+## The Augur's first free part of the day (0 morning, 1 afternoon) and the town place it
+## spent it at: {} if it worked both, or spent the first free one anywhere but a town place.
+func first_free(w, npc, day_num: int) -> Dictionary:
+	var C = content()
+	for ph in [C.MORNING, C.AFTERNOON]:
+		if ph in npc.work_phases:
+			continue
+		var h: String = str(npc.history.get(w.time_key(day_num, ph), ""))
+		if not C.LOCATIONS.has(h):
+			return {}
+		return {"phase": ph, "loc": h}
+	return {}
+
+
+func _place_at(w, npc, day_num: int, phase_num: int) -> String:
+	return str(npc.history.get(w.time_key(day_num, phase_num), ""))
+
+
+## What a healthy Augur at `loc` in `phase` would learn, ignoring `skip` (itself), and why.
+## {level, marked: a Marked soul made it, demon_at, crowd: everyone else at the place}.
+## With `with_marked` false, a Marked soul doesn't register (the level the reading would have
+## had without it: whether a Marked registration changed it).
+func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool = true) -> Dictionary:
+	var C = content()
+	var blk: String = C.loc_block(loc)
+	var hot: bool = false
+	var warm: bool = false
+	var marked: bool = false
+	var demon_at: bool = false
+	var crowd: Array = []
+	for m in w.npcs:
+		if m == me:
+			continue
+		var at: String = _place_at(w, m, day_num, phase)
+		var same: bool = at == loc
+		var near: bool = not same and C.LOCATIONS.has(at) and C.loc_block(at) == blk
+		if same:
+			crowd.append(m.id)
+		if m.id == w.demon_id:
+			if same:
+				hot = true
+				demon_at = true
+			elif near:
+				warm = true
+		elif str(C.ROLES.get(m.role, {}).get("align", "")) == "evil":
+			# A Minion by role, as the judge's evil team: a soul the curse turned keeps its
+			# good role and doesn't warm the reading (Codex on #609).
+			if same:
+				warm = true
+		elif with_marked and m.secret_mod == "marked" and (same or near) and w.registers_demon(m):
+			marked = true
+			if same:
+				hot = true
+			else:
+				warm = true
+	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "crowd": crowd}
+
+
+## For evil's bluffs (Beadle's): the level a healthy Augur at `loc` in `phase` today would have
+## learned, by the same rules as the reading and the judge (true_level, Marked included).
+func plausible_level(w, n, phase: int, loc: String) -> String:
+	return str(true_level(w, n, w.day, phase, loc).level)
 
 
 func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var C = content()
 	if not ctx.get("day_phase", false) or w.day < min_gift_day or w.phase != C.EVENING:
 		return {}
-	var crossed: bool = false
-	var truth_crossed: bool = false
-	var marked_triggered: bool = false
-	for ph in [C.MORNING, C.AFTERNOON]:
-		var my_blk: String = _public_block_at(w, ag, w.day, ph)
-		if my_blk == "":
-			continue
-		for m in w.npcs:
-			if m == ag:
-				continue
-			var m_blk: String = _public_block_at(w, m, w.day, ph)
-			if m_blk != my_blk:
-				continue
-			if m.id == w.demon_id:
-				crossed = true
-				truth_crossed = true
-			elif m.secret_mod == "marked" and not m.is_evil():
-				if w.registers_evil(m):
-					crossed = true
-					marked_triggered = true
-	var awhy: String = ""
+	var free: Dictionary = first_free(w, ag, w.day)
+	if free.is_empty():
+		return {}
+	var seen: Dictionary = true_level(w, ag, w.day, int(free.phase), str(free.loc))
+	var level: String = str(seen.level)
+	var why: String = "a Marked soul reads as the Demon" if seen.marked else ""
 	if ag.gift_broken():
-		crossed = not truth_crossed
-	elif crossed != truth_crossed and marked_triggered:
-		awhy = "a Marked soul reads as the Demon"
+		var others: Array = LEVELS.filter(func(l): return l != level)
+		level = others[w.rng.randi() % others.size()]
+	# True when the level said is the one with no Marked soul registering (Codex on #609): a
+	# Hot the Demon at the place makes anyway is accurate, a Hot only a Marked soul made isn't,
+	# and a broken gift that lands on the unregistered level by chance tells the truth.
+	var plain: String = str(seen.level) if not seen.marked else str(true_level(w, ag, w.day, int(free.phase), str(free.loc), false).level)
+	var truth: bool = level == plain
 	return {
-		"data": {"yes": crossed},
-		"true": crossed == truth_crossed,
-		"why": awhy,
-		"text": _spoken_text(crossed, w.day),
+		"data": {"level": level, "phase": int(free.phase), "loc": str(free.loc)},
+		"true": truth,
+		"why": why,
+		"text": _spoken_text(level, w.day, int(free.phase), str(free.loc)),
 	}
 
 
+## An evil Augur claimant's made-up reading for today, close to what a real Augur where it was
+## would have learned (the Dowser's guideline, #160: stay close to the truth). It shields the
+## Demon when it was at the place in a small crowd, and may frame the scapegoat if it was there.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var C = content()
 	if w.day < min_gift_day or w.phase != C.EVENING:
 		return {}
 	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		return {}
-	var shared_with_sg: bool = false
-	var shared_with_demon: bool = false
-	# Everyone else seen in public on the bluffer's street in a phase the Demon was there.
-	var demon_crowd: Dictionary = {}
+	var free: Dictionary = first_free(w, n, w.day)
+	if free.is_empty():
+		return {}
+	var ph: int = int(free.phase)
+	var loc: String = str(free.loc)
+	var seen: Dictionary = true_level(w, n, w.day, ph, loc)
+	var level: String = str(seen.level)
+	var why: String = "told what a real Augur at %s would have learned" % C.loc_name(loc)
 	var sg = w.by_id.get(s)
-	for ph in [C.MORNING, C.AFTERNOON]:
-		var my_blk: String = _public_block_at(w, n, w.day, ph)
-		if my_blk == "":
-			continue
-		if sg != null and sg != n and _public_block_at(w, sg, w.day, ph) == my_blk:
-			shared_with_sg = true
-		if n.id != w.demon_id and w.by_id.has(w.demon_id) and _public_block_at(w, w.by_id[w.demon_id], w.day, ph) == my_blk:
-			shared_with_demon = true
-			for m in w.npcs:
-				if m != n and _public_block_at(w, m, w.day, ph) == my_blk:
-					demon_crowd[m.id] = true
-	var yes: bool = false
-	var why: String = "claimed no Demon crossed their path that day"
-	# The Dowser's guideline (#160, Michael): stay close to the truth, with the crowd setting
-	# the room. Among a crowd of four or more a "yes" points at nobody in particular, so the
-	# liar tells it true rather than give the Demon a clean day it can be caught out on.
-	if shared_with_demon and demon_crowd.size() >= Tuning.Evil.AUGUR_DEMON_CROWD:
-		yes = true
-		why = "admitted the Demon crossed their path, safe in the crowd of %d on the same street" % demon_crowd.size()
-	elif shared_with_demon and not shared_with_sg:
-		yes = false
-		why = "cleared the Demon, who had been seen on the same street that day"
-	elif shared_with_sg and w.chance(0.75):
-		yes = true
-		why = "claimed the Demon crossed their path, having shared a street that day with %s, evil's scapegoat" % s
-	elif w.chance(0.25):
-		yes = true
-		why = "claimed the Demon crossed their path, without saying where"
+	if seen.demon_at and seen.crowd.size() < Tuning.Evil.AUGUR_DEMON_CROWD:
+		level = "warm"
+		why = "softened the Demon's being at %s to a Warm, in a small crowd" % C.loc_name(loc)
+	elif sg != null and sg != n and _place_at(w, sg, w.day, ph) == loc and level != "hot" and w.chance(0.75):
+		level = "hot"
+		why = "claimed the Demon was at %s, where %s, evil's scapegoat, had been" % [C.loc_name(loc), s]
 	return {
-		"entry": {"data": {"yes": yes}, "text": _spoken_text(yes, w.day)},
+		"entry": {"data": {"level": level, "phase": ph, "loc": loc}, "text": _spoken_text(level, w.day, ph, loc)},
 		"why": why,
 	}
 
@@ -140,16 +201,28 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, d, _goods: Array, _other: Ca
 	var r_day: int = maxi(1, int(e.get("day", 1)))
 	e["day"] = r_day
 	e["phase"] = C.EVENING
+	var sg = w.by_id.get(s)
+	var loc: String = _place_at(w, sg, r_day, C.MORNING) if sg != null else ""
+	if not C.LOCATIONS.has(loc):
+		loc = _place_at(w, dd, r_day, C.MORNING)
+	if not C.LOCATIONS.has(loc):
+		loc = C.LOCATIONS.keys()[0]
 	if d != null and d.alive and demon_implicated and w.chance(0.5):
-		e["data"] = {"yes": false}
-		e["text"] = _spoken_text(false, r_day)
-		return {"entry": e, "why": "made up a reading from the late Augur %s that sensed no Demon on %s" % [dd.id, content().spoken_day(r_day)], "frames": false}
-	e["data"] = {"yes": true}
-	e["text"] = _spoken_text(true, r_day)
-	return {"entry": e, "why": "made up a reading from the late Augur %s that sensed the Demon on %s, pointing toward %s" % [dd.id, content().spoken_day(r_day), s], "frames": true}
+		e["data"] = {"level": "cold", "phase": C.MORNING, "loc": loc}
+		e["text"] = _spoken_text("cold", r_day, C.MORNING, loc)
+		return {"entry": e, "why": "made up a reading from the late Augur %s that felt no evil near on %s" % [dd.id, content().spoken_day(r_day)], "frames": false}
+	e["data"] = {"level": "hot", "phase": C.MORNING, "loc": loc}
+	e["text"] = _spoken_text("hot", r_day, C.MORNING, loc)
+	return {"entry": e, "why": "made up a reading from the late Augur %s that felt the Demon close on %s, pointing toward %s" % [dd.id, content().spoken_day(r_day), s], "frames": true}
 
 
-## The other answer (FabricationCheck: a better lie).
+## The other levels (FabricationCheck: a better lie).
 func bluff_alternatives(w, _n, _plan: Dictionary, _s: String, _mate, entry: Dictionary) -> Array:
-	var yes: bool = not bool(entry.get("data", {}).get("yes", false))
-	return [{"entry": {"data": {"yes": yes}, "text": _spoken_text(yes, int(entry.get("day", w.day)))}, "why": "gives the other answer"}]
+	var d: Dictionary = entry.get("data", {})
+	var out: Array = []
+	for level in LEVELS:
+		if level == str(d.get("level", "")):
+			continue
+		out.append({"entry": {"data": {"level": level, "phase": int(d.get("phase", 0)), "loc": str(d.get("loc", ""))},
+			"text": _spoken_text(level, int(entry.get("day", w.day)), int(d.get("phase", 0)), str(d.get("loc", "")))}, "why": "gives another level"})
+	return out

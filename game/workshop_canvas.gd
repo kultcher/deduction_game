@@ -41,6 +41,8 @@ static func view(g) -> Dictionary:
 				activity = Assess.testimony_card(receipt, snapshot)
 		elif receipt.kind == "info" and content.get("anonymous", false):
 			activity = Assess.testimony_card(receipt, snapshot)
+		elif receipt.kind in ["sighting", "conversation"] and content.get("anonymous", false):
+			activity = Assess.anonymous_sighting_card(receipt, snapshot)
 		if not activity.is_empty():
 			note = ""
 			unweighable = false
@@ -372,7 +374,7 @@ static func _demon_share(pj: Dictionary, conclusion: Dictionary) -> Dictionary:
 static func _ask(pj: Dictionary, which: String, conclusion: Dictionary) -> Dictionary:
 	var Shared = preload("res://workshop/shared_ledger.gd")
 	var doubt: Dictionary = pj.get("doubt_" + which, {})
-	return Shared.evaluate_question(_counted_plan(pj.get("plan_" + which, {}), pj.get("counted_" + which, [])), {}, doubt.get("pre_eval", {}), doubt.get("full", {}), conclusion.duplicate(true), doubt.get("honest", {}))
+	return Shared.evaluate_question(_counted_plan(pj.get("plan_" + which, {}), pj.get("counted_" + which, [])), {}, doubt.get("pre_eval", {}), doubt.get("full", {}), conclusion.duplicate(true), doubt.get("honest", {}), doubt.get("dishonest", null))
 
 ## The listener's own chance of the premise itself, before and after the case: {before, after},
 ## or {} if it can't be read. For "carries a hidden burden" (Michael, Nov 22, the shared
@@ -1040,7 +1042,10 @@ static func augur_sightings(view: Dictionary, card: Dictionary) -> String:
 	var names: Array = []
 	var unknowns: int = 0
 	var placed: bool = false
-	for phase in ["morning", "afternoon"]:
+	# The reading names one part of the day (the Augur rework): only that one, where it says.
+	var a_phase: int = int(card.get("data", {}).get("phase", -1)) if card.get("data") is Dictionary else -1
+	var phases: Array = [["morning", "afternoon"][a_phase]] if a_phase in [0, 1] else ["morning", "afternoon"]
+	for phase in phases:
 		var at: Array = mine.filter(func(c): return str(c.observed_at.get("phase", "")) == phase)
 		var blocks: Array = at.filter(func(c): return augur in c.get("subjects", [])).map(func(c): return str(c.get("block", "")))
 		if blocks.is_empty() or blocks[0] == "":
