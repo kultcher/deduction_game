@@ -28,6 +28,18 @@
 - **Golden:** identical on all five seeds. The Augur isn't on the default script, so no golden game deals it.
 - **Forced into play** (4 passive 10-NPC games, seeds 1–4): 10 readings (5 Cold, 3 Warm, 2 Hot) and one evil softened Warm. No errors.
 
+## Codex rounds (all fixed, each with a check that fails without it)
+
+- **Cache:** the judge's compile key now includes the watch record whenever a case holds an Augur reading.
+- **Workshop answers:**
+  - The answer picker, the case board, the canvas summary, the GDScript content check and the case validator's answer limit all give a Hot reading one explanation slot. A Warm or a Cold gets none.
+  - A picked explanation must be someone who could have been at the place.
+- **Truth flag (what listeners record as true or false):** a reading is true when it names the level the Augur would have got with no Marked soul registering. A broken gift that lands on that level by chance tells the truth.
+- **Minions by role:** only a Minion by role warms a reading, matching the judge's evil team. Someone the curse turned keeps their good role and doesn't.
+- **Workshop card:** the card shows the Augur's own reading text: the level, the place and the part of the day (wording still TODO for Herald). The hint listing who you saw reads only the part of the day the reading names.
+- **Scion rise:** after a Scion rises, a soul hanged after the reading who is evil in that world may explain its Hot, in both the C# and GDScript content checks.
+- **Result:** test_augur_rework has 30 checks. Golden is identical at `--tol 0` after every round.
+
 ## Not done
 
 - **Herald:** the wording and the voice lines.
