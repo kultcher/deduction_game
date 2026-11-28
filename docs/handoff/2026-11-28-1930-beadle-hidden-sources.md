@@ -57,7 +57,7 @@
 
 ## Measured
 
-- **New:** `tools/test_hidden_sources.gd`, 20 checks, on the slow CI list:
+- **New:** `tools/test_hidden_sources.gd`, 23 checks, on the slow CI list:
   - a relayed reading reaches the listener unnamed, weighed by the teller alone;
   - it folds into the named reading when heard from the reader later;
   - a dead reader stays named;
@@ -82,6 +82,10 @@
   - **Codex's third review:** an unnamed reading on the player's board has a blank source, the
     teller kept in `via`. The board draws a card's portrait from its source, so the reader would
     otherwise show.
+  - **Codex's fourth review:**
+    - a falsehood about the listener passed on unnamed costs the hidden source nothing (told to
+      its face, it still does);
+    - a reading heard unnamed, then from its reader, is told as the reader's at the top tier.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting
@@ -89,6 +93,8 @@
   - `test_peer_role_gossip` and `test_workshop_provenance`: the unnamed card and key.
   - `test_meeting_gossip`: a meeting passed on second hand leaves its living witness unnamed; a
     dead witness is named (new check).
+  - `test_caught_lying`: a falsehood passed on with its source hidden costs no one trust. Passed
+    on from a dead source, named, it costs that source (new check).
 - **Pass:**
   - 54 related suites before the last merge of main and #607;
   - 13 after it (test_hidden_sources, test_anonymous_sighting, test_anonymous_relay_model,
@@ -114,6 +120,8 @@
 - **Unnamed sightings merge** by who, block and night, so the same account from two relayers
   counts once (Quill's rule for #602).
 - **The fold keeps the higher weight** of the two hearings, not their sum.
+- **A falsehood passed on unnamed costs no one trust:** neither the hidden source (the listener
+  wasn't told who) nor the teller, who may only have been repeating it.
 
 ## Not in this PR
 

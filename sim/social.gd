@@ -415,7 +415,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1
 	# An evil listener knows its own nights too (Codex on #506): checked before its branch below.
-	_check_caught_lying(w, l, item)
+	_check_caught_lying(w, l, item, s)
 	if l.is_evil():
 		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
@@ -560,7 +560,11 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 ## itself that its own knowledge proves false, the listener trusts the teller less, by the
 ## public-accusation loss. Only the teller (the original source), never a relayer. A share item
 ## carries the claim; see caught_lying for what counts.
-static func _check_caught_lying(w, l, item: Dictionary) -> void:
+static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
+	# Passed on with its source hidden, the falsehood has no one to pin it on that the listener
+	# was told of (Codex on #613): it never turns against the unnamed source.
+	if teller != null and relay_hides_source(w.by_id.get(str(item.get("from", ""))), teller, item):
+		return
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
 		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))})
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:

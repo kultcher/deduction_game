@@ -59,6 +59,7 @@ func _reading_item(src, e: Dictionary, relay: bool) -> Dictionary:
 func _init() -> void:
 	_npc_to_npc()
 	_sightings()
+	_attribution()
 	_to_player()
 	_tiers()
 	_evil()
@@ -173,6 +174,62 @@ func _sightings() -> void:
 		one_before = one_before and anon_first and hk.size() == 1 and not str(hk[0]).begins_with("heard:anon:")
 	_check(cases >= 10 and one_after, "a sighting already heard from its witness, passed on again, is that same account")
 	_check(one_before, "a sighting heard unnamed, then from its witness, folds into one named account")
+
+## Codex on #613: a falsehood passed on unnamed never turns the listener against the hidden
+## source; and a reading heard unnamed, then from its reader, is told as the reader's.
+func _attribution() -> void:
+	var cases := 0
+	var spared := true
+	var control := true
+	for sd in range(9060, 9080):
+		var w = _world(sd)
+		var goods: Array = w.living_good()
+		if goods.size() < 4:
+			continue
+		var src = goods[0]
+		var teller = goods[1]
+		var l = goods[2]
+		l.history[w.time_key(1, C.NIGHT)] = "home:" + str(l.home_block)
+		var sight = {"kind": "sighting", "about": l.id, "block": "square", "day": 1, "from": src.id, "key": "sighting:%s:1" % l.id}
+		var relayed = sight.duplicate(true)
+		relayed.relay = true
+		relayed.key = "relay:" + sight.key
+		l.npc_trust[src.id] = 0.6
+		var before: float = float(l.npc_trust[src.id])
+		Social._deliver(w, src, teller, sight)
+		Social._deliver(w, teller, l, relayed)
+		cases += 1
+		spared = spared and absf(float(l.npc_trust.get(src.id, 0.5)) - before) < 0.0001
+		# Control: told to its face, the same falsehood costs the source.
+		Social._deliver(w, src, l, sight)
+		control = control and float(l.npc_trust.get(src.id, 0.5)) < before
+	_check(cases >= 10 and spared, "a false sighting of the listener passed on unnamed costs the hidden source nothing")
+	_check(control, "(control) the same falsehood told to its face does")
+	var named_cases := 0
+	var named_ok := true
+	for sd in range(9200, 9220):
+		var a = _asked(sd, {"gossip": 1.0, "trust": 1.0, "pressure": 0.3})
+		if a == null:
+			continue
+		var w = a[0]
+		var n = a[1]
+		var src = a[2]
+		var e: Dictionary = a[3]
+		# Rebuild: heard unnamed first, then from the reader.
+		n.hearsay = n.hearsay.filter(func(h): return str(h.get("kind", "")) != "reading")
+		n.ledger.erase(Mind.info_eid(src.id, e))
+		n.known_claims.erase(src.id)
+		var others: Array = w.living_good().filter(func(m): return m not in [src, n])
+		var t = others[0]
+		Social._deliver(w, src, t, _reading_item(src, e, false))
+		n.npc_trust[t.id] = 0.6
+		Social._deliver(w, t, n, _reading_item(src, e, true))
+		n.npc_trust[src.id] = 0.6
+		Social._deliver(w, src, n, _reading_item(src, e, false))
+		var r: Dictionary = Social.answer_about_role(w, n, src.role)
+		named_cases += 1
+		named_ok = named_ok and r.get("facts", []).any(func(f): return str(f.get("kind", "")) == "info" and not f.get("anonymous", false) and str(f.get("source", "")) == src.id)
+	_check(named_cases >= 5 and named_ok, "a reading heard unnamed, then from its reader, is told at tier 3 as the reader's")
 
 func _to_player() -> void:
 	var r_cases := 0

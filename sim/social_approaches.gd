@@ -397,7 +397,10 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 		if told_level(n, key) >= 3 or out["keys"].has(key):
 			continue
 		out["keys"].append(key)
-		var b: Dictionary = bucket.call(src, not h.get("anon", false))
+		# The strongest attribution it holds (Codex on #613): heard unnamed first, then from the
+		# reader by name (the ledger folded the two), it's the reader's reading, named.
+		var knows_reader: bool = not h.get("anon", false) or n.ledger.has(Mind.info_eid(src.id, e))
+		var b: Dictionary = bucket.call(src, knows_reader)
 		b["readings"].append(e)
 		b["rkeys"].append(key)
 	# Claims told to them (directly, or passed on by name before Nov 28).
