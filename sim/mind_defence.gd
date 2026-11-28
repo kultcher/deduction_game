@@ -472,6 +472,8 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	# 2b. Evil may bluff Unrequited against an unexplained night sighting if a beloved fits.
 	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil():
 		var ub: Dictionary = {}
+		var ub_nd: int = -1
+		var ub_blk: String = ""
 		for x in out_items:
 			var eid: String = str(x.get("eid", ""))
 			if not eid.begins_with("sighting:"):
@@ -479,10 +481,13 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var sp: PackedStringArray = eid.split(":")
 			if sp.size() < 5:
 				continue
-			ub = Burdens.evil_unrequited_bluff(w, d, int(sp[3]), sp[4], true, "town")
+			ub_nd = int(sp[3])
+			ub_blk = sp[4]
+			ub = Burdens.evil_unrequited_bluff(w, d, ub_nd, ub_blk, true, "town")
 			if not ub.is_empty():
 				break
 		if not ub.is_empty():
+			load("res://sim/mind_press.gd")._own_night_account(w, d, ub_nd, ub_blk)
 			lines.append(ub["line"])
 			facts.append(ub["fact"])
 			moves.append("secret")

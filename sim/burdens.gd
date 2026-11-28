@@ -464,15 +464,14 @@ static func setup_unrequited(w) -> void:
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
 
-## Tonight's visit, or "": the beloved's block, or Chapel Hill once they're dead (their
-## grave), on UNREQUITED_VISIT_CHANCE of nights by the holder's own seeded draw (so the
-## world's stream doesn't move). Not on a night it's already out on other business.
+## Tonight's visit, or "": the beloved's block (including a same-block visit, which still counts
+## as being out), or Chapel Hill once they're dead (their grave), on UNREQUITED_VISIT_CHANCE
+## (1.0, every night; Michael, Nov 28). Not on a night it's already out on other business.
 static func unrequited_visit(w, n) -> String:
 	if n.secret_mod != "unrequited" or n.is_evil() or n.beloved == "" or n.out_last_night or not w.by_id.has(n.beloved):
 		return ""
 	if n.dialogue_memory.get("unrequited_spell_broken", false):
 		return ""
-	# Never two nights running without a visit (Michael, Nov 21): a night missed forces the next.
 	var last: int = int(n.dialogue_memory.get("unrequited_last_visit", w.day - 1))
 	var due: bool = w.day - last >= 2
 	var r := RandomNumberGenerator.new()

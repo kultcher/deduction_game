@@ -192,6 +192,48 @@ func _evil_bluff() -> void:
 	var ub_pub: Dictionary = Burdens.evil_unrequited_bluff(w, e2, 1, e2.home_block, true, "town")
 	_check(not ub_pub.is_empty() and bool(ub_pub["fact"].get("public", false)) and e2.id in w.burden_claims.get("unrequited:public", []), "public Unrequited bluff marks the fact public and records a public claim")
 	w.evil_plan["unrequited_beloved"].erase(e2.id)
+	# Podium press_card on a sighting: owns night_accounts AND delivers secret_claim with beloved to town listeners.
+	var Podium = load("res://sim/mind_podium.gd")
+	var Defence = load("res://sim/mind_defence.gd")
+	var SharedLedger = load("res://workshop/shared_ledger.gd")
+	var Bridge = load("res://game/workshop_bridge.gd")
+	e2.dialogue_memory.erase("night_accounts")
+	w.evil_plan["bluffs"][e2.id] = "clerk"
+	w.evil_plan["burden_bluffs"][e2.id] = "unrequited"
+	var pod_card: Dictionary = {"kind": "sighting", "source": "player", "subject": [e2.id], "day": 1, "phase": C.NIGHT, "block": e2.home_block}
+	var pod_res: Dictionary = Podium.press_card(w, e2, pod_card, true)
+	var pod_beloved: String = str(w.evil_plan["unrequited_beloved"].get(e2.id, ""))
+	var pod_acct: Dictionary = e2.dialogue_memory.get("night_accounts", {}).get("1", {})
+	_check(pod_res.get("outcome", "") == "secret" and pod_acct.get("home", true) == false and str(pod_acct.get("block", "")) == e2.home_block, "podium Unrequited bluff records night_accounts as out on that block")
+	var listener = w.living_good()[0]
+	var pod_prep: Dictionary = SharedLedger.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger)
+	var pod_has_claim: bool = pod_prep.get("prepared", {}).get("view", {}).get("cards", []).any(func(c): return c.get("kind", "") == "secret_claim" and c.get("source", "") == e2.id and str(c.get("data", {}).get("secret_kind", "")) == "unrequited" and str(c.get("data", {}).get("beloved", "")) == pod_beloved)
+	_check(pod_has_claim, "podium Unrequited bluff delivers secret_claim with beloved to living listeners' judge view")
+	# Meeting defence step 2b: owns night_accounts AND delivers secret_claim with beloved via workshop_card.
+	var g2 = Game.new()
+	g2.detailed_logging = false
+	g2.new_case(54875, 10)
+	var w2 = g2.w
+	w2.day = 2
+	w2.phase = C.AFTERNOON
+	if not "unrequited" in w2.case_script.secrets:
+		w2.case_script.secrets.append("unrequited")
+	var ed = w2.npcs.filter(func(m): return m.is_evil() and not C.is_demon(m.role))[0]
+	var acc = w2.living_good()[0]
+	w2.evil_plan["bluffs"][ed.id] = "clerk"
+	w2.evil_plan["burden_bluffs"] = {ed.id: "unrequited"}
+	ed.dialogue_memory.erase("night_accounts")
+	var Mind = load("res://sim/mind.gd")
+	var s_eid: String = "sighting:%s:%s:1:%s" % [acc.id, ed.id, ed.home_block]
+	Mind.ledger_hear(w2, acc, s_eid, [[ed.id, 0.25]], 1.0, [], {"kind": "sighting", "channel": "movement_out", "subject": [ed.id], "day": 1, "block": ed.home_block, "why": "seen out at night"})
+	var def_res: Dictionary = Defence.defend_self(w2, ed, acc.id, [{"kind": "sighting", "source": acc.id, "subject": [ed.id], "day": 1, "phase": C.NIGHT, "block": ed.home_block}])
+	var def_beloved: String = str(w2.evil_plan.get("unrequited_beloved", {}).get(ed.id, ""))
+	var def_acct: Dictionary = ed.dialogue_memory.get("night_accounts", {}).get("1", {})
+	_check("secret" in def_res.get("moves", []) and def_acct.get("home", true) == false and str(def_acct.get("block", "")) == ed.home_block, "meeting defence Unrequited bluff records night_accounts as out on that block")
+	var def_listener = w2.living_good().filter(func(m): return m != acc)[0]
+	var def_prep: Dictionary = SharedLedger.prepare(Bridge.capture(g2, [], def_listener.id, "private", def_listener), {}, def_listener.ledger)
+	var def_has_claim: bool = def_prep.get("prepared", {}).get("view", {}).get("cards", []).any(func(c): return c.get("kind", "") == "secret_claim" and c.get("source", "") == ed.id and str(c.get("data", {}).get("secret_kind", "")) == "unrequited" and str(c.get("data", {}).get("beloved", "")) == def_beloved)
+	_check(def_has_claim, "meeting defence Unrequited workshop_card reaches the judge as secret_claim with beloved")
 	# A beloved killed on night 4: their door fits nights up to 4, their grave only after.
 	var v = w.living_good().filter(func(m): return m.home_block != e2.home_block and m.home_block != "hill" and e2.home_block != "hill")
 	if not v.is_empty():

@@ -1,9 +1,9 @@
-## The Unrequited walk in the judge (burdens prototype; Michael, Nov 21: placed holders). In a
+## The Unrequited walk in the judge (burdens prototype; Michael, Nov 21 & Nov 28). In a
 ## world where a good person holds Unrequited, the movement model scores them on their own
-## column: they visit the beloved's block on most nights (UNREQUITED_VISIT_CHANCE, forced the
-## night after a missed one once they've visited; sim/burdens.gd unrequited_visit), so a night
-## walk there is explained, and a walk elsewhere isn't. The beloved is anyone else, or the one
-## their own claim names. C# (the kernel) and the GDScript mirror agree.
+## column: they visit the beloved's block every night (UNREQUITED_VISIT_CHANCE = 1.0;
+## sim/burdens.gd unrequited_visit), including same-block visits (which still count as out),
+## so a night walk there is explained and a walk elsewhere isn't. The beloved is anyone else,
+## or the one their own claim names. C# (the kernel) and the GDScript mirror agree.
 ##   godot --headless --path . --script res://tools/test_burden_unrequited_walk.gd
 extends SceneTree
 

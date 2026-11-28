@@ -411,8 +411,11 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 		if kind == "sighting" and d.is_evil():
 			var bluff_role: String = str(w.evil_plan.get("bluffs", {}).get(d.id, ""))
 			if not C.ROLES.get(bluff_role, {}).get("night_walk", false):
-				var ub: Dictionary = Burdens.evil_unrequited_bluff(w, d, nd, str(card.get("block", "")), true, "town")
+				var blk: String = str(card.get("block", ""))
+				var ub: Dictionary = Burdens.evil_unrequited_bluff(w, d, nd, blk, true, "town")
 				if not ub.is_empty():
+					load("res://sim/mind_press.gd")._own_night_account(w, d, nd, blk)
+					_town_hears(w, d, [ub["fact"]])
 					return {"lines": [ub["line"]], "facts": [ub["fact"]], "outcome": "secret", "mode": "night"}
 		var r: Dictionary = press_night(w, d, nd, grounds, false, true)
 		r["mode"] = "night"
