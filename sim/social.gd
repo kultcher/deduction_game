@@ -477,7 +477,9 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 				card["hearing"] = "private"
 			var receipt = Mind.WorkshopLedger.Evidence.normalize_card(card)
 			var known_origin: String = "" if sight_anon else orig_src_id
-			Mind.ledger_hear(w, l, "heard:" + receipt.id, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
+			# Unnamed, one observation however many pass it on: kept under what was seen, never who.
+			var s_eid: String = ("heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]) if sight_anon else "heard:" + receipt.id
+			Mind.ledger_hear(w, l, s_eid, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
 				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": known_origin, "workshop_public": public})
 			l.hearsay.append(hs)
 		"role_hint":
