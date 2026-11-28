@@ -237,6 +237,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
+| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social_seed.gd` |
+| `SEED_CHANCE` | `0.35` |  | `sim/social_seed.gd` |
+| `SEED_DEMON_BOOST` | `1.5` |  | `sim/social_seed.gd` |
+| `SEED_RELAY_CHANCE` | `0.4` |  | `sim/social_seed.gd` |
 | `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | (unused) |
 | `SHARE_READING_OPENNESS_SCALE` | `1.2` |  | `sim/social.gd` |
 | `SHARE_READING_BOND_FLOOR` | `0.3` |  | `sim/social.gd` |

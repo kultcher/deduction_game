@@ -15,6 +15,7 @@ test_own_night_knowledge
 test_pressed_again
 test_pressed_again_podium
 test_relay_bluff_games
+test_seeding
 test_self_sighting
 test_shadow
 test_silenced_shares_nothing

@@ -430,6 +430,15 @@ class Social:
 	## weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about
 	## half a first-hand reading at ordinary trust.
 	const RELAY_PRIVATE_SCALE = 1.0
+	## Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet
+	## claimed before the town, passes an unshared reading of its own to someone it trusts at
+	## least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at
+	## the one it most suspects of being the Demon). The person seeded passes it on, its source
+	## hidden, SEED_RELAY_CHANCE of the time to each other person it talks with.
+	const SEED_TRUST_MIN = 0.7
+	const SEED_CHANCE = 0.35
+	const SEED_DEMON_BOOST = 1.5
+	const SEED_RELAY_CHANCE = 0.4
 	const SHARE_TRUST_BUMP = 0.02  # superseded Oct 30 by GOSSIP_BOND
 	const SHARE_READING_OPENNESS_SCALE = 1.2
 	const SHARE_READING_BOND_FLOOR = 0.3

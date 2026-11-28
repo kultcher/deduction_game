@@ -60,6 +60,11 @@ static func converse(w, a, b, when: String) -> void:
 	# Asking for a reading someone's claimed gift owes (withheld readings, Michael, Nov 28).
 	for p in [[a, b], [b, a]]:
 		MindWithheld.maybe_ask_private(w, p[0], p[1])
+	# Deliberate seeding (Michael, Nov 28): a holder passes a reading through someone it trusts,
+	# and the one seeded passes it on, its source hidden.
+	for p in [[a, b], [b, a]]:
+		SocialSeed.maybe_seed(w, p[0], p[1])
+		SocialSeed.maybe_pass_seed(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
