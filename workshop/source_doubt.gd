@@ -145,7 +145,9 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 					elif not proven_revenants.has(ex_self):
 						settled_sincere[ex_self] = true
 			continue
-		if own_role != "" and ckind in ["claim", "report"] and crole == own_role and not settled_sincere.has(csrc):
+		# An unnamed account of the listener's gift (testimony_only: someone else's reading
+		# passed on, its source hidden) is no claim to hold the gift, so no lie (Nov 28).
+		if own_role != "" and ckind in ["claim", "report"] and crole == own_role and not settled_sincere.has(csrc) and not card.get("testimony_only", false):
 			pre_eval[csrc + ":*"] = 1.0
 		if ckind == "report" and crole == "nightwatch" and self_id != "" and self_id in card.get("data", {}).get("seen", []):
 			var nd_key: String = str(cnight)

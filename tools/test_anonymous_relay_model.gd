@@ -41,10 +41,23 @@ func _init() -> void:
 	# gift that night; RELAY_WEIGHT for the meeting one (Codex on #599).
 	var mcard: Dictionary = Assess.testimony_card(md, snapshot)
 	var snap_d: Dictionary = snapshot.duplicate(true)
-	snap_d.listener["source_doubt"] = {"%s:0" % teller.id: 0.9, "%s:*" % teller.id: 0.9}
+	snap_d.listener["source_doubt"] = {"%s:0" % teller.id: 0.9}
 	var rel: Dictionary = Assess._listener(snap_d, [rcard, mcard]).reading_reliability
 	check(absf(float(rel.get(rcard.id, -1.0)) - 1.0) < 1e-9 and absf(float(rel.get(mcard.id, -1.0)) - Assess.C.RELAY_WEIGHT) < 1e-9,
 		"doubt of the relayer's own gift leaves its accounts alone: private %.3f, meeting %.3f" % [float(rel.get(rcard.id, -1.0)), float(rel.get(mcard.id, -1.0))])
+	# A teller discredited outright (":*": caught lying, proved evil) discredits its accounts:
+	# at the listener and in the doubt pass, a sighting's hearing weight with them (Nov 28).
+	var snap_x: Dictionary = snapshot.duplicate(true)
+	snap_x.listener["source_doubt"] = {"%s:*" % teller.id: 1.0}
+	var rel_x: Dictionary = Assess._listener(snap_x, [rcard, mcard]).reading_reliability
+	check(float(rel_x.get(rcard.id, -1.0)) == 0.0 and float(rel_x.get(mcard.id, -1.0)) == 0.0, "a teller caught lying counts for nothing in its accounts")
+	var sight: Dictionary = {"id": "s_anon", "kind": "sighting", "source": teller.id, "testimony_only": true, "hearing_weight": 0.4, "observed_at": {"day": 1, "phase": "night"}}
+	var plan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [sight]}}}
+	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 1.0}, {})
+	var adj_n: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:1" % teller.id: 0.9}, {})
+	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
+		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.
 	var people: Array = snapshot.people
 	var mk = func(id: String, testimony: bool, night: int) -> Dictionary:

@@ -898,7 +898,8 @@ static func _listener(snapshot: Dictionary, cards: Array) -> Dictionary:
 			# its hearsay weight in the ledger and counts in full here (Michael, Nov 28: hearsay
 			# weight unchanged). Either way it's someone else's reading, so doubt about the
 			# relayer's own gift doesn't touch it (Codex on #599).
-			reliability[card.id] = 1.0 if card.get("private_relay", false) else C.RELAY_WEIGHT
+			# A teller discredited outright (":*") discredits its accounts too (Nov 28).
+			reliability[card.id] = (1.0 if card.get("private_relay", false) else C.RELAY_WEIGHT) * (1.0 - clampf(float(s_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0))
 	var result = {"id": src.id, "name": src.name, "trust": src.trust, "confidence": src.confidence,
 		"insight": src.insight, "reasoning_mode": src.get("reasoning_mode", "full"),
 		"confidence_mode": src.get("confidence_mode", "scale"), "theories": src.get("theories", {}).duplicate(true),
