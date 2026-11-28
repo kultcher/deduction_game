@@ -58,6 +58,7 @@ var board: Array = []
 var profile_receipts: Array = []
 var _card_keys = {}
 var _fact_keys = {}      # Mind.fact_id -> card number, for facts that can reach you twice
+var _reading_keys = {}   # a reading's content, whoever read it -> card number (named or not)
 var _profile_card_keys = {}
 var _profile_fact_keys = {}
 var case_notes = ""       # the player's free-form notes on the case
@@ -250,6 +251,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null) -> String:
 	confidences = {}
 	_card_keys = {}
 	_fact_keys = {}
+	_reading_keys = {}
 	_profile_card_keys = {}
 	_profile_fact_keys = {}
 	case_notes = ""

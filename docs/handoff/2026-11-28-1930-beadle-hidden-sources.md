@@ -57,7 +57,7 @@
 
 ## Measured
 
-- **New:** `tools/test_hidden_sources.gd`, 23 checks, on the slow CI list:
+- **New:** `tools/test_hidden_sources.gd`, 25 checks, on the slow CI list:
   - a relayed reading reaches the listener unnamed, weighed by the teller alone;
   - it folds into the named reading when heard from the reader later;
   - a dead reader stays named;
@@ -86,6 +86,10 @@
     - a falsehood about the listener passed on unnamed costs the hidden source nothing (told to
       its face, it still does);
     - a reading heard unnamed, then from its reader, is told as the reader's at the top tier.
+  - **Codex's fifth review (the player's board, `game/game_board.gd`):** one card per reading,
+    named or not. Told unnamed and then named, the card is upgraded in place; told named and then
+    unnamed, it's the same card heard again. Only an unnamed card and a named one are joined:
+    two named readers who read alike stay two cards. Two checks.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting

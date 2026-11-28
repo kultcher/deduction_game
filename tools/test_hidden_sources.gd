@@ -19,6 +19,7 @@ const Mind = preload("res://sim/mind.gd")
 const Social = preload("res://sim/social.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const GameBoard = preload("res://game/game_board.gd")
 
 var checks = 0
 var fails = 0
@@ -60,6 +61,7 @@ func _init() -> void:
 	_npc_to_npc()
 	_sightings()
 	_attribution()
+	_board()
 	_to_player()
 	_tiers()
 	_evil()
@@ -230,6 +232,44 @@ func _attribution() -> void:
 		named_cases += 1
 		named_ok = named_ok and r.get("facts", []).any(func(f): return str(f.get("kind", "")) == "info" and not f.get("anonymous", false) and str(f.get("source", "")) == src.id)
 	_check(named_cases >= 5 and named_ok, "a reading heard unnamed, then from its reader, is told at tier 3 as the reader's")
+
+## Codex on #613: the player's board keeps one card per reading. Told unnamed, then named, the
+## card is upgraded in place; told named, then unnamed, it's one card heard twice.
+func _board() -> void:
+	var cases := 0
+	var upgraded := true
+	var kept := true
+	for sd in range(9100, 9120):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(sd, 10)
+		g.w.day = 2
+		var t: Array = _trio(g.w)
+		if t.is_empty():
+			continue
+		var src = t[0]
+		var teller = t[1]
+		var e: Dictionary = t[3]
+		var anon: Dictionary = Social.anon_reading_fact(g.w, teller, src, e)
+		var named: Dictionary = Mind.info_fact(g.w, src, e)
+		named["via"] = teller.id
+		named["text"] = "Via %s: " % teller.name + named["text"]
+		var before: int = g.board.size()
+		var n1: int = GameBoard.add_card(g, anon)
+		var n2: int = GameBoard.add_card(g, named)
+		cases += 1
+		upgraded = upgraded and n1 == n2 and g.board.size() == before + 1 and str(g.board[n1 - 1].get("source", "")) == src.id \
+			and not g.board[n1 - 1].get("anonymous", false)
+		# The other way round: named first, then unnamed.
+		var g2 = Game.new()
+		g2.detailed_logging = false
+		g2.new_case(sd, 10)
+		var b2: int = g2.board.size()
+		var m1: int = GameBoard.add_card(g2, named)
+		var m2: int = GameBoard.add_card(g2, anon)
+		kept = kept and m1 == m2 and g2.board.size() == b2 + 1 and str(g2.board[m1 - 1].get("source", "")) == src.id
+	_check(cases >= 5 and upgraded, "on the player's board, a reading told unnamed and then named is one card, now named")
+	_check(kept, "told named and then unnamed, it stays one named card")
 
 func _to_player() -> void:
 	var r_cases := 0
