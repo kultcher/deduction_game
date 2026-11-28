@@ -150,15 +150,14 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var seen: Dictionary = true_level(w, ag, w.day, int(free.phase), str(free.loc))
 	var level: String = str(seen.level)
 	var why: String = "a Marked soul reads as the Demon" if seen.marked else ""
-	var truth: bool = true
 	if ag.gift_broken():
 		var others: Array = LEVELS.filter(func(l): return l != level)
 		level = others[w.rng.randi() % others.size()]
-		truth = false
-	elif seen.marked and level != str(true_level(w, ag, w.day, int(free.phase), str(free.loc), false).level):
-		# False only where the Marked soul changed the level (Codex on #609): a Hot the
-		# Demon at the place makes anyway, or a Warm already Warm, is accurate.
-		truth = false
+	# True when the level said is the one with no Marked soul registering (Codex on #609): a
+	# Hot the Demon at the place makes anyway is accurate, a Hot only a Marked soul made isn't,
+	# and a broken gift that lands on the unregistered level by chance tells the truth.
+	var plain: String = str(seen.level) if not seen.marked else str(true_level(w, ag, w.day, int(free.phase), str(free.loc), false).level)
+	var truth: bool = level == plain
 	return {
 		"data": {"level": level, "phase": int(free.phase), "loc": str(free.loc)},
 		"true": truth,

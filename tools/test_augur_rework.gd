@@ -90,6 +90,7 @@ func _init() -> void:
 	picked["picked_known"] = true
 	check(Solver.augur_world_outcome_prob({"demon": 4, "evil": 1 << 4, "marked": -1}, picked) > 0.0,
 		"one who may have been at the place may explain it")
+	_content_check()
 	_parity()
 	_sim()
 	print("Augur rework: %d checks, %d failures" % [checks, fails])
@@ -186,6 +187,19 @@ func _sim() -> void:
 			continue
 		false_ok = false_ok and (bool(r_mk.get("true", true)) == (str(r_mk.data.level) == "cold"))
 	check(false_ok, "a Marked soul alone: a Hot it makes is false, a Cold is true")
+	# A broken gift that lands on the level no Marked soul touched tells the truth (Codex on #609).
+	a.poisoned = true
+	var broken_ok: bool = true
+	var landed: bool = false
+	for _t3 in range(40):
+		var r_b: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		if r_b.is_empty():
+			continue
+		var lv: String = str(r_b.data.level)
+		landed = landed or lv == "cold"
+		broken_ok = broken_ok and (bool(r_b.get("true", true)) == (lv == "cold"))
+	a.poisoned = false
+	check(broken_ok and landed, "a broken gift's Cold beside a registering Marked soul is accurate; any other level isn't")
 	mk_soul.secret_mod = mk_old
 	mk_soul.history[w.time_key(2, C.AFTERNOON)] = other_loc
 	var e: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
@@ -193,3 +207,15 @@ func _sim() -> void:
 	a.work_phases = []
 	a.history[w.time_key(2, C.MORNING)] = "home:" + a.home_block
 	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"day_phase": true}, null).is_empty(), "a first free part spent at home gives no reading")
+
+
+## The GDScript content check (the live reasoner's _report_holds) takes a Hot's explanation
+## and refuses one on a Warm or a Cold (Codex on #609).
+func _content_check() -> void:
+	var view: Dictionary = {"people": [{"id": "s", "name": "s", "home": "square"}, {"id": "d", "name": "d", "home": "docks"}, {"id": "x", "name": "x", "home": "hill"}]}
+	var world: Dictionary = {"demon": 1, "evil": 1 << 1, "marked": -1}
+	var hot: Dictionary = {"kind": "report", "role": "augur", "source": "s", "data": {"level": "hot", "phase": 0, "loc": "tavern"}}
+	var warm: Dictionary = hot.duplicate(true)
+	warm.data.level = "warm"
+	check(Solver._report_content_impl(view, world, hot, {"positive": ["d"]}, false), "a Hot explained by the Demon holds")
+	check(not Solver._report_content_impl(view, world, warm, {"positive": ["d"]}, false), "a Warm takes no explanation")

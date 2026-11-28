@@ -1516,7 +1516,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			return false
 		var a_pos: Array = answer.get("positive", [])
 		if not a_pos.is_empty():
-			if not bool(d.get("yes", false)):
+			if str(d.get("level", "")) != "hot":  # only a Hot is explained by someone (the rework)
 				return false
 			var a_ans_m: int = 0
 			for pid in a_pos:
@@ -2052,8 +2052,10 @@ static func validate_answers(view: Dictionary, case_data: Dictionary) -> Array:
 		var is_parity_surv: bool = role_v == "surveyor" and cdata.has("block")
 		var surv_res: Array = view.people.filter(func(p): return p.home == cdata.get("block", "")).map(func(p): return p.id) if is_parity_surv else []
 		var maximum: int = 10
-		if role_v in ["seer", "augur"]:
+		if role_v == "seer":
 			maximum = 0 if cdata.get("yes") == false else 1
+		elif role_v == "augur":
+			maximum = 1 if str(cdata.get("level", "")) == "hot" else 0
 		elif role_v in ["rumormonger", "clerk", "archivist", "chronicler"]:
 			maximum = 1
 		elif role_v == "magistrate":
