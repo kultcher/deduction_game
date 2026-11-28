@@ -626,7 +626,9 @@ internal static class SolverKernel
                 if ((targetOrSecretCode & 1) != 0)
                 {
                     int cand = pairOrGroupMask & ~(sourceIdx >= 0 ? (1 << sourceIdx) : 0);
-                    int reg = w.Evil | (w.Marked >= 0 ? (1 << w.Marked) : 0);
+                    // The curse's convert counts as evil once it has turned (EvilIndex; Codex on #614).
+                    int reg = w.Evil | (w.Marked >= 0 ? (1 << w.Marked) : 0)
+                        | (convEvilAtObs && w.HasConverted && w.ConvertedRaw >= 0 ? (1 << w.ConvertedRaw) : 0);
                     if ((cand & reg) == 0)
                     {
                         return false;

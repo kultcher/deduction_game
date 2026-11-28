@@ -1424,6 +1424,8 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if cf_meet2 >= 0:
 				var cf_cand: int = cf_meet2 & ~((1 << c_src_i) if c_src_i >= 0 else 0)
 				var cf_reg: int = int(world.evil) | ((1 << int(world.marked)) if int(world.marked) >= 0 else 0)
+				if world.has("converted") and int(world.converted) >= 0 and TimeModel.evil_index(view, world, int(world.converted), card.get("observed_at", {})):
+					cf_reg |= 1 << int(world.converted)  # the curse's convert, once turned (Codex on #614)
 				if (cf_cand & cf_reg) == 0:
 					return false
 				for pid_m in answer.get("positive", []):
