@@ -794,7 +794,7 @@ static func _is_role_card(card: Dictionary) -> bool:
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor"])
+	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
 
 ## Doubted readings in the role check: the one place that handles a reading the listener
 ## doubts honestly (a poisoned or misled night: listener.reading_doubt, from source doubt).

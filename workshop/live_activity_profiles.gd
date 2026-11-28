@@ -6,7 +6,7 @@ extends "res://workshop/live_activity_base.gd"
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
 ## Everything routes() and factors() read from a card list: the movement-relevant
 ## cards, relayed cards (in order) and each person's claimed role. Two listeners who
@@ -18,7 +18,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -825,6 +825,16 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 				return (1.0 if out and path.back() == card.data.get("block", card.get("block", "")) else 0.0) if alignment == "good" else 1.0
 			if card.role == "lamplighter" and card.source == person and card.get("duty_only", false):
 				return (1.0 if path.size() == C.BLOCKS.size() else 0.0) if alignment == "good" else 1.0
+			if card.role == "confessor" and C.LOCATIONS.has(str(card.get("data", {}).get("loc", ""))):
+				# The Confessor rework: it walked to the meeting place's block, and the good soul it
+				# names was there (a summons walks home to that block).
+				var cf_b: String = C.loc_block(str(card.data.loc))
+				if card.source == person:
+					return (1.0 if out and path.back() == cf_b else 0.0) if alignment == "good" else 1.0
+				if bool(card.data.get("good", false)) and str(card.data.get("target", "")) == person:
+					var cf_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
+					return (1.0 - cf_err) if cf_b in path else cf_err
+				return 1.0
 			if card.role == "monitor" and card.source != person and not card.get("duty_only", false) and not card.get("data", {}).get("walked", false):
 				var mon_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
 				return mon_err if (card.data.block in path) else (1.0 - mon_err)

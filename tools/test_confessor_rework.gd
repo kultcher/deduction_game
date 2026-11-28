@@ -112,8 +112,24 @@ func _summons() -> void:
 	var v0: Dictionary = _mview(cards, 0.0)
 	check(Activity._likelihood(v0, cards, a, "good") == Activity._likelihood(_mview(cards, 0.0), cards, a, "good"), "(fixture) stable")
 	# The kernel and the mirror agree, with and without a Confessor, for several people and cards.
+	# The Confessor's reading places people: d (the Confessor, home in the square) heard a's
+	# confession at the smithy (the market) on night 2.
+	var rd: Dictionary = {"id": "cf2", "fact_id": "cf2", "kind": "report", "role": "confessor", "source": "d", "night": 2,
+		"data": {"target": "a", "good": true, "loc": "smithy"}, "observed_at": {"day": 2, "phase": "night"}}
+	var d_seen_docks: Dictionary = seen.duplicate(true)
+	d_seen_docks.merge({"id": "s2", "fact_id": "s2", "subject": "d", "subjects": ["d"], "block": "docks"}, true)
+	var a_docks: Dictionary = seen.duplicate(true)
+	a_docks.merge({"id": "s3", "fact_id": "s3", "block": "docks"}, true)
+	var vm: Dictionary = _mview([seen, rd], 0.5)
+	var at_mk: float = Activity._likelihood(vm, [seen, rd], a, "good")
+	var at_dk: float = Activity._likelihood(_mview([a_docks, rd], 0.5), [a_docks, rd], a, "good")
+	check(at_mk > at_dk * 2.0, "the soul a Confessor names fits being seen on the meeting place's block (%.4f) far better than elsewhere (%.4f)" % [at_mk, at_dk])
+	var d_p: Dictionary = vm.people[3]
+	var d_with: float = Activity._likelihood(_mview([d_seen_docks, rd], 0.5), [d_seen_docks, rd], d_p, "good")
+	var d_without: float = Activity._likelihood(_mview([d_seen_docks], 0.5), [d_seen_docks], d_p, "good")
+	check(d_with < d_without * 0.5, "a good Confessor seen on another block that night is contradicted by its own reading (%.4f against %.4f)" % [d_with, d_without])
 	var worst: float = 0.0
-	var sets: Array = [cards, [seen], [home], []]
+	var sets: Array = [cards, [seen], [home], [], [seen, rd], [a_docks, rd], [d_seen_docks, rd], [home, rd]]
 	for share in [0.0, 0.5, 1.0]:
 		for cs in sets:
 			var v: Dictionary = _mview(cs, share)

@@ -146,6 +146,8 @@ internal static class LiveActivityKernel
     /// The Sexton: it walks every block on the night it tolls (Michael, Nov 21), told by its
     /// own toll report, whose night is in slot 17.
     public const int MoveRoleSexton = 8;
+    /// <summary>The Confessor rework: [11] the meeting place's block, [16] the named good.</summary>
+    public const int MoveRoleConfessor = 9;
 
     // Profile kind codes:
     private const int ProfOrdinary = 0;
@@ -391,7 +393,7 @@ internal static class LiveActivityKernel
         || kind == KindTrace
         || kind == KindCoverage
         || kind == KindAlibi
-        || (kind == KindReport && ((moveRoleCode >= MoveRoleNightwatch && moveRoleCode <= MoveRoleMedium) || moveRoleCode == MoveRoleMonitor));
+        || (kind == KindReport && ((moveRoleCode >= MoveRoleNightwatch && moveRoleCode <= MoveRoleMedium) || moveRoleCode == MoveRoleMonitor || moveRoleCode == MoveRoleConfessor));
 
     /// <summary>
     /// 1:1 port of LiveActivity.role_of(cards, person, knowledge).
@@ -1268,6 +1270,25 @@ internal static class LiveActivityKernel
             {
                 int roleCode = cardInts[off + 7];
                 int src = cardInts[off + 2];
+                if (roleCode == MoveRoleConfessor)
+                {
+                    // It walked to the meeting place's block, and the good soul it names was there.
+                    int cfBlk = cardInts[off + 11];
+                    if (cfBlk < 0)
+                    {
+                        return 1.0;
+                    }
+                    if (src == personIdx)
+                    {
+                        return currentAlign == AlignGood ? ((isOut && path.LastBlock == cfBlk) ? 1.0 : 0.0) : 1.0;
+                    }
+                    if (cardInts[off + 16] == personIdx)
+                    {
+                        double cfErr = Math.Clamp(cardDoubles[cardIdx * 2 + 1], 0.02, 0.45);
+                        return path.HasBlock(cfBlk) ? 1.0 - cfErr : cfErr;
+                    }
+                    return 1.0;
+                }
                 if (roleCode == MoveRoleWarden && src == personIdx)
                 {
                     int blk = cardInts[off + 10];

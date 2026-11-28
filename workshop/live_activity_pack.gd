@@ -41,6 +41,8 @@ static func _move_role_code(role: String) -> int:
 			return 7
 		"sexton":
 			return 8
+		"confessor":
+			return 9
 		_:
 			return 6
 
@@ -249,6 +251,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
+			var cf_loc: String = str(data.get("loc", ""))
+			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
+			card_ints[off + 16] = ids.find(str(data.get("target", ""))) if bool(data.get("good", false)) else -1
 		elif kind_code == 7 and move_rc == 7: # monitor: home block; walked flag in [17]
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
 			card_ints[off + 17] = 1 if bool(data.get("walked", false)) else 0
