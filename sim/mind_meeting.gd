@@ -558,7 +558,9 @@ static func _info_intent(w, n, e: Dictionary) -> Dictionary:
 		if str(e.get("role", "")) == "augur":
 			# Each voice says it its own way, keeping "the morning or afternoon of {day}" (Michael,
 			# Nov 19). The card keeps the canonical text.
-			said = Dialogue.voice_line(n.id, "augur_yes" if bool(e.get("data", {}).get("yes", false)) else "augur_no", said, {"day": C.spoken_day(int(e["day"]))})
+			# The rework (TODO(Herald): augur_reading_hot / _warm / _cold per voice, with {phase},
+			# {building} and {day}; until then every voice gives the card's text).
+			said = Dialogue.voice_line(n.id, "augur_reading_" + str(e.get("data", {}).get("level", "cold")), said, C.role_def("augur").reading_slots(e.get("data", {}), int(e["day"])))
 		return {"kind": "report", "statement": said, "event_id": info_eid(n.id, e)}
 	if e.has("phase"):
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]

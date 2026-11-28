@@ -1029,7 +1029,8 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"chronicler":
 			return _group_valid(data.get("trio"), ids) and data.trio.size() == 3 and receipt.source not in data.trio
 		"augur":
-			return data.get("yes") is bool and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
+			return str(data.get("level", "")) in ["hot", "warm", "cold"] and int(data.get("phase", -1)) in [0, 1] and str(data.get("loc", "")) in C.LOCATIONS \
+				and receipt.observed_at.phase == "evening" and receipt.observed_at.day >= 1
 		"magistrate":
 			return data.get("nominator") in ids and data.get("nominee") in ids and data.nominator != data.nominee and data.nominator != receipt.source and data.get("same") is bool and receipt.observed_at.phase == "night" and receipt.observed_at.day >= 1
 		"executor":

@@ -645,6 +645,10 @@ public partial class SolverBridge : RefCounted
     public static int CaseEvalRegisterPresenceWeights(double[] weights) =>
         SolverContext.RegisterPresenceWeights(weights);
 
+    /// <summary>The Augur's reading chance in one world, for the GD/C# parity suite (test_augur_rework).</summary>
+    public static double CaseEvalAugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level) =>
+        CaseEvalKernel.AugurWorldProb(blob, srcIdx, demon, evil, marked, level);
+
     public static double CaseEvalPresenceScore(long packedWorld, int handle, double err) =>
         CaseEvalKernel.PresenceScore(packedWorld, SolverContext.GetPresenceWeights(handle), err);
 

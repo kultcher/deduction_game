@@ -96,6 +96,10 @@ func _augur() -> void:
 	check(nm.call(4) not in hint, "not someone on another block")
 	check(nm.call(5) not in hint, "not a phase you didn't see where the Augur was")
 	check(nm.call(6) not in hint, "not another day")
+	# A reading that names the afternoon (the Augur rework) reads only the afternoon's sightings.
+	var pm_card: Dictionary = card.duplicate(true)
+	pm_card["data"] = {"level": "hot", "phase": 1, "loc": "wharf"}
+	check(nm.call(3) not in Live.augur_sightings(view, pm_card), "a reading of the afternoon leaves out the morning's sightings")
 	var lone = Game.new()
 	lone.detailed_logging = false
 	lone.new_case(692, 7)

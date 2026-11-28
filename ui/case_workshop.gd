@@ -141,14 +141,17 @@ func _question(card: Dictionary) -> void:
 			"seer": "What explains this Demon reading? A negative reading does not clear minions.",
 			"chronicler": "If this reading is accurate, who in the trio was the Minion at case start?",
 			"magistrate": "Both nominess shared an alignment registration." if card.data.get("same", false) else "Which of the two registered as evil (or Marked)?",
-			"augur": "Link daytime sightings or work receipts from this day to weigh public crossings. Optional: pick who crossed paths with the Augur." if card.data.get("yes", false) else "Link daytime sightings or work receipts from this day to clear anyone who shared a public block with the Augur.",
+			# TODO(Herald): wording for the rework.
+			"augur": "Link sightings or work receipts from that part of the day to weigh who was at or near the Augur's place.",
 		}[role]
 		if role == "rumormonger":
 			prompt = "Which person has the named secret (%s) in your explanation?" % card.data.get("secret", "marked")
 		_label(box, prompt, 16)
 		var count: int = 0
-		if role in ["seer", "augur"]:
+		if role == "seer":
 			count = 1 if card.data.get("yes", false) else 0
+		elif role == "augur":
+			count = 1 if str(card.data.get("level", "")) == "hot" else 0  # same rule as canvas_model
 		elif role in ["rumormonger", "clerk", "archivist", "chronicler"]:
 			count = 1
 		elif role == "magistrate":
