@@ -9,6 +9,34 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built / closed, Nov 28, 2026 (Argon — Workshop & backlog cleanup)
+
+- **Drive "points elsewhere" from `heard` (`ProfileJudge`) instead of full-weight `CaseEval`**
+  (Michael, Nov 23, case `#21798`).
+  - **Built** (Argon, Nov 28): `ProfileJudge.judge_for_profile` now exposes `prior` alongside
+    `posterior_before` / `posterior_after`, and `WorkshopCanvas.test_juror` computes
+    `points_elsewhere` directly from `heard` via `_heard_points_elsewhere` (rival odds-ratio
+    shift `>= Tuning.Workshop.LR_WEAK` (1.25) and `> target_lr * 1.5`), removing the last
+    full-weight `CaseEval` dependency from the Test juror's flags while preserving the Case
+    `#21798` regression guard (`tools/test_points_elsewhere.gd`).
+
+- **Show answers carried into the next case when filing** (Michael, Nov 22; playtest 23973).
+  - **Already built** (`ui/live_case_workshop.gd`): `board.carried_answers` and `carried_note`
+    record answers carried over from earlier filed cases, append the note to the filing status
+    bar, and repeat it at the top of the presentation result window. Closed Nov 28.
+
+- **Duty claim vs reading:** the hearth in the Medium's *reading* ("at Dorian's hearth") as a
+  destination, so a reading and a sighting can conflict, not only the alibi and a sighting.
+  - **Already built** (`workshop/live_activity_profiles.gd:66-68`): a Medium's relayed reading
+    (`card.has("relay_source")`) constrains the Medium's night path to end at the speaker's
+    hearth (`out and path.back() == hearth`). Closed Nov 28.
+
+- **Presenting a card to one NPC** (triage 5.8): pointed to "Secret awareness and bluffing" in
+  section 2.
+  - **Closed / superseded** (Nov 28): "Secret awareness and bluffing" closed Nov 27 when Burdens
+    landed and Lovers/Sleepwalker 1.0 retired; individual card presentation is wired in private
+    dialogue.
+
 ## Built, Nov 28, 2026 (closed by Claude-Vicar, backlog sweep)
 
 - **A friend's doubtful defence** (Michael, Nov 22). When a friend of the nominee is close to

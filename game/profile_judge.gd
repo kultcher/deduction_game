@@ -149,7 +149,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 	var a: float = float(after.posterior.get(target, after.prior.get(target, -1.0)))
 	return {"ready": true, "issues": [], "target": target, "before": b, "after": a,
 		"shift": a - b if a >= 0.0 and b >= 0.0 else 0.0,
-		"posterior_before": before.posterior, "posterior_after": after.posterior, "case": entry,
+		"posterior_before": before.posterior, "posterior_after": after.posterior, "prior": after.prior, "case": entry,
 		"floors": after.cases.get("floors", []).duplicate(true),
 		"requested_before": before.get("requested", {}), "requested_after": after.get("requested", {}),
 		"plan_before": before.plan, "plan_after": after.plan, "doubt_before": before.get("doubt", {}), "doubt_after": after.get("doubt", {}),
