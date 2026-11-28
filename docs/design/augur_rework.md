@@ -1,6 +1,8 @@
 # The Augur rework (design note)
 
-**Status: decided by Michael (Nov 21–22, 2026; released to build Nov 28). Nothing is built.**
+**Status: decided by Michael (Nov 21–22, 2026; released to build Nov 28). The reading and the
+judge are built (Lantern, Nov 28, `claude/augur-rework`); Beadle's movement and the Demon's
+reaction, and Herald's wording, follow.**
 Written by Claude-Vicar.
 
 ## Why
@@ -70,3 +72,21 @@ The first free part of the day gave no reading 38 times, when the Augur stayed h
   the day.
 - **Beadle:** the Augur's movement, and the Demon's targeting and avoidance.
 - **Herald:** the text.
+
+## As built (Lantern, Nov 28)
+
+- **The reading** (`sim/roles/augur.gd`): `{level: hot | warm | cold, phase: 0 morning | 1 afternoon, loc}`, at the evening.
+  - **Where:** the place the Augur spent its first free part of the day (`first_free`). There's no reading if it worked both, or spent the first free one at home or anywhere but a town place.
+  - **The level:** set by `true_level`.
+  - **Marked:** registers as the Demon by `MARKED_DEMON_CHANCE`.
+  - **Bluffs:** an evil claimant's made-up level follows the same rules (`plausible_level`, for Beadle's bluffing). It softens a Hot to a Warm when the Demon was there in a crowd under `AUGUR_DEMON_CROWD`, and may frame the scapegoat.
+- **The judge** (`Solver.augur_*`, `CaseEvalKernel.AugurWorldProb`):
+  - **Presence:** each person's chance of being at the place, or elsewhere on its block, in that part of the day comes from `DayPresence`: schedules, haunts and the sightings held.
+  - **Per world:** a Hot needs the Demon of that day, or a Marked soul registering as it, at the place. A Warm needs it elsewhere on the block, or a Minion at the place.
+  - **The Scion:** a Scion that rose after the reading was a Minion that day, read as the Seer's reading is, at the Scion's odds.
+  - **No new constant:** the old judge's fixed unknown-position chances are gone.
+- **Text:** through `reading_text` and `reading_slots`, with voice keys `augur_reading_hot`, `_warm` and `_cold`. Placeholders are marked TODO(Herald).
+- **Measured:** the Augur isn't on the default 10-NPC script, so golden never deals it.
+  - **The sample:** 4 passive 10-NPC games, seeds 1–4, with the Augur forced into the script.
+  - **The readings:** 10 of them: 5 Cold, 3 Warm (one a Marked false Warm, one poisoned), 2 Hot. One more was an evil claimant's softened Warm.
+  - **Errors:** none.

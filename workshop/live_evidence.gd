@@ -13,7 +13,7 @@ const REPORT_FIELDS = {
 	"sexton": ["night"],
 	"warden": ["target"],
 	"chronicler": ["trio"],
-	"augur": ["yes"],
+	"augur": ["level", "phase", "loc"],
 	"magistrate": ["nominator", "nominee", "same"],
 	"executor": ["target", "assigned", "role"],
 	"registrar": ["roles", "target", "yes"],

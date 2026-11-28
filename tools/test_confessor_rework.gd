@@ -51,6 +51,14 @@ func _init() -> void:
 	check(holds.call(1 << 2, 3), "a Marked regular registering evil may have")
 	check(holds.call((1 << 1) | (1 << 2), -1, ["b"]) and not holds.call((1 << 1) | (1 << 2), -1, ["c"]),
 		"a named giver must be one who could meet there")
+	# A soul the Revenant's curse turned counts once turned (Codex on #614): e, unknown haunts,
+	# converted, is the only evil soul who could have met at the smithy on the second night.
+	var cv: Dictionary = view.duplicate(true)
+	cv["chronology"] = {"curse": {"from": 0, "until": 100}, "epochs": {}}
+	var conv_world: Dictionary = {"evil": 1 << 2, "marked": -1, "demon": -1, "converted": 4}
+	check(Solver._report_content(cv, conv_world, card, {"positive": []}), "a turned soul who could have met there gave it, while the curse holds")
+	cv.chronology.curse = {"from": 50, "until": 100}
+	check(not Solver._report_content(cv, conv_world, card, {"positive": []}), "but not before the curse took them")
 	var no_loc: Dictionary = card.duplicate(true)
 	no_loc.data.erase("loc")
 	check(Solver.confessor_meet_mask(view, no_loc) == -1 and Solver._report_content(view, {"evil": 1 << 2, "marked": -1, "demon": -1}, no_loc, {"positive": []}),

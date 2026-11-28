@@ -1042,7 +1042,10 @@ static func augur_sightings(view: Dictionary, card: Dictionary) -> String:
 	var names: Array = []
 	var unknowns: int = 0
 	var placed: bool = false
-	for phase in ["morning", "afternoon"]:
+	# The reading names one part of the day (the Augur rework): only that one, where it says.
+	var a_phase: int = int(card.get("data", {}).get("phase", -1)) if card.get("data") is Dictionary else -1
+	var phases: Array = [["morning", "afternoon"][a_phase]] if a_phase in [0, 1] else ["morning", "afternoon"]
+	for phase in phases:
 		var at: Array = mine.filter(func(c): return str(c.observed_at.get("phase", "")) == phase)
 		var blocks: Array = at.filter(func(c): return augur in c.get("subjects", [])).map(func(c): return str(c.get("block", "")))
 		if blocks.is_empty() or blocks[0] == "":
