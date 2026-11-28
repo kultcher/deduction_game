@@ -505,6 +505,10 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 				elif role_str == "augur":
 					content_mode = 9
 					target_or_secret = maxi(0, AUGUR_LEVELS.find(str(data.get("level", ""))))
+					# Who a Scion's rise could make the Demon of the reading's day: the souls
+					# hanged after it (augur_world_outcome_prob's branch). An evil one of them may
+					# explain a Hot too (Codex on #609).
+					pair_or_group_mask = augur_later_hanged_mask(view, int(obs_at.get("day", -1)))
 				elif role_str == "monitor":
 					var m_blk: String = str(data.get("block", ""))
 					if not _cached_block_masks.has(m_blk) or (not testimony_only and src_idx >= 0 and (int(_cached_block_masks[m_blk]) & (1 << src_idx)) == 0):
@@ -1260,6 +1264,16 @@ static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionar
 static func augur_later_hangings(view: Dictionary, ids: Array, day_num: int) -> Array:
 	return Roles._seer_later_hangings(view, ids, day_num - 1)
 
+## The people hanged after the reading's day whom a Scion's rise could have made its Demon,
+## as a mask: a Hot's explanation may name one where they're evil in the world.
+static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
+	_ensure_people(view)
+	var m: int = 0
+	for lh in augur_later_hangings(view, _cached_ids, day_num):
+		if int(lh[0]) >= 0:
+			m |= 1 << int(lh[0])
+	return m
+
 ## [cold, warm, hot] for one Demon of the reading's day, the evil team then and the Marked.
 static func augur_level_probs(pres: PackedFloat64Array, src_idx: int, demon_then: int, evil_mask: int, marked: int) -> Array:
 	var no_hot: float = 1.0
@@ -1525,6 +1539,8 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 					return false
 				a_ans_m |= (1 << ap_i2)
 			var reg_d_m: int = (((1 << a_demon) if a_demon >= 0 else 0) if world.has("demon") else int(world.evil)) | ((1 << int(world.marked)) if int(world.marked) >= 0 else 0)
+			# A hanged evil soul a Scion's rise could have made the Demon that day (as the kernel).
+			reg_d_m |= augur_later_hanged_mask(view, int(card.get("observed_at", {}).get("day", -1))) & int(world.get("evil", 0))
 			if (a_ans_m & reg_d_m) != a_ans_m:
 				return false
 		return true

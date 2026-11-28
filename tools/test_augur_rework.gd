@@ -219,3 +219,17 @@ func _content_check() -> void:
 	warm.data.level = "warm"
 	check(Solver._report_content_impl(view, world, hot, {"positive": ["d"]}, false), "a Hot explained by the Demon holds")
 	check(not Solver._report_content_impl(view, world, warm, {"positive": ["d"]}, false), "a Warm takes no explanation")
+	# A Scion rose after the reading: d, the Demon of that day, was hanged on day 3 and x is the
+	# Demon now. Naming d explains the Hot where d was evil; naming a good hanged soul doesn't.
+	var six: Array = view.people.duplicate(true)
+	for extra in ["e1", "e2", "e3"]:
+		six.append({"id": extra, "name": extra, "home": "square"})
+	var sv: Dictionary = {"people": six, "script_minions": ["scion"],
+		"timeline": {"executions": {"3": ["d"]}, "death_ticks": {}}}
+	var hot2: Dictionary = hot.duplicate(true)
+	hot2["observed_at"] = {"day": 2, "phase": "afternoon"}
+	var risen: Dictionary = {"demon": 2, "evil": (1 << 1) | (1 << 2), "marked": -1}
+	var mask_ok: bool = Solver.augur_later_hanged_mask(sv, 2) == (1 << 1)
+	check(mask_ok and Solver._report_content_impl(sv, risen, hot2, {"positive": ["d"]}, false)
+		and not Solver._report_content_impl(sv, {"demon": 2, "evil": 1 << 2, "marked": -1}, hot2, {"positive": ["d"]}, false),
+		"after a Scion's rise, the hanged Demon of the reading's day may explain its Hot (mask %d)" % Solver.augur_later_hanged_mask(sv, 2))

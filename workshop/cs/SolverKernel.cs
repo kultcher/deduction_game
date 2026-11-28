@@ -663,8 +663,11 @@ internal static class SolverKernel
                     {
                         return false;
                     }
+                    // pairOrGroupMask: the souls hanged after the reading whom a Scion's rise
+                    // could have made the Demon of its day; an evil one may explain a Hot too.
                     int regDemonMask = (w.HasDemon ? (demonIdx >= 0 ? (1 << demonIdx) : 0) : w.Evil)
-                        | (w.Marked >= 0 ? (1 << w.Marked) : 0);
+                        | (w.Marked >= 0 ? (1 << w.Marked) : 0)
+                        | (pairOrGroupMask & w.Evil);
                     if ((ansPosMask & regDemonMask) != ansPosMask)
                     {
                         return false;
