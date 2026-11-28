@@ -42,6 +42,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Performance](#performance)
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
+  2. The Augur rework: Hot, Warm and Cold `[decided]`
+  3. The Confessor rework: a summons at night `[decided]`
+  4. The Martyr rework: a public declaration `[decided]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Smarter evil `[deferred]`
   2. Vigil request and reward rework `[deferred]`
@@ -277,6 +280,49 @@ The one performance item, "Late-game meeting and presenting cost", is in
     resistance.
   - **Explain an execution's purpose:** propose an information-seeking execution (for a
     Gravedigger read) without asserting the target is the Demon.
+
+- **The Augur rework: Hot, Warm and Cold** (Michael, Nov 21–22; released to build Nov 28).
+  Design in [docs/design/augur_rework.md](docs/design/augur_rework.md). Each night the Augur
+  learns how close it came to evil in its first free part of the day:
+  - **Hot:** the Demon was in the same building. The Demon learns of it that night.
+  - **Warm:** the Demon was on its block, or a Minion was in the same building.
+  - **Cold:** neither.
+
+  Marked can give a false Hot or Warm; a Scion that hasn't triggered gives no Hot. Whether
+  Hot is too strong is checked in play. Owners: Lantern (the judge), Beadle (movement, and the
+  Demon's targeting), Herald (the text). Moves golden. [decided]
+
+- **The Confessor rework: a summons at night** (Michael, Nov 22 and 28; released to build
+  Nov 28). Design in [docs/design/confessor_rework.md](docs/design/confessor_rework.md). Each
+  night the Confessor summons one person to a place: the summoned person's workplace about half
+  the time, otherwise one of their haunts.
+  - **The result:** a good person is learnt as good. Otherwise the Confessor forgets who came,
+    but knows where. Marked triggers the forgetting half the time.
+  - **The summoned person** knows it was called, and where, but not by whom.
+  - **The choice is made in the moment:** it can't be announced in advance or asked for by
+    the player.
+  - **Not the same person two nights running.**
+  - **An evil person summoned still acts:** the summons first, then its own action. It can
+    be seen on its home block, the summons's block, or its own target's.
+
+  Owners: Beadle (the choice, the accounts, evil's excuses), Lantern (being summoned as a
+  reason to be out), Herald (the text and lines). Moves golden. [decided]
+
+- **The Martyr rework: a public declaration** (Michael, Nov 22 and 28; released to build
+  Nov 28). Design in [docs/design/martyr_rework.md](docs/design/martyr_rework.md).
+  - **The declaration:** once per case, at the meeting's end, once a hanging is decided, the
+    Martyr may declare. If the condemned is good, the Martyr hangs instead, proving both good.
+  - **When it can't:** for a nomination it voted yes on.
+  - **When it fails:** when the Martyr is poisoned or Delusional.
+  - **Bluffing:** evil may bluff a declaration.
+  - **When an NPC declares:** Beadle proposes the thresholds. They weigh its trust in the
+    condemned, the value of the condemned's gift (a first-night-only gift, such as the
+    Clerk's, rarely), and the state of the game (less picky as the town shrinks).
+  - **It retires** today's Martyr-bluff behaviour (#412).
+
+  Owners: Beadle (declaring and bluffing), Lantern ("nothing happened" in the judge), Herald
+  (the declaration and its lines), Herald and Limner (the execution cutscene, for a save and
+  for a failed or bluffed declaration). Moves golden. [decided]
 
 ## 4. Major structural work (a week or more; design first)
 
