@@ -16,8 +16,19 @@ saw" reads as clunky. It can also be too strong once the blocks' populations dwi
 - **If the summoned person is good,** the Confessor learns this.
 - **Otherwise, it forgets whose confession it heard.** It still knows where it heard it.
 - **Marked** triggers the forgetting at the usual 50% (Michael).
-- **The summoned person doesn't learn who the Confessor is.** It knows it was called to
-  confession, so it can explain its walk ("I was called to confession"). Evil can say the same.
+- **The summoned person doesn't remember it** (Michael, Nov 28, replacing "it knows it was
+  called"). It's taken as if in a trance, so it doesn't know it went out, where, or who called
+  it, and it honestly says it was home. It's handled like a Sleepwalker's night: out, but
+  believing it stayed home.
+  - **Why:** if the summoned person knew, anyone a Confessor named could confirm or deny it. A
+    bluffer could only clear its allies or give "I forgot" readings, and those can be checked
+    too. Evil would almost never bluff the role, and a Confessor's claim would be close to
+    proof. Without the memory, it can be bluffed like other information gifts.
+  - **The Confessor's reveal explains sightings:** "I summoned Agnes" accounts for a walk that
+    Agnes can't. That's a reason for a hidden Confessor to come forward, and a cost to waiting.
+  - **A new excuse:** anyone seen out can say "perhaps the Confessor called me", but only
+    when a Confessor is on the script. The real Confessor can confirm or deny it, which presses
+    it to reveal.
 - **Where they meet:** the summoned person's workplace about half the time, otherwise one of
   their two haunts at random. Michael suggested a slight preference for the workplace; the
   "about half" is Vicar's small call, to tune.
@@ -35,38 +46,36 @@ saw" reads as clunky. It can also be too strong once the blocks' populations dwi
 - **Not the same person two nights running** (Michael, Nov 28). It may summon them again later.
 - **An evil person summoned still acts that night** (Michael, Nov 28). The summons comes first,
   then its own night action. It can be seen on any of three blocks: its home block, the
-  summons's block, and the block its own action takes it to. Like anyone summoned, it knows it
-  was called to confession, and where, but not who the Confessor is.
+  summons's block, and the block its own action takes it to. Like anyone summoned, it doesn't
+  remember the summons; it remembers only its own action.
 - **Night movement:** two walkers a night. That's a fair price for a strong gift, now that the
   vigil sees only people leaving home.
 
 ## How it plays
 
-- **"I can't remember who came"** implicates someone only if they were seen out. Night-walking
-  evil rarely needs the "called to confession" excuse at all, so it mostly catches non-walking
-  evil that happened to be spotted, and then it's their word against the Confessor's.
-- **The routing bind** (Michael's example): an evil Poisoner claiming Night Watch is out to
-  poison and is also called to the bakery.
-  - **Seen leaving home:** fine, as expected for a Night Watch.
-  - **Seen at the meeting place:** it can deny being the one called ("I was there on my
-    watch").
-  - **Seen elsewhere too:** that denial can be contradicted.
-
-  Evil doesn't know who saw it, so it picks its excuse without seeing every witness. It's rare,
-  and it's catchable, which suits the design.
+- **"I can't remember who came"** implicates someone only if they were seen at that place. It's
+  then their word against the Confessor's, and the summoned person truly doesn't know.
+- **A summoned evil person** still does its own action and can be seen on any of three blocks.
+  It doesn't know it was summoned, so it can't use the summons knowingly as cover. It can only
+  guess "perhaps I was called", as anyone can.
+- **Superseded (Nov 28):** the earlier "routing bind", where a summoned Poisoner picked its
+  excuse knowing it had been called, no longer applies, since nobody remembers being called.
 
 ## For the builders
 
 - **Beadle:**
   - the Confessor's choice of whom to summon;
-  - the summoned person's account of its walk;
-  - evil choosing its excuse from the sightings it knows are public, and staying exposed to the
-    ones it can't know about.
+  - the summoned person's night as a Sleepwalker's: out, but believing it stayed home;
+  - "perhaps the Confessor called me" as an excuse for a sighting, when a Confessor is on the
+    script, and the Confessor confirming or denying it;
+  - a bluffing Confessor's made-up readings, as for other information gifts.
 - **Lantern:**
   - a good person summoned out at night is a new reason for good people to be out, so it needs a
     likelihood in the movement model;
-  - a sighting at the meeting place fits "called" or "on their own errand".
-- **Herald:** the reading's text, and the summoned person's lines.
+  - a sighting at the meeting place fits "summoned" or "on their own errand", and a good person
+    who says it was home may have been summoned.
+- **Herald:** the reading's text, and the lines for "perhaps I was called" and for the
+  Confessor accounting for someone's walk.
 
 ## Settled (Michael, Nov 28)
 
