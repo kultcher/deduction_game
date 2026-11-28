@@ -87,6 +87,9 @@ static func hides_source(w, teller, h: Dictionary) -> bool:
 ## challenge against an unknown reader).
 static func anon_reading_fact(w, teller, src, e: Dictionary) -> Dictionary:
 	var f: Dictionary = Mind.info_fact(w, src, e)
+	# The player's card carries no reader either: the board draws a card's portrait from its
+	# source (Codex on #613). The Workshop already reads an unnamed card's source as "".
+	f["source"] = ""
 	f["anonymous"] = true
 	f["via"] = teller.id
 	f["text"] = "Via %s: a %s's reading, its reader unnamed (%s %d): %s." % [teller.name, C.role_name(str(e.get("role", ""))),

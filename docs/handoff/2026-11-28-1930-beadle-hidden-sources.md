@@ -79,6 +79,9 @@
     - a reading held by name, passed on again in private, stays one named receipt;
     - asking about the dead goes through the route the game uses (`answer_about_dead`), which
       now tells their claim and readings, named.
+  - **Codex's third review:** an unnamed reading on the player's board has a blank source, the
+    teller kept in `via`. The board draws a card's portrait from its source, so the reader would
+    otherwise show.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting

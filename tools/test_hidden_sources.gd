@@ -192,9 +192,9 @@ func _to_player() -> void:
 			continue
 		r_cases += 1
 		var said: String = " ".join(PackedStringArray(got["lines"].map(func(x): return str(x.get("statement", x.get("text", ""))) if x is Dictionary else str(x))))
-		r_ok = r_ok and f[0].get("anonymous", false) and str(f[0].get("via", "")) == teller.id and not said.contains(src.name) and not str(f[0].get("text", "")).contains(src.name)
+		r_ok = r_ok and f[0].get("anonymous", false) and str(f[0].get("source", "x")) == "" and str(f[0].get("via", "")) == teller.id and not said.contains(src.name) and not str(f[0].get("text", "")).contains(src.name)
 	print("gossip reading cases: %d" % r_cases)
-	_check(r_cases >= 5 and r_ok, "gossip passes a reading on to the player with its reader unnamed: no name in the line or on the card, the teller kept")
+	_check(r_cases >= 5 and r_ok, "gossip passes a reading on to the player with its reader unnamed: no name in the line, none on the card (its source blank), the teller kept")
 
 ## A listener who heard a reading from its reader, for asking the player's questions.
 func _asked(sd: int, openness: Dictionary):
@@ -232,7 +232,8 @@ func _tiers() -> void:
 			var r: Dictionary = Social.answer_about_role(w, n, src.role)
 			by_tier[tier].append([_said(r), r.get("facts", []), src])
 	var ok0: bool = by_tier[0].size() >= 5 and by_tier[0].all(func(x): return x[0].contains("heard of them") and not x[0].contains(x[2].name) and x[1].is_empty())
-	var ok1: bool = by_tier[1].size() >= 5 and by_tier[1].all(func(x): return not x[0].contains(x[2].name) and x[1].any(func(f): return f.get("anonymous", false) and str(f.get("kind", "")) == "info"))
+	var ok1: bool = by_tier[1].size() >= 5 and by_tier[1].all(func(x): return not x[0].contains(x[2].name) and x[1].any(func(f): return f.get("anonymous", false) and str(f.get("kind", "")) == "info") \
+		and not x[1].any(func(f): return str(f.get("source", "")) == x[2].id or str(f.get("text", "")).contains(x[2].name)))
 	var ok2: bool = by_tier[2].size() >= 5 and by_tier[2].all(func(x): return x[0].contains(x[2].name) and not x[1].any(func(f): return str(f.get("kind", "")) == "info"))
 	var ok3: bool = by_tier[3].size() >= 5 and by_tier[3].all(func(x): return x[0].contains(x[2].name) and x[1].any(func(f): return str(f.get("kind", "")) == "info" and not f.get("anonymous", false)))
 	# Asked first at tier 0, then again once more open: the first answer used nothing up (Codex on #613).
@@ -254,7 +255,7 @@ func _tiers() -> void:
 		later_ok = later_ok and _said(r2).contains(src.name) and r2.get("facts", []).any(func(f): return str(f.get("kind", "")) == "info")
 	_check(later >= 5 and later_ok, "asked at tier 0, then more openly: the fuller answer still comes")
 	_check(ok0, "tier 0, having heard something: \"I've heard of them\", no name, no card")
-	_check(ok1, "tier 1: the reading, its reader unnamed")
+	_check(ok1, "tier 1: the reading, its reader unnamed, on no card either")
 	_check(ok2, "tier 2: who holds the gift, without the reading")
 	_check(ok3, "tier 3: who, and what it showed")
 	# "Are you the <gift>?": the lead-in, then the tier line; never for the holder.
