@@ -57,7 +57,7 @@
 
 ## Measured
 
-- **New:** `tools/test_hidden_sources.gd`, 19 checks, on the slow CI list:
+- **New:** `tools/test_hidden_sources.gd`, 20 checks, on the slow CI list:
   - a relayed reading reaches the listener unnamed, weighed by the teller alone;
   - it folds into the named reading when heard from the reader later;
   - a dead reader stays named;
@@ -75,6 +75,10 @@
   - **CI on #613 (`test_mechanics_sharing`):** a sighting the listener already heard from its
     witness, passed on again, is recognised as that same account. One heard unnamed and then from
     the witness folds into one named account, as readings do. Two checks.
+  - **Codex's second review:**
+    - a reading held by name, passed on again in private, stays one named receipt;
+    - asking about the dead goes through the route the game uses (`answer_about_dead`), which
+      now tells their claim and readings, named.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting

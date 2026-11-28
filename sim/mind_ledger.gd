@@ -368,10 +368,9 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	var named: bool = not anonymous or listener.ledger.has(eid)
 	var a_eid: String = anon_reading_eid(entry)
 	var folded: Dictionary = {}
-	if anonymous:
+	if anonymous and not named:
 		receipt = WorkshopLedger.reading(source.id, entry, via, true, hearing)
-		if not named:
-			eid = a_eid
+		eid = a_eid
 	elif listener.ledger.has(a_eid):
 		# Heard unnamed first, now by name (Michael, Nov 28: the reader tells them, or a late
 		# relay names the dead reader): one reading, upgraded to the named one, never two.

@@ -315,7 +315,11 @@ static func keep_request(w, n, tier: int) -> Dictionary:
 ## haunt roll still follows, framed in the past tense (game_conversation._maybe_tell_haunts).
 static func answer_about_dead(w, n, t) -> Dictionary:
 	on_question(w, n)
-	return {"lines": [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})], "facts": []}
+	var lines: Array = [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
+	var facts: Array = []
+	# What the dead told them, or was heard of theirs, is no longer theirs to keep (Michael, Nov 28).
+	_second_hand_gift_note(w, n, t, lines, facts)
+	return {"lines": lines, "facts": facts}
 
 
 static func answer_opinion(w, n, t) -> Dictionary:

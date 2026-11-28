@@ -73,6 +73,8 @@ func _npc_to_npc() -> void:
 	var dead_named := true
 	var folded := true
 	var one_receipt := true
+	var named_after := 0
+	var named_kept := true
 	var two_tellers := 0
 	for sd in range(9000, 9030):
 		var w = _world(sd)
@@ -106,6 +108,16 @@ func _npc_to_npc() -> void:
 		l.npc_trust[src.id] = 0.5
 		Social._deliver(w, src, l, _reading_item(src, e, false))
 		folded = folded and l.ledger.has(named_eid) and not l.ledger.has(a_eid)
+		# Held by name, then passed on privately again: one named receipt, no unnamed copy (Codex on #613).
+		var more: Array = w.living_good().filter(func(m): return m not in [src, teller, l] and not m.ledger.has(named_eid))
+		if not more.is_empty():
+			var t3 = more[-1]
+			Social._deliver(w, src, t3, _reading_item(src, e, false))
+			l.npc_trust[t3.id] = 0.5
+			Social._deliver(w, t3, l, _reading_item(src, e, true))
+			named_after += 1
+			var nrec: Dictionary = l.ledger.get(named_eid, {}).get("meta", {}).get("workshop_receipts", {})
+			named_kept = named_kept and not l.ledger.has(a_eid) and nrec.size() == 1 and not nrec.values()[0].get("anonymous", false)
 		# A dead reader's reading, passed on, stays named.
 		var w2 = _world(sd)
 		var t2: Array = _trio(w2)
@@ -121,6 +133,7 @@ func _npc_to_npc() -> void:
 	_check(weight_ok, "weighed by trust in the teller alone, RELAY_PRIVATE_SCALE x trust (about half a first-hand reading)")
 	_check(two_tellers >= 5 and one_receipt, "the same reading passed on by two tellers stays one unnamed account: one receipt, both routes kept")
 	_check(folded, "heard later from the reader by name, the unnamed hearing folds into one named reading")
+	_check(named_after >= 5 and named_kept, "a reading held by name, passed on again in private, stays one named receipt")
 	_check(dead_named, "a dead reader's reading, passed on, stays named")
 
 ## A sighting passed on, and the same one heard from the one who saw it, either way round:
@@ -322,7 +335,8 @@ func _people() -> void:
 		var op: Dictionary = Mind.answer_opinion(w, l, s)
 		living_kept = living_kept and not op.get("facts", []).any(func(x): return str(x.get("kind", "")) == "claim" and s.id in x.get("subject", []))
 		s.alive = false
-		var op_d: Dictionary = Mind.answer_opinion(w, l, s)
+		# The route the conversation takes for the dead (Codex on #613).
+		var op_d: Dictionary = Mind.MindDialogue.answer_about_dead(w, l, s)
 		dead_told = dead_told and op_d.get("facts", []).any(func(x): return str(x.get("kind", "")) == "claim" and s.id in x.get("subject", []))
 	_check(cases >= 10 and living_kept, "asked about a living someone, an NPC keeps the private claim they made to it")
 	_check(dead_told, "asked about the dead, it tells their claim, named")
