@@ -368,7 +368,10 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 						hearing = maxf(hearing, clampf(ledger[eid].weight, 0.0, 1.0))
 			# An admitted outing ("Fine, I was out") is an alibi fact the view reads as a sighting
 			# of its teller (LiveAssessment.activity_card), so it is heard like one (Codex on #372).
-			if shared and (facts[id].kind == "sighting" or card_ref.get("admitted", false)):
+			# An unnamed meeting is heard like an unnamed sighting (Codex on #602): seen in the
+			# evening, it's an evening card the movement model weighs by its hearing weight.
+			var anon_meeting: bool = facts[id].kind == "conversation" and card_ref.get("testimony_only", false)
+			if shared and (facts[id].kind == "sighting" or anon_meeting or card_ref.get("admitted", false)):
 				var base_sighting_hw: float = 1.0 if ("learned" in owners[id] and facts[id].source == input.listener.id) else hearing
 				hearing = base_sighting_hw
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id) and facts[id].source not in ["", "player", "evidence", "town"]:
@@ -383,7 +386,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if adapted.has(id):
 					adapted[id]["base_hearing_weight"] = base_sighting_hw
 					adapted[id]["hearing_weight"] = hearing
-			elif not shared and facts[id].kind in ["sighting", "alibi"] and adapted.has(id):
+			elif not shared and (facts[id].kind in ["sighting", "alibi"] or anon_meeting) and adapted.has(id):
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id):
 					adapted[id]["hearing_weight"] = clampf(float(adapted[id].get("hearing_weight", 1.0)) * (Tuning.Workshop.SIGHTING_TRUST_BASE + Tuning.Workshop.SIGHTING_TRUST_SLOPE * best_trust), Tuning.Workshop.SIGHTING_HEARING_FLOOR, 1.0)
 			if facts[id].kind not in ["info", "claim"]:
@@ -921,6 +924,11 @@ static func _trust_lookup(who: String, listener_id: String, npc_trust: Dictionar
 
 static func _card_route_trust(fact: Dictionary, adapted_card: Dictionary, fact_owners: Array, ledger: Dictionary, listener_id: String, npc_trust: Dictionary, player_cred: float) -> Dictionary:
 	var source: String = str(fact.get("source", ""))
+	# An unnamed sighting or meeting (its witness hidden) is the teller's account: trusted as
+	# far as the teller is (Codex on #602), not as unsourced evidence.
+	var fc = fact.get("content", {})
+	if source == "" and fc is Dictionary and fc.get("anonymous", false) and str(fact.get("kind", "")) in ["sighting", "conversation"]:
+		source = str(fc.get("teller", ""))
 	if source == "" or source == "town" or source == "evidence" or (source == listener_id and "learned" in fact_owners):
 		return {"trust": 1.0, "via_player_only": false}
 	var src_t: float = _trust_lookup(source, listener_id, npc_trust, player_cred)

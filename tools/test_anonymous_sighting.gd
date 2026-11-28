@@ -164,6 +164,23 @@ func _init() -> void:
 	check(is_equal_approx(float(before_hw.get("NWMEETING", -1.0)), C.RELAY_WEIGHT), "an unnamed sighting heard at the meeting at full weight still counts only at relay weight (%s)" % str(before_hw.get("NWMEETING", "none")))
 	check(before_hw.size() == 2 and before_hw.keys().all(func(k): return is_equal_approx(before_hw[k], float(after_hw.get(k, -1.0)))),
 		"doubt of the relayer's own gift leaves both forms' hearing weight alone (%s -> %s)" % [str(before_hw), str(after_hw)])
+	# An unnamed evening meeting passed on in private, heard at 0.4: the movement model weighs
+	# it by its hearing weight, so the ledger's has to reach it (Codex on #602).
+	var em_card: Dictionary = {"kind": "conversation", "subject": [subject.id, other.id], "block": block, "loc": "", "source": "", "via": teller.id, "anonymous": true, "hearing": "private",
+		"day": 1, "phase": C.EVENING, "text": "EMPRIVATE"}
+	var em_receipt: Dictionary = Evidence.normalize_card(em_card)
+	Mind.ledger_hear(g.w, listener, "heard:" + em_receipt.id, [], 0.4, [teller.id, 1, "report"],
+		{"kind": "tell", "workshop_card": em_receipt, "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": false})
+	var plan3: Dictionary = Shared.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger, {})
+	var em_got: Dictionary = {}
+	for c in plan3.get("prepared", {}).get("view", {}).get("cards", []):
+		if str(c.get("text", "")) == "EMPRIVATE":
+			em_got = c
+	check(str(em_got.get("kind", "")) == "evening" and float(em_got.get("hearing_weight", 1.0)) <= 0.4 + 1e-6,
+		"an unnamed evening meeting passed on in private and heard at 0.4 counts at most that much (%s)" % str({"kind": em_got.get("kind", ""), "hearing_weight": em_got.get("hearing_weight", "none")}))
+	# Trusted as far as its teller is (Codex on #602): the witness is hidden, the teller isn't.
+	var rt: Dictionary = Shared._card_route_trust(em_receipt, {}, ["learned"], {}, listener.id, {teller.id: 0.1}, 0.5)
+	check(is_equal_approx(float(rt.trust), 0.1), "an unnamed account is trusted as far as its teller (%.2f)" % float(rt.trust))
 	print("Anonymous sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
