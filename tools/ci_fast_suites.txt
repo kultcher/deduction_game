@@ -8,6 +8,7 @@
 test_agreement_trust
 test_anger_reasons
 test_anonymous_relay_model
+test_anonymous_sighting
 test_ask_night_results
 test_attention_0b
 test_audit_ui
@@ -34,6 +35,7 @@ test_case_script
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
+test_claim_only_reveal
 test_codex_fixes
 test_confessed_night
 test_connections
