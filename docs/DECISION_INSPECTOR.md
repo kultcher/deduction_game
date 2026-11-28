@@ -125,8 +125,8 @@ tests in `tools/test_workshop_why.gd` and `tools/test_connections_why.gd`.)
 - **Workshop, Debug ▾ > "Record why each listener moved, when I present"** (or
   `g.workshop_why = true`): after each presented case, one breakdown per listener goes to
   the dev log (`workshop_why`: the parts, the case, the suspicion, the premise and a
-  one-line reason), the trace sidecar (the full text) and **"Show recorded listener
-  breakdowns"**. Off by default.
+  one-line reason) and **"Show recorded listener breakdowns"** (the full text). Off by
+  default.
 - **`tools/explain_case.gd ... --why`**: the same breakdown under each listener of a
   replayed log.
 

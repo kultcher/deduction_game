@@ -222,7 +222,6 @@ static func _refresh_beliefs(w, n, note: String) -> void:
 		w.workshop_refresh.call(n)
 	_refresh_ledger_preferences(w, n)
 	_mind().prune_resentments(w, n)
-	w.dlog.capture_npc(n, "belief_recompute" + note)
 
 static func _entry_support_factor(n, e: Dictionary, sup: Array) -> float:
 	if sup.is_empty():

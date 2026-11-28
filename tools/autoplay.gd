@@ -98,7 +98,7 @@ var passive = false
 var no_present = false       # --no-present (Phase 0 silent-bot cell)
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
-var trace_enabled = true
+var trace_enabled = false
 var no_workshop_cases = false
 var no_hub = false
 var talked = {}
@@ -140,7 +140,7 @@ func _init() -> void:
 	transcript = args.has("transcript")
 	insight = float(args.get("insight", "1.0"))
 	passive = args.has("passive")
-	trace_enabled = not args.has("no-trace")
+	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
 	m4 = not args.has("pre-m4")

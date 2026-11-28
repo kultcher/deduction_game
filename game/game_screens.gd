@@ -377,9 +377,7 @@ static func _reading_when(e: Dictionary) -> String:
 
 static func _write_logs(g) -> String:
 	var base = "case_%d" % g.w.seed_value
-	g.w.trace_capture("export", true)
 	g.log_paths = g.w.dlog.write_files(g.log_dir, base)
-	g._trace_export_pending = true
 	var shown: Array = g.log_paths.map(func(p): return ProjectSettings.globalize_path(p))
 	return "Dev log written: %s" % ", ".join(PackedStringArray(shown))
 

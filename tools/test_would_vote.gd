@@ -62,10 +62,10 @@ func _init() -> void:
 	_check(sure.yes.size() >= sure.threshold and sure.crosses, "with every good voter sure of the nominee, it crosses (%d of %d needed)" % [sure.yes.size(), sure.threshold])
 	# With detailed logging and a live decision feed on, neither takes the votes (Codex on #347).
 	var g2 = Game.new()
+	g2.detailed_logging = true
 	g2.new_case(4242, 10)
 	var w2 = g2.w
 	w2.day = 2
-	w2.dlog.detailed = true
 	var feed = Feed.new()
 	feed.enabled = true
 	w2.attach_decision_feed(feed)
