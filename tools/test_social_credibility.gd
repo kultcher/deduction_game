@@ -916,11 +916,16 @@ func _test_single_witness_provenance_and_discount_collapse() -> void:
 	_check(not is_zero_approx(float(card_after.get("hearing_weight", 1.0))),
 		"doubting the hidden witness A leaves the relayer's account standing (hearing_weight %.4f)" % float(card_after.get("hearing_weight", 1.0)))
 	listener_c.workshop_state["source_doubt"].erase(planter.id + ":*")
-	listener_c.workshop_state["source_doubt"][gossip_b.id + ":*"] = 1.0
+	# The two relays are one account, the teller's who passed it on last.
+	var teller_id: String = str(card_after.get("source", ""))
+	_check(teller_id in [gossip_b.id, gossip_d.id], "the merged unnamed account is a relayer's (%s), not the hidden witness's" % teller_id)
+	listener_c.workshop_state["source_doubt"][teller_id + ":*"] = 1.0
 	var plan_b = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener_c.id), {}, listener_c.ledger)
-	var card_b: Dictionary = plan_b.prepared.view.cards.filter(func(c): return c.id == receipt_id)[0]
+	# An unnamed account's teller doubt is applied where beliefs are weighed (_doubt_adjusted).
+	var adj_b: Dictionary = Shared._doubt_adjusted(plan_b, {}, listener_c.workshop_state["source_doubt"], {}, {})
+	var card_b: Dictionary = adj_b.view.cards.filter(func(c): return c.id == receipt_id)[0]
 	_check(is_zero_approx(float(card_b.get("hearing_weight", 1.0))),
-		"doubting relayer B collapses the relayed sighting's hearing_weight to 0.0 (got %.4f)" % float(card_b.get("hearing_weight", 1.0)))
+		"discrediting its teller collapses the relayed sighting's hearing_weight to 0.0 (got %.4f)" % float(card_b.get("hearing_weight", 1.0)))
 
 
 # ---- test_playtest_followups

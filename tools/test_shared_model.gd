@@ -267,10 +267,20 @@ func _test_source_doubt() -> void:
 		"claiming listener's own unique gift sets workshop_state.source_doubt[liar:*] = 1.0")
 	_check(is_zero_approx(Mind.reliability(listener, liar.id, 1, "reading")),
 		"Mind.reliability drops to 0.0 when source_doubt[liar:*] == 1.0")
+	# Passing on hides the source (Michael, Nov 28): the listener never learned the liar was the
+	# witness, so catching the liar leaves the relayer's unnamed account standing; discrediting
+	# the relayer, whose account it is, collapses it. The legacy `discounted` map stays untouched.
 	var plan_after = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener.id), {}, listener.ledger)
 	var sight_card_after: Dictionary = plan_after.prepared.view.cards.filter(func(c): return c.id == sight_cid)[0]
-	_check(is_zero_approx(float(sight_card_after.get("hearing_weight", 1.0))),
-		"caught lie in source_doubt collapses relayed sighting hearing_weight to 0.0 without touching legacy discounted")
+	_check(not is_zero_approx(float(sight_card_after.get("hearing_weight", 1.0))),
+		"catching the hidden witness (the liar) leaves the relayer's unnamed sighting standing")
+	listener.workshop_state["source_doubt"][relayer.id + ":*"] = 1.0
+	var plan_r = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener.id), {}, listener.ledger)
+	# An unnamed account's teller doubt is applied where beliefs are weighed (_doubt_adjusted).
+	var adj_r: Dictionary = Shared._doubt_adjusted(plan_r, {}, listener.workshop_state["source_doubt"], {}, {})
+	var sight_card_r: Dictionary = adj_r.view.cards.filter(func(c): return c.id == sight_cid)[0]
+	_check(is_zero_approx(float(sight_card_r.get("hearing_weight", 1.0))) and is_equal_approx(float(listener.discounted.get(liar.id + ":*", -1.0)), 0.0),
+		"discrediting the relayer collapses its unnamed sighting's hearing_weight to 0.0, without touching legacy discounted")
 
 	# Demon victim sincerity clears `source:*` dishonesty doubt while preserving `source:night` impairment doubt.
 	honest_reader.alive = false
