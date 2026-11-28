@@ -325,28 +325,28 @@ static func shape_reading(g, value: Dictionary, hear_claims: bool = true) -> Dic
 ## accusation the case doesn't carry.
 const POINTS_ELSEWHERE_TYPES = ["evil", "demon", "suspicious"]
 const POINTS_ELSEWHERE_BANDS = ["contradicts", "none", "weak"]
-const POINTS_ELSEWHERE_RIVAL_RATIO = 1.5
 
-## Whether `heard` (`ProfileJudge` posteriors) moves another townsfolk upward meaningfully more
-## than the accusation's target: rival odds ratio >= LR_WEAK (out of the "none" band) and at
-## least POINTS_ELSEWHERE_RIVAL_RATIO times the target's own heard odds ratio.
+## Whether `heard` (`ProfileJudge` posteriors) moves another living townsfolk upward meaningfully
+## more than the accusation's target: rival odds ratio >= LR_WEAK (out of the "none" band),
+## at least POINTS_ELSEWHERE_RIVAL_RATIO times the target's own heard odds ratio, and matching
+## the listener's minimum move (raised by > POINTS_ELSEWHERE_MIN_SHIFT and ending above
+## POINTS_ELSEWHERE_MIN_POSTERIOR).
 static func _heard_points_elsewhere(w, heard: Dictionary, target: String) -> bool:
 	var before: Dictionary = heard.get("posterior_before", {})
 	var after: Dictionary = heard.get("posterior_after", {})
 	var prior: Dictionary = heard.get("prior", {})
 	var target_lr: float = float(heard.get("lr", 1.0))
-	var best_lr: float = 0.0
 	for id in after:
-		if str(id) == target or not w.by_id.has(id):
+		if str(id) == target or not w.by_id.has(id) or not w.by_id[id].alive:
 			continue
 		var b: float = float(before.get(id, prior.get(id, -1.0)))
 		var a: float = float(after[id])
-		if b < 0.0:
+		if b < 0.0 or a <= Tuning.Workshop.POINTS_ELSEWHERE_MIN_POSTERIOR or (a - b) <= Tuning.Workshop.POINTS_ELSEWHERE_MIN_SHIFT:
 			continue
 		var rival_lr: float = exp(_logit(a) - _logit(b))
-		if rival_lr > best_lr:
-			best_lr = rival_lr
-	return best_lr >= Tuning.Workshop.LR_WEAK and best_lr > target_lr * POINTS_ELSEWHERE_RIVAL_RATIO
+		if rival_lr >= Tuning.Workshop.LR_WEAK and rival_lr > target_lr * Tuning.Workshop.POINTS_ELSEWHERE_RIVAL_RATIO:
+			return true
+	return false
 
 ## Which way each premise points an average listener's suspicion of its subject: up for an
 ## accusation, down for one that clears them. The listener weighs every case through its
