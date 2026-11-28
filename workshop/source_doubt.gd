@@ -188,7 +188,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var missing_exec: bool = view.has("timeline") and (not History.executed(view, ex_id, cnight) if crole == "gravedigger" else not History.died_before_morning(view, ex_id, obs_day_e))
 			if (missing_exec or (proven_revenants.has(ex_id) and ex_role != "revenant")) and not settled_sincere.has(csrc):
 				pre_eval[csrc + ":*"] = 1.0
-			flag_dishonest.call(csrc + ":*", 1.0)
+				flag_dishonest.call(csrc + ":*", 1.0)
 		if ckind == "alibi" and cnight >= 0:
 			for subj in card.get("subjects", [card.get("subject", "")]):
 				var s_id: String = str(subj)

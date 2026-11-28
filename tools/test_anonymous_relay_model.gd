@@ -76,6 +76,18 @@ func _init() -> void:
 	var Doubt = load("res://workshop/source_doubt.gd")
 	check(Doubt.derive({"ready": false}, {}, {"%s:*" % teller.id: 1.0}).get("dishonest", {}).get("%s:*" % teller.id, 0.0) == 1.0,
 		"the game's own caught lies (seeded doubt) are dishonesty")
+	# A sound Gravedigger account doesn't mark its teller a liar (Codex on #607): only an
+	# impossible one (no such hanging, or a proved Revenant named otherwise) does.
+	var gd_people: Array = []
+	for gid in ["l", "x", "a", "b", "c", "d", "e"]:
+		gd_people.append({"id": gid, "name": gid, "home": "square"})
+	var gd_card: Dictionary = {"id": "gd", "kind": "report", "source": "x", "role": "gravedigger", "night": 1, "observed_at": {"day": 2, "phase": "morning"}, "data": {"executed": "a", "role": "baker"}}
+	var gd_plan: Dictionary = {"ready": true, "input": {"public_events": []}, "owned": {}, "owners": {},
+		"prepared": {"view": {"people": gd_people, "cards": [gd_card], "evil_count": 2},
+			"listener": {"id": "l", "knowledge": {"self": "l"}, "suspicion": {}, "npc_trust": {}}}}
+	var gd_doubt: Dictionary = Doubt.derive(gd_plan)
+	check(float(gd_doubt.get("dishonest", {}).get("x:*", 0.0)) == 0.0 and float(gd_doubt.get("pre_eval", {}).get("x:*", 0.0)) == 0.0,
+		"a sound Gravedigger account leaves its teller undoubted (dishonest %.2f)" % float(gd_doubt.get("dishonest", {}).get("x:*", 0.0)))
 	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
 		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.

@@ -16,7 +16,7 @@ With sources hidden (Michael, Nov 28), an unnamed account (`testimony_only`) is 
 
 ## Measured
 
-- **test_anonymous_relay_model:** 13 checks. They include a caught lie under a stronger honest doubt (it still discounts, 0.4 × 0.45) and derive's seeded caught lies counting as dishonesty.
+- **test_anonymous_relay_model:** 14 checks. They include a sound Gravedigger account leaving its teller undoubted (Codex, round 4), a caught lie under a stronger honest doubt (it still discounts, 0.4 × 0.45) and derive's seeded caught lies counting as dishonesty.
   - A teller caught lying gives its accounts reliability 0.
   - An unnamed sighting's hearing weight falls to 0 with a discredited teller, and stays put under a night's gift doubt.
 - **Suites:** test_mechanics_relays, test_shared_model, test_social_credibility, test_gift_doubt, test_gift_doubt_good, test_own_gift_doubt, test_role_check_doubt, test_workshop_provenance, test_gossip_tiers, test_anonymous_sighting, test_workshop_live_cognition, test_workshop_action and test_poison_self_doubt pass (round 3: 12/12).
