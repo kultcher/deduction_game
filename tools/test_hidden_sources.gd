@@ -239,6 +239,8 @@ func _board() -> void:
 	var cases := 0
 	var upgraded := true
 	var kept := true
+	var ambiguous := true
+	var two_anon := true
 	for sd in range(9100, 9120):
 		var g = Game.new()
 		g.detailed_logging = false
@@ -268,8 +270,33 @@ func _board() -> void:
 		var m1: int = GameBoard.add_card(g2, named)
 		var m2: int = GameBoard.add_card(g2, anon)
 		kept = kept and m1 == m2 and g2.board.size() == b2 + 1 and str(g2.board[m1 - 1].get("source", "")) == src.id
+		# Two tellers' unnamed copies: one card, and naming the reader upgrades it (Codex on #613).
+		var g4 = Game.new()
+		g4.detailed_logging = false
+		g4.new_case(sd, 10)
+		var b4: int = g4.board.size()
+		var other_t = g4.w.living_good().filter(func(m): return m.id not in [src.id, teller.id])[0]
+		var anon2: Dictionary = Social.anon_reading_fact(g4.w, other_t, g4.w.by_id[src.id], e)
+		var a1: int = GameBoard.add_card(g4, anon)
+		var a2: int = GameBoard.add_card(g4, anon2)
+		var a3: int = GameBoard.add_card(g4, named)
+		two_anon = two_anon and a1 == a2 and a2 == a3 and g4.board.size() == b4 + 1 and str(g4.board[a1 - 1].get("source", "")) == src.id
+		# Two named readers who read alike: an unnamed copy joins neither (Herald on #613).
+		var g3 = Game.new()
+		g3.detailed_logging = false
+		g3.new_case(sd, 10)
+		var b3: int = g3.board.size()
+		var twin: Dictionary = named.duplicate(true)
+		twin["source"] = teller.id
+		twin["text"] = "Twin: " + str(named["text"])
+		var k1: int = GameBoard.add_card(g3, named)
+		var k2: int = GameBoard.add_card(g3, twin)
+		var k3: int = GameBoard.add_card(g3, anon)
+		ambiguous = ambiguous and k1 != k2 and k3 != k1 and k3 != k2 and g3.board.size() == b3 + 3
 	_check(cases >= 5 and upgraded, "on the player's board, a reading told unnamed and then named is one card, now named")
 	_check(kept, "told named and then unnamed, it stays one named card")
+	_check(ambiguous, "read alike by two named readers, an unnamed copy joins neither")
+	_check(two_anon, "the same reading passed on unnamed by two tellers is one card, upgraded once its reader is named")
 
 func _to_player() -> void:
 	var r_cases := 0

@@ -154,12 +154,13 @@ static func add_card(g, fact: Dictionary) -> int:
 	# the source; Codex on #613). Heard unnamed and later with its reader, the card is upgraded
 	# in place; heard by name and later unnamed, it's another disclosure of the same card.
 	var rk: String = reading_identity(fact)
-	# Only an unnamed card and a named one are joined: two named readers who read alike are two
-	# readings.
-	if rk != "" and g._reading_keys.has(rk) and bool(g.board[g._reading_keys[rk] - 1].get("anonymous", false)) != bool(fact.get("anonymous", false)):
+	# Joined whenever either card is unnamed (two tellers' unnamed copies are one account too,
+	# Codex on #613); two named readers who read alike are two readings, and the key is then
+	# ambiguous (-1): an unnamed copy joins neither (Herald).
+	if rk != "" and int(g._reading_keys.get(rk, -1)) > 0 and (bool(g.board[g._reading_keys[rk] - 1].get("anonymous", false)) or bool(fact.get("anonymous", false))):
 		var n1: int = g._reading_keys[rk]
 		var old: Dictionary = g.board[n1 - 1]
-		if old.get("anonymous", false):
+		if old.get("anonymous", false) and not fact.get("anonymous", false):
 			var learned: Array = old.get("learned", []).duplicate(true)
 			var up: Dictionary = fact.duplicate()
 			up["n"] = n1
@@ -174,6 +175,7 @@ static func add_card(g, fact: Dictionary) -> int:
 					up[k] = old[k]
 			g.board[n1 - 1] = up
 			_disclose(up, disc)
+			_link_corroboration(g, up)  # named, it may back up what the unnamed card couldn't (Herald)
 		else:
 			_disclose(old, disc)
 		g._card_keys[key] = n1
@@ -193,8 +195,11 @@ static func add_card(g, fact: Dictionary) -> int:
 	g._card_keys[key] = card["n"]
 	if fk != "":
 		g._fact_keys[fk] = card["n"]
-	if rk != "" and not g._reading_keys.has(rk):
-		g._reading_keys[rk] = card["n"]
+	if rk != "":
+		if not g._reading_keys.has(rk):
+			g._reading_keys[rk] = card["n"]
+		elif not card.get("anonymous", false) and int(g._reading_keys[rk]) > 0 and not g.board[g._reading_keys[rk] - 1].get("anonymous", false):
+			g._reading_keys[rk] = -1  # a second named reader read alike
 	_link_corroboration(g, card)
 	return card["n"]
 
