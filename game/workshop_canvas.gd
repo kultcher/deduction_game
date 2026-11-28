@@ -328,9 +328,8 @@ const POINTS_ELSEWHERE_BANDS = ["contradicts", "none", "weak"]
 
 ## Whether `heard` (`ProfileJudge` posteriors) moves another living townsfolk upward meaningfully
 ## more than the accusation's target: rival odds ratio >= LR_WEAK (out of the "none" band),
-## at least POINTS_ELSEWHERE_RIVAL_RATIO times the target's own heard odds ratio, and matching
-## the listener's minimum move (raised by > POINTS_ELSEWHERE_MIN_SHIFT and ending above
-## POINTS_ELSEWHERE_MIN_POSTERIOR).
+## at least POINTS_ELSEWHERE_RIVAL_RATIO times the target's own heard odds ratio, and clearing
+## the dampened heard floor (POINTS_ELSEWHERE_MIN_SHIFT / POINTS_ELSEWHERE_MIN_POSTERIOR).
 static func _heard_points_elsewhere(w, heard: Dictionary, target: String) -> bool:
 	var before: Dictionary = heard.get("posterior_before", {})
 	var after: Dictionary = heard.get("posterior_after", {})
