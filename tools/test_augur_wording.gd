@@ -1,5 +1,5 @@
-## The Augur's reading, as said (the rework, docs/design/augur_rework.md; wording placeholders
-## until Herald's, TODO(Herald)): it names its level, the part of the day, the place and the day
+## The Augur's reading, as said (the rework, docs/design/augur_rework.md; Michael's wording,
+## Nov 28): it names its level, the part of the day, the place and the day
 ## as an ordinal. Reported at a meeting, it isn't led by "This evening", which would read as
 ## when evil was near. Voices go through augur_reading_hot / _warm / _cold ({phase}, {building}, {day}).
 ##   godot --headless --path . --script res://tools/test_augur_wording.gd
@@ -22,10 +22,10 @@ func _init() -> void:
 	var augur = C.role_def("augur")
 	var hot: Dictionary = {"level": "hot", "phase": 0, "loc": "tavern"}
 	var text: String = augur.reading_text(hot, 2)
-	check(text.to_lower().begins_with("hot") and "morning" in text and "the second day" in text and C.loc_name("tavern") in text,
+	check("ran Hot" in text and "morning" in text and "the second day" in text and C.loc_name("tavern") in text,
 		"a Hot names its level, the morning, the place and the day (%s)" % text)
 	var cold: String = augur.reading_text({"level": "cold", "phase": 1, "loc": "wharf"}, 3)
-	check(cold.to_lower().begins_with("cold") and "afternoon" in cold and "the third day" in cold, "a Cold too, in the afternoon (%s)" % cold)
+	check("ran Cold" in cold and "afternoon" in cold and "the third day" in cold, "a Cold too, in the afternoon (%s)" % cold)
 	var slots: Dictionary = augur.reading_slots(hot, 2)
 	check(slots.level == "hot" and slots.phase == "morning" and slots.building == C.loc_name("tavern") and slots.day == "the second day", "the voice slots carry the level, part of the day, place and day")
 	var g = Game.new()

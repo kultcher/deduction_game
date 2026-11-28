@@ -85,7 +85,7 @@ The first free part of the day gave no reading 38 times, when the Augur stayed h
   - **Per world:** a Hot needs the Demon of that day, or a Marked soul registering as it, at the place. A Warm needs it elsewhere on the block, or a Minion at the place.
   - **The Scion:** a Scion that rose after the reading was a Minion that day, read as the Seer's reading is, at the Scion's odds.
   - **No new constant:** the old judge's fixed unknown-position chances are gone.
-- **Text:** through `reading_text` and `reading_slots`, with voice keys `augur_reading_hot`, `_warm` and `_cold`. Placeholders are marked TODO(Herald).
+- **Text:** through `reading_text` and `reading_slots`, with voice keys `augur_reading_hot`, `_warm` and `_cold`. Wording: Michael, Nov 28 (Herald's follow-up to #609).
 - **Measured:** the Augur isn't on the default 10-NPC script, so golden never deals it.
   - **The sample:** 4 passive 10-NPC games, seeds 1–4, with the Augur forced into the script.
   - **The readings:** 10 of them: 5 Cold, 3 Warm (one a Marked false Warm, one poisoned), 2 Hot. One more was an evil claimant's softened Warm.
