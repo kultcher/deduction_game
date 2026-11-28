@@ -374,6 +374,12 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 				if not ("learned" in owners[id] and facts[id].source == input.listener.id) and facts[id].source not in ["", "player", "evidence", "town"]:
 					var s_doubt: float = maxf(float(prep_doubt.get("%s:%d" % [facts[id].source, facts[id].observed_at.day], 0.0)), float(prep_doubt.get(facts[id].source + ":*", 0.0)))
 					hearing *= clampf(1.0 - s_doubt, 0.0, 1.0)
+				# An unnamed account told at the meeting stays at most at RELAY_WEIGHT, as its
+				# reading's reliability does (the minf below); the ledger weight can't lift it.
+				if card_ref.get("testimony_only", false) and card_ref.has("hearing_weight"):
+					var told_cap: float = float(card_ref.hearing_weight)
+					base_sighting_hw = minf(base_sighting_hw, told_cap)
+					hearing = minf(hearing, told_cap)
 				if adapted.has(id):
 					adapted[id]["base_hearing_weight"] = base_sighting_hw
 					adapted[id]["hearing_weight"] = hearing

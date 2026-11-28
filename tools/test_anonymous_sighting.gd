@@ -144,6 +144,26 @@ func _init() -> void:
 			nw_got = c
 	check(str(nw_got.get("kind", "")) == "sighting" and nw_got.get("private_relay", false) and float(nw_got.get("hearing_weight", 1.0)) <= 0.4 + 1e-6,
 		"a Night Watch account passed on in private and heard at 0.4 moves whereabouts at most that much (%s)" % str({"kind": nw_got.get("kind", ""), "hearing_weight": nw_got.get("hearing_weight", "none")}))
+	# Doubt about the relayer's own gift that night says nothing of someone else's sighting
+	# (Lantern, Nov 28): the doubt pass leaves both forms' hearing weight alone.
+	var told_n: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [subject.id], "block": "market" if block != "market" else "hill", "source": "", "via": teller.id, "anonymous": true,
+		"day": 1, "phase": C.NIGHT, "text": "NWMEETING"})
+	Mind.ledger_hear(g.w, listener, "heard:" + Evidence.normalize_card(g.board[told_n - 1]).id, [], 1.0, [teller.id, 1, "report"],
+		{"kind": "tell", "workshop_card": Evidence.normalize_card(g.board[told_n - 1]), "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": true})
+	var plan2: Dictionary = Shared.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger, {})
+	var doubt: Dictionary = {"%s:1" % teller.id: 0.9, "%s:*" % teller.id: 0.9}
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan2, {}, doubt, doubt)
+	var before_hw: Dictionary = {}
+	var after_hw: Dictionary = {}
+	for c in plan2.prepared.view.cards:
+		if str(c.get("text", "")) in ["NWPRIVATE", "NWMEETING"]:
+			before_hw[c.text] = float(c.get("hearing_weight", 1.0))
+	for c in adjusted.view.cards:
+		if str(c.get("text", "")) in ["NWPRIVATE", "NWMEETING"]:
+			after_hw[c.text] = float(c.get("hearing_weight", 1.0))
+	check(is_equal_approx(float(before_hw.get("NWMEETING", -1.0)), C.RELAY_WEIGHT), "an unnamed sighting heard at the meeting at full weight still counts only at relay weight (%s)" % str(before_hw.get("NWMEETING", "none")))
+	check(before_hw.size() == 2 and before_hw.keys().all(func(k): return is_equal_approx(before_hw[k], float(after_hw.get(k, -1.0)))),
+		"doubt of the relayer's own gift leaves both forms' hearing weight alone (%s -> %s)" % [str(before_hw), str(after_hw)])
 	print("Anonymous sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
