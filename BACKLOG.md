@@ -298,12 +298,15 @@ The one performance item, "Late-game meeting and presenting cost", is in
   the time, otherwise one of their haunts.
   - **The result:** a good person is learnt as good. Otherwise the Confessor forgets who came,
     but knows where. Marked triggers the forgetting half the time.
-  - **The summoned person** knows it was called, and where, but not by whom.
+  - **The summoned person doesn't remember it** (Michael, Nov 28): out as if in a trance, it
+    honestly says it was home, like a Sleepwalker. So the Confessor can be bluffed, and its
+    reveal can explain someone's sighting.
   - **The choice is made in the moment:** it can't be announced in advance or asked for by
     the player.
   - **Not the same person two nights running.**
   - **An evil person summoned still acts:** the summons first, then its own action. It can
-    be seen on its home block, the summons's block, or its own target's.
+    be seen on its home block, the summons's block, or its own target's. It doesn't remember
+    the summons either.
 
   Owners: Beadle (the choice, the accounts, evil's excuses), Lantern (being summoned as a
   reason to be out), Herald (the text and lines). Moves golden. [decided]

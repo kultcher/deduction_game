@@ -20,6 +20,8 @@ const LiveProfiles = preload("res://workshop/live_activity_profiles.gd")
 const Mind = preload("res://sim/mind.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
+const DayPresence = preload("res://workshop/day_presence.gd")
+const LiveActivity = preload("res://workshop/live_activity.gd")
 var checks := 0
 var fails := 0
 
@@ -144,6 +146,76 @@ func _init() -> void:
 			nw_got = c
 	check(str(nw_got.get("kind", "")) == "sighting" and nw_got.get("private_relay", false) and float(nw_got.get("hearing_weight", 1.0)) <= 0.4 + 1e-6,
 		"a Night Watch account passed on in private and heard at 0.4 moves whereabouts at most that much (%s)" % str({"kind": nw_got.get("kind", ""), "hearing_weight": nw_got.get("hearing_weight", "none")}))
+	# Doubt about the relayer's own gift that night says nothing of someone else's sighting
+	# (Lantern, Nov 28): the doubt pass leaves both forms' hearing weight alone.
+	var told_n: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [subject.id], "block": "market" if block != "market" else "hill", "source": "", "via": teller.id, "anonymous": true,
+		"day": 1, "phase": C.NIGHT, "text": "NWMEETING"})
+	Mind.ledger_hear(g.w, listener, "heard:" + Evidence.normalize_card(g.board[told_n - 1]).id, [], 1.0, [teller.id, 1, "report"],
+		{"kind": "tell", "workshop_card": Evidence.normalize_card(g.board[told_n - 1]), "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": true})
+	var plan2: Dictionary = Shared.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger, {})
+	var doubt: Dictionary = {"%s:1" % teller.id: 0.9, "%s:*" % teller.id: 0.9}
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan2, {}, doubt, doubt)
+	var before_hw: Dictionary = {}
+	var after_hw: Dictionary = {}
+	for c in plan2.prepared.view.cards:
+		if str(c.get("text", "")) in ["NWPRIVATE", "NWMEETING"]:
+			before_hw[c.text] = float(c.get("hearing_weight", 1.0))
+	for c in adjusted.view.cards:
+		if str(c.get("text", "")) in ["NWPRIVATE", "NWMEETING"]:
+			after_hw[c.text] = float(c.get("hearing_weight", 1.0))
+	check(is_equal_approx(float(before_hw.get("NWMEETING", -1.0)), C.RELAY_WEIGHT), "an unnamed sighting heard at the meeting at full weight still counts only at relay weight (%s)" % str(before_hw.get("NWMEETING", "none")))
+	check(before_hw.size() == 2 and before_hw.keys().all(func(k): return is_equal_approx(before_hw[k], float(after_hw.get(k, -1.0)))),
+		"doubt of the relayer's own gift leaves both forms' hearing weight alone (%s -> %s)" % [str(before_hw), str(after_hw)])
+	# An unnamed evening meeting passed on in private, heard at 0.4: the movement model weighs
+	# it by its hearing weight, so the ledger's has to reach it (Codex on #602).
+	var em_card: Dictionary = {"kind": "conversation", "subject": [subject.id, other.id], "block": block, "loc": "", "source": "", "via": teller.id, "anonymous": true, "hearing": "private",
+		"day": 1, "phase": C.EVENING, "text": "EMPRIVATE"}
+	var em_receipt: Dictionary = Evidence.normalize_card(em_card)
+	Mind.ledger_hear(g.w, listener, "heard:" + em_receipt.id, [], 0.4, [teller.id, 1, "report"],
+		{"kind": "tell", "workshop_card": em_receipt, "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": false})
+	var plan3: Dictionary = Shared.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger, {})
+	var em_got: Dictionary = {}
+	for c in plan3.get("prepared", {}).get("view", {}).get("cards", []):
+		if str(c.get("text", "")) == "EMPRIVATE":
+			em_got = c
+	check(str(em_got.get("kind", "")) == "evening" and float(em_got.get("hearing_weight", 1.0)) <= 0.4 + 1e-6,
+		"an unnamed evening meeting passed on in private and heard at 0.4 counts at most that much (%s)" % str({"kind": em_got.get("kind", ""), "hearing_weight": em_got.get("hearing_weight", "none")}))
+	# Trusted as far as its teller is (Codex on #602): the witness is hidden, the teller isn't.
+	var rt: Dictionary = Shared._card_route_trust(em_receipt, {}, ["learned"], {}, listener.id, {teller.id: 0.1}, 0.5)
+	check(is_equal_approx(float(rt.trust), 0.1), "an unnamed account is trusted as far as its teller (%.2f)" % float(rt.trust))
+	# By day, an unnamed account is an ordinary daytime sighting, softened by its hearing weight
+	# (Codex on #602): at relay weight, it moves the day table less than one heard in full.
+	var day_card: Dictionary = {}
+	for e in Live.view(g).get("cards", []):
+		if str(e.get("text", "")) == convo.text:
+			day_card = e
+	var share_at = func(card: Dictionary) -> float:
+		var uniform := PackedFloat64Array()
+		uniform.resize(DayPresence.SLOTS)
+		uniform.fill(1.0 / DayPresence.SLOTS)
+		var key: String = "1:%d" % DayPresence.phase_index("afternoon")
+		var out: Dictionary = {subject.id: {key: uniform}}
+		DayPresence._apply_evidence({}, [card], out)
+		var t: float = 0.0
+		for i in range(DayPresence.HOME):
+			if DayPresence.place_block(i) == block:
+				t += out[subject.id][key][i]
+		return t
+	var full: Dictionary = day_card.duplicate(true)
+	full.erase("hearing_weight")
+	var at_relay: float = share_at.call(day_card)
+	var at_full: float = share_at.call(full)
+	check(str(day_card.get("kind", "")) == "location" and at_relay < at_full - 1e-6 and at_relay > 2.0 / DayPresence.SLOTS - 1e-6,
+		"an unnamed daytime meeting moves the day table less at relay weight (%.3f) than in full (%.3f)" % [at_relay, at_full])
+	# The Hexer factor reads the day table, so its cache must tell an unnamed daytime account
+	# heard at relay weight from one heard in full (Codex on #602).
+	var hv: Dictionary = Live.view(g)
+	hv["declared_demon_type"] = "hexer"
+	var night_obs: Array = hv.get("cards", []).filter(func(c): return str(c.get("kind", "")) == "sighting")
+	LiveActivity.cache.clear()
+	LiveActivity.factors(hv, night_obs + [day_card], {})
+	LiveActivity.factors(hv, night_obs + [full], {})
+	check(not night_obs.is_empty() and LiveActivity.cache.size() == 2, "the movement cache tells an unnamed daytime account at relay weight from one in full (%d entries)" % LiveActivity.cache.size())
 	print("Anonymous sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
