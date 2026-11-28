@@ -1,11 +1,10 @@
 # Passing on hides the source: the NPC side
 
 - **Agent:** Claude-Beadle
-- **Base:** main at `ab7c5944`, with Lantern's #607 (`claude/teller-discredit`, head `1644e11a`)
-  merged in. #607 merges first; this PR's diff shrinks to its own once it does.
+- **Base:** main at `4f550db9` (after #607, #609, #612, #614, #616 and #618).
 - **Branch:** `claude/beadle-hidden-sources`
 - **Status:** PR open. Golden identical (no re-baseline; see Measured).
-- **Next actor:** Bailiff (review and merge, after #607). Then Beadle builds deliberate seeding.
+- **Next actor:** Bailiff (review and merge). Then Beadle builds deliberate seeding.
 - **Item:** BACKLOG "Passing information on: hidden sources and deliberate seeding" [decided].
   Michael's decisions of Nov 28 (via Seneschal): the source always hidden, surfacing to the
   player by gift through tiers, the dead always named, evil 25% and never against the Demon,
