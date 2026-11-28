@@ -1198,7 +1198,7 @@ const AUGUR_LEVELS: Array = ["cold", "warm", "hot"]
 ## {src_idx, day, level (0 cold .. 2 hot), pres: [at place, on the block elsewhere] per person,
 ## later: the hangings after the reading a Scion's rise could follow ([hanged, alive mask],
 ## latest first), minion_roles (the Scion's odds), p_ref, has_day_evidence}.
-static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionary, _answer: Dictionary = {}) -> Dictionary:
+static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionary, answer: Dictionary = {}) -> Dictionary:
 	_ensure_people(view)
 	var ids: Array = _cached_ids
 	var n: int = ids.size()
@@ -1214,6 +1214,11 @@ static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionar
 	var pres := PackedFloat64Array()
 	pres.resize(2 * n)
 	var has_day_evidence: bool = false
+	# The person the player picked to explain a Hot (the case's answer), and whether the
+	# listener holds where they were then: a picked person known to be elsewhere can't explain it.
+	var pos_arr: Array = answer.get("positive", []) if answer.get("positive") is Array else []
+	var picked_idx: int = person_index(view, str(pos_arr[0])) if not pos_arr.is_empty() else -1
+	var picked_known: bool = false
 	if level >= 0 and li >= 0 and phase in [0, 1] and day_num >= 1:
 		var blk: String = DayPresence.place_block(li)
 		var table: Dictionary = DayPresence.build(view, cards)
@@ -1232,11 +1237,14 @@ static func augur_day_spec(view: Dictionary, cards: Array, augur_card: Dictionar
 			pres[2 * j] = clampf(at, 0.0, 1.0)
 			pres[2 * j + 1] = clampf(near, 0.0, 1.0 - pres[2 * j])
 			has_day_evidence = true
+			if j == picked_idx:
+				picked_known = true
 	var minions: Array = view.get("script_minions", [])
 	var spec: Dictionary = {"src_idx": src_idx, "day": day_num, "level": level, "pres": pres,
 		"later": augur_later_hangings(view, ids, day_num),
 		"minion_roles": minions.size() if not minions.is_empty() else 0,
-		"has_day_evidence": has_day_evidence and level >= 0}
+		"has_day_evidence": has_day_evidence and level >= 0,
+		"picked_idx": picked_idx if level == 2 else -1, "picked_known": picked_known}
 	# The level's chance with nobody evil but an average Demon: only the error mix reads it.
 	var ref: float = 0.0
 	var cnt: int = 0
@@ -1291,6 +1299,11 @@ static func augur_world_outcome_prob(world: Dictionary, spec: Dictionary) -> flo
 	var evil: int = int(world.get("evil", 0))
 	var m_idx: int = int(world.get("marked", -1))
 	var pres: PackedFloat64Array = spec.pres
+	# A picked explanation of a Hot (Codex on #609): the kernel's content check holds them to
+	# the Demon or the Marked; here they must also have been able to be at the place.
+	var picked: int = int(spec.get("picked_idx", -1))
+	if picked >= 0 and bool(spec.get("picked_known", false)) and pres[2 * picked] <= 0.0:
+		return 0.0
 	var p_a: float = float(augur_level_probs(pres, src_idx, d_idx, evil, m_idx)[level])
 	var then: int = d_idx
 	for later in spec.get("later", []):

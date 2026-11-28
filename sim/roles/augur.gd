@@ -96,7 +96,9 @@ func _place_at(w, npc, day_num: int, phase_num: int) -> String:
 
 ## What a healthy Augur at `loc` in `phase` would learn, ignoring `skip` (itself), and why.
 ## {level, marked: a Marked soul made it, demon_at, crowd: everyone else at the place}.
-func true_level(w, me, day_num: int, phase: int, loc: String) -> Dictionary:
+## With `with_marked` false, a Marked soul doesn't register (the level the reading would have
+## had without it: whether a Marked registration changed it).
+func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool = true) -> Dictionary:
 	var C = content()
 	var blk: String = C.loc_block(loc)
 	var hot: bool = false
@@ -121,7 +123,7 @@ func true_level(w, me, day_num: int, phase: int, loc: String) -> Dictionary:
 		elif m.is_evil():
 			if same:
 				warm = true
-		elif m.secret_mod == "marked" and (same or near) and w.registers_demon(m):
+		elif with_marked and m.secret_mod == "marked" and (same or near) and w.registers_demon(m):
 			marked = true
 			if same:
 				hot = true
@@ -151,7 +153,9 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 		var others: Array = LEVELS.filter(func(l): return l != level)
 		level = others[w.rng.randi() % others.size()]
 		truth = false
-	elif seen.marked:
+	elif seen.marked and level != str(true_level(w, ag, w.day, int(free.phase), str(free.loc), false).level):
+		# False only where the Marked soul changed the level (Codex on #609): a Hot the
+		# Demon at the place makes anyway, or a Warm already Warm, is accurate.
 		truth = false
 	return {
 		"data": {"level": level, "phase": int(free.phase), "loc": str(free.loc)},

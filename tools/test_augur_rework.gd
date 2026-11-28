@@ -75,6 +75,21 @@ func _init() -> void:
 	check(_near(p_sc, (0.0 + r * 1.0) / (1.0 + r)), "a Scion that rose after reads the hanged Demon of that day, at the Scion's odds (%.3f)" % p_sc)
 	check(_near(Solver.augur_world_outcome_prob({"demon": 3, "evil": 1 << 3, "marked": -1}, scion), 0.0),
 		"no rise when the hanged soul wasn't evil in this world")
+	# A picked explanation of a Hot (Codex on #609): the Marked soul 2, only ever on the block,
+	# can't explain it even where the Demon (1) was at the place; one the listener holds no
+	# record of isn't ruled out.
+	var picked: Dictionary = spec.duplicate(true)
+	picked["picked_idx"] = 2
+	picked["picked_known"] = true
+	check(_near(Solver.augur_world_outcome_prob({"demon": 1, "evil": 1 << 1, "marked": 2}, picked), 0.0),
+		"a picked person known to be away from the place doesn't explain the Hot")
+	picked["picked_known"] = false
+	check(Solver.augur_world_outcome_prob({"demon": 1, "evil": 1 << 1, "marked": 2}, picked) > 0.0,
+		"one with no record of where they were isn't ruled out")
+	picked["picked_idx"] = 4
+	picked["picked_known"] = true
+	check(Solver.augur_world_outcome_prob({"demon": 4, "evil": 1 << 4, "marked": -1}, picked) > 0.0,
+		"one who may have been at the place may explain it")
 	_parity()
 	_sim()
 	print("Augur rework: %d checks, %d failures" % [checks, fails])
@@ -141,6 +156,32 @@ func _sim() -> void:
 	minion.history[w.time_key(2, C.AFTERNOON)] = loc
 	check(str(Augur.true_level(w, a, 2, C.AFTERNOON, loc).level) == "warm", "a Minion at the same place: Warm")
 	minion.history[w.time_key(2, C.AFTERNOON)] = other_loc
+	# A Marked soul at the place beside the Demon: the Hot is accurate whether or not it
+	# registers (Codex on #609); without the Demon, a registered Hot is false.
+	var mk_soul = others.filter(func(m): return not m.is_evil())[0]
+	var mk_old: String = mk_soul.secret_mod
+	mk_soul.secret_mod = "marked"
+	mk_soul.history[w.time_key(2, C.AFTERNOON)] = loc
+	demon.history[w.time_key(2, C.AFTERNOON)] = loc
+	var acc_ok: bool = true
+	var reg_seen: bool = false
+	for _t in range(40):
+		var r_acc: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		if a.gift_broken() or r_acc.is_empty():
+			continue
+		reg_seen = reg_seen or str(r_acc.get("why", "")) != ""
+		acc_ok = acc_ok and bool(r_acc.get("true", false))
+	check(acc_ok and (reg_seen or a.gift_broken()), "a Hot the Demon at the place makes is accurate even when a Marked soul there registers too")
+	demon.history[w.time_key(2, C.AFTERNOON)] = other_loc
+	var false_ok: bool = true
+	for _t2 in range(40):
+		var r_mk: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		if a.gift_broken() or r_mk.is_empty():
+			continue
+		false_ok = false_ok and (bool(r_mk.get("true", true)) == (str(r_mk.data.level) == "cold"))
+	check(false_ok, "a Marked soul alone: a Hot it makes is false, a Cold is true")
+	mk_soul.secret_mod = mk_old
+	mk_soul.history[w.time_key(2, C.AFTERNOON)] = other_loc
 	var e: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
 	check(e.get("data", {}) == {"level": "cold", "phase": C.AFTERNOON, "loc": loc} or a.gift_broken(), "the reading names the level, the part of the day and the place (%s)" % [e.get("data", {})])
 	a.work_phases = []
