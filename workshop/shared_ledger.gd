@@ -729,14 +729,23 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 			# doesn't touch it (#599). A teller discredited outright (":*": caught lying, proved
 			# evil, converted) is: its account counts for nothing it can't stand on (Beadle's
 			# hidden sources, Nov 28).
-			var t_now: float = clampf(float(source_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0)
-			if card.kind == "sighting" and card.has("hearing_weight"):
-				t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0))
-				card["hearing_weight"] = clampf(float(card.hearing_weight) * (1.0 - t_now), 0.0, 1.0)
+			# Only the doubt that the teller is dishonest: an honest-error doubt on all its nights
+			# (its own gift turned, a misled or unreliable argument: the "honest" map) says
+			# nothing of someone else's account it passes on (Codex on #607).
+			var t_key: String = str(card.source) + ":*"
+			var t_now: float = clampf(float(source_doubt.get(t_key, 0.0)), 0.0, 1.0)
+			if card.kind == "sighting":
+				t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(t_key, 0.0)), 0.0, 1.0))
+			if float(honest_doubt.get(t_key, 0.0)) >= t_now - 1e-9:
+				t_now = 0.0
+			if card.kind == "sighting":
+				# A privately passed-on sighting has no hearing weight of its own (1.0); a
+				# discredited teller's still falls with it (Beadle's hidden sources).
+				card["hearing_weight"] = clampf(float(card.get("hearing_weight", 1.0)) * (1.0 - t_now), 0.0, 1.0)
 			elif prepared.listener.reading_reliability.has(card.id):
-				var t_prev: float = clampf(float(prev_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0)
-				var base_rel: float = float(prepared.listener.reading_reliability[card.id]) / (1.0 - t_prev) if t_prev < 1.0 else 0.0
-				prepared.listener.reading_reliability[card.id] = clampf(base_rel * (1.0 - t_now), 0.0, 1.0)
+				# The prepared reliability carries no teller doubt (the route cap and the relay
+				# weight only, combined by min in prepare), so it's applied here once (Codex, #607).
+				prepared.listener.reading_reliability[card.id] = clampf(float(prepared.listener.reading_reliability[card.id]) * (1.0 - t_now), 0.0, 1.0)
 			continue
 		if card.has("relay_source"):
 			prepared.listener.reading_reliability[card.accuracy_origin] = 1.0 - maxf(float(source_doubt.get("%s:%d" % [card.source, card.observed_at.day], 0.0)), float(source_doubt.get(card.source + ":*", 0.0)))

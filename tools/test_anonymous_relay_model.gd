@@ -50,12 +50,25 @@ func _init() -> void:
 	var snap_x: Dictionary = snapshot.duplicate(true)
 	snap_x.listener["source_doubt"] = {"%s:*" % teller.id: 1.0}
 	var rel_x: Dictionary = Assess._listener(snap_x, [rcard, mcard]).reading_reliability
-	check(float(rel_x.get(rcard.id, -1.0)) == 0.0 and float(rel_x.get(mcard.id, -1.0)) == 0.0, "a teller caught lying counts for nothing in its accounts")
+	check(float(rel_x.get(rcard.id, -1.0)) == 1.0 and float(rel_x.get(mcard.id, -1.0)) == Assess.C.RELAY_WEIGHT, "the listener's preparation carries no teller doubt (the doubt pass applies it once)")
+	var rplan: Dictionary = {"input": {"listener": {"source_doubt": {"%s:*" % teller.id: 0.5}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {rcard.id: 0.3}}, "view": {"cards": [rcard]}}}
+	var radj: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 0.5}, {})
+	check(absf(float(radj.listener.reading_reliability[rcard.id]) - 0.15) < 1e-9, "a half-discredited teller halves its account once, route cap and all (%.3f)" % float(radj.listener.reading_reliability[rcard.id]))
+	var radj1: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 1.0}, {})
+	check(float(radj1.listener.reading_reliability[rcard.id]) == 0.0, "a teller caught lying counts for nothing in its accounts")
 	var sight: Dictionary = {"id": "s_anon", "kind": "sighting", "source": teller.id, "testimony_only": true, "hearing_weight": 0.4, "observed_at": {"day": 1, "phase": "night"}}
 	var plan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
 		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [sight]}}}
 	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 1.0}, {})
 	var adj_n: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:1" % teller.id: 0.9}, {})
+	var priv_s: Dictionary = {"id": "s_priv", "kind": "sighting", "source": teller.id, "testimony_only": true, "private_relay": true, "observed_at": {"day": 1, "phase": "night"}}
+	var pplan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [priv_s]}}}
+	check(float(Shared._doubt_adjusted(pplan, {}, {"%s:*" % teller.id: 1.0}, {}).view.cards[0].get("hearing_weight", -1.0)) == 0.0,
+		"a privately passed-on sighting (no hearing weight of its own) falls with a discredited teller too")
+	var honest_adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.6}, {}, {"%s:*" % teller.id: 0.6})
+	check(float(honest_adj.view.cards[0].hearing_weight) == 0.4, "an honest-error doubt on all the teller's nights (its own gift turned) leaves its accounts alone")
 	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
 		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.
