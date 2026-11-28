@@ -331,6 +331,11 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			tellers = [ri]
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
 			named = c.data.get("seen", [])
+		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
+				and bool(c.data.get("good", false)) and C.LOCATIONS.has(str(c.data.get("loc", ""))):
+			# A Confessor's word places the soul it names at the meeting block (the summons):
+			# an evil teller can invent it, so it's contested like a sighting (Codex on #617).
+			named = [c.data.get("target", "")]
 		for who in named:
 			var pi: int = ids.find(str(who))
 			if pi < 0:
@@ -374,7 +379,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			var minus: Array = cards.filter(func(c):
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
-				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) == "nightwatch")
+				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"])
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))

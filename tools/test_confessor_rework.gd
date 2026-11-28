@@ -136,6 +136,14 @@ func _summons() -> void:
 	var d_with: float = Activity._likelihood(_mview([d_seen_docks, rd], 0.5), [d_seen_docks, rd], d_p, "good")
 	var d_without: float = Activity._likelihood(_mview([d_seen_docks], 0.5), [d_seen_docks], d_p, "good")
 	check(d_with < d_without * 0.5, "a good Confessor seen on another block that night is contradicted by its own reading (%.4f against %.4f)" % [d_with, d_without])
+	# An evil teller can invent the placement (Codex on #617): it's contested by its teller, so
+	# in a world where the Confessor claimant is evil it says nothing of the named soul's route.
+	var fac: Array = Activity._factors_core(vm, [seen, rd], [seen, rd])
+	var contested: bool = false
+	for ct in fac[0].get("contests", []):
+		if int(ct.person) == 0 and 3 in ct.get("sighters", []):
+			contested = true
+	check(contested, "the soul a Confessor names is contested by the Confessor, as a sighting by its sighter")
 	var worst: float = 0.0
 	var sets: Array = [cards, [seen], [home], [], [seen, rd], [a_docks, rd], [d_seen_docks, rd], [home, rd]]
 	for share in [0.0, 0.5, 1.0]:
