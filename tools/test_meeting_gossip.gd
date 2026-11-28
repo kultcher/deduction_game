@@ -114,9 +114,17 @@ func _asked() -> void:
 	_check(r1b.facts.filter(func(f): return f.get("kind", "") == "conversation").is_empty(), "once for each meeting, whichever of the two is asked about")
 	var r2: Dictionary = MindDialogue.answer_opinion(w, hearer, b)
 	var conv2: Array = r2.facts.filter(func(f): return f.get("kind", "") == "conversation")
-	_check(conv2.size() == 1 and str(conv2[0].source) == witness.id and str(conv2[0].get("via", "")) == hearer.id, "one who heard of it passes it on second hand, naming the witness")
+	# Passing on hides the source (Michael, Nov 28): a living witness goes unnamed, the teller kept.
+	_check(conv2.size() == 1 and str(conv2[0].source) == "" and conv2[0].get("anonymous", false) and str(conv2[0].get("via", "")) == hearer.id, "one who heard of it passes it on second hand, its living witness unnamed")
 	var said: String = " ".join(PackedStringArray(r2.lines.map(func(x): return str(x.get("text", "")))))
-	_check(witness.name in said, "and says who told them (%s)" % said)
+	_check(not (witness.name in said) and a.name in said and b.name in said, "and names the two, not who saw them (%s)" % said)
+	# A dead witness is named.
+	hearer.told_to = {}
+	witness.alive = false
+	var rd: Dictionary = MindDialogue.answer_opinion(w, hearer, b)
+	var convd: Array = rd.facts.filter(func(f): return f.get("kind", "") == "conversation")
+	_check(convd.size() == 1 and str(convd[0].source) == witness.id and str(convd[0].get("via", "")) == hearer.id, "a dead witness's meeting, passed on, names them")
+	witness.alive = true
 	# Not a meeting the player is looking at.
 	var w2 = _world()
 	var g2: Array = w2.living_good()

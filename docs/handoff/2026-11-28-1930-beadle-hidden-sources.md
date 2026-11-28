@@ -57,7 +57,7 @@
 
 ## Measured
 
-- **New:** `tools/test_hidden_sources.gd`, 15 checks, on the slow CI list:
+- **New:** `tools/test_hidden_sources.gd`, 19 checks, on the slow CI list:
   - a relayed reading reaches the listener unnamed, weighed by the teller alone;
   - it folds into the named reading when heard from the reader later;
   - a dead reader stays named;
@@ -65,12 +65,23 @@
   - each of tiers 0 to 3;
   - the "are you" lead-in, never for the holder;
   - evil surfaces at about 25%, and never against the Demon;
-  - a living person's private claim is kept, the dead's told.
+  - a living person's private claim is kept, the dead's told;
+  - **Codex on #613:**
+    - the same reading passed on by two tellers stays one unnamed account, one receipt with both
+      routes;
+    - asked first at tier 0, then more openly, the fuller answer still comes, because each answer
+      marks only what it gave away.
+    - Both checks fail without their fixes.
+  - **CI on #613 (`test_mechanics_sharing`):** a sighting the listener already heard from its
+    witness, passed on again, is recognised as that same account. One heard unnamed and then from
+    the witness folds into one named account, as readings do. Two checks.
 - **Changed with Lantern's agreement:**
   - `test_shared_model` `_test_source_doubt` and `test_social_credibility`: a relayed sighting
     is now the relayer's account. Doubting the hidden witness leaves it standing; discrediting
     the teller (#607) collapses it. `discounted` is still untouched.
   - `test_peer_role_gossip` and `test_workshop_provenance`: the unnamed card and key.
+  - `test_meeting_gossip`: a meeting passed on second hand leaves its living witness unnamed; a
+    dead witness is named (new check).
 - **Pass:**
   - 54 related suites before the last merge of main and #607;
   - 13 after it (test_hidden_sources, test_anonymous_sighting, test_anonymous_relay_model,
@@ -80,8 +91,11 @@
 - **Golden:** identical to `baseline_2e97efe` on all five seeds at `--tol 0`; two captures
   identical. A temporary probe found no relay that hides a source in any golden game, so nothing there
   changes.
-- **In bot games:** how often a relay hides its source in 3 autoplay games (seed 1, 10 NPCs) is
-  being counted; it follows in a later commit on this PR.
+- **In bot games:** passing on is rare today. In 4 autoplay games (seed 1, 10 NPCs), a
+  temporary probe saw no relay at all, so no source was hidden. One game had 24 private
+  tellings, all first-hand: sightings, readings, claims, hints, alibis. Hidden sources start to
+  matter once deliberate seeding (next PR) makes NPCs pass readings on, and when the player asks
+  the tiered questions.
 - **Not measured:** how often a playing human gets each tier.
 
 ## Small calls made on Michael's behalf

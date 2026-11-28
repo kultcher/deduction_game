@@ -379,7 +379,7 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 	var bucket := func(src, named: bool) -> Dictionary:
 		var k: String = (src.id if named else "anon:" + src.id)
 		if not by_src.has(k):
-			by_src[k] = {"who": src if named else null, "src": src, "readings": [], "dead": not src.alive}
+			by_src[k] = {"who": src if named else null, "src": src, "readings": [], "rkeys": [], "ckey": "", "dead": not src.alive}
 			order.append(k)
 		return by_src[k]
 	# Readings heard, first or second hand.
@@ -393,11 +393,13 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
 			continue
 		var key: String = "player|heard_reading:%s" % Mind.info_eid(src.id, e)
-		if n.told_to.has(key) or out["keys"].has(key):
+		# Skipped only once told in full (who and what): a fainter answer leaves the rest to tell.
+		if told_level(n, key) >= 3 or out["keys"].has(key):
 			continue
 		out["keys"].append(key)
 		var b: Dictionary = bucket.call(src, not h.get("anon", false))
 		b["readings"].append(e)
+		b["rkeys"].append(key)
 	# Claims told to them (directly, or passed on by name before Nov 28).
 	for sid in n.known_claims:
 		var kc: Dictionary = n.known_claims[sid]
@@ -405,10 +407,10 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 		if who == null or who == n or str(kc.get("role", "")) != role or who.claim_public:
 			continue
 		var ck: String = "player|heard_claim:%s:%s" % [sid, role]
-		if n.told_to.has(ck):
+		if told_level(n, ck) >= 2:
 			continue
 		out["keys"].append(ck)
-		bucket.call(who, true)
+		bucket.call(who, true)["ckey"] = ck
 	for k in order:
 		var item: Dictionary = by_src[k]
 		if item["dead"] and item["who"] != null:
@@ -416,6 +418,18 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 		else:
 			out["living"].append(item)
 	return out
+
+## How much of what `n` heard it has told the Demonologist under `key`: 1 unnamed, 2 who, 3 who
+## and what (Codex on #613: a fainter answer doesn't use up the rest). An older `true` is in full.
+static func told_level(n, key: String) -> int:
+	var v = n.told_to.get(key, 0)
+	if v is bool:
+		return 9 if v else 0
+	return int(v)
+
+static func _mark_told(n, key: String, level: int) -> void:
+	if key != "" and level > told_level(n, key):
+		n.told_to[key] = level
 
 ## What `n` passes on, asked about `role`, of what others told it, by tiers (Michael, Nov 28;
 ## see answer_about_role). Returns {parts, voiced, facts, told, heard_any, tier}; marks what it
@@ -454,6 +468,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 		var named_ok: bool = who != null and tier >= 2
 		if named_ok:
 			told = true
+			_mark_told(n, item["ckey"], 2)
 			# Tier 2 with a reading heard: who, not what it showed. A bare claim, or tier 3: who.
 			var source_only: bool = tier == 2 and not item["readings"].is_empty()
 			if source_only:
@@ -463,6 +478,8 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 			facts.append({"kind": "claim", "subject": [who.id], "role": role, "source": who.id, "via": n.id, "private": true,
 				"text": "Via %s: %s privately claims to be the %s." % [n.name, who.name, rn]})
 			if tier >= 3:
+				for rk in item["rkeys"]:
+					_mark_told(n, rk, 3)
 				for e in item["readings"]:
 					var said_rd: String = reading_clause(e)
 					add.call("They said %s." % said_rd, "role_query_reading", {"reading": said_rd})
@@ -474,6 +491,9 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 			continue
 		# Tier 1 (or an unnamed account): the readings, their reader unnamed; a bare claim, "someone".
 		told = true
+		_mark_told(n, item["ckey"], 1)
+		for rk in item["rkeys"]:
+			_mark_told(n, rk, 1)
 		if item["readings"].is_empty():
 			add.call("Someone's told me they're the %s. It isn't mine to say who." % rn, "role_query_claim_anon", {"role": rn})
 			facts.append({"kind": "claim", "role": role, "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
@@ -486,6 +506,9 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 	for item in heard["dead"]:
 		var dw = item["who"]
 		told = true
+		_mark_told(n, item["ckey"], 2)
+		for rk in item["rkeys"]:
+			_mark_told(n, rk, 3)
 		add.call("Between us, %s told me they're the %s." % [dw.name, rn], "role_query_private_direct", {"who": dw.name, "role": rn})
 		facts.append({"kind": "claim", "subject": [dw.id], "role": role, "source": dw.id, "via": n.id, "private": true,
 			"text": "Via %s: the late %s claimed to be the %s." % [n.name, dw.name, rn]})
@@ -498,10 +521,7 @@ static func tiered_heard(w, n, role: String) -> Dictionary:
 			facts.append(fd)
 	if heard_any and not told:
 		add.call("I've heard of them, but it's not my place to say.", "role_query_heard_tier0", {"role": rn})
-		told = true
-	for key in heard["keys"]:
-		if told:
-			n.told_to[key] = true
+		told = true  # said, but nothing given away: marks nothing
 	w.dlog.think(n.id, "about_role", "Asked about the %s (tier %d, openness %.2f): %s." % [role, tier, score, "tells what they heard" if told else "knows nothing private"], {"tier": tier})
 	return {"parts": said_parts, "voiced": voiced_chunks, "facts": facts, "told": told, "heard_any": heard_any, "tier": tier}
 

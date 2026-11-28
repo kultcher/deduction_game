@@ -382,6 +382,16 @@ static func apply_info(w, listener, source, entry: Dictionary, weight: float, vi
 	if rdef != null and named:
 		rdef.on_reading_heard(listener, source, entry, fresh)
 	var receipts: Dictionary = listener.ledger.get(eid, {}).get("meta", {}).get("workshop_receipts", {}).duplicate(true)
+	if not named and not receipts.is_empty():
+		# One unnamed account, however many pass it on (Codex on #613): each teller's receipt has
+		# its own id, so keep only the latest teller's, with every earlier route on it.
+		var prior: Dictionary = {"provenance_paths": [], "heard_in_public": false}
+		for r in receipts.values():
+			for pth in r.get("provenance_paths", []):
+				if pth not in prior.provenance_paths:
+					prior.provenance_paths.append(pth)
+			prior.heard_in_public = prior.heard_in_public or r.get("heard_in_public", false)
+		receipts = {receipt.id: prior}
 	if not folded.is_empty():
 		# Only the named receipt stays (Lantern, Nov 28): with both, the model would see the named
 		# report and the unnamed testimony as two cards.

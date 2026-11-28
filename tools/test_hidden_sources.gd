@@ -58,6 +58,7 @@ func _reading_item(src, e: Dictionary, relay: bool) -> Dictionary:
 
 func _init() -> void:
 	_npc_to_npc()
+	_sightings()
 	_to_player()
 	_tiers()
 	_evil()
@@ -71,6 +72,8 @@ func _npc_to_npc() -> void:
 	var weight_ok := true
 	var dead_named := true
 	var folded := true
+	var one_receipt := true
+	var two_tellers := 0
 	for sd in range(9000, 9030):
 		var w = _world(sd)
 		var t: Array = _trio(w)
@@ -89,6 +92,16 @@ func _npc_to_npc() -> void:
 		hidden = hidden and not l.known_claims.has(src.id) and l.ledger.has(a_eid) and not l.ledger.has(named_eid) and not a_eid.contains(src.id) \
 			and l.hearsay.any(func(h): return h.get("anon", false))
 		weight_ok = weight_ok and absf(float(l.ledger[a_eid]["weight"]) - minf(Tuning.Social.HEARSAY_WEIGHT_CAP, Tuning.Social.RELAY_PRIVATE_SCALE * 0.5)) < 0.001
+		# A second teller passes on the same reading: still one account, one receipt (Codex on #613).
+		var others: Array = w.living_good().filter(func(m): return m not in [src, teller, l])
+		if not others.is_empty():
+			var t2b = others[0]
+			Social._deliver(w, src, t2b, _reading_item(src, e, false))
+			l.npc_trust[t2b.id] = 0.5
+			Social._deliver(w, t2b, l, _reading_item(src, e, true))
+			two_tellers += 1
+			var recs: Dictionary = l.ledger.get(a_eid, {}).get("meta", {}).get("workshop_receipts", {})
+			one_receipt = one_receipt and recs.size() == 1 and recs.values()[0].get("provenance_paths", []).size() >= 2
 		# The reader tells them directly: one reading, now named.
 		l.npc_trust[src.id] = 0.5
 		Social._deliver(w, src, l, _reading_item(src, e, false))
@@ -106,8 +119,47 @@ func _npc_to_npc() -> void:
 	print("NPC-to-NPC relay cases: %d" % cases)
 	_check(cases >= 10 and hidden, "a relayed reading reaches the listener unnamed: no claim recorded, kept without the reader's id")
 	_check(weight_ok, "weighed by trust in the teller alone, RELAY_PRIVATE_SCALE x trust (about half a first-hand reading)")
+	_check(two_tellers >= 5 and one_receipt, "the same reading passed on by two tellers stays one unnamed account: one receipt, both routes kept")
 	_check(folded, "heard later from the reader by name, the unnamed hearing folds into one named reading")
 	_check(dead_named, "a dead reader's reading, passed on, stays named")
+
+## A sighting passed on, and the same one heard from the one who saw it, either way round:
+## always one account in the listener's ledger (CI on #613).
+func _sightings() -> void:
+	var cases := 0
+	var one_after := true
+	var one_before := true
+	for sd in range(9050, 9070):
+		var w = _world(sd)
+		var goods: Array = w.living_good()
+		if goods.size() < 4:
+			continue
+		var src = goods[0]
+		var teller = goods[1]
+		var l = goods[2]
+		var about: String = w.living().filter(func(x): return x not in [src, teller, l])[0].id
+		var sight = {"kind": "sighting", "about": about, "block": "square", "day": 1, "from": src.id, "key": "sighting:%s:1" % about}
+		var relayed = sight.duplicate(true)
+		relayed.relay = true
+		relayed.key = "relay:" + sight.key
+		for n in [teller, l]:
+			n.ledger = {}
+		cases += 1
+		# Named first, then passed on: recognised.
+		Social._deliver(w, src, l, sight)
+		Social._deliver(w, src, teller, sight)
+		Social._deliver(w, teller, l, relayed)
+		one_after = one_after and l.ledger.keys().filter(func(k): return str(k).begins_with("heard:")).size() == 1
+		# Passed on first, then named: folded.
+		var l2 = goods[3]
+		l2.ledger = {}
+		Social._deliver(w, teller, l2, relayed)
+		var anon_first: bool = l2.ledger.keys().any(func(k): return str(k).begins_with("heard:anon:"))
+		Social._deliver(w, src, l2, sight)
+		var hk: Array = l2.ledger.keys().filter(func(k): return str(k).begins_with("heard:"))
+		one_before = one_before and anon_first and hk.size() == 1 and not str(hk[0]).begins_with("heard:anon:")
+	_check(cases >= 10 and one_after, "a sighting already heard from its witness, passed on again, is that same account")
+	_check(one_before, "a sighting heard unnamed, then from its witness, folds into one named account")
 
 func _to_player() -> void:
 	var r_cases := 0
@@ -170,6 +222,24 @@ func _tiers() -> void:
 	var ok1: bool = by_tier[1].size() >= 5 and by_tier[1].all(func(x): return not x[0].contains(x[2].name) and x[1].any(func(f): return f.get("anonymous", false) and str(f.get("kind", "")) == "info"))
 	var ok2: bool = by_tier[2].size() >= 5 and by_tier[2].all(func(x): return x[0].contains(x[2].name) and not x[1].any(func(f): return str(f.get("kind", "")) == "info"))
 	var ok3: bool = by_tier[3].size() >= 5 and by_tier[3].all(func(x): return x[0].contains(x[2].name) and x[1].any(func(f): return str(f.get("kind", "")) == "info" and not f.get("anonymous", false)))
+	# Asked first at tier 0, then again once more open: the first answer used nothing up (Codex on #613).
+	var later := 0
+	var later_ok := true
+	for sd in range(9200, 9220):
+		var a = _asked(sd, settings[0])
+		if a == null:
+			continue
+		var w = a[0]
+		var n = a[1]
+		var src = a[2]
+		Social.answer_about_role(w, n, src.role)
+		n.trust = 1.0
+		n.pressure = 0.3
+		n.traits["gossip"] = 1.0
+		var r2: Dictionary = Social.answer_about_role(w, n, src.role)
+		later += 1
+		later_ok = later_ok and _said(r2).contains(src.name) and r2.get("facts", []).any(func(f): return str(f.get("kind", "")) == "info")
+	_check(later >= 5 and later_ok, "asked at tier 0, then more openly: the fuller answer still comes")
 	_check(ok0, "tier 0, having heard something: \"I've heard of them\", no name, no card")
 	_check(ok1, "tier 1: the reading, its reader unnamed")
 	_check(ok2, "tier 2: who holds the gift, without the reading")

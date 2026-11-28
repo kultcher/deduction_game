@@ -459,18 +459,22 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			var sight_wgt: float = wgt
 			# Passed on, it hides its source (Michael, Nov 28): weighed by trust in the teller alone.
 			var sight_anon: bool = relay_hides_source(w.by_id.get(orig_src_id), s, item)
-			if sight_anon:
-				hs["anon"] = true
-				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
-			if orig_src_id != s.id and not sight_anon:
-				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
-				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			var card = {"kind": "sighting", "source": orig_src_id, "via": s.id, "subject": [item["about"]], "block": item.get("block", ""), "day": item.get("day", -1), "phase": C.NIGHT,
 				"learned": [{"day": w.day, "phase": w.phase, "via": s.id}], "text": desc}
 			if not original.is_empty():
 				card = original.duplicate(true)
 				card["via"] = s.id
 				card["learned"] = [{"day": w.day, "phase": w.phase, "via": s.id, "public": public}]
+			# Already heard from the one who saw it: recognised as that same account, not a
+			# second, unnamed one (as for readings, Mind.apply_info).
+			if sight_anon and l.ledger.has("heard:" + Mind.WorkshopLedger.Evidence.normalize_card(card).id):
+				sight_anon = false
+			if sight_anon:
+				hs["anon"] = true
+				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+			if orig_src_id != s.id and not sight_anon:
+				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
+				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			if sight_anon:
 				card["source"] = ""  # the board's and Workshop's own reading of the card (Quill, #602)
 				card["anonymous"] = true
@@ -478,7 +482,13 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			var receipt = Mind.WorkshopLedger.Evidence.normalize_card(card)
 			var known_origin: String = "" if sight_anon else orig_src_id
 			# Unnamed, one observation however many pass it on: kept under what was seen, never who.
-			var s_eid: String = ("heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]) if sight_anon else "heard:" + receipt.id
+			var a_key: String = "heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]
+			var s_eid: String = a_key if sight_anon else "heard:" + receipt.id
+			if not sight_anon and l.ledger.has(a_key):
+				# Heard unnamed first, now from the one who saw it: one account, now named (as a
+				# reading folds, Mind.apply_info).
+				sight_wgt = maxf(sight_wgt, float(l.ledger[a_key].get("weight", 0.0)) / 2.0)
+				l.ledger.erase(a_key)
 			Mind.ledger_hear(w, l, s_eid, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
 				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": known_origin, "workshop_public": public})
 			l.hearsay.append(hs)
