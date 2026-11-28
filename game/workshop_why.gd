@@ -377,7 +377,7 @@ static func _connections_report(g, real, n, card: Dictionary, venue: String, was
 	out["read_ms"] = Time.get_ticks_msec() - started
 	var outside: Dictionary = state.get("outside", n.suspicion).duplicate(true)
 	var doubt: Dictionary = SourceDoubt.derive(plan, n.ledger, state.get("manual_source_doubt", {}))
-	var adjusted: Dictionary = Shared._doubt_adjusted(plan, outside, doubt.pre_eval, doubt.full, doubt.get("honest", {}))
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan, outside, doubt.pre_eval, doubt.full, doubt.get("honest", {}), doubt.get("dishonest", null))
 	var own_reports: Array = adjusted.listener.knowledge.get("own_reports", []).filter(func(id): return id not in scoped.case.cards)
 	var evidence: Dictionary = Why.evidence(adjusted.view, scoped.case, Jury._eval_listener(adjusted.listener, own_reports), {"rejected": rejected,
 		"held": case_ids.filter(func(x): return plan.owners.get(x, []).any(func(o): return str(o) != case_key))})

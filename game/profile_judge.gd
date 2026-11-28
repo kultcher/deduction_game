@@ -259,7 +259,7 @@ static func _evaluate(current: Dictionary, presentations: Dictionary, ledger: Di
 	# The same doubts a refresh would hold about these readings (SourceDoubt.derive), so the
 	# average listener weighs poison on others' readings, as the town does.
 	var doubt: Dictionary = SourceDoubt.derive(plan, ledger) if derived_doubt else {}
-	var proposal: Dictionary = Shared.evaluate(plan, {}, doubt.get("pre_eval", {}), doubt.get("full", {}), doubt.get("honest", {}))
+	var proposal: Dictionary = Shared.evaluate(plan, {}, doubt.get("pre_eval", {}), doubt.get("full", {}), doubt.get("honest", {}), doubt.get("dishonest", null))
 	var cx: Dictionary = proposal.get("connections", {})
 	# A person nothing held touches keeps the prior (the model reports no posterior for them).
 	var post: Dictionary = cx.get("prior", {}).duplicate()
