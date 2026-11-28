@@ -682,20 +682,22 @@ static func premise_targets(key: String, presented: Dictionary) -> Array:
 	return named
 
 ## honest_doubt: SourceDoubt.derive's "honest" map, for the role check (empty: none).
-static func evaluate(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary = {}, sighting_doubt: Dictionary = {}, honest_doubt: Dictionary = {}) -> Dictionary:
+## dishonest_doubt: its "dishonest" map (doubt a teller is dishonest), for unnamed accounts;
+## null: inferred from source_doubt less honest_doubt.
+static func evaluate(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary = {}, sighting_doubt: Dictionary = {}, honest_doubt: Dictionary = {}, dishonest_doubt = null) -> Dictionary:
 	if not SolverBackend.profiling_enabled:
-		return _evaluate_impl(plan, suspicion, source_doubt, sighting_doubt, honest_doubt)
+		return _evaluate_impl(plan, suspicion, source_doubt, sighting_doubt, honest_doubt, dishonest_doubt)
 	var _st: int = SolverBackend.begin_stage("outer_prep")
-	var _res: Dictionary = _evaluate_impl(plan, suspicion, source_doubt, sighting_doubt, honest_doubt)
+	var _res: Dictionary = _evaluate_impl(plan, suspicion, source_doubt, sighting_doubt, honest_doubt, dishonest_doubt)
 	SolverBackend.end_stage(_st)
 	return _res
 
-static func _evaluate_impl(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary = {}, sighting_doubt: Dictionary = {}, honest_doubt: Dictionary = {}) -> Dictionary:
+static func _evaluate_impl(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary = {}, sighting_doubt: Dictionary = {}, honest_doubt: Dictionary = {}, dishonest_doubt = null) -> Dictionary:
 	if not plan.ready:
 		return {}
 	if plan.empty:
 		return {"effects": {}}
-	var prepared: Dictionary = _doubt_adjusted(plan, suspicion, source_doubt, sighting_doubt, honest_doubt)
+	var prepared: Dictionary = _doubt_adjusted(plan, suspicion, source_doubt, sighting_doubt, honest_doubt, dishonest_doubt)
 	# Its listener before the evaluation updates it (the view isn't changed).
 	if keep_adjusted:
 		last_adjusted = {"view": prepared.view, "listener": prepared.listener.duplicate(true)}
@@ -706,17 +708,17 @@ static func _evaluate_impl(plan: Dictionary, suspicion: Dictionary, source_doubt
 ## the belief refresh weighs it: the same doubt-adjusted cards, through the same attention
 ## and challenge machinery (Jury), not the raw prepared plan. Returns CaseEval's result
 ## ({prior, posterior, impossible, ...}), or {} when the plan isn't ready.
-static func evaluate_question(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary, sighting_doubt: Dictionary, conclusion: Dictionary, honest_doubt: Dictionary = {}) -> Dictionary:
+static func evaluate_question(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary, sighting_doubt: Dictionary, conclusion: Dictionary, honest_doubt: Dictionary = {}, dishonest_doubt = null) -> Dictionary:
 	if not plan.get("ready", false) or plan.get("empty", false):
 		return {}
-	var prepared: Dictionary = _doubt_adjusted(plan, suspicion, source_doubt, sighting_doubt, honest_doubt)
+	var prepared: Dictionary = _doubt_adjusted(plan, suspicion, source_doubt, sighting_doubt, honest_doubt, dishonest_doubt)
 	var question: Dictionary = prepared.case.duplicate(true)
 	question.conclusion = conclusion.duplicate(true)
 	var res: Dictionary = Jury.evaluate(prepared.view, question, prepared.listener, {"headline_only": true})
 	return res.get("case_eval", {})
 
 ## The plan's prepared view and listener with source and sighting doubt applied.
-static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary, sighting_doubt: Dictionary, honest_doubt: Dictionary = {}) -> Dictionary:
+static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doubt: Dictionary, sighting_doubt: Dictionary, honest_doubt: Dictionary = {}, dishonest_doubt = null) -> Dictionary:
 	var eff_sighting_doubt: Dictionary = sighting_doubt if not sighting_doubt.is_empty() else source_doubt
 	var prev_doubt: Dictionary = plan.input.listener.get("source_doubt", plan.input.listener.get("discounted", {}))
 	var prepared: Dictionary = plan.prepared.duplicate(true)
@@ -737,12 +739,18 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 			# Only the doubt that the teller is dishonest: an honest-error doubt on all its nights
 			# (its own gift turned, a misled or unreliable argument: the "honest" map) says
 			# nothing of someone else's account it passes on (Codex on #607).
+			# derive keeps the dishonest share apart (its "dishonest" map: a caught lie stays even
+			# under a stronger honest doubt, Codex on #607); without it, the doubt above the honest.
 			var t_key: String = str(card.source) + ":*"
-			var t_now: float = clampf(float(source_doubt.get(t_key, 0.0)), 0.0, 1.0)
-			if card.kind == "sighting":
-				t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(t_key, 0.0)), 0.0, 1.0))
-			if float(honest_doubt.get(t_key, 0.0)) >= t_now - 1e-9:
-				t_now = 0.0
+			var t_now: float = 0.0
+			if dishonest_doubt is Dictionary:
+				t_now = clampf(float(dishonest_doubt.get(t_key, 0.0)), 0.0, 1.0)
+			else:
+				t_now = clampf(float(source_doubt.get(t_key, 0.0)), 0.0, 1.0)
+				if card.kind == "sighting":
+					t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(t_key, 0.0)), 0.0, 1.0))
+				if float(honest_doubt.get(t_key, 0.0)) >= t_now - 1e-9:
+					t_now = 0.0
 			if card.kind == "sighting":
 				# A privately passed-on sighting has no hearing weight of its own (1.0); a
 				# discredited teller's still falls with it (Beadle's hidden sources).

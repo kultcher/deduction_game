@@ -57,7 +57,11 @@ static func _evil_chance(listener: Dictionary, who: String) -> float:
 
 static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictionary = {}) -> Dictionary:
 	if not plan.get("ready", false) or not plan.has("prepared"):
-		return {"pre_eval": seed_doubt.duplicate(true), "full": seed_doubt.duplicate(true), "settled_sincere": {}, "honest": {}}
+		var seed_dishonest: Dictionary = {}
+		for sk0 in seed_doubt:
+			if str(sk0).ends_with(":*"):
+				seed_dishonest[sk0] = float(seed_doubt[sk0])
+		return {"pre_eval": seed_doubt.duplicate(true), "full": seed_doubt.duplicate(true), "settled_sincere": {}, "honest": {}, "dishonest": seed_dishonest}
 	var prepared: Dictionary = plan.prepared
 	var view: Dictionary = prepared.get("view", {})
 	var listener: Dictionary = prepared.get("listener", {})
@@ -88,6 +92,17 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			settled_sincere[str(dv)] = true
 
 	var pre_eval: Dictionary = seed_doubt.duplicate(true)
+	# Doubt that a teller is dishonest, on all its nights ("src:*"), kept apart from honest
+	# error: the share of pre_eval/full that a caught lie, a proved-evil soul or a lying
+	# argument put there (seeded doubt is the game's own caught lies, credibility.gd). An
+	# unnamed account its teller passes on falls only with this (SharedLedger, #607).
+	var dishonest: Dictionary = {}
+	for sk in seed_doubt:
+		if str(sk).ends_with(":*"):
+			dishonest[sk] = float(seed_doubt[sk])
+	var flag_dishonest := func(key: String, value: float) -> void:
+		if key.ends_with(":*"):
+			dishonest[key] = maxf(float(dishonest.get(key, 0.0)), clampf(value, 0.0, 1.0))
 	# Honest-error doubt only, by "src:night" or "src:*": a reading the listener thinks was
 	# wrong though its teller was sincere (a poisoned Night Watch, a misled or unreliable
 	# argument). Caught lies and lying arguments stay out, and so do reading challenges: under
@@ -99,6 +114,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 	if curse_exec != "":
 		proven_revenants[curse_exec] = true
 		pre_eval[curse_exec + ":*"] = 1.0
+		flag_dishonest.call(curse_exec + ":*", 1.0)
 	for ev in pub_events:
 		if str(ev.get("kind", "")) == "curse":
 			for subj in ev.get("subjects", []):
@@ -106,6 +122,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				if sid != "":
 					proven_revenants[sid] = true
 					pre_eval[sid + ":*"] = 1.0
+					flag_dishonest.call(sid + ":*", 1.0)
 
 	var own_role: String = str(knowledge.get("own_role", ""))
 	var own_outings: Dictionary = knowledge.get("own_outings", {})
@@ -142,6 +159,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				if not self_missing_exec and ex_self != "" and C.ROLES.has(role_self):
 					if C.ROLES[role_self]["align"] == "evil":
 						pre_eval[ex_self + ":*"] = 1.0
+						flag_dishonest.call(ex_self + ":*", 1.0)
 					elif not proven_revenants.has(ex_self):
 						settled_sincere[ex_self] = true
 			continue
@@ -149,6 +167,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		# passed on, its source hidden) is no claim to hold the gift, so no lie (Nov 28).
 		if own_role != "" and ckind in ["claim", "report"] and crole == own_role and not settled_sincere.has(csrc) and not card.get("testimony_only", false):
 			pre_eval[csrc + ":*"] = 1.0
+			flag_dishonest.call(csrc + ":*", 1.0)
 		if ckind == "report" and crole == "nightwatch" and self_id != "" and self_id in card.get("data", {}).get("seen", []):
 			var nd_key: String = str(cnight)
 			if own_outings.has(nd_key) and not bool(own_outings[nd_key]) and not settled_sincere.has(csrc) and list_broken_chance(view, listener, card) <= 0.0:
@@ -161,6 +180,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				pre_eval[nw_key] = 1.0
 				honest[nw_key] = 1.0
 				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL)
+				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL)
 		if ckind == "report" and crole in ["gravedigger", "executor"] and card.get("data", {}).has("role"):
 			var ex_id: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
 			var ex_role: String = str(card.get("data", {}).get("role", ""))
@@ -168,6 +188,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var missing_exec: bool = view.has("timeline") and (not History.executed(view, ex_id, cnight) if crole == "gravedigger" else not History.died_before_morning(view, ex_id, obs_day_e))
 			if (missing_exec or (proven_revenants.has(ex_id) and ex_role != "revenant")) and not settled_sincere.has(csrc):
 				pre_eval[csrc + ":*"] = 1.0
+			flag_dishonest.call(csrc + ":*", 1.0)
 		if ckind == "alibi" and cnight >= 0:
 			for subj in card.get("subjects", [card.get("subject", "")]):
 				var s_id: String = str(subj)
@@ -185,6 +206,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 					var nk_a: String = "%s:%d" % [s_id, cnight]
 					pre_eval[nk_a] = maxf(float(pre_eval.get(nk_a, 0.0)), d_night)
 					pre_eval[s_id + ":*"] = maxf(float(pre_eval.get(s_id + ":*", 0.0)), d_general)
+					flag_dishonest.call(s_id + ":*", d_general)
 
 	# A teller's own word that its gift may have been turned (BACKLOG "Saying 'my gift may
 	# have been turned'", Michael, Nov 17-18), before pass 2 so a retracted Gravedigger reading
@@ -223,6 +245,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 		var g_trust: float = clampf(float(npc_trust.get(gsrc, 0.5)), 0.0, 1.0) * (1.0 - clampf(g_doubt, 0.0, 1.0))
 		if C.ROLES[role2]["align"] == "evil" and g_trust >= Tuning.Workshop.DOUBT_GD_EVIL_TRUST_MIN:
 			pre_eval[ex2 + ":*"] = maxf(float(pre_eval.get(ex2 + ":*", 0.0)), clampf(Tuning.Workshop.DOUBT_GD_EVIL_SCALE * g_trust, 0.0, 0.95))
+			flag_dishonest.call(ex2 + ":*", clampf(Tuning.Workshop.DOUBT_GD_EVIL_SCALE * g_trust, 0.0, 0.95))
 		elif C.ROLES[role2]["align"] == "good" and g_trust >= Tuning.Workshop.DOUBT_GD_GOOD_TRUST_MIN:
 			settled_sincere[ex2] = true
 
@@ -252,6 +275,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 			var cn2: int = int(conc.get("night", -1))
 			var k_lied: String = "%s:%s" % [ca, str(cn2) if cn2 >= 0 else "*"]
 			pre_eval[k_lied] = minf(maxf(float(pre_eval.get(k_lied, 0.0)), Tuning.Workshop.DOUBT_ARG_UNRELIABLE_SCALE * wgt), Tuning.Workshop.DOUBT_ARG_CAP)
+			flag_dishonest.call(k_lied, minf(Tuning.Workshop.DOUBT_ARG_UNRELIABLE_SCALE * wgt, Tuning.Workshop.DOUBT_ARG_CAP))
 		# An argued "X carries a hidden burden: Delusional" reaches the listener as the player's
 		# word (SharedLedger's word:secret card) and the judge's Delusional worlds do the rest; the
 		# Pass 3 odds that once stood here never fired in play and were removed (Michael, Nov 27).
@@ -374,8 +398,9 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				if agr >= Tuning.Workshop.DOUBT_CHALLENGE_STRONG_AGR:
 					src_pen = maxf(src_pen, clampf(agr, 0.0, 0.95))
 				full_doubt[r_src + ":*"] = maxf(float(full_doubt.get(r_src + ":*", 0.0)), src_pen)
+				flag_dishonest.call(r_src + ":*", src_pen)
 
-	return {"pre_eval": pre_eval, "full": full_doubt, "settled_sincere": settled_sincere, "honest": honest}
+	return {"pre_eval": pre_eval, "full": full_doubt, "settled_sincere": settled_sincere, "honest": honest, "dishonest": dishonest}
 
 
 ## Honest doubt from public `self_doubt` events, "teller:*": a teller who said its gift may

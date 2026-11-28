@@ -69,6 +69,13 @@ func _init() -> void:
 		"a privately passed-on sighting (no hearing weight of its own) falls with a discredited teller too")
 	var honest_adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.6}, {}, {"%s:*" % teller.id: 0.6})
 	check(float(honest_adj.view.cards[0].hearing_weight) == 0.4, "an honest-error doubt on all the teller's nights (its own gift turned) leaves its accounts alone")
+	# A caught lie stays a caught lie under a stronger honest doubt: derive keeps the dishonest
+	# share apart (Codex on #607). Merged doubt 0.8, honest 0.8, dishonest 0.55.
+	var both: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.8}, {}, {"%s:*" % teller.id: 0.8}, {"%s:*" % teller.id: 0.55})
+	check(absf(float(both.view.cards[0].hearing_weight) - 0.4 * 0.45) < 1e-9, "a caught lie under a stronger honest doubt still discounts the teller's accounts (%.3f)" % float(both.view.cards[0].hearing_weight))
+	var Doubt = load("res://workshop/source_doubt.gd")
+	check(Doubt.derive({"ready": false}, {}, {"%s:*" % teller.id: 1.0}).get("dishonest", {}).get("%s:*" % teller.id, 0.0) == 1.0,
+		"the game's own caught lies (seeded doubt) are dishonesty")
 	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
 		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.

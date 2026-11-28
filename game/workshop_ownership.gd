@@ -117,7 +117,7 @@ static func _refresh(g, n, phase: String) -> void:
 		# judge's posterior, asked when first read (SourceDoubt.self_doubt; OwnGiftDoubt).
 		state["self_doubt_prior"] = SourceDoubt.own_doubt(n.id, doubt_bundle.get("honest", {}))
 		var started = Time.get_ticks_msec()
-		var inputs = [plan.prepared, n.suspicion, doubt_bundle.pre_eval, doubt_bundle.full, plan.marked_questions, doubt_bundle.get("honest", {})]
+		var inputs = [plan.prepared, n.suspicion, doubt_bundle.pre_eval, doubt_bundle.full, plan.marked_questions, doubt_bundle.get("honest", {}), doubt_bundle.get("dishonest", {})]
 		var cached: Dictionary = g._workshop_evaluations.get(key, {})
 		var cache_hit = cached.get("input") == inputs
 		var proposal: Dictionary
@@ -132,7 +132,7 @@ static func _refresh(g, n, phase: String) -> void:
 			var union_span = Profiler.open("joint_effects")
 			Shared.last_adjusted = {}
 			Shared.keep_adjusted = not (n.is_shadow or n.is_evil())
-			proposal = Shared.evaluate(plan, n.suspicion, doubt_bundle.pre_eval, doubt_bundle.full, doubt_bundle.get("honest", {}))
+			proposal = Shared.evaluate(plan, n.suspicion, doubt_bundle.pre_eval, doubt_bundle.full, doubt_bundle.get("honest", {}), doubt_bundle.get("dishonest", null))
 			Shared.keep_adjusted = false
 			adjusted = Shared.last_adjusted
 			Shared.last_adjusted = {}
