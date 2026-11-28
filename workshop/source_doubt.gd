@@ -283,6 +283,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 	for s_good in settled_sincere:
 		if not seed_doubt.has(s_good + ":*"):
 			pre_eval.erase(s_good + ":*")
+			dishonest.erase(s_good + ":*")  # cleared with it (Codex on #607)
 
 	# A teller's own word that its gift may have been turned, put back after the sincere-
 	# teller pass on purpose: a teller known to be sincere can still have a broken gift.

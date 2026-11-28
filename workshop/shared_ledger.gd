@@ -751,11 +751,13 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 					t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(t_key, 0.0)), 0.0, 1.0))
 				if float(honest_doubt.get(t_key, 0.0)) >= t_now - 1e-9:
 					t_now = 0.0
-			if card.kind == "sighting":
-				# A privately passed-on sighting has no hearing weight of its own (1.0); a
-				# discredited teller's still falls with it (Beadle's hidden sources).
+			if card.kind != "report":
+				# A passed-on sighting, meeting or evening account (LiveAssessment.activity_card)
+				# is weighed through its hearing weight (DayPresence, the evening model, the
+				# night movement model; Codex on #607). A private one has none of its own (1.0);
+				# a discredited teller's still falls with it (Beadle's hidden sources).
 				card["hearing_weight"] = clampf(float(card.get("hearing_weight", 1.0)) * (1.0 - t_now), 0.0, 1.0)
-			elif prepared.listener.reading_reliability.has(card.id):
+			if prepared.listener.reading_reliability.has(card.id):
 				# The prepared reliability carries no teller doubt (the route cap and the relay
 				# weight only, combined by min in prepare), so it's applied here once (Codex, #607).
 				prepared.listener.reading_reliability[card.id] = clampf(float(prepared.listener.reading_reliability[card.id]) * (1.0 - t_now), 0.0, 1.0)
