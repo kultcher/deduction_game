@@ -53,6 +53,12 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 			"by": event.get("by", ""), "at": {"day": event.day, "phase": "night" if event.kind == "demon_death" else ("evening" if event.kind in ["silenced", "vote", "nomination", "meeting"] else "unknown")}})
 		if event.kind in ["curse", "curse_lifted", "omen_hanged"] and event.has("phase"):
 			input.public_events[-1].at = Evidence.stamp({"day": event.day, "phase": event.phase})
+		if event.kind == "martyr_declared":
+			# The Martyr rework (docs/design/martyr_rework.md): a declaration at the meeting's
+			# end, after the hanging is decided. Listeners weigh what they heard of it (the
+			# declarer's claim and its outcome statement); this is its public record.
+			input.public_events[-1].at = {"day": event.day, "phase": "evening"}
+			input.public_events[-1]["data"] = {"condemned": str(event.get("condemned", "")), "saved": bool(event.get("saved", false))}
 		if event.kind == "vote":
 			input.public_events[-1]["data"] = {}
 			for field in ["nominee", "nominator", "yes", "no", "player_yes", "count", "threshold", "outcome"]:
