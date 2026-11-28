@@ -74,6 +74,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
+| `CONFESSOR_SUMMON_WORKPLACE` | `0.5` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. "About half, for the builder to tune" (Michael, Nov 28). The sim and the judge read it. | `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/role_def.gd` |
