@@ -356,6 +356,9 @@ static func _report_table_dispatch(view: Dictionary, card: Dictionary, positive:
 		inputs.append([true, card.get("reported_at")])
 	if content_only:
 		inputs.append("content_only")
+	if str(card.get("role", "")) == "confessor" and bool(card.get("data", {}).get("forgot", false)):
+		# Who could have met the Confessor reads the listener's haunt knowledge (Codex on #614).
+		inputs.append(confessor_meet_mask(view, card))
 	var key = hash(inputs)
 	if not report_matches.has(key) or report_matches[key].inputs != inputs:
 		if report_matches.size() > 512:

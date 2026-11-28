@@ -54,5 +54,23 @@ func _init() -> void:
 	no_loc.data.erase("loc")
 	check(Solver.confessor_meet_mask(view, no_loc) == -1 and Solver._report_content(view, {"evil": 1 << 2, "marked": -1, "demon": -1}, no_loc, {"positive": []}),
 		"without a place the reading narrows nothing, as before")
+	# The shared report table follows each listener's haunt knowledge (Codex on #614): c known
+	# never at the smithy for one listener, unknown for another.
+	var tv: Dictionary = {"people": people, "evil_count": 2, "day": 3, "alignment_epoch": "Original alignment",
+		"live_activity": true, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "regular_haunts": {"c": ["tavern", "well"], "d": ["smithy", "chapel"]},
+		"timeline": view.timeline.duplicate(true), "cards": []}
+	var tv2: Dictionary = tv.duplicate(true)
+	tv2.regular_haunts = {}
+	var t1: PackedByteArray = Solver.report_table(tv, card)
+	var t2: PackedByteArray = Solver.report_table(tv2, card)
+	var u: Array = Solver.universe(tv)
+	var agree: bool = t1.size() == u.size() and t2.size() == u.size()
+	var differs: bool = false
+	for i in range(u.size()):
+		var want1: bool = Solver.source_valid(tv, u[i], card) and Solver._report_content(tv, u[i], card, {"positive": []})
+		var want2: bool = Solver.source_valid(tv2, u[i], card) and Solver._report_content(tv2, u[i], card, {"positive": []})
+		agree = agree and (t1[i] != 0) == want1 and (t2[i] != 0) == want2
+		differs = differs or t1[i] != t2[i]
+	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
