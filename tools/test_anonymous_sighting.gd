@@ -154,7 +154,9 @@ func _init() -> void:
 		{"kind": "tell", "workshop_card": Evidence.normalize_card(g.board[told_n - 1]), "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": true})
 	var plan2: Dictionary = Shared.prepare(Bridge.capture(g, [], listener.id, "private", listener), {}, listener.ledger, {})
 	var doubt: Dictionary = {"%s:1" % teller.id: 0.9, "%s:*" % teller.id: 0.9}
-	var adjusted: Dictionary = Shared._doubt_adjusted(plan2, {}, doubt, doubt)
+	# Gift doubt is honest-error doubt (derive's "honest" map carries it too); only doubt of
+	# the relayer's honesty reaches its accounts (#607).
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan2, {}, doubt, doubt, doubt)
 	var before_hw: Dictionary = {}
 	var after_hw: Dictionary = {}
 	for c in plan2.prepared.view.cards:

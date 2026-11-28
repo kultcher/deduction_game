@@ -9,6 +9,7 @@ const Game = preload("res://game/game.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const Connections = preload("res://workshop/connections.gd")
+const C = preload("res://sim/content.gd")
 
 var checks = 0
 var fails = 0
@@ -41,10 +42,84 @@ func _init() -> void:
 	# gift that night; RELAY_WEIGHT for the meeting one (Codex on #599).
 	var mcard: Dictionary = Assess.testimony_card(md, snapshot)
 	var snap_d: Dictionary = snapshot.duplicate(true)
-	snap_d.listener["source_doubt"] = {"%s:0" % teller.id: 0.9, "%s:*" % teller.id: 0.9}
+	snap_d.listener["source_doubt"] = {"%s:0" % teller.id: 0.9}
 	var rel: Dictionary = Assess._listener(snap_d, [rcard, mcard]).reading_reliability
 	check(absf(float(rel.get(rcard.id, -1.0)) - 1.0) < 1e-9 and absf(float(rel.get(mcard.id, -1.0)) - Assess.C.RELAY_WEIGHT) < 1e-9,
 		"doubt of the relayer's own gift leaves its accounts alone: private %.3f, meeting %.3f" % [float(rel.get(rcard.id, -1.0)), float(rel.get(mcard.id, -1.0))])
+	# A teller discredited outright (":*": caught lying, proved evil) discredits its accounts:
+	# at the listener and in the doubt pass, a sighting's hearing weight with them (Nov 28).
+	var snap_x: Dictionary = snapshot.duplicate(true)
+	snap_x.listener["source_doubt"] = {"%s:*" % teller.id: 1.0}
+	var rel_x: Dictionary = Assess._listener(snap_x, [rcard, mcard]).reading_reliability
+	check(float(rel_x.get(rcard.id, -1.0)) == 1.0 and float(rel_x.get(mcard.id, -1.0)) == Assess.C.RELAY_WEIGHT, "the listener's preparation carries no teller doubt (the doubt pass applies it once)")
+	var rplan: Dictionary = {"input": {"listener": {"source_doubt": {"%s:*" % teller.id: 0.5}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {rcard.id: 0.3}}, "view": {"cards": [rcard]}}}
+	var radj: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 0.5}, {})
+	check(absf(float(radj.listener.reading_reliability[rcard.id]) - 0.15) < 1e-9, "a half-discredited teller halves its account once, route cap and all (%.3f)" % float(radj.listener.reading_reliability[rcard.id]))
+	var radj1: Dictionary = Shared._doubt_adjusted(rplan, {}, {"%s:*" % teller.id: 1.0}, {})
+	check(float(radj1.listener.reading_reliability[rcard.id]) == 0.0, "a teller caught lying counts for nothing in its accounts")
+	var sight: Dictionary = {"id": "s_anon", "kind": "sighting", "source": teller.id, "testimony_only": true, "hearing_weight": 0.4, "observed_at": {"day": 1, "phase": "night"}}
+	var plan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [sight]}}}
+	var adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 1.0}, {})
+	var adj_n: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:1" % teller.id: 0.9}, {})
+	var priv_s: Dictionary = {"id": "s_priv", "kind": "sighting", "source": teller.id, "testimony_only": true, "private_relay": true, "observed_at": {"day": 1, "phase": "night"}}
+	var pplan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+		"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [priv_s]}}}
+	check(float(Shared._doubt_adjusted(pplan, {}, {"%s:*" % teller.id: 1.0}, {}).view.cards[0].get("hearing_weight", -1.0)) == 0.0,
+		"a privately passed-on sighting (no hearing weight of its own) falls with a discredited teller too")
+	var honest_adj: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.6}, {}, {"%s:*" % teller.id: 0.6})
+	check(float(honest_adj.view.cards[0].hearing_weight) == 0.4, "an honest-error doubt on all the teller's nights (its own gift turned) leaves its accounts alone")
+	# A caught lie stays a caught lie under a stronger honest doubt: derive keeps the dishonest
+	# share apart (Codex on #607). Merged doubt 0.8, honest 0.8, dishonest 0.55.
+	var both: Dictionary = Shared._doubt_adjusted(plan, {}, {"%s:*" % teller.id: 0.8}, {}, {"%s:*" % teller.id: 0.8}, {"%s:*" % teller.id: 0.55})
+	check(absf(float(both.view.cards[0].hearing_weight) - 0.4 * 0.45) < 1e-9, "a caught lie under a stronger honest doubt still discounts the teller's accounts (%.3f)" % float(both.view.cards[0].hearing_weight))
+	var Doubt = load("res://workshop/source_doubt.gd")
+	check(Doubt.derive({"ready": false}, {}, {"%s:*" % teller.id: 1.0}).get("dishonest", {}).get("%s:*" % teller.id, 0.0) == 1.0,
+		"the game's own caught lies (seeded doubt) are dishonesty")
+	# A sound Gravedigger account doesn't mark its teller a liar (Codex on #607): only an
+	# impossible one (no such hanging, or a proved Revenant named otherwise) does.
+	var gd_people: Array = []
+	for gid in ["l", "x", "a", "b", "c", "d", "e"]:
+		gd_people.append({"id": gid, "name": gid, "home": "square"})
+	var gd_card: Dictionary = {"id": "gd", "kind": "report", "source": "x", "role": "gravedigger", "night": 1, "observed_at": {"day": 2, "phase": "morning"}, "data": {"executed": "a", "role": "baker"}}
+	var gd_plan: Dictionary = {"ready": true, "input": {"public_events": []}, "owned": {}, "owners": {},
+		"prepared": {"view": {"people": gd_people, "cards": [gd_card], "evil_count": 2},
+			"listener": {"id": "l", "knowledge": {"self": "l"}, "suspicion": {}, "npc_trust": {}}}}
+	var gd_doubt: Dictionary = Doubt.derive(gd_plan)
+	check(float(gd_doubt.get("dishonest", {}).get("x:*", 0.0)) == 0.0 and float(gd_doubt.get("pre_eval", {}).get("x:*", 0.0)) == 0.0,
+		"a sound Gravedigger account leaves its teller undoubted (dishonest %.2f)" % float(gd_doubt.get("dishonest", {}).get("x:*", 0.0)))
+	# A teller caught in a false alibi, then shown good by a trusted Gravedigger: the sincerity
+	# cleanup clears its dishonesty with its general doubt (Codex on #607).
+	var good_role: String = ""
+	for rk in C.ROLES:
+		if C.ROLES[rk]["align"] == "good":
+			good_role = str(rk)
+			break
+	var caught_cards: Array = [
+		{"id": "seen", "kind": "sighting", "source": "l", "subject": "x", "subjects": ["x"], "night": 1, "block": "docks", "observed_at": {"day": 1, "phase": "night"}},
+		{"id": "home", "kind": "alibi", "source": "x", "subject": "x", "subjects": ["x"], "night": 1, "block": "square", "observed_at": {"day": 1, "phase": "night"}, "data": {}}]
+	var caught_plan: Dictionary = gd_plan.duplicate(true)
+	caught_plan.prepared.view.cards = caught_cards
+	var caught_only: Dictionary = Doubt.derive(caught_plan)
+	var cleared_plan: Dictionary = gd_plan.duplicate(true)
+	cleared_plan.prepared.view.cards = caught_cards + [{"id": "gd2", "kind": "report", "source": "a", "role": "gravedigger", "night": 1, "observed_at": {"day": 2, "phase": "morning"}, "data": {"executed": "x", "role": good_role}}]
+	cleared_plan.prepared.listener.npc_trust = {"a": 1.0}
+	var cleared: Dictionary = Doubt.derive(cleared_plan)
+	check(float(caught_only.get("dishonest", {}).get("x:*", 0.0)) > 0.0 and not cleared.get("dishonest", {}).has("x:*") and not cleared.get("pre_eval", {}).has("x:*"),
+		"a caught alibi is dishonesty (%.2f) until a trusted Gravedigger settles the teller good (%s)" % [float(caught_only.get("dishonest", {}).get("x:*", 0.0)), str(cleared.get("dishonest", {}).get("x:*", "cleared"))])
+	# A discredited teller's passed-on meeting or evening account falls through its hearing
+	# weight, which presence reads (Codex on #607).
+	var meet_ok: bool = true
+	for mk in ["location", "evening"]:
+		var meet: Dictionary = {"id": "m_" + mk, "kind": mk, "source": teller.id, "testimony_only": true, "hearing_weight": 0.4, "observed_at": {"day": 1, "phase": "afternoon"}}
+		var mplan: Dictionary = {"input": {"listener": {"source_doubt": {}}},
+			"prepared": {"listener": {"suspicion": {}, "reading_reliability": {}}, "view": {"cards": [meet]}}}
+		var madj: Dictionary = Shared._doubt_adjusted(mplan, {}, {"%s:*" % teller.id: 1.0}, {}, {}, {"%s:*" % teller.id: 1.0})
+		meet_ok = meet_ok and float(madj.view.cards[0].get("hearing_weight", -1.0)) == 0.0
+	check(meet_ok, "a discredited teller's passed-on meeting and evening accounts lose their hearing weight")
+	check(float(adj.view.cards[0].hearing_weight) == 0.0 and float(adj_n.view.cards[0].hearing_weight) == 0.4,
+		"an unnamed sighting falls with a discredited teller (%.2f), not with a night's gift doubt (%.2f)" % [float(adj.view.cards[0].hearing_weight), float(adj_n.view.cards[0].hearing_weight)])
 	# One relayer's unnamed accounts of one gift stay separate items; its own readings group.
 	var people: Array = snapshot.people
 	var mk = func(id: String, testimony: bool, night: int) -> Dictionary:
