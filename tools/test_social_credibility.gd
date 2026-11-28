@@ -895,8 +895,10 @@ func _test_single_witness_provenance_and_discount_collapse() -> void:
 	var sight_keys: Array = listener_c.ledger.keys().filter(func(k): return str(k).begins_with("heard:"))
 	_check(sight_keys.size() == 1, "relayed sighting creates a single ledger entry on listener C")
 	var eid: String = sight_keys[0]
-	_check(listener_c.ledger[eid].get("rel", ["?"])[0] == planter.id,
-		"relayed sighting preserves original witness A in rel[0] (%s), never relayer B (%s)" % [str(listener_c.ledger[eid].get("rel", ["?"])[0]), gossip_b.id])
+	# Passed on, a sighting hides its witness (Michael, Nov 28): the listener holds the relayer's
+	# account, never the original witness's identity.
+	_check(listener_c.ledger[eid].get("rel", ["?"])[0] == gossip_b.id and str(listener_c.ledger[eid].get("meta", {}).get("workshop_origin", "")) == "",
+		"a relayed sighting is the relayer's account in rel[0] (%s), never the hidden witness A (%s)" % [str(listener_c.ledger[eid].get("rel", ["?"])[0]), planter.id])
 
 	# Second Good gossip D relays the exact same sighting from A -> must NOT duplicate or stack!
 	var relay_from_d = relay_from_b.duplicate(true)
@@ -905,13 +907,20 @@ func _test_single_witness_provenance_and_discount_collapse() -> void:
 	_check(listener_c.workshop_state.facts.count(receipt_id) == 1 and absf(Mind.susp(listener_c, target.id) - susp_after_one_relay) < 0.005,
 		"second relayer recounting planter A's sighting produces 1 receipt.id and zero stacked suspicion")
 
-	# Catching/discounting original planter A collapses hearing_weight on listener C despite high trust in B & D!
+	# The witness is unknown to C, so catching planter A doesn't reach this account; doubting the
+	# relayer B, whose account it is, collapses it (the trade-off of hidden sources, Nov 28).
 	Mind.refresh_beliefs(w, listener_c, " (planter caught)")
 	listener_c.workshop_state["source_doubt"][planter.id + ":*"] = 1.0
 	var plan = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener_c.id), {}, listener_c.ledger)
 	var card_after: Dictionary = plan.prepared.view.cards.filter(func(c): return c.id == receipt_id)[0]
-	_check(is_zero_approx(float(card_after.get("hearing_weight", 1.0))),
-		"discounting original witness A collapses relayed sighting hearing_weight to 0.0 (got %.4f)" % float(card_after.get("hearing_weight", 1.0)))
+	_check(not is_zero_approx(float(card_after.get("hearing_weight", 1.0))),
+		"doubting the hidden witness A leaves the relayer's account standing (hearing_weight %.4f)" % float(card_after.get("hearing_weight", 1.0)))
+	listener_c.workshop_state["source_doubt"].erase(planter.id + ":*")
+	listener_c.workshop_state["source_doubt"][gossip_b.id + ":*"] = 1.0
+	var plan_b = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener_c.id), {}, listener_c.ledger)
+	var card_b: Dictionary = plan_b.prepared.view.cards.filter(func(c): return c.id == receipt_id)[0]
+	_check(is_zero_approx(float(card_b.get("hearing_weight", 1.0))),
+		"doubting relayer B collapses the relayed sighting's hearing_weight to 0.0 (got %.4f)" % float(card_b.get("hearing_weight", 1.0)))
 
 
 # ---- test_playtest_followups

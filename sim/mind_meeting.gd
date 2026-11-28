@@ -688,6 +688,14 @@ static func acknowledge_reading(w, listener, source, entry: Dictionary, teller: 
 		shadow_run(w, listener, func(sh): acknowledge_reading(w, sh, source, entry, teller))
 		return
 	var eid = info_eid(source.id, entry)
+	# An unnamed hearing is kept under its content, not its reader (Nov 28): "That was me" moves
+	# it to the named reading.
+	var a_eid: String = _mind().anon_reading_eid(entry)
+	if not listener.ledger.has(eid) and listener.ledger.has(a_eid):
+		var moved: Dictionary = listener.ledger[a_eid]
+		listener.ledger.erase(a_eid)
+		moved["eid"] = eid
+		listener.ledger[eid] = moved
 	if not listener.ledger.has(eid):
 		return
 	var meta: Dictionary = listener.ledger[eid].meta

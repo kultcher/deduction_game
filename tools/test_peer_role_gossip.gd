@@ -267,8 +267,10 @@ func _test_player_hears_second_hand() -> void:
 	l.known_secrets = {}
 	var got: Dictionary = Social.gossip_item(w, l)
 	var f: Array = got.get("facts", [])
-	_check(not f.is_empty() and f[0].get("kind", "") == "claim" and f[0].get("role", "") == s.role and f[0].get("via", "") == l.id and f[0].get("private", false),
-		"gossip passes the private claim on to the player as a second-hand claim card")
+	# Passing it on hides its source (Michael, Nov 28): the card names the gift, not who claimed it.
+	_check(not f.is_empty() and f[0].get("kind", "") == "claim" and f[0].get("role", "") == s.role and f[0].get("via", "") == l.id and f[0].get("anonymous", false)
+		and not (s.id in f[0].get("subject", [])) and str(f[0].get("source", "")) != s.id,
+		"gossip passes the private claim on to the player as a second-hand claim card, its claimant unnamed")
 	_check(not got.lines.is_empty() and not ("[PH]" in str(got.lines[0].get("text", ""))), "the gossip line is voiced")
 	var again: Dictionary = Social.gossip_item(w, l)
 	_check(again.get("facts", []).is_empty() or again.facts[0].get("role", "") != s.role or again.facts[0].get("kind", "") != "claim",
@@ -305,8 +307,14 @@ func _test_opinion_mentions_second_hand() -> void:
 	l.trust = 1.0
 	l.pressure = 1.0
 	var op: Dictionary = Mind.answer_opinion(w, l, s)
-	_check(op.facts.any(func(x): return x.get("kind", "") == "claim" and x.get("via", "") == l.id and s.id in x.get("subject", [])),
-		"asking about someone surfaces the private claim they made to the speaker")
+	# Surfacing goes by gift, not by person (Michael, Nov 28): asked about a living someone, the
+	# speaker keeps their private claim; asked about them once dead, it tells it.
+	_check(not op.facts.any(func(x): return x.get("kind", "") == "claim" and s.id in x.get("subject", [])),
+		"asking about a living someone doesn't pass on the private claim they made to the speaker")
+	s.alive = false
+	var op_dead: Dictionary = Mind.answer_opinion(w, l, s)
+	_check(op_dead.facts.any(func(x): return x.get("kind", "") == "claim" and x.get("via", "") == l.id and s.id in x.get("subject", [])),
+		"asking about someone dead surfaces the private claim they made to the speaker")
 	var op2: Dictionary = Mind.answer_opinion(w, l, s)
 	_check(not op2.facts.any(func(x): return x.get("kind", "") == "claim" and s.id in x.get("subject", [])),
 		"the second-hand claim isn't repeated on a second ask")
