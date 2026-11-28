@@ -725,7 +725,19 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 	prepared.listener["reading_doubt"] = honest
 	for card in prepared.view.cards:
 		if card.get("testimony_only", false):
-			continue # The teller's testimony is not a gift that poison can break.
+			# The teller's account is not a gift that poison can break, so a night's gift doubt
+			# doesn't touch it (#599). A teller discredited outright (":*": caught lying, proved
+			# evil, converted) is: its account counts for nothing it can't stand on (Beadle's
+			# hidden sources, Nov 28).
+			var t_now: float = clampf(float(source_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0)
+			if card.kind == "sighting" and card.has("hearing_weight"):
+				t_now = maxf(t_now, clampf(float(eff_sighting_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0))
+				card["hearing_weight"] = clampf(float(card.hearing_weight) * (1.0 - t_now), 0.0, 1.0)
+			elif prepared.listener.reading_reliability.has(card.id):
+				var t_prev: float = clampf(float(prev_doubt.get(str(card.source) + ":*", 0.0)), 0.0, 1.0)
+				var base_rel: float = float(prepared.listener.reading_reliability[card.id]) / (1.0 - t_prev) if t_prev < 1.0 else 0.0
+				prepared.listener.reading_reliability[card.id] = clampf(base_rel * (1.0 - t_now), 0.0, 1.0)
+			continue
 		if card.has("relay_source"):
 			prepared.listener.reading_reliability[card.accuracy_origin] = 1.0 - maxf(float(source_doubt.get("%s:%d" % [card.source, card.observed_at.day], 0.0)), float(source_doubt.get(card.source + ":*", 0.0)))
 			var night_doubt: float = SourceDoubt.lookup(honest_doubt, str(card.source), int(card.observed_at.day))
