@@ -20,8 +20,8 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "demon_id"]
 	day = true
-	# TODO(Herald): the approved wording (Michael's card text, Nov 22).
-	desc = "Each evening, learns how close they came to evil that day. Hot: the Demon was at the same place as them. Warm: the Demon was on their block, or a Minion was at the same place. Cold: neither."
+	# Michael's card text (Nov 22).
+	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."
 	shape = "AUGUR_CROSSING"
 	marked_registers = true
 	min_gift_day = 1
@@ -34,23 +34,23 @@ func is_valid_gift_time(observed_at: Dictionary) -> bool:
 const LEVELS: Array = ["cold", "warm", "hot"]
 
 
-## TODO(Herald): wording.
+## The log's short form (Michael, Nov 28): "HOT at the smithy (morning)".
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
-	return "%s at %s (%s)" % [str(d.get("level", "?")).capitalize(), content().loc_name(str(d.get("loc", ""))), "morning" if int(d.get("phase", 0)) == 0 else "afternoon"]
+	return "%s at %s (%s)" % [str(d.get("level", "?")).to_upper(), content().loc_name(str(d.get("loc", ""))), "morning" if int(d.get("phase", 0)) == 0 else "afternoon"]
 
 
-## TODO(Herald): Michael's wording. Every spoken form of a reading comes through here: the
+## Michael's wording (Nov 28). Every spoken form of a reading comes through here: the
 ## day as an ordinal, the part of the day and the place named, so "evening" (when the gift
 ## speaks) isn't heard as when it was close. `data` is the reading's {level, phase, loc}.
 func reading_text(data: Dictionary, day: int) -> String:
 	var slots: Dictionary = reading_slots(data, day)
 	match str(data.get("level", "cold")):
 		"hot":
-			return "Hot: the Demon was at %s with me, %s" % [slots.building, slots.when]
+			return "In the %s of %s, at %s, my reading ran Hot: the Demon was there with me." % [slots.phase, slots.day, slots.building]
 		"warm":
-			return "Warm: evil was near me at %s, %s" % [slots.building, slots.when]
+			return "In the %s of %s, at %s, my reading ran Warm: evil was close by." % [slots.phase, slots.day, slots.building]
 		_:
-			return "Cold: no evil came near me at %s, %s" % [slots.building, slots.when]
+			return "In the %s of %s, at %s, my reading ran Cold: no evil came near me." % [slots.phase, slots.day, slots.building]
 
 
 ## The slots a voice line fills (keys augur_reading_hot / _warm / _cold): {level, phase,
