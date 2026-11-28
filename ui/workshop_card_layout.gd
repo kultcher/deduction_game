@@ -191,7 +191,7 @@ static func evidence_layout(m, id: String) -> Dictionary:
 	elif card.kind == "report" and role == "augur":
 		var a_day: int = int(card.get("observed_at", {}).get("day", 1))
 		var a_data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
-		# The level, place and part of the day, in the Augur's own words (TODO(Herald): card wording).
+		# The level, place and part of the day, in the Augur's own words.
 		els.append({"t": "label", "at": Vector2(16, y + 14), "text": str(preload("res://sim/content.gd").role_def("augur").reading_text(a_data, a_day))})
 		y += 26.0
 		# Who you saw around the Augur that day (triage 5.10); the reading itself names nobody.
