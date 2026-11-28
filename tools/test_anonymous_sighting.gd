@@ -21,6 +21,7 @@ const Mind = preload("res://sim/mind.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
 const DayPresence = preload("res://workshop/day_presence.gd")
+const LiveActivity = preload("res://workshop/live_activity.gd")
 var checks := 0
 var fails := 0
 
@@ -206,6 +207,15 @@ func _init() -> void:
 	var at_full: float = share_at.call(full)
 	check(str(day_card.get("kind", "")) == "location" and at_relay < at_full - 1e-6 and at_relay > 2.0 / DayPresence.SLOTS - 1e-6,
 		"an unnamed daytime meeting moves the day table less at relay weight (%.3f) than in full (%.3f)" % [at_relay, at_full])
+	# The Hexer factor reads the day table, so its cache must tell an unnamed daytime account
+	# heard at relay weight from one heard in full (Codex on #602).
+	var hv: Dictionary = Live.view(g)
+	hv["declared_demon_type"] = "hexer"
+	var night_obs: Array = hv.get("cards", []).filter(func(c): return str(c.get("kind", "")) == "sighting")
+	LiveActivity.cache.clear()
+	LiveActivity.factors(hv, night_obs + [day_card], {})
+	LiveActivity.factors(hv, night_obs + [full], {})
+	check(not night_obs.is_empty() and LiveActivity.cache.size() == 2, "the movement cache tells an unnamed daytime account at relay weight from one in full (%d entries)" % LiveActivity.cache.size())
 	print("Anonymous sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 

@@ -35,7 +35,7 @@ Michael, Nov 28: passing on someone else's information hides its source, everywh
 
 - The movement model: night sightings, evening cards and relayed Night Watch accounts, in C# and the GDScript reference.
 - The ledger (`SharedLedger.prepare`): shared and unshared, with route trust through the teller, and capped at `RELAY_WEIGHT` at the meeting.
-- The day-presence table (`DayPresence`).
+- The day-presence table (`DayPresence`), and the movement factor's cache key (`live_activity._factors_dispatch`), which now carries an unnamed day card's hearing weight. Other cards' keys are unchanged (Codex's seventh finding on #602).
 - `location_solver` and `circumstantial` only show these cards or mark them relevant, with no weighting, so they're unchanged.
 
 ## Weighing (Lantern's call, Nov 28: accept, no cap)
@@ -47,7 +47,7 @@ On the Test juror, an unnamed sighting reads 1.02 and the same sighting from a n
 
 ## What I measured
 
-- **New:** `test_anonymous_sighting`, 19 checks, 0 failures, on the fast list. It checks:
+- **New:** `test_anonymous_sighting`, 20 checks, 0 failures, on the fast list. It checks:
   - the fact keeps the teller and no witness;
   - the board draws it hollow;
   - a case on it is ready, and the Workshop card is the teller's testimony;
@@ -58,7 +58,7 @@ On the Test juror, an unnamed sighting reads 1.02 and the same sighting from a n
   - an unnamed sighting heard at the meeting at full ledger weight still counts at relay weight;
   - doubt of the relayer's gift leaves both forms' hearing weight alone (it fails if the skip is removed);
   - a private evening meeting heard at 0.4 counts at most that much, and an unnamed account is trusted as far as its teller (both fail without the fix);
-  - an unnamed daytime meeting moves the day table less at relay weight than in full;
+  - an unnamed daytime meeting moves the day table less at relay weight than in full, and the movement cache tells the two apart;
   - a private sighting and a private reading are both marked private relays, and the sighting has no relay weight of its own;
   - both the named and the unnamed sighting are weighed.
 - **Related suites:** `test_workshop_live`, `test_workshop_live_canvas`, `test_workshop_secrets`, `test_workshop_ui`, `test_board`, `test_board_fixes_marks_crowd`, `test_sighting_followup`, `test_night_sighting_rebuttal`, `test_juror_listener`, `test_juror_claims`, `test_meeting_flow`, `test_workshop_regressions`, `test_ui`, `test_medium_relay_challenge`, `test_roles_dead`, `test_conversation_nights`, `test_conversation_gifts`. All pass.
