@@ -44,7 +44,10 @@ static func _untold_sightings(w, n) -> Array:
 	for b in n.beliefs:
 		if b.get("kind", "") != "saw" or b.get("phase", -1) != load("res://sim/content.gd").NIGHT or b.get("day", -1) < 0 or b.day >= w.day or not w.by_id.has(b.get("who", "")):
 			continue
-		if n.told_to.has(M._town_sighting_key(n, b)) or not M._public_sighting_allowed(w, n, b):
+		if n.told_to.has(M._town_sighting_key(n, b)):
+			continue
+		# A sighting held for the beloved still counts as held back (Codex on #654).
+		if not M._public_sighting_allowed(w, n, b) and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"):
 			continue
 		out.append(b)
 	return out
@@ -59,7 +62,9 @@ static func _untold_late(w, n) -> Array:
 		if not w.by_id.has(src_id) or w.by_id[src_id].alive or src_id == n.id:
 			continue
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e) or load("res://sim/burdens.gd").relay_against_beloved(w, n, e):
+			# One held for the beloved (an Unrequited under the spell) stays in the count: holding it
+			# back is a refusal, not "nothing" (Codex on #654). `_late_relay` still won't tell it.
+			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e):
 				continue
 			if n.told_to.has("town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]):
 				continue

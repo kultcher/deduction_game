@@ -469,6 +469,8 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 		if str(h.get("kind", "")) == "meeting" and t.id in [str(h.get("about", "")), str(h.get("with", ""))] and int(h.get("day", -1)) >= w.day - 1 \
 				and w.by_id.has(str(h.get("witness", ""))):
 			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"])})
+	# Under the spell, not a meeting of its beloved's (Codex on #654).
+	cands = cands.filter(func(c): return not Burdens.withholds_info_on_beloved(w, n, [str(c["a"]), str(c["b"])], "a sighting"))
 	var got: Dictionary = {}
 	var other_id: String = ""
 	var key: String = ""

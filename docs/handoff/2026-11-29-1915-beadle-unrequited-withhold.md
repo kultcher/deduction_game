@@ -34,9 +34,13 @@
     strong reading against the beloved that it heard from others (Codex on #654).
   - **Others' readings it would relay,** through every path that passes one on
     (`Burdens.relay_against_beloved`, the same two-person limit): a dead reader's private
-    reading told to the town (`MindMeeting._late_relay`) or offered for a "Call on"; a dead
-    claimant's readings told to the Demonologist; and readings it heard, given when asked about
-    a gift (Codex on #654).
+    reading told to the town (`MindMeeting._late_relay`); a dead claimant's readings told to the
+    Demonologist; and readings it heard, given when asked about a gift (Codex on #654).
+  - **Asked about someone** (`MindDialogue._meeting_note`): not that person's meeting with the
+    beloved (Codex on #654).
+  - **Called on** (`MindCallOn`): what it holds for the beloved still counts as held back. So if
+    that's all it has left, it refuses, with the refusal's usual record and cost, rather than
+    saying "I've told the town all I know" (Codex on #654).
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
     of them.
 - **Unchanged:**
@@ -47,7 +51,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 13 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 15 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -66,6 +70,9 @@
     saw today, it leaves the beloved out, alone or with company. Both fail without the fix;
   - a dead reader's reading against the beloved: told to the town 0 times under the spell and
     30 once broken, over 30 deals (30 and 30 without the fix);
+  - called on with only a reading against the beloved left, it refuses (10 of 10 deals) rather
+    than saying it has nothing; asked about someone, it leaves out their meeting with the beloved.
+    Both fail without the fix;
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every
@@ -73,6 +80,10 @@
   test_burden_unrequited. After the relay fix, 14 of 14 pass: every suite that drives the late
   relay, "Call on", or gift questions, plus test_meeting_flow, test_social, test_hidden_sources
   and test_seeding.
+- **`test_withheld_asks` fixture:** its sighting and late-reading cases now skip an Unrequited.
+  With the Call on change, one whose only untold item was about its beloved could be picked, and
+  that item rightly never closes. 29 of 29 and 92 of 92 refusals close. With the fixture fix, 8 of
+  8 Call on and dialogue suites pass.
 - **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
   beloved.
 - **Not measured:** how often this changes a hanging in bot games.

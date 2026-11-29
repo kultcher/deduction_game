@@ -13,6 +13,8 @@ const MindAnswers = preload("res://sim/mind_answers.gd")
 const Social = preload("res://sim/social.gd")
 const SocialSeed = preload("res://sim/social_seed.gd")
 const SocialApproaches = preload("res://sim/social_approaches.gd")
+const MindCallOn = preload("res://sim/mind_call_on.gd")
+const MindDialogue = preload("res://sim/mind_dialogue.gd")
 
 var checks = 0
 var fails = 0
@@ -168,6 +170,33 @@ func _init() -> void:
 			late[int(broken)] += fs.size()
 	print("late relay of a reading against the beloved: %d under the spell, %d once broken (30 deals)" % late)
 	_check(late[0] == 0 and late[1] > 0, "a dead reader's reading against the beloved isn't told to the town under the spell; once broken, it can be")
+
+	# Called on with only that reading left to tell, it refuses: holding back isn't "nothing"
+	# (Codex on #654).
+	var outcomes: Array = []
+	for sd in range(54800, 54810):
+		var t: Dictionary = _setup(sd, false)
+		t.o.info_log = []
+		t.o.beliefs = t.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
+		t.x.alive = false
+		t.o.known_claims[t.x.id] = {"role": "seer", "readings": [{"role": "seer", "day": 1, "data": {"pair": [t.b.id, t.o.id], "yes": true}, "text": "I sensed evil between them", "shared": false}], "via": t.x.id}
+		var r: Dictionary = MindCallOn.respond(t.w, t.o, "player")
+		outcomes.append(str(r.get("outcome", "")))
+	_check(not ("nothing" in outcomes) and not ("shared" in outcomes), "called on with only a reading against the beloved left, it holds back rather than saying it has nothing (%s)" % str(outcomes))
+
+	# Asked its opinion of someone, it doesn't mention their meeting with the beloved (Codex on #654).
+	var op := [0, 0]
+	for broken in [false, true]:
+		var t: Dictionary = _setup(54875, broken)
+		var loc: String = str(t.x.work) if "work" in t.x and str(t.x.work) != "" else ""
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": loc if loc != "" else "tavern", "block": t.x.home_block, "with": t.b.id})
+		var ls: Array = []
+		var fs: Array = []
+		MindDialogue._meeting_note(t.w, t.o, t.x, ls, fs)
+		for f in fs:
+			if t.b.id in f.get("subject", []):
+				op[int(broken)] += 1
+	_check(op[0] == 0 and op[1] > 0, "asked about someone, it leaves out their meeting with the beloved, until the spell breaks (%s)" % str(op))
 
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)
