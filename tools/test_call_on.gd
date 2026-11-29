@@ -39,7 +39,12 @@ func _kinds(g, k: String) -> Array:
 
 func _run() -> void:
 	var g = _meeting_game()
-	var n = g.w.living().filter(func(x): return not x.silenced)[0]
+	# The stub ("I have told the town everything I know") is the answer of one already claimed
+	# before the town with nothing held back: pick such a one rather than whoever comes first,
+	# since who has claimed by the second evening moves with any change to the day (seeding).
+	var speakers: Array = g.w.living().filter(func(x): return not x.silenced)
+	var claimed: Array = speakers.filter(func(x): return x.claim_public)
+	var n = claimed[0] if not claimed.is_empty() else speakers[0]
 	var rng = g.w.rng.state
 	check(not GameMeeting.called_on_today(g) and GameMeeting.call_on_rejection(g, n) == "", "at a fresh meeting anyone who can speak can be called on")
 	g.command("call " + n.name)
