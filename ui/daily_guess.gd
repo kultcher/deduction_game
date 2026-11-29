@@ -40,6 +40,8 @@ const PORTRAIT_SIZE = 112
 const PICKER_PORTRAIT_SIZE = 64
 const FADE_SECONDS = 0.35
 const GREYED = Color(1, 1, 1, 0.45)
+var _dont_ask_box: CheckBox
+var _dont_ask: Callable = Callable()
 
 
 ## The circles this case shows: the Demon first, then one per Minion in play. Each has a role
@@ -244,19 +246,17 @@ func build(dont_ask: Callable) -> void:
 	skip.text = SKIP
 	skip.pressed.connect(func(): _finish(false))
 	buttons.add_child(skip)
-	var off = Button.new()
+	# A box to tick, taken up when you Confirm or Skip (Michael, Nov 29: it showed as bare text
+	# and closed the window on the click).
+	var off = CheckBox.new()
 	off.name = "DontAsk"
 	off.text = DONT_ASK
-	off.flat = true
-	# A flat button takes the theme's dark paper ink; this one sits on the dark panel (Michael's playtest).
-	for k in ["font_color", "font_focus_color"]:
+	# It sits on the dark panel (Michael's playtest): light text, the theme draws the box.
+	for k in ["font_color", "font_focus_color", "font_pressed_color"]:
 		off.add_theme_color_override(k, UITheme.color("text"))
-	for k in ["font_hover_color", "font_pressed_color"]:
-		off.add_theme_color_override(k, UITheme.color("accent"))
-	off.pressed.connect(func():
-		if dont_ask.is_valid():
-			dont_ask.call()
-		_finish(false))
+	off.add_theme_color_override("font_hover_color", UITheme.color("accent"))
+	_dont_ask_box = off
+	_dont_ask = dont_ask
 	buttons.add_child(off)
 	for i in range(_circles.size()):
 		_refresh_circle(i)
@@ -437,6 +437,8 @@ func _finish(confirmed: bool) -> void:
 	# A lock that can't be saved keeps the window open rather than closing unsaved (Codex on #496).
 	if confirmed and not apply(g, picks):
 		return
+	if _dont_ask_box != null and _dont_ask_box.button_pressed and _dont_ask.is_valid():
+		_dont_ask.call()
 	var cb: Callable = _on_done
 	queue_free()
 	if cb.is_valid():

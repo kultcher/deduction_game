@@ -21,6 +21,7 @@ func _init() -> void:
 	_test_dated_observations_and_public_confidence()
 	_test_views_and_markers()
 	_test_layout_rows()
+	_test_crowd_extras()
 	_test_selected_row_order()
 	_test_layout_real_game()
 	_test_state_filters()
@@ -114,6 +115,36 @@ func _test_layout_rows() -> void:
 	print("vote marks: %s" % marks)
 	_check(marks.get(ids[1], "") == "nominated" and marks.get(ids[3], "") == "voted_yes" and marks.get(ids[4], "") == "voted_yes", "a vote marks the nominee and each yes voter")
 	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2E", "columns run from night 0 to now")
+
+## Places by place: a "+n" for the people a sighting saw at a block but couldn't make out
+## (Michael, Nov 29). One place's largest count stands; two places on a block add up.
+func _test_crowd_extras() -> void:
+	var b: Array = C.BLOCKS.keys()
+	var ctx: Dictionary = {"day": 2, "phase": C.EVENING, "rows_by": "place", "people": [], "blocks": b}
+	var cards: Array = [
+		{"n": 1, "kind": "sighting", "subject": ["p1"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "crowd_unseen": 2, "text": "a"},
+		{"n": 2, "kind": "sighting", "subject": ["p2"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "crowd_unseen": 1, "text": "b"},
+		{"n": 3, "kind": "sighting", "subject": ["p3"], "source": "player", "block": b[0], "loc": "wharf", "day": 1, "phase": C.MORNING, "crowd_unseen": 1, "text": "c"},
+		{"n": 4, "kind": "sighting", "subject": ["p4"], "source": "player", "block": b[1], "loc": "chapel", "day": 1, "phase": C.MORNING, "text": "d"},
+	]
+	var lay: Dictionary = BoardModel.layout(cards, "places", ctx)
+	var key0: String = "%s|%s" % [b[0], CardModel.time_key({"day": 1, "phase": C.MORNING})]
+	var key1: String = "%s|%s" % [b[1], CardModel.time_key({"day": 1, "phase": C.MORNING})]
+	_check(int(lay["extras"].get(key0, 0)) == 3, "the mill's two unseen and the wharf's one make +3 on the block (%s)" % lay["extras"])
+	_check(not lay["extras"].has(key1), "a sighting that saw everyone adds no badge")
+	# Walking over that phase and seeing the mill's two: they're no longer unknown (Codex, #638).
+	var walked: Array = cards.duplicate()
+	walked.append({"n": 5, "kind": "sighting", "subject": ["p5"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "e"})
+	walked.append({"n": 6, "kind": "sighting", "subject": ["p6"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "f"})
+	_check(int(BoardModel.layout(walked, "places", ctx)["extras"].get(key0, 0)) == 1, "two you then saw at the mill leave only the wharf's one")
+	# Hearsay that someone was at the mill doesn't make them known.
+	var told: Array = cards.duplicate()
+	told.append({"n": 7, "kind": "sighting", "subject": ["p7"], "source": "p9", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "g"})
+	_check(int(BoardModel.layout(told, "places", ctx)["extras"].get(key0, 0)) == 3, "someone's say-so that they were there doesn't count them")
+	ctx["rows_by"] = "person"
+	_check(BoardModel.layout(cards, "places", ctx)["extras"].is_empty(), "by person, there are no block badges")
+	var BoardView = preload("res://ui/board_view.gd")
+	_check(BoardView.extras_tip(3) == "3 additional people were there; you don't know who." and BoardView.extras_tip(1).begins_with("1 additional person was"), "the badge's tooltip")
 
 ## Play a few phases and check every board view lays out without stray items.
 func _test_layout_real_game() -> void:
