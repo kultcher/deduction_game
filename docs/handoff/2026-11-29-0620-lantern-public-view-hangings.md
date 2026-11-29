@@ -39,6 +39,12 @@ I fixed the view rather than publishing an event from the world, since other cod
   test_double_claim_response, test_roles_people, test_call_on_respond, test_bluff_blend,
   test_mechanics_relays, test_nightwatch_bluff_teammates, test_burden_ill_omened,
   test_evidence_cards and test_social pass.
+- **test_grim_reveal (fixture):** on seed 5 the town now plays differently, since this view now
+  sees the curse. The good soul it guesses as a Minion (Constance) is turned by a Revenant's
+  curse, so the reveal rightly marks that guess correct, and the suite had no wrong guess to
+  check. The suite now skips games where the guessed good soul ends evil, and picks the next.
+  It passes 47 checks; the one fewer is a per-fakeout check, as the game it picks has one
+  fewer fakeout.
 - **Golden:** moves on seed 900 only, in one fabrication check record. Outcomes are unchanged.
   See "Current baseline" in `docs/golden_baseline.md`.
 
