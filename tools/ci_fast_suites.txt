@@ -265,3 +265,4 @@ test_workshop_why
 test_withheld_cost
 test_would_vote
 test_confessor_rework
+test_public_view_hangings
