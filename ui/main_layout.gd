@@ -48,7 +48,7 @@ static func build(m) -> void:
 	m._button(top, "Case board", m._open_case_view)
 	m._button(top, "Notes", m._open_notes)
 	m._button(top, "Roles", func(): Roles.open(m))
-	m._button(top, "Help", func(): m._run("help"))
+	m._button(top, "Help", m._show_help)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)

@@ -202,12 +202,28 @@ static func gift_request(m, anchor: Control, role: String, verb: String) -> void
 	if role == "nightwatch":
 		for b in C.BLOCKS.keys():
 			items.append([C.block_name(b), "ask watch " + b, null])
+	elif role == "seer":
+		# A Seer can look at one or two: the second pick is offered after the first, so a pair
+		# needs no typing (playtest release, Nov 29: the command line is hidden there).
+		for other in m.g.w.living():
+			if other != n:
+				var first = other
+				items.append([other.name, func(): seer_second(m, anchor, verb, first), C.npc_color(other.id)])
 	else:
 		for other in m.g.w.living():
 			if other != n:
 				items.append([other.name, "ask %s %s" % [verb, other.id], C.npc_color(other.id)])
-	var title = {"seer": "Ask %s to look at… (a question; for a pair, type 'ask check A, B')", "registrar": "Ask %s to check against their register…", "warden": "Ask %s to guard…", "nightwatch": "Ask %s to watch…"}[role] % n.name
+	var title = {"seer": "Ask %s to look at… (a question)", "registrar": "Ask %s to check against their register…", "warden": "Ask %s to guard…", "nightwatch": "Ask %s to watch…"}[role] % n.name
 	list(m, anchor, title, items)
+
+## The Seer's second pick: just the first person, or a pair.
+static func seer_second(m, anchor: Control, verb: String, first) -> void:
+	var n = m.g.talk_with
+	var items: Array = [["Just %s" % first.name, "ask %s %s" % [verb, first.id], C.npc_color(first.id)]]
+	for other in m.g.w.living():
+		if other != n and other != first:
+			items.append(["%s and %s" % [first.name, other.name], "ask %s %s, %s" % [verb, first.id, other.id], C.npc_color(other.id)])
+	list(m, anchor, "…and anyone beside %s? (still one question)" % first.name, items)
 
 ## "Ask where they were and who they saw…": a time to ask about.
 static func ask_when(m, anchor: Control) -> void:
@@ -263,7 +279,10 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 	for it in items:
 		m._button(v, it[0], func():
 			m.popup.hide()
-			m._run(it[1]), it[2])
+			if it[1] is Callable:
+				it[1].call()   # a further pick (the Seer's second person)
+			else:
+				m._run(it[1]), it[2])
 	show(m, v, anchor)
 
 ## Pick a card from the board. allow_none: offer "without a card". with_target: offer the

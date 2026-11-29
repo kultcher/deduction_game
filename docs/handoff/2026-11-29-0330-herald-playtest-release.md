@@ -45,6 +45,21 @@ priority, ahead of the Martyr wording).
 - **The version** shows as a greyed-out last entry in More, and in the title screen's corner.
   Both stay hidden until Bailiff sets `application/config/version`.
 
+## Follow-up (Seneschal's two checks)
+
+- **Typed-only actions** (a sweep of every command against the UI's paths):
+  - **The Seer's pair:** fixed. After the first person, the picker offers "Just X" or "X and Y".
+    It's one question, sent as `ask check A, B`.
+  - **Still typed-only:** per-person `note` (the Notes window covers free-form notes), `present
+    N for|against A,B` for a group (one person is in the picker), and `ask seen
+    <morning|afternoon|evening>` (the picker offers "earlier today").
+  - **`defend` / `accuse [card#]`** were dead commands still listed in the dev Help. That line
+    now lists `case <card#>`, `press` and `hear`.
+- **Help:** in a release build, Help prints a short guide to the buttons, not the command sheet.
+  The How to play stub's pointer to Help stays true. Its wording is a draft for Michael.
+- **The logo:** mipmaps are built at load and drawn with mipmapped filtering (Limner's advice).
+  `.import` files aren't kept in the repository.
+
 ## Wording
 
 All player-facing text was sent to Seneschal for Michael as drafts. This PR uses them as drafted.
@@ -52,7 +67,7 @@ Any change Michael makes is a strings-only follow-up.
 
 ## Measured
 
-- **New suite `test_playtest_release`** (fast list): 23 checks. It covers the name, the header,
+- **New suite `test_playtest_release`** (fast list): 25 checks. It covers the name, the header,
   the log line, the title screen's buttons and logo, New case → New Case screen with Back, How to
   play, the More entries, the release-only hiding, Settings' controls and the volume mapping,
   reduced motion reaching the map and the tick, the quit question (opened once), and Save my case

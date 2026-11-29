@@ -52,7 +52,7 @@ static func _help(g) -> String:
               them ('for' to speak up for them). Shortcuts: press, convince, tell, defend
             present <ward or scorched-sigil card#> (show that receipt privately or at the meeting)
   Meeting : present <deduction#> (once) | nominate <name> | wait | done (close, once the town is quiet)
-  Voting  : defend [card#] | accuse [card#] (one statement) | clemency (once per case) | vote yes | vote no
+  Voting  : case <card#> (your one statement) | press | hear | clemency (once per case) | vote yes | vote no
   Approach: someone may ask for a word at the start of a phase: accept (uses the phase) | decline
   Night   : ward <name> (once per case) | vigil <block> | sleep
 Each day phase (morning, afternoon, evening) allows one action. A conversation allows 3 questions.

@@ -37,8 +37,8 @@ func _init() -> void:
 	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	logo.size_flags_horizontal = Control.SIZE_FILL
-	if ResourceLoader.exists(LOGO):
-		logo.texture = load(LOGO)
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.texture = logo_texture()
 	col.add_child(logo)
 
 	var center := CenterContainer.new()
@@ -63,6 +63,21 @@ func _init() -> void:
 	version_label.offset_bottom = -12
 	add_child(version_label)
 	resized.connect(_fit)
+
+
+## The logo with mipmaps, so the felt grain doesn't shimmer when it's drawn below its 1536 px
+## (Limner, Nov 29). Built here because .import settings aren't kept in the repository.
+static func logo_texture() -> Texture2D:
+	if not ResourceLoader.exists(LOGO):
+		return null
+	var tex: Texture2D = load(LOGO)
+	var img: Image = tex.get_image()
+	if img == null:
+		return tex
+	if img.is_compressed():
+		img.decompress()
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 func _button(text: String, on: Callable) -> Button:

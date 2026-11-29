@@ -357,6 +357,28 @@ func _set_reduced_motion(on: bool) -> void:
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
 
+## Help: the command sheet in a debug build; in a release build, where the command line is
+## hidden, a short guide to the buttons (playtest release, Nov 29).
+func _show_help() -> void:
+	if GameSettings.release_ui():
+		_print(release_help())
+	else:
+		_run("help")
+
+func release_help() -> String:
+	var w = g.w if g != null else null
+	return """How to play
+  Day: each morning, afternoon and evening allows one action. Choose a place on the map or a
+    button below: talk to someone, search, gossip at the tavern in the evening, check the Town
+    Hall's records, or wait.
+  Talking: a conversation allows three questions, from the buttons below it: ask about their
+    gift, where they were, or someone else; offer help; or present a card from your board.
+  Case board: everything you learn becomes a card. Build cases in the Case Workshop (More) and
+    present them at the meeting. Click a portrait to record what you think someone is.
+  Meeting: present a case, nominate someone, call on someone to speak, then vote.
+  Night: ward someone's door, keep a vigil on a block, or sleep.
+Your vote counts too. You win when the Demon is executed. You lose if only two townsfolk remain%s.""" % (" or day %d ends" % w.max_days if w != null else "")
+
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:
 	QuitConfirm.request(self, g != null and not g.w.game_over)

@@ -99,6 +99,22 @@ func _run() -> void:
 		q.hide()
 	await _frames()
 
+	# A Seer's pair needs no typing: after the first person, the picker offers a second.
+	var people: Array = g.w.living()
+	var was_talking = g.talk_with
+	g.talk_with = people[0]
+	preload("res://ui/main_pickers.gd").seer_second(scene, null, "check", people[1])
+	await _frames()
+	var labels: Array = scene.popup.find_children("*", "Button", true, false).map(func(b): return b.text)
+	check(("Just %s" % people[1].name) in labels and ("%s and %s" % [people[1].name, people[2].name]) in labels,
+		"the Seer's picker offers one person or a pair")
+	scene.popup.hide()
+	g.talk_with = was_talking
+
+	# Help, in a release build, describes the buttons, not the hidden command line.
+	var help: String = scene.release_help()
+	check(help.contains("Case board") and not help.contains("ask check") and not help.contains("type"), "the release Help names buttons, not commands")
+
 	# The tester's log.
 	scene._save_tester_log()
 	var base: String = "user://test_logs/case_%d" % g.w.seed_value
