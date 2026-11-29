@@ -169,6 +169,55 @@ static func serif() -> Font:
 	_serif = f
 	return f
 
+## The display faces (Michael, Nov 29), with their licences beside them in fonts/:
+## Berenika for buttons and plaques, Dumbledor for the case board's cards, Elementary Gothic
+## Bookhand for headlines with room to breathe. Each falls back to the serif for any glyph it
+## lacks (the ▾ and ◀ on buttons).
+const PLAQUE_FONT = "res://fonts/berenika/Berenika-Book.ttf"
+const CARD_FONT = "res://fonts/dumbledor/dum1.ttf"
+const HEADLINE_FONT = "res://fonts/elementary_gothic/Elementary_Gothic_Bookhand.ttf"
+static var _faces: Dictionary = {}
+
+static func _face(path: String) -> Font:
+	if _faces.has(path):
+		return _faces[path]
+	var f: Font = load(path) if ResourceLoader.exists(path) else null
+	if f == null:
+		f = serif()
+	else:
+		f = f.duplicate()
+		f.fallbacks = [serif()]
+	_faces[path] = f
+	return f
+
+static func plaque_font() -> Font:
+	return _face(PLAQUE_FONT)
+
+static func card_font() -> Font:
+	return _face(CARD_FONT)
+
+static func headline_font() -> Font:
+	return _face(HEADLINE_FONT)
+
+## The card face's size for a serif size: its capitals stand as tall as the serif's would.
+static func card_size(serif_size: float) -> int:
+	var f: Font = card_font()
+	var got: float = f.get_ascent(100)
+	return int(round(serif_size * serif().get_ascent(100) / got)) if got > 0.0 else int(serif_size)
+
+## The headline face's size for a serif size: a line runs about as wide as the serif's would,
+## so a title keeps its place in the layout.
+static func headline_size(serif_size: float) -> int:
+	var sample: String = "Case Board Hollowmere"
+	var got: float = headline_font().get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
+	var want: float = serif().get_string_size(sample, HORIZONTAL_ALIGNMENT_LEFT, -1, 100).x
+	return int(round(serif_size * want / got)) if got > 0.0 else int(serif_size)
+
+## A label set as a headline at about the room a serif `serif_size` would take.
+static func set_headline(label: Control, serif_size: float) -> void:
+	label.add_theme_font_override("font", headline_font())
+	label.add_theme_font_size_override("font_size", headline_size(serif_size))
+
 ## Native rich text needs matching bold/italic faces when its normal font is overridden.
 static func font_face(font: Font, bold: bool = false, italic: bool = false) -> Font:
 	if font is SystemFont:
@@ -189,6 +238,8 @@ static func make(mono: Font = null) -> Theme:
 	var th = Theme.new()
 	th.default_font = serif()
 	th.default_font_size = 17
+	for t in ["Button", "MenuButton", "OptionButton"]:
+		th.set_font("font", t, plaque_font())   # buttons are plaques (Michael, Nov 29)
 	if mono != null:
 		th.set_font("font", "Tree", mono)
 	var ink = color("ink")

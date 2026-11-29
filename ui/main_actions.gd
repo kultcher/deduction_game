@@ -232,7 +232,9 @@ static func day(m, w) -> void:
 		m.action_title.text = "Day %d, %s: where will you go?" % [w.day, C.PHASES[w.phase].to_lower()]
 		var picked = w.by_id.get(m._day_pick)
 		if picked != null and picked.alive and m.g.can_see_ui(picked):
-			var talk = m._button(m.actions, "Talk to %s" % picked.name, func(): talk_to_person(m, picked.id), C.npc_color(picked.id))
+			# It walks you to their block, so it asks first (Michael, Nov 29).
+			var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
+				preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
 			talk.disabled = picked.busy_with != ""
 		if m.map.zoom_block != "" and C.BLOCKS.has(m.map.zoom_block):
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),

@@ -437,7 +437,7 @@ func _draw() -> void:
 			_ui_overlay.queue_redraw()
 		return
 	_fit()
-	var font = get_theme_default_font()
+	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)
 	var w = g.w
 	var night = g.state == "night"
 	var tint = Color.WHITE
@@ -609,7 +609,7 @@ func _draw_ui_overlay() -> void:
 	if _ui_overlay == null:
 		return
 	var canvas: Control = _ui_overlay
-	var font = get_theme_default_font()
+	var font = UITheme.plaque_font()   # the map's plaques and signs (Michael, Nov 29)
 	var standee_tint: Color = _lighting.standee_tint()
 	for sd in _ui_standees:
 		canvas.draw_texture_rect(sd["tex"], sd["rect"], false, standee_tint)

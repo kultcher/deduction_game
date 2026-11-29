@@ -8,6 +8,7 @@ signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
 signal fullscreen_toggled
 const Fields = preload("res://ui/live_workshop_fields.gd")
+const UITheme = preload("res://ui/theme.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
@@ -112,6 +113,7 @@ func _ready() -> void:
 	var title_row = HBoxContainer.new()
 	page.add_child(title_row)
 	var title = _label(title_row, "Case Workshop", 28, "accent")
+	UITheme.set_headline(title, 28)   # Michael, Nov 29
 	title.tooltip_text = "Build a case: add a premise, bring in cards from the board (double-click or drag them here), link them, answer their questions, then file and present it.\nDrag a card back out to the left, or right-click it, to remove it. Drafts are kept for this case only."
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	var title_space = Control.new()
