@@ -54,6 +54,7 @@ func _surfaces(w, n, role: String, src = null, e: Dictionary = {}) -> bool:
 func _init() -> void:
 	_access()
 	_claims()
+	_named_later()
 	print("Evil access: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -132,3 +133,43 @@ func _claims() -> void:
 
 func C_good(role: String) -> bool:
 	return str(preload("res://sim/content.gd").ROLES.get(role, {}).get("align", "")) == "good"
+
+## Heard unnamed through a relay, then from the reader itself: it now holds it by name (Codex on #632).
+func _named_later() -> void:
+	var cases := 0
+	var ok := true
+	for sd in range(9900, 9940):
+		var w = _world(sd)
+		var team: Array = w.living().filter(func(x): return x.is_evil())
+		var goods: Array = w.living_good()
+		if team.is_empty() or goods.size() < 2:
+			continue
+		var m = team[0]
+		var src = null
+		var e: Dictionary = {}
+		for gd in goods:
+			var es: Array = gd.info_log.filter(func(x): return not x.get("shared", false) and not x.get("fake", false))
+			if not es.is_empty():
+				src = gd
+				e = es[0]
+				break
+		if src == null:
+			continue
+		var relayer = goods.filter(func(x): return x != src)[0]
+		m.npc_trust[src.id] = 0.8
+		m.npc_trust[relayer.id] = 0.8
+		var it: Dictionary = _item(src, e)
+		var relayed: Dictionary = it.duplicate(true)
+		relayed["relay"] = true
+		relayed["key"] = "relay:" + str(it["key"])
+		Social._deliver(w, relayer, m, relayed)
+		var recs: Array = m.intel.values().filter(func(r): return str(r.get("kind", "")) == "heard_reading" and str(r.get("about", "")) == src.id)
+		if recs.is_empty() or not recs[0].get("anon", false):
+			continue
+		cases += 1
+		Social._deliver(w, src, m, it)
+		recs = m.intel.values().filter(func(r): return str(r.get("kind", "")) == "heard_reading" and str(r.get("about", "")) == src.id)
+		ok = ok and recs.size() == 1 and not recs[0].get("anon", true) and str(recs[0].get("teller", "")) == src.id and str(recs[0].get("hearer", "")) == m.id
+	print("named later: %d cases" % cases)
+	_check(cases >= 5 and ok, "heard unnamed, then from the reader itself: it holds the reading by name")
+

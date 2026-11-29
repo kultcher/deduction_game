@@ -1496,7 +1496,20 @@ static func note_heard(w, m, speaker, item: Dictionary) -> void:
 	var anon: bool = load("res://sim/social.gd").relay_hides_source(w.by_id[src_id], speaker, item)
 	if kind == "reading" and item.get("entry") is Dictionary:
 		var e: Dictionary = item["entry"]
-		add_intel(w, m, "heard_reading", src_id, 0.0, "heard a %s reading of night %d (%s)" % [str(e.get("role", "")), int(e.get("day", -1)), str(hash([e.get("text", ""), e.get("data", {})]))],
+		var why: String = "heard a %s reading of night %d (%s)" % [str(e.get("role", "")), int(e.get("day", -1)), str(hash([e.get("text", ""), e.get("data", {})]))]
+		var ikey: String = "heard_reading:%s:%s" % [src_id, why]
+		# Heard unnamed first, then by name (Codex on #632): it now knows who read it. Only its own
+		# hearing names it; a teammate's named hearing, pooled, doesn't (passing the name on would
+		# show the team pools what it hears).
+		if not anon and m.intel.has(ikey) and m.intel[ikey].get("anon", false):
+			var rec: Dictionary = m.intel[ikey]
+			rec["anon"] = false
+			rec["teller"] = speaker.id
+			rec["hearer"] = m.id
+			rec["day"] = w.day
+			w.dlog.add("evil_intel", m.id, src_id, rec, "%s learns who read it: %s" % [m.name, why])
+			return
+		add_intel(w, m, "heard_reading", src_id, 0.0, why,
 			{"entry": e.duplicate(true), "teller": speaker.id, "hearer": m.id, "anon": anon, "role": str(e.get("role", ""))})
 	elif kind == "role_claim" and src_id == speaker.id:
 		add_intel(w, m, "heard_claim", src_id, 0.0, "heard them claim the %s" % str(item.get("role", "")),
