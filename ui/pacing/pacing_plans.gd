@@ -23,7 +23,7 @@ const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 const NIGHT_HEAD = "A Demon stalks Hollowmere in the night..."
 const KILL_BELOW = "... and %s met a grim end at the hand of the fiend."
 const QUIET_BELOW = "... but by mettle or miracle, no one died at the hand of the fiend."
-## The player's own ward stopped the kill (Michael, Nov 29). DRAFT, awaiting his wording; the
+## The player's own ward stopped the kill (Michael, Nov 29: approved as written). The
 ## mettle-or-miracle line stays for saves the player can't know of (a Warden, a Veteran).
 const WARD_BELOW = "... but your chalked sigil held at %s's door, and no one died at the hand of the fiend."
 const AGAIN = "...and the fiend was not finished."

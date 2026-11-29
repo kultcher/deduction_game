@@ -24,7 +24,7 @@ The meeting no longer offers a "Show the town <ward or sigil>" button.
 
 - **Before:** when a ward stopped a kill, the dawn cutscene's wheel landed on the warded door but said "... but by mettle or miracle, no one died at the hand of the fiend." The player learned of the ward only from the log line and headline "Your ward held at <name>'s door last night." Those come after the morning header, so the cutscene's panel never showed them.
 - **Now:** in that case the cutscene says "... but your chalked sigil held at <name>'s door, and no one died at the hand of the fiend." The name is in its colour.
-  - This line is a draft awaiting Michael's wording (`PacingPlans.WARD_BELOW`).
+  - Michael approved this wording as written on Nov 29 (`PacingPlans.WARD_BELOW`).
   - Saves the player can't know of, by a Warden or a Veteran, keep "mettle or miracle".
 - **Test:** `test_pacing` checks both lines.
 
