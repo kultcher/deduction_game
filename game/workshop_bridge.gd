@@ -24,6 +24,17 @@ static func script_minions(g) -> Array:
 	return (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
 
 
+## The chance this case deals a Confessor (the Confessor rework): the town roles a town of
+## its size draws, over the script's town list; 0 when the list has none. Public: the script.
+static func confessor_share(g) -> float:
+	var sc = g.w.case_script
+	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
+	if town.is_empty() or not "confessor" in town:
+		return 0.0
+	var cfg: Dictionary = C.SETUPS.get(g.w.n_npcs, {})
+	return clampf(float(cfg.get("town", town.size())) / float(town.size()), 0.0, 1.0)
+
+
 ## The demon types this case's script may deal: the solver mixes over them where they
 ## behave differently (docs/demon_types_plan.md). The Default script deals the Demon only.
 static func script_demons(g) -> Array:
@@ -38,7 +49,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		"public_events": [], "rules": {"initial_evil_count": 1 + C.SETUPS.get(g.w.n_npcs, {"minions": 1}).minions,
 			"modifier_options": g.w.case_script.secrets.duplicate() if g.w.case_script != null else C.SECRET_MOD_LIST.duplicate(), "one_modifier_kind": true,
 			"other_modifier_holders": 1, "roles": possible_roles(g),
-			"minions": script_minions(g), "demons": script_demons(g),
+			"minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g),
 			"declared_demon": g.w.declared_demon_type},
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).

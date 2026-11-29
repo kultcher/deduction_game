@@ -133,6 +133,9 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 		"evil_count": snapshot.rules.initial_evil_count, "alignment_epoch": epoch, "history": [],
 		"world_options": {"modifiers": snapshot.rules.modifier_options.duplicate()}, "scope": result.scope,
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
+		# The chance a Confessor is dealt (WorkshopBridge.confessor_share): its summons is a
+		# reason for the good to be out at night (LiveActivity, the Confessor rework).
+		"confessor_share": float(snapshot.rules.get("confessor_share", 0.0)),
 		"script_demons": snapshot.rules.get("demons", ["demon"]).duplicate(),
 		"declared_demon_type": str(snapshot.rules.get("declared_demon", "")),
 		"timeline": History.from_events(snapshot.public_events),

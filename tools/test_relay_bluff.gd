@@ -110,6 +110,11 @@ func _built_relay(seed: int, evil_teller: bool, subject: String) -> Dictionary:
 	var listener = others[1]
 	var who
 	if subject == "listener":
+		# Pick a good listener who actually stayed home on night 0 (e.g. not the Unrequited
+		# holder, who now walks every night and may already hold night-0 sightings of their own).
+		var at_home: Array = others.slice(1).filter(func(n): return str(n.history.get(w.time_key(0, 3), "")).begins_with("home"))
+		if not at_home.is_empty():
+			listener = at_home[0]
 		who = listener
 		listener.history[w.time_key(0, 3)] = "home:" + listener.home_block
 	elif subject == "evil":

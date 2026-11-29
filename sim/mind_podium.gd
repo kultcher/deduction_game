@@ -19,6 +19,7 @@ const C = preload("res://sim/content.gd")
 const Evil = preload("res://sim/evil.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Burdens = preload("res://sim/burdens.gd")
 const WorkshopLedger = preload("res://workshop/shared_ledger.gd")
 
 static var _mind_script
@@ -407,6 +408,15 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 	if kind in ["sighting", "alibi", "secret", "vigil", "trace"] and int(card.get("phase", C.NIGHT)) == C.NIGHT:
 		nd = int(card.get("day", -1))
 	if nd >= 0 and nd < w.day:
+		if kind == "sighting" and d.is_evil():
+			var bluff_role: String = str(w.evil_plan.get("bluffs", {}).get(d.id, ""))
+			if not C.ROLES.get(bluff_role, {}).get("night_walk", false):
+				var blk: String = str(card.get("block", ""))
+				var ub: Dictionary = Burdens.evil_unrequited_bluff(w, d, nd, blk, true, "town")
+				if not ub.is_empty():
+					load("res://sim/mind_press.gd")._own_night_account(w, d, nd, blk)
+					_town_hears(w, d, [ub["fact"]])
+					return {"lines": [ub["line"]], "facts": [ub["fact"]], "outcome": "secret", "mode": "night"}
 		var r: Dictionary = press_night(w, d, nd, grounds, false, true)
 		r["mode"] = "night"
 		# Shown a sighting, they may add what the death record says of that night (BACKLOG
