@@ -47,7 +47,12 @@ static func _start_meeting(g) -> void:
 ## WardThanks): the ward, or the scorched sigil of a stopped attack, is then known to the town,
 ## as showing its card was, and can't be shown again for more trust.
 static func _ward_thanks(g) -> void:
-	var wt: Dictionary = WardThanks.announce(g.w)
+	# Whoever the Demonologist already showed that night's scorched sigil to had its trust then.
+	var rewarded: Array = []
+	for card in g.board:
+		if not card.get("deleted", false) and card.get("kind", "") == "scorched_sigil" and int(card.get("night", -1)) == g.w.day - 1:
+			rewarded.append_array(g.sigil_heard.get(card.n, []))
+	var wt: Dictionary = WardThanks.announce(g.w, rewarded)
 	if wt.is_empty():
 		return
 	g._lines(wt["lines"])

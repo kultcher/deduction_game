@@ -43,13 +43,20 @@
 
 ## Measured
 
-- **New suite:** `tools/test_ward_thanks.gd`, 10 checks, on the fast list:
+- **New suite:** `tools/test_ward_thanks.gd`, 12 checks, on the fast list:
   - a quiet night: the words, the small boost to the warded one only, no event, once only;
   - a stopped attack: the words, everyone's boost with the saved one's larger, and the event
     with its night;
   - a warded evil NPC thanks the same way;
   - silenced: says nothing and posts nothing, but the trust applies;
   - the card is then public and can't be shown again.
+- **Codex on #639:**
+  - **No double reward:** a listener already shown the scorched sigil that day had its trust
+    then, so the announcement skips them.
+  - **Warden credit:** the announcement now writes the same public ward record that showing
+    the card did (`player_ward_context`), so a Warden that took the quiet night as its own save
+    credits itself less.
+  - Two new checks, 12 in all. Each fails without its fix.
 - **Also pass:** test_call_on, test_day_plaque, test_evidence_cards, test_lie_severity_votes,
   test_meeting_m2a, test_meeting_m2b, test_meeting_m2c, test_meeting_m2d,
   test_night_sighting_rebuttal, test_nomination_case, test_pacing, test_playtest_ui_nov22,

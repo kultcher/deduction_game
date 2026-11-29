@@ -19,7 +19,9 @@ static func _mind():
 
 ## Returns {who, night, attacked, lines} or {} when no one was warded last night. Call once, at
 ## the start of the meeting (before the testimony).
-static func announce(w) -> Dictionary:
+## `rewarded`: listeners the Demonologist already showed the scorched sigil to (game's
+## sigil_heard), who had its trust then and don't get it twice (Codex on #639).
+static func announce(w, rewarded: Array = []) -> Dictionary:
 	var night: int = w.day - 1
 	var id: String = str(w.ward_nights.get(night, ""))
 	if id == "" or not w.by_id.has(id):
@@ -31,14 +33,22 @@ static func announce(w) -> Dictionary:
 	var listeners: Array = w.living()
 	if attacked:
 		for l in listeners:
+			if l.id in rewarded:
+				continue
 			var bonus: float = Tuning.Trust.WARD_SIGIL_BONUS + (Tuning.Trust.WARD_SIGIL_TARGET_BONUS if l == n else 0.0)
 			M.set_trust(w, l, l.trust + bonus, "the Demonologist's ward stopped the Demon at %s's door" % n.name)
 	elif n.alive:
 		M.set_trust(w, n, n.trust + Tuning.Trust.WARD_SIGIL_BONUS, "the Demonologist warded their door")
-	for l in listeners:
-		w.reweigh_warden_credit_for_ward(l, night, "scorched_sigil" if attacked else "ward", id)
 	var lines: Array = []
 	var spoke: bool = n.alive and not n.silenced
+	var kind: String = "scorched_sigil" if attacked else "ward"
+	if spoke:
+		# Said before the town, the ward is public knowledge, as showing its card made it: the
+		# same record (World.warden_knows_ward reads it), then each listener reweighs a Warden's
+		# credit for that night (Codex on #639).
+		w.dlog.add("player_ward_context", "player", id, {"card": -1, "night": night, "kind": kind, "listeners": listeners.map(func(x): return x.id), "rewarded": [], "public": true, "announced": true})
+		for l in listeners:
+			w.reweigh_warden_credit_for_ward(l, night, kind, id)
 	if spoke:
 		lines.append(M.say_voiced(n, "ward_thanks", "I want to thank the Demonologist for placing a ward on my door last night."))
 		if attacked:

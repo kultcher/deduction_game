@@ -43,6 +43,8 @@ func _init() -> void:
 	_stopped_attack()
 	_evil_and_silenced()
 	_card_shown_once()
+	_no_double_reward()
+	_warden_reweighs()
 	print("Ward thanks: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -110,3 +112,31 @@ func _card_shown_once() -> void:
 	var card: Dictionary = g.board[-1]
 	GameMeeting._ward_thanks(g)
 	_check(g.shown_protection.has(int(card.n)) and not card.get("private", true), "the sigil is known to the town after the thanks, and can't be shown again")
+
+## Shown the scorched sigil earlier that day, a listener had its trust then: not again (Codex on #639).
+func _no_double_reward() -> void:
+	var g = _game()
+	var w = g.w
+	var n = w.living_good()[0]
+	var shown = w.living_good()[1]
+	w.ward_nights[1] = n.id
+	w.ward_saves.append({"target": n.id, "night": 1})
+	var s0: float = shown.trust
+	WardThanks.announce(w, [shown.id])
+	_check(is_equal_approx(shown.trust, s0), "a listener already shown the sigil isn't rewarded twice")
+
+## A Warden that took a quiet night as its own save hears the ward announced: it credits itself
+## less, as when the ward card was shown (Codex on #639).
+func _warden_reweighs() -> void:
+	var g = _game()
+	var w = g.w
+	var goods: Array = w.living_good()
+	var warden = goods[0]
+	var n = goods[1]
+	var prot = goods[2]
+	warden.warden_saves["1"] = {"target": prot.id, "belief": 1.0}
+	w.ward_nights[1] = n.id
+	WardThanks.announce(w)
+	var after: float = float(warden.warden_saves.get("1", {}).get("belief", 0.0))
+	_check(after < 1.0, "a Warden's credit for that night is reweighed once the ward is announced (%.2f)" % after)
+
