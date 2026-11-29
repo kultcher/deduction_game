@@ -1,0 +1,161 @@
+## The playtest release (Michael, Nov 29): the name, the title screen, Settings, the quit
+## question, the tester's log, and the spoiler tools a release build hides.
+##   godot --headless --path . --script res://tools/test_playtest_release.gd
+extends SceneTree
+
+const GameSettings = preload("res://ui/game_settings.gd")
+const SettingsPanel = preload("res://ui/settings_panel.gd")
+const QuitConfirm = preload("res://ui/quit_confirm.gd")
+
+var checks = 0
+var fails = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _frames(n: int = 4) -> void:
+	for i in range(n):
+		await process_frame
+
+func _run() -> void:
+	check(str(ProjectSettings.get_setting("application/config/name")) == "No Saints at Sundown", "the window is titled No Saints at Sundown")
+	var scene = load("res://ui/main.tscn").instantiate()
+	scene.show_script_at_start = false
+	scene.pacing_enabled = false
+	root.add_child(scene)
+	await _frames()
+	var g = scene.g
+	g.log_dir = "user://test_logs"
+	check(g != null, "a headless run skips the title screen and deals a case")
+	var header_ok: bool = false
+	for n in scene.find_children("*", "Label", true, false):
+		if n.text == "NO SAINTS AT SUNDOWN":
+			header_ok = true
+	check(header_ok, "the header bar reads NO SAINTS AT SUNDOWN")
+	check(scene.out.get_parsed_text().contains("NO SAINTS AT SUNDOWN  (case #"), "the log opens with the new name")
+
+	# The title screen: built, hidden in a headless run, and New case leads to the New Case screen.
+	var title = scene.title_screen
+	check(title != null and not title.visible, "the title screen is built and stays hidden headless")
+	var names: Array = title.buttons.get_children().map(func(b): return b.text)
+	check(names == ["New case", "How to play", "Settings", "Quit"], "it offers New case / How to play / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
+	check(title.logo.texture != null, "the logo is loaded")
+	var vig = title.get_node_or_null("Vignette")
+	check(vig != null and vig.texture != null and title.BG_EDGE.get_luminance() < 0.05 and title.BG_EDGE.r > title.BG_EDGE.b,
+		"the logo sits on a warm near-black with an ember glow (Michael, Nov 29)")
+	title.open()
+	title.new_case_requested.emit()
+	await _frames()
+	check(not title.visible and scene.new_case_screen.visible, "New case opens the New Case screen")
+	check(scene.new_case_screen.cancel_btn.visible and scene.new_case_screen.cancel_btn.text == "Back" and not scene.new_case_screen.warn_label.visible,
+		"from the title it offers Back, with no abandoned-case warning")
+	scene.new_case_screen.hide()
+	title._how_to_play()
+	await _frames()
+	var how = title.get_node_or_null("HowToPlay")
+	check(how != null and how.visible, "How to play opens its note")
+	if how != null:
+		how.hide()
+	title.hide()
+
+	# The More menu.
+	var mp: PopupMenu = scene.more_popup
+	var items: Array = []
+	for i in mp.item_count:
+		items.append(mp.get_item_text(i))
+	check("Settings…" in items and "Save my case log" in items, "More offers Settings… and Save my case log")
+	check(("Write dev log" in items) == not GameSettings.release_ui(), "the dev log entry shows only in a debug build")
+	check(scene.debug_check.visible == not GameSettings.release_ui(), "so does the Debug toggle")
+	check(scene.input.is_visible_in_tree() == not GameSettings.release_ui(), "and the command line")
+
+	# Settings.
+	var panel = SettingsPanel.open(scene)
+	await _frames()
+	check(panel.find_child("Fullscreen", true, false) != null and panel.find_child("MusicVolume", true, false) != null
+		and panel.find_child("MuteMusic", true, false) != null and panel.find_child("ReducedMotion", true, false) != null,
+		"Settings has fullscreen, music volume, mute and reduced motion")
+	check(absf(SettingsPanel.percent_to_db(SettingsPanel.db_to_percent(-10.0)) + 10.0) < 0.01, "the volume slider maps to the music's decibels and back")
+	var motion: CheckBox = panel.find_child("ReducedMotion", true, false)
+	var was: bool = scene.reduced_motion
+	panel.hide()
+	scene._set_reduced_motion(not was)
+	check(scene.reduced_motion != was and scene.map.reduced_motion != was and mp.is_item_checked(mp.get_item_index(scene.MoreItem.REDUCED_MOTION)) != was,
+		"reduced motion reaches the map and the More menu's tick")
+	scene._set_reduced_motion(was)
+	check(motion != null, "the reduced-motion box is there")
+
+	# Quit asks first.
+	check(QuitConfirm.message(true) == "Leave Hollowmere? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")
+	scene._request_quit()
+	await _frames()
+	var q = scene.get_node_or_null("QuitConfirm")
+	check(q != null and q.visible, "Exit Game asks before quitting")
+	scene._request_quit()
+	check(scene.find_children("QuitConfirm", "", false, false).size() == 1, "asking twice opens one question")
+	if q != null:
+		q.hide()
+	await _frames()
+
+	# A Seer's pair needs no typing: after the first person, the picker offers a second.
+	var people: Array = g.w.living()
+	var was_talking = g.talk_with
+	g.talk_with = people[0]
+	preload("res://ui/main_pickers.gd").seer_second(scene, null, "check", people[1])
+	await _frames()
+	var labels: Array = scene.popup.find_children("*", "Button", true, false).map(func(b): return b.text)
+	check(("Just %s" % people[1].name) in labels and ("%s and %s" % [people[1].name, people[2].name]) in labels,
+		"the Seer's picker offers one person or a pair")
+	scene.popup.hide()
+	g.talk_with = was_talking
+
+	# Help, in a release build, describes the buttons, not the hidden command line.
+	var help: String = scene.release_help()
+	check(help.contains("Case board") and not help.contains("ask check") and not help.contains("type"), "the release Help names buttons, not commands")
+	check(help.contains("by the end of Day %d," % g.w.max_days), "and gives this case's last day (%d)" % g.w.max_days)
+
+	# Esc on the title screen leaves the (hidden-behind) command line alone (Codex on #624).
+	title.open()
+	scene.input.release_focus()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	scene._input(esc)
+	check(not scene.input.has_focus(), "Esc on the title screen doesn't focus the command line")
+	title.hide()
+
+	# The version, with the commit when there is one (Michael, Nov 29).
+	var vl: String = GameSettings.version_label()
+	var sha: String = preload("res://sim/build_info.gd").short_commit()
+	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
+	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
+
+	# Plaque menus size each entry to its text (Michael, Nov 29: "7 townsfolk (5 gifts" was cut).
+	var cm = preload("res://ui/column_menus.gd")
+	var sz: PopupMenu = scene.new_case_screen.size_opt.get_popup()
+	var longest: String = ""
+	for i in sz.item_count:
+		if sz.get_item_text(i).length() > longest.length():
+			longest = sz.get_item_text(i)
+	check(cm._text_width(sz, longest) + 40.0 <= cm.MAX_ENTRY_WIDTH, "the town-size options fit under the cap, so none is clipped (%s)" % longest)
+
+	# Tab stays on the title screen's own buttons (Codex on #624).
+	title.open()
+	await _frames()
+	var last: Button = title.buttons.get_child(title.buttons.get_child_count() - 1)
+	var first_b: Button = title.buttons.get_child(0)
+	check(last.get_node(last.focus_next) == first_b and first_b.get_node(first_b.focus_previous) == last, "Tab past Quit wraps to New case, and back")
+	title.hide()
+
+	# The tester's log.
+	scene._save_tester_log()
+	var base: String = "user://test_logs/case_%d" % g.w.seed_value
+	check(FileAccess.file_exists(base + ".txt") and FileAccess.file_exists(base + ".jsonl"), "Save my case log writes both files")
+	check(scene.out.get_parsed_text().contains("Your case log is saved in"), "and says where")
+	print("Playtest release: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)

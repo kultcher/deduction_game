@@ -13,6 +13,7 @@ const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
 const Roles = preload("res://ui/main_roles.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
 
 static func build(m) -> void:
 	preload("res://ui/column_menus.gd").watch(m)
@@ -34,7 +35,7 @@ static func build(m) -> void:
 	top.add_theme_constant_override("separation", 8)
 	root.add_child(top)
 	var title = Label.new()
-	title.text = "DEMONOLOGIST"
+	title.text = "NO SAINTS AT SUNDOWN"
 	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", UITheme.color("accent"))
 	top.add_child(title)
@@ -47,7 +48,7 @@ static func build(m) -> void:
 	m._button(top, "Case board", m._open_case_view)
 	m._button(top, "Notes", m._open_notes)
 	m._button(top, "Roles", func(): Roles.open(m))
-	m._button(top, "Help", func(): m._run("help"))
+	m._button(top, "Help", m._show_help)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(spacer)
@@ -77,14 +78,22 @@ static func build(m) -> void:
 			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
-	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28).
+	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
+	mp.add_item("Settings…", m.MoreItem.SETTINGS)
+	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
+	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
 	mp.add_separator()
-	mp.add_item("Write dev log", m.MoreItem.LOG)
+	mp.add_item("Save my case log", m.MoreItem.SAVE_LOG)
+	if not GameSettings.release_ui():
+		mp.add_item("Write dev log", m.MoreItem.LOG)
+	# The build, greyed out, just above leaving: Exit Game stays the last entry (Michael, Nov 22).
+	if GameSettings.version_label() != "":
+		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
+		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
+	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
-		if i == m.MoreItem.REDUCED_MOTION:
-			mp.set_item_checked(mp.get_item_index(i), not m.reduced_motion)
 		m._on_more(i))
 	top.add_child(more)
 	m.debug_check = CheckBox.new()
@@ -96,6 +105,8 @@ static func build(m) -> void:
 		if not on: m.roll_window.hide()
 		m._refresh_all())
 	top.add_child(m.debug_check)
+	# Spoiler tools stay out of a release build (playtest release, Nov 29).
+	m.debug_check.visible = not GameSettings.release_ui()
 	m.roll_window = preload("res://ui/decision_window.gd").new()
 	m.roll_window.theme = m.theme
 	m.add_child(m.roll_window)
@@ -250,6 +261,9 @@ static func build(m) -> void:
 	m.input.gui_input.connect(m._on_input_key)
 	bottom.add_child(m.input)
 	m._button(bottom, "Send", func(): m._on_submit(m.input.text))
+	# The raw command line is a dev tool: a release build plays from the buttons (Nov 29).
+	if GameSettings.release_ui():
+		bottom.visible = false
 
 	# Optional card-list sidebar (More ▾).
 	m.side = VBoxContainer.new()
@@ -371,12 +385,23 @@ static func build(m) -> void:
 	m.new_case_screen.hide()
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
-	# Headless runs (tests, tools) and --quick-start skip the screen and deal a Default case.
+	m.new_case_screen.cancelled.connect(func():
+		if m.g == null:
+			m.title_screen.open())
+	m.title_screen = preload("res://ui/title_screen.gd").new()
+	m.title_screen.hide()
+	m.title_screen.new_case_requested.connect(func():
+		m.title_screen.hide()
+		m.new_case_screen.case_seed = int(m.seed_box.value)
+		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
+	m.title_screen.settings_requested.connect(m._open_settings)
+	m.title_screen.quit_requested.connect(m._request_quit)
+	m.add_child(m.title_screen)
+	# Headless runs (tests, tools) and --quick-start skip the title and deal a Default case.
 	if DisplayServer.get_name() == "headless" or "--quick-start" in OS.get_cmdline_user_args():
 		m._new_case()
 	else:
-		m.new_case_screen.case_seed = int(m.seed_box.value)
-		m.new_case_screen.open(false, m.debug_check.button_pressed)
+		m.title_screen.open()
 
 ## A movable window on framed paper. Returns [window, content vbox].
 ## `inset` pads the content further in from the frame's corner leaves (left, top, right,
