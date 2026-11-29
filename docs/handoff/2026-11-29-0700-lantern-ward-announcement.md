@@ -47,7 +47,7 @@ claim at a victim's full weight would be a strong lever for evil. This note is a
   test_gift_doubt, test_gift_doubt_good, test_social_credibility, test_shared_model,
   test_public_revisions, test_caught_lie_softening, test_honest_mistake, test_juror_claims,
   test_demon_declaration, test_poison_self_doubt and test_role_check_doubt pass.
-- **Golden:** identical to `baseline_8910713` on all five seeds. Nothing posts the event yet.
+- **Golden:** identical to `baseline_608f878` (after merging #630) on all five seeds. Nothing posts the event yet.
 - **Not measured:** a real game with Beadle's announcement. That waits for
   `claude/beadle-ward-announce`.
 
