@@ -152,6 +152,16 @@ func _run() -> void:
 	check(last.get_node(last.focus_next) == first_b and first_b.get_node(first_b.focus_previous) == last, "Tab past Quit wraps to New case, and back")
 	title.hide()
 
+	# The case log names its commit, not just "0.1" (Coroner, playtest 94541).
+	var BI = preload("res://sim/build_info.gd")
+	var start_e: Dictionary = {}
+	for e in g.w.dlog.entries:
+		if str(e.get("type", "")) == "case_start":
+			start_e = e.get("data", {})
+			break
+	check(str(start_e.get("build", "")) == (BI.commit() if BI.commit() != "" else BI.version()) and str(start_e.get("version", "")) == BI.version(),
+		"case_start logs the commit as its build, and the version beside it (%s, %s)" % [start_e.get("build", ""), start_e.get("version", "")])
+
 	# The tester's log.
 	scene._save_tester_log()
 	var base: String = "user://test_logs/case_%d" % g.w.seed_value
