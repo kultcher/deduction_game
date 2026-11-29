@@ -35,9 +35,9 @@ func _run() -> void:
 	check(g != null, "a headless run skips the title screen and deals a case")
 	var header_ok: bool = false
 	for n in scene.find_children("*", "Label", true, false):
-		if n.text == "NO SAINTS AT SUNDOWN":
+		if n.text == "No Saints at Sundown":
 			header_ok = true
-	check(header_ok, "the header bar reads NO SAINTS AT SUNDOWN")
+	check(header_ok, "the header bar reads No Saints at Sundown")
 	check(scene.out.get_parsed_text().contains("NO SAINTS AT SUNDOWN  (case #"), "the log opens with the new name")
 
 	# The title screen: built, hidden in a headless run, and New case leads to the New Case screen.
