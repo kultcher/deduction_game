@@ -132,6 +132,15 @@ func _run() -> void:
 	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
 	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
 
+	# Plaque menus size each entry to its text (Michael, Nov 29: "7 townsfolk (5 gifts" was cut).
+	var cm = preload("res://ui/column_menus.gd")
+	var sz: PopupMenu = scene.new_case_screen.size_opt.get_popup()
+	var longest: String = ""
+	for i in sz.item_count:
+		if sz.get_item_text(i).length() > longest.length():
+			longest = sz.get_item_text(i)
+	check(cm._text_width(sz, longest) + 40.0 <= cm.MAX_ENTRY_WIDTH, "the town-size options fit under the cap, so none is clipped (%s)" % longest)
+
 	# The tester's log.
 	scene._save_tester_log()
 	var base: String = "user://test_logs/case_%d" % g.w.seed_value
