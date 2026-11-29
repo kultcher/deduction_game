@@ -7,6 +7,10 @@ extends "res://sim/social_approaches.gd"
 
 
 
+## "a Clerk", "an Augur".
+static func _a(noun: String) -> String:
+	return ("an " if noun.length() > 0 and noun[0].to_upper() in ["A", "E", "I", "O", "U"] else "a ") + noun
+
 static func _anonymize_reading_text(w, src_id: String, e: Dictionary) -> String:
 	var raw: String = C.third_person(str(e.get("text", "")))
 	if src_id != "" and w.by_id.has(src_id):
@@ -101,13 +105,14 @@ static func tavern_evening_gossip(g) -> Dictionary:
 				seen_keys[gkey] = true
 				var clean_rep: String = _anonymize_reading_text(w, src_id, e)
 				var rname: String = C.role_name(role)
-				var body: String = "someone heard a %s reading that %s." % [rname, clean_rep]
+				# "someone heard a Clerk reading: they learned that…" (Michael, Nov 29)
+				var body: String = "someone heard %s reading: %s." % [_a(rname), clean_rep]
 				var fact: Dictionary = {
 					"kind": "info", "role": role, "day": int(e.get("day", w.day)),
 					"data": e.get("data", {}).duplicate(true), "subject": [],
 					"source": "rumour", "anonymous": true, "tavern_gossip": true,
 					"workshop_usable": false, "pressable": false, "class": "speech",
-					"text": "Tavern rumour: someone heard a %s reading (%s)." % [rname, clean_rep],
+					"text": "Tavern rumour: someone heard %s reading (%s)." % [_a(rname), clean_rep],
 				}
 				if e.has("phase"):
 					fact["phase"] = int(e["phase"])
@@ -123,7 +128,7 @@ static func tavern_evening_gossip(g) -> Dictionary:
 				var heard_c: bool = _player_heard_gossip_key(g, ckey)
 				candidates.append({"gkey": ckey, "group": share_group, "heard": heard_c,
 					"weight": (Tuning.Social.TAVERN_HEARD_SPOKEN_WEIGHT if heard_c else Tuning.Social.TAVERN_UNHEARD_SPOKEN_WEIGHT) * 0.65,
-					"body": "they'd heard of a %s in town." % rname2,
+					"body": "they'd heard of %s in town." % _a(rname2),
 					"fact": {"kind": "claim", "role": role, "subject": [], "source": "rumour",
 						"tavern_gossip": true, "workshop_usable": false, "pressable": false, "class": "speech",
 						"text": "Tavern rumour: word is there's a %s in town." % rname2}})
@@ -153,7 +158,7 @@ static func tavern_evening_gossip(g) -> Dictionary:
 					var heard_cr: bool = _player_heard_gossip_key(g, ckey2)
 					candidates.append({"gkey": ckey2, "group": share_group, "heard": heard_cr,
 						"weight": Tuning.Social.TAVERN_HEARD_SPOKEN_WEIGHT if heard_cr else Tuning.Social.TAVERN_UNHEARD_SPOKEN_WEIGHT,
-						"body": "they'd heard of a %s in town." % cr_name,
+						"body": "they'd heard of %s in town." % _a(cr_name),
 						"fact": {"kind": "claim", "role": cr, "subject": [], "source": "rumour",
 							"tavern_gossip": true, "workshop_usable": false, "pressable": false, "class": "speech",
 							"text": "Tavern rumour: word is there's a %s in town." % cr_name}})

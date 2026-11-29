@@ -64,8 +64,12 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		# A known burden (burdens prototype): a counter-claim, a "public" holder's first-meeting
 		# announcement, or evil's claim after days of silence.
 		var bc: Dictionary = Burdens.counterclaim(w, n)
+		# Unrequited: suspicion of the beloved breaks the spell, on a counter-claim's turn too (Codex
+		# on #644: the counter-claim mustn't hold the spell in place).
+		var sb: Dictionary = Burdens.spell_breaks(w, n)
 		if bc.is_empty():
-			bc = Burdens.spell_breaks(w, n)  # Unrequited: suspicion of the beloved breaks the spell
+			bc = sb
+			sb = {}
 		if bc.is_empty() and w.meeting.get("accusations", []).any(func(a): return str(a.get("target", "")) == n.id):
 			bc = Burdens.omen_early_warning(w, n)  # Ill-Omened: the town is turning on them
 		if bc.is_empty():
@@ -73,6 +77,9 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not bc.is_empty():
 			lines.append(bc["line"])
 			facts.append(bc["fact"])
+		if not sb.is_empty():
+			lines.append(sb["line"])
+			facts.append(sb["fact"])
 		var acc = _public_accusation(w, n, lines, facts)
 		var reasoned_acc: int = 0
 		if acc != null:

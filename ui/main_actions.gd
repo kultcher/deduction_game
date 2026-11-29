@@ -258,6 +258,10 @@ static func day(m, w) -> void:
 		m._button(m.actions, "Wait (let the %s pass)" % C.PHASES[w.phase].to_lower(), func(): m._run("wait"))
 		return
 	m.action_title.text = "%s, %s" % [w.loc_name(m.g.loc).capitalize(), C.PHASES[w.phase].to_lower()]
+	if m.g.loc == "tavern":
+		# The gossip leads the tavern's menu (Michael, Nov 29).
+		var gos_btn = m._button(m.actions, "Listen to the gossip" if w.phase == C.EVENING else "Listen to the gossip (evening only)", func(): m._run("gossip"))
+		gos_btn.disabled = w.phase != C.EVENING
 	var here: Array = GameDayNight._present(m.g, m.g.loc)
 	for n in here:
 		if n.busy_with == "":
@@ -275,9 +279,6 @@ static func day(m, w) -> void:
 				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
 		m._button(m.actions, "Search here", func(): m._run("search"))
-	if m.g.loc == "tavern":
-		var gos_btn = m._button(m.actions, "Listen to the gossip" if w.phase == C.EVENING else "Listen to the gossip (evening only)", func(): m._run("gossip"))
-		gos_btn.disabled = w.phase != C.EVENING
 	if m.g.loc == "town_hall":
 		var th_open: bool = w.phase in [C.MORNING, C.AFTERNOON]
 		var th_left: int = w.town_hall_uses_left

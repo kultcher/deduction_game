@@ -446,6 +446,8 @@ static func public_view_from_world(w) -> Dictionary:
 		}
 		if ev.kind in ["curse", "curse_lifted"] and ev.has("phase"):
 			item["at"] = Evidence.stamp({"day": ev.day, "phase": ev.phase})
+		if ev.kind == "ward_announced":
+			item["data"] = {"night": int(ev.get("data", {}).get("night", -1))}
 		pub_events.append(item)
 	# The town's hangings are public, but the world never publishes them as events: it keeps
 	# them in `w.executions` (playtest 94541, Coroner, Nov 29). Without them no hanging was
@@ -460,6 +462,9 @@ static func public_view_from_world(w) -> Dictionary:
 			"at": Evidence.stamp({"day": int(ex.day), "phase": "evening"})})
 	var now: Dictionary = {"day": w.day, "phase": "evening"}
 	var hist: Dictionary = History.chronology(pub_events, people, now)
+	# A warded soul's "the Demon came for me" places the Demon at its home that night, as in
+	# the Workshop's view (Codex on #636).
+	pub_events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(pub_events))
 	var view: Dictionary = {
 		"people": people,
 		"cards": [],
