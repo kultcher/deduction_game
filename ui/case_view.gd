@@ -219,6 +219,11 @@ func build(font: Font) -> void:
 	state.changed.connect(func():
 		_sync_menus()
 		_refresh_cards())
+	# Leaving the board puts the profile away, so it can't sit over the Case Workshop next
+	# time (Michael, Nov 29); its button brings it back.
+	visibility_changed.connect(func():
+		if not visible and panels.has("profile") and panels["profile"].visible:
+			set_panel_open("profile", false))
 	var cards_panel = _make_panel("cards", "Card List", Vector2(340, 700))
 
 	# Library and builder have separate, initially minimized panels.

@@ -463,7 +463,11 @@ func _nomination_case() -> void:
 	var hinted = 0
 	var revealed = 0
 	var leaked = 0
-	for sd in range(7300, 7320):
+	# Searched, not pinned: which deals bring the reading out moves with any change to the days
+	# before (no approaches on the first morning, Nov 29).
+	for sd in range(7300, 7400):
+		if hinted + revealed >= 20 and hinted >= 2 and revealed >= 2:
+			break
 		var r = _setup_private_reading(sd, 7)
 		var w = r[1]
 		var n = r[2]

@@ -1,6 +1,7 @@
 ## The nominee's defence: whereabouts, readings and disclosures it answers with
 ## (split from `sim/mind_meeting.gd`).
 extends "res://sim/mind_meeting_base.gd"
+const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
 
 
 # ---------------------------------------------------------------- the defence
@@ -123,11 +124,21 @@ static func _day_when(w, sd: int, sp: int) -> String:
 ## The group a reading says holds evil, for "it's another of us": a count over a group or
 ## site, a role found within a group, a Chronicler's three, or a Surveyor's mixed block. Not a pair (its own defence),
 ## and not a Night Watch list, whose people were each seen, not grouped.
-static func _reading_group(w, rd: Dictionary) -> Array:
+static func _reading_group(w, rd: Dictionary, src_id: String = "") -> Array:
 	var rdef = C.role_def(str(rd.get("role", "")))
 	if rdef == null:
 		return []
 	var dd: Dictionary = rd.get("data", {})
+	if str(rd.get("role", "")) == "augur":
+		# A Hot or Warm reading at a place: whoever was there that part of the day, by the town's
+		# daytime whereabouts, the reader aside (Michael, Nov 29: "check the other person who
+		# fits" before "they're lying").
+		if not (str(dd.get("level", "")) in ["hot", "warm"]):
+			return []
+		var loc: String = str(dd.get("loc", ""))
+		var tk: String = w.time_key(int(rd.get("day", -1)), int(dd.get("phase", 0)))
+		var there: Array = w.npcs.filter(func(m): return m.id != src_id and str(m.history.get(tk, "")) == loc).map(func(m): return m.id)
+		return there if there.size() >= 2 else []
 	if str(rd.get("role", "")) == "medium":
 		# A relay is read as the reading it carries: a relayed Night Watch list stays a list
 		# of sightings (Codex on #249).
@@ -147,6 +158,14 @@ static func _reading_group(w, rd: Dictionary) -> Array:
 	if dd.has("count") and int(dd.get("count", 0)) >= g.size():
 		return []
 	return g if g.size() >= 2 else []
+
+## The block of the sighting for night nd among the items against them (the hinge first).
+static func _sighting_block(out_items: Array, hinge: Dictionary, nd: int) -> String:
+	for x in [hinge] + out_items:
+		var p: PackedStringArray = str(x.get("eid", "")).split(":")
+		if p.size() >= 5 and p[0] == "sighting" and int(p[3]) == nd:
+			return p[4]
+	return ""
 
 static func framed_night_of(w, d, out_items: Array) -> int:
 	if d.is_evil():
@@ -189,7 +208,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 				seen_eids[it["eid"]] = true
 	for f in disclosed_facts:
 		# Against them by name, or by the group it points at (a Surveyor's block names no one).
-		if f.get("kind", "") == "info" and (d.id in f.get("subject", []) or d.id in _reading_group(w, f)):
+		if f.get("kind", "") == "info" and (d.id in f.get("subject", []) or d.id in _reading_group(w, f, str(f.get("source", "")))):
 			var src_id: String = str(f.get("source", ""))
 			var sn2 = w.by_id.get(src_id)
 			if sn2 == null or sn2 == d:
@@ -448,6 +467,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			if not d.claim_public:
 				_meeting()._public_disclosure(w, d, lines, facts)
 			lines.append(say_voiced(d, "defence_reveal", "I was out because I'm the %s. That's what you saw." % C.role_name(role), {"role": C.role_name(role)}))
+			_reveal_where(w, d, out_items, lines, facts)
 			moves.append("reveal")
 			move_strengths["reveal"] = minf(Tuning.Meeting.DEFENCE_REVEAL_CAP, out_weight)
 			move_scales["reveal"] = 1.0
@@ -494,6 +514,28 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			move_strengths["secret"] = minf(Tuning.Meeting.DEFENCE_SECRET_CAP, out_weight)
 			move_scales["secret"] = 1.0
 			defence_scopes["secret"] = {"type": "secret_claim", "owner": d.id, "kind": "unrequited", "beloved": str(ub["fact"].get("beloved", ""))}
+	# 2b'. Evil may say it was home and blame the Confessor's summons, when a Confessor is on the
+	# script and it was seen on the block of one of its own places (docs/design/confessor_rework.md).
+	var excuse_night: int = -1
+	var excuse_block: String = ""
+	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil() and str(w.evil_plan["bluffs"].get(d.id, "")) != "confessor":
+		for x in out_items:
+			var xp: PackedStringArray = str(x.get("eid", "")).split(":")
+			if xp.size() < 5 or xp[0] != "sighting":
+				continue
+			var xloc: String = ConfessorExcuse.excuse_place(w, d, int(xp[3]), xp[4])
+			if xloc == "" or ConfessorExcuse.told_other_account(d, int(xp[3])):
+				continue
+			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, int(xp[3]), xloc)
+			lines.append_array(ev_ex["lines"])
+			facts.append_array(ev_ex["facts"])
+			excuse_night = int(xp[3])
+			excuse_block = xp[4]
+			moves.append("summons_excuse")
+			move_strengths["summons_excuse"] = 1.0
+			move_scales["summons_excuse"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
+			defence_scopes["summons_excuse"] = {"type": "plea"}
+			break
 	# 2c. The case hangs on a night sighting their gift or a confession hasn't explained,
 	# or they were framed with one: they give their account of that night, before the town
 	# (the podium press's answer).
@@ -508,6 +550,15 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var acct: Dictionary = load("res://sim/mind_podium.gd").press_night(w, d, hnd, true)
 			lines.append_array(acct.get("lines", []))
 			facts.append_array(acct.get("facts", []))
+			# Sure it was home yet seen out: perhaps the Confessor called it (an honest guess; no
+			# one remembers a summons).
+			if not d.is_evil() and str(acct.get("outcome", "")) == "home":
+				var sblk: String = _sighting_block(out_items, hinge, hnd)
+				var gloc: String = ConfessorExcuse.excuse_place(w, d, hnd, sblk)
+				if gloc != "":
+					lines.append(ConfessorExcuse.excuse_line(w, d, hnd, gloc))
+					excuse_night = hnd
+					excuse_block = sblk
 			if not reb.is_empty() and int(reb["night"]) == hnd:
 				reb_after_account = lines.size()
 			moves.append("dispute_night")
@@ -590,10 +641,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					move_strengths["pair_other"] = 1.0
 					move_scales["pair_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
 					defence_scopes["pair_other"] = {"type": "rival", "source": src_id, "other": other}
-			elif d.id in _reading_group(w, rd):
+			elif d.id in _reading_group(w, rd, src_id):
 				# "It's another of us" (89077, Coroner finding 1; Michael, Nov 17): the pair
 				# defence for a reading over a group, naming the others where they're few.
-				var others: Array = _reading_group(w, rd).filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
+				var others: Array = _reading_group(w, rd, src_id).filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
 				var pointed: Array = others.filter(func(x): return not Evil.is_teammate(w, d, x)) if d.is_evil() else others
 				var fits_g: bool = not pointed.is_empty() and (d.is_evil() or pointed.any(func(x): return susp(d, x) >= susp(d, src_id)))
 				if fits_g:
@@ -666,6 +717,14 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 		move_strengths[moves[0]] = 1.0
 		move_scales[moves[0]] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes[moves[0]] = {"type": "plea"}
+	# The Confessor's answer to the excuse, after the defence: it called them, or someone else, or
+	# someone it can't name came to it there, or elsewhere.
+	if excuse_night >= 0:
+		var ans: Dictionary = ConfessorExcuse.answer(w, d, excuse_night, excuse_block)
+		lines.append_array(ans["lines"])
+		facts.append_array(ans["facts"])
+		if not ans["lines"].is_empty():
+			moves.append("confessor_answer")
 	if rebuttal_fits_account(w, d, reb):
 		lines.insert(reb_after_account if reb_after_account >= 0 else reb_at, rebuttal_line(w, d, reb))
 		note_rebuttal(w, d, reb, "At the meeting")
@@ -709,3 +768,36 @@ static func defence_line(w, n) -> Dictionary:
 	elif c < 0.34:
 		fallback = "P-please. I've done nothing."
 	return say_voiced(n, "defence_line", fallback)
+
+
+## After "I was out because I'm the <gift>": a good defender seen on a block its gift's walk that
+## night never crossed says where the gift really took it (playtest 94541, Michael's note 3: Lian,
+## the Medium, framed on the Square while she was at Edda's hearth on the Docks). True, so it is
+## also its account of that night, and it points the town at whoever claimed the sighting.
+## Evil says nothing more: its true night is what it hides. One line, for the first such sighting.
+static func _reveal_where(w, d, out_items: Array, lines: Array, facts: Array) -> void:
+	if d.is_evil():
+		return
+	for x in out_items:
+		var sp: PackedStringArray = str(x.get("eid", "")).split(":")
+		if sp.size() < 5 or sp[0] != "sighting":
+			continue
+		var nd: int = int(sp[3])
+		var seen: String = sp[4]
+		var where: String = str(d.history.get(w.time_key(nd, C.NIGHT), ""))
+		if not where.begins_with("night:"):
+			continue
+		var dest: String = where.substr(6)
+		# A walk that ends on its own block went round the whole town (the Lamplighter's lamps, the
+		# Sexton's bell) or never left it: its path isn't the route home-to-home, so nothing to
+		# deny (Codex on #635). Otherwise the gift's walk is the route there.
+		if dest == d.home_block or seen == dest or seen in C.route(d.home_block, dest):
+			continue
+		var when: String = C.spoken_when(nd, w.day)
+		lines.append(say_voiced(d, "defence_reveal_where", "But not on %s, %s: my gift took me to %s." % [C.block_name(seen), when, C.block_name(dest)],
+			{"seen": C.block_name(seen), "when": when, "block": C.block_name(dest)}))
+		load("res://sim/mind_press.gd")._own_night_account(w, d, nd, dest)
+		facts.append(d.dialogue_memory["night_accounts"][str(nd)].duplicate(true))
+		w.dlog.think(d.id, "defence", "Seen on %s on night %d, but its gift took it to %s: says so." % [seen, nd, dest])
+		return
+

@@ -209,7 +209,14 @@ func _init() -> void:
 			t = n
 			break
 	var inspected_phase = g.w.phase
+	# On the map, a person isn't clickable until you've committed to their block (Michael, Nov 29):
+	# the click looks closer at their block and picks nobody.
 	scene._on_map_clicked("npc", t.id)
+	await process_frame
+	_check(scene._day_pick == "" and scene.map.zoom_block == g.w.loc_block(t.loc) and not g.moved, "a map click on a person before committing only looks at their block")
+	scene.map.zoom_to("")
+	# The townsfolk list still picks someone to talk to.
+	scene._on_town_person_clicked(t.id)
 	await process_frame
 	_check(g.state == "day" and not g.moved and g.w.phase == inspected_phase and scene.profile.current() == t.id, "clicking a person inspects without moving or spending the phase")
 	var talk_button = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + t.name)
@@ -456,7 +463,14 @@ func _init() -> void:
 	# Town screen: the cast list selects people; case notes save as you type.
 	var cl = scene.cast_list
 	await process_frame
+	# Someone not already selected: clicking the selected person again deselects them (the
+	# townsfolk click above may have picked this very person, depending on the deal's timeline).
 	var target = g.w.npcs[2].id
+	if cl.selected == target:
+		for r in cl._rows:
+			if r["id"] != cl.selected:
+				target = r["id"]
+				break
 	for r in cl._rows:
 		if r["id"] == target:
 			var ev = InputEventMouseButton.new()
@@ -644,7 +658,7 @@ func _approach_talk(scene) -> void:
 	await process_frame
 	var none: Array = scene.actions.get_children().filter(func(button): return button is Button and not button.is_queued_for_deletion() and button.text.begins_with("Talk to "))
 	_check(none.is_empty(), "nobody's offered for a talk before you've clicked anyone (Nov 7)")
-	scene._on_map_clicked("npc", n.id)
+	scene._on_town_person_clicked(n.id)   # the townsfolk list (map people wait for a committed block, Nov 29)
 	await process_frame
 	var talk: Array = scene.actions.get_children().filter(func(button): return button is Button and not button.is_queued_for_deletion() and button.text == "Talk to " + n.name)
 	_check(talk.size() == 1, "the disclosed approach has one real Talk button")

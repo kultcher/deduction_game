@@ -168,6 +168,9 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	for card in cards:
 		if card.kind == "attack":
 			view.timeline.events.append({"kind": "demon_attack", "subjects": [card.data.target], "at": {"day": card.night, "phase": "night"}, "by": ""})
+	# A warded soul's "the Demon came for me" places the Demon at its home that night, as a
+	# scorched sigil does (Michael, Nov 29).
+	view.timeline.events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(snapshot.public_events))
 	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true

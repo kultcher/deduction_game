@@ -148,8 +148,11 @@ func _init() -> void:
 	w2._finish(false)
 	check(done == [true, false] and g.get_meta(DailyGuess.META_LOCKED) == before, "Skip calls back and locks nothing")
 	var w3 = DailyGuess.open(m, func(ok): done.append(ok), func(): off.append(true))
-	(w3.find_child("DontAsk", true, false) as Button).pressed.emit()
-	check(off == [true] and done.size() == 3 and done[2] == false, "'Don't ask again' turns it off for the case and closes like Skip")
+	var box3: CheckBox = w3.find_child("DontAsk", true, false)
+	box3.button_pressed = true
+	check(off.is_empty() and done.size() == 2 and is_instance_valid(w3) and not w3.is_queued_for_deletion(), "ticking 'Don't ask again' doesn't close the window (Michael, Nov 29)")
+	w3._finish(false)
+	check(off == [true] and done.size() == 3 and done[2] == false, "Skip with it ticked turns it off for the case")
 
 	# The profile note shows only while a circle is greyed.
 	var g2 = _game(7)

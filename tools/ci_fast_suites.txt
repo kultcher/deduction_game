@@ -12,6 +12,7 @@ test_anonymous_sighting
 test_ask_night_results
 test_attention_0b
 test_audit_ui
+test_augur_demon
 test_augur_rework
 test_augur_wording
 test_badge_text
@@ -149,6 +150,7 @@ test_player_failed_gift
 test_playtest_23973
 test_playtest_52102
 test_playtest_89077
+test_playtest_94541
 test_playtest_release
 test_playtest_ui_nov22
 test_points_elsewhere
@@ -188,6 +190,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_scroll_cue
 test_self_doubt_poisoner
 test_sexton_toll_tour
 test_shared_delusion
@@ -216,6 +219,7 @@ test_trace_art
 test_trapped_explanation
 test_travel_confirm
 test_turned_premise
+test_unrequited_counterclaim
 test_vigil_nightwatch
 test_vote_shape
 test_warden_challenge

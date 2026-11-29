@@ -74,6 +74,11 @@ func run_day_gift(w, ag, mind, _evil) -> void:
 		if not entry.is_empty():
 			w._add_info(ag, entry)
 			mind.update_from_own_info(w)
+			# The Demon learns of a Hot on it that night (Michael, Nov 22): only when it was
+			# really there, not a Marked soul's or a broken gift's.
+			var dd: Dictionary = entry.get("data", {})
+			if str(dd.get("level", "")) == "hot" and w.demon() != null and _place_at(w, w.demon(), w.day, int(dd.get("phase", 0))) == str(dd.get("loc", "")):
+				load("res://sim/evil.gd").note_augur_hot(w, w.day)
 
 
 ## The Augur's first free part of the day (0 morning, 1 afternoon) and the town place it

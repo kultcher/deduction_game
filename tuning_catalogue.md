@@ -74,7 +74,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
+| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/role_def.gd` |
@@ -418,7 +418,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd` |
 | `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd` |
 | `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd` |
-| `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/content.gd`, `sim/mind_defence.gd` |
+| `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/confessor_excuse.gd`, `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_LIE_BLOWBACK` | `0.02` |  | `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_REVEAL_CAP` | `0.35` |  | `sim/mind_defence.gd` |
 | `DEFENCE_SECRET_CAP` | `0.3` |  | `sim/mind_defence.gd` |

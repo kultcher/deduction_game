@@ -87,6 +87,10 @@ func _test_agree_line() -> void:
 	var lines: Array = []
 	for a in [goods[0], goods[1]]:
 		a.suspicion[T.id] = 1.5
+		# The wording, not a burden: an Unrequited in love with T won't accuse them while the spell
+		# holds (in this deal Nisha loves Kiran).
+		if a.secret_mod == "unrequited":
+			a.secret_mod = ""
 		var acc = null
 		for i in range(30):
 			acc = Mind._public_accusation(w, a)

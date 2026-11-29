@@ -123,8 +123,13 @@ func _test_day_pane(scene) -> void:
 	_check(scene.map.zoom_block == "" and _labels(scene).any(func(t): return t.begins_with("Examine ")), "Back returns to the town view")
 	var someone = g.w.living().filter(func(n): return g.can_see_ui(n) and n.busy_with == "")
 	if not someone.is_empty():
+		# Before you've committed to a block, its people aren't clickable: a click looks closer at
+		# their block and offers nobody for a talk (Michael, Nov 29).
 		scene._on_map_clicked("npc", someone[0].id)
-		_check(_labels(scene).has("Talk to " + someone[0].name), "a clicked person is offered for a talk")
+		var their_block: String = g.w.loc_block(someone[0].loc)
+		_check(not g.moved and scene.map.zoom_block == their_block and not _labels(scene).any(func(t): return t.begins_with("Talk to ")),
+			"a person clicked before committing zooms to their block and isn't offered for a talk")
+		_press(scene, "Back to town view")
 	_press(scene, "Examine " + C.block_name(b0))
 	_press(scene, "Visit " + C.block_name(b0))
 	# Visit asks first, like "Travel to <block>" (Michael, Nov 28); confirm it.
@@ -255,7 +260,10 @@ func _test_reading_holds_phase(scene) -> void:
 		_check(false, "the tavern had gossip to read (state %s)" % g.state)
 		return
 	_check(scene._phase_held and scene.day_label.text == label_before, "after the gossip, the clock still shows the evening (%s)" % scene.day_label.text)
+	if g.state in ["meeting", "nomination"]:
+		_check(not scene._deferred_meeting_events.is_empty(), "the meeting's opening waits behind the gossip")
 	scene._inspect_next()
+	_check(scene._deferred_meeting_events.is_empty(), "Done lets the meeting's opening through")
 	scene.finish_streaming()
 	_check(not scene._phase_held and scene.day_label.text != label_before, "Done moves on to the meeting (%s, state %s)" % [scene.day_label.text, g.state])
 

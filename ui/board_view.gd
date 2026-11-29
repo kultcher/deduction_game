@@ -50,6 +50,7 @@ var col_x = {}                   # col key -> world x
 var world_size = Vector2.ZERO
 var _items: Array = []           # drawn items: {rect (screen), n, item index, pinned}
 var _row_hits: Array = []        # {rect, row}
+var _extra_hits: Array = []      # {rect, count}: the "+n" unknowns badges (Places by place)
 var context_numbers: Dictionary = {}
 var _hover = 0                   # card number under the mouse
 var _panning = false
@@ -126,7 +127,8 @@ func _measure() -> void:
 	for r in lay["rows"]:
 		var most = 0
 		for c in lay["cols"]:
-			most = maxi(most, lay["cells"].get("%s|%s" % [r["id"], c["key"]], []).size())
+			var ck: String = "%s|%s" % [r["id"], c["key"]]
+			most = maxi(most, lay["cells"].get(ck, []).size() + (1 if lay.get("extras", {}).has(ck) else 0))
 		var h = maxf(MIN_ROW, MIN_ROW_SCREEN / zoom)
 		if lay["view"] == "places":
 			h = maxf(h, ceil(float(most) / per_line) * (DOT + 18.0) + ROW_PAD)
@@ -249,6 +251,7 @@ func _lod() -> int:
 func _draw() -> void:
 	_items = []
 	_row_hits = []
+	_extra_hits = []
 	draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
 	if lay.is_empty():
 		return
@@ -316,6 +319,9 @@ func _draw() -> void:
 				var nth: int = int(stacked.get(ak, 0))
 				stacked[ak] = nth + 1
 				_draw_convo(it2, at + Vector2(DOT * 0.56 * nth, 0))
+			var extra: int = int(lay.get("extras", {}).get(key, 0))
+			if extra > 0:
+				_draw_extras(extra, _dot_center(row, col, slot))
 		else:
 			for k in range(idxs.size()):
 				_draw_card_item(lay["items"][idxs[k]], row, col, k)
@@ -609,6 +615,25 @@ func _icon_for(card: Dictionary, it: Dictionary):
 	if role != "" and C.ROLES.has(role):
 		return UITheme.tex("ui/roles/" + role, 0.1)
 	return null
+
+## The people you saw at a block but couldn't make out: a "+n" badge after its dots, as on the
+## town view (Michael, Nov 29). Bookkeeping only: it isn't a card and can't be cited.
+func _draw_extras(count: int, at: Vector2) -> void:
+	var c = to_screen(at)
+	var r: float = DOT * 0.36 * zoom
+	if r < 3.0:
+		return
+	draw_circle(c, r, UITheme.color("red"))
+	draw_arc(c, r, 0, TAU, 20, UITheme.color("border"), 1.5)
+	var fs: int = int(r * 1.0)
+	if fs >= 6:
+		draw_string(_font, Vector2(c.x - r, c.y + fs * 0.36), "+%d" % count, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, UITheme.color("paper"))
+	_extra_hits.append({"rect": Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), "count": count})
+
+static func extras_tip(count: int) -> String:
+	if count == 1:
+		return "1 additional person was there; you don't know who."
+	return "%d additional people were there; you don't know who." % count
 
 func _dot_center(row: String, col: String, k: int) -> Vector2:
 	var per_line = maxi(1, int((COL_W - 8.0) / (DOT + 6.0)))
@@ -942,6 +967,9 @@ func _get_tooltip(at: Vector2) -> String:
 	_tip_card = {}
 	var h = _hit(at)
 	if h.is_empty():
+		for eh in _extra_hits:
+			if eh["rect"].has_point(at):
+				return extras_tip(int(eh["count"]))
 		for rh in _row_hits:
 			if rh["rect"].has_point(at):
 				var hint = "Click to show only cards %s %s." % ["about" if lay["view"] != "places" else "placing" if rh["row"]["kind"] == "person" else "at", rh["row"]["label"]]

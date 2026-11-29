@@ -1,9 +1,13 @@
 ## Confessor role definition and simulation hooks.
 ##
-## Shape: CONFESSOR (each night from Night 1, visits one living person in secret
-## and learns whether their spirit is good. Evil souls and Marked souls return no
-## memory of the visit: "forgot": true). Night-walker (night_walk: true). Cannot announce
-## targets; visited person is unaware. Visit resolves before demon kills.
+## Shape: CONFESSOR. The rework (docs/design/confessor_rework.md; Michael, Nov 22 and 28): each
+## night from Night 1 it summons one living person, chosen in the moment and never the same one
+## two nights running, to a place: the summoned's workplace or one of its two haunts, a third
+## each (Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE). Both walk there. A good soul is learnt as
+## good; otherwise it forgets whose confession it heard, but knows where (Marked forgets at the
+## usual chance). The summoned goes in a trance: it believes it stayed home, and says so. An evil
+## soul summoned still does its own night action after. The reading: {target, good, loc} or
+## {forgot, loc}. Resolves before the Demon's kill.
 extends "res://sim/role_def.gd"
 
 var request_refuse_line: String = ""
@@ -32,7 +36,8 @@ func is_ongoing_info() -> bool:
 
 
 func pick_targets(w, n, _mind):
-	var candidates: Array = w.living().filter(func(m): return m != n)
+	# Never the one summoned last night (Michael, Nov 28); again later is fine.
+	var candidates: Array = w.living().filter(func(m): return m != n and m.id != n.confessor_last)
 	if candidates.is_empty():
 		return ""
 	var visited: Array = n.confessor_visited
@@ -42,7 +47,21 @@ func pick_targets(w, n, _mind):
 		return ""
 	if not (chosen.id in visited):
 		visited.append(chosen.id)
+	n.confessor_last = chosen.id
 	return chosen.id
+
+
+## Where the summons meets (Michael, Nov 28): the summoned's workplace a third of the time
+## (CONFESSOR_SUMMON_WORKPLACE), else one of its two haunts, evenly; whichever of them it has.
+func summons_place(w, t) -> String:
+	var C = content()
+	var work: String = str(t.work) if C.LOCATIONS.has(str(t.work)) else ""
+	var haunts: Array = t.haunts.filter(func(h): return C.LOCATIONS.has(str(h)))
+	if work != "" and (haunts.is_empty() or w.rng.randf() < Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE):
+		return work
+	if not haunts.is_empty():
+		return str(w.pick(haunts))
+	return ""
 
 
 func score_gift_request(_w, _n, _targets: Array, _top: String, parts: Dictionary, _mind) -> void:
@@ -59,10 +78,20 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	return "%s: good" % nm.call(str(d.get("target", "")))
 
 
-func _spoken_text(d: Dictionary, nm: Callable) -> String:
+## The reading in the speaker's voice (Herald's keys `confessor_reading_remembered` and
+## `_forgotten`, slots `name` and `place`), or the plain wording where its voice has no line yet,
+## or the reading names no place.
+func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
+	var loc: String = str(d.get("loc", ""))
+	var place: String = content().loc_name(loc) if loc != "" else ""
+	var at: String = (" at %s" % place) if place != "" else ""
+	var Dialogue = load("res://sim/dialogue.gd")
 	if bool(d.get("forgot", false)):
-		return "I heard a confession in the dark hours, but I cannot remember who came to me"
-	return "I heard %s's confession: their heart was pure and their spirit good" % nm.call(str(d.get("target", "")))
+		var plain_f: String = "I heard a confession%s in the dark hours, but I cannot remember who came to me" % at
+		return Dialogue.voice_line(speaker, "confessor_reading_forgotten", plain_f, {"place": place}) if speaker != "" and place != "" else plain_f
+	var who: String = nm.call(str(d.get("target", "")))
+	var plain: String = "I heard %s's confession%s: their heart was pure and their spirit good" % [who, at]
+	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
@@ -102,6 +131,9 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		data = {"forgot": true}
 	else:
 		data = {"target": target.id, "good": true}
+	var loc: String = str(ctx.get("confessor_loc", ""))
+	if loc != "":
+		data["loc"] = loc
 
 	var nm = func(id: String) -> String:
 		return w.by_id[id].name if w.by_id.has(id) else id
@@ -110,7 +142,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var entry: Dictionary = {
 		"data": data,
 		"true": is_true,
-		"text": _spoken_text(data, nm),
+		"text": _spoken_text(data, nm, n.id),
 	}
 	if why != "":
 		entry["why"] = why
@@ -197,9 +229,18 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 		else:
 			data = {"forgot": true}
 			why = "claimed to have forgotten whom they visited"
+	# The place, as a real summons names one (the rework): a vouch names one of the vouched
+	# soul's own places; a forgotten confession names one of the scapegoat's, which narrows the
+	# town's eye to those who use it.
+	var placed = w.by_id.get(str(data.get("target", ""))) if data.has("target") else w.by_id.get(s)
+	var loc: String = summons_place(w, placed) if placed != null else ""
+	if loc != "":
+		data["loc"] = loc
+		if not data.has("target") and placed != null:
+			why += ", at %s, a place of %s's" % [content().loc_name(loc), placed.id]
 	var entry: Dictionary = {
 		"data": data,
-		"text": _spoken_text(data, nm),
+		"text": _spoken_text(data, nm, n.id),
 	}
 	return {"entry": entry, "why": why}
 
@@ -215,6 +256,12 @@ func fake_medium_reading(w, _n, dd, _s: String, _sg, d, _goods: Array, _other: C
 	else:
 		data = {"forgot": true}
 		why = "made up a reading from the late Confessor %s that couldn't remember their last visit" % dd.id
+	# A place, as the late Confessor's real readings named one: one of the cleared soul's, or
+	# else one of the scapegoat's (as a living bluffer's).
+	var placed = d if data.has("target") else _sg
+	var loc: String = summons_place(w, placed) if placed != null and placed is Object else ""
+	if loc != "":
+		data["loc"] = loc
 	e["data"] = data
-	e["text"] = _spoken_text(data, nm)
+	e["text"] = _spoken_text(data, nm, dd.id)
 	return {"entry": e, "why": why, "frames": false}

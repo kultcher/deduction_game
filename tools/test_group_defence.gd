@@ -26,6 +26,7 @@ func _init() -> void:
 	_evil_shields_no_teammate()
 	_trusts_the_others()
 	_not_for_full_counts_or_relayed_lists()
+	_augur_place()
 	print("Group defence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -169,3 +170,31 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	_check(MindDefence._reading_group(w, relayed).is_empty(), "a Medium's relayed Night Watch list isn't a group")
 	var relayed_count: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": part}}}
 	_check(d.id in MindDefence._reading_group(w, relayed_count), "a relayed Dowser count is")
+
+## An Augur's Hot or Warm at a place: "check the other who was there" before "they're lying"
+## (Michael, Nov 29; playtest 94541). Who was there is the town's daytime whereabouts.
+func _augur_place() -> void:
+	var C = preload("res://sim/content.gd")
+	for level in ["hot", "warm", "cold"]:
+		for evil_d in [false, true]:
+			var g = _game()
+			var w = g.w
+			var goods: Array = w.living_good()
+			var src = goods[0]
+			var d = w.evil_team()[0] if evil_d else goods[1]
+			var other = goods[2]
+			var loc: String = C.LOCATIONS.keys()[0]
+			var tk: String = w.time_key(1, C.MORNING)
+			for x in w.npcs:
+				x.history[tk] = "home:" + x.home_block
+			for x in [src, d, other]:
+				x.history[tk] = loc
+			var r: Dictionary = _defend(g, src, d, "augur", {"level": level, "phase": C.MORNING, "loc": loc})
+			var said: Array = _said(r)
+			var who: String = "an evil defender" if evil_d else "a good defender"
+			if level == "cold":
+				_check(not ("group_other" in r.get("moves", [])), "a Cold Augur reading names no one: no 'another of us' (%s)" % who)
+			else:
+				_check("group_other" in r.get("moves", []) and said.any(func(t): return other.name in t and "isn't me" in t) and not said.any(func(t): return src.name + " is lying" in t),
+					"an Augur %s at a place %s shared with one other: look at them, not 'they're lying' (%s)" % [level, who, str(said)])
+
