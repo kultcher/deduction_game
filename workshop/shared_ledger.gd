@@ -11,7 +11,9 @@ const Reasoner = preload("res://workshop/reasoner.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
 
-static func reading(source: String, entry: Dictionary, via: String = "", anonymous: bool = false) -> Dictionary:
+## `hearing` "private": an anonymous account passed on in private, not told at the meeting
+## (live_assessment counts it in full; the ledger's trust in the teller is its discount).
+static func reading(source: String, entry: Dictionary, via: String = "", anonymous: bool = false, hearing: String = "") -> Dictionary:
 	var card = {"kind": "info", "source": source, "role": entry.get("role", ""),
 		"day": entry.get("day", -1), "data": entry.get("data", {}), "text": entry.get("text", "")}
 	if entry.has("phase"):
@@ -20,6 +22,8 @@ static func reading(source: String, entry: Dictionary, via: String = "", anonymo
 		card["via"] = via
 	if anonymous:
 		card["anonymous"] = true
+		if hearing != "":
+			card["hearing"] = hearing
 	return Evidence.normalize_card(card)
 
 ## Exact original reading, independently of how many times or through which

@@ -237,6 +237,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `UNEASE_SUSP_MIN` | `0.34` |  | `sim/social.gd` |
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
+| `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
 | `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | (unused) |
 | `SHARE_READING_OPENNESS_SCALE` | `1.2` |  | `sim/social.gd` |
 | `SHARE_READING_BOND_FLOOR` | `0.3` |  | `sim/social.gd` |
@@ -314,10 +315,13 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PROTECTION_MIN_TRUST` | `0.45` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_BASE` | `0.15` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_TRUST_SCALE` | `0.2` |  | `sim/social_approaches.gd` |
-| `ROLE_WILLING_GOSSIP_SCALE` | `0.7` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_TRUST_SCALE` | `0.5` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_PRESSURE_SCALE` | `0.3` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_THRESHOLD` | `0.55` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
+| `ROLE_WILLING_GOSSIP_SCALE` | `0.7` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_TRUST_SCALE` | `0.5` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_PRESSURE_SCALE` | `0.3` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_THRESHOLD` | `0.55` |  | `sim/social_approaches.gd` |
+| `EVIL_RELAY_SURFACE` | `0.25` | Passing on hides the source (Michael, Nov 28). Asked about a gift, an evil NPC passes on a reading of it that it heard from others (its reader unnamed) only this often, and never one pointing at the Demon; a good NPC always does. | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
+| `RELAY_TIER_SOURCE` | `0.80` | Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by tiers of the same openness score as ROLE_WILLING_* (Gossip x 0.7 + trust in the Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them". | `sim/social_approaches.gd` |
+| `RELAY_TIER_BOTH` | `1.00` |  | `sim/social_approaches.gd` |
 | `CORRECT_ROLE_GUESS_BONUS_PROB` | `0.6` | was 0.5 (Michael, Nov 27: a right first guess a little likelier to open them up; no lasting pressure) | `sim/social_approaches.gd` |
 
 ## Meeting

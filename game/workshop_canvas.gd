@@ -144,12 +144,17 @@ static func _profile_facets(g) -> Dictionary:
 		}
 	return out
 
+## Whether board card `c` is the evidence a case calls `id`: its Workshop id now, or one it had
+## before an upgrade (a reading heard unnamed, then with its reader; Codex on #613).
+static func card_is(c: Dictionary, id: String) -> bool:
+	return Evidence.normalize_card(c).id == id or id in c.get("alias_ids", [])
+
 static func supports(g, value: Dictionary) -> Dictionary:
 	var numbers: Array = []
 	var missing: Array = []
 	var pool: Array = GameBoard.all_receipts(g)
 	for id in value.cards:
-		var matches: Array = pool.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and Evidence.normalize_card(c).id == id)
+		var matches: Array = pool.filter(func(c): return c.kind != "deduction" and not c.get("deleted", false) and card_is(c, id))
 		if matches.is_empty():
 			missing.append("Missing or changed original evidence: " + id)
 		else:
@@ -172,7 +177,7 @@ static func native_conclusion(g, conclusion: Dictionary) -> Dictionary:
 		if conclusion.has(field):
 			result[field] = conclusion[field]
 	if conclusion.has("report"):
-		var reports: Array = g.board.filter(func(c): return c.kind != "deduction" and Evidence.normalize_card(c).id == conclusion.report)
+		var reports: Array = g.board.filter(func(c): return c.kind != "deduction" and card_is(c, conclusion.report))
 		if not reports.is_empty():
 			result["card"] = reports[0].n
 	return result
@@ -529,7 +534,7 @@ static func lie_call_line(c: Dictionary, name_of: Callable) -> String:
 ## The teller of the board card whose Workshop id is `id`, or "".
 static func _card_source(g, id: String) -> String:
 	for card in g.board:
-		if card.get("kind", "") != "deduction" and Evidence.normalize_card(card).id == id:
+		if card.get("kind", "") != "deduction" and card_is(card, id):
 			return str(Evidence.normalize_card(card).get("source", ""))
 	return ""
 
@@ -599,7 +604,7 @@ static func _lie_calls_elsewhere(g, value: Dictionary, own: int) -> Array:
 static func _challenged_teller(g, id: String, attribution: String) -> String:
 	if attribution == "original":
 		for card in g.board:
-			if card.get("kind", "") != "deduction" and str(card.get("role", "")) == "medium" and Evidence.normalize_card(card).id == id:
+			if card.get("kind", "") != "deduction" and str(card.get("role", "")) == "medium" and card_is(card, id):
 				return str(card.get("data", {}).get("dead", ""))
 	return _card_source(g, id)
 
@@ -1175,7 +1180,7 @@ static func guard_reason_lines(g, result: Dictionary, case_value: Dictionary = {
 		if id == "":
 			return 0
 		for c in g.board:
-			if c.kind != "deduction" and not c.get("deleted", false) and Evidence.normalize_card(c).id == id:
+			if c.kind != "deduction" and not c.get("deleted", false) and card_is(c, id):
 				return int(c.n)
 		return 0
 	var name_of = func(pid: String) -> String:

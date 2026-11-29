@@ -315,7 +315,11 @@ static func keep_request(w, n, tier: int) -> Dictionary:
 ## haunt roll still follows, framed in the past tense (game_conversation._maybe_tell_haunts).
 static func answer_about_dead(w, n, t) -> Dictionary:
 	on_question(w, n)
-	return {"lines": [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})], "facts": []}
+	var lines: Array = [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
+	var facts: Array = []
+	# What the dead told them, or was heard of theirs, is no longer theirs to keep (Michael, Nov 28).
+	_second_hand_gift_note(w, n, t, lines, facts)
+	return {"lines": lines, "facts": facts}
 
 
 static func answer_opinion(w, n, t) -> Dictionary:
@@ -497,42 +501,54 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 	if got.witness == n.id:
 		lines.append(say(n, "I saw %s at %s, talking with %s, %s." % [t.name, where, other.name, when_s]))
 	else:
-		# Heard of it: second hand, through this speaker.
+		# Heard of it: second hand, through this speaker, its witness unnamed (Michael, Nov 28:
+		# passing on hides the source; a dead witness stays named).
 		fact["via"] = n.id
-		fact["text"] = "Via %s: %s" % [n.name, fact["text"]]
-		var heard_fallback: String = "%s told me they saw %s and %s talking at %s, %s." % [w.by_id[got.witness].name, t.name, other.name, where, when_s]
-		lines.append(say_voiced(n, "gossip_meeting", heard_fallback, {"source": w.by_id[got.witness].name, "a": t.name, "b": other.name, "place": where, "when": when_s}))
+		if w.by_id[got.witness].alive:
+			fact["source"] = ""  # the board's own reading of the card (Quill, #602)
+			fact["anonymous"] = true
+			fact["text"] = "Via %s: someone saw %s and %s talking at %s, day %d %s." % [n.name, t.name, other.name, where, got.day, C.PHASES[got.phase]]
+			lines.append(say_voiced(n, "meeting_note_anon", "I heard %s and %s were seen talking at %s, %s." % [t.name, other.name, where, when_s], {"a": t.name, "b": other.name, "place": where, "when": when_s}))
+		else:
+			fact["text"] = "Via %s: %s" % [n.name, fact["text"]]
+			var heard_fallback: String = "%s told me they saw %s and %s talking at %s, %s." % [w.by_id[got.witness].name, t.name, other.name, where, when_s]
+			lines.append(say_voiced(n, "gossip_meeting", heard_fallback, {"source": w.by_id[got.witness].name, "a": t.name, "b": other.name, "place": where, "when": when_s}))
 	facts.append(fact)
 
-## Meeting plan M1: asked about someone, a willing good speaker passes on a private gift
-## claim or hint that person made to them (once; shares the keys gossip_item uses).
+## Asked about someone (Michael, Nov 28: surfacing goes by gift, not by person): what the
+## living told this NPC in private stays with it, since passing it on would name its source.
+## The dead are different: asked about a dead person, it always tells their claim and the
+## readings it heard from them, named. An evil NPC does so only now and then
+## (Tuning.Social.EVIL_RELAY_SURFACE), and never a reading pointing at the Demon.
 static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
-	if n.is_evil() or t.claim_public or not t.alive:
-		return
-	var willing: bool = trait_of(n, "gossip") * Tuning.Social.ROLE_WILLING_GOSSIP_SCALE + n.trust * Tuning.Social.ROLE_WILLING_TRUST_SCALE + n.pressure * Tuning.Social.ROLE_WILLING_PRESSURE_SCALE > Tuning.Social.ROLE_WILLING_THRESHOLD
-	if not willing:
+	if t.alive or t.claim_public or t == n:
 		return
 	var kc: Dictionary = n.known_claims.get(t.id, {})
-	if not kc.is_empty() and kc.get("via", "") == t.id and C.ROLES.has(str(kc.get("role", ""))) and not n.told_to.has("player|role_claim:" + t.id):
-		n.told_to["player|role_claim:" + t.id] = true
-		var rn: String = C.role_name(kc["role"])
-		lines.append(say_voiced(n, "role_query_private_direct", "Between us, %s told me they're the %s." % [t.name, rn], {"who": t.name, "role": rn}))
-		facts.append({"kind": "claim", "subject": [t.id], "role": kc["role"], "source": t.id, "via": n.id, "private": true,
-			"text": "Via %s: %s privately claims to be the %s." % [n.name, t.name, rn]})
+	var role: String = str(kc.get("role", ""))
+	if role == "" or not C.ROLES.has(role) or n.told_to.has("player|dead_claim:" + t.id):
 		return
-	for h in n.hearsay:
-		if h.get("kind", "") != "role_hint" or h.get("from", "") != t.id or n.told_to.has("player|role_hint:" + t.id):
+	if n.is_evil():
+		var er := RandomNumberGenerator.new()
+		er.seed = hash([w.seed_value, w.day, n.id, "evil_relay_surface", "dead:" + t.id])
+		if er.randf() >= Tuning.Social.EVIL_RELAY_SURFACE:
+			return
+	n.told_to["player|dead_claim:" + t.id] = true
+	var rn: String = C.role_name(role)
+	lines.append(say_voiced(n, "role_query_private_direct", "Between us, %s told me they're the %s." % [t.name, rn], {"who": t.name, "role": rn}))
+	facts.append({"kind": "claim", "subject": [t.id], "role": role, "source": t.id, "via": n.id, "private": true,
+		"text": "Via %s: the late %s claimed to be the %s." % [n.name, t.name, rn]})
+	for raw_e in kc.get("readings", []):
+		if not raw_e is Dictionary:
 			continue
-		var pk: String = str(h.get("package", ""))
-		if not C.HINT_PACKAGES.has(pk):
+		var e: Dictionary = raw_e
+		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
 			continue
-		n.told_to["player|role_hint:" + t.id] = true
-		lines.append(say(n, "Between us, %s hinted their gift is %s." % [t.name, C.HINT_PACKAGES[pk]["name"]]))
-		facts.append({"kind": "hint", "subject": [t.id], "source": t.id, "via": n.id, "private": true, "package": pk,
-			"roles": C.HINT_PACKAGES[pk]["roles"].duplicate(),
-			"text": "Via %s: %s hinted at %s (%s)." % [n.name, t.name, C.HINT_PACKAGES[pk]["name"],
-				C.package_roles_text(pk, w.case_script)]})
-		return
+		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(str(e.get("text", ""))))
+		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))
+		var f: Dictionary = load("res://sim/mind_meeting.gd").info_fact(w, t, e)
+		f["via"] = n.id
+		f["text"] = "Via %s: " % n.name + f["text"]
+		facts.append(f)
 
 static func _observation_scene(n, b: Dictionary, day: int) -> Dictionary:
 	return {"source": n.id, "place_id": b.get("loc", ""), "block": b.get("block", ""),
