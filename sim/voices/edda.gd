@@ -320,4 +320,20 @@ const LINES = {
 	# The Martyr's declaration (Michael, Nov 28; Herald).
 	"martyr_declare": "Hold on! I'm the Martyr. If {name} is good, it'll be me up there, not them.",
 	"martyr_declare_failed": "Well. It didn't take. I can't make sense of it.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "Heard {name}'s confession at {place}. Good heart on them, plain as day.",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the night. Couldn't tell you who, mind.",
+	"summons_excuse": "If I was seen at {place} {when}, could be the Confessor called me. You'd not remember it.",
+	"confessor_confirm": "I called {name} to {place} {when}. They're telling it straight.",
+	"confessor_deny_other": "Not {name}, no. It was {other} I called {when}.",
+	"confessor_came_here": "Someone came to me at {place} {when}, right enough. Can't say who.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, mind, not there.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "Not on {seen}, mind, not {when}. My gift had me at {block}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant}'s spinning you a tale. That burden's mine. I've cared for {beloved} a good while, and they've not the faintest idea.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Credit where it's due: the Demonologist warded my door last night.",
+	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
+	"ward_thanks_attacked": "Just as well, because the Demon came for me, and I'd be dead without it.",
 }

@@ -320,4 +320,20 @@ const LINES = {
 	# The Martyr's declaration (Michael, Nov 28; Herald).
 	"martyr_declare": "Wait! I'm the Martyr. If {name} is good, take me instead. I'm ready.",
 	"martyr_declare_failed": "It didn't take. Forgive me, I don't understand.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}. Their heart is pure, I promise you.",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the night. Forgive me, I can't remember who.",
+	"summons_excuse": "If someone saw me at {place} {when}, perhaps the Confessor called me. I'm sorry, no one remembers it.",
+	"confessor_confirm": "I called {name} to {place} {when}. They're telling the truth, I promise.",
+	"confessor_deny_other": "Forgive me, but it was {other} I called {when}, not {name}.",
+	"confessor_came_here": "Someone did come to me at {place} {when}. I'm sorry, I can't say who.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not there. I'm sorry.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "But I wasn't on {seen} {when}, I promise. My gift took me to {block}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "Forgive me, but {claimant} is lying. It's mine. I've loved {beloved} for a long while, and they've no idea. I'm sorry, {beloved}.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Forgive me, I must thank the Demonologist. They warded my door last night.",
+	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",
+	"ward_thanks_attacked": "And it saved me. The Demon came for me, and I'd be dead without it.",
 }

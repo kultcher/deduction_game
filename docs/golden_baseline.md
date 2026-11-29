@@ -44,7 +44,23 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, a Seer's scattered look): `baseline_4ba85b0`
+### Current baseline (Nov 29, night 0 as the town hears it): `baseline_d8182f7`
+
+`tools/golden/baseline_d8182f7/` is the capture from `claude/herald-approved-voices` at `d8182f7`:
+`baseline_4ba85b0` plus Herald's approved voices and Michael's night-0 rule. At a meeting or a
+nomination, an NPC now says "the night before the Demonologist arrived" where it said "the night
+before you arrived".
+- **What diverged:** only the reply text of meeting steps. Every seed parts at its first meeting
+  (day 1, evening): 42 at record 16, 54875 at 26, 692 at 29, 900 at 18, 98933 at 21.
+  - The public form appears 8, 7, 5, 9 and 7 times in seeds 42, 54875, 692, 900 and 98933.
+  - With "the Demonologist arrived" written back to "you arrived", every seed is identical to
+    `baseline_4ba85b0`.
+  - The new voice lines (the Confessor, the night-walker's defence, the Unrequited counter-claim,
+    ward thanks) aren't spoken in these five seeds.
+- **Outcome:** the same in every seed: the same hangings and deaths, and the same day reached.
+- **Stability:** two captures in parallel were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, a Seer's scattered look): `baseline_4ba85b0`
 
 `tools/golden/baseline_4ba85b0/` is the capture from `claude/beadle-seer-scattered` at `4ba85b0`:
 `baseline_752f587` plus the fix that a Seer's scattered look (its focus roll failed) picks two it
