@@ -24,7 +24,7 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 **Settled (Michael, Nov 29):**
 1. **The thresholds.** Lean evil when two of the town's top three suspects are evil, or the Demon is first. Lean good when no evil is in the top half. A hanged evil always counts as one of the top three.
 2. **When it reads the town:** at the very start of each night, once. The lean then holds for every choice that night, and is seeded like everything else.
-3. **Late in the case:** after night 2, the Storyteller is mostly neutral. Fewer choices remain by then in any case.
+3. **Late in the case:** the Storyteller leans on nights 0, 1 and 2 (counting the first night as night 0), and is mostly neutral from night 3 on. Fewer choices remain by then in any case.
 4. **The player's own guesses** are left out. Leaning against them would feel like the game cheating.
 5. **The grim reveal doesn't explain the Storyteller's choices.** They all stay within the rules, so they need no explaining.
 
