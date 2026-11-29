@@ -189,10 +189,10 @@ Lantern). Nothing is open here.
     - an evil NPC surfaces such information 25% of the time, and never if it incriminates the
       Demon.
   - **Hidden sources built** (Nov 28): Lantern's #599 and #607 (an unnamed relay in the belief
-    model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's
-    hidden-sources PR (the NPC side: passing on unnamed, the player's tiers, the dead named,
-    evil's 25%). **Still to build:** deliberate seeding (constants approved), then the evil
-    access check (awaiting Michael).
+    model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's #613
+    (the NPC side: passing on unnamed, the player's tiers, the dead named, evil's 25%).
+  - **Deliberate seeding built** (Nov 29, Beadle's seeding PR, `sim/social_seed.gd`).
+    **Still to build:** the evil access check for pooled intel (next, Seneschal Nov 28).
 
   Owner Beadle. [decided]
 
