@@ -202,6 +202,13 @@ func _forgot_weight() -> void:
 	var lv: Dictionary = view.duplicate(true)
 	lv.merge({"alignment_epoch": "Original alignment", "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": []}, true)
 	check(CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 0) | (1 << 2), "marked": -1, "demon": 2, "roles": {}}, card, "", s) == 1.0, "an evil Confessor's place weighs nothing")
+	# Relayed by a Medium (c) from the dead Confessor: an evil Medium invented it (Codex on #659).
+	var relayed: Dictionary = card.duplicate(true)
+	relayed["relay_source"] = "c"
+	relayed["relay_observed_at"] = {"day": 2, "phase": "night"}
+	var w_good_medium: float = CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 1) | (1 << 4), "marked": -1, "demon": 1, "roles": {}}, relayed, "", s)
+	var w_evil_medium: float = CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 1) | (1 << 2), "marked": -1, "demon": 1, "roles": {}}, relayed, "", s)
+	check(w_good_medium != 1.0 and w_evil_medium == 1.0, "a relayed place weighs where the Medium is good (%.4f), not where it's evil and invented the relay (%.4f)" % [w_good_medium, w_evil_medium])
 
 
 ## The weight through the evaluator (Codex on #659): worlds with different Marked holders aren't

@@ -1329,6 +1329,16 @@ static func _confessor_weight(view: Dictionary, world: Dictionary, card: Diction
 			var ci: int = Solver.person_index(view, str(cid))
 			if ci >= 0 and (holders & (1 << ci)):
 				return 1.0
+	# A Medium relaying a dead Confessor's reading: where the Medium is evil it invented the
+	# relay, and where it's the Delusional holder the relay is broken, so the place says nothing
+	# (as RoleConstraints skips an evil relayer's constraints; Codex on #659).
+	if card.has("relay_source") and not card.get("quoted", false):
+		var rel: int = Solver.person_index(view, str(card.relay_source))
+		if rel >= 0:
+			if (int(world.get("evil", 0)) & (1 << rel)) != 0:
+				return 1.0
+			if mod == "delusional" and (holders & (1 << rel)) and str(card.relay_source) != self_id:
+				return 1.0
 	return Solver.confessor_forgot_weight(view, world, card, shares)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
