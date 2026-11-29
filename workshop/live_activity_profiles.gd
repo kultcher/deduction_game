@@ -850,3 +850,185 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 					return 1.0
 				return (0.6 if card.data.material == evening else 0.0) + 0.4 / C.BLOCKS.size()
 	return 1.0
+
+
+## Exact GDScript mirror of LiveActivityKernel.MonitorWalkedProb (for kernel-vs-mirror parity
+## and the sum-to-1 invariant). Computes:
+##   sum_{p != src} c[p] * E[1 / (1 + K_{-p})] * match(p, R | world),
+## where K_{-p} is the Poisson-binomial count of other crossers on the block.
+static func monitor_walked_prob_gd(mt: Dictionary, world: Dictionary, day_type: bool = false) -> float:
+	var c_good: Array = mt.get("cross_good", [])
+	var n: int = c_good.size()
+	var src: int = int(mt.get("source_idx", -1))
+	if n <= 1:
+		return 0.0
+	var c_minion: Array = mt.get("cross_minion", [])
+	var c_demon: Array = mt.get("cross_demon", [])
+	var c_conv: Array = mt.get("cross_converted", [])
+	var claimed_good: Array = mt.get("claimed_good_idx", [])
+	var evil: int = int(world.get("evil", 0))
+	var demon: int = int(world.get("demon", -1))
+	var conv: int = int(world.get("converted", -1))
+	var marked: int = int(world.get("marked", -1))
+
+	var c: Array = []
+	c.resize(n)
+	for p in range(n):
+		if p == src:
+			c[p] = 0.0
+			continue
+		var cp: float
+		if p == conv and c_conv.size() > p:
+			cp = float(c_conv[p])
+		elif p == demon:
+			cp = float(c_minion[p]) if day_type else float(c_demon[p])
+		elif (evil & (1 << p)) != 0:
+			cp = float(c_minion[p])
+		else:
+			cp = float(c_good[p])
+		c[p] = clampf(cp, 0.0, 1.0)
+
+	var mon_good_idx: int = int(mt.get("monitor_good_idx", -1))
+	var used_good_mask: int = 0
+	if mon_good_idx >= 0 and mon_good_idx < 63:
+		used_good_mask |= 1 << mon_good_idx
+	for p in range(n):
+		if p == src or (evil & (1 << p)) != 0:
+			continue
+		var cg: int = int(claimed_good[p])
+		if cg >= 0 and cg < 63:
+			used_good_mask |= 1 << cg
+	var used_good_count: int = 0
+	var tmp_m: int = used_good_mask
+	while tmp_m != 0:
+		used_good_count += tmp_m & 1
+		tmp_m >>= 1
+
+	var town_count: int = int(mt.get("town_count", 0))
+	var minion_count: int = int(mt.get("minion_count", 0))
+	var demon_count: int = int(mt.get("demon_count", 0))
+	var unclaimed_good_count: int = town_count - used_good_count
+	var evil_role_count: int = demon_count + minion_count
+	var role_kind: int = int(mt.get("role_kind", -1))
+	var target_good_idx: int = int(mt.get("target_good_idx", -1))
+	var night_cursed: bool = bool(mt.get("night_cursed", false))
+	var marked_evil_chance: float = float(mt.get("marked_evil_chance", Tuning.Setup.MARKED_EVIL_CHANCE))
+
+	var dp: Array = []
+	dp.resize(n)
+	var total: float = 0.0
+	for p in range(n):
+		if p == src or float(c[p]) <= 0.0:
+			continue
+		var is_orig_evil: bool = (evil & (1 << p)) != 0
+		var is_demon: bool = p == demon
+		var is_conv_tonight: bool = p == conv and night_cursed
+		var is_marked: bool = p == marked and not is_orig_evil and not is_conv_tonight
+
+		var match_p: float = 0.0
+		if is_demon:
+			if role_kind == 2 and demon_count > 0:
+				match_p = 1.0 / float(demon_count)
+		elif is_orig_evil:
+			if role_kind == 1 and minion_count > 0:
+				match_p = 1.0 / float(minion_count)
+		else:
+			var good_prob: float = 0.0
+			if role_kind == 0 and target_good_idx >= 0:
+				var cg: int = int(claimed_good[p])
+				if cg >= 0:
+					good_prob = 1.0 if cg == target_good_idx else 0.0
+				elif unclaimed_good_count > 0:
+					good_prob = 0.0 if (target_good_idx < 63 and (used_good_mask & (1 << target_good_idx)) != 0) else 1.0 / float(unclaimed_good_count)
+				elif town_count > 0:
+					good_prob = 1.0 / float(town_count)
+			if is_marked:
+				if (role_kind == 1 or role_kind == 2) and evil_role_count > 0:
+					match_p = marked_evil_chance / float(evil_role_count)
+				elif role_kind == 0:
+					match_p = (1.0 - marked_evil_chance) * good_prob
+			else:
+				match_p = good_prob
+
+		if match_p <= 0.0:
+			continue
+
+		for k in range(n):
+			dp[k] = 0.0
+		dp[0] = 1.0
+		var max_k: int = 0
+		for j in range(n):
+			if j == src or j == p:
+				continue
+			var cj: float = float(c[j])
+			if cj <= 0.0:
+				continue
+			var omc: float = 1.0 - cj
+			max_k += 1
+			for k in range(max_k, 0, -1):
+				dp[k] = float(dp[k]) * omc + float(dp[k - 1]) * cj
+			dp[0] = float(dp[0]) * omc
+		var inv_exp: float = 0.0
+		for k in range(max_k + 1):
+			inv_exp += float(dp[k]) / float(1 + k)
+
+		total += float(c[p]) * inv_exp * match_p
+	return total
+
+
+## Companion "nobody walked" probability prod_{p != src} (1 - c[p]) in `world`.
+static func monitor_nobody_prob_gd(mt: Dictionary, world: Dictionary, day_type: bool = false) -> float:
+	var c_good: Array = mt.get("cross_good", [])
+	var n: int = c_good.size()
+	var src: int = int(mt.get("source_idx", -1))
+	var c_minion: Array = mt.get("cross_minion", [])
+	var c_demon: Array = mt.get("cross_demon", [])
+	var c_conv: Array = mt.get("cross_converted", [])
+	var evil: int = int(world.get("evil", 0))
+	var demon: int = int(world.get("demon", -1))
+	var conv: int = int(world.get("converted", -1))
+	var prod: float = 1.0
+	for p in range(n):
+		if p == src:
+			continue
+		var cp: float
+		if p == conv and c_conv.size() > p:
+			cp = float(c_conv[p])
+		elif p == demon:
+			cp = float(c_minion[p]) if day_type else float(c_demon[p])
+		elif (evil & (1 << p)) != 0:
+			cp = float(c_minion[p])
+		else:
+			cp = float(c_good[p])
+		prod *= 1.0 - clampf(cp, 0.0, 1.0)
+	return prod
+
+
+## Exact GDScript mirror of LiveActivityKernel.MonitorScoreWorld for a single Monitor table.
+static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type: bool = false) -> float:
+	var src: int = int(mt.get("source_idx", -1))
+	if src < 0:
+		return 1.0
+	var evil: int = int(world.get("evil", 0))
+	var conv: int = int(world.get("converted", -1))
+	var evil_teller: bool = (evil & (1 << src)) != 0 or (bool(mt.get("told_cursed", false)) and conv == src)
+	if evil_teller:
+		return 1.0
+	var mod: String = str(world.get("modifier", ""))
+	var holders: int = int(world.get("holders", 0))
+	var marked: int = int(world.get("marked", -1))
+	var delusional_teller: bool = marked != src and mod == "delusional" and (holders & (1 << src)) != 0
+	var omen_mask: int = int(mt.get("omen_mask", 0))
+	var omen_poisoned: bool = omen_mask != 0 and mod == "ill_omened" and (holders & omen_mask) != 0
+	if delusional_teller or omen_poisoned:
+		return 1.0
+	var script_roles: int = int(mt.get("town_count", 0)) + int(mt.get("minion_count", 0)) + int(mt.get("demon_count", 0))
+	if script_roles <= 0:
+		return 1.0
+	var q: float = 0.6 / float(script_roles)
+	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
+	var b: float = float(mt.get("broken_chance", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))
+	var hw: float = float(mt.get("hearing_weight", 1.0))
+	var raw_ratio: float = (1.0 - b) * (p_walk / q) + b
+	var ratio: float = hw * raw_ratio + (1.0 - hw)
+	return maxf(ratio, 1e-30)

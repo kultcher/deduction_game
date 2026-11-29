@@ -185,9 +185,10 @@ static func _factors_core(view: Dictionary, cards: Array, observations: Array) -
 	var guards: Dictionary = _quiet_guards(view, ids, env, cards, packed_checked, stride) if quiet_guards_enabled else {}
 	var contests: Array = _sighting_contests(view, ids, env, cards, checked, profiles, guards.get("items", [])) if sighter_contests_enabled else []
 	var scene_tables: Array = _build_scene_tables_cs(view, ids, env, checked, packed_checked)
+	var monitor_tables: Array = _build_monitor_tables_cs(view, ids, env, checked, packed_checked)
 	var scion_splits: Array = _scion_succession_splits_cs(view, ids, env, checked, guards.get("items", []))
 	var result: Array = [{"origin": "movement_model", "joint_live": true, "target": "", "log2_ratio": 1.0,
-		"label": "Movement / trace: joint live comparison", "profiles": profiles, "scene_tables": scene_tables, "scion_splits": scion_splits,
+		"label": "Movement / trace: joint live comparison", "profiles": profiles, "scene_tables": scene_tables, "monitor_tables": monitor_tables, "scion_splits": scion_splits,
 		"cards": observations.map(func(c): return c.id), "note": "One joint comparison; persistent activity and evening habits. Unknown passers remain possible. Activity rates and background contamination are experimental priors, not calibrated guilt probabilities."}]
 	result[0]["relationships"] = relationships(view, cards)
 	if not contests.is_empty():
@@ -644,8 +645,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 		_mru_epoch = epoch
 	var day_share: float = float(factor.get("day_demon_share", 0.0))
 	var mix_key: String = str(factor.get("list_mix", {}).get("key", ""))
-	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
-		else hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("scion_splits", []), day_share, factor.get("hex_kills", []), factor.get("hex_successions", []), factor.get("contests", []), factor.get("guards", {}), mix_key])
+	var fkey: int = hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), factor.get("contests", []), factor.get("guards", {}), mix_key]) if day_share <= 0.0 \
+		else hash([factor.get("profiles", []), factor.get("scene_tables", []), factor.get("monitor_tables", []), factor.get("scion_splits", []), day_share, factor.get("hex_kills", []), factor.get("hex_successions", []), factor.get("contests", []), factor.get("guards", {}), mix_key])
 	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
 	# this one, whose scale then reaches everything under it: SetListNorm runs outermost last).
 	var own_scale: int = fkey
@@ -797,6 +798,36 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 		g_ints.append(int(curse.get("from", 0)))
 		g_ints.append(int(curse.get("until", 0)))
 		bridge.LiveAttachGuards(h, g_ints, g_doubles)
+	var monitor_tables: Array = factor.get("monitor_tables", [])
+	if not monitor_tables.is_empty():
+		var m_ints := PackedInt32Array([monitor_tables.size()])
+		var m_doubles := PackedFloat64Array()
+		for mt in monitor_tables:
+			var has_mc: bool = not mt.get("cross_converted", []).is_empty()
+			m_ints.append(int(mt.source_idx))
+			m_ints.append(int(mt.role_kind))
+			m_ints.append(int(mt.target_good_idx))
+			m_ints.append(int(mt.monitor_good_idx))
+			m_ints.append(int(mt.town_count))
+			m_ints.append(int(mt.minion_count))
+			m_ints.append(int(mt.demon_count))
+			m_ints.append(int(mt.omen_mask))
+			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0))
+			for cg in mt.claimed_good_idx:
+				m_ints.append(int(cg))
+			m_doubles.append(float(mt.broken_chance))
+			m_doubles.append(float(mt.hearing_weight))
+			m_doubles.append(float(mt.marked_evil_chance))
+			for v in mt.cross_good:
+				m_doubles.append(float(v))
+			for v in mt.cross_minion:
+				m_doubles.append(float(v))
+			for v in mt.cross_demon:
+				m_doubles.append(float(v))
+			if has_mc:
+				for v in mt.cross_converted:
+					m_doubles.append(float(v))
+		bridge.LiveAttachMonitorTables(h, m_ints, m_doubles)
 	var mix: Dictionary = factor.get("list_mix", {})
 	if not mix.is_empty():
 		# The sound branch keeps this factor's scale; the broken branch takes the sound
@@ -1005,5 +1036,127 @@ static func _build_scene_tables_cs(view: Dictionary, ids: Array, env: Dictionary
 			"cross_good": cross_good,
 			"cross_minion": cross_minion,
 			"cross_converted": cross_converted,
+		})
+	return out
+
+
+## Builds Monitor `walked == true` role-crossing tables for each active, unquoted Monitor report
+## with `walked == true` and a named role. Crossings are cached per `(night, block)` so multiple
+## reports on the same block/night reuse one C# crossing pass.
+static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, packed_cards: Dictionary) -> Array:
+	var n: int = ids.size()
+	if n <= 1:
+		return []
+	var mon_cards: Array = []
+	for c in cards:
+		if c.get("quoted", false) or c.get("duty_only", false):
+			continue
+		if str(c.get("kind", "")) != "report" or str(c.get("role", "")) != "monitor":
+			continue
+		var data: Dictionary = c.get("data", {})
+		if not bool(data.get("walked", false)):
+			continue
+		var blk: String = str(data.get("block", ""))
+		var named_role: String = str(data.get("role", ""))
+		var night: int = int(c.get("night", -1))
+		var src_idx: int = ids.find(str(c.get("source", "")))
+		if blk == "" or named_role == "" or night < 0 or src_idx < 0 or _block_code(blk) < 0:
+			continue
+		mon_cards.append(c)
+	if mon_cards.is_empty():
+		return []
+
+	var town_roles: Array = view.get("script_town", [])
+	if town_roles.is_empty():
+		town_roles = C.GOOD_ROLES
+	var minion_roles: Array = view.get("script_minions", [])
+	if minion_roles.is_empty():
+		minion_roles = C.MINION_ROLES
+	var demon_roles: Array = view.get("script_demons", [])
+	if demon_roles.is_empty():
+		demon_roles = ["demon"]
+	var mon_good_idx: int = town_roles.find("monitor")
+
+	var claimed_good: Array = []
+	claimed_good.resize(n)
+	for i in range(n):
+		var r_i: String = role_of(cards, ids[i])
+		claimed_good[i] = town_roles.find(r_i) if r_i != "" else -1
+
+	var has_curse: bool = env.has_curse
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var c_stride: int = 4 if has_curse else 3
+	var bridge = SolverBackend._bridge()
+	var crossing_cache: Dictionary = {}
+	var rc_script = preload("res://workshop/role_constraints.gd")
+	var out: Array = []
+	for c in mon_cards:
+		var data: Dictionary = c.get("data", {})
+		var blk: String = str(data.get("block", ""))
+		var named_role: String = str(data.get("role", ""))
+		var night: int = int(c.get("night", -1))
+		var src_idx: int = ids.find(str(c.get("source", "")))
+
+		var ckey: String = "%d:%s" % [night, blk]
+		if not crossing_cache.has(ckey):
+			SolverBackend.record_boundary_call("LiveActivity.monitor_crossings", 0)
+			var raw_m: PackedFloat64Array = bridge.LiveMonitorCrossings(
+				night, _block_code(blk), has_curse, env.homes, env.deaths, env.demon_events,
+				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
+			)
+			var cg_arr: Array = []
+			var cm_arr: Array = []
+			var cd_arr: Array = []
+			var cc_arr: Array = []
+			cg_arr.resize(n)
+			cm_arr.resize(n)
+			cd_arr.resize(n)
+			if has_curse:
+				cc_arr.resize(n)
+			for i in range(n):
+				var b: int = i * c_stride
+				cg_arr[i] = raw_m[b]
+				cm_arr[i] = raw_m[b + 1]
+				cd_arr[i] = raw_m[b + 2]
+				if has_curse:
+					cc_arr[i] = raw_m[b + 3]
+			crossing_cache[ckey] = {"good": cg_arr, "minion": cm_arr, "demon": cd_arr, "converted": cc_arr}
+		var cross: Dictionary = crossing_cache[ckey]
+
+		var role_kind: int = -1
+		var target_good_idx: int = -1
+		var t_idx: int = town_roles.find(named_role)
+		if t_idx >= 0:
+			role_kind = 0
+			target_good_idx = t_idx
+		elif named_role in minion_roles:
+			role_kind = 1
+		elif named_role in demon_roles:
+			role_kind = 2
+
+		var rep_err: float = clampf(float(c.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
+		var b_chance: float = clampf(maxf(float(c.get("broken_chance", 0.0)), rep_err), 0.02, 0.45)
+		var hw: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
+		var night_tick: int = night * 4 + 3
+		var night_cursed: bool = has_curse and night_tick >= env.curse_from and night_tick < env.curse_until
+		out.append({
+			"source_idx": src_idx,
+			"role_kind": role_kind,
+			"target_good_idx": target_good_idx,
+			"monitor_good_idx": mon_good_idx,
+			"town_count": town_roles.size(),
+			"minion_count": minion_roles.size(),
+			"demon_count": demon_roles.size(),
+			"omen_mask": rc_script.omen_mask(ids, c),
+			"told_cursed": _told_cursed(curse, c),
+			"night_cursed": night_cursed,
+			"broken_chance": b_chance,
+			"hearing_weight": hw,
+			"marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+			"claimed_good_idx": claimed_good.duplicate(),
+			"cross_good": cross.good,
+			"cross_minion": cross.minion,
+			"cross_demon": cross.demon,
+			"cross_converted": cross.converted,
 		})
 	return out
