@@ -11,6 +11,7 @@ const Burdens = preload("res://sim/burdens.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const MindAnswers = preload("res://sim/mind_answers.gd")
 const Social = preload("res://sim/social.gd")
+const SocialSeed = preload("res://sim/social_seed.gd")
 
 var checks = 0
 var fails = 0
@@ -103,6 +104,24 @@ func _init() -> void:
 	var weak: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "dowser", "day": 1, "data": {"group": four, "count": 1}}}
 	var strong: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "seer", "day": 1, "data": {"pair": [s6.b.id, s6.x.id], "yes": true}}}
 	_check(not Burdens.gossip_against_beloved(s6.w, s6.o, weak) and Burdens.gossip_against_beloved(s6.w, s6.o, strong), "a relayed reading naming the beloved among four still circulates; one naming them in a pair is held")
+
+	# A seeded reading against the beloved isn't passed on under the spell (Codex on #654).
+	var passed := 0
+	var passed_broken := 0
+	for sd in range(54800, 54830):
+		for broken in [false, true]:
+			var t: Dictionary = _setup(sd, broken)
+			t.o.hearsay.append({"kind": "reading", "seed": true, "from": t.x.id, "key": "reading:1:seer:%s" % t.x.id, "about": "", "entry": {"role": "seer", "day": 1, "data": {"pair": [t.b.id, t.x.id], "yes": true}, "text": "test reading"}})
+			var mine: String = "reading:1:seer:%s" % t.x.id
+			for m in t.w.living().filter(func(q): return q != t.o and q != t.x and q != t.b):
+				SocialSeed.maybe_pass_seed(t.w, t.o, m)
+				if m.hearsay.any(func(h): return str(h.get("key", "")).ends_with(mine)):
+					if broken:
+						passed_broken += 1
+					else:
+						passed += 1
+	print("seeded reading against the beloved passed on: %d under the spell, %d once broken" % [passed, passed_broken])
+	_check(passed == 0 and passed_broken > 0, "a seeded reading against the beloved isn't passed on under the spell; once broken, it is")
 
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)

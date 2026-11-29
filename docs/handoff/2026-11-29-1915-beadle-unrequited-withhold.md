@@ -24,6 +24,9 @@
     them; and someone else's reading that strongly implicates them, passed on: the beloved
     in a group of two at most, as for its own readings. One evil among four still circulates
     (`docs/design/burdens.md` §13; Codex on #654).
+  - **Seeded readings** (`SocialSeed.maybe_pass_seed`): one it was given to pass on without
+    naming the source stays with it while it tells against the beloved, unmarked, so it can
+    pass once the spell breaks (Codex on #654).
   - **Answering the Demonologist** where it was that night (`MindAnswers.answer_night`): it leaves
     out seeing the beloved.
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
@@ -49,6 +52,8 @@
 
   - a relayed reading naming the beloved among four still circulates; one naming them in a pair
     is held (fails without the Codex fix);
+  - a seeded reading against the beloved: passed on 0 times under the spell and 53 once broken,
+    over 30 deals and each possible listener (53 and 53 without the fix);
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow.
