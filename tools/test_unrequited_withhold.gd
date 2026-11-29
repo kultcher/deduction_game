@@ -144,6 +144,31 @@ func _init() -> void:
 				break
 	_check(older_told > 0, "behind a held day sighting of the beloved, an older one of someone else still comes up (%d of 30)" % older_told)
 
+	# A held night sighting of the beloved doesn't block day gossip of others, and its next suspect
+	# stands in for the beloved (Codex on #654).
+	var day_after := 0
+	var next_op := 0
+	for sd in range(54800, 54830):
+		var t: Dictionary = _setup(sd, false)
+		t.o.beliefs = t.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
+		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "block": t.o.home_block, "day": t.w.day - 1, "phase": C.NIGHT, "how": "window"})
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": "tavern", "block": t.x.home_block, "with": ""})
+		t.o.traits["gossip"] = 1.0
+		t.o.suspicion[t.b.id] = 0.95
+		t.o.suspicion[t.x.id] = 0.8
+		var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
+		var saw_day := false
+		var saw_op := false
+		for i in range(16):
+			var item = Social._pick_item(t.w, t.o, l)
+			if item == null:
+				continue
+			saw_day = saw_day or (str(item.get("kind", "")) == "day_sighting" and str(item.get("about", "")) == t.x.id)
+			saw_op = saw_op or (str(item.get("kind", "")) == "opinion" and str(item.get("about", "")) == t.x.id)
+		day_after += int(saw_day)
+		next_op += int(saw_op)
+	_check(day_after > 0 and next_op > 0, "a held night sighting of the beloved doesn't block day gossip, and the next suspect stands in (day %d, opinion %d of 30)" % [day_after, next_op])
+
 	# Busybody gossip to the Demonologist: a sighting of the beloved it heard isn't passed on
 	# (Codex on #654).
 	var gossip_beloved := [0, 0]

@@ -21,7 +21,9 @@
     covers volunteering sightings at the meeting, answering a "Call on", the podium, and a
     sighting cited for a nomination.
   - **In private gossip** (`Social._pick_item`; the day-sighting and meeting searches skip the
-    beloved before they stop, so an older sighting of someone else still comes up, Codex on #654):
+    beloved before they stop, so an older sighting of someone else still comes up; a held night
+    sighting doesn't count as recent, so day gossip isn't blocked; its next suspect stands in for
+    the beloved in an opinion or unease, as at the tavern, Codex on #654):
     a sighting of the beloved, by night or day, or
     of them meeting someone; its suspicion or unease about them; the Demonologist's case against
     them; and someone else's reading that strongly implicates them, passed on: the beloved
@@ -59,7 +61,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 20 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 21 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
