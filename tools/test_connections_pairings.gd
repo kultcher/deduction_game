@@ -175,6 +175,8 @@ func _adds_up(c: Dictionary) -> bool:
 			total += float(it.lean.get(id, 0.0))
 		# Stored cases (NPC nominations are among them).
 		total += float(c.get("cases", {}).get("lean", {}).get(id, 0.0))
+		# And the cost of a reading withheld when asked (Connections.withheld).
+		total += float(c.get("withheld", {}).get("lean", {}).get(id, 0.0))
 		var settled: bool = c.baseline[id] <= Connections.FIXED or c.baseline[id] >= 1.0 - Connections.FIXED
 		var want: float = c.baseline[id] if settled else Connections.chance(Connections.logit(c.baseline[id]) + total + float(c.shift))
 		if c.core.proved.has(id):
