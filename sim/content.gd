@@ -78,6 +78,13 @@ static func natural_nights(text: String) -> String:
 		cursor = m.get_end()
 	return out + text.substr(cursor)
 
+## The same night as the town hears it (Michael, Nov 29): to the player in private an NPC
+## says "the night before you arrived"; at a meeting or the podium, where the whole town
+## listens, "the night before the Demonologist arrived".
+static func public_nights(text: String) -> String:
+	return text.replace("the night before you arrived", "the night before the Demonologist arrived") \
+		.replace("The night before you arrived", "The night before the Demonologist arrived")
+
 ## Someone's first-person report retold about them ("I looked at..." -> "they looked at...").
 static func third_person(text: String) -> String:
 	var out = text

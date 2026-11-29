@@ -16,6 +16,16 @@ Michael approved these on Nov 29, via Seneschal. The keys are Beadle's, from #63
 - **`burden_unrequited_counterclaim` in all 15 voices:** the real Unrequited answering a false claim. Isolde's "I'm sorry, {beloved}" is kept (Michael).
 - **The Confessor's card** (`C.ROLES` and `sim/roles/confessor.gd`), Michael's final text: "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."
 
+## Night 0 as the town hears it (Michael, Nov 29)
+
+In private, to the player, an NPC still says "the night before you arrived". At a meeting or a nomination, where the whole town listens, the same line now says "the night before the Demonologist arrived". So does any line marked `public`.
+
+- **Where:** `Game._line()`, which every spoken line passes through. It also turns a bare "night 0" into the public form there.
+- **What stays the same:** the line's `statement`, the plain form logs and tests use, keeps "you".
+- **Why there:** every reading, alibi, defence and night account gets the phrase from `C.spoken_night`, `spoken_when` or `natural_nights`. Switching at the point of speech covers them all, without a flag at each of the 73 call sites. No line lacked the meeting/private signal, so I didn't need to ask Beadle for a hook.
+- **Not changed:** the role cards' "(not the night before you arrived)". They're rules text addressed to the player, not anything an NPC says.
+- **Test:** the new suite `test_public_nights`, in the fast list.
+
 ## Small calls made on Michael's behalf
 
 - **Agnes's endearments:** her voice has a style check, at most 30% of lines with "dear" or "love", and main sat at 29.7%. Five of her new Confessor lines therefore use other warm words instead of "dear":
