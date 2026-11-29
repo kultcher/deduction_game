@@ -44,7 +44,24 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, night 0 as the town hears it): `baseline_d8182f7`
+### Current baseline (Nov 29, the Martyr declares at the gallows): `baseline_f88ce3b`
+
+`tools/golden/baseline_f88ce3b/` is the capture from `claude/beadle-martyr` at `f88ce3b`:
+`baseline_d8182f7` plus the Martyr rework (#641). The old secret night pick is retired; a Martyr
+declares at the gallows. Lever (b) (Michael, Nov 29): one that means to declare votes no, so it
+still can, and an evil NPC given the Martyr as its bluff plans its declaration at the vote.
+- **What diverged:** 42 and 900 are identical. Three seeds part on day 1:
+  - **54875** at record 48 (Lian, the good Martyr, day 1 afternoon refresh): the same hangings,
+    Odette on day 2 and Agnes on day 3.
+  - **692** at record 34 (Hollis's cover, day 1 evening): Hollis, the Scion, has the Martyr as
+    its bluff. Constance (the Demon) is still hanged on day 2, and Merrin (good) is now also
+    hanged on day 3.
+  - **98933** at record 80 (Nisha, the good Martyr, day 1 evening): Bart (good) is no longer
+    hanged on day 2. Dorian (good) is still hanged on day 3.
+- **Declarations:** none in these five seeds.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, night 0 as the town hears it): `baseline_d8182f7`
 
 `tools/golden/baseline_d8182f7/` is the capture from `claude/herald-approved-voices` at `d8182f7`:
 `baseline_4ba85b0` plus Herald's approved voices and Michael's night-0 rule. At a meeting or a
