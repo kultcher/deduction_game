@@ -71,6 +71,8 @@ var silence_day = -1         # day the silence began (at that evening's meeting)
 var silence_pending = -1     # day they were chosen (takes hold at that evening's meeting)
 var turned = false           # turned evil by the Revenant's curse
 var confessor_visited: Array = []  # Confessor: people already visited (they visit new doors first)
+var confessor_last: String = ""     # Confessor: whom it summoned last night (never two nights running)
+var summoned_nights: Dictionary = {} # night -> block: taken out by the Confessor's summons, in a trance (it believes it stayed home)
 var turned_day = -1
 
 ## Suspicion of each other NPC id (0 = trusting, 1+ = convinced evil).
