@@ -407,7 +407,8 @@ func _draw_art(tex, rect: Rect2, mode: String = "contain", tint: Color = Color.W
 	return r
 
 func _sign(font, text: String, center: Vector2, fs: int, active: bool = false, is_obstacle: bool = true) -> Rect2:
-	var w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 1.6
+	# Room for the plaque's end caps (about 0.57 fs a side) and a little air: Berenika runs wide (Limner).
+	var w = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + fs * 2.1
 	var h = fs * 1.9
 	var r = Rect2(center - Vector2(w / 2.0, h / 2.0), Vector2(w, h))
 	if is_obstacle:

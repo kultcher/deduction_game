@@ -57,6 +57,7 @@ var _panning = false
 var _moving_pin = 0
 var _press_pos = Vector2.ZERO
 var _font: Font
+var _plaque_font: Font
 var _card_font: Font   # the cards' own face (Michael, Nov 29); _font stays for the board's chrome
 var _ink: Color
 var _cards_tex: Array = []
@@ -72,6 +73,7 @@ func _init() -> void:
 	tooltip_text = " "   # non-empty so _get_tooltip is asked
 	_font = UITheme.serif()
 	_card_font = UITheme.card_font()
+	_plaque_font = UITheme.plaque_font()
 	_ink = UITheme.color("ink")
 	for i in range(1, 17):
 		var t = UITheme.tex("ui/cards/card_%02d" % i, 0.5)
@@ -500,7 +502,8 @@ var _para_cache: Dictionary = {}
 ## The card's face for its words, the serif for its digits: Dumbledor's 1 reads as an I, so
 ## "D1E" would read "DIE" (Nov 29). Digits keep the serif size the card text stands in for.
 func _add_card_runs(para: TextParagraph, text: String, fs: int) -> void:
-	var digit_fs: int = maxi(1, int(round(fs * 100.0 / UITheme.card_size(100))))
+	# A point up, so the serif 1 stands as tall as Dumbledor's D beside it (Limner).
+	var digit_fs: int = maxi(1, int(round(fs * 100.0 / UITheme.card_size(100))) + 1)
 	var run: String = ""
 	var run_digits: bool = false
 	for ch in text:
@@ -883,7 +886,13 @@ func _draw_headers() -> void:
 			col_c = UITheme.color("paper")
 		if r["kind"] == "person":
 			draw_circle(box.position + Vector2(13, box.size.y / 2.0), 5, C.npc_color(r["id"]))
-		draw_string(_font, box.position + Vector2(22 if r["kind"] == "person" else 10, box.size.y / 2.0 + 5), r["label"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 26, 15, col_c)
+		# On a plaque, so in the plaques' face, as on the map (Limner, Nov 29).
+		# Berenika runs wide: a long name ("Bartholomew") steps down a size or two to fit.
+		var lx: float = 22.0 if r["kind"] == "person" else 10.0
+		var lfs: int = 15
+		while lfs > 11 and _plaque_font.get_string_size(r["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > box.size.x - lx - 4:
+			lfs -= 1
+		draw_string(_plaque_font, box.position + Vector2(lx, box.size.y / 2.0 + 5), r["label"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - lx - 4, lfs, col_c)
 		_row_hits.append({"rect": box, "row": r})
 	draw_line(Vector2(HEAD_W, HEAD_H), Vector2(HEAD_W, size.y), UITheme.color("border"), 1.5)
 	draw_rect(Rect2(0, 0, HEAD_W, HEAD_H), UITheme.color("panel"))
