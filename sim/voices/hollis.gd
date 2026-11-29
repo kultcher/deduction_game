@@ -329,4 +329,8 @@ const LINES = {
 	"defence_reveal_where": "I must correct the record: my gift took me to {block} {when}, not to {seen}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
 	"burden_unrequited_counterclaim": "{claimant}'s claim is false. The unrequited attachment is mine: I have held {beloved} in high regard for some time, without their knowledge.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Let it be recorded that the Demonologist placed a ward on my door last night, for which I am grateful.",
+	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
+	"ward_thanks_attacked": "It proved timely: the Demon came for me, and I would otherwise be deceased.",
 }

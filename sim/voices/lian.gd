@@ -329,4 +329,8 @@ const LINES = {
 	"defence_reveal_where": "Correction: not {seen}, {when}. My gift took me to {block}.",
 	# The real Unrequited, when another claims its burden (Michael, Nov 29).
 	"burden_unrequited_counterclaim": "Correction: {claimant}'s claim is false. The unrequited love is mine. I've cared for {beloved} a long while. They don't know.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Noted, with thanks: the Demonologist warded my door last night.",
+	"ward_thanks_quiet": "The Demon didn't come.",
+	"ward_thanks_attacked": "The Demon came for me. Without the ward, I'd be dead.",
 }
