@@ -79,7 +79,8 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:
-	var block: String = asked[0] if not asked.is_empty() else w.by_id[s].home_block
+	var sg_valid: bool = s != "" and s != n.id and w.by_id.has(s)
+	var block: String = asked[0] if not asked.is_empty() else (w.by_id[s].home_block if sg_valid else n.home_block)
 	var seen: Array = []
 	# Teammates never reach this list: walker intel only ever names good people (own
 	# sightings in Evil.gather_night_intel; a told sighting of a teammate becomes a threat in
@@ -87,11 +88,11 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Arr
 	# Checked in tools/test_nightwatch_bluff_teammates.gd.
 	for k in n.intel:
 		var it: Dictionary = n.intel[k]
-		if it["kind"] == "walker" and it.get("night", -1) == w.day and it.get("block", "") == block and w.by_id[it["about"]].alive:
+		if it["kind"] == "walker" and it.get("night", -1) == w.day and it.get("block", "") == block and it["about"] != n.id and w.by_id[it["about"]].alive:
 			if not (it["about"] in seen):
 				seen.append(it["about"])
 	var why: String = ""
-	if not (s in seen) and w.day >= 1 and w.by_id[s].home_block == block:
+	if sg_valid and not (s in seen) and w.day >= 1 and w.by_id[s].home_block == block:
 		seen.append(s)
 		why = "watched the block of evil's scapegoat, and added a false sighting of %s to the true ones" % s
 	else:

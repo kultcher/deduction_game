@@ -245,36 +245,49 @@ func _test_chronicler_sim_and_workshop() -> void:
 	w.initial_evil_ids = [orig_demon.id, orig_minion.id]
 	w.initial_secret_holders = [mk.id]
 
-	# Night 1 and Night 2 produce nothing; Night 3 reads case-start state even after
+	# Night 1 produces nothing; Night 2 reads case-start state even after
 	# orig_demon is executed, orig_minion promotes via Scion, mk dies, and ord1 turns evil!
-	w.day = 2
+	w.day = 1
 	w.phase = C.NIGHT
 	_check(C.role_def("chronicler").generate_reading(w, chr, {}, Mind).is_empty(),
-		"Chronicler does not fire before Night 3")
+		"Chronicler does not fire before Night 2")
+	# Pre-fire hiding: before Night 2 fires, Chronicler applies CHRONICLER_PRE_FIRE_HIDE.
+	var pre_parts: Dictionary = {}
+	C.role_def("chronicler").score_public_claim(w, chr, pre_parts)
+	_check(float(pre_parts.get("chronicler_pre_fire", 0.0)) < -0.5,
+		"Chronicler applies pre-fire hide penalty before Night 2")
 
 	orig_demon.alive = false
-	orig_demon.death_day = 2
+	orig_demon.death_day = 1
 	orig_demon.death_cause = "executed"
 	orig_minion.role = "demon"
 	w.demon_id = orig_minion.id
 	w.minion_ids = []
 	mk.alive = false
-	mk.death_day = 2
+	mk.death_day = 1
 	mk.death_cause = "demon"
 	w.turn_evil(ord1, "test Revenant curse")
 
-	w.day = 3
+	w.day = 2
 	var cr: Dictionary = C.role_def("chronicler").generate_reading(w, chr, {}, Mind)
 	var trio: Array = cr.get("data", {}).get("trio", [])
 	_check(trio.size() == 3 and chr.id not in trio and orig_minion.id in trio and mk.id in trio and trio.any(func(x): return x in [ord1.id, ord2.id, ord3.id]),
-		"Chronicler Night-3 reading never names self, places Marked in secret slot, and reads case-start Minion/folk across death, Scion, and curse")
+		"Chronicler Night-2 reading never names self, places Marked in secret slot, and reads case-start Minion/folk across death, Scion, and curse")
+	# Revenant + Night Watch regression: turning evil's scapegoat clears scapegoat, and Night Watch
+	# bluff reading never puts self in `seen`.
+	w.evil_plan["scapegoat"] = ord2.id
+	w.turn_evil(ord2, "test turned scapegoat")
+	_check(str(w.evil_plan.get("scapegoat", "")) == "", "turn_evil clears evil_plan.scapegoat when the scapegoat turns evil")
+	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
+	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
+		"Night Watch bluff reading never names self in seen")
 
 	# Workshop Solver + CaseEval:
 	var people: Array = []
 	for i in range(7):
 		people.append({"id": C.CAST[i].id, "name": C.CAST[i].name, "home": C.BLOCKS.keys()[i % 4], "alive": true})
-	var c_chr: Dictionary = {"id": "chr_3", "fact_id": "chr_3", "kind": "report", "source": people[0].id,
-		"role": "chronicler", "night": 3, "observed_at": {"day": 3, "phase": "night"},
+	var c_chr: Dictionary = {"id": "chr_2", "fact_id": "chr_2", "kind": "report", "source": people[0].id,
+		"role": "chronicler", "night": 2, "observed_at": {"day": 2, "phase": "night"},
 		"data": {"trio": [people[1].id, people[2].id, people[3].id]},
 		"text": "Chronicler trio."}
 	var view: Dictionary = {
@@ -295,7 +308,7 @@ func _test_chronicler_sim_and_workshop() -> void:
 		"Solver.solve enforces Chronicler case-start Minion + secret-holder + ordinary folk partition (%d worlds)" % solved.worlds.size())
 
 	# Optional positive Minion pick:
-	var solved_pick: Dictionary = Solver.solve(view, [c_chr], {}, {"chr_3": {"positive": [people[2].id]}})
+	var solved_pick: Dictionary = Solver.solve(view, [c_chr], {}, {"chr_2": {"positive": [people[2].id]}})
 	_check(not solved_pick.worlds.is_empty() and solved_pick.worlds.all(func(uw): return (int(uw.evil) & (1 << 2)) != 0 and int(uw.demon) != 2),
 		"Selecting a person on Chronicler card pins them as the case-start Minion")
 

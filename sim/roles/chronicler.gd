@@ -1,6 +1,6 @@
 ## Chronicler role definition and simulation hooks.
 ##
-## On night 3, learns 3 other people (living or dead). By how the case began, one was an
+## On night 2, learns 3 other people (living or dead). By how the case began, one was an
 ## ordinary townsfolk (good with no secret modifier), one carried a secret modifier
 ## (Marked always reads in this slot), and one was a minion.
 extends "res://sim/role_def.gd"
@@ -12,14 +12,14 @@ func _init() -> void:
 	align = "good"
 	kind = "info"
 	tags = ["ongoing_info", "evil_id"]
-	desc = "On night 3, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."
+	desc = "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."
 	shape = "CHRONICLER_TRIO"
-	min_gift_day = 3
+	min_gift_day = 2
 	cannot_hold_solo_secret = true
 
 
 func is_valid_gift_time(observed_at: Dictionary) -> bool:
-	return int(observed_at.get("day", -1)) == 3 and str(observed_at.get("phase", "")) == "night"
+	return int(observed_at.get("day", -1)) == 2 and str(observed_at.get("phase", "")) == "night"
 
 
 func is_ongoing_info() -> bool:
@@ -27,30 +27,34 @@ func is_ongoing_info() -> bool:
 
 
 func gift_live_tonight(w, _n) -> bool:
-	return w.day == 3
+	return w.day == 2
 
 
-## After night 3 its one reading is in (Michael, Nov 20: spent one-shots score nothing).
+## After night 2 its one reading is in (Michael, Nov 20 & Nov 29: spent one-shots score nothing).
 func kill_claim_spent(w, _n) -> bool:
-	return w.day > 3
+	return w.day > 2
 
 
-## Before night 3 the gift is still to come (the base day-tapered ongoing-info terms);
-## after it, the one reading is spent, like a first-night gift.
-func score_public_claim(w, _n, parts: Dictionary) -> void:
-	if w.day < 3:
+## Before night 2 has fired, hide strongly so it doesn't claim empty-handed and draw a Demon
+## kill (Michael, Nov 29); once the reading is in (Day 3+), claim freely like a one-shot gift.
+func score_public_claim(w, n, parts: Dictionary) -> void:
+	var has_reading: bool = n != null and n.info_log.any(func(e): return str(e.get("role", "")) == "chronicler")
+	if w.day <= 2 and not has_reading:
 		var ongoing: float = ongoing_info_claim_term(w.day)
 		if ongoing != 0.0:
 			parts["gift_keeps_giving"] = ongoing
+		parts["chronicler_pre_fire"] = Tuning.Roles.CHRONICLER_PRE_FIRE_HIDE
 	else:
 		parts["one_shot_gift"] = Tuning.Roles.ONE_SHOT_GIFT_CLAIM
 
 
-func score_reveal_cost(w, _n, parts: Dictionary) -> void:
-	if w.day < 3:
+func score_reveal_cost(w, n, parts: Dictionary) -> void:
+	var has_reading: bool = n != null and n.info_log.any(func(e): return str(e.get("role", "")) == "chronicler")
+	if w.day <= 2 and not has_reading:
 		var ongoing: float = ongoing_info_claim_term(w.day)
 		if ongoing != 0.0:
 			parts["gift_keeps_giving"] = -ongoing
+		parts["chronicler_pre_fire"] = -Tuning.Roles.CHRONICLER_PRE_FIRE_HIDE
 
 
 func implicated(d: Dictionary) -> Array:
@@ -88,7 +92,7 @@ func _case_start_pools(w, exclude_npc) -> Dictionary:
 
 
 func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
-	if w.day != 3:
+	if w.day != 2:
 		return {}
 	var broken: bool = n.gift_broken()
 	var pools: Dictionary = _case_start_pools(w, n)
@@ -119,7 +123,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
-	if w.day != 3:
+	if w.day != 2:
 		return {}
 	var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
 	var others: Array = w.npcs.filter(func(m): return m != n)
@@ -146,9 +150,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 
 
 func fake_medium_reading(w, _n, dd, s: String, _sg, _d, goods: Array, _other: Callable, e: Dictionary, _demon_implicated: bool) -> Dictionary:
-	if int(e.get("day", -1)) < 3:
+	if int(e.get("day", -1)) < 2:
 		return {}
-	e["day"] = 3
+	e["day"] = 2
 	var chosen: Array = []
 	if s != "" and s != dd.id and w.by_id.has(s):
 		chosen.append(s)

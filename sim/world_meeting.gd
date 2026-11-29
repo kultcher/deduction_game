@@ -234,6 +234,8 @@ func turn_evil(v, why: String) -> void:
 	v.turned = true
 	v.turned_day = day
 	evil_plan["bluffs"][v.id] = v.role  # they keep claiming their own gift
+	if str(evil_plan.get("scapegoat", "")) == v.id:
+		evil_plan["scapegoat"] = ""  # stop framing a newly turned teammate (e.g. turned Night Watch)
 	for m in evil_team():
 		if m != v:
 			Evil.add_intel(self, m, "teammate", v.id, 0.0, "%s has joined us (%s)" % [v.name, why])
