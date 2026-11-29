@@ -344,8 +344,14 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		return
 	var who: String = fact.subject[0]
 	if who == speaker.id or not w.by_id.has(who): return
+	# An evil speaker's sighting it never saw is a planted one: a lie, logged as such on each
+	# hearing as a private telling is (playtest 94541: Hollis's window sighting of Lian was
+	# logged as true to every listener, and read as true by a Psychologist).
+	var saw: bool = speaker.beliefs.any(func(b): return b.get("kind") == "saw" and b.get("phase") == C.NIGHT and str(b.get("who", "")) == who and str(b.get("block", "")) == str(fact.get("block", "")) and int(b.get("day", -1)) == int(fact.get("day", -1)))
 	var item = {"kind": "sighting", "about": who, "block": fact.get("block", ""), "day": fact.get("day", -1),
 		"from": speaker.id, "key": "sighting:%s:%d" % [who, fact.get("day", -1)]}
+	if speaker.is_evil() and not saw:
+		item["lie"] = true
 	for listener in w.living():
 		if listener == speaker: continue
 		_deliver(w, speaker, listener, item, true, fact)
