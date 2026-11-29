@@ -69,6 +69,10 @@ func _run() -> void:
 	w.deaths_last_night = []
 	var warded: Array = PacingPlans.night(w, "", alive, b.id)
 	check(warded.filter(func(x): return x.type == "wheel")[0].victim == b.id, "a ward that held: the fakeout lands on the warded door")
+	var wtexts: String = " ".join(PackedStringArray(_texts(warded)))
+	check(w.by_id[b.id].name in wtexts and "chalked sigil" in wtexts and not (PacingPlans.QUIET_BELOW in _texts(warded)),
+		"and says so: your sigil held at their door, not 'mettle or miracle' (Michael, Nov 29)")
+	check(PacingPlans.QUIET_BELOW in _texts(quiet), "a save you can't know of keeps 'mettle or miracle'")
 	check(w.rng.state == rng_before, "building the beats moves no RNG")
 
 	# The overlay's flow.
