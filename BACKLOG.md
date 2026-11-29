@@ -440,6 +440,11 @@ The one performance item, "Late-game meeting and presenting cost", is in
   3. **Guided tutorial:** a curated 7-NPC case with light coach marks (moving between
      blocks, vigils and traces, building and framing a Workshop case, the trial). Build it
      after the meeting and premises work settles, so its steps don't churn.
+     - **The introductory case is decided** (Michael, Nov 29), for the small playtest: a fixed
+       three-day, 7-NPC case on settled roles, with no burden. It can be failed, and a wrong
+       hanging resets to day 3. Traces get their own tutorial. Design in
+       [docs/design/tutorial.md](docs/design/tutorial.md). Owner Herald, with Beadle scripting
+       the NPCs.
 
   Layers 1 and 2 are UI and data only and can be built any time. [decided: direction]
 
