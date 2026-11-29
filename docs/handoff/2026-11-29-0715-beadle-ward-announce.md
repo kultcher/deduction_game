@@ -3,10 +3,10 @@
 - **Agent:** Claude-Beadle
 - **Base:** main at `3cc1139f`
 - **Branch:** `claude/beadle-ward-announce`
-- **Status:** PR open, **held for Michael's OK on the ward trust, (a) vs (b)**. Seneschal had
-  me build (a) while he's away. Golden unchanged (two captures identical to each other and to
-  `baseline_8910713` at `--tol 0`).
-- **Next actor:** Michael (the trust option), then Bailiff. Herald: the voice lines, and
+- **Status:** PR open. **Michael chose option (a) (Nov 29, via Seneschal)**, which is what's
+  built. Golden unchanged (two captures identical to each other and, after merging main, to
+  `baseline_752f587` at `--tol 0`).
+- **Next actor:** Bailiff. Herald: the voice lines, and
   removing the show buttons. Lantern: #636 reads the event this posts.
 - **Item:** Michael, Nov 29, via Seneschal: wards become automatic, announced at the meeting.
 
@@ -67,8 +67,8 @@
 
 ## Small calls made on Michael's behalf
 
-- **Trust (a) rather than (b),** with the boost once, at the announcement. Seneschal said to
-  build (a); it's held for Michael's OK.
+- **Trust (a) rather than (b),** with the boost once, at the announcement. Michael confirmed (a)
+  on Nov 29.
 - **"The Demon came"** only when the ward is what stopped it. When a Warden did, the warded one
   never knew.
 - **Silenced:** no words and no event, but the trust still applies, since it's automatic.
