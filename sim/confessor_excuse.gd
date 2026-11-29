@@ -68,6 +68,8 @@ static func evil_excuse(w, d, nd: int, loc: String) -> Dictionary:
 	d.dialogue_memory["night_accounts"] = accounts
 	if not (nd in d.lied_nights):
 		d.lied_nights.append(nd)
+	# The town hears its home account as any account given before it (Codex on #643).
+	Podium._town_hears(w, d, [home])
 	lines.append(excuse_line(w, d, nd, loc))
 	w.dlog.think(d.id, "lie", "Seen out on night %d, it says it was home and blames the Confessor's summons (it meets at %s, a place of its own)." % [nd, C.loc_name(loc)], {"lie": true})
 	return {"lines": lines, "facts": [home]}
@@ -138,6 +140,10 @@ static func answer(w, d, nd: int, block: String) -> Dictionary:
 	var facts: Array = []
 	if a["reveal"]:
 		_meeting()._public_disclosure(w, c, lines, facts)
+	elif not bool(_reading_of(c, nd).get("shared", true)):
+		# Already public but that night's reading untold: it tells it now, by the usual claim path,
+		# since the answer itself carries no weight (Codex on #643).
+		_meeting()._go_public(w, c, lines, facts)
 	var when: String = C.spoken_when(nd, w.day)
 	var place: String = C.loc_name(str(a["loc"])) if str(a["loc"]) != "" else C.block_name(block)
 	match str(a["kind"]):

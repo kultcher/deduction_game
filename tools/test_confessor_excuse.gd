@@ -155,6 +155,15 @@ func _answers() -> void:
 		var res: Dictionary = Mind.defend_self(w, s.d, s.accuser.id, s.spoken)
 		var t: String = _text(res)
 		check("confessor_answer" in res.moves and cf.id in _speakers(res) and c[1] in t, "the public Confessor answers: %s (%s)" % [c[0], t])
+	# Public, with that night's reading still untold: it tells it with its answer (Codex on #643).
+	var u: Dictionary = _setup_good(7350, false)
+	u.cf.role = "confessor"
+	u.cf.claimed_role = "confessor"
+	u.cf.claim_public = true
+	var ue: Dictionary = {"role": "confessor", "day": 1, "data": {"target": u.d.id, "good": true, "loc": u.loc}, "true": true, "shared": false, "text": "test"}
+	u.cf.info_log = [ue]
+	var ures: Dictionary = Mind.defend_self(u.w, u.d, u.accuser.id, u.spoken)
+	check(bool(ue.get("shared", false)) and ures.facts.any(func(f): return str(f.get("source", "")) == u.cf.id), "a public Confessor with that night's reading untold tells it with its answer")
 	# Hidden, it never comes forward to deny; it may come forward to confirm.
 	var denies := 0
 	var confirms := 0
@@ -202,6 +211,8 @@ func _evil_excuse() -> void:
 	var acct: Dictionary = s.d.dialogue_memory.get("night_accounts", {}).get("1", {})
 	check("summons_excuse" in res.moves and "perhaps the Confessor called me" in _text(res), "evil seen out at one of its places blames the summons (%s)" % _text(res))
 	check(bool(acct.get("home", false)) and 1 in s.d.lied_nights, "its account of that night is now home, a lie it remembers")
+	var heard: bool = s.w.living().any(func(l): return l != s.d and l.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % s.d.id)))
+	check(heard, "the town hears its home account (Codex on #643)")
 	check(s.w.dlog.entries.any(func(e): return e.get("type", "") == "think" and e.get("actor", "") == s.d.id and bool(e.get("data", {}).get("lie", false)) and "blames the Confessor" in str(e.get("reason", ""))), "the lie is logged, with its reason")
 	var o: Dictionary = _setup_evil(7350, false)
 	var res2: Dictionary = Mind.defend_self(o.w, o.d, o.accuser.id, o.spoken)

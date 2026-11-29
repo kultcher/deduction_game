@@ -27,7 +27,8 @@ New module `sim/confessor_excuse.gd`, called from the defence (`MindDefence.defe
     doesn't say it.
   - **An evil soul seen out on its own errand,** when nothing earlier in its defence explains the
     outing: it says it was home, then gives the excuse. The lie is logged with its reason. Its
-    account of that night becomes "home", and it counts as a night it lied about. It's a defence
+    account of that night becomes "home", and it counts as a night it lied about. The town hears
+    that account as any account given before it (Codex on #643). It's a defence
     move of its own (`summons_excuse`), weighed like a plea. An evil soul whose own cover is the
     Confessor doesn't use it.
 - **The Confessor's answer,** after the defence, from its reading for that night:
@@ -39,7 +40,8 @@ New module `sim/confessor_excuse.gd`, called from the defence (`MindDefence.defe
   | It forgot who came, at a place on that block | "Someone did come to me at the town well on the first night, though I cannot say who." |
   | It forgot who came, elsewhere | "Whoever came to me on the first night came to the smithy, not there." |
 
-  - **Already public, it always answers.**
+  - **Already public, it always answers,** and tells that night's reading with its answer if it
+    hadn't yet (Codex on #643).
   - **Hidden, it comes forward only to confirm,** and only if it chooses to: the reveal's usual
     cost against the accused's danger. When it does, it claims and shares its readings first. It
     never comes forward just to deny.
@@ -71,7 +73,7 @@ New module `sim/confessor_excuse.gd`, called from the defence (`MindDefence.defe
 
 ## Measured
 
-- **New suite:** `tools/test_confessor_excuse.gd`, 22 checks, about 30 seconds, on the slow list:
+- **New suite:** `tools/test_confessor_excuse.gd`, 24 checks, about 30 seconds, on the slow list:
   - **When it fits:** on the block of one of the accused's places; not on a block holding none
     of them, not for a night not yet past, not with no Confessor on the script.
   - **Good souls:** one sure it was home guesses, naming the place; one that knows it was out
