@@ -83,6 +83,7 @@ func _init() -> void:
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	_summons()
 	_forgot_weight()
+	_forgot_in_judgement()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -201,4 +202,36 @@ func _forgot_weight() -> void:
 	var lv: Dictionary = view.duplicate(true)
 	lv.merge({"alignment_epoch": "Original alignment", "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": []}, true)
 	check(CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 0) | (1 << 2), "marked": -1, "demon": 2, "roles": {}}, card, "", s) == 1.0, "an evil Confessor's place weighs nothing")
+
+
+## The weight through the evaluator (Codex on #659): worlds with different Marked holders aren't
+## lumped into one class, and a listener's haunt knowledge keys the cached fits.
+func _forgot_in_judgement() -> void:
+	var CaseEval = load("res://workshop/case_eval.gd")
+	var Caches = load("res://workshop/caches.gd")
+	# g (the Confessor) heard a forgotten confession at the tavern on night 2: d works there.
+	var card: Dictionary = {"id": "cfj", "fact_id": "cfj", "kind": "report", "role": "confessor", "source": "g", "night": 2,
+		"data": {"forgot": true, "loc": "tavern"}, "observed_at": {"day": 2, "phase": "night"}}
+	var ask = func(v: Dictionary, cards: Array, concl: Dictionary) -> float:
+		var cd: Dictionary = Solver.empty_case()
+		cd.cards = cards.map(func(c): return c.id)
+		cd.conclusion = concl
+		return float(CaseEval.evaluate(v, cd).get("posterior", -1.0))
+	var marked_d: Dictionary = {"type": "secret_mod", "mod": "marked", "target": "d", "at": "Original alignment"}
+	Caches.clear_all()
+	var m0: float = ask.call(_mview([], 0.5), [], marked_d)
+	var m1: float = ask.call(_mview([card], 0.5), [card], marked_d)
+	check(m1 > m0 * 1.02, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
+	# Two listeners alike but for one haunt: e known to haunt the tavern, or not.
+	var v_plain: Dictionary = _mview([card], 0.5)
+	var v_knows: Dictionary = _mview([card], 0.5)
+	v_knows.regular_haunts["e"] = ["tavern", "bakery"]
+	var evil_e: Dictionary = {"type": "evil", "target": "e", "at": "Original alignment"}
+	Caches.clear_all()
+	var alone: float = ask.call(v_knows, [card], evil_e)
+	Caches.clear_all()
+	ask.call(v_plain, [card], evil_e)
+	var after: float = ask.call(v_knows, [card], evil_e)
+	var plain: float = ask.call(v_plain, [card], evil_e)
+	check(absf(after - alone) < 1e-9 and absf(alone - plain) > 1e-4, "a listener who knows e haunts the tavern judges e the same whoever was judged first (%.5f, %.5f; %.5f without that knowledge)" % [after, alone, plain])
 

@@ -207,6 +207,11 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 				var pi: int = ids.find(str(person))
 				if pi >= 0:
 					marked_m |= 1 << pi
+		if _is_forgot_place(card):
+			# Its place weight reads who the Marked soul is (and counts it among those who can
+			# register evil), so worlds with different Marked holders mustn't share a class
+			# (Codex on #659).
+			marked_m |= (1 << n_people) - 1
 		if Solver.marked_counts(card):
 			var role_s: String = str(card.get("role", ""))
 			if role_s == "magistrate":
@@ -1017,6 +1022,10 @@ static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledg
 		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, cc.rep, role_cards,
 			Solver.Roles.burden_claim_factors(view, role_cards) if live else [],
 			Solver.Roles.missed_triggers(view, role_cards) if live else []]  # reads nominations, a soft event
+	# A forgotten Confessor reading's place weight reads the listener's haunt knowledge, which
+	# can differ while the meeting mask (in the class representatives) doesn't (Codex on #659).
+	if cards.any(func(c): return _is_forgot_place(c)):
+		base_fit_ref.append(view.get("regular_haunts", {}))
 	var base_fit_key: int = hash(base_fit_ref)
 	var neutral_ref: Array = [base_fit_ref, "neutral"]
 	var neutral_key: int = hash(neutral_ref)
@@ -1159,8 +1168,7 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var has_mc: bool = not mc_weights.is_empty()
 	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
 	# better (Solver.confessor_forgot_weight; Michael, Nov 29). The shares are world-independent.
-	var forgot_cards: Array = cards.filter(func(card): return card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("quoted", false) \
-		and bool(card.get("data", {}).get("forgot", false)) and str(card.get("data", {}).get("loc", "")) != "")
+	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
 	var forgot_shares: Array = forgot_cards.map(func(card): return Solver.confessor_place_shares(view, card))
 	var ids: Array = Solver.person_ids(view)
 	var all_mask: int = (1 << ids.size()) - 1
@@ -1298,6 +1306,11 @@ static func _marked_count_weight(view: Dictionary, world: Dictionary, card: Dict
 			if ci >= 0 and (holders & (1 << ci)):
 				return 1.0
 	return Solver.marked_count_weight(view, world, card)
+
+## A forgotten Confessor reading that names its place: the ones the place weight reads.
+static func _is_forgot_place(card: Dictionary) -> bool:
+	return card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("quoted", false) \
+		and bool(card.get("data", {}).get("forgot", false)) and str(card.get("data", {}).get("loc", "")) != ""
 
 ## A forgotten Confessor reading's place weight in one world (Solver.confessor_forgot_weight),
 ## only where its content is read, as for the Marked counting weight: a good reader, not the

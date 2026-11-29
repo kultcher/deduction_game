@@ -49,13 +49,13 @@ in each good listener's evil chance, averaged over 120 listeners:
 
 | | Before (yes/no only) | Now |
 |---|---|---|
-| The evil soul who works there | −0.6 points | **+8.0 points** |
-| Others who work there | −0.9 points | **+5.8 points** |
+| The evil soul who works there | −0.6 points | **+7.6 points** |
+| Others who work there | −0.9 points | **+5.5 points** |
 | Everyone else | −0.7 points | −2.3 points |
 | The Confessor itself | +5.7 points | +6.9 points |
 
 On seed 8000 the reading is at the Drowned Lamb tavern, where Agnes and Isolde work and Isolde is
-evil. Bart's chance on Isolde goes 0.524 → 0.603 and on Agnes 0.249 → 0.319, where before both
+evil. Bart's chance on Isolde goes 0.524 → 0.600 and on Agnes 0.249 → 0.316, where before both
 barely moved. Jory, a stranger to the tavern, goes 0.258 → 0.250. The Confessor's own rise was
 already there with the yes/no reading; the weight adds 1.2 points to it.
 
@@ -66,13 +66,16 @@ and a friend known never to be there as unlikely.
 
 ## Measured
 
-- **test_confessor_rework:** 25 checks, including the new `_forgot_weight`:
+- **test_confessor_rework:** 27 checks, including the new `_forgot_weight` and `_forgot_in_judgement`:
   - shares: none for the Confessor, a third for the worker and for one known to haunt it, none for
     one known never there, a thin share for unknown haunts;
   - a world whose evil soul works there fits far better than one whose evil souls are strangers;
   - a Marked worker between the two;
   - the ratio averages exactly 1 over the town's places;
-  - an evil Confessor's place weighs nothing.
+  - an evil Confessor's place weighs nothing;
+  - through the evaluator, a reading at the tavern makes its worker likelier the Marked soul
+    (world classes split by Marked identity), and a listener's haunt knowledge keys the cached
+    fits (Codex on #659: each fails without its fix).
 - **test_day_presence:** the listener's view holds exactly its own, its regulars' and its friends'
   haunts, and both of each friend's.
 - **Suites:** test_confessor_summons, test_confessor_excuse, test_roles_registry,
