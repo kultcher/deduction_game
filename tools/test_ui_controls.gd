@@ -401,6 +401,7 @@ func inspect_then_talk():
 	var buttons = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + n.name)
 	check(buttons.size() == 1, "selected visible person offers an explicit Talk button")
 	buttons[0].pressed.emit()
+	_confirm_talk(scene)
 	check(g.state == "talk" and g.talk_with == n and g.questions_left == 3 and g.w.phase == phase, "explicit Talk uses the preserved go/talk command sequence")
 	scene._run("bye")
 	check(g.w.phase == phase, "leaving an untouched explicit conversation retains the existing free exit")
@@ -789,3 +790,9 @@ func _approach_ui_visibility() -> void:
 	_check(not g.can_see(n) and g.can_see_ui(n), "approaching NPC is visible in UI without breaking simulation can_see")
 	g.command("decline")
 	_check(g.state == "day" and g.can_see_ui(n), "declined approach NPC remains visible at their stated location for that phase")
+
+## "Talk to" from the profile asks first when it walks you (Michael, Nov 29): say Talk.
+func _confirm_talk(scene) -> void:
+	for c in scene.get_children():
+		if c is PopupPanel and c.name.begins_with("TalkConfirm") and c.visible:
+			c.find_child("Talk", true, false).pressed.emit()

@@ -193,8 +193,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PROMISE_OFFER_BONUS` | `0.03` |  | `game/game_conversation.gd` |
 | `PROMISE_KEPT_BONUS` | `0.06` |  | `game/game_conversation.gd` |
 | `PROMISE_BROKEN_DROP` | `0.15` |  | `game/game_conversation.gd` |
-| `WARD_SIGIL_BONUS` | `0.05` |  | `game/game_presentation.gd` |
-| `WARD_SIGIL_TARGET_BONUS` | `0.15` |  | `game/game_presentation.gd` |
+| `WARD_SIGIL_BONUS` | `0.05` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
+| `WARD_SIGIL_TARGET_BONUS` | `0.15` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `SELF_SUPPORT_BONUS` | `0.03` |  | `game/workshop_presentation.gd`, `sim/mind_cases.gd` |
 | `PRESENTATION_REWARD` | `0.02` |  | `game/workshop_presentation.gd` |
 | `PRESENTATION_WRONG_COST` | `0.02` | Premises pass step 1: a clearly wrong premise costs what a good one earns. Agreement is CaseEval.shift (-1..1, how far the evidence moved toward the premise), so "clearly wrong" is the evidence moving a quarter of the way toward the premise being false. | `game/workshop_presentation.gd` |

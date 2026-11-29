@@ -94,8 +94,7 @@ func build() -> void:
 	info.add_theme_constant_override("separation", 2)
 	hb.add_child(info)
 	name_label = Label.new()
-	name_label.add_theme_font_override("font", UITheme.font_face(UITheme.serif(), true))
-	name_label.add_theme_font_size_override("font_size", 22 if compact else 26)
+	UITheme.set_headline(name_label, 22 if compact else 26)   # Michael, Nov 29
 	info.add_child(name_label)
 	sub_label = Label.new()
 	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
