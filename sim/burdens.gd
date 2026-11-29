@@ -506,6 +506,12 @@ static func with_errand(w, o, fact: Dictionary) -> Dictionary:
 ## Defending within reason (§9 item 13): a reading it would volunteer that implicates the
 ## beloved moderately to strongly (them among two at most) is held back, with a logged reason.
 ## Only what it volunteers: pressed, or nominated itself, it gives it up.
+## Under the spell, a good Unrequited doesn't turn on its beloved before the town: the spell
+## breaking (spell_breaks) is what turns it (docs/design/burdens.md: "no single event turns them
+## against the beloved"). Seed 98933: Merrin accused Edda on a roll below the pivot.
+static func shields_beloved(n, target_id: String) -> bool:
+	return not n.is_evil() and n.secret_mod == "unrequited" and str(n.beloved) != "" and str(n.beloved) == target_id and not n.dialogue_memory.get("unrequited_spell_broken", false)
+
 static func withholds_for_beloved(w, n, entry: Dictionary) -> bool:
 	if n.secret_mod != "unrequited" or n.is_evil() or n.beloved == "" or n.dialogue_memory.get("unrequited_spell_broken", false):
 		return false
