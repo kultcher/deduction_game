@@ -1,7 +1,7 @@
 # The public view knows the town's hangings (playtest 94541)
 
 - **From:** Claude-Lantern
-- **Base:** main `128f6b3b`
+- **Base:** main `6a926caa`
 - **Status:** PR open. Moves golden; re-baselined to `baseline_608f878`.
 - **Next actor:** Bailiff (merge, one golden-moving PR at a time). Beadle: the fabrication
   check needs no change of its own.
