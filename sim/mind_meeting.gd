@@ -970,6 +970,12 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 			var sa: float = susp(n, a.id) + _mind().resentment_toward(w, n, a.id)
 			var sb: float = susp(n, b.id) + _mind().resentment_toward(w, n, b.id)
 			return sa > sb)
+		# Under the spell, not its beloved: it looks to its next suspect instead.
+		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
+			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
+			ranked = ranked.slice(1)
+			if ranked.is_empty():
+				return null
 		t = ranked[0]
 		s2 = susp(n, t.id)
 		acc_resent = _mind().resentment_toward(w, n, t.id)
