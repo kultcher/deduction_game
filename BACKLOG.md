@@ -27,8 +27,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
     1. Argon's audit: cleanup `[decided]`
-    2. Drive "points elsewhere" from `heard` (`ProfileJudge`) instead of full-weight `CaseEval` `[open]`
-    3. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
+    2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. \*Passing information on: hidden sources and deliberate seeding `[decided]`
@@ -37,8 +36,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. Good NPCs lie tactically `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
-  - [UI](#ui)
-    1. Show answers carried into the next case when filing `[decided]`
   - [Performance](#performance)
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
@@ -71,12 +68,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   12. Shrinking the assets `[decided: direction]`
   13. Sharp UI plaques at 1440p and 4K `[decided: direction]`
   14. Architecture cleanup `[decided: direction]`
-- [Workshop gaps (NYI)](#workshop-gaps-nyi)
-  1. Duty claim vs reading
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
-  2. Presenting a card to one NPC
-  3. The Test juror reporting a condition separately `[later]`
+  2. The Test juror reporting a condition separately `[later]`
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Brute kills scored as hexes on custom scripts `[later]`
   2. Gift doubt for readings the judge doesn't check `[open]`
@@ -120,35 +114,17 @@ Lantern). Nothing is open here.
 ### Cases and the Workshop
 
 - **Argon's audit: cleanup** (Michael, Nov 19, approving all four groups;
-  `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`). Before any more larger
-  features. The parts already done, groups 1 and 4 among them, are in BACKLOG_COMPLETED.md
-  (Nov 20). Keep `ALLOW_NO_GIFT_DENIAL` and `USE_FLAVOR_SECRETS` until the secrets rework
-  decides. **Left:**
-  2. **Golden-moving:**
-     - **Removing `LEGACY_EXTRA_SHIFT_DRAW` is deferred** (Michael, Nov 20). It reshuffles
-       every deal, about 25 to 30 suite fixes. Michael decides at the reprioritization
-       whether to do it at all.
-  3. **File splits,** one file per PR, with no change to play:
-     - **Tier 1: done.** `mind_meeting.gd` (#404), `mind_dialogue.gd` (#417), `world.gd`
-       (#426) and `mind.gd` (#433), Beadle, with Lantern on `mind.gd`'s case side.
-     - **Tier 2: done.** Herald's splits: the live Workshop's field editors (#438), the
-       canvas's card layouts (#439), and the voices, one file per character in `sim/voices/`
-       (#458). Beadle's `social.gd` (#452). Lantern's `live_activity` (five files) and
-       `case_eval` (four). Checked Nov 28.
-     - **Tier 3** waits for the purge.
+  `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`). Groups 1, 4, Tier 1–2 file
+  splits, and the obsolete flags (`ALLOW_NO_GIFT_DENIAL`, `USE_FLAVOR_SECRETS`) are done
+  (see `BACKLOG_COMPLETED.md`). **Still left:**
+  - **Golden-moving:** removing `LEGACY_EXTRA_SHIFT_DRAW` (`sim/tuning.gd`, `sim/world.gd`) is
+    deferred (Michael, Nov 20) — reshuffles every deal (~25–30 suite fixes). Decide whether to
+    drop it or leave it permanently.
+  - **Tier 3 file splits** (`workshop/jury.gd`, `reason_attribution.gd`, `live_assessment.gd`,
+    `shared_ledger.gd`, `reasoner.gd`, `ui/case_workshop.gd`) — held until the Connections purge
+    removes the remaining legacy code in those files.
 
   [decided]
-
-- **Drive "points elsewhere" from `heard` (`ProfileJudge`) instead of full-weight `CaseEval`**
-  (Michael, Nov 23, case `#21798`). Currently `test_juror` gates `points_elsewhere` on both
-  the full-weight `CaseEval` shape band (`shape_cat`) and the `heard` band, using `CaseEval`'s
-  `ev.rivals` and the shared `shift > 0.2 / posterior > 0.5` rule from
-  `sim/dialogue_presentations.gd`. That avoids pairing a dampened `heard` band with full-weight
-  rivals, but leaves one Test juror flag reading full-weight `CaseEval`. Explore computing
-  `points_elsewhere` directly from `heard` (`ProfileJudge` posteriors) — likely with a
-  relative band/LR comparison rather than raw `0.2 / 0.5` (which dampened `heard` rarely
-  reaches), and decide whether NPC `present_points_elsewhere` should stay aligned with it.
-  [open]
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
@@ -251,12 +227,6 @@ Lantern). Nothing is open here.
 ### Tentative social tuning (Oct 20–21 discussion)
 
 Candidates for a unified retuning proposal, not approved changes.
-
-### UI
-
-- **Show answers carried into the next case when filing** (Michael, Nov 22; playtest 23973).
-  An answer the player picked on a Workshop card carries into the next case without being
-  shown. Low priority. Owner Herald or Quill, as they agree. [decided]
 
 ### Performance
 
@@ -571,15 +541,6 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   now take their tuning values from `sim/tuning.gd` rather than keeping copies.
   [decided: direction]
 
-## Workshop gaps (NYI)
-
-Patterns that come up in play, or that the mechanics make meaningful, but that the Case
-Workshop and the shared model can't express yet.
-
-- **Duty claim vs reading:** the hearth in the Medium's *reading* ("at Dorian's hearth")
-  as a destination, so a reading and a sighting can conflict, not only the alibi and a
-  sighting.
-
 ## 5. From the Nov 13 playtest triage (moved Nov 16)
 
 Everything decided in the triage was built in #149–#162; the record, with the small calls
@@ -594,8 +555,6 @@ made on Michael's behalf, is `docs/archive/playtest_triage_2026-11-13.md`. These
   defences should cite exonerating evidence the way accusers cite incriminating evidence;
   that may be a dialogue-level change. Needs a paired sweep cell before deciding.
   **[deferred, Michael, Nov 13: promising, after the connections build]**
-- **Presenting a card to one NPC** (triage 5.8): see "Secret awareness and bluffing" in
-  section 2. **[design]**
 - **The Test juror reporting a condition separately** (triage 5.1, the full version). #159
   built the cheap version: a premise → card link means "this card's line runs through that
   premise", labelled "given <premise>". The full version would have the juror say "if
@@ -667,18 +626,6 @@ Kept for the record and a later look; not on the active list (Michael, Nov 18).
   > **Tabled Nov 18 (Michael):** the interpersonal side of NPC relationships is already a bit
   > hard to read, and a second NPC-to-NPC number would dilute it further.
 
-- **Named corroborators in alibis** ("I was with Jory"), word-against-word cards; evil
-  fake secrets that name someone they really met. Michael (Nov 17): stays open; it
-  overlaps the backlogged secrets rework. [open]
-
-  > **Tabled Nov 18 (Michael):** at night everyone is either home or out walking, and walkers
-  > have no guarantee of seeing each other, so a named corroborator has no place as things
-  > stand.
-
-- **Evidence chains:** a trace leads to a second clue at the killer's evening spot.
-  (open since playtest 1) [open]
-  Tabled (Michael, Nov 18).
-
 - **Procedural town:** blocks, buildings and roads generated per case. [deferred, Nov 8]
   Tabled (Michael, Nov 18; deferred since Nov 8).
 
@@ -703,23 +650,11 @@ Kept for the record and a later look; not on the active list (Michael, Nov 18).
 - **Talking to a group:** 3 questions per phase, split among anyone at the spot. [open]
   Tabled (Michael, Nov 18).
 
-- **A false name in the daytime-whereabouts defence.** (Michael, Nov 19) An evil defender
-  answering a daytime-whereabouts case names someone who wasn't there. The place and time
-  stay true; only the names are false. It's a lie logged with its reason ("spread the
-  suspicion"), and anyone who was there can catch it. Waits until the true-line defence ("A
-  defence's answer to a daytime-whereabouts case") is built and played. Owner Beadle.
-  Tabled (Michael, Nov 19).
-
 - **A false "their readings agree with what I know".** (Michael, Nov 19) An evil NPC says it of
   a teammate with no such confirmation behind it, to save them at a vote. It would be a lie
   logged with its reason ("cover a teammate"), through `evil_override`. Waits until the honest
   version is built and played. Owner Beadle.
   Tabled (Michael, Nov 19).
-
-- **Relationships:** Bonded, Unrequited, Feuding, Hater (role_exploration), and the
-  Lovers' relationship mods, including the Lovers downside (when one dies, the other
-  withdraws visibly). [open; Lovers downside decided]
-  Tabled (Michael, Nov 20).
 
 ## Closed
 

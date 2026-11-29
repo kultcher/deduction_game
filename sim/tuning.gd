@@ -1148,6 +1148,15 @@ class Workshop:
 	## Test juror's average listener at or above this, whatever the strength. On the slate it
 	## carries every good vote.
 	const LR_DAMNING_CHANCE = 0.9
+	## Test juror's `heard`-driven "points elsewhere" flag (`WorkshopCanvas._heard_points_elsewhere`;
+	## Michael, Nov 28): a living rival must clear `LR_WEAK`, beat the target's heard odds ratio by
+	## at least `POINTS_ELSEWHERE_RIVAL_RATIO`, rise by more than `POINTS_ELSEWHERE_MIN_SHIFT`, and
+	## end above `POINTS_ELSEWHERE_MIN_POSTERIOR`. Looser than the NPC rule's 0.2 / 0.5 because the
+	## Test juror reads the dampened heard listener (the reference case moves 0.30 -> 0.39 heard,
+	## against 0.30 -> 0.69 full weight).
+	const POINTS_ELSEWHERE_RIVAL_RATIO = 1.5
+	const POINTS_ELSEWHERE_MIN_SHIFT = 0.07
+	const POINTS_ELSEWHERE_MIN_POSTERIOR = 0.35
 	## Listener prior (`CaseEval._team_prior`): odds of evil = exp(PRIOR_K * suspicion), a
 	## relative nudge from the suspicion the shared model doesn't own. Reading suspicion as a
 	## probability (pre Oct 30) let 0.0-vs-0.1 seeds outweigh a Seer reading (about 5x vs 3x).
