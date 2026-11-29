@@ -533,6 +533,41 @@ static func with_errand(w, o, fact: Dictionary) -> Dictionary:
 static func shields_beloved(n, target_id: String) -> bool:
 	return not n.is_evil() and n.secret_mod == "unrequited" and str(n.beloved) != "" and str(n.beloved) == target_id and not n.dialogue_memory.get("unrequited_spell_broken", false)
 
+## Under the spell, a good Unrequited also holds back its sightings of the beloved and anything
+## else it would pass on against them (Michael, Nov 29): `who` is whom the item is about. Not when
+## it's itself the nominee, as with its readings. Logged once a day. Votes are untouched.
+static func withholds_info_on_beloved(w, n, who: Array, what: String) -> bool:
+	if n.is_evil() or n.secret_mod != "unrequited" or str(n.beloved) == "" or n.dialogue_memory.get("unrequited_spell_broken", false):
+		return false
+	if not str(n.beloved) in who:
+		return false
+	if str(w.meeting.get("pending", {}).get("nominee", "")) == n.id:
+		return false
+	var key: String = "unrequited_withheld_info:%d:%s" % [w.day, what]
+	if not n.dialogue_memory.get(key, false):
+		n.dialogue_memory[key] = true
+		w.dlog.think(n.id, "withhold", "Keeps %s about %s, whom they love, to themselves." % [what, w.by_id[n.beloved].name if w.by_id.has(n.beloved) else n.beloved], {"burden": "unrequited", "beloved": n.beloved, "what": what})
+	return true
+
+## Whether a private gossip item (`Social._pick_item`) would tell against the beloved: a sighting
+## of them, by night or day, or seen meeting someone; suspicion of them; the Demonologist's case
+## against them; or someone else's reading that implicates them.
+static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
+	var kind: String = str(item.get("kind", ""))
+	var who: Array = []
+	match kind:
+		"sighting", "day_sighting", "opinion", "unease", "case":
+			who = [str(item.get("about", ""))]
+		"meeting":
+			who = [str(item.get("about", "")), str(item.get("with", ""))]
+		"reading":
+			if item.get("relay", false) or str(item.get("from", "")) != n.id:
+				var entry: Dictionary = item.get("entry", {}) if item.get("entry") is Dictionary else {}
+				who = Gifts.implicated(entry) if not entry.is_empty() else [str(item.get("about", ""))]
+		_:
+			return false
+	return withholds_info_on_beloved(w, n, who, "gossip" if kind != "sighting" and kind != "day_sighting" and kind != "meeting" else "a sighting")
+
 static func withholds_for_beloved(w, n, entry: Dictionary) -> bool:
 	if n.secret_mod != "unrequited" or n.is_evil() or n.beloved == "" or n.dialogue_memory.get("unrequited_spell_broken", false):
 		return false

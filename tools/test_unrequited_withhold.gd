@@ -1,0 +1,114 @@
+## Under the spell, a good Unrequited holds back its sightings of the beloved and anything else
+## that tells against them (Michael, Nov 29): at the meeting, in private gossip, answering the
+## Demonologist, and overheard at the tavern. Its readings were already held (#627). Votes stay
+## with suspicion and trust. Once the spell breaks, it shares as anyone does.
+##   godot --headless --path . --script res://tools/test_unrequited_withhold.gd
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const C = preload("res://sim/content.gd")
+const Burdens = preload("res://sim/burdens.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const MindAnswers = preload("res://sim/mind_answers.gd")
+const Social = preload("res://sim/social.gd")
+
+var checks = 0
+var fails = 0
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		fails += 1
+		push_error(label)
+
+## A deal with a good Unrequited `o` loving `b`, who saw `b` out on its own block on the first
+## night, and saw `x` out there too.
+func _setup(sd: int, broken: bool) -> Dictionary:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(sd, 10)
+	var w = g.w
+	w.day = 2
+	var goods: Array = w.living_good()
+	var o = goods[0]
+	var b = goods[1]
+	var x = goods[2]
+	for m in w.npcs:
+		m.secret_mod = "" if m.secret_mod in ["marked", "unrequited", "ill_omened"] else m.secret_mod
+		m.secret = {}
+		m.silenced = false
+	o.secret_mod = "unrequited"
+	o.beloved = b.id
+	o.burden_self_known = true
+	Burdens.setup_unrequited(w)
+	if broken:
+		o.dialogue_memory["unrequited_spell_broken"] = true
+	o.history[w.time_key(1, C.NIGHT)] = "home:" + o.home_block
+	o.beliefs = o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
+	for who in [b, x]:
+		o.beliefs.append({"kind": "saw", "who": who.id, "block": o.home_block, "day": 1, "phase": C.NIGHT, "how": "window"})
+	w.open_meeting()
+	return {"w": w, "o": o, "b": b, "x": x}
+
+func _sight(w, o, who) -> Dictionary:
+	for e in o.beliefs:
+		if e.get("kind", "") == "saw" and str(e.get("who", "")) == who.id and int(e.get("phase", -1)) == C.NIGHT:
+			return e
+	return {}
+
+func _init() -> void:
+	# The town: the public sighting gate.
+	var s: Dictionary = _setup(54875, false)
+	_check(not MindMeeting._public_sighting_allowed(s.w, s.o, _sight(s.w, s.o, s.b)), "under the spell, it won't tell the town it saw its beloved out")
+	_check(MindMeeting._public_sighting_allowed(s.w, s.o, _sight(s.w, s.o, s.x)), "it still tells the town of others it saw")
+	var s2: Dictionary = _setup(54875, true)
+	_check(MindMeeting._public_sighting_allowed(s2.w, s2.o, _sight(s2.w, s2.o, s2.b)), "once the spell is broken, it would tell of the beloved too")
+	# Its own trial: it may tell it all.
+	var s3: Dictionary = _setup(54875, false)
+	s3.w.meeting["pending"] = {"nominee": s3.o.id}
+	_check(MindMeeting._public_sighting_allowed(s3.w, s3.o, _sight(s3.w, s3.o, s3.b)), "on its own trial, the shield lifts, as with its readings")
+
+	# Private gossip: across many draws, never a sighting of the beloved, nor suspicion of them.
+	var told_beloved := 0
+	var told_other := 0
+	var broken_beloved := 0
+	for sd in range(54800, 54830):
+		for broken in [false, true]:
+			var t: Dictionary = _setup(sd, broken)
+			var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
+			t.o.suspicion[t.b.id] = 0.8
+			t.o.traits["gossip"] = 1.0
+			for i in range(12):
+				var item = Social._pick_item(t.w, t.o, l)
+				if item == null:
+					continue
+				var about: String = str(item.get("about", ""))
+				if about == t.b.id and str(item.get("kind", "")) in ["sighting", "opinion", "unease", "day_sighting"]:
+					if broken:
+						broken_beloved += 1
+					else:
+						told_beloved += 1
+				elif about == t.x.id and str(item.get("kind", "")) == "sighting" and not broken:
+					told_other += 1
+	print("private gossip: against the beloved %d under the spell, %d once broken; sightings of others %d" % [told_beloved, broken_beloved, told_other])
+	_check(told_beloved == 0, "in private, under the spell, nothing against the beloved")
+	_check(told_other > 0 and broken_beloved > 0, "it still gossips of others, and of the beloved once the spell breaks")
+
+	# Answering the Demonologist where they were that night: the beloved is left out.
+	var s4: Dictionary = _setup(54875, false)
+	var res: Dictionary = MindAnswers.answer_night(s4.w, s4.o, 1)
+	var txt: String = " ".join(res.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
+	var subj: Array = []
+	for f in res.get("facts", []):
+		subj.append_array(f.get("subject", []))
+	_check(not res.is_empty() and not (s4.b.id in subj) and not (s4.b.name in txt), "asked where it was that night, it leaves out seeing its beloved (%s)" % txt)
+	var s5: Dictionary = _setup(54875, true)
+	var res5: Dictionary = MindAnswers.answer_night(s5.w, s5.o, 1)
+	var subj5: Array = []
+	for f in res5.get("facts", []):
+		subj5.append_array(f.get("subject", []))
+	_check(s5.b.id in subj5, "once the spell is broken, it says it saw them")
+
+	print("Unrequited holds back: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)

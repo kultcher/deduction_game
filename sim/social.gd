@@ -281,6 +281,9 @@ static func _pick_item(w, s, l):
 		if owner == l.id or owner == s.id or l.known_secrets.has(owner) or str(w.by_id[owner].secret.get("with", "")) == s.id:
 			continue
 		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_GOSSIP_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
+	# Under the spell, nothing that tells against the beloved (Michael, Nov 29).
+	if s.secret_mod == "unrequited" and not s.is_evil():
+		cands = cands.filter(func(c): return not Burdens.gossip_against_beloved(w, s, c[1]))
 	if cands.is_empty():
 		return null
 	var total = Tuning.Social.IDLE_CHAT_WEIGHT  # chance they just talk about the weather
