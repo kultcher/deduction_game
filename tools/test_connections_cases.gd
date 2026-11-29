@@ -356,7 +356,7 @@ func _card_id(g, n, number: int) -> String:
 ## common shift.
 func _adds_up(c: Dictionary) -> bool:
 	for id in c.posterior:
-		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0))
+		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0)) + float(c.get("withheld", {}).get("lean", {}).get(id, 0.0))
 		for it in c.items:
 			total += float(it.lean.get(id, 0.0))
 		var settled: bool = c.baseline[id] <= Connections.FIXED or c.baseline[id] >= 1.0 - Connections.FIXED

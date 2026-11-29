@@ -48,6 +48,7 @@ func _init() -> void:
 	# Demon, not just evil: the most suspected person, cleared by its own "no", isn't re-checked.
 	var top_cleared: int = 0
 	var top_open: int = 0
+	var scattered_n: int = 0
 	for sd in range(9600, 9630):
 		var ws = _seer(sd)
 		var w = ws[0]
@@ -57,9 +58,15 @@ func _init() -> void:
 			sr.suspicion[others[i].id] = 0.9 - 0.05 * i
 		_reading(sr, 0, [others[0].id, others[5].id], false)
 		var picks: Array = Mind.seer_picks(w, sr)
+		# The rule is the focused look's: a scattered look (its focus roll failed) picks two at
+		# random, and isn't what this measures.
+		var scattered: bool = w.dlog.entries.any(func(e): return e["type"] == "think" and e["actor"] == sr.id and str(e["data"].get("topic", "")) == "seer_pick" and "scattered look" in str(e["reason"]))
+		if scattered:
+			scattered_n += 1
+			continue
 		top_cleared += int(others[0].id in picks)
 		top_open += int(others[1].id in picks)
-	print("cleared top suspect picked %d/30; next suspect picked %d/30" % [top_cleared, top_open])
+	print("cleared top suspect picked %d/%d focused looks; next suspect picked %d (%d scattered looks left out)" % [top_cleared, 30 - scattered_n, top_open, scattered_n])
 	_check(top_cleared == 0, "a Seer never re-checks someone its own \"no\" cleared as its top Demon suspect")
 	_check(top_open >= 15, "it looks at its likeliest Demon instead")
 	# Narrowing a "yes": one of the two again, beside someone it has cleared.

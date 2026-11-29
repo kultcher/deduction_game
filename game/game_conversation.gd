@@ -53,6 +53,10 @@ static func press_contradiction(g, n, pc: Dictionary) -> Dictionary:
 static func _maybe_approach(g, skip_id: String = "") -> void:
 	g.approached_id = ""
 	g.approached_loc = ""
+	# No one comes up to you on the first morning (Michael, Nov 29): you haven't seen the map
+	# yet. Approaches, a kept promise's disclosure included, start that afternoon.
+	if int(g.w.day) == 1 and int(g.w.phase) == C.MORNING:
+		return
 	if _maybe_divulge(g, skip_id):
 		return
 	var c = Social.approach_candidate(g.w, skip_id)
