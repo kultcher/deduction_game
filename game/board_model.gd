@@ -64,7 +64,8 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var cells = {}
 	var pinned: Array = []
 	var need_town = false
-	var crowds: Dictionary = {}   # "block|col" -> {loc: unseen}: the most any sighting there noted
+	var crowds: Dictionary = {}   # "block|col" -> {loc: {unseen, seen: {who: true}}}: the most any sighting there noted
+	var firsthand: Dictionary = {}   # "block|col" -> {loc: {who: true}}: whom you placed there yourself
 	for card in cards:
 		var cv: String = card.get("view", CardModel.view_of(card))
 		if cv == "theory":
@@ -77,12 +78,21 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 			# lives in another view (a Night Watch report): one card, two representations.
 			var unseen: int = int(card.get("crowd_unseen", 0))
 			for m in CardModel.place_markers(card):
-				if unseen > 0 and rows_by == "place" and str(m.get("block", "")) != "":
+				if rows_by == "place" and str(m.get("block", "")) != "" and str(m.get("who", "")) != "" and m["mark"] in ["solid", "convo"]:
 					var ck0: String = "%s|%s" % [m["block"], CardModel.time_key(m["time"])]
-					var at_loc: Dictionary = crowds.get(ck0, {})
 					var loc0: String = str(m.get("loc", ""))
-					at_loc[loc0] = maxi(int(at_loc.get(loc0, 0)), unseen)
-					crowds[ck0] = at_loc
+					var fh: Dictionary = firsthand.get(ck0, {})
+					var fh_loc: Dictionary = fh.get(loc0, {})
+					fh_loc[m["who"]] = true
+					fh[loc0] = fh_loc
+					firsthand[ck0] = fh
+					if unseen > 0:
+						var at_loc: Dictionary = crowds.get(ck0, {})
+						var cr: Dictionary = at_loc.get(loc0, {"unseen": 0, "seen": {}})
+						cr["unseen"] = maxi(int(cr["unseen"]), unseen)
+						cr["seen"][m["who"]] = true
+						at_loc[loc0] = cr
+						crowds[ck0] = at_loc
 				var r: String = m["who"] if rows_by == "person" else m["block"]
 				if r == "":
 					r = "town"
@@ -109,16 +119,21 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 				cells2[ck] = []
 			cells2[ck].append(kept.size())
 			kept.append(it)
-	# The same unseen people can't be told apart between sightings at one place: its largest
-	# count stands; different places on the block add up.
+	# At one place, the people there were those its far sightings saw plus the most they
+	# couldn't make out; whoever you then placed there yourself (walking over that phase, say)
+	# is no longer unknown (Codex, #638). Different places on the block add up.
 	var extras: Dictionary = {}
 	for ck1 in crowds:
 		var parts: PackedStringArray = ck1.split("|")
 		if row_ids.has(parts[0]) and col_keys.has(parts[1]):
 			var total: int = 0
 			for l in crowds[ck1]:
-				total += int(crowds[ck1][l])
-			extras[ck1] = total
+				var cr1: Dictionary = crowds[ck1][l]
+				var there: int = cr1["seen"].size() + int(cr1["unseen"])
+				var known: int = firsthand.get(ck1, {}).get(l, {}).size()
+				total += maxi(0, there - known)
+			if total > 0:
+				extras[ck1] = total
 	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned, "extras": extras}
 
 static func _add(items: Array, cells: Dictionary, n: int, row: String, col: String, mark: String, who: String) -> void:

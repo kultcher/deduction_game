@@ -132,6 +132,15 @@ func _test_crowd_extras() -> void:
 	var key1: String = "%s|%s" % [b[1], CardModel.time_key({"day": 1, "phase": C.MORNING})]
 	_check(int(lay["extras"].get(key0, 0)) == 3, "the mill's two unseen and the wharf's one make +3 on the block (%s)" % lay["extras"])
 	_check(not lay["extras"].has(key1), "a sighting that saw everyone adds no badge")
+	# Walking over that phase and seeing the mill's two: they're no longer unknown (Codex, #638).
+	var walked: Array = cards.duplicate()
+	walked.append({"n": 5, "kind": "sighting", "subject": ["p5"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "e"})
+	walked.append({"n": 6, "kind": "sighting", "subject": ["p6"], "source": "player", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "f"})
+	_check(int(BoardModel.layout(walked, "places", ctx)["extras"].get(key0, 0)) == 1, "two you then saw at the mill leave only the wharf's one")
+	# Hearsay that someone was at the mill doesn't make them known.
+	var told: Array = cards.duplicate()
+	told.append({"n": 7, "kind": "sighting", "subject": ["p7"], "source": "p9", "block": b[0], "loc": "mill", "day": 1, "phase": C.MORNING, "text": "g"})
+	_check(int(BoardModel.layout(told, "places", ctx)["extras"].get(key0, 0)) == 3, "someone's say-so that they were there doesn't count them")
 	ctx["rows_by"] = "person"
 	_check(BoardModel.layout(cards, "places", ctx)["extras"].is_empty(), "by person, there are no block badges")
 	var BoardView = preload("res://ui/board_view.gd")
