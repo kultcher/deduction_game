@@ -190,6 +190,47 @@ func _answers() -> void:
 	check(denies == 0, "a hidden Confessor never comes forward just to deny")
 	check(confirms > 0, "a hidden Confessor sometimes comes forward to confirm (%d of %d)" % [confirms, tries])
 	check(claimed_first, "when it does, it claims the Confessor before it confirms")
+	# More withholding early (Michael, Nov 29): the vouch rate by day, 40 deals each.
+	var by_day: Array = []
+	for day in [1, 2, 3, 4]:
+		var got := 0
+		for sd in range(7400, 7440):
+			var s: Dictionary = _setup_good(sd, false)
+			s.w.day = day
+			var cf = s.cf
+			cf.role = "confessor"
+			cf.claimed_role = ""
+			cf.claim_public = false
+			cf.info_log = [{"role": "confessor", "day": 1, "data": {"target": s.d.id, "good": true, "loc": s.loc}, "true": true, "shared": false, "text": "test"}]
+			var res: Dictionary = Mind.defend_self(s.w, s.d, s.accuser.id, s.spoken)
+			got += int(cf.id in _speakers(res))
+		by_day.append(got)
+	print("hidden Confessor vouches, by day (of 40): %s" % str(by_day))
+	check(by_day[0] < by_day[3] and by_day[0] <= 30, "a hidden Confessor holds back more on the first day than later (%s of 40)" % str(by_day))
+	# With someone else firmly on the block, the rope isn't theirs: it stays hidden more often.
+	var safe := 0
+	var unsafe := 0
+	for sd in range(7400, 7440):
+		for blocked in [false, true]:
+			var s: Dictionary = _setup_good(sd, false)
+			s.w.day = 2
+			var cf = s.cf
+			cf.role = "confessor"
+			cf.claimed_role = ""
+			cf.claim_public = false
+			cf.info_log = [{"role": "confessor", "day": 1, "data": {"target": s.d.id, "good": true, "loc": s.loc}, "true": true, "shared": false, "text": "test"}]
+			if blocked:
+				var other = s.w.living().filter(func(m): return m != s.d and m != cf and m != s.accuser)[0]
+				s.w.meeting["block"] = other.id
+				s.w.meeting["block_count"] = s.w.vote_threshold() + 3
+			var res: Dictionary = Mind.defend_self(s.w, s.d, s.accuser.id, s.spoken)
+			if cf.id in _speakers(res):
+				if blocked:
+					safe += 1
+				else:
+					unsafe += 1
+	print("hidden Confessor on the second day: vouches %d of 40 in danger, %d of 40 with another firmly on the block" % [unsafe, safe])
+	check(safe < unsafe, "with someone else firmly on the block, a hidden Confessor comes forward less often")
 
 ## An evil defender sighted out on its own errand.
 func _setup_evil(sd: int, own_place: bool) -> Dictionary:

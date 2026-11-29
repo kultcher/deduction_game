@@ -126,13 +126,27 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 			# Hidden, it comes forward only to vouch for the one it called, if it chooses to.
 			if kind != "confirm":
 				continue
-			var parts: Dictionary = {"facing_the_rope": C.DEFENCE_ROPE}
-			for k in _meeting().reveal_cost(w, c):
-				parts["cost_" + k] = -_meeting().reveal_cost(w, c)[k]
+			# Only as far as they're really in danger: with someone else firmly on the block, the
+			# rope isn't theirs (Michael, Nov 29: more withholding early).
+			var parts: Dictionary = {"facing_the_rope": C.DEFENCE_ROPE * (1.0 - _meeting().block_safety(w, d))}
+			var cost: Dictionary = _meeting().reveal_cost(w, c)
+			for k in cost:
+				parts["cost_" + k] = -cost[k]
+			# Coming forward early puts it in the Demon's sights, as for a protector's claim: the
+			# same early-day weight (Tuning.Roles.HIDE_FROM_DEMON_CLAIM*), which fades by the third day.
+			parts["cost_hides_from_demon"] = _hide_from_demon(w.day)
 			if not M.decide(w, c, "confessor_answer", parts, "Come forward to say I called %s that night?" % d.name):
 				continue
 		return {"by": c, "kind": kind, "other": str(data.get("target", "")), "loc": loc, "reveal": not c.claim_public, "lie": false}
 	return {}
+
+## The early-day weight against a hidden Confessor coming forward: a protector's claim term.
+static func _hide_from_demon(day: int) -> float:
+	if day <= 1:
+		return Tuning.Roles.HIDE_FROM_DEMON_CLAIM
+	if day == 2:
+		return Tuning.Roles.HIDE_FROM_DEMON_CLAIM_D2
+	return Tuning.Roles.HIDE_FROM_DEMON_CLAIM_D3
 
 ## The Confessor's answer to d's excuse: {lines, facts}. Speech, plus its coming forward (claim
 ## and readings) when it was hidden.
