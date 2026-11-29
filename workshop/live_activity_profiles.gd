@@ -199,11 +199,10 @@ static func deals_unrequited(view: Dictionary) -> bool:
 ## A good person's movement likelihood as the Unrequited holder (C#:
 ## LiveActivityKernel.UnrequitedLikelihood, which the kernel uses; this is the mirror the
 ## suites check it against). Their good profiles, with the ordinary one also visiting the
-## beloved: on UNREQUITED_VISIT_CHANCE of nights, forced the night after a missed one once
-## they've visited (sim/burdens.gd unrequited_visit), forward over nights 0 to the last night
-## a card is about. A visit is the way to the beloved's block (home if it's theirs, the hill
-## once the beloved is dead); other nights the ordinary paths without a claimed walk's raised
-## rate. The beloved: the one their own Unrequited claim names, else anyone else.
+## beloved every night (UNREQUITED_VISIT_CHANCE = 1.0; sim/burdens.gd unrequited_visit),
+## forward over nights 0 to the last night a card is about. A visit is the way to the beloved's
+## block (including a same-block walk, which still counts as out, or Chapel Hill once the
+## beloved is dead). The beloved: the one their own Unrequited claim names, else anyone else.
 static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Dictionary) -> float:
 	var q: float = Tuning.Burden.UNREQUITED_VISIT_CHANCE
 	var relevant_cards = relevant(cards)
@@ -282,7 +281,7 @@ static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Di
 					path = []
 				elif not History.alive_at_night(view, b_id, night):
 					path = C.route(person.home, "hill")
-				elif b.home != person.home:
+				else:
 					path = C.route(person.home, b.home)
 				var by_e_v: Array = []
 				for evening in C.BLOCKS:

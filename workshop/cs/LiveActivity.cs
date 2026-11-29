@@ -1597,7 +1597,6 @@ internal static class LiveActivityKernel
                     int b = beloveds[bi];
                     PathSpec path = night >= personDeathBeforeNight[personIdx] ? PathSpec.StayHome(1.0)
                         : night >= personDeathBeforeNight[b] ? PathSpec.Route(home, BlockHill, 1.0)
-                        : personHomes[b] == home ? PathSpec.StayHome(1.0)
                         : PathSpec.Route(home, personHomes[b], 1.0);
                     vis[n][bi] = new double[BlockCount];
                     for (int e = 0; e < BlockCount; e++)

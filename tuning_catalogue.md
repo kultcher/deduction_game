@@ -644,9 +644,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `BLUFF_REACTIVE` | `0.5` | Evil's reactive burden bluff, faced with an evil reading of it: REACTIVE, plus SILENCE_PER_DAY for each day past the first with no burden claimed, halved if a Rumormonger is publicly claimed, times (1 - caution). Beadle's estimates. | `sim/burdens.gd` |
 | `BLUFF_SILENCE_PER_DAY` | `0.1` |  | `sim/burdens.gd` |
 | `BLUFF_RUMORMONGER_DAMP` | `0.5` |  | `sim/burdens.gd` |
+| `BLUFF_UNREQUITED_CONTESTED_DAMP` | `0.4` | Unrequited may still be bluffed even after someone else has claimed it, damped by this. | `sim/burdens.gd` |
 | `SILENCE_START` | `0.05` | Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public share x (SILENCE_START + SILENCE_PER_DAY x silent days) x (1 - caution). With caution about 0.7, about 1 in 400 per evil NPC on day 1. Beadle's estimates. | `sim/burdens.gd` |
 | `SILENCE_PER_DAY` | `0.3` |  | `sim/burdens.gd` |
-| `UNREQUITED_VISIT_CHANCE` | `0.65` | The Unrequited's night visit to the beloved's door (or grave): the chance each night, and never two nights running without one (Michael, Nov 21). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd` |
+| `UNREQUITED_VISIT_CHANCE` | `1.0` | The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd` |
 
 ## Workshop
 
