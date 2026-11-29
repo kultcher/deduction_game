@@ -448,6 +448,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			if not d.claim_public:
 				_meeting()._public_disclosure(w, d, lines, facts)
 			lines.append(say_voiced(d, "defence_reveal", "I was out because I'm the %s. That's what you saw." % C.role_name(role), {"role": C.role_name(role)}))
+			_reveal_where(w, d, out_items, lines, facts)
 			moves.append("reveal")
 			move_strengths["reveal"] = minf(Tuning.Meeting.DEFENCE_REVEAL_CAP, out_weight)
 			move_scales["reveal"] = 1.0
@@ -709,3 +710,36 @@ static func defence_line(w, n) -> Dictionary:
 	elif c < 0.34:
 		fallback = "P-please. I've done nothing."
 	return say_voiced(n, "defence_line", fallback)
+
+
+## After "I was out because I'm the <gift>": a good defender seen on a block its gift's walk that
+## night never crossed says where the gift really took it (playtest 94541, Michael's note 3: Lian,
+## the Medium, framed on the Square while she was at Edda's hearth on the Docks). True, so it is
+## also its account of that night, and it points the town at whoever claimed the sighting.
+## Evil says nothing more: its true night is what it hides. One line, for the first such sighting.
+static func _reveal_where(w, d, out_items: Array, lines: Array, facts: Array) -> void:
+	if d.is_evil():
+		return
+	for x in out_items:
+		var sp: PackedStringArray = str(x.get("eid", "")).split(":")
+		if sp.size() < 5 or sp[0] != "sighting":
+			continue
+		var nd: int = int(sp[3])
+		var seen: String = sp[4]
+		var where: String = str(d.history.get(w.time_key(nd, C.NIGHT), ""))
+		if not where.begins_with("night:"):
+			continue
+		var dest: String = where.substr(6)
+		# A walk that ends on its own block went round the whole town (the Lamplighter's lamps, the
+		# Sexton's bell) or never left it: its path isn't the route home-to-home, so nothing to
+		# deny (Codex on #635). Otherwise the gift's walk is the route there.
+		if dest == d.home_block or seen == dest or seen in C.route(d.home_block, dest):
+			continue
+		var when: String = C.spoken_when(nd, w.day)
+		lines.append(say_voiced(d, "defence_reveal_where", "But not on %s, %s: my gift took me to %s." % [C.block_name(seen), when, C.block_name(dest)],
+			{"seen": C.block_name(seen), "when": when, "block": C.block_name(dest)}))
+		load("res://sim/mind_press.gd")._own_night_account(w, d, nd, dest)
+		facts.append(d.dialogue_memory["night_accounts"][str(nd)].duplicate(true))
+		w.dlog.think(d.id, "defence", "Seen on %s on night %d, but its gift took it to %s: says so." % [seen, nd, dest])
+		return
+
