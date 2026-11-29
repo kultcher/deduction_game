@@ -255,8 +255,16 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 	if lamp:
 		# The lamp route runs through every block; they finish where they started.
 		_walk(lamp, lamp.home_block, "walking the lamp route", C.BLOCKS.keys())
+	# The Confessor's summons (docs/design/confessor_rework.md): it and the one it calls meet at
+	# the summoned's workplace or a haunt. The summoned goes in a trance; one evil still does its
+	# own night's work after (summoned first, so its walk runs home, summons, then its errand).
+	confessor_loc = ""
 	if confessor and confessor_t != "" and by_id.has(confessor_t):
-		_walk(confessor, by_id[confessor_t].home_block, "hearing confession of %s" % by_id[confessor_t].name)
+		var st = by_id[confessor_t]
+		confessor_loc = C.role_def("confessor").summons_place(self, st)
+		var sblk: String = C.loc_block(confessor_loc) if confessor_loc != "" else st.home_block
+		_walk(confessor, sblk, "hearing a confession at %s" % (C.loc_name(confessor_loc) if confessor_loc != "" else C.block_name(sblk)))
+		_summon(st, sblk)
 	var sx_walk = living_with_role("sexton")
 	if sx_walk and sexton_tolled_night == day:
 		_walk(sx_walk, sx_walk.home_block, "tolling the church bell through every parish", C.BLOCKS.keys())
@@ -266,8 +274,33 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		if visit != "":
 			_walk(n, visit, "secret: unrequited (%s)" % ("the beloved's grave" if visit == "hill" and not by_id[n.beloved].alive else "the beloved's door"))
 	for n in living():
-		n.history[time_key(day, C.NIGHT)] = ("night:" if n.out_last_night else "home:") + n.night_block
+		# One summoned and out for nothing else believes it stayed home, and its record is what it
+		# believes (the walk itself is in night_walkers, where others may see it).
+		if n.summoned_nights.has(day) and not _walked_on_own(n):
+			n.history[time_key(day, C.NIGHT)] = "home:" + n.home_block
+		else:
+			n.history[time_key(day, C.NIGHT)] = ("night:" if n.out_last_night else "home:") + n.night_block
 	dlog.add("night_movement", "world", "", {"walkers": night_walkers})
+
+## Taken out by the Confessor's summons, in a trance. One already out on its own errand (evil's
+## night work) goes to the summons first, then on: its path runs home, the summons, its errand.
+func _summon(t, block: String) -> void:
+	t.summoned_nights[day] = block
+	var own: Array = night_walkers.filter(func(wk): return wk["id"] == t.id)
+	if own.is_empty():
+		_walk(t, block, "summoned by the Confessor, in a trance")
+		return
+	var wk: Dictionary = own[-1]
+	var to_summons: Array = C.route(t.home_block, block)
+	var onward: Array = C.route(block, t.night_block)
+	var path: Array = to_summons + (onward.slice(1) if not onward.is_empty() and onward[0] == block else onward)
+	wk["path"] = path
+	wk["why"] = str(wk.get("why", "")) + "; summoned by the Confessor first, in a trance"
+	t.night_path = path.duplicate()
+
+## Out on an errand of its own tonight, besides any summons.
+func _walked_on_own(n) -> bool:
+	return night_walkers.any(func(wk): return wk["id"] == n.id and not str(wk.get("why", "")).begins_with("summoned by the Confessor"))
 
 func _walk(n, block: String, why: String, path: Array = []) -> void:
 	n.out_last_night = true
@@ -283,6 +316,9 @@ func _night_sightings() -> void:
 		var path: Array = wk.get("path", [wk["block"]])
 		for o in living():
 			if o == wn:
+				continue
+			# In a trance on the Confessor's summons, it remembers nothing of the night.
+			if o.summoned_nights.has(day) and not _walked_on_own(o):
 				continue
 			var saw = false
 			var where = ""
@@ -641,7 +677,7 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	var rdef = C.role_def(r)
 	if rdef == null:
 		return
-	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t}, Mind)
+	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
 	if broken:
