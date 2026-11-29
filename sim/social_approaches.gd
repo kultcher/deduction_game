@@ -418,6 +418,8 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			continue
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
 			continue
+		if Burdens.relay_against_beloved(w, n, e):
+			continue
 		var key: String = "player|heard_reading:%s" % Mind.info_eid(src.id, e)
 		# Skipped only once told in full (who and what): a fainter answer leaves the rest to tell.
 		if told_level(n, key) >= 3 or out["keys"].has(key):

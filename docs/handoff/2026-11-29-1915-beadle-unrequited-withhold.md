@@ -32,6 +32,11 @@
     out too, alone or as someone's companion (Codex on #654).
   - **A busybody's gossip to the Demonologist** (`SocialApproaches._gossip_items`): no sighting or
     strong reading against the beloved that it heard from others (Codex on #654).
+  - **Others' readings it would relay,** through every path that passes one on
+    (`Burdens.relay_against_beloved`, the same two-person limit): a dead reader's private
+    reading told to the town (`MindMeeting._late_relay`) or offered for a "Call on"; a dead
+    claimant's readings told to the Demonologist; and readings it heard, given when asked about
+    a gift (Codex on #654).
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
     of them.
 - **Unchanged:**
@@ -42,7 +47,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 12 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 13 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -59,11 +64,15 @@
     over 30 deals and each possible listener (53 and 53 without the fix);
   - its gossip to the Demonologist leaves out a sighting of the beloved it heard; asked whom it
     saw today, it leaves the beloved out, alone or with company. Both fail without the fix;
+  - a dead reader's reading against the beloved: told to the town 0 times under the spell and
+    30 once broken, over 30 deals (30 and 30 without the fix);
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every
   suite that drives player gossip, daytime answers or seeding, plus test_social and
-  test_burden_unrequited.
+  test_burden_unrequited. After the relay fix, 14 of 14 pass: every suite that drives the late
+  relay, "Call on", or gift questions, plus test_meeting_flow, test_social, test_hidden_sources
+  and test_seeding.
 - **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
   beloved.
 - **Not measured:** how often this changes a hanging in bot games.
@@ -75,6 +84,12 @@
 - **On its own trial the shield lifts,** as it does for its readings.
 - **Relayed readings against the beloved** count as information it holds back, under the same
   two-person limit as its own readings.
+
+## Not in this PR
+
+- **A relay cited for its own nomination** (`MindNomination`): if it nominates its beloved, it may
+  cite another's reading against them. Nominating is an act, like voting, which Michael left to
+  suspicion and trust.
 
 ## Proposed for the backlog
 

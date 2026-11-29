@@ -59,7 +59,7 @@ static func _untold_late(w, n) -> Array:
 		if not w.by_id.has(src_id) or w.by_id[src_id].alive or src_id == n.id:
 			continue
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e):
+			if not e is Dictionary or M._reading_public(w, w.by_id[src_id], e) or load("res://sim/burdens.gd").relay_against_beloved(w, n, e):
 				continue
 			if n.told_to.has("town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]):
 				continue

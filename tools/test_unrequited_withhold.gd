@@ -150,6 +150,25 @@ func _init() -> void:
 				today_beloved[int(broken)] += 1
 	_check(today_beloved[0] == 0 and today_beloved[1] > 0, "asked whom it saw today, it leaves the beloved out, alone or with company, until the spell breaks (%s)" % str(today_beloved))
 
+	# A dead reader's private reading against the beloved isn't told to the town (the late
+	# relay, Codex on #654), nor offered for a Call on.
+	var late := [0, 0]
+	for sd in range(54800, 54830):
+		for broken in [false, true]:
+			var t: Dictionary = _setup(sd, broken)
+			var dead = t.x
+			dead.alive = false
+			var e: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [t.b.id, t.o.id], "yes": true}, "text": "I sensed evil between them", "shared": false}
+			t.o.known_claims[dead.id] = {"role": "seer", "readings": [e], "via": dead.id}
+			t.o.npc_trust[dead.id] = 1.0
+			t.o.traits["privacy"] = 0.0
+			var ls: Array = []
+			var fs: Array = []
+			MindMeeting._late_relay(t.w, t.o, ls, fs)
+			late[int(broken)] += fs.size()
+	print("late relay of a reading against the beloved: %d under the spell, %d once broken (30 deals)" % late)
+	_check(late[0] == 0 and late[1] > 0, "a dead reader's reading against the beloved isn't told to the town under the spell; once broken, it can be")
+
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)
 	var res: Dictionary = MindAnswers.answer_night(s4.w, s4.o, 1)

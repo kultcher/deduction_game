@@ -572,6 +572,13 @@ static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
 			return false
 	return withholds_info_on_beloved(w, n, who, "gossip" if kind != "sighting" and kind != "day_sighting" and kind != "meeting" else "a sighting")
 
+## Someone else's reading `entry` that n would pass on (to the town or the Demonologist), held
+## under the spell as a relayed reading is (Codex on #654).
+static func relay_against_beloved(w, n, entry: Dictionary) -> bool:
+	if n.secret_mod != "unrequited" or n.is_evil():
+		return false
+	return gossip_against_beloved(w, n, {"kind": "reading", "relay": true, "entry": entry, "from": ""})
+
 static func withholds_for_beloved(w, n, entry: Dictionary) -> bool:
 	if n.secret_mod != "unrequited" or n.is_evil() or n.beloved == "" or n.dialogue_memory.get("unrequited_spell_broken", false):
 		return false
