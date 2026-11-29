@@ -1,10 +1,10 @@
 # A hidden Confessor holds back more early before vouching
 
 - **Agent:** Claude-Beadle
-- **Base:** main at `fb9458c` (after #650)
+- **Base:** main at `fb9458c` (after #650), then main merged in at `05f2cb6` (after #641)
 - **Branch:** `claude/beadle-confessor-withhold`
-- **Status:** PR open. Zero drift on golden (identical to `baseline_d8182f7`; no golden game deals a
-  Confessor).
+- **Status:** PR open. Zero drift on golden: identical to `baseline_d8182f7`, and after merging main,
+  to `baseline_f88ce3b`. No golden game deals a Confessor.
 - **Next actor:** Bailiff.
 - **Item:** Michael, Nov 29, via Seneschal: a hidden Confessor came forward to vouch in 30 of 30
   test cases (#643). He asked for it to hold back more in the early game, preferring existing
@@ -47,7 +47,7 @@ A hidden Confessor that called the accused, asked to vouch, out of 40 deals each
   block.
 - **Related suites:** 13 of 13 pass. That's every suite that mentions the Confessor, plus
   test_meeting_flow.
-- **Golden:** identical to `baseline_d8182f7` at `--tol 0`.
+- **Golden:** identical to `baseline_d8182f7` at `--tol 0`, and to `baseline_f88ce3b` after merging main.
 - **Not measured:** bot games. Michael has held all other Confessor retuning until tonight's sweep.
   That includes an earlier claim under suspicion, from my diagnosis of why good Confessors get
   hanged (sent to Seneschal, Nov 29).

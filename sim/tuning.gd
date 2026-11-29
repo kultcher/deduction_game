@@ -114,7 +114,7 @@ class Roles:
 	## Per-role tuning blocks (`sim/roles/*.gd`)
 	## A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd):
 	## early_vouch_cost counts against it on the second day (and before), half on the third,
-	## nothing from the fourth (Michael, Nov 29: more withholding early).
+	## nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him).
 	const CONFESSOR = {
 		"early_vouch_cost": 0.6,
 	}
