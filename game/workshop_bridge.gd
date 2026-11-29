@@ -283,8 +283,10 @@ static func own_home(_w, n, outings: Dictionary) -> Dictionary:
 	return {"self": n.id, "block": n.home_block, "nights": nights, "out_nights": out_nights}
 
 
-## The haunts an NPC knows without being told (regulars know regulars): their own, and
-## anyone's haunt that is their own workplace or one of their own haunts. Everything else
+## The haunts an NPC knows without being told (regulars know regulars): their own, anyone's
+## haunt that is their own workplace or one of their own haunts, and all of their friends'
+## haunts (npc.friends; Michael, Nov 29: NPCs know the haunts it makes sense for them to know).
+## Everything else
 ## the town says about haunts in conversation stays out of their reasoning until the
 ## Demonologist shows it to them (a haunt card in a case).
 ## It's knowledge for the trace and presence models (view.regular_haunts), not evidence: it
@@ -293,8 +295,9 @@ static func known_haunts(w, n) -> Dictionary:
 	var spots: Array = [n.work] + n.haunts
 	var out: Dictionary = {}
 	for o in w.npcs:
+		var friend: bool = o.id in n.friends
 		for h in o.haunts:
-			if o.id != n.id and not h in spots:
+			if o.id != n.id and not friend and not h in spots:
 				continue
 			out[o.id] = out.get(o.id, []) + [h]
 	return out
