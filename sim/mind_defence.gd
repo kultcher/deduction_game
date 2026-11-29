@@ -123,11 +123,21 @@ static func _day_when(w, sd: int, sp: int) -> String:
 ## The group a reading says holds evil, for "it's another of us": a count over a group or
 ## site, a role found within a group, a Chronicler's three, or a Surveyor's mixed block. Not a pair (its own defence),
 ## and not a Night Watch list, whose people were each seen, not grouped.
-static func _reading_group(w, rd: Dictionary) -> Array:
+static func _reading_group(w, rd: Dictionary, src_id: String = "") -> Array:
 	var rdef = C.role_def(str(rd.get("role", "")))
 	if rdef == null:
 		return []
 	var dd: Dictionary = rd.get("data", {})
+	if str(rd.get("role", "")) == "augur":
+		# A Hot or Warm reading at a place: whoever was there that part of the day, by the town's
+		# daytime whereabouts, the reader aside (Michael, Nov 29: "check the other person who
+		# fits" before "they're lying").
+		if not (str(dd.get("level", "")) in ["hot", "warm"]):
+			return []
+		var loc: String = str(dd.get("loc", ""))
+		var tk: String = w.time_key(int(rd.get("day", -1)), int(dd.get("phase", 0)))
+		var there: Array = w.npcs.filter(func(m): return m.id != src_id and str(m.history.get(tk, "")) == loc).map(func(m): return m.id)
+		return there if there.size() >= 2 else []
 	if str(rd.get("role", "")) == "medium":
 		# A relay is read as the reading it carries: a relayed Night Watch list stays a list
 		# of sightings (Codex on #249).
@@ -189,7 +199,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 				seen_eids[it["eid"]] = true
 	for f in disclosed_facts:
 		# Against them by name, or by the group it points at (a Surveyor's block names no one).
-		if f.get("kind", "") == "info" and (d.id in f.get("subject", []) or d.id in _reading_group(w, f)):
+		if f.get("kind", "") == "info" and (d.id in f.get("subject", []) or d.id in _reading_group(w, f, str(f.get("source", "")))):
 			var src_id: String = str(f.get("source", ""))
 			var sn2 = w.by_id.get(src_id)
 			if sn2 == null or sn2 == d:
@@ -591,10 +601,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 					move_strengths["pair_other"] = 1.0
 					move_scales["pair_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
 					defence_scopes["pair_other"] = {"type": "rival", "source": src_id, "other": other}
-			elif d.id in _reading_group(w, rd):
+			elif d.id in _reading_group(w, rd, src_id):
 				# "It's another of us" (89077, Coroner finding 1; Michael, Nov 17): the pair
 				# defence for a reading over a group, naming the others where they're few.
-				var others: Array = _reading_group(w, rd).filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
+				var others: Array = _reading_group(w, rd, src_id).filter(func(x): return x != d.id and w.by_id.has(x) and w.by_id[x].alive)
 				var pointed: Array = others.filter(func(x): return not Evil.is_teammate(w, d, x)) if d.is_evil() else others
 				var fits_g: bool = not pointed.is_empty() and (d.is_evil() or pointed.any(func(x): return susp(d, x) >= susp(d, src_id)))
 				if fits_g:
