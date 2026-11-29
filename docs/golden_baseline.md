@@ -44,7 +44,23 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, deliberate seeding): `baseline_8910713`
+### Current baseline (Nov 29, playtest 94541 fixes): `baseline_560da10`
+
+`tools/golden/baseline_560da10/` is the capture from `claude/beadle-playtest-94541` at `560da10`:
+`baseline_8910713` plus Beadle's 94541 fixes. An evil NPC's made-up sighting told before the
+town is now flagged as a lie on each hearing. Also in it: the Medium's defence names where its
+gift took it, and a public claimant with nothing behind a hint declines "why?". It supersedes
+`baseline_8910713`.
+- **Divergence from `baseline_8910713`:** two seeds diverge, at the first meeting where an evil
+  NPC tells a made-up sighting before the town. 42, 54875 and 98933 are identical.
+  - `seed_692_10`: at record 64, day 2 meeting.
+  - `seed_900_7`: at record 41, day 2 meeting.
+  - **The only difference on both** is the new `lie: true` on those hearings in each listener's
+    hearsay (224 fields on 692, 100 on 900). No vote, hanging, claim or record count changes.
+- **Outcomes:** unchanged on all five seeds.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, deliberate seeding): `baseline_8910713`
 
 `tools/golden/baseline_8910713/` is the capture from `claude/beadle-seeding` at `8910713`, after
 merging main (with #613, hidden sources): `baseline_3f2539b` plus deliberate seeding
