@@ -12,6 +12,7 @@ test_anonymous_sighting
 test_ask_night_results
 test_attention_0b
 test_audit_ui
+test_augur_demon
 test_augur_rework
 test_augur_wording
 test_badge_text
