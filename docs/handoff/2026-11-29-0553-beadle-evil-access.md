@@ -32,7 +32,7 @@
 
 ## Measured
 
-- **New:** `tools/test_evil_access.gd`, 5 checks (4 at first), on the slow CI list. Over 60 deals:
+- **New:** `tools/test_evil_access.gd`, 6 checks (4 at first), on the slow CI list. Over 60 deals:
   - the evil NPC who heard a reading may pass it on;
   - a teammate who only pooled it keeps it, unless it heard that reading itself;
   - once it has talked with the teammate who heard it, it may pass it on;
@@ -43,6 +43,10 @@
   Its own named hearing now names it. A teammate's named hearing, pooled, still doesn't: passing
   the name on would show the team pools what it hears. New check (5 in all), which fails without
   the fix. Golden still unchanged.
+- **Codex on #632, second round:** an NPC turned evil by the Revenant's curse lost what it had
+  heard while good: it keeps its hearsay, but evil read only intel. It now draws on its own
+  hearsay too (it heard those itself), with no double count against its intel. New check
+  (6 in all), which fails without the fix.
 - **test_hidden_sources:** its evil-rate check planted the reading straight into the evil NPC's
   hearsay. It now tells it the ordinary way. 22 of 80 asked passed it on (0.28, against 0.25).
   28 checks pass.

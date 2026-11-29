@@ -55,6 +55,7 @@ func _init() -> void:
 	_access()
 	_claims()
 	_named_later()
+	_converted()
 	print("Evil access: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -172,4 +173,40 @@ func _named_later() -> void:
 		ok = ok and recs.size() == 1 and not recs[0].get("anon", true) and str(recs[0].get("teller", "")) == src.id and str(recs[0].get("hearer", "")) == m.id
 	print("named later: %d cases" % cases)
 	_check(cases >= 5 and ok, "heard unnamed, then from the reader itself: it holds the reading by name")
+
+## Heard while good, then turned evil (a Revenant's convert): it heard that reading itself, so it
+## may pass it on (Codex on #632).
+func _converted() -> void:
+	var cases := 0
+	var ok := true
+	for sd in range(9940, 9990):
+		var w = _world(sd)
+		var goods: Array = w.living_good()
+		if goods.size() < 3:
+			continue
+		var src = null
+		var e: Dictionary = {}
+		for gd in goods:
+			var es: Array = gd.info_log.filter(func(x): return not x.get("shared", false) and not x.get("fake", false) and not str(w.demon_id) in Gifts.implicated(x))
+			if not es.is_empty():
+				src = gd
+				e = es[0]
+				break
+		if src == null:
+			continue
+		var c = goods.filter(func(x): return x != src)[0]
+		var role: String = str(e["role"])
+		var day: int = _passing_day(w, c, role)
+		if day < 0:
+			continue
+		c.npc_trust[src.id] = 0.8
+		Social._deliver(w, src, c, _item(src, e))
+		w.turn_evil(c, "test: Revenant curse")
+		if not c.is_evil():
+			continue
+		cases += 1
+		w.day = day
+		ok = ok and _surfaces(w, c, role, src, e)
+	print("converted: %d cases" % cases)
+	_check(cases >= 5 and ok, "heard while good, then turned evil: it may still pass the reading on")
 

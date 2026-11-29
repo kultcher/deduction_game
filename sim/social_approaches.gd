@@ -382,17 +382,24 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			by_src[k] = {"who": src if named else null, "src": src, "readings": [], "rkeys": [], "ckey": "", "dead": not src.alive}
 			order.append(k)
 		return by_src[k]
-	# Readings heard, first or second hand. An evil NPC keeps no hearsay: what it was told is in
-	# its (pooled) intel, and it passes on only what it could have heard (Evil.plausibly_heard).
+	# Readings heard, first or second hand. What an evil NPC is told goes to its (pooled) intel,
+	# and it passes on only what it could have heard (Evil.plausibly_heard). Its own hearsay is
+	# what it heard itself before it turned evil (a Revenant's convert, Codex on #632): kept too.
 	var heard_list: Array = n.hearsay
 	var evil_claims: Array = []
 	if n.is_evil():
-		heard_list = []
+		heard_list = n.hearsay.duplicate()
+		var held: Dictionary = {}
+		for h0 in heard_list:
+			if h0.get("entry") is Dictionary:
+				held[Mind.info_eid(str(h0.get("from", "")), h0["entry"])] = true
 		for ik in n.intel:
 			var it: Dictionary = n.intel[ik]
 			if not Evil.plausibly_heard(n, it):
 				continue
 			if str(it.get("kind", "")) == "heard_reading":
+				if held.has(Mind.info_eid(str(it["about"]), it["entry"])):
+					continue
 				heard_list.append({"kind": "reading", "entry": it["entry"], "from": str(it["about"]), "anon": it.get("anon", false)})
 			elif str(it.get("kind", "")) == "heard_claim":
 				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
