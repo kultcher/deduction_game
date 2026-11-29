@@ -188,8 +188,11 @@ Lantern). Nothing is open here.
     - asking about the dead always surfaces their claim and readings, if the NPC knows them;
     - an evil NPC surfaces such information 25% of the time, and never if it incriminates the
       Demon.
-  - **In progress** (Nov 28): Lantern's #599 (an unnamed relay in the belief model) and Quill's
-    #602 (unnamed sightings and private relays as evidence) are open.
+  - **Hidden sources built** (Nov 28): Lantern's #599 and #607 (an unnamed relay in the belief
+    model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's
+    hidden-sources PR (the NPC side: passing on unnamed, the player's tiers, the dead named,
+    evil's 25%). **Still to build:** deliberate seeding (constants approved), then the evil
+    access check (awaiting Michael).
 
   Owner Beadle. [decided]
 

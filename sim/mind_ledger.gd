@@ -351,30 +351,63 @@ static func reconsider(w, n, why: String) -> void:
 ## hearing the same reading again (directly, relayed, at the meeting) never stacks.
 ## `public`: told before the whole town (a late relay), so the receipt is public grounds
 ## even though the source's own statement was private.
-static func apply_info(w, listener, source, entry: Dictionary, weight: float, via: String = "", anonymous: bool = false, public: bool = false) -> void:
+## `anonymous`: passed on without naming the source (Michael, Nov 28: passing on hides the
+## source). The listener learns nothing about who holds the gift: the hearing is keyed on the
+## unnamed account, so it never carries the source's id, unless the listener already holds
+## that very reading by name, when it's recognised as the same account and merged (no double
+## counting). `hearing` "private": told in private, not at the meeting.
+static func apply_info(w, listener, source, entry: Dictionary, weight: float, via: String = "", anonymous: bool = false, public: bool = false, hearing: String = "") -> void:
 	if weight <= 0.01:
 		return
 	if listener.is_evil():
-		shadow_run(w, listener, func(sh): apply_info(w, sh, source, entry, weight, via, anonymous, public))
+		shadow_run(w, listener, func(sh): apply_info(w, sh, source, entry, weight, via, anonymous, public, hearing))
 		return
 	var receipt = WorkshopLedger.reading(source.id, entry, via)
 	var eid = WorkshopLedger.reading_key(receipt)
+	var named: bool = not anonymous or listener.ledger.has(eid)
+	var a_eid: String = anon_reading_eid(entry)
+	var folded: Dictionary = {}
+	if anonymous and not named:
+		receipt = WorkshopLedger.reading(source.id, entry, via, true, hearing)
+		eid = a_eid
+	elif listener.ledger.has(a_eid):
+		# Heard unnamed first, now by name (Michael, Nov 28: the reader tells them, or a late
+		# relay names the dead reader): one reading, upgraded to the named one, never two.
+		folded = listener.ledger[a_eid]
+		listener.ledger.erase(a_eid)
 	var fresh = not listener.ledger.has(eid)
 	var rdef = C.role_def(entry.get("role", ""))
-	if rdef != null:
+	if rdef != null and named:
 		rdef.on_reading_heard(listener, source, entry, fresh)
 	var receipts: Dictionary = listener.ledger.get(eid, {}).get("meta", {}).get("workshop_receipts", {}).duplicate(true)
-	if anonymous:
-		receipt = WorkshopLedger.reading(source.id, entry, via, true)
-	receipt["heard_in_public"] = anonymous or public or entry.get("shared", false) or receipts.get(receipt.id, {}).get("heard_in_public", false)
+	if not named and not receipts.is_empty():
+		# One unnamed account, however many pass it on (Codex on #613): each teller's receipt has
+		# its own id, so keep only the latest teller's, with every earlier route on it.
+		var prior: Dictionary = {"provenance_paths": [], "heard_in_public": false}
+		for r in receipts.values():
+			for pth in r.get("provenance_paths", []):
+				if pth not in prior.provenance_paths:
+					prior.provenance_paths.append(pth)
+			prior.heard_in_public = prior.heard_in_public or r.get("heard_in_public", false)
+		receipts = {receipt.id: prior}
+	if not folded.is_empty():
+		# Only the named receipt stays (Lantern, Nov 28): with both, the model would see the named
+		# report and the unnamed testimony as two cards.
+		weight = maxf(weight, float(folded.get("weight", 0.0)))
+	receipt["heard_in_public"] = public or entry.get("shared", false) or (anonymous and hearing != "private") or receipts.get(receipt.id, {}).get("heard_in_public", false)
 	var paths: Array = receipts.get(receipt.id, {}).get("provenance_paths", []).duplicate(true)
 	if (via != "" or anonymous or not paths.is_empty()) and receipt.provenance not in paths:
 		paths.append(receipt.provenance.duplicate(true))
 	receipt.provenance_paths = paths
 	receipts[receipt.id] = receipt
-	ledger_hear(w, listener, eid, [], weight, [source.id, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
-	if fresh and source != listener and weight > 0.2:
+	ledger_hear(w, listener, eid, [], weight, [source.id if named else via, entry["day"], "reading"], {"kind": "reading", "workshop_receipts": receipts})
+	if fresh and named and source != listener and weight > 0.2:
 		w.on_execution_reading_heard(listener, source, entry, weight)
+
+## The key an unnamed hearing of `entry` is kept under: its gift, night and content, never its
+## reader (so it carries no id), and the same whoever passed it on (no double counting).
+static func anon_reading_eid(entry: Dictionary) -> String:
+	return "info:anon:%d:%s:%d" % [int(entry.get("day", -1)), str(entry.get("role", "")), hash([str(entry.get("text", "")), entry.get("data", {})])]
 
 static func info_eid(src: String, entry: Dictionary) -> String:
 	return WorkshopLedger.reading_key(WorkshopLedger.reading(src, entry))
