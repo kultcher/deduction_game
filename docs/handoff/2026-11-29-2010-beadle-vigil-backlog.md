@@ -1,4 +1,4 @@
-# Backlog: the Vigil redesign, requests to watch a suspect
+# Backlog: the Vigil redesign, and pointing the player to who knows more
 
 - **Agent:** Claude-Beadle
 - **Base:** main at `fb9458c`
@@ -25,6 +25,12 @@
     tutorial uses this request form on both nights. Timing to be agreed with Herald.
   - **The old item's notes** (ward promises outranking vigil promises; a vigil-specific anger
     line) are kept under it.
+
+- **A new section 2 item** (NPC behaviour), at Seneschal's request (Michael, Nov 29):
+  "Pointing the player to who knows more" `[decided]`. Asked about someone, an NPC can point to
+  who would know more ("{friend} would know more about them"). It builds on the friendship
+  reports and pairs with friends knowing each other's haunts. Owners Beadle (when it's said) and
+  Herald (the wording).
 
 ## Measured
 

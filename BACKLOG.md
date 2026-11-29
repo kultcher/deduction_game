@@ -34,6 +34,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. Evil seeds made-up information through a trusted townsperson `[tentative]`
     4. A gift-holder seeks protection before revealing `[decided: direction]`
     5. Good NPCs lie tactically `[open]`
+    6. Pointing the player to who knows more `[decided]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -223,6 +224,12 @@ Lantern). Nothing is open here.
   A caught lie still implicates strongly, so both need care. The "holds their claimed
   gift" premise was merged into "is good" (Michael, Nov 20); revisit if this is decided.
   [open]
+
+- **Pointing the player to who knows more** (Michael, Nov 29). When the player asks an NPC
+  about someone, the NPC can point to who would know more: "{friend} would know more about
+  them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
+  each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
+  wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
 
 ### Numbers
 
