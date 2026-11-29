@@ -21,6 +21,7 @@ test_block_reading_subjects
 test_bluff_blend
 test_board
 test_bot_m4
+test_build_info
 test_buildings_tavern_town_hall
 test_burden_unrequited_walk
 test_burdens_ui

@@ -61,8 +61,13 @@ static func release_ui() -> bool:
 
 ## The version Bailiff sets (application/config/version); "" if none.
 static func version() -> String:
-	return str(ProjectSettings.get_setting("application/config/version", ""))
+	return preload("res://sim/build_info.gd").version()
 
+## "Playtest build 0.1 (abc1234)": the commit names the exact build in a tester's report
+## (Michael, Nov 29). Without a commit (no checkout, no export stamp), just the version.
 static func version_label() -> String:
 	var v: String = version()
-	return "Playtest build %s" % v if v != "" else ""
+	if v == "":
+		return ""
+	var sha: String = preload("res://sim/build_info.gd").short_commit()
+	return "Playtest build %s (%s)" % [v, sha] if sha != "" else "Playtest build %s" % v

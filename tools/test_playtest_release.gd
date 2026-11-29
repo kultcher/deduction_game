@@ -117,6 +117,40 @@ func _run() -> void:
 	# Help, in a release build, describes the buttons, not the hidden command line.
 	var help: String = scene.release_help()
 	check(help.contains("Case board") and not help.contains("ask check") and not help.contains("type"), "the release Help names buttons, not commands")
+	check(help.contains("by the end of Day %d," % g.w.max_days), "and gives this case's last day (%d)" % g.w.max_days)
+
+	# Esc on the title screen leaves the (hidden-behind) command line alone (Codex on #624).
+	title.open()
+	scene.input.release_focus()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	scene._input(esc)
+	check(not scene.input.has_focus(), "Esc on the title screen doesn't focus the command line")
+	title.hide()
+
+	# The version, with the commit when there is one (Michael, Nov 29).
+	var vl: String = GameSettings.version_label()
+	var sha: String = preload("res://sim/build_info.gd").short_commit()
+	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
+	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
+
+	# Plaque menus size each entry to its text (Michael, Nov 29: "7 townsfolk (5 gifts" was cut).
+	var cm = preload("res://ui/column_menus.gd")
+	var sz: PopupMenu = scene.new_case_screen.size_opt.get_popup()
+	var longest: String = ""
+	for i in sz.item_count:
+		if sz.get_item_text(i).length() > longest.length():
+			longest = sz.get_item_text(i)
+	check(cm._text_width(sz, longest) + 40.0 <= cm.MAX_ENTRY_WIDTH, "the town-size options fit under the cap, so none is clipped (%s)" % longest)
+
+	# Tab stays on the title screen's own buttons (Codex on #624).
+	title.open()
+	await _frames()
+	var last: Button = title.buttons.get_child(title.buttons.get_child_count() - 1)
+	var first_b: Button = title.buttons.get_child(0)
+	check(last.get_node(last.focus_next) == first_b and first_b.get_node(first_b.focus_previous) == last, "Tab past Quit wraps to New case, and back")
+	title.hide()
 
 	# The tester's log.
 	scene._save_tester_log()

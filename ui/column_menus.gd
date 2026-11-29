@@ -119,8 +119,11 @@ static func show_columns(menu: PopupMenu) -> void:
 			var button = Button.new()
 			button.text = menu.get_item_text(index)
 			button.icon = menu.get_item_icon(index)
-			button.clip_text = true
-			button.custom_minimum_size = Vector2(200, 30)
+			# Each entry is as wide as its text (Michael, Nov 29: the town-size options were cut to
+			# "7 townsfolk (5 gifts"), up to a cap; only text past the cap is clipped.
+			var text_w: float = _text_width(menu, button.text) + 40.0 + (24.0 if button.icon != null else 0.0)
+			button.clip_text = text_w > MAX_ENTRY_WIDTH
+			button.custom_minimum_size = Vector2(clampf(text_w, 200.0, MAX_ENTRY_WIDTH), 30)
 			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			button.tooltip_text = menu.get_item_tooltip(index) + "\n" + menu.get_item_text(index)
 			button.disabled = menu.is_item_disabled(index)
@@ -185,6 +188,18 @@ static func close(menu: PopupMenu) -> void:
 
 ## The theme of the nearest themed control the menu belongs to (or its window's), so the
 ## column panel matches the screen it opened from.
+## The widest an entry grows before its text is clipped.
+const MAX_ENTRY_WIDTH := 620.0
+
+## The width of an entry's text in the theme its plaque will use.
+static func _text_width(menu: PopupMenu, text: String) -> float:
+	var th: Theme = theme_for(menu)
+	var font: Font = th.default_font if th != null and th.default_font != null else ThemeDB.fallback_font
+	var fs: int = th.default_font_size if th != null and th.default_font_size > 0 else 16
+	if th != null and th.has_font_size("font_size", "Button"):
+		fs = th.get_font_size("font_size", "Button")
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+
 static func theme_for(menu: PopupMenu) -> Theme:
 	var node: Node = menu.get_parent()
 	while node != null:

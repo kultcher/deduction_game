@@ -128,8 +128,25 @@ func _fit() -> void:
 func open() -> void:
 	show()
 	_fit()
+	_wrap_focus()
 	var first: Button = buttons.get_child(0)
 	first.grab_focus()
+
+
+## Tab and the arrow keys cycle through the title's own buttons, so focus never reaches the
+## game screen behind it before a case exists (Codex on #624).
+func _wrap_focus() -> void:
+	var list: Array = buttons.get_children()
+	for i in list.size():
+		var b: Button = list[i]
+		var nxt: Button = list[(i + 1) % list.size()]
+		var prv: Button = list[(i - 1 + list.size()) % list.size()]
+		b.focus_next = b.get_path_to(nxt)
+		b.focus_previous = b.get_path_to(prv)
+		b.focus_neighbor_bottom = b.get_path_to(nxt)
+		b.focus_neighbor_top = b.get_path_to(prv)
+		b.focus_neighbor_left = b.get_path_to(b)
+		b.focus_neighbor_right = b.get_path_to(b)
 
 
 func _how_to_play() -> void:

@@ -44,7 +44,31 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 28, Unrequited tuning): `baseline_3f2539b`
+### Current baseline (Nov 29, deliberate seeding): `baseline_8910713`
+
+`tools/golden/baseline_8910713/` is the capture from `claude/beadle-seeding` at `8910713`, after
+merging main (with #613, hidden sources): `baseline_3f2539b` plus deliberate seeding
+(`sim/social_seed.gd`). A good holder that hasn't claimed before the town passes a reading to
+someone it trusts, who passes it on with the source hidden. It supersedes `baseline_3f2539b`.
+- **Divergence from `baseline_3f2539b`:** three seeds diverge; 42 and 900 are identical (no seed
+  was rolled there, or none taken, before the game ended).
+  - `seed_54875_10`: at record 7, Isolde's refresh on day 1 (afternoon). A seeded reading reached
+    her.
+  - `seed_98933_10`: at record 62, day 2 morning. Bart holds one more fact: a seeded reading
+    passed on.
+  - `seed_692_10`: at record 0, the `meta` record's final RNG state, since the run plays out
+    differently.
+- **Outcomes:**
+  - `seed_42_7` and `seed_900_7`: unchanged.
+  - `seed_54875_10`: 309 → 334 records, and good wins on day 3. Greta hanged on day 2 (nominated
+    by Dorian) and Constance on day 3 (by Isolde), instead of Odette on day 2 and Agnes on day 3.
+  - `seed_692_10`: 265 → 252 records, day 4 reached. Constance is still the one hanged, now on
+    day 2 (nominated by Odette) instead of day 3 (by Greta).
+  - `seed_98933_10`: 329 → 410 records, day 4 reached. Only Dorian hangs, on day 3 (nominated by
+    Edda). Edda is no longer hanged on day 2.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 28, Unrequited tuning): `baseline_3f2539b`
 
 `tools/golden/baseline_3f2539b/` is the Linux CI capture from `argon/unrequited-tuning` at `3f2539b` (#611): `baseline_2e97efe` plus every-night Unrequited walks (`UNREQUITED_VISIT_CHANCE = 1.0`), same-block Unrequited visits counting as being out (sim + C#/GDScript `UnrequitedLikelihood`), contested evil Unrequited bluffing (`BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4`), and public evil Unrequited bluffs in meeting defence and podium card press. It supersedes `baseline_2e97efe`.
 - **Divergence from `baseline_2e97efe`:** every golden seed has `unrequited` on the default script, so all five diverge:

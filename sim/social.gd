@@ -60,6 +60,11 @@ static func converse(w, a, b, when: String) -> void:
 	# Asking for a reading someone's claimed gift owes (withheld readings, Michael, Nov 28).
 	for p in [[a, b], [b, a]]:
 		MindWithheld.maybe_ask_private(w, p[0], p[1])
+	# Deliberate seeding (Michael, Nov 28): a holder passes a reading through someone it trusts,
+	# and the one seeded passes it on, its source hidden.
+	for p in [[a, b], [b, a]]:
+		SocialSeed.maybe_seed(w, p[0], p[1])
+		SocialSeed.maybe_pass_seed(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -429,6 +434,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 	var times: int = l.heard.get(item["key"].trim_prefix("relay:"), 0)
 	l.heard[item["key"].trim_prefix("relay:")] = times + 1
 	var hs = item.duplicate()
+	hs.erase("seed")  # only the holder's own telling seeds (SocialSeed.maybe_seed sets it); a relay never does (Codex on #622)
 	hs["via"] = s.id
 	hs["day_heard"] = w.day
 	hs["key"] = item["key"].trim_prefix("relay:")
