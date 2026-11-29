@@ -233,7 +233,7 @@ func _medium_case() -> void:
 			var mine: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("relay_source", "")) == n.id and not c.get("quoted", false))
 			if not mine.is_empty():
 				return {"listener": n.id}
-		return {})
+		return {}, 7, Seeds.SEEDS_FROM, 150)  # wider than the default 60: few deals have one
 	check(not found.is_empty(), "found a good Medium holding its own gift results with a Poisoner possible")
 	if found.is_empty():
 		return

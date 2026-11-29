@@ -34,10 +34,17 @@ in behaviour.
 - **`test_grim_reveal`:** the Martyr-death check picks a good person with room for the death line.
   The deal's picks now all had two moments already, and the fallback was Marked. It now takes the
   one with the fewest moments and never a Marked soul.
+- **Found by CI** (the same cause: with no first-morning roll, the deal's later draws shift):
+  - **`test_roles_night_sight`:** the Monitor's walker is now Marked in deal 12345 and read as
+    evil. The test clears the walker's secret, as it already did the Monitor's.
+  - **`test_roles_people`:** the Psychologist is now poisoned on the first night in deal 9402,
+    so its pair reading came out false. The test clears poison on the Psychologist and the Seer.
+  - **`test_poison_self_doubt`:** none of its 60 searched deals had a good Medium holding its
+    own results with a Poisoner possible. It searches up to 150 and finds deal 100075.
 
 ## Measured
 
-- 64 suites that touch approaches pass, plus the six above after their fixes.
+- 64 suites that touch approaches pass, plus the nine above after their fixes.
 - **Golden:** moves on all five seeds, re-baselined as `baseline_03a1a55`. Two captures were
   identical at `--tol 0`.
   - 692 used to open with an approach, which the bot declined.
