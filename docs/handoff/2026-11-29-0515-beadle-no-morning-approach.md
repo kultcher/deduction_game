@@ -45,7 +45,7 @@ in behaviour.
 ## Measured
 
 - 64 suites that touch approaches pass, plus the nine above after their fixes.
-- **Golden:** moves on all five seeds, re-baselined as `baseline_03a1a55`. Two captures were
+- **Golden:** moves on all five seeds, re-baselined as `baseline_03a1a55`, then, after merging main with #630, as `baseline_e3a4920` (the same outcomes). Two captures were
   identical at `--tol 0`.
   - 692 used to open with an approach, which the bot declined.
   - On all five, the first morning's approach roll is no longer made.
