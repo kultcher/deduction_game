@@ -96,12 +96,15 @@ static func why_for(w, n, t) -> String:
 	return why
 
 
-## The ask line: "I don't trust {name}. Would you keep watch on {block} tonight?"
-static func ask_line(w, n, t, why: String) -> Dictionary:
+## The ask line: "I don't trust {name}. Would you keep watch on {block} tonight?" Answering
+## the player's offer (offered), its own line: "Since you ask: {name}. Watch {block} tonight."
+static func ask_line(w, n, t, why: String, offered: bool = false) -> Dictionary:
 	var blk: String = C.block_name(t.home_block)
-	var fb: String = "I don't trust %s. Would you keep watch on %s tonight, and see if they go out?" % [t.name, blk]
-	if why != "":
-		fb = "I don't trust %s; %s. Would you keep watch on %s tonight, and see if they go out?" % [t.name, why.trim_suffix("."), blk]
+	var reason: String = ("; %s" % why.trim_suffix(".")) if why != "" else ""
+	if offered:
+		var ofb: String = "Since you ask: %s%s. Keep watch on %s tonight, and see if they go out." % [t.name, reason, blk]
+		return _mind().say_voiced(n, "lookout_offer_suspect", ofb, {"name": t.name, "block": blk, "why": why})
+	var fb: String = "I don't trust %s%s. Would you keep watch on %s tonight, and see if they go out?" % [t.name, reason, blk]
 	return _mind().say_voiced(n, "request_vigil_suspect", fb, {"name": t.name, "block": blk, "why": why})
 
 
@@ -120,7 +123,7 @@ static func _request(w, n, t, source: String) -> Dictionary:
 	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source],
 		{"suspect": t.id, "block": t.home_block, "source": source, "why": why})
 	return {"kind": "lookout", "npc": n.id, "what": "vigil", "suspect": t.id, "block": t.home_block,
-		"line": ask_line(w, n, t, why),
+		"line": ask_line(w, n, t, why, source == "offered"),
 		"decline": {"lines": [_mind().say_voiced(n, "lookout_declined", "As you like. Keep an eye on them all the same.")], "facts": []}}
 
 
@@ -131,9 +134,11 @@ static func ask(w, n) -> Dictionary:
 		return {}
 	var sid: String = scripted_suspect(w, n)
 	if sid != "":
-		n.request_day = w.day
+		n.dialogue_memory["lookout_day"] = w.day
 		return _request(w, n, w.by_id[sid], "scripted")
-	if n.request_day == w.day or n.trust < Tuning.Dialogue.PROTECTION_REQ_MIN_TRUST:
+	# One request a day. A Lookout ask has its own record, not request_day: it offers no gift in
+	# trade, so it mustn't hold back their public claim as a disclosure deal would (Codex, #662).
+	if n.request_day == w.day or int(n.dialogue_memory.get("lookout_day", -1)) == w.day or n.trust < Tuning.Dialogue.PROTECTION_REQ_MIN_TRUST:
 		return {}
 	var t = suspect_for(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 	if t == null:
@@ -144,7 +149,7 @@ static func ask(w, n) -> Dictionary:
 		"inputs": {"trust": n.trust, "suspect": t.id}, "probability": p, "draw": draw, "threshold": p, "comparison": "<"}, t.id)
 	if draw >= p:
 		return {}
-	n.request_day = w.day
+	n.dialogue_memory["lookout_day"] = w.day
 	return _request(w, n, t, "hunch")
 
 

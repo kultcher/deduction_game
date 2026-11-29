@@ -22,6 +22,8 @@
   - **Asked:** as a conversation opens, an NPC who trusts the player (the fear trade's
     trust) and has a suspect may ask. It asks on about a quarter of days, good and evil at the
     same rate. It's a fixed daily sample, so it uses no game RNG. One request per NPC a day.
+    The ask is kept apart from the trade's daily record, so it doesn't hold back the NPC's
+    public claim the way a disclosure deal does (Codex on #662).
   - **The trade** ("… tonight, and I'll tell you what I am") stays, but names a suspect's
     block, not the asker's own. With no one to name, a good NPC doesn't ask. A walking evil
     NPC asks for the ward instead, as before.
@@ -45,12 +47,15 @@
   - `Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP` 0.45;
   - `Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP` 0.08.
 - **Voice keys:**
-  - **New:** `request_vigil_suspect` (slots `name`, `block`, `why`); `lookout_declined` (the
-    player says no); `lookout_none` (the NPC has no one to name). Each has a fallback line;
+  - **New:** `request_vigil_suspect` (slots `name`, `block`, `why`), the unprompted ask;
+    `lookout_offer_suspect` (same slots), naming a suspect when the player offers;
+    `lookout_declined` (the player turns the suspect down); `lookout_none` (the NPC has no one
+    to name). Each has a fallback line;
     Herald writes the voices.
   - **Existing:** `request_vigil` (the trade) now also gets `name` and `why`. Its current voice
     lines still read correctly with the suspect's block.
-- **UI not changed.** The prompts still say "vigil". Herald owns the "Lookout" rename and the
+- **UI:** only one fix. The promise button names the request's block, not the asker's (Codex on #662).
+  The prompts still say "vigil". Herald owns the "Lookout" rename and the
   buttons for the offer flow (`ui/main_actions.gd` still labels the approach "a vigil tonight").
 - **DESIGN.md:** the Offer, Asked-for-a-Lookout and fear-trade lines are updated.
 

@@ -145,6 +145,7 @@ func _daily_ask_rate() -> void:
 		for d in range(1, 7):
 			w.day = d
 			n.request_day = -1
+			n.dialogue_memory.erase("lookout_day")
 			tries += 1
 			asks += int(not VigilSuspect.ask(w, n).is_empty())
 	var rate: float = float(asks) / maxf(1.0, float(tries))
@@ -157,8 +158,24 @@ func _daily_ask_rate() -> void:
 	for d in range(1, 30):
 		w3.day = d
 		n3.request_day = -1
+		n3.dialogue_memory.erase("lookout_day")
 		low += int(not VigilSuspect.ask(w3, n3).is_empty())
 	_check(low == 0, "and never without trust in the Demonologist")
+	# An ask offers no gift in trade, so it doesn't hold back their public claim (Codex, #662).
+	var w4 = _game(9210).w
+	var p4 = _pair(w4)
+	var n4 = p4[0]
+	n4.trust = 0.7
+	var asked_day: int = -1
+	for d in range(1, 30):
+		w4.day = d
+		n4.request_day = -1
+		n4.dialogue_memory.erase("lookout_day")
+		if not VigilSuspect.ask(w4, n4).is_empty():
+			asked_day = d
+			break
+	_check(asked_day > 0 and n4.request_day != asked_day, "an ask isn't a disclosure deal: it leaves request_day alone")
+	_check(VigilSuspect.ask(w4, n4).is_empty(), "and still asks only once that day")
 
 func _offer_threshold() -> void:
 	var w = _game(9240).w

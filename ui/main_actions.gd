@@ -296,7 +296,7 @@ static func talk(m, w) -> void:
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
 		var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
-			"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a vigil on %s tonight" % C.block_name(n.home_block))
+			"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a vigil on %s tonight" % C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block))
 		m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
 		m._button(m.actions, "Say no (free)", func(): m._run("no"))
 		hint(m, "Anything else you do counts as no.")
