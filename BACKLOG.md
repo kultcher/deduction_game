@@ -264,8 +264,8 @@ The one performance item, "Late-game meeting and presenting cost", is in
 
 - **The Confessor rework: a summons at night** (Michael, Nov 22 and 28; released to build
   Nov 28). Design in [docs/design/confessor_rework.md](docs/design/confessor_rework.md). Each
-  night the Confessor summons one person to a place: the summoned person's workplace about half
-  the time, otherwise one of their haunts.
+  night the Confessor summons one person to a place: the summoned person's workplace or either of
+  their two haunts, a third each (Michael, Nov 28).
   - **The result:** a good person is learnt as good. Otherwise the Confessor forgets who came,
     but knows where. Marked triggers the forgetting half the time.
   - **The summoned person doesn't remember it** (Michael, Nov 28): out as if in a trance, it

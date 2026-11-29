@@ -379,7 +379,7 @@ const ROLES = {
 	"archivist": {"name": "Archivist", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people is a particular minion."},
 	"augur": {"name": "Augur", "align": "good", "kind": "info", "day": true,
-		"desc": "Each evening, learns whether they crossed paths with the Demon in public on the same block earlier that day."},
+		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."},
 	"chronicler": {"name": "Chronicler", "align": "good", "kind": "info",
 		"desc": "On night 3, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."},
 	"clerk": {"name": "Clerk", "align": "good", "kind": "info", "first_night": true,

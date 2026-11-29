@@ -77,8 +77,13 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	if not view.get("regular_haunts", {}).is_empty():
 		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	if float(view.get("confessor_share", 0.0)) > 0.0:
+		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
+	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
+	if reads_watch and not view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
+		key_input.append(view.get("watched", []))
 	if view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
 		key_input.append(view.get("watched", []))  # Breathstealer by presence reads the watch record
 		if cards.is_empty() and not DayPresence.bare_reads_view:
@@ -277,11 +282,22 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			move_doubles[fi * 2] = DEFAULT_ERR
 			move_doubles[fi * 2 + 1] = 0.0
 		elif f.get("augur_crossing", false):
-			var packed_af: int = (int(f.src_idx) & 0xFFFF) | ((1 if bool(f.yes) else 0) << 16) | ((1 if bool(f.conv_evil) else 0) << 17) | ((1 if bool(f.is_live) else 0) << 18)
+			# The level in bits 16-17; the spec's numbers go over as one registered array:
+			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].
+			var packed_af: int = (int(f.src_idx) & 0xFFFF) | ((int(f.level) & 3) << 16) | ((1 if bool(f.conv_evil) else 0) << 18) | ((1 if bool(f.is_live) else 0) << 19)
+			var spec_af: Dictionary = f.spec
+			var later_af: Array = spec_af.get("later", [])
+			var n_af: int = int(spec_af.pres.size() / 2)
+			var roles_af: int = int(spec_af.get("minion_roles", 0))
+			var blob := PackedFloat64Array([float(n_af), float(roles_af), float(later_af.size())])
+			for lh in later_af:
+				blob.append(float(lh[0]))
+				blob.append(float(lh[1]))
+			blob.append_array(spec_af.pres)
 			move_specs[m_off] = 2
 			move_specs[m_off + 1] = packed_af
-			move_specs[m_off + 2] = int(f.slot0_codes)
-			move_specs[m_off + 3] = int(f.slot1_codes)
+			move_specs[m_off + 2] = int(SolverBackend._bridge().CaseEvalRegisterPresenceWeights(blob))
+			move_specs[m_off + 3] = 0
 			move_doubles[fi * 2] = float(f.p_ref)
 			move_doubles[fi * 2 + 1] = DEFAULT_ERR
 		else:
@@ -425,15 +441,14 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"augur_crossing": true,
 			"target": "",
 			"log2_ratio": 1.0,
-			"label": "Day %d daytime crossings with Augur %s" % [int(spec.day), Solver.person_name(view, src)],
+			"label": "Day %d: how close evil came to Augur %s" % [int(spec.day), Solver.person_name(view, src)],
 			"cards": [card.id],
 			"src": src,
 			"src_idx": src_idx,
-			"yes": bool(spec.yes),
+			"level": int(spec.level),
 			"conv_evil": Solver._curse_active_at(view, card.get("observed_at", {})),
 			"is_live": live,
-			"slot0_codes": int(spec.slot0_codes),
-			"slot1_codes": int(spec.slot1_codes),
+			"spec": spec,
 			"p_ref": float(spec.p_ref),
 		})
 	return result
@@ -792,7 +807,7 @@ static func _is_role_card(card: Dictionary) -> bool:
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor"])
+	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
 
 ## Doubted readings in the role check: the one place that handles a reading the listener
 ## doubts honestly (a poisoned or misled night: listener.reading_doubt, from source doubt).

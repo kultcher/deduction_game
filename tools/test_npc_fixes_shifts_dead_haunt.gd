@@ -45,7 +45,7 @@ func _run() -> void:
 		var dead = g.w.npcs[0]
 		dead.alive = false
 		var asker = g.w.npcs.filter(func(n): return n.alive and n.loc == n.work and n.work != "")
-		g.command("go " + g.w.npcs[1].work)
+		g.command("go " + (asker[0].work if not asker.is_empty() else g.w.npcs[1].work))
 		var n = null
 		for m in g.w.npcs:
 			if m.alive and m.loc == g.loc:

@@ -1314,8 +1314,8 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 			]
 		"augur":
 			return [
-				"%s evening omen sensed the Demon along that daytime path" % own_poss,
-				"%s evening omen sensed the Demon along that daytime path" % third_poss,
+				"%s omen felt how near evil came that day" % own_poss,
+				"%s omen felt how near evil came that day" % third_poss,
 			]
 		"magistrate":
 			return [

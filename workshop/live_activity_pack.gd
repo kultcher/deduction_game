@@ -41,6 +41,8 @@ static func _move_role_code(role: String) -> int:
 			return 7
 		"sexton":
 			return 8
+		"confessor":
+			return 9
 		_:
 			return 6
 
@@ -65,7 +67,7 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
-	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {})]
+	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {})]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -95,7 +97,22 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		var curse: Dictionary = chrono.curse
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
+	# The Confessor's summons, by person (LiveActivityBase.summon_share / summon_blocks): the
+	# workplace's block and the known haunts' blocks (-1: none, or not known).
+	var summon: Array = []
+	var c_share: float = float(view.get("confessor_share", 0.0))
+	if c_share > 0.0:
+		var known: Dictionary = view.get("regular_haunts", {})
+		for i in range(n):
+			var sp: Dictionary = view.people[i]
+			var work: String = str(sp.get("work", ""))
+			var hs: Array = known.get(ids[i], []) if known.get(ids[i]) is Array else []
+			summon.append({"person": i, "work": _block_code(C.loc_block(work)) if C.LOCATIONS.has(work) else -1,
+				"h0": _block_code(C.loc_block(str(hs[0]))) if hs.size() > 0 and C.LOCATIONS.has(str(hs[0])) else -1,
+				"h1": _block_code(C.loc_block(str(hs[1]))) if hs.size() > 1 and C.LOCATIONS.has(str(hs[1])) else -1,
+				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
+		"summon": summon,
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -108,12 +125,26 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	_env_cache[env_k] = {"input": env_in.duplicate(true), "env": env_out}
 	return env_out
 
-static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}) -> Dictionary:
+static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = []) -> Dictionary:
 	var c_count: int = cards.size()
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
-	card_ints.resize(c_count * _CARD_STRIDE)
-	card_doubles.resize(c_count * 2)
+	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
+	card_doubles.resize((c_count + summon.size()) * 2)
+	# The Confessor's summons (_pack_view_env's "summon"): one card per person after the
+	# real ones (kind 10, night -1, so no night reads it), for the path builder only.
+	for s_i in range(summon.size()):
+		var s_off: int = (c_count + s_i) * _CARD_STRIDE
+		var sm: Dictionary = summon[s_i]
+		card_ints[s_off] = 10
+		card_ints[s_off + 3] = int(sm.person)
+		card_ints[s_off + 9] = -1
+		card_ints[s_off + 10] = int(sm.work)
+		card_ints[s_off + 11] = int(sm.h0)
+		card_ints[s_off + 12] = int(sm.h1)
+		card_ints[s_off + 15] = -1 - s_i
+		card_doubles[(c_count + s_i) * 2] = float(sm.share)
+		card_doubles[(c_count + s_i) * 2 + 1] = float(sm.p_work)
 	var inc_map: Dictionary = {}
 	var default_nw_err: float = Tuning.Workshop.NIGHTWATCH_REPORT_ERROR
 
@@ -220,6 +251,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
+			var cf_loc: String = str(data.get("loc", ""))
+			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
+			card_ints[off + 16] = ids.find(str(data.get("target", ""))) if bool(data.get("good", false)) else -1
 		elif kind_code == 7 and move_rc == 7: # monitor: home block; walked flag in [17]
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
 			card_ints[off + 17] = 1 if bool(data.get("walked", false)) else 0

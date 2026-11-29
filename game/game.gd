@@ -115,7 +115,7 @@ var last_error = ""         # why the last file_deduction was refused
 var log_dir = "user://logs"
 var log_paths: Array = []
 var debug = false
-var detailed_logging = true  # developer tracing, independent of spoiler/debug scoring
+var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
 var workshop_compare = false # opt-in diagnostics; never applies the proposed effects
 ## Opt-in diagnostics: after each presented case, record why each listener moved as far as
 ## they did (game/workshop_why.gd). Read-only; costs several union evaluations per listener.
@@ -133,7 +133,6 @@ var workshop_deliveries: Array = [] # each listener who heard a filed case, with
 var workshop_presenting = false
 var trace_build = ""
 var trace_tuning = ""
-var _trace_export_pending = false
 var events: Array = []
 var last_events: Array = []
 
@@ -275,7 +274,6 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null) -> String:
 	_unprepared_reported = 0
 	show_hidden = false
 	last_error = ""
-	_trace_export_pending = false
 	var console_rolls: bool = decision_feed.console
 	decision_feed = DecisionFeed.new()
 	decision_feed.enabled = debug_overlay
@@ -353,7 +351,6 @@ func command(line: String) -> String:
 	if w != null:
 		w.set_log_time()
 		w.dlog.begin_action("command", {"cmd": text})
-		w.trace_capture("before_command")
 	_dispatch(text)
 	if w.game_over and state != "over":
 		state = "over"
@@ -373,7 +370,6 @@ func workshop_command(line: String, progress: Callable) -> String:
 	events = []
 	w.set_log_time()
 	w.dlog.begin_action("command", {"cmd": line})
-	w.trace_capture("before_command")
 	if state == "meeting" and parts[0] == "nominate":
 		await GameMeeting._player_nomination(self, parts[1], progress)
 	elif state == "meeting":
@@ -398,15 +394,7 @@ func _finish_command(kind: String, cmd: String) -> String:
 		w.dlog.add("player_" + kind, "player", "", {"cmd": cmd, "output": out})
 		if state_digests:
 			w.dlog.add("state_digest", "", "", w.state_digest())
-		w.trace_capture("after_" + kind)
 		w.dlog.end_action()
-		# Endings/manual exports can occur inside dispatch. Flush again only after
-		# the final state and action_end have been recorded.
-		if _trace_export_pending:
-			_trace_export_pending = false
-			var error = w.dlog.write_trace_file(log_dir, "case_%d" % w.seed_value)
-			if error != OK:
-				push_error("Detailed trace export failed: %s" % error_string(error))
 	return out
 
 # ---------------------------------------------------------------- parsing helpers
