@@ -64,8 +64,12 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		# A known burden (burdens prototype): a counter-claim, a "public" holder's first-meeting
 		# announcement, or evil's claim after days of silence.
 		var bc: Dictionary = Burdens.counterclaim(w, n)
+		# Unrequited: suspicion of the beloved breaks the spell, on a counter-claim's turn too (Codex
+		# on #644: the counter-claim mustn't hold the spell in place).
+		var sb: Dictionary = Burdens.spell_breaks(w, n)
 		if bc.is_empty():
-			bc = Burdens.spell_breaks(w, n)  # Unrequited: suspicion of the beloved breaks the spell
+			bc = sb
+			sb = {}
 		if bc.is_empty() and w.meeting.get("accusations", []).any(func(a): return str(a.get("target", "")) == n.id):
 			bc = Burdens.omen_early_warning(w, n)  # Ill-Omened: the town is turning on them
 		if bc.is_empty():
@@ -73,6 +77,9 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if not bc.is_empty():
 			lines.append(bc["line"])
 			facts.append(bc["fact"])
+		if not sb.is_empty():
+			lines.append(sb["line"])
+			facts.append(sb["fact"])
 		var acc = _public_accusation(w, n, lines, facts)
 		var reasoned_acc: int = 0
 		if acc != null:
@@ -963,6 +970,12 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 			var sa: float = susp(n, a.id) + _mind().resentment_toward(w, n, a.id)
 			var sb: float = susp(n, b.id) + _mind().resentment_toward(w, n, b.id)
 			return sa > sb)
+		# Under the spell, not its beloved: it looks to its next suspect instead.
+		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
+			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
+			ranked = ranked.slice(1)
+			if ranked.is_empty():
+				return null
 		t = ranked[0]
 		s2 = susp(n, t.id)
 		acc_resent = _mind().resentment_toward(w, n, t.id)

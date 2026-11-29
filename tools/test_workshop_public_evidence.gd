@@ -14,6 +14,7 @@ func _init() -> void:
 	_probabilities()
 	_live()
 	_silence()
+	_ward()
 	_martyr_roles()
 	for size in [7, 10]:
 		_martyr_ownership(size)
@@ -79,6 +80,52 @@ func _live() -> void:
 	Mind.adjust(g.w, observer, victim.id, 0.12, "later counterevidence", "", false)
 	check(is_equal_approx(observer.suspicion[victim.id], fixed[victim.id] + 0.12), "dead victims remain open to later counterevidence")
 	check(observer.workshop_state.active and Mind.susp(observer, victim.id) > 0.0, "shared public evidence remains finite without reinstating a hard clear")
+
+## A warded soul's "the Demon came for me" at the meeting (Michael, Nov 29): its readings are
+## trusted like a Demon victim's, with the victim's own weight (DEMON_VICTIM_GOOD), and the
+## Demon is placed at its home that night. The announcement is always true; evil announces a
+## ward only in its "didn't come for me" form, which posts nothing.
+func _ward() -> void:
+	var people: Array = []
+	for id in ["a", "b", "c", "d"]:
+		people.append({"id": id, "name": id, "home": "square"})
+	var died = {"kind": "demon_death", "subjects": ["a"], "at": {"day": 1, "phase": "night"}}
+	var warded = {"kind": "ward_announced", "subjects": ["a"], "by": "a", "at": {"day": 2, "phase": "unknown"}, "data": {"night": 1}}
+	check(Public.demon_victims([warded], ["a", "b"]) == ["a"], "a warded soul's announcement counts as the Demon coming for it")
+	var fv = Public.factors({"people": people, "timeline": {"events": [died]}})
+	var fw = Public.factors({"people": people, "timeline": {"events": [warded]}})
+	check(fw.size() == 1 and fw[0].key == "ward:a" and is_equal_approx(fw[0].log2_ratio, fv[0].log2_ratio),
+		"it carries a Demon victim's innocence, at the same weight (%s)" % str(fw.map(func(f): return [f.key, f.log2_ratio])))
+	check(Public.factors({"people": people, "timeline": {"events": [died, warded]}}).size() == 1, "one soul's death and ward don't stack")
+	var cursed: Array = Public.factors({"people": people, "timeline": {"events": [warded]}, "chronology": {"curse": {"from": 0, "until": 100}}})
+	check(cursed.size() == 1 and cursed[0].epoch == {"day": 1, "phase": "night"}, "under a curse, it's dated to the attack's night, not the meeting that heard of it (Codex on #636; %s)" % str(cursed.map(func(f): return f.epoch)))
+	var view = {"people": people, "cards": [], "evil_count": 2, "alignment_epoch": "Original alignment",
+		"world_options": {"modifiers": ["delusional"]}, "timeline": Assess.History.from_events([warded])}
+	var value = Solver.empty_case()
+	value.conclusion = {"type": "evil", "target": "a", "at": view.alignment_epoch}
+	check(is_equal_approx(Eval.evaluate(view, value).posterior, 0.05), "95:5 for the warded soul from even prior odds, as for a victim")
+	# In play: the world posts it, listeners trust the announcer, the bridge keeps
+	# the attack's night and the view places the Demon at the announcer's home.
+	var g = _game()
+	g.w.day = 2
+	var announcer = g.w.living_good()[1]
+	var observer = g.w.living_good()[0]
+	var before: float = Mind.susp(observer, announcer.id)
+	g.w.public_event("ward_announced", [announcer.id], announcer.id, {"night": 1})
+	Mind.refresh_beliefs(g.w, observer, "ward announced")
+	check(observer.workshop_state.active, "the listener's shared model is on")
+	check(Mind.susp(observer, announcer.id) < before, "the announcer is less suspected after it (%.3f -> %.3f)" % [before, Mind.susp(observer, announcer.id)])
+	var input = GamePresentation.workshop_snapshot(g, [], observer.id)
+	var ev: Array = input.public_events.filter(func(e): return e.kind == "ward_announced")
+	check(ev.size() == 1 and int(ev[0].get("data", {}).get("night", -1)) == 1, "the bridge keeps the attack's night")
+	var prepared: Dictionary = Assess.prepare(input)
+	var attacks: Array = prepared.get("view", {}).get("timeline", {}).get("events", []).filter(func(e): return e.kind == "demon_attack")
+	check(attacks.size() == 1 and attacks[0].subjects == [announcer.id] and int(attacks[0].at.day) == 1, "the Demon is placed at the announcer's home that night (%s)" % str(attacks))
+	var pv: Dictionary = preload("res://workshop/reason_attribution.gd").public_view_from_world(g.w)
+	check(pv.timeline.events.any(func(e): return e.kind == "ward_announced" and int(e.get("data", {}).get("night", -1)) == 1), "the public view built from the world keeps it too")
+	var pv_attacks: Array = pv.timeline.events.filter(func(e): return e.kind == "demon_attack")
+	check(pv_attacks.size() == 1 and pv_attacks[0].subjects == [announcer.id] and int(pv_attacks[0].at.day) == 1,
+		"and places the Demon at the announcer's home that night, as the Workshop's view does (Codex on #636; %s)" % str(pv_attacks))
 
 func _silence() -> void:
 	var g = _game()

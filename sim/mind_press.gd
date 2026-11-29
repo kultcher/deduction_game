@@ -30,7 +30,12 @@ static func answer_hint(w, n) -> Dictionary:
 		return {"lines": lines, "facts": []}
 	var t = w.by_id[target]
 	var has_reason = _unshared_fake_on(n, target) != {} if n.is_evil() else reason_status(w, n, target)["kind"] in ["private", "player"]
-	if not has_reason and not n.claim_public:
+	if not has_reason and n.claim_public:
+		# A public claimant may restate a reason it has already given; with nothing on the target
+		# at all, it declines like anyone else, rather than answering with an unrelated reading
+		# (playtest 94541, Merrin on Lian).
+		has_reason = n.info_log.any(func(e): return target in Gifts.implicated(e)) if n.is_evil() else reason_status(w, n, target)["kind"] != "none"
+	if not has_reason:
 		w.dlog.decision(n.id, "hint_followup", "gate", false,
 			{"gate": "no_revealable_reason"}, target)
 		# Evil's free bluff (or a reason since shared): nothing it can show.

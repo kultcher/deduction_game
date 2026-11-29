@@ -429,9 +429,10 @@ func _evil() -> void:
 				break
 		if ev == null:
 			continue
-		# An evil listener takes what it hears as intel, not hearsay, so give it the hearsay a
-		# good mind would keep.
-		ev.hearsay.append({"kind": "reading", "entry": e, "about": "", "from": src.id, "via": src.id, "key": "reading:%d:%s" % [int(e["day"]), str(e["role"])], "day_heard": w.day})
+		# Told to it the ordinary way: an evil listener keeps it in its intel, with who told it
+		# (the access check, test_evil_access).
+		ev.npc_trust[src.id] = 0.8
+		Social._deliver(w, src, ev, {"kind": "reading", "entry": e, "about": "", "from": src.id, "key": "reading:%d:%s" % [int(e["day"]), str(e["role"])]})
 		ev.traits["gossip"] = 1.0
 		ev.trust = 1.0
 		ev.pressure = 0.3
