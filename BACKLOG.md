@@ -34,6 +34,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. Evil seeds made-up information through a trusted townsperson `[tentative]`
     4. A gift-holder seeks protection before revealing `[decided: direction]`
     5. Good NPCs lie tactically `[open]`
+    6. Pointing the player to who knows more `[decided]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -44,7 +45,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   4. The Martyr rework: a public declaration `[decided]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Smarter evil `[deferred]`
-  2. Vigil request and reward rework `[deferred]`
+  2. Vigil redesign: requests to watch a suspect `[decided: requests; rename open]`
   3. What does Insight do now? `[deferred]`
   4. The Breathstealer overhaul `[decided: add; option open]`
   5. Burdens: what's left after landing `[open]`
@@ -224,6 +225,12 @@ Lantern). Nothing is open here.
   gift" premise was merged into "is good" (Michael, Nov 20); revisit if this is decided.
   [open]
 
+- **Pointing the player to who knows more** (Michael, Nov 29). When the player asks an NPC
+  about someone, the NPC can point to who would know more: "{friend} would know more about
+  them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
+  each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
+  wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+
 ### Numbers
 
 ### Tentative social tuning (Oct 20–21 discussion)
@@ -340,21 +347,29 @@ The one performance item, "Late-game meeting and presenting cost", is in
 
   [deferred]
 
-- **Vigil request and reward rework** (Michael, Nov 20, deferred). It replaces "Ward promises
-  should outrank vigil promises": a vigil no longer makes sense as something an NPC requests
-  for itself, so how vigils are asked for and rewarded needs rethinking. The old item's
-  notes:
+- **Vigil redesign: requests to watch a suspect** (Michael, Nov 29, via Herald's tutorial
+  session; it replaces the Nov 20 deferred "Vigil request and reward rework"). Owners Beadle (the
+  requests) and Herald (the wording). Queued after Beadle's current work; the tutorial uses this
+  request form on both nights, so it's built before Herald's tutorial controller needs it (timing
+  with Herald).
 
-  - **Ward promises should outrank vigil promises.** Raise the value of a kept ward promise
-    and add plausible-success credit for a kept ward followed by a deathless night.
-    Warden/Veteran intervention stays an alternative, not a reason to deny credit. Base
-    credit on what the listener can observe; avoid crediting promise, protection and
-    outcome twice. [decided: direction; amounts open]
-  - **A vigil-specific anger line** (Michael, Nov 21): the broken-promise anger line stays
-    generic for wards and vigils until this rework settles how vigils are asked for; then
-    Herald writes the vigil one.
+  - **The requests** `[decided]`: an NPC asks the player to keep vigil on someone it suspects. This
+    replaces the "watch my block" requests, which no longer make sense now that the Vigil sees only
+    people leaving their homes.
+  - **Michael's concern:** a request might point too strongly at evil. If it does in normal play,
+    NPCs ask less often.
+  - **The rename** `[open]`: Michael floated "Surveil". The name is his call; Herald drafts options.
+  - **Carried over from the Nov 20 item:**
+    - **Ward promises should outrank vigil promises.** Raise the value of a kept ward promise
+      and add plausible-success credit for a kept ward followed by a deathless night.
+      Warden/Veteran intervention stays an alternative, not a reason to deny credit. Base
+      credit on what the listener can observe; avoid crediting promise, protection and
+      outcome twice. [decided: direction; amounts open]
+    - **A vigil-specific anger line** (Michael, Nov 21): the broken-promise anger line stays
+      generic for wards and vigils until this rework settles how vigils are asked for; then
+      Herald writes the vigil one.
 
-  [deferred]
+  [decided: requests; rename open]
 
 - **What does Insight do now?** (Michael, Nov 20, deferred) A general pass on what Insight
   does. It bundles two items. Owners Lantern and Beadle.
