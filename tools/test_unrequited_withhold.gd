@@ -95,6 +95,15 @@ func _init() -> void:
 	_check(told_beloved == 0, "in private, under the spell, nothing against the beloved")
 	_check(told_other > 0 and broken_beloved > 0, "it still gossips of others, and of the beloved once the spell breaks")
 
+	# A relayed reading: a strong implication (a pair) is held; a weak one (one evil among four)
+	# still circulates (Codex on #654; docs/design/burdens.md §13).
+	var s6: Dictionary = _setup(54875, false)
+	var four: Array = s6.w.living().filter(func(m): return m != s6.o and m != s6.b).slice(0, 3).map(func(m): return m.id)
+	four.append(s6.b.id)
+	var weak: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "dowser", "day": 1, "data": {"group": four, "count": 1}}}
+	var strong: Dictionary = {"kind": "reading", "relay": true, "from": s6.x.id, "entry": {"role": "seer", "day": 1, "data": {"pair": [s6.b.id, s6.x.id], "yes": true}}}
+	_check(not Burdens.gossip_against_beloved(s6.w, s6.o, weak) and Burdens.gossip_against_beloved(s6.w, s6.o, strong), "a relayed reading naming the beloved among four still circulates; one naming them in a pair is held")
+
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)
 	var res: Dictionary = MindAnswers.answer_night(s4.w, s4.o, 1)

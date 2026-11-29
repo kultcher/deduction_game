@@ -551,7 +551,7 @@ static func withholds_info_on_beloved(w, n, who: Array, what: String) -> bool:
 
 ## Whether a private gossip item (`Social._pick_item`) would tell against the beloved: a sighting
 ## of them, by night or day, or seen meeting someone; suspicion of them; the Demonologist's case
-## against them; or someone else's reading that implicates them.
+## against them; or someone else's reading that strongly implicates them (two people at most).
 static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
 	var kind: String = str(item.get("kind", ""))
 	var who: Array = []
@@ -564,6 +564,10 @@ static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
 			if item.get("relay", false) or str(item.get("from", "")) != n.id:
 				var entry: Dictionary = item.get("entry", {}) if item.get("entry") is Dictionary else {}
 				who = Gifts.implicated(entry) if not entry.is_empty() else [str(item.get("about", ""))]
+				# Only a strong implication, as with its own readings: a group of more than two
+				# (one evil among four) still circulates (Codex on #654; docs/design/burdens.md).
+				if who.size() > 2:
+					return false
 		_:
 			return false
 	return withholds_info_on_beloved(w, n, who, "gossip" if kind != "sighting" and kind != "day_sighting" and kind != "meeting" else "a sighting")

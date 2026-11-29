@@ -21,7 +21,9 @@
     sighting cited for a nomination.
   - **In private gossip** (`Social._pick_item`): a sighting of the beloved, by night or day, or
     of them meeting someone; its suspicion or unease about them; the Demonologist's case against
-    them; and someone else's reading that implicates them, passed on.
+    them; and someone else's reading that strongly implicates them, passed on: the beloved
+    in a group of two at most, as for its own readings. One evil among four still circulates
+    (`docs/design/burdens.md` §13; Codex on #654).
   - **Answering the Demonologist** where it was that night (`MindAnswers.answer_night`): it leaves
     out seeing the beloved.
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
@@ -34,7 +36,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 9 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 10 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -45,6 +47,8 @@
     | Items against the beloved, once the spell broke | 134 |
     | Sightings of others it passed on | 122 |
 
+  - a relayed reading naming the beloved among four still circulates; one naming them in a pair
+    is held (fails without the Codex fix);
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow.
@@ -57,7 +61,8 @@
 - **"Incriminating" covers every sighting of the beloved,** by day or night, and its own suspicion
   of them. It doesn't cover helping them: it still speaks up for them and gives them an alibi.
 - **On its own trial the shield lifts,** as it does for its readings.
-- **Relayed readings against the beloved** count as information it holds back.
+- **Relayed readings against the beloved** count as information it holds back, under the same
+  two-person limit as its own readings.
 
 ## Proposed for the backlog
 
