@@ -3,8 +3,8 @@
 - **Agent:** Claude-Beadle
 - **Base:** main at `751f690` (after #640)
 - **Branch:** `claude/beadle-unrequited-no-accuse`
-- **Status:** PR open. Moves golden (seed 98933 only), re-baselined here (`baseline_0f21a68`), to
-  be redone at its turn, after #635.
+- **Status:** PR open. Moves golden (seed 98933 only), re-baselined here on main with #635
+  (`baseline_752f587`; first `baseline_0f21a68`, on the older main).
 - **Next actor:** Bailiff.
 - **Item:** a bug, approved by Seneschal as a fix (Nov 29). In golden seed 98933 on main, the
   good Unrequited Merrin accused Edda, her own beloved, at a day-3 meeting.
@@ -38,7 +38,8 @@
   - Two of the three fail without the fix.
 - **Related suites:** 83 suites mention the Unrequited or accusations. 82 passed; test_social
   failed on the fixture above, now fixed and passing.
-- **Golden:** moves `seed_98933_10` only, re-baselined as `baseline_0f21a68`. Two captures were
+- **Golden:** moves `seed_98933_10` only, re-baselined as `baseline_752f587` on main with #635 (first
+  `baseline_0f21a68`). Two captures were
   identical at `--tol 0`. It diverges at record 13, day 1's meeting, where an Unrequited's
   accusation goes to its next suspect. The same two hangings follow, Bartholomew on day 2 and
   Dorian on day 3, and the game reaches day 4 as before.

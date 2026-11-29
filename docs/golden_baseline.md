@@ -44,7 +44,21 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, playtest 94541 fixes): `baseline_4e2c679`
+### Current baseline (Nov 29, an Unrequited doesn't accuse its beloved): `baseline_752f587`
+
+`tools/golden/baseline_752f587/` is the capture from `claude/beadle-unrequited-no-accuse` at `752f587`,
+after merging main (with #635): `baseline_4e2c679` plus the rule that, while the spell holds, a
+good Unrequited doesn't accuse its beloved before the town; it accuses its next suspect instead
+(#645). It supersedes `baseline_4e2c679`, and this branch's earlier `baseline_0f21a68`, made on
+the older main.
+- **Divergence from `baseline_4e2c679`:** only `seed_98933_10`, at record 13 (day 1 meeting),
+  where an Unrequited's accusation goes to its next suspect instead. 42, 54875, 692 and 900 are
+  identical.
+- **Outcome:** the same hangings, Bartholomew on day 2 and Dorian on day 3, and the game reaches
+  day 4 as before. Who's alive to vote changes (353 → 306 records).
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, playtest 94541 fixes): `baseline_4e2c679`
 
 `tools/golden/baseline_4e2c679/` is the capture from `claude/beadle-playtest-94541` at `4e2c679`,
 after merging main (with #627): `baseline_e3a4920` plus Beadle's 94541 fixes (#635).
