@@ -127,6 +127,23 @@ func _init() -> void:
 	print("seeded reading against the beloved passed on: %d under the spell, %d once broken" % [passed, passed_broken])
 	_check(passed == 0 and passed_broken > 0, "a seeded reading against the beloved isn't passed on under the spell; once broken, it is")
 
+	# The newest day sighting is of the beloved: an older one of someone else still comes up
+	# (Codex on #654).
+	var older_told := 0
+	for sd in range(54800, 54830):
+		var t: Dictionary = _setup(sd, false)
+		t.o.beliefs = t.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
+		t.o.traits["gossip"] = 1.0
+		var l = t.w.living().filter(func(m): return m != t.o and m != t.b and m != t.x)[0]
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 0, "loc": "tavern", "block": t.x.home_block, "with": ""})
+		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "day": t.w.day, "phase": 1, "loc": "tavern", "block": t.x.home_block, "with": ""})
+		for i in range(12):
+			var item = Social._pick_item(t.w, t.o, l)
+			if item != null and str(item.get("kind", "")) == "day_sighting" and str(item.get("about", "")) == t.x.id:
+				older_told += 1
+				break
+	_check(older_told > 0, "behind a held day sighting of the beloved, an older one of someone else still comes up (%d of 30)" % older_told)
+
 	# Busybody gossip to the Demonologist: a sighting of the beloved it heard isn't passed on
 	# (Codex on #654).
 	var gossip_beloved := [0, 0]

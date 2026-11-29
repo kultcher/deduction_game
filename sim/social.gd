@@ -193,6 +193,9 @@ static func _pick_item(w, s, l):
 			var dkey: String = "day_sighting:%s:%d:%d" % [who_id, int(db["day"]), int(db["phase"])]
 			if _told(s, l, dkey):
 				continue
+			# Skipped here, so an older sighting of someone else can still come up (Codex on #654).
+			if Burdens.withholds_info_on_beloved(w, s, [who_id], "a sighting"):
+				continue
 			var dloc: String = str(db.get("loc", ""))
 			cands.append([gos * Tuning.Social.DAY_RUMOR_WEIGHT, {
 				"kind": "day_sighting", "about": who_id, "loc": dloc, "block": str(db.get("block", "")),
@@ -226,6 +229,8 @@ static func _pick_item(w, s, l):
 		if l.id in [m_a, m_b] or s.id in [m_a, m_b] or not w.by_id.has(m_a) or not w.by_id.has(m_b):
 			continue
 		if s.is_evil() and (Evil.is_teammate(w, s, m_a) or Evil.is_teammate(w, s, m_b)):
+			continue
+		if Burdens.withholds_info_on_beloved(w, s, [m_a, m_b], "a sighting"):
 			continue
 		var m_pair: Array = [m_a, m_b]
 		m_pair.sort()
