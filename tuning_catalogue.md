@@ -74,7 +74,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
+| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd`, `workshop/solver.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/role_def.gd` |
