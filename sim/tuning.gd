@@ -97,6 +97,11 @@ class Setup:
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
 class Roles:
+	## The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the
+	## summoned at their workplace; otherwise at one of their two haunts, each equally likely.
+	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
+	## half"). The sim and the judge read it.
+	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3
@@ -413,10 +418,23 @@ class Social:
 	const PLANTER_TARGET_TRUST_MIN = 0.48
 	const MURDER_RELAY_BONUS = 0.35
 	const IDLE_CHAT_WEIGHT = 0.18  # was 0.30 (meeting plan M1: more leads, less weather)
+	## Withheld readings, asking in private (docs/design/withheld_readings.md; Michael, Nov 28):
+	## in a conversation with someone it heard claim an information gift a day or more ago, and
+	## from whom it has heard no reading since, a good NPC asks for the reading with this chance:
+	## the base, plus the wary part times its suspicion of the claimant, plus the Insight part
+	## times its Insight. At most once per pair per day. About 0.15 for an average asker, 0.35 for
+	## a wary, sharp one.
+	const ASK_PRIVATE_BASE = 0.10
+	const ASK_PRIVATE_WARY = 0.30
+	const ASK_PRIVATE_INSIGHT = 0.10
 	const DAY_RUMOR_WEIGHT = 0.45
 	const UNEASE_SUSP_MIN = 0.34
 	const HEARSAY_TRUST_SCALE = 0.75
 	const HEARSAY_WEIGHT_CAP = 0.55
+	## A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28):
+	## weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about
+	## half a first-hand reading at ordinary trust.
+	const RELAY_PRIVATE_SCALE = 1.0
 	const SHARE_TRUST_BUMP = 0.02  # superseded Oct 30 by GOSSIP_BOND
 	const SHARE_READING_OPENNESS_SCALE = 1.2
 	const SHARE_READING_BOND_FLOOR = 0.3
@@ -530,7 +548,18 @@ class Social:
 	const ROLE_WILLING_TRUST_SCALE = 0.5
 	const ROLE_WILLING_PRESSURE_SCALE = 0.3
 	const ROLE_WILLING_THRESHOLD = 0.55
-	const CORRECT_ROLE_GUESS_BONUS_PROB = 0.5
+	## Passing on hides the source (Michael, Nov 28). Asked about a gift, an evil NPC passes on a
+	## reading of it that it heard from others (its reader unnamed) only this often, and never
+	## one pointing at the Demon; a good NPC always does.
+	const EVIL_RELAY_SURFACE = 0.25
+	## Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by
+	## tiers of the same openness score as ROLE_WILLING_* (Gossip x 0.7 + trust in the
+	## Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the
+	## reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above
+	## RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them".
+	const RELAY_TIER_SOURCE = 0.80
+	const RELAY_TIER_BOTH = 1.00
+	const CORRECT_ROLE_GUESS_BONUS_PROB = 0.6  # was 0.5 (Michael, Nov 27: a right first guess a little likelier to open them up; no lasting pressure)
 
 
 # ---------------------------------------------------------------- 6. Town Meeting: Claims, Consensus, Nominations & Votes
@@ -630,6 +659,12 @@ class Meeting:
 	## town?" decision as that much more pressure would, and lowers the bar for volunteering a
 	## night sighting by as much.
 	const CALL_ON_PRESSURE_BUMP = 0.3
+	## Withheld readings, pressing at the meeting (Michael, Nov 28): a good NPC at least this
+	## confident, suspecting (at the accusing level, GOOD_ACCUSE_MIN_SUSP) a public claimant who
+	## has gone a day without giving a reading, presses them before the town with chance
+	## PRESS_WITHHELD_SCALE x its Confidence (about 0.15 to 0.25). At most once per meeting.
+	const PRESS_WITHHELD_CONFIDENCE_MIN = 0.6
+	const PRESS_WITHHELD_SCALE = 0.25
 	const PUBLIC_CLAIM_FEW_LEFT = 0.8
 	const REVEAL_COST_PRIVACY_SLOPE = 0.8
 	const REVEAL_COST_BASE = 0.2
@@ -765,6 +800,19 @@ class Dialogue:
 	const PRESS_NERVES_HIDING = 0.6
 	const PRESS_NERVES_HONEST = 0.2
 	const PRESS_PRESSURE_GAIN = 0.35
+	## Caught out and pressed again (Michael, Nov 20 plan; values Nov 27). A good NPC that owned
+	## a night but kept the reason: each earlier press about that night adds this to the
+	## openness check for giving the reason (its gift, or a known burden's walk).
+	const PRESSED_AGAIN_OPENNESS = 0.15
+	## Evil pressed again about a night it owned with no walking bluff to tell: the chance per
+	## re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the
+	## Demon and a Scion are careful.
+	const PRESSED_AGAIN_BACKUP_MINION = 0.6
+	const PRESSED_AGAIN_BACKUP_CAREFUL = 0.3
+	## "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up
+	## gets the same deflection as a wrong one, and either may show the press's nervous tell, at
+	## PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this.
+	const GUESS_NERVES_STRENGTH = 0.5
 
 	## Night whereabouts, confession, stonewalling & slip rates
 	const CONFESS_TRUST_PIVOT = 0.6
@@ -982,14 +1030,15 @@ class Burden:
 	const BLUFF_REACTIVE = 0.5
 	const BLUFF_SILENCE_PER_DAY = 0.1
 	const BLUFF_RUMORMONGER_DAMP = 0.5
+	## Unrequited may still be bluffed even after someone else has claimed it, damped by this.
+	const BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4
 	## Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public
 	## share x (SILENCE_START + SILENCE_PER_DAY x silent days) x (1 - caution). With caution
 	## about 0.7, about 1 in 400 per evil NPC on day 1. Beadle's estimates.
 	const SILENCE_START = 0.05
 	const SILENCE_PER_DAY = 0.3
-	## The Unrequited's night visit to the beloved's door (or grave): the chance each night,
-	## and never two nights running without one (Michael, Nov 21).
-	const UNREQUITED_VISIT_CHANCE = 0.65
+	## The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28).
+	const UNREQUITED_VISIT_CHANCE = 1.0
 
 
 # ---------------------------------------------------------------- 9. Workshop Evaluator, Bounded Reasoner & Presentation
@@ -1065,6 +1114,18 @@ class Workshop:
 	## presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade).
 	const CONNECTIONS_CASE_FADE_BOUGHT = 0.9
 	const CONNECTIONS_CASE_BUYIN_FULL = 0.7
+	## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): a claimant
+	## asked for the reading its gift owes, who holds it back, looks a little more suspicious
+	## to whoever saw the refusal (the asker in private, everyone at the meeting). A fixed
+	## cost, the same whatever the claimant's alignment: odds of DEFER_FACTOR for a refusal
+	## with a reason (a friend, a burden, distrust of the asker), DEFLECT_FACTOR for a bare
+	## one, each growing DAY_STEP-fold in log-odds for every further day the reading stays
+	## out. One cost per withheld reading, the strongest seen, at the listener's distrust of
+	## the claimant (typical trust counts it as is, full trust cancels it, none doubles it).
+	## Once the reading comes out it stops growing, and a deferral's cost is lifted.
+	const WITHHELD_DEFER_FACTOR = 1.15
+	const WITHHELD_DEFLECT_FACTOR = 1.6
+	const WITHHELD_DAY_STEP = 1.25
 	## Time a person spends at their own workplace, as a place they might have hexed: the
 	## Hexer's own-workplace wariness (about (0.4 - 0.25) / 0.4 at midday).
 	const HEX_OWN_WORK_WEIGHT = 0.4
@@ -1174,7 +1235,7 @@ class Workshop:
 	## the Demonologist missed them (the player can't be wrong; the town doesn't know that).
 	## With the walker-claim split below, an empty vigil on a claimed walker's block is about
 	## 10:1 against the claim (strong, not certain).
-	## Mirrored as `VigilMiss` in `workshop/cs/LiveActivity.cs`.
+	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.05
 	## A good person who was out at night still telling the town "I was home": hiding a
 	## night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17
@@ -1183,7 +1244,7 @@ class Workshop:
 	## Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was
 	## proof of evil (Michael: "a caught lie from someone who could be good stops being
 	## proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else
-	## stays hard. Mirrored as `GoodOwnAlibiOut` in `workshop/cs/LiveActivity.cs`.
+	## stays hard. Passed per card via `workshop/live_activity_pack.gd`.
 	const GOOD_OWN_ALIBI_OUT = 0.2
 	## While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that
 	## fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home"
@@ -1196,7 +1257,7 @@ class Workshop:
 	## A good person who claims a walking gift: how the movement model splits their nights
 	## between doing the duty, staying home anyway, and a secret's outing (before Nov 5:
 	## 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the
-	## Sleepwalker never go to walking-gift holders. Mirrored in `LiveActivity.cs`.
+	## Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const WALKER_CLAIM_GIFT = 0.95
 	const WALKER_CLAIM_HOME = 0.03
 	const WALKER_CLAIM_SECRET = 0.02
@@ -1236,10 +1297,6 @@ class Workshop:
 	const DOUBT_GD_GOOD_TRUST_MIN = 0.60
 	const DOUBT_ARG_MISLED_SCALE = 0.8
 	const DOUBT_ARG_UNRELIABLE_SCALE = 0.5
-	## An argued "carries a hidden burden: Delusional": d = this x the argument's weight (capped
-	## at DOUBT_ARG_CAP) becomes the odds 1 / (1 - d) on the subject's Delusional worlds (shared
-	## Delusion doubt, Nov 22), no longer a discount on their readings. At full weight, about 3.3.
-	const DOUBT_ARG_DELUSIONAL_SCALE = 0.7
 	const DOUBT_ARG_CAP = 0.9
 	const DOUBT_CHALLENGE_LYING_MIN_AGR = 0.6
 	const DOUBT_CHALLENGE_STRONG_AGR = 0.75

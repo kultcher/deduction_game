@@ -326,6 +326,7 @@ func _constraints() -> void:
 	view.timeline.executions["2"] = ["g"]
 	check(Solver.Roles.fits(view, world, [outcome], {}), "evil chosen target explains failure to substitute")
 	_promise_then_hanging(view, world)
+	_declaration_failed(view, world)
 	var substitution = {"id": "public", "kind": "event", "event": "martyr", "source": "player", "data": {"martyr": "a", "saved": "b"}}
 	check(Solver.Roles.fits(view, world, [substitution], {}), "public substitution assigns unique good Martyr and good saved participant")
 	substitution.data.saved = "g"
@@ -805,3 +806,37 @@ func _test_executor_workshop_and_parity() -> void:
 	_check(has_promoted_world,
 		"Executor reading 'demon' on hanged target with >=5 alive supports worlds where Scion promoted to active Demon")
 
+
+
+## The Martyr rework (docs/design/martyr_rework.md): a public declaration at the meeting's
+## end that saves no one. Every listener hears the declarer's Martyr claim and its outcome
+## statement ("they hang and I still stand: they must have been evil"), the same reading as
+## the old promise's outcome, dated the evening of the hanging. Three explanations stand: the
+## condemned was evil (or a Marked soul registering evil), the declarer bluffed, or a real
+## Martyr's gift failed (Delusional in the worlds; poisoned through the teller's doubt).
+## World: f and g evil (f the Demon), e Marked, a..e otherwise good.
+func _declaration_failed(base_view: Dictionary, world: Dictionary) -> void:
+	var view: Dictionary = base_view.duplicate(true)
+	view.timeline = {"events": [], "deaths": {}, "death_ticks": {}, "executions": {"2": ["d"]}}
+	var claim: Dictionary = {"id": "decl_claim", "kind": "claim", "source": "a", "subject": "a", "role": "martyr", "observed_at": {"day": 2, "phase": "evening"}}
+	var said: Dictionary = {"id": "decl", "kind": "report", "source": "a", "role": "martyr", "night": 2, "data": {"target": "d", "evil": true},
+		"observed_at": {"day": 2, "phase": "evening"}}
+	check(not Solver.Roles.fits(view, world, [claim, said], {}), "declared on an ordinary good condemned and nothing happened: not a healthy, real Martyr")
+	said.data.target = "g"
+	view.timeline.executions = {"2": ["g"]}
+	check(Solver.Roles.fits(view, world, [claim, said], {}), "nothing happened because the condemned was evil")
+	said.data.target = "e"
+	view.timeline.executions = {"2": ["e"]}
+	check(Solver.Roles.fits(view, world, [claim, said], {}), "or a Marked condemned registered evil")
+	said.data.target = "d"
+	view.timeline.executions = {"2": ["d"]}
+	var bluffer: Dictionary = world.duplicate(true)
+	bluffer.evil = (1 << 0) | (1 << 5)
+	check(Solver.Roles.fit_weight(view, bluffer, [claim, said], {}, {}, true) > 0.0, "or the declarer was evil, bluffing the Martyr")
+	var deluded: Dictionary = world.duplicate(true)
+	deluded.modifier = "delusional"
+	deluded.marked = -1
+	deluded.holders = 1 << 0
+	check(Solver.Roles.fit_weight(view, deluded, [claim, said], {}, {}, true) > 0.0, "or a real Martyr's gift failed: Delusional")
+	view.timeline.executions = {}
+	check(not Solver.Roles.fits(view, world, [said], {}), "the outcome statement needs the condemned hanged that evening")

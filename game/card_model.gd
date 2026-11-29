@@ -91,8 +91,19 @@ static func time_label(t: Dictionary) -> String:
 	return "D%d%s" % [t["day"], ["M", "A", "E"][clampi(t["phase"], 0, 2)]]
 
 ## People a card is about (not who said it): subjects, plus everyone a reading names.
+## Presentation only: each person's home block, set by Game.new_case, so a reading about a
+## block's residents counts as about them (52102 finding 5). The simulation never reads it.
+static var homes: Dictionary = {}
+
 static func about(card: Dictionary) -> Array:
 	var out: Array = card.get("subject", []).duplicate()
+	if str(card.get("kind", "")) in ["info", "report"] and C.has_role_def(str(card.get("role", ""))):
+		var rdef = C.role_def(str(card.get("role", "")))
+		var blk: String = rdef.residents_block(card.get("data", {})) if rdef != null else ""
+		if blk != "":
+			for id in homes:
+				if homes[id] == blk and not (id in out):
+					out.append(id)
 	var d: Dictionary = card.get("data", {})
 	for key in ["pair", "nbrs", "seen", "trio"]:
 		for x in d.get(key, []):
@@ -114,7 +125,8 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 	var t: Dictionary = card.get("when", when(card, learned_day, learned_phase))
 	var src: String = card.get("source", "")
 	var out: Array = []
-	var firsthand = src in ["player", "evidence", ""]
+	# An unnamed relay has no source, yet someone told you (Michael, Nov 28): never firsthand.
+	var firsthand = src in ["player", "evidence", ""] and not card.get("anonymous", false)
 	var is_rumour = card.get("tavern_gossip", false) or src == "rumour"
 	var witness_mark: String = "solid" if firsthand else ("dotted" if is_rumour else "hollow")
 	match k:
@@ -123,7 +135,7 @@ static func place_markers(card: Dictionary, learned_day: int = -1, learned_phase
 			# (ui/board_view.gd), not as two more full dots (Nov 10).
 			for who in card.get("subject", []):
 				out.append({"who": who, "block": card.get("block", ""), "loc": card.get("loc", ""), "time": t,
-					"mark": "convo" if k == "conversation" and not is_rumour else witness_mark})
+					"mark": "convo" if k == "conversation" and not is_rumour and not card.get("anonymous", false) else witness_mark})
 		"alibi":
 			# Someone says they were home: a square, not a sighting's circle.
 			var who2: String = card.get("subject", [""])[0]

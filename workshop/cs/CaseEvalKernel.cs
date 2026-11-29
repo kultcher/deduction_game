@@ -121,22 +121,87 @@ internal static class CaseEvalKernel
         return 4;
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static double AugurSlotProb(int codes, int personIdx)
+    /// <summary>
+    /// The Augur's level chances, [cold, warm, hot], for one Demon of the reading's day, the evil
+    /// team then and the Marked (Solver.augur_level_probs mirrors it). <paramref name="blob"/> is
+    /// [n, minion roles, later count, (hanged, alive mask) per hanging, then (at, near) per person].
+    /// </summary>
+    internal static double AugurLevelProb(double[] blob, int presOff, int nPeople, int srcIdx, int demonThen, int evilMask, int marked, int level)
     {
-        if (personIdx < 0)
+        double noHot = 1.0;
+        double cold = 1.0;
+        double reg = RoleConstraintsKernel.MarkedDemonChance;
+        for (int j = 0; j < nPeople; j++)
+        {
+            if (j == srcIdx)
+            {
+                continue;
+            }
+            double at = blob[presOff + 2 * j];
+            double near = blob[presOff + 2 * j + 1];
+            double h;
+            double wm;
+            if (j == demonThen)
+            {
+                h = at;
+                wm = near;
+            }
+            else if ((evilMask & (1 << j)) != 0)
+            {
+                h = 0.0;
+                wm = at;
+            }
+            else if (j == marked)
+            {
+                h = reg * at;
+                wm = reg * near;
+            }
+            else
+            {
+                continue;
+            }
+            noHot *= 1.0 - h;
+            cold *= Math.Max(0.0, 1.0 - h - wm);
+        }
+        return level switch
+        {
+            0 => cold,
+            1 => Math.Max(0.0, noHot - cold),
+            _ => 1.0 - noHot
+        };
+    }
+
+    /// <summary>The reading's chance in a world, with the Scion branch (Solver.augur_world_outcome_prob).</summary>
+    internal static double AugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level)
+    {
+        if (level < 0 || (srcIdx >= 0 && demon == srcIdx))
         {
             return 0.0;
         }
-        int code = (codes >> (personIdx * 2)) & 3;
-        return code switch
+        int nPeople = (int)blob[0];
+        int roles = (int)blob[1];
+        int nLater = (int)blob[2];
+        int presOff = 3 + 2 * nLater;
+        double pA = AugurLevelProb(blob, presOff, nPeople, srcIdx, demon, evil, marked, level);
+        int then = demon;
+        for (int k = 0; k < nLater; k++)
         {
-            0 => 0.0,
-            1 => 0.1875,
-            2 => 0.25,
-            _ => 1.0
-        };
+            int hx = (int)blob[3 + 2 * k];
+            int alive = (int)blob[4 + 2 * k];
+            if (hx >= 0 && hx != then && then >= 0 && (evil & (1 << hx)) != 0 && (alive & (1 << then)) != 0)
+            {
+                then = hx;
+            }
+        }
+        if (then == demon)
+        {
+            return pA;
+        }
+        double r = 1.0 / (roles > 0 ? roles : Math.Max(1, System.Numerics.BitOperations.PopCount((uint)evil) - 1));
+        double pB = AugurLevelProb(blob, presOff, nPeople, srcIdx, then, evil, marked, level);
+        return (pA + r * pB) / (1.0 + r);
     }
+
 
     public static (int[] Teams, int[] TeamOf) GetOrComputeTeamIndex(
         int universeHandle,
@@ -279,13 +344,14 @@ internal static class CaseEvalKernel
                     }
                 }
             }
-            else if (fKind == 2) // augur_crossing
+            else if (fKind == 2) // augur_crossing: anyone who may have been at or near the place
             {
-                int slot0Codes = moveFactorSpecs[off + 2];
-                int slot1Codes = moveFactorSpecs[off + 3];
-                for (int p = 0; p < nPeople; p++)
+                double[] blob = SolverContext.GetPresenceWeights(moveFactorSpecs[off + 2]);
+                int nAug = (int)blob[0];
+                int presOff = 3 + 2 * (int)blob[2];
+                for (int p = 0; p < nPeople && p < nAug; p++)
                 {
-                    if (((slot0Codes >> (p * 2)) & 3) != 0 || ((slot1Codes >> (p * 2)) & 3) != 0)
+                    if (blob[presOff + 2 * p] > 0.0 || blob[presOff + 2 * p + 1] > 0.0)
                     {
                         markedMask |= (1 << p);
                     }
@@ -756,11 +822,10 @@ internal static class CaseEvalKernel
             {
                 int packedFlags = moveFactorSpecs[off + 1];
                 int srcIdx = packedFlags & 0xFFFF;
-                bool yes = ((packedFlags >> 16) & 1) != 0;
-                bool augConvEvil = ((packedFlags >> 17) & 1) != 0;
-                bool augIsLive = ((packedFlags >> 18) & 1) != 0;
-                int slot0Codes = moveFactorSpecs[off + 2];
-                int slot1Codes = moveFactorSpecs[off + 3];
+                int level = (packedFlags >> 16) & 3;
+                bool augConvEvil = ((packedFlags >> 18) & 1) != 0;
+                bool augIsLive = ((packedFlags >> 19) & 1) != 0;
+                double[] blob = SolverContext.GetPresenceWeights(moveFactorSpecs[off + 2]);
                 double pRef = moveFactorDoubles[f * 2];
                 double defaultErr = moveFactorDoubles[f * 2 + 1];
                 double zeroMult = (defaultErr * 0.5) / ((1.0 - defaultErr) + defaultErr * 0.5);
@@ -773,16 +838,7 @@ internal static class CaseEvalKernel
                     {
                         continue;
                     }
-                    int dIdx = w.DemonOrMinusOne;
-                    int mIdx = w.Marked;
-                    double dp0 = AugurSlotProb(slot0Codes, dIdx);
-                    double dp1 = AugurSlotProb(slot1Codes, dIdx);
-                    double mp0 = (mIdx >= 0 && mIdx != srcIdx) ? AugurSlotProb(slot0Codes, mIdx) : 0.0;
-                    double mp1 = (mIdx >= 0 && mIdx != srcIdx) ? AugurSlotProb(slot1Codes, mIdx) : 0.0;
-                    double trig0 = 1.0 - (1.0 - dp0) * (1.0 - 0.5 * mp0);
-                    double trig1 = 1.0 - (1.0 - dp1) * (1.0 - 0.5 * mp1);
-                    double pYes = 1.0 - (1.0 - trig0) * (1.0 - trig1);
-                    double pOut = yes ? pYes : (1.0 - pYes);
+                    double pOut = AugurWorldProb(blob, srcIdx, w.DemonOrMinusOne, w.Evil, w.Marked, level);
                     double mult = pOut <= 0.0
                         ? zeroMult
                         : ((1.0 - defaultErr) * (pOut / pRef) + defaultErr);

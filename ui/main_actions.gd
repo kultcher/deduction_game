@@ -74,7 +74,10 @@ static func refresh(m) -> void:
 		var more: bool = m.inspect_index < m.inspect_pages.size() - 1
 		var page_now: Dictionary = m.inspect_pages[m.inspect_index]
 		m._button(m.conversation_view.controls, "Next trace" if more else str(page_now.get("button", "Done")), m._inspect_next)
-		m.action_title.text = "Reading the traces" if not page_now.has("loc") else ("Listening to the gossip" if page_now.loc == "tavern" else "Reading the records")
+		if page_now.has("action"):
+			m.action_title.text = str(page_now.action)
+		else:
+			m.action_title.text = "Reading the traces" if not page_now.has("loc") else ("Listening to the gossip" if page_now.loc == "tavern" else "Reading the records")
 		hint(m, "Finish reading before you move on.")
 		return
 	if m._presenting():
@@ -100,9 +103,8 @@ static func refresh(m) -> void:
 			approach(m, w)
 			m.actions = lower_actions
 		"talk":
-			m._button(m.actions, "Look at conversation" if m.conversation_show_map else "Look at the map", func():
-				m.conversation_show_map = not m.conversation_show_map
-				m._refresh_all())
+			# The breadcrumb row moves between the map and the conversation (Michael, Nov 28:
+			# it replaces the "Look at the map / Look at conversation" toggle).
 			if m.conversation_show_map:
 				# The conversation's options wait while the map is up: go back to it to carry on
 				# (Michael, Nov 17).
@@ -118,7 +120,6 @@ static func refresh(m) -> void:
 			for pc in m.g.board.filter(func(c): return c.kind in ["ward", "scorched_sigil"] and not c.get("deleted", false) and not m.g.shown_protection.has(int(c.n))):
 				var pnum: int = int(pc.n)
 				m._button(m.actions, "Show the town %s" % m.g.protection_label(pc), func(): m._run("present %d" % pnum))
-			map_toggle(m)
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a deduction to everyone…", func(): Pickers.card(m, "Present a deduction to the meeting",
@@ -153,7 +154,6 @@ static func refresh(m) -> void:
 		"nomination":
 			var nm: Dictionary = w.meeting["pending"]
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
-			map_toggle(m)
 			m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
 			m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
 			if not nm.get("supporters_done", false):
@@ -239,7 +239,8 @@ static func day(m, w) -> void:
 			# to its crime scene, or back out.
 			var zb: String = m.map.zoom_block
 			hint(m, "Click a spot on the block to go straight there, or a person to inspect their profile.")
-			m._button(m.actions, "Visit %s" % C.block_name(zb), func(): m._run("go " + zb))
+			m._button(m.actions, "Visit %s" % C.block_name(zb), func():
+				preload("res://ui/travel_confirm.gd").request(m, m.g, zb, func(): m._run("go " + zb)))
 			for sid in w.scenes:
 				if w.scenes[sid].get("block", "") == zb:
 					var scene_id: String = sid
@@ -248,7 +249,7 @@ static func day(m, w) -> void:
 				m.map.zoom_to("")
 				refresh(m))
 		else:
-			hint(m, "Examine a block to look closer, or click a person to inspect their profile.")
+			hint(m, "Examine a block to look closer.")
 			for b in C.BLOCKS.keys():
 				var blk: String = b
 				m._button(m.actions, "Examine %s" % C.block_name(blk), func():
@@ -264,14 +265,14 @@ static func day(m, w) -> void:
 		else:
 			var b = m._button(m.actions, "%s is deep in conversation" % n.name, func(): pass, C.npc_color(n.id))
 			b.disabled = true
-	if not m.g.free_move_used:
-		for l in w.locations_on(w.loc_block(m.g.loc)):
-			if l == m.g.loc or l.begins_with("home_"):
-				continue
-			var who: Array = GameDayNight._present(m.g, l).filter(func(x): return x.busy_with == "")
-			if not who.is_empty():
-				for n in who:
-					m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
+	# Moving within the block is always free now (#586), so the rest of the block is a step away.
+	for l in w.locations_on(w.loc_block(m.g.loc)):
+		if l == m.g.loc or l.begins_with("home_"):
+			continue
+		var who: Array = GameDayNight._present(m.g, l).filter(func(x): return x.busy_with == "")
+		if not who.is_empty():
+			for n in who:
+				m._button(m.actions, "Talk to %s (at %s)" % [n.name, w.loc_name(l)], func(): m._run("talk " + n.id), C.npc_color(n.id))
 	if not m.g.loc.begins_with("home_") and not C.is_player_building(m.g.loc):
 		m._button(m.actions, "Search here", func(): m._run("search"))
 	if m.g.loc == "tavern":
@@ -286,8 +287,7 @@ static func day(m, w) -> void:
 		var th_btn = m._button(m.actions, th_lbl, func(): m._run("records"))
 		th_btn.disabled = (not th_open) or th_left <= 0
 	m._button(m.actions, "Wait", func(): m._run("wait"))
-	if not m.g.free_move_used:
-		hint(m, "You can still step to the other spot on this block (click it on the map).")
+	hint(m, "You can still step to the other spot on this block (click it on the map).")
 
 static func talk(m, w) -> void:
 	var n = m.g.talk_with
@@ -299,19 +299,25 @@ static func talk(m, w) -> void:
 		m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
 		m._button(m.actions, "Say no (free)", func(): m._run("no"))
 		hint(m, "Anything else you do counts as no.")
-	var gb = m._button(m.actions, "Ask about their readings…  ▸" if n.max_tier >= 3 or n.claim_public else "Ask about %s's gift…  ▸" % n.name, func(): pass)
-	gb.pressed.connect(func(): Pickers.ask_gift(m, gb))
+	# Silenced: they can't answer, so no questions are offered (playtest 52102, seq 747); they
+	# can still read a card, take an offer, and be left.
+	if n.silenced:
+		hint(m, "%s can't speak until tomorrow evening." % n.name)
+	else:
+		var gb = m._button(m.actions, "Ask about their readings…  ▸" if n.max_tier >= 3 or n.claim_public else "Ask about %s's gift…  ▸" % n.name, func(): pass)
+		gb.pressed.connect(func(): Pickers.ask_gift(m, gb))
 	var ob = m._button(m.actions, "Offer…  ▸", func(): pass)
 	ob.pressed.connect(func(): Pickers.offer(m, ob))
-	var wb = m._button(m.actions, "Ask where they were and who they saw…  ▸", func(): pass)
-	wb.pressed.connect(func(): Pickers.ask_when(m, wb))
-	var ab = m._button(m.actions, "Ask about others…  ▸", func(): pass)
-	ab.pressed.connect(func(): Pickers.ask_about(m, ab))
+	if not n.silenced:
+		var wb = m._button(m.actions, "Ask where they were and who they saw…  ▸", func(): pass)
+		wb.pressed.connect(func(): Pickers.ask_when(m, wb))
+		var ab = m._button(m.actions, "Ask about others…  ▸", func(): pass)
+		ab.pressed.connect(func(): Pickers.ask_about(m, ab))
 	var asks: Dictionary = {"seer": "check", "registrar": "check", "warden": "guard", "nightwatch": "watch"}
-	if (n.max_tier >= 3 or n.claim_public) and asks.has(n.claimed_role) and w.phase != C.NIGHT:
+	if not n.silenced and (n.max_tier >= 3 or n.claim_public) and asks.has(n.claimed_role) and w.phase != C.NIGHT:
 		var rb = m._button(m.actions, "Ask them to use their gift tonight…  ▸", func(): pass)
 		rb.pressed.connect(func(): Pickers.gift_request(m, rb, n.claimed_role, asks[n.claimed_role]))
-	for k in n.hints:
+	for k in ([] if n.silenced else n.hints):
 		if w.by_id[k].alive:
 			# They hinted at a private reason at the meeting: ask them for it.
 			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
@@ -320,12 +326,6 @@ static func talk(m, w) -> void:
 		func(c): return not c.get("tavern_gossip", false) and c.get("pressable", true) and c.get("workshop_usable", true),
 		func(num, extra): m._run(("present %d" % num) + extra), false, true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
-
-## During the meeting: switch the top-left view between the meeting circle and the map.
-static func map_toggle(m) -> void:
-	m._button(m.actions, "Back to the meeting" if m.meeting_show_map else "Look at the map", func():
-		m.meeting_show_map = not m.meeting_show_map
-		m._refresh_all())
 
 static func hint(m, t: String) -> void:
 	if m.actions == m.conversation_view.controls:

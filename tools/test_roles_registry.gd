@@ -112,6 +112,18 @@ func _run_chunk5_cs_tables() -> void:
 	for t in ids:
 		cards.append({"role": "confessor", "data": {"target": t, "good": true}})
 	cards.append({"role": "confessor", "data": {"forgot": true}})
+	# The Confessor rework: a forgotten confession heard at a place (each worker's place, and
+	# one nobody works at), narrowing who gave it (Solver.confessor_meet_mask).
+	var cf_locs: Array = []
+	for p in view.people:
+		if str(p.get("work", "")) != "" and str(p.work) not in cf_locs:
+			cf_locs.append(str(p.work))
+	for l in preload("res://sim/content.gd").LOCATIONS:
+		if l not in cf_locs:
+			cf_locs.append(str(l))
+			break
+	for l in cf_locs.slice(0, 4):
+		cards.append({"role": "confessor", "data": {"forgot": true, "loc": l}})
 	cards.append({"role": "confessor", "data": {}})
 	var answers: Array = [[]]
 	for p in ids.slice(0, 5): answers.append([p])

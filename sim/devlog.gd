@@ -20,7 +20,8 @@ var live_feed = null
 
 var echo = false  # print each entry to stdout as it is logged
 
-# Detailed trace is a separate, versioned sidecar. Legacy entries and text stay intact.
+# Opt-in in-memory trace for decision/workshop tests (off by default).
+# TRACE_FIELDS and npc_state() remain as static snapshot helpers for golden_capture and tests.
 const TRACE_SCHEMA = 1
 const TRACE_FIELDS = ["name", "traits", "role", "alignment", "alive", "death_day",
 	"death_cause", "poisoned", "secret_mod", "red_herring", "loc",
@@ -32,7 +33,6 @@ const TRACE_FIELDS = ["name", "traits", "role", "alignment", "alive", "death_day
 	"discounted", "honesty", "resentments", "ledger", "workshop_state", "cleared", "used_facts"]
 var detailed = false
 var stream = "real"
-var trace_path = ""
 # Shared by real/shadow logs; no NPC/world references or RNGs are retained here.
 var _trace = {}
 
@@ -41,7 +41,7 @@ func configure_trace(enabled: bool, shared: Dictionary = {}, source: String = "r
 	stream = source
 	_trace = shared
 	if detailed and shared.is_empty():
-		_trace = {"seq": 0, "next_action": 0, "action": 0, "events": [], "states": {}}
+		_trace = {"seq": 0, "next_action": 0, "action": 0, "events": []}
 
 func trace_context() -> Dictionary:
 	return _trace
@@ -94,64 +94,8 @@ static func npc_state(n) -> Dictionary:
 		state[field] = value.duplicate(true) if value is Dictionary or value is Array else value
 	return state
 
-## Exact changes between observations. Dictionary paths are strings in JSON;
-## arrays are atomic values, and existence flags distinguish deletion from null.
-static func state_changes(before: Dictionary, after: Dictionary, path: Array = []) -> Array:
-	var changes: Array = []
-	for key in before:
-		var at: Array = path.duplicate()
-		at.append(str(key))
-		if not after.has(key):
-			changes.append({"path": at, "had_before": true, "has_after": false,
-				"from": before[key], "to": null})
-		elif before[key] is Dictionary and after[key] is Dictionary:
-			changes.append_array(state_changes(before[key], after[key], at))
-		elif before[key] != after[key]:
-			changes.append({"path": at, "had_before": true, "has_after": true,
-				"from": before[key], "to": after[key]})
-	for key in after:
-		if not before.has(key):
-			var at: Array = path.duplicate()
-			at.append(str(key))
-			changes.append({"path": at, "had_before": false, "has_after": true,
-				"from": null, "to": after[key]})
-	return changes
-
-func capture_npc(n, tag: String, checkpoint: bool = false) -> void:
-	if not detailed:
-		return
-	var mind = "shadow" if n.is_shadow else "real"
-	var key: String = mind + ":" + str(n.id)
-	var current = npc_state(n)
-	var states: Dictionary = _trace["states"]
-	if states.has(key):
-		var changes = state_changes(states[key], current)
-		if not changes.is_empty():
-			trace_event("state_delta", n.id, "", {"mind": mind, "tag": tag, "changes": changes},
-				"Observed state change; tag identifies capture boundary, not an inferred cause")
-	if checkpoint or not states.has(key):
-		trace_event("state_checkpoint", n.id, "", {"mind": mind, "tag": tag, "state": current})
-	states[key] = current
-
 func trace_events() -> Array:
 	return _trace.get("events", [])
-
-func write_trace_file(dir_path: String, base: String) -> Error:
-	if not detailed:
-		return OK
-	DirAccess.make_dir_recursive_absolute(dir_path)
-	var path = dir_path.path_join(base + ".trace.jsonl")
-	var f = FileAccess.open(path, FileAccess.WRITE)
-	if f == null:
-		return FileAccess.get_open_error()
-	for e in trace_events():
-		f.store_line(JSON.stringify(e))
-	f.flush()
-	var error = f.get_error()
-	f.close()
-	if error == OK:
-		trace_path = path
-	return error
 
 func set_time(d: int, p: String) -> void:
 	day = d
@@ -209,7 +153,4 @@ func write_files(dir_path: String, base: String) -> Array:
 	if t:
 		t.store_string(to_text())
 		t.close()
-	var trace_error = write_trace_file(dir_path, base)
-	if trace_error != OK:
-		push_error("Detailed trace export failed: %s" % error_string(trace_error))
 	return [jsonl_path, txt_path]

@@ -19,7 +19,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
 | `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/solver.gd` |
-| `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd`, `workshop/cs/RoleConstraints.cs` |
+| `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/solver.gd` |
 | `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` |  | (only inside `sim/tuning.gd`) |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
 | `LEGACY_EXTRA_SHIFT_DRAW` | `0.3` | the old roll, kept only so setup draws stay aligned | `sim/world.gd` |
@@ -42,7 +42,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `IDLE_HAUNT_CHANCE` | `0.4` | Conversation & movement rates | `sim/world.gd`, `workshop/day_presence.gd` |
 | `HAUNT_SIGHTING_DAYS` | `2` |  | `game/game_day_night.gd` |
 | `HAUNT_SIGHTING_DAYS_TAVERN` | `3` |  | `game/game_day_night.gd` |
-| `TOWN_HALL_USES_PER_CASE` | `3` |  | `game/game_day_night.gd`, `sim/world.gd`, `sim/world_base.gd`, `ui/map_view.gd` |
+| `TOWN_HALL_USES_PER_CASE` | `3` |  | `game/game_day_night.gd`, `sim/world.gd`, `sim/world_base.gd`, `ui/map_view.gd`, `ui/travel_confirm.gd` |
 | `PAIR_SILENCED_WEIGHT` | `0.02` |  | `sim/world.gd` |
 | `PAIR_TRUST_PIVOT` | `0.3` |  | `sim/world.gd` |
 | `PAIR_TRUST_SLOPE` | `2.0` |  | `sim/world.gd` |
@@ -74,6 +74,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
+| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/role_def.gd` |
@@ -182,9 +183,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CIVIL_TALK_BASE` | `0.04` | Conversation, pressing, promises, nominations, clemency & presentations | `sim/mind_dialogue.gd` |
 | `CIVIL_TALK_PRIVACY_DAMP` | `0.0` | Michael, Nov 18: Privacy no longer damps the civil-talk gain (was 0.5) | `sim/mind_dialogue.gd` |
 | `QUESTION_FATIGUE_LIMIT` | `3` |  | `sim/mind_dialogue.gd` |
-| `QUESTION_FATIGUE_BASE` | `0.03` |  | `sim/mind_dialogue.gd` |
-| `QUESTION_FATIGUE_PRIVACY` | `0.05` |  | `sim/mind_dialogue.gd` |
-| `QUESTION_FATIGUE_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_dialogue.gd` |
+| `QUESTION_FATIGUE_BASE` | `0.03` |  | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
+| `QUESTION_FATIGUE_PRIVACY` | `0.05` |  | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
+| `QUESTION_FATIGUE_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
 | `PRESSED_EVIDENCE_BASE` | `0.03` |  | `sim/mind_podium.gd`, `sim/mind_press.gd` |
 | `PRESSED_EVIDENCE_PRIVACY` | `0.06` |  | `sim/mind_press.gd` |
 | `WRONG_ROLE_GUESS_STEP` | `0.02` |  | `sim/social_approaches.gd` |
@@ -228,11 +229,15 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PLANTER_TARGET_GOSSIP_MIN` | `0.45` |  | `sim/social.gd` |
 | `PLANTER_TARGET_TRUST_MIN` | `0.48` |  | `sim/social.gd` |
 | `MURDER_RELAY_BONUS` | `0.35` |  | `sim/social.gd` |
-| `IDLE_CHAT_WEIGHT` | `0.18` | was 0.30 (meeting plan M1: more leads, less weather) | `sim/social.gd` |
+| `IDLE_CHAT_WEIGHT` | `0.18` | was 0.30 (meeting plan M1: more leads, less weather) | `sim/mind_withheld.gd`, `sim/social.gd` |
+| `ASK_PRIVATE_BASE` | `0.10` | Withheld readings, asking in private (docs/design/withheld_readings.md; Michael, Nov 28): in a conversation with someone it heard claim an information gift a day or more ago, and from whom it has heard no reading since, a good NPC asks for the reading with this chance: the base, plus the wary part times its suspicion of the claimant, plus the Insight part times its Insight. At most once per pair per day. About 0.15 for an average asker, 0.35 for a wary, sharp one. | `sim/mind_withheld.gd` |
+| `ASK_PRIVATE_WARY` | `0.30` |  | `sim/mind_withheld.gd` |
+| `ASK_PRIVATE_INSIGHT` | `0.10` |  | `sim/mind_withheld.gd` |
 | `DAY_RUMOR_WEIGHT` | `0.45` |  | `sim/social.gd` |
 | `UNEASE_SUSP_MIN` | `0.34` |  | `sim/social.gd` |
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
+| `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
 | `SHARE_TRUST_BUMP` | `0.02` | superseded Oct 30 by GOSSIP_BOND | (unused) |
 | `SHARE_READING_OPENNESS_SCALE` | `1.2` |  | `sim/social.gd` |
 | `SHARE_READING_BOND_FLOOR` | `0.3` |  | `sim/social.gd` |
@@ -310,11 +315,14 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PROTECTION_MIN_TRUST` | `0.45` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_BASE` | `0.15` |  | `sim/social_approaches.gd` |
 | `ROLE_OWN_UP_TRUST_SCALE` | `0.2` |  | `sim/social_approaches.gd` |
-| `ROLE_WILLING_GOSSIP_SCALE` | `0.7` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_TRUST_SCALE` | `0.5` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_PRESSURE_SCALE` | `0.3` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `ROLE_WILLING_THRESHOLD` | `0.55` |  | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
-| `CORRECT_ROLE_GUESS_BONUS_PROB` | `0.5` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_GOSSIP_SCALE` | `0.7` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_TRUST_SCALE` | `0.5` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_PRESSURE_SCALE` | `0.3` |  | `sim/social_approaches.gd` |
+| `ROLE_WILLING_THRESHOLD` | `0.55` |  | `sim/social_approaches.gd` |
+| `EVIL_RELAY_SURFACE` | `0.25` | Passing on hides the source (Michael, Nov 28). Asked about a gift, an evil NPC passes on a reading of it that it heard from others (its reader unnamed) only this often, and never one pointing at the Demon; a good NPC always does. | `sim/mind_dialogue.gd`, `sim/social_approaches.gd` |
+| `RELAY_TIER_SOURCE` | `0.80` | Asked "have you heard of a <gift>?", what an NPC passes on of what others told it goes by tiers of the same openness score as ROLE_WILLING_* (Gossip x 0.7 + trust in the Demonologist x 0.5 + pressure x 0.3; Michael, Nov 28): above ROLE_WILLING_THRESHOLD the reading with its reader unnamed; above RELAY_TIER_SOURCE who, without the reading; above RELAY_TIER_BOTH both. Below, having heard something, only "I've heard of them". | `sim/social_approaches.gd` |
+| `RELAY_TIER_BOTH` | `1.00` |  | `sim/social_approaches.gd` |
+| `CORRECT_ROLE_GUESS_BONUS_PROB` | `0.6` | was 0.5 (Michael, Nov 27: a right first guess a little likelier to open them up; no lasting pressure) | `sim/social_approaches.gd` |
 
 ## Meeting
 
@@ -324,7 +332,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CROWD_FADE_PRIVACY_FLOOR` | `0.45` |  | `sim/mind_meeting.gd` |
 | `CROWD_FADE_SLOPE` | `0.18` |  | `sim/mind_meeting.gd` |
 | `CROWD_FADE_SIGHTING_BAR` | `0.10` |  | `sim/mind_meeting.gd` |
-| `GOOD_ACCUSE_MIN_SUSP` | `0.2` | The pressure of silence (Michael, Nov 20). A good NPC needs at least GOOD_ACCUSE_MIN_SUSP suspicion to accuse in the meeting's first pass. Once everyone has spoken, if fewer than SILENCE_USEFUL_MIN useful things came out (gift claims, shared readings, volunteered sightings, accusations with a reason), the speaking order runs once more. In that pass the floor is waived and good NPCs get up to SILENCE_SPEAK_BONUS to speak, scaled by (1 - Composure): the jittery fill the silence. Evil gets no bonus. | `sim/mind_meeting.gd` |
+| `GOOD_ACCUSE_MIN_SUSP` | `0.2` | The pressure of silence (Michael, Nov 20). A good NPC needs at least GOOD_ACCUSE_MIN_SUSP suspicion to accuse in the meeting's first pass. Once everyone has spoken, if fewer than SILENCE_USEFUL_MIN useful things came out (gift claims, shared readings, volunteered sightings, accusations with a reason), the speaking order runs once more. In that pass the floor is waived and good NPCs get up to SILENCE_SPEAK_BONUS to speak, scaled by (1 - Composure): the jittery fill the silence. Evil gets no bonus. | `sim/mind_meeting.gd`, `sim/mind_withheld.gd` |
 | `SILENCE_USEFUL_MIN` | `3` |  | `sim/mind_meeting.gd` |
 | `SILENCE_SPEAK_BONUS` | `0.6` |  | `sim/mind_meeting.gd` |
 | `BLOCK_SAFETY_FULL_MARGIN` | `3.0` | Block safety (Step 2): how safe a nominee is because someone else is firmly on the block. | `sim/mind_meeting.gd` |
@@ -376,7 +384,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PUBLIC_CLAIM_DAY_SLOPE` | `0.4` |  | `sim/mind_meeting.gd` |
 | `PUBLIC_CLAIM_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
 | `PUBLIC_CLAIM_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
-| `CALL_ON_PRESSURE_BUMP` | `0.3` | "Call on" (docs/design/withheld_readings.md, Michael, Nov 22): the light pressure an NPC the Demonologist calls on feels, in pressure units: it adds to the "say it before the town?" decision as that much more pressure would, and lowers the bar for volunteering a night sighting by as much. | `sim/mind_call_on.gd` |
+| `CALL_ON_PRESSURE_BUMP` | `0.3` | "Call on" (docs/design/withheld_readings.md, Michael, Nov 22): the light pressure an NPC the Demonologist calls on feels, in pressure units: it adds to the "say it before the town?" decision as that much more pressure would, and lowers the bar for volunteering a night sighting by as much. | `sim/mind_call_on.gd`, `sim/mind_withheld.gd` |
+| `PRESS_WITHHELD_CONFIDENCE_MIN` | `0.6` | Withheld readings, pressing at the meeting (Michael, Nov 28): a good NPC at least this confident, suspecting (at the accusing level, GOOD_ACCUSE_MIN_SUSP) a public claimant who has gone a day without giving a reading, presses them before the town with chance PRESS_WITHHELD_SCALE x its Confidence (about 0.15 to 0.25). At most once per meeting. | `sim/mind_withheld.gd` |
+| `PRESS_WITHHELD_SCALE` | `0.25` |  | `sim/mind_withheld.gd` |
 | `PUBLIC_CLAIM_FEW_LEFT` | `0.8` |  | `sim/mind_meeting.gd` |
 | `REVEAL_COST_PRIVACY_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
 | `REVEAL_COST_BASE` | `0.2` |  | `sim/mind_meeting.gd` |
@@ -483,9 +493,13 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PRESS_STRENGTH_MIN` | `0.3` | Pressing with evidence Press strength (purge phase 4b): the shared model's weight for the card, floored here; a pressed deduction lands at a fixed strength; cards the model has no entry for count this much against someone they structurally implicate. | `sim/mind_press.gd` |
 | `PRESS_DEDUCTION_STRENGTH` | `0.6` |  | `sim/mind_press.gd` |
 | `UNMODELLED_CARD_WEIGHT` | `0.5` |  | `sim/mind_cases.gd` |
-| `PRESS_NERVES_HIDING` | `0.6` |  | `sim/mind_press.gd` |
-| `PRESS_NERVES_HONEST` | `0.2` |  | `sim/mind_press.gd` |
+| `PRESS_NERVES_HIDING` | `0.6` |  | `sim/mind_press.gd`, `sim/social_approaches.gd` |
+| `PRESS_NERVES_HONEST` | `0.2` |  | `sim/mind_press.gd`, `sim/social_approaches.gd` |
 | `PRESS_PRESSURE_GAIN` | `0.35` |  | `sim/mind_press.gd` |
+| `PRESSED_AGAIN_OPENNESS` | `0.15` | Caught out and pressed again (Michael, Nov 20 plan; values Nov 27). A good NPC that owned a night but kept the reason: each earlier press about that night adds this to the openness check for giving the reason (its gift, or a known burden's walk). | `sim/mind_dialogue.gd`, `sim/mind_podium.gd`, `sim/mind_press.gd` |
+| `PRESSED_AGAIN_BACKUP_MINION` | `0.6` | Evil pressed again about a night it owned with no walking bluff to tell: the chance per re-press that it backs into a walking gift no one has claimed. A Minion is bolder; the Demon and a Scion are careful. | `sim/mind_press.gd` |
+| `PRESSED_AGAIN_BACKUP_CAREFUL` | `0.3` |  | `sim/mind_press.gd` |
+| `GUESS_NERVES_STRENGTH` | `0.5` | "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up gets the same deflection as a wrong one, and either may show the press's nervous tell, at PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this. | `sim/social_approaches.gd` |
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |
 | `CONFESS_PRIVACY_PIVOT` | `0.4` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
@@ -634,9 +648,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `BLUFF_REACTIVE` | `0.5` | Evil's reactive burden bluff, faced with an evil reading of it: REACTIVE, plus SILENCE_PER_DAY for each day past the first with no burden claimed, halved if a Rumormonger is publicly claimed, times (1 - caution). Beadle's estimates. | `sim/burdens.gd` |
 | `BLUFF_SILENCE_PER_DAY` | `0.1` |  | `sim/burdens.gd` |
 | `BLUFF_RUMORMONGER_DAMP` | `0.5` |  | `sim/burdens.gd` |
+| `BLUFF_UNREQUITED_CONTESTED_DAMP` | `0.4` | Unrequited may still be bluffed even after someone else has claimed it, damped by this. | `sim/burdens.gd` |
 | `SILENCE_START` | `0.05` | Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public share x (SILENCE_START + SILENCE_PER_DAY x silent days) x (1 - caution). With caution about 0.7, about 1 in 400 per evil NPC on day 1. Beadle's estimates. | `sim/burdens.gd` |
 | `SILENCE_PER_DAY` | `0.3` |  | `sim/burdens.gd` |
-| `UNREQUITED_VISIT_CHANCE` | `0.65` | The Unrequited's night visit to the beloved's door (or grave): the chance each night, and never two nights running without one (Michael, Nov 21). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd` |
+| `UNREQUITED_VISIT_CHANCE` | `1.0` | The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd` |
 
 ## Workshop
 
@@ -662,6 +677,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CONNECTIONS_CASE_FLOOR` | `0.05` |  | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FADE_BOUGHT` | `0.9` | Buy-in (Michael, Nov 13): a case a listener bought fades slower. It keeps between CASE_FADE and CASE_FADE_BOUGHT of its weight a day, by how far it moves that listener: the largest move its cards make together on anyone, at the listener's trust in the presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade). | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_BUYIN_FULL` | `0.7` |  | `workshop/connections.gd` |
+| `WITHHELD_DEFER_FACTOR` | `1.15` | Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): a claimant asked for the reading its gift owes, who holds it back, looks a little more suspicious to whoever saw the refusal (the asker in private, everyone at the meeting). A fixed cost, the same whatever the claimant's alignment: odds of DEFER_FACTOR for a refusal with a reason (a friend, a burden, distrust of the asker), DEFLECT_FACTOR for a bare one, each growing DAY_STEP-fold in log-odds for every further day the reading stays out. One cost per withheld reading, the strongest seen, at the listener's distrust of the claimant (typical trust counts it as is, full trust cancels it, none doubles it). Once the reading comes out it stops growing, and a deferral's cost is lifted. | `workshop/connections.gd` |
+| `WITHHELD_DEFLECT_FACTOR` | `1.6` |  | `workshop/connections.gd` |
+| `WITHHELD_DAY_STEP` | `1.25` |  | `workshop/connections.gd` |
 | `HEX_OWN_WORK_WEIGHT` | `0.4` | Time a person spends at their own workplace, as a place they might have hexed: the Hexer's own-workplace wariness (about (0.4 - 0.25) / 0.4 at midday). | `workshop/live_activity_factors.gd` |
 | `HEX_SEEK_SHARE` | `0.25` | The share of a free phase a Hexer gives to seeking its target at the target's work (sim HEXER.seek_target_chance, Nov 10), as the solver models it. | `workshop/live_activity_factors.gd` |
 | `BREATH_HUNT_REACH` | `0.7` | A hunting Breathstealer in a free phase: the chance it is on its victim's block, for the presence reasoning (workshop/day_presence.gd hunt_block; Nov 14). It seeks its preferred target's workplace (sim BREATHSTEALER.seek_target_chance 0.6) or goes where good people are working. | `workshop/day_presence.gd` |
@@ -698,11 +716,11 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `BURDEN_BLUFF_UNREQUITED_SIGHTED` | `0.85` | An Unrequited claim told only after its claimant was seen out at night (and with no evil reading of them first): how much likelier an evil player is to make it than a real holder. Set by feel so the claim lands about where the sighting left them (Michael, Nov 21, provisional): in the 7-person test, seen out twice on the beloved's block, 37.6% evil with no claim, 36.7% with it (it was 5.0% at the Marked reactive weight). No sweep has measured it: passive games make no Unrequited claims. | `workshop/role_constraints.gd` |
 | `PLAYER_WORD_CLAIMED_SCALE` | `0.70` | The player's word on a burden X has already claimed (`SharedLedger._add_player_words`, Michael, Nov 23): endorsing X's own claim is not an independent witness, so the player's reliability on that `word:secret` card is scaled by this factor. Leaves unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff from clearing a Demon outright. | `workshop/shared_ledger.gd` |
 | `CHANCE_CONTENT_FLOOR` | `0.01` | Smallest chance a bluff fits by luck (`CaseEval.chance_content`, the share of worlds where a report's content holds). | `workshop/case_eval_content.gd` |
-| `VIGIL_MISS` | `0.05` | A player vigil that should have seen someone and didn't: the town's allowance that the Demonologist missed them (the player can't be wrong; the town doesn't know that). With the walker-claim split below, an empty vigil on a claimed walker's block is about 10:1 against the claim (strong, not certain). Mirrored as `VigilMiss` in `workshop/cs/LiveActivity.cs`. | `workshop/live_activity_base.gd` |
-| `GOOD_OWN_ALIBI_OUT` | `0.2` | A good person who was out at night still telling the town "I was home": hiding a night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17 (40 passive 10-NPC games, every NPC asked each morning): 26% of good people who were out said "home" to the player (51 of 199); good people at home always said so. Before Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was proof of evil (Michael: "a caught lie from someone who could be good stops being proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else stays hard. Mirrored as `GoodOwnAlibiOut` in `workshop/cs/LiveActivity.cs`. | `workshop/cs/LiveActivity.cs`, `workshop/live_activity_base.gd` |
+| `VIGIL_MISS` | `0.05` | A player vigil that should have seen someone and didn't: the town's allowance that the Demonologist missed them (the player can't be wrong; the town doesn't know that). With the walker-claim split below, an empty vigil on a claimed walker's block is about 10:1 against the claim (strong, not certain). Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
+| `GOOD_OWN_ALIBI_OUT` | `0.2` | A good person who was out at night still telling the town "I was home": hiding a night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17 (40 passive 10-NPC games, every NPC asked each morning): 26% of good people who were out said "home" to the player (51 of 199); good people at home always said so. Before Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was proof of evil (Michael: "a caught lie from someone who could be good stops being proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else stays hard. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_activity_base.gd` |
 | `EXCUSED_OWN_ALIBI_OUT` | `0.35` | While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home" alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael, Nov 19, Quill's form): the lie softens a little. | `workshop/live_assessment.gd` |
 | `CONTRADICTED_EXCUSE_WEIGHT` | `0.5` | An excuse that something contradicts (a claimed watch with no watch report) counts as a second caught lie at this share of the first's doubt (Michael, Nov 19). | `workshop/source_doubt.gd` |
-| `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty, staying home anyway, and a secret's outing (before Nov 5: 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the Sleepwalker never go to walking-gift holders. Mirrored in `LiveActivity.cs`. | `workshop/live_activity_base.gd` |
+| `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty, staying home anyway, and a secret's outing (before Nov 5: 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
 | `WALKER_CLAIM_HOME` | `0.03` |  | `workshop/live_activity_base.gd` |
 | `WALKER_CLAIM_SECRET` | `0.02` |  | `workshop/live_activity_base.gd` |
 | `DEMON_VICTIM_GOOD` | `0.95` |  | `workshop/public_evidence.gd` |
@@ -729,7 +747,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `DOUBT_GD_GOOD_TRUST_MIN` | `0.60` |  | `workshop/source_doubt.gd` |
 | `DOUBT_ARG_MISLED_SCALE` | `0.8` |  | `workshop/source_doubt.gd` |
 | `DOUBT_ARG_UNRELIABLE_SCALE` | `0.5` |  | `workshop/source_doubt.gd` |
-| `DOUBT_ARG_DELUSIONAL_SCALE` | `0.7` | An argued "carries a hidden burden: Delusional": d = this x the argument's weight (capped at DOUBT_ARG_CAP) becomes the odds 1 / (1 - d) on the subject's Delusional worlds (shared Delusion doubt, Nov 22), no longer a discount on their readings. At full weight, about 3.3. | `workshop/source_doubt.gd` |
 | `DOUBT_ARG_CAP` | `0.9` |  | `workshop/source_doubt.gd` |
 | `DOUBT_CHALLENGE_LYING_MIN_AGR` | `0.6` |  | `workshop/source_doubt.gd` |
 | `DOUBT_CHALLENGE_STRONG_AGR` | `0.75` |  | `workshop/source_doubt.gd` |

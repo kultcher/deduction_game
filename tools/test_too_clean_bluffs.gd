@@ -62,6 +62,7 @@ func _augur_yes(seed: int, extra: int) -> Dictionary:
 	if n == null:
 		return {}
 	var key: String = w.time_key(1, C.MORNING)
+	n.work_phases = []  # the morning is its first free part of the day (the Augur rework)
 	n.history[key] = spot
 	demon.history[key] = spot
 	var goods: Array = w.living_good()
@@ -82,14 +83,14 @@ func _augur_crowd() -> void:
 		if big.is_empty() or small.is_empty():
 			continue
 		ran += 1
-		if bool(big["entry"]["data"]["yes"]):
+		if str(big["entry"]["data"]["level"]) == "hot":
 			big_yes += 1
-		if bool(small["entry"]["data"]["yes"]):
+		if str(small["entry"]["data"]["level"]) == "hot":
 			small_yes += 1
-	print("  Augur: %d cases; yes with the Demon among 4 others %d, among 2 others %d" % [ran, big_yes, small_yes])
+	print("  Augur: %d cases; Hot with the Demon among 4 others %d, among 2 others %d" % [ran, big_yes, small_yes])
 	_check(ran >= 8, "enough cases with a minion to bluff (%d)" % ran)
-	_check(big_yes == ran, "the Demon among a crowd of four: the bluffing Augur says the true yes")
-	_check(small_yes <= ran / 3, "the Demon among two others: it still mostly covers the Demon (%d of %d said yes)" % [small_yes, ran])
+	_check(big_yes == ran, "the Demon among a crowd of four: the bluffing Augur says the true Hot")
+	_check(small_yes <= ran / 3, "the Demon among two others: it still mostly covers the Demon (%d of %d said Hot)" % [small_yes, ran])
 
 ## A heard statement record, as Psychologist.record_heard builds it.
 func _heard(w, src: String, fid: String, is_false: bool) -> Dictionary:

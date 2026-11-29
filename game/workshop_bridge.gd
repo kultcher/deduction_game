@@ -24,6 +24,17 @@ static func script_minions(g) -> Array:
 	return (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
 
 
+## The chance this case deals a Confessor (the Confessor rework): the town roles a town of
+## its size draws, over the script's town list; 0 when the list has none. Public: the script.
+static func confessor_share(g) -> float:
+	var sc = g.w.case_script
+	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
+	if town.is_empty() or not "confessor" in town:
+		return 0.0
+	var cfg: Dictionary = C.SETUPS.get(g.w.n_npcs, {})
+	return clampf(float(cfg.get("town", town.size())) / float(town.size()), 0.0, 1.0)
+
+
 ## The demon types this case's script may deal: the solver mixes over them where they
 ## behave differently (docs/demon_types_plan.md). The Default script deals the Demon only.
 static func script_demons(g) -> Array:
@@ -38,7 +49,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		"public_events": [], "rules": {"initial_evil_count": 1 + C.SETUPS.get(g.w.n_npcs, {"minions": 1}).minions,
 			"modifier_options": g.w.case_script.secrets.duplicate() if g.w.case_script != null else C.SECRET_MOD_LIST.duplicate(), "one_modifier_kind": true,
 			"other_modifier_holders": 1, "roles": possible_roles(g),
-			"minions": script_minions(g), "demons": script_demons(g),
+			"minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g),
 			"declared_demon": g.w.declared_demon_type},
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).
@@ -53,6 +64,12 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 			"by": event.get("by", ""), "at": {"day": event.day, "phase": "night" if event.kind == "demon_death" else ("evening" if event.kind in ["silenced", "vote", "nomination", "meeting"] else "unknown")}})
 		if event.kind in ["curse", "curse_lifted", "omen_hanged"] and event.has("phase"):
 			input.public_events[-1].at = Evidence.stamp({"day": event.day, "phase": event.phase})
+		if event.kind == "martyr_declared":
+			# The Martyr rework (docs/design/martyr_rework.md): a declaration at the meeting's
+			# end, after the hanging is decided. Listeners weigh what they heard of it (the
+			# declarer's claim and its outcome statement); this is its public record.
+			input.public_events[-1].at = {"day": event.day, "phase": "evening"}
+			input.public_events[-1]["data"] = {"condemned": str(event.get("condemned", "")), "saved": bool(event.get("saved", false))}
 		if event.kind == "vote":
 			input.public_events[-1]["data"] = {}
 			for field in ["nominee", "nominator", "yes", "no", "player_yes", "count", "threshold", "outcome"]:
@@ -180,6 +197,7 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		input["own_home"] = own_home(w, n, input.listener.own_outings)
 		if not n.is_evil():
 			input["own_burden"] = own_burden(n)
+			input.listener["withheld"] = withheld_seen(w, n)
 	for belief in n.beliefs:
 		if belief.get("kind") != "saw":
 			continue
@@ -200,6 +218,24 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		input.receipts.append({"private": true, "card": own_guard})
 	# No role/alignment certainty is manufactured from truth or inferred from a gift.
 	input.issues.append({"code": "listener_history_partial", "fact": "", "detail": "Legacy knowledge lacks complete report/learning times and withdrawal receipts; own and known readings are retained."})
+
+## The refusals to share a reading that `n` saw (sim/mind_withheld.gd's record): the ones it
+## asked for in private, and every one before the town. For Connections.withheld.
+static func withheld_seen(w, n) -> Array:
+	var out: Array = []
+	for r in w.withheld_refusals:
+		var seen_by: Array = r.get("known_to", [])
+		if str(r.get("claimant", "")) == n.id or not (n.id in seen_by or "public" in seen_by):
+			continue
+		var claim: Dictionary = r.get("claim", {})
+		# The earliest the reading reached this listener: told before the town, or to it alone
+		# (shared_to) on an earlier day, which a later public telling mustn't undo (Codex on #592).
+		var shared_tick: int = int(r.shared_at) if r.has("shared_at") else -1
+		if r.get("shared_to", {}).has(n.id) and (shared_tick < 0 or int(r.shared_to[n.id]) < shared_tick):
+			shared_tick = int(r.shared_to[n.id])
+		out.append({"claimant": str(r.claimant), "role": str(claim.get("role", "")), "night": int(claim.get("day", -1)),
+			"day": int(r.get("day", 0)), "kind": str(r.get("kind", "")), "shared_day": shared_tick / 4 if shared_tick >= 0 else -1})
+	return out
 
 static func _reading(source: String, e: Dictionary) -> Dictionary:
 	var card = {"kind": "info", "source": source, "subject": [], "role": e.get("role", ""),

@@ -57,6 +57,9 @@ static func converse(w, a, b, when: String) -> void:
 	if a.is_evil() and b.is_evil():
 		Evil.share_intel(w, a, b, "meeting (%s)" % when)
 		return
+	# Asking for a reading someone's claimed gift owes (withheld readings, Michael, Nov 28).
+	for p in [[a, b], [b, a]]:
+		MindWithheld.maybe_ask_private(w, p[0], p[1])
 	# Each side can pass on several things; every further item needs more trust, and each
 	# pick keeps the idle-chat chance, so a conversation can trail off (Nov 5).
 	for p in [[a, b], [b, a]]:
@@ -234,7 +237,7 @@ static func _pick_item(w, s, l):
 	if not s.is_evil():
 		var dead_keys := {}
 		for h in s.hearsay:
-			if h.get("public", false) or str(h.get("kind", "")) != "reading" or not w.by_id.has(str(h.get("from", ""))):
+			if h.get("public", false) or h.get("anon", false) or str(h.get("kind", "")) != "reading" or not w.by_id.has(str(h.get("from", ""))):
 				continue
 			var src = w.by_id[str(h["from"])]
 			if src.alive or src.id == l.id or dead_keys.has(h["key"]):
@@ -251,8 +254,8 @@ static func _pick_item(w, s, l):
 	for h in s.hearsay.slice(-4):
 		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
-		if not s.is_evil() and str(h.get("kind", "")) == "reading" and w.by_id.has(str(h.get("from", ""))) and not w.by_id[str(h["from"])].alive:
-			continue # offered above
+		if not s.is_evil() and not h.get("anon", false) and str(h.get("kind", "")) == "reading" and w.by_id.has(str(h.get("from", ""))) and not w.by_id[str(h["from"])].alive:
+			continue # offered above (an unnamed account isn't known to be the dead's)
 		if s.is_evil() and h.get("about", "") != "" and w.by_id[h["about"]].is_evil():
 			continue
 		var key3 = "relay:" + h["key"]
@@ -375,6 +378,19 @@ static func _record_direct_statement_for_listener(w, s, l, item: Dictionary, ori
 		var a_why: String = "lying" if a_false else ""
 		PsychologistRole.record_heard(w, l, s.id, a_fact, a_false, a_why)
 
+## Does passing on this item hide its original source (Michael, Nov 28)? Anything someone
+## else first said, retold, hides them: unless they're dead (their late reading is named), or
+## they've since told the town that very reading. An item heard anonymously stays anonymous.
+static func relay_hides_source(src, teller, item: Dictionary) -> bool:
+	if src == null or src == teller or not item.get("relay", false):
+		return false
+	if item.get("anon", false):
+		return true
+	if not src.alive or item.get("late", false):
+		return false
+	var e = item.get("entry", null)
+	return not (e is Dictionary and e.get("shared", false))
+
 static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: Dictionary = {}) -> void:
 	_mark(s, l, item["key"])
 	_record_direct_statement_for_listener(w, s, l, item, original)
@@ -399,7 +415,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1
 	# An evil listener knows its own nights too (Codex on #506): checked before its branch below.
-	_check_caught_lying(w, l, item)
+	_check_caught_lying(w, l, item, s)
 	if l.is_evil():
 		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
@@ -421,28 +437,60 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		"reading":
 			var e: Dictionary = item["entry"]
 			var src = w.by_id[item["from"]]
-			Mind.apply_info(w, l, src, e, wgt, s.id)
-			if not l.known_claims.has(src.id):
-				l.known_claims[src.id] = {"role": e["role"], "readings": [], "via": s.id, "first_claimed_day": w.day}
-			Mind.hear_claim(w, l, src.id, e["role"], wgt, "relayed", Mind.WorkshopLedger.reading(src.id, e, s.id))
-			if not (e in l.known_claims[src.id]["readings"]):
-				l.known_claims[src.id]["readings"].append(e)
+			# Passed on, it hides its source (Michael, Nov 28): the listener hears an unnamed
+			# account and learns nothing of who holds the gift. Not a dead reader's reading, nor
+			# one its reader has told the town: those stay named.
+			if relay_hides_source(src, s, item):
+				hs["anon"] = true
+				var a_wgt: float = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+				Mind.apply_info(w, l, src, e, a_wgt, s.id, true, false, "private")
+			else:
+				Mind.apply_info(w, l, src, e, wgt, s.id)
+				if not l.known_claims.has(src.id):
+					l.known_claims[src.id] = {"role": e["role"], "readings": [], "via": s.id, "first_claimed_day": w.day}
+				Mind.hear_claim(w, l, src.id, e["role"], wgt, "relayed", Mind.WorkshopLedger.reading(src.id, e, s.id))
+				if not (e in l.known_claims[src.id]["readings"]):
+					l.known_claims[src.id]["readings"].append(e)
+			if src == s and not relayed:
+				MindWithheld.note_shared(w, s, e, l.id)
 			l.hearsay.append(hs)
 		"sighting":
 			var orig_src_id: String = str(item.get("from", s.id))
 			var sight_wgt: float = wgt
-			if orig_src_id != s.id:
-				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
-				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+			# Passed on, it hides its source (Michael, Nov 28): weighed by trust in the teller alone.
+			var sight_anon: bool = relay_hides_source(w.by_id.get(orig_src_id), s, item)
 			var card = {"kind": "sighting", "source": orig_src_id, "via": s.id, "subject": [item["about"]], "block": item.get("block", ""), "day": item.get("day", -1), "phase": C.NIGHT,
 				"learned": [{"day": w.day, "phase": w.phase, "via": s.id}], "text": desc}
 			if not original.is_empty():
 				card = original.duplicate(true)
 				card["via"] = s.id
 				card["learned"] = [{"day": w.day, "phase": w.phase, "via": s.id, "public": public}]
+			# Already heard from the one who saw it: recognised as that same account, not a
+			# second, unnamed one (as for readings, Mind.apply_info).
+			if sight_anon and l.ledger.has("heard:" + Mind.WorkshopLedger.Evidence.normalize_card(card).id):
+				sight_anon = false
+			if sight_anon:
+				hs["anon"] = true
+				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+			if orig_src_id != s.id and not sight_anon:
+				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
+				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+			if sight_anon:
+				card["source"] = ""  # the board's and Workshop's own reading of the card (Quill, #602)
+				card["anonymous"] = true
+				card["hearing"] = "private"
 			var receipt = Mind.WorkshopLedger.Evidence.normalize_card(card)
-			Mind.ledger_hear(w, l, "heard:" + receipt.id, [], sight_wgt * 2.0, [orig_src_id, item.get("day", -1), "report"],
-				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": orig_src_id, "workshop_public": public})
+			var known_origin: String = "" if sight_anon else orig_src_id
+			# Unnamed, one observation however many pass it on: kept under what was seen, never who.
+			var a_key: String = "heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]
+			var s_eid: String = a_key if sight_anon else "heard:" + receipt.id
+			if not sight_anon and l.ledger.has(a_key):
+				# Heard unnamed first, now from the one who saw it: one account, now named (as a
+				# reading folds, Mind.apply_info).
+				sight_wgt = maxf(sight_wgt, float(l.ledger[a_key].get("weight", 0.0)) / 2.0)
+				l.ledger.erase(a_key)
+			Mind.ledger_hear(w, l, s_eid, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
+				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": known_origin, "workshop_public": public})
 			l.hearsay.append(hs)
 		"role_hint":
 			# Only the gift's family: remembered, no claim on record yet.
@@ -512,7 +560,11 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 ## itself that its own knowledge proves false, the listener trusts the teller less, by the
 ## public-accusation loss. Only the teller (the original source), never a relayer. A share item
 ## carries the claim; see caught_lying for what counts.
-static func _check_caught_lying(w, l, item: Dictionary) -> void:
+static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
+	# Passed on with its source hidden, the falsehood has no one to pin it on that the listener
+	# was told of (Codex on #613): it never turns against the unnamed source.
+	if teller != null and relay_hides_source(w.by_id.get(str(item.get("from", ""))), teller, item):
+		return
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
 		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))})
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:
@@ -638,7 +690,9 @@ static func _describe(w, s, item: Dictionary) -> String:
 static func tavern_whispers(w) -> void:
 	if w.npcs_at("tavern").size() < Tuning.Social.TAVERN_WHISPER_MIN_CROWD:
 		return
-	var here: Array = w.evil_team().filter(func(x): return x.loc == "tavern" and x.busy_with == "")
+	# A silenced member can't whisper either (Michael, Nov 27: a silenced NPC shares nothing,
+	# in private too).
+	var here: Array = w.evil_team().filter(func(x): return x.loc == "tavern" and x.busy_with == "" and not x.silenced)
 	for i in range(here.size()):
 		for j in range(i + 1, here.size()):
 			var d = here[i]
