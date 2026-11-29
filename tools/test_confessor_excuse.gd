@@ -214,6 +214,11 @@ func _evil_excuse() -> void:
 	var heard: bool = s.w.living().any(func(l): return l != s.d and l.ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % s.d.id)))
 	check(heard, "the town hears its home account (Codex on #643)")
 	check(s.w.dlog.entries.any(func(e): return e.get("type", "") == "think" and e.get("actor", "") == s.d.id and bool(e.get("data", {}).get("lie", false)) and "blames the Confessor" in str(e.get("reason", ""))), "the lie is logged, with its reason")
+	# Having already owned that outing, it doesn't now claim home (Codex on #643).
+	var a: Dictionary = _setup_evil(7350, true)
+	a.d.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "subject": [a.d.id], "home": false, "day": 1, "phase": C.NIGHT, "source": a.d.id, "block": a.blk}}
+	var ares: Dictionary = Mind.defend_self(a.w, a.d, a.accuser.id, a.spoken)
+	check(not ("summons_excuse" in ares.moves) and not bool(a.d.dialogue_memory["night_accounts"]["1"].get("home", true)), "having owned that outing already, it doesn't claim home now")
 	var o: Dictionary = _setup_evil(7350, false)
 	var res2: Dictionary = Mind.defend_self(o.w, o.d, o.accuser.id, o.spoken)
 	check(not ("summons_excuse" in res2.moves), "seen elsewhere, it doesn't (no summons meets there)")

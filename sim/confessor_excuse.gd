@@ -57,6 +57,12 @@ static func excuse_line(w, d, nd: int, loc: String) -> Dictionary:
 	var place: String = C.loc_name(loc)
 	return _mind().say_voiced(d, "summons_excuse", "If anyone saw me at %s %s, perhaps the Confessor called me there. No one remembers being called." % [place, when], {"place": place, "when": when})
 
+## Whether it has already given an account of that night other than "home" (an outing owned, an
+## errand confessed, a duty): then it can't claim home now without retracting it (Codex on #643).
+static func told_other_account(d, nd: int) -> bool:
+	var prior: Dictionary = d.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+	return not prior.is_empty() and not bool(prior.get("home", false))
+
 ## Evil's lie: it was home that night, and the summons explains the sighting. Logged as a lie
 ## with its reason; its account of that night becomes "home".
 static func evil_excuse(w, d, nd: int, loc: String) -> Dictionary:

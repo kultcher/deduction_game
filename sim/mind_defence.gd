@@ -513,7 +513,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			if xp.size() < 5 or xp[0] != "sighting":
 				continue
 			var xloc: String = ConfessorExcuse.excuse_place(w, d, int(xp[3]), xp[4])
-			if xloc == "":
+			if xloc == "" or ConfessorExcuse.told_other_account(d, int(xp[3])):
 				continue
 			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, int(xp[3]), xloc)
 			lines.append_array(ev_ex["lines"])
