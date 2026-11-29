@@ -97,6 +97,8 @@ func _ward() -> void:
 	check(fw.size() == 1 and fw[0].key == "ward:a" and is_equal_approx(fw[0].log2_ratio, fv[0].log2_ratio),
 		"it carries a Demon victim's innocence, at the same weight (%s)" % str(fw.map(func(f): return [f.key, f.log2_ratio])))
 	check(Public.factors({"people": people, "timeline": {"events": [died, warded]}}).size() == 1, "one soul's death and ward don't stack")
+	var cursed: Array = Public.factors({"people": people, "timeline": {"events": [warded]}, "chronology": {"curse": {"from": 0, "until": 100}}})
+	check(cursed.size() == 1 and cursed[0].epoch == {"day": 1, "phase": "night"}, "under a curse, it's dated to the attack's night, not the meeting that heard of it (Codex on #636; %s)" % str(cursed.map(func(f): return f.epoch)))
 	var view = {"people": people, "cards": [], "evil_count": 2, "alignment_epoch": "Original alignment",
 		"world_options": {"modifiers": ["delusional"]}, "timeline": Assess.History.from_events([warded])}
 	var value = Solver.empty_case()

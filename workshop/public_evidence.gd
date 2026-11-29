@@ -70,7 +70,15 @@ static func factors(view: Dictionary) -> Array:
 		var killed: bool = own.any(func(e): return e.kind == "demon_death")
 		var stamp = view.get("alignment_epoch", "")
 		if view.get("chronology", {}).has("curse"):
-			stamp = own[0].at
+			# Dated to the night the Demon came, not the meeting that heard of it: a curse
+			# lifted between the two mustn't move it (Codex on #636). A death is that night.
+			var dated: Array = own.filter(func(e): return e.kind == "demon_death")
+			if not dated.is_empty():
+				stamp = dated[0].at
+			elif int(own[0].get("data", {}).get("night", -1)) >= 1:
+				stamp = {"day": int(own[0].data.night), "phase": "night"}
+			else:
+				stamp = own[0].at
 		result.append({"target": person, "log2_ratio": log(victim_ratio()) / log(2.0),
 			"epoch": stamp, "origin": "public_evidence",
 			"key": ("demon_death:" if killed else "ward:") + person,
