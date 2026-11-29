@@ -1,0 +1,61 @@
+# No NPC approaches the player on the first morning
+
+- **Agent:** Claude-Beadle
+- **Base:** main at `6a926caa`
+- **Branch:** `claude/beadle-no-morning-approach`
+- **Status:** PR open. Moves golden, re-baselined here (`baseline_03a1a55`).
+- **Next actor:** Bailiff (review and merge). Then Beadle goes back to the evil access check.
+- **Item:** Michael, Nov 29 (via Seneschal), for the playtest. Being approached before you've
+  seen the map is disorienting. It's a hard rule, so there's no constant.
+
+## What changed
+
+- **`game/game_conversation.gd`, `_maybe_approach`:** returns at once on day 1 morning. That's
+  the one gate every approach passes through: the morning report's, after a conversation, and
+  after a phase change. It includes the "you kept your word" disclosure. Approaches begin that
+  afternoon.
+
+## Tests changed
+
+The five suites below failed with the change and pass on main without it. None was a regression
+in behaviour.
+
+- **`test_connections`, `test_connections_cases`, `test_connections_pairings`:** Lantern's patch.
+  - The model adds the cost of a reading withheld when asked (`Connections.withheld`) to each
+    person's total, and the identity checks didn't sum it.
+  - No fixture had reached that lean until seed 900 now does, for Kiran's view of Constance (a
+    0.0002 gap).
+  - The patch is tests only, and on main the added term is 0.
+- **`test_meeting_flow`:** its private-reading nomination check needs deals where the reading is
+  hinted at and deals where it's brought out. Its 20 pinned deals now gave none brought out, so it
+  searches up to 100 and stops once it has enough of each.
+- **`test_shadow`:** deal 4242 played to day 2 now logs no shadow reasoning by then. It's played to
+  day 3 (18 entries), and the other two cases are unchanged.
+- **`test_grim_reveal`:** the Martyr-death check picks a good person with room for the death line.
+  The deal's picks now all had two moments already, and the fallback was Marked. It now takes the
+  one with the fewest moments and never a Marked soul.
+
+## Measured
+
+- 64 suites that touch approaches pass, plus the six above after their fixes.
+- **Golden:** moves on all five seeds, re-baselined as `baseline_03a1a55`. Two captures were
+  identical at `--tol 0`.
+  - 692 used to open with an approach, which the bot declined.
+  - On all five, the first morning's approach roll is no longer made.
+  - **Outcomes:**
+    - 42: unchanged.
+    - 900: good now wins on day 3.
+    - 54875: no longer a good win on day 3. It reaches day 4.
+    - 692: the same hanging.
+    - 98933: two hangings instead of one.
+  - Details are in `docs/golden_baseline.md`.
+
+## Small calls made on Michael's behalf
+
+- **The "kept your word" disclosure waits too.** It's an approach like any other, so it comes in
+  the afternoon. In practice it can't fall due on day 1 morning anyway: a promise is kept on a
+  night, and the earliest is night 1.
+
+## Proposed for the backlog
+
+None.
