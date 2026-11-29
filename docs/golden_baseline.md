@@ -44,7 +44,30 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, no approaches on the first morning): `baseline_e3a4920`
+### Current baseline (Nov 29, playtest 94541 fixes): `baseline_4e2c679`
+
+`tools/golden/baseline_4e2c679/` is the capture from `claude/beadle-playtest-94541` at `4e2c679`,
+after merging main (with #627): `baseline_e3a4920` plus Beadle's 94541 fixes (#635).
+- **What's in it:**
+  - an evil NPC's made-up sighting told before the town is now a lie: flagged on each listener's
+    hearing, and logged once, with its reason, for the telling;
+  - the Medium's defence names where its gift took it;
+  - a public claimant with nothing behind a hint declines "why?".
+- **It supersedes `baseline_e3a4920`,** and this branch's earlier `baseline_560da10`, made on the
+  older main.
+- **Divergence from `baseline_e3a4920`:** two seeds, at the first meeting where an evil NPC tells
+  a made-up sighting before the town.
+  - `seed_42_7`: at record 47, day 2 meeting.
+  - `seed_692_10`: at record 75, day 2 meeting.
+  - 54875, 900 and 98933 are identical.
+- **The differences:**
+  - the new `lie: true` on those hearings, in each listener's hearsay;
+  - on 42, the end-of-game reveal counts the Demon Agnes's lies as 3, not 2. The made-up sighting
+    now counts, once.
+  - No vote, hanging, claim, outcome or record count changes.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, no approaches on the first morning): `baseline_e3a4920`
 
 `tools/golden/baseline_e3a4920/` is the capture from `claude/beadle-no-morning-approach` at
 `e3a4920`, after merging main (with #630): `baseline_608f878` plus Michael's Nov 29 rule that no
