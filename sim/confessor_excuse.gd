@@ -1,0 +1,156 @@
+## "Perhaps the Confessor called me" (docs/design/confessor_rework.md; Michael, Nov 22 and 28):
+## the excuse for being seen out at night that the Confessor's summons makes possible, and the
+## Confessor's answer to it.
+##
+## - **When it fits:** only when a Confessor is on the script, for a night the Confessor works
+##   (from the first), and for a sighting on the block of one of the defender's own places (its
+##   workplace or a haunt), since a summons meets only there. Nobody remembers being summoned, so
+##   it's always a guess.
+## - **Who says it:**
+##   - a good soul sighted on a night it believes it spent at home: an honest guess, after its
+##     account of that night;
+##   - an evil soul sighted out on its own errand, when nothing else explains it: a lie. It says
+##     it was home, and that if it was seen, the Confessor must have called it.
+## - **The Confessor's answer** (speech only: what carries weight is its reading, made public
+##   through the usual claim path when it comes forward):
+##   - it called them: it says so, and its reading clears them;
+##   - it called someone else by name: not them;
+##   - it forgot who came, at a place on that block: someone did come there, though it can't say
+##     who;
+##   - it forgot who came, elsewhere: whoever came, came somewhere else.
+##   A Confessor already public always answers. A hidden one comes forward only to confirm, and
+##   only if it chooses to (the reveal's usual cost against the defender's danger). An evil NPC
+##   publicly claiming the Confessor answers too: it confirms a teammate, and denies anyone else.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+
+static func _mind():
+	return load("res://sim/mind.gd")
+
+static func _meeting():
+	return load("res://sim/mind_meeting.gd")
+
+## The place (a location id) a summons that night could have met d at, on `block`; "" if the
+## excuse doesn't fit.
+static func excuse_place(w, d, nd: int, block: String) -> String:
+	if w.case_script == null or not ("confessor" in w.case_script.town):
+		return ""
+	if nd < C.role_def("confessor").min_gift_day or nd >= w.day or block == "":
+		return ""
+	var places: Array = []
+	if C.LOCATIONS.has(str(d.work)):
+		places.append(str(d.work))
+	for h in d.haunts:
+		if C.LOCATIONS.has(str(h)) and not (str(h) in places):
+			places.append(str(h))
+	for loc in places:
+		if C.loc_block(loc) == block:
+			return loc
+	return ""
+
+## The excuse spoken (speech only, like the night-sighting rebuttal: no card, no weight of its
+## own). A good soul's comes after its account; an evil soul's follows its made-up one.
+static func excuse_line(w, d, nd: int, loc: String) -> Dictionary:
+	var when: String = C.spoken_when(nd, w.day)
+	var place: String = C.loc_name(loc)
+	return _mind().say_voiced(d, "summons_excuse", "If anyone saw me at %s %s, perhaps the Confessor called me there. No one remembers being called." % [place, when], {"place": place, "when": when})
+
+## Evil's lie: it was home that night, and the summons explains the sighting. Logged as a lie
+## with its reason; its account of that night becomes "home".
+static func evil_excuse(w, d, nd: int, loc: String) -> Dictionary:
+	var Podium = load("res://sim/mind_podium.gd")
+	var lines: Array = [Podium._home_alibi(w, d, nd)]
+	var home: Dictionary = Podium._alibi_home(d, nd)
+	var accounts: Dictionary = d.dialogue_memory.get("night_accounts", {})
+	accounts[str(nd)] = home
+	d.dialogue_memory["night_accounts"] = accounts
+	if not (nd in d.lied_nights):
+		d.lied_nights.append(nd)
+	lines.append(excuse_line(w, d, nd, loc))
+	w.dlog.think(d.id, "lie", "Seen out on night %d, it says it was home and blames the Confessor's summons (it meets at %s, a place of its own)." % [nd, C.loc_name(loc)], {"lie": true})
+	return {"lines": lines, "facts": [home]}
+
+## Its reading for night nd, or {}.
+static func _reading_of(c, nd: int) -> Dictionary:
+	for e in c.info_log:
+		if str(e.get("role", "")) == "confessor" and int(e.get("day", -1)) == nd:
+			return e
+	return {}
+
+## Who answers for the Confessor, and how: {by, kind ("confirm"|"deny_other"|"came_here"|
+## "came_elsewhere"), other, loc, reveal}; {} if no one does.
+static func _answerer(w, d, nd: int, block: String) -> Dictionary:
+	var M = _mind()
+	for c in w.living():
+		if c == d or c.silenced:
+			continue
+		if c.is_evil():
+			# A bluffer only answers once it's publicly the Confessor: a teammate it confirms, anyone
+			# else it denies (its own fabricated reading for that night says whom it "called").
+			if not (c.claim_public and str(c.claimed_role) == "confessor"):
+				continue
+			var mine: Dictionary = _reading_of(c, nd)
+			var loc_b: String = str(mine.get("data", {}).get("loc", ""))
+			var ally: bool = load("res://sim/evil.gd").is_teammate(w, c, d.id)
+			if ally:
+				return {"by": c, "kind": "confirm", "other": "", "loc": loc_b, "reveal": false, "lie": true}
+			var other: String = str(mine.get("data", {}).get("target", ""))
+			if other != "" and other != d.id:
+				return {"by": c, "kind": "deny_other", "other": other, "loc": loc_b, "reveal": false, "lie": false}
+			return {"by": c, "kind": "came_elsewhere", "other": "", "loc": loc_b, "reveal": false, "lie": true}
+		if c.role != "confessor":
+			continue
+		var e: Dictionary = _reading_of(c, nd)
+		if e.is_empty():
+			continue
+		var data: Dictionary = e.get("data", {})
+		var loc: String = str(data.get("loc", ""))
+		var kind: String
+		if bool(data.get("forgot", false)):
+			kind = "came_here" if loc != "" and C.loc_block(loc) == block else "came_elsewhere"
+		elif str(data.get("target", "")) == d.id:
+			kind = "confirm"
+		else:
+			kind = "deny_other"
+		if not c.claim_public:
+			# Hidden, it comes forward only to vouch for the one it called, if it chooses to.
+			if kind != "confirm":
+				continue
+			var parts: Dictionary = {"facing_the_rope": C.DEFENCE_ROPE}
+			for k in _meeting().reveal_cost(w, c):
+				parts["cost_" + k] = -_meeting().reveal_cost(w, c)[k]
+			if not M.decide(w, c, "confessor_answer", parts, "Come forward to say I called %s that night?" % d.name):
+				continue
+		return {"by": c, "kind": kind, "other": str(data.get("target", "")), "loc": loc, "reveal": not c.claim_public, "lie": false}
+	return {}
+
+## The Confessor's answer to d's excuse: {lines, facts}. Speech, plus its coming forward (claim
+## and readings) when it was hidden.
+static func answer(w, d, nd: int, block: String) -> Dictionary:
+	var M = _mind()
+	var a: Dictionary = _answerer(w, d, nd, block)
+	if a.is_empty():
+		return {"lines": [], "facts": []}
+	var c = a["by"]
+	var lines: Array = []
+	var facts: Array = []
+	if a["reveal"]:
+		_meeting()._public_disclosure(w, c, lines, facts)
+	var when: String = C.spoken_when(nd, w.day)
+	var place: String = C.loc_name(str(a["loc"])) if str(a["loc"]) != "" else C.block_name(block)
+	match str(a["kind"]):
+		"confirm":
+			lines.append(M.say_voiced(c, "confessor_confirm", "I called %s to %s %s. They speak true." % [d.name, place, when], {"name": d.name, "place": place, "when": when}))
+		"deny_other":
+			var other: String = w.by_id[a["other"]].name if w.by_id.has(a["other"]) else str(a["other"])
+			lines.append(M.say_voiced(c, "confessor_deny_other", "It was %s I called %s, not %s." % [other, when, d.name], {"name": d.name, "other": other, "when": when}))
+		"came_here":
+			lines.append(M.say_voiced(c, "confessor_came_here", "Someone did come to me at %s %s, though I cannot say who." % [place, when], {"name": d.name, "place": place, "when": when}))
+		_:
+			lines.append(M.say_voiced(c, "confessor_came_elsewhere", "Whoever came to me %s came to %s, not there." % [when, place], {"name": d.name, "place": place, "when": when}))
+	if bool(a.get("lie", false)):
+		w.dlog.think(c.id, "lie", "As the claimed Confessor, answers %s's summons excuse falsely (%s): %s." % [d.name, a["kind"], "covers a teammate" if a["kind"] == "confirm" else "leaves them unexplained"], {"lie": true})
+	w.dlog.think(c.id, "confessor_answer", "Answers %s's summons excuse for night %d: %s." % [d.name, nd, a["kind"]], {"kind": a["kind"]})
+	return {"lines": lines, "facts": facts}

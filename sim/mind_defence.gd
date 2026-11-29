@@ -1,6 +1,7 @@
 ## The nominee's defence: whereabouts, readings and disclosures it answers with
 ## (split from `sim/mind_meeting.gd`).
 extends "res://sim/mind_meeting_base.gd"
+const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
 
 
 # ---------------------------------------------------------------- the defence
@@ -147,6 +148,14 @@ static func _reading_group(w, rd: Dictionary) -> Array:
 	if dd.has("count") and int(dd.get("count", 0)) >= g.size():
 		return []
 	return g if g.size() >= 2 else []
+
+## The block of the sighting for night nd among the items against them (the hinge first).
+static func _sighting_block(out_items: Array, hinge: Dictionary, nd: int) -> String:
+	for x in [hinge] + out_items:
+		var p: PackedStringArray = str(x.get("eid", "")).split(":")
+		if p.size() >= 5 and p[0] == "sighting" and int(p[3]) == nd:
+			return p[4]
+	return ""
 
 static func framed_night_of(w, d, out_items: Array) -> int:
 	if d.is_evil():
@@ -494,6 +503,28 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			move_strengths["secret"] = minf(Tuning.Meeting.DEFENCE_SECRET_CAP, out_weight)
 			move_scales["secret"] = 1.0
 			defence_scopes["secret"] = {"type": "secret_claim", "owner": d.id, "kind": "unrequited", "beloved": str(ub["fact"].get("beloved", ""))}
+	# 2b'. Evil may say it was home and blame the Confessor's summons, when a Confessor is on the
+	# script and it was seen on the block of one of its own places (docs/design/confessor_rework.md).
+	var excuse_night: int = -1
+	var excuse_block: String = ""
+	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil() and str(w.evil_plan["bluffs"].get(d.id, "")) != "confessor":
+		for x in out_items:
+			var xp: PackedStringArray = str(x.get("eid", "")).split(":")
+			if xp.size() < 5 or xp[0] != "sighting":
+				continue
+			var xloc: String = ConfessorExcuse.excuse_place(w, d, int(xp[3]), xp[4])
+			if xloc == "":
+				continue
+			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, int(xp[3]), xloc)
+			lines.append_array(ev_ex["lines"])
+			facts.append_array(ev_ex["facts"])
+			excuse_night = int(xp[3])
+			excuse_block = xp[4]
+			moves.append("summons_excuse")
+			move_strengths["summons_excuse"] = 1.0
+			move_scales["summons_excuse"] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
+			defence_scopes["summons_excuse"] = {"type": "plea"}
+			break
 	# 2c. The case hangs on a night sighting their gift or a confession hasn't explained,
 	# or they were framed with one: they give their account of that night, before the town
 	# (the podium press's answer).
@@ -508,6 +539,15 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var acct: Dictionary = load("res://sim/mind_podium.gd").press_night(w, d, hnd, true)
 			lines.append_array(acct.get("lines", []))
 			facts.append_array(acct.get("facts", []))
+			# Sure it was home yet seen out: perhaps the Confessor called it (an honest guess; no
+			# one remembers a summons).
+			if not d.is_evil() and str(acct.get("outcome", "")) == "home":
+				var sblk: String = _sighting_block(out_items, hinge, hnd)
+				var gloc: String = ConfessorExcuse.excuse_place(w, d, hnd, sblk)
+				if gloc != "":
+					lines.append(ConfessorExcuse.excuse_line(w, d, hnd, gloc))
+					excuse_night = hnd
+					excuse_block = sblk
 			if not reb.is_empty() and int(reb["night"]) == hnd:
 				reb_after_account = lines.size()
 			moves.append("dispute_night")
@@ -666,6 +706,14 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 		move_strengths[moves[0]] = 1.0
 		move_scales[moves[0]] = absf(float(Tuning.Meeting.DEFENCE_PLEA_RELIEF))
 		defence_scopes[moves[0]] = {"type": "plea"}
+	# The Confessor's answer to the excuse, after the defence: it called them, or someone else, or
+	# someone it can't name came to it there, or elsewhere.
+	if excuse_night >= 0:
+		var ans: Dictionary = ConfessorExcuse.answer(w, d, excuse_night, excuse_block)
+		lines.append_array(ans["lines"])
+		facts.append_array(ans["facts"])
+		if not ans["lines"].is_empty():
+			moves.append("confessor_answer")
 	if rebuttal_fits_account(w, d, reb):
 		lines.insert(reb_after_account if reb_after_account >= 0 else reb_at, rebuttal_line(w, d, reb))
 		note_rebuttal(w, d, reb, "At the meeting")
