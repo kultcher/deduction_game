@@ -21,12 +21,12 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 - **The odds needn't be exact.** Where a rule has a stated chance (Marked's half, for instance), the Storyteller's choices needn't reproduce it exactly. NPCs and the judge mimic how a person would read the situation, not the true odds (Michael, Nov 29).
 - **Pure game logic first.** The Storyteller reads NPC suspicion and the public record directly. It calls the solver only in a few cases where nothing simpler will do.
 
-**Open (Vicar's suggestions, for Michael):**
-1. **What "well represented" and "mostly cleared" mean.** For example: lean evil when two of the town's top three suspects are evil or the Demon is first; lean good when no evil is in the top half.
-2. **When it reads the town:** once a night, at a fixed point, so the lean is stable through that night's choices and is seeded like everything else.
-3. **Late in the case:** whether the lean softens in the last days, so the endgame is settled by play rather than by the Storyteller.
-4. **The player's own guesses:** they are left out, since leaning against them would feel like the game cheating.
-5. **Logging:** each lean, and each choice it shapes, is logged with its reason for the grim reveal.
+**Settled (Michael, Nov 29):**
+1. **The thresholds.** Lean evil when two of the town's top three suspects are evil, or the Demon is first. Lean good when no evil is in the top half. A hanged evil always counts as one of the top three.
+2. **When it reads the town:** at the very start of each night, once. The lean then holds for every choice that night, and is seeded like everything else.
+3. **Late in the case:** after night 2, the Storyteller is mostly neutral. Fewer choices remain by then in any case.
+4. **The player's own guesses** are left out. Leaning against them would feel like the game cheating.
+5. **The grim reveal doesn't explain the Storyteller's choices.** They all stay within the rules, so they need no explaining.
 
 ## Testing it
 
