@@ -401,6 +401,7 @@ func _test_monitor_readings_and_marked() -> void:
 	# Day 1 with 1 walker abroad on home block
 	var walker = w.living().filter(func(p): return p != n)[0]
 	_give_role(w, walker, "seer")
+	walker.secret_mod = ""  # a Marked walker may read as evil: that case is checked below
 	w.night_walkers = [{"id": walker.id, "block": "square", "path": ["market", "square"]}]
 	var r_walk: Dictionary = rdef.generate_reading(w, n, {}, Mind)
 	_check(bool(r_walk.data.walked) == true, "Monitor reports walked == true when walker abroad")

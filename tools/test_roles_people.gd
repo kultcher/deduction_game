@@ -475,6 +475,8 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	_give_role(w, seer, "seer")
 	psych.secret_mod = ""
 	seer.secret_mod = ""
+	psych.poisoned = false  # the deal may poison it on the first night: its gift would read falsely
+	seer.poisoned = false
 	w.day = 1
 
 	var seer_e: Dictionary = {"day": 0, "role": "seer", "data": {"pair": [other_g.id, goods[3].id], "yes": false}, "true": true, "shared": false, "text": "I looked at %s and %s: neither is the demon" % [other_g.name, goods[3].name]}
