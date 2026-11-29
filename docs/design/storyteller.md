@@ -8,6 +8,37 @@ Design draft for Storyteller decisions on good roles, Burdens, and Minions.
 
 Here, a *true reading* is the answer a sober, healthy ability gives after applying registration rules. A Marked villager can therefore produce a healthy reading that misleads the town about their actual role. A *mistaken reading* is misleading information given through a poisoned or delusional ability.
 
+## How the Storyteller leans
+
+The Storyteller decides how far to lean before it makes each choice, rather than choosing case by case (Michael, Nov 29).
+
+- **Setup and first-night information lean evil.** This gives bluffs time to take hold and gives innocent suspects a case to answer.
+- **After that, it reads the town.** It checks the good town's current suspicion: the living good NPCs' combined view, not the player's.
+  - **Evil is well represented among the town's top three suspects:** lean evil.
+  - **Evil is mostly cleared in the town's eyes:** lean good.
+  - **Otherwise:** choose close to arbitrarily, within plausibility.
+- **Plausibility always comes first.** The role entries below describe paths the Storyteller can take when it wants a choice to help one side more. They are options, not rules. It weighs plausibility and avoids results that look obviously poisoned.
+- **The odds needn't be exact.** Where a rule has a stated chance (Marked's half, for instance), the Storyteller's choices needn't reproduce it exactly. NPCs and the judge mimic how a person would read the situation, not the true odds (Michael, Nov 29).
+- **Pure game logic first.** The Storyteller reads NPC suspicion and the public record directly. It calls the solver only in a few cases where nothing simpler will do.
+
+**Open (Vicar's suggestions, for Michael):**
+1. **What "well represented" and "mostly cleared" mean.** For example: lean evil when two of the town's top three suspects are evil or the Demon is first; lean good when no evil is in the top half.
+2. **When it reads the town:** once a night, at a fixed point, so the lean is stable through that night's choices and is seeded like everything else.
+3. **Late in the case:** whether the lean softens in the last days, so the endgame is settled by play rather than by the Storyteller.
+4. **The player's own guesses:** they are left out, since leaning against them would feel like the game cheating.
+5. **Logging:** each lean, and each choice it shapes, is logged with its reason for the grim reveal.
+
+## Testing it
+
+Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
+
+## Open questions
+
+- **Strength setting:** open. It's hard to quantify exactly, but Michael is open to one.
+- **Player knowledge:** the tutorial tells the player that a Storyteller exists.
+- **Cost:** game logic first, with the solver in limited cases (above).
+- **Golden:** to settle when it's built.
+
 ## Archivist
 
 - **What does the Storyteller choose?** The two people named and the specific Minion role reported. Normally one member of a healthy pair holds that role. The proposed Marked interaction also lets one member register as that Minion for this reading.
@@ -50,14 +81,14 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 ## Confessor
 
-Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their haunts. The target knows where they went and why, and the Confessor's identity stays hidden. A summoned evil NPC can still take its own night action afterward.
+Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
 
-- **What does the Storyteller choose?** Nothing. The Confessor picks the target, the meeting follows the role's location rules, and Marked uses the rework's usual 50% chance to trigger forgetting.
-- **When is it fixed?** N/A. The summons and its reading resolve that night.
-- **How can a true reading help good?** A remembered confession proves the named person good if the Confessor was healthy. On “I forgot,” the Confessor still remembers the meeting place. Someone seen out whose workplace or haunt fits that place is a candidate for the forgotten visitor, who could be evil or Marked.
-- **How can a true reading favor evil?** A good villager with a normally non-walking role now has a genuine night walk to explain. On “I forgot,” suspicion can also fall on an unrelated good villager seen out that night. The actual visitor and the person the town accuses can be different people.
-- **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover. Forgetting a good visitor can make a sighting look incriminating, whether it was the summoned person or a bystander who could plausibly have attended.
-- **Additional considerations.** Storyteller influence is limited here. In playtests, weigh the value of a good clear against the exposure from two people walking and the ambiguity of a forgotten visitor's identity. Those costs may already be enough to balance the gift.
+- **What does the Storyteller choose?** Little. The Confessor picks the target, and Marked uses the rework's usual 50% chance to trigger forgetting. Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
+- **When is it fixed?** The summons and its reading resolve that night.
+- **How can a true reading help good?** A remembered confession proves the named person good if the Confessor was healthy. On "I forgot", the Confessor still knows the meeting place, so anyone seen out whose workplace or haunt fits it is a candidate. Once the Confessor reveals, it can explain a sighting that the person summoned can't: "I summoned Agnes" accounts for a walk Agnes honestly denies.
+- **How can a true reading favor evil?** A good villager is seen out and truthfully says they were home, which looks like a lie until the Confessor speaks. If the Confessor stays hidden or dies, the sighting stays unexplained. When a Confessor is on the script, any evil NPC seen out can say "perhaps the Confessor called me", and only the real Confessor can confirm or deny it. On "I forgot", suspicion can also fall on an unrelated good villager seen near the meeting place.
+- **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover, and a real Confessor's word then backs them. Forgetting a good visitor leaves their unexplained sighting looking worse.
+- **Additional considerations.** If the Storyteller chooses the meeting place, a place the visitor is known to use makes "I forgot" point at them; a less-known haunt spreads the doubt. In playtests, weigh the value of a good clear against two people walking and the unexplained sightings it leaves.
 
 ## Dowser
 
