@@ -75,6 +75,12 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	# The declaration is its claim before the town, heard by everyone as any public claim (its
 	# own line stands for the claim line). A bluffer's cover becomes the Martyr.
 	if by.is_evil():
+		# Its old cover's untold readings are dropped, not volunteered alongside the declaration
+		# (Codex on #641): what it hasn't told, it never says.
+		if str(w.evil_plan["bluffs"].get(by.id, "")) != "martyr":
+			for e in by.info_log:
+				if e.get("fake", false) and not e.get("shared", false) and str(e.get("role", "")) != "martyr":
+					e["disowned"] = true
 		w.evil_plan["bluffs"][by.id] = "martyr"
 	if not by.claim_public:
 		MM._go_public(w, by, [], facts, false)

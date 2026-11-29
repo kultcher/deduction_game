@@ -57,6 +57,7 @@ func _init() -> void:
 	_poisoned_fails()
 	_evil_condemned()
 	_evil_bluff()
+	_bluffer_drops_old_cover()
 	_bar_falls()
 	print("Martyr declaration: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -145,3 +146,28 @@ func _bar_falls() -> void:
 			x.alive = false
 	var late: float = MartyrDeclare.sure_bar(w, s.c)
 	_check(is_equal_approx(full, float(Tuning.Roles.MARTYR.sure_start)) and is_equal_approx(late, float(Tuning.Roles.MARTYR.sure_end)), "the bar falls from sure_start to sure_end as the town shrinks to four (%.2f, %.2f)" % [full, late])
+
+## A bluffer switching its untold cover to the Martyr doesn't volunteer the old cover's readings
+## (Codex on #641).
+func _bluffer_drops_old_cover() -> void:
+	var cases := 0
+	var ok := true
+	for sd in range(7100, 7300):
+		var s: Dictionary = _setup(sd)
+		var w = s.w
+		s.m.npc_trust[s.c.id] = 0.1
+		var ev: Array = w.evil_team().filter(func(e): return e.alive and not e.claim_public)
+		if ev.is_empty():
+			continue
+		var e0 = ev[0]
+		w.evil_plan["bluffs"][e0.id] = "seer"
+		e0.info_log.append({"day": 1, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": true}, "text": "an old Seer bluff"})
+		w.end_meeting()
+		var decl: Dictionary = w.meeting.get("martyr_declared", {})
+		if str(decl.get("by", "")) != e0.id:
+			continue
+		cases += 1
+		var old: Array = e0.info_log.filter(func(x): return x.get("role", "") == "seer")
+		ok = ok and old.all(func(x): return not x.get("shared", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
+	_check(cases >= 5 and ok, "a bluffer's old cover's untold readings aren't volunteered with the declaration (%d cases)" % cases)
+
