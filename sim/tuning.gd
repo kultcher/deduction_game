@@ -187,13 +187,17 @@ class Roles:
 	## trust_min and believes them good at least the bar: sure_start with the whole town, falling
 	## in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
 	## condemned whose claimed gift was first-night-only, and falls by it for an ongoing reader.
-	## An evil NPC bluffs a declaration on a good condemned bluff_chance of the time.
+	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
+	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
+	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
+	## lever (b), Nov 29: rare).
 	const MARTYR = {
 		"trust_min": 0.6,
 		"sure_start": 0.8,
 		"sure_end": 0.55,
 		"spent_gift": 0.1,
 		"bluff_chance": 0.3,
+		"grab_chance": 0.1,
 	}
 
 	const SEXTON = {

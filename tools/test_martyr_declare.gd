@@ -3,7 +3,10 @@
 ##     good and its gift is whole, it hangs in their place, both proven good;
 ##   - never for a hanging it voted yes on, nor while silenced;
 ##   - poisoned, it fails: the condemned hangs and it says they were evil or its gift failed;
-##   - evil bluffs it on a good condemned, once for the team, never on a teammate;
+##   - evil bluffs it on a good condemned, once for the team, never on a teammate: one given the
+##     Martyr as its bluff plans it and votes no so it can; one that has claimed nothing grabs
+##     it on the spot, rarely;
+##   - one that means to declare votes no (lever (b), Michael, Nov 29);
 ##   - the bar falls as the town shrinks.
 ##   godot --headless --path . --script res://tools/test_martyr_declare.gd
 extends SceneTree
@@ -59,6 +62,7 @@ func _init() -> void:
 	_poisoned_fails()
 	_evil_condemned()
 	_evil_bluff()
+	_good_holds_vote()
 	_bluffer_drops_old_cover()
 	_bar_falls()
 	print("Martyr declaration: %d checks, %d failures" % [checks, fails])
@@ -80,6 +84,12 @@ func _voted_yes() -> void:
 	w.meeting["results"] = [{"nominee": s.c.id, "by": "", "yes": [s.m.id], "no": []}]
 	w.end_meeting()
 	_check(w.meeting.get("martyr_declared", {}).get("by", "") != s.m.id and not s.c.alive, "never for a hanging it voted yes on")
+	# Nor one it nominated (bot seed 104: a Martyr turned evil nominated Jory, then declared for him).
+	var s2: Dictionary = _setup(7002)
+	s2.w.meeting["results"] = [{"nominee": s2.c.id, "by": s2.m.id, "yes": [], "no": [s2.m.id]}]
+	var held: String = MartyrDeclare.holds_vote(s2.w, s2.m, s2.c.id, s2.m.id)
+	s2.w.end_meeting()
+	_check(held == "" and s2.w.meeting.get("martyr_declared", {}).get("by", "") != s2.m.id and not s2.c.alive, "nor for a hanging it nominated, and it doesn't hold its vote for one")
 
 func _poisoned_fails() -> void:
 	var s: Dictionary = _setup(7003)
@@ -102,25 +112,49 @@ func _evil_condemned() -> void:
 	_check(not ev.alive and s.m.alive and w.meeting.has("martyr_failed"), "declaring for an evil condemned does nothing: they hang")
 
 func _evil_bluff() -> void:
-	var tries := 0
-	var bluffed := 0
+	# One given the Martyr as its bluff plans it at the vote (bluff_chance), votes no so it can,
+	# and declares; one that has claimed nothing grabs it on the spot, rarely (grab_chance).
+	var planned_tries := 0
+	var planned := 0
+	var planned_ok := true
+	var grab_tries := 0
+	var grabbed := 0
 	var never_mate := true
 	var once := true
 	for sd in range(7100, 7300):
 		var s: Dictionary = _setup(sd)
 		var w = s.w
 		s.m.npc_trust[s.c.id] = 0.1  # the real Martyr won't declare
-		# Only deals where some evil NPC could declare: alive, speaking, and not claimed as another gift.
-		var eligible: bool = w.evil_team().any(func(e): return e.alive and not e.silenced and not (e.claim_public and e.claimed_role != "martyr"))
-		var hanged: String = w.end_meeting()
-		if not eligible:
+		var ev: Array = w.evil_team().filter(func(e): return e.alive and not e.silenced and not e.claim_public)
+		if ev.is_empty():
 			continue
-		tries += 1
-		var decl: Dictionary = w.meeting.get("martyr_declared", {})
-		if not decl.is_empty():
-			bluffed += 1
-			var by = w.by_id[str(decl["by"])]
-			once = once and by.is_evil() and not bool(decl.get("saved", true)) and w.evil_plan.get("martyr_bluffed", false)
+		var e0 = ev[0]
+		if sd % 2 == 0:
+			# Planned: its bluff is the Martyr.
+			w.evil_plan["bluffs"][e0.id] = "martyr"
+			planned_tries += 1
+			var holds: String = MartyrDeclare.holds_vote(w, e0, s.c.id)
+			var voted_yes: bool = Mind.vote(w, e0, s.c.id, "", false, "", 0)
+			w.meeting["results"] = [{"nominee": s.c.id, "by": "", "yes": [e0.id] if voted_yes else [], "no": [] if voted_yes else [e0.id]}]
+			w.end_meeting()
+			var decl: Dictionary = w.meeting.get("martyr_declared", {})
+			if holds == "bluff":
+				planned += 1
+				planned_ok = planned_ok and not voted_yes and str(decl.get("by", "")) == e0.id and not bool(decl.get("saved", true))
+			else:
+				planned_ok = planned_ok and str(decl.get("by", "")) != e0.id
+		else:
+			# Spur of the moment: none of the team has the Martyr as its bluff.
+			for e in w.evil_team():
+				if str(w.evil_plan["bluffs"].get(e.id, "")) == "martyr":
+					w.evil_plan["bluffs"][e.id] = "clerk"
+			grab_tries += 1
+			w.end_meeting()
+			var decl2: Dictionary = w.meeting.get("martyr_declared", {})
+			if not decl2.is_empty():
+				grabbed += 1
+				var by = w.by_id[str(decl2["by"])]
+				once = once and by.is_evil() and not bool(decl2.get("saved", true)) and w.evil_plan.get("martyr_bluffed", false)
 		# A teammate on the block: never (checked on the first 40).
 		if sd >= 7140:
 			continue
@@ -128,15 +162,29 @@ func _evil_bluff() -> void:
 		var w2 = s2.w
 		var team: Array = w2.living().filter(func(x): return x.is_evil())
 		if team.size() >= 2:
+			w2.evil_plan["bluffs"][team[1].id] = "martyr"
+			never_mate = never_mate and MartyrDeclare.holds_vote(w2, team[1], team[0].id) == ""
 			w2.meeting["block"] = team[0].id
 			w2.meeting["results"] = [{"nominee": team[0].id, "by": "", "yes": [], "no": []}]
 			s2.m.npc_trust[team[0].id] = 0.1
 			w2.end_meeting()
 			never_mate = never_mate and w2.meeting.get("martyr_declared", {}).is_empty()
-	var p: float = float(bluffed) / maxf(1.0, float(tries))
-	print("evil bluffs a declaration on a good condemned: %d of %d (%.2f)" % [bluffed, tries, p])
-	_check(tries >= 150 and absf(p - float(Tuning.Roles.MARTYR.bluff_chance)) < 0.08 and once, "evil bluffs on a good condemned about bluff_chance of the time; nothing happens")
-	_check(never_mate, "evil never declares for a teammate")
+	var pp: float = float(planned) / maxf(1.0, float(planned_tries))
+	var pg: float = float(grabbed) / maxf(1.0, float(grab_tries))
+	print("planned (Martyr bluff): %d of %d (%.2f); grabbed on the spot: %d of %d (%.2f)" % [planned, planned_tries, pp, grabbed, grab_tries, pg])
+	_check(planned_tries >= 80 and absf(pp - float(Tuning.Roles.MARTYR.bluff_chance)) < 0.1 and planned_ok, "one given the Martyr as its bluff plans it about bluff_chance of the time, votes no, and declares; nothing happens")
+	_check(grab_tries >= 80 and absf(pg - float(Tuning.Roles.MARTYR.grab_chance)) < 0.07 and once, "one that has claimed nothing grabs it on the spot about grab_chance of the time")
+	_check(never_mate, "evil never declares for a teammate, nor holds its vote for one")
+
+## A good Martyr that would declare for the nominee votes no, so it still can (lever (b)).
+func _good_holds_vote() -> void:
+	var s: Dictionary = _setup(7003)
+	var w = s.w
+	var holds: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
+	var yes: bool = Mind.vote(w, s.m, s.c.id, "", true, "", 5)
+	s.m.npc_trust[s.c.id] = 0.1
+	var holds2: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
+	_check(holds == "good" and not yes and holds2 == "", "a good Martyr that would declare for the nominee votes no; one that wouldn't doesn't hold its vote")
 
 func _bar_falls() -> void:
 	var s: Dictionary = _setup(7005)

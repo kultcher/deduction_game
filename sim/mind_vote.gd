@@ -18,6 +18,11 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if v.id == nominee:
 		w.dlog.think(v.id, "vote", "Votes no on own execution.", {"nominee": nominee, "yes": false})
 		return false
+	var holds: String = MartyrDeclare.holds_vote(w, v, nominee, nominator)
+	if holds != "":
+		# Lever (b) (Michael, Nov 29): one that means to declare for them can't have voted yes.
+		w.dlog.think(v.id, "vote", "Votes no on %s, to keep the Martyr's declaration open%s." % [nominee, " (its bluff)" if holds == "bluff" else ""], {"martyr_holds": holds, "yes": false})
+		return false
 	if v.is_evil():
 		var scion_safe: bool = Evil.scion_fallback_active(w)
 		if C.is_demon(w.by_id[nominee].role) and not scion_safe:

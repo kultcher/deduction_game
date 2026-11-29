@@ -4,12 +4,16 @@
 ##     may) and the Martyr's gift is whole, the Martyr hangs instead: both are proven good.
 ##   - Poison or Delusion at the moment of declaring makes it fail; so does an evil condemned. The
 ##     condemned hangs, and the declarer says they must have been evil or its gift failed.
-##   - It can't declare for a hanging it voted yes on, nor while silenced (it's speech).
+##   - It can't declare for a hanging it voted yes on, nor one it nominated, nor while silenced
+##     (it's speech).
 ##   - A good Martyr declares when it trusts the condemned and is sure enough they're good, the bar
 ##     falling as the town shrinks and moving with the worth of the condemned's gift (Tuning.Roles.
 ##     MARTYR, Beadle's proposal held for Michael's OK).
-##   - Evil may bluff it on a good condemned (bluff_chance): nothing happens, and the town reads
-##     the condemned as evil. Once per case for the team; never on a teammate.
+##   - Evil may bluff it on a good condemned: nothing happens, and the town reads the condemned as
+##     evil. Once per case for the team; never on a teammate. One given the Martyr as its bluff
+##     plans it at the vote (bluff_chance per nominee and day) and votes no so it still can; one
+##     that has claimed nothing grabs it on the spot, rarely (grab_chance).
+##   - One that means to declare votes no (holds_vote; Michael's lever (b), Nov 29).
 ##   - Public: `martyr_declared` {by, condemned, saved} (Lantern's judge), and the meeting's
 ##     martyr_declared / martyr_failed with the spoken lines (Herald).
 const C = preload("res://sim/content.gd")
@@ -19,7 +23,8 @@ static func _mind():
 	return load("res://sim/mind.gd")
 
 static func _can_declare(w, m, condemned, res: Dictionary) -> bool:
-	return m != null and m.alive and m != condemned and not m.silenced and not m.gift_used and not (m.id in res.get("yes", []))
+	# Nor the one who nominated them: dying for the one you put up is no declaration.
+	return m != null and m.alive and m != condemned and not m.silenced and not m.gift_used and not (m.id in res.get("yes", [])) and m.id != str(res.get("by", ""))
 
 ## The bar a good Martyr's belief that the condemned is good must clear.
 static func sure_bar(w, condemned) -> float:
@@ -35,14 +40,45 @@ static func sure_bar(w, condemned) -> float:
 			bar -= float(T.spent_gift)
 	return bar
 
+static func _good_would(w, m, condemned) -> bool:
+	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
+	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
+	return trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= sure_bar(w, condemned)
+
 ## Whether the good Martyr `m` declares for `condemned`, logged as a decision.
 static func good_declares(w, m, condemned) -> bool:
 	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
 	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
 	var bar: float = sure_bar(w, condemned)
-	var yes: bool = trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= bar
+	var yes: bool = _good_would(w, m, condemned)
 	w.observe_decision(m, "martyr_declare", yes, {"trust": snappedf(trust, 0.01), "believes_good": snappedf(good, 0.01), "bar": snappedf(bar, 0.01), "trust_min": Tuning.Roles.MARTYR.trust_min}, condemned.id)
 	return yes
+
+## Lever (b) (Michael, Nov 29): one that means to declare for `nominee` votes no, so that it
+## still can. Returns "good" for a good Martyr that would declare for them now, "bluff" for an
+## evil NPC given the Martyr as its bluff that means to bluff it on them (rolled once per
+## nominee and day, bluff_chance), else "". A good soul's shadow is never a declarer here.
+static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> String:
+	if not w.by_id.has(nominee_id) or v.gift_used or v.silenced or v.id == nominator:
+		return ""
+	var nominee = w.by_id[nominee_id]
+	if not v.is_evil():
+		if v.role != "martyr" or w.living_with_role("martyr") != v:
+			return ""
+		return "good" if _good_would(w, v, nominee) else ""
+	if nominee.is_evil() or w.evil_plan.get("martyr_bluffed", false):
+		return ""
+	if str(w.evil_plan.get("bluffs", {}).get(v.id, "")) != "martyr":
+		return ""
+	if v.claim_public and v.claimed_role != "martyr":
+		return ""
+	var intents: Dictionary = w.evil_plan.get("martyr_intent", {})
+	var key: String = "%d:%s" % [w.day, nominee_id]
+	if not intents.has(key):
+		intents[key] = {"by": v.id, "yes": w.decision_roll(v, "martyr_bluff_intent", float(Tuning.Roles.MARTYR.bluff_chance), {}, nominee_id)}
+		w.evil_plan["martyr_intent"] = intents
+	var it: Dictionary = intents[key]
+	return "bluff" if bool(it.yes) and str(it.by) == v.id else ""
 
 ## Decide the declaration for this hanging. Returns {} when no one declares, else {by, condemned,
 ## saved, bluff, lines}; also sets w.meeting["martyr_declared"] (and ["martyr_failed"]).
@@ -53,17 +89,23 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	if mart != null and not mart.is_evil() and _can_declare(w, mart, condemned, res) and good_declares(w, mart, condemned):
 		by = mart
 	elif not condemned.is_evil() and not w.evil_plan.get("martyr_bluffed", false):
-		for e in w.evil_team():
-			if not _can_declare(w, e, condemned, res):
-				continue
-			# One that has told the town another gift can't now be the Martyr.
-			if e.claim_public and e.claimed_role != "martyr":
-				continue
-			if w.decision_roll(e, "martyr_bluff", float(Tuning.Roles.MARTYR.bluff_chance), {}, condemned.id):
-				by = e
-				bluff = true
-				w.evil_plan["martyr_bluffed"] = true
-			break
+		# One given the Martyr as its bluff declares as it planned at the vote (holds_vote).
+		var intent = w.evil_plan.get("martyr_intent", {}).get("%d:%s" % [w.day, condemned.id], {})
+		if not intent.is_empty() and bool(intent.yes) and w.by_id.has(str(intent.by)) and _can_declare(w, w.by_id[str(intent.by)], condemned, res):
+			by = w.by_id[str(intent.by)]
+		else:
+			# Otherwise, rarely, one that has claimed nothing grabs the Martyr on the spot.
+			for e in w.evil_team():
+				if str(w.evil_plan.get("bluffs", {}).get(e.id, "")) == "martyr" or e.claim_public:
+					continue
+				if not _can_declare(w, e, condemned, res):
+					continue
+				if w.decision_roll(e, "martyr_grab", float(Tuning.Roles.MARTYR.grab_chance), {}, condemned.id):
+					by = e
+				break
+		if by != null:
+			bluff = true
+			w.evil_plan["martyr_bluffed"] = true
 	if by == null:
 		return {}
 	var saved: bool = (not bluff) and not condemned.is_evil() and not w.registers_evil(condemned) and not by.gift_broken()
