@@ -125,10 +125,13 @@ func _test_martyr_save() -> void:
 	_give(w, mart, "martyr")
 	mart.secret_mod = ""
 	mart.poisoned = false
-	mart.martyr_target = target.id
+	target.secret_mod = ""
 	w.begin_meeting()
-	w.execute(target.id, {"by": "player", "yes": [], "player_yes": true})
-	_check(target.alive and not mart.alive and mart.death_cause == "martyr", "the Martyr dies in a good target's place")
+	# Set after the testimony's belief refresh: it trusts the condemned and believes them good.
+	mart.npc_trust[target.id] = 0.9
+	mart.suspicion[target.id] = 0.0
+	w.execute(target.id, {"by": "player", "yes": [], "no": [mart.id], "player_yes": true})
+	_check(target.alive and not mart.alive and mart.death_cause == "martyr", "the Martyr declares and dies in a good condemned's place")
 	var l = w.living_good().filter(func(x): return x != target)[0]
 	_check(l.cleared.has(target.id) and l.cleared.has(mart.id) and Mind.susp(l, target.id) < 0.05, "the town knows both are good")
 	_check(not w.game_over or w.winner != "good", "the case goes on")
@@ -142,11 +145,12 @@ func _test_martyr_evil() -> void:
 	mart.secret_mod = ""
 	mart.poisoned = false
 	var ev = w.minions()[0]
-	mart.martyr_target = ev.id
 	w.begin_meeting()
-	w.execute(ev.id, {"by": "player", "yes": [], "player_yes": true})
+	mart.npc_trust[ev.id] = 0.9
+	mart.suspicion[ev.id] = 0.0
+	w.execute(ev.id, {"by": "player", "yes": [], "no": [mart.id], "player_yes": true})
 	var last: Dictionary = mart.info_log.back() if not mart.info_log.is_empty() else {}
-	_check(not ev.alive and mart.alive and last.get("data", {}).get("evil", false), "an evil target hangs; the surviving Martyr learns they were evil")
+	_check(not ev.alive and mart.alive and last.get("data", {}).get("evil", false), "declared for an evil condemned, it hangs; the surviving Martyr says they were evil")
 
 
 func _test_sexton() -> void:
