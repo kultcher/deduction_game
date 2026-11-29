@@ -224,6 +224,7 @@ test_turned_premise
 test_unrequited_counterclaim
 test_vigil_nightwatch
 test_vote_shape
+test_ward_thanks
 test_warden_challenge
 test_warden_quiet_route
 test_warden_saves

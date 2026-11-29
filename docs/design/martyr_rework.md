@@ -69,3 +69,18 @@ you're the real one".
      wants to save anyone it trusts as good.
 2. **When it declares:** at the meeting's end, once the votes are counted and the hanging is
    decided.
+
+## Settled (Michael, Nov 29), after Beadle's first build (#641)
+
+- **The problem:** nobody declared Martyr in 42 bot games. The rule against declaring after a
+  yes vote blocked it, because a would-be Martyr, real or a bluffer, had usually voted yes
+  already.
+- **The fix, lever (b):** a would-be Martyr, or an evil bluffer of Martyr, votes no instead, so
+  that it can still declare. Not chosen: (a) letting yes-voters declare, and (c) raising the
+  evil bluff chance.
+- **Two kinds of evil Martyr** (Michael's addition):
+  - **an evil NPC that was given Martyr as its bluff** plays around it deliberately;
+  - **an evil NPC that hasn't claimed anything and bluffs Martyr on the spot** is fine, but
+    rare.
+- **The numbers stay as they are,** to be tested with (b): `TRUST_MIN` 0.6, `SURE_START` 0.8,
+  `SURE_END` 0.55, `SPENT_GIFT` ±0.1, `BLUFF_CHANCE` 0.3. Owner Beadle.

@@ -69,6 +69,7 @@ func _init() -> void:
 	print("cleared top suspect picked %d/%d focused looks; next suspect picked %d (%d scattered looks left out)" % [top_cleared, 30 - scattered_n, top_open, scattered_n])
 	_check(top_cleared == 0, "a Seer never re-checks someone its own \"no\" cleared as its top Demon suspect")
 	_check(top_open >= 15, "it looks at its likeliest Demon instead")
+	_scattered()
 	# Narrowing a "yes": one of the two again, beside someone it has cleared.
 	var narrowed: int = 0
 	var beside_cleared: int = 0
@@ -166,3 +167,26 @@ func _init() -> void:
 	_check(trusted_seen and not minion_seen, "beside someone it trusts, it picks the least suspected, never the Minion it's sure of")
 	print("Seer targets: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## A scattered look (its focus roll failed) picks two it hasn't checked, as its log says: never
+## one its own "no" cleared while others are left (Bailiff's full run of #627, seed 9616).
+func _scattered() -> void:
+	var looks := 0
+	var ok := true
+	for sd in range(9600, 9700):
+		var ws = _seer(sd)
+		var w = ws[0]
+		var sr = ws[1]
+		sr.traits["insight"] = 0.0
+		var others: Array = w.living().filter(func(m): return m != sr)
+		for i in range(others.size()):
+			sr.suspicion[others[i].id] = 0.9 - 0.05 * i
+		_reading(sr, 0, [others[0].id, others[5].id], false)
+		var n0: int = w.dlog.entries.size()
+		var picks: Array = Mind.seer_picks(w, sr)
+		var scattered: bool = w.dlog.entries.slice(n0).any(func(e): return e["type"] == "think" and str(e["data"].get("topic", "")) == "seer_pick" and "scattered look" in str(e["reason"]))
+		if not scattered:
+			continue
+		looks += 1
+		ok = ok and not (others[0].id in picks) and not (others[5].id in picks)
+	_check(looks >= 20 and ok, "a scattered look never picks someone its own \"no\" cleared (%d looks)" % looks)

@@ -44,7 +44,19 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, an Unrequited doesn't accuse its beloved): `baseline_752f587`
+### Current baseline (Nov 29, a Seer's scattered look): `baseline_4ba85b0`
+
+`tools/golden/baseline_4ba85b0/` is the capture from `claude/beadle-seer-scattered` at `4ba85b0`:
+`baseline_752f587` plus the fix that a Seer's scattered look (its focus roll failed) picks two it
+hasn't checked, or failing that two its own "no" hasn't cleared, rather than anyone. It supersedes
+`baseline_752f587`.
+- **Divergence from `baseline_752f587`:** only `seed_42_7`, at record 21 (day 1, the evening
+  refresh), from the Seer's first scattered look. 54875, 692, 900 and 98933 are identical.
+- **Outcome:** good still wins by hanging the Demon Agnes, now on day 3 instead of day 2
+  (72 → 166 records).
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, an Unrequited doesn't accuse its beloved): `baseline_752f587`
 
 `tools/golden/baseline_752f587/` is the capture from `claude/beadle-unrequited-no-accuse` at `752f587`,
 after merging main (with #635): `baseline_4e2c679` plus the rule that, while the spell holds, a

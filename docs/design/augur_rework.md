@@ -66,6 +66,28 @@ The first free part of the day gave no reading 38 times, when the Augur stayed h
    now. The fallbacks: Hot needs at least three others in the building, or the reading is
    single use.
 
+## Decided (Michael, Nov 29)
+
+- **The Augur's movement: option (a), change nothing.** The reading follows the Augur's
+  ordinary day, which is what was measured. A day with no reading is a real cost of the role.
+- **The Demon steering clear of the Augur:** not built. It waits until the Augur has been
+  played.
+
+## Possible tuning, after play (Michael, Nov 29)
+
+Not to build now. Each is a lever if playtests show the Augur is off.
+
+- **If Hot is too strong:**
+  - **the Demon steers clear of the Augur:** it keeps away from a suspected Augur's building by
+    day, which needs a new weight;
+  - **Hot needs three or more others in the building;**
+  - **or the reading is single use.**
+- **If the Augur is too weak:**
+  - **the Demon learns of a Hot in time for the following night,** not the same night;
+  - **option (b), "if the Augur feels toothless in playtests, (b) is the fix":** a good Augur
+    prefers going into town over staying home on its first free part of the day, so that it
+    gets a reading. That's a new behaviour, and maybe a new value.
+
 ## Who builds it
 
 - **Lantern:** the judge needs where the Demon was in each world, by building, for that part of
