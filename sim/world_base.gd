@@ -92,6 +92,7 @@ var town_hall_shown_roles: Array = []
 var _town_hall_rng: RandomNumberGenerator = null
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
+var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
 var player_vigil = ""
 var player_vigil_seen: Array = []
 var player_loc = ""

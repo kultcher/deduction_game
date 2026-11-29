@@ -20,6 +20,7 @@ const MindPodium = preload("res://sim/mind_podium.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const MindCallOn = preload("res://sim/mind_call_on.gd")
+const WardThanks = preload("res://sim/ward_thanks.gd")
 
 
 static func _start_meeting(g) -> void:
@@ -33,12 +34,34 @@ static func _start_meeting(g) -> void:
 		g._narr("%s rises to speak, but no sound comes. Their voice has been stolen; they can still vote." % sn.name)
 		GameBoard._facts(g, [{"kind": "silenced", "subject": [sid], "source": "player", "day": g.w.day, "phase": C.EVENING,
 			"text": "Day %d: %s could not speak at the meeting (silenced; can still vote)." % [g.w.day, sn.name]}])
+	_ward_thanks(g)
 	g._testimony = Mind.testimony_start(g.w)
 	g._testimony["spoken"] = 0
 	if g.stream_meeting:
 		return  # the UI calls testimony_step() until it's done
 	while not g._testimony.is_empty():
 		_testimony_turn(g)
+
+
+## Last night's warded NPC thanks the Demonologist before the town (Michael, Nov 29; the sim's
+## WardThanks): the ward, or the scorched sigil of a stopped attack, is then known to the town,
+## as showing its card was, and can't be shown again for more trust.
+static func _ward_thanks(g) -> void:
+	var wt: Dictionary = WardThanks.announce(g.w)
+	if wt.is_empty():
+		return
+	g._lines(wt["lines"])
+	for card in g.board:
+		if card.get("deleted", false) or not (card.get("kind", "") in ["ward", "scorched_sigil"]):
+			continue
+		if str(card.get("target", "")) != str(wt["who"]) or int(card.get("night", card.get("day", -1))) != int(wt["night"]):
+			continue
+		g.shown_protection[int(card.n)] = true
+		if card.kind == "scorched_sigil":
+			g.sigil_heard[card.n] = g.w.living().map(func(x): return x.id)
+		if not wt["lines"].is_empty():
+			card["private"] = false
+			g._disclose(card, GameBoard._disclosure(g, card))
 
 
 ## The meeting's testimony, streamed: true while the town is still speaking.

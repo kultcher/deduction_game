@@ -82,6 +82,7 @@ func resolve_night() -> void:
 			dlog.add("protect", warden.id, warden_t)
 	if player_ward != "":
 		protected[player_ward] = "player"
+		ward_nights[day] = player_ward
 		dlog.add("protect", "player", player_ward, {}, "Demonologist's ward.")
 
 	deaths_last_night = []
