@@ -352,6 +352,7 @@ static func deliver_public_sighting(w, speaker, fact: Dictionary) -> void:
 		"from": speaker.id, "key": "sighting:%s:%d" % [who, fact.get("day", -1)]}
 	if speaker.is_evil() and not saw:
 		item["lie"] = true
+		w.dlog.think(speaker.id, "lie", "Told the town it saw %s on %s on night %d, though it never did." % [w.by_id[who].name, C.block_name(str(fact.get("block", ""))), int(fact.get("day", -1))], {"lie": true})
 	for listener in w.living():
 		if listener == speaker: continue
 		_deliver(w, speaker, listener, item, true, fact)
@@ -421,7 +422,8 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 	if not about_self:
 		w.dlog.add("npc_share", s.id, l.id, {"kind": item["kind"], "about": item.get("about", ""), "from": item.get("from", ""),
 			"relay": item.get("relay", false), "lie": lie, "relayed_lie": relayed_lie}, "%s tells %s: %s%s" % [s.name, l.name, desc, "  [LIE]" if lie else ""])
-	if lie:
+	# A telling before the town is one lie, logged once by its caller, not once per hearer.
+	if lie and not public:
 		w.dlog.think(s.id, "lie", "Told %s %s." % [l.name, desc], {"lie": true})
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1

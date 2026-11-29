@@ -112,6 +112,7 @@ func _planted_public() -> void:
 	var cases := 0
 	var lie_ok := true
 	var true_ok := true
+	var once_ok := true
 	for sd in range(9490, 9520):
 		var w = _world(sd)
 		var ev: Array = w.living().filter(func(m): return m.is_evil())
@@ -126,6 +127,9 @@ func _planted_public() -> void:
 		Social.deliver_public_sighting(w, s, {"kind": "sighting", "phase": C.NIGHT, "source": s.id, "subject": [who.id], "block": who.home_block, "day": 1})
 		var shares: Array = w.dlog.entries.slice(n0).filter(func(e): return str(e.get("type", e.get("kind", ""))) == "npc_share")
 		lie_ok = lie_ok and not shares.is_empty() and shares.all(func(e): return e.get("data", {}).get("lie", false))
+		# One telling before the town is one lie in the log, not one per hearer.
+		var lies: Array = w.dlog.entries.slice(n0).filter(func(e): return e["type"] == "think" and e["actor"] == s.id and str(e["data"].get("topic", "")) == "lie")
+		once_ok = once_ok and lies.size() == 1
 		# A good speaker's true sighting stays true.
 		var g = goods[1]
 		g.beliefs.append({"kind": "saw", "phase": C.NIGHT, "who": who.id, "block": who.home_block, "day": 1})
@@ -135,3 +139,4 @@ func _planted_public() -> void:
 		true_ok = true_ok and not s2.is_empty() and s2.all(func(e): return not e.get("data", {}).get("lie", false))
 	_check(cases >= 10 and lie_ok, "an evil NPC's made-up sighting told before the town is logged as a lie on each hearing")
 	_check(true_ok, "a good NPC's true sighting told before the town is not")
+	_check(once_ok, "and the lie is logged once for the telling, not once per hearer (the grimoire's lie count)")
