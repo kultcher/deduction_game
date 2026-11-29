@@ -8,8 +8,9 @@
 ##   beliefs do. An Unrequited under the spell never names its beloved.
 ## - **Evil** asks at the same rate as good, but only with a safe target: never a block where
 ##   a teammate who walks at night lives (so never the Demon's block if the Demon walks), and
-##   never a teammate. The scapegoat first, else a good soul its good self suspects. No safe
-##   target, no ask.
+##   never a teammate (but the Demon may give up a walking one later in the game:
+##   `may_give_up`). It asks only when its good self suspects a safe someone enough, as a
+##   good NPC would; then the scapegoat first, else that suspect. No safe target, no ask.
 ## - **Three ways it comes up:** a free ask as a conversation opens (`ask`, a daily chance);
 ##   the fear trade ("watch {block} tonight and I'll tell you what I am"), which now names a
 ##   suspect's block; and the player's offer, where the NPC names a suspect or declines
@@ -34,12 +35,24 @@ static func walks(m) -> bool:
 	return (C.is_demon(m.role) and not C.is_day_demon(m.role)) or C.ROLES[m.role].get("night_walk", false)
 
 
-## Is a Lookout on this block safe for evil? No living evil who walks lives there.
-static func block_safe_for_evil(w, block: String) -> bool:
+## Is a Lookout on this block safe for evil? No living evil who walks lives there (but
+## `except`, a teammate the Demon means to give up).
+static func block_safe_for_evil(w, block: String, except = null) -> bool:
 	for m in w.evil_team():
-		if m.alive and m.home_block == block and walks(m):
+		if m != except and m.alive and m.home_block == block and walks(m):
 			return false
 	return true
+
+
+## The Demon may throw a walking teammate under the bus with a Lookout ask, later in the game
+## (Michael, Nov 29): from VIGIL_SUSPECT_BUS_DAY (VIGIL_SUSPECT_BUS_DAY_SMALL in a town of
+## seven or fewer), when its good self suspects them most, and only where no other walking
+## evil lives on their block.
+static func may_give_up(w, n, t) -> bool:
+	if not C.is_demon(n.role) or t == n or not t.is_evil() or not walks(t):
+		return false
+	var bus_day: int = Tuning.Dialogue.VIGIL_SUSPECT_BUS_DAY_SMALL if w.npcs.size() <= 7 else Tuning.Dialogue.VIGIL_SUSPECT_BUS_DAY
+	return int(w.day) >= bus_day and block_safe_for_evil(w, t.home_block, t)
 
 
 ## How suspicious n must be to name someone when the player offers (Michael, Nov 29): a less
@@ -62,19 +75,16 @@ static func _level(w, n, t) -> float:
 
 
 ## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
+## Evil asks only when its good self would (its shadow suspects a safe someone this much), so
+## asking isn't a tell; it then names the scapegoat if that's safe, else that suspect. (Five bot
+## games before this: 6 of 8 askers were evil, since the scapegoat was always to hand.)
 static func suspect_for(w, n, min_susp: float):
-	if n.is_evil():
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
-		if sg_id != "" and w.by_id.has(sg_id):
-			var sg = w.by_id[sg_id]
-			if sg.alive and sg != n and not sg.is_evil() and block_safe_for_evil(w, sg.home_block):
-				return sg
 	var best = null
 	var best_s: float = min_susp
 	for t in w.living():
 		if t == n:
 			continue
-		if n.is_evil() and (t.is_evil() or not block_safe_for_evil(w, t.home_block)):
+		if n.is_evil() and not may_give_up(w, n, t) and (t.is_evil() or not block_safe_for_evil(w, t.home_block)):
 			continue
 		if Burdens.shields_beloved(n, t.id):
 			continue
@@ -82,6 +92,13 @@ static func suspect_for(w, n, min_susp: float):
 		if s >= best_s and (best == null or s > _level(w, n, best)):
 			best = t
 			best_s = s
+	# A teammate its good self suspects most is given up as it stands, not swapped for the scapegoat.
+	if best != null and n.is_evil() and not best.is_evil():
+		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		if sg_id != "" and w.by_id.has(sg_id):
+			var sg = w.by_id[sg_id]
+			if sg.alive and sg != n and not sg.is_evil() and block_safe_for_evil(w, sg.home_block):
+				return sg
 	return best
 
 

@@ -805,6 +805,10 @@ class Dialogue:
 	## player offers, a less confident NPC needs more than this.
 	const VIGIL_SUSPECT_ASK_CHANCE = 0.25
 	const VIGIL_SUSPECT_MIN_SUSP = 0.45
+	## From which day the Demon may throw a walking teammate under the bus with a Lookout ask
+	## (Michael, Nov 29): day 4 in a 10-NPC town, day 3 in a 7-NPC town (seven or fewer).
+	const VIGIL_SUSPECT_BUS_DAY = 4
+	const VIGIL_SUSPECT_BUS_DAY_SMALL = 3
 	const PROTECTION_DISCLOSE_MULT = 1.6
 	const PROTECTION_DISCLOSE_MIN = 0.05
 	const PROTECTION_DISCLOSE_MAX = 0.85

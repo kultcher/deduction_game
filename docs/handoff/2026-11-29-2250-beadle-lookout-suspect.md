@@ -16,8 +16,12 @@
     the spell never names its beloved.
   - **Evil's safe targets:** evil names only a safe target. That rules out a teammate, and
     any block a walking teammate lives on, so never the Demon's block if the Demon walks.
-    It names the scapegoat first, otherwise a good soul its good self suspects. With no safe
-    target, it doesn't ask.
+    It asks only when its good self (the shadow) suspects a safe someone at 0.45 or more, as
+    a good NPC would, so asking isn't a tell. It then names the scapegoat if that's safe,
+    otherwise that suspect. With no safe target, it doesn't ask.
+  - **Giving up a teammate** (Michael, Nov 29): from day 4 in a 10-NPC town (day 3 in a town
+    of seven or fewer), the Demon may name a walking teammate its good self suspects most.
+    The teammate's block must hold no other walking evil. A Minion never names a teammate.
 - **Three ways a Lookout comes up:**
   - **Asked:** as a conversation opens, an NPC who trusts the player (the fear trade's
     trust) and has a suspect may ask. It asks on about a quarter of days, good and evil at the
@@ -45,7 +49,9 @@
 - **New constants (approved):**
   - `Tuning.Dialogue.VIGIL_SUSPECT_ASK_CHANCE` 0.25;
   - `Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP` 0.45;
-  - `Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP` 0.08.
+  - `Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP` 0.08;
+  - `Tuning.Dialogue.VIGIL_SUSPECT_BUS_DAY` 4 and `VIGIL_SUSPECT_BUS_DAY_SMALL` 3 (towns of seven
+    or fewer). Michael approved these Nov 29, via Seneschal.
 - **Voice keys:**
   - **New:** `request_vigil_suspect` (slots `name`, `block`, `why`), the unprompted ask;
     `lookout_offer_suspect` (same slots), naming a suspect when the player offers;
@@ -91,9 +97,11 @@
 - **A reading doesn't stop the ask.** My draft excluded suspects the NPC held a strong reading
   against. I dropped that, because the tutorial's night 1 is exactly that case (Agnes asks
   about Hollis from her own Archivist reading).
-- **The Demon throwing a walking teammate under the bus** (the exception Michael allowed "later
-  in the game") isn't built. It needs a "later" threshold, which would be a new constant, so it
-  goes to Seneschal (below). Until then, evil never names a teammate.
+- **Evil asks only when its good self would.** In the first 5 bot games, the scapegoat was
+  always to hand, so 6 of 8 askers were evil, which made asking a tell. Now evil needs its good
+  self to suspect a safe someone as much as a good NPC would.
+- **Giving up a teammate:** it happens only when the Demon's good self suspects that teammate
+  most, and it isn't swapped for the scapegoat.
 - **A ward no longer keeps a vigil promise,** since the Lookout is on someone else's block.
 - **A kept Lookout the NPC asked for or named doesn't ease its fear;** only the trade does.
 - **The trade, with no one to name:** a good NPC asks nothing. A walking evil NPC asks for the
@@ -109,5 +117,5 @@
 
 ## Proposed for the backlog
 
-- **When the Demon may throw a walking teammate under the bus with a Lookout ask:** a day
-  threshold, as a new constant (suggested: day 4 or later). Owner Beadle, `[tentative]`.
+None. (The day threshold for giving up a teammate was proposed, approved by Michael, and built
+here.)

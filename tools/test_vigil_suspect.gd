@@ -124,6 +124,21 @@ func _evil_safe_targets() -> void:
 				scapegoat_first += int(got.id == sg)
 	_check(asked >= 30 and bad == 0, "evil never names a teammate or a block a walking teammate lives on (%d bad of %d)" % [bad, asked])
 	_check(sg_deals > 0 and scapegoat_first == sg_deals, "evil names the scapegoat first when it's safe (%d of %d)" % [scapegoat_first, sg_deals])
+	# Asking isn't a tell: with no one its good self suspects enough, evil doesn't ask, even
+	# with a safe scapegoat to hand.
+	var quiet = 0
+	var quiet_deals = 0
+	for sd in range(9150, 9170):
+		var w3 = _game(sd).w
+		for e in w3.evil_team():
+			if e.shadow == null:
+				continue
+			for t in w3.living():
+				e.shadow.suspicion[t.id] = 0.0
+			quiet_deals += 1
+			quiet += int(VigilSuspect.suspect_for(w3, e, 0.45) == null)
+	_check(quiet_deals >= 20 and quiet == quiet_deals, "evil with no suspicion its good self holds names no one, scapegoat or not (%d of %d)" % [quiet, quiet_deals])
+	_bus()
 	# No safe target: everyone good lives on the walking Demon's block.
 	var w2 = _game(9150).w
 	var demon = w2.by_id[w2.demon_id]
@@ -286,3 +301,52 @@ func _trade_names_suspect_block() -> void:
 	var before: float = n.trust
 	_settle(g, "")
 	_check(absf((before - n.trust) - Tuning.Trust.PROMISE_BROKEN_DROP) < 0.001, "broken, it costs the full broken-promise drop")
+
+
+## Michael, Nov 29: the Demon may give up a walking teammate with a Lookout ask, from day 4 in a
+## 10-NPC town (day 3 in a 7-NPC one), when its good self suspects them most.
+func _bus() -> void:
+	var found: Dictionary = {}
+	for sd in range(9300, 9400):
+		for size in [10, 7]:
+			if found.has(size):
+				continue
+			var w = _game(sd, size).w
+			var demon = w.by_id[w.demon_id]
+			if demon.shadow == null:
+				continue
+			var mate = null
+			for m in w.evil_team():
+				if m != demon and m.alive and VigilSuspect.walks(m) and m.home_block != demon.home_block:
+					mate = m
+			if mate == null:
+				continue
+			# The mate's block holds no other walking evil, and the Demon's good self suspects it most.
+			var clear: bool = true
+			for m in w.evil_team():
+				if m != mate and m.alive and VigilSuspect.walks(m) and m.home_block == mate.home_block:
+					clear = false
+			if not clear:
+				continue
+			for t in w.living():
+				demon.shadow.suspicion[t.id] = 0.0
+			demon.shadow.suspicion[mate.id] = 0.9
+			var bus_day: int = 3 if size == 7 else 4
+			w.day = bus_day - 1
+			var early = VigilSuspect.suspect_for(w, demon, 0.45)
+			w.day = bus_day
+			var late = VigilSuspect.suspect_for(w, demon, 0.45)
+			_check(early != mate, "%d-NPC town: before day %d the Demon never names its teammate" % [size, bus_day])
+			_check(late == mate, "%d-NPC town: from day %d it may give up a walking teammate it suspects most" % [size, bus_day])
+			# A Minion never gives up a teammate.
+			for t in w.living():
+				if mate.shadow != null:
+					mate.shadow.suspicion[t.id] = 0.0
+			if mate.shadow != null:
+				mate.shadow.suspicion[demon.id] = 0.9
+				var m_pick = VigilSuspect.suspect_for(w, mate, 0.45)
+				_check(m_pick == null or not m_pick.is_evil(), "%d-NPC town: a Minion never names a teammate" % size)
+			found[size] = true
+		if found.size() == 2:
+			break
+	_check(found.size() == 2, "found deals with a walking teammate to give up, in both town sizes")
