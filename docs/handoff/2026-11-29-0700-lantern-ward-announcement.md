@@ -19,7 +19,7 @@ and its readings as they do a Demon victim's.
   announcer gets the victim's public innocence factor at `DEMON_VICTIM_GOOD` (95:5, no new
   constant), keyed `ward:<id>`. Source doubt also takes its readings as sincere, as a victim's
   are, and credibility counts it as publicly proved. One soul's death and ward don't stack.
-- **The Demon's visit:** `LiveAssessment.prepare` adds a `demon_attack` at the announcer's home
+- **The Demon's visit:** both view builders (`LiveAssessment.prepare` and `public_view_from_world`, through the shared `PublicEvidence.ward_attacks`; Codex) add a `demon_attack` at the announcer's home
   that night to the movement timeline, as a scorched sigil does.
 - **Plumbing:** the bridge and `public_view_from_world` carry the event's `data.night`. Neither
   carried public events' data before.

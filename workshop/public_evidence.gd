@@ -44,6 +44,19 @@ static func demon_victims(events: Array, ids: Array) -> Array:
 				result.append(person)
 	return result
 
+## The Demon's visit each "the Demon came for me" announces: a `demon_attack` at the
+## announcer's home on the attack's night, for the movement model. Both view builders use it
+## (LiveAssessment.prepare and ReasonAttribution.public_view_from_world; Codex on #636).
+static func ward_attacks(events: Array) -> Array:
+	var out: Array = []
+	for event in events:
+		if event.get("kind") != WARD_ANNOUNCED or event.get("subjects", []).is_empty():
+			continue
+		var night: int = int(event.get("data", {}).get("night", -1))
+		if night >= 1:
+			out.append({"kind": "demon_attack", "subjects": [event.subjects[0]], "at": {"day": night, "phase": "night"}, "by": ""})
+	return out
+
 ## 95:5 support for innocence, expressed as an odds multiplier. Setup rules,
 ## private knowledge and other evidence still determine the final probability.
 static func victim_ratio() -> float:

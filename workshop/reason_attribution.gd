@@ -451,6 +451,9 @@ static func public_view_from_world(w) -> Dictionary:
 		pub_events.append(item)
 	var now: Dictionary = {"day": w.day, "phase": "evening"}
 	var hist: Dictionary = History.chronology(pub_events, people, now)
+	# A warded soul's "the Demon came for me" places the Demon at its home that night, as in
+	# the Workshop's view (Codex on #636).
+	pub_events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(pub_events))
 	var view: Dictionary = {
 		"people": people,
 		"cards": [],

@@ -121,6 +121,9 @@ func _ward() -> void:
 	check(attacks.size() == 1 and attacks[0].subjects == [announcer.id] and int(attacks[0].at.day) == 1, "the Demon is placed at the announcer's home that night (%s)" % str(attacks))
 	var pv: Dictionary = preload("res://workshop/reason_attribution.gd").public_view_from_world(g.w)
 	check(pv.timeline.events.any(func(e): return e.kind == "ward_announced" and int(e.get("data", {}).get("night", -1)) == 1), "the public view built from the world keeps it too")
+	var pv_attacks: Array = pv.timeline.events.filter(func(e): return e.kind == "demon_attack")
+	check(pv_attacks.size() == 1 and pv_attacks[0].subjects == [announcer.id] and int(pv_attacks[0].at.day) == 1,
+		"and places the Demon at the announcer's home that night, as the Workshop's view does (Codex on #636; %s)" % str(pv_attacks))
 
 func _silence() -> void:
 	var g = _game()
