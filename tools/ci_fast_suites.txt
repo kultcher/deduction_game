@@ -222,6 +222,7 @@ test_travel_confirm
 test_turned_premise
 test_unrequited_counterclaim
 test_vigil_nightwatch
+test_vigil_suspect
 test_vote_shape
 test_ward_thanks
 test_warden_challenge

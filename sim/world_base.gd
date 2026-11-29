@@ -96,6 +96,8 @@ var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
+## Scripted Lookout asks (the tutorial): [{day, asker, suspect}]; see sim/vigil_suspect.gd.
+var scripted_lookouts: Array = []
 var player_loc = ""
 var phase_player_loc = ""   # where the Demonologist spent the phase now ending (the Hexer's wariness)
 

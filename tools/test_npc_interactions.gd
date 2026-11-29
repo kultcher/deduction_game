@@ -125,22 +125,40 @@ func _confidence_request() -> void:
 	GameBoard._break_confidences(g, [999])
 	_check(n.trust == tr2, "the promise lapses once they've gone public")
 
+## The trade's Lookout names a suspect's block (Michael, Nov 29; sim/vigil_suspect.gd).
+func _give_suspect(w, n):
+	for t in w.living():
+		if t == n or t.is_evil():
+			continue
+		n.suspicion[t.id] = 0.8
+		if Mind.susp(n, t.id) >= 0.45:
+			return t
+		n.suspicion.erase(t.id)
+	return null
+
 func _protection_kinds() -> void:
 	var g = _game(8104)
 	var w = g.w
 	var good = _goods(w)[0]
-	_check(Mind.protection_kind(w, good) == "vigil", "the good ask for a vigil")
+	for id in good.suspicion.keys():
+		good.suspicion[id] = 0.0
+	_check(Mind.protection_kind(w, good) == "", "a good soul with no one to name asks for nothing")
+	var t = _give_suspect(w, good)
+	_check(t != null and Mind.protection_kind(w, good) == "vigil", "with a suspect, the good ask for a Lookout on them")
 	var demon = w.by_id[w.demon_id]
-	var saved: String = w.evil_plan["bluffs"].get(demon.id, "")
-	w.evil_plan["bluffs"][demon.id] = "seer"
-	_check(Mind.protection_kind(w, demon) == "ward", "the Demon bluffing a stay-at-home gift asks for the ward, never a vigil")
+	var saved_sg: String = w.evil_plan["scapegoat"]
+	var saved_blocks: Dictionary = {}
+	for m in w.living():
+		saved_blocks[m.id] = m.home_block
+		if not m.is_evil():
+			m.home_block = demon.home_block  # every good soul lives on the walking Demon's block
+	_check(Mind.protection_kind(w, demon) == "ward", "a walking Demon with no safe suspect asks for the ward, never a Lookout")
 	w.tools["ward"] = 0
 	_check(Mind.protection_kind(w, demon) == "", "and asks for nothing once the ward is spent")
-	w.evil_plan["bluffs"][demon.id] = "nightwatch"
-	_check(Mind.protection_kind(w, demon) == "vigil", "a Demon bluffing a night-walking gift may ask for a vigil")
-	w.evil_plan["bluffs"][demon.id] = saved
 	w.tools["ward"] = 1
-
+	for m in w.living():
+		m.home_block = saved_blocks[m.id]
+	w.evil_plan["scapegoat"] = saved_sg
 func _protection_flow() -> void:
 	var told_now = 0
 	var deferred = 0
@@ -159,6 +177,9 @@ func _protection_flow() -> void:
 		n.claim_public = false
 		n.max_tier = 0
 		_talk_to(g, n)
+		var sus = _give_suspect(w, n)
+		if sus == null:
+			continue
 		g.pending_request = {"kind": "protect", "npc": n.id, "what": "vigil", "decline": {"lines": [], "facts": []}}
 		g.command("yes")
 		if not g.offer.get("vigil", {}).has(n.id):
@@ -169,7 +190,7 @@ func _protection_flow() -> void:
 			var keep: bool = deferred % 2 == 1  # alternate over the deferred deals (the first is kept), not by seed
 			g.state = "night"
 			if keep:
-				g.command("vigil " + n.home_block)
+				g.command("vigil " + sus.home_block)
 				if n.fear_eased and n.id in g.divulge_due:
 					eased += 1
 					g.state = "day"

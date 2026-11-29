@@ -523,10 +523,17 @@ friction or protection). It has **3 questions**. The menu:
   anyone.
 - **Ask them to use their gift** (once they've told you it): look at, guard, watch or
   check someone tonight.
-- **Offer…**: your ward on their door, or a vigil on their block, tonight. Free (no
-  question). Trust +0.03 on the offer, +0.06 when kept, −0.15 when broken; settled when
-  you choose your night work. An evil NPC passes your promise to its team. **[watch]** on
-  the numbers.
+- **Offer…**: your ward on their door, or a vigil (the Lookout) on someone they suspect,
+  tonight. Free (no question). Offered a Lookout, they name a suspect or decline; a less
+  confident NPC needs a stronger suspicion. You then agree or not. Trust +0.03 on the
+  promise, +0.06 when kept, −0.15 when broken (−0.08 for a Lookout they asked for or named,
+  since nobody's safety was at stake); settled when you choose your night work. An evil NPC
+  passes your promise to its team. **[watch]** on the numbers.
+- **Asked for a Lookout** (Michael, Nov 29; `sim/vigil_suspect.gd`): as a conversation opens,
+  an NPC who trusts you and suspects someone may ask you to watch them, on about a quarter
+  of days. Evil asks at the same rate, but only about a safe target: never a teammate, never
+  a block a walking teammate lives on; the scapegoat first. A scripted case can fix who asks
+  about whom on a given day (the tutorial).
 - **Ask where they were and who they saw…**: earlier today (not the phase you're in;
   first thing in the morning, that means yesterday), last night, yesterday evening /
   afternoon / morning. Daytime answers start with where they were and are truthful
@@ -975,7 +982,8 @@ One question, four tiers, from Privacy, rapport, pressure and the day:
   on days 1–2; start-knowledge gifts lean more open.
 - **Fear as cover:** refusals sometimes say "If I say what I am, I'll be dead by morning",
   likelier as deaths mount and for the skittish (same odds for evil bluffers). The fearful
-  may instead ask for your ward or vigil in exchange for their gift, but not once they've
+  may instead ask for your ward, or a vigil on someone they suspect, in exchange for their
+  gift (with no one to name, they ask nothing; a walking evil asks for the ward), but not once they've
   told you their role; having offered that deal, they hold back a public claim that day
   unless nominated, pressed hard or four or fewer are alive.
 - **Public claims** have their own roll at each meeting (Privacy, day, pressure, gift

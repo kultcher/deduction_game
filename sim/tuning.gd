@@ -372,6 +372,9 @@ class Trust:
 	const PROMISE_OFFER_BONUS = 0.03
 	const PROMISE_KEPT_BONUS = 0.06
 	const PROMISE_BROKEN_DROP = 0.15
+	## A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign",
+	## Michael, Nov 29): about half the protection one, since nobody's safety was at stake.
+	const SUSPECT_VIGIL_BROKEN_DROP = 0.08
 	const WARD_SIGIL_BONUS = 0.05
 	const WARD_SIGIL_TARGET_BONUS = 0.15
 	const SELF_SUPPORT_BONUS = 0.03
@@ -789,6 +792,12 @@ class Dialogue:
 	const PROTECTION_REQ_BASE = 0.35
 	const PROTECTION_REQ_TRUST_SLOPE = 1.5
 	const PROTECTION_REQ_CAP = 0.85
+	## Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29).
+	## The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike,
+	## and how suspicious it must be to name someone (where an opinion turns to doubt). When the
+	## player offers, a less confident NPC needs more than this.
+	const VIGIL_SUSPECT_ASK_CHANCE = 0.25
+	const VIGIL_SUSPECT_MIN_SUSP = 0.45
 	const PROTECTION_DISCLOSE_MULT = 1.6
 	const PROTECTION_DISCLOSE_MIN = 0.05
 	const PROTECTION_DISCLOSE_MAX = 0.85

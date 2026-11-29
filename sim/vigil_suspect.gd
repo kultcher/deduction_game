@@ -1,0 +1,159 @@
+## Asking for a Lookout on a suspect (BACKLOG "Vigil redesign: requests to watch a suspect";
+## Michael, Nov 29). The Vigil sees only people leaving their homes, so "watch my block" no
+## longer protects anyone. An NPC now asks the player to watch someone it suspects, to see if
+## they go out. The player-facing name is "Lookout"; the code keeps "vigil".
+##
+## - **Who it names** (`suspect_for`): its strongest suspicion, at VIGIL_SUSPECT_MIN_SUSP or
+##   more. Its suspicion is often wrong, so good NPCs point at good people as often as their
+##   beliefs do. An Unrequited under the spell never names its beloved.
+## - **Evil** asks at the same rate as good, but only with a safe target: never a block where
+##   a teammate who walks at night lives (so never the Demon's block if the Demon walks), and
+##   never a teammate. The scapegoat first, else a good soul its good self suspects. No safe
+##   target, no ask.
+## - **Three ways it comes up:** a free ask as a conversation opens (`ask`, a daily chance);
+##   the fear trade ("watch {block} tonight and I'll tell you what I am"), which now names a
+##   suspect's block; and the player's offer, where the NPC names a suspect or declines
+##   (`offer_suspect`: a less confident NPC needs a stronger suspicion).
+## - **Scripted asks** (`w.scripted_lookouts`, for the tutorial): {day, asker, suspect} makes
+##   that ask come up for certain when the player talks to the asker that day.
+
+const C = preload("res://sim/content.gd")
+const Burdens = preload("res://sim/burdens.gd")
+const Tuning = preload("res://sim/tuning.gd")
+
+# Loaded lazily: mind.gd and evil.gd reach this module, so a preload would be a cycle.
+static func _mind():
+	return load("res://sim/mind.gd")
+
+static func _evil():
+	return load("res://sim/evil.gd")
+
+
+## Does m go out at night (so a Lookout on their block would see them)?
+static func walks(m) -> bool:
+	return (C.is_demon(m.role) and not C.is_day_demon(m.role)) or C.ROLES[m.role].get("night_walk", false)
+
+
+## Is a Lookout on this block safe for evil? No living evil who walks lives there.
+static func block_safe_for_evil(w, block: String) -> bool:
+	for m in w.evil_team():
+		if m.alive and m.home_block == block and walks(m):
+			return false
+	return true
+
+
+## How suspicious n must be to name someone when the player offers (Michael, Nov 29): a less
+## confident NPC needs more. Confidence at or above the middle uses VIGIL_SUSPECT_MIN_SUSP;
+## below it, the threshold rises toward certainty in proportion.
+static func offer_threshold(n) -> float:
+	var conf: float = float(n.traits.get("confidence", 0.5))
+	var base: float = Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP
+	return base + (1.0 - base) * maxf(0.0, 0.5 - conf)
+
+
+## The suspicion n would act on for t: evil reads its good self's (the shadow), else the town's.
+static func _level(w, n, t) -> float:
+	if n.is_evil():
+		var mind = n.shadow if n.shadow != null else null
+		if mind != null:
+			return _mind().susp(mind, t.id)
+		return _evil().town_view(w, t)
+	return _mind().susp(n, t.id)
+
+
+## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
+static func suspect_for(w, n, min_susp: float):
+	if n.is_evil():
+		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		if sg_id != "" and w.by_id.has(sg_id):
+			var sg = w.by_id[sg_id]
+			if sg.alive and sg != n and not sg.is_evil() and block_safe_for_evil(w, sg.home_block):
+				return sg
+	var best = null
+	var best_s: float = min_susp
+	for t in w.living():
+		if t == n:
+			continue
+		if n.is_evil() and (t.is_evil() or not block_safe_for_evil(w, t.home_block)):
+			continue
+		if Burdens.shields_beloved(n, t.id):
+			continue
+		var s: float = _level(w, n, t)
+		if s >= best_s and (best == null or s > _level(w, n, best)):
+			best = t
+			best_s = s
+	return best
+
+
+## The reason it gives, when it has one it can cite to the player ("" otherwise). Evil cites
+## only what its bluff grounds.
+static func why_for(w, n, t) -> String:
+	if n.is_evil():
+		return _evil().bluff_reason(w, n, t)
+	var why: String = _mind().citable_reason(w, n, t.id, "player")
+	if why.begins_with("my own") and not n.claim_public:
+		return ""  # citing it would give away a gift they haven't claimed
+	return why
+
+
+## The ask line: "I don't trust {name}. Would you keep watch on {block} tonight?"
+static func ask_line(w, n, t, why: String) -> Dictionary:
+	var blk: String = C.block_name(t.home_block)
+	var fb: String = "I don't trust %s. Would you keep watch on %s tonight, and see if they go out?" % [t.name, blk]
+	if why != "":
+		fb = "I don't trust %s; %s. Would you keep watch on %s tonight, and see if they go out?" % [t.name, why.trim_suffix("."), blk]
+	return _mind().say_voiced(n, "request_vigil_suspect", fb, {"name": t.name, "block": blk, "why": why})
+
+
+## A scripted ask for n today, or "" (w.scripted_lookouts: [{day, asker, suspect}]).
+static func scripted_suspect(w, n) -> String:
+	for s in w.scripted_lookouts:
+		if int(s.get("day", -1)) == int(w.day) and str(s.get("asker", "")) == n.id:
+			var sid: String = str(s.get("suspect", ""))
+			if w.by_id.has(sid) and w.by_id[sid].alive:
+				return sid
+	return ""
+
+
+static func _request(w, n, t, source: String) -> Dictionary:
+	var why: String = why_for(w, n, t)
+	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source],
+		{"suspect": t.id, "block": t.home_block, "source": source, "why": why})
+	return {"kind": "lookout", "npc": n.id, "what": "vigil", "suspect": t.id, "block": t.home_block,
+		"line": ask_line(w, n, t, why),
+		"decline": {"lines": [_mind().say_voiced(n, "lookout_declined", "As you like. Keep an eye on them all the same.")], "facts": []}}
+
+
+## The free ask as a conversation opens, or {}. One request a day per NPC; it needs the same
+## trust as the fear trade. A fixed daily sample (no game RNG), so it never moves the dice.
+static func ask(w, n) -> Dictionary:
+	if n.silenced or not n.alive:
+		return {}
+	var sid: String = scripted_suspect(w, n)
+	if sid != "":
+		n.request_day = w.day
+		return _request(w, n, w.by_id[sid], "scripted")
+	if n.request_day == w.day or n.trust < Tuning.Dialogue.PROTECTION_REQ_MIN_TRUST:
+		return {}
+	var t = suspect_for(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+	if t == null:
+		return {}
+	var draw: float = load("res://sim/mind_dialogue.gd")._day_roll(n.id, w.day, 0x100C)
+	var p: float = Tuning.Dialogue.VIGIL_SUSPECT_ASK_CHANCE
+	w.observe_decision(n, "lookout_ask", draw < p, {"mechanism": "fixed daily sample (not a fresh RNG draw)",
+		"inputs": {"trust": n.trust, "suspect": t.id}, "probability": p, "draw": draw, "threshold": p, "comparison": "<"}, t.id)
+	if draw >= p:
+		return {}
+	n.request_day = w.day
+	return _request(w, n, t, "hunch")
+
+
+## The player offers a Lookout: whom n names, as a request to agree to, or {} (it declines).
+static func offer_suspect(w, n) -> Dictionary:
+	var sid: String = scripted_suspect(w, n)
+	var t = w.by_id[sid] if sid != "" else suspect_for(w, n, offer_threshold(n))
+	w.dlog.decision(n.id, "lookout_offer", "outcome", t != null, {"threshold": snappedf(offer_threshold(n), 0.01),
+		"confidence": n.traits.get("confidence", 0.5), "suspect": t.id if t != null else ""})
+	if t == null:
+		return {}
+	return _request(w, n, t, "offered")

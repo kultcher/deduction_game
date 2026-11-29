@@ -833,8 +833,8 @@ static func _day_roll(id: String, day: int, salt: int) -> float:
 static func protection_kind(w, n) -> String:
 	return MindDialogue.protection_kind(w, n)
 
-static func protection_line(n, kind: String) -> Dictionary:
-	return MindDialogue.protection_line(n, kind)
+static func protection_line(n, kind: String, w = null) -> Dictionary:
+	return MindDialogue.protection_line(n, kind, w)
 
 static func _protection_request(w, n, refusal: Dictionary) -> Dictionary:
 	return MindDialogue._protection_request(w, n, refusal)

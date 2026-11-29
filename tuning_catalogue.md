@@ -193,6 +193,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PROMISE_OFFER_BONUS` | `0.03` |  | `game/game_conversation.gd` |
 | `PROMISE_KEPT_BONUS` | `0.06` |  | `game/game_conversation.gd` |
 | `PROMISE_BROKEN_DROP` | `0.15` |  | `game/game_conversation.gd` |
+| `SUSPECT_VIGIL_BROKEN_DROP` | `0.08` | A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign", Michael, Nov 29): about half the protection one, since nobody's safety was at stake. | `game/game_conversation.gd` |
 | `WARD_SIGIL_BONUS` | `0.05` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `WARD_SIGIL_TARGET_BONUS` | `0.15` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `SELF_SUPPORT_BONUS` | `0.03` |  | `game/workshop_presentation.gd`, `sim/mind_cases.gd` |
@@ -477,10 +478,12 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HINT_FOLLOWUP_TRUST_SLOPE` | `2.0` |  | `sim/mind_press.gd` |
 | `HINT_FOLLOWUP_PRIVACY_SLOPE` | `0.8` |  | `sim/mind_press.gd` |
 | `HINT_FOLLOWUP_AFRAID_OFFSET` | `-0.3` |  | `sim/mind_press.gd` |
-| `PROTECTION_REQ_MIN_TRUST` | `0.45` |  | `sim/mind_dialogue.gd` |
+| `PROTECTION_REQ_MIN_TRUST` | `0.45` |  | `sim/mind_dialogue.gd`, `sim/vigil_suspect.gd` |
 | `PROTECTION_REQ_BASE` | `0.35` |  | `sim/mind_dialogue.gd` |
 | `PROTECTION_REQ_TRUST_SLOPE` | `1.5` |  | `sim/mind_dialogue.gd` |
 | `PROTECTION_REQ_CAP` | `0.85` |  | `sim/mind_dialogue.gd` |
+| `VIGIL_SUSPECT_ASK_CHANCE` | `0.25` | Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29). The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike, and how suspicious it must be to name someone (where an opinion turns to doubt). When the player offers, a less confident NPC needs more than this. | `sim/vigil_suspect.gd` |
+| `VIGIL_SUSPECT_MIN_SUSP` | `0.45` |  | `game/game_conversation.gd`, `sim/mind_dialogue.gd`, `sim/vigil_suspect.gd` |
 | `PROTECTION_DISCLOSE_MULT` | `1.6` |  | `game/game_conversation.gd` |
 | `PROTECTION_DISCLOSE_MIN` | `0.05` |  | `game/game_conversation.gd` |
 | `PROTECTION_DISCLOSE_MAX` | `0.85` |  | `game/game_conversation.gd` |

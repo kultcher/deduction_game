@@ -165,6 +165,7 @@ static func _day_command(g, verb: String, rest: String) -> void:
 				g.w.dlog.think(n.id, "reconsider", "Tells the player they've come round to %s." % said)
 				g._lines([Mind.reconsideration_line(n, said)])
 			g._narr("You draw %s aside. %s" % [n.name, GameConversation._talk_options(g, n)])
+			GameConversation._maybe_lookout_ask(g, n)
 		"search", "s":
 			if not g.moved:
 				g._err("First choose where to spend this phase ('go <place>').")
