@@ -98,7 +98,7 @@ var passive = false
 var no_present = false       # --no-present (Phase 0 silent-bot cell)
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
-var trace_enabled = true
+var trace_enabled = false
 var no_workshop_cases = false
 var no_hub = false
 var talked = {}
@@ -144,7 +144,7 @@ func _init() -> void:
 	transcript = args.has("transcript")
 	insight = float(args.get("insight", "1.0"))
 	passive = args.has("passive")
-	trace_enabled = not args.has("no-trace")
+	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
 	m4 = not args.has("pre-m4")
@@ -741,9 +741,11 @@ func _decide_inner() -> String:
 			if w.scenes.has(g.loc) and not w.scenes[g.loc]["searched"]:
 				return "search"
 			var fresh: Array = here.filter(func(n): return n.busy_with == "" and not n.silenced and talked.get(n.id, -1) != w.day)
-			if fresh.is_empty() and not g.free_move_used:
+			if fresh.is_empty():
+				# Moving within the block is free (Nov 28): step over only to someone not yet
+				# talked to today, so the bot can't bounce between two places.
 				for l in w.locations_on(w.loc_block(g.loc)):
-					if l != g.loc and not w.npcs_at(l).filter(func(n): return n.busy_with == "").is_empty():
+					if l != g.loc and not w.npcs_at(l).filter(func(n): return n.busy_with == "" and not n.silenced and talked.get(n.id, -1) != w.day).is_empty():
 						return "go " + l
 			if w.phase == C.EVENING and g.loc == "tavern" and rng.randf() < 0.4:
 				return "gossip"

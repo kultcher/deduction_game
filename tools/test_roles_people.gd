@@ -239,57 +239,57 @@ func _test_augur_sim_and_workshop() -> void:
 
 	w.day = 1
 	w.phase = C.EVENING
-	# Case A: Both at home on same block in M & A, and together at Tavern in EVENING -> NO crossing!
-	aug.home_block = "square"
-	dem.home_block = "square"
+	aug.work_phases = [C.MORNING]  # its first free part of the day is the afternoon
+	mk.secret_mod = "marked"
 	for m in w.npcs:
 		m.history[w.time_key(1, C.MORNING)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.AFTERNOON)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.EVENING)] = "tavern"
+	# Case A: the first free part spent at home: no reading (the evening doesn't count).
 	var r_no: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
-	_check(r_no.get("data", {}).get("yes") == false,
-		"Augur ignores home co-location and Evening co-location (reads false)")
+	_check(r_no.is_empty(), "Augur gives no reading when its first free part of the day is spent at home")
 
-	# Case B: Augur at Tavern (Square) and Demon at Well (Square) in Afternoon -> YES crossing!
+	# Case B: the Augur at the tavern, the Demon at the well on the same block: Warm.
 	aug.history[w.time_key(1, C.AFTERNOON)] = "tavern"
 	dem.history[w.time_key(1, C.AFTERNOON)] = "well"
-	var r_yes: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
-	_check(r_yes.get("data", {}).get("yes") == true and r_yes.get("true") == true,
-		"Augur detects public same-block crossing with Demon across different Square locations in Afternoon")
+	var r_warm: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
+	_check(r_warm.get("data", {}) == {"level": "warm", "phase": C.AFTERNOON, "loc": "tavern"} and r_warm.get("true") == true,
+		"Augur reads Warm with the Demon elsewhere on its block (%s)" % [r_warm.get("data", {})])
+	dem.history[w.time_key(1, C.AFTERNOON)] = "tavern"
+	_check(str(C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind).get("data", {}).get("level", "")) == "hot",
+		"Augur reads Hot with the Demon at the same place")
 
-	# Case C: Marked public crossing triggers ~50% false positive:
-	dem.history[w.time_key(1, C.AFTERNOON)] = "wharf" # docks
-	mk.history[w.time_key(1, C.AFTERNOON)] = "well" # square
-	var saw_t: bool = false
-	var saw_f: bool = false
+	# Case C: a Marked soul at the same place, the Demon far away: a false Hot about half the time.
+	dem.history[w.time_key(1, C.AFTERNOON)] = "wharf"
+	mk.history[w.time_key(1, C.AFTERNOON)] = "tavern"
+	var saw_hot: bool = false
+	var saw_cold: bool = false
 	for trial in range(60):
-		var rm: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
-		if bool(rm.get("data", {}).get("yes", false)):
-			saw_t = true
-		else:
-			saw_f = true
-	_check(saw_t and saw_f,
-		"Marked public crossing with Augur triggers Yes roughly 50% of the time")
+		var lv: String = str(C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind).get("data", {}).get("level", ""))
+		saw_hot = saw_hot or lv == "hot"
+		saw_cold = saw_cold or lv == "cold"
+	_check(saw_hot and saw_cold, "a Marked soul at the Augur's place gives a false Hot some of the time")
 
-	# Workshop CaseEval: solo overlap vs crowd-diluted overlap vs No-reading clear!
+	# Workshop CaseEval: a Hot with one person seen at the place points at them; a crowd
+	# dilutes it; a Cold clears whoever was seen there.
 	var people: Array = []
 	for i in range(7):
 		people.append({"id": C.CAST[i].id, "name": C.CAST[i].name, "home": C.BLOCKS.keys()[i % 4], "alive": true})
-	var c_aug_yes: Dictionary = {"id": "aug_y", "fact_id": "aug_y", "kind": "report", "source": people[0].id,
+	var c_aug_hot: Dictionary = {"id": "aug_h", "fact_id": "aug_h", "kind": "report", "source": people[0].id,
 		"role": "augur", "night": -1, "observed_at": {"day": 1, "phase": "evening"},
-		"data": {"yes": true}, "text": "I crossed paths with the demon earlier today."}
-	var c_aug_no: Dictionary = {"id": "aug_n", "fact_id": "aug_n", "kind": "report", "source": people[0].id,
+		"data": {"level": "hot", "phase": 0, "loc": "tavern"}, "text": "Hot at the tavern."}
+	var c_aug_cold: Dictionary = {"id": "aug_c", "fact_id": "aug_c", "kind": "report", "source": people[0].id,
 		"role": "augur", "night": -1, "observed_at": {"day": 1, "phase": "evening"},
-		"data": {"yes": false}, "text": "No sign of the demon along my path today."}
+		"data": {"level": "cold", "phase": 0, "loc": "tavern"}, "text": "Cold at the tavern."}
 	var s_solo: Dictionary = {"id": "loc_solo", "fact_id": "loc_solo", "kind": "location", "source": "player",
-		"day": 1, "night": -1, "block": "square", "subjects": [people[0].id, people[1].id], "subject": people[0].id,
-		"observed_at": {"day": 1, "phase": "morning"}, "text": "Saw p0 and p1 at the Square."}
+		"day": 1, "night": -1, "block": "square", "loc": "tavern", "subjects": [people[0].id, people[1].id], "subject": people[0].id,
+		"observed_at": {"day": 1, "phase": "morning"}, "text": "Saw p0 and p1 at the tavern."}
 	var s_crowd: Dictionary = {"id": "loc_crowd", "fact_id": "loc_crowd", "kind": "location", "source": "player",
-		"day": 1, "night": -1, "block": "square", "subjects": [people[0].id, people[1].id, people[2].id, people[3].id], "subject": people[0].id,
-		"observed_at": {"day": 1, "phase": "morning"}, "text": "Saw p0, p1, p2, p3 at the Square."}
+		"day": 1, "night": -1, "block": "square", "loc": "tavern", "subjects": [people[0].id, people[1].id, people[2].id, people[3].id], "subject": people[0].id,
+		"observed_at": {"day": 1, "phase": "morning"}, "text": "Saw p0, p1, p2, p3 at the tavern."}
 
 	var view: Dictionary = {
-		"seed": 204, "day": 2, "people": people, "cards": [c_aug_yes, c_aug_no, s_solo, s_crowd],
+		"seed": 204, "day": 2, "people": people, "cards": [c_aug_hot, c_aug_cold, s_solo, s_crowd],
 		"evil_count": 2, "alignment_epoch": "Original alignment", "history": [],
 		"world_options": {"modifiers": C.SECRET_MOD_LIST.duplicate(), "roles": true, "identities": true, "live_activity": true},
 		"live_activity": true,
@@ -297,26 +297,26 @@ func _test_augur_sim_and_workshop() -> void:
 	}
 
 	var case_solo: Dictionary = Solver.empty_case()
-	case_solo.cards = ["aug_y", "loc_solo"]
+	case_solo.cards = ["aug_h", "loc_solo"]
 	case_solo.conclusion = {"type": "demon", "target": people[1].id, "at": "Original alignment"}
 	var ev_solo: Dictionary = CaseEval.evaluate(view, case_solo)
 
 	var case_crowd: Dictionary = Solver.empty_case()
-	case_crowd.cards = ["aug_y", "loc_crowd"]
+	case_crowd.cards = ["aug_h", "loc_crowd"]
 	case_crowd.conclusion = {"type": "demon", "target": people[1].id, "at": "Original alignment"}
 	var ev_crowd: Dictionary = CaseEval.evaluate(view, case_crowd)
 
 	_check(ev_solo.posterior > ev_solo.prior and ev_crowd.posterior > ev_crowd.prior and ev_solo.posterior > ev_crowd.posterior + 0.04,
-		"Augur Yes + daytime sighting raises Demon posterior and dilutes with crowd size (solo %.3f > 3-crowd %.3f > prior %.3f)" % [
+		"Augur Hot + a sighting at its place raises the Demon posterior and dilutes with the crowd (solo %.3f > 3-crowd %.3f > prior %.3f)" % [
 			ev_solo.posterior, ev_crowd.posterior, ev_solo.prior])
 
 	var case_clear: Dictionary = Solver.empty_case()
-	case_clear.cards = ["aug_n", "loc_solo"]
+	case_clear.cards = ["aug_c", "loc_solo"]
 	case_clear.conclusion = {"type": "demon", "target": people[1].id, "at": "Original alignment"}
 	var ev_clear: Dictionary = CaseEval.evaluate(view, case_clear)
-	var solved_clear: Dictionary = Solver.solve(view, [c_aug_no, s_solo], {people[0].id: "good"})
+	var solved_clear: Dictionary = Solver.solve(view, [c_aug_cold, s_solo], {people[0].id: "good"})
 	_check(ev_clear.posterior < ev_clear.prior * 0.45 and solved_clear.worlds.all(func(uw): return not Domain.healthy(view, uw, people[0].id) or int(uw.demon) != 1),
-		"Augur No + daytime sighting clears co-sighted person of being the Demon (Demon post %.3f vs prior %.3f)" % [
+		"Augur Cold + a sighting at its place clears that person of being the Demon (Demon post %.3f vs prior %.3f)" % [
 			ev_clear.posterior, ev_clear.prior])
 
 
@@ -557,7 +557,7 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	var walker = w2.living().filter(func(p): return p.is_evil())[0]
 	_give_role(w2, psych2, "psychologist")
 	w2.day = 1
-	var nf_entry: Dictionary = {"day": 1, "role": "psychologist", "data": {"mode": "none_false", "day_heard": 1}, "true": false, "fake": true, "shared": true, "text": "none of the information I heard on day 1 was a lie or misread"}
+	var nf_entry: Dictionary = {"day": 1, "role": "psychologist", "data": {"mode": "none_false", "day_heard": 1}, "true": false, "fake": true, "shared": true, "text": "I learned that none of the information I heard on day 1 was a lie or misread"}
 	var c_nf_num: int = GameBoard.add_card(g2, {"kind": "info", "source": psych2.id, "role": "psychologist", "day": 1, "data": nf_entry.data, "subject": [], "text": "Psychologist none_false"})
 	var c_sight_num: int = GameBoard.add_card(g2, {"kind": "sighting", "source": wit.id, "subject": [walker.id], "block": wit.home_block, "day": 0, "phase": C.NIGHT, "text": "%s saw %s" % [wit.name, walker.name]})
 	var c_alibi_num: int = GameBoard.add_card(g2, {"kind": "alibi", "source": walker.id, "subject": [walker.id], "home": true, "block": walker.home_block, "day": 0, "phase": C.NIGHT, "text": "%s says home" % walker.name})

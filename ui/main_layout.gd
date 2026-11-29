@@ -74,9 +74,12 @@ static func build(m) -> void:
 	var mp: PopupMenu = more.get_popup()
 	# Ids are fixed per entry so reordering the menu never changes what an id does.
 	for it in [["New case…", m.MoreItem.NEW_CASE], ["Cast (text)", m.MoreItem.CAST], ["Timeline (text)", m.MoreItem.TIMELINE],
-			["Card list sidebar", m.MoreItem.SIDEBAR], ["Write dev log", m.MoreItem.LOG], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
+			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
+	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28).
+	mp.add_separator()
+	mp.add_item("Write dev log", m.MoreItem.LOG)
 	mp.add_separator()
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
 	mp.id_pressed.connect(func(i):
@@ -128,37 +131,20 @@ static func build(m) -> void:
 	m.map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	m.map.clicked.connect(m._on_map_clicked)
 	m.map_stage.add_child(m.map)
-	m.day_panel = PanelContainer.new()
-	m.day_panel.name = "DayPhasePanel"
-	m.day_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.day_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	m.day_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	m.day_panel.grow_vertical = Control.GROW_DIRECTION_END
-	m.day_panel.offset_top = 8
-	m.day_panel.custom_minimum_size = Vector2(124, 0)
-	m.day_panel.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 2, 10, 6))
-	m.day_label = Label.new()
-	m.day_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	m.day_label.add_theme_font_size_override("font_size", 16)
-	m.day_label.add_theme_constant_override("line_spacing", 1)
-	m.day_label.add_theme_color_override("font_color", UITheme.color("ink"))
-	m.day_panel.add_child(m.day_label)
-	m.map_stage.add_child(m.day_panel)
 	m.conversation_view = preload("res://ui/day_conversation_view.gd").new()
 	m.conversation_view.visible = false
 	m.map_stage.add_child(m.conversation_view)
-	m.map_return = Button.new()
-	m.map_return.name = "MapReturn"
-	m.map_return.visible = false
-	m.map_return.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	m.map_return.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	m.map_return.offset_left = -10
-	m.map_return.offset_right = -10
-	m.map_return.offset_top = 10
-	m.map_return.offset_bottom = 10
-	m.map_return.pressed.connect(m._on_map_return)
-	m.map_stage.add_child(m.map_return)
+	m.travel_button = Button.new()
+	m.travel_button.name = "TravelButton"
+	m.travel_button.visible = false
+	m.travel_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	m.travel_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m.travel_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	m.travel_button.offset_top = -14
+	m.travel_button.offset_bottom = -14
+	m.travel_button.add_theme_font_size_override("font_size", 19)
+	m.travel_button.pressed.connect(m._on_travel_pressed)
+	m.map_stage.add_child(m.travel_button)
 	# While the town meets, the meeting circle takes the map's place.
 	m.meeting_view = MeetingView.new()
 	m.meeting_view.custom_minimum_size = Vector2(500, 300)
@@ -348,6 +334,27 @@ static func build(m) -> void:
 	m.case_view.workshop_execute = m._run_workshop
 	m.case_view.build(m.mono)
 	m.case_view.changed.connect(m._refresh_side)
+
+	m.day_panel = PanelContainer.new()
+	m.day_panel.name = "DayPhasePanel"
+	m.day_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.day_panel.custom_minimum_size = Vector2(124, 0)
+	m.day_panel.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 2, 10, 6))
+	m.day_label = Label.new()
+	m.day_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.day_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	m.day_label.add_theme_font_size_override("font_size", 16)
+	m.day_label.add_theme_constant_override("line_spacing", 1)
+	m.day_label.add_theme_color_override("font_color", UITheme.color("ink"))
+	m.day_panel.add_child(m.day_label)
+	# On every screen (Michael, Nov 27): above the map, the meeting, a conversation and the
+	# Case board, placed each frame at the top centre of whichever is showing (main.gd).
+	m.add_child(m.day_panel)
+	# Where you are and where you can step back to (Michael, Nov 28): placed each frame in the
+	# stage's top corner opposite the day plaque (main.gd).
+	m.nav_crumbs = preload("res://ui/nav_crumbs.gd").new()
+	m.add_child(m.nav_crumbs)
+	m.map.show_back_sign = false   # the Town crumb takes its place
 	m.case_view.notes_requested.connect(m._open_notes)
 	m.case_view.roles_requested.connect(func(): Roles.open(m))
 	m.case_view.visibility_changed.connect(func():

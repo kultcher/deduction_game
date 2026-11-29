@@ -43,7 +43,15 @@ public partial class SolverBridge : RefCounted
         _lastOwnOf = Array.Empty<int>();
         _lastOwnFlatCodes = Array.Empty<byte>();
         _lastOwnCounts = Array.Empty<double>();
+        _lastOwnWeights = Array.Empty<double>();
         SolverContext.Clear();
+        // Return large freed 10-NPC LOH arrays to the OS between cases without penalizing small unit tests.
+        if (GC.GetTotalMemory(false) > 64L * 1024 * 1024)
+        {
+            System.Runtime.GCSettings.LargeObjectHeapCompactionMode =
+                System.Runtime.GCLargeObjectHeapCompactionMode.CompactOnce;
+            GC.Collect(2, GCCollectionMode.Forced, true, true);
+        }
     }
 
     public static long GetContextEpoch() => _contextEpoch;
@@ -55,6 +63,26 @@ public partial class SolverBridge : RefCounted
     public static int GetRegisteredCompiledCaseCount() => SolverContext.RegisteredCompiledCaseCount;
     public static int GetWorldEntryByteSize() => Unsafe.SizeOf<WorldEntry>();
     public static double GetGdFloor1e30() => SolverContext.GdFloor1e30;
+
+    /// <summary>
+    /// Diagnostic memory snapshot: [gc_before_collect, gc_after_collect, working_set,
+    /// packed_universes, movement_factors, compiled_cases, cached_universes].
+    /// </summary>
+    public static long[] GetMemoryStats(bool forceGc = false)
+    {
+        long before = GC.GetTotalMemory(false);
+        long after = forceGc ? GC.GetTotalMemory(true) : before;
+        return new long[]
+        {
+            before,
+            after,
+            System.Environment.WorkingSet,
+            SolverContext.RegisteredHandleCount,
+            SolverContext.RegisteredMovementFactorCount,
+            SolverContext.RegisteredCompiledCaseCount,
+            SolverContext.CachedUniverseCount,
+        };
+    }
 
     // --- Handle-Based Universe Arena (Eliminates Per-Call World Repacking) ---
 
@@ -350,6 +378,87 @@ public partial class SolverBridge : RefCounted
 
     public static void RoleSetMarkedDemonChance(double chance) => RoleConstraintsKernel.MarkedDemonChance = chance;
 
+    /// <summary>
+    /// Injects every sim/tuning.gd constant used by C# kernels (single source of truth).
+    /// Fails loudly on NaN/Infinity; kernels throw InvalidOperationException if read unconfigured.
+    /// </summary>
+    public static void ConfigureTuning(
+        double markedDemonChance,
+        double vigilMiss,
+        double walkerClaimGift,
+        double walkerClaimHome,
+        double walkerClaimSecret)
+    {
+        RoleConstraintsKernel.MarkedDemonChance = markedDemonChance;
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret);
+    }
+
+    public static bool IsTuningConfigured() =>
+        RoleConstraintsKernel.IsTuningConfigured && LiveActivityKernel.IsTuningConfigured;
+
+    public static Godot.Collections.Dictionary GetConfiguredTuning() => new()
+    {
+        ["marked_demon_chance"] = RoleConstraintsKernel.MarkedDemonChance,
+        ["vigil_miss"] = LiveActivityKernel.VigilMiss,
+        ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
+        ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
+        ["walker_claim_secret"] = LiveActivityKernel.WalkerClaimSecret,
+    };
+
+    public static Godot.Collections.Dictionary GetModifierCodes() => new()
+    {
+        ["delusional"] = WorldEntry.ModDelusional,
+        ["marked"] = WorldEntry.ModMarked,
+        ["ill_omened"] = WorldEntry.ModIllOmened,
+        ["unrequited"] = WorldEntry.ModUnrequited,
+    };
+
+    /// <summary>
+    /// Self-test for the fail-loud tuning guard: verifies unconfigured reads throw
+    /// InvalidOperationException and non-finite inputs throw ArgumentOutOfRangeException,
+    /// then restores the previously configured values.
+    /// </summary>
+    public static bool VerifyTuningFailLoud()
+    {
+        double savedMarked = RoleConstraintsKernel.MarkedDemonChance;
+        double savedVigil = LiveActivityKernel.VigilMiss;
+        double savedGift = LiveActivityKernel.WalkerClaimGift;
+        double savedHome = LiveActivityKernel.WalkerClaimHome;
+        double savedSecret = LiveActivityKernel.WalkerClaimSecret;
+        try
+        {
+            RoleConstraintsKernel.ClearTuningForTest();
+            LiveActivityKernel.ClearTuningForTest();
+            if (IsTuningConfigured()) return false;
+
+            bool threwMarked = false;
+            try { _ = RoleConstraintsKernel.MarkedDemonChance; }
+            catch (InvalidOperationException) { threwMarked = true; }
+
+            bool threwVigil = false;
+            try { _ = LiveActivityKernel.VigilMiss; }
+            catch (InvalidOperationException) { threwVigil = true; }
+
+            bool threwGift = false;
+            try { _ = LiveActivityKernel.WalkerClaimGift; }
+            catch (InvalidOperationException) { threwGift = true; }
+
+            bool threwNan = false;
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret); }
+            catch (ArgumentOutOfRangeException) { threwNan = true; }
+
+            bool threwInf = false;
+            try { ConfigureTuning(savedMarked, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
+            catch (ArgumentOutOfRangeException) { threwInf = true; }
+
+            return threwMarked && threwVigil && threwGift && threwNan && threwInf;
+        }
+        finally
+        {
+            ConfigureTuning(savedMarked, savedVigil, savedGift, savedHome, savedSecret);
+        }
+    }
+
     public static int GetUniverseSize(int handle) =>
         SolverContext.GetUniverseSize(handle);
 
@@ -535,6 +644,10 @@ public partial class SolverBridge : RefCounted
 
     public static int CaseEvalRegisterPresenceWeights(double[] weights) =>
         SolverContext.RegisterPresenceWeights(weights);
+
+    /// <summary>The Augur's reading chance in one world, for the GD/C# parity suite (test_augur_rework).</summary>
+    public static double CaseEvalAugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level) =>
+        CaseEvalKernel.AugurWorldProb(blob, srcIdx, demon, evil, marked, level);
 
     public static double CaseEvalPresenceScore(long packedWorld, int handle, double err) =>
         CaseEvalKernel.PresenceScore(packedWorld, SolverContext.GetPresenceWeights(handle), err);

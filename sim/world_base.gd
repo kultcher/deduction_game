@@ -25,7 +25,7 @@ var defer_beliefs = false
 var pending_beliefs: Array = []
 var workshop_present: Callable
 var workshop_roots: Callable # Read-only resolution of a relayed board case.
-var detailed_logging = true     # debug export only; does not enable the spoiler UI
+var detailed_logging = false    # opt-in in-memory trace for tests/tools; off in normal play
 var trace_build = ""            # optional caller-supplied git/build identifier
 var trace_tuning = ""           # optional caller-supplied tuning identifier
 
@@ -55,6 +55,7 @@ var executions: Array = []          # {day, id, nominator, yes, player_yes, play
 var night_walkers: Array = []       # last night: {id, block, path, why}
 var town_relationships: Array = [] # Rolled public bonds, captured before secret Lovers add a friendship.
 var public_claims: Array = []       # {day, who, role}
+var withheld_refusals: Array = []   # refusals to give an owed reading (sim/mind_withheld.gd has the shape)
 var stances = {}                    # accuser id -> {target, day}: their latest public accusation
 var defences = {}                   # supporter id -> {target, day}: their latest public word for someone (M2c)
 var meeting_arguments = []          # recency: [{day, target}] the player argued at a meeting
@@ -379,7 +380,6 @@ func is_minion_suppressed() -> bool:
 # ---------------------------------------------------------------- dev snapshots
 
 func snapshot(tag: String) -> void:
-	trace_capture(tag, true)
 	var s = {}
 	for n in npcs:
 		if not n.alive:
@@ -415,12 +415,3 @@ func state_digest() -> Dictionary:
 			parts.append([n.shadow.suspicion, n.shadow.trust, n.shadow.credibility, n.shadow.npc_trust, n.shadow.workshop_state])
 		minds[n.id] = str(hash(parts))
 	return {"rng": str(rng.state), "minds": minds}
-
-func trace_capture(tag: String, checkpoint: bool = false) -> void:
-	if not detailed_logging:
-		return
-	for n in npcs:
-		dlog.capture_npc(n, tag, checkpoint)
-		if n.shadow != null:
-			shadow_log.set_time(dlog.day, dlog.phase)
-			shadow_log.capture_npc(n.shadow, tag, checkpoint)

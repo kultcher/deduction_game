@@ -150,6 +150,45 @@ static func add_card(g, fact: Dictionary) -> int:
 		_disclose(g.board[n0 - 1], disc)
 		g._card_keys[key] = n0
 		return n0
+	# One reading is one card, whether its reader was named (Michael, Nov 28: passing on hides
+	# the source; Codex on #613). Heard unnamed and later with its reader, the card is upgraded
+	# in place; heard by name and later unnamed, it's another disclosure of the same card.
+	var rk: String = reading_identity(fact)
+	# Joined whenever either card is unnamed (two tellers' unnamed copies are one account too,
+	# Codex on #613); two named readers who read alike are two readings, and the key is then
+	# ambiguous (-1): an unnamed copy joins neither (Herald).
+	if rk != "" and int(g._reading_keys.get(rk, -1)) > 0 and (bool(g.board[g._reading_keys[rk] - 1].get("anonymous", false)) or bool(fact.get("anonymous", false))):
+		var n1: int = g._reading_keys[rk]
+		var old: Dictionary = g.board[n1 - 1]
+		if old.get("anonymous", false) and not fact.get("anonymous", false):
+			var learned: Array = old.get("learned", []).duplicate(true)
+			var up: Dictionary = fact.duplicate()
+			up["n"] = n1
+			if not up.has("day"):
+				up["day"] = old.get("day", g.w.day)
+			up["class"] = Mind.evidence_class(up)
+			up["when"] = CardModel.when(up, g.w.day, _phase_now(g))
+			up["learned"] = learned
+			up["view"] = CardModel.view_of(up)
+			for k in old.keys():
+				if not up.has(k) and k not in ["anonymous", "via", "source", "text"]:
+					up[k] = old[k]
+			# A case filed on the unnamed card still finds it (Codex on #613): its old evidence id
+			# stays an alias of the card (workshop_canvas.gd supports()).
+			var aliases: Array = old.get("alias_ids", []).duplicate()
+			var old_id: String = str(Mind.WorkshopLedger.Evidence.normalize_card(old).id)
+			if old_id not in aliases:
+				aliases.append(old_id)
+			up["alias_ids"] = aliases
+			g.board[n1 - 1] = up
+			_disclose(up, disc)
+			_link_corroboration(g, up)  # named, it may back up what the unnamed card couldn't (Herald)
+		else:
+			_disclose(old, disc)
+		g._card_keys[key] = n1
+		if fk != "":
+			g._fact_keys[fk] = n1
+		return n1
 	var card: Dictionary = fact.duplicate()
 	card["n"] = g.board.size() + 1
 	if not card.has("day"):
@@ -163,8 +202,20 @@ static func add_card(g, fact: Dictionary) -> int:
 	g._card_keys[key] = card["n"]
 	if fk != "":
 		g._fact_keys[fk] = card["n"]
+	if rk != "":
+		if not g._reading_keys.has(rk):
+			g._reading_keys[rk] = card["n"]
+		elif not card.get("anonymous", false) and int(g._reading_keys[rk]) > 0 and not g.board[g._reading_keys[rk] - 1].get("anonymous", false):
+			g._reading_keys[rk] = -1  # a second named reader read alike
 	_link_corroboration(g, card)
 	return card["n"]
+
+## A reading's content, apart from who read it: its gift, day and what it showed. "" for
+## anything else.
+static func reading_identity(fact: Dictionary) -> String:
+	if str(fact.get("kind", "")) != "info" or str(fact.get("role", "")) == "":
+		return ""
+	return "%s:%d:%d:%s" % [str(fact.get("role", "")), int(fact.get("day", -1)), int(fact.get("phase", -1)), JSON.stringify(fact.get("data", {}), "", true)]
 
 
 # ---------------------------------------------------------------- corroboration

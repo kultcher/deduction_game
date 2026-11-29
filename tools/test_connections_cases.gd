@@ -18,6 +18,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
 const Mind = preload("res://sim/mind.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const C = preload("res://sim/content.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
@@ -623,8 +624,13 @@ func _challenged_factors() -> void:
 	var g = _game()
 	var n = g.w.npcs[0]
 	var p: Array = g.w.npcs
-	var aug: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "augur", "day": 1, "phase": 2, "data": {"yes": true},
-		"text": "%s augur day 1: crossed the Demon" % p[2].id})
+	var aug_loc: String = ""
+	for l in C.LOCATIONS:
+		if C.LOCATIONS[l].block == p[2].home_block:
+			aug_loc = l
+			break
+	var aug: int = GameBoard.add_card(g, {"kind": "info", "source": p[2].id, "role": "augur", "day": 1, "phase": 2, "data": {"level": "hot", "phase": 1, "loc": aug_loc},
+		"text": "%s augur day 1: Hot at %s that afternoon" % [p[2].id, aug_loc]})
 	_texts[aug] = g.board[aug - 1].text
 	var seen: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [p[3].id], "day": 1, "phase": 1, "source": p[4].id, "block": p[2].home_block,
 		"text": "%s saw %s near %s's home on day 1." % [p[4].name, p[3].name, p[2].name]})

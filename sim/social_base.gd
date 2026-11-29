@@ -10,6 +10,7 @@ const Evil = preload("res://sim/evil.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const PsychologistRole = preload("res://sim/roles/psychologist.gd")
 const Burdens = preload("res://sim/burdens.gd")
+const MindWithheld = preload("res://sim/mind_withheld.gd")
 
 static func trait_of(n, t: String) -> float:
 	return n.traits.get(t, 0.5)
@@ -65,3 +66,36 @@ const VIBE_RAPPORT = ["the town is openly hostile to you", "folk mostly distrust
 	"the town hasn't made up its mind about you", "folk are warming to you", "you're well liked", "the town is fond of you"]
 const VIBE_COMPETENCE = ["most take you for a fraud", "your word counts for little", "few put much stock in your judgement",
 	"your judgement is still unproven", "your judgement shows promise", "they think you're sharp", "they reckon you're the real thing"]
+
+
+# ---------------------------------------------------------------- passing on, source hidden
+
+## Michael, Nov 28: passing on what someone else said hides who said it, unless they're dead
+## or have since told the town. True when an NPC passing hearsay `h` on must leave its
+## original source unnamed.
+static func hides_source(w, teller, h: Dictionary) -> bool:
+	if h.get("anon", false):
+		return true
+	var src = w.by_id.get(str(h.get("from", "")))
+	if src == null or src == teller or not src.alive:
+		return false
+	var e = h.get("entry", null)
+	return not (e is Dictionary and e.get("shared", false))
+
+## A reading passed on to the Demonologist with its reader unnamed: the card is the teller's
+## account (Quill, Nov 28: source blanked by the Workshop, `via` the teller, never a lie
+## challenge against an unknown reader).
+static func anon_reading_fact(w, teller, src, e: Dictionary) -> Dictionary:
+	var f: Dictionary = Mind.info_fact(w, src, e)
+	# The player's card carries no reader either: the board draws a card's portrait from its
+	# source (Codex on #613). The Workshop already reads an unnamed card's source as "".
+	f["source"] = ""
+	f["anonymous"] = true
+	f["via"] = teller.id
+	f["text"] = "Via %s: a %s's reading, its reader unnamed (%s %d): %s." % [teller.name, C.role_name(str(e.get("role", ""))),
+		"day" if e.has("phase") else "night", int(e.get("day", -1)), Mind.MindMeeting.reading_body(str(e.get("text", "")))]
+	return f
+
+## A reading for a voiced line: third person, no closing stop (Herald, Nov 28).
+static func reading_clause(e: Dictionary) -> String:
+	return C.third_person(Mind.MindMeeting.reading_body(str(e.get("text", ""))))

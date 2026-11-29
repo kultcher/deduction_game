@@ -29,13 +29,10 @@ static func shadow_run(w, n, f: Callable) -> void:
 	w.rng = s.shadow_rng
 	w.shadow_log.set_time(saved_log.day, saved_log.phase)
 	w.dlog = w.shadow_log
-	w.dlog.capture_npc(s, "before_shadow_sync")
 	_shadow_sync(w, n, s)
-	w.dlog.capture_npc(s, "after_shadow_sync")
 	if made and s.role != "":
 		_mind().hear_claim(w, s, s.id, s.role, Tuning.Setup.OWN_ROLE_CLAIM_WEIGHT, "own")  # knows "its own" gift, as every good NPC does
 	f.call(s)
-	w.dlog.capture_npc(s, "shadow_return")
 	w.rng = saved_rng
 	w.dlog = saved_log
 

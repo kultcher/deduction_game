@@ -50,7 +50,6 @@ var approach = {}          # pending approach: {npc, agenda}
 var approached_id = ""     # npc who approached at the start of this phase
 var approached_loc = ""    # location named in that approach
 var moved = false          # has the player chosen a location this phase
-var free_move_used = false
 var loc = ""
 var talk_with = null
 var questions_left = 0
@@ -59,6 +58,7 @@ var board: Array = []
 var profile_receipts: Array = []
 var _card_keys = {}
 var _fact_keys = {}      # Mind.fact_id -> card number, for facts that can reach you twice
+var _reading_keys = {}   # a reading's content, whoever read it -> card number (named or not)
 var _profile_card_keys = {}
 var _profile_fact_keys = {}
 var case_notes = ""       # the player's free-form notes on the case
@@ -98,6 +98,7 @@ var divulge_due: Array = []
 ## others about them. id -> [location ids].
 var known_haunts = {}
 var regulars_searched = {}   # place -> true: a place's regulars can be asked about once per game
+var last_search_clue: Dictionary = {}   # the last search's find of a regular {who, loc, clue, text}, for the screen
 var haunt_sightings = {}     # "npc:place" -> [days]: the player saw them idling there
 var watched = []             # [{day, phase, block, at: {loc: [ids]}}]: who the player saw at each public place on the block they spent a day phase on
 var known_relationships = {} # Public town bonds actually learned, with their source.
@@ -115,7 +116,7 @@ var last_error = ""         # why the last file_deduction was refused
 var log_dir = "user://logs"
 var log_paths: Array = []
 var debug = false
-var detailed_logging = true  # developer tracing, independent of spoiler/debug scoring
+var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
 var workshop_compare = false # opt-in diagnostics; never applies the proposed effects
 ## Opt-in diagnostics: after each presented case, record why each listener moved as far as
 ## they did (game/workshop_why.gd). Read-only; costs several union evaluations per listener.
@@ -133,7 +134,6 @@ var workshop_deliveries: Array = [] # each listener who heard a filed case, with
 var workshop_presenting = false
 var trace_build = ""
 var trace_tuning = ""
-var _trace_export_pending = false
 var events: Array = []
 var last_events: Array = []
 
@@ -250,6 +250,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null) -> String:
 	confidences = {}
 	_card_keys = {}
 	_fact_keys = {}
+	_reading_keys = {}
 	_profile_card_keys = {}
 	_profile_fact_keys = {}
 	case_notes = ""
@@ -275,7 +276,6 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null) -> String:
 	_unprepared_reported = 0
 	show_hidden = false
 	last_error = ""
-	_trace_export_pending = false
 	var console_rolls: bool = decision_feed.console
 	decision_feed = DecisionFeed.new()
 	decision_feed.enabled = debug_overlay
@@ -288,6 +288,9 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null) -> String:
 	w.case_script = case_script
 	w.setup(seed_in, npc_count, func(_world): _attach_workshop_world())
 	RoleDef.script_secrets = w.case_script.secrets.duplicate() if w.case_script != null else []
+	CardModel.homes = {}
+	for m in w.npcs:
+		CardModel.homes[m.id] = m.home_block
 	if debug_overlay: set_debug_overlay(true)
 	w.dlog.begin_action("new_case_presentation")
 	state = "day"
@@ -350,7 +353,6 @@ func command(line: String) -> String:
 	if w != null:
 		w.set_log_time()
 		w.dlog.begin_action("command", {"cmd": text})
-		w.trace_capture("before_command")
 	_dispatch(text)
 	if w.game_over and state != "over":
 		state = "over"
@@ -370,7 +372,6 @@ func workshop_command(line: String, progress: Callable) -> String:
 	events = []
 	w.set_log_time()
 	w.dlog.begin_action("command", {"cmd": line})
-	w.trace_capture("before_command")
 	if state == "meeting" and parts[0] == "nominate":
 		await GameMeeting._player_nomination(self, parts[1], progress)
 	elif state == "meeting":
@@ -395,15 +396,7 @@ func _finish_command(kind: String, cmd: String) -> String:
 		w.dlog.add("player_" + kind, "player", "", {"cmd": cmd, "output": out})
 		if state_digests:
 			w.dlog.add("state_digest", "", "", w.state_digest())
-		w.trace_capture("after_" + kind)
 		w.dlog.end_action()
-		# Endings/manual exports can occur inside dispatch. Flush again only after
-		# the final state and action_end have been recorded.
-		if _trace_export_pending:
-			_trace_export_pending = false
-			var error = w.dlog.write_trace_file(log_dir, "case_%d" % w.seed_value)
-			if error != OK:
-				push_error("Detailed trace export failed: %s" % error_string(error))
 	return out
 
 # ---------------------------------------------------------------- parsing helpers
@@ -562,6 +555,11 @@ func _dispatch(text: String) -> void:
 				var conf = p1[p1.size() - 1].to_int() if p1.size() > 2 and p1[p1.size() - 1].is_valid_int() else 2
 				var gtext = " ".join(p1.slice(1, p1.size() - 1 if p1.size() > 2 and p1[p1.size() - 1].is_valid_int() else p1.size()))
 				var role = find_role(gtext)
+				if role == "" and gtext.to_lower() in ["minion", "a minion"]:
+					# A Minion guess names its gift (playtest 52102, seq 556); say how.
+					var example: String = C.role_name(w.case_script.minions[0]).to_lower() if w.case_script != null and not w.case_script.minions.is_empty() else "poisoner"
+					_err("Name the Minion's gift ('guess %s %s'), or guess 'evil'." % [gn.name.to_lower(), example])
+					return
 				if set_guess(gn.id, role if role != "" else gtext.to_lower(), conf):
 					_narr(theory_status())
 				else:
@@ -705,8 +703,8 @@ func _abbr(b: String) -> String:
 # ---------------------------------------------------------------- screens & theory forwarders
 
 
-func set_guess(id: String, guess: String, confidence: int) -> bool:
-	return GameScreens.set_guess(self, id, guess, confidence)
+func set_guess(id: String, guess: String, confidence: int, source: String = "") -> bool:
+	return GameScreens.set_guess(self, id, guess, confidence, source)
 
 func set_secret_guess(id: String, secret: String, confidence: int) -> bool:
 	return GameScreens.set_secret_guess(self, id, secret, confidence)

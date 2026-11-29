@@ -218,10 +218,15 @@ static func _apply_evidence(view: Dictionary, cards: Array, out: Dictionary) -> 
 				else:
 					_restrict_block(out[pid], key, blk)
 			else:
+				# An unnamed account (its witness hidden) is heard at its hearing weight: relay
+				# weight at the meeting, or the ledger's in private (Codex on #602).
+				var trust: float = TRUST
+				if c.get("testimony_only", false) and c.has("hearing_weight"):
+					trust = 0.5 + (TRUST - 0.5) * clampf(float(c.hearing_weight), 0.0, 1.0)
 				if li >= 0:
-					_soften(out[pid], key, func(i): return i == li)
+					_soften(out[pid], key, func(i): return i == li, trust)
 				elif blk in C.BLOCKS:
-					_soften(out[pid], key, func(i): return place_block(i) == blk)
+					_soften(out[pid], key, func(i): return place_block(i) == blk, trust)
 
 
 static func _certain(slots: Dictionary, key: String, i: int) -> void:
@@ -256,11 +261,11 @@ static func _restrict_block(slots: Dictionary, key: String, blk: String) -> void
 		slots[key] = _normalized(nd)
 
 
-static func _soften(slots: Dictionary, key: String, fits: Callable) -> void:
+static func _soften(slots: Dictionary, key: String, fits: Callable, trust: float = TRUST) -> void:
 	var dist: PackedFloat64Array = slots[key]
 	var nd: PackedFloat64Array = dist.duplicate()
 	for i in range(SLOTS):
-		nd[i] *= TRUST if fits.call(i) else (1.0 - TRUST)
+		nd[i] *= trust if fits.call(i) else (1.0 - trust)
 	if _total(nd) > 0.0:
 		slots[key] = _normalized(nd)
 

@@ -13,6 +13,7 @@ const Dialogue = preload("res://sim/dialogue.gd")
 const Recency = preload("res://sim/recency.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Burdens = preload("res://sim/burdens.gd")
+const MindWithheld = preload("res://sim/mind_withheld.gd")
 const CaseGraph = preload("res://workshop/case_graph.gd")
 static var _mind_script
 
@@ -67,8 +68,8 @@ static func _observation_lines(n, groups: Array, audience: String, speech_act: S
 static func action_susp(n, id: String) -> float:
 	return _mind().action_susp(n, id)
 
-static func apply_info(w, listener, source, entry: Dictionary, weight: float, via: String = "", anonymous: bool = false, public: bool = false) -> void:
-	_mind().apply_info(w, listener, source, entry, weight, via, anonymous, public)
+static func apply_info(w, listener, source, entry: Dictionary, weight: float, via: String = "", anonymous: bool = false, public: bool = false, hearing: String = "") -> void:
+	_mind().apply_info(w, listener, source, entry, weight, via, anonymous, public, hearing)
 
 static func decide(w, n, topic: String, parts: Dictionary, why: String) -> bool:
 	return _mind().decide(w, n, topic, parts, why)

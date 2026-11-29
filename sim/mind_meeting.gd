@@ -79,6 +79,8 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 			lines.append(acc["line"])
 			facts.append(acc["fact"])
 			reasoned_acc = 1 if acc.get("reasoned", false) else 0
+		# Pressing a suspected public claimant for the reading its gift owes (withheld readings).
+		MindWithheld.meeting_press(w, n, lines, facts)
 		_late_relay(w, n, lines, facts)
 		_volunteer_night_sightings(w, n, lines, facts)
 		st["reactive"].erase(n.id)
@@ -294,6 +296,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			if not decide(w, n, "late_relay", parts, "Tell the town what %s told them before dying (%s, day %d)?" % [src_id, str(e.get("role", "")), int(e.get("day", -1))]):
 				continue # they may yet, at a later meeting
 			n.told_to[key] = true
+			MindWithheld.note_shared(w, n, e, "public")  # a late reading held back from a Call on, now told (Codex on #588)
 			var rn: String = C.role_name(e["role"])
 			# Say when, relative to today, once: a "night N" inside the reading's own text (the
 			# Veteran's, the Medium's) is dropped if it's that night, or said as a person would.
@@ -339,6 +342,7 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		if n.told_to.has(_town_sighting_key(n, b)) or not _public_sighting_allowed(w, n, b): continue
 		var report = sighting_report(w, n, b, b.day)
 		n.told_to[_town_sighting_key(n, b)] = true
+		MindWithheld.note_shared(w, n, {"role": "", "day": int(b.day)}, "public")  # a sighting held back from a Call on, now told
 		_add_observation(groups, report.observation)
 		facts.append(report.fact)
 		w.dlog.add("volunteer_sighting", n.id, b.who, {"night": b.day, "block": b.block, "score": score, "threshold": threshold})
@@ -552,9 +556,9 @@ static func _info_intent(w, n, e: Dictionary) -> Dictionary:
 		# second day"; Michael, Nov 19): a lead naming the evening would read as when it happened.
 		var said: String = "%s." % (body[0].to_upper() + body.substr(1))
 		if str(e.get("role", "")) == "augur":
-			# Each voice says it its own way, keeping "the morning or afternoon of {day}" (Michael,
-			# Nov 19). The card keeps the canonical text.
-			said = Dialogue.voice_line(n.id, "augur_yes" if bool(e.get("data", {}).get("yes", false)) else "augur_no", said, {"day": C.spoken_day(int(e["day"]))})
+			# Each voice says it its own way: augur_reading_hot / _warm / _cold, with {phase},
+			# {building} and {day} (Michael, Nov 28). The card keeps the canonical text.
+			said = Dialogue.voice_line(n.id, "augur_reading_" + str(e.get("data", {}).get("level", "cold")), said, C.role_def("augur").reading_slots(e.get("data", {}), int(e["day"])))
 		return {"kind": "report", "statement": said, "event_id": info_eid(n.id, e)}
 	if e.has("phase"):
 		when = ("This " + C.PHASES[e["phase"]].to_lower()) if e["day"] == w.day else "On %s, in the %s" % [C.spoken_day(int(e["day"])), C.PHASES[e["phase"]].to_lower()]
@@ -684,6 +688,14 @@ static func acknowledge_reading(w, listener, source, entry: Dictionary, teller: 
 		shadow_run(w, listener, func(sh): acknowledge_reading(w, sh, source, entry, teller))
 		return
 	var eid = info_eid(source.id, entry)
+	# An unnamed hearing is kept under its content, not its reader (Nov 28): "That was me" moves
+	# it to the named reading.
+	var a_eid: String = _mind().anon_reading_eid(entry)
+	if not listener.ledger.has(eid) and listener.ledger.has(a_eid):
+		var moved: Dictionary = listener.ledger[a_eid]
+		listener.ledger.erase(a_eid)
+		moved["eid"] = eid
+		listener.ledger[eid] = moved
 	if not listener.ledger.has(eid):
 		return
 	var meta: Dictionary = listener.ledger[eid].meta
@@ -756,16 +768,17 @@ static func _accuse_tier_impl(w, n, t, s2: float) -> Dictionary:
 
 ## Called at the actual disclosure, including inside a streamed speaker's turn.
 ## The promise itself still lapses through GameBoard._break_confidences as before.
-static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true) -> void:
+static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
 	if not n.claim_public and n.dialogue_memory.get("confidence_requested", false):
 		lines.append(say_voiced(n, "release_confidence_public", "I've decided the town should hear it."))
 		n.dialogue_memory.erase("confidence_requested")
-	_go_public(w, n, lines, facts, share_readings)
+	_go_public(w, n, lines, facts, share_readings, say_held)
 
 ## Come out with their gift at the meeting (if not already) and share their unshared
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
-static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true) -> void:
+static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
 		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 		n.claimed_role = claim
@@ -789,6 +802,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e):
 				continue
 			e["shared"] = true
+			MindWithheld.note_shared(w, n, e, "public")
 			var weights = {}
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
@@ -817,6 +831,20 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
 		_say_gift_doubt(w, n, lines, facts)
+	if say_held:
+		_say_readings_held(n, newly_claimed, lines)
+
+## A claim that comes out without its readings (a podium outing, or a burden keeping them back)
+## says so, rather than leaving the claim hanging (Michael, Nov 28). Only on a new claim, and only
+## when the gift has readings still unshared. Each voice's own "keeping my readings" line; a
+## voice can give the town its own form ("withhold_readings_public").
+static func _say_readings_held(n, newly_claimed: bool, lines: Array) -> void:
+	if not newly_claimed or not C.has_readings(n.claimed_role):
+		return
+	if not n.info_log.any(func(e): return not e.get("shared", false) and not e.get("disowned", false)):
+		return
+	var key: String = "withhold_readings_public" if Dialogue.voice_line(n.id, "withhold_readings_public", "") != "" else "withhold_readings_privacy"
+	lines.append(say_voiced(n, key, "What it's shown me, I'll keep to myself for now."))
 
 ## "My gift may have been turned" (BACKLOG, Michael, Nov 17-18), said once to the town by a
 ## public claimant who has it waiting (`n.gift_doubt`): for now only a boxed-in liar
@@ -881,7 +909,7 @@ static func last_words(w, n) -> Dictionary:
 	var already_claimed: bool = n.claim_public and n.claimed_role == claim
 	if n.claim_public and n.claimed_role != claim:
 		n.claim_public = false # With nothing to hide, correct their earlier claim.
-	_public_disclosure(w, n, lines, facts, false)
+	_public_disclosure(w, n, lines, facts, false, false)   # last words: nothing left to keep back
 	if lines.is_empty():
 		if already_claimed:
 			lines.append(say_voiced(n, "gallows_confirm_role", "As I've said, I am the %s." % C.role_name(claim), {"role": C.role_name(claim)}))

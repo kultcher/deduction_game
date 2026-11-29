@@ -43,13 +43,12 @@ func _live(size: int) -> void:
 	var input = GamePresentation.workshop_snapshot(g, [], observer.id)
 	var plan = Shared.prepare(input, {}, observer.ledger)
 	check(plan.ready and plan.prepared.view.cards[0].get("testimony_only", false), "an unresolved anonymous reading is weak teller testimony")
-	check(observer.workshop_state.active and observer.workshop_state.owned.has(eid) and plan.prepared.view.cards[0].source == teller.id, "ownership judges only the known teller, not a hidden original identity")
+	# An unnamed hearing is kept under its content, never its reader's id (Michael, Nov 28).
+	var a_eid: String = Mind.anon_reading_eid(entry)
+	check(observer.ledger.has(a_eid) and not observer.ledger.has(eid) and not a_eid.contains(source.id), "an anonymous hearing is keyed without the hidden reader's id")
+	check(observer.workshop_state.active and observer.workshop_state.owned.has(a_eid) and plan.prepared.view.cards[0].source == teller.id, "ownership judges only the known teller, not a hidden original identity")
 	check(input.listener.known_claims.is_empty(), "an anonymous gift-holder does not become a named role claim")
-	var weight: float = observer.ledger[eid].weight
-	# Merely hearing the same reading from a named person does not prove that they
-	# were the unnamed person in a previous story.
-	Mind.apply_info(g.w, observer, source, entry, 0.25, source.id)
-	check(observer.ledger[eid].meta.workshop_receipts.size() == 2 and observer.workshop_state.active, "matching content alone cannot resolve an anonymous telling; weak and named accounts remain distinct")
+	var weight: float = observer.ledger[a_eid].weight
 	Mind.acknowledge_reading(g.w, observer, source, entry, teller.id)
 	var receipts: Dictionary = observer.ledger[eid].meta.workshop_receipts
 	var named = Shared.reading(source.id, entry, teller.id)
@@ -80,7 +79,7 @@ func _live(size: int) -> void:
 		if n == source or n == teller:
 			continue
 		var listener = n.shadow if n.is_evil() else n
-		check(listener.workshop_state.active and listener.workshop_state.owned.has(eid) and listener.ledger[eid].meta.workshop_receipts.has(anonymous.id), "actual unnamed relay uses weak shared testimony for " + n.id)
+		check(listener.workshop_state.active and listener.workshop_state.owned.has(a_eid) and listener.ledger[a_eid].meta.workshop_receipts.has(anonymous.id) and not listener.ledger.has(eid), "actual unnamed relay uses weak shared testimony, keyed without the reader, for " + n.id)
 	# Pick an independent deterministic probe seed for the pre-existing 5% public
 	# acknowledgement. Only that original draw may advance the world's RNG.
 	var probe = RandomNumberGenerator.new()

@@ -128,7 +128,8 @@ static func tavern_evening_gossip(g) -> Dictionary:
 						"tavern_gossip": true, "workshop_usable": false, "pressable": false, "class": "speech",
 						"text": "Tavern rumour: word is there's a %s in town." % rname2}})
 			var pkg: String = C.hint_package(w, role)
-			if src_id != "" and w.by_id.has(src_id) and C.HINT_PACKAGES.has(pkg):
+			# A rumour hides who said it (Michael, Nov 28): no hint naming a living reader.
+			if src_id != "" and w.by_id.has(src_id) and not w.by_id[src_id].alive and C.HINT_PACKAGES.has(pkg):
 				var hkey: String = "hint:%s:%s" % [src_id, pkg]
 				if not seen_keys.has(hkey):
 					seen_keys[hkey] = true

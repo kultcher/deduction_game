@@ -250,8 +250,12 @@ static func evil_marked_bluff(w, n, why: String) -> bool:
 	return evil_burden_bluff(w, n, "marked", why)
 
 ## The same draw for any known burden evil might bluff (Ill-Omened at a nomination too).
+## Unrequited may still be bluffed even when already claimed, damped by BLUFF_UNREQUITED_CONTESTED_DAMP.
 static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
-	if not n.is_evil() or not on_script(w, kind) or not known_claimants(w, n, kind).is_empty():
+	if not n.is_evil() or not on_script(w, kind):
+		return false
+	var contested: bool = not known_claimants(w, n, kind).is_empty()
+	if contested and kind != "unrequited":
 		return false
 	if kind == "ill_omened" and str(w.evil_plan.get("omen_holder", "")) != "":
 		return _dead_holder_bluff(w, n)  # a real one is dealt: claim it only once they're dead
@@ -260,6 +264,8 @@ static func evil_burden_bluff(w, n, kind: String, why: String) -> bool:
 	if w.evil_plan.has("burden_bluffs") and w.evil_plan["burden_bluffs"].has(n.id):
 		return str(w.evil_plan["burden_bluffs"][n.id]) == kind
 	var p: float = Tuning.Burden.BLUFF_REACTIVE + Tuning.Burden.BLUFF_SILENCE_PER_DAY * silent_days(w)
+	if contested:
+		p *= Tuning.Burden.BLUFF_UNREQUITED_CONTESTED_DAMP
 	if w.public_claims.any(func(pc): return str(pc.get("role", "")) == "rumormonger"):
 		p *= Tuning.Burden.BLUFF_RUMORMONGER_DAMP
 	p *= 1.0 - _evil().caution(w, n)
@@ -458,15 +464,14 @@ static func setup_unrequited(w) -> void:
 		n.npc_trust[b.id] = 1.0 - Tuning.Setup.INITIAL_TRUST_JITTER
 		n.suspicion[b.id] = minf(float(n.suspicion.get(b.id, Tuning.Setup.INITIAL_SUSPICION_BASE)), Tuning.Setup.INITIAL_SUSPICION_BASE + Tuning.Setup.INITIAL_SUSPICION_FRIEND)
 
-## Tonight's visit, or "": the beloved's block, or Chapel Hill once they're dead (their
-## grave), on UNREQUITED_VISIT_CHANCE of nights by the holder's own seeded draw (so the
-## world's stream doesn't move). Not on a night it's already out on other business.
+## Tonight's visit, or "": the beloved's block (including a same-block visit, which still counts
+## as being out), or Chapel Hill once they're dead (their grave), on UNREQUITED_VISIT_CHANCE
+## (1.0, every night; Michael, Nov 28). Not on a night it's already out on other business.
 static func unrequited_visit(w, n) -> String:
 	if n.secret_mod != "unrequited" or n.is_evil() or n.beloved == "" or n.out_last_night or not w.by_id.has(n.beloved):
 		return ""
 	if n.dialogue_memory.get("unrequited_spell_broken", false):
 		return ""
-	# Never two nights running without a visit (Michael, Nov 21): a night missed forces the next.
 	var last: int = int(n.dialogue_memory.get("unrequited_last_visit", w.day - 1))
 	var due: bool = w.day - last >= 2
 	var r := RandomNumberGenerator.new()
@@ -479,7 +484,8 @@ static func unrequited_visit(w, n) -> String:
 		n.secret["dest"] = "hill"
 		n.secret["me"] = "was at the graveyard, at %s's grave. I loved them, and now they'll never know" % b.name
 		return "hill"
-	return b.home_block if b.home_block != n.home_block else ""
+	# Walking to someone on the same block still counts as being out (as Night Watch on its own block).
+	return b.home_block
 
 ## What any Unrequited confession or gossip adds to its fact: the beloved, the burden flag,
 ## the date and the card's words ("X admitted they have an unrequited love for Y", §9 item 11).
@@ -514,15 +520,15 @@ static func withholds_for_beloved(w, n, entry: Dictionary) -> bool:
 		w.dlog.think(n.id, "withhold", "Holds back a reading against %s, whom they love: not on so little." % w.by_id[n.beloved].name, {"burden": "unrequited", "beloved": n.beloved})
 	return true
 
-## Evil's Unrequited bluff (§9 item 12), pressed with a sighting of itself on `block` on night
-## `nd`: a beloved who explains that night. The beloved must fit by the judge's own visit rule
-## (workshop/cs/LiveActivity.cs ComputeUnrequitedProfiles): the walk from home to the
-## beloved's block, to Chapel Hill if they were dead by that night, and no walk at all for one
-## who shares its home. Every block it could be seen on that night must lie on that walk: the
-## sighting it's shown and where it really went (another witness may have seen that), so the
-## claim never makes the contradiction a judge would see (Michael, Nov 23). Once claimed, the
-## same beloved must fit every later sighting. The shared reactive draw decides. {} if it doesn't.
-static func evil_unrequited_bluff(w, n, nd: int, block: String) -> Dictionary:
+## Evil's Unrequited bluff (§9 item 12), pressed with an unexplained sighting of itself on `block`
+## on night `nd`: a beloved who explains that night. The beloved must fit by the judge's own visit
+## rule (workshop/cs/LiveActivity.cs ComputeUnrequitedProfiles): the walk from home to the
+## beloved's block (including a same-block walk, which still counts as being out), or to Chapel
+## Hill if they were dead by that night. Every block it could be seen on that night must lie on
+## that walk: the sighting it's shown and where it really went (another witness may have seen
+## that), so the claim never makes the contradiction a judge would see (Michael, Nov 23). Once
+## claimed, the same beloved must fit every later sighting. The shared reactive draw decides. {} if it doesn't.
+static func evil_unrequited_bluff(w, n, nd: int, block: String, public: bool = false, audience: String = "player") -> Dictionary:
 	if not n.is_evil() or block == "" or not on_script(w, "unrequited"):
 		return {}
 	if not w.evil_plan.has("unrequited_beloved"):
@@ -534,7 +540,7 @@ static func evil_unrequited_bluff(w, n, nd: int, block: String) -> Dictionary:
 	if mine == "" and not evil_burden_bluff(w, n, "unrequited", "explain being out on %s on night %d" % [C.block_name(block), nd]):
 		return {}
 	w.evil_plan["unrequited_beloved"][n.id] = pick
-	return claim(w, n, "unrequited", false, "caught out on %s on night %d" % [C.block_name(block), nd], "player",
+	return claim(w, n, "unrequited", public, "caught out on %s on night %d" % [C.block_name(block), nd], audience,
 		{"beloved": pick, "block": block, "day": nd, "phase": C.NIGHT})
 
 ## Whom evil would name for a sighting on `block` on night `nd` ("" if no one fits): `mine`
@@ -560,10 +566,9 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 	return pool[r.randi_range(0, pool.size() - 1)].id
 
 ## Whether every block in `seen` lies on a visit to `b` on night `nd`, by the judge's rule.
+## Walking to a beloved on the same block still counts as being out on that block.
 static func _visit_fits(w, n, b, nd: int, seen: Array) -> bool:
 	var dest: String = b.home_block if _alive_on_night(b, nd) else "hill"
-	if dest == n.home_block:
-		return false  # no walk: a sighting out of doors doesn't fit
 	return seen.all(func(x): return x == n.home_block or x == dest)
 
 ## Alive through night `nd`, as the judge's timeline counts it (workshop/live_history.gd): a

@@ -44,7 +44,56 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 23, lazy Delusion exposure): `baseline_1bf8a4b`
+### Current baseline (Nov 28, Unrequited tuning): `baseline_3f2539b`
+
+`tools/golden/baseline_3f2539b/` is the Linux CI capture from `argon/unrequited-tuning` at `3f2539b` (#611): `baseline_2e97efe` plus every-night Unrequited walks (`UNREQUITED_VISIT_CHANCE = 1.0`), same-block Unrequited visits counting as being out (sim + C#/GDScript `UnrequitedLikelihood`), contested evil Unrequited bluffing (`BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4`), and public evil Unrequited bluffs in meeting defence and podium card press. It supersedes `baseline_2e97efe`.
+- **Divergence from `baseline_2e97efe`:** every golden seed has `unrequited` on the default script, so all five diverge:
+  - `seed_900_7` and `seed_98933_10`: diverge at record 0 (`meta` RNG) because an Unrequited holder now walks on night 0.
+  - `seed_42_7`, `seed_54875_10` and `seed_692_10`: diverge at record 1 (`step -1`, Day 1 morning refresh) because `UnrequitedLikelihood` now scores every-night visits and same-block beloveds as out whenever Unrequited is on the script.
+- **Outcomes:**
+  - `seed_42_7`: unchanged (77 records; Agnes hanged on Day 2, good wins, same votes).
+  - `seed_692_10`: unchanged (265 records; Constance hanged on Day 3, Day 4 reached, same votes).
+  - `seed_54875_10`: 296 → 309 records, Day 4 reached; Odette still hanged on Day 2 (Constance votes no), plus Agnes hanged on Day 3 (nominated by Greta).
+  - `seed_900_7`: 177 → 136 records, Day 4 reached; Greta hanged on Day 2 (nominated by Constance) instead of Lian on Day 3.
+  - `seed_98933_10`: 320 → 329 records, Day 4 reached; Edda hanged on Day 2 (nominated by Dorian) instead of Bart, and Dorian still hanged on Day 3.
+- **Stability:** verified by CI's second Linux capture diffing against `baseline_3f2539b` at `--tol 0`.
+
+### Earlier baseline (Nov 28, withheld readings: NPCs ask and press): `baseline_2e97efe`
+
+`tools/golden/baseline_2e97efe/` is the capture from `claude/beadle-withheld-asks` at `2e97efe`,
+after merging main: `baseline_c0cb269` plus NPCs asking in private, and pressing at
+the meeting, for a reading a claimed gift owes (`sim/mind_withheld.gd`). It supersedes
+`baseline_c0cb269`.
+- **Divergence from `baseline_c0cb269`:** seed 42 only, at record 36 (day 2, afternoon). In a
+  conversation Kiran asks Fenwick, in private, what the Medium showed them; Fenwick, who has no
+  reading yet, says there's nothing more to tell. That roll moves the random draws after it: the
+  run is 77 records, not 104, and Fenwick, not Dorian, nominates Agnes. 900, 54875, 692 and 98933
+  are identical: no conversation there met an owed reading, and no one qualified to press, so
+  no roll was made.
+- **Outcomes:** unchanged on every seed: the same winners, days and hangings (42: Agnes hanged on
+  day 2, good wins, on the same votes).
+- **Stability:** two captures were identical at `--tol 0`. Before #576 merged, the same change
+  captured as `baseline_446c9c2` (never on main); with `--ignore engine,reply,text` the two are
+  identical on every seed.
+
+### Earlier baseline (Nov 28, Michael's 52102 wording and the Psychologist's all-clear): `baseline_c0cb269`
+
+`tools/golden/baseline_c0cb269/` is the capture from `claude/herald-52102-wording` at `c0cb269`:
+`baseline_1bf8a4b` plus the nine prompt and description lines Michael approved on Nov 27, and the
+Psychologist's all-clear reading reworded on Nov 28 ("I learned that none of the information I
+heard on day N was a lie or misread"). #561, #565 and #571 are zero drift, and come before it.
+- **Divergence from `baseline_1bf8a4b`:** text only.
+  - Every seed differs in its first prompts (step 0, day 1), in reply text: the day prompt's places, and
+    later the night gifts' descriptions,
+    Clemency at an NPC's nomination, and "No one rises to speak for or against …".
+  - Seed 900 also differs at record 175 (day 4 morning), in the text of Constance's Psychologist
+    reading.
+  - With `--tol 0 --ignore engine,reply,text`, all five seeds are identical (104, 296, 265, 177 and
+    320 records): no belief, vote, nomination, RNG state or execution moves.
+- **Outcomes:** unchanged on every seed: the same winners, days and hangings as `baseline_1bf8a4b`.
+- **Stability:** captured twice; the two are identical at `--tol 0`.
+
+### Earlier baseline (Nov 23, lazy Delusion exposure): `baseline_1bf8a4b`
 
 `tools/golden/baseline_1bf8a4b/` is the Linux CI capture from `argon/lazy-delusion-exposure` at `1bf8a4b`
 (main at `f9ec1258`, #552). `WorkshopOwnership.delusion_exposed` is now `false` in play, so
