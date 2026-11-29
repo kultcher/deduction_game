@@ -622,6 +622,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 			continue
 		if n.is_evil() and Evil.is_teammate(w, n, b["who"]):
 			continue
+		# Under the spell, not the beloved, nor them as someone's companion (Codex on #654).
+		if Burdens.withholds_info_on_beloved(w, n, [str(b["who"]), str(b.get("with", ""))], "a sighting"):
+			continue
 		people[b["who"]] = true
 		recalled.append(b)
 		if recalled.size() >= memory:

@@ -12,6 +12,7 @@ const MindMeeting = preload("res://sim/mind_meeting.gd")
 const MindAnswers = preload("res://sim/mind_answers.gd")
 const Social = preload("res://sim/social.gd")
 const SocialSeed = preload("res://sim/social_seed.gd")
+const SocialApproaches = preload("res://sim/social_approaches.gd")
 
 var checks = 0
 var fails = 0
@@ -122,6 +123,32 @@ func _init() -> void:
 						passed += 1
 	print("seeded reading against the beloved passed on: %d under the spell, %d once broken" % [passed, passed_broken])
 	_check(passed == 0 and passed_broken > 0, "a seeded reading against the beloved isn't passed on under the spell; once broken, it is")
+
+	# Busybody gossip to the Demonologist: a sighting of the beloved it heard isn't passed on
+	# (Codex on #654).
+	var gossip_beloved := [0, 0]
+	for broken in [false, true]:
+		var t: Dictionary = _setup(54875, broken)
+		t.o.hearsay = [{"kind": "sighting", "about": t.b.id, "from": t.x.id, "block": t.b.home_block, "day": 1, "key": "sighting:%s:1" % t.b.id}]
+		var g: Dictionary = SocialApproaches.gossip_item(t.w, t.o)
+		for f in g.get("facts", []):
+			if t.b.id in f.get("subject", []):
+				gossip_beloved[int(broken)] += 1
+	_check(gossip_beloved[0] == 0 and gossip_beloved[1] > 0, "it doesn't pass the Demonologist a sighting of the beloved it heard, until the spell breaks (%s)" % str(gossip_beloved))
+
+	# Asked whom it saw today: not the beloved, nor them as someone's companion (Codex on #654).
+	var today_beloved := [0, 0]
+	for broken in [false, true]:
+		var t: Dictionary = _setup(54875, broken)
+		t.w.phase = C.EVENING
+		var loc: String = str(t.x.work) if "work" in t.x and str(t.x.work) != "" else ""
+		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "day": t.w.day, "phase": 0, "loc": loc, "block": t.x.home_block, "with": ""})
+		t.o.beliefs.append({"kind": "saw", "who": t.x.id, "day": t.w.day, "phase": 1, "loc": loc, "block": t.x.home_block, "with": t.b.id})
+		var r: Dictionary = MindAnswers.answer_today(t.w, t.o, "")
+		for f in r.get("facts", []):
+			if t.b.id in f.get("subject", []):
+				today_beloved[int(broken)] += 1
+	_check(today_beloved[0] == 0 and today_beloved[1] > 0, "asked whom it saw today, it leaves the beloved out, alone or with company, until the spell breaks (%s)" % str(today_beloved))
 
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)

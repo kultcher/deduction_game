@@ -27,8 +27,11 @@
   - **Seeded readings** (`SocialSeed.maybe_pass_seed`): one it was given to pass on without
     naming the source stays with it while it tells against the beloved, unmarked, so it can
     pass once the spell breaks (Codex on #654).
-  - **Answering the Demonologist** where it was that night (`MindAnswers.answer_night`): it leaves
-    out seeing the beloved.
+  - **Answering the Demonologist:** asked where it was that night (`MindAnswers.answer_night`),
+    it leaves out seeing the beloved. Asked whom it saw by day (`answer_today`), it leaves them
+    out too, alone or as someone's companion (Codex on #654).
+  - **A busybody's gossip to the Demonologist** (`SocialApproaches._gossip_items`): no sighting or
+    strong reading against the beloved that it heard from others (Codex on #654).
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
     of them.
 - **Unchanged:**
@@ -39,7 +42,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 10 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 12 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -54,9 +57,13 @@
     is held (fails without the Codex fix);
   - a seeded reading against the beloved: passed on 0 times under the spell and 53 once broken,
     over 30 deals and each possible listener (53 and 53 without the fix);
+  - its gossip to the Demonologist leaves out a sighting of the beloved it heard; asked whom it
+    saw today, it leaves the beloved out, alone or with company. Both fail without the fix;
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
-  beloved, plus test_call_on and test_meeting_flow.
+  beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every
+  suite that drives player gossip, daytime answers or seeding, plus test_social and
+  test_burden_unrequited.
 - **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
   beloved.
 - **Not measured:** how often this changes a hanging in bot games.
