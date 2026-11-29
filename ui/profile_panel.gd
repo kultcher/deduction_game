@@ -20,6 +20,7 @@ const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
 
 const TABS = ["About", "Their claims", "About them"]
+const EMPTY_PROMPT = "Choose someone"   # the name list, before anyone is chosen
 const TraitBars = preload("res://ui/trait_bars.gd")
 const PlaceStrip = preload("res://ui/place_strip.gd")
 
@@ -38,6 +39,8 @@ var secret_opt: OptionButton
 var secret_conf_opt: OptionButton
 var tab_buttons: Array = []
 var body: RichTextLabel
+var _page: PanelContainer
+var _shown: Array = []   # everything below the name list: hidden until someone is chosen
 var bars
 var tab = 0
 var _setting = false
@@ -74,6 +77,7 @@ func build() -> void:
 	var head = PanelContainer.new()
 	head.add_theme_stylebox_override("panel", UITheme.panel("paper"))
 	add_child(head)
+	_shown.append(head)
 	var hv = VBoxContainer.new()
 	hv.add_theme_constant_override("separation", 6)
 	head.add_child(hv)
@@ -169,6 +173,7 @@ func build() -> void:
 	var tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 4)
 	add_child(tabs)
+	_shown.append(tabs)
 	for i in range(TABS.size()):
 		var k = i
 		var b = Button.new()
@@ -181,9 +186,11 @@ func build() -> void:
 		tabs.add_child(b)
 		tab_buttons.append(b)
 	var page = PanelContainer.new()
+	_page = page
 	page.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 4, 10))
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(page)
+	_shown.append(page)
 	var pv = VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 6)
 	page.add_child(pv)
@@ -271,6 +278,8 @@ func setup(game, st) -> void:
 		person_opt.add_item(n.name)
 		person_opt.set_item_metadata(person_opt.item_count - 1, n.id)
 		person_opt.set_item_icon(person_opt.item_count - 1, _swatch(C.npc_color(n.id)))
+	# Nobody is chosen at the start of a case: the pane waits for a click (Nov 29).
+	person_opt.select(-1)
 	_setting = false
 	refresh()
 
@@ -341,7 +350,10 @@ func refresh() -> void:
 	if g == null or person_opt == null:
 		return
 	var id = current()
+	for c in _shown:
+		c.visible = id != ""
 	if id == "":
+		person_opt.text = EMPTY_PROMPT
 		return
 	var n = g.w.by_id[id]
 	var p: Dictionary = g.profile_data(id)
@@ -392,6 +404,15 @@ func refresh() -> void:
 	_render_page(id, p)
 	bars.visible = tab == 0
 	bars.show_traits(p["traits"], id)
+	if tab == 0:
+		_hold_page_size.call_deferred()
+
+## The page keeps at least the size it has on the About tab (the traits view), so switching to
+## "Their claims" or "About them" doesn't shrink it and shift the screen (Michael, Nov 29).
+func _hold_page_size() -> void:
+	if _page == null or not _page.is_inside_tree() or tab != 0:
+		return
+	_page.custom_minimum_size = _page.custom_minimum_size.max(_page.get_combined_minimum_size())
 
 func _append_profile(text: String, context: Dictionary = {}) -> void:
 	var style = {"surface": "paper", "icon_size": 18}

@@ -192,7 +192,9 @@ Lantern). Nothing is open here.
     model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's #613
     (the NPC side: passing on unnamed, the player's tiers, the dead named, evil's 25%).
   - **Deliberate seeding built** (Nov 29, Beadle's seeding PR, `sim/social_seed.gd`).
-    **Still to build:** the evil access check for pooled intel (next, Seneschal Nov 28).
+  - **Evil access check built** (Nov 29, Beadle's evil-access PR): an evil NPC passes on a
+    reading or claim only if it heard it, or has since talked with whoever heard, told or first
+    said it. With that, the item is built.
 
   Owner Beadle. [decided]
 

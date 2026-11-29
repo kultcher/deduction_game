@@ -446,9 +446,25 @@ static func public_view_from_world(w) -> Dictionary:
 		}
 		if ev.kind in ["curse", "curse_lifted"] and ev.has("phase"):
 			item["at"] = Evidence.stamp({"day": ev.day, "phase": ev.phase})
+		if ev.kind == "ward_announced":
+			item["data"] = {"night": int(ev.get("data", {}).get("night", -1))}
 		pub_events.append(item)
+	# The town's hangings are public, but the world never publishes them as events: it keeps
+	# them in `w.executions` (playtest 94541, Coroner, Nov 29). Without them no hanging was
+	# known here, so a Gravedigger reading couldn't be honest and a curse had no execution.
+	# Same shape as the player's board gives the bridge (game/workshop_bridge.gd). A Martyr's
+	# death is its own public "martyr" event and isn't an execution: its `w.executions` entry
+	# is marked "martyr" (sim/roles/martyr.gd) and skipped (Codex on #630).
+	for ex in w.executions:
+		if ex.get("martyr", false):
+			continue
+		pub_events.append({"kind": "execution", "subjects": [str(ex.id)], "by": "town",
+			"at": Evidence.stamp({"day": int(ex.day), "phase": "evening"})})
 	var now: Dictionary = {"day": w.day, "phase": "evening"}
 	var hist: Dictionary = History.chronology(pub_events, people, now)
+	# A warded soul's "the Demon came for me" places the Demon at its home that night, as in
+	# the Workshop's view (Codex on #636).
+	pub_events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(pub_events))
 	var view: Dictionary = {
 		"people": people,
 		"cards": [],

@@ -40,6 +40,7 @@ func _play(seed_v: int, size: int) -> Game:
 			picks[0] = {"id": demon.id, "type": demon.role}
 			if picks.size() > 1:
 				picks[1] = {"id": good.id, "type": ""}
+				g.set_meta("good_pick", good.id)
 			DailyGuess.apply(g, picks)
 		var cmd: String = "look"
 		match g.state:
@@ -58,6 +59,10 @@ func _init() -> void:
 	for seed_v in range(1, 40):
 		var g = _play(seed_v, 7)
 		if not g.w.game_over:
+			continue
+		# The good soul guessed as a Minion must still be good at the end, or the guess is right
+		# after all (a Revenant's curse can turn it) and there's no wrong guess to check.
+		if g.has_meta("good_pick") and g.w.by_id[g.get_meta("good_pick")].is_evil():
 			continue
 		if _ended_at_meeting(g):
 			if at_meeting == null:
@@ -127,8 +132,14 @@ func _check_plan(g: Game) -> void:
 func _check_martyr(g: Game) -> void:
 	# Someone good with room for a death line: at most one key moment of their own while alive
 	# (a fixed seed's game moves as beliefs change; Lantern, Nov 21).
-	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
-	var n = goods[0] if not goods.is_empty() else g.w.npcs.filter(func(x): return not x.is_evil())[0]
+	# The fewest moments first, and never a Marked soul (its burden is a moment of its own once
+	# it's dead), so the death line has room whatever the deal.
+	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and x.secret_mod != "marked" and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
+	goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	if goods.is_empty():
+		goods = g.w.npcs.filter(func(x): return not x.is_evil() and x.secret_mod != "marked")
+		goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	var n = goods[0]
 	var keep = [n.alive, n.death_cause, n.death_day]
 	n.alive = false
 	n.death_cause = "martyr"

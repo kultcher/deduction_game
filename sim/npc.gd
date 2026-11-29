@@ -59,6 +59,7 @@ var registrar_roles: Array = [] # Registrar: three-role slate learned at case st
 var gift_used = false        # one-shot gifts spent (Sexton's knell)
 var medium_visited: Array = []   # Medium: the dead whose homes they've visited
 var talked_today: Array = []     # NPCs they talked with today (Psychologist picks from these)
+var talked_with: Dictionary = {}  # NPC id -> the last day they talked (pairs and evil meetings alike)
 var heard_statements: Array = [] # Direct eligible statements heard today for Psychologist
 var dowsed_day = -1          # Dowser: day they last read a block
 var breath_day = -1          # Breathstealer: day they last silenced someone
@@ -70,6 +71,8 @@ var silence_day = -1         # day the silence began (at that evening's meeting)
 var silence_pending = -1     # day they were chosen (takes hold at that evening's meeting)
 var turned = false           # turned evil by the Revenant's curse
 var confessor_visited: Array = []  # Confessor: people already visited (they visit new doors first)
+var confessor_last: String = ""     # Confessor: whom it summoned last night (never two nights running)
+var summoned_nights: Dictionary = {} # night -> block: taken out by the Confessor's summons, in a trance (it believes it stayed home)
 var turned_day = -1
 
 ## Suspicion of each other NPC id (0 = trusting, 1+ = convinced evil).

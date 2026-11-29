@@ -44,7 +44,86 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, deliberate seeding): `baseline_8910713`
+### Current baseline (Nov 29, an Unrequited doesn't accuse its beloved): `baseline_752f587`
+
+`tools/golden/baseline_752f587/` is the capture from `claude/beadle-unrequited-no-accuse` at `752f587`,
+after merging main (with #635): `baseline_4e2c679` plus the rule that, while the spell holds, a
+good Unrequited doesn't accuse its beloved before the town; it accuses its next suspect instead
+(#645). It supersedes `baseline_4e2c679`, and this branch's earlier `baseline_0f21a68`, made on
+the older main.
+- **Divergence from `baseline_4e2c679`:** only `seed_98933_10`, at record 13 (day 1 meeting),
+  where an Unrequited's accusation goes to its next suspect instead. 42, 54875, 692 and 900 are
+  identical.
+- **Outcome:** the same hangings, Bartholomew on day 2 and Dorian on day 3, and the game reaches
+  day 4 as before. Who's alive to vote changes (353 → 306 records).
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, playtest 94541 fixes): `baseline_4e2c679`
+
+`tools/golden/baseline_4e2c679/` is the capture from `claude/beadle-playtest-94541` at `4e2c679`,
+after merging main (with #627): `baseline_e3a4920` plus Beadle's 94541 fixes (#635).
+- **What's in it:**
+  - an evil NPC's made-up sighting told before the town is now a lie: flagged on each listener's
+    hearing, and logged once, with its reason, for the telling;
+  - the Medium's defence names where its gift took it;
+  - a public claimant with nothing behind a hint declines "why?".
+- **It supersedes `baseline_e3a4920`,** and this branch's earlier `baseline_560da10`, made on the
+  older main.
+- **Divergence from `baseline_e3a4920`:** two seeds, at the first meeting where an evil NPC tells
+  a made-up sighting before the town.
+  - `seed_42_7`: at record 47, day 2 meeting.
+  - `seed_692_10`: at record 75, day 2 meeting.
+  - 54875, 900 and 98933 are identical.
+- **The differences:**
+  - the new `lie: true` on those hearings, in each listener's hearsay;
+  - on 42, the end-of-game reveal counts the Demon Agnes's lies as 3, not 2. The made-up sighting
+    now counts, once.
+  - No vote, hanging, claim, outcome or record count changes.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, no approaches on the first morning): `baseline_e3a4920`
+
+`tools/golden/baseline_e3a4920/` is the capture from `claude/beadle-no-morning-approach` at
+`e3a4920`, after merging main (with #630): `baseline_608f878` plus Michael's Nov 29 rule that no
+NPC approaches the player on day 1 morning (`GameConversation._maybe_approach`). It supersedes
+`baseline_608f878` (and this branch's earlier `baseline_03a1a55`, which it equals in outcome).
+- **Divergence from `baseline_608f878`:** all five seeds, at record 0 (the `meta` record's final RNG
+  state).
+  - On 692, the game used to open with an approach on day 1 morning, which the bot declined. Now
+    it doesn't.
+  - On all five, the first morning no longer rolls for an approach at all, so the draws after it
+    fall differently.
+- **Outcomes:**
+  - `seed_42_7`: 77 → 72 records; the same outcome (Agnes hanged on day 2, nominated by Fenwick;
+    good wins).
+  - `seed_54875_10`: 334 → 319 records. Day 4 is reached without a winner: Odette is hanged on
+    day 2 and Agnes on day 3, both nominated by Greta. Before, Greta and then Constance were
+    hanged and good won on day 3.
+  - `seed_692_10`: 252 → 241 records. Constance is still hanged on day 2, now nominated by Greta
+    rather than Odette.
+  - `seed_900_7`: 136 → 168 records. Good wins on day 3 (Odette hanged, nominated by Jory) instead
+    of reaching day 4 after Greta's hanging on day 2.
+  - `seed_98933_10`: 410 → 353 records. Bart is hanged on day 2 (nominated by Isolde) before
+    Dorian on day 3; before, only Dorian was.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, hangings in the public view): `baseline_608f878`
+
+`tools/golden/baseline_608f878/` is the capture from `claude/public-view-hangings` at `608f878`:
+`baseline_8910713` plus the town's hangings in the public view built from the world
+(`ReasonAttribution.public_view_from_world` reads `w.executions`; playtest 94541, Coroner). It
+supersedes `baseline_8910713`.
+- **Divergence from `baseline_8910713`:** only `seed_900_7`, at record 90 (day 3, `sleep`), in
+  one field: Isolde's (evil) first fabrication, a Gravedigger reading that the hanged Greta was
+  the Seer. The fabrication check's `vet` record had it pointing at Isolde herself (lift 0.845),
+  since no hanging was known and the reading couldn't be honest. Now the hanging is known, and
+  it points mildly at Odette (lift 0.157). Its outcome is "slipped" either way, so nothing else
+  changes: every other field of all 136 records is identical. 42, 54875, 692 and 98933 are
+  identical.
+- **Outcomes:** unchanged on all five seeds.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, deliberate seeding): `baseline_8910713`
 
 `tools/golden/baseline_8910713/` is the capture from `claude/beadle-seeding` at `8910713`, after
 merging main (with #613, hidden sources): `baseline_3f2539b` plus deliberate seeding
