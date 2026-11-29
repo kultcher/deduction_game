@@ -132,6 +132,12 @@ static func _gossip_items(w, n) -> Array:
 		var h: Dictionary = n.hearsay[i]
 		if n.told_to.has("player|hs:%d" % i) or h.get("public", false) or h.get("about", "") == n.id:
 			continue
+		# Under the spell, nothing against the beloved, to the Demonologist either (Codex on #654).
+		if n.secret_mod == "unrequited" and h["kind"] in ["reading", "sighting"]:
+			var as_relay: Dictionary = h.duplicate()
+			as_relay["relay"] = true
+			if Burdens.gossip_against_beloved(w, n, as_relay):
+				continue
 		if h["kind"] == "reading" and w.by_id.has(h["from"]) and not h["entry"].get("shared", false):
 			var src = w.by_id[h["from"]]
 			if Mind.reading_disclosed(src, h["entry"]):
@@ -411,6 +417,8 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 		if str(e.get("role", "")) != role or src == null or src == n or src.claim_public or e.get("shared", false):
 			continue
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
+			continue
+		if Burdens.relay_against_beloved(w, n, e):
 			continue
 		var key: String = "player|heard_reading:%s" % Mind.info_eid(src.id, e)
 		# Skipped only once told in full (who and what): a fainter answer leaves the rest to tell.

@@ -333,6 +333,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var why = ""
 	var lie = false
 	var held = false
+	var shielded: bool = false  # an Unrequited's doubts of its beloved, held back (#654)
 	if n.is_evil():
 		if Evil.is_teammate(w, n, t.id):
 			level = 0.2
@@ -356,6 +357,13 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		why = citable_reason(w, n, t.id, "player")
 		# A reason they haven't told you (their unshared reading) stays back, but they say so.
 		held = why == "" and reason_status(w, n, t.id)["kind"] == "private"
+		# Under the spell, no word against the beloved: its doubts and their reasons stay
+		# unsaid (Codex on #654), however mild. Only a clearing word is said as it is.
+		if level >= 0.25 and Burdens.withholds_info_on_beloved(w, n, [t.id], "its doubts"):
+			level = 0.3
+			why = ""
+			held = false
+			shielded = true
 	why = Evil.cite(w, n, why)
 	var shown = level
 	var opinion_key = ""
@@ -377,7 +385,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			text = "%s's readings agree with what I know, so I don't take them for one of the wicked." % t.name
 			opinion_key = "opinion_readings_agree"
 	elif level < 0.45:
-		if w.decision_roll(n, "neutral_opinion_suspicion", 0.6 - 0.4 * trait_of(n, "insight") + paranoia(w, n), {"insight": trait_of(n, "insight"), "paranoia": paranoia(w, n)}, t.id):
+		# Shielding the beloved, no "something's off" roll either (Codex on #654).
+		if not shielded and w.decision_roll(n, "neutral_opinion_suspicion", 0.6 - 0.4 * trait_of(n, "insight") + paranoia(w, n), {"insight": trait_of(n, "insight"), "paranoia": paranoia(w, n)}, t.id):
 			text = "I can't put my finger on it, but something's off about %s." % t.name
 			opinion_key = "opinion_vibes"
 			shown = 0.5
@@ -469,6 +478,8 @@ static func _meeting_note(w, n, t, lines: Array, facts: Array) -> void:
 		if str(h.get("kind", "")) == "meeting" and t.id in [str(h.get("about", "")), str(h.get("with", ""))] and int(h.get("day", -1)) >= w.day - 1 \
 				and w.by_id.has(str(h.get("witness", ""))):
 			cands.append({"a": str(h["about"]), "b": str(h["with"]), "loc": str(h["loc"]), "block": str(h.get("block", "")), "day": int(h["day"]), "phase": int(h["phase"]), "witness": str(h["witness"])})
+	# Under the spell, not a meeting of its beloved's (Codex on #654).
+	cands = cands.filter(func(c): return not Burdens.withholds_info_on_beloved(w, n, [str(c["a"]), str(c["b"])], "a sighting"))
 	var got: Dictionary = {}
 	var other_id: String = ""
 	var key: String = ""
@@ -542,6 +553,8 @@ static func _second_hand_gift_note(w, n, t, lines: Array, facts: Array) -> void:
 			continue
 		var e: Dictionary = raw_e
 		if n.is_evil() and str(w.demon_id) in Gifts.implicated(e):
+			continue
+		if Burdens.relay_against_beloved(w, n, e):
 			continue
 		var said: String = C.third_person(load("res://sim/mind_meeting.gd").reading_body(str(e.get("text", ""))))
 		lines.append(say_voiced(n, "role_query_reading", "They said %s." % said, {"reading": said}))

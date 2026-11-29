@@ -125,7 +125,8 @@ static func _pick_item(w, s, l):
 		var burden_w: float = Burdens.private_share_weight(w, s, bond)
 		if burden_w > 0.0 and not l.known_secrets.has(s.id):
 			cands.append([burden_w, {"kind": "secret", "about": s.id, "from": s.id, "key": "secret:" + s.id, "burden": s.secret_mod}])
-		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l)
+		# Its next suspect stands in for a beloved it won't speak against (Codex on #654).
+		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
 		if not ranked.is_empty() and Mind.susp(s, ranked[0].id) >= Tuning.Social.SHARE_OPINION_MIN_SUSP and not _told(s, l, "opinion:" + ranked[0].id):
 			var t = ranked[0]
 			cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": t.id,
@@ -156,6 +157,10 @@ static func _pick_item(w, s, l):
 	for b in s.beliefs:
 		if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] >= w.day - 2 and b["who"] != l.id and w.by_id[b["who"]].alive:
 			if s.is_evil() and w.by_id[b["who"]].is_evil():
+				continue
+			# Held for the beloved: not counted as a recent night sighting either, so day gossip
+			# still comes up (Codex on #654).
+			if Burdens.withholds_info_on_beloved(w, s, [str(b["who"])], "a sighting"):
 				continue
 			var key2 = "sighting:%s:%d" % [b["who"], b["day"]]
 			if _told(s, l, key2):
@@ -193,6 +198,9 @@ static func _pick_item(w, s, l):
 			var dkey: String = "day_sighting:%s:%d:%d" % [who_id, int(db["day"]), int(db["phase"])]
 			if _told(s, l, dkey):
 				continue
+			# Skipped here, so an older sighting of someone else can still come up (Codex on #654).
+			if Burdens.withholds_info_on_beloved(w, s, [who_id], "a sighting"):
+				continue
 			var dloc: String = str(db.get("loc", ""))
 			cands.append([gos * Tuning.Social.DAY_RUMOR_WEIGHT, {
 				"kind": "day_sighting", "about": who_id, "loc": dloc, "block": str(db.get("block", "")),
@@ -202,7 +210,7 @@ static func _pick_item(w, s, l):
 		# With no eligible observation, there is no daytime sighting to share.
 		# Workplaces and haunts describe routines, not witnessed visits.
 		if not s.is_evil():
-			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l)
+			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
 			if not uneasy_pool.is_empty():
 				var ut = uneasy_pool[0]
 				var ususp: float = Mind.susp(s, ut.id)
@@ -226,6 +234,8 @@ static func _pick_item(w, s, l):
 		if l.id in [m_a, m_b] or s.id in [m_a, m_b] or not w.by_id.has(m_a) or not w.by_id.has(m_b):
 			continue
 		if s.is_evil() and (Evil.is_teammate(w, s, m_a) or Evil.is_teammate(w, s, m_b)):
+			continue
+		if Burdens.withholds_info_on_beloved(w, s, [m_a, m_b], "a sighting"):
 			continue
 		var m_pair: Array = [m_a, m_b]
 		m_pair.sort()
@@ -281,6 +291,9 @@ static func _pick_item(w, s, l):
 		if owner == l.id or owner == s.id or l.known_secrets.has(owner) or str(w.by_id[owner].secret.get("with", "")) == s.id:
 			continue
 		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_GOSSIP_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
+	# Under the spell, nothing that tells against the beloved (Michael, Nov 29).
+	if s.secret_mod == "unrequited" and not s.is_evil():
+		cands = cands.filter(func(c): return not Burdens.gossip_against_beloved(w, s, c[1]))
 	if cands.is_empty():
 		return null
 	var total = Tuning.Social.IDLE_CHAT_WEIGHT  # chance they just talk about the weather
