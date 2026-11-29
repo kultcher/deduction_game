@@ -6,7 +6,7 @@
 - **Status:** PR open
 - **Next actor:** Bailiff (review and merge)
 
-Limner reviewed the fonts at 1920×1080 and suggested five changes. This PR makes four of them; the fifth is wording, so it went to Michael.
+Limner reviewed the fonts at 1920×1080 and suggested five changes. This PR makes all five. The fifth changes wording, so Michael approved it first.
 
 ## What changed
 
@@ -15,9 +15,7 @@ Limner reviewed the fonts at 1920×1080 and suggested five changes. This PR make
 3. **Digits on cards** are one point larger, so the serif 1 stands as tall as Dumbledor's letters beside it ("D1E").
 4. **The title screen's buttons** go from 22 to 25 px, so they fill their plaques in Berenika.
 
-## Not changed: wording for Michael
-
-Limner suggested setting the top-bar title as "No Saints at Sundown" rather than "NO SAINTS AT SUNDOWN". Elementary Gothic's capitals are made to start words, and a whole line of them reads heavily. That changes text the player reads, so it went to Michael via Seneschal.
+5. **The top-bar title reads "No Saints at Sundown"** (Michael approved, Nov 29). Elementary Gothic's capitals are made to start words, and a whole line of them read heavily. The log's opening line keeps its capitals, since the simulation writes it and golden records it.
 
 ## Measured
 
