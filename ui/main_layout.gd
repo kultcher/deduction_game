@@ -37,7 +37,7 @@ static func build(m) -> void:
 	root.add_child(top)
 	var title = Label.new()
 	title.text = "NO SAINTS AT SUNDOWN"
-	title.add_theme_font_size_override("font_size", 26)
+	UITheme.set_headline(title, 26)   # Michael, Nov 29
 	title.add_theme_color_override("font_color", UITheme.color("accent"))
 	top.add_child(title)
 	var left_spacer = Control.new()

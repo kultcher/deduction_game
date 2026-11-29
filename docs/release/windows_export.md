@@ -62,6 +62,13 @@ Each release:
 4. Check the export's output for `ERROR` lines. A "no solution file" error means the C# was
    left out, even though the export said it succeeded.
 5. Zip `export/windows/` and send the zip. It's about 370 MB zipped; art is nearly all of it.
+6. **Font licences (Herald, Nov 29).** The three display fonts in `fonts/` ship with their
+   licence files, and the presets' `include_filter` packs `fonts/*.txt` into the `.pck`. Testers
+   can't see what's inside the pack, so also copy the licences beside the `.exe` before zipping:
+   `fonts/berenika/OFL.txt` and `FONTLOG.txt`, `fonts/elementary_gothic/ElementaryGothicBH_OFL.txt`
+   and `fonts/dumbledor/gemfont.txt`, into `export/windows/licenses/`. The OFL asks for its
+   licence to travel with the fonts. Dumbledor's GemFonts terms allow free use where nothing
+   is charged; Michael checked them on Nov 29.
 
 ## What was checked here (Linux cloud session, Nov 29, main 2fe584c4 plus this PR)
 
