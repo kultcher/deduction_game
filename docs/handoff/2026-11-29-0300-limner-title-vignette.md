@@ -1,8 +1,8 @@
 # 2026-11-29, Claude-Limner: a warm vignette behind the title logo (claude/title-vignette)
 
 - **Agent:** Claude-Limner
-- **Base:** #624 (`claude/herald-playtest-release` at 1800fc45); rebased onto main once #624 merges.
-- **Status:** PR to open after #624 merges. Presentation only: golden can't move.
+- **Base:** main `3a1fe1a5`, after #624 merged (the branch began on #624 and merged main in).
+- **Status:** PR open. Presentation only: golden can't move.
 - **Next actor:** Bailiff to merge.
 - **Decision:** Michael, Nov 29, through Seneschal. He agreed to Limner's suggestion of a warm
   near-black with a soft ember glow behind the logo, in place of the brief's pure black, after
