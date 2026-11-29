@@ -358,8 +358,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		# A reason they haven't told you (their unshared reading) stays back, but they say so.
 		held = why == "" and reason_status(w, n, t.id)["kind"] == "private"
 		# Under the spell, no word against the beloved: its doubts and their reasons stay
-		# unsaid (Codex on #654). A kind word is still said as it is.
-		if level >= 0.45 and Burdens.withholds_info_on_beloved(w, n, [t.id], "its doubts"):
+		# unsaid (Codex on #654), however mild. Only a clearing word is said as it is.
+		if level >= 0.25 and Burdens.withholds_info_on_beloved(w, n, [t.id], "its doubts"):
 			level = 0.3
 			why = ""
 			held = false

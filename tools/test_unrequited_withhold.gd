@@ -203,7 +203,15 @@ func _init() -> void:
 	# breaks, it says so (Codex on #654).
 	# Over 30 deals, so the "something's off" roll gets its chances (Codex on #654).
 	var against := [0, 0]
+	var mild_against := 0
 	for sd in range(54800, 54830):
+		# A mild doubt (the "something's off" band) is held too (Codex on #654).
+		var tm: Dictionary = _setup(sd, false)
+		tm.o.suspicion[tm.b.id] = 0.38
+		tm.o.traits["insight"] = 0.0
+		var rm: Dictionary = MindDialogue.answer_opinion(tm.w, tm.o, tm.b)
+		var txtm: String = " ".join(rm.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
+		mild_against += int(rm.get("facts", []).any(func(f): return str(f.get("kind", "")) in ["opinion", "distrust", "accusation"] and tm.b.id in f.get("subject", [])) or "something's off" in txtm)
 		for broken in [false, true]:
 			var t: Dictionary = _setup(sd, broken)
 			t.o.suspicion[t.b.id] = 0.9
@@ -211,6 +219,7 @@ func _init() -> void:
 			var txt2: String = " ".join(r.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
 			against[int(broken)] += int(r.get("facts", []).any(func(f): return str(f.get("kind", "")) in ["opinion", "distrust", "accusation"] and t.b.id in f.get("subject", [])) or "is the one" in txt2 or "doubts" in txt2 or "something's off" in txt2)
 	_check(against[0] == 0 and against[1] > 0, "asked its opinion of the beloved it suspects, it says nothing against them, until the spell breaks (%s)" % str(against))
+	_check(mild_against == 0, "a mild doubt of the beloved isn't voiced either (%d of 30)" % mild_against)
 
 	# The sightings that follow an opinion: not where it saw the beloved (Codex on #654).
 	var follow := [0, 0]

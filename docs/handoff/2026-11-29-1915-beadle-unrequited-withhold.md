@@ -1,9 +1,10 @@
 # Under the spell, the Unrequited holds back what tells against its beloved
 
 - **Agent:** Claude-Beadle
-- **Base:** main at `300cbbd` (after #639)
+- **Base:** main at `300cbbd` (after #639), then main merged in at `05f2cb6` (after #641)
 - **Branch:** `claude/beadle-unrequited-withhold`
-- **Status:** PR open. Zero drift on golden (identical to `baseline_4ba85b0`).
+- **Status:** PR open. Zero drift on golden: identical to `baseline_4ba85b0`, and after merging main,
+  to `baseline_f88ce3b`.
 - **Next actor:** Bailiff.
 - **Item:** Michael's answer, Nov 29, via Seneschal: while the spell holds, the Unrequited holds
   back its sightings of the beloved and any other information that would incriminate them, not
@@ -39,8 +40,8 @@
   - **Asked about someone** (`MindDialogue._meeting_note`): not that person's meeting with the
     beloved (Codex on #654).
   - **Asked its opinion of the beloved** (`MindDialogue.answer_opinion`): no doubts and no
-    reasons against them. It answers as one with no quarrel ("seems all right"), with no
-    "something's off" roll either; a kind word is said as it is. Nor the sightings that follow an opinion (`RecentSightings.append_to`).
+    reasons against them, however mild the doubt. It answers as one with no quarrel ("seems all
+    right"), with no "something's off" roll either; only a clearing word is said as it is. Nor the sightings that follow an opinion (`RecentSightings.append_to`).
     (Codex on #654.)
   - **Called on** (`MindCallOn`): what it holds for the beloved still counts as held back. So if
     that's all it has left, it refuses, with the refusal's usual record and cost, rather than
@@ -55,7 +56,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 17 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 18 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -79,7 +80,8 @@
     Both fail without the fix;
   - asked its opinion of the beloved it suspects, it says nothing against them (0 of 30 deals,
     30 of 30 once broken; 9 of 30 leaked a "something's off" before the last Codex fix), and the
-    sightings after an opinion leave them out. Both fail without the fix;
+    sightings after an opinion leave them out. A mild doubt isn't voiced either: 0 of 30, where
+    19 of 30 leaked before the last Codex fix. Each fails without its fix;
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every
@@ -92,8 +94,9 @@
   that item rightly never closes. 29 of 29 and 92 of 92 refusals close. With the fixture fix, 8 of
   8 Call on and dialogue suites pass. After the opinion fixes, 16 of 16 pass: every suite that
   drives `answer_opinion` or the sightings after it, plus the Call on and withheld suites.
-- **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
-  beloved.
+- **Golden:** identical to `baseline_4ba85b0` at `--tol 0`, and after merging main (with every Codex
+  fix but the last, a one-line change to opinion lines) to `baseline_f88ce3b`. No golden game's
+  Unrequited saw its beloved.
 - **Not measured:** how often this changes a hanging in bot games.
 
 ## Small calls made on Michael's behalf
