@@ -4,6 +4,8 @@ const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 
 const DEMON_VICTIM_GOOD = Tuning.Workshop.DEMON_VICTIM_GOOD
+## A warded soul's public "the Demon came for me" (sim: w.public_event, data.night the attack's).
+const WARD_ANNOUNCED = "ward_announced"
 
 static func martyr_receipts(events: Array, ids: Array) -> Array:
 	var receipts = {}
@@ -27,10 +29,15 @@ static func known_good(events: Array, ids: Array) -> Array:
 				result.append(person)
 	return result
 
+## Those the Demon came for: killed by it, or saved by a ward and saying so at the meeting
+## ("the Demon came for me"; Michael, Nov 29). The announcement is always true: evil souls
+## announce a ward only in its "didn't come for me" form, which posts nothing, since the Demon
+## never comes for them. If evil is ever given a false "came for me", this weight is Michael's
+## call again. Both carry the victim's innocence and sincerity.
 static func demon_victims(events: Array, ids: Array) -> Array:
 	var result: Array = []
 	for event in events:
-		if event.get("kind") != "demon_death" or event.get("at", {}).get("day", -1) < 1:
+		if event.get("kind") not in ["demon_death", WARD_ANNOUNCED] or event.get("at", {}).get("day", -1) < 1:
 			continue
 		for person in event.get("subjects", []):
 			if person in ids and person not in result:
@@ -46,12 +53,15 @@ static func factors(view: Dictionary) -> Array:
 	var events: Array = view.get("timeline", {}).get("events", [])
 	var result: Array = []
 	for person in demon_victims(events, view.people.map(func(p): return p.id)):
+		var own: Array = events.filter(func(e): return e.kind in ["demon_death", WARD_ANNOUNCED] and person in e.subjects)
+		var killed: bool = own.any(func(e): return e.kind == "demon_death")
 		var stamp = view.get("alignment_epoch", "")
 		if view.get("chronology", {}).has("curse"):
-			stamp = events.filter(func(e): return e.kind == "demon_death" and person in e.subjects)[0].at
+			stamp = own[0].at
 		result.append({"target": person, "log2_ratio": log(victim_ratio()) / log(2.0),
 			"epoch": stamp, "origin": "public_evidence",
-			"key": "demon_death:" + person, "label": "Killed by the Demon: " + person, "cards": []})
+			"key": ("demon_death:" if killed else "ward:") + person,
+			"label": ("Killed by the Demon: " if killed else "Warded against the Demon: ") + person, "cards": []})
 	# Convert the existing -.12 alignment contribution at the native .3 reference
 	# prior to a finite likelihood ratio. Rehearing an event is not a new silence.
 	var prior = 0.3

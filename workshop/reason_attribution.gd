@@ -446,6 +446,8 @@ static func public_view_from_world(w) -> Dictionary:
 		}
 		if ev.kind in ["curse", "curse_lifted"] and ev.has("phase"):
 			item["at"] = Evidence.stamp({"day": ev.day, "phase": ev.phase})
+		if ev.kind == "ward_announced":
+			item["data"] = {"night": int(ev.get("data", {}).get("night", -1))}
 		pub_events.append(item)
 	var now: Dictionary = {"day": w.day, "phase": "evening"}
 	var hist: Dictionary = History.chronology(pub_events, people, now)
