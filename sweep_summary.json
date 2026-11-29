@@ -1,0 +1,947 @@
+{
+ "cells": {
+  "10 NPCs, bot insight 1.0": {
+   "n": 1995,
+   "good_wins": 1276,
+   "win_rate": 0.6395989974937344,
+   "ci": [
+    0.6182808484911841,
+    0.6603805521920918
+   ],
+   "vote_shape": {
+    "votes": 18921,
+    "votes_unanimous": 2164,
+    "votes_only_nominator": 4907,
+    "evil_nominations": 7836,
+    "evil_nominations_carried": 909,
+    "evil_nominations_executed": 806,
+    "evil_nominations_good_target": 7165,
+    "evil_nominations_good_target_carried": 786,
+    "evil_nominations_good_target_executed": 692
+   }
+  },
+  "10 NPCs, passive": {
+   "n": 2000,
+   "good_wins": 845,
+   "win_rate": 0.4225,
+   "ci": [
+    0.4010201973971314,
+    0.4442769558309481
+   ],
+   "vote_shape": {
+    "votes": 21168,
+    "votes_unanimous": 2109,
+    "votes_only_nominator": 7496,
+    "evil_nominations": 9850,
+    "evil_nominations_carried": 2108,
+    "evil_nominations_executed": 1879,
+    "evil_nominations_good_target": 8842,
+    "evil_nominations_good_target_carried": 1828,
+    "evil_nominations_good_target_executed": 1615
+   }
+  }
+ },
+ "games": 3995,
+ "failed": 5,
+ "shas": [
+  "3e351da420e46356b3e0fb9be148518af5e48487"
+ ],
+ "effects": {
+  "10 NPCs, bot insight 1.0": {
+   "town": [
+    {
+     "feature": "nightwatch",
+     "with_n": 771,
+     "with_win": 0.708171206225681,
+     "without_n": 1224,
+     "without_win": 0.5964052287581699,
+     "diff": 0.11176597746751105,
+     "lo": 0.06951431794254961,
+     "hi": 0.15401763699247248,
+     "significant": true
+    },
+    {
+     "feature": "confessor",
+     "with_n": 784,
+     "with_win": 0.5854591836734694,
+     "without_n": 1211,
+     "without_win": 0.6746490503715937,
+     "diff": -0.08918986669812434,
+     "lo": -0.13261240147489367,
+     "hi": -0.04576733192135503,
+     "significant": true
+    },
+    {
+     "feature": "dowser",
+     "with_n": 710,
+     "with_win": 0.6915492957746479,
+     "without_n": 1285,
+     "without_win": 0.6108949416342413,
+     "diff": 0.08065435414040656,
+     "lo": 0.037471262983183914,
+     "hi": 0.1238374452976292,
+     "significant": true
+    },
+    {
+     "feature": "chronicler",
+     "with_n": 271,
+     "with_win": 0.5793357933579336,
+     "without_n": 1724,
+     "without_win": 0.6490719257540604,
+     "diff": -0.06973613239612675,
+     "lo": -0.1326825040760708,
+     "hi": -0.006789760716182702,
+     "significant": true
+    },
+    {
+     "feature": "clerk",
+     "with_n": 1177,
+     "with_win": 0.6669498725573492,
+     "without_n": 818,
+     "without_win": 0.6002444987775061,
+     "diff": 0.06670537377984309,
+     "lo": 0.023671774568882496,
+     "hi": 0.10973897299080368,
+     "significant": true
+    },
+    {
+     "feature": "augur",
+     "with_n": 453,
+     "with_win": 0.6821192052980133,
+     "without_n": 1542,
+     "without_win": 0.6271076523994812,
+     "diff": 0.0550115528985321,
+     "lo": 0.005803890903321819,
+     "hi": 0.10421921489374239,
+     "significant": true
+    },
+    {
+     "feature": "sexton",
+     "with_n": 310,
+     "with_win": 0.5935483870967742,
+     "without_n": 1685,
+     "without_win": 0.6480712166172107,
+     "diff": -0.05452282952043652,
+     "lo": -0.11376470553446535,
+     "hi": 0.004719046493592317,
+     "significant": false
+    },
+    {
+     "feature": "lamplighter",
+     "with_n": 773,
+     "with_win": 0.6714100905562742,
+     "without_n": 1222,
+     "without_win": 0.6194762684124386,
+     "diff": 0.05193382214383557,
+     "lo": 0.009068169827589005,
+     "hi": 0.09479947446008213,
+     "significant": true
+    },
+    {
+     "feature": "psychologist",
+     "with_n": 293,
+     "with_win": 0.5972696245733788,
+     "without_n": 1702,
+     "without_win": 0.6468860164512339,
+     "diff": -0.04961639187785505,
+     "lo": -0.11019150324504134,
+     "hi": 0.010958719489331241,
+     "significant": false
+    },
+    {
+     "feature": "monitor",
+     "with_n": 304,
+     "with_win": 0.680921052631579,
+     "without_n": 1691,
+     "without_win": 0.6321703134240094,
+     "diff": 0.04875073920756956,
+     "lo": -0.008466723667667687,
+     "hi": 0.1059682020828068,
+     "significant": false
+    },
+    {
+     "feature": "archivist",
+     "with_n": 1114,
+     "with_win": 0.6202872531418312,
+     "without_n": 881,
+     "without_win": 0.6640181611804767,
+     "diff": -0.043730908038645544,
+     "lo": -0.08598065751563172,
+     "hi": -0.001481158561659368,
+     "significant": true
+    },
+    {
+     "feature": "medium",
+     "with_n": 719,
+     "with_win": 0.6161335187760779,
+     "without_n": 1276,
+     "without_win": 0.6528213166144201,
+     "diff": -0.036687797838342195,
+     "lo": -0.08080169578962082,
+     "hi": 0.007426100112936436,
+     "significant": false
+    },
+    {
+     "feature": "registrar",
+     "with_n": 717,
+     "with_win": 0.6206415620641562,
+     "without_n": 1278,
+     "without_win": 0.6502347417840375,
+     "diff": -0.02959317971988129,
+     "lo": -0.07369681222248892,
+     "hi": 0.014510452782726335,
+     "significant": false
+    },
+    {
+     "feature": "magistrate",
+     "with_n": 283,
+     "with_win": 0.6148409893992933,
+     "without_n": 1712,
+     "without_win": 0.6436915887850467,
+     "diff": -0.028850599385753406,
+     "lo": -0.08991828745476775,
+     "hi": 0.03221708868326094,
+     "significant": false
+    },
+    {
+     "feature": "seer",
+     "with_n": 467,
+     "with_win": 0.6209850107066381,
+     "without_n": 1528,
+     "without_win": 0.6452879581151832,
+     "diff": -0.024302947408545106,
+     "lo": -0.07441867710830843,
+     "hi": 0.025812782291218223,
+     "significant": false
+    },
+    {
+     "feature": "veteran",
+     "with_n": 324,
+     "with_win": 0.6203703703703703,
+     "without_n": 1671,
+     "without_win": 0.6433273488928786,
+     "diff": -0.02295697852250822,
+     "lo": -0.08057574693787228,
+     "hi": 0.034661789892855836,
+     "significant": false
+    },
+    {
+     "feature": "warden",
+     "with_n": 770,
+     "with_win": 0.6285714285714286,
+     "without_n": 1225,
+     "without_win": 0.6465306122448979,
+     "diff": -0.01795918367346938,
+     "lo": -0.06133505545792144,
+     "hi": 0.02541668811098268,
+     "significant": false
+    },
+    {
+     "feature": "rumormonger",
+     "with_n": 1156,
+     "with_win": 0.6323529411764706,
+     "without_n": 839,
+     "without_win": 0.6495828367103695,
+     "diff": -0.017229895533898976,
+     "lo": -0.05983069714623071,
+     "hi": 0.02537090607843276,
+     "significant": false
+    },
+    {
+     "feature": "gravedigger",
+     "with_n": 757,
+     "with_win": 0.631439894319683,
+     "without_n": 1238,
+     "without_win": 0.6445880452342488,
+     "diff": -0.013148150914565893,
+     "lo": -0.056644285869781257,
+     "hi": 0.03034798404064947,
+     "significant": false
+    },
+    {
+     "feature": "surveyor",
+     "with_n": 1164,
+     "with_win": 0.6434707903780069,
+     "without_n": 831,
+     "without_win": 0.6341756919374247,
+     "diff": 0.009295098440582183,
+     "lo": -0.033479217684637394,
+     "hi": 0.05206941456580176,
+     "significant": false
+    },
+    {
+     "feature": "executor",
+     "with_n": 328,
+     "with_win": 0.6371951219512195,
+     "without_n": 1667,
+     "without_win": 0.6400719856028795,
+     "diff": -0.0028768636516599555,
+     "lo": -0.05978473746288334,
+     "hi": 0.05403101015956343,
+     "significant": false
+    },
+    {
+     "feature": "martyr",
+     "with_n": 320,
+     "with_win": 0.640625,
+     "without_n": 1675,
+     "without_win": 0.6394029850746269,
+     "diff": 0.001222014925373105,
+     "lo": -0.05615959962562152,
+     "hi": 0.05860362947636773,
+     "significant": false
+    }
+   ],
+   "minions": [
+    {
+     "feature": "breathstealer",
+     "with_n": 892,
+     "with_win": 0.7376681614349776,
+     "without_n": 1103,
+     "without_win": 0.5602901178603807,
+     "diff": 0.17737804357459686,
+     "lo": 0.1362505884505548,
+     "hi": 0.21850549869863892,
+     "significant": true
+    },
+    {
+     "feature": "scion",
+     "with_n": 911,
+     "with_win": 0.5905598243688255,
+     "without_n": 1084,
+     "without_win": 0.6808118081180812,
+     "diff": -0.0902519837492557,
+     "lo": -0.1325575392785262,
+     "hi": -0.047946428219985196,
+     "significant": true
+    },
+    {
+     "feature": "revenant",
+     "with_n": 946,
+     "with_win": 0.6099365750528541,
+     "without_n": 1049,
+     "without_win": 0.6663489037178265,
+     "diff": -0.05641232866497237,
+     "lo": -0.09860642203998876,
+     "hi": -0.014218235289955979,
+     "significant": true
+    },
+    {
+     "feature": "poisoner",
+     "with_n": 1241,
+     "with_win": 0.6277195809830781,
+     "without_n": 754,
+     "without_win": 0.6591511936339522,
+     "diff": -0.03143161265087413,
+     "lo": -0.07465296730181262,
+     "hi": 0.01178974200006435,
+     "significant": false
+    }
+   ],
+   "secrets": [
+    {
+     "feature": "ill_omened",
+     "with_n": 476,
+     "with_win": 0.6743697478991597,
+     "without_n": 1519,
+     "without_win": 0.6287030941408822,
+     "diff": 0.0456666537582775,
+     "lo": -0.002940221363675541,
+     "hi": 0.09427352888023054,
+     "significant": false
+    },
+    {
+     "feature": "delusional",
+     "with_n": 516,
+     "with_win": 0.6104651162790697,
+     "without_n": 1479,
+     "without_win": 0.649763353617309,
+     "diff": -0.03929823733823923,
+     "lo": -0.08789342844022727,
+     "hi": 0.009296953763748818,
+     "significant": false
+    },
+    {
+     "feature": "marked",
+     "with_n": 487,
+     "with_win": 0.6283367556468172,
+     "without_n": 1508,
+     "without_win": 0.6432360742705571,
+     "diff": -0.014899318623739832,
+     "lo": -0.0641614299293716,
+     "hi": 0.03436279268189193,
+     "significant": false
+    },
+    {
+     "feature": "unrequited",
+     "with_n": 516,
+     "with_win": 0.6472868217054264,
+     "without_n": 1479,
+     "without_win": 0.6369168356997972,
+     "diff": 0.010369986005629217,
+     "lo": -0.03759249304390958,
+     "hi": 0.058332465055168016,
+     "significant": false
+    }
+   ],
+   "walkers": [
+    {
+     "feature": "5 night-walkers",
+     "with_n": 176,
+     "with_win": 0.6136363636363636,
+     "without_n": 1819,
+     "without_win": 0.6421110500274876,
+     "diff": -0.028474686391123938,
+     "lo": -0.10370957567027311,
+     "hi": 0.04676020288802524,
+     "significant": false
+    },
+    {
+     "feature": "4 night-walkers",
+     "with_n": 716,
+     "with_win": 0.6452513966480447,
+     "without_n": 1279,
+     "without_win": 0.6364347146207975,
+     "diff": 0.008816682027247169,
+     "lo": -0.03503684028603536,
+     "hi": 0.0526702043405297,
+     "significant": false
+    },
+    {
+     "feature": "3 night-walkers",
+     "with_n": 1103,
+     "with_win": 0.6400725294650952,
+     "without_n": 892,
+     "without_win": 0.6390134529147982,
+     "diff": 0.0010590765502970223,
+     "lo": -0.04131823544395652,
+     "hi": 0.043436388544550564,
+     "significant": false
+    }
+   ]
+  },
+  "10 NPCs, passive": {
+   "town": [
+    {
+     "feature": "nightwatch",
+     "with_n": 773,
+     "with_win": 0.5316946959896507,
+     "without_n": 1227,
+     "without_win": 0.3537082314588427,
+     "diff": 0.17798646453080796,
+     "lo": 0.13379193107959514,
+     "hi": 0.2221809979820208,
+     "significant": true
+    },
+    {
+     "feature": "dowser",
+     "with_n": 711,
+     "with_win": 0.4711673699015471,
+     "without_n": 1289,
+     "without_win": 0.395655546935609,
+     "diff": 0.07551182296593811,
+     "lo": 0.03013664465773342,
+     "hi": 0.12088700127414281,
+     "significant": true
+    },
+    {
+     "feature": "chronicler",
+     "with_n": 273,
+     "with_win": 0.358974358974359,
+     "without_n": 1727,
+     "without_win": 0.43254198031268093,
+     "diff": -0.07356762133832195,
+     "lo": -0.1350824324247512,
+     "hi": -0.012052810251892684,
+     "significant": true
+    },
+    {
+     "feature": "medium",
+     "with_n": 720,
+     "with_win": 0.3763888888888889,
+     "without_n": 1280,
+     "without_win": 0.4484375,
+     "diff": -0.0720486111111111,
+     "lo": -0.11671063375736593,
+     "hi": -0.02738658846485629,
+     "significant": true
+    },
+    {
+     "feature": "psychologist",
+     "with_n": 293,
+     "with_win": 0.3651877133105802,
+     "without_n": 1707,
+     "without_win": 0.43233743409490333,
+     "diff": -0.06714972078432313,
+     "lo": -0.12708175055383192,
+     "hi": -0.007217691014814329,
+     "significant": true
+    },
+    {
+     "feature": "gravedigger",
+     "with_n": 761,
+     "with_win": 0.3823915900131406,
+     "without_n": 1239,
+     "without_win": 0.44713478611783697,
+     "diff": -0.06474319610469637,
+     "lo": -0.10900012470239023,
+     "hi": -0.020486267507002505,
+     "significant": true
+    },
+    {
+     "feature": "clerk",
+     "with_n": 1181,
+     "with_win": 0.4428450465707028,
+     "without_n": 819,
+     "without_win": 0.39316239316239315,
+     "diff": 0.04968265340830963,
+     "lo": 0.00584553514390964,
+     "hi": 0.09351977167270961,
+     "significant": true
+    },
+    {
+     "feature": "sexton",
+     "with_n": 310,
+     "with_win": 0.38064516129032255,
+     "without_n": 1690,
+     "without_win": 0.4301775147928994,
+     "diff": -0.04953235350257684,
+     "lo": -0.10851312766242709,
+     "hi": 0.009448420657273401,
+     "significant": false
+    },
+    {
+     "feature": "registrar",
+     "with_n": 718,
+     "with_win": 0.45125348189415043,
+     "without_n": 1282,
+     "without_win": 0.40639625585023403,
+     "diff": 0.0448572260439164,
+     "lo": -0.00039515206952671356,
+     "hi": 0.09010960415735951,
+     "significant": false
+    },
+    {
+     "feature": "magistrate",
+     "with_n": 286,
+     "with_win": 0.38461538461538464,
+     "without_n": 1714,
+     "without_win": 0.42882147024504086,
+     "diff": -0.04420608562965622,
+     "lo": -0.10526493202414852,
+     "hi": 0.01685276076483607,
+     "significant": false
+    },
+    {
+     "feature": "seer",
+     "with_n": 468,
+     "with_win": 0.391025641025641,
+     "without_n": 1532,
+     "without_win": 0.4321148825065274,
+     "diff": -0.041089241480886385,
+     "lo": -0.09178434940112773,
+     "hi": 0.00960586643935496,
+     "significant": false
+    },
+    {
+     "feature": "monitor",
+     "with_n": 305,
+     "with_win": 0.39344262295081966,
+     "without_n": 1695,
+     "without_win": 0.4277286135693215,
+     "diff": -0.03428599061850185,
+     "lo": -0.09395682061656357,
+     "hi": 0.025384839379559883,
+     "significant": false
+    },
+    {
+     "feature": "augur",
+     "with_n": 453,
+     "with_win": 0.4481236203090508,
+     "without_n": 1547,
+     "without_win": 0.41499676793794443,
+     "diff": 0.03312685237110635,
+     "lo": -0.01883599878292444,
+     "hi": 0.08508970352513714,
+     "significant": false
+    },
+    {
+     "feature": "confessor",
+     "with_n": 785,
+     "with_win": 0.40254777070063696,
+     "without_n": 1215,
+     "without_win": 0.4353909465020576,
+     "diff": -0.032843175801420654,
+     "lo": -0.07704971393440666,
+     "hi": 0.01136336233156534,
+     "significant": false
+    },
+    {
+     "feature": "lamplighter",
+     "with_n": 777,
+     "with_win": 0.43886743886743884,
+     "without_n": 1223,
+     "without_win": 0.41210139002452983,
+     "diff": 0.026766048842909007,
+     "lo": -0.01771509373405903,
+     "hi": 0.07124719141987704,
+     "significant": false
+    },
+    {
+     "feature": "rumormonger",
+     "with_n": 1158,
+     "with_win": 0.4119170984455959,
+     "without_n": 842,
+     "without_win": 0.43705463182897863,
+     "diff": -0.02513753338338276,
+     "lo": -0.06902560443369841,
+     "hi": 0.018750537666932895,
+     "significant": false
+    },
+    {
+     "feature": "warden",
+     "with_n": 773,
+     "with_win": 0.41009055627425617,
+     "without_n": 1227,
+     "without_win": 0.43031784841075793,
+     "diff": -0.020227292136501762,
+     "lo": -0.06460947310664536,
+     "hi": 0.02415488883364183,
+     "significant": false
+    },
+    {
+     "feature": "veteran",
+     "with_n": 324,
+     "with_win": 0.4074074074074074,
+     "without_n": 1676,
+     "without_win": 0.425417661097852,
+     "diff": -0.018010253690444622,
+     "lo": -0.07651517394743632,
+     "hi": 0.040494666566547065,
+     "significant": false
+    },
+    {
+     "feature": "surveyor",
+     "with_n": 1166,
+     "with_win": 0.4159519725557461,
+     "without_n": 834,
+     "without_win": 0.4316546762589928,
+     "diff": -0.015702703703246668,
+     "lo": -0.059639470112983525,
+     "hi": 0.02823406270649019,
+     "significant": false
+    },
+    {
+     "feature": "martyr",
+     "with_n": 320,
+     "with_win": 0.43125,
+     "without_n": 1680,
+     "without_win": 0.42083333333333334,
+     "diff": 0.010416666666666685,
+     "lo": -0.048759704615403535,
+     "hi": 0.0695930379487369,
+     "significant": false
+    },
+    {
+     "feature": "archivist",
+     "with_n": 1117,
+     "with_win": 0.4252461951656222,
+     "without_n": 883,
+     "without_win": 0.4190260475651189,
+     "diff": 0.006220147600503267,
+     "lo": -0.0373655600612559,
+     "hi": 0.04980585526226244,
+     "significant": false
+    },
+    {
+     "feature": "executor",
+     "with_n": 328,
+     "with_win": 0.4268292682926829,
+     "without_n": 1672,
+     "without_win": 0.4216507177033493,
+     "diff": 0.005178550589333641,
+     "lo": -0.053350416596617205,
+     "hi": 0.0637075177752845,
+     "significant": false
+    }
+   ],
+   "minions": [
+    {
+     "feature": "breathstealer",
+     "with_n": 893,
+     "with_win": 0.5487122060470325,
+     "without_n": 1107,
+     "without_win": 0.3206865401987353,
+     "diff": 0.2280256658482972,
+     "lo": 0.18534947784779465,
+     "hi": 0.27070185384879974,
+     "significant": true
+    },
+    {
+     "feature": "revenant",
+     "with_n": 950,
+     "with_win": 0.37157894736842106,
+     "without_n": 1050,
+     "without_win": 0.4685714285714286,
+     "diff": -0.09699248120300752,
+     "lo": -0.1400657922765789,
+     "hi": -0.05391917012943613,
+     "significant": true
+    },
+    {
+     "feature": "poisoner",
+     "with_n": 1244,
+     "with_win": 0.39389067524115756,
+     "without_n": 756,
+     "without_win": 0.4695767195767196,
+     "diff": -0.07568604433556203,
+     "lo": -0.12044007502624843,
+     "hi": -0.030932013644875626,
+     "significant": true
+    },
+    {
+     "feature": "scion",
+     "with_n": 913,
+     "with_win": 0.3910186199342826,
+     "without_n": 1087,
+     "without_win": 0.44894204231830726,
+     "diff": -0.05792342238402465,
+     "lo": -0.1012392627243707,
+     "hi": -0.014607582043678603,
+     "significant": true
+    }
+   ],
+   "secrets": [
+    {
+     "feature": "delusional",
+     "with_n": 516,
+     "with_win": 0.3624031007751938,
+     "without_n": 1484,
+     "without_win": 0.44339622641509435,
+     "diff": -0.08099312563990058,
+     "lo": -0.1295643235858175,
+     "hi": -0.03242192769398365,
+     "significant": true
+    },
+    {
+     "feature": "ill_omened",
+     "with_n": 478,
+     "with_win": 0.4602510460251046,
+     "without_n": 1522,
+     "without_win": 0.41064388961892245,
+     "diff": 0.04960715640618213,
+     "lo": -0.0014552127665864861,
+     "hi": 0.10066952557895074,
+     "significant": false
+    },
+    {
+     "feature": "marked",
+     "with_n": 487,
+     "with_win": 0.4455852156057495,
+     "without_n": 1513,
+     "without_win": 0.4150693985459352,
+     "diff": 0.030515817059814265,
+     "lo": -0.020131665755971098,
+     "hi": 0.08116329987559963,
+     "significant": false
+    },
+    {
+     "feature": "unrequited",
+     "with_n": 519,
+     "with_win": 0.4258188824662813,
+     "without_n": 1481,
+     "without_win": 0.42133693450371373,
+     "diff": 0.004481947962567567,
+     "lo": -0.044936469327776105,
+     "hi": 0.05390036525291124,
+     "significant": false
+    }
+   ],
+   "walkers": [
+    {
+     "feature": "4 night-walkers",
+     "with_n": 718,
+     "with_win": 0.42896935933147634,
+     "without_n": 1282,
+     "without_win": 0.41887675507020283,
+     "diff": 0.010092604261273508,
+     "lo": -0.03507410168353329,
+     "hi": 0.055259310206080305,
+     "significant": false
+    },
+    {
+     "feature": "3 night-walkers",
+     "with_n": 1105,
+     "with_win": 0.41900452488687784,
+     "without_n": 895,
+     "without_win": 0.42681564245810055,
+     "diff": -0.007811117571222714,
+     "lo": -0.051358981286171716,
+     "hi": 0.03573674614372629,
+     "significant": false
+    },
+    {
+     "feature": "5 night-walkers",
+     "with_n": 177,
+     "with_win": 0.4180790960451977,
+     "without_n": 1823,
+     "without_win": 0.4229292375205705,
+     "diff": -0.004850141475372771,
+     "lo": -0.08097267097203127,
+     "hi": 0.07127238802128573,
+     "significant": false
+    }
+   ]
+  }
+ },
+ "marked_watch": {
+  "marked_games": 974,
+  "with_evil_claim": 279,
+  "holder_never_hanged": 247,
+  "holder_never_hanged_all": 836,
+  "after_holder": {
+   "demon": [
+    {
+     "delta": -0.2613,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.0857,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.0010000000000000009,
+     "hanged": true,
+     "survived": false,
+     "won": false
+    },
+    {
+     "delta": 0.0010000000000000009,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.01539999999999997,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.29,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.12899999999999998,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.0017999999999999683,
+     "hanged": true,
+     "survived": false,
+     "won": true
+    }
+   ],
+   "minion": [
+    {
+     "delta": -0.1059,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": null,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": 0.15530000000000005,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": 0.028800000000000048,
+     "hanged": true,
+     "survived": false,
+     "won": true
+    },
+    {
+     "delta": 0.1654,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": 0.05989999999999995,
+     "hanged": true,
+     "survived": false,
+     "won": true
+    },
+    {
+     "delta": 0.16369999999999996,
+     "hanged": true,
+     "survived": false,
+     "won": true
+    },
+    {
+     "delta": -0.1891,
+     "hanged": false,
+     "survived": true,
+     "won": false
+    },
+    {
+     "delta": 0.20130000000000003,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": -0.10389999999999994,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": 0.03420000000000001,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    },
+    {
+     "delta": 0.16359999999999997,
+     "hanged": true,
+     "survived": false,
+     "won": true
+    },
+    {
+     "delta": 0.27080000000000004,
+     "hanged": false,
+     "survived": true,
+     "won": true
+    }
+   ]
+  }
+ },
+ "health": {
+  "stuck": [],
+  "failed": [
+   100498,
+   100659,
+   100994,
+   101818,
+   100527
+  ],
+  "missing": {},
+  "error_games": 0
+ }
+}
