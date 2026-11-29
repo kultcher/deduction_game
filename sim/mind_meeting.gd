@@ -173,7 +173,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 				if x == l.id or not w.by_id.has(x):
 					continue
 				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e))
-				if clears_x or (l.role == "martyr" and not l.is_evil() and l.martyr_target == x):
+				if clears_x:
 					trigger = 3
 					subject = x
 					break
@@ -947,11 +947,6 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 				w.dlog.think(n.id, "accuse", "Evil patience: waits for a good voice against %s before echoing teammates." % sg)
 				return null
 		t = w.by_id[sg]
-		if Evil.martyr_bluff_chosen(n) == sg:
-			# A Martyr bluff keeps quiet against its own chosen: leading the cry against the one
-			# it "gave its life for" would be a tell. Its frame comes after they hang (Michael, Nov 20).
-			w.dlog.think(n.id, "accuse", "Martyr bluff: leaves the case against %s, its 'chosen', to others." % sg)
-			return null
 		s2 = 0.8
 		why = Evil.bluff_reason(w, n, t)
 	var acc_resent: float = 0.0
@@ -1284,13 +1279,7 @@ static func _omen_push_ready(w, n, id: String) -> bool:
 	return float(ready["score"]) >= thr
 
 static func _evil_nomination(w, n, m: Dictionary, block: String):
-	var res = _evil_nomination_choice(w, n, m, block)
-	var chosen: String = Evil.martyr_bluff_chosen(n)
-	if res != null and chosen != "" and str(res.get("nominee", "")) == chosen:
-		# A Martyr bluff never nominates its own chosen (Michael, Nov 20): too loud a tell.
-		w.dlog.think(n.id, "team_strategy", "Martyr bluff: won't be the one to nominate %s, its 'chosen'." % chosen)
-		return null
-	return res
+	return _evil_nomination_choice(w, n, m, block)
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)

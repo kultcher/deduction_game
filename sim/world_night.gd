@@ -56,9 +56,6 @@ func resolve_night() -> void:
 	var lamp = living_with_role("lamplighter")
 	if lamp != null and lamp.is_evil():
 		lamp = null
-	var mart = living_with_role("martyr")
-	if mart != null and not mart.is_evil() and mart.martyr_target == "" and not first:
-		_martyr_choice(mart)
 	var confessor = living_with_role("confessor")
 	var confessor_t = ""
 	if confessor and not confessor.is_evil() and not first:
@@ -150,8 +147,6 @@ func _veteran_survives(v) -> void:
 func _confessor_choice(conf) -> String:
 	return C.role_def("confessor").pick_targets(self, conf, Mind)
 
-func _martyr_choice(mart) -> void:
-	C.role_def("martyr").pick_targets(self, mart, Mind)
 
 ## Public hearth eligibility: Demon victims only; revisit the latest after all are visited.
 func _medium_choice(m) -> String:

@@ -295,6 +295,9 @@ The one performance item, "Late-game meeting and presenting cost", is in
     condemned, the value of the condemned's gift (a first-night-only gift, such as the
     Clerk's, rarely), and the state of the game (less picky as the town shrinks).
   - **It retires** today's Martyr-bluff behaviour (#412).
+  - **Built (Nov 29, Beadle's Martyr PR, `sim/martyr_declare.gd`),** held for Michael's OK on
+    the thresholds (`Tuning.Roles.MARTYR`). Still to come: Herald's cutscene and narration, and
+    accusations that cite a failed declaration.
 
   Owners: Beadle (declaring and bluffing), Lantern ("nothing happened" in the judge), Herald
   (the declaration and its lines), Herald and Limner (the execution cutscene, for a save and

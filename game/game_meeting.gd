@@ -597,6 +597,18 @@ static func _omen_marker(g, n) -> void:
 	GameBoard._facts(g, [{"kind": "omen", "subject": [n.id], "source": "player", "day": g.w.day, "phase": C.EVENING,
 		"from_night": g.w.day, "until_day": g.w.day + 1, "text": text}])
 
+## A Martyr's declaration, made as the hanging was decided (sim/martyr_declare.gd): its words
+## before the town, before anyone's last words, and its claim (and, if nothing happened, its word
+## on the condemned). Shown once.
+static func _show_martyr_declaration(g) -> void:
+	var decl: Dictionary = g.w.meeting.get("martyr_declared", {})
+	if decl.is_empty() or decl.get("shown", false):
+		return
+	decl["shown"] = true
+	g._lines(decl.get("lines", []))
+	GameBoard._facts(g, decl.get("facts", []))
+
+
 static func _close_meeting(g) -> void:
 	if g.w.meeting.get("closed", false): return
 	var frozen = GameScreens.capture_prediction(g, "before_execution", {"on_block": g.w.meeting["block"]})
@@ -604,7 +616,8 @@ static func _close_meeting(g) -> void:
 		g.w.dlog.add("player_execution_context", "player", g.w.meeting["block"], {"prediction_id": frozen["id"],
 			"known_cards": g.board.filter(func(c): return not c.get("deleted", false)).map(func(c): return c["n"])},
 			"Evidence and private theory available before execution; no automatic judgement of whether a mistake was reasonable.")
-	var ex = g.w.end_meeting(func(n): _last_words(g, n))
+	var ex = g.w.end_meeting(func(n): _show_martyr_declaration(g); _last_words(g, n))
+	_show_martyr_declaration(g)
 	if ex != "" and g.w.meeting.has("martyr"):
 		var mt = g.w.by_id[g.w.meeting["martyr"]["martyr"]]
 		var sv = g.w.by_id[g.w.meeting["martyr"]["saved"]]

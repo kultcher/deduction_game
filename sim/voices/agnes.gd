@@ -318,4 +318,7 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before you vote, please hear me: I'm Ill-Omened. If you hang me, it won't end with me. It'll come with a cost to all of us.",
 	"burden_ill_omened_early": "I'd rather not say this, but you're leaving me little choice. I'm Ill-Omened. Hang me, and the whole town pays for it.",
+	# The Martyr's declaration (Michael, Nov 28; Herald).
+	"martyr_declare": "Wait! I'm the Martyr, dear. If {name} is good, let it be me instead.",
+	"martyr_declare_failed": "Nothing? Oh, I don't understand it. It should have been me.",
 }
