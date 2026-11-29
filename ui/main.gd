@@ -507,6 +507,17 @@ func _run(cmd: String) -> void:
 	# until the last page is done, like a conversation that ran out of questions.
 	var read_ran_out: bool = verb0 in READING_VERBS and previous_state != "talk" and [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]] != phase_before \
 		and not g.last_events.any(func(e): return e.get("k", "") == "error")
+	# A reading that ran into the meeting (tavern gossip in the evening): the meeting waits too,
+	# as after a conversation, so its header and first speaker don't reach the log while the
+	# gossip is still on screen (Michael, Nov 29).
+	if read_ran_out and g.state in ["meeting", "nomination"]:
+		var mevs: Array = g.last_events
+		for i in range(mevs.size()):
+			if str(mevs[i].get("k", "")) in ["header", "headline"]:
+				deferred_meeting = true
+				_deferred_meeting_events = mevs.slice(i)
+				_print(Game.render(mevs.slice(0, i)))
+				break
 	if read_ran_out and not g.state in ["meeting", "nomination"]:
 		var revs: Array = g.last_events
 		for i in range(revs.size()):
@@ -525,6 +536,7 @@ func _run(cmd: String) -> void:
 	var released_now: bool = false
 	if read_ran_out:
 		if inspect_pages.is_empty():
+			_release_deferred_meeting()
 			_release_phase()   # nothing to read: the new phase shows at once
 			released_now = true   # and its headlines and notes have had their pass (Codex, #369)
 		else:
@@ -644,6 +656,17 @@ func _show_inspect_page() -> void:
 	var page: Dictionary = inspect_pages[inspect_index]
 	conversation_view.set_location(str(page.get("loc", g.loc)))
 	conversation_view.show_item(page.title, page.texture, page.text)
+## The meeting a reading ran into, held until the reading's pages were read (Nov 29).
+## Its headlines are queued by _release_phase, which follows.
+func _release_deferred_meeting() -> void:
+	if _deferred_meeting_events.is_empty() or conversation_finished:
+		return
+	var mevs: Array = _deferred_meeting_events
+	_deferred_meeting_events = []
+	if g.state in ["meeting", "nomination"]:
+		meeting_view.arrive()
+		meeting_view.consume(mevs)
+
 ## The held phase shows: its log, headlines and notes.
 func _release_phase() -> void:
 	_phase_held = false
@@ -657,6 +680,7 @@ func _inspect_next() -> void:
 	if inspect_index >= inspect_pages.size():
 		inspect_pages.clear()
 		inspect_index = 0
+		_release_deferred_meeting()
 		if _phase_held:
 			_release_phase()
 		# A search that ended the evening: the meeting waited for you to finish reading.
