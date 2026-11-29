@@ -8,7 +8,7 @@
 ##     (it's speech).
 ##   - A good Martyr declares when it trusts the condemned and is sure enough they're good, the bar
 ##     falling as the town shrinks and moving with the worth of the condemned's gift (Tuning.Roles.
-##     MARTYR, Beadle's proposal held for Michael's OK).
+##     MARTYR, approved by Michael Nov 29).
 ##   - Evil may bluff it on a good condemned: nothing happens, and the town reads the condemned as
 ##     evil. Once per case for the team; never on a teammate. One given the Martyr as its bluff
 ##     plans it at the vote (bluff_chance per nominee and day) and votes no so it still can; one

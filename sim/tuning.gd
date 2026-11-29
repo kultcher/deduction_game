@@ -182,7 +182,7 @@ class Roles:
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
-	## thresholds proposed by Beadle Nov 29, held for Michael's OK). At the meeting's end, once
+	## thresholds approved by Michael Nov 29, via Seneschal). At the meeting's end, once
 	## a hanging is decided, a good Martyr declares for the condemned when it trusts them at least
 	## trust_min and believes them good at least the bar: sure_start with the whole town, falling
 	## in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
