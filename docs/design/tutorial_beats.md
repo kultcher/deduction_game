@@ -1,6 +1,6 @@
 # The introductory tutorial: beat map (design note)
 
-**Status: draft for Michael's approval. Nothing is built.** Written by Claude-Herald from
+**Status: approved by Michael (Nov 29), including §5's open items. Nothing is built.** Written by Claude-Herald from
 Michael's direction of Nov 29. The case itself (roles, nights, lies) is in
 `docs/design/tutorial.md` (Vicar). This note covers what's taught when, what's forced, and what's
 left open.
@@ -47,7 +47,7 @@ text itself comes later, as one wording pass for Michael.
 
 ### Day 1
 
-**Morning: forced, talk to Agnes.**
+**Morning: forced, talk to Agnes or Hollis (the player chooses).**
 - **Taught:**
   - blocks and moving;
   - time as the cost of every choice (a phase and three questions);
@@ -55,9 +55,12 @@ text itself comes later, as one wording pass for Michael.
   - asking about others;
   - haunts, in one line only.
 - **Afterwards:** a short note on traits, since the talk will have revealed at least one.
-- **Why Agnes:** Michael offered Agnes or Dorian. I recommend Agnes, because she has a real
-  reading to share (Hollis or Nisha is the Poisoner). Dorian's Magistrate reads nominations, so
-  on the first morning he has nothing to report, and that teaches less.
+- **Why these two (Michael, Nov 29):** both have a reading to share, and both readings come out
+  at the meeting anyway, so the choice is safe.
+  - Agnes, the Archivist: Hollis or Nisha is the Poisoner.
+  - Hollis, bluffing Clerk: Dorian or Greta is the Magistrate.
+- **What it teaches either way:** a claim and a reading, before the player knows whom to
+  believe.
 
 **Afternoon: free.**
 - **Not available:** the Town Hall (it's taught on day 2).
@@ -149,7 +152,10 @@ Michael's two directions for the request:
 
 He also suggests renaming "Vigil" (for example, "Surveil").
 
-For the tutorial, (a) fits both nights:
+**For the tutorial, (a) is chosen** (Michael, Nov 29). It needs the fewest changes. His
+concern: being asked to watch someone may point the player too strongly at evil. If it does,
+NPCs ask less often; the tutorial keeps it, since its two nights are forced anyway. It fits both
+nights:
 - **Night 1:** Agnes suspects Hollis from her own Archivist reading.
 - **Night 2:** someone asks for an eye on Constance.
 
@@ -178,9 +184,10 @@ lands.
 - **Bailiff:** the day 3 snapshot for the reset, and keeping the fixed case out of golden and
   sweeps.
 
-## 5. Open items for Michael
+## 5. Settled (Michael, Nov 29)
 
-1. **Day 1 morning:** Agnes only, or Agnes or Dorian? I recommend Agnes (§2).
-2. **The Vigil request (§3):** (a), suspicion, for the tutorial?
-3. **Hollis's pronoun:** the cast has him as "he"; `tutorial.md` says "she". I'll use "he" unless
-   Michael says otherwise.
+1. **Day 1 morning:** the player chooses Agnes or Hollis (§2).
+2. **The Vigil request:** (a), an NPC asks the player to watch someone it suspects (§3). If it
+   points at evil too strongly in normal play, NPCs ask less often.
+3. **Hollis is "he",** as in the cast. `tutorial.md` says "she" in places; Vicar is asked to fix
+   it.

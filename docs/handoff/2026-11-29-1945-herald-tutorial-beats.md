@@ -3,8 +3,8 @@
 - **Agent:** Claude-Herald
 - **Base:** main at fb9458c
 - **Branch:** `claude/herald-tutorial-beats`
-- **Status:** docs only, a draft for Michael's approval
-- **Next actor:** Michael (approve the beat map and §5's open items), then Bailiff to merge
+- **Status:** docs only, approved by Michael (Nov 29)
+- **Next actor:** Bailiff to merge. Then Herald (the tutorial controller) and Beadle (the scripted NPCs)
 
 ## What changed
 
