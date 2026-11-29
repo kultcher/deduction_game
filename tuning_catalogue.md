@@ -418,7 +418,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd` |
 | `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd` |
 | `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd` |
-| `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/content.gd`, `sim/mind_defence.gd` |
+| `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/confessor_excuse.gd`, `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_LIE_BLOWBACK` | `0.02` |  | `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_REVEAL_CAP` | `0.35` |  | `sim/mind_defence.gd` |
 | `DEFENCE_SECRET_CAP` | `0.3` |  | `sim/mind_defence.gd` |

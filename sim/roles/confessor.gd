@@ -78,11 +78,20 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	return "%s: good" % nm.call(str(d.get("target", "")))
 
 
-func _spoken_text(d: Dictionary, nm: Callable) -> String:
-	var at: String = (" at %s" % content().loc_name(str(d["loc"]))) if str(d.get("loc", "")) != "" else ""
+## The reading in the speaker's voice (Herald's keys `confessor_reading_remembered` and
+## `_forgotten`, slots `name` and `place`), or the plain wording where its voice has no line yet,
+## or the reading names no place.
+func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
+	var loc: String = str(d.get("loc", ""))
+	var place: String = content().loc_name(loc) if loc != "" else ""
+	var at: String = (" at %s" % place) if place != "" else ""
+	var Dialogue = load("res://sim/dialogue.gd")
 	if bool(d.get("forgot", false)):
-		return "I heard a confession%s in the dark hours, but I cannot remember who came to me" % at
-	return "I heard %s's confession%s: their heart was pure and their spirit good" % [nm.call(str(d.get("target", ""))), at]
+		var plain_f: String = "I heard a confession%s in the dark hours, but I cannot remember who came to me" % at
+		return Dialogue.voice_line(speaker, "confessor_reading_forgotten", plain_f, {"place": place}) if speaker != "" and place != "" else plain_f
+	var who: String = nm.call(str(d.get("target", "")))
+	var plain: String = "I heard %s's confession%s: their heart was pure and their spirit good" % [who, at]
+	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
 func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
@@ -133,7 +142,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var entry: Dictionary = {
 		"data": data,
 		"true": is_true,
-		"text": _spoken_text(data, nm),
+		"text": _spoken_text(data, nm, n.id),
 	}
 	if why != "":
 		entry["why"] = why
@@ -220,9 +229,18 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Ar
 		else:
 			data = {"forgot": true}
 			why = "claimed to have forgotten whom they visited"
+	# The place, as a real summons names one (the rework): a vouch names one of the vouched
+	# soul's own places; a forgotten confession names one of the scapegoat's, which narrows the
+	# town's eye to those who use it.
+	var placed = w.by_id.get(str(data.get("target", ""))) if data.has("target") else w.by_id.get(s)
+	var loc: String = summons_place(w, placed) if placed != null else ""
+	if loc != "":
+		data["loc"] = loc
+		if not data.has("target") and placed != null:
+			why += ", at %s, a place of %s's" % [content().loc_name(loc), placed.id]
 	var entry: Dictionary = {
 		"data": data,
-		"text": _spoken_text(data, nm),
+		"text": _spoken_text(data, nm, n.id),
 	}
 	return {"entry": entry, "why": why}
 
@@ -238,6 +256,12 @@ func fake_medium_reading(w, _n, dd, _s: String, _sg, d, _goods: Array, _other: C
 	else:
 		data = {"forgot": true}
 		why = "made up a reading from the late Confessor %s that couldn't remember their last visit" % dd.id
+	# A place, as the late Confessor's real readings named one: one of the cleared soul's, or
+	# else one of the scapegoat's (as a living bluffer's).
+	var placed = d if data.has("target") else _sg
+	var loc: String = summons_place(w, placed) if placed != null and placed is Object else ""
+	if loc != "":
+		data["loc"] = loc
 	e["data"] = data
-	e["text"] = _spoken_text(data, nm)
+	e["text"] = _spoken_text(data, nm, dd.id)
 	return {"entry": e, "why": why, "frames": false}
