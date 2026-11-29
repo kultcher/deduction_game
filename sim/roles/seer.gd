@@ -107,7 +107,14 @@ func pick_targets(w, n, mind):
 		pair = w.shuffled(ranked).slice(0, 2)
 		why = "first look: two at random"
 	elif not w.decision_roll(n, "seer_focused_look", Tuning.Roles.SEER.focus_base + Tuning.Roles.SEER.focus_insight_scale * ins, {"insight": ins}):
-		var shuf: Array = w.shuffled(ranked)
+		# Two it hasn't checked, as the look says; failing that, two its own "no" hasn't cleared;
+		# only then anyone (a scattered look re-checked cleared souls; Bailiff's run of #627).
+		var pool: Array = ranked.filter(func(m): return not checked.has(m.id))
+		if pool.size() < 2:
+			pool = ranked.filter(func(m): return not n.cleared.has(m.id))
+		if pool.size() < 2:
+			pool = ranked
+		var shuf: Array = w.shuffled(pool)
 		for i_s in range(shuf.size()):
 			for j_s in range(i_s + 1, shuf.size()):
 				var cand_ids: Array = [shuf[i_s].id, shuf[j_s].id]
