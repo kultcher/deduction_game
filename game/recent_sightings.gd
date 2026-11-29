@@ -10,6 +10,9 @@ const Evil = preload("res://sim/evil.gd")
 static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_key: String = "") -> void:
 	if speaker.silenced or (speaker.is_evil() and Evil.is_teammate(w, speaker, target.id)):
 		return
+	# Under the spell, an Unrequited doesn't tell where it saw its beloved (Codex on #654).
+	if load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [target.id], "a sighting"):
+		return
 	var limit = Mind._gossip_share(w, speaker, "share_person_sightings")
 	if limit == 0:
 		return

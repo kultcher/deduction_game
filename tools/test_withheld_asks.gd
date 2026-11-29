@@ -313,6 +313,9 @@ func _sightings() -> void:
 		var w = _world(sd, 3)
 		var c = null
 		for m in w.living_good():
+			# Not an Unrequited under the spell: what it holds for its beloved stays held (#654).
+			if m.secret_mod == "unrequited":
+				continue
 			if not MindCallOn._untold_sightings(w, m).is_empty() and MindCallOn._unshared_readings(w, m).is_empty() and MindCallOn._untold_late(w, m).is_empty():
 				c = m
 				break
@@ -381,7 +384,7 @@ func _late_readings() -> void:
 		e["shared"] = false
 		var c = null
 		for m in w.living_good():
-			if m != src and MindCallOn._unshared_readings(w, m).is_empty() and MindCallOn._untold_sightings(w, m).is_empty():
+			if m != src and m.secret_mod != "unrequited" and MindCallOn._unshared_readings(w, m).is_empty() and MindCallOn._untold_sightings(w, m).is_empty():
 				c = m
 				break
 		if c == null:

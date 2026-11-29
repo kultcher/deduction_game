@@ -364,7 +364,7 @@ static func gossip(w) -> Dictionary:
 			return fake
 	# Nothing they've already told you (privately, or in your hearing at the tavern).
 	var night_seen: Array = speaker.beliefs.filter(func(b): return b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] >= w.day - 2 \
-		and not speaker.told_to.has("player|saw:%s:%d" % [b["who"], b["day"]]))
+		and not speaker.told_to.has("player|saw:%s:%d" % [b["who"], b["day"]]) and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [str(b["who"])], "a sighting"))
 	if not night_seen.is_empty():
 		var b: Dictionary = night_seen[night_seen.size() - 1]
 		var who = w.by_id[b["who"]]
@@ -374,8 +374,10 @@ static func gossip(w) -> Dictionary:
 			[speaker.name, who.name, C.block_name(b["block"]), b["day"]]],
 			"facts": [{"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": C.NIGHT, "source": speaker.id,
 				"text": "Gossip from %s: %s was out on %s on night %d." % [speaker.name, who.name, C.block_name(b["block"]), b["day"]]}]}
-	var ranked = _mind().ranked_suspects(w, speaker)
-	if not ranked.is_empty() and _mind().susp(speaker, ranked[0].id) >= Tuning.Social.TAVERN_OVERHEAR_MIN_SUSP and not speaker.told_to.has("player|gossip_susp:%s:%d" % [ranked[0].id, w.day]):
+	# Its next suspect stands in for a beloved it won't speak against (#654).
+	var ranked = _mind().ranked_suspects(w, speaker).filter(func(m): return not load("res://sim/burdens.gd").shields_beloved(speaker, m.id))
+	if not ranked.is_empty() and _mind().susp(speaker, ranked[0].id) >= Tuning.Social.TAVERN_OVERHEAR_MIN_SUSP and not speaker.told_to.has("player|gossip_susp:%s:%d" % [ranked[0].id, w.day]) \
+		and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [ranked[0].id], "suspicion"):
 		var t = ranked[0]
 		speaker.told_to["player|gossip_susp:%s:%d" % [t.id, w.day]] = true
 		w.dlog.think(speaker.id, "gossip", "Shares their suspicion of %s." % t.id)

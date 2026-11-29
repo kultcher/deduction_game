@@ -255,8 +255,11 @@ static func block_safety(w, d) -> float:
 
 ## A volunteer never invents a cover or reveals an undisclosed walk. Reuse the
 ## known account and walking-gift/reading constraints used by private followups.
-static func _public_sighting_allowed(w, n, b: Dictionary) -> bool:
+## `ignore_beloved`: whether it would be shareable but for the Unrequited's hold on its beloved
+## (MindCallOn counts those as held back; Codex on #654).
+static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool = false) -> bool:
 	if n.is_evil() and Evil.is_teammate(w, n, b.who): return false
+	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
@@ -292,7 +295,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			continue
 		var src = w.by_id[src_id]
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or _reading_public(w, src, e):
+			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
 			var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
 			if n.told_to.has(key):
