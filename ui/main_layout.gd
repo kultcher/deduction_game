@@ -8,6 +8,7 @@ const CardList = preload("res://ui/card_list.gd")
 const MapView = preload("res://ui/map_view.gd")
 const MeetingView = preload("res://ui/meeting_view.gd")
 const UITheme = preload("res://ui/theme.gd")
+const ScrollCue = preload("res://ui/scroll_cue.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
@@ -346,6 +347,7 @@ static func build(m) -> void:
 	m.roles_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	m.roles_box.add_theme_constant_override("separation", 8)
 	rsc.add_child(m.roles_box)
+	m.roles_scroll_cue = ScrollCue.wrap(rsc)   # more above or below (Michael, Nov 29)
 
 	m.popup = PopupPanel.new()
 	m.popup.add_theme_stylebox_override("panel", UITheme.panel("popup"))

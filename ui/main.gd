@@ -101,6 +101,7 @@ var notes_win: Window
 var notes_edit: TextEdit
 var roles_win: Window
 var roles_box: VBoxContainer
+var roles_scroll_cue: Control   # the script window's more-above/below cues
 var roles_pinned = false # Session preference; never saved with game/settings.
 var roles_showing = false
 var _roles_signature = ""
