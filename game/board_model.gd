@@ -10,6 +10,9 @@
 ##                                                ability | trace | statement | process
 ##     cells: {"row|col": [item indexes]}         for stacking and counts
 ##     pinned: [card numbers]                     deductions pinned onto this view (card.pins[view] = world position)
+##     extras: {"row|col": n}                     Places by place only: people you saw were at a
+##                                                block then but couldn't make out (sightings'
+##                                                crowd_unseen; bookkeeping, not evidence)
 ##   }
 ##   ctx: {day, phase (current), people: [{id, name, alive}], blocks: [ids], rows_by,
 ##         selected_people: [ids], selected_blocks: [ids]}
@@ -61,6 +64,7 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 	var cells = {}
 	var pinned: Array = []
 	var need_town = false
+	var crowds: Dictionary = {}   # "block|col" -> {loc: unseen}: the most any sighting there noted
 	for card in cards:
 		var cv: String = card.get("view", CardModel.view_of(card))
 		if cv == "theory":
@@ -71,7 +75,14 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 		if view == "places":
 			# A card shows in Places if it puts someone (or something) somewhere, even if it
 			# lives in another view (a Night Watch report): one card, two representations.
+			var unseen: int = int(card.get("crowd_unseen", 0))
 			for m in CardModel.place_markers(card):
+				if unseen > 0 and rows_by == "place" and str(m.get("block", "")) != "":
+					var ck0: String = "%s|%s" % [m["block"], CardModel.time_key(m["time"])]
+					var at_loc: Dictionary = crowds.get(ck0, {})
+					var loc0: String = str(m.get("loc", ""))
+					at_loc[loc0] = maxi(int(at_loc.get(loc0, 0)), unseen)
+					crowds[ck0] = at_loc
 				var r: String = m["who"] if rows_by == "person" else m["block"]
 				if r == "":
 					r = "town"
@@ -98,7 +109,17 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 				cells2[ck] = []
 			cells2[ck].append(kept.size())
 			kept.append(it)
-	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned}
+	# The same unseen people can't be told apart between sightings at one place: its largest
+	# count stands; different places on the block add up.
+	var extras: Dictionary = {}
+	for ck1 in crowds:
+		var parts: PackedStringArray = ck1.split("|")
+		if row_ids.has(parts[0]) and col_keys.has(parts[1]):
+			var total: int = 0
+			for l in crowds[ck1]:
+				total += int(crowds[ck1][l])
+			extras[ck1] = total
+	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned, "extras": extras}
 
 static func _add(items: Array, cells: Dictionary, n: int, row: String, col: String, mark: String, who: String) -> void:
 	for it in items:
