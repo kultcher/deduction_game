@@ -1029,7 +1029,7 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"veteran":
 			return _count_valid(data.get("attacked"), receipt.observed_at.day) and data.attacked == receipt.observed_at.day and data.attacked >= 1 and data.get("block") in C.BLOCKS
 		"martyr":
-			return data.get("target") in ids and data.target != receipt.source and ((data.get("chosen") == true and not data.get("evil", false)) or (data.get("evil") == true and not data.get("chosen", false)))
+			return data.get("target") in ids and data.target != receipt.source and data.get("evil") == true
 		"sexton":
 			return _count_valid(data.get("night"), receipt.observed_at.day) and data.night == receipt.observed_at.day and data.night >= 1
 		"chronicler":
