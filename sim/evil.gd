@@ -429,6 +429,35 @@ static func intel_threat(m, id: String) -> float:
 			t += it["score"]
 	return minf(t, Tuning.Evil.INTEL_THREAT_CAP)
 
+## An Augur got a Hot on the Demon today (docs/design/augur_rework.md; Michael, Nov 22): the
+## Demon learns it the same night, before it chooses its kill, but not who or which part of the
+## day. It suspects everyone it shared a building with this morning and afternoon, its teammates
+## aside: a threat of 1.0 shared among them, as a known accuser's is, or the whole of it on a
+## public Augur claimant among them. Warm and Cold teach it nothing; Minions learn nothing.
+static func note_augur_hot(w, day_num: int) -> void:
+	var d = w.demon()
+	if d == null or not d.alive:
+		return
+	var crowd: Array = []
+	for ph in [C.MORNING, C.AFTERNOON]:
+		var at: String = str(d.history.get(w.time_key(day_num, ph), ""))
+		if not C.LOCATIONS.has(at):
+			continue
+		for m in w.living():
+			if m == d or m.is_evil() or m in crowd:
+				continue
+			if str(m.history.get(w.time_key(day_num, ph), "")) == at:
+				crowd.append(m)
+	if crowd.is_empty():
+		return
+	var claimed: Array = crowd.filter(func(m): return m.claim_public and m.claimed_role == "augur")
+	var suspects: Array = claimed if not claimed.is_empty() else crowd
+	var share: float = snappedf(1.0 / float(suspects.size()), 0.01)
+	for m in suspects:
+		add_intel(w, d, "threat", m.id, share, "an Augur read me Hot on day %d; %s shared a building with me" % [day_num, m.id])
+	w.dlog.think(d.id, "augur_hot", "Learns an Augur read it Hot today: suspects %s." % ", ".join(PackedStringArray(suspects.map(func(m): return m.name))),
+		{"suspects": suspects.map(func(m): return m.id), "share": share, "claimed": not claimed.is_empty()})
+
 ## Record a player ward or vigil promise made directly to an evil NPC so they
 ## (and any teammates they later confer with via share_intel) avoid walking into it.
 static func note_player_offer(w, n, what: String, target_or_block: String) -> void:

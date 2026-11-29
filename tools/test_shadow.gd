@@ -19,7 +19,7 @@ func _init() -> void:
 	# 10-person town costs about ten times as much to play.
 	_case(96773, 7, 3)
 	_case(55774, 7, 3)
-	_case(4242, 10, 2)
+	_case(4242, 10, 3)
 	_scapegoat_review()
 	_private_case_reaches_shadow()
 	_fake_medium()

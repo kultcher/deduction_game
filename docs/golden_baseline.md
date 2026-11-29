@@ -44,7 +44,33 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, hangings in the public view): `baseline_608f878`
+### Current baseline (Nov 29, no approaches on the first morning): `baseline_e3a4920`
+
+`tools/golden/baseline_e3a4920/` is the capture from `claude/beadle-no-morning-approach` at
+`e3a4920`, after merging main (with #630): `baseline_608f878` plus Michael's Nov 29 rule that no
+NPC approaches the player on day 1 morning (`GameConversation._maybe_approach`). It supersedes
+`baseline_608f878` (and this branch's earlier `baseline_03a1a55`, which it equals in outcome).
+- **Divergence from `baseline_608f878`:** all five seeds, at record 0 (the `meta` record's final RNG
+  state).
+  - On 692, the game used to open with an approach on day 1 morning, which the bot declined. Now
+    it doesn't.
+  - On all five, the first morning no longer rolls for an approach at all, so the draws after it
+    fall differently.
+- **Outcomes:**
+  - `seed_42_7`: 77 → 72 records; the same outcome (Agnes hanged on day 2, nominated by Fenwick;
+    good wins).
+  - `seed_54875_10`: 334 → 319 records. Day 4 is reached without a winner: Odette is hanged on
+    day 2 and Agnes on day 3, both nominated by Greta. Before, Greta and then Constance were
+    hanged and good won on day 3.
+  - `seed_692_10`: 252 → 241 records. Constance is still hanged on day 2, now nominated by Greta
+    rather than Odette.
+  - `seed_900_7`: 136 → 168 records. Good wins on day 3 (Odette hanged, nominated by Jory) instead
+    of reaching day 4 after Greta's hanging on day 2.
+  - `seed_98933_10`: 410 → 353 records. Bart is hanged on day 2 (nominated by Isolde) before
+    Dorian on day 3; before, only Dorian was.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, hangings in the public view): `baseline_608f878`
 
 `tools/golden/baseline_608f878/` is the capture from `claude/public-view-hangings` at `608f878`:
 `baseline_8910713` plus the town's hangings in the public view built from the world

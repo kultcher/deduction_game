@@ -33,6 +33,19 @@ func _run() -> void:
 	scene.roles_win.hide()
 	await process_frame
 
+	# 0. Nobody is chosen at the start of a case (Nov 29), nor carried over from the last one.
+	check(scene.profile.current() == "" and not scene.profile._page.visible, "a new case opens with the profile empty")
+	check(scene.profile.person_opt.text == scene.profile.EMPTY_PROMPT, "and its name list asks you to choose")
+	var first: String = scene.g.w.npcs[1].id
+	scene._on_town_person_clicked(first)
+	check(scene.profile.current() == first and scene.profile._page.visible, "a click fills it")
+	scene._new_case()
+	scene.roles_win.hide()
+	await process_frame
+	check(scene.profile.current() == "" and scene.case_state.selected_person == "" and scene.cast_list.selected == "" and scene._day_pick == "",
+		"a second case starts with nobody chosen")
+	check(not scene.actions.get_children().any(func(b): return b is Button and b.text.begins_with("Talk to")), "and offers no Talk before you choose")
+
 	# 1. Exit Game, last in the More menu.
 	var more: MenuButton = scene.find_children("*", "MenuButton", true, false).filter(func(b): return b.text == "More ▾")[0]
 	var mp: PopupMenu = more.get_popup()
