@@ -206,7 +206,8 @@ func _answers() -> void:
 			got += int(cf.id in _speakers(res))
 		by_day.append(got)
 	print("hidden Confessor vouches, by day (of 40): %s" % str(by_day))
-	check(by_day[0] < by_day[3] and by_day[0] <= 30, "a hidden Confessor holds back more on the first day than later (%s of 40)" % str(by_day))
+	# The first day has no past summons night, so the second is the earliest it can vouch.
+	check(by_day[0] == 0 and by_day[1] <= 24 and by_day[1] < by_day[2] and by_day[2] <= by_day[3], "a hidden Confessor holds back most on the second day, less on the third, not from the fourth (%s of 40)" % str(by_day))
 	# With someone else firmly on the block, the rope isn't theirs: it stays hidden more often.
 	var safe := 0
 	var unsafe := 0

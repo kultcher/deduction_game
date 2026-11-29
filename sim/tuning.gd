@@ -112,6 +112,13 @@ class Roles:
 	const ONE_SHOT_GIFT_CLAIM = 0.3
 
 	## Per-role tuning blocks (`sim/roles/*.gd`)
+	## A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd):
+	## early_vouch_cost counts against it on the second day (and before), half on the third,
+	## nothing from the fourth (Michael, Nov 29: more withholding early).
+	const CONFESSOR = {
+		"early_vouch_cost": 0.6,
+	}
+
 	const SEER = {
 		"red_herring_defence_eff": -0.12,
 		"focus_base": 0.3,

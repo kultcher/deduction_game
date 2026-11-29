@@ -135,6 +135,12 @@ static func _answerer(w, d, nd: int, block: String) -> Dictionary:
 			# Coming forward early puts it in the Demon's sights, as for a protector's claim: the
 			# same early-day weight (Tuning.Roles.HIDE_FROM_DEMON_CLAIM*), which fades by the third day.
 			parts["cost_hides_from_demon"] = _hide_from_demon(w.day)
+			# And its own early reluctance (Michael, Nov 29): full to the second day, half on the third.
+			var early: float = float(Tuning.Roles.CONFESSOR.early_vouch_cost)
+			if w.day <= 2:
+				parts["cost_early_vouch"] = -early
+			elif w.day == 3:
+				parts["cost_early_vouch"] = -0.5 * early
 			if not M.decide(w, c, "confessor_answer", parts, "Come forward to say I called %s that night?" % d.name):
 				continue
 		return {"by": c, "kind": kind, "other": str(data.get("target", "")), "loc": loc, "reveal": not c.claim_public, "lie": false}
