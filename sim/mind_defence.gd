@@ -730,7 +730,10 @@ static func _reveal_where(w, d, out_items: Array, lines: Array, facts: Array) ->
 		if not where.begins_with("night:"):
 			continue
 		var dest: String = where.substr(6)
-		if seen == dest or seen in C.route(d.home_block, dest):
+		# A walk that ends on its own block went round the whole town (the Lamplighter's lamps, the
+		# Sexton's bell) or never left it: its path isn't the route home-to-home, so nothing to
+		# deny (Codex on #635). Otherwise the gift's walk is the route there.
+		if dest == d.home_block or seen == dest or seen in C.route(d.home_block, dest):
 			continue
 		var when: String = C.spoken_when(nd, w.day)
 		lines.append(say_voiced(d, "defence_reveal_where", "But not on %s, %s: my gift took me to %s." % [C.block_name(seen), when, C.block_name(dest)],

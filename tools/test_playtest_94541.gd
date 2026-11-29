@@ -78,6 +78,15 @@ func _reveal_where() -> void:
 	_check(cases >= 10 and said, "seen off its gift's route, a good night-walker says where the gift took it, and keeps it as its account")
 	_check(silent_on_route, "seen on its own route, it adds nothing")
 	_check(silent_evil, "an evil defender doesn't tell its true night")
+	# A whole-town walk (the Lamplighter's, the Sexton's) ends at home: it went everywhere, so it
+	# never denies a sighting (Codex on #635).
+	var w2 = _world(9460)
+	var lamp = w2.living_good()[0]
+	lamp.history[w2.time_key(1, C.NIGHT)] = "night:" + lamp.home_block
+	var other_blk: String = C.BLOCKS.keys().filter(func(b): return b != lamp.home_block)[0]
+	var l4: Array = []
+	MindDefence._reveal_where(w2, lamp, [{"eid": "sighting:someone:%s:1:%s" % [lamp.id, other_blk]}], l4, [])
+	_check(l4.is_empty(), "a walk that ends at home (the Lamplighter's round) denies no sighting elsewhere")
 
 func _hint_gate() -> void:
 	var cases := 0
