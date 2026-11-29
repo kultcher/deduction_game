@@ -59,10 +59,6 @@ internal static class RoleConstraintsKernel
     /// The card's content alone (ReadingChallenges' graded test): the source's alignment,
     /// the source's claimed role and any relayer are not checked.
     public const int FlagContentOnly = 1 << 16;
-    /// A Martyr's promise whose chosen was later hanged while the Martyr stood
-    /// (role_constraints.gd): it carries FlagMartyrEvil's check (which, like every reading's
-    /// content, a world whose Delusional holder is the Martyr skips in play).
-    public const int FlagMartyrPromise = 1 << 17;
     /// A reading inside a hanged Ill-Omened claimant's window (burdens prototype); header[14]
     /// holds those claimants.
     public const int FlagOmenWindow = 1 << 18;
@@ -1268,9 +1264,9 @@ internal static class RoleConstraintsKernel
                 if ((flags & FlagMartyrEvil) != 0 && !deludedReader)
                 {
                     int target = cardInts[off + 16];
-                    // A promise's chosen the Revenant turned evil registers evil at a hanging
-                    // inside the curse (slot 20: the hanging's tick; Codex, #183).
-                    int hangTick = (flags & FlagMartyrPromise) != 0 ? cardInts[off + 20] : -1;
+                    // A condemned the Revenant turned evil registers evil at a hanging inside
+                    // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
+                    int hangTick = cardInts[off + 20];
                     bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
                         && hangTick >= curseFrom && hangTick < curseUntil;
                     if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))

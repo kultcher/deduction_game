@@ -24,13 +24,8 @@ static func alive_at_night(view: Dictionary, person: String, night: int) -> bool
 static func executed(view: Dictionary, person: String, night: int) -> bool:
 	return person in view.get("timeline", {}).get("executions", {}).get(str(night), [])
 
-## Was `person` hanged at a meeting while `witness` was still alive at it? Public
-## executions and deaths only. A Martyr's choice is made at night and only of the living,
-## so any hanging of the chosen comes after the choice.
-static func hanged_while_alive(view: Dictionary, person: String, witness: String) -> bool:
-	return hanged_while_alive_tick(view, person, witness) >= 0
-
-## The tick of that hanging (day * 4 + evening), or -1.
+## The tick (day * 4 + evening) of a hanging of `person` at a meeting while `witness` was
+## still alive at it, or -1. Public executions and deaths only.
 static func hanged_while_alive_tick(view: Dictionary, person: String, witness: String) -> int:
 	if person == "" or witness == "" or person == witness:
 		return -1

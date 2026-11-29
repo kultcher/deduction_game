@@ -496,7 +496,7 @@ func _role_constraints_key_and_parity() -> void:
 		"RoleConstraints strips SOFT_EVENTS from key and handles empty reps with handle")
 	var martyr_card: Dictionary = {"id": "rep:martyr_curse", "fact_id": "rep:martyr_curse", "kind": "report",
 		"role": "martyr", "source": others[0], "observed_at": {"day": 2, "phase": "night"},
-		"data": {"chosen": true, "target": others[1]}, "text": "promised"}
+		"data": {"evil": true, "target": others[1]}, "text": "declared"}
 	var view_c1: Dictionary = view.duplicate(true)
 	view_c1.timeline.events.append({"kind": "execution", "subjects": [others[1]], "by": others[0], "at": {"day": 1, "phase": "evening"}})
 	view_c1["chronology"] = {"curse": {"executed": others[1], "from": 0, "until": 0}}
