@@ -1461,6 +1461,7 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 ## An evil NPC learns from what a good NPC told them in conversation.
 static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 	var about: String = item.get("about", "")
+	note_heard(w, m, speaker, item)
 	match item["kind"]:
 		"reading":
 			if info_implicates(w, item["entry"]):
@@ -1482,6 +1483,36 @@ static func intel_from_share(w, m, speaker, item: Dictionary) -> void:
 			if about != "" and w.by_id[about].is_evil():
 				var threat_w: float = 0.5 if item["kind"] == "unease" else 1.0
 				add_intel(w, m, "threat", speaker.id, threat_w, "is suspicious of %s" % about)
+
+## What an evil NPC was told of a gift (a reading, or a claim), kept with who told it, who first
+## said it and who heard it, so the team can pool it (share_intel) and one of them can pass it on
+## to the Demonologist when it plausibly could have heard it (plausibly_heard; Michael, Nov 28,
+## evil's 25% in SocialApproaches.heard_about_role).
+static func note_heard(w, m, speaker, item: Dictionary) -> void:
+	var kind: String = str(item.get("kind", ""))
+	var src_id: String = str(item.get("from", speaker.id))
+	if not w.by_id.has(src_id):
+		return
+	var anon: bool = load("res://sim/social.gd").relay_hides_source(w.by_id[src_id], speaker, item)
+	if kind == "reading" and item.get("entry") is Dictionary:
+		var e: Dictionary = item["entry"]
+		add_intel(w, m, "heard_reading", src_id, 0.0, "heard a %s reading of night %d (%s)" % [str(e.get("role", "")), int(e.get("day", -1)), str(hash([e.get("text", ""), e.get("data", {})]))],
+			{"entry": e.duplicate(true), "teller": speaker.id, "hearer": m.id, "anon": anon, "role": str(e.get("role", ""))})
+	elif kind == "role_claim" and src_id == speaker.id:
+		add_intel(w, m, "heard_claim", src_id, 0.0, "heard them claim the %s" % str(item.get("role", "")),
+			{"role": str(item.get("role", "")), "teller": speaker.id, "hearer": m.id, "anon": false})
+
+## Whether `m` could have heard what intel record `it` holds: it heard it itself, or since then
+## it has talked with the one who heard it (a teammate it pooled with), the one who told it, or
+## the one who first said it (Beadle's access check, Nov 28).
+static func plausibly_heard(m, it: Dictionary) -> bool:
+	if str(it.get("hearer", "")) == m.id:
+		return true
+	var since: int = int(it.get("day", -1))
+	for pid in [str(it.get("hearer", "")), str(it.get("teller", "")), str(it.get("about", ""))]:
+		if pid != "" and pid != m.id and int(m.talked_with.get(pid, -1)) >= since:
+			return true
+	return false
 
 # ---------------------------------------------------------------- day gifts
 

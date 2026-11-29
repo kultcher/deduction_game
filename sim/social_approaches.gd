@@ -382,8 +382,21 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			by_src[k] = {"who": src if named else null, "src": src, "readings": [], "rkeys": [], "ckey": "", "dead": not src.alive}
 			order.append(k)
 		return by_src[k]
-	# Readings heard, first or second hand.
-	for h in n.hearsay:
+	# Readings heard, first or second hand. An evil NPC keeps no hearsay: what it was told is in
+	# its (pooled) intel, and it passes on only what it could have heard (Evil.plausibly_heard).
+	var heard_list: Array = n.hearsay
+	var evil_claims: Array = []
+	if n.is_evil():
+		heard_list = []
+		for ik in n.intel:
+			var it: Dictionary = n.intel[ik]
+			if not Evil.plausibly_heard(n, it):
+				continue
+			if str(it.get("kind", "")) == "heard_reading":
+				heard_list.append({"kind": "reading", "entry": it["entry"], "from": str(it["about"]), "anon": it.get("anon", false)})
+			elif str(it.get("kind", "")) == "heard_claim":
+				evil_claims.append([str(it["about"]), str(it.get("role", ""))])
+	for h in heard_list:
 		if str(h.get("kind", "")) != "reading" or not (h.get("entry") is Dictionary) or h.get("public", false):
 			continue
 		var e: Dictionary = h["entry"]
@@ -414,6 +427,15 @@ static func heard_about_role(w, n, role: String) -> Dictionary:
 			continue
 		out["keys"].append(ck)
 		bucket.call(who, true)["ckey"] = ck
+	for pair in evil_claims:
+		var ew = w.by_id.get(pair[0])
+		if ew == null or ew == n or pair[1] != role or ew.claim_public:
+			continue
+		var eck: String = "player|heard_claim:%s:%s" % [pair[0], role]
+		if told_level(n, eck) >= 2 or out["keys"].has(eck):
+			continue
+		out["keys"].append(eck)
+		bucket.call(ew, true)["ckey"] = eck
 	for k in order:
 		var item: Dictionary = by_src[k]
 		if item["dead"] and item["who"] != null:

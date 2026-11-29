@@ -407,6 +407,8 @@ func _make_pair(a, b, when: String) -> void:
 	b.pair_day = day
 	a.talked_today.append(b.id)
 	b.talked_today.append(a.id)
+	a.talked_with[b.id] = day
+	b.talked_with[a.id] = day
 	var evil_meet = a.is_evil() and b.is_evil()
 	dlog.add("npc_conversation", a.id, b.id, {"when": when, "loc": a.loc, "visible": when == "pre", "evil_meeting": evil_meet},
 		"%s and %s talk%s (content: stage 2)." % [a.name, b.name, " (evil meeting)" if evil_meet else ""])
