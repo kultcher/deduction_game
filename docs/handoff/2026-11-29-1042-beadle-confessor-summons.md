@@ -28,6 +28,10 @@
   - **An evil soul summoned still does its own night's work:** its path runs home, then the
     summons, then its errand, and it can be seen on any of them. It remembers its errand, not
     the summons. A good night-walker summoned, such as a Night Watch, works the same way.
+  - **A walk with a route of its own keeps all of it** (Codex on #642): a summoned Lamplighter
+    goes to the summons and back home, then walks its whole lamp route. A Sexton tolling that
+    night does the same. Each stays one walker, so a reading that counts walkers counts it once.
+    The summons joins a walk only after every walk of the night is known.
 - **The reading:** it now carries the place (`data.loc`). Its text says where:
   - "I heard %s's confession at {place}: their heart was pure and their spirit good"
   - "I heard a confession at {place} in the dark hours, but I cannot remember who came to me"
@@ -41,7 +45,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_confessor_summons.gd`, 7 checks, about two minutes, on the slow list:
+- **New suite:** `tools/test_confessor_summons.gd`, 8 checks, about two minutes, on the slow list:
 
   | Check | Result |
   |---|---|
@@ -49,9 +53,10 @@
   | At the workplace | 171 of 540 summons (0.32); a haunt otherwise |
   | The Confessor and the summoned walk to the meeting place's block | 40 deals |
   | The reading names the place (data and text) | the same deals |
-  | Out for nothing else, the summoned's record says home | 20 cases |
+  | Out for nothing else, the summoned's record says home | 19 cases |
   | In a trance, it saw no one | the same cases |
   | A Demon summoned still runs home, the summons, its errand | 14 cases |
+  | A summoned Lamplighter, or a Sexton on a toll night, keeps its whole route, as one walker | 20 and 20 cases; fails without the fix |
 
 - **Every suite that mentions the Confessor or night movement:** 24 of 24 pass, including
   `test_confessor_rework` (the judge, 18 checks) and `test_roles_night_sight`.

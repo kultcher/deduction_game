@@ -256,15 +256,16 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		# The lamp route runs through every block; they finish where they started.
 		_walk(lamp, lamp.home_block, "walking the lamp route", C.BLOCKS.keys())
 	# The Confessor's summons (docs/design/confessor_rework.md): it and the one it calls meet at
-	# the summoned's workplace or a haunt. The summoned goes in a trance; one evil still does its
-	# own night's work after (summoned first, so its walk runs home, summons, then its errand).
+	# the summoned's workplace or a haunt. The summoned goes in a trance; one out on its own
+	# night's work goes there first, then on (so its walk runs home, the summons, its errand).
 	confessor_loc = ""
+	var summoned = null
+	var summons_blk: String = ""
 	if confessor and confessor_t != "" and by_id.has(confessor_t):
-		var st = by_id[confessor_t]
-		confessor_loc = C.role_def("confessor").summons_place(self, st)
-		var sblk: String = C.loc_block(confessor_loc) if confessor_loc != "" else st.home_block
-		_walk(confessor, sblk, "hearing a confession at %s" % (C.loc_name(confessor_loc) if confessor_loc != "" else C.block_name(sblk)))
-		_summon(st, sblk)
+		summoned = by_id[confessor_t]
+		confessor_loc = C.role_def("confessor").summons_place(self, summoned)
+		summons_blk = C.loc_block(confessor_loc) if confessor_loc != "" else summoned.home_block
+		_walk(confessor, summons_blk, "hearing a confession at %s" % (C.loc_name(confessor_loc) if confessor_loc != "" else C.block_name(summons_blk)))
 	var sx_walk = living_with_role("sexton")
 	if sx_walk and sexton_tolled_night == day:
 		_walk(sx_walk, sx_walk.home_block, "tolling the church bell through every parish", C.BLOCKS.keys())
@@ -273,6 +274,10 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		var visit: String = load("res://sim/burdens.gd").unrequited_visit(self, n)
 		if visit != "":
 			_walk(n, visit, "secret: unrequited (%s)" % ("the beloved's grave" if visit == "hill" and not by_id[n.beloved].alive else "the beloved's door"))
+	# The summons joins the summoned's walk once every walk of its own is known (Codex on #642:
+	# a Sexton's toll or an Unrequited's visit comes after the Confessor's own walk).
+	if summoned != null:
+		_summon(summoned, summons_blk)
 	for n in living():
 		# One summoned and out for nothing else believes it stayed home, and its record is what it
 		# believes (the walk itself is in night_walkers, where others may see it).
@@ -283,20 +288,33 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 	dlog.add("night_movement", "world", "", {"walkers": night_walkers})
 
 ## Taken out by the Confessor's summons, in a trance. One already out on its own errand (evil's
-## night work) goes to the summons first, then on: its path runs home, the summons, its errand.
+## night work, a Night Watch's round) goes to the summons first, then on: its path runs home,
+## the summons, its errand. A walk with a route of its own (the lamp route, the Sexton's toll)
+## keeps all of it, after a detour to the summons and back home (Codex on #642).
 func _summon(t, block: String) -> void:
 	t.summoned_nights[day] = block
 	var own: Array = night_walkers.filter(func(wk): return wk["id"] == t.id)
 	if own.is_empty():
 		_walk(t, block, "summoned by the Confessor, in a trance")
 		return
-	var wk: Dictionary = own[-1]
+	var wk: Dictionary = own[0]
 	var to_summons: Array = C.route(t.home_block, block)
-	var onward: Array = C.route(block, t.night_block)
-	var path: Array = to_summons + (onward.slice(1) if not onward.is_empty() and onward[0] == block else onward)
+	var walked: Array = wk.get("path", [])
+	var path: Array
+	if walked == C.route(t.home_block, str(wk["block"])):
+		# An errand straight there: from the summons, on to it.
+		path = to_summons + _tail(C.route(block, str(wk["block"])), block)
+	else:
+		path = to_summons + _tail(C.route(block, t.home_block), block)
+		path += _tail(walked, t.home_block)
 	wk["path"] = path
 	wk["why"] = str(wk.get("why", "")) + "; summoned by the Confessor first, in a trance"
-	t.night_path = path.duplicate()
+	if t.night_block == str(wk["block"]):
+		t.night_path = path.duplicate()
+
+## A route without its first block when that's where the walk already stands.
+static func _tail(r: Array, at: String) -> Array:
+	return r.slice(1) if not r.is_empty() and r[0] == at else r
 
 ## Out on an errand of its own tonight, besides any summons.
 func _walked_on_own(n) -> bool:

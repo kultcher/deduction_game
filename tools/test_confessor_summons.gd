@@ -5,7 +5,9 @@
 ##   - the summoned goes in a trance: it believes it stayed home (its own record says home) and
 ##     remembers no one it passed;
 ##   - an evil soul summoned still does its own night's work after: its path runs home, the
-##     summons, its errand.
+##     summons, its errand;
+##   - a walk with a route of its own (the Lamplighter's lamp route, the Sexton's toll) keeps all of
+##     it, as one walker (Codex on #642).
 ##   godot --headless --path . --script res://tools/test_confessor_summons.gd
 extends SceneTree
 
@@ -48,6 +50,7 @@ func _init() -> void:
 	_place_split()
 	_night_walk()
 	_evil_still_acts()
+	_own_routes_kept()
 	print("Confessor summons: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -140,3 +143,39 @@ func _evil_still_acts() -> void:
 		ok = ok and blk in path and path[-1] == d.night_block and d.summoned_nights.has(2) and str(d.history.get(w.time_key(2, C.NIGHT), "")).begins_with("night:")
 	print("Demon summoned and out on its own errand: %d cases" % cases)
 	_check(cases >= 2 and ok, "an evil soul summoned still does its own night's work: home, the summons, its errand")
+
+## Codex on #642: a summoned Lamplighter keeps its whole lamp route, and a summoned Sexton on a toll
+## night is one walker, not two (a Lamplighter or Night Watch counting walkers counts it once).
+func _own_routes_kept() -> void:
+	var lamp_cases := 0
+	var sx_cases := 0
+	var ok := true
+	for sd in range(8400, 8420):
+		for which in ["lamplighter", "sexton"]:
+			var s: Dictionary = _world(sd, 2)
+			var w = s.w
+			var others: Array = w.living_good().filter(func(x): return x != s.cf)
+			if others.is_empty():
+				continue
+			var t = others[0]
+			for x in w.npcs:
+				if x != t and x.role == which:
+					x.role = "clerk"
+			t.role = which
+			t.poisoned = false
+			var lamp = t if which == "lamplighter" else null
+			if which == "sexton":
+				w.sexton_tolled_night = w.day
+			w._night_movement("", "", null, "", null, "", null, "", lamp, s.cf, t.id, null, false)
+			if w.confessor_loc == "":
+				continue
+			var blk: String = C.loc_block(w.confessor_loc)
+			var tw: Array = w.night_walkers.filter(func(wk): return wk["id"] == t.id)
+			var path: Array = tw[0]["path"] if tw.size() == 1 else []
+			var all_blocks: bool = C.BLOCKS.keys().all(func(b): return b in path)
+			ok = ok and tw.size() == 1 and blk in path and all_blocks and t.summoned_nights.has(2)
+			if which == "lamplighter":
+				lamp_cases += 1
+			else:
+				sx_cases += 1
+	_check(lamp_cases >= 10 and sx_cases >= 10 and ok, "a summoned Lamplighter or tolling Sexton keeps its whole route, as one walker (%d, %d cases)" % [lamp_cases, sx_cases])
