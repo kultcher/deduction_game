@@ -180,15 +180,36 @@ static func testimony_claim(w, n) -> Dictionary:
 
 ## A real holder whose burden someone else has claimed counter-claims at its next meeting
 ## turn, whatever its tier: a second claim means a liar (burdens are unique).
+##
+## The Unrequited too (Michael, Nov 28, after #611 let evil bluff it even when claimed): it comes
+## out before the town with its own love, naming whom it loves, and pays the reveal's usual trust
+## cost. Once only, as for the others.
 static func counterclaim(w, n) -> Dictionary:
 	var kind: String = str(n.secret_mod)
-	if n.silenced or not kind in ["marked", "ill_omened"] or not holds_known(n, kind) or n.dialogue_memory.get("burden_counterclaimed", false):
+	if n.silenced or not kind in ["marked", "ill_omened", "unrequited"] or not holds_known(n, kind) or n.dialogue_memory.get("burden_counterclaimed", false):
 		return {}
 	var others: Array = known_claimants(w, n, kind).filter(func(id): return id != n.id)
 	if others.is_empty():
 		return {}
+	if kind == "unrequited":
+		return _unrequited_counterclaim(w, n, others)
 	n.dialogue_memory["burden_counterclaimed"] = true
 	return claim(w, n, kind, true, "someone else claimed my burden")
+
+static func _unrequited_counterclaim(w, n, others: Array) -> Dictionary:
+	var b = w.by_id.get(str(n.beloved))
+	if b == null:
+		return {}
+	n.dialogue_memory["burden_counterclaimed"] = true
+	var r = w.by_id[others[0]]
+	var res: Dictionary = claim(w, n, "unrequited", true, "%s claimed my burden" % r.id, "town", {"beloved": b.id})
+	res["line"] = _mind().say_voiced(n, "burden_unrequited_counterclaim",
+		"%s is lying. The unrequited love is mine: I've cared for %s a long while, and they've no idea." % [r.name, b.name],
+		{"claimant": r.name, "beloved": b.name})
+	res["fact"]["text"] = "%s says they, not %s, have an unrequited love: for %s." % [n.name, r.name, b.name]
+	reveal_cost(w, n, w.living())
+	w.dlog.think(n.id, "counterclaim", "%s claimed my burden: I come out with my love for %s before the town." % [r.name, b.name], {"burden": "unrequited", "rival": r.id, "beloved": b.id})
+	return res
 
 ## The forced reveal: a reading that calls them evil, faced at the meeting or in private.
 ## A real holder always gives it (Michael: held until "named in an evil reading"); evil may
