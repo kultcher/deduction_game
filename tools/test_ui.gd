@@ -463,7 +463,14 @@ func _init() -> void:
 	# Town screen: the cast list selects people; case notes save as you type.
 	var cl = scene.cast_list
 	await process_frame
+	# Someone not already selected: clicking the selected person again deselects them (the
+	# townsfolk click above may have picked this very person, depending on the deal's timeline).
 	var target = g.w.npcs[2].id
+	if cl.selected == target:
+		for r in cl._rows:
+			if r["id"] != cl.selected:
+				target = r["id"]
+				break
 	for r in cl._rows:
 		if r["id"] == target:
 			var ev = InputEventMouseButton.new()
