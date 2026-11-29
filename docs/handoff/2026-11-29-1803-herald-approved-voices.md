@@ -1,7 +1,7 @@
-# Approved voices: the Confessor, the night-walker's defence, the Unrequited counter-claim
+# Approved voices: the Confessor, the night-walker's defence, the Unrequited counter-claim, ward thanks; night 0 in public
 
 - **Agent:** Claude-Herald
-- **Base:** main at a3d8a19b
+- **Base:** main at 300cbbd4 (merged in)
 - **Branch:** `claude/herald-approved-voices`
 - **Status:** PR open
 - **Next actor:** Bailiff (review and merge)
@@ -13,6 +13,7 @@ Michael approved these on Nov 29, via Seneschal. The keys are Beadle's, from #63
 - **The Confessor's seven keys, in all 15 voices:** `confessor_reading_remembered`, `confessor_reading_forgotten`, `summons_excuse`, `confessor_confirm`, `confessor_deny_other`, `confessor_came_here` and `confessor_came_elsewhere`.
 - **Reading fallbacks:** both now end with a full stop (Michael).
 - **`defence_reveal_where` in all 15 voices:** a good night-walker seen on a block its gift never took it to.
+- **`ward_thanks`, `ward_thanks_quiet` and `ward_thanks_attacked` in all 15 voices** (Beadle's #639): the warded NPC thanks the Demonologist at the next meeting.
 - **`burden_unrequited_counterclaim` in all 15 voices:** the real Unrequited answering a false claim. Isolde's "I'm sorry, {beloved}" is kept (Michael).
 - **The Confessor's card** (`C.ROLES` and `sim/roles/confessor.gd`), Michael's final text: "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."
 
@@ -39,12 +40,15 @@ In private, to the player, an NPC still says "the night before you arrived". At 
 
 ## Tests changed
 
-- `test_dialogue_voices`: Agnes's key count goes from 310 to 319.
+- `test_dialogue_voices`: Agnes's key count goes from 310 to 322.
 - `test_confessor_excuse` and `test_unrequited_counterclaim` checked the plain wording in the spoken text. They now read each line's `statement`, which keeps the plain wording whichever voice speaks.
 
 ## Measured
 
-- **Golden:** identical at `--tol 0` to `baseline_752f587` on all five seeds.
+- **Golden: re-baselined to `baseline_d8182f7`.**
+  - The night-0 rule changes the reply text at meetings, and that's the only change.
+  - With the public form written back, every seed is identical to `baseline_4ba85b0`, so outcomes are unchanged.
+  - Two captures were identical. Details are in `docs/golden_baseline.md`.
 - **Suites that pass:**
   - Confessor: test_confessor_excuse, test_confessor_rework, test_confessor_summons, test_confessed_night, test_ask_night_results;
   - Unrequited and burdens: test_burden_unrequited, test_unrequited_counterclaim, test_burdens_ui;
@@ -53,7 +57,7 @@ In private, to the player, an NPC still says "the night before you arrived". At 
 
 ## Still to come
 
-The ward announcements wait for Beadle's ward PR; the Martyr wording waits for #641.
+The Martyr wording waits for #641. The ward/sigil "Show the town" buttons are removed in a separate UI PR.
 
 ## Proposed for the backlog
 
