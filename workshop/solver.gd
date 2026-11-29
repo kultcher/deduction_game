@@ -1411,6 +1411,80 @@ static func confessor_meet_mask(view: Dictionary, card: Dictionary) -> int:
 			m |= 1 << i
 	return m
 
+## How likely each person was the one the Confessor met at the place a forgotten reading
+## names, if the summons fell on them, from the listener's knowledge: the summons meets at the
+## summoned's workplace (Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE) or at one of their two haunts,
+## each the rest equally. A haunt the listener knows counts in full; an unknown one is spread
+## evenly over the town's other places. -1 for those it couldn't summon (the dead that night and
+## the Confessor itself). Indexed by person; empty when the reading names no place (Michael,
+## Nov 29: a forgotten place points at who's tied to it).
+static func confessor_place_shares(view: Dictionary, card: Dictionary) -> PackedFloat64Array:
+	var out := PackedFloat64Array()
+	var cdata: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+	var loc: String = str(cdata.get("loc", ""))
+	if loc == "":
+		return out
+	_ensure_people(view)
+	out.resize(view.people.size())
+	out.fill(-1.0)
+	var night: int = int(card.get("observed_at", {}).get("day", -1))
+	var known: Dictionary = view.get("regular_haunts", {})
+	var src: String = str(card.get("source", ""))
+	var p_work: float = Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE
+	var p_haunt: float = (1.0 - p_work) / 2.0
+	for p in view.people:
+		var pid: String = str(p.get("id", ""))
+		var i: int = person_index(view, pid)
+		if i < 0 or pid == src or (night >= 0 and not History.alive_at_night(view, pid, night)):
+			continue
+		var hs: Array = known.get(pid, []) if known.get(pid) is Array else []
+		var work: String = str(p.get("work", ""))
+		var s: float = 0.0
+		if work == loc:
+			s += p_work
+		if loc in hs:
+			s += p_haunt
+		var unknown: int = maxi(0, 2 - hs.size())
+		if unknown > 0 and work != loc and not (loc in hs):
+			# Spread over the places not already its workplace or a known haunt, so a person's
+			# chances over every place sum to 1.
+			var taken: int = (1 if C.LOCATIONS.has(work) else 0) + hs.filter(func(h): return h != work and C.LOCATIONS.has(h)).size()
+			s += p_haunt * float(unknown) / float(maxi(1, C.LOCATIONS.size() - taken))
+		out[i] = s
+	return out
+
+## A forgotten reading's weight in one world, as a likelihood ratio: the chance an honest
+## forgotten reading names this place, given who registers evil here (the summons fell on one of
+## them, each alike), against the chance of naming it knowing nothing (one place of the town's).
+## It averages 1 over the places a reading could name, so it moves belief between worlds only by
+## who is tied to the place, not towards or away from the reading being honest. The Marked soul
+## counts at its chance of registering evil (Tuning.Setup.MARKED_EVIL_CHANCE), the curse's
+## convert once turned. 1 when the reading names no place or no one here registers evil (the
+## content check settles that world).
+static func confessor_forgot_weight(view: Dictionary, world: Dictionary, card: Dictionary, shares: PackedFloat64Array = PackedFloat64Array()) -> float:
+	var cdata: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+	if str(card.get("role", "")) != "confessor" or not bool(cdata.get("forgot", false)) or str(cdata.get("loc", "")) == "":
+		return 1.0
+	if shares.is_empty():
+		shares = confessor_place_shares(view, card)
+	if shares.is_empty():
+		return 1.0
+	var evil: int = int(world.get("evil", 0))
+	if world.has("converted") and int(world.converted) >= 0 and TimeModel.evil_index(view, world, int(world.converted), card.get("observed_at", {})):
+		evil |= 1 << int(world.converted)
+	var marked: int = int(world.get("marked", -1))
+	var reg: float = 0.0
+	var at: float = 0.0
+	for i in range(shares.size()):
+		if shares[i] < 0.0:
+			continue
+		var r: float = 1.0 if (evil & (1 << i)) != 0 else (Tuning.Setup.MARKED_EVIL_CHANCE if i == marked else 0.0)
+		reg += r
+		at += r * shares[i]
+	if reg <= 0.0:
+		return 1.0
+	return (at / reg) * float(C.LOCATIONS.size())
+
 static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary, from_testimony: bool) -> bool:
 	_ensure_people(view)
 	if card.role == "gravedigger" and view.has("timeline"):

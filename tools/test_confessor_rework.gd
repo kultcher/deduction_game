@@ -82,6 +82,8 @@ func _init() -> void:
 		differs = differs or t1[i] != t2[i]
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	_summons()
+	_forgot_weight()
+	_forgot_in_judgement()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -155,3 +157,109 @@ func _summons() -> void:
 					var g: float = Activity._likelihood_gd(v, cs, p, al)
 					worst = maxf(worst, absf(k - g) / maxf(absf(g), 1e-12))
 	check(worst < 1e-9, "the C# kernel's summons matches the GDScript mirror (worst relative %s)" % str(worst))
+
+
+## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A
+## person's share is the chance the Confessor met them there: a third at their workplace, a third
+## at each haunt the listener knows, and an unknown haunt spread thinly over the town's places.
+func _forgot_weight() -> void:
+	var people: Array = [
+		{"id": "a", "name": "a", "home": "square", "work": "mill"},
+		{"id": "b", "name": "b", "home": "square", "work": "smithy"},
+		{"id": "c", "name": "c", "home": "docks", "work": "wharf"},
+		{"id": "d", "name": "d", "home": "docks", "work": "wharf"},
+		{"id": "e", "name": "e", "home": "market", "work": "bakery"},
+	]
+	var view: Dictionary = {"people": people, "evil_count": 2, "regular_haunts": {"c": ["tavern", "well"], "d": ["smithy", "chapel"]},
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var card: Dictionary = {"id": "cfw", "kind": "report", "role": "confessor", "source": "a", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"forgot": true, "loc": "smithy"}}
+	var s: PackedFloat64Array = Solver.confessor_place_shares(view, card)
+	var third: float = 1.0 / 3.0
+	check(s.size() == 5 and s[0] < 0.0 and is_equal_approx(s[1], third) and is_equal_approx(s[2], 0.0) and is_equal_approx(s[3], third),
+		"shares: the Confessor can't be summoned, a third for the smithy's worker and for one known to haunt it, none for one known never there (%s)" % str(s))
+	check(s[4] > 0.0 and s[4] < 0.5 * third, "one whose haunts aren't known gets a thin share, an unknown haunt spread over the other places (%.4f)" % s[4])
+	var w_at = Solver.confessor_forgot_weight(view, {"evil": (1 << 1) | (1 << 2), "marked": -1}, card, s)
+	var w_away = Solver.confessor_forgot_weight(view, {"evil": (1 << 2) | (1 << 4), "marked": -1}, card, s)
+	check(w_at > 1.0 and w_away < 1.0 and w_at > 3.0 * w_away, "a world whose evil soul works at the place fits it far better than one whose evil souls are strangers to it (%.4f against %.4f)" % [w_at, w_away])
+	var w_mk = Solver.confessor_forgot_weight(view, {"evil": 1 << 2, "marked": 1}, card, s)
+	check(w_mk > w_away and w_mk < w_at, "a Marked worker counts at its chance of registering evil, between the two (%.4f)" % w_mk)
+	# It's a likelihood ratio: over every place a forgotten reading could name, it averages 1, so
+	# it never by itself favours the reading being honest or not.
+	var total := 0.0
+	var C2 = load("res://sim/content.gd")
+	var wd: Dictionary = {"evil": (1 << 1) | (1 << 4), "marked": -1}
+	for l in C2.LOCATIONS.keys():
+		var cl: Dictionary = card.duplicate(true)
+		cl.data.loc = l
+		total += Solver.confessor_forgot_weight(view, wd, cl)
+	check(absf(total / C2.LOCATIONS.size() - 1.0) < 1e-9, "it averages 1 over the places a reading could name (%.4f)" % (total / C2.LOCATIONS.size()))
+	var no_loc: Dictionary = card.duplicate(true)
+	no_loc.data.erase("loc")
+	check(Solver.confessor_forgot_weight(view, {"evil": 1 << 2, "marked": -1}, no_loc) == 1.0, "without a place there's no weight, as before")
+	# A lying teller's place says nothing: the evaluator weighs only a good reader's.
+	var CaseEvalClasses = load("res://workshop/case_eval_classes.gd")
+	var lv: Dictionary = view.duplicate(true)
+	lv.merge({"alignment_epoch": "Original alignment", "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": []}, true)
+	check(CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 0) | (1 << 2), "marked": -1, "demon": 2, "roles": {}}, card, "", s) == 1.0, "an evil Confessor's place weighs nothing")
+	# Where the reading doesn't hold as said (the only evil soul is known never to be there), the
+	# error model gives the world its honest-mistake chance; the place mustn't erase it (Codex on #659).
+	var w_none: Dictionary = {"evil": 1 << 2, "marked": -1, "demon": 2, "roles": {}}
+	check(Solver.confessor_forgot_weight(view, w_none, card, s) == 0.0 and CaseEvalClasses._confessor_weight(lv, w_none, card, "", s) == 1.0,
+		"a world where the reading can't hold as said keeps its error chance: weight 1, not 0")
+	# Relayed by a Medium (c) from the dead Confessor: an evil Medium invented it (Codex on #659).
+	var relayed: Dictionary = card.duplicate(true)
+	relayed["relay_source"] = "c"
+	relayed["relay_observed_at"] = {"day": 2, "phase": "night"}
+	var w_good_medium: float = CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 1) | (1 << 4), "marked": -1, "demon": 1, "roles": {}}, relayed, "", s)
+	var w_evil_medium: float = CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 1) | (1 << 2), "marked": -1, "demon": 1, "roles": {}}, relayed, "", s)
+	check(w_good_medium != 1.0 and w_evil_medium == 1.0, "a relayed place weighs where the Medium is good (%.4f), not where it's evil and invented the relay (%.4f)" % [w_good_medium, w_evil_medium])
+
+
+## The weight through the evaluator (Codex on #659): worlds with different Marked holders aren't
+## lumped into one class, and a listener's haunt knowledge keys the cached fits.
+func _forgot_in_judgement() -> void:
+	var CaseEval = load("res://workshop/case_eval.gd")
+	var Caches = load("res://workshop/caches.gd")
+	# g (the Confessor) heard a forgotten confession at the tavern on night 2: d works there.
+	var card: Dictionary = {"id": "cfj", "fact_id": "cfj", "kind": "report", "role": "confessor", "source": "g", "night": 2,
+		"data": {"forgot": true, "loc": "tavern"}, "observed_at": {"day": 2, "phase": "night"}}
+	var ask = func(v: Dictionary, cards: Array, concl: Dictionary) -> float:
+		var cd: Dictionary = Solver.empty_case()
+		cd.cards = cards.map(func(c): return c.id)
+		cd.conclusion = concl
+		return float(CaseEval.evaluate(v, cd).get("posterior", -1.0))
+	var marked_d: Dictionary = {"type": "secret_mod", "mod": "marked", "target": "d", "at": "Original alignment"}
+	Caches.clear_all()
+	var m0: float = ask.call(_mview([], 0.5), [], marked_d)
+	var m1: float = ask.call(_mview([card], 0.5), [card], marked_d)
+	check(m1 > m0 * 1.02, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
+	# Two listeners alike but for one haunt: e known to haunt the tavern, or not.
+	var v_plain: Dictionary = _mview([card], 0.5)
+	var v_knows: Dictionary = _mview([card], 0.5)
+	v_knows.regular_haunts["e"] = ["tavern", "bakery"]
+	var evil_e: Dictionary = {"type": "evil", "target": "e", "at": "Original alignment"}
+	Caches.clear_all()
+	var alone: float = ask.call(v_knows, [card], evil_e)
+	Caches.clear_all()
+	ask.call(v_plain, [card], evil_e)
+	var after: float = ask.call(v_knows, [card], evil_e)
+	var plain: float = ask.call(v_plain, [card], evil_e)
+	check(absf(after - alone) < 1e-9 and absf(alone - plain) > 1e-4, "a listener who knows e haunts the tavern judges e the same whoever was judged first (%.5f, %.5f; %.5f without that knowledge)" % [after, alone, plain])
+	# The Confessor's own private reading weighs its place too, as case evidence does (Codex on
+	# #659): g, the Confessor, judges d (the tavern's worker) from its own reading alone.
+	var evil_d: Dictionary = {"type": "evil", "target": "d", "at": "Original alignment"}
+	var vo: Dictionary = _mview([card], 0.5)
+	var me: Dictionary = CaseEval.neutral_listener(vo)
+	me.knowledge["self"] = "g"
+	me.knowledge["own_role"] = "confessor"
+	var me_own: Dictionary = me.duplicate(true)
+	me_own.knowledge["own_reports"] = [card.id]
+	var cd0: Dictionary = Solver.empty_case()
+	cd0.cards = []
+	cd0.conclusion = evil_d
+	Caches.clear_all()
+	var p_plain: float = float(CaseEval.evaluate(vo, cd0, me).get("posterior", -1.0))
+	var p_own: float = float(CaseEval.evaluate(vo, cd0, me_own).get("posterior", -1.0))
+	check(p_own > p_plain * 1.05, "the Confessor's own forgotten reading at the tavern makes its worker likelier evil (%.4f against %.4f)" % [p_own, p_plain])
+
