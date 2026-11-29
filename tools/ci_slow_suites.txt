@@ -7,6 +7,7 @@
 test_call_on_respond
 test_connections_cache
 test_conversation_gifts
+test_evil_access
 test_frame_planter_fixes
 test_guess_tell
 test_hidden_sources
