@@ -184,11 +184,11 @@ func execute(id: String, res: Dictionary, last_words: Callable = Callable()) -> 
 	var n = by_id[id]
 	if not n.alive: return
 	var alive_before = living().size()
-	# The Martyr dies in the place of a good soul they chose.
-	var mart = living_with_role("martyr")
-	var mart_def = C.role_def("martyr")
-	var substituted: bool = mart_def.can_substitute_execution(self, mart, id)
-	# The substitution decision is final before the actual condemned person speaks.
+	# A Martyr may declare now, once the hanging is decided (docs/design/martyr_rework.md): if it
+	# works, the Martyr hangs in the condemned's place. Decided before anyone's last words.
+	var decl: Dictionary = load("res://sim/martyr_declare.gd").decide(self, n, res)
+	var substituted: bool = bool(decl.get("saved", false))
+	var mart = by_id[str(decl["by"])] if substituted else null
 	if last_words.is_valid():
 		last_words.call(mart if substituted else n)
 	if substituted:
@@ -204,8 +204,6 @@ func execute(id: String, res: Dictionary, last_words: Callable = Callable()) -> 
 	dlog.add("execution", "world", id, {"role": n.role, "align": n.alignment},
 		"%s (%s) executed by town vote." % [n.name, n.role])
 	load("res://sim/burdens.gd").on_executed(self, n)  # a restated Ill-Omened (burdens prototype)
-	mart_def.on_chosen_executed(self, mart, n)
-	mart_def.on_bluff_chosen_executed(self, n)
 	C.role_def(n.role).on_executed(self, n, res, Mind)
 	_grief(n, res)
 	if id == demon_id:

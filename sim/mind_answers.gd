@@ -357,6 +357,8 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		if n.is_evil() and Evil.is_teammate(w, n, b["who"]) and b["kind"] == "saw":
 			w.dlog.think(n.id, "lie", "Left out seeing %s, a fellow evil, at night." % w.by_id[b["who"]].name)
 			continue
+		if b["kind"] == "saw" and Burdens.withholds_info_on_beloved(w, n, [str(b["who"])], "a sighting"):
+			continue
 		if vantage != "" and b["block"] != vantage:
 			# Seen from somewhere they say they weren't: telling it would give the lie away.
 			# Most keep quiet; a rattled few let it slip.
@@ -619,6 +621,9 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 		if people.has(b["who"]):
 			continue
 		if n.is_evil() and Evil.is_teammate(w, n, b["who"]):
+			continue
+		# Under the spell, not the beloved, nor them as someone's companion (Codex on #654).
+		if Burdens.withholds_info_on_beloved(w, n, [str(b["who"]), str(b.get("with", ""))], "a sighting"):
 			continue
 		people[b["who"]] = true
 		recalled.append(b)

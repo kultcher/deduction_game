@@ -108,7 +108,6 @@ test_location_solver
 test_map_graveyard
 test_map_lighting
 test_map_return
-test_martyr_bluff_quiet
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
@@ -222,6 +221,7 @@ test_trapped_explanation
 test_travel_confirm
 test_turned_premise
 test_unrequited_counterclaim
+test_unrequited_withhold
 test_vigil_nightwatch
 test_vote_shape
 test_ward_thanks

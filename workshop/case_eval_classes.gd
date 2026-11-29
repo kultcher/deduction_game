@@ -77,6 +77,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	if not view.get("regular_haunts", {}).is_empty():
 		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	if known.any(func(c): return _is_forgot_place(c)):
+		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
@@ -179,12 +181,12 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 
 	var movement_ok: bool = _movement_ok(view, cards, live)
 	var q_arr: Array = reports.map(func(c): return chance_content(view, c))
-	var out: Dictionary = _compile_classes_cs(view, universe, key_input, key, conclusion, cards, reports, tables, valids, dead, premise, live, movement, movement_ok, tests, q_arr, own_tellers)
+	var out: Dictionary = _compile_classes_cs(view, universe, key_input, key, conclusion, cards, reports, tables, valids, dead, premise, live, movement, movement_ok, tests, q_arr, own_tellers, known.any(func(c): return _is_forgot_place(c)))
 	if cache_enabled:
 		_compiled[key] = out
 	return out
 
-static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Array, key: int, conclusion: Dictionary, cards: Array, reports: Array, tables: Array, valids: Array, dead: PackedByteArray, premise: PackedByteArray, live: bool, movement: Array, movement_ok: bool, tests: Array, q_arr: Array, own_tellers: int = 0) -> Dictionary:
+static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Array, key: int, conclusion: Dictionary, cards: Array, reports: Array, tables: Array, valids: Array, dead: PackedByteArray, premise: PackedByteArray, live: bool, movement: Array, movement_ok: bool, tests: Array, q_arr: Array, own_tellers: int = 0, own_forgot: bool = false) -> Dictionary:
 	_ensure_cc_epoch()
 	var u_key: String = Solver._universe_key(view)
 	var u_handle: int = SolverBackend.get_universe_handle(u_key, universe)
@@ -198,6 +200,8 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 	var curse_from: int = int(chrono.curse.get("from", 0)) if has_curse else 0
 	var curse_until: int = int(chrono.curse.get("until", 0)) if has_curse else 0
 	var marked_m: int = Solver.Roles.marked_mask(ids, cards)
+	if own_forgot:
+		marked_m |= (1 << n_people) - 1  # an own forgotten reading's place weight reads the Marked soul too
 	for card in cards:
 		if card.get("quoted", false):
 			continue
@@ -207,6 +211,11 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 				var pi: int = ids.find(str(person))
 				if pi >= 0:
 					marked_m |= 1 << pi
+		if _is_forgot_place(card):
+			# Its place weight reads who the Marked soul is (and counts it among those who can
+			# register evil), so worlds with different Marked holders mustn't share a class
+			# (Codex on #659).
+			marked_m |= (1 << n_people) - 1
 		if Solver.marked_counts(card):
 			var role_s: String = str(card.get("role", ""))
 			if role_s == "magistrate":
@@ -991,6 +1000,33 @@ static func _slice_by_rep(u_arr: PackedFloat64Array, rep: PackedInt32Array) -> P
 ## a class shares everything the role check reads. A listener's own role and outings only
 ## add constraints, so only the classes the knowledge-free check allows are re-checked.
 static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
+	var fits: PackedFloat64Array = _class_fits_base(view, cc, cards, knowledge)
+	# The listener's own forgotten Confessor readings weigh their place on both sides of a
+	# case (before and after), as own evidence does; one also cited in the case weighs once,
+	# through the case's cards (Codex on #659).
+	var in_case: Array = cards.map(func(c): return c.get("id", ""))
+	var own_forgot: Array = []
+	for oid in knowledge.get("own_reports", []):
+		if oid in in_case:
+			continue
+		var oc: Dictionary = Solver.card_by_id(view, str(oid))
+		if not oc.is_empty() and _is_forgot_place(oc):
+			own_forgot.append(oc)
+	if own_forgot.is_empty():
+		return fits
+	fits = fits.duplicate() # never modify a cached table
+	var universe: Array = Solver.universe(view)
+	var self_id: String = str(knowledge.get("self", ""))
+	var shares: Array = own_forgot.map(func(c): return Solver.confessor_place_shares(view, c))
+	for x in range(fits.size()):
+		if fits[x] <= 0.0:
+			continue
+		var w_rep: Dictionary = universe[cc.rep[x]]
+		for fi in range(own_forgot.size()):
+			fits[x] *= _confessor_weight(view, w_rep, own_forgot[fi], self_id, shares[fi])
+	return fits
+
+static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
 	var nc: int = cc.team.size()
 	if not view.get("world_options", {}).get("roles", false):
 		var ones = PackedFloat64Array()
@@ -1017,6 +1053,10 @@ static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledg
 		base_fit_ref = [u_key, view.people, tl, view.get("live_activity", false), live, cc.rep, role_cards,
 			Solver.Roles.burden_claim_factors(view, role_cards) if live else [],
 			Solver.Roles.missed_triggers(view, role_cards) if live else []]  # reads nominations, a soft event
+	# A forgotten Confessor reading's place weight reads the listener's haunt knowledge, which
+	# can differ while the meeting mask (in the class representatives) doesn't (Codex on #659).
+	if cards.any(func(c): return _is_forgot_place(c)):
+		base_fit_ref.append(view.get("regular_haunts", {}))
 	var base_fit_key: int = hash(base_fit_ref)
 	var neutral_ref: Array = [base_fit_ref, "neutral"]
 	var neutral_key: int = hash(neutral_ref)
@@ -1157,6 +1197,10 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	if not counting.is_empty() and Solver.marked_count_weighting:
 		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
 	var has_mc: bool = not mc_weights.is_empty()
+	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
+	# better (Solver.confessor_forgot_weight; Michael, Nov 29). The shares are world-independent.
+	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
+	var forgot_shares: Array = forgot_cards.map(func(card): return Solver.confessor_place_shares(view, card))
 	var ids: Array = Solver.person_ids(view)
 	var all_mask: int = (1 << ids.size()) - 1
 	for x in range(which.size()):
@@ -1182,6 +1226,10 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 				content *= rh_w if rh_w > 0.0 else DEFAULT_ERR
 		if content > 0.0 and has_mc:
 			content *= mc_weights[x]
+		if content > 0.0 and not forgot_cards.is_empty():
+			var w_cf: Dictionary = reps[x] if cc_reps_handle < 0 else universe[cc.rep[which[x]]]
+			for fi in range(forgot_cards.size()):
+				content *= _confessor_weight(view, w_cf, forgot_cards[fi], self_id, forgot_shares[fi])
 		var w_mult: float = w_all[which[x]] if has_w_all else (weights[x] if has_weights else 1.0)
 		out[which[x]] = content * w_mult
 	return out
@@ -1289,6 +1337,44 @@ static func _marked_count_weight(view: Dictionary, world: Dictionary, card: Dict
 			if ci >= 0 and (holders & (1 << ci)):
 				return 1.0
 	return Solver.marked_count_weight(view, world, card)
+
+## A forgotten Confessor reading that names its place: the ones the place weight reads.
+static func _is_forgot_place(card: Dictionary) -> bool:
+	return card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("quoted", false) \
+		and bool(card.get("data", {}).get("forgot", false)) and str(card.get("data", {}).get("loc", "")) != ""
+
+## A forgotten Confessor reading's place weight in one world (Solver.confessor_forgot_weight),
+## only where its content is read, as for the Marked counting weight: a good reader, not the
+## world's Delusional holder (unless it's the listener's own reading), not under a fallen omen.
+## Otherwise 1: a lying or broken reader's place says nothing.
+static func _confessor_weight(view: Dictionary, world: Dictionary, card: Dictionary, self_id: String, shares: PackedFloat64Array) -> float:
+	if not Solver.source_valid(view, world, card):
+		return 1.0
+	var src: int = Solver.person_index(view, str(card.get("source", "")))
+	var mod: String = str(world.get("modifier", ""))
+	var holders: int = int(world.get("holders", 0))
+	if src >= 0 and mod == "delusional" and (holders & (1 << src)) and str(card.get("source", "")) != self_id:
+		return 1.0
+	if mod == "ill_omened":
+		for cid in card.get("omen_claimants", []):
+			var ci: int = Solver.person_index(view, str(cid))
+			if ci >= 0 and (holders & (1 << ci)):
+				return 1.0
+	# A Medium relaying a dead Confessor's reading: where the Medium is evil it invented the
+	# relay, and where it's the Delusional holder the relay is broken, so the place says nothing
+	# (as RoleConstraints skips an evil relayer's constraints; Codex on #659).
+	# Only where the reading holds as said: where it doesn't, the error model already gives
+	# the world its chance of an honest mistake, and the place mustn't erase it (Codex on #659).
+	if not Solver._report_content(view, world, card, {}):
+		return 1.0
+	if card.has("relay_source") and not card.get("quoted", false):
+		var rel: int = Solver.person_index(view, str(card.relay_source))
+		if rel >= 0:
+			if (int(world.get("evil", 0)) & (1 << rel)) != 0:
+				return 1.0
+			if mod == "delusional" and (holders & (1 << rel)) and str(card.relay_source) != self_id:
+				return 1.0
+	return Solver.confessor_forgot_weight(view, world, card, shares)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
 ## (`sub_indices`) or fallback `reps`: evaluates `source_valid` (pre-checking world-independent

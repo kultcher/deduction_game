@@ -180,7 +180,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 				if x == l.id or not w.by_id.has(x):
 					continue
 				var clears_x: bool = l.info_log.any(func(e): return not e.get("shared", false) and x in Gifts.clears(e))
-				if clears_x or (l.role == "martyr" and not l.is_evil() and l.martyr_target == x):
+				if clears_x:
 					trigger = 3
 					subject = x
 					break
@@ -255,8 +255,11 @@ static func block_safety(w, d) -> float:
 
 ## A volunteer never invents a cover or reveals an undisclosed walk. Reuse the
 ## known account and walking-gift/reading constraints used by private followups.
-static func _public_sighting_allowed(w, n, b: Dictionary) -> bool:
+## `ignore_beloved`: whether it would be shareable but for the Unrequited's hold on its beloved
+## (MindCallOn counts those as held back; Codex on #654).
+static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool = false) -> bool:
 	if n.is_evil() and Evil.is_teammate(w, n, b.who): return false
+	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
@@ -292,7 +295,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 			continue
 		var src = w.by_id[src_id]
 		for e in n.known_claims[src_id].get("readings", []):
-			if not e is Dictionary or _reading_public(w, src, e):
+			if not e is Dictionary or _reading_public(w, src, e) or Burdens.relay_against_beloved(w, n, e):
 				continue
 			var key: String = "town|late:%s:%d:%s" % [src_id, int(e.get("day", -1)), str(e.get("role", ""))]
 			if n.told_to.has(key):
@@ -399,13 +402,20 @@ static func switch_taken_bluff(w, n) -> bool:
 ## untold fabrications of the old gift go, from its log and from those held back a day, and
 ## its shadow (its good self) drops their evidence and takes the new gift as its own, with
 ## its reading cursor moved back past what was removed.
-static func _change_bluff(w, n, old: String, new: String) -> void:
+## keep_told: readings of the old cover it has already told stay (in its log and its shadow's);
+## only the untold ones go (the Martyr's declaration, Codex on #641).
+static func _change_bluff(w, n, old: String, new: String, keep_told: bool = false) -> void:
 	var cursor: int = int(n.shadow_seen.get("fake", 0)) if n.shadow_seen is Dictionary else 0
 	var keep: Array = []
 	var removed_before: int = 0
+	var told: Array = []
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("fake", false) and e.get("role", "") == old:
+			if keep_told and e.get("shared", false):
+				told.append([e.get("day", -1), e.get("data", {})])
+				keep.append(e)
+				continue
 			if i < cursor:
 				removed_before += 1
 			continue
@@ -417,10 +427,11 @@ static func _change_bluff(w, n, old: String, new: String) -> void:
 	w.evil_plan["bluffs"][n.id] = new
 	if n.shadow != null:
 		var s = n.shadow
+		var drop: Callable = func(e): return e.get("fake", false) and e.get("role", "") == old and not ([e.get("day", -1), e.get("data", {})] in told)
 		for e in s.info_log:
-			if e.get("fake", false) and e.get("role", "") == old:
+			if drop.call(e):
 				s.ledger.erase(_mind().info_eid(s.id, e))
-		s.info_log = s.info_log.filter(func(e): return not (e.get("fake", false) and e.get("role", "") == old))
+		s.info_log = s.info_log.filter(func(e): return not drop.call(e))
 		s.applied_info = s.info_log.size()
 		s.role = new if C.ROLES.has(new) and C.ROLES[new]["align"] == "good" else ""
 	Evil.backfill_start_reading(w, n, new)
@@ -954,11 +965,6 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 				w.dlog.think(n.id, "accuse", "Evil patience: waits for a good voice against %s before echoing teammates." % sg)
 				return null
 		t = w.by_id[sg]
-		if Evil.martyr_bluff_chosen(n) == sg:
-			# A Martyr bluff keeps quiet against its own chosen: leading the cry against the one
-			# it "gave its life for" would be a tell. Its frame comes after they hang (Michael, Nov 20).
-			w.dlog.think(n.id, "accuse", "Martyr bluff: leaves the case against %s, its 'chosen', to others." % sg)
-			return null
 		s2 = 0.8
 		why = Evil.bluff_reason(w, n, t)
 	var acc_resent: float = 0.0
@@ -1297,13 +1303,7 @@ static func _omen_push_ready(w, n, id: String) -> bool:
 	return float(ready["score"]) >= thr
 
 static func _evil_nomination(w, n, m: Dictionary, block: String):
-	var res = _evil_nomination_choice(w, n, m, block)
-	var chosen: String = Evil.martyr_bluff_chosen(n)
-	if res != null and chosen != "" and str(res.get("nominee", "")) == chosen:
-		# A Martyr bluff never nominates its own chosen (Michael, Nov 20): too loud a tell.
-		w.dlog.think(n.id, "team_strategy", "Martyr bluff: won't be the one to nominate %s, its 'chosen'." % chosen)
-		return null
-	return res
+	return _evil_nomination_choice(w, n, m, block)
 
 static func _evil_nomination_choice(w, n, m: Dictionary, block: String):
 	var ev = Evil.evil_nomination(w, n)

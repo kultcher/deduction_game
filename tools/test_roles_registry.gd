@@ -491,8 +491,6 @@ func _test_final_roles_hooks() -> void:
 
 	martyr.npc_trust[vet.id] = 0.9
 	martyr.suspicion[vet.id] = 0.0
-	w._martyr_choice(martyr)
-	_check(martyr.martyr_target == vet.id and not martyr.info_log.is_empty() and Gifts.clears(martyr.info_log[-1]) == [vet.id], "Martyr pick_targets chooses trusted townsperson and clears them")
 
 	sexton.claim_public = true
 	sexton.claimed_role = "sexton"
@@ -510,7 +508,6 @@ func _test_final_roles_hooks() -> void:
 	_check(is_equal_approx(C.role_def("psychologist").conversation_nudge, 0.5), "Psychologist RoleDef sets conversation_nudge = 0.5")
 	_check(C.role_def("warden").hard_to_kill and C.role_def("veteran").hard_to_kill, "Warden and Veteran RoleDefs set hard_to_kill")
 	_check(C.role_def("registrar").public_threat_key == "registrar" and is_equal_approx(C.role_def("registrar").public_threat_bonus, 0.75) and C.role_def("seer").public_threat_bonus == 0.0, "Registrar RoleDef sets public_threat_bonus; the Seer's is the shared identifier bonus now")
-	_check(C.role_def("martyr").can_substitute_execution(w, martyr, vet.id), "Martyr RoleDef can_substitute_execution validates good chosen target")
 
 	# 5. Mind disclosure, alibis, press, defence & Domain.gift_time hooks (Parts 1-3)
 	w.day = 1
@@ -522,11 +519,7 @@ func _test_final_roles_hooks() -> void:
 	_check(is_equal_approx(clerk_claim_parts.get("one_shot_gift", 0.0), 0.3), "First-night RoleDef sets one_shot_gift = 0.3")
 	var martyr_claim_parts: Dictionary = {}
 	C.role_def("martyr").score_public_claim(w, martyr, martyr_claim_parts)
-	_check(is_equal_approx(martyr_claim_parts.get("hides_from_demon", 0.0), -0.5) and is_equal_approx(martyr_claim_parts.get("martyr_chosen", 0.0), 0.4), "Martyr RoleDef sets hides_from_demon and martyr_chosen when target is chosen")
-	var vote_parts: Dictionary = {}
-	martyr.pressure = 0.0
-	C.role_def("martyr").score_vote_reluctance(w, martyr, vet.id, 0.5, 0.0, vote_parts)
-	_check(vote_parts.get("martyr_reluctance", 0.0) < 0.0, "Martyr RoleDef score_vote_reluctance adds negative vote reluctance on chosen target")
+	_check(is_equal_approx(martyr_claim_parts.get("hides_from_demon", 0.0), -0.5) and not martyr_claim_parts.has("martyr_chosen"), "Martyr RoleDef sets hides_from_demon, and no chosen bonus (its secret choice is retired)")
 	_check(C.role_def("clerk").names_good_role_in_pair() and not C.role_def("archivist").names_good_role_in_pair(), "Clerk RoleDef names_good_role_in_pair is true only for good pair ROLE_IN_GROUP")
 	_check("keeping watch" in C.role_def("nightwatch").pressed_night_line(w, rumor, {"block": rumor.home_block}, 1, "on night 1", true, C.block_name), "Night Watch RoleDef formats pressed_night_line")
 	_check(Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "morning"}}) and not Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time delegates Dowser day-only timing to RoleDef")
@@ -553,22 +546,22 @@ func _test_final_roles_hooks() -> void:
 	_check(vet.id in C.role_def("rumormonger").clears({"pair": [vet.id, sexton.id], "secret": "marked"}), "Rumormonger reading clears from a raw data dict")
 	_check(not (vet.id in C.role_def("archivist").clears({"pair": [vet.id, sexton.id], "role": "poisoner"})), "a non-clearing reading clears nobody")
 
-	var m_def = C.role_def("martyr")
+	# The declaration on a Marked condemned rolls its registration once (docs/design/martyr_rework.md).
 	vet.secret_mod = "marked"
-	martyr.martyr_target = vet.id
 	martyr.poisoned = false
+	martyr.gift_used = false
+	martyr.alive = true
+	martyr.silenced = false
+	w.open_meeting()
 	var probe_rng = RandomNumberGenerator.new()
 	probe_rng.seed = 3
 	w.rng.state = probe_rng.state
 	var expected_one_draw = RandomNumberGenerator.new()
 	expected_one_draw.state = probe_rng.state
 	var first_draw_evil: bool = expected_one_draw.randf() < 0.5
-	var before_logs: int = martyr.info_log.size()
-	var sub_ok: bool = m_def.can_substitute_execution(w, martyr, vet.id)
-	if not sub_ok:
-		m_def.on_chosen_executed(w, martyr, vet)
-	_check(w.rng.state == expected_one_draw.state, "Martyr execution consumes exactly one RNG draw for a Marked target across substitution + post-execution hooks")
-	_check(sub_ok == (not first_draw_evil) and (sub_ok or martyr.info_log.size() == before_logs + 1), "Martyr non-substitution on Marked target reuses first draw and records confirmation reading")
+	var decl: Dictionary = load("res://sim/martyr_declare.gd").decide(w, vet, {"yes": [], "no": [martyr.id]})
+	_check(w.rng.state == expected_one_draw.state, "a Martyr's declaration on a Marked condemned consumes exactly one RNG draw")
+	_check(str(decl.get("by", "")) == martyr.id and bool(decl.get("saved", false)) == (not first_draw_evil), "and works exactly when that draw doesn't register them as evil")
 
 	# 9. Centralized Tuning (sim/tuning.gd) checks
 	var Tuning = C.Tuning

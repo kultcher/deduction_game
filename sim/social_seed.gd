@@ -90,6 +90,10 @@ static func maybe_pass_seed(w, l, m) -> bool:
 		var rkey: String = "relay:" + str(h["key"])
 		if Soc._told(l, m, rkey) or Soc._told(l, m, "seedpass:" + str(h["key"])):
 			continue
+		# Under the spell, a seeded reading against its beloved stays with it, unmarked, so it may
+		# pass once the spell breaks (Codex on #654).
+		if Burdens.gossip_against_beloved(w, l, {"kind": "reading", "relay": true, "from": str(h.get("from", "")), "entry": h.get("entry", {}), "about": str(h.get("about", ""))}):
+			continue
 		Soc._mark(l, m, "seedpass:" + str(h["key"]))
 		var draw: float = _roll(w, [w.day, l.id, m.id, str(h["key"]), "seed_relay"])
 		var p: float = Tuning.Social.SEED_RELAY_CHANCE

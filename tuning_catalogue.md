@@ -74,16 +74,17 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd` |
-| `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/role_def.gd` |
-| `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/role_def.gd` |
-| `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/role_def.gd` |
+| `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd`, `workshop/solver.gd` |
+| `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
+| `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
+| `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `WARDEN_HIDE_CLAIM_FLOOR` | `-0.35` |  | `sim/role_def.gd` |
 | `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/role_def.gd` |
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/executor.gd` |
 | `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | `sim/roles/chronicler.gd` |
-| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` | Per-role tuning blocks (`sim/roles/*.gd`) | `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
+| `CONFESSOR` | `{ "early_vouch_cost": 0.6, }` | Per-role tuning blocks (`sim/roles/*.gd`) A hidden Confessor coming forward to vouch for one it called (sim/confessor_excuse.gd): early_vouch_cost counts against it on the second day (and before), half on the third, nothing from the fourth (Michael, Nov 29: more withholding early; value approved by him). | `sim/confessor_excuse.gd`, `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd`, `workshop/solver.gd` |
+| `SEER` | `{ "red_herring_defence_eff": -0.12, "focus_base": 0.3, "focus_insight_scale":...` |  | `sim/roles/registrar.gd`, `sim/roles/seer.gd` |
 | `WARDEN` | `{ "quiet_night_effect": -0.15, "quiet_night_claim_weight": 0.06, "pick_noise"...` |  | `sim/mind.gd`, `sim/role_def.gd`, `sim/roles/warden.gd`, `sim/world_night.gd`, `workshop/live_activity_factors.gd`, `workshop/live_assessment.gd` |
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/dowser.gd` |
 | `HEARTHWITCH` | `{ }` |  | (unused) |
@@ -94,7 +95,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `RUMORMONGER` | `{ }` |  | (unused) |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
 | `VETERAN` | `{ "quiet_night_effect": -0.06, "quiet_night_claim_weight": 0.025, }` |  | `sim/roles/veteran.gd` |
-| `MARTYR` | `{ "claim_chosen_bonus": 0.4, "pick_min_score": 0.62, "pick_susp_scale": 0.5, ...` |  | `sim/roles/martyr.gd` |
+| `MARTYR` | `{ "trust_min": 0.6, "sure_start": 0.8, "sure_end": 0.55, "spent_gift": 0.1, "...` | The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28; thresholds approved by Michael Nov 29, via Seneschal). At the meeting's end, once a hanging is decided, a good Martyr declares for the condemned when it trusts them at least trust_min and believes them good at least the bar: sure_start with the whole town, falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a condemned whose claimed gift was first-night-only, and falls by it for an ongoing reader. An evil NPC given the Martyr as its bluff plans a declaration on a good nominee bluff_chance of the time (once per nominee and day), and votes no so it still can; one that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's lever (b), Nov 29: rare). | `sim/martyr_declare.gd` |
 | `SEXTON` | `{ "toll_few_left": 0.35, "toll_per_dead": 0.1, # Telling of the toll. The bel...` |  | `sim/roles/sexton.gd` |
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
 | `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |

@@ -13,6 +13,7 @@ test_evil_access
 test_frame_planter_fixes
 test_guess_tell
 test_hidden_sources
+test_martyr_declare
 test_npc_interactions
 test_own_night_knowledge
 test_pressed_again
