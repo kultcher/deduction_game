@@ -17,6 +17,9 @@ const TraceArt = preload("res://ui/trace_art.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const LogText = preload("res://ui/log_text.gd")
 const Layout = preload("res://ui/main_layout.gd")
+const GameSettings = preload("res://ui/game_settings.gd")
+const SettingsPanel = preload("res://ui/settings_panel.gd")
+const QuitConfirm = preload("res://ui/quit_confirm.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const Actions = preload("res://ui/main_actions.gd")
 const DailyGuess = preload("res://ui/daily_guess.gd")
@@ -80,6 +83,8 @@ var theory_label: Label
 var roll_window
 var roll_button: Button
 var debug_check: CheckBox
+var more_popup: PopupMenu
+var title_screen
 var day_panel: PanelContainer
 var nav_crumbs   # ui/nav_crumbs.gd: Town ▸ block ▸ person, or Town ▸ Meeting ▸ speaker
 var day_label: Label
@@ -108,6 +113,10 @@ var headlines
 
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
+	reduced_motion = GameSettings.reduced_motion()
+	if DisplayServer.get_name() != "headless":
+		get_tree().auto_accept_quit = false   # the window's close button asks first (Nov 29)
+		GameSettings.apply_window_mode()
 	Layout.build(self)
 
 func _consume_headlines() -> void:
@@ -300,13 +309,14 @@ func _input(ev: InputEvent) -> void:
 	# Esc focuses the command line, but not under an overlay that owns the screen (the pacing
 	# sequence, the New Case screen, the grim reveal, the guess window) (release audit, Nov 27).
 	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE and not case_view.visible and not daily_guess_open \
-			and not pacing_open and not (new_case_screen != null and new_case_screen.visible) and get_node_or_null("GrimReveal") == null:
+			and not pacing_open and not (new_case_screen != null and new_case_screen.visible) and get_node_or_null("GrimReveal") == null \
+			and input.is_visible_in_tree() and not (title_screen != null and title_screen.visible):
 		input.grab_focus()
 func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 
@@ -327,11 +337,69 @@ func _on_more(i: int) -> void:
 		MoreItem.SUSPICIONS:
 			open_daily_guess(Callable())
 		MoreItem.REDUCED_MOTION:
-			reduced_motion = not reduced_motion
-			if map != null:
-				map.reduced_motion = reduced_motion
+			_set_reduced_motion(not reduced_motion)
+			GameSettings.set_reduced_motion(reduced_motion)
+		MoreItem.SETTINGS:
+			_open_settings()
+		MoreItem.SAVE_LOG:
+			_save_tester_log()
 		MoreItem.EXIT:
-			get_tree().quit()
+			_request_quit()
+
+## Reduced motion, from More or Settings: the map follows at once, the overlays when they open.
+func _set_reduced_motion(on: bool) -> void:
+	reduced_motion = on
+	if map != null:
+		map.reduced_motion = on
+	if more_popup != null:
+		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
+
+func _open_settings() -> void:
+	SettingsPanel.open(self, _set_reduced_motion)
+
+## Help: the command sheet in a debug build; in a release build, where the command line is
+## hidden, a short guide to the buttons (playtest release, Nov 29).
+func _show_help() -> void:
+	if GameSettings.release_ui():
+		_print(release_help())
+	else:
+		_run("help")
+
+func release_help() -> String:
+	var w = g.w if g != null else null
+	return """How to play
+  Day: each morning, afternoon and evening allows one action. Choose a place on the map or a
+    button below: talk to someone, search, gossip at the tavern in the evening, check the Town
+    Hall's records, or wait.
+  Talking: a conversation allows three questions, from the buttons below it: ask about their
+    gift, where they were, or someone else; offer help; or present a card from your board.
+  Case board: everything you learn becomes a card. Build cases in the Case Workshop (More) and
+    present them at the meeting. Click a portrait to record what you think someone is.
+  Meeting: present a case, nominate someone, call on someone to speak, then vote.
+  Night: ward someone's door, keep a vigil on a block, or sleep.
+Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
+Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
+
+## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
+func _request_quit() -> void:
+	QuitConfirm.request(self, g != null and not g.w.game_over)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and DisplayServer.get_name() != "headless":
+		_request_quit()
+
+## The tester's log (playtest release, Nov 29): the case so far, written and its folder opened.
+func _save_tester_log() -> void:
+	if g == null:
+		return
+	g.log_paths = g.w.dlog.write_files(g.log_dir, "case_%d" % g.w.seed_value)
+	var folder: String = ProjectSettings.globalize_path(g.log_dir)
+	_print(tester_log_message(folder, g.w.seed_value))
+	if DisplayServer.get_name() != "headless":
+		OS.shell_open(folder)
+
+static func tester_log_message(folder: String, seed_value: int) -> String:
+	return "Your case log is saved in %s. Send both files (case_%d.txt and case_%d.jsonl) with your feedback." % [folder, seed_value, seed_value]
 
 ## The daily evil-team guess (ui/daily_guess.gd). `then(confirmed)` runs once it closes.
 func open_daily_guess(then: Callable) -> void:
@@ -383,6 +451,8 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 		_select_person(g.talk_with.id)
 	_refresh_all()
 func _open_notes() -> void:
+	if g == null:
+		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
 	notes_win.popup_centered()
 func _open_theory() -> void:

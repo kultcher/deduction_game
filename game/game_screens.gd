@@ -20,7 +20,7 @@ const CaseMetrics = preload("res://game/case_metrics.gd")
 
 
 static func _intro(g) -> void:
-	g._narr("THE DEMONOLOGIST  (case #%d)" % g.w.seed_value)
+	g._narr("NO SAINTS AT SUNDOWN  (case #%d)" % g.w.seed_value)
 	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
@@ -52,7 +52,7 @@ static func _help(g) -> String:
               them ('for' to speak up for them). Shortcuts: press, convince, tell, defend
             present <ward or scorched-sigil card#> (show that receipt privately or at the meeting)
   Meeting : present <deduction#> (once) | nominate <name> | wait | done (close, once the town is quiet)
-  Voting  : defend [card#] | accuse [card#] (one statement) | clemency (once per case) | vote yes | vote no
+  Voting  : case <card#> (your one statement) | press | hear | clemency (once per case) | vote yes | vote no
   Approach: someone may ask for a word at the start of a phase: accept (uses the phase) | decline
   Night   : ward <name> (once per case) | vigil <block> | sleep
 Each day phase (morning, afternoon, evening) allows one action. A conversation allows 3 questions.

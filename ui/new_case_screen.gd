@@ -242,12 +242,14 @@ func save_last() -> void:
 	cfg.save(settings_path)
 
 
-## can_cancel: false at launch (there is no case to go back to). debug_on shows the
-## playtest marks and applies them to dynamic scripts.
-func open(can_cancel: bool, debug_on: bool = false) -> void:
+## can_cancel: false when there is nothing to go back to. debug_on shows the playtest marks and
+## applies them to dynamic scripts. from_title: opened from the title screen, so Back returns
+## there and no case is abandoned (playtest release, Nov 29).
+func open(can_cancel: bool, debug_on: bool = false, from_title: bool = false) -> void:
 	debug = debug_on
-	cancel_btn.visible = can_cancel
-	warn_label.visible = can_cancel
+	cancel_btn.visible = can_cancel or from_title
+	cancel_btn.text = "Back" if from_title else "Back to the case"
+	warn_label.visible = can_cancel and not from_title
 	editor.hide()
 	marks_panel.hide()
 	sheet.show()
