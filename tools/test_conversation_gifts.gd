@@ -192,7 +192,6 @@ func private_gift_terms():
 			n.traits.composure = 0.5
 			n.trust = 0.5
 			n.pressure = 0.0
-			n.martyr_target = g.w.npcs.back().id
 			for day in [1, 2, 3]:
 				g.w.day = day
 				# Since Oct 30 the jitter is a fixed daily sample (+-OPENNESS_JITTER), no RNG draw.

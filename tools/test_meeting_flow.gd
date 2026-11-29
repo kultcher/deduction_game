@@ -75,7 +75,6 @@ func _run_backlog_batch4() -> void:
 # ---------------------------------------------------------------- from test_fixes
 
 func _run_fixes() -> void:
-	_martyr_reluctance()
 	_silenced_speakers()
 	_nomination_case()
 	_defence_moves()
@@ -168,7 +167,11 @@ func last_words():
 		var nominee = saved if mode == "martyr" else condemned
 		if mode == "martyr":
 			condemned.role = "martyr"
-			condemned.martyr_target = saved.id
+			# It declares for the nominee (docs/design/martyr_rework.md): trusts them, believes them good.
+			condemned.npc_trust[saved.id] = 0.9
+			condemned.gift_used = false
+			condemned.poisoned = false
+			saved.secret_mod = ""
 		w.phase = C.EVENING
 		g.state = "meeting"
 		w.meeting = {"block": nominee.id, "results": [{"nominee": nominee.id, "by": "player", "yes": [], "player_yes": false}], "nominators": [], "nominated": []}
@@ -183,7 +186,9 @@ func last_words():
 			check(not condemned.claim_public, "silence never publishes the hidden gift")
 		else:
 			var claim: String = w.evil_plan.bluffs[condemned.id] if condemned.is_evil() else condemned.role
-			check(speech.size() == 2 and C.role_name(claim) in speech[0].text and suspect.name in speech[1].text, "last words give true gift/bluff and top suspect without alignment")
+			# A Martyr first declares (its claim), then gives its last words (docs/design/martyr_rework.md).
+			var lw: Array = speech.slice(1) if mode == "martyr" else speech
+			check((mode != "martyr" or "Martyr" in speech[0].text) and lw.size() == 2 and C.role_name(claim) in lw[0].text and suspect.name in lw[1].text, "last words give true gift/bluff and top suspect without alignment")
 			check(g.board.any(func(c): return c.kind == "claim" and c.source == condemned.id and c.role == claim and c.learned.any(func(d): return d.public)), "last-word claim is an ordinary public board receipt")
 			check(not condemned.info_log[0].shared, "last words do not disclose an extra reading backlog")
 			var claim_pos = -1
@@ -428,29 +433,6 @@ func _silenced_speakers() -> void:
 		approached = approached or Social.approach_candidate(w) != null
 	_check(approached, "an NPC can approach again once silence ends")
 	_check(not Mind.gossip(w)["facts"].is_empty(), "an NPC can supply tavern gossip again once silence ends")
-
-
-func _martyr_reluctance() -> void:
-	var g = _game(7106)
-	var w = g.w
-	var m = w.npcs.filter(func(x): return not x.is_evil())[0]
-	var t = w.npcs.filter(func(x): return not x.is_evil() and x != m)[0]
-	m.info_log = []
-	m.known_claims = {}
-	m.ledger = {}
-	m.workshop_state = {}
-	m.role = "martyr"
-	m.martyr_target = t.id
-	m.pressure = 0.0
-	w.begin_meeting()
-	m.suspicion[t.id] = 0.7  # after the meeting's refresh, which recomputes it
-	var yes_as_martyr = Mind.vote(w, m, t.id, "player", false, "", 0)
-	m.martyr_target = ""
-	var yes_plain = Mind.vote(w, m, t.id, "player", false, "", 0)
-	_check(yes_plain and not yes_as_martyr, "a Martyr won't readily vote to hang the one they'd die for")
-	m.martyr_target = t.id
-	m.suspicion[t.id] = 2.2
-	_check(Mind.vote(w, m, t.id, "player", false, "", 0), "...unless the case against them is overwhelming")
 
 
 func _setup_private_reading(sd: int, size: int = 10):

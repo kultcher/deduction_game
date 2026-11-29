@@ -388,18 +388,20 @@ func martyr_wording():
 	for n in w.npcs:
 		if not n.is_evil(): n.role = "clerk"
 		n.secret_mod = ""
-		if n != martyr: n.martyr_target = ""
 	martyr.role = "martyr"
 	martyr.poisoned = false
-	martyr.martyr_target = target.id
+	martyr.gift_used = false
 	martyr.info_log = []
+	# It declares for the condemned (docs/design/martyr_rework.md): trusts them, believes them good.
+	martyr.npc_trust[target.id] = 0.9
+	martyr.suspicion[target.id] = 0.0
 	w.day = 2
-	var rng = w.rng.state
-	w.execute(target.id, {"by": "player", "yes": []})
-	check(martyr.alive and not target.alive and martyr.info_log.size() == 1, "the original non-substitution outcome and report generation remain intact")
-	var report: Dictionary = martyr.info_log[0]
-	check(report.text == "As the Martyr, I chose %s. They were hanged and I still stand: they must have been evil or my gift failed" % target.name, "the Martyr explicitly identifies their choice and qualifies their interpretation")
-	check(report.data == {"target": target.id, "evil": true} and report["true"] and w.rng.state == rng, "wording changes no report truth, effects or RNG")
+	w.execute(target.id, {"by": "player", "yes": [], "no": [martyr.id]})
+	var reports: Array = martyr.info_log.filter(func(e): return e.get("role", "") == "martyr")
+	check(martyr.alive and not target.alive and reports.size() == 1, "a declaration for an evil condemned does nothing; the Martyr gives one report")
+	var report: Dictionary = reports[0]
+	check(report.text == "I declared for %s and still stand: they must have been evil, or my gift failed" % target.name, "the Martyr names whom it declared for and qualifies its interpretation")
+	check(report.data == {"target": target.id, "evil": true} and report["true"] and report.get("shared", false), "the report is true, public, and in the shape the judge reads")
 
 
 # ---- test_playtest_nov4_fixes
@@ -466,7 +468,7 @@ func dialogue_batches_5_6_7__game(seed_val: int = 5601, size: int = 10):
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 310, "Agnes voice pack contains all 310 keys (got %d)" % ref_keys.size())
+	_check(ref_keys.size() == 324, "Agnes voice pack contains all 324 keys (got %d; +2 for the Martyr declaration, Nov 29)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()

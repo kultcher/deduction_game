@@ -116,7 +116,9 @@ func _approved_wording() -> void:
 	g.w.day = 2
 	check("ask seen yesterday [morning|afternoon|evening]" in preload("res://game/game_conversation.gd")._talk_options(g, n), "(e) later, yesterday with its phase")
 	check(C.ROLES["demon"]["desc"] == "Kills one person each night (not the night before you arrived), walking to their block to do it.", "(h, i) the Demon's description")
-	check(["confessor", "monitor", "psychologist"].all(func(r): return C.ROLES[r]["desc"].begins_with("Each night (not the night before you arrived),")), "(h) the other three night gifts")
+	check(["monitor", "psychologist"].all(func(r): return C.ROLES[r]["desc"].begins_with("Each night (not the night before you arrived),")), "(h) the other night gifts")
+	# The Confessor's card is Michael's summons text (Nov 29), which drops the night-0 aside.
+	check(C.ROLES["confessor"]["desc"].begins_with("Each night, summons one living person"), "(h) the Confessor's summons card")
 	var src: String = FileAccess.get_file_as_string("res://game/game_meeting.gd") + FileAccess.get_file_as_string("res://game/game_day_night.gd") + FileAccess.get_file_as_string("res://game/game_conversation.gd")
 	for line in [", or 'clemency' to spare them", "No one rises to speak for or against %s.", "You promised %s a vigil on %s tonight.",
 			"e.g. 'go town hall', or a crime scene by the victim's name"]:

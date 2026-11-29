@@ -170,7 +170,11 @@ func _line(x) -> void:
 	if x is Dictionary:
 		GameConversation._remember_spoken_relationship(self, x)
 		# The unvoiced statement rides along for logs and tests; the UI shows the text.
-		var event = {"k": "speech", "speaker": x["speaker"], "name": x["name"], "text": x["text"], "statement": x.get("statement", x["text"])}
+		var text: String = str(x["text"])
+		# What the whole town hears names the Demonologist, not "you" (Michael, Nov 29).
+		if state in ["meeting", "nomination"] or bool(x.get("public", false)):
+			text = C.public_nights(C.natural_nights(text))
+		var event = {"k": "speech", "speaker": x["speaker"], "name": x["name"], "text": text, "statement": x.get("statement", x["text"])}
 		if x.has("expression"):
 			event["expression"] = x["expression"]
 			event["expression_strength"] = x.get("expression_strength", 1)

@@ -108,7 +108,6 @@ test_location_solver
 test_map_graveyard
 test_map_lighting
 test_map_return
-test_martyr_bluff_quiet
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
@@ -169,6 +168,7 @@ test_press_contradiction
 test_press_night_case
 test_prior_mapping
 test_private_share_boost
+test_public_nights
 test_public_revisions
 test_reading_confirm
 test_reading_trust

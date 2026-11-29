@@ -77,8 +77,10 @@ func _other_block(n) -> String:
 			return b
 	return ""
 
+## Each line as spoken, then its plain statement: the checks below look for the plain wording,
+## which holds whichever voice says it (the voices are Herald's, Nov 29).
 func _text(res: Dictionary) -> String:
-	return " | ".join(PackedStringArray(res.lines.map(func(l): return str(l.get("text", "")))))
+	return " | ".join(PackedStringArray(res.lines.map(func(l): return "%s {%s}" % [str(l.get("text", "")), str(l.get("statement", ""))])))
 
 func _speakers(res: Dictionary) -> Array:
 	return res.lines.map(func(l): return str(l.get("speaker", "")))

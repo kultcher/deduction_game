@@ -78,6 +78,13 @@ static func natural_nights(text: String) -> String:
 		cursor = m.get_end()
 	return out + text.substr(cursor)
 
+## The same night as the town hears it (Michael, Nov 29): to the player in private an NPC
+## says "the night before you arrived"; at a meeting or the podium, where the whole town
+## listens, "the night before the Demonologist arrived".
+static func public_nights(text: String) -> String:
+	return text.replace("the night before you arrived", "the night before the Demonologist arrived") \
+		.replace("The night before you arrived", "The night before the Demonologist arrived")
+
 ## Someone's first-person report retold about them ("I looked at..." -> "they looked at...").
 static func third_person(text: String) -> String:
 	var out = text
@@ -385,7 +392,7 @@ const ROLES = {
 	"clerk": {"name": "Clerk", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people holds a particular gift."},
 	"confessor": {"name": "Confessor", "align": "good", "kind": "info", "night_walk": true,
-		"desc": "Each night (not the night before you arrived), visits one living person in secret and learns whether their spirit is good. Evil souls (and Marked souls) return no memory of the visit."},
+		"desc": "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."},
 	"monitor": {"name": "Monitor", "align": "good", "kind": "info",
 		"desc": "Each night (not the night before you arrived), learns the role of one person who walked abroad on their home block, or that no one walked by their house. Never receives window night sightings."},
 	"dowser": {"name": "Dowser", "align": "good", "kind": "info", "day": true,
@@ -399,7 +406,7 @@ const ROLES = {
 	"magistrate": {"name": "Magistrate", "align": "good", "kind": "info",
 		"desc": "Each night, learns whether the first townsperson (other than you or the Magistrate) to nominate that day shared an alignment with their nominee."},
 	"martyr": {"name": "Martyr", "align": "good", "kind": "protect",
-		"desc": "Once per case, secretly chooses someone. If they are later executed while good, the Martyr dies in their place."},
+		"desc": "Once per case, at a meeting's end, may publicly declare to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for."},
 	"medium": {"name": "Medium", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,

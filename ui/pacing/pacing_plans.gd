@@ -23,6 +23,9 @@ const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
 const NIGHT_HEAD = "A Demon stalks Hollowmere in the night..."
 const KILL_BELOW = "... and %s met a grim end at the hand of the fiend."
 const QUIET_BELOW = "... but by mettle or miracle, no one died at the hand of the fiend."
+## The player's own ward stopped the kill (Michael, Nov 29: approved as written). The
+## mettle-or-miracle line stays for saves the player can't know of (a Warden, a Veteran).
+const WARD_BELOW = "... but your chalked sigil held at %s's door, and no one died at the hand of the fiend."
 const AGAIN = "...and the fiend was not finished."
 
 const RED = Color("ec5a5a")
@@ -66,9 +69,10 @@ static func night(w, result: String, living_before: Array, ward_target: String =
 	var kills: Array = w.deaths_last_night.filter(func(id): return w.by_id.has(id) and str(w.by_id[id].death_cause) == "demon")
 	var alive: Array = living_before.duplicate()
 	if kills.is_empty():
-		var landing: String = ward_target if ward_target in alive else _fakeout(w, alive)
+		var warded: bool = ward_target in alive
+		var landing: String = ward_target if warded else _fakeout(w, alive)
 		out.append({"type": "wheel", "people": _people(w, alive), "victim": landing, "kill": false})
-		out.append({"type": "headline", "text": QUIET_BELOW, "pos": "below", "colour": BLUE})
+		out.append({"type": "headline", "text": (WARD_BELOW % _named(w, ward_target)) if warded else QUIET_BELOW, "pos": "below", "colour": BLUE})
 		out.append({"type": "continue"})
 		return out
 	for i in range(kills.size()):
