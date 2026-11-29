@@ -51,6 +51,7 @@ func _run(seed_v: int, npcs: int) -> void:
 		lines.append("Case seed %d, %d NPCs: %s after %d commands, day %d, winner %s (%s)" % [
 			seed_v, npcs, "finished" if finished else "DID NOT FINISH", commands, w.day,
 			w.winner if w.winner != "" else "-", w.end_reason])
+		lines.append("Dev log records build %s, tuning %s" % [w.trace_build, w.trace_tuning])
 		lines.append("Took %.1f s. Dev logs: %s" % [(Time.get_ticks_msec() - start) / 1000.0,
 			ProjectSettings.globalize_path(g.log_dir)])
 	lines.append("SMOKE TEST " + ("PASSED" if ok else "FAILED"))

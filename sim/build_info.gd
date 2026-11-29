@@ -34,6 +34,10 @@ static func version() -> String:
 static func is_stamped_export() -> bool:
 	return git_commit() == "" and not _stamp_data().is_empty()
 
+## A field of the export's stamp ("commit", "version", "tuning", ...), or "" in a checkout.
+static func stamp_value(key: String) -> String:
+	return str(_stamp_data().get(key, ""))
+
 static func _stamp_data() -> Dictionary:
 	if not _stamp_read:
 		_stamp_read = true
