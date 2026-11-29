@@ -404,7 +404,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var text = CardModel.short_text(card, names)
 	if it["mark"] == "voted_yes":
 		text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
-	var fs = UITheme.card_size(clampf(13.5 * zoom, 12, 28))
+	# The card text, 2px up from 13.5 once Dumbledor was in (Michael, Nov 29).
+	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
 	var small = UITheme.card_size(clampf(10.0 * zoom, 9, 20))
 	var tab_fs = int(clampf(10.0 * zoom, 9, 20))   # the badges stay in the serif
 	var pad: float = 6.0 * zoom
