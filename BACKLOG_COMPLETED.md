@@ -9,6 +9,62 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Dropped, Nov 28, 2026 (Michael; recorded by Claude-Vicar)
+
+Four Tabled entries Michael had Argon remove in #615. Their text is kept here for the record.
+
+- **Named corroborators in alibis** ("I was with Jory"), word-against-word cards; evil
+  fake secrets that name someone they really met. Michael (Nov 17): stays open; it
+  overlaps the backlogged secrets rework. Tabled Nov 18: at night everyone is either home or
+  out walking, and walkers have no guarantee of seeing each other, so a named corroborator has
+  no place as things stand.
+  - **Dropped (Michael, Nov 28).** The fake-secrets half was already moot, since flavour
+    secrets retired with the burdens work.
+- **Evidence chains:** a trace leads to a second clue at the killer's evening spot. (Open since
+  playtest 1.) Tabled Nov 18.
+  - **Dropped (Michael, Nov 28).**
+- **A false name in the daytime-whereabouts defence.** (Michael, Nov 19) An evil defender
+  answering a daytime-whereabouts case names someone who wasn't there. The place and time stay
+  true; only the names are false, a lie logged with its reason ("spread the suspicion"). It was
+  to wait until the true-line defence was built and played. Owner Beadle. Tabled Nov 19.
+  - **Dropped (Michael, Nov 28).**
+- **Relationships:** Bonded, Unrequited, Feuding, Hater (role_exploration), and the Lovers'
+  relationship mods, including the Lovers downside (when one dies, the other withdraws
+  visibly). Tabled Nov 20.
+  - **Dropped (Michael, Nov 28).** Unrequited had already become a burden, and the Lovers
+    retired with the burdens work. DESIGN.md's roles list and `docs/design/progression.md`
+    ("Character depth") still mention relationships as an idea.
+
+## Built / closed, Nov 28, 2026 (Argon — Workshop & backlog cleanup)
+
+- **Drive "points elsewhere" from `heard` (`ProfileJudge`) instead of full-weight `CaseEval`**
+  (Michael, Nov 23, case `#21798`).
+  - **Built** (Argon, Nov 28): `ProfileJudge.judge_for_profile` now exposes `prior` alongside
+    `posterior_before` / `posterior_after`, and `WorkshopCanvas.test_juror` computes
+    `points_elsewhere` directly from `heard` via `_heard_points_elsewhere` (rival odds-ratio
+    shift `>= Tuning.Workshop.LR_WEAK` (1.25) and `> target_lr * 1.5`), removing the last
+    full-weight `CaseEval` dependency from the Test juror's flags while preserving the Case
+    `#21798` regression guard (`tools/test_points_elsewhere.gd`).
+
+- **Show answers carried into the next case when filing** (Michael, Nov 22; playtest 23973).
+  - **Already built** (`ui/live_case_workshop.gd`): `board.carried_answers` and `carried_note`
+    record answers carried over from earlier filed cases, append the note to the filing status
+    bar, and repeat it at the top of the presentation result window. Closed Nov 28.
+
+- **Duty claim vs reading:** the hearth in the Medium's *reading* ("at Dorian's hearth") as a
+  destination, so a reading and a sighting can conflict, not only the alibi and a sighting.
+  - **Already built** (`workshop/live_activity_profiles.gd:66-68`): a Medium's relayed reading
+    (`card.has("relay_source")`) constrains the Medium's night path to end at the speaker's
+    hearth (`out and path.back() == hearth`). Closed Nov 28.
+
+- **Presenting a card to one NPC** (triage 5.8): pointed to "Secret awareness and bluffing" in
+  section 2.
+  - **Closed** (Nov 28). Michael's triage call (5.8) was that a single NPC is shown either a
+    case or a card with a defined interaction. Both exist: a case presented in private, and
+    "Show which trace card?" in private conversation (`game/game_conversation.gd`). The
+    secret-awareness half went with the Lovers when "Secret awareness and bluffing" closed
+    (Nov 27, when burdens landed).
+
 ## Built, Nov 28, 2026 (closed by Claude-Vicar, backlog sweep)
 
 - **A friend's doubtful defence** (Michael, Nov 22). When a friend of the nominee is close to

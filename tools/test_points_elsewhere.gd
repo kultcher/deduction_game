@@ -26,8 +26,8 @@ func check(ok: bool, label: String) -> void:
 		fails += 1
 
 
-func _judge(g, premise_type: String, subject, readings: Array) -> Dictionary:
-	var texts: Array = []
+func _judge(g, premise_type: String, subject, readings: Array, extra_texts: Array = []) -> Dictionary:
+	var texts: Array = extra_texts.duplicate()
 	for r in readings:
 		var n: int = GameBoard.add_card(g, {"kind": "info", "source": r[3].id, "role": "seer", "day": 1, "phase": 3,
 			"data": {"pair": [r[0].id, r[1].id], "yes": r[2]},
@@ -78,6 +78,14 @@ func _init() -> void:
 	var top: Dictionary = r.rivals[0] if not r.rivals.is_empty() else {}
 	check(float(top.get("shift", 0.0)) > 0.2 and float(top.get("posterior", 0.0)) > 0.5, "it raises someone else past a half (%s)" % str(top))
 	check(r.get("points_elsewhere", false), "so the juror flags it: points elsewhere")
+	# Dead rival and minimum-move guards: dead people and tiny low-posterior moves (2% -> 3.5%) never trigger.
+	var h_alive: Dictionary = {"lr": 0.5, "posterior_before": {p[4].id: 0.30}, "posterior_after": {p[4].id: 0.40}, "prior": {}}
+	check(Live._heard_points_elsewhere(g.w, h_alive, s.id), "living rival above floor triggers points elsewhere")
+	p[4].alive = false
+	check(not Live._heard_points_elsewhere(g.w, h_alive, s.id), "a dead rival is skipped and does not trigger points elsewhere")
+	p[4].alive = true
+	var h_tiny: Dictionary = {"lr": 0.5, "posterior_before": {p[4].id: 0.02}, "posterior_after": {p[4].id: 0.035}, "prior": {}}
+	check(not Live._heard_points_elsewhere(g.w, h_tiny, s.id), "a tiny low-posterior move (2% -> 3.5%) does not trigger points elsewhere")
 
 	# The same readings behind "is good" clear the subject: no flag on a clearing premise.
 	var g2 = _fresh()

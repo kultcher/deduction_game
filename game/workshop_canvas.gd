@@ -283,7 +283,6 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	var judged: Dictionary = juror.case
 	var CaseEval = preload("res://workshop/case_eval.gd")
 	var ev: Dictionary = CaseEval.evaluate(prepared.view, judged)
-	var shape_cat: String = str(ev.get("category", ""))
 	if not ev.get("impossible", false):
 		ev.lr = heard.lr
 		# The top tier reads the listener's chance only where that chance is the premise's own
@@ -297,15 +296,12 @@ static func test_juror(g, value: Dictionary, hear_claims: bool = true) -> Dictio
 	result["listener"] = {"before": heard.before, "after": heard.after, "chance_before": heard.chance_before, "chance": heard.chance, "presses": heard.presses, "challenges": heard.challenges}
 	feedback(prepared.view, judged, ev, result)
 	guard_reasons(prepared.view, judged, ev, result)
-	# A weak or contrary accusation that points more at someone else (Michael, Nov 20): the
-	# rule a listener uses to say "points elsewhere", naming no one here. Both the full-weight
-	# shape (`shape_cat`) and the heard band must be weak/negligible/contrary, so a case whose
-	# own shape moderately supports the target isn't flagged just because hearing weights dampen
-	# its band while full-weight `ev.rivals` still clears the rival bar (case #21798, Nov 23).
+	# A weak or contrary accusation that points more at someone else (Michael, Nov 20 & Nov 28):
+	# driven directly from `heard` (`ProfileJudge` posteriors) rather than full-weight `CaseEval`,
+	# comparing each rival's heard odds-ratio shift against the target's (case #21798).
 	var c_type: String = str(value.get("conclusion", {}).get("type", ""))
-	if c_type in POINTS_ELSEWHERE_TYPES and shape_cat in POINTS_ELSEWHERE_BANDS and str(result.get("category", "")) in POINTS_ELSEWHERE_BANDS:
-		var Presentations = preload("res://sim/dialogue_presentations.gd")
-		if Presentations.points_elsewhere(g.w, ev.get("rivals", []), [str(value.get("conclusion", {}).get("target", ""))]) != "":
+	if c_type in POINTS_ELSEWHERE_TYPES and str(result.get("category", "")) in POINTS_ELSEWHERE_BANDS:
+		if _heard_points_elsewhere(g.w, heard, str(value.get("conclusion", {}).get("target", ""))):
 			result["points_elsewhere"] = true
 	# A challenge is weighed as the listener weighs it (its grounds decide whether it's
 	# accepted), no longer assumed to hold; the readings it questions are still listed, for the
@@ -334,6 +330,27 @@ static func shape_reading(g, value: Dictionary, hear_claims: bool = true) -> Dic
 ## accusation the case doesn't carry.
 const POINTS_ELSEWHERE_TYPES = ["evil", "demon", "suspicious"]
 const POINTS_ELSEWHERE_BANDS = ["contradicts", "none", "weak"]
+
+## Whether `heard` (`ProfileJudge` posteriors) moves another living townsfolk upward meaningfully
+## more than the accusation's target: rival odds ratio >= LR_WEAK (out of the "none" band),
+## at least POINTS_ELSEWHERE_RIVAL_RATIO times the target's own heard odds ratio, and clearing
+## the dampened heard floor (POINTS_ELSEWHERE_MIN_SHIFT / POINTS_ELSEWHERE_MIN_POSTERIOR).
+static func _heard_points_elsewhere(w, heard: Dictionary, target: String) -> bool:
+	var before: Dictionary = heard.get("posterior_before", {})
+	var after: Dictionary = heard.get("posterior_after", {})
+	var prior: Dictionary = heard.get("prior", {})
+	var target_lr: float = float(heard.get("lr", 1.0))
+	for id in after:
+		if str(id) == target or not w.by_id.has(id) or not w.by_id[id].alive:
+			continue
+		var b: float = float(before.get(id, prior.get(id, -1.0)))
+		var a: float = float(after[id])
+		if b < 0.0 or a <= Tuning.Workshop.POINTS_ELSEWHERE_MIN_POSTERIOR or (a - b) <= Tuning.Workshop.POINTS_ELSEWHERE_MIN_SHIFT:
+			continue
+		var rival_lr: float = exp(_logit(a) - _logit(b))
+		if rival_lr >= Tuning.Workshop.LR_WEAK and rival_lr > target_lr * Tuning.Workshop.POINTS_ELSEWHERE_RIVAL_RATIO:
+			return true
+	return false
 
 ## Which way each premise points an average listener's suspicion of its subject: up for an
 ## accusation, down for one that clears them. The listener weighs every case through its
@@ -509,7 +526,8 @@ static func listener_reading(g, value: Dictionary) -> Dictionary:
 			kind = "draw" if clash else "unestablished"
 		outcomes.append({"reading": str(rid), "teller": teller, "kind": kind, "witnesses": witnesses})
 	return {"ready": true, "issues": [], "target": target, "before": before, "after": after,
-		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes}
+		"chance_before": chance_before, "chance": chance, "lr": lr, "presses": presses, "challenges": outcomes,
+		"posterior_before": pj.get("posterior_before", {}), "posterior_after": pj.get("posterior_after", {}), "prior": pj.get("prior", {})}
 
 ## The words for one lie call's outcome (a `challenges` entry of listener_reading), approved
 ## by Michael (Herald, Nov 19). {name} is the teller of the challenged reading; a draw names

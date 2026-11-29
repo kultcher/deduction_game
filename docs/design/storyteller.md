@@ -1,0 +1,292 @@
+# Storyteller
+
+Design draft for Storyteller decisions on good roles, Burdens, and Minions.
+
+**Prime directive.** Maximize drama and intrigue while keeping the case fair and solvable. Early choices will often favor evil by giving a bluff time to take hold or an innocent suspect a plausible case to answer. The town can still earn a decisive solve.
+
+**Softer rules.** Evil abilities, Burdens, and drawbacks on good abilities generally favor evil. Sober and healthy good abilities generally help good. The role entries below describe opportunities in either direction. When several choices serve equally well, chance can decide among them.
+
+Here, a *true reading* is the answer a sober, healthy ability gives after applying registration rules. A Marked villager can therefore produce a healthy reading that misleads the town about their actual role. A *mistaken reading* is misleading information given through a poisoned or delusional ability.
+
+## How the Storyteller leans
+
+The Storyteller decides how far to lean before it makes each choice, rather than choosing case by case (Michael, Nov 29).
+
+- **Setup and first-night information lean evil.** This gives bluffs time to take hold and gives innocent suspects a case to answer.
+- **After that, it reads the town.** It checks the good town's current suspicion: the living good NPCs' combined view, not the player's.
+  - **Evil is well represented among the town's top three suspects:** lean evil.
+  - **Evil is mostly cleared in the town's eyes:** lean good.
+  - **Otherwise:** choose close to arbitrarily, within plausibility.
+- **Plausibility always comes first.** The role entries below describe paths the Storyteller can take when it wants a choice to help one side more. They are options, not rules. It weighs plausibility and avoids results that look obviously poisoned.
+- **The odds needn't be exact.** Where a rule has a stated chance (Marked's half, for instance), the Storyteller's choices needn't reproduce it exactly. NPCs and the judge mimic how a person would read the situation, not the true odds (Michael, Nov 29).
+- **Pure game logic first.** The Storyteller reads NPC suspicion and the public record directly. It calls the solver only in a few cases where nothing simpler will do.
+
+**Settled (Michael, Nov 29):**
+1. **The thresholds.** Lean evil when two of the town's top three suspects are evil, or the Demon is first. Lean good when no evil is in the top half. A hanged evil always counts as one of the top three.
+2. **When it reads the town:** at the very start of each night, once. The lean then holds for every choice that night, and is seeded like everything else.
+3. **Late in the case:** the Storyteller leans on nights 0, 1 and 2 (counting the first night as night 0), and is mostly neutral from night 3 on. Fewer choices remain by then in any case.
+4. **The player's own guesses** are left out. Leaning against them would feel like the game cheating.
+5. **The grim reveal doesn't explain the Storyteller's choices.** They all stay within the rules, so they need no explaining.
+
+## Testing it
+
+Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
+
+## Open questions
+
+- **Strength setting:** open. It's hard to quantify exactly, but Michael is open to one.
+- **Player knowledge:** the tutorial tells the player that a Storyteller exists.
+- **Cost:** game logic first, with the solver in limited cases (above).
+- **Golden:** to settle when it's built.
+
+## Archivist
+
+- **What does the Storyteller choose?** The two people named and the specific Minion role reported. Normally one member of a healthy pair holds that role. The proposed Marked interaction also lets one member register as that Minion for this reading.
+- **When is it fixed?** Immediately, when the Archivist receives their starting information, including any Marked registration used to produce it.
+- **How can a true reading help good?** It gives the town a reason to investigate two specific people for a particular Minion role. It lends mild support to a case against either individual, especially if that person's activity fits the role.
+- **How can a true reading favor evil?** Pair the Minion with a high-priority townsfolk. That person must weigh disclosing their gift against letting the suspicion stand. A second option is to have a Marked villager register as the named Minion alongside another good NPC. The Archivist can then pursue two innocents in good faith.
+- **How can a mistaken reading help evil?** Prefer two good people, especially townsfolk whose gifts make them valuable Demon targets if they disclose.
+- **Additional considerations.** For a night-walking Minion, prefer candidates who actually go out, including someone who goes out because of Unrequited. The Demon should appear only rarely in either a healthy or a mistaken reading. Making that an absolute exclusion would let the player treat an Archivist pair as a Demon clear.
+
+When Marked registers as a specific Minion, favor a Minion role in play. Occasionally draw at random from the case script's Minion roles, including absent ones. A healthy Archivist therefore gives the town evidence that the named role is in play, with room for doubt. This extends the current Marked wording to cover registration as a specific Minion.
+
+## Augur
+
+The [Augur rework](augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
+
+- **What does the Storyteller choose?** Whether Marked registers as the Demon for this observation, giving Hot in the same building or Warm elsewhere on the same block. Optionally, if the Demon would be the Augur's only companion in the building, the Storyteller may move either of them to another legal destination, usually their other haunt.
+- **When is it fixed?** No standing choice. Any movement adjustment belongs to scheduling, before the visit generates sightings. Resolve registration for that day's observation.
+- **How can a true reading help good?** Hot narrows the Demon candidates to the people who shared the Augur's building, subject to Marked. Cold clears the block of the Demon and the building of Minions for that observation. Warm gives the town two leads to investigate.
+- **How can a true reading favor evil?** Suppose a Minion shares the building and the Demon visits another building on the block. Finding the Minion fully explains the Warm. The town has little reason to keep looking for the Demon on that block, even though both explanations were true.
+- **How can a mistaken reading help evil?** A false Cold can clear the real Demon. When the Demon was absent from the building, an isolated mistaken reading should almost always be Hot. This directs suspicion toward the people actually present. A Marked visitor makes a particularly plausible apparent Demon and can also cause a misleading Hot on a healthy day.
+- **Additional considerations.** Consecutive mistaken readings should support a consistent possible Demon. If a false Hot points to Agnes or Bart, prefer another Hot only when at least one of them is present. If only Bart fits both Hots, he is the candidate a third mistaken reading should preserve. Choose a plausible Warm or Cold when the candidate is elsewhere. An empty building apart from the Augur offers no one for a false Hot to implicate.
+
+## Chronicler
+
+- **What does the Storyteller choose?** Three other people, presented together without identifying which person fills which slot. A healthy trio contains an ordinary townsfolk, a Burden holder, and a Minion, judged by who they were at case start. A named person can have died by the time the reading arrives.
+- **When is it fixed?** At game start, with delivery on night three. The current role selects the trio on night three from case-start facts. Under the proposed timing, only setup information can guide the selection.
+- **How can a true reading help good?** It narrows the possible Minions and Burden holders while partially corroborating an ordinary townsfolk. If one member independently substantiates a Burden claim, there are only two places left for the Minion.
+- **How can a true reading favor evil?** Choose a suspicious ordinary townsfolk, the actual Burden holder, and a Minion whose planned bluff is a Burden. Once those two Burden claims surface, the reading gives the town a credible reason to suspect the innocent townsfolk. At setup, use starting suspicion or an existing bluff plan where available. The town's eventual favorite suspect is still unknown.
+- **How can a mistaken reading help evil?** Choose a trio that fills only one or two of the three true categories. For example, two ordinary townsfolk and one Burden holder give the town a genuine Burden claim to corroborate while inviting it to look for a Minion among three good people.
+- **Additional considerations.** The solver could help evaluate a mistaken trio or an evil Chronicler bluff. A useful check is whether someone working from the available evidence can still plausibly assign all three slots. One timing detail remains open: if the Chronicler can become poisoned by night three, should setup fix both a healthy trio and a mistaken alternative, with the gift's condition at delivery deciding which is heard?
+
+## Clerk
+
+- **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
+- **When is it fixed?** Immediately, when the Clerk receives their starting information. A later claim can change what the Clerk makes of it.
+- **How can a true reading help good?** The Clerk can moderately corroborate a claim. If Agnes independently says she is the Warden before hearing that the Clerk saw her in a Warden pair, the Clerk has a reason to trust her. The other person in the pair could still be the Warden.
+- **How can a true reading favor evil?** Choose a role the Demon would prioritize killing and a second person whose own gift gives them reason to hide. Disclosing the pair gives the Demon two leads. Even the second person has something to lose by explaining why the Clerk must have found the first. The Clerk can still use the information privately.
+- **How can a mistaken reading help evil?** Prefer an evil NPC with an existing bluff, name their bluff role, and pair them with someone else who does not hold it. A planned bluff is enough at setup, before anyone has claimed publicly. Fall back to a random legal mistaken reading.
+- **Additional considerations.** Prefer pairs whose behavior fits the named role. For a night-walking role, two actual night walkers make the claim harder to settle from a single sighting.
+
+## Confessor
+
+Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
+
+- **What does the Storyteller choose?** Little. The Confessor picks the target, and Marked uses the rework's usual 50% chance to trigger forgetting. Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
+- **When is it fixed?** The summons and its reading resolve that night.
+- **How can a true reading help good?** A remembered confession proves the named person good if the Confessor was healthy. On "I forgot", the Confessor still knows the meeting place, so anyone seen out whose workplace or haunt fits it is a candidate. Once the Confessor reveals, it can explain a sighting that the person summoned can't: "I summoned Agnes" accounts for a walk Agnes honestly denies.
+- **How can a true reading favor evil?** A good villager is seen out and truthfully says they were home, which looks like a lie until the Confessor speaks. If the Confessor stays hidden or dies, the sighting stays unexplained. When a Confessor is on the script, any evil NPC seen out can say "perhaps the Confessor called me", and only the real Confessor can confirm or deny it. On "I forgot", suspicion can also fall on an unrelated good villager seen near the meeting place.
+- **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover, and a real Confessor's word then backs them. Forgetting a good visitor leaves their unexplained sighting looking worse.
+- **Additional considerations.** If the Storyteller chooses the meeting place, a place the visitor is known to use makes "I forgot" point at them; a less-known haunt spreads the doubt. In playtests, weigh the value of a good clear against two people walking and the unexplained sightings it leaves.
+
+## Dowser
+
+- **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
+- **When is it fixed?** No standing choice. Resolve registration when the Dowser reads that crowd.
+- **How can a true reading help good?** A zero clears the group of actual evil. A positive count narrows the possibilities, especially when the town can compare it with a zero or with another count over an overlapping group. Marked can account for some or all of a positive count.
+- **How can a true reading favor evil?** Any positive count can spread suspicion to good people in the group. A Marked registration can create suspicion in an otherwise all-good group or leave suspicion on the rest of the group after the town has already accounted for a real evil.
+- **How can a mistaken reading help evil?** In a small group, undercount to hide real evils or report a positive count that casts suspicion on several good people. In a larger group, consider adding an apparent evil. Reporting two among five when only one is evil keeps suspicion on the others even after the town identifies the actual evil.
+- **Additional considerations.** A solver pass could compare candidate counts against overlapping readings and other available evidence. Prefer counts that leave a plausible wrong assignment. Check whether a new count accidentally singles out a real evil or creates an obvious contradiction.
+
+## Executor
+
+- **What does the Storyteller choose?** Who the Executor is assigned at setup. If that person is Marked, the Storyteller also chooses whether they register as evil and which Demon or Minion role they register as.
+- **When is it fixed?** The assignment is fixed at game start. Resolve the role and any Marked registration on the morning after the assigned person dies, if the Executor is still alive.
+- **How can a true reading help good?** As with the Gravedigger, identify a dead evil or restore trust in the information a dead townsfolk left behind. The Executor can also learn the role of a Demon victim.
+- **How can a true reading favor evil?** A healthy reading can implicate a dead innocent who registers as evil through Marked. The setup choice also affects whether the town gets a reading in time to use it.
+- **How can a mistaken reading help evil?** Use the Gravedigger's guidance. Discredit a trusted townsfolk with a plausible evil role, or back a dead evil NPC's good claim and distort the town's count of surviving evil.
+- **Additional considerations.** This is a one-shot reading on one preassigned person, whose death can come from any cause. Prefer assignments that have a reasonable chance of producing useful information while the case is still live.
+
+## Gravedigger
+
+- **What does the Storyteller choose?** Whether a hanged Marked person registers as evil for this reading and, if so, which Demon or Minion role they register as.
+- **When is it fixed?** No standing choice. Resolve it when the Gravedigger reads the person hanged that day.
+- **How can a true reading help good?** Identify the role of a hanged evil or exonerate a hanged good person. Confirming a good role claim can restore trust in the information they left behind.
+- **How can a true reading favor evil?** Little direct benefit from an accurate role identification. The Marked exception can make a healthy reading implicate a hanged innocent.
+- **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
+- **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
+
+## Lamplighter
+
+- **What does the Storyteller choose?** Nothing about the route or who walks. A healthy reading counts the other people who went out that night.
+- **When is it fixed?** N/A. The count resolves each night.
+- **How can a true reading help good?** A count higher than the number of people who claim to have walked that night shows that at least one walker remains unexplained. The town can compare the count with claims and sightings for that night.
+- **How can a true reading favor evil?** No direct benefit.
+- **How can a mistaken reading help evil?** Inflate the count to make room for an evil NPC who claims a night-walking role but stayed home. Undercount to conceal an unexplained walker, or choose a plausible wrong count that makes it harder to reconcile claims and sightings.
+- **Additional considerations.** None for now.
+
+## Magistrate
+
+- **What does the Storyteller choose?** Whether a Marked nominator or nominee registers as evil. The role uses the day's first eligible nomination and each person's alignment at the time of that nomination.
+- **When is it fixed?** No standing choice. Resolve Marked registration when the Magistrate receives that night's reading.
+- **How can a true reading help good?** “Opposite sides” means exactly one person registered as evil. If the town has independent evidence that one person was good and unmarked, it can focus on the other. The result can also corroborate that someone shares an alignment with a person the town already has good reason to trust.
+- **How can a true reading favor evil?** On “opposite sides,” the town may suspect the wrong person. On “same side,” a trusted evil NPC can nominate a teammate and have the town take the reading as evidence that both are good. Marked can also make a good and an evil NPC register as being on the same side.
+- **How can a mistaken reading help evil?** Report “opposite sides” for two good people, giving the town a reason to suspect one of them.
+- **Additional considerations.** None for now.
+
+## Martyr
+
+The reworked Martyr can publicly declare once per case when the meeting settles on a hanging, provided the Martyr did not vote to hang that person. See the [Martyr rework](martyr_rework.md).
+
+- **What does the Storyteller choose?** Whether a condemned Marked person registers as evil when the Martyr declares.
+- **When is it fixed?** No standing choice. Resolve registration when the declaration is tested at the hanging.
+- **How can a true reading help good?** If the save works, the Martyr dies in the condemned person's place. The condemned person survives, and the public sacrifice proves both people good.
+- **How can a true reading favor evil?** A successful save gives evil no direct benefit. If Marked registers as evil, a healthy Martyr's save can fail and leave the town wrongly suspecting the hanged person was evil.
+- **How can a mistaken reading help evil?** Poison or Delusion can make a real Martyr's declaration fail on a good person. The town then has reason to question both the deceased and the declarer. The condemned may have registered as evil, the declarer may be bluffing, or the real Martyr's gift may have failed.
+- **Additional considerations.** None for now.
+
+## Medium
+
+- **What does the Storyteller choose?** Which single unshared piece of information from the visited Demon victim the Medium receives. Eligible material can include a reading, a sighting, a record of whom the victim guarded, or a suspicion. If nothing eligible remains, the visit yields no new information.
+- **When is it fixed?** Immediately, when the Medium receives it at the hearth.
+- **How can a true reading help good?** Use the source role's guidance for a relayed reading. Recover a lead the town lost when the source died, such as a Seer result that narrows the current suspects or a sighting that lets the town check an alibi.
+- **How can a true reading favor evil?** A faithful relay carries forward the source's ambiguities and any errors the source already held. For example, a victim's healthy Seer Yes can still point to a Red Herring. A suspicion relayed from the victim remains their opinion.
+- **How can a mistaken reading help evil?** Use the source role's guidance when fabricating a reading the victim could plausibly have received. A fabricated sighting can also put a scapegoat somewhere incriminating. Keep the item credible for that victim and the relevant day or night.
+- **Additional considerations.** For a healthy Medium, favor the highest-impact information available for the current case. The Medium needs an eligible Demon victim with something left to share, so a successful visit should pay off. Consider what the town can act on now, since an unseen sighting may matter more than an unread gift result.
+
+## Monitor
+
+- **What does the Storyteller choose?** Which walker to read when several crossed the Monitor's home block. If the chosen walker is Marked, choose whether they register as evil and which evil role they register as.
+- **When is it fixed?** Immediately, when the Monitor receives that night's reading.
+- **How can a true reading help good?** Confirm that someone with the reported role passed through the block. A matching sighting can help the town identify the walker and corroborate their role claim.
+- **How can a true reading favor evil?** Showing a role that ordinarily stays home can initially make an innocent outing look suspicious. A Burden such as Unrequited or a summons from the reworked Confessor could explain the walk.
+- **How can a mistaken reading help evil?** Show an evil walker's bluff role to corroborate their story. Alternatively, report a good NPC's real role on the wrong block. If the Night Watch says they watched the Docks and a Delusional Monitor reports a Night Watch on another block, the town may doubt either NPC.
+- **Additional considerations.** Given several actual walkers, favor a truthful reading of an unexpected non-walking role. It can give good a way to verify an unusual outing once the reason for it comes to light.
+
+## Night Watch
+
+- **What does the Storyteller choose?** For a healthy reading, the watch reports everyone else who moved through the watched block. For a mistaken reading, the Storyteller chooses whom the report names and whom it leaves out.
+- **When is it fixed?** No standing choice. Resolve the report for the block watched that night.
+- **How can a true reading help good?** It shows who actually moved through that block, giving the town a way to check claims and reconstruct routes.
+- **How can a true reading favor evil?** The watch establishes presence. The town can draw the wrong conclusion about why a good person was there.
+- **How can a mistaken reading help evil?** Add a plausible false sighting of one of evil's scapegoats and omit real evil activity. An evil NPC whose claimed night duty already explains their presence can stay on the list.
+- **Additional considerations.** When multiple people really moved through the block, prefer to keep at least one real sighting in the mistaken report. That gives witnesses something they can corroborate. Other entries can be fabricated or omitted.
+
+## Psychologist
+
+- **What does the Storyteller choose?** Which two distinct eligible statements the Psychologist evaluates. They must have heard both directly that day, in public or private. Eligible statements include gift readings, night sightings, and claims of staying home at night.
+- **When is it fixed?** Immediately, when the Psychologist receives that night's reading.
+- **How can a true reading help good?** A pair tells the town that at least one statement was a lie or a misreading. If the town can verify one, it knows the other was false. When every eligible statement the Psychologist heard was accurate, they can report that none were false.
+- **How can a true reading favor evil?** Pair two statements that each seem credible and fit many plausible worlds, with at least one actually false. It will be hard for the town to tell which lead to set aside.
+- **How can a mistaken reading help evil?** Pair two accurate statements and report that at least one was false, undermining reliable leads. Alternatively, report that everything the Psychologist heard checked out when they heard a lie or misreading the town is inclined to trust.
+- **Additional considerations.** The solver could compare how much each eligible pair changes the worlds the town has reason to believe. A healthy reading can help distinguish leading theories, while a mistaken one can preserve a plausible theory that favors evil.
+
+## Registrar
+
+- **What does the Storyteller choose?** The three roles on the Registrar's list. All three come from the case script, with at least one role in play, at most one Minion, and no Demon or Registrar.
+- **When is it fixed?** At game start. The Registrar checks one person against the same list each night from night one.
+- **How can a true reading help good?** A Yes corroborates a listed good role claim and clears the target as good if all three roles are good. If the town can rule out the listed good roles for the target, a Yes points toward the listed Minion or a Marked registration.
+- **How can a true reading favor evil?** Include a Minion's actual role and their planned good bluff on the same list. When the Registrar checks them, a genuine Yes can appear to corroborate the bluff.
+- **How can a mistaken reading help evil?** Give a false Yes for someone whose actual role is outside the list. If the list includes a Minion and the target has no credible claim to a listed good role, the town may suspect them of being that Minion. A false No can undermine a genuine claim to a listed role.
+- **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules. The current game can give a Delusional Registrar an entirely out-of-play list. This design removes that exception. A Marked target can still register as a listed Minion on a nightly check. Storyteller control over that registration is open.
+
+## Rumormonger
+
+- **What does the Storyteller choose?** Which two people are named. In a true reading, the actual holder determines the Burden named. A mistaken reading can also choose which Burden to name.
+- **When is it fixed?** At game start, when the Rumormonger receives their starting information.
+- **How can a true reading help good?** Narrow the search for the named Burden to two people. A credible claim or an independent clue can help the town work out which one holds it.
+- **How can a true reading favor evil?** Pair the real holder with an evil NPC who could plausibly claim that Burden. If they do, the rumor backs their bluff.
+- **How can a mistaken reading help evil?** Name two unburdened people to keep the real holder hidden, especially if they are Delusional. Naming two evil NPCs can also give them cover and make a later claim from the real holder look suspicious. Naming two unburdened townsfolk as possible Delusional holders casts doubt on their gifts.
+- **Additional considerations.** When Delusional is in play, watch for false reassurance. A rumor that places Delusional elsewhere can lead the town to trust the actual holder's mistaken readings and build further deductions on them.
+
+## Seer
+
+- **What does the Storyteller choose?** The Seer's Red Herring, whether a Marked target registers as the Demon on a particular check, and the answer a poisoned or delusional Seer receives. The Seer chooses whom to check.
+- **When is it fixed?** Choose one eligible good Red Herring at game start and keep them for the whole case. Resolve Marked registration and any mistaken answer when the individual reading occurs. Each recorded answer stands.
+- **How can a true reading help good?** A healthy Yes establishes that the pair includes the Demon, this Seer's Red Herring, or someone who registered as the Demon through Marked. A healthy No rules out the Demon and the fixed Red Herring for both people. Either could still be Marked.
+- **How can a true reading favor evil?** A Yes on a Red Herring or Marked villager can keep suspicion on an innocent. Varying a Marked villager's registration across checks can also make the Seer doubt their gift. This can change the answer only when the other target does not already force a Yes.
+- **How can a mistaken reading help evil?** Hide a healthy Yes, especially one that would implicate the Demon. Alternatively, give a Yes that calls an earlier healthy No into question. Repeating the same pair produces the strongest apparent conflict. With only one shared name, the change can instead push suspicion toward the newly added person.
+- **Additional considerations.** Prefer a non-Marked Red Herring who wants to keep their role private and, ideally, walks at night, including through Unrequited. This gives the town a plausible reason to investigate the ping. The preference also leaves Marked free to complicate a different line of inquiry.
+
+## Sexton
+
+- **What does the Storyteller choose?** Nothing. The Sexton decides when to toll, and the condition of their gift determines whether the bell suppresses Minions.
+- **When is it fixed?** N/A. The bell resolves at the start of the toll night. A working bell suppresses Minions through the following day, until the next night starts.
+- **How can a true reading help good?** A working bell prevents the Poisoner from poisoning anyone that night. At the following day's execution, it can stop a Scion from taking over if the Demon is hanged or prevent a hanged Revenant from cursing a voter.
+- **How can a true reading favor evil?** No direct benefit.
+- **How can a mistaken reading help evil?** Here the mistake is trusting that the toll worked. A broken Sexton still tolls and walks, so a credible claim can lead the town to trust readings that the Poisoner could have affected or proceed with an execution expecting Minion abilities to be suppressed. Evidence of poison or Scion succession can cast doubt on the Sexton's claim. A Revenant curse that triggers is public evidence that suppression failed.
+- **Additional considerations.** None for now.
+
+## Surveyor
+
+- **What does the Storyteller choose?** Whether any Marked resident registers as evil for this reading. The role randomly selects an eligible block outside the Surveyor's own.
+- **When is it fixed?** At game start, when the Surveyor receives the reading. The registration applies to this reading only.
+- **How can a true reading help good?** “Mixed” points to a block with at least one resident who registers as evil. A Marked resident can account for that result. “Same alignment” can corroborate a clear for the whole block if the town has independently established that one resident registers as good.
+- **How can a true reading favor evil?** The town may take "same alignment" to mean everyone is good. That can clear two evil neighbors on a two-resident block, and the same mistake can clear three evil neighbors when the case allows it. Registering a Marked resident as evil can make an all-good block read "mixed," or make a block with evil residents read "same alignment" if every good resident is Marked and registers as evil.
+- **How can a mistaken reading help evil?** A false “same alignment” on a mixed three-resident block can give evil cover. The town is likely to read it as three good because three evil neighbors is unlikely.
+- **Additional considerations.** None for now.
+
+## Veteran
+
+- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the last block the attacker came through.
+- **When is it fixed?** N/A. The defense resolves when the Veteran is attacked.
+- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a route clue it can compare with sightings and alibis. The reported block can be somewhere the attacker passed through on the way.
+- **How can a true reading favor evil?** No direct benefit.
+- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the route reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
+- **Additional considerations.** None for now.
+
+## Warden
+
+- **What does the Storyteller choose?** Nothing. The Warden chooses whose door to guard.
+- **When is it fixed?** N/A. Protection resolves that night.
+- **How can a true reading help good?** A healthy Warden keeps a guarded townsfolk alive if the Demon attacks them that night.
+- **How can a true reading favor evil?** No direct benefit.
+- **How can a mistaken reading help evil?** A poisoned or Delusional Warden can truthfully report standing guard at the door of someone the Demon killed that night. The apparent contradiction can cast suspicion on the Warden even though they are telling the truth about where they went.
+- **Additional considerations.** None for now.
+
+## Burdens
+
+Most Storyteller choices for Burdens happen at setup. Apply the case script's placement rules when choosing a starting-good holder. See [Burdens](burdens.md) for the underlying mechanics.
+
+### Delusional
+
+- **What does the Storyteller choose?** Who carries the Burden.
+- **When is it fixed?** At game start.
+- **How can it help evil?** The holder's gift can give misleading results without the holder knowing. The role entries describe what a mistaken result can do.
+- **Additional considerations.** Prefer ongoing information roles first, then limited-use or first-night information roles, then roles without an information gift.
+
+### Ill-Omened
+
+- **What does the Storyteller choose?** Who carries the Burden.
+- **When is it fixed?** At game start.
+- **How can it help evil?** The claim can deter an execution. If the real holder claims Ill-Omened at their nomination and is hanged, the town's good gifts are poisoned that night and through the following day.
+- **Additional considerations.** Prefer a night-walker or a role that tends to keep its gift private. Either can attract enough suspicion for the town to consider wrongly executing them.
+
+### Marked
+
+- **What does the Storyteller choose?** Who carries the Burden, when it triggers on an eligible interaction, and which evil role the reader sees when the gift reports a specific role.
+- **When is it fixed?** The holder is fixed at game start. Resolve each trigger and any reported role as the interaction happens.
+- **How can it help evil?** See the individual role entries for how a Marked registration can redirect suspicion or undermine a reading.
+- **Additional considerations.**
+  - Favor other Burdens when the script lists fewer than two roles that could detect the Mark. When placing Marked, check the actual deal for someone who can read the candidate. If the Dowser is the only eligible reader in play, avoid placing Marked on the Dowser because their gift only reads other people. If the deal has no viable holder-reader pair, favor another eligible Burden.
+  - Prefer powerful gifts whose loss would make the town think twice about an execution. Hanging a Warden or Gravedigger has a higher cost than hanging a Clerk whose gift is spent.
+  - Give night-walkers a slight preference.
+
+### Unrequited
+
+- **What does the Storyteller choose?** Who carries the Burden and who their Beloved is.
+- **When is it fixed?** Both are fixed at game start.
+- **How can it help evil?** The Burden adds a night-walker and gives evil a plausible bluff to explain an unexplained outing.
+- **Additional considerations.** Use an eligible carrier whose gift does not already take them out at night, as required by the current placement rules. Prefer a Beloved on another block so the visit can create an unexplained sighting away from the carrier's home.
+
+## Minions
+
+The Revenant's possession target is a Storyteller choice. The role entries above cover how Poisoner-induced mistakes can affect each gift.
+
+### Revenant
+
+- **What does the Storyteller choose?** Which living good NPC among those who voted to hang the Revenant becomes possessed, if the curse triggers.
+- **When is it fixed?** Immediately, when the curse resolves at the hanging.
+- **How can it help evil?** The curse creates a hidden new evil who can keep their existing role claim until the totem is found. The town knows someone turned and has to work out which voter it was.
+- **Additional considerations.** Weigh how much the remaining townsfolk currently trust each eligible voter and whether their gift can still plausibly produce new information. Someone whose past readings earned the town's trust and who is expected to have more to share can keep that trust while feeding the town fabricated results.
