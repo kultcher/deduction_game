@@ -266,7 +266,7 @@ func _test_known_haunts() -> void:
 	var expect: Dictionary = {}
 	for o in g.w.npcs:
 		for h in o.haunts:
-			if o.id == n.id or h in spots:
+			if o.id == n.id or h in spots or o.id in n.friends:
 				expect["%s:%s" % [o.id, h]] = true
 	var view: Dictionary = Assess.prepare(WorkshopBridge.capture(g, [], n.id)).get("view", {})
 	var got: Dictionary = {}
@@ -275,7 +275,14 @@ func _test_known_haunts() -> void:
 		for h in regular[pid]:
 			got["%s:%s" % [pid, h]] = true
 	_check(expect.size() > n.haunts.size(), "the listener shares a spot with someone's haunt (%d known)" % expect.size())
-	_check(got == expect, "the listener's view holds exactly the haunts a regular would know (%d vs %d)" % [got.size(), expect.size()])
+	_check(got == expect, "the listener's view holds exactly the haunts a regular, or a friend, would know (%d vs %d)" % [got.size(), expect.size()])
+	# An NPC knows its friends' haunts (Michael, Nov 29), both of them, wherever they are.
+	var friend_haunts: bool = not n.friends.is_empty()
+	for f in n.friends:
+		var fo = g.w.by_id.get(f)
+		if fo != null and not fo.haunts.is_empty():
+			friend_haunts = friend_haunts and regular.get(f, []) == fo.haunts
+	_check(friend_haunts, "the listener knows each friend's haunts (%s)" % str(n.friends.map(func(f): return [f, regular.get(f, [])])))
 	var player_view: Dictionary = Assess.prepare(WorkshopBridge.capture(g, [])).get("view", {})
 	_check(player_view.get("regular_haunts", {}).is_empty(), "the Demonologist's own view gets no haunts for free")
 	_check(not view.get("cards", []).any(func(c): return c.get("context_kind", "") == "haunt"), "regular knowledge isn't evidence: no haunt cards in the listener's view")

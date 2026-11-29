@@ -82,6 +82,7 @@ func _init() -> void:
 		differs = differs or t1[i] != t2[i]
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	_summons()
+	_forgot_weight()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -155,3 +156,49 @@ func _summons() -> void:
 					var g: float = Activity._likelihood_gd(v, cs, p, al)
 					worst = maxf(worst, absf(k - g) / maxf(absf(g), 1e-12))
 	check(worst < 1e-9, "the C# kernel's summons matches the GDScript mirror (worst relative %s)" % str(worst))
+
+
+## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A
+## person's share is the chance the Confessor met them there: a third at their workplace, a third
+## at each haunt the listener knows, and an unknown haunt spread thinly over the town's places.
+func _forgot_weight() -> void:
+	var people: Array = [
+		{"id": "a", "name": "a", "home": "square", "work": "mill"},
+		{"id": "b", "name": "b", "home": "square", "work": "smithy"},
+		{"id": "c", "name": "c", "home": "docks", "work": "wharf"},
+		{"id": "d", "name": "d", "home": "docks", "work": "wharf"},
+		{"id": "e", "name": "e", "home": "market", "work": "bakery"},
+	]
+	var view: Dictionary = {"people": people, "evil_count": 2, "regular_haunts": {"c": ["tavern", "well"], "d": ["smithy", "chapel"]},
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+	var card: Dictionary = {"id": "cfw", "kind": "report", "role": "confessor", "source": "a", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"forgot": true, "loc": "smithy"}}
+	var s: PackedFloat64Array = Solver.confessor_place_shares(view, card)
+	var third: float = 1.0 / 3.0
+	check(s.size() == 5 and s[0] < 0.0 and is_equal_approx(s[1], third) and is_equal_approx(s[2], 0.0) and is_equal_approx(s[3], third),
+		"shares: the Confessor can't be summoned, a third for the smithy's worker and for one known to haunt it, none for one known never there (%s)" % str(s))
+	check(s[4] > 0.0 and s[4] < 0.5 * third, "one whose haunts aren't known gets a thin share, an unknown haunt spread over the other places (%.4f)" % s[4])
+	var w_at = Solver.confessor_forgot_weight(view, {"evil": (1 << 1) | (1 << 2), "marked": -1}, card, s)
+	var w_away = Solver.confessor_forgot_weight(view, {"evil": (1 << 2) | (1 << 4), "marked": -1}, card, s)
+	check(w_at > 1.0 and w_away < 1.0 and w_at > 3.0 * w_away, "a world whose evil soul works at the place fits it far better than one whose evil souls are strangers to it (%.4f against %.4f)" % [w_at, w_away])
+	var w_mk = Solver.confessor_forgot_weight(view, {"evil": 1 << 2, "marked": 1}, card, s)
+	check(w_mk > w_away and w_mk < w_at, "a Marked worker counts at its chance of registering evil, between the two (%.4f)" % w_mk)
+	# It's a likelihood ratio: over every place a forgotten reading could name, it averages 1, so
+	# it never by itself favours the reading being honest or not.
+	var total := 0.0
+	var C2 = load("res://sim/content.gd")
+	var wd: Dictionary = {"evil": (1 << 1) | (1 << 4), "marked": -1}
+	for l in C2.LOCATIONS.keys():
+		var cl: Dictionary = card.duplicate(true)
+		cl.data.loc = l
+		total += Solver.confessor_forgot_weight(view, wd, cl)
+	check(absf(total / C2.LOCATIONS.size() - 1.0) < 1e-9, "it averages 1 over the places a reading could name (%.4f)" % (total / C2.LOCATIONS.size()))
+	var no_loc: Dictionary = card.duplicate(true)
+	no_loc.data.erase("loc")
+	check(Solver.confessor_forgot_weight(view, {"evil": 1 << 2, "marked": -1}, no_loc) == 1.0, "without a place there's no weight, as before")
+	# A lying teller's place says nothing: the evaluator weighs only a good reader's.
+	var CaseEvalClasses = load("res://workshop/case_eval_classes.gd")
+	var lv: Dictionary = view.duplicate(true)
+	lv.merge({"alignment_epoch": "Original alignment", "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": []}, true)
+	check(CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 0) | (1 << 2), "marked": -1, "demon": 2, "roles": {}}, card, "", s) == 1.0, "an evil Confessor's place weighs nothing")
+

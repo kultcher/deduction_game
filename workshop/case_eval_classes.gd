@@ -1157,6 +1157,11 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	if not counting.is_empty() and Solver.marked_count_weighting:
 		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
 	var has_mc: bool = not mc_weights.is_empty()
+	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
+	# better (Solver.confessor_forgot_weight; Michael, Nov 29). The shares are world-independent.
+	var forgot_cards: Array = cards.filter(func(card): return card.get("kind", "") == "report" and str(card.get("role", "")) == "confessor" and not card.get("quoted", false) \
+		and bool(card.get("data", {}).get("forgot", false)) and str(card.get("data", {}).get("loc", "")) != "")
+	var forgot_shares: Array = forgot_cards.map(func(card): return Solver.confessor_place_shares(view, card))
 	var ids: Array = Solver.person_ids(view)
 	var all_mask: int = (1 << ids.size()) - 1
 	for x in range(which.size()):
@@ -1182,6 +1187,10 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 				content *= rh_w if rh_w > 0.0 else DEFAULT_ERR
 		if content > 0.0 and has_mc:
 			content *= mc_weights[x]
+		if content > 0.0 and not forgot_cards.is_empty():
+			var w_cf: Dictionary = reps[x] if cc_reps_handle < 0 else universe[cc.rep[which[x]]]
+			for fi in range(forgot_cards.size()):
+				content *= _confessor_weight(view, w_cf, forgot_cards[fi], self_id, forgot_shares[fi])
 		var w_mult: float = w_all[which[x]] if has_w_all else (weights[x] if has_weights else 1.0)
 		out[which[x]] = content * w_mult
 	return out
@@ -1289,6 +1298,25 @@ static func _marked_count_weight(view: Dictionary, world: Dictionary, card: Dict
 			if ci >= 0 and (holders & (1 << ci)):
 				return 1.0
 	return Solver.marked_count_weight(view, world, card)
+
+## A forgotten Confessor reading's place weight in one world (Solver.confessor_forgot_weight),
+## only where its content is read, as for the Marked counting weight: a good reader, not the
+## world's Delusional holder (unless it's the listener's own reading), not under a fallen omen.
+## Otherwise 1: a lying or broken reader's place says nothing.
+static func _confessor_weight(view: Dictionary, world: Dictionary, card: Dictionary, self_id: String, shares: PackedFloat64Array) -> float:
+	if not Solver.source_valid(view, world, card):
+		return 1.0
+	var src: int = Solver.person_index(view, str(card.get("source", "")))
+	var mod: String = str(world.get("modifier", ""))
+	var holders: int = int(world.get("holders", 0))
+	if src >= 0 and mod == "delusional" and (holders & (1 << src)) and str(card.get("source", "")) != self_id:
+		return 1.0
+	if mod == "ill_omened":
+		for cid in card.get("omen_claimants", []):
+			var ci: int = Solver.person_index(view, str(cid))
+			if ci >= 0 and (holders & (1 << ci)):
+				return 1.0
+	return Solver.confessor_forgot_weight(view, world, card, shares)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
 ## (`sub_indices`) or fallback `reps`: evaluates `source_valid` (pre-checking world-independent
