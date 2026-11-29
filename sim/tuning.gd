@@ -188,17 +188,23 @@ class Roles:
 		"quiet_night_claim_weight": 0.025,
 	}
 
+	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
+	## thresholds approved by Michael Nov 29, via Seneschal). At the meeting's end, once
+	## a hanging is decided, a good Martyr declares for the condemned when it trusts them at least
+	## trust_min and believes them good at least the bar: sure_start with the whole town, falling
+	## in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
+	## condemned whose claimed gift was first-night-only, and falls by it for an ongoing reader.
+	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
+	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
+	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
+	## lever (b), Nov 29: rare).
 	const MARTYR = {
-		"claim_chosen_bonus": 0.4,
-		"pick_min_score": 0.62,
-		"pick_susp_scale": 0.5,
-		"pick_pref_scale": 0.5,
-		"reluctance_base": 0.6,
-		"reluctance_panic_scale": 0.4,
-		"reluctance_pressure_scale": 0.3,
-		"reluctance_susp_pivot": 0.8,
-		"reluctance_susp_scale": 0.4,
-		"substitute_clear_eff": -2.0,
+		"trust_min": 0.6,
+		"sure_start": 0.8,
+		"sure_end": 0.55,
+		"spent_gift": 0.1,
+		"bluff_chance": 0.3,
+		"grab_chance": 0.1,
 	}
 
 	const SEXTON = {

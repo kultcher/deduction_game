@@ -406,7 +406,7 @@ const ROLES = {
 	"magistrate": {"name": "Magistrate", "align": "good", "kind": "info",
 		"desc": "Each night, learns whether the first townsperson (other than you or the Magistrate) to nominate that day shared an alignment with their nominee."},
 	"martyr": {"name": "Martyr", "align": "good", "kind": "protect",
-		"desc": "Once per case, secretly chooses someone. If they are later executed while good, the Martyr dies in their place."},
+		"desc": "Once per case, at a meeting's end, may publicly declare to die in place of the condemned. If the condemned is good, the Martyr is executed instead. Can't declare for a nomination they voted for."},
 	"medium": {"name": "Medium", "align": "good", "kind": "info", "night_walk": true,
 		"desc": "Each night after the first Demon kill, visits an unvisited Demon victim's hearth, or revisits the most recent victim. Learns something they knew but never shared, if anything new remains."},
 	"nightwatch": {"name": "Night Watch", "align": "good", "kind": "info", "night_walk": true,

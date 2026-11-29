@@ -15,6 +15,7 @@ const Connections = preload("res://workshop/connections.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const MindWithheld = preload("res://sim/mind_withheld.gd")
 const CaseGraph = preload("res://workshop/case_graph.gd")
+const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 static var _mind_script
 
 const CONSENSUS_BASE = Tuning.Meeting.CONSENSUS_BASE
