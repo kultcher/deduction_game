@@ -77,6 +77,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	if not view.get("regular_haunts", {}).is_empty():
 		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	if float(view.get("confessor_share", 0.0)) > 0.0:
+		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
 	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
@@ -805,7 +807,7 @@ static func _is_role_card(card: Dictionary) -> bool:
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor"])
+	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
 
 ## Doubted readings in the role check: the one place that handles a reading the listener
 ## doubts honestly (a poisoned or misled night: listener.reading_doubt, from source doubt).

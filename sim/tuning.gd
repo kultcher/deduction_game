@@ -97,6 +97,11 @@ class Setup:
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
 class Roles:
+	## The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the
+	## summoned at their workplace; otherwise at one of their two haunts, each equally likely.
+	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
+	## half"). The sim and the judge read it.
+	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3
@@ -1025,14 +1030,15 @@ class Burden:
 	const BLUFF_REACTIVE = 0.5
 	const BLUFF_SILENCE_PER_DAY = 0.1
 	const BLUFF_RUMORMONGER_DAMP = 0.5
+	## Unrequited may still be bluffed even after someone else has claimed it, damped by this.
+	const BLUFF_UNREQUITED_CONTESTED_DAMP = 0.4
 	## Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public
 	## share x (SILENCE_START + SILENCE_PER_DAY x silent days) x (1 - caution). With caution
 	## about 0.7, about 1 in 400 per evil NPC on day 1. Beadle's estimates.
 	const SILENCE_START = 0.05
 	const SILENCE_PER_DAY = 0.3
-	## The Unrequited's night visit to the beloved's door (or grave): the chance each night,
-	## and never two nights running without one (Michael, Nov 21).
-	const UNREQUITED_VISIT_CHANCE = 0.65
+	## The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28).
+	const UNREQUITED_VISIT_CHANCE = 1.0
 
 
 # ---------------------------------------------------------------- 9. Workshop Evaluator, Bounded Reasoner & Presentation

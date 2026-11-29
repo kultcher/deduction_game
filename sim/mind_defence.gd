@@ -469,6 +469,31 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			move_strengths["secret"] = minf(Tuning.Meeting.DEFENCE_SECRET_CAP, out_weight)
 			move_scales["secret"] = 1.0
 			defence_scopes["secret"] = {"type": "secret_claim", "owner": d.id, "kind": d.secret.get("kind", "")}
+	# 2b. Evil may bluff Unrequited against an unexplained night sighting if a beloved fits.
+	if not day_first and moves.is_empty() and not out_items.is_empty() and framed_night < 0 and d.is_evil():
+		var ub: Dictionary = {}
+		var ub_nd: int = -1
+		var ub_blk: String = ""
+		for x in out_items:
+			var eid: String = str(x.get("eid", ""))
+			if not eid.begins_with("sighting:"):
+				continue
+			var sp: PackedStringArray = eid.split(":")
+			if sp.size() < 5:
+				continue
+			ub_nd = int(sp[3])
+			ub_blk = sp[4]
+			ub = Burdens.evil_unrequited_bluff(w, d, ub_nd, ub_blk, true, "town")
+			if not ub.is_empty():
+				break
+		if not ub.is_empty():
+			load("res://sim/mind_press.gd")._own_night_account(w, d, ub_nd, ub_blk)
+			lines.append(ub["line"])
+			facts.append(ub["fact"])
+			moves.append("secret")
+			move_strengths["secret"] = minf(Tuning.Meeting.DEFENCE_SECRET_CAP, out_weight)
+			move_scales["secret"] = 1.0
+			defence_scopes["secret"] = {"type": "secret_claim", "owner": d.id, "kind": "unrequited", "beloved": str(ub["fact"].get("beloved", ""))}
 	# 2c. The case hangs on a night sighting their gift or a confession hasn't explained,
 	# or they were framed with one: they give their account of that night, before the town
 	# (the podium press's answer).
@@ -659,7 +684,12 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			if scope.type == "gift_claim":
 				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card({"kind": "claim", "source": d.id, "subject": [d.id], "role": scope.role, "day": w.day, "phase": w.phase, "text": "Walking-gift defence."})
 			elif scope.type == "secret_claim":
-				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card({"kind": "secret", "source": d.id, "subject": [d.id], "owner": d.id, "secret_kind": scope.kind, "day": w.day, "phase": w.phase, "text": "Confessed errand defence."})
+				var sc_card: Dictionary = {"kind": "secret", "source": d.id, "subject": [d.id], "owner": d.id, "secret_kind": scope.kind, "day": w.day, "phase": w.phase, "text": "Confessed errand defence."}
+				if str(scope.get("beloved", "")) != "":
+					sc_card["beloved"] = scope.beloved
+					sc_card["burden"] = true
+					sc_card["mod"] = "unrequited"
+				meta["workshop_card"] = WorkshopLedger.Evidence.normalize_card(sc_card)
 			if l.ledger.get(identity, {}).get("meta", {}).has("workshop_card"):
 				meta["workshop_card"] = l.ledger[identity].meta.workshop_card
 			ledger_hear(w, l, identity, [], strength * (0.5 + 0.5 * l.npc_trust.get(d.id, 0.5)),
