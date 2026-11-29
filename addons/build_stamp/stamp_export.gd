@@ -13,6 +13,8 @@ func _export_begin(_features: PackedStringArray, is_debug: bool, _path: String, 
 	var stamp: Dictionary = {
 		"version": BuildInfo.version(),
 		"commit": BuildInfo.git_commit(),
+		# Tuning.fingerprint()'s hash of the source, which an export can't read back.
+		"tuning": FileAccess.get_file_as_string("res://sim/tuning.gd").sha256_text().substr(0, 12),
 		"exported_utc": Time.get_datetime_string_from_system(true),
 		"debug": is_debug,
 	}
