@@ -13,6 +13,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
+const Mind = preload("res://sim/mind.gd")
 
 var checks = 0
 var fails = 0
@@ -152,6 +153,7 @@ func _bar_falls() -> void:
 ## (Codex on #641).
 func _bluffer_drops_old_cover() -> void:
 	var cases := 0
+	var shadows := 0
 	var ok := true
 	for sd in range(7100, 7300):
 		var s: Dictionary = _setup(sd)
@@ -165,6 +167,9 @@ func _bluffer_drops_old_cover() -> void:
 		e0.info_log.append({"day": 1, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": true}, "text": "an old Seer bluff"})
 		# And one still held back, due out at the next pass (Codex on #641, second finding).
 		e0.held_fakes.append({"until": w.day, "entry": {"day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"}})
+		# Its shadow (what its good self would believe) takes the Seer bluff as its own reading.
+		Mind.update_from_own_info(w)
+		var had_shadow: bool = e0.shadow != null and e0.shadow.info_log.any(func(x): return x.get("role", "") == "seer")
 		w.end_meeting()
 		var decl: Dictionary = w.meeting.get("martyr_declared", {})
 		if str(decl.get("by", "")) != e0.id:
@@ -174,5 +179,9 @@ func _bluffer_drops_old_cover() -> void:
 		var old: Array = e0.info_log.filter(func(x): return x.get("role", "") == "seer")
 		ok = ok and old.all(func(x): return not x.get("shared", false) and x.get("disowned", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
 		ok = ok and not e0.held_fakes.any(func(h): return str(h.get("entry", {}).get("role", "")) == "seer")
-	_check(cases >= 5 and ok, "a bluffer's old cover's untold readings aren't volunteered with the declaration (%d cases)" % cases)
+		# Its shadow is now a Martyr's, without the Seer bluff's evidence (Codex on #641, third).
+		if had_shadow:
+			shadows += 1
+			ok = ok and e0.shadow.role == "martyr" and not e0.shadow.info_log.any(func(x): return x.get("role", "") == "seer")
+	_check(cases >= 5 and shadows >= 5 and ok, "a bluffer's old cover's untold readings aren't volunteered with the declaration, and its shadow drops them (%d cases, %d with a shadow)" % [cases, shadows])
 

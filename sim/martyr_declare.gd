@@ -76,9 +76,13 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	# own line stands for the claim line). A bluffer's cover becomes the Martyr.
 	if by.is_evil():
 		# Its old cover's untold readings are dropped, not volunteered alongside the declaration
-		# (Codex on #641): what it hasn't told, it never says. Those it was still holding back are
-		# dropped too, so a later pass doesn't release them under the Martyr's name.
-		if str(w.evil_plan["bluffs"].get(by.id, "")) != "martyr":
+		# (Codex on #641): what it hasn't told, it never says. The usual bluff switch: those it
+		# was still holding back go too, and its shadow becomes a Martyr's and loses their
+		# evidence. What it has already told stays told.
+		var was: String = str(w.evil_plan["bluffs"].get(by.id, ""))
+		if was != "martyr":
+			MM._change_bluff(w, by, was, "martyr", true)
+			# Any stray untold fabrication of another gift is disowned, never volunteered.
 			for e in by.info_log:
 				if e.get("fake", false) and not e.get("shared", false) and str(e.get("role", "")) != "martyr":
 					e["disowned"] = true
