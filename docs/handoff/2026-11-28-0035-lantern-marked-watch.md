@@ -54,6 +54,10 @@
 - **After the holder's hanging** now counts only evil claimers still alive at it, and
   `hanged` only executions after it. A claimer hanged or killed earlier says nothing about
   what exposing the holder did to the bluff.
+- **A hanging that ends the game** now gets its after-meeting sample. The meeting never
+  reaches "night", so it's taken at "over" when that day's execution ended it. In the same
+  5 games, the two that ended at a hanging (seeds 2 and 3) now end on an after-meeting
+  sample for that day; before, their claimers' last sample was that day's dawn.
 - **The CI failure** (`test_workshop_live_canvas`, shard 1 of 4) passes locally after
   merging main `6f28a54f`. This PR doesn't touch the canvas.
 

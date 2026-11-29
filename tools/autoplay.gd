@@ -385,11 +385,14 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 ## refresh, DemonCandidates.evil_chances_of_npc). Reads only: no draws, nothing written back.
 ## The dawn sample is the first look at a new day, whatever the interaction state: an NPC
 ## approaching at dawn leaves it "approach" or "talk", and waiting for "day" would sample
-## after that conversation (Codex on #578). The after-meeting sample is the first "night".
+## after that conversation (Codex on #578). The after-meeting sample is the first "night", or
+## "over" when that day's hanging ended the game (the meeting then never reaches "night").
 func _mw_sample() -> void:
-	if g == null or g.w == null or g.state == "over":
+	if g == null or g.w == null:
 		return
-	var phase: String = "after_meeting" if g.state == "night" else "dawn"
+	if g.state == "over" and not (g.w.executions.size() > 0 and int(g.w.executions[-1].get("day", -1)) == g.w.day):
+		return
+	var phase: String = "after_meeting" if g.state in ["night", "over"] else "dawn"
 	if phase == "dawn" and g.state in ["meeting", "nomination"]:
 		return
 	var key: String = "%d:%s" % [g.w.day, phase]
