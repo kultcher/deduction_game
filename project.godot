@@ -18,10 +18,16 @@ config/name="Demonologist"
 config/description="Single-player social deduction game inspired by Blood on the Clocktower."
 run/main_scene="res://ui/main.tscn"
 config/features=PackedStringArray("4.7")
+config/version="0.1"
 
 [autoload]
 
 Soundtrack="*res://ui/soundtrack.gd"
+ReleaseSmoke="*res://game/release_smoke.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/build_stamp/plugin.cfg")
 
 [display]
 

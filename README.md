@@ -358,6 +358,10 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
+sim/build_info.gd, addons/build_stamp/
+                  version and commit: git in a checkout, the export's stamp in a build
+                  (docs/release/windows_export.md)
 ui/main.gd        town screen (ui/main.tscn): its state, the command flow and the log
 ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
                   the screen's layout, the action pane, its menus, the script sheet
