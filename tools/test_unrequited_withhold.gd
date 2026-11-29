@@ -15,6 +15,7 @@ const SocialSeed = preload("res://sim/social_seed.gd")
 const SocialApproaches = preload("res://sim/social_approaches.gd")
 const MindCallOn = preload("res://sim/mind_call_on.gd")
 const MindDialogue = preload("res://sim/mind_dialogue.gd")
+const RecentSightings = preload("res://game/recent_sightings.gd")
 
 var checks = 0
 var fails = 0
@@ -197,6 +198,29 @@ func _init() -> void:
 			if t.b.id in f.get("subject", []):
 				op[int(broken)] += 1
 	_check(op[0] == 0 and op[1] > 0, "asked about someone, it leaves out their meeting with the beloved, until the spell breaks (%s)" % str(op))
+
+	# Asked its opinion of the beloved it strongly suspects, no word against them; once the spell
+	# breaks, it says so (Codex on #654).
+	var against := [0, 0]
+	for broken in [false, true]:
+		var t: Dictionary = _setup(54875, broken)
+		t.o.suspicion[t.b.id] = 0.9
+		var r: Dictionary = MindDialogue.answer_opinion(t.w, t.o, t.b)
+		var txt2: String = " ".join(r.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
+		against[int(broken)] += int(r.get("facts", []).any(func(f): return str(f.get("kind", "")) in ["opinion", "distrust", "accusation"] and t.b.id in f.get("subject", [])) or "is the one" in txt2 or "doubts" in txt2)
+	_check(against[0] == 0 and against[1] > 0, "asked its opinion of the beloved it suspects, it says nothing against them, until the spell breaks (%s)" % str(against))
+
+	# The sightings that follow an opinion: not where it saw the beloved (Codex on #654).
+	var follow := [0, 0]
+	for broken in [false, true]:
+		var t: Dictionary = _setup(54875, broken)
+		t.w.phase = C.EVENING
+		t.o.traits["gossip"] = 1.0
+		t.o.beliefs.append({"kind": "saw", "who": t.b.id, "day": t.w.day, "phase": 1, "loc": "tavern", "block": t.x.home_block, "with": ""})
+		var reply: Dictionary = {"lines": [], "facts": []}
+		RecentSightings.append_to(t.w, t.o, t.b, reply, [])
+		follow[int(broken)] += reply.facts.filter(func(f): return t.b.id in f.get("subject", [])).size()
+	_check(follow[0] == 0 and follow[1] > 0, "the sightings after an opinion leave out the beloved, until the spell breaks (%s)" % str(follow))
 
 	# Answering the Demonologist where they were that night: the beloved is left out.
 	var s4: Dictionary = _setup(54875, false)

@@ -38,6 +38,10 @@
     Demonologist; and readings it heard, given when asked about a gift (Codex on #654).
   - **Asked about someone** (`MindDialogue._meeting_note`): not that person's meeting with the
     beloved (Codex on #654).
+  - **Asked its opinion of the beloved** (`MindDialogue.answer_opinion`): no doubts and no
+    reasons against them. It answers as one with no quarrel ("seems all right"); a kind word is
+    said as it is. Nor the sightings that follow an opinion (`RecentSightings.append_to`).
+    (Codex on #654.)
   - **Called on** (`MindCallOn`): what it holds for the beloved still counts as held back. So if
     that's all it has left, it refuses, with the refusal's usual record and cost, rather than
     saying "I've told the town all I know" (Codex on #654).
@@ -51,7 +55,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 15 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 17 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**
@@ -73,6 +77,8 @@
   - called on with only a reading against the beloved left, it refuses (10 of 10 deals) rather
     than saying it has nothing; asked about someone, it leaves out their meeting with the beloved.
     Both fail without the fix;
+  - asked its opinion of the beloved it suspects, it says nothing against them, and the sightings
+    after an opinion leave them out. Both fail without the fix;
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every
@@ -83,7 +89,8 @@
 - **`test_withheld_asks` fixture:** its sighting and late-reading cases now skip an Unrequited.
   With the Call on change, one whose only untold item was about its beloved could be picked, and
   that item rightly never closes. 29 of 29 and 92 of 92 refusals close. With the fixture fix, 8 of
-  8 Call on and dialogue suites pass.
+  8 Call on and dialogue suites pass. After the opinion fixes, 16 of 16 pass: every suite that
+  drives `answer_opinion` or the sightings after it, plus the Call on and withheld suites.
 - **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
   beloved.
 - **Not measured:** how often this changes a hanging in bot games.
@@ -95,6 +102,8 @@
 - **On its own trial the shield lifts,** as it does for its readings.
 - **Relayed readings against the beloved** count as information it holds back, under the same
   two-person limit as its own readings.
+- **Its opinion of the beloved,** when it suspects them, comes out as "seems all right", the line
+  for one it has no quarrel with. Its suspicion itself, and so its votes, are unchanged.
 
 ## Not in this PR
 
