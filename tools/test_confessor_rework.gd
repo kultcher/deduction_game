@@ -202,6 +202,11 @@ func _forgot_weight() -> void:
 	var lv: Dictionary = view.duplicate(true)
 	lv.merge({"alignment_epoch": "Original alignment", "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": []}, true)
 	check(CaseEvalClasses._confessor_weight(lv, {"evil": (1 << 0) | (1 << 2), "marked": -1, "demon": 2, "roles": {}}, card, "", s) == 1.0, "an evil Confessor's place weighs nothing")
+	# Where the reading doesn't hold as said (the only evil soul is known never to be there), the
+	# error model gives the world its honest-mistake chance; the place mustn't erase it (Codex on #659).
+	var w_none: Dictionary = {"evil": 1 << 2, "marked": -1, "demon": 2, "roles": {}}
+	check(Solver.confessor_forgot_weight(view, w_none, card, s) == 0.0 and CaseEvalClasses._confessor_weight(lv, w_none, card, "", s) == 1.0,
+		"a world where the reading can't hold as said keeps its error chance: weight 1, not 0")
 	# Relayed by a Medium (c) from the dead Confessor: an evil Medium invented it (Codex on #659).
 	var relayed: Dictionary = card.duplicate(true)
 	relayed["relay_source"] = "c"
@@ -241,4 +246,20 @@ func _forgot_in_judgement() -> void:
 	var after: float = ask.call(v_knows, [card], evil_e)
 	var plain: float = ask.call(v_plain, [card], evil_e)
 	check(absf(after - alone) < 1e-9 and absf(alone - plain) > 1e-4, "a listener who knows e haunts the tavern judges e the same whoever was judged first (%.5f, %.5f; %.5f without that knowledge)" % [after, alone, plain])
+	# The Confessor's own private reading weighs its place too, as case evidence does (Codex on
+	# #659): g, the Confessor, judges d (the tavern's worker) from its own reading alone.
+	var evil_d: Dictionary = {"type": "evil", "target": "d", "at": "Original alignment"}
+	var vo: Dictionary = _mview([card], 0.5)
+	var me: Dictionary = CaseEval.neutral_listener(vo)
+	me.knowledge["self"] = "g"
+	me.knowledge["own_role"] = "confessor"
+	var me_own: Dictionary = me.duplicate(true)
+	me_own.knowledge["own_reports"] = [card.id]
+	var cd0: Dictionary = Solver.empty_case()
+	cd0.cards = []
+	cd0.conclusion = evil_d
+	Caches.clear_all()
+	var p_plain: float = float(CaseEval.evaluate(vo, cd0, me).get("posterior", -1.0))
+	var p_own: float = float(CaseEval.evaluate(vo, cd0, me_own).get("posterior", -1.0))
+	check(p_own > p_plain * 1.05, "the Confessor's own forgotten reading at the tavern makes its worker likelier evil (%.4f against %.4f)" % [p_own, p_plain])
 

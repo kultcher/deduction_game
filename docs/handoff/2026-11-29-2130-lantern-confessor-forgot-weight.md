@@ -33,6 +33,10 @@ counting weight, with the same guards):
   counting weight.
 - **A Medium's relay of a dead Confessor's reading** weighs nothing where the Medium is evil (it
   invented the relay) or the Delusional holder, as RoleConstraints skips an evil relayer (Codex).
+- **Only where the reading holds as said:** elsewhere the error model gives the world its
+  honest-mistake chance, and the place doesn't erase it (Codex).
+- **The listener's own private forgotten reading** weighs its place too, on both sides of a case,
+  so the Confessor itself reads its place (Codex).
 - People whose haunts aren't known stay in (Michael: don't drop them). They get a thin share.
 
 **NPCs know their friends' haunts** (`WorkshopBridge.known_haunts`; Michael: NPCs know the haunts it
@@ -68,7 +72,7 @@ and a friend known never to be there as unlikely.
 
 ## Measured
 
-- **test_confessor_rework:** 28 checks, including the new `_forgot_weight` and `_forgot_in_judgement`:
+- **test_confessor_rework:** 30 checks, including the new `_forgot_weight` and `_forgot_in_judgement`:
   - shares: none for the Confessor, a third for the worker and for one known to haunt it, none for
     one known never there, a thin share for unknown haunts;
   - a world whose evil soul works there fits far better than one whose evil souls are strangers;
