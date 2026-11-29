@@ -113,6 +113,7 @@ func _pass_on() -> void:
 	var passed := 0
 	var hidden := true
 	var marked := true
+	var second_hand_plain := true
 	for sd in range(9800, 9980):
 		var w = _world(sd)
 		var hs: Array = _holders(w)
@@ -136,8 +137,20 @@ func _pass_on() -> void:
 		var e: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0]["entry"]
 		var before_claim: bool = m.known_claims.has(s.id)
 		var before_named: bool = m.ledger.has(Mind.info_eid(s.id, e))
+		# An ordinary relay of the seeded reading carries no seed mark either (Codex on #622).
+		var copy: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0].duplicate()
+		copy["key"] = "relay:" + str(copy["key"])
+		copy["relay"] = true
+		var third = goods[2] if goods.size() > 2 else null
+		var seeds_in = func(x) -> int: return x.hearsay.filter(func(h): return h.get("seed", false)).size()
+		if third != null:
+			var t0: int = seeds_in.call(third)
+			load("res://sim/social.gd")._deliver(w, l, third, copy)
+			second_hand_plain = second_hand_plain and seeds_in.call(third) == t0
+		var m0: int = seeds_in.call(m)
 		if SocialSeed.maybe_pass_seed(w, l, m):
 			passed += 1
+			second_hand_plain = second_hand_plain and seeds_in.call(m) == m0
 			# One who already held the reading by name merges it there (as #613 intends); the rest
 			# hear it unnamed.
 			if not before_named:
@@ -145,5 +158,6 @@ func _pass_on() -> void:
 	var p: float = float(passed) / maxf(1.0, float(tries))
 	print("passed on: %d of %d (%.2f)" % [passed, tries, p])
 	_check(marked, "the one seeded remembers the reading as seeded")
+	_check(second_hand_plain, "one who hears it passed on, by either route, isn't seeded in turn")
 	_check(tries >= 30 and absf(p - Tuning.Social.SEED_RELAY_CHANCE) < 0.17, "and passes it on about SEED_RELAY_CHANCE of the time")
 	_check(passed >= 8 and hidden, "passed on, the holder stays unnamed: no claim recorded, kept without its id")

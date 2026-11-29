@@ -33,7 +33,7 @@
 
 ## Measured
 
-- **New:** `tools/test_seeding.gd`, 9 checks, on the slow CI list.
+- **New:** `tools/test_seeding.gd`, 10 checks, on the slow CI list.
   - **The seeding rate** (trust 0.8, seeds 9500–9619): 33 of 107 ordinary readings were seeded
     (0.31, against 0.35). 6 of 13 that pointed at the holder's suspected Demon were seeded
     (0.46, against 0.525; few cases).
@@ -43,6 +43,14 @@
     0.40). In every case where the next listener didn't already hold the reading by name, it
     arrived unnamed (no claim recorded, no reader's id). Two who already held it by name merged
     it there.
+- **Codex on #622:** a seeded mark no longer travels with the reading. `_deliver` clears it on
+  every hearing and only the holder's own telling sets it, so whoever hears the reading passed
+  on, by either route, isn't seeded in turn. New check, which fails without the fix. Golden is
+  unchanged by it.
+- **`test_call_on` (CI on #622):** its "the stub moves no RNG" check called on whoever came first.
+  On main that was Constance, already claimed before the town, who gives the stub. With seeding
+  she hasn't claimed yet by the second evening and makes a real claim instead. The test now
+  calls on someone already claimed before the town. 13 checks pass.
 - **`test_npc_interactions`:** its protection-promise check pinned 20 deals. With seeding, none
   of them reached a kept promise (0/0), so it now searches up to 80 deals. Kept: 3 of 3 tell their
   gift next day. 80 checks pass.

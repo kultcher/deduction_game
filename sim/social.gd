@@ -434,6 +434,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 	var times: int = l.heard.get(item["key"].trim_prefix("relay:"), 0)
 	l.heard[item["key"].trim_prefix("relay:")] = times + 1
 	var hs = item.duplicate()
+	hs.erase("seed")  # only the holder's own telling seeds (SocialSeed.maybe_seed sets it); a relay never does (Codex on #622)
 	hs["via"] = s.id
 	hs["day_heard"] = w.day
 	hs["key"] = item["key"].trim_prefix("relay:")
