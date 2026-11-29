@@ -23,23 +23,27 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	town_hall_uses_left = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 	town_hall_shown_roles = []
 	_town_hall_rng = null
-	var build_id: String = trace_build if trace_build != "" else str(ProjectSettings.get_setting("application/config/version", ""))
+	# The commit first (git in a checkout, the stamp in an export), so a log can be replayed on
+	# its code; the version alone ("0.1") names no commit (Coroner, playtest 94541).
+	var BuildInfo = preload("res://sim/build_info.gd")
+	var build_id: String = trace_build if trace_build != "" else BuildInfo.commit()
 	if build_id == "":
-		build_id = preload("res://sim/build_info.gd").commit() # the git commit, so a log can be replayed on its code
+		build_id = BuildInfo.version()
 	if build_id == "":
 		build_id = "dev"
+	var version_id: String = BuildInfo.version()
 	var tuning_id: String = trace_tuning if trace_tuning != "" else Tuning.fingerprint()
 	trace_build = build_id
 	trace_tuning = tuning_id
 	dlog.configure_trace(detailed_logging)
 	shadow_log.configure_trace(detailed_logging, dlog.trace_context(), "shadow")
 	dlog.set_time(0, "Setup")
-	dlog.begin_action("setup", {"seed": seed_in, "npcs": npc_count, "build": build_id, "tuning": tuning_id})
+	dlog.begin_action("setup", {"seed": seed_in, "npcs": npc_count, "build": build_id, "version": version_id, "tuning": tuning_id})
 	dlog.trace_event("trace_header", "world", "", {"seed": seed_in, "npcs": npc_count,
 		"engine": Engine.get_version_info(), "build": build_id, "tuning": tuning_id,
 		"shared_execution_priority_weight": C.SHARED_EXECUTION_PRIORITY_WEIGHT,
 		"coverage": "milestone_2_state_and_structured_decisions"})
-	var start: Dictionary = {"seed": seed_in, "npcs": npc_count, "build": build_id,
+	var start: Dictionary = {"seed": seed_in, "npcs": npc_count, "build": build_id, "version": version_id,
 		"tuning": tuning_id, "shared_execution_priority_weight": C.SHARED_EXECUTION_PRIORITY_WEIGHT}
 	# Every log since #160 is played on the connections belief model and says so; the replay
 	# tools stop on a log without it (one played on the earlier model, purge phase 3).

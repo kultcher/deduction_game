@@ -1440,8 +1440,18 @@ static func fingerprint() -> String:
 	if _fingerprint_cache != "":
 		return _fingerprint_cache
 	var src: String = FileAccess.get_file_as_string("res://sim/tuning.gd")
+	# An export has no source to hash: its build stamp (res://build_stamp.json, added by
+	# addons/build_stamp) carries the hash taken at export time. Read directly, as this file
+	# loads nothing.
+	var stamped: String = ""
+	if src == "" and FileAccess.file_exists("res://build_stamp.json"):
+		var stamp = JSON.parse_string(FileAccess.get_file_as_string("res://build_stamp.json"))
+		if stamp is Dictionary:
+			stamped = str(stamp.get("tuning", ""))
 	if src != "":
 		_fingerprint_cache = src.sha256_text().substr(0, 12)
+	elif stamped != "":
+		_fingerprint_cache = stamped
 	else:
 		_fingerprint_cache = JSON.stringify([
 			Setup.SHARED_EXECUTION_PRIORITY_WEIGHT,
