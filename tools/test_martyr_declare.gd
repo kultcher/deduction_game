@@ -12,6 +12,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const MartyrDeclare = preload("res://sim/martyr_declare.gd")
+const Evil = preload("res://sim/evil.gd")
 
 var checks = 0
 var fails = 0
@@ -162,12 +163,16 @@ func _bluffer_drops_old_cover() -> void:
 		var e0 = ev[0]
 		w.evil_plan["bluffs"][e0.id] = "seer"
 		e0.info_log.append({"day": 1, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": true}, "text": "an old Seer bluff"})
+		# And one still held back, due out at the next pass (Codex on #641, second finding).
+		e0.held_fakes.append({"until": w.day, "entry": {"day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"}})
 		w.end_meeting()
 		var decl: Dictionary = w.meeting.get("martyr_declared", {})
 		if str(decl.get("by", "")) != e0.id:
 			continue
 		cases += 1
+		Evil.make_fake_info(w)
 		var old: Array = e0.info_log.filter(func(x): return x.get("role", "") == "seer")
-		ok = ok and old.all(func(x): return not x.get("shared", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
+		ok = ok and old.all(func(x): return not x.get("shared", false) and x.get("disowned", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
+		ok = ok and not e0.held_fakes.any(func(h): return str(h.get("entry", {}).get("role", "")) == "seer")
 	_check(cases >= 5 and ok, "a bluffer's old cover's untold readings aren't volunteered with the declaration (%d cases)" % cases)
 
