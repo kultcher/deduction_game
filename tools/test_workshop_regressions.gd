@@ -647,7 +647,7 @@ func _test_rumormonger_and_chronicler_chance_content() -> void:
 		"10-NPC live Marked Rumormonger chance_content matches ~0.10 prior hold rate (got %.4f)" % q_rm)
 	var chr_card: Dictionary = {
 		"id": "probe_chr", "kind": "report", "source": speaker.id, "role": "chronicler",
-		"night": 3, "observed_at": {"day": 3, "phase": "night"},
+		"night": 2, "observed_at": {"day": 2, "phase": "night"},
 		"data": {"trio": [pair_a.id, pair_b.id, goods[4].id]},
 	}
 	var q_chr: float = CaseEval.chance_content(view, chr_card)

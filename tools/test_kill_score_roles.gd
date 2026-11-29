@@ -51,7 +51,7 @@ func _claimant(g, role: String):
 
 func _table() -> void:
 	var expect: Dictionary = {"seer": 4.0, "augur": 4.0, "dowser": 4.0, "confessor": 4.0, "registrar": 3.75,
-		"nightwatch": 3.0, "monitor": 3.0, "medium": 3.0, "magistrate": 3.0, "gravedigger": 3.0,
+		"nightwatch": 4.5, "monitor": 3.0, "medium": 3.0, "magistrate": 3.0, "gravedigger": 3.0,
 		"lamplighter": 2.0, "psychologist": 2.0, "warden": 3.0, "sexton": 2.0, "martyr": 0.0, "veteran": 0.0}
 	var wrong: Array = []
 	for role in expect:
@@ -69,11 +69,11 @@ func _sexton_after_bell() -> void:
 	_check(is_zero_approx(_claim_score(g.w, n)), "a Sexton whose bell evil has heard of scores nothing")
 
 func _chronicler_spent() -> void:
-	var g = _game(3)
+	var g = _game(2)
 	var n = _claimant(g, "chronicler")
-	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Chronicler scores 3.0 up to night 3")
-	g.w.day = 4
-	_check(is_zero_approx(_claim_score(g.w, n)), "the Chronicler scores nothing after night 3")
+	_check(is_equal_approx(_claim_score(g.w, n), 3.0), "the Chronicler scores 3.0 up to night 2")
+	g.w.day = 3
+	_check(is_zero_approx(_claim_score(g.w, n)), "the Chronicler scores nothing after night 2")
 
 func _executor_spent() -> void:
 	var g = _game()
