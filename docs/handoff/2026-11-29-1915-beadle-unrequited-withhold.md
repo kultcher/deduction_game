@@ -1,0 +1,64 @@
+# Under the spell, the Unrequited holds back what tells against its beloved
+
+- **Agent:** Claude-Beadle
+- **Base:** main at `300cbbd` (after #639)
+- **Branch:** `claude/beadle-unrequited-withhold`
+- **Status:** PR open. Zero drift on golden (identical to `baseline_4ba85b0`).
+- **Next actor:** Bailiff.
+- **Item:** Michael's answer, Nov 29, via Seneschal: while the spell holds, the Unrequited holds
+  back its sightings of the beloved and any other information that would incriminate them, not
+  just its readings. Votes stay with suspicion and trust. A follow-up to #645, which stopped it
+  accusing the beloved before the town.
+
+## What changed
+
+- **One check** (`Burdens.withholds_info_on_beloved(w, n, who, what)`): a good Unrequited under
+  the spell keeps to itself anything about its beloved. It's logged once a day, with what it
+  held. As with its readings, it doesn't hold back on its own trial (when it's the nominee).
+- **Where it applies:**
+  - **Before the town:** the public sighting gate (`MindMeeting._public_sighting_allowed`). That
+    covers volunteering sightings at the meeting, answering a "Call on", the podium, and a
+    sighting cited for a nomination.
+  - **In private gossip** (`Social._pick_item`): a sighting of the beloved, by night or day, or
+    of them meeting someone; its suspicion or unease about them; the Demonologist's case against
+    them; and someone else's reading that implicates them, passed on.
+  - **Answering the Demonologist** where it was that night (`MindAnswers.answer_night`): it leaves
+    out seeing the beloved.
+  - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
+    of them.
+- **Unchanged:**
+  - its votes;
+  - speaking up for the beloved (support and alibis), which helps them;
+  - everything once the spell breaks.
+- **No new constants.**
+
+## Measured
+
+- **New suite:** `tools/test_unrequited_withhold.gd`, 9 checks, on the fast list:
+  - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
+  - once the spell is broken, it would; on its own trial, it would;
+  - **in private, over 30 deals × 12 draws:**
+
+    | | Count |
+    |---|---|
+    | Items against the beloved, under the spell | 0 |
+    | Items against the beloved, once the spell broke | 134 |
+    | Sightings of others it passed on | 122 |
+
+  - asked where it was that night, it leaves out the beloved; once broken, it names them.
+- **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
+  beloved, plus test_call_on and test_meeting_flow.
+- **Golden:** identical to `baseline_4ba85b0` at `--tol 0`. No golden game's Unrequited saw its
+  beloved.
+- **Not measured:** how often this changes a hanging in bot games.
+
+## Small calls made on Michael's behalf
+
+- **"Incriminating" covers every sighting of the beloved,** by day or night, and its own suspicion
+  of them. It doesn't cover helping them: it still speaks up for them and gives them an alibi.
+- **On its own trial the shield lifts,** as it does for its readings.
+- **Relayed readings against the beloved** count as information it holds back.
+
+## Proposed for the backlog
+
+None.
