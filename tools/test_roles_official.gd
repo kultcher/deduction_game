@@ -302,6 +302,14 @@ func _test_chronicler_sim_and_workshop() -> void:
 	C.role_def("chronicler").score_disclosure_tier(w, chr, post_disc)
 	_check(float(post_disc.get("one_shot_gift", 0.0)) > 0.0,
 		"Chronicler private disclosure on Day 3+ switches to one_shot_gift")
+	var pre_prot: Dictionary = {}
+	w.day = 2
+	C.role_def("chronicler").score_protect_value(w, chr, pre_prot)
+	var post_prot: Dictionary = {}
+	w.day = 3
+	C.role_def("chronicler").score_protect_value(w, chr, post_prot)
+	_check(pre_prot.has("readings_to_come") and post_prot.has("gift_spent"),
+		"Chronicler protect value is readings_to_come through Day 2 and gift_spent from Day 3")
 	Evil.backfill_start_reading(w, orig_minion, "chronicler")
 	_check(orig_minion.info_log.size() == 1 and int(orig_minion.info_log[0].get("day", -1)) == 2 and str(orig_minion.info_log[0].get("role", "")) == "chronicler" and orig_minion.info_log[0].get("data", {}).get("trio", []).size() == 3,
 		"Late Chronicler bluff on Day 3+ backfills a Night-2 fake reading")

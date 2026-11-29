@@ -71,6 +71,15 @@ func score_disclosure_tier(w, n, gift_terms: Dictionary) -> void:
 		gift_terms["one_shot_gift"] = Tuning.Roles.ONE_SHOT_GIFT_CLAIM
 
 
+## Before night 2, bystanders still value protecting the Chronicler's upcoming reading;
+## from day 3 on its single reading is spent, like a first-night gift.
+func score_protect_value(w, holder, parts: Dictionary) -> void:
+	if w.day > 2:
+		parts["gift_spent"] = load("res://sim/tuning.gd").Meeting.PROTECT_VALUE_SPENT
+	else:
+		super.score_protect_value(w, holder, parts)
+
+
 func implicated(d: Dictionary) -> Array:
 	return d.get("trio", []).duplicate()
 
