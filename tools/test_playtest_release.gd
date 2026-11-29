@@ -126,6 +126,12 @@ func _run() -> void:
 	check(not scene.input.has_focus(), "Esc on the title screen doesn't focus the command line")
 	title.hide()
 
+	# The version, with the commit when there is one (Michael, Nov 29).
+	var vl: String = GameSettings.version_label()
+	var sha: String = preload("res://sim/build_info.gd").short_commit()
+	check(vl.begins_with("Playtest build 0.1") and (sha == "" or vl.ends_with("(%s)" % sha)), "the version label names the build (%s)" % vl)
+	check(title.version_label.text == vl and items.has(vl), "on the title screen and in More")
+
 	# The tester's log.
 	scene._save_tester_log()
 	var base: String = "user://test_logs/case_%d" % g.w.seed_value
