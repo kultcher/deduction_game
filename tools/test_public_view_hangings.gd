@@ -64,5 +64,13 @@ func _init() -> void:
 		if p.alive:
 			not_hanged = not_hanged and not History.executed(view, p.id, int(first.day))
 	check(not_hanged, "no one alive is taken as hanged")
+	# A Martyr dying in someone's place is in w.executions too, marked "martyr", with its own
+	# public "martyr" event: not a hanging (Codex on #630). One living soul stands in for it.
+	var m = g.w.living()[0]
+	var entry: Dictionary = {"day": g.w.day, "id": m.id, "saved": g.w.living()[1].id, "martyr": true}
+	g.w.executions.append(entry)
+	var mview: Dictionary = ReasonAttribution.public_view_from_world(g.w)
+	g.w.executions.erase(entry)
+	check(not History.executed(mview, m.id, g.w.day), "a Martyr's death in someone's place isn't taken as a hanging")
 	print("Public view hangings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -19,8 +19,9 @@ play the view had no hangings at all. That meant:
 - a curse had no execution, so the view never reached the curse's epoch.
 
 The view now adds an `execution` event for each `w.executions` entry, in the shape the bridge
-builds from the player's board (`by: "town"`, the day's evening). A Martyr's death is its own
-public `martyr` event, as before. NPC beliefs were never affected: they get hangings from the
+builds from the player's board (`by: "town"`, the day's evening). A Martyr dying in someone's
+place is in `w.executions` too, marked `martyr` (`sim/roles/martyr.gd`). It is skipped, since it
+has its own public `martyr` event and isn't a hanging (Codex on #630). NPC beliefs were never affected: they get hangings from the
 board through `workshop_bridge`.
 
 I fixed the view rather than publishing an event from the world, since other code reads
@@ -31,7 +32,8 @@ I fixed the view rather than publishing an event from the world, since other cod
 - **New suite `test_public_view_hangings`** (in the CI fast list): it plays seed 692 (7 NPCs)
   with a passive player until the town hangs someone (Merrin, day 3), then checks the view
   has the hanging and that no one alive counts as hanged. Without the fix, "every hanging is in
-  the public view" fails.
+  the public view" fails. A sixth check adds a Martyr's entry and confirms it isn't taken as a
+  hanging; it fails without the Martyr filter.
 - **Suites:** test_fabrication_check, test_workshop_regressions, test_meeting_reasons,
   test_evil_play, test_warden_challenge, test_relay_lie_attribution,
   test_double_claim_response, test_roles_people, test_call_on_respond, test_bluff_blend,
