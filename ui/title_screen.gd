@@ -10,6 +10,9 @@ signal quit_requested
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const LOGO := "res://assets/ui/title_logo.webp"
+## The background: warm near-black at the edges, a touch of ember light behind the logo.
+const BG_EDGE := Color(0.035, 0.02, 0.02)
+const BG_CENTRE := Color(0.13, 0.065, 0.05)
 ## A stub until the tutorial (Vicar) lands.
 const HOW_TO_PLAY_STUB := "A guided first case is on its way. Until then, Help in the top bar lists what you can do, and the script shows which gifts may be in play."
 
@@ -22,10 +25,20 @@ func _init() -> void:
 	name = "TitleScreen"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# A warm near-black, a little lighter behind the logo, so the maroon badge doesn't sink
+	# into pure black (Michael, Nov 29, Limner's proposal). One gradient texture; nothing per frame.
 	var bg := ColorRect.new()
-	bg.color = Color.BLACK
+	bg.color = BG_EDGE
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	var glow := TextureRect.new()
+	glow.name = "Vignette"
+	glow.texture = vignette()
+	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	glow.stretch_mode = TextureRect.STRETCH_SCALE
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(glow)
 
 	var col := VBoxContainer.new()
 	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -67,6 +80,22 @@ func _init() -> void:
 
 ## The logo with mipmaps, so the felt grain doesn't shimmer when it's drawn below its 1536 px
 ## (Limner, Nov 29). Built here because .import settings aren't kept in the repository.
+## A soft radial glow: ember at the centre, upper-middle where the logo sits, fading to the edge.
+static func vignette() -> Texture2D:
+	var grad := Gradient.new()
+	grad.set_color(0, BG_CENTRE)
+	grad.set_color(1, Color(BG_EDGE, 0.0))
+	grad.add_point(0.55, Color(BG_CENTRE.lerp(BG_EDGE, 0.6), 0.7))
+	var t := GradientTexture2D.new()
+	t.gradient = grad
+	t.fill = GradientTexture2D.FILL_RADIAL
+	t.fill_from = Vector2(0.5, 0.36)
+	t.fill_to = Vector2(1.05, 0.95)
+	t.width = 256
+	t.height = 256
+	return t
+
+
 static func logo_texture() -> Texture2D:
 	if not ResourceLoader.exists(LOGO):
 		return null

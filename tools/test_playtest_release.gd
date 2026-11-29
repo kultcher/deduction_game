@@ -46,6 +46,9 @@ func _run() -> void:
 	var names: Array = title.buttons.get_children().map(func(b): return b.text)
 	check(names == ["New case", "How to play", "Settings", "Quit"], "it offers New case / How to play / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
 	check(title.logo.texture != null, "the logo is loaded")
+	var vig = title.get_node_or_null("Vignette")
+	check(vig != null and vig.texture != null and title.BG_EDGE.get_luminance() < 0.05 and title.BG_EDGE.r > title.BG_EDGE.b,
+		"the logo sits on a warm near-black with an ember glow (Michael, Nov 29)")
 	title.open()
 	title.new_case_requested.emit()
 	await _frames()
