@@ -111,9 +111,11 @@ One JSON object per game. Flat fields:
     evil chance for each claimer (their last connections refresh, not suspicion), sampled at
     each dawn (`phase: "dawn"`) and after each meeting (`"after_meeting"`).
   - `after_holder`: `{holder, holder_hanged_day, evil_claimers}`, for the real Marked holder.
-    `evil_claimers` is filled only when the holder was hanged: each evil Marked claimer's `id`,
-    `role`, `demon`, `first_nominated_after` (the first day it was nominated after the
-    hanging, or -1), `hanged` and `survived`.
+    `evil_claimers` is filled only when the holder was hanged, and only with evil Marked
+    claimers still alive at that hanging: each one's `id`, `role`, `demon`,
+    `first_nominated_after` (the first day it was nominated after the hanging, or -1),
+    `hanged` (hanged after the holder) and `survived`. The dawn sample is the first look at a
+    new day, before any conversation an NPC opens at dawn.
 - **Bot:** `player_commands`, `player_nominations`, `player_nominations_executed_evil`,
   `player_nominations_executed_good`.
 - **Health:** `wall_s`, `guard` (commands issued), `stuck` (the 600-command guard ran

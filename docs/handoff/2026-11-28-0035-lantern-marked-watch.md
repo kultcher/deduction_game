@@ -44,6 +44,19 @@
   - A synthetic record check gave the expected numbers for (a) and the suspicion change in (b).
 - **Not measured:** a sweep big enough to fill the (b) table. That needs an overnight sweep.
 
+## Codex fixes (Nov 29)
+
+- **The dawn sample** was skipped when an NPC approached at dawn: the state was `approach`
+  or `talk`, so the first later `day` state, possibly in the afternoon, was recorded as
+  dawn. It's now taken at the first look at each new day whatever the interaction state,
+  and once before the first command. 5 bot games (seed 1, 10 NPCs) each gave exactly one
+  dawn and one after-meeting sample per day for every claimer.
+- **After the holder's hanging** now counts only evil claimers still alive at it, and
+  `hanged` only executions after it. A claimer hanged or killed earlier says nothing about
+  what exposing the holder did to the bluff.
+- **The CI failure** (`test_workshop_live_canvas`, shard 1 of 4) passes locally after
+  merging main `6f28a54f`. This PR doesn't touch the canvas.
+
 ## Proposed for the backlog
 
 None.

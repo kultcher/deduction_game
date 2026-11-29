@@ -281,6 +281,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	var recorded_day = -1
 	mw_samples = []
 	_mw_last_key = ""
+	_mw_sample()
 	while g.state != "over" and guard < 600:
 		guard += 1
 		if g.state == "night" and recorded_day != g.w.day:
@@ -382,11 +383,17 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 ## A Marked-watch sample at each dawn ("day") and after each meeting ("night"): for every
 ## person, the mean evil chance the good living NPCs hold for them (their last connections
 ## refresh, DemonCandidates.evil_chances_of_npc). Reads only: no draws, nothing written back.
+## The dawn sample is the first look at a new day, whatever the interaction state: an NPC
+## approaching at dawn leaves it "approach" or "talk", and waiting for "day" would sample
+## after that conversation (Codex on #578). The after-meeting sample is the first "night".
 func _mw_sample() -> void:
-	if g == null or g.w == null or not (g.state in ["day", "night"]):
+	if g == null or g.w == null or g.state == "over":
 		return
-	var key: String = "%d:%s" % [g.w.day, g.state]
-	if key == _mw_last_key:
+	var phase: String = "after_meeting" if g.state == "night" else "dawn"
+	if phase == "dawn" and g.state in ["meeting", "nomination"]:
+		return
+	var key: String = "%d:%s" % [g.w.day, phase]
+	if key == _mw_last_key or ("%d:after_meeting" % g.w.day) == _mw_last_key:
 		return
 	_mw_last_key = key
 	var DC = preload("res://workshop/demon_candidates.gd")
@@ -404,7 +411,7 @@ func _mw_sample() -> void:
 	var mean: Dictionary = {}
 	for pid in sums:
 		mean[pid] = snappedf(float(sums[pid]) / float(counts[pid]), 0.0001)
-	mw_samples.append({"day": g.w.day, "phase": "dawn" if g.state == "day" else "after_meeting", "mean_evil": mean})
+	mw_samples.append({"day": g.w.day, "phase": phase, "mean_evil": mean})
 
 func _scale_snapshot() -> Dictionary:
 	var w = g.w

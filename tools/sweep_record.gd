@@ -266,13 +266,19 @@ static func _marked_watch(w, samples: Array) -> Dictionary:
 				continue
 			seen[c.who] = true
 			var n = w.by_id.get(c.who)
+			# Only claimers still alive when the holder hanged (Codex on #578): one hanged or
+			# killed before it can't show what exposing the holder did to the bluff. A night
+			# kill is stamped with the day before the night, so death_day == the hanging's day
+			# means it died after.
+			if n == null or (int(n.death_day) >= 0 and int(n.death_day) < hanged_day):
+				continue
 			var first_nom: int = -1
 			for e in w.dlog.entries:
 				if e["type"] == "nomination" and str(e.get("target", "")) == c.who and int(e.get("day", -1)) > hanged_day:
 					first_nom = int(e.get("day", -1))
 					break
-			var hanged: bool = w.executions.any(func(ex): return str(ex.get("id", "")) == c.who)
-			evil_claimers.append({"id": c.who, "role": start_role(w, n) if n != null else "", "demon": n != null and n.id == w.first_demon_id,
-				"first_nominated_after": first_nom, "hanged": hanged, "survived": n != null and n.alive})
+			var hanged: bool = w.executions.any(func(ex): return str(ex.get("id", "")) == c.who and int(ex.get("day", -1)) > hanged_day)
+			evil_claimers.append({"id": c.who, "role": start_role(w, n), "demon": n.id == w.first_demon_id,
+				"first_nominated_after": first_nom, "hanged": hanged, "survived": n.alive})
 	return {"burden_claims": claims, "claimer_suspicion": standing,
 		"after_holder": {"holder": holder, "holder_hanged_day": hanged_day, "evil_claimers": evil_claimers}}
