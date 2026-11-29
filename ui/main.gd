@@ -275,6 +275,8 @@ func _new_case() -> void:
 	_approach_key = ""
 	_deferred_log_events = []
 	_day_pick = ""
+	# No one carries over from the last case as chosen (Nov 29).
+	case_state.selected_person = ""
 	conversation_show_map = false
 	inspect_pages.clear()
 	_case_seed = int(seed_box.value)
