@@ -5,6 +5,7 @@ extends SceneTree
 const GameScreens = preload("res://game/game_screens.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const MainActions = preload("res://ui/main_actions.gd")
+const TalkConfirm = preload("res://ui/talk_confirm.gd")
 const MainRoles = preload("res://ui/main_roles.gd")
 
 const C = preload("res://sim/content.gd")
@@ -221,8 +222,22 @@ func _init() -> void:
 	_check(g.state == "day" and not g.moved and g.w.phase == inspected_phase and scene.profile.current() == t.id, "clicking a person inspects without moving or spending the phase")
 	var talk_button = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Talk to " + t.name)
 	_check(talk_button.size() == 1, "inspecting a visible person offers an explicit Talk action")
+	TalkConfirm.set_skip_confirm(false)
 	talk_button[0].pressed.emit()
 	await process_frame
+	var ask = scene.get_children().filter(func(c): return c is PopupPanel and c.name.begins_with("TalkConfirm"))
+	_check(g.state == "day" and not g.moved and ask.size() == 1, "first it asks (Michael, Nov 29)")
+	if ask.size() == 1:
+		var msg: String = ask[0].find_child("Message", true, false).get_parsed_text()
+		_check(msg.begins_with("You will travel to %s and start a conversation with %s." % [C.block_name(g.w.loc_block(t.loc)), t.name]) and ("during the %s." % g.w.phase_name().to_lower()) in msg,
+			"in Michael's words, naming the block and the phase (%s)" % msg)
+		ask[0].find_child("Stay", true, false).pressed.emit()
+		await process_frame
+		_check(g.state == "day" and not g.moved, "Stay leaves you where you were")
+		talk_button[0].pressed.emit()
+		await process_frame
+		_confirm_talk(scene)
+		await process_frame
 	_check(g.state == "talk" and g.talk_with == t, "the explicit Talk action walks over and starts talking")
 	_check(scene.map.zoom_block == g.w.loc_block(g.loc), "the map zooms to your block")
 	var labels: Array = scene.conversation_view.controls.get_children().filter(func(c): return c is Button).map(func(b): return b.text)
@@ -664,6 +679,8 @@ func _approach_talk(scene) -> void:
 	_check(talk.size() == 1, "the disclosed approach has one real Talk button")
 	if not talk.is_empty():
 		talk[0].pressed.emit()
+		await process_frame
+		_confirm_talk(scene)
 		for i in range(4):
 			await process_frame
 		_check(g.state == "talk" and g.talk_with == n and g.loc == "chapel" and g.moved, "Talk travels to the announced location and starts the ordinary conversation")
@@ -674,3 +691,9 @@ func _approach_talk(scene) -> void:
 	MainActions.talk_to_person(scene, n.id)
 	await process_frame
 	_check(g.state == "day" and not g.moved and g.loc == "", "an expired approach location cannot make the action follow an unseen NPC")
+
+## "Talk to" from the profile asks first when it walks you (Michael, Nov 29): say Talk.
+func _confirm_talk(scene) -> void:
+	for c in scene.get_children():
+		if c is PopupPanel and c.name.begins_with("TalkConfirm") and c.visible:
+			c.find_child("Talk", true, false).pressed.emit()
