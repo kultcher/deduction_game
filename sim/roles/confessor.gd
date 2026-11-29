@@ -22,7 +22,7 @@ func _init() -> void:
 	min_gift_day = 1
 	night_walk = true
 	marked_registers = true
-	desc = "Each night (not the night before you arrived), visits one living person in secret and learns whether their spirit is good. Evil souls (and Marked souls) return no memory of the visit."
+	desc = "Each night, summons one living person to confess at their workplace or one of their haunts, and learns whether their spirit is good. The summoned remembers nothing and believes they stayed home. Evil souls leave the Confessor no memory of who came, only of where."
 	shape = "CONFESSOR"
 	request_refuse_line = "The confessional is secret and inviolable; I can take no direction on whose door I visit."
 
@@ -87,10 +87,10 @@ func _spoken_text(d: Dictionary, nm: Callable, speaker: String = "") -> String:
 	var at: String = (" at %s" % place) if place != "" else ""
 	var Dialogue = load("res://sim/dialogue.gd")
 	if bool(d.get("forgot", false)):
-		var plain_f: String = "I heard a confession%s in the dark hours, but I cannot remember who came to me" % at
+		var plain_f: String = "I heard a confession%s in the dark hours, but I cannot remember who came to me." % at
 		return Dialogue.voice_line(speaker, "confessor_reading_forgotten", plain_f, {"place": place}) if speaker != "" and place != "" else plain_f
 	var who: String = nm.call(str(d.get("target", "")))
-	var plain: String = "I heard %s's confession%s: their heart was pure and their spirit good" % [who, at]
+	var plain: String = "I heard %s's confession%s: their heart was pure and their spirit good." % [who, at]
 	return Dialogue.voice_line(speaker, "confessor_reading_remembered", plain, {"name": who, "place": place}) if speaker != "" and place != "" else plain
 
 
