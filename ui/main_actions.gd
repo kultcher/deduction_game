@@ -116,10 +116,8 @@ static func refresh(m) -> void:
 				m.actions = lower_actions
 		"meeting":
 			m.action_title.text = "Day %d: the town meeting" % w.day
-			# Wards and scorched sigils are shown, not argued: one button each, free of the floor.
-			for pc in m.g.board.filter(func(c): return c.kind in ["ward", "scorched_sigil"] and not c.get("deleted", false) and not m.g.shown_protection.has(int(c.n))):
-				var pnum: int = int(pc.n)
-				m._button(m.actions, "Show the town %s" % m.g.protection_label(pc), func(): m._run("present %d" % pnum))
+			# No "Show the town" for wards and scorched sigils: the warded one announces it at the
+			# meeting and the trust follows from that (Beadle, #639; Michael, Nov 29).
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a deduction to everyone…", func(): Pickers.card(m, "Present a deduction to the meeting",
@@ -232,7 +230,9 @@ static func day(m, w) -> void:
 		m.action_title.text = "Day %d, %s: where will you go?" % [w.day, C.PHASES[w.phase].to_lower()]
 		var picked = w.by_id.get(m._day_pick)
 		if picked != null and picked.alive and m.g.can_see_ui(picked):
-			var talk = m._button(m.actions, "Talk to %s" % picked.name, func(): talk_to_person(m, picked.id), C.npc_color(picked.id))
+			# It walks you to their block, so it asks first (Michael, Nov 29).
+			var talk = m._button(m.actions, "Talk to %s" % picked.name, func():
+				preload("res://ui/talk_confirm.gd").request(m, m.g, picked.id, func(): talk_to_person(m, picked.id)), C.npc_color(picked.id))
 			talk.disabled = picked.busy_with != ""
 		if m.map.zoom_block != "" and C.BLOCKS.has(m.map.zoom_block):
 			# Zoomed in on a block: go there (its busiest spot; the other is a free step away),

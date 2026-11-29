@@ -12,7 +12,7 @@ const MECHANICS = [
 	{"id": "vigil", "label": "Vigil", "aliases": [{"text": "Vigil", "case_sensitive": true}, {"text": "vigil", "case_sensitive": true}],
 		"tooltip": "Vigil: you spend the night watching one block. You only see if its residents leave home. You do not see people arrive on this block from elsewhere."},
 	{"id": "ward", "label": "Ward", "aliases": [{"text": "Ward", "case_sensitive": true}],
-		"tooltip": "Ward: once per case, you sign a door at night and the Demon cannot kill there. A stopped kill leaves a scorched sigil, which you can show the town."},
+		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If the Demon attempts to kill them that night, the kill fails and you learn that the Demon came to that door."},   # Michael, Nov 29
 	{"id": "call_on", "label": "Call on", "aliases": [{"text": "Call on", "case_sensitive": true}],
 		"tooltip": "Call on: ask one person at the meeting to share what they haven't said. They may still hold back, and a refusal is noted."},
 	{"id": "clemency", "label": "Clemency", "aliases": [{"text": "Clemency"}],

@@ -83,3 +83,10 @@ saw" reads as clunky. It can also be too strong once the blocks' populations dwi
 1. **The workplace and haunt split:** an even third each (first "about half"; even split chosen
    after the measured table on #617).
 2. **Summoning the same person twice:** not two nights running; again later is fine.
+
+## Since the build (Michael, Nov 29)
+
+- **The card text is trimmed** (Herald).
+- **The Confessor is too eager to come forward:** a hidden Confessor came forward to vouch in 30
+  of 30 of Beadle's test cases. Michael wants it more withholding early in the game. Beadle is
+  tuning it.

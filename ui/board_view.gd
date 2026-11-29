@@ -57,6 +57,8 @@ var _panning = false
 var _moving_pin = 0
 var _press_pos = Vector2.ZERO
 var _font: Font
+var _plaque_font: Font
+var _card_font: Font   # the cards' own face (Michael, Nov 29); _font stays for the board's chrome
 var _ink: Color
 var _cards_tex: Array = []
 var _role_tex = {}
@@ -70,6 +72,8 @@ func _init() -> void:
 	focus_mode = Control.FOCUS_CLICK
 	tooltip_text = " "   # non-empty so _get_tooltip is asked
 	_font = UITheme.serif()
+	_card_font = UITheme.card_font()
+	_plaque_font = UITheme.plaque_font()
 	_ink = UITheme.color("ink")
 	for i in range(1, 17):
 		var t = UITheme.tex("ui/cards/card_%02d" % i, 0.5)
@@ -400,8 +404,9 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var text = CardModel.short_text(card, names)
 	if it["mark"] == "voted_yes":
 		text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
-	var fs = int(clampf(13.5 * zoom, 12, 28))
-	var small = int(clampf(10.0 * zoom, 9, 20))
+	var fs = UITheme.card_size(clampf(13.5 * zoom, 12, 28))
+	var small = UITheme.card_size(clampf(10.0 * zoom, 9, 20))
+	var tab_fs = int(clampf(10.0 * zoom, 9, 20))   # the badges stay in the serif
 	var pad: float = 6.0 * zoom
 	var tx: float = r.position.x + 10 * zoom
 	var icon_s: float = 18.0 * zoom
@@ -429,7 +434,7 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	# Badges as tabs along the top edge.
 	var bx: float = tx
 	for bdg in _badges(card, n):
-		bx += _draw_tab(Vector2(bx, r.position.y + small * 0.55), bdg[0], bdg[1], small, fade) + 3 * zoom
+		bx += _draw_tab(Vector2(bx, r.position.y + tab_fs * 0.55), bdg[0], bdg[1], tab_fs, fade) + 3 * zoom
 	# A case taken back in public is struck through (Michael, Nov 18).
 	if card.get("withdrawn", false):
 		draw_line(Vector2(r.position.x + pad, r.get_center().y), Vector2(r.end.x - pad, r.get_center().y), _ink * fade, maxf(1.5, 2.0 * zoom))
@@ -437,7 +442,7 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var heard_h: float = small * 1.5 if heard != "" else 0.0
 	var width: float = r.size.x - 20 * zoom - gutter
 	var top: float = r.position.y + pad + bar_h
-	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - top) / _font.get_height(fs))))
+	var max_lines: int = maxi(1, int(floor((r.end.y - pad - heard_h - top) / _card_font.get_height(fs))))
 	# A second line after "\n" is a reminder (the Seer's "(Marked or Red Herring?)"), in the
 	# small type below the main text, so it fits beside the gutter (Michael, Nov 19).
 	var note: String = ""
@@ -450,16 +455,16 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var note_lines: int = 0
 	if note != "":
 		var room: float = r.end.y - pad - heard_h - top
-		note_lines = int(floor((room - main_lines * _font.get_height(fs)) / _font.get_height(small)))
+		note_lines = int(floor((room - main_lines * _card_font.get_height(fs)) / _card_font.get_height(small)))
 		if note_lines < 1 and main_lines > 1:
 			main_lines -= 1
-			note_lines = int(floor((room - main_lines * _font.get_height(fs)) / _font.get_height(small)))
+			note_lines = int(floor((room - main_lines * _card_font.get_height(fs)) / _card_font.get_height(small)))
 	_draw_fitted(text, Vector2(tx, top), width, fs, main_lines, _ink * fade)
 	if note != "" and note_lines >= 1:
-		var note_top: float = top + main_lines * _font.get_height(fs)
+		var note_top: float = top + main_lines * _card_font.get_height(fs)
 		_draw_fitted(note, Vector2(tx, note_top), width, small, note_lines, UITheme.color("ink_soft") * fade)
 	if heard != "":
-		_draw_fitted(heard, Vector2(tx, r.end.y - pad - _font.get_height(small)), width, small, 1, UITheme.color("ink_soft") * fade)
+		_draw_fitted(heard, Vector2(tx, r.end.y - pad - _card_font.get_height(small)), width, small, 1, UITheme.color("ink_soft") * fade)
 	if it["mark"] == "nominated":
 		var seal = UITheme.tex("ui/wax_seal", 0.25)
 		if seal != null:
@@ -494,6 +499,23 @@ func _draw_tab(at: Vector2, label: String, col: Color, fs: int, fade: Color) -> 
 ## Text wrapped to `width`, cut to `max_lines`, the last line ending in "…" when cut.
 ## Laid-out paragraphs are cached by text, size and width.
 var _para_cache: Dictionary = {}
+## The card's face for its words, the serif for its digits: Dumbledor's 1 reads as an I, so
+## "D1E" would read "DIE" (Nov 29). Digits keep the serif size the card text stands in for.
+func _add_card_runs(para: TextParagraph, text: String, fs: int) -> void:
+	# A point up, so the serif 1 stands as tall as Dumbledor's D beside it (Limner).
+	var digit_fs: int = maxi(1, int(round(fs * 100.0 / UITheme.card_size(100))) + 1)
+	var run: String = ""
+	var run_digits: bool = false
+	for ch in text:
+		var is_digit: bool = ch >= "0" and ch <= "9"
+		if run != "" and is_digit != run_digits:
+			para.add_string(run, _font if run_digits else _card_font, digit_fs if run_digits else fs)
+			run = ""
+		run += ch
+		run_digits = is_digit
+	if run != "":
+		para.add_string(run, _font if run_digits else _card_font, digit_fs if run_digits else fs)
+
 func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: int, col: Color) -> void:
 	var key: String = "%s|%d|%d|%d" % [text, fs, int(width), max_lines]
 	var para: TextParagraph = _para_cache.get(key)
@@ -501,7 +523,7 @@ func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: i
 		if _para_cache.size() > 600:
 			_para_cache.clear()
 		para = TextParagraph.new()
-		para.add_string(text, _font, fs)
+		_add_card_runs(para, text, fs)
 		para.width = width
 		para.max_lines_visible = max_lines
 		para.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -864,7 +886,13 @@ func _draw_headers() -> void:
 			col_c = UITheme.color("paper")
 		if r["kind"] == "person":
 			draw_circle(box.position + Vector2(13, box.size.y / 2.0), 5, C.npc_color(r["id"]))
-		draw_string(_font, box.position + Vector2(22 if r["kind"] == "person" else 10, box.size.y / 2.0 + 5), r["label"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 26, 15, col_c)
+		# On a plaque, so in the plaques' face, as on the map (Limner, Nov 29).
+		# Berenika runs wide: a long name ("Bartholomew") steps down a size or two to fit.
+		var lx: float = 22.0 if r["kind"] == "person" else 10.0
+		var lfs: int = 15
+		while lfs > 11 and _plaque_font.get_string_size(r["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, lfs).x > box.size.x - lx - 4:
+			lfs -= 1
+		draw_string(_plaque_font, box.position + Vector2(lx, box.size.y / 2.0 + 5), r["label"], HORIZONTAL_ALIGNMENT_LEFT, box.size.x - lx - 4, lfs, col_c)
 		_row_hits.append({"rect": box, "row": r})
 	draw_line(Vector2(HEAD_W, HEAD_H), Vector2(HEAD_W, size.y), UITheme.color("border"), 1.5)
 	draw_rect(Rect2(0, 0, HEAD_W, HEAD_H), UITheme.color("panel"))

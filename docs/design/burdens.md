@@ -391,6 +391,9 @@ add to sections 1 to 7, and win where they differ.
     home.
   - An evil bluffer keeps the same cover. Seen on a block other than Chapel Hill, it can't
     claim an unrequited love for a dead person who lived there.
+- **The Unrequited shields its beloved from its sightings too** (Michael, Nov 29). A night
+  sighting that implicates the beloved is withheld like any other evidence against them, under
+  rule 13. Owner Beadle.
 
 ### Marked
 
