@@ -317,6 +317,9 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Wait, before you vote! I'm Ill-Omened! Hang me and it costs all of us!",
 	"burden_ill_omened_early": "Careful! I'm Ill-Omened. Hang me and the whole town pays!",
+	# The Martyr's declaration (Michael, Nov 28; Herald).
+	"martyr_declare": "Stop! I'm the Martyr! If {name} is good, take me instead!",
+	"martyr_declare_failed": "It didn't work! Why didn't it work?",
 	# The Confessor's summons (Michael, Nov 29).
 	"confessor_reading_remembered": "I heard {name}'s confession at {place}! Pure heart, good spirit!",
 	"confessor_reading_forgotten": "Somebody confessed to me at {place} in the night, but I can't remember who!",

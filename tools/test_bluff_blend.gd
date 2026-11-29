@@ -3,8 +3,7 @@
 ##   covers a teammate.
 ## - Clerk: a Scion or Demon may blend in by "confirming" an early good claimer, changing its
 ##   still-untold reading; a reading already told stays the cover.
-## - Martyr: chooses a good soul under heat, never a teammate; when that soul hangs, it says
-##   they must have been evil.
+## (The Martyr's bluff is now its declaration, test_martyr_declare: docs/design/martyr_rework.md.)
 ## - Gravedigger: a Minion leans toward disruption (covering a hanged teammate's claim), a
 ##   Demon or Scion toward blending in on its first reading (naming the teammate's true role).
 ## - Confessor: a Minion vouches for its Demon; a Demon or Scion mostly vouches for a trusted
@@ -29,7 +28,6 @@ func _check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_rumormonger()
 	_clerk()
-	_martyr()
 	_gravedigger()
 	_confessor()
 	print("Bluff blend: %d checks, %d failures" % [checks, fails])
@@ -130,28 +128,6 @@ func _clerk() -> void:
 	print("  Clerk: in 60 deals the Demon chose to blend %d times, a Minion %d" % [blenders, minion_blends])
 	_check(minions > 0 and minion_blends == 0, "a Minion bluffing Clerk always covers a teammate (%d deals with a Minion)" % minions)
 	_check(blenders >= 10 and blenders <= 32, "a Demon bluffing Clerk blends about a third of the time (%d of 60)" % blenders)
-
-func _martyr() -> void:
-	var w = _world(9902)
-	w.day = 1
-	var n = _minion(w)
-	var mate = Evil.mate(w, n)
-	var hot = w.living_good()[2]
-	w.public_event("accusation", [hot.id], w.living_good()[0].id)
-	w.public_event("nomination", [hot.id], w.living_good()[1].id)
-	var gen: Dictionary = Registry.get_def("martyr").generate_bluff_reading(w, n, w.evil_plan, "", mate, [])
-	var tgt: String = str(gen.get("entry", {}).get("data", {}).get("target", ""))
-	_check(tgt == hot.id, "a bluffing Martyr chooses the good soul under the most heat (%s, wanted %s)" % [tgt, hot.id])
-	_check(not w.by_id[tgt].is_evil(), "never a teammate")
-	var e: Dictionary = gen["entry"]
-	e["role"] = "martyr"
-	e["fake"] = true
-	e["shared"] = true
-	n.info_log.append(e)
-	w.day = 2
-	w.execute(hot.id, {})
-	var after: Array = n.info_log.filter(func(x): return x.get("role", "") == "martyr" and x.get("data", {}).get("evil", false))
-	_check(after.size() == 1 and str(after[0]["data"]["target"]) == hot.id, "when the chosen hangs, it says they must have been evil (%d readings)" % after.size())
 
 ## How often a hanged-teammate Gravedigger reading names the teammate's true role.
 func _gd_true_role(blender: bool) -> Array:
