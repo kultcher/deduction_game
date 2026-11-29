@@ -451,6 +451,8 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 		_select_person(g.talk_with.id)
 	_refresh_all()
 func _open_notes() -> void:
+	if g == null:
+		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
 	notes_win.popup_centered()
 func _open_theory() -> void:

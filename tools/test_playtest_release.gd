@@ -141,6 +141,14 @@ func _run() -> void:
 			longest = sz.get_item_text(i)
 	check(cm._text_width(sz, longest) + 40.0 <= cm.MAX_ENTRY_WIDTH, "the town-size options fit under the cap, so none is clipped (%s)" % longest)
 
+	# Tab stays on the title screen's own buttons (Codex on #624).
+	title.open()
+	await _frames()
+	var last: Button = title.buttons.get_child(title.buttons.get_child_count() - 1)
+	var first_b: Button = title.buttons.get_child(0)
+	check(last.get_node(last.focus_next) == first_b and first_b.get_node(first_b.focus_previous) == last, "Tab past Quit wraps to New case, and back")
+	title.hide()
+
 	# The tester's log.
 	scene._save_tester_log()
 	var base: String = "user://test_logs/case_%d" % g.w.seed_value

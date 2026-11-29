@@ -86,11 +86,12 @@ static func build(m) -> void:
 	mp.add_item("Save my case log", m.MoreItem.SAVE_LOG)
 	if not GameSettings.release_ui():
 		mp.add_item("Write dev log", m.MoreItem.LOG)
-	mp.add_separator()
-	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
+	# The build, greyed out, just above leaving: Exit Game stays the last entry (Michael, Nov 22).
 	if GameSettings.version_label() != "":
 		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
 		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
+	mp.add_separator()
+	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
 		m._on_more(i))
