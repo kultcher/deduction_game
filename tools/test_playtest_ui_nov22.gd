@@ -98,5 +98,14 @@ func _run() -> void:
 	else:
 		check(false, "the nomination opens (state %s)" % g.state)
 
+	# A ward or scorched sigil isn't shown from a button: the warded one announces it (#639, Nov 29).
+	var gw = scene.g
+	var saved = gw.w.living()[0]
+	preload("res://game/game_board.gd").add_card(gw, {"kind": "scorched_sigil", "source": "evidence", "subject": [saved.id], "target": saved.id,
+		"loc": "home_" + saved.id, "block": saved.home_block, "night": gw.w.day, "day": gw.w.day, "phase": C.NIGHT, "private": true, "text": "A scorched sigil."})
+	gw.state = "meeting"
+	MainActions.refresh(scene)
+	await process_frame
+	check(not scene.actions.get_children().any(func(b): return b is Button and b.text.begins_with("Show the town")), "no 'Show the town' button for a ward or sigil at the meeting")
 	print("Playtest UI (Nov 22): %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

@@ -317,4 +317,20 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before you vote, one fact: I'm Ill-Omened. Hang me, and it comes with a cost to all of us.",
 	"burden_ill_omened_early": "Be careful where this goes. I'm Ill-Omened, and hanging me would cost the town.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}: their heart is pure and their spirit good.",
+	"confessor_reading_forgotten": "I heard a confession at {place} in the night, but I can't remember who came.",
+	"summons_excuse": "If I was seen at {place} {when}, the Confessor may have called me. No one remembers being called.",
+	"confessor_confirm": "I called {name} to {place} {when}. That's accurate.",
+	"confessor_deny_other": "I called {other} {when}, not {name}.",
+	"confessor_came_here": "Someone came to me at {place} {when}. I can't say who.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not there.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "Not on {seen}, {when}. My gift took me to {block}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant} is lying. The unrequited love is mine: I've cared for {beloved} a long time, and they don't know.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "I thank the Demonologist for the ward on my door last night.",
+	"ward_thanks_quiet": "The Demon didn't come for me.",
+	"ward_thanks_attacked": "It mattered: the Demon came for me, and I'd be dead without it.",
 }

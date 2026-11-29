@@ -66,7 +66,7 @@ func _init() -> void:
 	var other2 = w2.living_good().filter(func(m): return m != s2.o and m != s2.b)[0]
 	Burdens.claim(w2, s2.e, "unrequited", true, "test bluff", "town", {"beloved": other2.id})
 	var turns: Array = w2.begin_meeting()
-	var said: bool = turns.any(func(t): return str(t.get("who", "")) == s2.o.id and t.get("lines", []).any(func(l): return "unrequited love is mine" in str(l.get("text", ""))))
+	var said: bool = turns.any(func(t): return str(t.get("who", "")) == s2.o.id and t.get("lines", []).any(func(l): return "unrequited love is mine" in str(l.get("statement", ""))))
 	_check(said, "at the meeting, its turn carries the counter-claim")
 	# Suspicion of the beloved past the pivot: on the counter-claim's turn, the spell breaks too
 	# (Codex on #644).
@@ -77,7 +77,7 @@ func _init() -> void:
 	s3.o.suspicion[s3.b.id] = 0.95
 	var turns3: Array = w3.begin_meeting()
 	var t3: Array = turns3.filter(func(t): return str(t.get("who", "")) == s3.o.id)
-	var both: bool = not t3.is_empty() and t3[0].get("lines", []).any(func(l): return "unrequited love is mine" in str(l.get("text", "")))
+	var both: bool = not t3.is_empty() and t3[0].get("lines", []).any(func(l): return "unrequited love is mine" in str(l.get("statement", "")))
 	_check(both and bool(s3.o.dialogue_memory.get("unrequited_spell_broken", false)), "on the counter-claim's turn, suspicion past the pivot still breaks the spell")
 	print("Unrequited counter-claim: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

@@ -317,4 +317,20 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before the vote, let it be recorded: I am Ill-Omened. Hang me, and a cost falls on us all.",
 	"burden_ill_omened_early": "Consider where this leads. I am Ill-Omened, and my hanging would cost the town.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I received {name}'s confession at {place}, and I can attest that their heart is pure and their spirit good.",
+	"confessor_reading_forgotten": "A confession was made to me at {place} during the night, but the identity of the confessor escapes me.",
+	"summons_excuse": "Should any witness place me at {place} {when}, I submit that the Confessor may have summoned me. No one retains any memory of being summoned.",
+	"confessor_confirm": "I summoned {name} to {place} {when}. Their account is accurate.",
+	"confessor_deny_other": "For the record, it was {other} I summoned {when}, not {name}.",
+	"confessor_came_here": "A person did attend me at {place} {when}, though I cannot identify them.",
+	"confessor_came_elsewhere": "Whoever attended me {when} did so at {place}, not at the place stated.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "I must correct the record: my gift took me to {block} {when}, not to {seen}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant}'s claim is false. The unrequited attachment is mine: I have held {beloved} in high regard for some time, without their knowledge.",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Let it be recorded that the Demonologist placed a ward on my door last night, for which I am grateful.",
+	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
+	"ward_thanks_attacked": "It proved timely: the Demon came for me, and I would otherwise be deceased.",
 }

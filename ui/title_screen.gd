@@ -114,7 +114,7 @@ func _button(text: String, on: Callable) -> Button:
 	b.name = text.replace(" ", "")
 	b.text = text
 	b.custom_minimum_size = Vector2(280, 0)
-	b.add_theme_font_size_override("font_size", 22)
+	b.add_theme_font_size_override("font_size", 25)   # fills the plaque in Berenika (Limner, Nov 29)
 	b.pressed.connect(on)
 	buttons.add_child(b)
 	return b

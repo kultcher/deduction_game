@@ -317,4 +317,20 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Hear me before you vote! I'm Ill-Omened! Hang me, and woe will come to us all!",
 	"burden_ill_omened_early": "Beware! I'm Ill-Omened, and hanging me would bring a cost upon the town!",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}, and their heart is pure, heaven bless them!",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the night, and I can't remember who! Oh, it's maddening!",
+	"summons_excuse": "If anyone saw me at {place} {when}, perhaps the Confessor called me! Nobody remembers it, nobody!",
+	"confessor_confirm": "I called {name} to {place} {when}! They're telling the truth, heaven be my witness!",
+	"confessor_deny_other": "No, no! It was {other} I called {when}, not {name}!",
+	"confessor_came_here": "Someone did come to me at {place} {when}! But who? I can't say!",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not there! I'd swear to it!",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "But I was never on {seen} {when}, never! My gift took me to {block}!",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant} is lying! It's me, heaven help me! I've loved {beloved} for ever so long, and they've never had the faintest idea!",
+	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
+	"ward_thanks": "Oh, I must thank the Demonologist! They warded my door last night!",
+	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
+	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
 }
