@@ -57,6 +57,18 @@ in behaviour.
     - 98933: two hangings instead of one.
   - Details are in `docs/golden_baseline.md`.
 
+- **Bailiff's full run (two suites off CI's PR lists),** both fixtures, now fixed:
+  - **`test_seer_targets`:** with the first morning's roll gone, one of its 30 hard-coded seeds
+    (9616) now gets a scattered look: the Seer's focus roll fails and it picks two at random. That
+    look can re-check someone its own "no" cleared; it does so on main too, on any deal where the
+    focus roll fails. The check is about the focused look, so it now leaves scattered looks out:
+    the cleared top suspect was picked 0 of 22 times, the next suspect 22. The scattered look
+    picking cleared people is a separate, older gap. I'll fix it in its own PR (it moves golden).
+  - **`test_ui`, with #638:** #638's new step clicks the first person seen out on the street. With
+    no first-morning approach, that's the same person the later "clicking a townsperson" check
+    clicks, so the second click deselected them. That check now clicks someone not already
+    selected.
+
 ## Small calls made on Michael's behalf
 
 - **The "kept your word" disclosure waits too.** It's an approach like any other, so it comes in
