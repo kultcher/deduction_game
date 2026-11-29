@@ -13,9 +13,12 @@ The meeting no longer offers a "Show the town <ward or sigil>" button.
 - **Why:** since #639, the warded NPC announces the ward at the next meeting, and the trust follows from that. Beadle asked for the buttons to go.
 - **Typing it still works:** `present <card>` on a ward or sigil the town has already heard about answers "The town has already seen…", as Beadle kept it.
 
-## Not changed: wording for Michael
+## The Ward tooltip (Michael's wording, Nov 29)
 
-The Ward term's tooltip still ends "A stopped kill leaves a scorched sigil, which you can show the town." It's player-facing, so a replacement is drafted for Michael via Seneschal rather than changed here.
+"Ward: Once per case, you chalk a warding sigil at someone's door. If the Demon attempts to kill them that night, the kill fails and you learn that the Demon came to that door."
+
+- Seneschal capitalised "Demon" in Michael's wording.
+- **Checked against the game:** when a ward stops a kill, the player is told directly at dawn. They get the narration "Your ward held at <name>'s door last night.", a headline, and a private scorched-sigil card. This PR doesn't touch any of that.
 
 ## Measured
 
