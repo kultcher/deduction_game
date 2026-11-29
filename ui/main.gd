@@ -51,6 +51,7 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
+var gossip_button: Button   # "Listen to the gossip" in its place on the whole-town view, evenings (Nov 29)
 var conversation_view
 var conversation_show_map = false
 var _deferred_log_events: Array = []  # the phase change after a conversation that ran out of questions (see _run)
@@ -814,6 +815,10 @@ func _sync_travel_button() -> void:
 		and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
 		and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 	travel_button.visible = show
+	if gossip_button != null:
+		gossip_button.visible = g != null and g.state == "day" and not g.moved and zb == "" and g.w.phase == C.EVENING \
+			and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
+			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:
@@ -838,13 +843,10 @@ func _place_nav_crumbs() -> void:
 	if not nav_crumbs.visible:
 		return
 	nav_crumbs.size = nav_crumbs.get_combined_minimum_size()
-	if meeting_view != null and meeting_view.visible:
-		# The day plaque holds the circle's top-left: take the top-right.
-		var mr: Rect2 = meeting_view.get_global_rect()
-		nav_crumbs.global_position = Vector2(mr.end.x - nav_crumbs.size.x - 12.0, mr.position.y + 8.0)
-	else:
-		var r: Rect2 = map_stage.get_global_rect()
-		nav_crumbs.global_position = r.position + Vector2(10.0, 8.0)
+	# Top-right everywhere (Michael, Nov 29: the meeting had them right, the map left). The
+	# day plaque holds the meeting circle's top-left and the map's top centre.
+	var r: Rect2 = meeting_view.get_global_rect() if meeting_view != null and meeting_view.visible else map_stage.get_global_rect()
+	nav_crumbs.global_position = Vector2(r.end.x - nav_crumbs.size.x - 12.0, r.position.y + 8.0)
 
 func _place_day_panel() -> void:
 	if day_panel == null:
@@ -910,6 +912,17 @@ func _swatch(c: Color) -> ImageTexture:
 func _on_map_clicked(kind: String, id: String) -> void:
 	if _presenting() and kind != "npc":
 		return
+	# By day, a block's people and buildings answer only once you've committed to that block;
+	# before, a click on them looks closer at the block (Michael, Nov 29). Travelling goes
+	# through "Travel to <block>" and its question.
+	if g != null and g.state == "day" and kind in ["npc", "location", "scene", "home"]:
+		var target_block: String = _clicked_block(kind, id)
+		if target_block != "" and (not g.moved or target_block != g.w.loc_block(g.loc)):
+			if not g.moved and C.BLOCKS.has(target_block) and map.zoom_block != target_block:
+				map.zoom_to(target_block)
+				Actions.refresh(self)
+				map.refresh()
+			return
 	if kind == "npc":
 		_day_pick = id
 		_select_person(id)
@@ -943,6 +956,18 @@ func _on_map_clicked(kind: String, id: String) -> void:
 	map.reduced_motion = reduced_motion
 	_sync_map_lighting_defer()
 	map.refresh()
+## The block a map click on a person, place or house belongs to ("" if unknown).
+func _clicked_block(kind: String, id: String) -> String:
+	var w = g.w
+	match kind:
+		"npc":
+			var n = w.by_id.get(id)
+			return w.loc_block(n.loc) if n != null and str(n.loc) != "" else ""
+		"home":
+			return w.loc_block("home_" + id)
+		_:
+			return w.loc_block(id)
+
 ## Informational notes (never a confirmation): a short toast that fades on its own.
 func _show_notes() -> void:
 	for e in g.last_events:

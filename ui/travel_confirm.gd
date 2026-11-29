@@ -49,6 +49,14 @@ static func _place_name(w, l: String) -> String:
 	var name: String = w.loc_name(l).trim_prefix("the ")
 	return name.substr(0, 1).to_upper() + name.substr(1) if name != "" else l
 
+## The townsfolk's names in their colours (BBCode).
+static func colour_names(g, text: String) -> String:
+	var out: String = text
+	for n in g.w.npcs:
+		if n.name in out:
+			out = out.replace(n.name, "[color=#%s]%s[/color]" % [C.npc_color(n.id).to_html(false), n.name])
+	return out
+
 static func skip_confirm() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) != OK:
@@ -83,8 +91,14 @@ static func request(host: Control, g, block: String, go: Callable) -> void:
 	sub.text = "Locations:"
 	box.add_child(sub)
 	for line in info.lines:
-		var l := Label.new()
-		l.text = "  • " + str(line)
+		# Names in their own colours, as everywhere else (Michael, Nov 29).
+		var l := RichTextLabel.new()
+		l.bbcode_enabled = true
+		l.fit_content = true
+		l.scroll_active = false
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.custom_minimum_size.x = 400
+		l.text = "  • " + colour_names(g, str(line).replace("[", "[lb]"))
 		box.add_child(l)
 	var skip := CheckBox.new()
 	skip.text = "Don't ask again"   # the theme draws its box (Limner, #595)

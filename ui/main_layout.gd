@@ -155,7 +155,21 @@ static func build(m) -> void:
 	m.travel_button.offset_bottom = -14
 	m.travel_button.add_theme_font_size_override("font_size", 19)
 	m.travel_button.pressed.connect(m._on_travel_pressed)
+	# On the whole-town view in the evening, before you've chosen where to go: straight to the
+	# tavern's gossip, in the Travel button's place (Michael, Nov 29).
+	m.gossip_button = Button.new()
+	m.gossip_button.name = "GossipButton"
+	m.gossip_button.text = "Listen to the gossip"
+	m.gossip_button.visible = false
+	m.gossip_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	m.gossip_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m.gossip_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	m.gossip_button.offset_top = -14
+	m.gossip_button.offset_bottom = -14
+	m.gossip_button.add_theme_font_size_override("font_size", 19)
+	m.gossip_button.pressed.connect(func(): m._run_seq(["go tavern", "gossip"]))
 	m.map_stage.add_child(m.travel_button)
+	m.map_stage.add_child(m.gossip_button)
 	# While the town meets, the meeting circle takes the map's place.
 	m.meeting_view = MeetingView.new()
 	m.meeting_view.custom_minimum_size = Vector2(500, 300)

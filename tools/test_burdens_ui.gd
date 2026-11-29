@@ -98,7 +98,8 @@ func _tooltips() -> void:
 	_check(tip_burden == "Burden: something that weighs on a townsperson, on top of their gift. The script lists the possible burdens and how many are in play. A hidden burden's holder doesn't know they carry it.", "the Burden tooltip is Michael's")
 	_check(tip_omen.ends_with(C.SECRET_MODS["ill_omened"]["desc"]), "the omen's tooltip is Ill-Omened's rules text")
 	_check(found.any(func(r): return str(r.get("id", "")) == "mechanic:burden"), "Burden is a term in prose")
-	_check(marker.any(func(r): return str(r.get("id", "")) == "mechanic:omen" and r.text == "omen"), "the marker's \"omen\" carries the rules-text tooltip")
+	_check(marker.any(func(r): return str(r.get("id", "")) == "mechanic:omen" and r.text == "omen claimed by"), "the marker's \"omen claimed by\" carries the rules-text tooltip")
+	_check(not terms.find_matches("I cannot carry this omen alone.").any(func(r): return str(r.get("id", "")) == "mechanic:omen"), "an omen in speech isn't a term (Michael, Nov 29)")
 	_check(marker.any(func(r): return str(r.get("id", "")) == "secret:ill_omened"), "and Ill-Omened is still its own burden term")
 
 func _omen_marker() -> void:

@@ -38,6 +38,7 @@ var secret_opt: OptionButton
 var secret_conf_opt: OptionButton
 var tab_buttons: Array = []
 var body: RichTextLabel
+var _page: PanelContainer
 var bars
 var tab = 0
 var _setting = false
@@ -181,6 +182,7 @@ func build() -> void:
 		tabs.add_child(b)
 		tab_buttons.append(b)
 	var page = PanelContainer.new()
+	_page = page
 	page.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 4, 10))
 	page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_child(page)
@@ -392,6 +394,15 @@ func refresh() -> void:
 	_render_page(id, p)
 	bars.visible = tab == 0
 	bars.show_traits(p["traits"], id)
+	if tab == 0:
+		_hold_page_size.call_deferred()
+
+## The page keeps at least the size it has on the About tab (the traits view), so switching to
+## "Their claims" or "About them" doesn't shrink it and shift the screen (Michael, Nov 29).
+func _hold_page_size() -> void:
+	if _page == null or not _page.is_inside_tree() or tab != 0:
+		return
+	_page.custom_minimum_size = _page.custom_minimum_size.max(_page.get_combined_minimum_size())
 
 func _append_profile(text: String, context: Dictionary = {}) -> void:
 	var style = {"surface": "paper", "icon_size": 18}

@@ -194,6 +194,12 @@ func _rebuild(view: Dictionary, res: Dictionary) -> void:
 		nb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		nb.custom_minimum_size = Vector2(NAME_W, 0)
 		var pid: String = str(row.id)
+		# A flat button takes the paper ink, too dark on this panel: each name in its own colour
+		# (Michael, Nov 29).
+		var ncol: Color = preload("res://sim/content.gd").npc_color(pid)
+		for k in ["font_color", "font_focus_color", "font_pressed_color"]:
+			nb.add_theme_color_override(k, ncol)
+		nb.add_theme_color_override("font_hover_color", ncol.lightened(0.25))
 		nb.pressed.connect(func(): person_clicked.emit(pid))
 		grid.add_child(nb)
 		for cell in row.cells:
