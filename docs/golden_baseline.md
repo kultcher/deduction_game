@@ -44,7 +44,28 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, hangings in the public view): `baseline_608f878`
+### Current baseline (Nov 29, the Martyr's declaration): `baseline_3659e9a`
+
+`tools/golden/baseline_3659e9a/` is the capture from `claude/beadle-martyr` at `3659e9a`, after
+merging main (with #630): `baseline_608f878` plus the Martyr rework (`sim/martyr_declare.gd`). The
+secret night pick and #412's bluff of it are retired; a Martyr declares at the gallows instead.
+It supersedes `baseline_608f878`.
+- **Divergence from `baseline_608f878`:** three seeds, each at the first evening's belief refresh,
+  once the retired night pick and the chosen-person vote reluctance no longer run. 42 and 900
+  are identical. No golden game has a declaration.
+  - `seed_54875_10`: at record 123 (day 1, Lian's refresh).
+  - `seed_692_10`: at record 27 (day 1, Hollis's cover's refresh).
+  - `seed_98933_10`: at record 48 (day 1, Nisha's refresh).
+- **Outcomes:**
+  - `seed_54875_10`: 334 → 342 records. The same hangings and the same win on day 3 (Greta, then
+    Constance); Constance is nominated by Jory rather than Isolde.
+  - `seed_692_10`: 252 → 276 records. Constance is still hanged on day 2; now Lian is also hanged
+    on day 3 (nominated by Merrin). Day 4 is reached without a winner, as before.
+  - `seed_98933_10`: 410 → 366 records. The same single hanging (Dorian, day 3, by Edda), and day
+    4 without a winner.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, hangings in the public view): `baseline_608f878`
 
 `tools/golden/baseline_608f878/` is the capture from `claude/public-view-hangings` at `608f878`:
 `baseline_8910713` plus the town's hangings in the public view built from the world
