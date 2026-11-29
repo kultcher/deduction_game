@@ -201,13 +201,15 @@ func _init() -> void:
 
 	# Asked its opinion of the beloved it strongly suspects, no word against them; once the spell
 	# breaks, it says so (Codex on #654).
+	# Over 30 deals, so the "something's off" roll gets its chances (Codex on #654).
 	var against := [0, 0]
-	for broken in [false, true]:
-		var t: Dictionary = _setup(54875, broken)
-		t.o.suspicion[t.b.id] = 0.9
-		var r: Dictionary = MindDialogue.answer_opinion(t.w, t.o, t.b)
-		var txt2: String = " ".join(r.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
-		against[int(broken)] += int(r.get("facts", []).any(func(f): return str(f.get("kind", "")) in ["opinion", "distrust", "accusation"] and t.b.id in f.get("subject", [])) or "is the one" in txt2 or "doubts" in txt2)
+	for sd in range(54800, 54830):
+		for broken in [false, true]:
+			var t: Dictionary = _setup(sd, broken)
+			t.o.suspicion[t.b.id] = 0.9
+			var r: Dictionary = MindDialogue.answer_opinion(t.w, t.o, t.b)
+			var txt2: String = " ".join(r.get("lines", []).map(func(l): return str(l.get("text", l)) if l is Dictionary else str(l)))
+			against[int(broken)] += int(r.get("facts", []).any(func(f): return str(f.get("kind", "")) in ["opinion", "distrust", "accusation"] and t.b.id in f.get("subject", [])) or "is the one" in txt2 or "doubts" in txt2 or "something's off" in txt2)
 	_check(against[0] == 0 and against[1] > 0, "asked its opinion of the beloved it suspects, it says nothing against them, until the spell breaks (%s)" % str(against))
 
 	# The sightings that follow an opinion: not where it saw the beloved (Codex on #654).

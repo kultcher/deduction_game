@@ -39,8 +39,8 @@
   - **Asked about someone** (`MindDialogue._meeting_note`): not that person's meeting with the
     beloved (Codex on #654).
   - **Asked its opinion of the beloved** (`MindDialogue.answer_opinion`): no doubts and no
-    reasons against them. It answers as one with no quarrel ("seems all right"); a kind word is
-    said as it is. Nor the sightings that follow an opinion (`RecentSightings.append_to`).
+    reasons against them. It answers as one with no quarrel ("seems all right"), with no
+    "something's off" roll either; a kind word is said as it is. Nor the sightings that follow an opinion (`RecentSightings.append_to`).
     (Codex on #654.)
   - **Called on** (`MindCallOn`): what it holds for the beloved still counts as held back. So if
     that's all it has left, it refuses, with the refusal's usual record and cost, rather than
@@ -77,8 +77,9 @@
   - called on with only a reading against the beloved left, it refuses (10 of 10 deals) rather
     than saying it has nothing; asked about someone, it leaves out their meeting with the beloved.
     Both fail without the fix;
-  - asked its opinion of the beloved it suspects, it says nothing against them, and the sightings
-    after an opinion leave them out. Both fail without the fix;
+  - asked its opinion of the beloved it suspects, it says nothing against them (0 of 30 deals,
+    30 of 30 once broken; 9 of 30 leaked a "something's off" before the last Codex fix), and the
+    sightings after an opinion leave them out. Both fail without the fix;
   - asked where it was that night, it leaves out the beloved; once broken, it names them.
 - **Related suites:** 26 of 26 pass. Those are every suite that mentions the Unrequited or a
   beloved, plus test_call_on and test_meeting_flow. After the Codex fixes, 14 of 14 pass: every

@@ -333,6 +333,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	var why = ""
 	var lie = false
 	var held = false
+	var shielded: bool = false  # an Unrequited's doubts of its beloved, held back (#654)
 	if n.is_evil():
 		if Evil.is_teammate(w, n, t.id):
 			level = 0.2
@@ -362,6 +363,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			level = 0.3
 			why = ""
 			held = false
+			shielded = true
 	why = Evil.cite(w, n, why)
 	var shown = level
 	var opinion_key = ""
@@ -383,7 +385,8 @@ static func answer_opinion(w, n, t) -> Dictionary:
 			text = "%s's readings agree with what I know, so I don't take them for one of the wicked." % t.name
 			opinion_key = "opinion_readings_agree"
 	elif level < 0.45:
-		if w.decision_roll(n, "neutral_opinion_suspicion", 0.6 - 0.4 * trait_of(n, "insight") + paranoia(w, n), {"insight": trait_of(n, "insight"), "paranoia": paranoia(w, n)}, t.id):
+		# Shielding the beloved, no "something's off" roll either (Codex on #654).
+		if not shielded and w.decision_roll(n, "neutral_opinion_suspicion", 0.6 - 0.4 * trait_of(n, "insight") + paranoia(w, n), {"insight": trait_of(n, "insight"), "paranoia": paranoia(w, n)}, t.id):
 			text = "I can't put my finger on it, but something's off about %s." % t.name
 			opinion_key = "opinion_vibes"
 			shown = 0.5
