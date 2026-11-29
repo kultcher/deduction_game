@@ -21,6 +21,8 @@
   - **It pays the reveal's usual cost:** those who hear it trust it a little less for the hidden
     love (`Burdens.reveal_cost`, Michael's Nov 21 option a).
   - **Once only;** not while silenced; not with no rival.
+  - **The spell still breaks** on that turn if its suspicion of the beloved has reached the
+    pivot (Codex on #644): the counter-claim and the spell break are both said.
 - **No new constants.**
 - **A fixture fix in `test_withheld_asks`** (tied to #627; it fails on main now). "A closed
   claimant that distrusts the asker mostly holds back" wanted 7 in 10, on 40 deals.
@@ -39,7 +41,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_counterclaim.gd`, 8 checks, on the fast list (7 seconds).
+- **New suite:** `tools/test_unrequited_counterclaim.gd`, 9 checks, on the fast list (7 seconds).
   - No rival: no counter-claim. Silenced: none.
   - It counter-claims, naming the rival and its own beloved.
   - Its card is a public Unrequited claim for its own beloved.
