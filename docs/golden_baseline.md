@@ -44,7 +44,21 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, the Martyr declares at the gallows): `baseline_f88ce3b`
+### Current baseline (Nov 29, Lookouts on a suspect): `baseline_c70a2c4`
+
+`tools/golden/baseline_c70a2c4/` is the capture from `claude/beadle-vigil-suspect` at `c70a2c4`:
+`baseline_f88ce3b` plus the Vigil redesign (#44, Michael, Nov 29). A frightened NPC's trade for its
+gift ("watch … tonight, and I'll tell you what I am") now names a suspect's block, so with no one
+to name it doesn't ask.
+- **What diverged:** 54875, 900 and 98933 are identical. Two seeds part where an NPC with no
+  suspect used to come asking the passive player to watch its own block:
+  - **692** at record 5 (day 1 evening): Agnes no longer asks. Constance (the Demon) is now
+    hanged on day 3, not day 2, and Merrin (good) is no longer hanged.
+  - **42** at record 31 (day 2 morning): Kiran no longer asks. Agnes is still hanged on day 3 and
+    good still wins; the nominator and some votes change.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, the Martyr declares at the gallows): `baseline_f88ce3b`
 
 `tools/golden/baseline_f88ce3b/` is the capture from `claude/beadle-martyr` at `f88ce3b`:
 `baseline_d8182f7` plus the Martyr rework (#641). The old secret night pick is retired; a Martyr
