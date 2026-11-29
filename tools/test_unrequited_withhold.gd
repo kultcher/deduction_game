@@ -185,6 +185,21 @@ func _init() -> void:
 		outcomes.append(str(r.get("outcome", "")))
 	_check(not ("nothing" in outcomes) and not ("shared" in outcomes), "called on with only a reading against the beloved left, it holds back rather than saying it has nothing (%s)" % str(outcomes))
 
+	# A sighting of the beloved it couldn't tell anyway (seen on a secret walk it hasn't owned)
+	# isn't counted as held back (Codex on #654); one it could tell is.
+	var sv: Dictionary = _setup(54875, false)
+	var sb: Dictionary = {"kind": "saw", "who": sv.b.id, "block": sv.o.home_block, "day": 1, "phase": C.NIGHT, "how": "street"}
+	sv.o.history[sv.w.time_key(1, C.NIGHT)] = "night:" + sv.o.home_block
+	sv.o.secret_known = false
+	sv.o.claim_public = false
+	sv.o.max_tier = 0
+	sv.o.beliefs = sv.o.beliefs.filter(func(e): return not (e.get("kind", "") == "saw" and int(e.get("phase", -1)) == C.NIGHT))
+	sv.o.beliefs.append(sb)
+	var counted_blocked: bool = MindCallOn._untold_sightings(sv.w, sv.o).has(sb)
+	var sw: Dictionary = _setup(54875, false)
+	var counted_window: bool = MindCallOn._untold_sightings(sw.w, sw.o).has(_sight(sw.w, sw.o, sw.b))
+	_check(not counted_blocked and counted_window, "a held sighting of the beloved counts for a Call on only if it could otherwise be told (secret walk: %s, window: %s)" % [counted_blocked, counted_window])
+
 	# Asked its opinion of someone, it doesn't mention their meeting with the beloved (Codex on #654).
 	var op := [0, 0]
 	for broken in [false, true]:

@@ -45,7 +45,8 @@
     (Codex on #654.)
   - **Called on** (`MindCallOn`): what it holds for the beloved still counts as held back. So if
     that's all it has left, it refuses, with the refusal's usual record and cost, rather than
-    saying "I've told the town all I know" (Codex on #654).
+    saying "I've told the town all I know" (Codex on #654). A sighting counts only if it could be
+    told but for the beloved; every other check of the public sighting gate still applies.
   - **Overheard at the tavern** (`MindCases`): not its sighting of the beloved, nor its suspicion
     of them.
 - **Unchanged:**
@@ -56,7 +57,7 @@
 
 ## Measured
 
-- **New suite:** `tools/test_unrequited_withhold.gd`, 18 checks, on the fast list:
+- **New suite:** `tools/test_unrequited_withhold.gd`, 19 checks, on the fast list:
   - at the meeting, it won't tell the town it saw the beloved, but still tells of others;
   - once the spell is broken, it would; on its own trial, it would;
   - **in private, over 30 deals × 12 draws:**

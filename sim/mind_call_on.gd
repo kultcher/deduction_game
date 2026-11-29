@@ -46,8 +46,9 @@ static func _untold_sightings(w, n) -> Array:
 			continue
 		if n.told_to.has(M._town_sighting_key(n, b)):
 			continue
-		# A sighting held for the beloved still counts as held back (Codex on #654).
-		if not M._public_sighting_allowed(w, n, b) and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"):
+		# A sighting held for the beloved still counts as held back, but only one it could
+		# otherwise tell (Codex on #654): every other check still applies.
+		if not M._public_sighting_allowed(w, n, b, true):
 			continue
 		out.append(b)
 	return out

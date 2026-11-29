@@ -255,9 +255,11 @@ static func block_safety(w, d) -> float:
 
 ## A volunteer never invents a cover or reveals an undisclosed walk. Reuse the
 ## known account and walking-gift/reading constraints used by private followups.
-static func _public_sighting_allowed(w, n, b: Dictionary) -> bool:
+## `ignore_beloved`: whether it would be shareable but for the Unrequited's hold on its beloved
+## (MindCallOn counts those as held back; Codex on #654).
+static func _public_sighting_allowed(w, n, b: Dictionary, ignore_beloved: bool = false) -> bool:
 	if n.is_evil() and Evil.is_teammate(w, n, b.who): return false
-	if Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
+	if not ignore_beloved and Burdens.withholds_info_on_beloved(w, n, [str(b.who)], "a sighting"): return false
 	var pre_def = C.role_def(n.claimed_role)
 	if pre_def != null:
 		var pre_gate: int = pre_def.check_public_sighting_pregate(w, n, b, _mind())
