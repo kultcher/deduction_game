@@ -310,7 +310,7 @@ func _input(ev: InputEvent) -> void:
 	# sequence, the New Case screen, the grim reveal, the guess window) (release audit, Nov 27).
 	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE and not case_view.visible and not daily_guess_open \
 			and not pacing_open and not (new_case_screen != null and new_case_screen.visible) and get_node_or_null("GrimReveal") == null \
-			and input.is_visible_in_tree():
+			and input.is_visible_in_tree() and not (title_screen != null and title_screen.visible):
 		input.grab_focus()
 func _open_case_view() -> void:
 	case_view.refresh()
@@ -377,7 +377,8 @@ func release_help() -> String:
     present them at the meeting. Click a portrait to record what you think someone is.
   Meeting: present a case, nominate someone, call on someone to speak, then vote.
   Night: ward someone's door, keep a vigil on a block, or sleep.
-Your vote counts too. You win when the Demon is executed. You lose if only two townsfolk remain%s.""" % (" or day %d ends" % w.max_days if w != null else "")
+Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
+Demon's host by Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or Day 8 (10 townsfolk)")
 
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:

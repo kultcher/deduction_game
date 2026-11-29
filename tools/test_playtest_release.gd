@@ -114,6 +114,17 @@ func _run() -> void:
 	# Help, in a release build, describes the buttons, not the hidden command line.
 	var help: String = scene.release_help()
 	check(help.contains("Case board") and not help.contains("ask check") and not help.contains("type"), "the release Help names buttons, not commands")
+	check(help.contains("by Day %d," % g.w.max_days), "and gives this case's last day (%d)" % g.w.max_days)
+
+	# Esc on the title screen leaves the (hidden-behind) command line alone (Codex on #624).
+	title.open()
+	scene.input.release_focus()
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	scene._input(esc)
+	check(not scene.input.has_focus(), "Esc on the title screen doesn't focus the command line")
+	title.hide()
 
 	# The tester's log.
 	scene._save_tester_log()
