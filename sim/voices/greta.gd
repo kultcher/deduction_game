@@ -317,4 +317,16 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Listen before you raise your hands. I'm Ill-Omened. Hang me, and you'll all pay for it.",
 	"burden_ill_omened_early": "Watch where you're taking this. I'm Ill-Omened. Hang me and the town pays.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}. Good heart. Good spirit.",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the night. I don't remember who.",
+	"summons_excuse": "If I was seen at {place} {when}, maybe the Confessor called me. Nobody remembers.",
+	"confessor_confirm": "I called {name} to {place} {when}. They're telling the truth.",
+	"confessor_deny_other": "It was {other} I called {when}. Not {name}.",
+	"confessor_came_here": "Someone came to me at {place} {when}. I can't say who.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}. Not there.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "Not on {seen}. My gift took me to {block}, {when}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant} is lying. It's mine. I've cared for {beloved} a long time. They don't know.",
 }

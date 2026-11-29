@@ -317,4 +317,16 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before you call, Demonologist: I'm Ill-Omened. Hang me, and the whole table pays.",
 	"burden_ill_omened_early": "Mind the stakes. I'm Ill-Omened, and hanging me would cost the town.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}. An honest hand, a good heart.",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the dark hours, but who they were is a card I can't turn over.",
+	"summons_excuse": "If I was seen at {place} {when}, maybe the Confessor called me there. Nobody remembers that deal.",
+	"confessor_confirm": "I called {name} to {place} {when}. They're playing it straight.",
+	"confessor_deny_other": "It was {other} I called {when}, not {name}. Check the deal again.",
+	"confessor_came_here": "Someone came to me at {place} {when}, but whose face it was, I can't say.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not there.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "Not on {seen}, though. My gift dealt me {block}, {when}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant}'s bluffing. That card's mine: I've carried a torch for {beloved} a long while, and they've never seen it.",
 }

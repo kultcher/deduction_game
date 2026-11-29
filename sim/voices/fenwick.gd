@@ -336,4 +336,16 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before the final act, hear me: I'm Ill-Omened! Hang me, and the whole company pays the cost.",
 	"burden_ill_omened_early": "Mind how this scene ends, my friend. I'm Ill-Omened, and hanging me would cost the town.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}, friends, and found a heart as pure as any hero's!",
+	"confessor_reading_forgotten": "A soul confessed to me at {place} in the dark hours, but their face has left my memory's stage!",
+	"summons_excuse": "If I was glimpsed at {place} {when}, perhaps the Confessor summoned me there! None remember the call.",
+	"confessor_confirm": "I summoned {name} to {place} {when}! Every word they speak is true!",
+	"confessor_deny_other": "Alas, no! It was {other} I summoned {when}, not {name}!",
+	"confessor_came_here": "Someone did come to me at {place} {when}, friends, though who, I cannot say!",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not to that stage!",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "But {seen}, {when}? Never! My gift led me to {block}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant} plays a part that isn't theirs! The unrequited heart is mine, friends: I have long adored {beloved}, and they've never guessed!",
 }

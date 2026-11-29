@@ -318,4 +318,16 @@ const LINES = {
 	# Ill-Omened warnings (Michael, Nov 21): the cost is never named.
 	"burden_ill_omened_nomination": "Before you vote, please hear me: I'm Ill-Omened. If you hang me, it won't end with me. It'll come with a cost to all of us.",
 	"burden_ill_omened_early": "I'd rather not say this, but you're leaving me little choice. I'm Ill-Omened. Hang me, and the whole town pays for it.",
+	# The Confessor's summons (Michael, Nov 29).
+	"confessor_reading_remembered": "I heard {name}'s confession at {place}, dear. A good heart, through and through.",
+	"confessor_reading_forgotten": "Someone confessed to me at {place} in the night, but bless me, I can't remember who.",
+	"summons_excuse": "If someone saw me at {place} {when}, perhaps the Confessor called me. We never remember, do we?",
+	"confessor_confirm": "I called {name} to {place} {when}. They're telling you the truth, bless them.",
+	"confessor_deny_other": "No, I'm afraid it was {other} I called {when}, not {name}.",
+	"confessor_came_here": "Someone did come to me at {place} {when}, but I'm afraid I can't say who.",
+	"confessor_came_elsewhere": "Whoever came to me {when} came to {place}, not there, bless me.",
+	# A good night-walker seen off its gift's walk (Michael, Nov 29).
+	"defence_reveal_where": "But I wasn't on {seen}, dear, not {when}. My gift took me to {block}.",
+	# The real Unrequited, when another claims its burden (Michael, Nov 29).
+	"burden_unrequited_counterclaim": "{claimant} isn't telling the truth, dear. That love is mine. I've been fond of {beloved} for years, and they've never known.",
 }
