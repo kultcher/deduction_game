@@ -230,6 +230,10 @@ Lantern). Nothing is open here.
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+  - **Built (Beadle, Nov 30):** asked about someone it hardly knows ("seems all right" or "I
+    don't really know them"), an NPC names a living friend of theirs, once per subject; the
+    player's notes record the bond. Voice key `point_to_friend` (slots `friend`, `subject`) awaits
+    Herald's wording. Left: tie it to `known_haunts` once Lantern's friends PR lands.
 
 ### Numbers
 
