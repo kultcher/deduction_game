@@ -282,3 +282,4 @@ test_would_vote
 test_confessor_rework
 test_public_view_hangings
 test_movement_cache_order
+test_refusal_answer
