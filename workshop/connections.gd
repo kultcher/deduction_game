@@ -157,7 +157,7 @@ const LIST_KEYS: Array = ["lines", "derived", "arguments", "circumstantial", "te
 const MAP_KEYS: Array = ["positions", "answers", "reasons", "citations", "faults", "challenges", "reading_challenges"]
 
 const CONTEXT_KINDS: Array = ["claim", "secret_claim", "context"]
-const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "evening"]
+const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "evening", "refusal"]  # a refusal only with its night (is_night)
 ## Reports read with their night's movement cards. A Warden's guard is one: on a quiet night
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
