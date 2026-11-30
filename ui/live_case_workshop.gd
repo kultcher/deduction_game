@@ -46,6 +46,8 @@ var execute: Callable
 var progress_window: Window
 var progress_label: Label
 var presenting = false
+var file_button: Button
+const FILE_NEEDS_CASE = "Select a case to file it."   # DRAFT for Michael (Nov 30)
 
 ## The claim menu (premises pass step 2): one entry per question the solver asks. "Is
 ## Marked" was "holds a secret" with Marked (its own premise again in the burdens prototype); "bluffing" and "told the truth" were "evil" and
@@ -209,7 +211,8 @@ func _ready() -> void:
 	selection_label = _label(actions, "", 17)
 	present_button = _button(actions, "Present in current conversation", _present)
 	present_button.name = "PresentLiveCase"
-	_button(actions, "File / update case", _file)
+	file_button = _button(actions, "File / update case", _file)
+	file_button.name = "FileLiveCase"
 	support_label = _label(page, "", 15, "accent")
 	support_label.name = "EvaluatorSupport"
 	support_label.custom_minimum_size.y = 24
@@ -512,6 +515,9 @@ func _sync() -> void:
 	session.case_data = board.compile(case_root)
 	selection_label.text = "Selected: " + board.title(board.selected)
 	present_button.disabled = board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].get("conclusion", {}).is_empty()
+	# Filing needs a case selected: greyed out until one is, and the tooltip says why (Nov 30).
+	file_button.disabled = present_button.disabled
+	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else ""
 	if not present_button.disabled:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
