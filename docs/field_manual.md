@@ -14,7 +14,8 @@ The tutorial can call `main.open_field_manual("mechanic:trace")`. The call retur
 
 | Wording | Recommendation |
 | --- | --- |
-| Field Manual | Use for the window title. The top bar can keep its familiar Help label. |
+| Field Manual | Use for the window title and More menu. The top bar keeps its familiar Help label. |
+| Field Manual: [term] | Use for term links in card actions. |
 | Search the manual, No matching topics | Use as the search prompt and empty state. |
 | Back, How to play, Close | Use for navigation. Back follows the reader's page history. |
 | Role, Burden, Mechanic | Use as page categories. |
