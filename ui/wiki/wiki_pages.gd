@@ -19,16 +19,18 @@ func _init(script_roles: Array = [], include_drafts: bool = false) -> void:
 func ids() -> PackedStringArray:
 	var result := PackedStringArray()
 	for id in _terms.ids(["role", "secret", "mechanic"]):
-		if not _is_retired_burden(id):
+		if has_term_page(id):
 			result.append(id)
 	return result
 
-static func _is_retired_burden(id: String) -> bool:
-	return id.begins_with("secret:") and id.trim_prefix("secret:") not in C.SECRET_MOD_LIST
+## Call with an ID returned by TextTerms. People and retired burdens have no page.
+static func has_term_page(id: String) -> bool:
+	return id.begins_with("role:") or id.begins_with("mechanic:") or (
+		id.begins_with("secret:") and id.trim_prefix("secret:") in C.SECRET_MOD_LIST)
 
 func page(id: String) -> Dictionary:
 	var term: Dictionary = _terms.lookup(id)
-	if term.get("kind", "") not in ["role", "secret", "mechanic"] or _is_retired_burden(id):
+	if term.is_empty() or not has_term_page(id):
 		return {}
 	var content_id: String = term.content_id
 	var result := {

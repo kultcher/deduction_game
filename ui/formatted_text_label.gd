@@ -1,6 +1,21 @@
 ## Eligible rich-text surfaces share a bounded, wrapping paper tooltip for role hints.
 extends RichTextLabel
 
+signal manual_requested(id: String)
+
+var manual_under_pointer := false
+
+func _init() -> void:
+	meta_hover_started.connect(func(meta): manual_under_pointer = not manual_id(meta).is_empty())
+	meta_hover_ended.connect(func(_meta): manual_under_pointer = false)
+	meta_clicked.connect(func(meta):
+		var id := manual_id(meta)
+		if not id.is_empty():
+			manual_requested.emit(id))
+
+static func manual_id(meta) -> String:
+	return str(meta.get("manual_id", "")) if meta is Dictionary else ""
+
 const UITheme = preload("res://ui/theme.gd")
 
 func _make_custom_tooltip(for_text: String) -> Object:

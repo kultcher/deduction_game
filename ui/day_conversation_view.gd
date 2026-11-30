@@ -40,7 +40,7 @@ var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
 var speaker: Label
-var speech: RichTextLabel
+var speech: FormattedLabel
 var reveal_hint: Label
 var reveal_position = 0.0
 var reveal_total = 0

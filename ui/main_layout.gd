@@ -80,6 +80,7 @@ static func build(m) -> void:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
 	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
+	mp.add_item("Field Manual", m.MoreItem.MANUAL)
 	mp.add_item("Settings…", m.MoreItem.SETTINGS)
 	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
 	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
@@ -146,6 +147,7 @@ static func build(m) -> void:
 	m.conversation_view = preload("res://ui/day_conversation_view.gd").new()
 	m.conversation_view.visible = false
 	m.map_stage.add_child(m.conversation_view)
+	m.conversation_view.speech.manual_requested.connect(m.open_field_manual)
 	m.travel_button = Button.new()
 	m.travel_button.name = "TravelButton"
 	m.travel_button.visible = false
@@ -182,6 +184,7 @@ static func build(m) -> void:
 	m.meeting_view.stage.logged.connect(m._log_events)
 	m.meeting_view.settled.connect(func(): if m.g != null: m._refresh_all())
 	upper.add_child(m.meeting_view)
+	m.meeting_view.stage.speech.manual_requested.connect(m.open_field_manual)
 	var castbox = VBoxContainer.new()
 	castbox.custom_minimum_size = Vector2(330, 0)
 	upper.add_child(castbox)
@@ -201,6 +204,7 @@ static func build(m) -> void:
 	csc.add_child(m.cast_list)
 	m.profile = ProfilePanel.new(true)
 	m.profile.build()
+	m.profile.manual_requested.connect(m.open_field_manual)
 	m.profile.custom_minimum_size = Vector2(360, 0)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
 	m.profile.changed.connect(func():
@@ -250,6 +254,7 @@ static func build(m) -> void:
 	logpanel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	logbox.add_child(logpanel)
 	m.out = FormattedTextLabel.new()
+	m.out.manual_requested.connect(m.open_field_manual)
 	m.out.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.out.custom_minimum_size = Vector2(0, 160)
 	m.out.scroll_following = true
@@ -362,6 +367,7 @@ static func build(m) -> void:
 	m.case_view.visible = false
 	m.add_child(m.case_view)
 	m.case_view.workshop_execute = m._run_workshop
+	m.case_view.manual_requested.connect(m.open_field_manual)
 	m.case_view.build(m.mono)
 	m.case_view.changed.connect(m._refresh_side)
 

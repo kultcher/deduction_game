@@ -69,7 +69,8 @@ func _run() -> void:
 	var items: Array = []
 	for i in mp.item_count:
 		items.append(mp.get_item_text(i))
-	check("Settings…" in items and "Save my case log" in items, "More offers Settings… and Save my case log")
+	check("Settings…" in items and "Save my case log" in items and "Field Manual" in items,
+		"More offers Settings, Save my case log and the Field Manual")
 	check(("Write dev log" in items) == not GameSettings.release_ui(), "the dev log entry shows only in a debug build")
 	check(scene.debug_check.visible == not GameSettings.release_ui(), "so does the Debug toggle")
 	check(scene.input.is_visible_in_tree() == not GameSettings.release_ui(), "and the command line")

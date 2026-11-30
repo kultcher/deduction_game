@@ -7,7 +7,10 @@ signal changed
 signal notes_requested
 signal roles_requested
 signal workshop_requested(number: int)
+signal manual_requested(id: String)
 
+const TextTerms = preload("res://ui/text_terms.gd")
+const WikiPages = preload("res://ui/wiki/wiki_pages.gd")
 const C = preload("res://sim/content.gd")
 const Deduction = preload("res://sim/deduction.gd")
 const CardList = preload("res://ui/card_list.gd")
@@ -73,6 +76,9 @@ var filter_bar: HBoxContainer
 var clear_btn: Button
 var card_menu: PopupMenu
 var _context_card = 0
+var _card_terms := TextTerms.new()
+var _manual_actions: Dictionary = {}
+const MANUAL_ACTION_START = 100
 enum CardAction { HIDE, DELETE, UNPIN, WORKSHOP }
 
 
@@ -249,6 +255,7 @@ func build(font: Font) -> void:
 	board.view_changed.connect(_update_day_label)
 	board.card_activated.connect(add_to_workshop)
 	board.card_context_requested.connect(show_card_menu)
+	board.manual_requested.connect(manual_requested.emit)
 	board.row_clicked.connect(func(kind, id):
 		state.toggle(state.people if kind == "person" else state.places, id)
 		if kind == "person" and board.board_view() != "statements":
@@ -281,6 +288,7 @@ func build(font: Font) -> void:
 	profile.custom_minimum_size = Vector2(300, 0)
 	profile.build()
 	profile.card_context_requested.connect(show_card_menu)
+	profile.manual_requested.connect(manual_requested.emit)
 	profile.profile_workshop_requested.connect(func(pid: String, facet: String): open_workshop_profile(pid, facet))
 	profile.changed.connect(func():
 		theory_label.text = _theory_text()
@@ -384,12 +392,31 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 			card_menu.add_item("Unpin from board", CardAction.UNPIN)
 		card_menu.add_separator()
 		card_menu.add_item("Delete deduction", CardAction.DELETE)
+	_add_card_manual_actions(card)
 	card_menu.popup(Rect2i(at, Vector2i.ZERO))
+
+func _add_card_manual_actions(card: Dictionary) -> void:
+	_manual_actions.clear()
+	var shown: Dictionary = {}
+	var text: String = card.get("text", "")
+	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") == "claim"}):
+		var id: String = hit.id
+		if not WikiPages.has_term_page(id) or shown.has(id):
+			continue
+		if shown.is_empty():
+			card_menu.add_separator()
+		var action := MANUAL_ACTION_START + shown.size()
+		card_menu.add_item("Field Manual: " + _card_terms.lookup(id).label, action)
+		_manual_actions[action] = id
+		shown[id] = true
 
 func _on_card_action(action: int) -> void:
 	var num = _context_card
 	preload("res://ui/column_menus.gd").close(card_menu)
 	if g == null or num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
+		return
+	if _manual_actions.has(action):
+		manual_requested.emit(_manual_actions[action])
 		return
 	match action:
 		CardAction.WORKSHOP:

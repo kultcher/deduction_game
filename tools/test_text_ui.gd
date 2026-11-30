@@ -1,4 +1,4 @@
-## Phase 3: real log/profile rendering and mouse interaction through nested role hints.
+## Render the live log, speech, profiles and cards, and exercise their click routes.
 ## godot --headless --path . --script res://tools/test_text_ui.gd
 extends SceneTree
 
@@ -60,7 +60,9 @@ func _run() -> void:
 		_check(preload("res://ui/column_menus.gd").is_open(scene.case_view.card_menu) and scene.case_view._context_card == number, "right-clicking the role text opens the enclosing card's actions")
 		preload("res://ui/column_menus.gd").close(scene.case_view.card_menu)
 		await _click(profile.body.global_position + seer_at, MOUSE_BUTTON_LEFT)
-		_check(scene.case_view.visible and scene.case_state.selected_card == number, "left-clicking role text still follows the enclosing card link")
+		await _expect_page(scene, "role:seer", "left-clicking the role word opens its manual page")
+		profile.body.meta_clicked.emit("card:%d" % number)
+		_check(scene.case_view.visible and scene.case_state.selected_card == number, "the card number still opens the card")
 	var cv = scene.case_view
 	cv.visible = true
 	cv.set_panel_open("profile", true)
@@ -74,7 +76,65 @@ func _run() -> void:
 	cv.profile.refresh()
 	await _settle()
 	_check("#%d" % number in cv.profile.body.get_parsed_text() and _hint_point(cv.profile.body, C.ROLES["poisoner"]["desc"]).x >= 0, "About them also formats names and roles in relevant card entries")
-	_check(JSON.stringify(g.board) == original and g.w.rng.state == rng_state, "rendering and profile interactions do not modify evidence or simulation randomness")
+	cv.set_panel_open("profile", false)
+	cv.reveal(number)
+	cv.state.select_card(number)
+	cv.board.fit_selection()
+	await _settle()
+	var term_rects: Array = cv.board._term_hits.get(number, [])
+	var board_at := Vector2(-1, -1)
+	for hit in term_rects:
+		if hit.id == "role:seer" and cv.board._hit(hit.rect.get_center()).get("n") == number:
+			board_at = hit.rect.get_center()
+			break
+	_check(board_at.x >= 0, "visible terms on board cards have a click target")
+	if board_at.x >= 0:
+		_check(C.ROLES.seer.desc in cv.board._get_tooltip(board_at), "board card terms show the same definition")
+		await _click(cv.board.global_position + board_at, MOUSE_BUTTON_LEFT)
+		await _expect_page(scene, "role:seer", "clicking the term on the board card opens the manual")
+
+	cv.show_card_menu(number, Vector2i(300, 300))
+	var card_action := -1
+	for i in cv.card_menu.item_count:
+		if cv.card_menu.get_item_text(i) == "Field Manual: Poisoner":
+			card_action = cv.card_menu.get_item_id(i)
+			break
+	_check(card_action >= 0, "the shared card menu offers manual links for card lists")
+	if card_action >= 0:
+		cv.card_menu.id_pressed.emit(card_action)
+		await _expect_page(scene, "role:poisoner", "the card menu opens the selected term")
+
+	cv.visible = false
+	scene.out.clear()
+	const LINE = "The Seer spoke of a Trace."
+	scene.log_text.append_to(scene.out, LINE)
+	await _settle()
+	await _click_text(scene, scene.out, C.ROLES.seer.desc, "role:seer", "the game log")
+	_check(scene.out.get_parsed_text().contains("Seer spoke of a") and "manual_id" not in scene.out.get_parsed_text(),
+		"rendering leaves plain log wording intact")
+
+	var conversation = scene.conversation_view
+	conversation.show()
+	conversation.begin(person.id, person.name)
+	conversation.consume([{"k": "speech", "speaker": person.id, "name": person.name, "text": LINE}])
+	conversation.reveal_all()
+	await _settle()
+	await _click_text(scene, conversation.speech, C.ROLES.seer.desc, "role:seer", "daytime dialogue")
+	conversation.hide()
+
+	var meeting = scene.meeting_view
+	var stage = meeting.stage
+	meeting.show()
+	stage.push([{"k": "speech", "speaker": person.id, "name": person.name, "text": LINE}])
+	stage.advance()
+	await _settle()
+	await _click_text(scene, stage.speech, C.ROLES.seer.desc, "role:seer", "meeting dialogue")
+	_check(stage.current.get("text") == LINE, "following a meeting link keeps the current speech")
+	meeting.hide()
+
+	scene.more_popup.id_pressed.emit(scene.MoreItem.MANUAL)
+	await _expect_page(scene, "", "More opens the Field Manual overview")
+	_check(JSON.stringify(g.board) == original and g.w.rng.state == rng_state, "rendering and navigation do not modify evidence or simulation randomness")
 	scene.free()
 	print("TEXT UI FAILURES: %d" % fails)
 	quit(1 if fails else 0)
@@ -101,6 +161,20 @@ func _log() -> void:
 	var bold = label.get_theme_font("bold_font") as SystemFont
 	_check(normal != null and bold != null and normal.font_names == bold.font_names and bold.font_weight == 700, "bold rich-text faces keep the normal font family")
 	label.free()
+
+func _click_text(scene, label: RichTextLabel, definition: String, id: String, surface: String) -> void:
+	var at := _hint_point(label, definition)
+	_check(at.x >= 0, surface + " retains the tooltip")
+	if at.x >= 0:
+		await _click(label.global_position + at, MOUSE_BUTTON_LEFT)
+		await _expect_page(scene, id, surface + " opens the manual page")
+
+func _expect_page(scene, id: String, label: String) -> void:
+	var manual = scene.get_node_or_null("FieldManual")
+	_check(manual != null and manual.visible and manual.current_id == id, label)
+	if manual != null:
+		manual.queue_free()
+		await _settle()
 
 func _hint_point(label: RichTextLabel, description: String) -> Vector2:
 	for y in range(4, int(label.size.y), 5):
