@@ -9,6 +9,13 @@
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
 ##              command run). Absent = done as soon as it begins.
+##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
+##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
+##              anyone else hanged since the checkpoint), winner ("evil")
+## The reset deals the case again with `restart` and replays the commands the player ran up
+## to the checkpoint. The sim is deterministic from its seed, so the town comes back as it
+## was (Bailiff's suggestion, Nov 30); the meeting is replayed unstreamed, which runs the same
+## turns.
 ## Presentation only: it reads the game and refuses commands before they reach it, so a case
 ## with no tutorial plays exactly as before. The case's scripted beats are the sim's (Beadle).
 extends Node
@@ -28,6 +35,12 @@ var m = null
 var steps: Array = []
 var index: int = -1
 var last_cmd: String = ""
+## Every command run, in order: {"cmd", "workshop"}.
+var history: Array = []
+var checkpoint: Dictionary = {}   # {"commands": n, "step": index, "day": day} once one is set
+## Deals the tutorial case afresh (main's new-case path with the tutorial's seed and script).
+var restart: Callable
+var resets: int = 0
 var panel: PanelContainer
 var panel_text: RichTextLabel
 var panel_button: Button
@@ -63,9 +76,53 @@ func refuse(cmd: String) -> String:
 	return str(step.get("reason", DEFAULT_REASON))
 
 ## After a command has run: note it, and move on when the step's condition is met.
-func after_command(cmd: String) -> void:
+## Returns true if the command failed the tutorial and the case went back to the checkpoint:
+## the caller drops what that command printed and shows the reset case instead.
+func after_command(cmd: String, workshop: bool = false) -> bool:
 	last_cmd = cmd.strip_edges().to_lower()
+	history.append({"cmd": cmd, "workshop": workshop})
+	if _failed():
+		reset_to_checkpoint()
+		return true
 	check()
+	return false
+
+## Back to the checkpoint: deal again, replay the commands that led to it, and pick the
+## tutorial up at the checkpoint's step. Returns false if there's no checkpoint or no restart.
+func reset_to_checkpoint() -> bool:
+	if checkpoint.is_empty() or not restart.is_valid():
+		return false
+	var replay: Array = history.slice(0, int(checkpoint["commands"]))
+	restart.call()
+	var g = m.g
+	var streamed: bool = g.stream_meeting
+	g.stream_meeting = false
+	for h in replay:
+		if h["workshop"]:
+			await g.workshop_command(h["cmd"], func(_p): pass)
+		else:
+			g.command(h["cmd"])
+	g.stream_meeting = streamed
+	history = replay
+	resets += 1
+	index = int(checkpoint["step"]) - 1
+	_advance()
+	if m.has_method("_refresh_all"):
+		m._refresh_all()
+	return true
+
+func _failed() -> bool:
+	if checkpoint.is_empty() or m == null or m.g == null:
+		return false
+	var f: Dictionary = current().get("reset_when", {})
+	var w = m.g.w
+	if f.has("winner") and w.game_over and str(w.winner) == str(f["winner"]):
+		return true
+	if f.has("hanged_other_than"):
+		for n in w.npcs:
+			if n.death_cause == "executed" and int(n.death_day) >= int(checkpoint["day"]) and not (n.id in f["hanged_other_than"]):
+				return true
+	return false
 
 ## Moves on through every step whose condition now holds.
 func check() -> void:
@@ -135,6 +192,8 @@ func _advance() -> void:
 		finished.emit()
 		return
 	var step: Dictionary = current()
+	if step.get("checkpoint", false) and m != null and m.g != null:
+		checkpoint = {"commands": history.size(), "step": index, "day": int(m.g.w.day)}
 	var coach: String = str(step.get("coach", ""))
 	if panel != null:
 		panel.visible = coach != ""

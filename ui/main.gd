@@ -451,8 +451,8 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
-	if tutorial != null:
-		tutorial.after_command(cmd)
+	if tutorial != null and tutorial.after_command(cmd, true):
+		return   # a failure sent the tutorial back to its checkpoint
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
 		_consume_headlines()
@@ -505,8 +505,8 @@ func _run(cmd: String) -> void:
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
 	var out: String = g.command(cmd)
-	if tutorial != null:
-		tutorial.after_command(cmd)
+	if tutorial != null and tutorial.after_command(cmd):
+		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
 	# the player leaves the conversation, so the log never runs ahead of the scene.

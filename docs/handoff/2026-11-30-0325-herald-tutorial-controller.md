@@ -27,6 +27,19 @@ tutorial case will run in.
 - **The narrator** is a plain panel at the top centre, in the cutscenes' style (§1). It has a
   Continue button on steps that wait for one.
 
+- **The day 3 reset (moved from Bailiff to Herald; Seneschal, Nov 30).**
+  - The controller records every command the player runs.
+  - A step marked `checkpoint` notes where the case stands.
+  - A step's `reset_when` names a failure (anyone else hanged since the checkpoint, or evil
+    winning). On a failure, the case is dealt again through `restart` and the commands up to
+    the checkpoint are replayed, with the meeting unstreamed. This follows Bailiff's
+    suggestion: the sim is deterministic from its seed.
+  - The tutorial picks up at the checkpoint's step.
+  - `tutorial_beats.md` §4 now lists the reset under Herald.
+- **Known risk:** the test replays waits only. Replaying talks, presentations and a meeting
+  through the tutorial case gets checked once Beadle's #670 and its part 2 land. If the
+  unstreamed replay drifts from the streamed meeting, that's where it'll show.
+
 **Zero drift.** Only presentation changed. With no tutorial running (`main.tutorial == null`),
 every case plays as before.
 
@@ -38,7 +51,8 @@ every case plays as before.
   wait for the case, so they have something to start.
 
 **Measured**
-- `test_tutorial_controller` (new, in `ci_fast_suites`): 11 checks, on a fixture step list
+- `test_tutorial_controller` (new, in `ci_fast_suites`): 17 checks, including a reset that
+  brings the town back exactly (positions, clock, cards, log length), on a fixture step list
   over seed 692.
 - 23 fast suites that load the main scene all pass.
 - Checked by eye at 1280×800.

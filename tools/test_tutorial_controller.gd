@@ -1,7 +1,8 @@
 ## The tutorial controller (ui/tutorial.gd, tutorial_beats.md §4), on a fixture step list over
 ## an ordinary case: a narrator step waits for Continue; a forced step greys out every other
 ## button with its reason, refuses other commands, and ends when the game reaches its state;
-## skipping lifts it all.
+## a failure after a checkpoint deals the case again and replays the commands up to it, and the
+## town comes back as it was; skipping lifts it all.
 ##   godot --headless --path . --script res://tools/test_tutorial_controller.gd
 extends SceneTree
 
@@ -28,6 +29,11 @@ func _buttons(scene) -> Array:
 				out.append(b)
 	return out
 
+## What the town looks like: where everyone is, the clock, the cards and the log's length.
+func _fingerprint(g) -> String:
+	var where: Array = g.w.npcs.map(func(n): return "%s@%s:%s" % [n.id, str(n.loc), str(n.alive)])
+	return "%d/%d/%s/%d/%d/%s" % [g.w.day, g.w.phase, g.state, g.board.size(), g.w.dlog.entries.size(), ",".join(where)]
+
 func _run() -> void:
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
@@ -42,7 +48,9 @@ func _run() -> void:
 		{"id": "intro", "coach": "Fixture: read this first.", "until": {"ack": true}},
 		{"id": "wait", "coach": "Fixture: let the morning pass.", "allow": ["wait"], "buttons": ["Wait"],
 			"highlight": ["Wait"], "reason": "Fixture: wait for now.", "until": {"phase": C.AFTERNOON}},
-		{"id": "free", "coach": "", "until": {"ack": true}},
+		{"id": "free", "coach": "", "until": {"phase": C.EVENING}},
+		{"id": "day3", "coach": "Fixture: from here on, it's yours.", "checkpoint": true,
+			"reset_when": {"hanged_other_than": ["nobody"]}, "until": {"ack": true}},
 	]
 	var t = Tutorial.new(steps)
 	scene.tutorial = t
@@ -75,6 +83,29 @@ func _run() -> void:
 	check(g.w.day == day0 and g.w.phase == C.AFTERNOON, "Wait ran")
 	check(t.current().get("id", "") == "free" and not t.panel.visible, "the step ended in the afternoon; a step with no text hides the panel")
 	check(_buttons(scene).any(func(b): return not b.text.begins_with("Wait") and not b.disabled), "a step with no allow-list greys nothing out")
+
+	# A checkpoint: the step that sets it, then more play, then a reset back to it.
+	t.restart = func(): scene._new_case()
+	scene._run("wait")
+	await process_frame
+	check(t.current().get("id", "") == "day3" and t.checkpoint.get("commands", -1) == 2, "the checkpoint step records where the case stands (%s)" % str(t.checkpoint))
+	var at_checkpoint: String = _fingerprint(g)
+	scene._run("wait")
+	scene._run("wait")
+	await process_frame
+	check(_fingerprint(scene.g) != at_checkpoint, "the case moved on past the checkpoint")
+	var ok = await t.reset_to_checkpoint()
+	await process_frame
+	check(ok and _fingerprint(scene.g) == at_checkpoint, "the reset brings the town back as it was at the checkpoint")
+	check(t.current().get("id", "") == "day3" and t.history.size() == 2 and t.resets == 1 and t.panel.visible, "and picks the tutorial up at the checkpoint's step")
+	# A failure the step names sends it back by itself.
+	scene._run("wait")
+	scene.g.w.npcs[0].death_cause = "executed"
+	scene.g.w.npcs[0].death_day = scene.g.w.day
+	check(t._failed(), "a hanging the step didn't want counts as a failure")
+	var reset_before: int = t.resets
+	check(t.after_command("wait") and t.resets == reset_before + 1 and _fingerprint(scene.g) == at_checkpoint, "a failed command resets the case")
+	g = scene.g
 
 	# Skip lifts everything.
 	t.skip()
