@@ -338,6 +338,18 @@ static func _reading_public(w, src, e: Dictionary) -> bool:
 
 static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: float = 0.0) -> void:
 	if n.silenced: return
+	# A scripted case's lie (the tutorial: Dorian's made-up sighting of Constance), told first.
+	var sb: Dictionary = load("res://sim/scripted_case.gd").meeting_sighting(w, n)
+	if not sb.is_empty() and not n.told_to.has(_town_sighting_key(n, sb)) and w.by_id.has(sb.who):
+		w.evil_plan["fake_sightings"]["%s:%d" % [n.id, int(sb.day)]] = sb
+		var srep = sighting_report(w, n, sb, int(sb.day))
+		n.told_to[_town_sighting_key(n, sb)] = true
+		var sgroups: Array = []
+		_add_observation(sgroups, srep.observation)
+		facts.append(srep.fact)
+		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
+		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
+		Evil.note_told_sighting(w, n, sb)
 	var score = trait_of(n, "gossip") + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.
@@ -487,6 +499,11 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
+	# A scripted case (the tutorial) says who claims when.
+	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)
+	if sc_claim != null:
+		w.observe_decision(n, "claim", sc_claim, {"gate": "scripted"})
+		return role if sc_claim else ""
 	# Someone else claims my gift: the true holder counterclaims at its first chance, this
 	# meeting or (silenced, or it heard of the claim elsewhere) the next (Michael, Nov 19).
 	if not n.is_evil():
@@ -799,6 +816,10 @@ static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings:
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
 static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+	# A scripted case's hold (the tutorial's Seer) covers every public path: testimony, an
+	# accusation's reveal, the podium (Codex on #673).
+	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
+		share_readings = false
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
 		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
@@ -1353,19 +1374,27 @@ static func next_nomination(w):
 	var m: Dictionary = w.meeting
 	var cands: Array = []
 	var block: String = m["block"]
-	for n in w.living():
-		if n.id in m["nominators"] or n.silenced:
-			w.dlog.decision(n.id, "nomination", "gate", false,
-				{"gate": "silenced" if n.silenced else "no_nominations_remaining"})
-			continue
-		if n.is_evil():
-			var ev = _evil_nomination(w, n, m, block)
-			if ev != null:
-				cands.append(ev)
-			continue
-		var gc = _good_nomination(w, n, m, block)
-		if gc != null:
-			cands.append(gc)
+	# A scripted case's day (the tutorial): only its nominations, in order.
+	var scripted = load("res://sim/scripted_case.gd").next_nomination(w)
+	if scripted != null:
+		if scripted.is_empty():
+			return null
+		cands.append({"by": scripted["by"], "nominee": scripted["nominee"], "score": 1.0,
+			"reason": "Nominates %s, as the scripted case has it." % w.by_id[scripted["nominee"]].name})
+	if scripted == null:
+		for n in w.living():
+			if n.id in m["nominators"] or n.silenced:
+				w.dlog.decision(n.id, "nomination", "gate", false,
+					{"gate": "silenced" if n.silenced else "no_nominations_remaining"})
+				continue
+			if n.is_evil():
+				var ev = _evil_nomination(w, n, m, block)
+				if ev != null:
+					cands.append(ev)
+				continue
+			var gc = _good_nomination(w, n, m, block)
+			if gc != null:
+				cands.append(gc)
 	if cands.is_empty():
 		w.dlog.decision("world", "nomination_selection", "outcome", null, {"candidates": []})
 		return null

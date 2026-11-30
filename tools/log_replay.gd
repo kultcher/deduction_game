@@ -33,13 +33,17 @@ static func new_game(events: Array):
 		print("STOP: this log was played on the earlier belief model (before #160, or with --legacy-model), which this build no longer has. Replay it on the branch archive/legacy-belief-final, or on the commit it was played on.")
 		return null
 	var script = null
+	var scripted: Dictionary = {}
 	for e in events:
 		if e.type == "case_script":
 			script = ScriptDef.from_dict(e.data.script)
+		elif e.type == "scripted_case":
+			scripted = e.data.scripted
+		elif e.type == "player_command":
 			break
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(int(setup.data.seed), int(setup.data.npcs), script)
+	g.new_case(int(setup.data.seed), int(setup.data.npcs), script, scripted)
 	# The UI streams meetings one speaker at a time (ui/main.gd sets stream_meeting) and logs
 	# each step as a player_testimony record. A log with those records replays the same way,
 	# or the command that opens a meeting runs it whole and every digest after it differs

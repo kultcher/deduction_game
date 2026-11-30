@@ -56,6 +56,12 @@ static func approach_continue(m) -> void:
 	m._refresh_all()
 
 static func refresh(m) -> void:
+	_build(m)
+	# The tutorial greys out what its step doesn't teach (tutorial_beats.md §4).
+	if m.get("tutorial") != null and m.tutorial.active():
+		m.tutorial.decorate(m)
+
+static func _build(m) -> void:
 	m.conversation_view.set_action_hint("")
 	for ch in m.actions.get_children():
 		m.actions.remove_child(ch)
@@ -176,7 +182,9 @@ static func refresh(m) -> void:
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false))
 				put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else "You have no filed case about them. Build one in the Workshop."
-			if w.tools["clemency"] > 0 and nm["by"] != "player" and nm.get("supporters_done", false):
+			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
+			# "Hear the town" (playtest, Nov 30).
+			if w.tools["clemency"] > 0 and nm["by"] != "player":
 				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day

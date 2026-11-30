@@ -370,7 +370,7 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 		"vote_no_reluctant":
 			return say_voiced(v, key, "Even with what you laid out, I'm not ready to put a rope on %s tonight." % t.name, {"nominee": t.name})
 		"vote_no_lie_not_rope":
-			return say_voiced(v, key, "I'll grant %s lied about where they were that night. But there's many a reason to be abroad at night that isn't the Demon's work, and I won't hang them for it." % t.name,
+			return say_voiced(v, key, "I'll grant %s wasn't home that night, whatever they've told us. But there's many a reason to be abroad at night that isn't the Demon's work, and I won't hang them for it." % t.name,
 				{"nominee": t.name})
 		"vote_no_distrust_nominator":
 			return say_voiced(v, key, "The case against %s troubles me, yes, though I don't trust %s's hand in pushing it." % [t.name, nom_name],

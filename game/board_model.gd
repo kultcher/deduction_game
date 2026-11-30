@@ -10,6 +10,8 @@
 ##                                                ability | trace | statement | process
 ##     cells: {"row|col": [item indexes]}         for stacking and counts
 ##     pinned: [card numbers]                     deductions pinned onto this view (card.pins[view] = world position)
+##     presence: {"row|col": "visit"|"lookout"}  Places by place only: where the player spent
+##                                                each phase, and kept each lookout
 ##     extras: {"row|col": n}                     Places by place only: people you saw were at a
 ##                                                block then but couldn't make out (sightings'
 ##                                                crowd_unseen; bookkeeping, not evidence)
@@ -134,7 +136,14 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 				total += maxi(0, there - known)
 			if total > 0:
 				extras[ck1] = total
-	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned, "extras": extras}
+	# Where the player was (Nov 30): the cells of the phases they saw in full, Places by place only.
+	var presence: Dictionary = {}
+	if view == "places" and rows_by == "place":
+		for p in ctx.get("presence", []):
+			var pk: String = "%s|%s" % [str(p.get("block", "")), CardModel.time_key(p.get("time", {}))]
+			if row_ids.has(str(p.get("block", ""))) and col_keys.has(pk.get_slice("|", 1)):
+				presence[pk] = str(p.get("kind", "visit"))
+	return {"view": view, "rows_by": rows_by, "cols": cols, "rows": rows, "items": kept, "cells": cells2, "pinned": pinned, "extras": extras, "presence": presence}
 
 static func _add(items: Array, cells: Dictionary, n: int, row: String, col: String, mark: String, who: String) -> void:
 	for it in items:

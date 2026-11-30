@@ -110,10 +110,21 @@ func vote_pending(player_yes: bool) -> Dictionary:
 	# The player's vote is declared up front, so a no pushes every voter (Michael, Nov 19).
 	meeting["player_votes_no"] = not player_yes
 	var order: Array = vote_order(nid)
+	# A scripted case's vote (the tutorial): just enough of its voters vote yes for its outcome.
+	var scripted_yes = ScriptedCase.scripted_yes(self, nid, player_yes)
 	for vid in order:
 		if vid == "player":
 			continue  # declared up front; counted as the hand passes your seat
 		var v = by_id[vid]
+		if scripted_yes != null:
+			var sy: bool = vid in scripted_yes
+			dlog.decision(v.id, "vote", "outcome", sy, {"scripted": true, "nominee": nid})
+			if sy:
+				yes.append(v.id)
+				public_event("vote_yes", [nid], v.id)
+			else:
+				no.append(v.id)
+			continue
 		if Mind.vote(self, v, nid, nm["by"], player_yes, nm["statement"], yes.size()):
 			yes.append(v.id)
 			public_event("vote_yes", [nid], v.id)

@@ -1,0 +1,106 @@
+## The introductory tutorial's case (docs/design/tutorial.md, Vicar; beats in
+## docs/design/tutorial_beats.md, Herald; Michael, Nov 29), as data for sim/scripted_case.gd.
+## Herald's tutorial controller starts it with Game.new_case(SEED, 7, case_script(), scripted()).
+##
+## Homes (tutorial.md §6): Hollis, Dorian, Nisha and Constance each on a block of their own.
+##   - the Market: Hollis, Agnes. Night 1's Vigil there sees only Hollis leave.
+##   - the Docks: Dorian, Bartholomew. Dorian's night 1 kill never leaves the Docks.
+##   - the Square: Nisha. Dorian's night 2 walk to her starts on the Docks, off the Vigil block.
+##   - Chapel Hill: Constance, Greta. Night 2's Vigil there sees nobody leave.
+## Night 0: Hollis walks to Chapel Hill to poison Constance; Nisha watches the Docks, where
+##   nobody stirs.
+## Night 1: Hollis walks to Chapel Hill to poison Greta, and Nisha, watching there, sees him.
+##   Bartholomew guards no one (he stays home), and Dorian kills him.
+## Night 2: Dorian kills Nisha.
+
+const ScriptDef = preload("res://sim/script_def.gd")
+
+## Any fixed seed: everything the tutorial shows is scripted, and the seed only settles what it
+## doesn't fix (traits, occupations, haunts).
+const SEED = 20261129
+
+
+## The script the player reads: the roles in play, the two evil bluffs (Clerk, Magistrate), and the
+## Lamplighter, on the script but not in play. No burdens.
+static func case_script():
+	var s = ScriptDef.new()
+	s.name = "The Demonologist's First Case"
+	s.town = ["archivist", "seer", "gravedigger", "nightwatch", "warden", "clerk", "magistrate", "lamplighter"]
+	s.minions = ["poisoner"]
+	s.demons = ["demon"]
+	s.secrets = []
+	return s
+
+
+static func scripted() -> Dictionary:
+	return {
+		"cast": ["agnes", "constance", "greta", "nisha", "bart", "hollis", "dorian"],
+		"homes": {"hollis": "market", "agnes": "market", "dorian": "docks", "bart": "docks",
+			"nisha": "square", "constance": "hill", "greta": "hill"},
+		"roles": {"agnes": "archivist", "constance": "seer", "greta": "gravedigger", "nisha": "nightwatch",
+			"bart": "warden", "hollis": "poisoner", "dorian": "demon"},
+		"bluff_list": ["clerk", "magistrate", "lamplighter"],
+		"bluffs": {"hollis": "clerk", "dorian": "magistrate"},
+		"scapegoat": "nisha",
+		"no_burdens": true,
+		# Bartholomew is the Seer's Red Herring; he's never in her pairs and dies on night 1.
+		"red_herring": {"constance": "bart"},
+		"poison": {"0": "constance", "1": "greta"},
+		"kills": {"1": "bart", "2": "nisha"},
+		"watch": {"0": "docks", "1": "hill"},
+		"guard": {"1": "none"},
+		"readings": {
+			# Agnes, the Archivist: Hollis or Nisha is the Poisoner.
+			"agnes:0": {"data": {"pair": ["hollis", "nisha"], "role": "poisoner"}, "true": true},
+			# Constance, poisoned on night 0: a false No on Dorian and Agnes.
+			"constance:0": {"data": {"pair": ["dorian", "agnes"], "yes": false}, "true": false},
+			"constance:1": {"data": {"pair": ["greta", "nisha"], "yes": false}, "true": true},
+			"constance:2": {"data": {"pair": ["agnes", "dorian"], "yes": true}, "true": true},
+		},
+		"fakes": {
+			# Hollis's Clerk lie covers Dorian.
+			"hollis:0": {"data": {"pair": ["dorian", "greta"], "role": "magistrate"},
+				"why": "named Dorian, its own Demon, beside Greta for the Magistrate, to cover him"},
+			# Dorian's Magistrate lies, made up each night about that day's first town nomination (Codex
+			# on #670: the Magistrate reads at night). Night 1, told on day 2: casts doubt on Nisha, the
+			# witness against Hollis. Night 2, told on day 3: discredits her once she's dead.
+			"dorian:1": {"data": {"nominator": "agnes", "nominee": "nisha", "same": false},
+				"why": "said Agnes and Nisha were on different sides, to cast doubt on Nisha, who saw Hollis"},
+			"dorian:2": {"data": {"nominator": "hollis", "nominee": "nisha", "same": true},
+				"why": "said Hollis and Nisha were on the same side, to discredit the dead Night Watch's sighting"},
+		},
+		# Who claims in public when. Bartholomew's Warden claim reaches the player only as gossip.
+		# Dorian claims Magistrate on day 2, so his made-up reading on day 1's nomination is heard
+		# then; as a public claimant he shares his night 2 one on day 3 (Codex on #673).
+		"claims": {"1": ["agnes", "hollis"], "2": ["nisha", "dorian"], "3": ["constance"]},
+		# Constance may tell the player privately she's the Seer, but shares no reading before day 3;
+		# Greta keeps hers for her day 3 approach.
+		"hold_readings": {"constance": 3, "greta": 3},
+		# Day 2 morning: Hollis is deep in talk (not with Dorian), so the player goes to the Town Hall.
+		"busy": {"2:0": [["hollis", "greta"]]},
+		# Day 3 morning: Greta finds the player, says she's the Gravedigger and that Hollis was the Poisoner.
+		"approaches": {"3:0": {"npc": "greta", "agenda": "news"}},
+		# Day 1: Agnes nominates Nisha on her reading, then Nisha nominates Hollis. Day 2: after the
+		# player nominates Hollis, he panics and nominates Nisha.
+		"nominations": {
+			"1": [{"by": "agnes", "nominee": "nisha"}, {"by": "nisha", "nominee": "hollis"}],
+			"2": [{"by": "hollis", "nominee": "nisha", "after_player": true}],
+		},
+		# Day 1 ends in a tie whatever the player votes; day 2 hangs Hollis even if the player votes
+		# no, with Dorian voting yes first (evil turning on its own). Any other nomination fails.
+		"votes": {
+			"1": {"nisha": {"want": "block", "voters": ["agnes", "hollis", "dorian", "greta"]},
+				"hollis": {"want": "tie", "voters": ["nisha", "constance", "bart", "greta", "agnes"]},
+				"*": {"want": "fail", "voters": []}},
+			"2": {"hollis": {"want": "block", "voters": ["dorian", "nisha", "agnes", "greta", "constance"]},
+				"nisha": {"want": "fail", "voters": ["hollis"]},
+				"*": {"want": "fail", "voters": []}},
+		},
+		# Day 1 evening at the tavern: word that Bartholomew has claimed Warden.
+		"tavern_claims": {"1": ["bart"]},
+		# Day 3 meeting: Dorian says he saw Constance out on the Docks from his window on night 2;
+		# the player's own Vigil saw her stay home.
+		"meeting_sightings": {"3": {"dorian": {"who": "constance", "block": "docks", "night": 2, "how": "window"}}},
+		# Day 1: Agnes asks for a Lookout on Hollis; day 2, on Constance (sim/vigil_suspect.gd, #662).
+		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}, {"day": 2, "asker": "agnes", "suspect": "constance"}],
+	}
