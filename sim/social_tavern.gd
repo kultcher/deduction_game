@@ -301,6 +301,15 @@ static func tavern_evening_gossip(g) -> Dictionary:
 		chosen[i] = chosen[j]
 		chosen[j] = tmp
 
+	# A scripted case's rumour (the tutorial: Bartholomew's Warden claim), always heard.
+	for sc in load("res://sim/scripted_case.gd").tavern_claims(w):
+		var who = w.by_id[sc["id"]]
+		var rn: String = C.role_name(str(sc["role"]))
+		chosen.insert(0, {"gkey": "claim:%s:%s" % [who.id, sc["role"]], "tier": 1, "group": "scripted",
+			"body": "they'd heard %s claims to be the %s." % [who.name, rn],
+			"fact": {"kind": "claim", "role": str(sc["role"]), "subject": [who.id], "source": "rumour",
+				"tavern_gossip": true, "workshop_usable": false, "pressable": false, "class": "speech",
+				"text": "Tavern rumour: %s claims to be the %s." % [who.name, rn]}})
 	if chosen.is_empty():
 		var quiet_lines: Array = ["You spend the evening nursing a cup in the corner, but the taproom talk turns up nothing beyond the weather."]
 		var quiet_vibe: Dictionary = town_vibe(g)

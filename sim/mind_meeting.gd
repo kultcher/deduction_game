@@ -338,6 +338,18 @@ static func _reading_public(w, src, e: Dictionary) -> bool:
 
 static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: float = 0.0) -> void:
 	if n.silenced: return
+	# A scripted case's lie (the tutorial: Dorian's made-up sighting of Constance), told first.
+	var sb: Dictionary = load("res://sim/scripted_case.gd").meeting_sighting(w, n)
+	if not sb.is_empty() and not n.told_to.has(_town_sighting_key(n, sb)) and w.by_id.has(sb.who):
+		w.evil_plan["fake_sightings"]["%s:%d" % [n.id, int(sb.day)]] = sb
+		var srep = sighting_report(w, n, sb, int(sb.day))
+		n.told_to[_town_sighting_key(n, sb)] = true
+		var sgroups: Array = []
+		_add_observation(sgroups, srep.observation)
+		facts.append(srep.fact)
+		lines.append_array(_observation_lines(n, sgroups, "town", "volunteer", not lines.is_empty()))
+		w.dlog.think(n.id, "lie", "Told the town a made-up sighting of %s, as the scripted case has it." % w.by_id[sb.who].name, {"lie": true})
+		Evil.note_told_sighting(w, n, sb)
 	var score = trait_of(n, "gossip") + trait_of(n, "confidence")
 	var panic = paranoia(w, n)
 	# bump: being called on by the Demonologist ("Call on") lowers the bar a little.

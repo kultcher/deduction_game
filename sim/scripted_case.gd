@@ -30,6 +30,9 @@
 ##                that day; it may still say what its gift is
 ##   busy:        {"<day>:<phase>": [[a, b], ...]}  a and b are deep in talk that phase
 ##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then
+##   tavern_claims: {day: [npc id, ...]}        that evening's tavern talk names their claim
+##   meeting_sightings: {day: {npc id: {who, block, night, how}}}  an evil NPC tells the town a
+##                made-up sighting at that day's meeting
 ## Night and day numbers are the world's `day` when they happen (night 0 is setup).
 
 const C = preload("res://sim/content.gd")
@@ -239,3 +242,22 @@ static func approach(w) -> Dictionary:
 	done[key] = true
 	w.scripted["_approached"] = done
 	return {"npc": n, "agenda": str(e.get("agenda", "news"))}
+
+
+## Tonight's tavern rumours of who claims what: [{id, role}].
+static func tavern_claims(w) -> Array:
+	var out: Array = []
+	for id in _val(w, "tavern_claims", {}).get(str(w.day), []):
+		var n = w.by_id.get(str(id))
+		if n != null:
+			out.append({"id": n.id, "role": w.evil_plan["bluffs"].get(n.id, n.role) if n.is_evil() else n.role})
+	return out
+
+
+## A made-up sighting n tells the town at today's meeting, as a sighting belief, or {}.
+static func meeting_sighting(w, n) -> Dictionary:
+	var s: Dictionary = _val(w, "meeting_sightings", {}).get(str(w.day), {}).get(n.id, {})
+	if s.is_empty() or not n.is_evil():
+		return {}
+	return {"kind": "saw", "who": str(s.get("who", "")), "loc": "", "block": str(s.get("block", n.home_block)),
+		"day": int(s.get("night", w.day - 1)), "phase": C.NIGHT, "how": str(s.get("how", "window")), "detail": "street"}
