@@ -77,7 +77,9 @@ test_evil_play
 test_execution_aftermath
 test_fabrication_check
 test_factor_norm_handles
+test_field_manual
 test_fixes_crowd_augur_lovers_pan
+test_forced_bluffs
 test_framed_defence
 test_free_move
 test_gift_doubt
@@ -150,6 +152,7 @@ test_player_failed_gift
 test_playtest_23973
 test_playtest_52102
 test_playtest_89077
+test_playtest_90470
 test_playtest_94541
 test_playtest_release
 test_playtest_ui_nov22
@@ -191,6 +194,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_script_editor_bluffs
 test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
@@ -221,9 +225,13 @@ test_trace_art
 test_trapped_explanation
 test_travel_confirm
 test_turned_premise
+test_tutorial_case
+test_tutorial_controller
+test_ui_nov30
 test_unrequited_counterclaim
 test_unrequited_withhold
 test_vigil_nightwatch
+test_vigil_suspect
 test_vote_shape
 test_ward_thanks
 test_warden_challenge
@@ -274,3 +282,6 @@ test_withheld_cost
 test_would_vote
 test_confessor_rework
 test_public_view_hangings
+test_movement_cache_order
+test_refusal_answer
+test_refusal_juror

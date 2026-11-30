@@ -44,7 +44,35 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 29, the Martyr declares at the gallows): `baseline_f88ce3b`
+### Current baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
+
+`tools/golden/baseline_52ba47b/` is the capture from `claude/beadle-vigil-suspect` at `52ba47b`:
+`baseline_35aee13` plus the Vigil redesign (#662, Michael, Nov 29). A frightened NPC's trade for its
+gift ("… tonight, and I'll tell you what I am") now names a suspect's block, so an NPC with no one
+to name doesn't ask.
+- **What diverged:** 54875, 900 and 98933 are identical. Two seeds part where an NPC with no
+  suspect used to come asking the passive player to watch its own block:
+  - **692** at record 5 (day 1 evening): Agnes no longer asks. Constance (the Demon) is now
+    hanged on day 3, not day 2, and Merrin (good) is no longer hanged.
+  - **42** at record 31 (day 2 morning): Kiran no longer asks. Agnes is still hanged on day 3 and
+    good still wins; the nominator and some votes change.
+- **Stability:** two captures were identical at `--tol 0`.
+- **`test_connections_cache`** passes on 692's new path since #674 (the movement cache keys on
+  card order).
+
+### Earlier baseline (Nov 30, the movement cache keys on card order): `baseline_35aee13`
+
+`tools/golden/baseline_35aee13/` is the capture from `claude/movement-cache-order` at `35aee13`:
+`baseline_f88ce3b` plus one key change. The movement factor cache (`LiveActivity.factors`) now
+keys on the order of the cards, so it never hands back a factor built from the same cards in
+another order (seed 692 on #662). No mechanic changed.
+- **What diverged:** 42, 54875, 692 and 900 are identical. **98933** parts at record 356
+  (refresh #315, Lian, day 4 morning) in the last digit of three values: Dorian's applied,
+  requested and suspicion (about 2e-16). The capture matches the old baseline at `--tol 1e-12`.
+  Every seed's hangings and outcome are unchanged.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 29, the Martyr declares at the gallows): `baseline_f88ce3b`
 
 `tools/golden/baseline_f88ce3b/` is the capture from `claude/beadle-martyr` at `f88ce3b`:
 `baseline_d8182f7` plus the Martyr rework (#641). The old secret night pick is retired; a Martyr

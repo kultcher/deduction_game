@@ -812,11 +812,11 @@ const _MOVEMENT_ROLE_KINDS: Array = ["sighting", "evening", "trace", "coverage",
 
 static func _is_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in ["report", "claim", "secret_claim", "totem", "town_hall", "sighting", "evening", "trace", "coverage", "alibi"] or (k == "event" and card.get("event") == "martyr") or card.has("relay_source") or str(card.get("role", "")) != ""
+	return k in ["report", "claim", "secret_claim", "totem", "town_hall", "sighting", "evening", "trace", "coverage", "alibi"] or Movement.Live.is_night_refusal(card) or (k == "event" and card.get("event") == "martyr") or card.has("relay_source") or str(card.get("role", "")) != ""
 
 static func _is_movement_role_card(card: Dictionary) -> bool:
 	var k: String = str(card.get("kind", ""))
-	return k in _MOVEMENT_ROLE_KINDS or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
+	return k in _MOVEMENT_ROLE_KINDS or Movement.Live.is_night_refusal(card) or card.has("relay_source") or (k in ["report", "claim"] and str(card.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"])
 
 ## Doubted readings in the role check: the one place that handles a reading the listener
 ## doubts honestly (a poisoned or misled night: listener.reading_doubt, from source doubt).

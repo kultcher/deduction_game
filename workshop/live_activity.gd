@@ -50,6 +50,12 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 			# A count's impossibility reads the listener's own sightings (certain_for_count;
 			# Codex on #346): key on who is listening, even with no home nights in the input.
 			input.append(str(view.get("own_home", {}).get("self", "")))
+	# The order the cards came in: the factor build reads the whole list, and its sums follow
+	# that order, so the same cards in another order can score a last bit apart. Keyed on the
+	# movement cards alone, a hit could return the other order's factor, and beliefs then
+	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
+	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
+	input.append(cards.map(func(c): return str(c.get("id", ""))))
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result

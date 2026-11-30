@@ -39,9 +39,11 @@ static func mate(w, n):
 static func make_plan(w) -> Dictionary:
 	var d = w.demon()
 	var mood: String = w.pick(C.DEMON_MOODS)
-	var info_bluffs: Array = w.bluffs.filter(func(r): return r in C.INFO_ROLES)
-	var other_bluffs: Array = w.bluffs.filter(func(r): return not (r in C.INFO_ROLES))
-	var ordered: Array = info_bluffs + other_bluffs
+	# Forced bluffs (custom games) first, so the Demon claims one; then info gifts, as before.
+	var forced_b: Array = w.bluffs.filter(func(r): return w.case_script != null and r in w.case_script.forced_bluffs)
+	var info_bluffs: Array = w.bluffs.filter(func(r): return r in C.INFO_ROLES and not (r in forced_b))
+	var other_bluffs: Array = w.bluffs.filter(func(r): return not (r in C.INFO_ROLES) and not (r in forced_b))
+	var ordered: Array = forced_b + info_bluffs + other_bluffs
 	var bl = {d.id: ordered[0]}
 	var k = 1
 	for mid in w.minion_ids:
@@ -965,6 +967,16 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		if bdef == null:
 			continue
 		bdef.on_evil_agreed_request(w, n, asked)
+		var s_fake: Dictionary = load("res://sim/scripted_case.gd").fake(w, n)
+		if not s_fake.is_empty():
+			# A scripted case's lie (the tutorial): told as written, with its logged reason.
+			var fe: Dictionary = _stamp_fake(w, load("res://sim/scripted_case.gd").overlay(w, bluff, {}, s_fake), bluff, day_only)
+			_mark_fake(fe)
+			fe["why"] = "evil fabrication: " + str(s_fake.get("why", "scripted"))
+			n.info_log.append(fe)
+			_remember_frame(n, fe, s)
+			w.dlog.add("fake_info", n.id, "", fe, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, bluff, fe.get("text", ""), fe["why"]])
+			continue
 		var gen: Dictionary = bdef.generate_bluff_reading(w, n, plan, s, mate, asked)
 		if gen.is_empty():
 			continue

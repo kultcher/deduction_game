@@ -46,6 +46,8 @@ var execute: Callable
 var progress_window: Window
 var progress_label: Label
 var presenting = false
+var file_button: Button
+const FILE_NEEDS_CASE = "Select a case to file it."   # Approved by Michael (Nov 30)
 
 ## The claim menu (premises pass step 2): one entry per question the solver asks. "Is
 ## Marked" was "holds a secret" with Marked (its own premise again in the burdens prototype); "bluffing" and "told the truth" were "evil" and
@@ -209,7 +211,8 @@ func _ready() -> void:
 	selection_label = _label(actions, "", 17)
 	present_button = _button(actions, "Present in current conversation", _present)
 	present_button.name = "PresentLiveCase"
-	_button(actions, "File / update case", _file)
+	file_button = _button(actions, "File / update case", _file)
+	file_button.name = "FileLiveCase"
 	support_label = _label(page, "", 15, "accent")
 	support_label.name = "EvaluatorSupport"
 	support_label.custom_minimum_size.y = 24
@@ -512,6 +515,9 @@ func _sync() -> void:
 	session.case_data = board.compile(case_root)
 	selection_label.text = "Selected: " + board.title(board.selected)
 	present_button.disabled = board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].get("conclusion", {}).is_empty()
+	# Filing needs a case selected: greyed out until one is, and the tooltip says why (Nov 30).
+	file_button.disabled = present_button.disabled
+	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else ""
 	if not present_button.disabled:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
@@ -755,6 +761,8 @@ func _file() -> int:
 	var weakens: Dictionary = Live.revision_weakens(g, value, previous) if previous > 0 else {}
 	var number = Live.file(g, value, previous)
 	if number > 0:
+		preload("res://ui/tutorial.gd").note(g, "file", [value, previous])
+	if number > 0:
 		files[board.selected] = number
 		var originals: Array = Live.supports(g, value).numbers
 		status.text = "Filed / updated case #%d with originals %s. %d disconnected evidence cards are scratch work. Nobody's beliefs change until presentation." % [number, str(originals), board.nodes.values().filter(func(n): return n.kind == "evidence" and n.card not in value.cards).size()]
@@ -871,6 +879,7 @@ func _withdraw_window() -> void:
 	var person = _option(body, g.w.npcs.map(func(n): return n.name))
 	_button(body, "Withdraw for selected listener", func():
 		g.workshop_retract(number, g.w.npcs[person.selected].id)
+		preload("res://ui/tutorial.gd").note(g, "retract", [number, g.w.npcs[person.selected].id])
 		status.text = "Endorsement withdrawn for " + g.w.npcs[person.selected].name
 		window.queue_free())
 	window.popup_centered_clamped()

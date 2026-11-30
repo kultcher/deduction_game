@@ -244,23 +244,28 @@ static func _day_roll(id: String, day: int, salt: int) -> float:
 	x = x ^ (x >> 16)
 	return float(x & 0xFFFF) / 65536.0
 
-## What protection a frightened NPC would ask the player for: "vigil" (watch their block),
-## "ward" (a sigil on their door), or "" (none). An evil NPC who walks at night (the Demon,
-## the Poisoner) never asks for a vigil that would see them go out, unless the gift they
-## bluff walks at night too; they ask for the ward instead, if it's still to give.
+## What a frightened NPC would ask the player for in trade for its gift: "vigil" (a Lookout
+## on someone it suspects; sim/vigil_suspect.gd), "ward" (a sigil on its door), or "" (none).
+## The Vigil sees only people leaving home, so the trade names a suspect's block, not its own
+## (Michael, Nov 29). With no one to name, it asks nothing; an evil NPC who walks at night (the
+## Demon, the Poisoner) asks for the ward instead, if it's still to give. Evil names only a safe
+## suspect (never a block a walking teammate lives on, never a teammate).
 static func protection_kind(w, n) -> String:
-	if n.is_evil():
-		var walks: bool = (C.is_demon(n.role) and not C.is_day_demon(n.role)) or C.ROLES[n.role].get("night_walk", false)
-		var bluff: String = w.evil_plan["bluffs"].get(n.id, "")
-		if walks and not (bluff != "" and C.ROLES[bluff].get("night_walk", false)):
-			return "ward" if w.tools.get("ward", 0) > 0 else ""
-	return "vigil"
+	if VigilSuspect.suspect_for(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP) != null:
+		return "vigil"
+	if n.is_evil() and VigilSuspect.walks(n):
+		return "ward" if w.tools.get("ward", 0) > 0 else ""
+	return ""
 
-static func protection_line(n, kind: String) -> Dictionary:
+static func protection_line(n, kind: String, w = null) -> Dictionary:
 	if kind == "ward":
 		return say_voiced(n, "request_ward", "Put your ward on my door tonight, and I'll tell you what I am. I can't say it otherwise.")
-	var blk_name = C.block_name(n.home_block)
-	return say_voiced(n, "request_vigil", "Watch over %s tonight, and I'll tell you what I am. I daren't otherwise." % blk_name, {"block": blk_name})
+	var t = VigilSuspect.suspect_for(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP) if w != null else null
+	var blk_name = C.block_name(t.home_block if t != null else n.home_block)
+	var who: String = t.name if t != null else ""
+	var why: String = VigilSuspect.why_for(w, n, t) if t != null else ""
+	var fb: String = "I don't trust %s. Keep watch over %s tonight and see if they go out, and I'll tell you what I am." % [who, blk_name] if t != null else "Watch over %s tonight, and I'll tell you what I am. I daren't otherwise." % blk_name
+	return say_voiced(n, "request_vigil", fb, {"block": blk_name, "name": who, "why": why})
 
 ## Where the fear refusal would come, a frightened NPC who trusts the player enough may ask
 ## for protection instead. One request a day; {} when they don't ask. Hearing and answering
@@ -280,7 +285,9 @@ static func _protection_request(w, n, refusal: Dictionary) -> Dictionary:
 	if not asks:
 		return {}
 	n.request_day = w.day
-	return {"kind": "protect", "npc": n.id, "what": kind, "line": protection_line(n, kind),
+	var t = VigilSuspect.suspect_for(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP) if kind == "vigil" else null
+	return {"kind": "protect", "npc": n.id, "what": kind, "line": protection_line(n, kind, w),
+		"suspect": t.id if t != null else "", "block": t.home_block if t != null else "",
 		"decline": {"lines": [say_voiced(n, "request_declined", "Then I'll keep it to myself. I'm sorry.")], "facts": [refusal]}}
 
 ## Where they'd keep something back (not out of fear, and not because trust fell), a nervous

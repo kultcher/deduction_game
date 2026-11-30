@@ -164,6 +164,8 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				kind_code = 4
 			"alibi":
 				kind_code = 5
+			"refusal":
+				kind_code = 11 if is_night_refusal(card) else 0  # KindRefusal (REFUSAL_ANSWER_WEIGHT)
 			"report":
 				kind_code = 7
 			"claim":
@@ -290,7 +292,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			card_ints[off + 14] = -2
 
 		var inc_str: String
-		if kind_code == 5:
+		if kind_code == 5 or kind_code == 11:
 			inc_str = _alibi_incident(card)
 		elif kind_code == 3:
 			inc_str = "trace:%s:%d" % [str(data.get("scene", "")), int(data.get("slot", 0))]
@@ -307,9 +309,9 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			# The night an announced spell break stops the visits (the meeting's day), or -1.
 			card_ints[off + 17] = int(card.get("observed_at", {}).get("day", -1)) if bool(data.get("spell_broken", false)) else -1
 
-		card_doubles[c_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else float(card.get("hearing_weight", 1.0))
-		# The second slot: a report's error, or an alibi's good out-rate (out_rate, an excused lie).
-		card_doubles[c_i * 2 + 1] = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if kind_code == 5 else clampf(float(card.get("report_error", default_nw_err)), 0.02, 0.45)
+		card_doubles[c_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
+		# The second slot: a report's error, or an alibi's or refusal's good out-rate (out_rate, an excused lie).
+		card_doubles[c_i * 2 + 1] = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if kind_code == 5 or kind_code == 11 else clampf(float(card.get("report_error", default_nw_err)), 0.02, 0.45)
 
 	return {"ints": card_ints, "doubles": card_doubles}
 

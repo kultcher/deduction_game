@@ -20,6 +20,7 @@ const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardModel = preload("res://game/board_model.gd")
 const UITheme = preload("res://ui/theme.gd")
+const BoardMarks = preload("res://ui/board_marks.gd")
 const Icons = preload("res://ui/board_icons.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
@@ -99,7 +100,8 @@ func rebuild() -> void:
 	var ctx = {"day": g.w.day, "phase": GameBoard._phase_now(g), "rows_by": state.rows_by,
 		"people": g.w.npcs.map(func(n): return {"id": n.id, "name": n.name, "alive": n.alive}),
 		"blocks": C.BLOCKS.keys(), "hide_unselected": state.hide_unselected, "selected_people": state.people.keys(),
-		"selected_blocks": state.places.keys().map(func(key): return key if C.BLOCKS.has(key) else g.w.loc_block(key))}
+		"selected_blocks": state.places.keys().map(func(key): return key if C.BLOCKS.has(key) else g.w.loc_block(key)),
+		"presence": presence(g)}
 	lay = BoardModel.layout(cards, board_view(), ctx)
 	_measure()
 	_schedule_initial_fit()
@@ -280,6 +282,15 @@ func _draw() -> void:
 		draw_line(Vector2(x0, cr.position.y), Vector2(x0, size.y), UITheme.color("border").darkened(0.2) if day_start else Color(0.67, 0.64, 0.56, 0.42), 2.0 if day_start else 1.2)
 		if c["key"] == lay["cols"].back()["key"]:
 			draw_line(Vector2(x0 + w, cr.position.y), Vector2(x0 + w, size.y), Color(0.67, 0.64, 0.56, 0.42), 1.2)
+	# Where the player was each phase, and their lookouts: the phases they saw in full (Nov 30).
+	for pkey in lay.get("presence", {}):
+		var pparts: PackedStringArray = pkey.split("|")
+		if row_y.has(pparts[0]) and col_x.has(pparts[1]):
+			var tl: Vector2 = to_screen(Vector2(col_x[pparts[1]], row_y[pparts[0]]))
+			# Clipped to the board, and not drawn as a sliver when the cell is nearly scrolled away.
+			var pr: Rect2 = Rect2(tl, Vector2(COL_W, row_h[pparts[0]]) * zoom).intersection(cr)
+			if pr.size.x > 24.0 and pr.size.y > 12.0:   # no slivers at the board's edge
+				_draw_presence(pr, str(lay["presence"][pkey]))
 	# Items.
 	var by_cell: Dictionary = lay["cells"]
 	for key in by_cell:
@@ -402,6 +413,10 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 		names[m.id] = m.name
 	# Every zoom shows the fewest words; the full sentence is the hover tooltip (Michael, Nov 18).
 	var text = CardModel.short_text(card, names)
+	# A reading about a block's residents (the Surveyor's) names who lives there (Nov 30).
+	var residents: String = residents_line(card, g.w)
+	if residents != "" and not text.contains("\n"):
+		text += "\n" + residents
 	if it["mark"] == "voted_yes":
 		text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
 	# The card text, 2px up from 13.5 once Dumbledor was in (Michael, Nov 29).
@@ -475,6 +490,40 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 ## Badges a card carries (names approved by Michael, Nov 18): "private" (told to you
 ## privately), "in confidence" (you promised to keep it quiet), "context" (background that
 ## can't establish guilt alone). [label, colour].
+## Where the player was (Nov 30): each day phase's block ("visit") and each lookout's block
+## ("lookout"), as [{block, time: {day, phase}, kind}]. The phases they saw in full.
+static func presence(game) -> Array:
+	var out: Array = []
+	for wt in game.watched:
+		# Stored by name ("afternoon"), not index (Codex P2 on #667).
+		var ph = wt.get("phase", 0)
+		var pi: int = C.PHASES.map(func(x): return x.to_lower()).find(str(ph).to_lower()) if ph is String else int(ph)
+		if pi < 0:
+			continue
+		out.append({"block": str(wt.get("block", "")), "time": {"day": int(wt.get("day", 0)), "phase": pi}, "kind": "visit"})
+	for c in game.board:
+		if c.get("source", "") == "player" and (str(c.get("kind", "")) == "vigil" or bool(c.get("vigil", false))):
+			for m in CardModel.place_markers(c):
+				out.append({"block": str(m.get("block", "")), "time": m["time"], "kind": "lookout"})
+				break
+	return out
+
+## The outline round a cell the player saw in full (ui/board_marks.gd; Limner, Nov 30).
+func _draw_presence(r: Rect2, kind: String) -> void:
+	BoardMarks.draw_presence_outline(self, r, kind, zoom)
+
+## "Residents: …" for a reading about a block's residents, or "" (the dead marked †).
+static func residents_line(card: Dictionary, w) -> String:
+	if not (str(card.get("kind", "")) in ["info", "report"]) or not C.has_role_def(str(card.get("role", ""))):
+		return ""
+	var blk: String = C.role_def(str(card.get("role", ""))).residents_block(card.get("data", {}))
+	if blk == "":
+		return ""
+	var who: Array = w.npcs.filter(func(m): return str(m.home_block) == blk).map(func(m): return m.name + ("" if m.alive else " †"))
+	return (RESIDENTS_PREFIX + ", ".join(PackedStringArray(who))) if not who.is_empty() else ""
+
+const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
+
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []
 	for b in CardModel.badges(card, g.confidences):

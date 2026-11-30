@@ -569,6 +569,7 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 	var when = C.spoken_when(night, w.day)
 	var text = ""
 	var statement = ""
+	var refused: bool = false
 	for fact in response.facts:
 		if fact.get("kind", "") == "alibi" and fact.get("source", "") == n.id and n.id in fact.get("subject", []):
 			if not had_account and not alternate:
@@ -591,6 +592,7 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 		if fact.get("kind", "") == "refusal" and fact.get("source", "") == n.id:
 			statement = "I've nothing more to say about that night." if alternate else "That sighting doesn't give you the right to demand my whereabouts."
 			text = Dialogue.apply_tics(n.id, Dialogue.voice_line(n.id, "pressed_refusal_stand_alt" if alternate else "pressed_refusal_stand", statement), n.dialogue_memory)
+			refused = true
 			break
 		var f_role: String = fact.get("role", "") if fact.get("kind", "") == "info" else ("nightwatch" if fact.get("watch_claim", false) else (fact.get("duty", "") if fact.get("duty_claim", false) else ""))
 		if f_role != "" and C.has_role_def(f_role):
@@ -606,5 +608,14 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 			if line is Dictionary and line.get("speaker", "") == n.id:
 				line.text = text
 				line["statement"] = statement
+				break
+	# A refusal with no account of that night given yet: there's nothing for the player to
+	# doubt, so the "doubted" opener stays off it (playtest 90470: Lian, refusing for the first
+	# time). Its pressed wording already differs from the first refusal. A first "home" account
+	# keeps the opener, which is what keeps it from repeating the original sentence.
+	if not had_account and refused:
+		for line in response.lines:
+			if line is Dictionary and line.get("speaker", "") == n.id:
+				line["no_doubted"] = true
 				break
 	return response

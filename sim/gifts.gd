@@ -17,7 +17,7 @@
 ##                             suspicion, home)
 ##   {subject, trusts, suspects}  Psychologist
 ##   {attacked, block}         Veteran: survived an attack; the attacker's last block
-##   {target, chosen|evil}     Martyr: whom they chose; or that the chosen was hanged and evil
+##   {target, evil}            Martyr: declared for target, who was hanged anyway (evil, or the gift failed)
 extends RefCounted
 
 const C = preload("res://sim/content.gd")

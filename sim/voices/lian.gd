@@ -307,7 +307,7 @@ const LINES = {
 	"burden_marked_counterclaim": "{claimant} isn't Marked. I am, and there's only one per town. Do the arithmetic.",
 	"burden_marked_private": "Keep this between us: I'm Marked. If a gift ever names me evil, that's the reason. Don't waste time on it.",
 	"burden_marked_public": "Plain fact, so nobody wastes a vote: I'm Marked. A gift may read me evil. It'll be wrong.",
-	"burden_unrequited_reveal": "Fine. I was out because I went to {beloved}'s door. I care for them. They don't know. Next question.",
+	"burden_unrequited_reveal": "Fine. I was out because I went to {beloved}'s door. I care for them. They don't know. That's the whole of it.",
 	"burden_unrequited_defend": "Not {beloved}. That's thin. Bring me something solid and I'll weigh it.",
 	"burden_unrequited_spell_breaks": "I've covered for {beloved} long enough. The facts won't let me any more.",
 	"burden_unrequited_grave": "I went to {beloved}'s grave. I cared for them, and they never knew. That's all.",

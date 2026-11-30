@@ -363,8 +363,17 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		if not e.content.get("fear", false) is bool or not e.content.get("withheld", false) is bool or (e.content.get("role", "") != "" and e.content.role not in C.ROLES):
 			return {}
 		card["kind"] = "refusal"
-		card["night"] = -1 # Refusing whereabouts is not an admission of an outing.
 		card["data"] = {"fear": e.content.get("fear", false), "withheld": e.content.get("withheld", false), "role": e.content.get("role", "")}
+		# A refusal to say where one was on a night (observed at that night) is an answer about
+		# it in the movement model (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30): it keeps its night
+		# and its weight. Refusing whereabouts is still not an admission of an outing (it shows
+		# nothing for a night at home), and a gift refusal keeps no night.
+		if e.observed_at.phase == "night" and not bool(card.data.withheld):
+			card["subject"] = e.source
+			card["subjects"] = [e.source]
+			card["answer_weight"] = Tuning.Workshop.REFUSAL_ANSWER_WEIGHT * (Tuning.Workshop.CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT if bool(card.data.fear) else 1.0)
+		else:
+			card["night"] = -1
 		return card
 	if e.kind == "info" and e.content.get("role", "") == "psychologist" and e.content.get("data", {}).has("subject") and reading_valid(e, ids, snapshot.rules.modifier_options):
 		card["kind"] = "context"

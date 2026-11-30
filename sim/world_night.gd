@@ -33,14 +33,25 @@ func resolve_night() -> void:
 	var hexer_kills: bool = C.is_day_demon(demon().role) and not brute_active
 	if not first and demon().alive:
 		kill_t = C.role_def(demon().role).night_victim(self, demon()) if hexer_kills else Evil.choose_kill_target(self)
+		var s_kill: String = ScriptedCase.night_choice(self, "kills")
+		if s_kill != "" and by_id.has(s_kill) and by_id[s_kill].alive:
+			kill_t = s_kill
 	var poisoner = living_with_role("poisoner")
 	var poison_t = ""
 	if poisoner != null:
 		poison_t = Evil.choose_poison_target(self, kill_t)
+		var s_poison: String = ScriptedCase.night_choice(self, "poison")
+		if s_poison != "" and by_id.has(s_poison):
+			poison_t = s_poison
 	var warden = living_with_role("warden")
 	var warden_t = ""
 	if warden and not warden.is_evil():
 		warden_t = Mind.warden_target(self, warden)
+		var s_guard: String = ScriptedCase.night_choice(self, "guard")
+		if s_guard == "none":
+			warden_t = ""
+		elif s_guard != "" and by_id.has(s_guard):
+			warden_t = s_guard
 		# No guard on night 0: there's no kill to stop yet (Michael, Nov 13; triage 7.1).
 		# The pick still runs so the random stream doesn't shift.
 		if first:
@@ -49,6 +60,9 @@ func resolve_night() -> void:
 	var watch_block = ""
 	if watch and not watch.is_evil():
 		watch_block = Mind.watch_block(self, watch)
+		var s_watch: String = ScriptedCase.night_choice(self, "watch")
+		if s_watch != "":
+			watch_block = s_watch
 	var medium = living_with_role("medium")
 	var medium_t = ""
 	if medium and not medium.is_evil():
@@ -694,6 +708,9 @@ func _receive_info(n, watch_block: String, medium_t: String = "", lamp = null, c
 	entry = rdef.generate_reading(self, n, {"watch_block": watch_block, "medium_t": medium_t, "lamp": lamp, "confessor_t": confessor_t, "confessor_loc": confessor_loc}, Mind)
 	if entry.is_empty():
 		return
+	var s_read: Dictionary = ScriptedCase.reading(self, n)
+	if not s_read.is_empty():
+		entry = ScriptedCase.overlay(self, r, entry, s_read)
 	if broken:
 		entry["why"] = "%s" % ("poisoned" if (n.poisoned or n.omen_poisoned_day >= 0) else "delusional")
 	_add_info(n, entry)

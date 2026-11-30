@@ -8,6 +8,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
+const FieldManual = preload("res://ui/wiki/field_manual.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -28,6 +29,8 @@ const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 
 var g
+## The tutorial controller (ui/tutorial.gd), while one runs; null in every other case.
+var tutorial = null
 var out: RichTextLabel
 var input: LineEdit
 var seed_box: SpinBox
@@ -361,13 +364,16 @@ func _set_reduced_motion(on: bool) -> void:
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
 
-## Help: the command sheet in a debug build; in a release build, where the command line is
-## hidden, a short guide to the buttons (playtest release, Nov 29).
 func _show_help() -> void:
-	if GameSettings.release_ui():
-		_print(release_help())
-	else:
-		_run("help")
+	open_field_manual()
+
+## Public tutorial hook, using a permanent TextTerms ID.
+func open_field_manual(page_id: String = "") -> bool:
+	var script_roles: Array = []
+	if g != null and g.w.case_script != null:
+		var sheet = g.w.case_script
+		script_roles = sheet.town + sheet.minions + sheet.demons
+	return FieldManual.open(self, script_roles, release_help(), page_id, not GameSettings.release_ui())
 
 func release_help() -> String:
 	var w = g.w if g != null else null
@@ -443,10 +449,14 @@ func _open_live_workshop(number: int = 0) -> void:
 func _run_workshop(cmd: String, progress: Callable) -> void:
 	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
 		return
+	if _tutorial_refuses(cmd):
+		return
 	var previous_state = g.state
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
+	if tutorial != null and tutorial.after_command(cmd, true):
+		return   # a failure sent the tutorial back to its checkpoint
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
 		_consume_headlines()
@@ -470,10 +480,26 @@ func _on_submit(text: String) -> void:
 	history.append(t)
 	hist_i = history.size()
 	_run(t)
+## The tutorial's step may not allow this command: say why and run nothing.
+func _tutorial_refuses(cmd: String) -> bool:
+	if tutorial == null or not tutorial.active():
+		return false
+	var why: String = tutorial.refuse(cmd)
+	if why == "":
+		return false
+	_print("\n> " + cmd + "\n" + why)
+	return true
+
+## Rebuilds the action buttons (the tutorial, after its narrator's Continue).
+func refresh_actions() -> void:
+	Actions.refresh(self)
+
 func _run(cmd: String) -> void:
 	# While a finished conversation or a reading holds the old phase, nothing runs until the
 	# player leaves or presses Done: a command would clear the page and strand the hold (Codex, #369).
 	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
+		return
+	if _tutorial_refuses(cmd):
 		return
 	var previous_state = g.state
 	_print("\n> " + cmd)
@@ -483,6 +509,8 @@ func _run(cmd: String) -> void:
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
 	var out: String = g.command(cmd)
+	if tutorial != null and tutorial.after_command(cmd):
+		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
 	# the player leaves the conversation, so the log never runs ahead of the scene.
