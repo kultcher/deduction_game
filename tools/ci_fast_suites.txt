@@ -192,6 +192,7 @@ test_roles_registry
 test_roles_secrets
 test_roles_shelter
 test_scroll_cue
+test_selection_highlights
 test_self_doubt_poisoner
 test_sexton_toll_tour
 test_shared_delusion

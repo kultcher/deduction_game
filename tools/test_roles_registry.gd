@@ -201,7 +201,7 @@ func _test_registry_and_metadata() -> void:
 	_check(C.role_def("veteran").shape == "NIGHT_EVENT" and C.role_def("veteran").can_cause_quiet_night and is_equal_approx(C.role_def("veteran").quiet_night_effect, -0.06), "Veteran RoleDef registered with NIGHT_EVENT quiet night metadata")
 	_check(C.role_def("martyr").shape == "NIGHT_EVENT" and C.role_def("martyr").marked_registers, "Martyr RoleDef registered with NIGHT_EVENT metadata")
 	_check(C.role_def("sexton").shape == "NIGHT_EVENT", "Sexton RoleDef registered with NIGHT_EVENT metadata")
-	_check(C.role_def("chronicler").shape == "CHRONICLER_TRIO" and C.role_def("chronicler").cannot_hold_solo_secret and C.role_def("chronicler").min_gift_day == 3, "Chronicler RoleDef registered with CHRONICLER_TRIO and Night-3 metadata")
+	_check(C.role_def("chronicler").shape == "CHRONICLER_TRIO" and C.role_def("chronicler").cannot_hold_solo_secret and C.role_def("chronicler").min_gift_day == 2, "Chronicler RoleDef registered with CHRONICLER_TRIO and Night-2 metadata")
 	_check(C.role_def("augur").shape == "AUGUR_CROSSING" and C.role_def("augur").day and C.role_def("augur").marked_registers, "Augur RoleDef registered with AUGUR_CROSSING and Marked metadata")
 	_check(C.role_def("magistrate").shape == "MAGISTRATE_NOM" and C.role_def("magistrate").marked_registers and C.role_def("magistrate").min_gift_day == 1, "Magistrate RoleDef registered with MAGISTRATE_NOM metadata")
 	for rid in C.ROLES.keys():
@@ -525,7 +525,7 @@ func _test_final_roles_hooks() -> void:
 	_check(Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "morning"}}) and not Domain.gift_time({"role": "dowser", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time delegates Dowser day-only timing to RoleDef")
 	_check(Domain.gift_time({"role": "surveyor", "observed_at": {"day": 0, "phase": "night"}}) and not Domain.gift_time({"role": "surveyor", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time delegates Surveyor first-night timing to RoleDef")
 	_check(Domain.gift_time({"role": "martyr", "observed_at": {"day": 1, "phase": "evening"}}) and not Domain.gift_time({"role": "martyr", "observed_at": {"day": 0, "phase": "night"}}), "Domain.gift_time delegates Martyr evening/night day>=1 timing to RoleDef")
-	_check(Domain.gift_time({"role": "chronicler", "observed_at": {"day": 3, "phase": "night"}}) and not Domain.gift_time({"role": "chronicler", "observed_at": {"day": 2, "phase": "night"}}) and not Domain.gift_time({"role": "chronicler", "observed_at": {"day": 4, "phase": "night"}}), "Domain.gift_time restricts Chronicler to Night 3")
+	_check(Domain.gift_time({"role": "chronicler", "observed_at": {"day": 2, "phase": "night"}}) and not Domain.gift_time({"role": "chronicler", "observed_at": {"day": 1, "phase": "night"}}) and not Domain.gift_time({"role": "chronicler", "observed_at": {"day": 3, "phase": "night"}}), "Domain.gift_time restricts Chronicler to Night 2")
 	_check(Domain.gift_time({"role": "augur", "observed_at": {"day": 1, "phase": "evening"}}) and not Domain.gift_time({"role": "augur", "observed_at": {"day": 1, "phase": "morning"}}) and not Domain.gift_time({"role": "augur", "observed_at": {"day": 1, "phase": "night"}}), "Domain.gift_time restricts Augur to Evening day>=1")
 	_check(Domain.gift_time({"role": "magistrate", "observed_at": {"day": 1, "phase": "night"}}) and not Domain.gift_time({"role": "magistrate", "observed_at": {"day": 0, "phase": "night"}}), "Domain.gift_time restricts Magistrate to Night day>=1")
 
