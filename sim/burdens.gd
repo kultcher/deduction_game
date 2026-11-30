@@ -144,7 +144,8 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 	w.dlog.add("burden_claim", n.id, audience, claim_data,
 		"%s claims to be %s%s (%s)%s." % [n.name, C.secret_name(kind), " before the town" if public else " to " + audience, why, " [LIE]" if n.is_evil() else ""])
 	if n.is_evil():
-		w.dlog.think(n.id, "lie", "Claims to carry the mark, to explain %s." % why, {"lie": true, "burden": kind})
+		# Names the burden it claimed (playtest 90470: every kind read "the mark").
+		w.dlog.think(n.id, "lie", "Claims to be %s, to explain %s." % [C.secret_name(kind), why], {"lie": true, "burden": kind})
 	return {"line": line, "fact": fact}
 
 ## When a telling happens, as a card dates it: the engine's phase (0 morning .. 3 night), so a
