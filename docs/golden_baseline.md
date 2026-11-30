@@ -44,7 +44,23 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, the movement cache keys on card order): `baseline_35aee13`
+### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_39ee8aa`
+
+`tools/golden/baseline_39ee8aa/` is the capture from `argon/fix-role-content-free-credit` at `39ee8aa`:
+`baseline_35aee13` plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
+Gravedigger, Registrar, and Martyr; script-only broken readings; listener-weighted `q` in
+`CaseEval.evaluate`; Scion succession mask on `ContentRoleTarget`; 0.30 Marked misread weight in
+`RoleConstraints` for Executor/Gravedigger).
+- **What diverged:** all five seeds part at record 1 (day 1 morning, because starting readings now
+  score `q` by listener-weighted world share instead of fixed 0.5):
+  - **42:** same hanging (Agnes, day 3) and outcome (day 3).
+  - **900:** same hanging (Odette, day 3) and outcome (day 3).
+  - **54875:** hangings shift from Odette (day 2) and Agnes (day 3) to Edda (day 2) and Constance (day 3, game ends day 3).
+  - **692:** Constance (the Demon) is still hanged on day 2; Merrin (good) is no longer hanged on day 3.
+  - **98933:** same hanging (Dorian, day 3) and outcome (day 4).
+- **Stability:** two local captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, the movement cache keys on card order): `baseline_35aee13`
 
 `tools/golden/baseline_35aee13/` is the capture from `claude/movement-cache-order` at `35aee13`:
 `baseline_f88ce3b` plus one key change. The movement factor cache (`LiveActivity.factors`) now
