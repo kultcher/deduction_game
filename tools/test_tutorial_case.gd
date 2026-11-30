@@ -160,6 +160,12 @@ func _day_3_morning() -> void:
 	var pf: Array = []
 	Mind.MindMeeting._public_disclosure(w, w.by_id["constance"], pl, pf, true)
 	_check(not pf.any(func(f): return str(f.get("kind", "")) == "info"), "nor when she goes public before day 3")
+	# Codex on #673: nor when another NPC asks her for them in private.
+	var shared_any: bool = false
+	for i in range(20):
+		var ar: Dictionary = load("res://sim/mind_withheld.gd").answer_private(w, w.by_id["constance"], w.by_id["agnes"], {"role": "seer"})
+		shared_any = shared_any or str(ar.get("outcome", "")) == "shared"
+	_check(not shared_any and w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "nor when another NPC asks her for them")
 	w.day = 3
 	w.phase = C.MORNING
 	var c = Social.approach_candidate(w)

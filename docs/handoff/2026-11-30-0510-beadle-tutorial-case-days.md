@@ -20,7 +20,7 @@ New keys in `sim/scripted_case.gd`, and the tutorial's data in `sim/tutorial_cas
 - **`hold_readings`:** no reading is shared, privately or in public, before a set day. The NPC
   may still say what its gift is. Constance may tell the player privately she's the Seer, and
   Greta keeps her reading for day 3. The hold covers every public path too: testimony, an
-  accusation's reveal and the podium (Codex on #673).
+  accusation's reveal, the podium, and another NPC asking for them (Codex on #673).
 - **`nominations`:** on a scripted day, NPCs nominate only as written, in order. An entry can
   wait for the player's nomination:
   - **day 1:** Agnes nominates Nisha, then Nisha nominates Hollis;
@@ -42,7 +42,7 @@ New keys in `sim/scripted_case.gd`, and the tutorial's data in `sim/tutorial_cas
 
 ## Measured
 
-- **`tools/test_tutorial_case.gd`:** now 58 checks:
+- **`tools/test_tutorial_case.gd`:** now 59 checks:
   - the day 1 meeting under all four combinations of the player's votes: the claims, the
     nominations in order, nobody else nominating, and the tie;
   - **day 2:**
