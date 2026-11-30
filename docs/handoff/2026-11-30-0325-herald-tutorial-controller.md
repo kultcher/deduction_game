@@ -54,7 +54,7 @@ every case plays as before.
   wait for the case, so they have something to start.
 
 **Measured**
-- `test_tutorial_controller` (new, in `ci_fast_suites`): 18 checks, including a reset that
+- `test_tutorial_controller` (new, in `ci_fast_suites`): 19 checks, including a reset that
   brings the town back exactly (positions, clock, cards, log length), on a fixture step list
   over seed 692.
 - 23 fast suites that load the main scene all pass.

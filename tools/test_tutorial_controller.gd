@@ -122,6 +122,15 @@ func _run() -> void:
 	check(t2.current().get("id", "") == "next", "a first step with no condition ends at once")
 	t2.skip()
 	t2.queue_free()
+	# A checkpoint step that's already done is passed again after a reset (Codex P2 on #671).
+	var t3 = Tutorial.new([{"id": "mark", "checkpoint": true}, {"id": "after", "until": {"ack": true}}])
+	add_child_to_root(t3)
+	t3.restart = func(): scene._new_case()
+	t3.start(scene)
+	var reset3 = await t3.reset_to_checkpoint()
+	check(reset3 and t3.current().get("id", "") == "after", "after a reset, a checkpoint step that's done moves on at once")
+	t3.skip()
+	t3.queue_free()
 	scene.g.set_meta("tutorial", t)
 
 	# Skip lifts everything.

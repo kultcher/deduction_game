@@ -139,6 +139,8 @@ func reset_to_checkpoint() -> bool:
 	resets += 1
 	index = int(checkpoint["step"]) - 1
 	_advance()
+	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
+	check()
 	if m.has_method("_refresh_all"):
 		m._refresh_all()
 	return true
