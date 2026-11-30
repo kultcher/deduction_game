@@ -165,6 +165,19 @@ func _evil_bluff() -> void:
 		_check(b3 != "" and w.by_id[b3].home_block == dests[0], "seen leaving home, it names a love on the block it really went to, which another witness may have seen")
 		_check(Burdens.unrequited_bluff_beloved(w, e2, 3, str(dests[1])) == "", "never a sighting on a third block, which no single visit explains")
 		e2.history.erase(w.time_key(3, C.NIGHT))
+	# Playtest 90470: never a beloved it has turned on before the town, nor its scapegoat.
+	var b_any: String = Burdens.unrequited_bluff_beloved(w, e2, 3, e2.home_block)
+	if b_any != "":
+		w.public_event("accusation", [b_any], e2.id)
+		var b_after: String = Burdens.unrequited_bluff_beloved(w, e2, 3, e2.home_block)
+		_check(b_after != b_any, "it never names a beloved it has publicly accused")
+		w.public_log.pop_back()
+		var sg_saved: String = str(w.evil_plan.get("scapegoat", ""))
+		w.evil_plan["scapegoat"] = b_any
+		_check(Burdens.unrequited_bluff_beloved(w, e2, 3, e2.home_block) != b_any, "nor its scapegoat")
+		w.evil_plan["scapegoat"] = sg_saved
+	else:
+		_check(false, "a beloved fits the home-block sighting (fixture)")
 	var mate = w.npcs.filter(func(m): return m != e2 and m.home_block == e2.home_block)
 	if not mate.is_empty():
 		_check(Burdens._visit_fits(w, e2, mate[0], 3, [e2.home_block]), "a love who shares its home explains being seen out on that block")

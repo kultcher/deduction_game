@@ -618,7 +618,7 @@ static func evil_unrequited_bluff(w, n, nd: int, block: String, public: bool = f
 
 ## Whom evil would name for a sighting on `block` on night `nd` ("" if no one fits): `mine`
 ## if it has already claimed a beloved, else one drawn among those who fit, a good one if it
-## can (never a teammate it might drag down with it). No side effects.
+## can (never a teammate it might drag down with it), and never one it has turned on. No side effects.
 static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String = "") -> String:
 	var seen: Array = [block]
 	var where: String = str(n.history.get(w.time_key(nd, C.NIGHT), ""))
@@ -628,7 +628,7 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 				seen.append(b)
 	if mine != "":
 		return mine if w.by_id.has(mine) and _visit_fits(w, n, w.by_id[mine], nd, seen) else ""
-	var fits: Array = w.npcs.filter(func(m): return m != n and (m.alive or not _alive_on_night(m, nd)) and _visit_fits(w, n, m, nd, seen))
+	var fits: Array = w.npcs.filter(func(m): return m != n and (m.alive or not _alive_on_night(m, nd)) and _visit_fits(w, n, m, nd, seen) and not _turned_on(w, n, m))
 	if fits.is_empty():
 		return ""
 	var goods: Array = fits.filter(func(m): return not m.is_evil())
@@ -637,6 +637,14 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 	var r := RandomNumberGenerator.new()
 	r.seed = hash([w.seed_value, n.id, "unrequited_beloved", nd, block])
 	return pool[r.randi_range(0, pool.size() - 1)].id
+
+## Has evil `n` turned on `m` before the town (accused, nominated or voted to hang them), or
+## does it mean to (evil's scapegoat)? Then claiming to love them can't be believed (playtest
+## 90470: Lian named Kiran, whom it was accusing that day).
+static func _turned_on(w, n, m) -> bool:
+	if m.id == str(w.evil_plan.get("scapegoat", "")):
+		return true
+	return w.public_log.any(func(e): return str(e.get("by", "")) == n.id and str(e.get("kind", "")) in ["accusation", "nomination", "vote_yes"] and m.id in e.get("subjects", []))
 
 ## Whether every block in `seen` lies on a visit to `b` on night `nd`, by the judge's rule.
 ## Walking to a beloved on the same block still counts as being out on that block.
