@@ -20,6 +20,7 @@ const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
 const BoardModel = preload("res://game/board_model.gd")
 const UITheme = preload("res://ui/theme.gd")
+const BoardMarks = preload("res://ui/board_marks.gd")
 const Icons = preload("res://ui/board_icons.gd")
 const PortraitBadge = preload("res://ui/portrait_badge.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
@@ -286,7 +287,10 @@ func _draw() -> void:
 		var pparts: PackedStringArray = pkey.split("|")
 		if row_y.has(pparts[0]) and col_x.has(pparts[1]):
 			var tl: Vector2 = to_screen(Vector2(col_x[pparts[1]], row_y[pparts[0]]))
-			_draw_presence(Rect2(tl, Vector2(COL_W, row_h[pparts[0]]) * zoom).grow(-3.0), str(lay["presence"][pkey]))
+			# Clipped to the board, and not drawn as a sliver when the cell is nearly scrolled away.
+			var pr: Rect2 = Rect2(tl, Vector2(COL_W, row_h[pparts[0]]) * zoom).intersection(cr)
+			if pr.size.x > 24.0 and pr.size.y > 12.0:   # no slivers at the board's edge
+				_draw_presence(pr, str(lay["presence"][pkey]))
 	# Items.
 	var by_cell: Dictionary = lay["cells"]
 	for key in by_cell:
@@ -504,15 +508,9 @@ static func presence(game) -> Array:
 				break
 	return out
 
-## The outline round a cell the player saw in full. Placeholder styling: Limner's to set.
+## The outline round a cell the player saw in full (ui/board_marks.gd; Limner, Nov 30).
 func _draw_presence(r: Rect2, kind: String) -> void:
-	var col: Color = UITheme.color("accent") if kind == "visit" else Color(0.55, 0.73, 0.95)
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color(col, 0.05)
-	box.border_color = Color(col, 0.55)
-	box.set_border_width_all(2 if kind == "visit" else 1)
-	box.set_corner_radius_all(6)
-	draw_style_box(box, r)
+	BoardMarks.draw_presence_outline(self, r, kind, zoom)
 
 ## "Residents: …" for a reading about a block's residents, or "" (the dead marked †).
 static func residents_line(card: Dictionary, w) -> String:

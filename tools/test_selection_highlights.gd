@@ -3,13 +3,13 @@
 ##     grimoire, lies and talk tabs) no longer covers its text in paper; read-only text sits on
 ##     the navy inset panel in light ink;
 ##   - Places & sightings: the cells you spent a day phase on, and the nights you kept a vigil
-##     over, are outlined (BoardMarks.presence_cells);
+##     over, are outlined (board_view.presence picks the cells; ui/board_marks.gd draws them);
 ##   - the Case Workshop's selected card has a light cyan ring, not the gold of a card being linked.
 ##   godot --headless --path . --script res://tools/test_selection_highlights.gd
 extends SceneTree
 
 const UITheme = preload("res://ui/theme.gd")
-const BoardMarks = preload("res://ui/board_marks.gd")
+const BoardView = preload("res://ui/board_view.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 
@@ -19,6 +19,13 @@ var _fails: int = 0
 class FakeGame extends RefCounted:
 	var watched: Array = []
 	var board: Array = []
+
+## board_view.presence() as "block|day:phase" -> kind.
+func _cells(game) -> Dictionary:
+	var out: Dictionary = {}
+	for p in BoardView.presence(game):
+		out["%s|%d:%d" % [p.block, int(p.time.day), int(p.time.phase)]] = p.kind
+	return out
 
 func _check(ok: bool, label: String) -> void:
 	_checks += 1
@@ -56,7 +63,7 @@ func _test_presence_rules() -> void:
 		{"n": 3, "kind": "sighting", "source": "p4", "block": "square", "day": 2, "phase": C.NIGHT, "subject": ["p1"]},
 		{"n": 4, "kind": "sighting", "source": "player", "block": "docks", "day": 2, "phase": C.NIGHT, "subject": ["p2"]},
 	]
-	var cells: Dictionary = BoardMarks.presence_cells(f)
+	var cells: Dictionary = _cells(f)
 	_check(cells.get("square|1:%d" % C.MORNING, "") == "visit" and cells.get("docks|1:%d" % C.EVENING, "") == "visit", "each day phase you spent on a block is marked there")
 	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "lookout", "a quiet vigil is marked on its block and night")
 	_check(cells.get("market|2:%d" % C.NIGHT, "") == "lookout", "a vigil that saw someone is marked too")
@@ -78,7 +85,7 @@ func _test_presence_in_play() -> void:
 			g.command("no")
 	_check(g.state == "night", "the scripted day reaches the night")
 	g.command("vigil hill")
-	var cells: Dictionary = BoardMarks.presence_cells(g)
+	var cells: Dictionary = _cells(g)
 	_check(cells.get("square|1:%d" % C.MORNING, "") == "visit" and cells.get("market|1:%d" % C.AFTERNOON, "") == "visit" and cells.get("docks|1:%d" % C.EVENING, "") == "visit",
 		"in play, the three blocks you spent the day on are marked")
 	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "lookout", "in play, the night's vigil is marked")
