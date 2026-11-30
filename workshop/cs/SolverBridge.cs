@@ -671,6 +671,31 @@ public partial class SolverBridge : RefCounted
     public static void LiveAttachGuards(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachGuards(factorHandle, ints, doubles);
 
+    public static double[] LiveMonitorCrossings(
+        int night,
+        int blockCode,
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        int[] cardInts,
+        double[] cardDoubles) =>
+        LiveActivityKernel.ComputeMonitorCrossings(
+            night, blockCode, includeConverted, personHomes, personDeathBeforeNight,
+            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+
+    public static void LiveAttachMonitorTables(int factorHandle, int[] ints, double[] doubles) =>
+        LiveActivityKernel.AttachMonitorTables(factorHandle, ints, doubles);
+
+    public static double LiveMonitorWalkedProb(long packedWorld, int factorHandle, int tableIdx, bool dayType) =>
+        LiveActivityKernel.MonitorWalkedProbForTest(packedWorld, factorHandle, tableIdx, dayType);
+
+    public static double LiveMonitorWalkedScore(long packedWorld, int factorHandle, bool dayType) =>
+        LiveActivityKernel.MonitorWalkedScoreForTest(packedWorld, factorHandle, dayType);
+
     public static double LiveScoreWorld(long packedWorld, int factorHandle) =>
         LiveActivityKernel.ScoreWorld(packedWorld, factorHandle);
 

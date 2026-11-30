@@ -330,16 +330,20 @@ internal static class CaseEvalKernel
         {
             int off = f * 4;
             int fKind = moveFactorSpecs[off];
-            if (fKind == 0 && unrequitedMove && isLive)
+            if (fKind == 0 && isLive)
             {
                 var factor = SolverContext.GetMovementFactor(moveFactorSpecs[off + 1]);
-                if (factor != null && factor.ProfUnrequited.Length == factor.PeopleCount)
+                if (factor != null)
                 {
-                    for (int p = 0; p < factor.PeopleCount; p++)
+                    markedMask |= LiveActivityKernel.MonitorMarkedMask(factor);
+                    if (unrequitedMove && factor.ProfUnrequited.Length == factor.PeopleCount)
                     {
-                        if (factor.ProfUnrequited[p] != factor.ProfGood[p])
+                        for (int p = 0; p < factor.PeopleCount; p++)
                         {
-                            unrequitedMask |= (1 << p);
+                            if (factor.ProfUnrequited[p] != factor.ProfGood[p])
+                            {
+                                unrequitedMask |= (1 << p);
+                            }
                         }
                     }
                 }

@@ -1,0 +1,62 @@
+## The movement factor cache (LiveActivity.factors) must never change an answer: the factor
+## build reads the whole card list and sums in its order, so the same cards in another order
+## can score a last bit apart. Seed 692 on Beadle's #662: a hit returned the other order's
+## factor, so Agnes's suspicion of Bart moved ~1e-17 with CaseEval.cache_enabled (Lantern,
+## Nov 30). The cache keys on the card order, and what it returns matches a fresh build.
+##   godot --headless --path . --script res://tools/test_movement_cache_order.gd
+extends SceneTree
+
+const GameBoard = preload("res://game/game_board.gd")
+const Game = preload("res://game/game.gd")
+const Live = preload("res://game/workshop_canvas.gd")
+const LiveActivity = preload("res://workshop/live_activity.gd")
+const C = preload("res://sim/content.gd")
+
+var checks = 0
+var fails = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+
+func _init() -> void:
+	var g = Game.new()
+	g.log_dir = "user://test_logs"
+	g.new_case(5, 7)
+	g.w.day = 3
+	var good: Array = g.w.living_good()
+	var x = good[0]
+	var y = good[1]
+	var z = good[2]
+	var other: String = "market" if x.home_block != "market" else "docks"
+	GameBoard.add_card(g, {"kind": "sighting", "subject": [x.id], "source": y.id, "day": 1, "phase": C.NIGHT, "block": other, "text": "S1"})
+	GameBoard.add_card(g, {"kind": "alibi", "subject": [x.id], "source": x.id, "day": 1, "phase": C.NIGHT, "home": true, "block": x.home_block, "text": "A1"})
+	GameBoard.add_card(g, {"kind": "claim", "subject": [z.id], "source": z.id, "role": "nightwatch", "text": "C1"})
+	GameBoard.add_card(g, {"kind": "sighting", "subject": [z.id], "source": x.id, "day": 2, "phase": C.NIGHT, "block": other, "text": "S2"})
+	var view: Dictionary = Live.view(g)
+	var cards: Array = view.cards.filter(func(c): return str(c.get("text", "")) in ["S1", "A1", "C1", "S2"])
+	check(cards.size() == 4, "the four cards reach the judge (%d)" % cards.size())
+	# Only the claim moves (as on seed 692): the movement cards keep their order, so the old key,
+	# which listed only those, could not tell the two lists apart.
+	var claim: Array = cards.filter(func(c): return str(c.get("text", "")) == "C1")
+	var rest: Array = cards.filter(func(c): return str(c.get("text", "")) != "C1")
+	cards = rest.slice(0, 2) + claim + rest.slice(2)
+	var reordered: Array = claim + rest
+
+	LiveActivity.cache.clear()
+	var first: Array = LiveActivity.factors(view, cards, {})
+	var size_one: int = LiveActivity.cache.size()
+	var hit: Array = LiveActivity.factors(view, reordered, {})
+	check(size_one == 1 and LiveActivity.cache.size() == 2,
+		"the same cards with the claim moved take their own cache entry (%d then %d)" % [size_one, LiveActivity.cache.size()])
+	LiveActivity.cache.clear()
+	var fresh: Array = LiveActivity.factors(view, reordered, {})
+	check(not first.is_empty() and var_to_bytes(hit) == var_to_bytes(fresh),
+		"what the cache returns for the reordered cards is what a fresh build gives, to the bit")
+	var again: Array = LiveActivity.factors(view, reordered, {})
+	check(var_to_bytes(again) == var_to_bytes(fresh), "a repeat of the same order still hits and matches")
+	print("Movement cache order: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)

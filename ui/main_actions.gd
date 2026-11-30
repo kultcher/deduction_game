@@ -56,6 +56,12 @@ static func approach_continue(m) -> void:
 	m._refresh_all()
 
 static func refresh(m) -> void:
+	_build(m)
+	# The tutorial greys out what its step doesn't teach (tutorial_beats.md §4).
+	if m.get("tutorial") != null and m.tutorial.active():
+		m.tutorial.decorate(m)
+
+static func _build(m) -> void:
 	m.conversation_view.set_action_hint("")
 	for ch in m.actions.get_children():
 		m.actions.remove_child(ch)
