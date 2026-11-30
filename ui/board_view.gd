@@ -490,7 +490,12 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 static func presence(game) -> Array:
 	var out: Array = []
 	for wt in game.watched:
-		out.append({"block": str(wt.get("block", "")), "time": {"day": int(wt.get("day", 0)), "phase": int(wt.get("phase", 0))}, "kind": "visit"})
+		# Stored by name ("afternoon"), not index (Codex P2 on #667).
+		var ph = wt.get("phase", 0)
+		var pi: int = C.PHASES.map(func(x): return x.to_lower()).find(str(ph).to_lower()) if ph is String else int(ph)
+		if pi < 0:
+			continue
+		out.append({"block": str(wt.get("block", "")), "time": {"day": int(wt.get("day", 0)), "phase": pi}, "kind": "visit"})
 	for c in game.board:
 		if c.get("source", "") == "player" and (str(c.get("kind", "")) == "vigil" or bool(c.get("vigil", false))):
 			for m in CardModel.place_markers(c):
@@ -518,7 +523,7 @@ static func residents_line(card: Dictionary, w) -> String:
 	var who: Array = w.npcs.filter(func(m): return str(m.home_block) == blk).map(func(m): return m.name + ("" if m.alive else " †"))
 	return (RESIDENTS_PREFIX + ", ".join(PackedStringArray(who))) if not who.is_empty() else ""
 
-const RESIDENTS_PREFIX = "Residents: "   # DRAFT for Michael (Nov 30)
+const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
 
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []

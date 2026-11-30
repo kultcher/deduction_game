@@ -47,7 +47,7 @@ var progress_window: Window
 var progress_label: Label
 var presenting = false
 var file_button: Button
-const FILE_NEEDS_CASE = "Select a case to file it."   # DRAFT for Michael (Nov 30)
+const FILE_NEEDS_CASE = "Select a case to file it."   # Approved by Michael (Nov 30)
 
 ## The claim menu (premises pass step 2): one entry per question the solver asks. "Is
 ## Marked" was "holds a secret" with Marked (its own premise again in the burdens prototype); "bluffing" and "told the truth" were "evil" and

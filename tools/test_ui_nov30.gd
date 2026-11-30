@@ -68,6 +68,10 @@ func _run() -> void:
 			{"block": "docks", "time": {"day": 1, "phase": C.NIGHT}, "kind": "lookout"}]}
 	var lay: Dictionary = BoardModel.layout([], "places", ctx)
 	check(lay["presence"].size() == 2 and lay["presence"].values().has("visit") and lay["presence"].values().has("lookout"), "a visited phase and a lookout are marked (%s)" % str(lay["presence"]))
+	# The game stores a watched phase by name: it lands in its own column (Codex P2 on #667).
+	g.watched = [{"day": 1, "phase": "evening", "block": "market"}]
+	var pres: Array = BoardView.presence(g)
+	check(pres.size() >= 1 and int(pres[0]["time"]["phase"]) == C.EVENING, "an evening visit is outlined in the evening column (%s)" % str(pres))
 	ctx["rows_by"] = "person"
 	check(BoardModel.layout([], "places", ctx)["presence"].is_empty(), "rows by person: no block outlines")
 
