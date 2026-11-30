@@ -6,8 +6,6 @@
 ## - the Test juror reads the case as counting against X (an honest, healthy Martyr would have
 ##   died in Y's place unless Y registered evil);
 ## - evidence that Y was good makes it stronger;
-## - on its own, with or without the claim, it reads Weak exactly (Michael, Nov 30: "suspicious,
-##   but plenty of other explanations"), not Moderate;
 ## - the honest explanations (Y was evil or Marked, or X's gift was poisoned or Delusional) keep
 ##   it short of Strong.
 ##   godot --headless --path . --script res://tools/test_martyr_failed_save.gd
@@ -94,9 +92,10 @@ func _init() -> void:
 	var lr_b: float = float(both.get("lr", 0.0))
 	var lr_c: float = float(cleared.get("lr", 0.0))
 	print("outcome x%.2f (%s), with the claim x%.2f (%s), with Y cleared x%.2f (%s)" % [lr_o, outcome.get("category", ""), lr_b, both.get("category", ""), lr_c, cleared.get("category", "")])
-	# Weak exactly on its own (Michael, Nov 30: "suspicious, but plenty of other explanations").
-	check(lr_o >= Tuning.Workshop.LR_WEAK and str(outcome.get("category", "")) == "weak", "a failed save alone is Weak against the declarer (x%.2f, %s)" % [lr_o, outcome.get("category", "")])
-	check(lr_b >= Tuning.Workshop.LR_WEAK and str(both.get("category", "")) == "weak", "and so is it with the claim (x%.2f, %s)" % [lr_b, both.get("category", "")])
+	# At least Weak, short of Strong (Michael, Nov 30, after #676: a failed save alone sits about
+	# where the real probability is, which may be just over the Weak line).
+	check(lr_o >= Tuning.Workshop.LR_WEAK, "a failed save counts against the declarer (x%.2f)" % lr_o)
+	check(lr_b >= Tuning.Workshop.LR_WEAK, "and so does the claim with it (x%.2f)" % lr_b)
 	check(lr_c > lr_o, "evidence that the condemned was good makes it stronger (x%.2f > x%.2f)" % [lr_c, lr_o])
 	check(str(cleared.get("category", "")) != "strong" and str(cleared.get("category", "")) != "damning", "the honest explanations keep it short of Strong (%s)" % cleared.get("category", ""))
 	print("Martyr failed save: %d checks, %d failures" % [checks, fails])
