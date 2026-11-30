@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I said I'm not ready to put that on the board, and I'm not. Move on.",
 	"fear_gift_refusal": "If I show my hand today, the Demon kills me tonight. I'll share my role when it actually helps us close the case.",
 	"request_ward": "Put your ward on my door tonight and I'll give you my role. I need the coverage first.",
-	"request_vigil": "Cover {block} with a vigil tonight, and I'll tell you what I am.",
+	"request_vigil": "Cover {block} with a lookout tonight, and I'll tell you what I am.",
 	"request_confidence": "I'll tell you so you can work the board, on one condition: it stays private for now.",
 	"request_declined": "Then it stays off the record.",
 	"protect_wait_tomorrow": "Hold up your end tonight, and I'll find you tomorrow morning with the full report.",
@@ -336,4 +336,9 @@ const LINES = {
 	"ward_thanks": "Noted, with thanks: the Demonologist warded my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come.",
 	"ward_thanks_attacked": "The Demon came for me. Without the ward, I'd be dead.",
+	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
+	"lookout_offer_suspect": "Noted. Watch {name}: whether they leave their house on {block} tonight.",
+	"lookout_none": "No name to give. Not yet.",
+	"request_vigil_suspect": "I don't trust {name}. Watch {block} tonight and record what you see.",
+	"lookout_declined": "Noted. Keep them on the list.",
 }

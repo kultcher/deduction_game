@@ -446,7 +446,7 @@ func new_actions_help():
 	var rng = g.w.rng.state
 	var st0: String = g.state  # a seed may open on an approach; help must leave it as it was
 	var text = GameScreens._help(g)
-	for action in ["offer ward", "offer vigil", "apologise <number>", "yes | no", "ask check <name>", "ask guard <name>", "ask watch <block>", "ask about <gift>", "ward or scorched-sigil card#"]:
+	for action in ["offer ward", "offer lookout", "apologise <number>", "yes | no", "ask check <name>", "ask guard <name>", "ask watch <block>", "ask about <gift>", "ward or scorched-sigil card#"]:
 		check(action in text, "help documents newer action: " + action)
 	check("pending request" in text and "disclosed that gift" in text and "privately or at the meeting" in text, "help explains the action contexts")
 	check(g.w.rng.state == rng and g.state == st0, "help is read-only")

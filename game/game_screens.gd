@@ -45,7 +45,7 @@ static func _help(g) -> String:
               (ask someone who disclosed that gift to use it on these targets tonight)
             apologise <number> (repair a grievance; enter apologise alone to list them)
             yes | no (answer a pending request for confidence or protection; promising is free)
-            offer ward | offer vigil  (promise your ward on their door, or a vigil on their block, tonight;
+            offer ward | offer lookout  (promise your ward on their door, or a lookout on someone they suspect, tonight;
               costs no question; keep it and they'll trust you more, break it and they'll trust you less)
             present <card#> [for|against <name>]   (uses a question) - about them: you press them
               to answer it; a deduction: you argue it; a card about someone else: a case against
@@ -79,7 +79,7 @@ static func _look(g) -> void:
 			GameMeeting._show_nomination(g)
 		"night":
 			g._narr(GameDayNight._night_homes(g))
-			g._narr("Night falls. %svigil <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
+			g._narr("Night falls. %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 		_:
 			g._narr("The case is over.")
 
@@ -257,7 +257,7 @@ static func _script(g) -> String:
 
 
 static func _tools(g) -> String:
-	return "Your tools: Ward (shield one person from the Demon for a night) x%d; Clemency (spare a nominee) x%d; Vigil (watch a block at night) unlimited." % [g.w.tools["ward"], g.w.tools["clemency"]]
+	return "Your tools: Ward (shield one person from the Demon for a night) x%d; Clemency (spare a nominee) x%d; Lookout (watch a block at night) unlimited." % [g.w.tools["ward"], g.w.tools["clemency"]]
 
 
 static func _board(g, filter: String) -> String:

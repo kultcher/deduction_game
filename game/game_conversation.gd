@@ -300,12 +300,12 @@ static func greeting_context(g, n) -> Dictionary:
 static func _talk_options(g, n) -> String:
 	if n.silenced:
 		# They can't answer (playtest 52102, seq 747): only what doesn't need their voice.
-		return "(silenced: present <card#> [for|against <name>] | offer ward|vigil (free) | bye)"
+		return "(silenced: present <card#> [for|against <name>] | offer ward|lookout (free) | bye)"
 	var why = " | ask why" if Mind.has_live_hint(g.w, n) else ""
 	# Michael, Nov 27: approved wording (playtest 52102).
 	var gift: String = "ask gift (their readings)" if n.claim_public or n.max_tier >= 3 else "ask gift"
 	var seen: String = "ask seen today" if g.w.day <= 1 else "ask seen today | ask seen yesterday [morning|afternoon|evening]"
-	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift>%s | present <card#> [for|against <name>] | offer ward|vigil (free) | bye)" % [gift, seen, why]
+	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift>%s | present <card#> [for|against <name>] | offer ward|lookout (free) | bye)" % [gift, seen, why]
 
 
 ## A repeated refusal only saves a player question slot. Keep the original NPC
@@ -564,7 +564,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 					return
 				r = Mind.hear_accusation(g.w, n, s, g.board[num - 1])
 		"offer", "promise":
-			_offer_command(g, n, rest.strip_edges().to_lower())
+			var offered: String = rest.strip_edges().to_lower()
+			_offer_command(g, n, "vigil" if offered == "lookout" else offered)   # the player-facing name (Michael, Nov 29)
 			return
 		"apologise":
 			pass  # answered above
@@ -609,7 +610,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	if r.has("request") and not (r["request"]["kind"] == "protect" and _promised_to(g, n)):
 		g.pending_request = r["request"]
 		g.w.dlog.add("npc_request", n.id, "player", {"kind": g.pending_request["kind"]})
-		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a vigil on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
+		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a lookout on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
 		g._prompt("(They ask you to %s. 'yes' or 'no': answering is free.)" % what)
 		if g.questions_left <= 0:
 			return  # the answer closes the conversation
@@ -676,7 +677,7 @@ static func _answer_request_now(g, n, rq: Dictionary, verb: String, rest: String
 			return true  # _offer_command already showed the question count
 		"lookout":
 			if _promised_to(g, n):
-				g._err("You've already promised %s a vigil tonight." % n.name)
+				g._err("You've already promised %s a lookout tonight." % n.name)
 				return true
 			_offer_command(g, n, "vigil", true, str(rq["block"]), "suspect", str(rq.get("suspect", "")))
 			return true
@@ -759,7 +760,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 		"vigil":
 			var vg: Dictionary = g.offer.get("vigil", {})
 			if vg.has(n.id):
-				g._err("You've already promised %s a vigil tonight." % n.name)
+				g._err("You've already promised %s a lookout tonight." % n.name)
 				return
 			if block == "":
 				_offer_lookout(g, n)
@@ -775,7 +776,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 			else:
 				g._narr("You promise %s you'll keep watch over %s tonight." % [n.name, C.block_name(block)])
 		_:
-			g._err("Offer what? ('offer ward' or 'offer vigil')")
+			g._err("Offer what? ('offer ward' or 'offer lookout')")
 			return
 	g.talk_offered = g.talk_offered or g.state == "talk"
 	if not requested:
@@ -813,7 +814,7 @@ static func _put_request(g, n, rq: Dictionary) -> void:
 	g.pending_request = rq
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": rq["kind"], "suspect": rq.get("suspect", "")})
 	var t = g.w.by_id[rq["suspect"]]
-	g._prompt("(They ask you to keep a vigil on %s, to see if %s goes out. 'yes' or 'no': answering is free. %d question%s left)" % [C.block_name(rq["block"]), t.name, g.questions_left, "" if g.questions_left == 1 else "s"])
+	g._prompt("(They ask you to keep a lookout on %s, to see if %s goes out. 'yes' or 'no': answering is free. %d question%s left)" % [C.block_name(rq["block"]), t.name, g.questions_left, "" if g.questions_left == 1 else "s"])
 
 
 ## As a conversation opens, they may ask you to keep a Lookout on someone they suspect
@@ -832,7 +833,7 @@ static func offer_text(g) -> String:
 	if g.offer.has("ward"):
 		parts.append("your ward to %s" % g.w.by_id[g.offer["ward"]].name)
 	for id in g.offer.get("vigil", {}):
-		parts.append("a vigil on %s to %s" % [C.block_name(g.offer["vigil"][id]), g.w.by_id[id].name])
+		parts.append("a lookout on %s to %s" % [C.block_name(g.offer["vigil"][id]), g.w.by_id[id].name])
 	return ", ".join(PackedStringArray(parts))
 
 

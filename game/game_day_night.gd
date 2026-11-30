@@ -543,20 +543,20 @@ static func _night_command(g, verb: String, rest: String) -> void:
 			GameBoard._facts(g, [{"kind": "ward", "source": "player", "subject": [n.id], "target": n.id, "loc": "home_" + n.id, "block": n.home_block, "night": g.w.day, "day": g.w.day, "phase": C.NIGHT, "private": true,
 				"text": "Night %d: you spent your ward on %s's door on %s." % [g.w.day, n.name, C.block_name(n.home_block)]}])
 			_resolve_night(g)
-		"vigil", "watch":
+		"vigil", "lookout", "watch":
 			var b = g.find_block(rest)
 			if b == "":
 				g._err("Watch which block? (square, market, docks, hill)")
 				return
 			g.w.player_vigil = b
-			g._narr("You keep a cold vigil on %s." % C.block_name(b))
+			g._narr("You keep a cold lookout on %s." % C.block_name(b))
 			_resolve_night(g)
 		"sleep", "wait", "pass":
 			g.w.player_vigil = ""
 			g._narr("You sleep uneasily.")
 			_resolve_night(g)
 		_:
-			g._err("At night: %svigil <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
+			g._err("At night: %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 
 
 static func _resolve_night(g) -> void:
@@ -581,12 +581,12 @@ static func _resolve_night(g) -> void:
 		if g.w.player_vigil_seen.is_empty():
 			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
 			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d vigil on %s: nobody stirred." % [g.w.day, C.block_name(vig)]}])
+				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)]}])
 		else:
 			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
 			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])
 			GameBoard._facts(g, [{"kind": "sighting", "subject": g.w.player_vigil_seen.duplicate(), "block": vig, "source": "player",
-				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d vigil on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))]}])
+				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d lookout on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))]}])
 	g.w.player_vigil = ""
 	if g.w.game_over:
 		return

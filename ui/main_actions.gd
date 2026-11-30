@@ -10,13 +10,16 @@ const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
 const Pickers = preload("res://ui/main_pickers.gd")
+## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
+const LOOKOUT_AGREE = "Watch %s tonight"
+const LOOKOUT_DECLINE = "Not tonight"
 
 ## The approach's choices: in the VN's controls once the approacher is speaking.
 static func approach(m, w) -> void:
 	match m.g.approach.get("agenda", ""):
 		"protect":
 			var pk: String = Mind.protection_kind(w, m.g.approach["npc"])
-			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else "a vigil tonight"), func(): m._run("yes"))
+			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else "a lookout tonight"), func(): m._run("yes"))
 			m._button(m.actions, "Say no", func(): m._run("no"))
 		"divulge":
 			m._button(m.actions, "Keep talking (uses this phase)", func(): m._run("accept"))
@@ -196,15 +199,15 @@ static func _build(m) -> void:
 			for id in m.g.offer.get("vigil", {}):
 				vblocks[m.g.offer["vigil"][id]] = true
 			for vb in vblocks:
-				m._button(m.actions, "Keep your word: vigil on %s" % C.block_name(vb), func(): m._run("vigil " + vb))
+				m._button(m.actions, "Keep your word: lookout on %s" % C.block_name(vb), func(): m._run("lookout " + vb))
 			if not m.g.offer.is_empty():
 				hint(m, "You promised %s." % m.g.offer_text())
 			if m.map.selected_block != "":
-				m._button(m.actions, "Keep vigil on %s" % C.block_name(m.map.selected_block), func(): m._run("vigil " + m.map.selected_block))
+				m._button(m.actions, "Keep a lookout on %s" % C.block_name(m.map.selected_block), func(): m._run("lookout " + m.map.selected_block))
 			if m._ward_target != "" and w.tools["ward"] > 0 and w.by_id[m._ward_target].alive:
 				m._button(m.actions, "Ward %s's door (%s)" % [w.by_id[m._ward_target].name, Pickers.ward_remaining(m)], func(): Pickers.confirm_ward(m, m._ward_target), C.npc_color(m._ward_target))
-			var vig = m._button(m.actions, "Keep vigil on…", func(): pass)
-			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "vigil " + b, null])))
+			var vig = m._button(m.actions, "Keep a lookout on…", func(): pass)
+			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "lookout " + b, null])))
 			if w.tools["ward"] > 0:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
 				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
@@ -303,10 +306,16 @@ static func talk(m, w) -> void:
 	m.action_title.text = "Talking with %s · %d question%s left" % [n.name, m.g.questions_left, "" if m.g.questions_left == 1 else "s"]
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
-		var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
-			"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a vigil on %s tonight" % C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block))
-		m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
-		m._button(m.actions, "Say no (free)", func(): m._run("no"))
+		var sid: String = str(rq.get("suspect", ""))
+		if rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
+			# A Lookout on someone they suspect (Michael, Nov 29; wording approved).
+			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))
+			m._button(m.actions, LOOKOUT_DECLINE, func(): m._run("no"))
+		else:
+			var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
+				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a lookout on %s tonight" % C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block))
+			m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
+			m._button(m.actions, "Say no (free)", func(): m._run("no"))
 		hint(m, "Anything else you do counts as no.")
 	# Silenced: they can't answer, so no questions are offered (playtest 52102, seq 747); they
 	# can still read a card, take an offer, and be left.
