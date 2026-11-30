@@ -159,7 +159,8 @@ func _assign_roles() -> void:
 	# Forced roles (custom games) are dealt first; the rest is drawn as before, so the
 	# Default script deals exactly what the global lists always did.
 	var forced_town: Array = sc.forced_in(sc.town)
-	var town_pool: Array = sc.town.filter(func(r): return not r in forced_town)
+	# Forced evil bluffs (custom games) never enter the town's draw.
+	var town_pool: Array = sc.town.filter(func(r): return not r in forced_town and not r in sc.forced_bluffs)
 	var forced_mins: Array = sc.forced_in(sc.minions)
 	var minion_pool: Array = sc.minions.filter(func(r): return not r in forced_mins)
 	var good: Array = []
@@ -201,7 +202,9 @@ func _assign_roles() -> void:
 	initial_evil_ids = ([demon_id] + minion_ids).duplicate()
 	var evil_count = 1 + mins.size()
 	# Evil only ever bluffs a gift that is on the script.
-	bluffs = shuffled(sc.town.filter(func(r): return not role_in_play(r))).slice(0, maxi(3, evil_count + 1))
+	# Forced bluffs come first, then the rest drawn as before (the same draw when there are none).
+	var fb: Array = sc.forced_bluffs.filter(func(r): return r in sc.town and not role_in_play(r))
+	bluffs = fb + shuffled(sc.town.filter(func(r): return not role_in_play(r) and not r in fb)).slice(0, maxi(0, maxi(3, evil_count + 1) - fb.size()))
 	# A scripted case's deal replaces the draw (the draw still happened, for the random stream).
 	ScriptedCase.apply_roles(self)
 	for n in npcs:

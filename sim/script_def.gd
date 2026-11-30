@@ -108,6 +108,10 @@ var hidden_secret: String:
 var secrets_in_play: int = 1
 ## Custom games / debug: roles and secrets that must be dealt (they must be on the script).
 var forced: Array = []
+## Custom games / debug: town roles evil must take among its bluffs (Michael, Nov 30, via
+## Herald), so one bluff can be tested. They're kept out of the town's draw; the Demon bluffs
+## the first. Each must be a town role on the script and not also forced into play.
+var forced_bluffs: Array = []
 
 
 ## Today's script: the whole ready roster, in the order the deal has always used.
@@ -126,7 +130,7 @@ func duplicate_script():
 
 
 func is_default() -> bool:
-	return forced.is_empty() and town == DEFAULT_TOWN and minions == default_minions() \
+	return forced.is_empty() and forced_bluffs.is_empty() and town == DEFAULT_TOWN and minions == default_minions() \
 		and demons == ["demon"] and secrets == DEFAULT_SECRETS
 
 
@@ -226,6 +230,15 @@ func check(count: int = 0) -> Dictionary:
 	for id in forced:
 		if not has(id):
 			errors.append("%s is forced into play but isn't on the script." % display(id))
+	for id in forced_bluffs:
+		if not (id in town):
+			errors.append("%s is forced as an evil bluff but isn't a town role on the script." % display(id))
+		elif id in forced:
+			errors.append("%s can't be both forced into play and forced as an evil bluff." % display(id))
+	for n in sizes:
+		var cfg2: Dictionary = C.SETUPS.get(n, {})
+		if not cfg2.is_empty() and town.size() - forced_bluffs.size() < cfg2.town:
+			errors.append("With %d forced as evil bluffs, a %d-person town has too few town roles left to deal %d." % [forced_bluffs.size(), n, cfg2.town])
 	if demons.size() > MAX_DEMONS:
 		errors.append("At most %d demons can be on a script." % MAX_DEMONS)
 	if town.size() != TOWN_SIZE:
@@ -323,8 +336,12 @@ func fingerprint() -> String:
 # ---------------------------------------------------------------- files
 
 func to_dict() -> Dictionary:
-	return {"name": name, "town": town.duplicate(), "minions": minions.duplicate(), "demons": demons.duplicate(),
+	var d: Dictionary = {"name": name, "town": town.duplicate(), "minions": minions.duplicate(), "demons": demons.duplicate(),
 		"secrets": secrets.duplicate(), "forced": forced.duplicate()}
+	# Only when set, so every script without one keeps its saved form and id.
+	if not forced_bluffs.is_empty():
+		d["forced_bluffs"] = forced_bluffs.duplicate()
+	return d
 
 
 ## Ids that once were on the roster and have been removed. A saved script that still lists
@@ -334,7 +351,7 @@ const RETIRED_IDS = ["muddler", "lovers", "sleepwalker"]
 static func from_dict(d: Dictionary):
 	var s = new()
 	s.name = str(d.get("name", "Untitled"))
-	for key in ["town", "minions", "demons", "secrets", "forced"]:
+	for key in ["town", "minions", "demons", "secrets", "forced", "forced_bluffs"]:
 		var arr: Array = []
 		for x in d.get(key, []):
 			if str(x) in RETIRED_IDS:
