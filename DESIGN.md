@@ -824,6 +824,24 @@ player's case; it doesn't search for theories.**
 
 ## NPC minds
 
+### NPCs don't know how the game is played (Michael, Nov 30)
+
+> "Wherever possible, we should avoid making decisions like 'the game's logic says that evil
+> does this 70% of the time, therefore anytime someone does it they look a little more evil.'
+> I'm sure there are some exceptions to that, but we should aim to avoid it where we can and
+> assume that our NPCs have no knowledge of 'how the game is played.'"
+
+- **The rule:** an NPC reasons from what happened in its town, not from how often evil or good
+  behave a certain way across games. It doesn't count a behaviour as evidence because the
+  game's own rules, or measured bot rates, make it likelier for evil.
+- **It goes with "a human mind, not an accurate solver"** (CLAUDE.md's guardrails): a person
+  in the town has no rulebook statistics, only what they saw, heard and believe about others.
+- **Exceptions:** Michael decides them. Lantern is auditing the judge and beliefs for such
+  meta-rates (Nov 30), and Michael will rule on each one afterwards. Until then, new work
+  shouldn't add any.
+- **Already in this spirit:** the withheld-reading cost is alignment-blind (Nov 28), not sized
+  from how often good and evil defer.
+
 ### Traits
 
 Five **defined traits**, rolled once per case as the cast baseline ± that trait's spread,
