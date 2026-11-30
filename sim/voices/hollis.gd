@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "As I indicated, the evidentiary basis is not yet ready for disclosure. Inquire later.",
 	"fear_gift_refusal": "Premature disclosure of my office carries a prohibitive mortality risk tonight. I shall disclose it when its utility outweighs the hazard.",
 	"request_ward": "Affix your ward to my threshold tonight, and I shall disclose my office.",
-	"request_vigil": "Maintain a vigil over {block} tonight, and I shall state my office; prudence forbids it otherwise.",
+	"request_vigil": "Maintain a lookout over {block} tonight, and I shall state my office; prudence forbids it otherwise.",
 	"request_confidence": "I am prepared to disclose the matter, contingent upon your pledge of temporary confidentiality.",
 	"request_declined": "In the absence of that stipulation, I must decline to elaborate.",
 	"protect_wait_tomorrow": "Fulfill your undertaking tonight, and I shall seek you out tomorrow to complete the disclosure.",
@@ -336,4 +336,9 @@ const LINES = {
 	"ward_thanks": "Let it be recorded that the Demonologist placed a ward on my door last night, for which I am grateful.",
 	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
 	"ward_thanks_attacked": "It proved timely: the Demon came for me, and I would otherwise be deceased.",
+	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
+	"lookout_offer_suspect": "In that case, observe {name}. Note whether they leave their residence on {block} tonight.",
+	"lookout_none": "I appreciate the offer, but I have no one to nominate for observation. Not yet.",
+	"request_vigil_suspect": "I harbour doubts about {name}. Would you keep watch on {block} tonight?",
+	"lookout_declined": "Understood. I would nonetheless counsel vigilance.",
 }

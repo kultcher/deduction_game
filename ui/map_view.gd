@@ -508,7 +508,7 @@ func _draw() -> void:
 		if zoom_block == "" and _hover.get("kind", "") == "block" and _hover.get("id", "") == b:
 			_ui_commands.append({"kind": "hover_box", "rect": R, "radius": 10, "bw": 3})
 		if zoom_block == "":
-			_hits.append({"rect": R, "kind": "block", "id": b, "label": C.block_name(b), "hint": "Click to look closer" if not night else "Click to choose it for your vigil"})
+			_hits.append({"rect": R, "kind": "block", "id": b, "label": C.block_name(b), "hint": "Click to look closer" if not night else "Click to choose it for your lookout"})
 		# Locations and player-only buildings (the Town Hall): building sprites with a name sign.
 		for l in _map_buildings_on(b):
 			var LR: Rect2 = _r(_loc_rect(l))

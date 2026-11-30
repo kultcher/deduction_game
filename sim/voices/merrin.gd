@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I told you I daren't breathe my reason yet! Ask me again if we both survive the night!",
 	"fear_gift_refusal": "Breathe my gift aloud while the fiend listens at the keyhole?! I should be cold in my shroud by dawn! I'll speak it only when the hour requires it!",
 	"request_ward": "Set your ward upon my door tonight to bar the fiend, and I shall tell you what I am!",
-	"request_vigil": "Keep vigil over {block} tonight, I implore you, and I shall name my gift!",
+	"request_vigil": "Keep a lookout over {block} tonight, I implore you, and I shall name my gift!",
 	"request_confidence": "I shall whisper it to you, if you swear by all that's holy not to speak it at the meeting yet!",
 	"request_declined": "Then I seal my lips, and pray the night spares me!",
 	"protect_wait_tomorrow": "Keep your sacred word tonight, and if I survive till cockcrow, I shall find you and tell all!",
@@ -336,4 +336,9 @@ const LINES = {
 	"ward_thanks": "Oh, I must thank the Demonologist! They warded my door last night!",
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
 	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
+	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
+	"lookout_offer_suspect": "Oh, watch {name}! See if they slip out on {block} tonight, heaven help us!",
+	"lookout_none": "Bless you, but I couldn't point at anyone, not yet!",
+	"request_vigil_suspect": "I don't trust {name}, I just don't! Would you watch {block} tonight?",
+	"lookout_declined": "Oh! Well, keep watch on them anyway, won't you?",
 }

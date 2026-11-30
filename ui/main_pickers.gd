@@ -172,10 +172,12 @@ static func offer(m, anchor: Control) -> void:
 	wb.disabled = m.g.w.tools["ward"] <= 0 or m.g.offer.has("ward")
 	if m.g.w.tools["ward"] <= 0:
 		wb.tooltip_text = "Your ward is spent (once per case)."
-	var vb = m._button(v, "a vigil on %s tonight" % C.block_name(n.home_block), func():
+	# They name someone they suspect, or no one (Michael, Nov 29: "Offer to keep a Lookout on
+	# someone they suspect", the Lookout rename applied).
+	var vb = m._button(v, "a lookout on someone you suspect", func():
 		m.popup.hide()
-		m._run("offer vigil"))
-	vb.disabled = m.g.offer.has("vigil")
+		m._run("offer lookout"))
+	vb.disabled = m.g.offer.get("vigil", {}).has(n.id)
 	if not m.g.offer.is_empty():
 		hint_into(v, "You've promised tonight: %s." % m.g.offer_text())
 	var open: Array = Mind.open_grievances(n)

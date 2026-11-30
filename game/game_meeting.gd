@@ -679,12 +679,12 @@ static func _close_meeting(g) -> void:
 	g._hdr("Night %d" % g.w.day)
 	g._narr(GameDayNight._night_homes(g))
 	if g.w.day == 1: g._narr(C.DEMON_NIGHT_RULE)
-	var opts = "'vigil <block>' (watch who goes out from a block at night)"
+	var opts = "'lookout <block>' (watch who goes out from a block at night)"
 	if g.w.tools["ward"] > 0:
 		opts = "'ward <name>' (shield them from the Demon, once per case), " + opts
 	# A promised vigil, as the ward's "Keep your word" button reminds (Michael, Nov 27: approved).
 	var promised: Dictionary = g.offer.get("vigil", {})
 	for pid in promised:
 		if g.w.by_id.has(pid):
-			g._narr("You promised %s a vigil on %s tonight." % [g.w.by_id[pid].name, C.block_name(promised[pid])])
+			g._narr("You promised %s a lookout on %s tonight." % [g.w.by_id[pid].name, C.block_name(promised[pid])])
 	g._prompt("Choose your night work: %s, or 'sleep'." % opts)
