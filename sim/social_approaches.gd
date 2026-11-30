@@ -9,6 +9,9 @@ extends "res://sim/social_base.gd"
 ## `skip_id`: whoever you talked with last phase doesn't come straight back to you (playtest
 ## triage 1.8). Their noise draw still happens so the RNG stream doesn't shift.
 static func approach_candidate(w, skip_id: String = ""):
+	var scripted: Dictionary = load("res://sim/scripted_case.gd").approach(w)
+	if not scripted.is_empty():
+		return scripted
 	if not w.decision_roll(null, "approach_this_phase", Tuning.Social.APPROACH_PHASE_CHANCE):
 		return null
 	var best = null

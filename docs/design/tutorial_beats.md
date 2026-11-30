@@ -171,6 +171,8 @@ lands.
   - greying out disallowed actions, with their one-line reasons;
   - the narrator panels;
   - skip and replay;
+  - the day 3 reset: the case dealt again and the player's commands replayed up to the start
+    of day 3 (Seneschal, Nov 30, from Bailiff's suggestion);
   - the coach text (Michael approves).
 - **Beadle (sim):**
   - scripted claims, readings, lies, walks, kills and nominations;
@@ -181,8 +183,7 @@ lands.
   - Constance's private Seer claim, with no readings before day 3.
 - **Lantern:** that the scripted readings and sightings sit correctly in NPC beliefs and the
   judge.
-- **Bailiff:** the day 3 snapshot for the reset, and keeping the fixed case out of golden and
-  sweeps.
+- **Bailiff:** keeping the fixed case out of golden and sweeps.
 
 ## 5. Settled (Michael, Nov 29)
 

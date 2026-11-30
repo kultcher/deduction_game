@@ -140,6 +140,8 @@ static func apply(g, picks: Array) -> bool:
 	history.append({"day": g.w.day, "picks": clean.duplicate(true)})
 	store["history"] = history
 	g.set_meta(META_LOCKED, store)
+	# A tutorial reset replays it (Codex P2 on #671).
+	preload("res://ui/tutorial.gd").note(g, "meta", [META_LOCKED, store])
 	return true
 
 

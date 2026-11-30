@@ -15,7 +15,7 @@
 ##   the fear trade ("watch {block} tonight and I'll tell you what I am"), which now names a
 ##   suspect's block; and the player's offer, where the NPC names a suspect or declines
 ##   (`offer_suspect`: a less confident NPC needs a stronger suspicion).
-## - **Scripted asks** (`w.scripted_lookouts`, for the tutorial): {day, asker, suspect} makes
+## - **Scripted asks** (the scripted case's `lookouts`, sim/scripted_case.gd, for the tutorial): {day, asker, suspect} makes
 ##   that ask come up for certain when the player talks to the asker that day.
 
 const C = preload("res://sim/content.gd")
@@ -125,9 +125,9 @@ static func ask_line(w, n, t, why: String, offered: bool = false) -> Dictionary:
 	return _mind().say_voiced(n, "request_vigil_suspect", fb, {"name": t.name, "block": blk, "why": why})
 
 
-## A scripted ask for n today, or "" (w.scripted_lookouts: [{day, asker, suspect}]).
+## A scripted ask for n today, or "" (the scripted case's "lookouts": [{day, asker, suspect}]).
 static func scripted_suspect(w, n) -> String:
-	for s in w.scripted_lookouts:
+	for s in w.scripted.get("lookouts", []):
 		if int(s.get("day", -1)) == int(w.day) and str(s.get("asker", "")) == n.id:
 			var sid: String = str(s.get("suspect", ""))
 			if w.by_id.has(sid) and w.by_id[sid].alive:

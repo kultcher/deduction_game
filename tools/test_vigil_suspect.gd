@@ -269,7 +269,7 @@ func _scripted_ask() -> void:
 	for id in n.suspicion.keys():
 		n.suspicion[id] = 0.0
 	n.trust = 0.1
-	w.scripted_lookouts = [{"day": w.day, "asker": n.id, "suspect": t.id}]
+	w.scripted = {"lookouts": [{"day": w.day, "asker": n.id, "suspect": t.id}]}
 	_talk_to(g, n)
 	GameConversation._maybe_lookout_ask(g, n)
 	_check(g.pending_request.get("kind", "") == "lookout" and g.pending_request.get("suspect", "") == t.id, "a scripted ask comes up for certain, whatever they believe")
@@ -277,7 +277,7 @@ func _scripted_ask() -> void:
 	var n2 = g2.w.living_good()[0]
 	for id in n2.suspicion.keys():
 		n2.suspicion[id] = 0.0
-	g2.w.scripted_lookouts = [{"day": g2.w.day + 1, "asker": n2.id, "suspect": g2.w.living_good()[1].id}]
+	g2.w.scripted = {"lookouts": [{"day": g2.w.day + 1, "asker": n2.id, "suspect": g2.w.living_good()[1].id}]}
 	_talk_to(g2, n2)
 	GameConversation._maybe_lookout_ask(g2, n2)
 	_check(g2.pending_request.is_empty(), "and only on its day")

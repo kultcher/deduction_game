@@ -29,6 +29,8 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	var withholding: bool = gate["withholding"]
 	if tier == 2 and C.hint_package(w, role) == "":
 		tier = 1  # every family the gift is in has only it on this script: a hint would name it
+	if tier >= 4 and load("res://sim/scripted_case.gd").holds_readings(w, n):
+		tier = 3  # a scripted case keeps its readings back for now (the tutorial's Seer)
 	if tier <= 1:
 		if _dialogue()._afraid(w, n):
 			var refusal = {"kind": "refusal", "subject": [n.id], "source": n.id, "private": true, "fear": true,

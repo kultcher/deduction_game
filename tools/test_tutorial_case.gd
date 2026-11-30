@@ -1,0 +1,217 @@
+## The tutorial's scripted case (sim/tutorial_case.gd over sim/scripted_case.gd): the fixed deal,
+## and nights 0 and 1 as docs/design/tutorial.md lays them out. An ordinary case is untouched.
+##   godot --headless --path . --script res://tools/test_tutorial_case.gd
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const TutorialCase = preload("res://sim/tutorial_case.gd")
+const C = preload("res://sim/content.gd")
+const Mind = preload("res://sim/mind.gd")
+const Social = preload("res://sim/social.gd")
+const LogReplay = preload("res://tools/log_replay.gd")
+
+var fails = 0
+var checks = 0
+
+func _init() -> void:
+	_deal_and_night_0()
+	_night_1()
+	for pv in [[false, false], [true, false], [false, true], [true, true]]:
+		_day_1_meeting(pv[0], pv[1])
+	_day_2(false)
+	_day_2(true)
+	_day_3_morning()
+	_replay_deals_the_same()
+	_tavern_and_day_3_meeting()
+	_ordinary_untouched()
+	print("Tutorial case: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _game():
+	var g = Game.new()
+	g.log_dir = "user://test_logs"
+	g.detailed_logging = false
+	g.new_case(TutorialCase.SEED, 7, TutorialCase.case_script(), TutorialCase.scripted())
+	return g
+
+func _reading(n, nd: int) -> Dictionary:
+	for e in n.info_log:
+		if int(e.get("day", -1)) == nd:
+			return e
+	return {}
+
+func _deal_and_night_0() -> void:
+	var w = _game().w
+	var sc: Dictionary = TutorialCase.scripted()
+	var ids: Array = w.npcs.map(func(n): return n.id)
+	_check(ids == sc["cast"], "the town is the tutorial's seven")
+	var roles_ok: bool = w.npcs.all(func(n): return n.role == sc["roles"][n.id] and n.home_block == sc["homes"][n.id])
+	_check(roles_ok, "each holds its role and lives where the case says")
+	_check(w.demon_id == "dorian" and w.minion_ids == ["hollis"], "Dorian is the Demon, Hollis the Poisoner")
+	_check(w.evil_plan["bluffs"]["hollis"] == "clerk" and w.evil_plan["bluffs"]["dorian"] == "magistrate", "Hollis bluffs Clerk, Dorian Magistrate")
+	_check(w.npcs.all(func(n): return str(n.secret_mod) == ""), "no burden is dealt")
+	_check(w.by_id["constance"].red_herring == "bart", "Bartholomew is the Seer's Red Herring")
+	var ag: Dictionary = _reading(w.by_id["agnes"], 0)
+	_check(ag.get("data", {}).get("pair", []) == ["hollis", "nisha"] and ag.get("data", {}).get("role", "") == "poisoner", "night 0: Agnes learns Hollis or Nisha is the Poisoner")
+	_check(str(ag.get("text", "")).contains("Hollis") and str(ag.get("text", "")).contains("Poisoner"), "in the Archivist's own words")
+	var co: Dictionary = _reading(w.by_id["constance"], 0)
+	_check(co.get("data", {}).get("pair", []) == ["dorian", "agnes"] and not bool(co.get("data", {}).get("yes", true)) and not bool(co.get("true", true)), "night 0: Constance, poisoned, gets a false No on Dorian and Agnes")
+	_check(w.dlog.entries.any(func(e): return e["type"] == "poison" and e["actor"] == "hollis" and e["target"] == "constance" and int(e["day"]) == 0), "Hollis poisons Constance on night 0")
+	var ho: Dictionary = {}
+	for e in w.by_id["hollis"].info_log:
+		if e.get("fake", false):
+			ho = e
+	_check(ho.get("data", {}).get("pair", []) == ["dorian", "greta"] and ho.get("data", {}).get("role", "") == "magistrate", "Hollis's Clerk lie: Dorian or Greta is the Magistrate")
+	_check(str(ho.get("why", "")).begins_with("evil fabrication:"), "with its logged reason")
+	var ni: Dictionary = _reading(w.by_id["nisha"], 0)
+	_check(str(ni.get("data", {}).get("block", "")) == "docks" and ni.get("data", {}).get("seen", ["x"]).is_empty(), "Nisha watches the Docks, where nobody stirs (%s)" % str(ni.get("data", {})))
+
+func _night_1() -> void:
+	var g = _game()
+	var w = g.w
+	w.player_vigil = "market"
+	w.resolve_night()
+	_check(not w.by_id["bart"].alive, "night 1: Dorian kills Bartholomew")
+	_check(w.by_id["greta"].poisoned, "Hollis poisons Greta")
+	_check("hollis" in w.player_vigil_seen and w.player_vigil_seen.size() == 1, "the Vigil on the Market sees only Hollis leave (%s)" % str(w.player_vigil_seen))
+	var ni: Dictionary = _reading(w.by_id["nisha"], 1)
+	_check(str(ni.get("data", {}).get("block", "")) == "hill" and "hollis" in ni.get("data", {}).get("seen", []), "Nisha watches Chapel Hill and sees Hollis (%s)" % str(ni.get("data", {})))
+	var co: Dictionary = _reading(w.by_id["constance"], 1)
+	_check(co.get("data", {}).get("pair", []) == ["greta", "nisha"] and not bool(co.get("data", {}).get("yes", true)) and bool(co.get("true", false)), "Constance gets a true No on Greta and Nisha")
+	_check(not w.dlog.entries.any(func(e): return e["type"] == "protect" and e["actor"] == "bart" and int(e["day"]) == 1), "Bartholomew guards no one, and stays home")
+	# The Magistrate reads at night (Codex on #670): night 1's lie is about day 1's first town
+	# nomination (Agnes on Nisha), ready for day 2's meeting.
+	var dl: Dictionary = {}
+	for e in w.by_id["dorian"].info_log:
+		if e.get("fake", false) and int(e.get("day", -1)) == 1:
+			dl = e
+	_check(dl.get("data", {}).get("nominator", "") == "agnes" and dl.get("data", {}).get("nominee", "") == "nisha" and not bool(dl.get("data", {}).get("same", true)),
+		"night 1: Dorian makes up that Agnes and Nisha are on different sides (%s)" % str(dl.get("data", {})))
+
+func _ordinary_untouched() -> void:
+	var g = Game.new()
+	g.log_dir = "user://test_logs"
+	g.detailed_logging = false
+	g.new_case(TutorialCase.SEED, 7)
+	_check(g.w.scripted.is_empty(), "an ordinary case has no script")
+
+
+## The next NPC nomination, opened and voted on with the player's vote. {} when there's none.
+func _npc_nominates(w, player_yes: bool) -> Dictionary:
+	var nm = Mind.next_nomination(w)
+	if nm == null:
+		return {}
+	w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
+	var res: Dictionary = w.vote_pending(player_yes)
+	res["by"] = nm["by"]
+	return res
+
+func _day_1_meeting(yes_nisha: bool, yes_hollis: bool) -> void:
+	var w = _game().w
+	w.begin_meeting()
+	var label: String = "player votes %s on Nisha, %s on Hollis" % ["yes" if yes_nisha else "no", "yes" if yes_hollis else "no"]
+	_check(w.by_id["agnes"].claim_public and w.by_id["hollis"].claim_public and not w.by_id["constance"].claim_public and not w.by_id["greta"].claim_public,
+		"day 1: Agnes and Hollis claim; Constance and Greta stay quiet (%s)" % label)
+	var a: Dictionary = _npc_nominates(w, yes_nisha)
+	var b: Dictionary = _npc_nominates(w, yes_hollis)
+	_check(a.get("by", "") == "agnes" and a.get("nominee", "") == "nisha" and b.get("by", "") == "nisha" and b.get("nominee", "") == "hollis",
+		"day 1: Agnes nominates Nisha, then Nisha nominates Hollis (%s)" % label)
+	_check(Mind.next_nomination(w) == null, "and nobody else nominates")
+	var hanged: String = w.end_meeting()
+	_check(hanged == "" and b.get("outcome", "") == "tie", "day 1 ends in a tie, nobody hanged (%s)" % label)
+
+func _day_2(player_yes: bool) -> void:
+	var w = _game().w
+	w.begin_meeting()
+	_npc_nominates(w, false)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.MORNING
+	w.start_phase()
+	_check(w.by_id["hollis"].busy_with == "greta", "day 2 morning: Hollis is busy talking with Greta")
+	w.phase = C.EVENING
+	w.begin_meeting()
+	_check(Mind.next_nomination(w) == null, "day 2: Hollis waits for the player's nomination")
+	w.open_nomination("player", "hollis")
+	var res: Dictionary = w.vote_pending(player_yes)
+	var pan: Dictionary = _npc_nominates(w, false)
+	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
+	var hanged: String = w.end_meeting()
+	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
+	_check(w.by_id["dorian"].claim_public and w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 1 and e.get("shared", false)),
+		"day 2: Dorian claims Magistrate and tells his lie about Agnes and Nisha")
+	_check("dorian" in res.get("yes", []), "Dorian votes to hang his teammate")
+
+func _day_3_morning() -> void:
+	var w = _game().w
+	w.day = 2
+	var ans: Dictionary = Mind.answer_gift(w, w.by_id["constance"], 4)
+	_check(w.by_id["constance"].told_readings == 0, "before day 3, Constance shares no reading, even when she'd tell everything")
+	# Codex on #673: nor through a public path (an accusation's reveal, the podium).
+	var pl: Array = []
+	var pf: Array = []
+	Mind.MindMeeting._public_disclosure(w, w.by_id["constance"], pl, pf, true)
+	_check(not pf.any(func(f): return str(f.get("kind", "")) == "info"), "nor when she goes public before day 3")
+	# Codex on #673: nor when another NPC asks her for them in private.
+	var shared_any: bool = false
+	for i in range(20):
+		var ar: Dictionary = load("res://sim/mind_withheld.gd").answer_private(w, w.by_id["constance"], w.by_id["agnes"], {"role": "seer"})
+		shared_any = shared_any or str(ar.get("outcome", "")) == "shared"
+	_check(not shared_any and w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "nor when another NPC asks her for them")
+	w.day = 3
+	w.phase = C.MORNING
+	var c = Social.approach_candidate(w)
+	_check(c != null and c["npc"].id == "greta" and c["agenda"] == "news", "day 3 morning: Greta comes to the player with news")
+	var again = Social.approach_candidate(w)
+	_check(again == null or again["npc"].id != "greta" or again["agenda"] != "news", "only once")
+## Codex on #670: a replay of the log deals the case that was played.
+func _replay_deals_the_same() -> void:
+	var g = _game()
+	var events: Array = JSON.parse_string(JSON.stringify(g.w.dlog.entries))
+	var r = LogReplay.new_game(events)
+	var same: bool = r != null and r.w.npcs.size() == g.w.npcs.size()
+	if same:
+		for i in range(g.w.npcs.size()):
+			var a = g.w.npcs[i]
+			var b = r.w.npcs[i]
+			same = same and a.id == b.id and a.role == b.role and a.home_block == b.home_block
+	_check(same, "a replay from the log deals the same scripted case")
+
+
+func _tavern_and_day_3_meeting() -> void:
+	var g = _game()
+	var w = g.w
+	w.phase = C.EVENING
+	var tav: Dictionary = load("res://sim/social_tavern.gd").tavern_evening_gossip(g)
+	_check(" ".join(PackedStringArray(tav["lines"])).contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	# Play on to day 3: day 1's tie, night 1, day 2's hanging, night 2.
+	w.begin_meeting()
+	_npc_nominates(w, false)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.EVENING
+	w.begin_meeting()
+	w.open_nomination("player", "hollis")
+	w.vote_pending(true)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
+	w.day = 3
+	w.phase = C.EVENING
+	w.begin_meeting()
+	var told: bool = w.evil_plan["fake_sightings"].has("dorian:2") and str(w.evil_plan["fake_sightings"]["dorian:2"].get("who", "")) == "constance"
+	_check(told and w.dlog.entries.any(func(e): return e["type"] == "think" and e["actor"] == "dorian" and str(e.get("reason", "")).contains("made-up sighting of Constance")),
+		"day 3 meeting: Dorian tells the town he saw Constance out")
+	_check(w.by_id["constance"].claim_public, "and Constance claims the Seer")
+	_check(w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 2 and e.get("shared", false)),
+		"and Dorian, a public Magistrate since day 2, tells his night 2 lie")
