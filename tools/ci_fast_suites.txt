@@ -231,6 +231,7 @@ test_ui_nov30
 test_unrequited_counterclaim
 test_unrequited_withhold
 test_vigil_nightwatch
+test_vigil_suspect
 test_vote_shape
 test_ward_thanks
 test_warden_challenge

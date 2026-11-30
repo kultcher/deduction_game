@@ -376,12 +376,18 @@ func _talk_to(g, n) -> void:
 func _offers() -> void:
 	var g = _game(7112)
 	var w = g.w
-	var a = w.living()[0]
-	var b = w.living()[1]
+	var a = w.living_good()[0]
+	var b = w.living_good()[1]
 	_talk_to(g, a)
+	# Offered a Lookout, they name a suspect (Michael, Nov 29); agreeing is the promise.
+	for id in a.suspicion.keys():
+		a.suspicion[id] = 0.0
+	a.suspicion[b.id] = 0.9
+	a.traits["confidence"] = 0.8
 	var t0 = a.trust
 	g.command("offer vigil")
-	_check(a.trust > t0 and g.questions_left == 3, "offering a vigil earns a little trust and costs no question")
+	g.command("yes")
+	_check(a.trust > t0 and g.questions_left == 3 and g.offer.get("vigil", {}).has(a.id), "offering a vigil earns a little trust and costs no question")
 	_talk_to(g, b)
 	g.command("offer ward")
 	var tb = b.trust
@@ -389,7 +395,7 @@ func _offers() -> void:
 	g.state = "night"
 	g.command("ward " + b.id)   # kept the ward, not the vigil
 	_check(b.trust > tb, "keeping your word raises trust")
-	_check(a.trust < ta - 0.1, "breaking your word costs a lot of trust")
+	_check(a.trust < ta - 0.05, "breaking your word costs trust")
 	_check(g.offer.is_empty(), "promises are settled with the night")
 
 

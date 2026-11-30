@@ -44,7 +44,23 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, the movement cache keys on card order): `baseline_35aee13`
+### Current baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
+
+`tools/golden/baseline_52ba47b/` is the capture from `claude/beadle-vigil-suspect` at `52ba47b`:
+`baseline_35aee13` plus the Vigil redesign (#662, Michael, Nov 29). A frightened NPC's trade for its
+gift ("… tonight, and I'll tell you what I am") now names a suspect's block, so an NPC with no one
+to name doesn't ask.
+- **What diverged:** 54875, 900 and 98933 are identical. Two seeds part where an NPC with no
+  suspect used to come asking the passive player to watch its own block:
+  - **692** at record 5 (day 1 evening): Agnes no longer asks. Constance (the Demon) is now
+    hanged on day 3, not day 2, and Merrin (good) is no longer hanged.
+  - **42** at record 31 (day 2 morning): Kiran no longer asks. Agnes is still hanged on day 3 and
+    good still wins; the nominator and some votes change.
+- **Stability:** two captures were identical at `--tol 0`.
+- **`test_connections_cache`** passes on 692's new path since #674 (the movement cache keys on
+  card order).
+
+### Earlier baseline (Nov 30, the movement cache keys on card order): `baseline_35aee13`
 
 `tools/golden/baseline_35aee13/` is the capture from `claude/movement-cache-order` at `35aee13`:
 `baseline_f88ce3b` plus one key change. The movement factor cache (`LiveActivity.factors`) now
