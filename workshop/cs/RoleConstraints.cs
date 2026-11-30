@@ -1143,7 +1143,7 @@ internal static class RoleConstraintsKernel
                     {
                         return 0.0;
                     }
-                    if (deludedReader)
+                    if (deludedReader || omenReader)
                     {
                         continue;
                     }
@@ -1269,7 +1269,7 @@ internal static class RoleConstraintsKernel
                     {
                         return 0.0;
                     }
-                    if (!deludedReader)
+                    if (!deludedReader && !omenReader)
                     {
                         int target = cardInts[off + 16];
                         // A condemned the Revenant turned evil registers evil at a hanging inside
