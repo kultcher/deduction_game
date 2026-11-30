@@ -96,7 +96,7 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   pair), so the table can't say how often a bluff fits. The Lamplighter's count isn't
 ##   checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["archivist", "clerk", "executor", "gravedigger", "registrar", "monitor", "martyr",
+const ROLE_CONTENT_FIXED = ["archivist", "clerk", "executor", "gravedigger", "registrar", "martyr",
 	"nightwatch", "warden", "veteran", "seer"]
 
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
@@ -135,8 +135,10 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 	var role_id: String = str(card.get("role", ""))
 	if role_id == "chronicler":
 		return _chance_chronicler(view)
-	if role_id in ["augur", "magistrate", "monitor", "confessor"]:
+	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
+	if role_id == "monitor":
+		return 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
 		if rdef.shape == "SECRET_PAIR":

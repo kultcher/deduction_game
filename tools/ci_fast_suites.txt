@@ -192,6 +192,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_script_editor_bluffs
 test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
@@ -223,6 +224,7 @@ test_trapped_explanation
 test_travel_confirm
 test_turned_premise
 test_tutorial_case
+test_tutorial_controller
 test_unrequited_counterclaim
 test_unrequited_withhold
 test_vigil_nightwatch
@@ -276,3 +278,4 @@ test_withheld_cost
 test_would_vote
 test_confessor_rework
 test_public_view_hangings
+test_movement_cache_order
