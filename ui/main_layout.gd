@@ -411,6 +411,7 @@ static func build(m) -> void:
 		m.new_case_screen.case_seed = int(m.seed_box.value)
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
+	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
 	m.title_screen.quit_requested.connect(m._request_quit)
 	m.add_child(m.title_screen)
 	# Headless runs (tests, tools) and --quick-start skip the title and deal a Default case.

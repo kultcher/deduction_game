@@ -58,10 +58,11 @@ func _run() -> void:
 	scene.new_case_screen.hide()
 	title._how_to_play()
 	await _frames()
-	var how = title.get_node_or_null("HowToPlay")
-	check(how != null and how.visible, "How to play opens its note")
-	if how != null:
-		how.hide()
+	var manual = scene.get_node_or_null("FieldManual")
+	check(manual != null and manual.visible and manual.current_id == "", "How to play opens the Field Manual's overview, with no case dealt yet")
+	if manual != null:
+		manual.queue_free()
+		await _frames()
 	title.hide()
 
 	# The More menu.
