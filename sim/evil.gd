@@ -965,6 +965,16 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		if bdef == null:
 			continue
 		bdef.on_evil_agreed_request(w, n, asked)
+		var s_fake: Dictionary = load("res://sim/scripted_case.gd").fake(w, n)
+		if not s_fake.is_empty():
+			# A scripted case's lie (the tutorial): told as written, with its logged reason.
+			var fe: Dictionary = _stamp_fake(w, load("res://sim/scripted_case.gd").overlay(w, bluff, {}, s_fake), bluff, day_only)
+			_mark_fake(fe)
+			fe["why"] = "evil fabrication: " + str(s_fake.get("why", "scripted"))
+			n.info_log.append(fe)
+			_remember_frame(n, fe, s)
+			w.dlog.add("fake_info", n.id, "", fe, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, bluff, fe.get("text", ""), fe["why"]])
+			continue
 		var gen: Dictionary = bdef.generate_bluff_reading(w, n, plan, s, mate, asked)
 		if gen.is_empty():
 			continue

@@ -62,6 +62,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	declared_demon_type = kinds.keys()[0] if kinds.size() == 1 else ""
 
 	var cast = shuffled(C.CAST).slice(0, npc_count)
+	# A scripted case names its town (the draw above still happens, so nothing else shifts).
+	var fixed_cast: Array = ScriptedCase.cast(self)
+	if not fixed_cast.is_empty():
+		cast = fixed_cast
 	var occs = shuffled(C.OCCUPATIONS.keys()).slice(0, npc_count)
 	var blocks: Array = C.BLOCKS.keys()
 	var ring_order = shuffled(range(npc_count))
@@ -101,9 +105,11 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		npcs.append(n)
 		by_id[n.id] = n
 
+	ScriptedCase.apply_homes(self)
 	_assign_roles()
 	_assign_relationships()
-	_assign_secret_mod()
+	if not ScriptedCase.no_burdens(self):
+		_assign_secret_mod()
 
 	for n in npcs:
 		for m in npcs:
@@ -129,6 +135,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		if not n.is_evil():
 			Mind.hear_claim(self, n, n.id, n.role, Tuning.Setup.OWN_ROLE_CLAIM_WEIGHT, "own")
 	evil_plan = Evil.make_plan(self)
+	ScriptedCase.apply_plan(self)
 	load("res://sim/burdens.gd").setup_evil_knows_omen(self)  # the evil team knows the Ill-Omened (Michael, Nov 22)
 	_log_grimoire()
 	if on_cast_ready.is_valid():
@@ -191,6 +198,8 @@ func _assign_roles() -> void:
 	var evil_count = 1 + mins.size()
 	# Evil only ever bluffs a gift that is on the script.
 	bluffs = shuffled(sc.town.filter(func(r): return not role_in_play(r))).slice(0, maxi(3, evil_count + 1))
+	# A scripted case's deal replaces the draw (the draw still happened, for the random stream).
+	ScriptedCase.apply_roles(self)
 	for n in npcs:
 		var rdef = C.role_def(n.role)
 		if rdef != null:
