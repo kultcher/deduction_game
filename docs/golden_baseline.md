@@ -44,9 +44,12 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_b89e4d7`
+### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_15729a6`
 
-`tools/golden/baseline_b89e4d7/` is the capture from `argon/fix-role-content-free-credit` at `b89e4d7`:
+`tools/golden/baseline_15729a6/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
+merged with main, taken by Bailiff at `15729a6` on `claude/nice-mayer-naok85`. Argon's own
+`baseline_b89e4d7` was captured on another platform and differed from Linux in the last digits
+of floats on every seed (it matched this one within 1e-9), so it was replaced. It is
 `baseline_52ba47b` plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
 Gravedigger, Registrar, and Martyr; script-only broken readings; listener-weighted `q` in
 `CaseEval.evaluate`; Scion succession mask on `ContentRoleTarget`; 0.30 Marked misread weight and
@@ -58,7 +61,7 @@ fallen Ill-Omened skip in `RoleConstraints` for Executor/Gravedigger/Martyr).
   - **54875:** hangings shift from Odette (day 2) and Agnes (day 3) to Edda (day 2) and Constance (day 3, game ends day 3).
   - **692:** Constance (the Demon) is hanged on day 2 instead of day 3, and Merrin (good) is hanged on day 3 (day 4).
   - **98933:** same hanging (Dorian, day 3) and outcome (day 4).
-- **Stability:** two local captures were identical at `--tol 0`.
+- **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
 
