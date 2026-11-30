@@ -813,6 +813,10 @@ static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings:
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
 static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+	# A scripted case's hold (the tutorial's Seer) covers every public path: testimony, an
+	# accusation's reveal, the podium (Codex on #673).
+	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
+		share_readings = false
 	var newly_claimed: bool = not n.claim_public
 	if not n.claim_public:
 		var claim: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role

@@ -146,6 +146,8 @@ func _day_2(player_yes: bool) -> void:
 	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
 	var hanged: String = w.end_meeting()
 	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
+	_check(w.by_id["dorian"].claim_public and w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 1 and e.get("shared", false)),
+		"day 2: Dorian claims Magistrate and tells his lie about Agnes and Nisha")
 	_check("dorian" in res.get("yes", []), "Dorian votes to hang his teammate")
 
 func _day_3_morning() -> void:
@@ -153,6 +155,11 @@ func _day_3_morning() -> void:
 	w.day = 2
 	var ans: Dictionary = Mind.answer_gift(w, w.by_id["constance"], 4)
 	_check(w.by_id["constance"].told_readings == 0, "before day 3, Constance shares no reading, even when she'd tell everything")
+	# Codex on #673: nor through a public path (an accusation's reveal, the podium).
+	var pl: Array = []
+	var pf: Array = []
+	Mind.MindMeeting._public_disclosure(w, w.by_id["constance"], pl, pf, true)
+	_check(not pf.any(func(f): return str(f.get("kind", "")) == "info"), "nor when she goes public before day 3")
 	w.day = 3
 	w.phase = C.MORNING
 	var c = Social.approach_candidate(w)
@@ -179,6 +186,20 @@ func _tavern_and_day_3_meeting() -> void:
 	w.phase = C.EVENING
 	var tav: Dictionary = load("res://sim/social_tavern.gd").tavern_evening_gossip(g)
 	_check(" ".join(PackedStringArray(tav["lines"])).contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	# Play on to day 3: day 1's tie, night 1, day 2's hanging, night 2.
+	w.begin_meeting()
+	_npc_nominates(w, false)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.EVENING
+	w.begin_meeting()
+	w.open_nomination("player", "hollis")
+	w.vote_pending(true)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
 	w.day = 3
 	w.phase = C.EVENING
 	w.begin_meeting()
@@ -186,3 +207,5 @@ func _tavern_and_day_3_meeting() -> void:
 	_check(told and w.dlog.entries.any(func(e): return e["type"] == "think" and e["actor"] == "dorian" and str(e.get("reason", "")).contains("made-up sighting of Constance")),
 		"day 3 meeting: Dorian tells the town he saw Constance out")
 	_check(w.by_id["constance"].claim_public, "and Constance claims the Seer")
+	_check(w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 2 and e.get("shared", false)),
+		"and Dorian, a public Magistrate since day 2, tells his night 2 lie")

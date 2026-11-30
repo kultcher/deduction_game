@@ -14,11 +14,13 @@ New keys in `sim/scripted_case.gd`, and the tutorial's data in `sim/tutorial_cas
 - **`claims`:** who claims in public at which day's meeting. With the key set, nobody else
   claims on their own:
   - Agnes and Hollis on day 1;
-  - Nisha on day 2;
+  - Nisha and Dorian on day 2. Dorian's made-up Magistrate reading on day 1's nomination is
+    heard then, and as a public claimant he shares his night 2 one on day 3 (Codex on #673);
   - Constance on day 3.
 - **`hold_readings`:** no reading is shared, privately or in public, before a set day. The NPC
   may still say what its gift is. Constance may tell the player privately she's the Seer, and
-  Greta keeps her reading for day 3.
+  Greta keeps her reading for day 3. The hold covers every public path too: testimony, an
+  accusation's reveal and the podium (Codex on #673).
 - **`nominations`:** on a scripted day, NPCs nominate only as written, in order. An entry can
   wait for the player's nomination:
   - **day 1:** Agnes nominates Nisha, then Nisha nominates Hollis;
@@ -40,14 +42,16 @@ New keys in `sim/scripted_case.gd`, and the tutorial's data in `sim/tutorial_cas
 
 ## Measured
 
-- **`tools/test_tutorial_case.gd`:** now 54 checks:
+- **`tools/test_tutorial_case.gd`:** now 58 checks:
   - the day 1 meeting under all four combinations of the player's votes: the claims, the
     nominations in order, nobody else nominating, and the tie;
   - **day 2:**
     - Hollis is busy in the morning;
     - his panic nomination waits for the player's and fails;
     - Hollis hangs whether the player votes yes or no, with Dorian voting yes;
-  - **before day 3,** Constance shares no reading even when she'd tell everything;
+  - **before day 3,** Constance shares no reading, even when she'd tell everything or goes public;
+  - **Dorian's lies:** he claims on day 2 and tells his night 1 lie; on day 3, played through, he
+    tells his night 2 one;
   - **day 3:** Greta's approach (once only); the tavern rumour; Dorian's made-up sighting; and
     Constance's claim.
 - **Related suites:** 5 of 5 pass: `test_gossip_tiers`, `test_town_vibe`, `test_meeting_flow`,

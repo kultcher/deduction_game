@@ -70,7 +70,9 @@ static func scripted() -> Dictionary:
 				"why": "said Hollis and Nisha were on the same side, to discredit the dead Night Watch's sighting"},
 		},
 		# Who claims in public when. Bartholomew's Warden claim reaches the player only as gossip.
-		"claims": {"1": ["agnes", "hollis"], "2": ["nisha"], "3": ["constance"]},
+		# Dorian claims Magistrate on day 2, so his made-up reading on day 1's nomination is heard
+		# then; as a public claimant he shares his night 2 one on day 3 (Codex on #673).
+		"claims": {"1": ["agnes", "hollis"], "2": ["nisha", "dorian"], "3": ["constance"]},
 		# Constance may tell the player privately she's the Seer, but shares no reading before day 3;
 		# Greta keeps hers for her day 3 approach.
 		"hold_readings": {"constance": 3, "greta": 3},
