@@ -17,11 +17,18 @@ func _init(script_roles: Array = [], include_drafts: bool = false) -> void:
 	_include_drafts = include_drafts
 
 func ids() -> PackedStringArray:
-	return _terms.ids(["role", "secret", "mechanic"])
+	var result := PackedStringArray()
+	for id in _terms.ids(["role", "secret", "mechanic"]):
+		if not _is_retired_burden(id):
+			result.append(id)
+	return result
+
+static func _is_retired_burden(id: String) -> bool:
+	return id.begins_with("secret:") and id.trim_prefix("secret:") not in C.SECRET_MOD_LIST
 
 func page(id: String) -> Dictionary:
 	var term: Dictionary = _terms.lookup(id)
-	if term.get("kind", "") not in ["role", "secret", "mechanic"]:
+	if term.get("kind", "") not in ["role", "secret", "mechanic"] or _is_retired_burden(id):
 		return {}
 	var content_id: String = term.content_id
 	var result := {

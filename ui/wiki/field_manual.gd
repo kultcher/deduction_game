@@ -35,8 +35,15 @@ static func open(host: Control, script_roles: Array, overview: String, page_id: 
 	manual._overview = overview
 	host.add_child(manual)
 	manual.show_page(page_id)
-	var bounds := Vector2i(host.get_viewport_rect().size) - Vector2i(40, 60)
-	manual.popup_centered(Vector2i(clampi(bounds.x, 1, 950), clampi(bounds.y, 1, 620)))
+	## The embedded window uses the host's logical coordinates under canvas stretching.
+	var bounds := host.get_viewport_rect()
+	var target_size := Vector2i(bounds.size * 0.92)
+	if manual.is_embedded():
+		manual.size = target_size
+		manual.position = Vector2i(bounds.get_center() - Vector2(target_size) / 2.0)
+		manual.show()
+	else:
+		manual.popup_centered(target_size)
 	manual._search.grab_focus()
 	return true
 
@@ -74,9 +81,16 @@ func _ready() -> void:
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(columns)
 	_topics = ItemList.new()
-	_topics.custom_minimum_size.x = 215
-	_topics.add_theme_stylebox_override("panel", UITheme.panel("paper"))
-	_topics.add_theme_color_override("font_color", UITheme.color("ink"))
+	_topics.custom_minimum_size.x = 320
+	var ink := UITheme.color("ink")
+	var edge := UITheme.color("border")
+	_topics.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), edge, 1, 4, 10))
+	_topics.add_theme_stylebox_override("hovered", UITheme.flat(UITheme.color("paper_dim"), edge, 1, 3, 3))
+	var selected := UITheme.flat(UITheme.color("accent"), edge, 1, 3, 3)
+	for style in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		_topics.add_theme_stylebox_override(style, selected)
+	for color in ["font_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
+		_topics.add_theme_color_override(color, ink)
 	_topics.item_selected.connect(func(index: int): show_page(_topics.get_item_metadata(index)))
 	columns.add_child(_topics)
 	_article = RichTextLabel.new()

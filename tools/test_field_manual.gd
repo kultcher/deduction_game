@@ -17,7 +17,10 @@ func _run() -> void:
 	var missing: Array = []
 	var drift: Array = []
 	var broken: Array = []
-	for id in terms.ids(["role", "secret", "mechanic"]):
+	var public_ids := terms.ids(["role", "mechanic"])
+	for burden_id in C.SECRET_MOD_LIST:
+		public_ids.append("secret:" + burden_id)
+	for id in public_ids:
 		if pages.page(id).is_empty():
 			missing.append(id)
 		for match_result in pages.link_matches(pages.read_prose(id, true)):
@@ -35,6 +38,10 @@ func _run() -> void:
 	_check(broken.is_empty(), "Every prose link resolves: %s" % [broken])
 	_check(pages.page(SEER).on_script and not pages.page("role:poisoner").on_script, "The role marker follows the public script list")
 	_check(pages.page("person:agnes").is_empty(), "People have no manual page")
+	for retired in ["lovers", "sleepwalker"]:
+		var id: String = "secret:" + retired
+		_check(id not in pages.ids() and pages.page(id).is_empty()
+			and pages.search(C.SECRET_MODS[retired].name).is_empty(), "Retired burden is excluded: " + retired)
 	_check(pages.search("tRaC").any(func(entry): return entry.id == TRACE) and pages.search("tRaC").front().id == TRACE, "Title prefixes rank first, regardless of case")
 	_check(pages.search("nightwatch").any(func(entry): return entry.id == "role:nightwatch"), "Registered aliases are searchable")
 	_check(pages.search("usual haun").any(func(entry): return entry.id == TRACE), "Prose is searchable by word prefix")
@@ -56,6 +63,24 @@ func _run() -> void:
 	var manual = scene.get_node_or_null("FieldManual")
 	_check(manual != null and manual.visible and manual.current_id == "" and "How to play" in manual._article.get_parsed_text(),
 		"Help opens the Field Manual overview")
+	await process_frame
+	_check_window_size(scene, manual, "1280 × 800")
+	var topic_list: ItemList = manual._topics
+	var topic_panel := topic_list.get_theme_stylebox("panel")
+	var topic_font := topic_list.get_theme_font("font")
+	var topic_font_size := topic_list.get_theme_font_size("font_size")
+	var available_width := topic_list.size.x - topic_panel.get_minimum_size().x - topic_list.get_v_scroll_bar().size.x
+	var clipped: Array[String] = []
+	for i in range(topic_list.item_count):
+		var title := topic_list.get_item_text(i)
+		if topic_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, topic_font_size).x > available_width:
+			clipped.append(title)
+	_check(clipped.is_empty(), "Topic titles fit inside the sidebar: %s" % [clipped])
+	var ink := preload("res://ui/theme.gd").color("ink")
+	_check(topic_list.get_theme_color("font_selected_color") == ink
+		and topic_list.get_theme_color("font_hovered_selected_color") == ink,
+		"Selected and hovered selections use dark ink")
+
 	_check(scene.open_field_manual(TRACE) and manual.current_id == TRACE, "The tutorial can open Trace by ID")
 	_check(not scene.open_field_manual("mechanic:missing") and manual.current_id == TRACE, "An unknown ID leaves the current page open")
 	manual._article.meta_clicked.emit("mechanic:circumstantial")
@@ -67,10 +92,23 @@ func _run() -> void:
 	manual.close_requested.emit()
 	await process_frame
 	_check(scene.get_node_or_null("FieldManual") == null, "Closing returns to the game")
+	root.size = Vector2i(1920, 1080)
+	await process_frame
+	scene._show_help()
+	manual = scene.get_node_or_null("FieldManual")
+	await process_frame
+	_check_window_size(scene, manual, "1920 × 1080")
+	manual.queue_free()
 	for i in range(4):
 		await process_frame
 	scene.free()
 	quit(1 if failures else 0)
+
+func _check_window_size(scene: Control, manual: Window, resolution: String) -> void:
+	var viewport := scene.get_viewport_rect().size
+	var fraction := Vector2(manual.size) / viewport
+	_check(fraction.x >= 0.9 and fraction.y >= 0.9 and fraction.x < 1.0 and fraction.y < 1.0,
+		"Manual fills its parent at %s (%s of %s)" % [resolution, manual.size, viewport])
 
 func _check(ok: bool, label: String) -> void:
 	print(("PASS " if ok else "FAIL ") + label)
