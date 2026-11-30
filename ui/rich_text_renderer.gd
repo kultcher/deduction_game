@@ -2,10 +2,11 @@
 ## pushes so callers can wrap a passage in an existing card link, bold or italic style.
 extends RefCounted
 
+const Pages = preload("res://ui/wiki/wiki_pages.gd")
 const InlineIcons = preload("res://ui/inline_icons.gd")
 var icons = InlineIcons.new()
 
-func append_to(label: RichTextLabel, spans: Array) -> void:
+func append_to(label: RichTextLabel, spans: Array, card_number: int = 0) -> void:
 	for span in spans:
 		label.push_font_size(span["font_size"])
 		if span.get("bold", false):
@@ -13,6 +14,10 @@ func append_to(label: RichTextLabel, spans: Array) -> void:
 		var hint: String = span["tooltip"]
 		if not hint.is_empty():
 			label.push_hint(hint)
+		var id: String = span["entity_id"]
+		var linked := Pages.has_term_page(id)
+		if linked:
+			label.push_meta({"manual_id": id, "card": card_number}, RichTextLabel.META_UNDERLINE_ON_HOVER, hint)
 		var texture = icons.texture(span["icon_path"], span.get("surface", "dark"), span["icon_size"])
 		if texture != null:
 			var height: int = span["icon_size"]
@@ -22,6 +27,8 @@ func append_to(label: RichTextLabel, spans: Array) -> void:
 		label.push_color(text_color(span))
 		label.add_text(span["text"]) # add_text treats brackets and BBCode-looking input literally.
 		label.pop()
+		if linked:
+			label.pop()
 		if not hint.is_empty():
 			label.pop()
 		if span.get("bold", false):

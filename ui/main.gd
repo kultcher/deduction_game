@@ -323,7 +323,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 
@@ -346,6 +346,8 @@ func _on_more(i: int) -> void:
 		MoreItem.REDUCED_MOTION:
 			_set_reduced_motion(not reduced_motion)
 			GameSettings.set_reduced_motion(reduced_motion)
+		MoreItem.MANUAL:
+			open_field_manual()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.SAVE_LOG:

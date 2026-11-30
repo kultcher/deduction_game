@@ -41,7 +41,7 @@ var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
 var speaker_label: Label
-var speech: RichTextLabel
+var speech: FormattedLabel
 var muted_banner: Label
 var status_pill: Label
 var continue_button: Button
@@ -461,5 +461,6 @@ func _process(delta: float) -> void:
 
 func _on_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		advance()
-		accept_event()
+		if not speech.manual_under_pointer:
+			advance()
+			accept_event()
