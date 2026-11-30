@@ -43,6 +43,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. The Augur rework: Hot, Warm and Cold `[decided]`
   3. The Confessor rework: a summons at night `[decided]`
   4. The Martyr rework: a public declaration `[decided]`
+  5. The Changeling (Minion) `[open]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Smarter evil `[deferred]`
   2. Vigil redesign: requests to watch a suspect `[decided: requests; rename open]`
@@ -312,6 +313,23 @@ The one performance item, "Late-game meeting and presenting cost", is in
   (the declaration and its lines), Herald and Limner (the execution cutscene, for a save and
   for a failed or bluffed declaration). Moves golden. [decided]
 
+- **The Changeling (Minion)** (Michael, Nov 30; accepted for the backlog the same day). Each
+  night it walks every block, appearing as a different person on each, which sows distrust and
+  puts decoys at murder scenes. Exploration in
+  [docs/design/changeling.md](docs/design/changeling.md).
+  - **The weakness is open.** Michael leans towards "the faces it wears are people it met that
+    day", so the false sightings trace back to it.
+  - **The solver risk** (Michael): think very carefully about how it affects the judge when
+    it's on a script. It changes how NPCs read someone seen out at night when they shouldn't
+    be. One risk is the judge deciding "it's probably the Changeling", so that every night
+    sighting becomes meaningless. That would also give a walking Demon a lot of cover.
+  - **Lies about oneself** (Michael): he wants a much stronger reaction when an NPC hears a
+    lie about itself that it knows is false, such as "I saw you out" when it was home. With a
+    Changeling on the script, that reaction has to soften, since a good soul could genuinely
+    be mistaken about another good soul's night.
+
+  Owners: Beadle, Lantern. [open]
+
 ## 4. Major structural work (a week or more; design first)
 
 - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
@@ -361,7 +379,8 @@ The one performance item, "Late-game meeting and presenting cost", is in
     people leaving their homes.
   - **Michael's concern:** a request might point too strongly at evil. If it does in normal play,
     NPCs ask less often.
-  - **The rename** `[open]`: Michael floated "Surveil". The name is his call; Herald drafts options.
+  - **The rename** `[decided]` (Michael, Nov 29, via Seneschal): the Vigil is "Lookout" in everything
+    the player sees; internal names can stay. Herald does the player-facing rename.
   - **Carried over from the Nov 20 item:**
     - **Ward promises should outrank vigil promises.** Raise the value of a kept ward promise
       and add plausible-success credit for a kept ward followed by a deathless night.

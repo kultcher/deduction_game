@@ -8,6 +8,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
+const FieldManual = preload("res://ui/wiki/field_manual.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
 const MapView = preload("res://ui/map_view.gd")
@@ -363,13 +364,16 @@ func _set_reduced_motion(on: bool) -> void:
 func _open_settings() -> void:
 	SettingsPanel.open(self, _set_reduced_motion)
 
-## Help: the command sheet in a debug build; in a release build, where the command line is
-## hidden, a short guide to the buttons (playtest release, Nov 29).
 func _show_help() -> void:
-	if GameSettings.release_ui():
-		_print(release_help())
-	else:
-		_run("help")
+	open_field_manual()
+
+## Public tutorial hook, using a permanent TextTerms ID.
+func open_field_manual(page_id: String = "") -> bool:
+	var script_roles: Array = []
+	if g != null and g.w.case_script != null:
+		var sheet = g.w.case_script
+		script_roles = sheet.town + sheet.minions + sheet.demons
+	return FieldManual.open(self, script_roles, release_help(), page_id, not GameSettings.release_ui())
 
 func release_help() -> String:
 	var w = g.w if g != null else null

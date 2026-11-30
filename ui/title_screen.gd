@@ -6,6 +6,8 @@ extends Control
 signal new_case_requested
 signal settings_requested
 signal quit_requested
+## How to play opens the Field Manual (ui/wiki) when the main scene listens; else the note below.
+signal how_to_play_requested
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
@@ -13,7 +15,7 @@ const LOGO := "res://assets/ui/title_logo.webp"
 ## The background: warm near-black at the edges, a touch of ember light behind the logo.
 const BG_EDGE := Color(0.035, 0.02, 0.02)
 const BG_CENTRE := Color(0.13, 0.065, 0.05)
-## A stub until the tutorial (Vicar) lands.
+## The note How to play shows when nothing opens the Field Manual (the title screen alone).
 const HOW_TO_PLAY_STUB := "A guided first case is on its way. Until then, Help in the top bar lists what you can do, and the script shows which gifts may be in play."
 
 var logo: TextureRect
@@ -150,6 +152,9 @@ func _wrap_focus() -> void:
 
 
 func _how_to_play() -> void:
+	if how_to_play_requested.get_connections().size() > 0:
+		how_to_play_requested.emit()
+		return
 	var popup := PopupPanel.new()
 	popup.name = "HowToPlay"
 	popup.theme = theme if theme != null else get_parent().theme if get_parent() is Control else null

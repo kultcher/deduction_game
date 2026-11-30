@@ -87,7 +87,7 @@ static func approach_teaser(w, n, agenda: String) -> Dictionary:
 		"gossip":
 			return Mind.say_voiced(n, "approach_teaser_gossip", "I've heard something about one of our neighbours.")
 		"protect":
-			return Mind.protection_line(n, Mind.protection_kind(w, n))
+			return Mind.protection_line(n, Mind.protection_kind(w, n), w)
 	return Mind.say_voiced(n, "approach_word", "Demonologist, a word?")
 
 ## What they open with once the player accepts. Returns {lines, facts}.

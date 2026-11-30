@@ -495,15 +495,16 @@ func ward_promise():
 	g.ward_log[w.day] = n.id
 	var rng = w.rng.state
 	GameConversation._settle_offers(g)
-	check(is_equal_approx(n.trust, 0.56) and n.fear_eased and n.id in g.divulge_due, "a ward on the promised person's door keeps their vigil promise and promised disclosure")
+	# A Lookout is on someone else's block now (Michael, Nov 29): a ward on their door no longer keeps it.
+	check(is_equal_approx(n.trust, 0.35) and not n.fear_eased and not (n.id in g.divulge_due), "a ward on the promised person's door no longer keeps a vigil promise")
 	check(is_equal_approx(neighbour.trust, 0.35) and not neighbour.fear_eased, "a ward does not fulfil another resident's vigil promise")
 	check(g.offer.is_empty() and g.protect_pending.is_empty() and w.rng.state == rng, "settlement clears obligations without RNG draws")
 	GameConversation._settle_offers(g)
-	check(is_equal_approx(n.trust, 0.56), "settlement rewards only once")
+	check(is_equal_approx(n.trust, 0.35), "settlement settles only once")
 	n.trust = 0.5
 	g.offer = {"ward": n.id, "vigil": {n.id: "square"}}
 	GameConversation._settle_offers(g)
-	check(is_equal_approx(n.trust, 0.56), "a ward satisfying both offers to one NPC does not pay twice")
+	check(is_equal_approx(n.trust, 0.41), "a ward and a vigil promised to one NPC settle as two promises (ward kept, vigil broken)")
 	n.trust = 0.5
 	g.offer = {"vigil": {n.id: "square"}}
 	g.ward_log = {w.day - 1: n.id}
