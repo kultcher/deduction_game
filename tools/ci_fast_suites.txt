@@ -78,6 +78,7 @@ test_execution_aftermath
 test_fabrication_check
 test_factor_norm_handles
 test_fixes_crowd_augur_lovers_pan
+test_forced_bluffs
 test_framed_defence
 test_free_move
 test_gift_doubt
@@ -193,6 +194,7 @@ test_roles_registry
 test_roles_secrets
 test_roles_shelter
 test_scroll_cue
+test_selection_highlights
 test_self_doubt_poisoner
 test_sexton_toll_tour
 test_shared_delusion

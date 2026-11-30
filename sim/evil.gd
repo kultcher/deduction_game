@@ -39,9 +39,11 @@ static func mate(w, n):
 static func make_plan(w) -> Dictionary:
 	var d = w.demon()
 	var mood: String = w.pick(C.DEMON_MOODS)
-	var info_bluffs: Array = w.bluffs.filter(func(r): return r in C.INFO_ROLES)
-	var other_bluffs: Array = w.bluffs.filter(func(r): return not (r in C.INFO_ROLES))
-	var ordered: Array = info_bluffs + other_bluffs
+	# Forced bluffs (custom games) first, so the Demon claims one; then info gifts, as before.
+	var forced_b: Array = w.bluffs.filter(func(r): return w.case_script != null and r in w.case_script.forced_bluffs)
+	var info_bluffs: Array = w.bluffs.filter(func(r): return r in C.INFO_ROLES and not (r in forced_b))
+	var other_bluffs: Array = w.bluffs.filter(func(r): return not (r in C.INFO_ROLES) and not (r in forced_b))
+	var ordered: Array = forced_b + info_bluffs + other_bluffs
 	var bl = {d.id: ordered[0]}
 	var k = 1
 	for mid in w.minion_ids:
