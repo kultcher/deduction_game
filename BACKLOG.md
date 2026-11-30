@@ -35,6 +35,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. A gift-holder seeks protection before revealing `[decided: direction]`
     5. Good NPCs lie tactically `[open]`
     6. Pointing the player to who knows more `[decided]`
+    7. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -231,6 +232,15 @@ Lantern). Nothing is open here.
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+
+- **Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt** (Michael, Nov 30; playtest
+  90470, Coroner #665). An evil Sexton bluffer never claimed a toll, and nobody noticed a
+  Sexton who never rang. Michael says yes to both:
+  - **evil Sexton bluffers fake tolls;**
+  - **the town grows doubtful of a Sexton that never tolls.**
+
+  Not yet assigned (Michael). Likely Beadle for the bluff, with Lantern for the belief side.
+  [decided]
 
 ### Numbers
 
