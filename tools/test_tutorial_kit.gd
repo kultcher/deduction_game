@@ -1,20 +1,26 @@
-## The tutorial's authoring helpers (Michael, Nov 30): windows with buttons that jump to a step,
-## outlines round screen elements, callouts beside them, forbidden commands, goto, and the real
-## tutorial case started from the step list.
+## The tutorial's authoring helpers (Michael, Nov 30): a spotlight that dims the screen round a
+## box, on_start / on_end hooks, forbidden commands, goto, the debug step list, Skip on the
+## narrator panel, and the real tutorial case started from the step list.
 ##   godot --headless --path . --script res://tools/test_tutorial_kit.gd
 extends SceneTree
 
-const Tutorial = preload("res://ui/tutorial.gd")
-const TutorialCase = preload("res://sim/tutorial_case.gd")
-
 var checks = 0
 var fails = 0
+var calls: Array = []
 
 func check(ok: bool, label: String) -> void:
 	checks += 1
 	print(("PASS " if ok else "FAIL ") + label)
 	if not ok:
 		fails += 1
+
+class Hooks:
+	extends RefCounted
+	var log: Array
+	func mark_start(_main) -> void:
+		log.append("start")
+	func mark_end(_main) -> void:
+		log.append("end")
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -25,44 +31,47 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 
-	# The real tutorial: Beadle's case, the step list's first window.
+	# The real tutorial: Beadle's case and the step list's first steps.
 	scene.start_tutorial()
 	await process_frame
 	var t = scene.tutorial
 	check(scene.g.w.npcs.size() == 7 and scene.g.w.by_id.has("dorian") and scene.g.w.by_id["dorian"].role == "demon", "start_tutorial deals Beadle's case")
-	check(t.current().get("id", "") == "welcome" and t.window_box != null and t.window_box.mouse_filter == Control.MOUSE_FILTER_STOP, "the first step is a window that blocks the screen behind it")
-	t.choose("next")
+	check(t.current().get("id", "") == "welcome" and t.panel.visible and t.panel_skip.visible, "it opens on the welcome text, with Skip on the narrator panel")
+	t._acknowledge()
 	await process_frame
-	check(t.current().get("id", "") == "script" and t.window_box == null, "its Begin button moves on and closes it")
-	check(t.callout_box.visible and "script" in t.callout_text.text, "a callout shows its text")
-	check(t.pointed_rects().size() == 1, "point_at finds the Roles button by its label")
+	var r: Rect2 = t.spotlight_rect()
+	check(t.current().get("id", "") == "script" and r.has_area() and r.encloses(t.target("button:Roles").get_global_rect()), "a spotlight on an element boxes that element")
 
-	# goto, forbid and the named targets, on a fixture list.
+	# A fixture list: a box by screen fractions, hooks, forbid, goto.
+	var h := Hooks.new()
+	h.log = calls
 	var steps: Array = [
-		{"id": "a", "window": {"text": "x", "buttons": [{"label": "To c", "goto": "c"}]}},
-		{"id": "b", "coach": "never reached"},
-		{"id": "c", "point_at": ["map", "log", "no_such_thing"], "forbid": ["records"], "reason": "Not the Town Hall.", "until": {"ack": true}},
-		{"id": "d", "run": ["wait"], "until": {"ack": true}},
+		{"id": "a", "spotlight": {"rect": [0.25, 0.25, 0.5, 0.5]}, "on_start": "mark_start", "on_end": "mark_end", "until": {"ack": true}},
+		{"id": "b", "spotlight": "no_such_thing", "forbid": ["records"], "reason": "Not the Town Hall.", "until": {"ack": true}},
+		{"id": "c", "until": {"ack": true}},
 	]
 	scene.start_tutorial(steps)
-	await process_frame
 	t = scene.tutorial
-	check(t.current().get("id", "") == "a" and not t._done(t.current()), "a window step waits for its buttons")
-	t.choose("c")
+	t.hooks = h
+	t.goto("a")
 	await process_frame
-	check(t.current().get("id", "") == "c", "a window button jumps to a step by id")
-	check(t.pointed_rects().size() == 2, "named targets resolve; unknown ones are skipped")
+	var screen: Vector2 = t.overlay.get_viewport_rect().size
+	check(t.spotlight_rect().is_equal_approx(Rect2(screen * 0.25, screen * 0.5)), "a spotlight rect is a box in fractions of the screen")
+	check(calls == ["start"], "on_start runs as the step begins (%s)" % str(calls))
+	t._acknowledge()
+	await process_frame
+	check(calls == ["start", "end"] and t.current().get("id", "") == "b", "on_end runs as it ends")
+	check(not t.spotlight_rect().has_area(), "a spotlight on something not on screen dims nothing")
 	check(t.refuse("records") == "Not the Town Hall." and t.refuse("wait") == "", "forbid refuses only its commands")
-	var phase0: int = scene.g.w.phase
-	check(t.goto("d") and scene.g.w.phase != phase0, "goto jumps, and a step's run commands play for the player")
-	check(not t.goto("nowhere"), "goto to an unknown id does nothing")
-	t.skip()
-	check(not t.active() and t.window_box == null and not t.callout_box.visible, "skip clears the window, callout and outlines")
-
-	# Skipping from the first window.
-	scene.start_tutorial()
+	check(t.goto("c") and t.current().get("id", "") == "c" and not t.goto("nowhere"), "goto jumps by id; an unknown id does nothing")
+	t.toggle_navigator()
 	await process_frame
-	scene.tutorial.choose("skip")
-	check(not scene.tutorial.active(), "Skip tutorial ends it")
+	var list = t.navigator.find_child("List", true, false)
+	check(t.navigator.visible and list.get_child_count() == 3, "the debug step list shows every step")
+	list.get_child(0).pressed.emit()
+	await process_frame
+	check(t.current().get("id", "") == "a", "pressing a step in it jumps there")
+	t.panel_skip.pressed.emit()
+	check(not t.active() and not t.navigator.visible, "Skip tutorial ends it")
 	print("Tutorial kit: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

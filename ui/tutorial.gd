@@ -13,14 +13,11 @@
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
-##   id         a name for the step, so a window button or goto() can jump to it
-##   point_at   screen elements to outline (see target() for the names), e.g. ["map", "log"]
-##   callout    {"at": <element>, "text": "..."}: a note beside that element
-##   window     {"title", "text", "buttons": [{"label", "goto"}]}: a box in the middle of the
-##              screen; the player must pick a button. goto is a step id, "next" or "skip".
-##              A step with a window ends only through its buttons.
-##   run        commands run for the player as the step begins (["wait"])
-##   manual     a Field Manual page to open as the step begins ("mechanic:trace")
+##   id         a name for the step, so goto() and the debug step list can jump to it
+##   spotlight  a box the screen is dimmed around, to draw the eye: an element's name (see
+##              target()), or {"rect": [x, y, w, h]} in fractions of the screen
+##   on_start   the name of a function in ui/tutorial_steps.gd, run as the step begins: f(main)
+##   on_end     the same, run as the step ends
 ## docs/tutorial_steps.md has the whole list, with examples; ui/tutorial_steps.gd holds the steps.
 ## The reset deals the case again with `restart` and replays the commands the player ran up
 ## to the checkpoint. The sim is deterministic from its seed, so the town comes back as it
@@ -39,6 +36,7 @@ const UITheme = preload("res://ui/theme.gd")
 const ALWAYS_BUTTONS := ["Continue", "Leave conversation", "Next trace", "Done", "Finish the count", "Back to town view"]
 ## Commands that only look at things.
 const ALWAYS_COMMANDS := ["help", "log", "cast", "timeline", "board", "roles", "done", "bye", "leave"]
+const SKIP_LABEL := "Skip tutorial"   # DRAFT for Michael
 const DEFAULT_REASON := "Not yet: the tutorial will come to it."
 
 var m = null
@@ -57,10 +55,13 @@ var resets: int = 0
 var panel: PanelContainer
 var panel_text: RichTextLabel
 var panel_button: Button
-var overlay: Control          # the outlines round point_at targets
-var callout_box: PanelContainer
-var callout_text: Label
-var window_box: Control       # the dimmed screen and the box on it
+var panel_skip: Button
+var overlay: Control          # the dimmed screen round a spotlight
+var navigator: Window         # the debug step list (F9 in a debug build)
+## Where on_start / on_end functions live (tests swap it).
+var hooks = preload("res://ui/tutorial_steps.gd").new()
+## How dark the screen is round a spotlight.
+const SPOTLIGHT_DIM := Color(0, 0, 0, 0.6)
 
 func _init(steps_in: Array = []) -> void:
 	name = "Tutorial"
@@ -219,8 +220,6 @@ func _matches(label: String, prefixes: Array) -> bool:
 	return false
 
 func _done(step: Dictionary) -> bool:
-	if step.has("window"):
-		return false   # only its buttons end it
 	var u: Dictionary = step.get("until", {})
 	if u.get("ack", false):
 		return false   # only the panel's Continue ends it
@@ -242,6 +241,8 @@ func _done(step: Dictionary) -> bool:
 	return true
 
 func _advance() -> void:
+	if active():
+		_hook(current().get("on_end", ""))
 	index += 1
 	last_cmd = ""
 	if not active():
@@ -308,13 +309,22 @@ func _build_panel() -> void:
 	panel_button.text = "Continue"
 	panel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel_button.pressed.connect(_acknowledge)
-	col.add_child(panel_button)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	panel_skip = Button.new()
+	panel_skip.name = "TutorialSkip"
+	panel_skip.text = SKIP_LABEL
+	panel_skip.pressed.connect(skip)
+	row.add_child(panel_skip)
+	row.add_child(panel_button)
 	panel.hide()
 
 
 # ---------------------------------------------------------------- authoring helpers
 
-## Jumps to the step with this id (window buttons use it). Returns false if there's none.
+## Jumps to the step with this id (the debug step list uses it). False if there's none.
 func goto(id: String) -> bool:
 	var i: int = find_step(id)
 	if i < 0:
@@ -333,9 +343,9 @@ func find_step(id: String) -> int:
 			return i
 	return -1
 
-## A screen element by name, for point_at and callout. The names below are the main screen's
-## parts; "button:<label start>" finds a button by its text; anything else is looked up as a
-## node name under the main scene. null if it isn't there or isn't showing.
+## A screen element by name, for spotlight. The names below are the main screen's parts;
+## "button:<label start>" finds a button by its text; anything else is looked up as a node
+## name under the main scene. null if it isn't there or isn't showing.
 func target(name: String) -> Control:
 	if m == null:
 		return null
@@ -366,147 +376,102 @@ func _find_button(node: Node, label: String):
 			return found
 	return null
 
-## The rectangles point_at outlines right now (screen coordinates).
-func pointed_rects() -> Array:
-	var out: Array = []
-	for name in current().get("point_at", []):
-		var c: Control = target(str(name))
-		if c != null:
-			out.append(c.get_global_rect())
-	return out
+## The spotlight's box on screen now, or an empty Rect2 (no spotlight, or its element is
+## hidden: then nothing is dimmed).
+func spotlight_rect() -> Rect2:
+	var sp = current().get("spotlight", null)
+	if overlay == null or sp == null:
+		return Rect2()
+	if sp is Dictionary and sp.has("rect"):
+		var f: Array = sp["rect"]
+		var screen: Vector2 = overlay.get_viewport_rect().size
+		return Rect2(float(f[0]) * screen.x, float(f[1]) * screen.y, float(f[2]) * screen.x, float(f[3]) * screen.y)
+	var c: Control = target(str(sp))
+	return c.get_global_rect().grow(6) if c != null else Rect2()
 
 func _enter(step: Dictionary) -> void:
-	_show_window(step.get("window", {}))
-	_show_callout(step.get("callout", {}))
 	if overlay != null:
 		overlay.queue_redraw()
-	if m == null:
+	if navigator != null and navigator.visible:
+		_fill_navigator()
+	_hook(step.get("on_start", ""))
+
+func _hook(fn) -> void:
+	var name := str(fn)
+	if name == "" or m == null:
 		return
-	if step.has("manual") and m.has_method("open_field_manual"):
-		m.open_field_manual(str(step["manual"]))
-	for cmd in step.get("run", []):
-		if m.has_method("_run"):
-			m._run(str(cmd))
+	if hooks != null and hooks.has_method(name):
+		hooks.call(name, m)
+	else:
+		push_warning("Tutorial: no function '%s' in ui/tutorial_steps.gd" % name)
 
 func _process(_delta: float) -> void:
-	if overlay != null and active() and current().has("point_at"):
+	if overlay != null and active() and current().has("spotlight"):
 		overlay.queue_redraw()
-	if callout_box != null and callout_box.visible:
-		_place_callout()
 
+## The screen dimmed all round the spotlight's box. It doesn't block clicks.
 func _draw_overlay() -> void:
-	for r in pointed_rects():
-		overlay.draw_rect(Rect2(r.position - Vector2(4, 4), r.size + Vector2(8, 8)), UITheme.color("border"), false, 3.0)
-
-func _show_callout(c: Dictionary) -> void:
-	if callout_box == null:
+	var r: Rect2 = spotlight_rect()
+	if not r.has_area():
 		return
-	callout_box.visible = not c.is_empty() and str(c.get("text", "")) != ""
-	if callout_box.visible:
-		callout_text.text = str(c["text"])
-		_place_callout()
+	var s: Vector2 = overlay.get_viewport_rect().size
+	overlay.draw_rect(Rect2(0, 0, s.x, r.position.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(0, r.end.y, s.x, s.y - r.end.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(0, r.position.y, r.position.x, r.size.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(r.end.x, r.position.y, s.x - r.end.x, r.size.y), SPOTLIGHT_DIM)
 
-## Below the element if there's room, else above it; kept on screen.
-func _place_callout() -> void:
-	var c: Control = target(str(current().get("callout", {}).get("at", "")))
-	var screen: Vector2 = callout_box.get_viewport_rect().size
-	var size: Vector2 = callout_box.get_combined_minimum_size()
-	var pos := Vector2((screen.x - size.x) / 2.0, screen.y * 0.4)
-	if c != null:
-		var r: Rect2 = c.get_global_rect()
-		pos = Vector2(r.position.x, r.end.y + 10)
-		if pos.y + size.y > screen.y:
-			pos.y = r.position.y - size.y - 10
-	callout_box.position = pos.clamp(Vector2.ZERO, (screen - size).max(Vector2.ZERO))
-
-func _show_window(w: Dictionary) -> void:
-	if window_box != null:
-		window_box.queue_free()
-		window_box = null
-	if w.is_empty() or m == null:
+## Debug only: a list of the steps; pressing one jumps there (F9 in a debug build).
+func toggle_navigator() -> void:
+	if navigator == null:
+		navigator = Window.new()
+		navigator.name = "TutorialSteps"
+		navigator.title = "Tutorial steps (debug)"
+		navigator.visible = false   # a new Window starts shown
+		navigator.size = Vector2i(320, 520)
+		navigator.close_requested.connect(func(): navigator.hide())
+		var scroll := ScrollContainer.new()
+		scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		navigator.add_child(scroll)
+		var list := VBoxContainer.new()
+		list.name = "List"
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		m.add_child(navigator)
+	if navigator.visible:
+		navigator.hide()
 		return
-	var layer = m.get_node_or_null("TutorialLayer")
-	window_box = ColorRect.new()
-	window_box.name = "TutorialWindow"
-	window_box.color = Color(0, 0, 0, 0.45)
-	window_box.mouse_filter = Control.MOUSE_FILTER_STOP   # nothing behind it can be clicked
-	layer.add_child(window_box)
-	# Anchored once in the tree, so it takes the screen's size (a CanvasLayer child).
-	window_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	window_box.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", UITheme.panel("paper"))
-	box.custom_minimum_size = Vector2(560, 0)
-	center.add_child(box)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 12)
-	box.add_child(col)
-	if str(w.get("title", "")) != "":
-		var t := Label.new()
-		t.text = str(w["title"])
-		t.add_theme_font_override("font", UITheme.serif())
-		t.add_theme_font_size_override("font_size", 26)
-		t.add_theme_color_override("font_color", UITheme.color("ink"))
-		col.add_child(t)
-	var body := Label.new()
-	body.text = str(w.get("text", ""))
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size.x = 520
-	body.add_theme_font_override("font", UITheme.serif())
-	body.add_theme_font_size_override("font_size", 19)
-	body.add_theme_color_override("font_color", UITheme.color("ink"))
-	col.add_child(body)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_theme_constant_override("separation", 10)
-	col.add_child(row)
-	for b in w.get("buttons", [{"label": "Continue", "goto": "next"}]):
-		var btn := Button.new()
-		btn.text = str(b.get("label", "Continue"))
-		var dest: String = str(b.get("goto", "next"))
-		btn.pressed.connect(func(): choose(dest))
-		row.add_child(btn)
+	_fill_navigator()
+	navigator.popup_centered()
 
-## A window button: "next", "skip", or a step id.
-func choose(dest: String) -> void:
-	if dest == "skip":
-		skip()
-	elif dest == "next":
-		_show_window({})
-		_advance()
-		check()
-		if m != null:
-			m.refresh_actions()
-	else:
-		_show_window({})
-		goto(dest)
+func _fill_navigator() -> void:
+	var list: VBoxContainer = navigator.find_child("List", true, false)
+	for ch in list.get_children():
+		ch.queue_free()
+	for i in range(steps.size()):
+		var id: String = str(steps[i].get("id", ""))
+		var b := Button.new()
+		b.text = ("▶ " if i == index else "   ") + ("%d. %s" % [i + 1, id if id != "" else "(no id)"])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled = id == ""
+		b.pressed.connect(func(): goto(id))
+		list.add_child(b)
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_F9 and active() and m != null \
+			and not preload("res://ui/game_settings.gd").release_ui():
+		toggle_navigator()
 
 func _clear_extras() -> void:
-	_show_window({})
-	if callout_box != null:
-		callout_box.hide()
 	if overlay != null:
 		overlay.queue_redraw()
+	if navigator != null:
+		navigator.hide()
 
 func _build_extras(layer: CanvasLayer) -> void:
 	overlay = Control.new()
-	overlay.name = "TutorialOverlay"
+	overlay.name = "TutorialSpotlight"
 	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.draw.connect(_draw_overlay)
 	layer.add_child(overlay)
+	layer.move_child(overlay, 0)   # under the narrator panel
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	callout_box = PanelContainer.new()
-	callout_box.name = "TutorialCallout"
-	callout_box.add_theme_stylebox_override("panel", UITheme.panel("popup"))
-	callout_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	callout_box.custom_minimum_size.x = 320
-	layer.add_child(callout_box)
-	callout_text = Label.new()
-	callout_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	callout_text.custom_minimum_size.x = 300
-	callout_text.add_theme_font_override("font", UITheme.serif())
-	callout_text.add_theme_font_size_override("font_size", 17)
-	callout_box.add_child(callout_text)
-	callout_box.hide()
