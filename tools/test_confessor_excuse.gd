@@ -94,6 +94,28 @@ func _fits() -> void:
 	check(loc != "" and ConfessorExcuse.excuse_place(w, d, 1, blk) != "", "it fits on the block of one of the defender's places")
 	check(ConfessorExcuse.excuse_place(w, d, 1, _other_block(d)) == "", "it doesn't fit on a block holding none of its places")
 	check(ConfessorExcuse.excuse_place(w, d, w.day, blk) == "", "nor for a night not yet past")
+	# Playtest 90470: no "the Confessor called me" once every Confessor claimant was dead by that night.
+	var c = w.living_good().filter(func(m): return m != d)[0]
+	c.claim_public = true
+	c.claimed_role = "confessor"
+	c.alive = false
+	c.death_day = 1
+	w.executions.append({"day": 1, "id": c.id})
+	check(ConfessorExcuse.excuse_place(w, d, 1, blk) == "", "not for a night after the Confessor claimant was hanged that day")
+	w.executions.pop_back()
+	c.death_cause = "demon"
+	check(ConfessorExcuse.excuse_place(w, d, 1, blk) != "", "but a claimant killed that night could still have called them")
+	check(ConfessorExcuse.excuse_place(w, d, 2, blk) == "", "and not for a later night")
+	var c2 = w.living_good().filter(func(m): return m != d and m != c)[0]
+	c2.claim_public = true
+	c2.claimed_role = "confessor"
+	check(ConfessorExcuse.excuse_place(w, d, 2, blk) != "", "while another claimant lives, it still fits")
+	c2.claim_public = false
+	c2.claimed_role = ""
+	c.alive = true
+	c.death_day = -1
+	c.claim_public = false
+	c.claimed_role = ""
 	w.case_script.town.erase("confessor")
 	check(ConfessorExcuse.excuse_place(w, d, 1, blk) == "", "nor when no Confessor is on the script")
 

@@ -39,6 +39,8 @@ static func excuse_place(w, d, nd: int, block: String) -> String:
 		return ""
 	if nd < C.role_def("confessor").min_gift_day or nd >= w.day or block == "":
 		return ""
+	if confessor_gone_by(w, nd):
+		return ""
 	var places: Array = []
 	if C.LOCATIONS.has(str(d.work)):
 		places.append(str(d.work))
@@ -49,6 +51,21 @@ static func excuse_place(w, d, nd: int, block: String) -> String:
 		if C.loc_block(loc) == block:
 			return loc
 	return ""
+
+## Did everyone who publicly claimed the Confessor die before that night? Then the town knows
+## no Confessor could have called anyone, and the excuse doesn't fit (playtest 90470: offered
+## after the Confessor claimant was hanged). A death that night counts only if by the rope,
+## which comes before the night. With no claimant at all, a hidden Confessor still could.
+static func confessor_gone_by(w, nd: int) -> bool:
+	var claimants: Array = w.npcs.filter(func(m): return m.claim_public and str(m.claimed_role) == "confessor")
+	if claimants.is_empty():
+		return false
+	for m in claimants:
+		var hanged_that_day: bool = w.executions.any(func(x): return str(x.get("id", "")) == m.id and int(x.get("day", -1)) == nd)
+		var dead_before: bool = not m.alive and (int(m.death_day) < nd or (int(m.death_day) == nd and hanged_that_day))
+		if not dead_before:
+			return false
+	return true
 
 ## The excuse spoken (speech only, like the night-sighting rebuttal: no card, no weight of its
 ## own). A good soul's comes after its account; an evil soul's follows its made-up one.

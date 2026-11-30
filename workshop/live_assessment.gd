@@ -132,6 +132,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	var view = {"seed": 0, "day": snapshot.now.day, "people": snapshot.people.duplicate(true), "cards": cards,
 		"evil_count": snapshot.rules.initial_evil_count, "alignment_epoch": epoch, "history": [],
 		"world_options": {"modifiers": snapshot.rules.modifier_options.duplicate()}, "scope": result.scope,
+		"script_town": snapshot.rules.get("town", []).duplicate(),
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
 		# The chance a Confessor is dealt (WorkshopBridge.confessor_share): its summons is a
 		# reason for the good to be out at night (LiveActivity, the Confessor rework).
@@ -1029,7 +1030,7 @@ static func reading_valid(receipt: Dictionary, ids: Array, modifiers: Array) -> 
 		"veteran":
 			return _count_valid(data.get("attacked"), receipt.observed_at.day) and data.attacked == receipt.observed_at.day and data.attacked >= 1 and data.get("block") in C.BLOCKS
 		"martyr":
-			return data.get("target") in ids and data.target != receipt.source and ((data.get("chosen") == true and not data.get("evil", false)) or (data.get("evil") == true and not data.get("chosen", false)))
+			return data.get("target") in ids and data.target != receipt.source and data.get("evil") == true
 		"sexton":
 			return _count_valid(data.get("night"), receipt.observed_at.day) and data.night == receipt.observed_at.day and data.night >= 1
 		"chronicler":

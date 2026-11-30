@@ -35,6 +35,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		return []
 	var tc_digests: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")))
 	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip]
+	if observations.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor" and bool(c.get("data", {}).get("walked", false))):
+		input.append({"monitor_script": [view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", []), str(view.get("declared_demon_type", ""))]})
 	if view.get("chronology", {}).has("curse"):
 		input.append(view.chronology.curse)
 	if day_demon_share(view) > 0.0:
@@ -48,6 +50,12 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 			# A count's impossibility reads the listener's own sightings (certain_for_count;
 			# Codex on #346): key on who is listening, even with no home nights in the input.
 			input.append(str(view.get("own_home", {}).get("self", "")))
+	# The order the cards came in: the factor build reads the whole list, and its sums follow
+	# that order, so the same cards in another order can score a last bit apart. Keyed on the
+	# movement cards alone, a hit could return the other order's factor, and beliefs then
+	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
+	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
+	input.append(cards.map(func(c): return str(c.get("id", ""))))
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result

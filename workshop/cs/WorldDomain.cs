@@ -220,7 +220,7 @@ internal static class WorldDomainKernel
         }
         if (roleId == "chronicler")
         {
-            return obsDay == 3 && obsPhase == "night";
+            return obsDay == minGiftDay && obsPhase == "night";
         }
         if (roleId == "augur")
         {

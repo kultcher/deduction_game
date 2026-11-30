@@ -9,7 +9,7 @@ const REPORT_FIELDS = {
 	"nightwatch": ["block", "seen"], "lamplighter": ["count"],
 	"seer": ["pair", "yes"], "archivist": ["pair", "role"], "clerk": ["pair", "role"],
 	"gravedigger": ["executed", "role"], "psychologist": ["subject", "trusts", "suspects", "mode", "day_heard", "statements"],
-	"veteran": ["attacked", "block"], "martyr": ["target", "chosen", "evil"],
+	"veteran": ["attacked", "block"], "martyr": ["target", "evil"],
 	"sexton": ["night"],
 	"warden": ["target"],
 	"chronicler": ["trio"],
