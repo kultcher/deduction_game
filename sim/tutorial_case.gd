@@ -61,11 +61,12 @@ static func scripted() -> Dictionary:
 			# Hollis's Clerk lie covers Dorian.
 			"hollis:0": {"data": {"pair": ["dorian", "greta"], "role": "magistrate"},
 				"why": "named Dorian, its own Demon, beside Greta for the Magistrate, to cover him"},
-			# Dorian's Magistrate lies: day 2 casts doubt on Nisha, the witness against Hollis; day 3
-			# discredits her once she's dead (it reads day 2's first nomination, Hollis on Nisha).
-			"dorian:2": {"data": {"nominator": "agnes", "nominee": "nisha", "same": false},
+			# Dorian's Magistrate lies, made up each night about that day's first town nomination (Codex
+			# on #670: the Magistrate reads at night). Night 1, told on day 2: casts doubt on Nisha, the
+			# witness against Hollis. Night 2, told on day 3: discredits her once she's dead.
+			"dorian:1": {"data": {"nominator": "agnes", "nominee": "nisha", "same": false},
 				"why": "said Agnes and Nisha were on different sides, to cast doubt on Nisha, who saw Hollis"},
-			"dorian:3": {"data": {"nominator": "hollis", "nominee": "nisha", "same": true},
+			"dorian:2": {"data": {"nominator": "hollis", "nominee": "nisha", "same": true},
 				"why": "said Hollis and Nisha were on the same side, to discredit the dead Night Watch's sighting"},
 		},
 		# Day 1: Agnes asks for a Lookout on Hollis; day 2, on Constance (sim/vigil_suspect.gd, #662).

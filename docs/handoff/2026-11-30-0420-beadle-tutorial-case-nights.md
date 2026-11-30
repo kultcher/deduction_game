@@ -25,15 +25,23 @@
   town roles, including the Lamplighter, which isn't in play. Homes are chosen so each Vigil and
   watch sees only what the case needs (see the file's header).
 - **`Game.new_case(seed, size, script, scripted = {})`:** the scripted case goes in here.
+- **Logged and replayed** (Codex on #670): a scripted case is logged (`scripted_case`), and
+  `tools/log_replay.gd` deals it again, so `replay_log.gd` and `explain_case.gd` replay the case
+  that was played. Every other case logs nothing new.
+- **Dorian's Magistrate lies** are keyed by night (Codex on #670), since the Magistrate reads at
+  night: night 1's lie (Agnes and Nisha, opposite sides) is told on day 2, and night 2's (Hollis
+  and Nisha, the same side) on day 3.
 
 ## Measured
 
-- **New suite:** `tools/test_tutorial_case.gd`, 20 checks, on the fast list:
+- **New suite:** `tools/test_tutorial_case.gd`, 22 checks, on the fast list:
   - the deal;
   - **night 0:** Agnes's reading, Constance's false No, Hollis poisoning Constance and making up
     his Clerk lie, and Nisha's empty watch;
   - **night 1:** Bartholomew killed while he stays home, Greta poisoned, the Market Vigil seeing
     only Hollis, Nisha seeing Hollis on Chapel Hill, and Constance's true No;
+  - Dorian's night 1 lie, and a replay from the log dealing the same case (both fail without
+    their fix);
   - an ordinary case carries no script.
 - **Related suites:** 6 of 6 pass: `test_case_script`, `test_roles_registry`, `test_evil_play`,
   `test_roles_evil`, `test_new_case_memory` and `test_npc_interactions`.

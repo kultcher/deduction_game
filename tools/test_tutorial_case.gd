@@ -6,6 +6,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const TutorialCase = preload("res://sim/tutorial_case.gd")
 const C = preload("res://sim/content.gd")
+const LogReplay = preload("res://tools/log_replay.gd")
 
 var fails = 0
 var checks = 0
@@ -13,6 +14,7 @@ var checks = 0
 func _init() -> void:
 	_deal_and_night_0()
 	_night_1()
+	_replay_deals_the_same()
 	_ordinary_untouched()
 	print("Tutorial case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -75,6 +77,14 @@ func _night_1() -> void:
 	var co: Dictionary = _reading(w.by_id["constance"], 1)
 	_check(co.get("data", {}).get("pair", []) == ["greta", "nisha"] and not bool(co.get("data", {}).get("yes", true)) and bool(co.get("true", false)), "Constance gets a true No on Greta and Nisha")
 	_check(not w.dlog.entries.any(func(e): return e["type"] == "protect" and e["actor"] == "bart" and int(e["day"]) == 1), "Bartholomew guards no one, and stays home")
+	# The Magistrate reads at night (Codex on #670): night 1's lie is about day 1's first town
+	# nomination (Agnes on Nisha), ready for day 2's meeting.
+	var dl: Dictionary = {}
+	for e in w.by_id["dorian"].info_log:
+		if e.get("fake", false) and int(e.get("day", -1)) == 1:
+			dl = e
+	_check(dl.get("data", {}).get("nominator", "") == "agnes" and dl.get("data", {}).get("nominee", "") == "nisha" and not bool(dl.get("data", {}).get("same", true)),
+		"night 1: Dorian makes up that Agnes and Nisha are on different sides (%s)" % str(dl.get("data", {})))
 
 func _ordinary_untouched() -> void:
 	var g = Game.new()
@@ -82,3 +92,17 @@ func _ordinary_untouched() -> void:
 	g.detailed_logging = false
 	g.new_case(TutorialCase.SEED, 7)
 	_check(g.w.scripted.is_empty(), "an ordinary case has no script")
+
+
+## Codex on #670: a replay of the log deals the case that was played.
+func _replay_deals_the_same() -> void:
+	var g = _game()
+	var events: Array = JSON.parse_string(JSON.stringify(g.w.dlog.entries))
+	var r = LogReplay.new_game(events)
+	var same: bool = r != null and r.w.npcs.size() == g.w.npcs.size()
+	if same:
+		for i in range(g.w.npcs.size()):
+			var a = g.w.npcs[i]
+			var b = r.w.npcs[i]
+			same = same and a.id == b.id and a.role == b.role and a.home_block == b.home_block
+	_check(same, "a replay from the log deals the same scripted case")

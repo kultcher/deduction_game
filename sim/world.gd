@@ -55,6 +55,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		# Only a non-default script is logged, so Default cases stay trace-identical.
 		dlog.add("case_script", "world", "", {"name": case_script.name, "fingerprint": case_script.fingerprint(),
 			"script": case_script.to_dict()})
+	# A scripted case (the tutorial) is logged too, so a replay deals the case that was played
+	# (Codex on #670). Only when there is one, so every other case stays trace-identical.
+	if not scripted.is_empty():
+		dlog.add("scripted_case", "world", "", {"scripted": scripted.duplicate(true)})
 	# A script that deals one kind of Demon starts declared (game/demon_declaration.gd).
 	var kinds: Dictionary = {}
 	for d in (case_script.demons if not case_script.demons.is_empty() else ["demon"]):
