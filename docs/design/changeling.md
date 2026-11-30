@@ -1,7 +1,7 @@
 # The Changeling: a Minion who walks in other people's faces (design note)
 
-**Status: an exploration with Michael (Nov 30, 2026). Nothing is decided or built, and it isn't
-on the backlog.** Written by Claude-Vicar.
+**Status: an exploration with Michael (Nov 30, 2026). On the backlog as "The Changeling
+(Minion)" `[open]` (Michael, Nov 30). Nothing is decided or built.** Written by Claude-Vicar.
 
 ## 1. The idea (Michael)
 
@@ -88,12 +88,27 @@ rather than forbidding it.
 - **The Vigil** sees doors, so it sees real people leave. That keeps "a Vigil is always true",
   which the tutorial teaches.
 
+## 5a. Michael's notes (Nov 30)
+
+1. **The solver risk.** Think very carefully about how it affects the judge when it's on a
+   script. It changes how NPCs read someone seen out at night when they shouldn't be. One risk
+   is the judge deciding "it's probably the Changeling", so that every night sighting becomes
+   meaningless. That would also give a walking Demon a lot of cover. Any design has to keep a
+   sighting worth something. The weakness in 3.1 helps here: a false sighting traces back to
+   someone, rather than only casting doubt.
+2. **Lies about oneself.** Michael wants a much stronger reaction when an NPC hears a lie about
+   itself that it knows is false, such as "I saw you out" when it was home. With a Changeling
+   on the script, that reaction has to soften, since a good soul could genuinely be mistaken
+   about another good soul's night. The stronger reaction is its own change. The Changeling
+   only sets a condition on it.
+
 ## 6. Open for Michael
 
 1. **The weakness:** 3.1 (a), (b) or the middle path, with or without 3.2.
 2. **Whose faces:** teammates or not.
 3. **Every night, or by choice.**
-4. **Whether it goes on the backlog,** and as which tag.
+4. ~~**Whether it goes on the backlog**~~: yes, `[open]`, owners Beadle and Lantern (Michael,
+   Nov 30).
 
 ## 7. Who would build it
 
