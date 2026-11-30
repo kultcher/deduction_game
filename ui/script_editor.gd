@@ -11,7 +11,7 @@ const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
-## How each role on the script is dealt (Michael, Nov 30, item 1). DRAFT wording for Michael.
+## How each role on the script is dealt (Michael, Nov 30, item 1; wording approved Nov 30).
 const DEAL_RANDOM = "Random"
 const DEAL_RANDOM_TIP = "Dealt or not, as the deal falls."
 const DEAL_IN_PLAY = "In play"
