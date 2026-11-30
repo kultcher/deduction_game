@@ -32,10 +32,30 @@ const COLORS = {
 	"deduction": Color(0.95, 0.8, 0.45),
 	"hidden": Color(0.45, 0.45, 0.5),
 	"string": Color(0.78, 0.13, 0.12),      # red string on the board
+	# Selection and presence marks (Limner, Nov 30): see selected_card_style() and ui/board_marks.gd.
+	"selected": Color(0.62, 0.91, 0.95),    # light cyan: the Case Workshop's selected card
+	"presence_visit": Color(0.95, 0.83, 0.52, 0.55),   # where you spent a day phase
+	"presence_lookout": Color(0.7, 0.8, 1.0, 0.55),    # a night you kept a vigil
 }
 
 static func color(name: String) -> Color:
 	return COLORS.get(name, Color.WHITE)
+
+## The selected card's halo (Michael, Nov 30): a light cyan ring just outside the card with a
+## soft glow. Draw it with the card's own rect *before* the card, so the ring sits on the canvas
+## and reads on every paper while the card keeps its own edge. Cost: one style box with a
+## shadow, on the one selected card.
+static func selected_card_style(zoom: float = 1.0) -> StyleBoxFlat:
+	var c: Color = color("selected")
+	var halo = StyleBoxFlat.new()
+	halo.draw_center = false
+	halo.border_color = c
+	halo.set_border_width_all(maxi(2, roundi(3 * zoom)))
+	halo.set_corner_radius_all(8)
+	halo.set_expand_margin_all(maxf(3.0, 4.0 * zoom))
+	halo.shadow_color = Color(c, 0.45)
+	halo.shadow_size = maxi(4, roundi(12 * zoom))
+	return halo
 
 const HIDDEN_CARD_ALPHA = 0.42
 const DEPRECATED_CARD_ALPHA = 0.5
@@ -289,11 +309,19 @@ static func make(mono: Font = null) -> Theme:
 	var field = flat(color("paper"), color("border"), 1, 3, 6)
 	for type in ["LineEdit", "TextEdit"]:
 		th.set_stylebox("normal", type, field)
-		th.set_stylebox("focus", type, flat(color("paper"), color("accent"), 2, 3, 6))
+		# The focus box is drawn over the field, so it's an edge only: filled, it covered a
+		# read-only field's text in paper the moment it was clicked (Michael, Nov 30).
+		var focus = flat(Color(0, 0, 0, 0), color("accent"), 2, 3, 6)
+		focus.draw_center = false
+		th.set_stylebox("focus", type, focus)
 		th.set_color("font_color", type, ink)
 		th.set_color("font_placeholder_color", type, color("ink_soft"))
 		th.set_color("caret_color", type, ink)
 		th.set_color("selection_color", type, Color(0.78, 0.6, 0.27, 0.45))
+	# Read-only text (the end-of-game grimoire, lies and talk tabs): light on an inset navy
+	# panel, so selecting it reads like the rest of the board.
+	th.set_stylebox("read_only", "TextEdit", flat(color("panel"), color("border"), 1, 3, 8))
+	th.set_color("font_readonly_color", "TextEdit", color("text"))
 	th.set_stylebox("normal", "SpinBox", field)
 	# Popups and menus: navy with gold edging.
 	th.set_stylebox("panel", "PopupPanel", panel("popup"))
