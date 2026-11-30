@@ -79,7 +79,12 @@ func _live(size: int) -> void:
 	var receipt = Live.Evidence.normalize_card(g.board[number - 1])
 	var input = GamePresentation.workshop_snapshot(g, [], observer.id)
 	var adapted = Live.Assess.activity_card(receipt, input)
-	check(not adapted.is_empty() and adapted.night == -1 and adapted.data.fear, "a dated refusal preserves fear without asserting a night outing")
+	# A refusal about a night keeps that night as an answer about it (REFUSAL_ANSWER_WEIGHT,
+	# Michael, Nov 30): still a refusal, not an outing (it shows nothing for a night at home;
+	# test_refusal_answer), and a fearful one weighs less.
+	check(not adapted.is_empty() and adapted.kind == "refusal" and adapted.night == 1 and adapted.data.fear \
+		and is_equal_approx(float(adapted.get("answer_weight", -1.0)), Tuning.Workshop.REFUSAL_ANSWER_WEIGHT * Tuning.Workshop.CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT),
+		"a dated refusal keeps its night as a fear-discounted answer, not an outing")
 	check(preload("res://workshop/shared_ledger.gd").supported(receipt), "refusal receipts are shared evidence for the whole town")
 	var ded = GameBoard.file_deduction(g, {"type": "suspicious", "a": target.id}, [number])
 	check(ded > 0, "a refusal can support a filed suspicion case")
