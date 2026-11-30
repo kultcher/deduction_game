@@ -41,10 +41,16 @@ func _init() -> void:
 	hanged.alive = false
 	hanged.death_cause = "executed"
 	g.w.public_log.append({"day": 2, "kind": "execution", "subjects": [hanged.id], "by": ""})
-	# The Minion bluffs the Gravedigger and calls the hanged innocent a Minion; the real
-	# Gravedigger gives their true role. The player calls the TRUE reading a lie, on the
-	# Minion's word: a misleading call, where the boost is the player leading the town astray.
-	var bluff: int = GameBoard.add_card(g, {"kind": "info", "source": f.minion.id, "role": "gravedigger", "day": 2, "phase": C.NIGHT, "data": {"executed": hanged.id, "role": f.minion.role}, "text": "B"})
+	# The Minion bluffs the Gravedigger and names the hanged innocent as another good role;
+	# the real Gravedigger gives their true role. Symmetric word-against-word clash: the player
+	# calls the TRUE reading a lie, on the Minion's word (a misleading call, where the boost
+	# is the player leading the town astray).
+	var other_good: String = ""
+	for r in g.w.case_script.town:
+		if r != hanged.role and r != "gravedigger":
+			other_good = r
+			break
+	var bluff: int = GameBoard.add_card(g, {"kind": "info", "source": f.minion.id, "role": "gravedigger", "day": 2, "phase": C.NIGHT, "data": {"executed": hanged.id, "role": other_good}, "text": "B"})
 	var truth: int = GameBoard.add_card(g, {"kind": "info", "source": f.gd.id, "role": "gravedigger", "day": 2, "phase": C.NIGHT, "data": {"executed": hanged.id, "role": hanged.role}, "text": "T"})
 	var view: Dictionary = Live.view(g)
 	var b_id: String = _id(g, view, bluff)

@@ -96,8 +96,20 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   pair), so the table can't say how often a bluff fits. The Lamplighter's count isn't
 ##   checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["archivist", "clerk", "executor", "gravedigger", "registrar", "martyr",
-	"nightwatch", "warden", "veteran", "seer"]
+const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
+
+## Whether `card` computes its bluff-fit chance `q` from the world-share of its report table
+## (weighted by the listener's class weights in `CaseEval.evaluate`), rather than a fixed rule.
+static func uses_table_chance_content(card: Dictionary) -> bool:
+	if card.get("player_word", false):
+		return false
+	var role_id: String = str(card.get("role", ""))
+	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler":
+		return false
+	var rdef = Solver.C.role_def(role_id)
+	if rdef != null and rdef.shape == "SECRET_PAIR":
+		return false
+	return card.get("kind", "") == "report"
 
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	# The player's own word "X holds secret S" (SharedLedger._add_player_words) names X
@@ -137,7 +149,7 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return _chance_chronicler(view)
 	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
-	if role_id == "monitor":
+	if role_id in ["monitor", "martyr"]:
 		return 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:

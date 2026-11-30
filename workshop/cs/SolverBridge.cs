@@ -840,13 +840,14 @@ public partial class SolverBridge : RefCounted
         byte[] flatTables,
         byte[] flatValids,
         double[] q,
+        byte[] qDyn,
         int[] testTargetSpecs,
         int[] moveFactorSpecs,
         double[] moveFactorDoubles,
         int[] forbiddenSpecs) =>
         CaseEvalKernel.CompileEquivalenceClasses(
             universeHandle, fallbackWorlds, headerInts, dead, premise,
-            flatTables, flatValids, q, testTargetSpecs, moveFactorSpecs, moveFactorDoubles, forbiddenSpecs);
+            flatTables, flatValids, q, qDyn, testTargetSpecs, moveFactorSpecs, moveFactorDoubles, forbiddenSpecs);
 
     public static int[] CaseEvalGetCompiledInts(int ccHandle) =>
         CaseEvalKernel.GetCompiledCaseInts(ccHandle);

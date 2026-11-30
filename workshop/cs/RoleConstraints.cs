@@ -721,10 +721,6 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleMartyr && (flags & FlagMartyrEvil) != 0 && (flags & FlagMartyrExecutedOk) == 0)
-            {
-                return 0.0;
-            }
             if (roleId == RoleSexton)
             {
                 int dataNight = cardInts[off + 10];
@@ -779,6 +775,8 @@ internal static class RoleConstraintsKernel
         int evil = world.Evil;
         int good = all & ~evil;
         int minions = demon >= 0 ? (evil & ~(1 << demon)) : evil;
+
+        double markedRoleWeight = 1.0;
 
         int maxRolesCap = Math.Max(64, (publicRolesInts.Length / 2) + baseCardCount * 2 + 8);
         Span<int> assignRoles = maxRolesCap <= 128 ? stackalloc int[128] : new int[maxRolesCap];
@@ -1070,6 +1068,9 @@ internal static class RoleConstraintsKernel
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
                 if (!contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
+                    // A Marked soul registers as an evil role only 30% of the time in the sim
+                    // (Tuning.Roles.GRAVEDIGGER.marked_evil_chance, shared by Gravedigger & Executor).
+                    markedRoleWeight *= 0.30;
                     continue;
                 }
 
@@ -1142,7 +1143,7 @@ internal static class RoleConstraintsKernel
                     {
                         return 0.0;
                     }
-                    if (deludedReader)
+                    if (deludedReader || omenReader)
                     {
                         continue;
                     }
@@ -1150,6 +1151,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
+                        markedRoleWeight *= 0.30;
                         continue;
                     }
                     if (exRoleId == RoleDemon)
@@ -1261,17 +1263,24 @@ internal static class RoleConstraintsKernel
                     return 0.0;
                 }
                 martyrTargetToken = mToken;
-                if ((flags & FlagMartyrEvil) != 0 && !deludedReader)
+                if ((flags & FlagMartyrEvil) != 0)
                 {
-                    int target = cardInts[off + 16];
-                    // A condemned the Revenant turned evil registers evil at a hanging inside
-                    // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
-                    int hangTick = cardInts[off + 20];
-                    bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
-                        && hangTick >= curseFrom && hangTick < curseUntil;
-                    if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                    if ((flags & FlagMartyrExecutedOk) == 0)
                     {
                         return 0.0;
+                    }
+                    if (!deludedReader && !omenReader)
+                    {
+                        int target = cardInts[off + 16];
+                        // A condemned the Revenant turned evil registers evil at a hanging inside
+                        // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
+                        int hangTick = cardInts[off + 20];
+                        bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
+                            && hangTick >= curseFrom && hangTick < curseUntil;
+                        if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                        {
+                            return 0.0;
+                        }
                     }
                 }
             }
@@ -1441,6 +1450,7 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        double finalWeight = seerWeight * markedRoleWeight;
         if (hasRegistrar)
         {
             bool regOk = RegistrarMatches(
@@ -1458,12 +1468,12 @@ internal static class RoleConstraintsKernel
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount));
-            return regOk ? seerWeight : 0.0;
+            return regOk ? finalWeight : 0.0;
         }
 
         if (thCount == 0)
         {
-            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? seerWeight : 0.0;
+            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? finalWeight : 0.0;
         }
         Span<int> forbiddenRoles = stackalloc int[16];
         bool thOk = TownHallMatches(
@@ -1477,7 +1487,7 @@ internal static class RoleConstraintsKernel
             good,
             forbiddenRoles,
             0);
-        return thOk ? seerWeight : 0.0;
+        return thOk ? finalWeight : 0.0;
     }
 
     private static bool RegistrarMatches(

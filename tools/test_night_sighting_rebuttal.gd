@@ -52,6 +52,7 @@ func _plain(d) -> void:
 	d.secret = {}
 	d.secret_mod = ""
 	d.silenced = false
+	d.dialogue_memory.erase("night_accounts")
 
 func _off_route(home: String, dest: String) -> String:
 	var route: Array = C.route(home, dest)
@@ -143,6 +144,12 @@ func _run(g, size: int) -> void:
 			e = cand
 			break
 	_plain(e)
+	var saved_e_home: String = e.home_block
+	if e.home_block == victim.home_block:
+		for b in C.BLOCKS.keys():
+			if b != victim.home_block:
+				e.home_block = b
+				break
 	var e_off: String = _off_route(e.home_block, victim.home_block)
 	e.history[w.time_key(1, C.NIGHT)] = "night:" + victim.home_block
 	check(MindDefence.night_route_rebuttal(w, e, 1, victim.home_block).is_empty(), tag + " evil never claims other_block for a sighting on the route")
@@ -154,6 +161,7 @@ func _run(g, size: int) -> void:
 		check("rebuttal" in e_res.moves, tag + " evil at home, sighted off the route, says it (%s)" % [e_res.moves])
 		var thinks: Array = w.dlog.entries.filter(func(x): return x["type"] == "think" and x["actor"] == e.id and x["data"].get("topic", "") == "rebuttal")
 		check(not thinks.is_empty() and "misleading" in str(thinks[-1]["reason"]), tag + " evil's rebuttal is logged with its reason")
+	e.home_block = saved_e_home
 
 	# The meeting defence: an added line and ledger entry, and no belief moves.
 	for case in [[1, off_b, "other_block", "I was never on"], [2, off_b, "no_death", "no one died that night"]]:
