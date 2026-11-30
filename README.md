@@ -43,13 +43,13 @@ with the mouse; the typed prompt still works as a fallback.
 - **The map:** click a block to zoom in; click a place to spend the phase there, a home to
   call on whoever's in, or a crime scene (a crossed-out cottage) to search it. Clicking a
   person walks you to them and starts a conversation. At night, click a block or person to
-  pick your vigil or ward. People at work or in conversation are shown wherever they are;
+  pick your lookout or ward. People at work or in conversation are shown wherever they are;
   everyone else only once you're on their block.
 - **Actions:** buttons for what you can do now: talk, search, gossip (the tavern, in the
   evening), the Town Hall records (mornings and afternoons, three times a case), wait; in
   conversation, the ask menus, **Offer…** and **Present a card…**; at the meeting,
   **Nominate…** (on a filed case or on your word), present, wait, close; on a vote, accuse
-  or defend (optionally citing a card), clemency, vote; at night, vigil, ward, sleep.
+  or defend (optionally citing a card), clemency, vote; at night, lookout, ward, sleep.
 - **Conversations** open in a visual-novel view: the speaker's portrait changes
   expression as they talk. An NPC approaching you plays there too: a passage over the
   phase change, **Continue**, then their opening lines with your choices.
@@ -157,11 +157,11 @@ You get one action per phase. `help` lists every command in the current build.
 |---|---|
 | Any time | `look`, `map`, `cast`, `profile <name>`, `board [filter]`, `timeline [filter]`, `theory`, `roles` (or `script`), `tools`, `help`, `log`, `fallbacks` (dev: anything the shared model couldn't read) |
 | Day phase | `go <place / block / person>`, optionally one more `go` within the same block, then one action: `talk <name>`, `search`, `gossip` (the tavern, evening only), `records` (the Town Hall, morning or afternoon, 3 a case), `wait` |
-| Talking (3 questions) | `ask gift`, `ask are <gift>`, `ask night`, `ask seen <today / morning / afternoon / evening / yesterday [phase]>` (not the phase you're in: you can see that yourself), `ask about <name or gift>`, `ask why`, `ask check / guard / watch / register <name or block>` (ask a gift-holder who told you their gift to use it tonight), `present <card#> [for/against <name>]`, `offer ward` / `offer vigil` (free), `apologise`, `bye` |
+| Talking (3 questions) | `ask gift`, `ask are <gift>`, `ask night`, `ask seen <today / morning / afternoon / evening / yesterday [phase]>` (not the phase you're in: you can see that yourself), `ask about <name or gift>`, `ask why`, `ask check / guard / watch / register <name or block>` (ask a gift-holder who told you their gift to use it tonight), `present <card#> [for/against <name>]`, `offer ward` / `offer lookout` (free; `offer vigil` also works), `apologise`, `bye` |
 | Approached | `accept` (talk now; uses the phase) or `decline`; for a protection request, `yes` or `no`. Nothing else moves on until you answer |
 | Town meeting | `present <case#>` (once: everyone hears it), `nominate <name> [#case / raw]` (once; rests on your latest filed case against them unless you pick another or go `raw`), `declare walker` / `declare hexer` (scripts with both kinds of Demon: tells the town which it faces, once a day; changing it costs credibility), `wait` (let the town nominate), `done` (close the meeting, once a `wait` finds no more nominations) |
 | On a nomination | `press role`, `press night [N]`, `press card <#>` or `press skip` (one public question, before the town speaks), `hear` (let the town speak), then `accuse [card#]` or `defend [card#]` (one statement), `clemency` (once per case), `vote yes` / `vote no` (the town speaks first if it hasn't) |
-| Night | `vigil <block>`, `ward <name>` (once per case), `sleep` |
+| Night | `lookout <block>` (or `vigil <block>`), `ward <name>` (once per case), `sleep` |
 | Case work (any time) | cases are built in the Case Workshop (mouse only); `hide <#>`, `unhide <#>`, `showhidden`, `delete <#>` (filed cases only), `note <name> <text>`, `guess <name> <role / evil / good> [1-4]` |
 | After the case | `grimoire`, `grimoire lies` |
 
@@ -216,8 +216,9 @@ who tells you their night's errand (a Confessor's visit, the lamp route, a Mediu
 also says what the gift showed them that night (if they'd tell you their readings today,
 the same willingness as `ask gift`), says they're keeping it back for now, or says it
 showed nothing.
-`ask about <gift>` asks who claims it. `offer ward` / `offer vigil` promise to protect
-or watch over them tonight: keeping the promise builds trust, breaking it costs more.
+`ask about <gift>` asks who claims it. `offer ward` promises your ward on their door tonight;
+`offer lookout` promises a Lookout tonight on someone they suspect (they name one, or decline).
+Keeping the promise builds trust, breaking it costs more.
 
 **The case board.** Everything you learn becomes a numbered card with an evidence class
 (speech, circumstantial, concrete), when it happened and when you learned it. The same
@@ -253,7 +254,7 @@ patterns that can tip a close case but never carry one. Tavern rumours can't be 
 chooses a place (Night Watch, the Warden at the door it guards, the Medium, the
 Lamplighter) or whose secret takes them out (Lovers, Sleepwalker). Every block is joined to
 every other, so a walker is seen only on their own block (leaving home) or where they went;
-the Lamplighter walks every block. A vigil shows you who leaves home on its block, and no one
+the Lamplighter walks every block. A Lookout (the code's "vigil") shows you who leaves home on its block, and no one
 else (not walkers arriving, nor the Lamplighter or Sexton on their tour). The town
 weighs a night sighting by how well it fits the killer's likely route: seen near the
 murder counts heavily, seen elsewhere argues strongly (not absolutely) against being the
@@ -321,6 +322,16 @@ sim/social.gd     NPC-to-NPC exchanges, peer gift talk, agreement trust, confirm
                   over sim/social_base.gd, so Social's functions are unchanged
 sim/evil.gd       evil team AI: plan, bluffs, scapegoat, kill/poison choice, fabrications
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
+sim/burdens.gd    burdens, NPC side: what a known burden's holder says, evil's burden bluffs
+sim/mind_withheld.gd, mind_call_on.gd
+                  withheld readings: asking for the reading a claimed gift owes, and what
+                  someone the player calls on at the meeting shares
+sim/social_seed.gd  a good holder quietly passing an unshared reading to someone it trusts
+sim/confessor_excuse.gd, martyr_declare.gd, ward_thanks.gd, vigil_suspect.gd
+                  the "Confessor called me" excuse and its answer; the Martyr's declaration;
+                  the warded NPC's thanks at the meeting; NPCs asking for a Lookout on a suspect
+sim/scripted_case.gd, tutorial_case.gd
+                  a scripted case (fixed deal, readings and kills) and the tutorial's case data
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
 sim/dialogue.gd, dialogue_voices.gd, dialogue_decisions.gd, dialogue_presentations.gd
                   dialogue composer: words decided statements in a character's voice
@@ -359,6 +370,10 @@ game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
 game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
+game/profile_judge.gd, response_bundles.gd
+                  how a listener of a given profile would weigh a case put to the town, and
+                  the summarised meeting answers after a case is presented
+game/regular_clues.gd  what a search turns up of a place's regular
 sim/build_info.gd, addons/build_stamp/
                   version and commit: git in a checkout, the export's stamp in a build
                   (docs/release/windows_export.md)
@@ -366,6 +381,12 @@ ui/main.gd        town screen (ui/main.tscn): its state, the command flow and th
 ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
                   the screen's layout, the action pane, its menus, the script sheet
 ui/new_case_screen.gd, script_editor.gd   the New Case screen and the script editor
+ui/title_screen.gd, settings_panel.gd, game_settings.gd, quit_confirm.gd
+                  the title screen, the Settings panel and the saved settings, and the
+                  confirmation before the game closes
+ui/talk_confirm.gd, travel_confirm.gd  "Talk to…" and "Travel to…" confirmations
+ui/daily_guess.gd the daily evil-team guess
+ui/portrait_fx.gd, map_lighting.gd  portrait treatments; the map's phase-of-day lighting
 ui/map_view.gd    painted map            ui/meeting_view.gd  meeting circle
 ui/day_conversation_view.gd  conversations with VN portraits
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)

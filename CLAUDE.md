@@ -66,7 +66,7 @@ Set `GODOT` to the Godot 4.7.2 .NET binary (`--headless` works everywhere below)
 dotnet build Demonologist.csproj -c Debug                         # after pulling or switching branches
 $GODOT --headless --path . --import                               # after adding any file or asset
 python3 tools/run_gd_tests.py --godot $GODOT test_beliefs test_codex_fixes  # named suites
-python3 tools/run_gd_tests.py --godot $GODOT --timeout 2400       # all ~155 suites, ~40 min
+python3 tools/run_gd_tests.py --godot $GODOT --timeout 2400       # all ~325 suites, ~1.5 h serially
 $GODOT --headless --path . --script res://tools/golden_capture.gd -- --out /tmp/goldA
 python3 tools/golden_diff.py tools/golden/<CI BASELINE dir> /tmp/goldA --tol 0 --ignore engine
 $GODOT --headless --path . --script res://tools/autoplay.gd -- --seed 1 --games 5 --npcs 10 [--passive]
