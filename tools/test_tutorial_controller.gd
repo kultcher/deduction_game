@@ -32,7 +32,11 @@ func _buttons(scene) -> Array:
 ## What the town looks like: where everyone is, the clock, the cards and the log's length.
 func _fingerprint(g) -> String:
 	var where: Array = g.w.npcs.map(func(n): return "%s@%s:%s" % [n.id, str(n.loc), str(n.alive)])
-	return "%d/%d/%s/%d/%d/%s" % [g.w.day, g.w.phase, g.state, g.board.size(), g.w.dlog.entries.size(), ",".join(where)]
+	var hidden: int = g.board.filter(func(c): return c.get("hidden", false)).size()
+	return "%d/%d/%s/%d/%d/%d/%s" % [g.w.day, g.w.phase, g.state, g.board.size(), hidden, g.w.dlog.entries.size(), ",".join(where)]
+
+func add_child_to_root(n: Node) -> void:
+	root.add_child(n)
 
 func _run() -> void:
 	var scene = load("res://ui/main.tscn").instantiate()
@@ -86,9 +90,13 @@ func _run() -> void:
 
 	# A checkpoint: the step that sets it, then more play, then a reset back to it.
 	t.restart = func(): scene._new_case()
+	# A change the screens make without a command (here, hiding a card) is replayed too
+	# (Codex P1 on #671).
+	g.hide_card(1, true)
+	Tutorial.note(g, "hide", [1, true])
 	scene._run("wait")
 	await process_frame
-	check(t.current().get("id", "") == "day3" and t.checkpoint.get("commands", -1) == 2, "the checkpoint step records where the case stands (%s)" % str(t.checkpoint))
+	check(t.current().get("id", "") == "day3" and t.checkpoint.get("commands", -1) == 3, "the checkpoint step records where the case stands (%s)" % str(t.checkpoint))
 	var at_checkpoint: String = _fingerprint(g)
 	scene._run("wait")
 	scene._run("wait")
@@ -97,7 +105,7 @@ func _run() -> void:
 	var ok = await t.reset_to_checkpoint()
 	await process_frame
 	check(ok and _fingerprint(scene.g) == at_checkpoint, "the reset brings the town back as it was at the checkpoint")
-	check(t.current().get("id", "") == "day3" and t.history.size() == 2 and t.resets == 1 and t.panel.visible, "and picks the tutorial up at the checkpoint's step")
+	check(t.current().get("id", "") == "day3" and t.history.size() == 3 and t.resets == 1 and scene.g.board[0].get("hidden", false) and t.panel.visible, "and picks the tutorial up at the checkpoint's step")
 	# A failure the step names sends it back by itself.
 	scene._run("wait")
 	scene.g.w.npcs[0].death_cause = "executed"
@@ -106,6 +114,15 @@ func _run() -> void:
 	var reset_before: int = t.resets
 	check(t.after_command("wait") and t.resets == reset_before + 1 and _fingerprint(scene.g) == at_checkpoint, "a failed command resets the case")
 	g = scene.g
+
+	# A first step that's already done ends as the tutorial starts (Codex P2 on #671).
+	var t2 = Tutorial.new([{"id": "nothing"}, {"id": "next", "until": {"ack": true}}])
+	add_child_to_root(t2)
+	t2.start(scene)
+	check(t2.current().get("id", "") == "next", "a first step with no condition ends at once")
+	t2.skip()
+	t2.queue_free()
+	scene.g.set_meta("tutorial", t)
 
 	# Skip lifts everything.
 	t.skip()

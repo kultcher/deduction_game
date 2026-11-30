@@ -319,6 +319,7 @@ func _save_secret() -> void:
 	if _setting or g == null or current() == "" or g.w.game_over:
 		return
 	g.set_secret_guess(current(), secret_opt.get_item_metadata(secret_opt.selected), _conf_of(secret_conf_opt))
+	preload("res://ui/tutorial.gd").note(g, "secret_guess", [current(), secret_opt.get_item_metadata(secret_opt.selected), _conf_of(secret_conf_opt)])
 	changed.emit()
 
 ## Save the guess (and notes) now; used by the case board's banner shortcut and tests.
@@ -328,12 +329,14 @@ func save() -> void:
 		return
 	if not g.w.game_over:
 		g.set_guess(id, guess_opt.get_item_metadata(guess_opt.selected), _conf_of(conf_opt), "profile_save")
+		preload("res://ui/tutorial.gd").note(g, "guess", [id, guess_opt.get_item_metadata(guess_opt.selected), _conf_of(conf_opt), "profile_save"])
 	changed.emit()
 
 func _save_guess() -> void:
 	if _setting or g == null or current() == "" or g.w.game_over:
 		return
 	g.set_guess(current(), guess_opt.get_item_metadata(guess_opt.selected), _conf_of(conf_opt), "profile_menu")
+	preload("res://ui/tutorial.gd").note(g, "guess", [current(), guess_opt.get_item_metadata(guess_opt.selected), _conf_of(conf_opt), "profile_menu"])
 	changed.emit()
 
 func _open_profile_menu(target: Dictionary, at: Vector2i) -> void:

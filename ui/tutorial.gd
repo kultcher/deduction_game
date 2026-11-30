@@ -35,7 +35,10 @@ var m = null
 var steps: Array = []
 var index: int = -1
 var last_cmd: String = ""
-## Every command run, in order: {"cmd", "workshop"}.
+## Everything the player did that changes the case, in order: {"kind", "cmd"} for a command
+## ("cmd", or "workshop" for a presentation) and {"kind", "args"} for what the screens change
+## without one (a Workshop filing, a retraction, a hidden or deleted card, a profile guess:
+## Codex P1 on #671). The screens report those through note().
 var history: Array = []
 var checkpoint: Dictionary = {}   # {"commands": n, "step": index, "day": day} once one is set
 ## Deals the tutorial case afresh (main's new-case path with the tutorial's seed and script).
@@ -53,8 +56,22 @@ func _init(steps_in: Array = []) -> void:
 func start(main) -> void:
 	m = main
 	_build_panel()
+	_watch(m.g)
 	index = -1
 	_advance()
+	# The first step may already be done (no `until`, or its state holds): Codex P2 on #671.
+	check()
+
+## What the screens call after changing the case without a command, so a reset can replay it.
+static func note(g, kind: String, args: Array) -> void:
+	if g != null and g.has_meta("tutorial"):
+		var t = g.get_meta("tutorial")
+		if t != null and is_instance_valid(t) and t.active():
+			t.history.append({"kind": kind, "args": args.duplicate(true)})
+
+func _watch(g) -> void:
+	if g != null:
+		g.set_meta("tutorial", self)
 
 func active() -> bool:
 	return index >= 0 and index < steps.size()
@@ -80,7 +97,7 @@ func refuse(cmd: String) -> String:
 ## the caller drops what that command printed and shows the reset case instead.
 func after_command(cmd: String, workshop: bool = false) -> bool:
 	last_cmd = cmd.strip_edges().to_lower()
-	history.append({"cmd": cmd, "workshop": workshop})
+	history.append({"kind": "workshop" if workshop else "cmd", "cmd": cmd})
 	if _failed():
 		reset_to_checkpoint()
 		return true
@@ -98,11 +115,26 @@ func reset_to_checkpoint() -> bool:
 	var streamed: bool = g.stream_meeting
 	g.stream_meeting = false
 	for h in replay:
-		if h["workshop"]:
-			await g.workshop_command(h["cmd"], func(_p): pass)
-		else:
-			g.command(h["cmd"])
+		var a: Array = h.get("args", [])
+		match str(h["kind"]):
+			"cmd":
+				g.command(h["cmd"])
+			"workshop":
+				await g.workshop_command(h["cmd"], func(_p): pass)
+			"file":
+				preload("res://game/workshop_canvas.gd").file(g, a[0], a[1])
+			"retract":
+				g.workshop_retract(a[0], a[1])
+			"hide":
+				g.hide_card(a[0], a[1])
+			"delete":
+				g.delete_deduction(a[0])
+			"guess":
+				g.set_guess(a[0], a[1], a[2], a[3])
+			"secret_guess":
+				g.set_secret_guess(a[0], a[1], a[2])
 	g.stream_meeting = streamed
+	_watch(g)
 	history = replay
 	resets += 1
 	index = int(checkpoint["step"]) - 1
@@ -131,6 +163,8 @@ func check() -> void:
 
 func skip() -> void:
 	index = steps.size()
+	if m != null and m.g != null and m.g.has_meta("tutorial"):
+		m.g.remove_meta("tutorial")
 	if panel != null:
 		panel.hide()
 	finished.emit()

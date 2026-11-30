@@ -35,6 +35,9 @@ tutorial case will run in.
     the checkpoint are replayed, with the meeting unstreamed. This follows Bailiff's
     suggestion: the sim is deterministic from its seed.
   - The tutorial picks up at the checkpoint's step.
+  - **What's replayed besides commands (Codex P1):** Workshop filings, retractions, hidden or
+    deleted cards and profile guesses are recorded too, through `Tutorial.note()` at each
+    screen that makes them, and replayed in order.
   - `tutorial_beats.md` §4 now lists the reset under Herald.
 - **Known risk:** the test replays waits only. Replaying talks, presentations and a meeting
   through the tutorial case gets checked once Beadle's #670 and its part 2 land. If the
@@ -51,7 +54,7 @@ every case plays as before.
   wait for the case, so they have something to start.
 
 **Measured**
-- `test_tutorial_controller` (new, in `ci_fast_suites`): 17 checks, including a reset that
+- `test_tutorial_controller` (new, in `ci_fast_suites`): 18 checks, including a reset that
   brings the town back exactly (positions, clock, cards, log length), on a fixture step list
   over seed 692.
 - 23 fast suites that load the main scene all pass.

@@ -58,6 +58,7 @@ func _ready() -> void:
 			return
 		var id: String = listeners.get_item_metadata(listeners.selected)
 		g.workshop_retract(cases.get_item_metadata(cases.selected), id)
+		preload("res://ui/tutorial.gd").note(g, "retract", [cases.get_item_metadata(cases.selected), id])
 		output.text = "Case endorsement withdrawn for %s. Independently learned reports remain.\n%s" % [id.capitalize(), _ownership(id)])
 	actions.add_child(retract_button)
 	var records_button = Button.new()
