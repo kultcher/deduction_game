@@ -323,7 +323,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 
@@ -346,6 +346,8 @@ func _on_more(i: int) -> void:
 		MoreItem.REDUCED_MOTION:
 			_set_reduced_motion(not reduced_motion)
 			GameSettings.set_reduced_motion(reduced_motion)
+		MoreItem.MANUAL:
+			open_field_manual()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.SAVE_LOG:
@@ -386,7 +388,7 @@ func release_help() -> String:
   Case board: everything you learn becomes a card. Build cases in the Case Workshop (More) and
     present them at the meeting. Click a portrait to record what you think someone is.
   Meeting: present a case, nominate someone, call on someone to speak, then vote.
-  Night: ward someone's door, keep a vigil on a block, or sleep.
+  Night: ward someone's door, keep a lookout on a block, or sleep.
 Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
 Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
 

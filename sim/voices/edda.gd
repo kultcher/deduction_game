@@ -336,4 +336,9 @@ const LINES = {
 	"ward_thanks": "Credit where it's due: the Demonologist warded my door last night.",
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
 	"ward_thanks_attacked": "Just as well, because the Demon came for me, and I'd be dead without it.",
+	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
+	"lookout_offer_suspect": "Watch {name}, then. See if they stir from {block} tonight.",
+	"lookout_none": "Kind of you, but there's no one I'd point at. Not yet.",
+	"request_vigil_suspect": "Can't say I trust {name}. Keep an eye on {block} tonight, would you?",
+	"lookout_declined": "Suit yourself. Mind them all the same.",
 }

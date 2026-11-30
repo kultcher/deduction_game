@@ -44,13 +44,13 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_15729a6`
+### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_NEWSHA`
 
-`tools/golden/baseline_15729a6/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
-merged with main, taken by Bailiff at `15729a6` on `claude/nice-mayer-naok85`. Argon's own
+`tools/golden/baseline_NEWSHA/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
+merged with main, taken by Bailiff at `NEWSHA` on `claude/nice-mayer-naok85`. Argon's own
 `baseline_b89e4d7` was captured on another platform and differed from Linux in the last digits
 of floats on every seed (it matched this one within 1e-9), so it was replaced. It is
-`baseline_52ba47b` plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
+`baseline_2435cc4` (the Lookout rename) plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
 Gravedigger, Registrar, and Martyr; script-only broken readings; listener-weighted `q` in
 `CaseEval.evaluate`; Scion succession mask on `ContentRoleTarget`; 0.30 Marked misread weight and
 fallen Ill-Omened skip in `RoleConstraints` for Executor/Gravedigger/Martyr).
@@ -62,6 +62,15 @@ fallen Ill-Omened skip in `RoleConstraints` for Executor/Gravedigger/Martyr).
   - **692:** Constance (the Demon) is hanged on day 2 instead of day 3, and Merrin (good) is hanged on day 3 (day 4).
   - **98933:** same hanging (Dorian, day 3) and outcome (day 4).
 - **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, the Lookout rename): `baseline_2435cc4`
+
+`tools/golden/baseline_2435cc4/` is the capture from `claude/herald-lookout` at `2435cc4`:
+`baseline_52ba47b` plus the player-facing rename of "Vigil" to "Lookout" (Michael, Nov 29).
+- **What diverged:** every seed, in text only. Each parts at its first night prompt
+  ("lookout <block> | sleep"). With "lookout" mapped back to "vigil", all five seeds match
+  `baseline_52ba47b` record for record: same record counts, and the same hangings and outcomes.
+- **Stability:** two captures were identical at `--tol 0`.
 
 ### Earlier baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
 

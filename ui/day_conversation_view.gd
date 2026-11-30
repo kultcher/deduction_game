@@ -40,7 +40,7 @@ var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
 var speaker: Label
-var speech: RichTextLabel
+var speech: FormattedLabel
 var reveal_hint: Label
 var reveal_position = 0.0
 var reveal_total = 0
@@ -295,4 +295,5 @@ func reveal_all() -> void:
 
 func _on_dialogue_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		reveal_all()
+		if not speech.manual_under_pointer:
+			reveal_all()

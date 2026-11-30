@@ -9,8 +9,10 @@ extends RefCounted
 const MECHANICS = [
 	{"id": "on_the_block", "label": "On the Block", "aliases": [{"text": "on the block"}],
 		"tooltip": "On the Block: the person the town will hang at the day's end, unless a later nomination draws more votes. A tie clears the block."},
-	{"id": "vigil", "label": "Vigil", "aliases": [{"text": "Vigil", "case_sensitive": true}, {"text": "vigil", "case_sensitive": true}],
-		"tooltip": "Vigil: you spend the night watching one block. You only see if its residents leave home. You do not see people arrive on this block from elsewhere."},
+	# Shown as "Lookout" (Michael, Nov 29); the ID stays "vigil", and old logs' "vigil" still links.
+	{"id": "vigil", "label": "Lookout", "aliases": [{"text": "Lookout", "case_sensitive": true}, {"text": "lookout", "case_sensitive": true},
+		{"text": "Vigil", "case_sensitive": true}, {"text": "vigil", "case_sensitive": true}],
+		"tooltip": "Lookout: you spend the night watching one block. You only see if its residents leave home. You do not see people arrive on this block from elsewhere."},
 	{"id": "ward", "label": "Ward", "aliases": [{"text": "Ward", "case_sensitive": true}],
 		"tooltip": "Ward: Once per case, you chalk a warding sigil at someone's door. If the Demon attempts to kill them that night, the kill fails and you learn that the Demon came to that door."},   # Michael, Nov 29
 	{"id": "call_on", "label": "Call on", "aliases": [{"text": "Call on", "case_sensitive": true}],
@@ -75,7 +77,7 @@ const CONTROLS = [
 	["Vote to spare", "Your vote counts like anyone's."],
 	["Present a case about them", "Put one filed case about the nominee to the town before the vote. It doesn't use your Present."],
 	["Invoke Clemency", "Cancel this nomination. Once per case; the one you spare trusts you more."],
-	["Keep vigil on", "Watch one block tonight: you see its residents leave home."],
+	["Keep a lookout on", "Watch one block tonight: you see its residents leave home."],
 	["Ward", "Sign a door tonight so the Demon cannot kill there. Once per case."],
 	["Sleep", "Spend the night at home."],
 	["Present a deduction", "Put a filed case to the whole town. Once per meeting."],

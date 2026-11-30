@@ -120,7 +120,7 @@ func _approved_wording() -> void:
 	# The Confessor's card is Michael's summons text (Nov 29), which drops the night-0 aside.
 	check(C.ROLES["confessor"]["desc"].begins_with("Each night, summons one living person"), "(h) the Confessor's summons card")
 	var src: String = FileAccess.get_file_as_string("res://game/game_meeting.gd") + FileAccess.get_file_as_string("res://game/game_day_night.gd") + FileAccess.get_file_as_string("res://game/game_conversation.gd")
-	for line in [", or 'clemency' to spare them", "No one rises to speak for or against %s.", "You promised %s a vigil on %s tonight.",
+	for line in [", or 'clemency' to spare them", "No one rises to speak for or against %s.", "You promised %s a lookout on %s tonight.",
 			"e.g. 'go town hall', or a crime scene by the victim's name"]:
 		check(line in src, "the approved line is in place: %s" % line)
 	# (f), the move hint, went with the one-move rule itself (#586, Michael Nov 28).
