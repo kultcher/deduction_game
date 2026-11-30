@@ -19,6 +19,20 @@
 ##   readings:    {"<id>:<night>": {data, text, true}}   a good gift's reading that night
 ##   fakes:       {"<id>:<day>": {data, text, why}}      evil's made-up reading (night pass of
 ##                that night, or the day pass for a day gift)
+##   nominations: {day: [{by, nominee, after_player?}, ...]}   on that day NPCs nominate only
+##                these, in order (after_player: once the player has nominated)
+##   votes:       {day: {nominee: {want: "block"|"tie"|"fail", voters: [npc id, ...]}}}  just
+##                enough of the voters, in order, vote yes for that outcome, whatever the player
+##                votes; the rest vote no. "*" covers any other nominee that day
+##   claims:      {day: [npc id, ...]}          public claims at that day's meeting; with this key
+##                set, nobody claims in public on a day that doesn't list them
+##   hold_readings: {npc id: day}               shares no reading (privately or in public) before
+##                that day; it may still say what its gift is
+##   busy:        {"<day>:<phase>": [[a, b], ...]}  a and b are deep in talk that phase
+##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then
+##   tavern_claims: {day: [npc id, ...]}        that evening's tavern talk names their claim
+##   meeting_sightings: {day: {npc id: {who, block, night, how}}}  an evil NPC tells the town a
+##                made-up sighting at that day's meeting
 ## Night and day numbers are the world's `day` when they happen (night 0 is setup).
 
 const C = preload("res://sim/content.gd")
@@ -140,3 +154,110 @@ static func render(w, role: String, d: Dictionary) -> String:
 	if d.has("pair") and d.has("yes"):
 		return "I looked at %s: %s" % [w._names(d["pair"]), "one of them reads as the Demon" if bool(d["yes"]) else "neither is the Demon"]
 	return ""
+
+
+## The scripted nomination due next today: {} for none yet (or none left); null when today isn't
+## scripted, so NPCs nominate as usual.
+static func next_nomination(w):
+	var m: Dictionary = _val(w, "nominations", {})
+	if not m.has(str(w.day)):
+		return null
+	for e in m[str(w.day)]:
+		var by: String = str(e.get("by", ""))
+		var nominee: String = str(e.get("nominee", ""))
+		if not w.by_id.has(by) or not w.by_id.has(nominee) or not w.by_id[by].alive or not w.by_id[nominee].alive:
+			continue
+		if by in w.meeting["nominators"] or nominee in w.meeting["nominated"]:
+			continue
+		if bool(e.get("after_player", false)) and not ("player" in w.meeting["nominators"]):
+			return {}
+		return {"by": by, "nominee": nominee}
+	return {}
+
+
+## Who votes yes on a scripted nomination, given the player's vote; null when it isn't scripted.
+## `voters` are taken in order until the count gives the wanted outcome against the block.
+static func scripted_yes(w, nominee: String, player_yes: bool):
+	var day_votes: Dictionary = _val(w, "votes", {}).get(str(w.day), {})
+	if not day_votes.has(nominee) and not day_votes.has("*"):
+		return null
+	var plan: Dictionary = day_votes.get(nominee, day_votes.get("*", {}))
+	var thr: int = w.vote_threshold()
+	var block_count: int = int(w.meeting.get("block_count", 0))
+	var p: int = 1 if player_yes else 0
+	var target: int = 0
+	match str(plan.get("want", "fail")):
+		"block":
+			target = maxi(thr, block_count + 1)
+		"tie":
+			target = maxi(thr, block_count)
+		_:
+			target = mini(thr - 1, block_count) if block_count > 0 else thr - 1
+	var pool: Array = plan.get("voters", []).filter(func(id): return w.by_id.has(id) and w.by_id[id].alive)
+	var k: int = clampi(target - p, 0, pool.size())
+	return pool.slice(0, k)
+
+
+## Whether n claims in public at today's meeting: true or false when the script says, null when it
+## leaves it to n.
+static func claims_today(w, n):
+	if not w.scripted.has("claims"):
+		return null
+	return n.id in _val(w, "claims", {}).get(str(w.day), [])
+
+
+## Whether n keeps its readings to itself today.
+static func holds_readings(w, n) -> bool:
+	var m: Dictionary = _val(w, "hold_readings", {})
+	return m.has(n.id) and int(w.day) < int(m[n.id])
+
+
+## This phase's scripted conversations: pairs them, freeing anyone either was talking with.
+static func apply_busy(w) -> void:
+	var m: Dictionary = _val(w, "busy", {})
+	for pr in m.get("%d:%d" % [w.day, w.phase], []):
+		var a = w.by_id.get(str(pr[0]))
+		var b = w.by_id.get(str(pr[1]))
+		if a == null or b == null or not a.alive or not b.alive or a.busy_with == b.id:
+			continue
+		for x in [a, b]:
+			if x.busy_with != "" and w.by_id.has(x.busy_with):
+				w.by_id[x.busy_with].busy_with = ""
+			x.busy_with = ""
+		a.working = false
+		w._make_pair(a, b, "pre")
+
+
+## A scripted approach this phase ({npc, agenda}), once; {} for none.
+static func approach(w) -> Dictionary:
+	var m: Dictionary = _val(w, "approaches", {})
+	var key: String = "%d:%d" % [w.day, w.phase]
+	if not m.has(key) or w.scripted.get("_approached", {}).has(key):
+		return {}
+	var e: Dictionary = m[key]
+	var n = w.by_id.get(str(e.get("npc", "")))
+	if n == null or not n.alive:
+		return {}
+	var done: Dictionary = w.scripted.get("_approached", {})
+	done[key] = true
+	w.scripted["_approached"] = done
+	return {"npc": n, "agenda": str(e.get("agenda", "news"))}
+
+
+## Tonight's tavern rumours of who claims what: [{id, role}].
+static func tavern_claims(w) -> Array:
+	var out: Array = []
+	for id in _val(w, "tavern_claims", {}).get(str(w.day), []):
+		var n = w.by_id.get(str(id))
+		if n != null:
+			out.append({"id": n.id, "role": w.evil_plan["bluffs"].get(n.id, n.role) if n.is_evil() else n.role})
+	return out
+
+
+## A made-up sighting n tells the town at today's meeting, as a sighting belief, or {}.
+static func meeting_sighting(w, n) -> Dictionary:
+	var s: Dictionary = _val(w, "meeting_sightings", {}).get(str(w.day), {}).get(n.id, {})
+	if s.is_empty() or not n.is_evil():
+		return {}
+	return {"kind": "saw", "who": str(s.get("who", "")), "loc": "", "block": str(s.get("block", n.home_block)),
+		"day": int(s.get("night", w.day - 1)), "phase": C.NIGHT, "how": str(s.get("how", "window")), "detail": "street"}

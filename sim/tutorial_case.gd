@@ -69,6 +69,38 @@ static func scripted() -> Dictionary:
 			"dorian:2": {"data": {"nominator": "hollis", "nominee": "nisha", "same": true},
 				"why": "said Hollis and Nisha were on the same side, to discredit the dead Night Watch's sighting"},
 		},
+		# Who claims in public when. Bartholomew's Warden claim reaches the player only as gossip.
+		# Dorian claims Magistrate on day 2, so his made-up reading on day 1's nomination is heard
+		# then; as a public claimant he shares his night 2 one on day 3 (Codex on #673).
+		"claims": {"1": ["agnes", "hollis"], "2": ["nisha", "dorian"], "3": ["constance"]},
+		# Constance may tell the player privately she's the Seer, but shares no reading before day 3;
+		# Greta keeps hers for her day 3 approach.
+		"hold_readings": {"constance": 3, "greta": 3},
+		# Day 2 morning: Hollis is deep in talk (not with Dorian), so the player goes to the Town Hall.
+		"busy": {"2:0": [["hollis", "greta"]]},
+		# Day 3 morning: Greta finds the player, says she's the Gravedigger and that Hollis was the Poisoner.
+		"approaches": {"3:0": {"npc": "greta", "agenda": "news"}},
+		# Day 1: Agnes nominates Nisha on her reading, then Nisha nominates Hollis. Day 2: after the
+		# player nominates Hollis, he panics and nominates Nisha.
+		"nominations": {
+			"1": [{"by": "agnes", "nominee": "nisha"}, {"by": "nisha", "nominee": "hollis"}],
+			"2": [{"by": "hollis", "nominee": "nisha", "after_player": true}],
+		},
+		# Day 1 ends in a tie whatever the player votes; day 2 hangs Hollis even if the player votes
+		# no, with Dorian voting yes first (evil turning on its own). Any other nomination fails.
+		"votes": {
+			"1": {"nisha": {"want": "block", "voters": ["agnes", "hollis", "dorian", "greta"]},
+				"hollis": {"want": "tie", "voters": ["nisha", "constance", "bart", "greta", "agnes"]},
+				"*": {"want": "fail", "voters": []}},
+			"2": {"hollis": {"want": "block", "voters": ["dorian", "nisha", "agnes", "greta", "constance"]},
+				"nisha": {"want": "fail", "voters": ["hollis"]},
+				"*": {"want": "fail", "voters": []}},
+		},
+		# Day 1 evening at the tavern: word that Bartholomew has claimed Warden.
+		"tavern_claims": {"1": ["bart"]},
+		# Day 3 meeting: Dorian says he saw Constance out on the Docks from his window on night 2;
+		# the player's own Vigil saw her stay home.
+		"meeting_sightings": {"3": {"dorian": {"who": "constance", "block": "docks", "night": 2, "how": "window"}}},
 		# Day 1: Agnes asks for a Lookout on Hollis; day 2, on Constance (sim/vigil_suspect.gd, #662).
 		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}, {"day": 2, "asker": "agnes", "suspect": "constance"}],
 	}

@@ -130,6 +130,9 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 		w.dlog.think(n.id, "withheld_answer", "Asked by %s for the %s's reading: gives the made-up reading, as a bluffer would." % [asker.name, C.role_name(role)], {"outcome": "shared", "asker": asker.id})
 	else:
 		share = held.filter(func(e): return (not C.has_role_def(role) or C.role_def(role).may_share_reading(w, n, e)) and not load("res://sim/burdens.gd").withholds_for_beloved(w, n, e))
+		# A scripted case's hold (the tutorial's Seer) covers a reading asked for, too (Codex on #673).
+		if load("res://sim/scripted_case.gd").holds_readings(w, n):
+			share = []
 		# The normal private-sharing willingness (Social._reading_weight against idle talk), with
 		# the "Call on" push as a little more pressure.
 		var bond: float = n.npc_trust.get(asker.id, 0.5)
