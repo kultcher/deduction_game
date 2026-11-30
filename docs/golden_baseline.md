@@ -44,10 +44,10 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_NEWSHA`
+### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_1e87f66`
 
-`tools/golden/baseline_NEWSHA/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
-merged with main, taken by Bailiff at `NEWSHA` on `claude/nice-mayer-naok85`. Argon's own
+`tools/golden/baseline_1e87f66/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
+merged with main, taken by Bailiff at `1e87f66` on `claude/nice-mayer-naok85`. Argon's own
 `baseline_b89e4d7` was captured on another platform and differed from Linux in the last digits
 of floats on every seed (it matched this one within 1e-9), so it was replaced. It is
 `baseline_2435cc4` (the Lookout rename) plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
