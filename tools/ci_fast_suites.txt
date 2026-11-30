@@ -192,6 +192,7 @@ test_roles_people
 test_roles_registry
 test_roles_secrets
 test_roles_shelter
+test_script_editor_bluffs
 test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
