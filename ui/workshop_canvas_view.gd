@@ -270,7 +270,7 @@ func _draw_card(id: String, rect: Rect2) -> void:
 	elif node.kind == "contradiction":
 		paper = Color("e6c5bb")
 		header = Color("b46b60")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("665c4c"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("665c4c"))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 43 * zoom)), header)
 	var title = model.title(id)
 	if node.kind == "evidence":
@@ -302,7 +302,7 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 	var header = Color("c39154")
 	var ink = Color("2c2720")
 	var muted = Color("6f6350")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("665c4c"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("665c4c"))
 	draw_rect(Rect2(rect.position, Vector2(rect.size.x, 38 * zoom)), header)
 	var label: String = "Premise" if draft or not conclusion.is_empty() else "Supporting premise"
 	draw_string(font, rect.position + Vector2(14, 25) * zoom, label, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
@@ -428,6 +428,25 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
+
+## The selected card (Michael, Nov 30): a light cyan ring just outside the card with a soft
+## glow, drawn behind it, so it reads on every paper and on the dark canvas while the card
+## keeps its own darker edge. The card being linked from keeps the gold edge.
+## Cost: one extra style box with a shadow, on the one selected card.
+const SELECT_RING = Color("9ee8f2")
+
+func _card_frame(id: String, rect: Rect2, paper: Color, edge: Color) -> void:
+	if id == model.selected:
+		var halo = StyleBoxFlat.new()
+		halo.draw_center = false
+		halo.border_color = SELECT_RING
+		halo.set_border_width_all(maxi(2, roundi(3 * zoom)))
+		halo.set_corner_radius_all(8)
+		halo.set_expand_margin_all(maxf(3.0, 4.0 * zoom))
+		halo.shadow_color = Color(SELECT_RING, 0.45)
+		halo.shadow_size = maxi(4, roundi(12 * zoom))
+		draw_style_box(halo, rect)
+	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == linking else edge, 1, 6, 0), rect)
 
 func _field_box(r: Rect2, strong: bool) -> void:
 	draw_style_box(CanvasSkin.flat(Color("f3e9d2"), Color("9c8662") if not strong else Color("7c6440"), 1, 5, 0), r)
@@ -731,7 +750,7 @@ func _draw_profile_info(id: String, rect: Rect2) -> void:
 	var header = Color("c4b185")
 	var ink = Color("2c2720")
 	var accent: Color = C.npc_color(person).darkened(0.15)
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("665c4c"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("665c4c"))
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	draw_rect(Rect2(rect.position + Vector2(0, 37 * zoom), Vector2(rect.size.x, 3.5 * zoom)), accent)
@@ -761,7 +780,7 @@ func _draw_circumstantial(id: String, rect: Rect2) -> void:
 	var paper = Color("cde0dc")
 	var header = Color("7ea69f")
 	var ink = Color("1f2d2b")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("52736d"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("52736d"))
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	var orphan: bool = model.hub_premise_targets(id).is_empty()
@@ -791,7 +810,7 @@ func _draw_whereabouts(id: String, rect: Rect2) -> void:
 	var paper = Color("e2e6d6")
 	var header = Color("6f8a6a")
 	var ink = Color("26291f")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("4f6249"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("4f6249"))
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	draw_rect(Rect2(rect.position + Vector2(0, 37 * zoom), Vector2(rect.size.x, 3.0 * zoom)), Color("475a43"))
@@ -823,7 +842,7 @@ func _draw_trace_chain(id: String, rect: Rect2) -> void:
 	var paper = Color("e8dec8")
 	var header = Color("a68456")
 	var ink = Color("2b241c")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("6b563a"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("6b563a"))
 	var head = Rect2(rect.position, Vector2(rect.size.x, 40 * zoom))
 	draw_rect(head, header)
 	draw_rect(Rect2(rect.position + Vector2(0, 37 * zoom), Vector2(rect.size.x, 3.0 * zoom)), Color("6e5230"))
@@ -858,7 +877,7 @@ func _draw_evidence(id: String, rect: Rect2) -> void:
 	var header = Color("c4b185") if node.kind == "evidence" else Color("a98fb0")
 	var ink = Color("2c2720")
 	var muted = Color("6f6350")
-	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == model.selected or id == linking else Color("665c4c"), 3 if id == model.selected else 1, 6, 0), rect)
+	_card_frame(id, rect, paper, Color("665c4c"))
 	var contradicted_by: String = model.contradicted_by(id) if node.kind == "evidence" else ""
 	if clashing.has(card.get("id", "")) or contradicted_by != "":
 		draw_rect(rect.grow(4 * zoom), Color("c0392b"), false, 3.0 * zoom)

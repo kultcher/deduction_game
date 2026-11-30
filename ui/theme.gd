@@ -289,11 +289,19 @@ static func make(mono: Font = null) -> Theme:
 	var field = flat(color("paper"), color("border"), 1, 3, 6)
 	for type in ["LineEdit", "TextEdit"]:
 		th.set_stylebox("normal", type, field)
-		th.set_stylebox("focus", type, flat(color("paper"), color("accent"), 2, 3, 6))
+		# The focus box is drawn over the field, so it's an edge only: filled, it covered a
+		# read-only field's text in paper the moment it was clicked (Michael, Nov 30).
+		var focus = flat(Color(0, 0, 0, 0), color("accent"), 2, 3, 6)
+		focus.draw_center = false
+		th.set_stylebox("focus", type, focus)
 		th.set_color("font_color", type, ink)
 		th.set_color("font_placeholder_color", type, color("ink_soft"))
 		th.set_color("caret_color", type, ink)
 		th.set_color("selection_color", type, Color(0.78, 0.6, 0.27, 0.45))
+	# Read-only text (the end-of-game grimoire, lies and talk tabs): light on an inset navy
+	# panel, so selecting it reads like the rest of the board.
+	th.set_stylebox("read_only", "TextEdit", flat(color("panel"), color("border"), 1, 3, 8))
+	th.set_color("font_readonly_color", "TextEdit", color("text"))
 	th.set_stylebox("normal", "SpinBox", field)
 	# Popups and menus: navy with gold edging.
 	th.set_stylebox("panel", "PopupPanel", panel("popup"))
