@@ -511,6 +511,8 @@ func _tutorial_refuses(cmd: String) -> bool:
 ## Starts the guided first case (tutorial_beats.md): Beadle's fixed case, run by the step list
 ## in ui/tutorial_steps.gd. `steps` overrides the list (tests). Replaying starts it afresh.
 func start_tutorial(steps: Array = []) -> void:
+	if g != null and (g.workshop_presenting or g.meeting_streaming()):
+		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
 	if tutorial != null:
 		tutorial.skip()
 		tutorial.queue_free()

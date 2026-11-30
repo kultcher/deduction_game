@@ -157,8 +157,7 @@ func reset_to_checkpoint() -> bool:
 	_watch(g)
 	history = replay
 	resets += 1
-	index = int(checkpoint["step"]) - 1
-	_advance()
+	_go_to(int(checkpoint["step"]))   # the case was dealt again: no step is being left
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
 	if m.has_method("_refresh_all"):
@@ -243,7 +242,11 @@ func _done(step: Dictionary) -> bool:
 func _advance() -> void:
 	if active():
 		_hook(current().get("on_end", ""))
-	index += 1
+	_go_to(index + 1)
+
+## Enters step i (or finishes, past the end). The step being left has already had its on_end.
+func _go_to(i: int) -> void:
+	index = i
 	last_cmd = ""
 	if not active():
 		_clear_extras()
@@ -329,8 +332,10 @@ func goto(id: String) -> bool:
 	var i: int = find_step(id)
 	if i < 0:
 		return false
-	index = i - 1
-	_advance()
+	# The step being left ends; the destination is entered directly (Codex on #693).
+	if active():
+		_hook(current().get("on_end", ""))
+	_go_to(i)
 	check()
 	if m != null:
 		m.refresh_actions()

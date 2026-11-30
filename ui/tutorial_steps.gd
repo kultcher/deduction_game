@@ -27,7 +27,8 @@ const STEPS = [
 		"forbid": ["records"], "reason": "DRAFT: The Town Hall comes tomorrow.",
 		"until": {"phase": C.EVENING}},
 	{"id": "d1_evening", "coach": "DRAFT: Evenings, the tavern trades gossip. Go and listen.",
-		"allow": ["go", "gossip"], "buttons": ["Examine", "Visit", "Listen to the gossip", "Travel"],
+		# The tavern is on the Square: only that trip, so a wrong one can't strand the evening.
+		"allow": ["go tavern", "go square", "gossip"], "buttons": ["Examine", "Visit", "Listen to the gossip", "Travel"],
 		"reason": "DRAFT: Listen to the gossip at the tavern tonight.", "until": {"cmd": "gossip"}},
 	{"id": "d1_meeting", "spotlight": "meeting", "coach": "DRAFT: The town meets. Hear the nominations, then vote.",
 		"until": {"state": "night"}},

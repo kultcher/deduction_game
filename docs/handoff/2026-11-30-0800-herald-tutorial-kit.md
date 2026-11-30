@@ -44,7 +44,7 @@ was #671.
 **Zero drift:** UI only.
 
 **Measured**
-- `test_tutorial_kit` (new, in `ci_fast_suites`) has 15 checks:
+- `test_tutorial_kit` (new, in `ci_fast_suites`) has 17 checks:
   - the real case is dealt;
   - Skip is on the panel;
   - a spotlight on an element encloses it, and a fractional box is exact;

@@ -53,14 +53,16 @@ func _run() -> void:
 	scene.start_tutorial(steps)
 	t = scene.tutorial
 	t.hooks = h
+	t.goto("a")   # re-entering a: its on_end as it's left, then its on_start
+	calls.clear()
 	t.goto("a")
 	await process_frame
 	var screen: Vector2 = t.overlay.get_viewport_rect().size
 	check(t.spotlight_rect().is_equal_approx(Rect2(screen * 0.25, screen * 0.5)), "a spotlight rect is a box in fractions of the screen")
-	check(calls == ["start"], "on_start runs as the step begins (%s)" % str(calls))
+	check(calls == ["end", "start"], "on_start runs as the step begins, after the left step's on_end (%s)" % str(calls))
 	t._acknowledge()
 	await process_frame
-	check(calls == ["start", "end"] and t.current().get("id", "") == "b", "on_end runs as it ends")
+	check(calls == ["end", "start", "end"] and t.current().get("id", "") == "b", "on_end runs as it ends")
 	check(not t.spotlight_rect().has_area(), "a spotlight on something not on screen dims nothing")
 	check(t.refuse("records") == "Not the Town Hall." and t.refuse("wait") == "", "forbid refuses only its commands")
 	check(t.goto("c") and t.current().get("id", "") == "c" and not t.goto("nowhere"), "goto jumps by id; an unknown id does nothing")
@@ -68,6 +70,10 @@ func _run() -> void:
 	await process_frame
 	var list = t.navigator.find_child("List", true, false)
 	check(t.navigator.visible and list.get_child_count() == 3, "the debug step list shows every step")
+	t.goto("a")
+	calls.clear()
+	t.goto("c")
+	check(calls == ["end"], "a jump runs only the left step's on_end, not the skipped step's (%s)" % str(calls))
 	list.get_child(0).pressed.emit()
 	await process_frame
 	check(t.current().get("id", "") == "a", "pressing a step in it jumps there")
@@ -80,6 +86,8 @@ func _run() -> void:
 	t = scene.tutorial
 	t.goto("d1_morning")
 	check(t.refuse("go docks") != "" and t.refuse("go agnes") == "" and t.refuse("go market") == "", "the first morning opens only trips to Agnes or Hollis")
+	t.goto("d1_evening")
+	check(t.refuse("go docks") != "" and t.refuse("go tavern") == "" and t.refuse("gossip") == "", "the first evening opens only the trip to the tavern")
 	var night: Dictionary = t.steps[t.find_step("d1_night")]
 	check(t._matches("Keep vigil on…", night["buttons"]) and t._matches("Keep a lookout on…", night["buttons"]), "night 1 leaves the real lookout buttons enabled")
 	scene._new_case_button()
