@@ -431,3 +431,32 @@ func _test_smarter_evil_bluffs() -> void:
 	w.case_script = old_sc
 	_check(not bool(gen_empty.get("entry", {}).get("data", {}).get("walked", true)) and (fm_empty.is_empty() or dead_good.home_block != d.home_block),
 		"When no valid walker roles remain, Monitor bluff falls back to nobody walked instead of excluded roles")
+
+	# Window-sighting guards: Monitor and walking-role bluffers never fabricate window sightings,
+	# and evil that already shared a window sighting never audibles into a Monitor bluff.
+	var Evil = load("res://sim/evil.gd")
+	var MindMeeting = load("res://sim/mind_meeting.gd")
+	w.evil_plan["fake_sightings"] = {}
+	w.evil_plan["daily_planter"] = ""
+	w.evil_plan["planter_sighting"] = {}
+	var no_win_ok: bool = true
+	for r_bluff in ["monitor", "warden", "lamplighter", "confessor", "medium", "nightwatch"]:
+		w.evil_plan["bluffs"][mn.id] = r_bluff
+		w.evil_plan["fake_sightings"] = {}
+		for _t in range(10):
+			if Evil.fake_night_sighting(w, mn, 2) != null:
+				no_win_ok = false
+	_check(no_win_ok, "Monitor and walking-role bluffers never fabricate window sightings via fake_night_sighting")
+
+	# Audible guard: if mn shared a window sighting, switch_taken_bluff will not pick "monitor".
+	w.evil_plan["bluffs"][mn.id] = "archivist"
+	mn.claim_public = false
+	mn.claimed_role = ""
+	mn.beliefs = [{"kind": "saw", "who": sg.id, "block": mn.home_block, "day": 1, "phase": C.NIGHT, "how": "window"}]
+	mn.told_to["%s|sighting:%s:1" % [walker_good.id, sg.id]] = true
+	w.bluffs = ["monitor"]
+	walker_good.claim_public = true
+	walker_good.claimed_role = "archivist"
+	var switched_mon: bool = MindMeeting.switch_taken_bluff(w, mn)
+	_check(not switched_mon and str(w.evil_plan["bluffs"][mn.id]) == "archivist",
+		"Evil that already shared a window sighting does not audible into a Monitor bluff")
