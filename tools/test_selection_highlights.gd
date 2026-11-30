@@ -3,14 +3,13 @@
 ##     grimoire, lies and talk tabs) no longer covers its text in paper; read-only text sits on
 ##     the navy inset panel in light ink;
 ##   - Places & sightings: the cells you spent a day phase on, and the nights you kept a vigil
-##     over, are outlined (BoardView.presence_cells);
+##     over, are outlined (BoardMarks.presence_cells);
 ##   - the Case Workshop's selected card has a light cyan ring, not the gold of a card being linked.
 ##   godot --headless --path . --script res://tools/test_selection_highlights.gd
 extends SceneTree
 
 const UITheme = preload("res://ui/theme.gd")
-const BoardView = preload("res://ui/board_view.gd")
-const CanvasView = preload("res://ui/workshop_canvas_view.gd")
+const BoardMarks = preload("res://ui/board_marks.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 
@@ -57,10 +56,10 @@ func _test_presence_rules() -> void:
 		{"n": 3, "kind": "sighting", "source": "p4", "block": "square", "day": 2, "phase": C.NIGHT, "subject": ["p1"]},
 		{"n": 4, "kind": "sighting", "source": "player", "block": "docks", "day": 2, "phase": C.NIGHT, "subject": ["p2"]},
 	]
-	var cells: Dictionary = BoardView.presence_cells(f)
-	_check(cells.get("square|1:%d" % C.MORNING, "") == "day" and cells.get("docks|1:%d" % C.EVENING, "") == "day", "each day phase you spent on a block is marked there")
-	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "vigil", "a quiet vigil is marked on its block and night")
-	_check(cells.get("market|2:%d" % C.NIGHT, "") == "vigil", "a vigil that saw someone is marked too")
+	var cells: Dictionary = BoardMarks.presence_cells(f)
+	_check(cells.get("square|1:%d" % C.MORNING, "") == "visit" and cells.get("docks|1:%d" % C.EVENING, "") == "visit", "each day phase you spent on a block is marked there")
+	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "lookout", "a quiet vigil is marked on its block and night")
+	_check(cells.get("market|2:%d" % C.NIGHT, "") == "lookout", "a vigil that saw someone is marked too")
 	_check(not cells.has("square|2:%d" % C.NIGHT), "someone else's night sighting isn't yours")
 	_check(not cells.has("docks|2:%d" % C.NIGHT), "a night sighting of yours that wasn't a vigil isn't marked")
 	_check(cells.size() == 4, "nothing else is marked (%d)" % cells.size())
@@ -79,16 +78,22 @@ func _test_presence_in_play() -> void:
 			g.command("no")
 	_check(g.state == "night", "the scripted day reaches the night")
 	g.command("vigil hill")
-	var cells: Dictionary = BoardView.presence_cells(g)
-	_check(cells.get("square|1:%d" % C.MORNING, "") == "day" and cells.get("market|1:%d" % C.AFTERNOON, "") == "day" and cells.get("docks|1:%d" % C.EVENING, "") == "day",
+	var cells: Dictionary = BoardMarks.presence_cells(g)
+	_check(cells.get("square|1:%d" % C.MORNING, "") == "visit" and cells.get("market|1:%d" % C.AFTERNOON, "") == "visit" and cells.get("docks|1:%d" % C.EVENING, "") == "visit",
 		"in play, the three blocks you spent the day on are marked")
-	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "vigil", "in play, the night's vigil is marked")
+	_check(cells.get("hill|1:%d" % C.NIGHT, "") == "lookout", "in play, the night's vigil is marked")
 
 func _test_workshop_ring() -> void:
-	var ring: Color = CanvasView.SELECT_RING
+	var ring: Color = UITheme.color("selected")
 	_check(ring.b > ring.r and ring.g > ring.r and ring.v > 0.85, "the selected card's ring is a light cyan")
 	var navy: Color = UITheme.color("bg")
 	_check(ring.get_luminance() - navy.get_luminance() > 0.5, "it stands out on the dark canvas")
+	var halo: StyleBoxFlat = UITheme.selected_card_style(1.0)
+	_check(not halo.draw_center and halo.border_color == ring and halo.get_expand_margin(SIDE_LEFT) > 0.0,
+		"the halo is a ring outside the card, not a fill over its paper")
+	var lo: Color = UITheme.color("presence_lookout")
+	var vi: Color = UITheme.color("presence_visit")
+	_check(lo.b > lo.r and vi.r > vi.b and lo.a < 0.8 and vi.a < 0.8, "the outlines are slight: warm for a day spent there, moon blue for a vigil")
 	var src: String = FileAccess.get_file_as_string("res://ui/workshop_canvas_view.gd")
 	_check(src.count("_card_frame(") >= 8, "every card kind draws its frame through the one helper")
 	_check(not src.contains('Color("f7d988") if id == model.selected'), "the selected card no longer shares the linking gold")

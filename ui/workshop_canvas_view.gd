@@ -429,23 +429,11 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
 
-## The selected card (Michael, Nov 30): a light cyan ring just outside the card with a soft
-## glow, drawn behind it, so it reads on every paper and on the dark canvas while the card
-## keeps its own darker edge. The card being linked from keeps the gold edge.
-## Cost: one extra style box with a shadow, on the one selected card.
-const SELECT_RING = Color("9ee8f2")
-
+## The selected card (Michael, Nov 30) gets UITheme's cyan halo, drawn behind it; the card
+## being linked from keeps the gold edge.
 func _card_frame(id: String, rect: Rect2, paper: Color, edge: Color) -> void:
 	if id == model.selected:
-		var halo = StyleBoxFlat.new()
-		halo.draw_center = false
-		halo.border_color = SELECT_RING
-		halo.set_border_width_all(maxi(2, roundi(3 * zoom)))
-		halo.set_corner_radius_all(8)
-		halo.set_expand_margin_all(maxf(3.0, 4.0 * zoom))
-		halo.shadow_color = Color(SELECT_RING, 0.45)
-		halo.shadow_size = maxi(4, roundi(12 * zoom))
-		draw_style_box(halo, rect)
+		draw_style_box(CanvasSkin.selected_card_style(zoom), rect)
 	draw_style_box(CanvasSkin.flat(paper, Color("f7d988") if id == linking else edge, 1, 6, 0), rect)
 
 func _field_box(r: Rect2, strong: bool) -> void:

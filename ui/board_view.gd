@@ -280,7 +280,6 @@ func _draw() -> void:
 		draw_line(Vector2(x0, cr.position.y), Vector2(x0, size.y), UITheme.color("border").darkened(0.2) if day_start else Color(0.67, 0.64, 0.56, 0.42), 2.0 if day_start else 1.2)
 		if c["key"] == lay["cols"].back()["key"]:
 			draw_line(Vector2(x0 + w, cr.position.y), Vector2(x0 + w, size.y), Color(0.67, 0.64, 0.56, 0.42), 1.2)
-	_draw_presence()
 	# Items.
 	var by_cell: Dictionary = lay["cells"]
 	for key in by_cell:
@@ -652,47 +651,6 @@ func _draw_extras(count: int, at: Vector2) -> void:
 	if fs >= 6:
 		draw_string(_font, Vector2(c.x - r, c.y + fs * 0.36), "+%d" % count, HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, fs, UITheme.color("paper"))
 	_extra_hits.append({"rect": Rect2(c - Vector2(r, r), Vector2(r, r) * 2.0), "count": count})
-
-## Where you were (Michael, Nov 30): on Places & sightings, a slight outline round each cell
-## you spent a day phase on (you saw everyone at its public places) and each night you kept
-## a vigil over, so "you have the full picture here" reads at a glance.
-## Cost: one unfilled style box per marked cell.
-const PRESENCE_DAY = Color(0.95, 0.83, 0.52, 0.55)
-const PRESENCE_VIGIL = Color(0.7, 0.8, 1.0, 0.55)
-
-## "block|day:phase" -> "day" or "vigil", from the player's watches and vigils.
-static func presence_cells(game) -> Dictionary:
-	var out: Dictionary = {}
-	var phases: Array = C.PHASES.map(func(ph): return ph.to_lower())
-	for e in game.watched:
-		var ph: int = phases.find(str(e.get("phase", "")))
-		if ph >= 0:
-			out["%s|%d:%d" % [e.block, int(e.day), ph]] = "day"
-	for c in game.board:
-		if c.get("source", "") == "player" and int(c.get("phase", -1)) == C.NIGHT and c.get("block", "") != "" \
-				and (c.get("kind", "") == "vigil" or c.get("vigil", false)):
-			out["%s|%d:%d" % [c.block, int(c.day), C.NIGHT]] = "vigil"
-	return out
-
-func _draw_presence() -> void:
-	if lay.get("view", "") != "places" or lay.get("rows_by", "") != "place":
-		return
-	var cells: Dictionary = presence_cells(g)
-	if cells.is_empty():
-		return
-	var inset: float = 3.0
-	for key in cells:
-		var parts: PackedStringArray = key.split("|")
-		if not row_y.has(parts[0]) or not col_x.has(parts[1]):
-			continue
-		var tl: Vector2 = to_screen(Vector2(col_x[parts[1]], row_y[parts[0]]))
-		var r := Rect2(tl + Vector2(inset, inset), Vector2(COL_W * zoom, row_h[parts[0]] * zoom) - Vector2(inset, inset) * 2.0)
-		var sb := StyleBoxFlat.new()
-		sb.draw_center = false
-		sb.border_color = PRESENCE_VIGIL if cells[key] == "vigil" else PRESENCE_DAY
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(6)
-		draw_style_box(sb, r)
 
 static func extras_tip(count: int) -> String:
 	if count == 1:
