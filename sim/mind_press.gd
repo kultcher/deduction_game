@@ -607,4 +607,11 @@ static func _answer_pressed_night(w, n, night: int) -> Dictionary:
 				line.text = text
 				line["statement"] = statement
 				break
+	# With no account of that night given yet, there's nothing for the player to doubt: the
+	# "doubted" opener stays off this reply (playtest 90470: Lian, refusing for the first time).
+	if not had_account:
+		for line in response.lines:
+			if line is Dictionary and line.get("speaker", "") == n.id:
+				line["no_doubted"] = true
+				break
 	return response

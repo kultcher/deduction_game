@@ -85,6 +85,8 @@ static func _challenged(n, response: Dictionary, card: Dictionary) -> Dictionary
 	for i in range(response["lines"].size()):
 		var line = response["lines"][i]
 		if line is Dictionary and line.get("speaker", "") == n.id:
+			if line.get("no_doubted", false):
+				break
 			# Rephrasing changes delivery only. Keep the approved statement and any
 			# canonical payload/provenance attached to the original speech event.
 			# The "I saw it with my own eyes" opener is for a witness defending their own
