@@ -38,6 +38,14 @@ func _run() -> void:
 	_check(broken.is_empty(), "Every prose link resolves: %s" % [broken])
 	_check(pages.page(SEER).on_script and not pages.page("role:poisoner").on_script, "The role marker follows the public script list")
 	_check(pages.page("person:agnes").is_empty(), "People have no manual page")
+	var titles := {}
+	var repeated: Array = []
+	for id in pages.ids():
+		var t: String = pages.page(id).title
+		if titles.has(t):
+			repeated.append(t)
+		titles[t] = true
+	_check(repeated.is_empty() and pages.page("mechanic:omen").title == "Ill-Omened", "No topic is listed twice; the omen marker's term still resolves (%s)" % [repeated])
 	for retired in ["lovers", "sleepwalker"]:
 		var id: String = "secret:" + retired
 		_check(id not in pages.ids() and pages.page(id).is_empty()
