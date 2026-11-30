@@ -44,7 +44,16 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
+### Current baseline (Nov 30, the Lookout rename): `baseline_2435cc4`
+
+`tools/golden/baseline_2435cc4/` is the capture from `claude/herald-lookout` at `2435cc4`:
+`baseline_52ba47b` plus the player-facing rename of "Vigil" to "Lookout" (Michael, Nov 29).
+- **What diverged:** every seed, in text only. Each parts at its first night prompt
+  ("lookout <block> | sleep"). With "lookout" mapped back to "vigil", all five seeds match
+  `baseline_52ba47b` record for record: same record counts, and the same hangings and outcomes.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
 
 `tools/golden/baseline_52ba47b/` is the capture from `claude/beadle-vigil-suspect` at `52ba47b`:
 `baseline_35aee13` plus the Vigil redesign (#662, Michael, Nov 29). A frightened NPC's trade for its
