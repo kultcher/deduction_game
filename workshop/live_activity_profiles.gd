@@ -907,6 +907,8 @@ static func monitor_walked_prob_gd(mt: Dictionary, world: Dictionary, day_type: 
 	var town_count: int = int(mt.get("town_count", 0))
 	var minion_count: int = int(mt.get("minion_count", 0))
 	var demon_count: int = int(mt.get("demon_count", 0))
+	var declared_demon_count: int = int(mt.get("declared_demon_count", demon_count))
+	var demon_role_matches_actual: bool = bool(mt.get("demon_role_matches_actual", true))
 	var unclaimed_good_count: int = town_count - used_good_count
 	var evil_role_count: int = demon_count + minion_count
 	var role_kind: int = int(mt.get("role_kind", -1))
@@ -927,8 +929,8 @@ static func monitor_walked_prob_gd(mt: Dictionary, world: Dictionary, day_type: 
 
 		var match_p: float = 0.0
 		if is_demon:
-			if role_kind == 2 and demon_count > 0:
-				match_p = 1.0 / float(demon_count)
+			if role_kind == 2 and demon_role_matches_actual and declared_demon_count > 0:
+				match_p = 1.0 / float(declared_demon_count)
 		elif is_orig_evil:
 			if role_kind == 1 and minion_count > 0:
 				match_p = 1.0 / float(minion_count)

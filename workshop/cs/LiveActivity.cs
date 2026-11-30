@@ -345,9 +345,11 @@ internal static class LiveActivityKernel
         public int TownCount;
         public int MinionCount;
         public int DemonCount;
+        public int DeclaredDemonCount;
         public int OmenMask;
         public bool ToldCursed;
         public bool NightCursed;
+        public bool DemonRoleMatchesActual;
         public double BrokenChance;
         public double HearingWeight;
         public double MarkedEvilChance;
@@ -2363,11 +2365,13 @@ internal static class LiveActivityKernel
             int townCount = ints[iPos++];
             int minionCount = ints[iPos++];
             int demonCount = ints[iPos++];
+            int declaredDemonCount = ints[iPos++];
             int omenMask = ints[iPos++];
-            int flags = ints[iPos++]; // bit0 toldCursed, bit1 nightCursed, bit2 hasConverted
+            int flags = ints[iPos++]; // bit0 toldCursed, bit1 nightCursed, bit2 hasConverted, bit3 demonRoleMatchesActual
             bool toldCursed = (flags & 1) != 0;
             bool nightCursed = (flags & 2) != 0;
             bool hasConv = (flags & 4) != 0;
+            bool demonRoleMatchesActual = (flags & 8) != 0;
 
             var claimed = new int[n];
             for (int p = 0; p < n; p++)
@@ -2391,9 +2395,11 @@ internal static class LiveActivityKernel
                 TownCount = townCount,
                 MinionCount = minionCount,
                 DemonCount = demonCount,
+                DeclaredDemonCount = declaredDemonCount,
                 OmenMask = omenMask,
                 ToldCursed = toldCursed,
                 NightCursed = nightCursed,
+                DemonRoleMatchesActual = demonRoleMatchesActual,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
                 MarkedEvilChance = markedEvilChance,
@@ -2485,8 +2491,8 @@ internal static class LiveActivityKernel
             double match = 0.0;
             if (isDemon)
             {
-                if (mt.RoleKind == 2 && mt.DemonCount > 0)
-                    match = 1.0 / mt.DemonCount;
+                if (mt.RoleKind == 2 && mt.DemonRoleMatchesActual && mt.DeclaredDemonCount > 0)
+                    match = 1.0 / mt.DeclaredDemonCount;
             }
             else if (isOrigEvil)
             {

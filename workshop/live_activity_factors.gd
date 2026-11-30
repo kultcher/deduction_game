@@ -812,8 +812,9 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 			m_ints.append(int(mt.town_count))
 			m_ints.append(int(mt.minion_count))
 			m_ints.append(int(mt.demon_count))
+			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
-			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0))
+			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
 			m_doubles.append(float(mt.broken_chance))
@@ -1078,9 +1079,17 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 	var demon_roles: Array = view.get("script_demons", [])
 	if demon_roles.is_empty():
 		demon_roles = ["demon"]
-	var declared_demon: String = str(view.get("declared_demon_type", ""))
-	if declared_demon != "" and declared_demon in demon_roles:
-		demon_roles = [declared_demon]
+	# Match demon declaration by type ("walker" / "hexer") rather than role ID, and keep
+	# `demon_roles` as the full script pool for broken readings and Marked misregistrations
+	# (Codex on #663).
+	var declared_demon: String = declared_demon_type
+	if declared_demon == "":
+		declared_demon = str(view.get("declared_demon_type", ""))
+	var actual_demon_roles: Array = demon_roles
+	if declared_demon in ["walker", "hexer"]:
+		var matched_d: Array = demon_roles.filter(func(d): return ("hexer" if C.is_day_demon(str(d)) else "walker") == declared_demon)
+		if not matched_d.is_empty():
+			actual_demon_roles = matched_d
 	var mon_good_idx: int = town_roles.find("monitor")
 
 	var claimed_good: Array = []
@@ -1154,6 +1163,8 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"town_count": town_roles.size(),
 			"minion_count": minion_roles.size(),
 			"demon_count": demon_roles.size(),
+			"declared_demon_count": actual_demon_roles.size(),
+			"demon_role_matches_actual": role_kind == 2 and (named_role in actual_demon_roles),
 			"omen_mask": rc_script.omen_mask(ids, c),
 			"told_cursed": _told_cursed(curse, c),
 			"night_cursed": night_cursed,

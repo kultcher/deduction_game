@@ -180,19 +180,26 @@ func _test_declared_demon_and_scion_split() -> void:
 	Caches.clear_all()
 	var town: Array = ["monitor", "seer", "nightwatch", "warden", "clerk", "dowser", "archivist"]
 	var minions: Array = ["poisoner", "scion"]
-	var demons: Array = ["demon", "hexer"]
+	var demons: Array = ["demon", "daykiller"]
 	var p0: String = C.CAST[0].id
 	var mon_demon: Dictionary = {"id": "mon_d", "fact_id": "mon_d", "kind": "report", "source": p0, "role": "monitor", "night": 1,
 		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "demon"}, "text": "a Demon walked on square"}
 	var mon_hexer: Dictionary = {"id": "mon_h", "fact_id": "mon_h", "kind": "report", "source": p0, "role": "monitor", "night": 1,
-		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "hexer"}, "text": "a Hexer walked on square"}
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "daykiller"}, "text": "a Hexer walked on square"}
 	var view_decl: Dictionary = _make_view([mon_demon, mon_hexer], town, minions, demons)
 	view_decl["declared_demon_type"] = "hexer"
 	var f_d: Dictionary = LiveActivity.factors(view_decl, [mon_demon, mon_hexer], {})[0]
 	var mt_d: Dictionary = f_d.monitor_tables[0]
 	var mt_h: Dictionary = f_d.monitor_tables[1]
-	_check(int(mt_d.role_kind) == -1 and int(mt_h.role_kind) == 2 and int(mt_h.demon_count) == 1,
-		"Declared demon type restricts Demon role matching to the declared type (demon kind=%d, hexer kind=%d, D=%d)" % [int(mt_d.role_kind), int(mt_h.role_kind), int(mt_h.demon_count)])
+	_check(int(mt_d.role_kind) == 2 and not bool(mt_d.demon_role_matches_actual) and int(mt_h.role_kind) == 2 and bool(mt_h.demon_role_matches_actual) and int(mt_h.demon_count) == 2 and int(mt_h.declared_demon_count) == 1,
+		"Declared 'hexer' restricts actual Demon to hexer while preserving full demon_count=2 for Marked/broken (d_match=%s, h_match=%s, D=%d, declD=%d)" % [str(mt_d.demon_role_matches_actual), str(mt_h.demon_role_matches_actual), int(mt_h.demon_count), int(mt_h.declared_demon_count)])
+
+	# Also verify declared_demon_type = "walker" matches role ID "demon" by type (not role ID):
+	var view_walk: Dictionary = _make_view([mon_demon, mon_hexer], town, minions, demons)
+	view_walk["declared_demon_type"] = "walker"
+	var f_w: Dictionary = LiveActivity.factors(view_walk, [mon_demon, mon_hexer], {})[0]
+	_check(bool(f_w.monitor_tables[0].demon_role_matches_actual) and not bool(f_w.monitor_tables[1].demon_role_matches_actual),
+		"Declared 'walker' matches 'demon' and excludes 'hexer' for actual Demon while keeping full script pool")
 
 	# Scion succession SplitScore: Monitor report on Night 1 (before Day-2 execution of p5) must
 	# affect the Scion split branch (where p5 was Demon on Night 1 and p6 succeeded on Day 2).
@@ -284,7 +291,20 @@ func _test_case_eval_end_to_end() -> void:
 	_check(ev_p1.posterior > ev_p1_base.posterior + 0.02,
 		"Monitor 'a Poisoner walked' raises evil posterior on known square crosser (%.3f -> %.3f)" % [ev_p1_base.posterior, ev_p1.posterior])
 
-	# 1b. Honest Monitor fairness: baseline q per role means an honest Monitor isn't penalised:
+	# 1b. No free honesty token: chance_content == 1.0, and a merely plausible Monitor reading
+	# alone is close to neutral on the Monitor itself:
+	var mon_plaus: Dictionary = {"id": "mon_nw", "fact_id": "mon_nw", "kind": "report", "source": p0, "role": "monitor", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "nightwatch"}, "text": "a Night Watch walked on square"}
+	var view_plaus: Dictionary = _make_view([mon_plaus], town, minions, demons)
+	var q_mon: float = CaseEval.chance_content(view_plaus, mon_plaus)
+	var c_plaus: Dictionary = Solver.empty_case()
+	c_plaus.cards = ["mon_nw"]
+	c_plaus.conclusion = {"type": "evil", "target": p0, "at": "Original alignment"}
+	var ev_plaus: Dictionary = CaseEval.evaluate(view_plaus, c_plaus)
+	_check(absf(q_mon - 1.0) < 1e-9 and absf(ev_plaus.posterior - ev_plaus.prior) < 0.08,
+		"Monitor has no free honesty token (q=%.2f; plausible reading alone: prior=%.3f -> post=%.3f)" % [q_mon, ev_plaus.prior, ev_plaus.posterior])
+
+	# 1c. Honest Monitor fairness with a square crosser:
 	var c_hon: Dictionary = Solver.empty_case()
 	c_hon.cards = ["s_p1", "mon_p"]
 	c_hon.conclusion = {"type": "evil", "target": p0, "at": "Original alignment"}
@@ -432,31 +452,59 @@ func _test_smarter_evil_bluffs() -> void:
 	_check(not bool(gen_empty.get("entry", {}).get("data", {}).get("walked", true)) and (fm_empty.is_empty() or dead_good.home_block != d.home_block),
 		"When no valid walker roles remain, Monitor bluff falls back to nobody walked instead of excluded roles")
 
-	# Window-sighting guards: Monitor and walking-role bluffers never fabricate window sightings,
-	# and evil that already shared a window sighting never audibles into a Monitor bluff.
+	# Window-sighting guards:
+	#   - Monitor bluffer never fabricates window sightings (returns null).
+	#   - Walking bluffer (warden, claimed) rewords framing whisper to how == "street" (while out).
+	#   - Non-walking bluffer (clerk) keeps how == "window".
 	var Evil = load("res://sim/evil.gd")
 	var MindMeeting = load("res://sim/mind_meeting.gd")
-	w.evil_plan["fake_sightings"] = {}
 	w.evil_plan["daily_planter"] = ""
 	w.evil_plan["planter_sighting"] = {}
-	var no_win_ok: bool = true
-	for r_bluff in ["monitor", "warden", "lamplighter", "confessor", "medium", "nightwatch"]:
-		w.evil_plan["bluffs"][mn.id] = r_bluff
+	w.evil_plan["bluffs"][mn.id] = "monitor"
+	mn.claimed_role = ""
+	var mon_win_null: bool = true
+	for _t in range(15):
 		w.evil_plan["fake_sightings"] = {}
-		for _t in range(10):
-			if Evil.fake_night_sighting(w, mn, 2) != null:
-				no_win_ok = false
-	_check(no_win_ok, "Monitor and walking-role bluffers never fabricate window sightings via fake_night_sighting")
+		if Evil.fake_night_sighting(w, mn, 2) != null:
+			mon_win_null = false
+	_check(mon_win_null, "Monitor bluffer never fabricates window sightings via fake_night_sighting")
 
-	# Audible guard: if mn shared a window sighting, switch_taken_bluff will not pick "monitor".
+	w.evil_plan["bluffs"][mn.id] = "warden"
+	mn.claimed_role = "warden"
+	var saw_walk_street: bool = false
+	var walk_ever_window: bool = false
+	for _t in range(30):
+		w.evil_plan["fake_sightings"] = {}
+		var fs_w = Evil.fake_night_sighting(w, mn, 2)
+		if fs_w is Dictionary:
+			if str(fs_w.get("how", "")) == "street":
+				saw_walk_street = true
+			else:
+				walk_ever_window = true
+	_check(saw_walk_street and not walk_ever_window,
+		"Walking bluffer's framing whisper is reworded to how='street' (never 'window')")
+
+	w.evil_plan["bluffs"][mn.id] = "clerk"
+	mn.claimed_role = "clerk"
+	var saw_nonwalk_window: bool = false
+	for _t in range(30):
+		w.evil_plan["fake_sightings"] = {}
+		var fs_nw = Evil.fake_night_sighting(w, mn, 2)
+		if fs_nw is Dictionary and str(fs_nw.get("how", "")) == "window":
+			saw_nonwalk_window = true
+	_check(saw_nonwalk_window, "Non-walking bluffer's framing whisper stays how='window'")
+
+	# Audible guard with actual disclosure keys (player|saw: and town|sighting:):
 	w.evil_plan["bluffs"][mn.id] = "archivist"
 	mn.claim_public = false
 	mn.claimed_role = ""
 	mn.beliefs = [{"kind": "saw", "who": sg.id, "block": mn.home_block, "day": 1, "phase": C.NIGHT, "how": "window"}]
-	mn.told_to["%s|sighting:%s:1" % [walker_good.id, sg.id]] = true
 	w.bluffs = ["monitor"]
 	walker_good.claim_public = true
 	walker_good.claimed_role = "archivist"
-	var switched_mon: bool = MindMeeting.switch_taken_bluff(w, mn)
-	_check(not switched_mon and str(w.evil_plan["bluffs"][mn.id]) == "archivist",
-		"Evil that already shared a window sighting does not audible into a Monitor bluff")
+	mn.told_to = {"player|saw:%s:1" % sg.id: true}
+	var sw_player: bool = MindMeeting.switch_taken_bluff(w, mn)
+	mn.told_to = {"town|sighting:%s:%s:1:%d:%s" % [mn.id, sg.id, C.NIGHT, mn.home_block]: true}
+	var sw_town: bool = MindMeeting.switch_taken_bluff(w, mn)
+	_check(not sw_player and not sw_town and str(w.evil_plan["bluffs"][mn.id]) == "archivist",
+		"Evil that shared a window sighting via player|saw: or town|sighting: does not audible into Monitor")
