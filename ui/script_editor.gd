@@ -11,6 +11,13 @@ const C = preload("res://sim/content.gd")
 const UITheme = preload("res://ui/theme.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
+## How each role on the script is dealt (Michael, Nov 30, item 1). DRAFT wording for Michael.
+const DEAL_RANDOM = "Random"
+const DEAL_RANDOM_TIP = "Dealt or not, as the deal falls."
+const DEAL_IN_PLAY = "In play"
+const DEAL_IN_PLAY_TIP = "Custom game: always deal this one."
+const DEAL_BLUFF = "Evil bluff"
+const DEAL_BLUFF_TIP = "Custom game: never dealt to the town. Evil will claim it; the Demon first."
 
 const SIDES = [["town", "Town gifts", ScriptDef.TOWN_SIZE], ["minions", "Minions", ScriptDef.MINION_SIZE],
 	["demons", "Demons", ScriptDef.MAX_DEMONS], ["secrets", "Burdens", ScriptDef.SECRET_SIZE]]
@@ -135,6 +142,16 @@ func _rebuild() -> void:
 	use_btn.tooltip_text = "Fix the errors above first." if use_btn.disabled else ""
 
 
+## How a role on the script is dealt: 0 random, 1 always in play, 2 an evil bluff.
+func set_deal(id: String, how: int) -> void:
+	working.forced.erase(id)
+	working.forced_bluffs.erase(id)
+	if how == 1:
+		working.forced.append(id)
+	elif how == 2:
+		working.forced_bluffs.append(id)
+
+
 func _shown(id: String) -> bool:
 	return tag_filter == "" or tag_filter in ScriptDef.tags_of(id)
 
@@ -158,22 +175,27 @@ func _role_row(box: VBoxContainer, key: String, id: String, on: bool) -> void:
 	nm.mouse_filter = Control.MOUSE_FILTER_PASS
 	row.add_child(nm)
 	if on:
-		var force = CheckBox.new()
-		force.text = "In play"
-		force.tooltip_text = "Custom game: always deal this one."
-		force.button_pressed = id in working.forced
-		for k in ["font_color", "font_pressed_color", "font_hover_color", "font_hover_pressed_color", "font_focus_color"]:
-			force.add_theme_color_override(k, UITheme.color("ink"))
-		force.toggled.connect(func(p):
-			if p and not id in working.forced:
-				working.forced.append(id)
-			elif not p:
-				working.forced.erase(id)
+		# Random, always dealt, or (town roles) one evil must bluff (Michael, Nov 30, item 1;
+		# Beadle's ScriptDef.forced_bluffs, #669).
+		var deal = OptionButton.new()
+		deal.name = "Deal_" + id
+		deal.add_item(DEAL_RANDOM, 0)
+		deal.set_item_tooltip(0, DEAL_RANDOM_TIP)
+		deal.add_item(DEAL_IN_PLAY, 1)
+		deal.set_item_tooltip(1, DEAL_IN_PLAY_TIP)
+		if key == "town":
+			deal.add_item(DEAL_BLUFF, 2)
+			deal.set_item_tooltip(2, DEAL_BLUFF_TIP)
+		deal.select(deal.get_item_index(2 if id in working.forced_bluffs else (1 if id in working.forced else 0)))
+		deal.tooltip_text = deal.get_item_tooltip(deal.selected)
+		deal.item_selected.connect(func(i):
+			set_deal(id, deal.get_item_id(i))
 			_rebuild())
-		row.add_child(force)
+		row.add_child(deal)
 		_button(row, "Remove", func():
 			working.get(key).erase(id)
 			working.forced.erase(id)
+			working.forced_bluffs.erase(id)
 			_rebuild())
 	else:
 		_button(row, "Add", func():
