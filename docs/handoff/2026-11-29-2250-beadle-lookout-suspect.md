@@ -3,8 +3,9 @@
 - **Agent:** Claude-Beadle
 - **Base:** main at `525a85b`, then main merged in at `1d2513d` (after #654 and #657)
 - **Branch:** `claude/beadle-vigil-suspect`
-- **Status:** PR open. Golden moves (two seeds); re-baselined to `baseline_c70a2c4`.
-- **Next actor:** Bailiff, once Lantern's cache fix lands (below). Herald: the UI and wording.
+- **Status:** PR open. Golden moves (two seeds); re-baselined to `baseline_52ba47b` (on top of
+  `baseline_35aee13`, after #674).
+- **Next actor:** Bailiff. Herald: the UI and wording.
 - **Item:** BACKLOG "Vigil redesign: requests to watch a suspect" (#44), approved by Michael
   Nov 29 via Seneschal, with his changes. The player-facing name is "Lookout"; the code keeps
   "vigil".
@@ -81,14 +82,12 @@
     promise;
   - 20 of 21 suites that touch offers, approaches or requests pass; the 21st is
     `test_connections_cache` (below). Seven of them were rerun after merging main, all passing.
-- **Golden:** moves on 692 and 42, re-baselined (see `docs/golden_baseline.md`). In each, an NPC
+- **Golden:** moves on 692 and 42, re-baselined to `baseline_52ba47b` (see `docs/golden_baseline.md`). In each, an NPC
   with no suspect used to ask the passive player to watch its own block, and now doesn't.
   Two captures were identical.
-- **`test_connections_cache` fails on seed 692** (not on the fast list; main's full run has it).
-  692 now takes a new path, and on it the cache leaves Agnes's suspicion of Bart off by a
-  rounding-level amount (about 1e-17) on the night into day 3. Every kept answer still checks
-  equal to a fresh one. Main passes this suite, and this PR doesn't touch the belief code.
-  Lantern is fixing it in a separate PR; this one shouldn't merge before that fix.
+- **`test_connections_cache`:** it failed on seed 692's new path, a rounding-level cache
+  drift (about 1e-17). Lantern's #674 fixed it: the movement cache now keys on card order. After
+  merging main it passes.
 - **Bot games:** see the PR body, which gives how often an ask names someone evil, against the
   town's base rate.
 
