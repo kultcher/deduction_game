@@ -25,10 +25,14 @@ func _check(cond: bool, msg: String) -> void:
 
 
 func _init() -> void:
-	_check(CaseEval.ROLE_CONTENT_FIXED == ["nightwatch", "warden", "veteran", "seer"],
-		"ROLE_CONTENT_FIXED keeps only nightwatch, warden, veteran, seer")
+	_check(CaseEval.ROLE_CONTENT_FIXED == ["nightwatch", "warden", "veteran", "seer", "martyr"],
+		"ROLE_CONTENT_FIXED keeps only nightwatch, warden, veteran, seer, martyr")
+	_check(is_equal_approx(CaseEval._chance_content_fixed({}, {"role": "martyr", "data": {"target": "a", "evil": true}}), 1.0),
+		"Martyr fixed chance_content is 1.0 (no free honesty credit)")
 	_test_cs_vs_gd_parity()
 	_test_quill_probe_invariants()
+	_test_listener_weighted_q_parity()
+	_test_broken_readings_on_script()
 	if failures.is_empty():
 		print("ALL PASS (test_role_content_fixed)")
 		quit(0)
@@ -179,3 +183,109 @@ func _test_quill_probe_invariants() -> void:
 	var r_n1: float = _eval_ratio(_build_view(1, 10, [rg_n1]), ["rg_n1"], m)
 	var r_n3: float = _eval_ratio(_build_view(1, 10, [rg_n1, rg_n2, rg_n3]), ["rg_n1", "rg_n2", "rg_n3"], m)
 	_check(r_n1 > 0.8 and absf(r_n3 - r_n1) < 0.02, "Registrar 'no' x1 and x3 stay near-neutral with zero stacking (x%.3f vs x%.3f)" % [r_n1, r_n3])
+
+
+func _test_listener_weighted_q_parity() -> void:
+	var sc = ScriptDef.default_script()
+	var on_good: String = sc.town[0]
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(1, 10, sc)
+	var m: String = g.w.npcs[0].id
+	var v: String = g.w.npcs[1].id
+	var nv_ev: Array = [{"kind": "demon_death", "by": "", "subjects": [v], "at": {"day": 1, "phase": "night"}}]
+	var ex_ev: Array = [{"kind": "execution", "by": "town", "subjects": [v], "at": {"day": 1, "phase": "evening"}}]
+
+	var probes: Array = [
+		["exec_good_nv", {"id": "eg", "fact_id": "eg", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": on_good}}, nv_ev, {v: 1}, {}, 0.85, 1.15],
+		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.8, 10.0],
+		["gd_good_onscript", {"id": "gg", "fact_id": "gg", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": on_good}}, ex_ev, {v: 1}, {"1": [v]}, 0.80, 1.15],
+	]
+	var max_diff: float = 0.0
+	for p in probes:
+		var lbl: String = p[0]
+		var card: Dictionary = p[1]
+		var vw: Dictionary = _build_view(1, 10, [card], p[2], p[3], p[4])
+		var c: Dictionary = Solver.empty_case()
+		c.cards = [card.id]
+		c.conclusion = {"type": "evil", "target": m, "at": "Original alignment"}
+		var cs_ev: Dictionary = CaseEval.evaluate(vw, c)
+		var listener: Dictionary = CaseEval.neutral_listener(vw)
+		var cards_sel: Array = Solver.selected(vw, c)
+		var cc: Dictionary = CaseEval.compile(vw, cards_sel, c, [])
+		var oc: Dictionary = CaseEval._own_counts(vw, cc, [], {})
+		var tp: PackedFloat64Array = CaseEval._team_prior(vw, listener)
+		var fb: PackedFloat64Array = CaseEval._class_fits(vw, cc, [], {})
+		var fits: PackedFloat64Array = CaseEval._class_fits(vw, cc, cards_sel, {})
+		var err_for = func(cd: Dictionary) -> float: return CaseEval.reading_error(vw, cd, listener, [])
+		var gd_ev: Dictionary = CaseEval._evaluate_posterior_gd(vw, c, cards_sel, c.conclusion, listener, [], [], err_for, cc, oc, tp, fits, fb)
+		max_diff = maxf(max_diff, absf(float(cs_ev.lr) - float(gd_ev.lr)))
+		_check(float(cs_ev.lr) >= float(p[5]) and float(cs_ev.lr) <= float(p[6]),
+			"listener-weighted q %s in expected range [%.2f, %.2f] (got x%.3f)" % [lbl, float(p[5]), float(p[6]), float(cs_ev.lr)])
+	_check(max_diff < 1e-9, "C# and GDScript listener-weighted q posteriors match (max_diff=%.2e)" % max_diff)
+
+
+func _test_broken_readings_on_script() -> void:
+	var Mind = preload("res://sim/mind.gd")
+	var sc = ScriptDef.default_script()
+	var on_script: Array = sc.town + sc.minions + sc.demons
+	var off_hits: Array[String] = []
+	for sd in range(1, 21):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(sd, 10, sc)
+		var w = g.w
+		var goods: Array = w.living_good()
+		var reader = goods[0]
+		var target = goods[1]
+		reader.secret_mod = "delusional"
+
+		# 1. Gravedigger broken reading:
+		w.day = 2
+		w.executed_today = target.id
+		var gd_e: Dictionary = C.role_def("gravedigger").generate_reading(w, reader, {}, Mind)
+		var gd_r: String = str(gd_e.get("data", {}).get("role", ""))
+		if gd_r != "" and gd_r not in on_script:
+			off_hits.append("gravedigger sd=%d role=%s" % [sd, gd_r])
+
+		# 2. Executor broken reading:
+		w.day = 2
+		w.phase = C.MORNING
+		target.alive = false
+		target.death_cause = "demon"
+		reader.role = "executor"
+		reader.executor_target = target.id
+		reader.executor_resolved = false
+		reader.info_log.clear()
+		C.role_def("executor").run_morning_gift(w, reader)
+		for e in reader.info_log:
+			var ex_r: String = str(e.get("data", {}).get("role", ""))
+			if ex_r != "" and ex_r not in on_script:
+				off_hits.append("executor sd=%d role=%s" % [sd, ex_r])
+
+		# 3. Clerk broken reading:
+		var cl_e: Dictionary = C.role_def("clerk").generate_reading(w, reader, {}, Mind)
+		var cl_r: String = str(cl_e.get("data", {}).get("role", ""))
+		if cl_r != "" and cl_r not in on_script:
+			off_hits.append("clerk sd=%d role=%s" % [sd, cl_r])
+
+		# 4. Archivist broken reading:
+		var ar_e: Dictionary = C.role_def("archivist").generate_reading(w, reader, {}, Mind)
+		var ar_r: String = str(ar_e.get("data", {}).get("role", ""))
+		if ar_r != "" and ar_r not in on_script:
+			off_hits.append("archivist sd=%d role=%s" % [sd, ar_r])
+
+		# 5. Registrar broken slate:
+		var rg_slate: Array = C.role_def("registrar").draw_slate(w, true)
+		for r in rg_slate:
+			if str(r) not in on_script:
+				off_hits.append("registrar sd=%d role=%s" % [sd, str(r)])
+
+		# 6. Monitor broken reading:
+		w.day = 1
+		var mon_e: Dictionary = C.role_def("monitor").generate_reading(w, reader, {}, Mind)
+		var mon_r: String = str(mon_e.get("data", {}).get("role", ""))
+		if mon_r != "" and mon_r not in on_script:
+			off_hits.append("monitor sd=%d role=%s" % [sd, mon_r])
+
+	_check(off_hits.is_empty(), "broken readings across all role-naming gifts never name off-script roles (hits=%d: %s)" % [off_hits.size(), str(off_hits.slice(0, 5))])

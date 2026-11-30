@@ -52,9 +52,8 @@ internal static class SolverKernel
     public const int ContentConfessorForgot = 11;  // every chip: evil or Marked, never the source
     public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
     public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
-    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters, bit8 scionAllowed (Executor, Gravedigger)
+    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
     public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
-    public const int ContentMartyrEvil = 16;       // targetOrSecret is evil, turned at hang (pairOrGroupMask bit0), or Marked (Martyr)
 
     // Conclusion type codes (holds / _build_premise_mask):
     public const int ConclEvilOrSuspicious = 0;
@@ -716,16 +715,19 @@ internal static class SolverKernel
                     return false;
                 int alignCls = (targetOrSecretCode >> 5) & 3;
                 bool markedReg = (targetOrSecretCode & (1 << 7)) != 0;
-                bool scionOk = (targetOrSecretCode & (1 << 8)) != 0;
                 int tBit = 1 << tIdx;
                 bool isEvil = (w.Evil & tBit) != 0;
-                bool isDemon = w.HasDemon ? w.DemonOrMinusOne == tIdx : isEvil;
+                int demonIdx = w.DemonOrMinusOne;
+                bool isDemon = w.HasDemon ? demonIdx == tIdx : isEvil;
                 bool isMarked = markedReg && w.Marked == tIdx;
                 if (alignCls == 0)
                     return !isEvil;
                 if (alignCls == 1)
                     return (isEvil && !isDemon) || isMarked;
-                return isDemon || (scionOk && isEvil) || isMarked;
+                // Only accept an evil non-Demon via Scion succession when target's hanging could
+                // actually trigger a public succession and world.Demon was alive at that hanging.
+                bool scionSucc = isEvil && pairOrGroupMask != 0 && (!w.HasDemon || (demonIdx >= 0 && (pairOrGroupMask & (1 << demonIdx)) != 0));
+                return isDemon || scionSucc || isMarked;
             }
 
             case ContentTargetNotDemon:
@@ -734,15 +736,6 @@ internal static class SolverKernel
                 if (tIdx < 0 || tIdx >= nPeople)
                     return false;
                 return !w.HasDemon || w.DemonOrMinusOne != tIdx;
-            }
-
-            case ContentMartyrEvil:
-            {
-                int tIdx = targetOrSecretCode;
-                if (tIdx < 0 || tIdx >= nPeople)
-                    return false;
-                bool convAtHang = (pairOrGroupMask & 1) != 0 && w.HasConverted && w.ConvertedOrMinusOne == tIdx;
-                return (w.Evil & (1 << tIdx)) != 0 || convAtHang || w.Marked == tIdx;
             }
 
             default:

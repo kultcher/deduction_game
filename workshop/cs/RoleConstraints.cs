@@ -776,6 +776,8 @@ internal static class RoleConstraintsKernel
         int good = all & ~evil;
         int minions = demon >= 0 ? (evil & ~(1 << demon)) : evil;
 
+        double markedRoleWeight = 1.0;
+
         int maxRolesCap = Math.Max(64, (publicRolesInts.Length / 2) + baseCardCount * 2 + 8);
         Span<int> assignRoles = maxRolesCap <= 128 ? stackalloc int[128] : new int[maxRolesCap];
         Span<int> assignMasks = maxRolesCap <= 128 ? stackalloc int[128] : new int[maxRolesCap];
@@ -1066,6 +1068,9 @@ internal static class RoleConstraintsKernel
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
                 if (!contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
+                    // A Marked soul registers as an evil role only 30% of the time in the sim
+                    // (Tuning.Roles.GRAVEDIGGER.marked_evil_chance, shared by Gravedigger & Executor).
+                    markedRoleWeight *= 0.30;
                     continue;
                 }
 
@@ -1146,6 +1151,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
+                        markedRoleWeight *= 0.30;
                         continue;
                     }
                     if (exRoleId == RoleDemon)
@@ -1444,6 +1450,7 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        double finalWeight = seerWeight * markedRoleWeight;
         if (hasRegistrar)
         {
             bool regOk = RegistrarMatches(
@@ -1461,12 +1468,12 @@ internal static class RoleConstraintsKernel
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount));
-            return regOk ? seerWeight : 0.0;
+            return regOk ? finalWeight : 0.0;
         }
 
         if (thCount == 0)
         {
-            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? seerWeight : 0.0;
+            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? finalWeight : 0.0;
         }
         Span<int> forbiddenRoles = stackalloc int[16];
         bool thOk = TownHallMatches(
@@ -1480,7 +1487,7 @@ internal static class RoleConstraintsKernel
             good,
             forbiddenRoles,
             0);
-        return thOk ? seerWeight : 0.0;
+        return thOk ? finalWeight : 0.0;
     }
 
     private static bool RegistrarMatches(
