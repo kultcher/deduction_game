@@ -361,7 +361,8 @@ The one performance item, "Late-game meeting and presenting cost", is in
     people leaving their homes.
   - **Michael's concern:** a request might point too strongly at evil. If it does in normal play,
     NPCs ask less often.
-  - **The rename** `[open]`: Michael floated "Surveil". The name is his call; Herald drafts options.
+  - **The rename** `[decided]` (Michael, Nov 29, via Seneschal): the Vigil is "Lookout" in everything
+    the player sees; internal names can stay. Herald does the player-facing rename.
   - **Carried over from the Nov 20 item:**
     - **Ward promises should outrank vigil promises.** Raise the value of a kept ward promise
       and add plausible-success credit for a kept ward followed by a deathless night.
