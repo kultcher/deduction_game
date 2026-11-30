@@ -6,7 +6,12 @@ extends "res://workshop/live_activity_base.gd"
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+
+## A whereabouts refusal that keeps its night (LiveAssessment; REFUSAL_ANSWER_WEIGHT): an answer
+## about that night in the movement model. A gift refusal keeps no night and stays out.
+static func is_night_refusal(c: Dictionary) -> bool:
+	return c.get("kind", "") == "refusal" and int(c.get("night", -1)) >= 0 and c.has("answer_weight")
 
 ## Everything routes() and factors() read from a card list: the movement-relevant
 ## cards, relayed cards (in order) and each person's claimed role. Two listeners who
@@ -18,7 +23,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -151,7 +156,7 @@ static func _likelihood_gd(view: Dictionary, cards: Array, person: Dictionary, a
 		for card in relevant_cards:
 			if card.night != night:
 				continue
-			var incident: String = _alibi_incident(card) if card.kind == "alibi" else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
+			var incident: String = _alibi_incident(card) if card.kind in ["alibi", "refusal"] else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
 			if incident in incidents:
 				continue
 			incidents.append(incident)
@@ -228,7 +233,7 @@ static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Di
 		for card in relevant_cards:
 			if card.night != night:
 				continue
-			var incident: String = _alibi_incident(card) if card.kind == "alibi" else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
+			var incident: String = _alibi_incident(card) if card.kind in ["alibi", "refusal"] else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
 			if incident in incidents:
 				continue
 			incidents.append(incident)
@@ -524,7 +529,7 @@ static func _crossing_probability_gd(view: Dictionary, cards: Array, person: Dic
 	for c in relevant(cards):
 		if c.get("night", -1) != night or c.kind == "trace" or (c.get("quoted", false) and c.kind != "alibi"):
 			continue
-		var inc: String = _alibi_incident(c) if c.kind == "alibi" else c.id
+		var inc: String = _alibi_incident(c) if c.kind in ["alibi", "refusal"] else c.id
 		if inc not in seen_inc:
 			seen_inc.append(inc)
 			night_obs.append(c)
@@ -677,6 +682,8 @@ static func _evaluate_trace_for_person_impl(view: Dictionary, cards: Array, trac
 ## so keeping only whichever came first would change beliefs with card order (#124 review).
 static func _alibi_incident(card: Dictionary) -> String:
 	var subject: String = str(card.get("subject", ""))
+	if card.get("kind", "") == "refusal":
+		return "refusal:" + subject  # one refusal per night counts once, however often it's told
 	if card.get("known_self", false):
 		return "alibi:" + subject + ":known"  # the listener's own knowledge, not a told alibi
 	return "alibi:" + subject + (":self" if str(card.get("source", "")) == subject else "")
@@ -817,6 +824,16 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 					# out_rate: higher while an excuse for a caught lie stands (LiveAssessment._mark_excuses).
 					return 1.0 if not out else float(card.get("out_rate", GOOD_OWN_ALIBI_OUT))
 				return (0.7 if alignment != "good" else 0.3) if out else 0.9
+		"refusal":
+			# A refusal to say where one was that night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
+			# at home the good and the evil refuse alike; out, it reads like their own "home"
+			# (the good at the card's out-rate, the evil at 0.7), at the card's power. A summoned
+			# good person believes it stayed home, so its refusal says nothing (KindRefusal in C#).
+			if card.subject == person and is_night_refusal(card):
+				if not out or (summoned and alignment == "good"):
+					return 1.0
+				var base: float = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if alignment == "good" else 0.7
+				return pow(base, float(card.answer_weight))
 		"report":
 			if card.role == "warden" and card.source == person:
 				return (1.0 if out and path.back() == card.block else 0.0) if alignment == "good" else 1.0

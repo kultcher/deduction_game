@@ -1285,6 +1285,15 @@ class Workshop:
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
 	## Nov 19, Quill's form): the lie softens a little.
 	const EXCUSED_OWN_ALIBI_OUT = 0.35
+	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
+	## answer about that night. When home, the good and the evil refuse alike, so it shows
+	## nothing; when out, it reads like that person's own "I was home", at this power of its
+	## likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting
+	## places one out then costs about this share of a caught "home" lie, in log-odds; with
+	## nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A
+	## fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is
+	## still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`.
+	const REFUSAL_ANSWER_WEIGHT = 0.85
 	## An excuse that something contradicts (a claimed watch with no watch report) counts as a
 	## second caught lie at this share of the first's doubt (Michael, Nov 19).
 	const CONTRADICTED_EXCUSE_WEIGHT = 0.5

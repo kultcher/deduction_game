@@ -719,6 +719,8 @@ static func _score_movement_sighting(
 		elif akind == "alibi" and str(ac.get("subject", "")) == pid and int(ac.get("night", -1)) == nd:
 			context_cards.append(ac)
 			has_alibi = true
+		elif LiveActivity.is_night_refusal(ac) and str(ac.get("subject", "")) == pid and int(ac.get("night", -1)) == nd:
+			context_cards.append(ac)  # a refusal that night is an answer about it (REFUSAL_ANSWER_WEIGHT)
 
 	var l_good: float = LiveActivity._likelihood(view, context_cards, t_person, "good")
 	var l_minion: float = LiveActivity._likelihood(view, context_cards, t_person, "minion")
