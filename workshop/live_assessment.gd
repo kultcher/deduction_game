@@ -132,6 +132,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	var view = {"seed": 0, "day": snapshot.now.day, "people": snapshot.people.duplicate(true), "cards": cards,
 		"evil_count": snapshot.rules.initial_evil_count, "alignment_epoch": epoch, "history": [],
 		"world_options": {"modifiers": snapshot.rules.modifier_options.duplicate()}, "scope": result.scope,
+		"script_town": snapshot.rules.get("town", []).duplicate(),
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
 		# The chance a Confessor is dealt (WorkshopBridge.confessor_share): its summons is a
 		# reason for the good to be out at night (LiveActivity, the Confessor rework).

@@ -755,6 +755,8 @@ func _file() -> int:
 	var weakens: Dictionary = Live.revision_weakens(g, value, previous) if previous > 0 else {}
 	var number = Live.file(g, value, previous)
 	if number > 0:
+		preload("res://ui/tutorial.gd").note(g, "file", [value, previous])
+	if number > 0:
 		files[board.selected] = number
 		var originals: Array = Live.supports(g, value).numbers
 		status.text = "Filed / updated case #%d with originals %s. %d disconnected evidence cards are scratch work. Nobody's beliefs change until presentation." % [number, str(originals), board.nodes.values().filter(func(n): return n.kind == "evidence" and n.card not in value.cards).size()]
@@ -871,6 +873,7 @@ func _withdraw_window() -> void:
 	var person = _option(body, g.w.npcs.map(func(n): return n.name))
 	_button(body, "Withdraw for selected listener", func():
 		g.workshop_retract(number, g.w.npcs[person.selected].id)
+		preload("res://ui/tutorial.gd").note(g, "retract", [number, g.w.npcs[person.selected].id])
 		status.text = "Endorsement withdrawn for " + g.w.npcs[person.selected].name
 		window.queue_free())
 	window.popup_centered_clamped()

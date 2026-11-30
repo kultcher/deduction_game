@@ -200,9 +200,9 @@ static func plan_daily_frame(w) -> void:
 		var bluff: String = str(plan.get("bluffs", {}).get(m.id, ""))
 		var cand: Dictionary = {}
 		var watch: Dictionary = _own_fake_reading(m, nd, "nightwatch")
-		# A Monitor never sees from its window (monitor.gd), so a Monitor bluffer is never given
-		# a window sighting to tell (playtest 52102: Dorian, bluffing Monitor, "from my window").
-		var no_window: bool = bluff == "monitor"
+		# A Monitor never sees from its window (monitor.gd), and night-walking roles are out on
+		# night `nd` (never home at their window), so neither is given a window sighting to tell.
+		var no_window: bool = bluff_forbids_window(bluff, nd)
 		if m.home_block == death_block and sg.home_block != death_block and watch.is_empty() and not no_window:
 			cand = {"kind": "saw", "who": sg_id, "loc": "", "block": death_block, "day": nd, "phase": C.NIGHT, "how": "window", "detail": "street"}
 		elif bluff in ["nightwatch", "warden", "lamplighter"]:
@@ -1174,6 +1174,49 @@ static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> 
 	entry["role"] = bluff
 	return entry
 
+## Whether `bluff` cannot claim a window sighting on night `nd`: Monitor never sees from
+## its window, and night-walking roles are out on night `nd` (never home at their window).
+static func bluff_forbids_window(bluff: String, nd: int) -> bool:
+	if bluff == "monitor":
+		return true
+	if bluff != "" and bool(C.ROLES.get(bluff, {}).get("night_walk", false)):
+		var min_d: int = C.role_def(bluff).min_gift_day if C.has_role_def(bluff) else 0
+		return nd >= min_d
+	return false
+
+
+## Whether `n` has already shared a window sighting (real or fabricated) with anyone or the town,
+## which would contradict audibling into a Monitor bluff. Checks all three disclosure key formats:
+##   - NPC-to-NPC (`<listener>|sighting:<who>:<day>`)
+##   - private player (`player|saw:<who>:<day>`)
+##   - public town (`town|sighting:<src>:<who>:<day>:<phase>:<block>`)
+static func has_shared_window_sighting(w, n) -> bool:
+	if n == null:
+		return false
+	var told_keys: Array = n.told_to.keys()
+	var matches_told := func(who: String, nd: int, blk: String) -> bool:
+		var npc_suffix: String = "|sighting:%s:%d" % [who, nd]
+		var player_key: String = "player|saw:%s:%d" % [who, nd]
+		var town_key: String = "town|sighting:%s:%s:%d:%d:%s" % [n.id, who, nd, C.NIGHT, blk]
+		if n.told_to.has(player_key) or n.told_to.has(town_key):
+			return true
+		return told_keys.any(func(k): return str(k).ends_with(npc_suffix))
+	for b in n.beliefs:
+		if str(b.get("kind", "")) == "saw" and int(b.get("phase", -1)) == C.NIGHT and str(b.get("how", "street")) == "window":
+			if matches_told.call(str(b.get("who", "")), int(b.get("day", -1)), str(b.get("block", ""))):
+				return true
+	var fs_map: Dictionary = w.evil_plan.get("fake_sightings", {})
+	var prefix: String = n.id + ":"
+	for k in fs_map:
+		if not str(k).begins_with(prefix):
+			continue
+		var fs = fs_map[k]
+		if fs is Dictionary and str(fs.get("how", "window")) == "window":
+			if matches_told.call(str(fs.get("who", "")), int(fs.get("day", -1)), str(fs.get("block", ""))) or bool(w.evil_plan.get("planted_lie_logged", {}).get(k, false)):
+				return true
+	return false
+
+
 ## A made-up sighting of the scapegoat on night nd, told from where this evil member says
 ## they were (vantage): from their own window at home, or while out on a night-active bluff
 ## (Night Watch, Warden). One story per night: if the cached one was told from elsewhere, it
@@ -1188,6 +1231,18 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 		else:
 			vantage = n.home_block
 			how = "window"
+	var bluff_r: String = str(w.evil_plan.get("bluffs", {}).get(n.id, ""))
+	var claimed_r: String = str(n.claimed_role)
+	# Monitor never gets window sightings (and doesn't walk at night): no sighting to invent.
+	if how == "window" and (bluff_r == "monitor" or claimed_r == "monitor"):
+		return null
+	# A night-walking bluffer isn't home at its window on night `nd`: reword its framing
+	# whisper as seen while out on its rounds (`how = "street"`), rather than dropping it.
+	if how == "window" and (bluff_forbids_window(bluff_r, nd) or bluff_forbids_window(claimed_r, nd)):
+		how = "street"
+		var nw_read: Dictionary = _own_fake_reading(n, nd, "nightwatch")
+		if not nw_read.is_empty() and str(nw_read.get("data", {}).get("block", "")) != "":
+			vantage = str(nw_read["data"]["block"])
 	var key = "%s:%d" % [n.id, nd]
 	var cache: Dictionary = w.evil_plan["fake_sightings"]
 	if not cache.has(key):

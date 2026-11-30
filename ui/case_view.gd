@@ -764,6 +764,7 @@ func _hide_selected(on: bool, nums: Array = []) -> void:
 		return
 	for x in sel:
 		g.hide_card(x, on)
+		preload("res://ui/tutorial.gd").note(g, "hide", [x, on])
 	status_label.text = "%s %s.%s" % ["Hid" if on else "Unhid", _nums(sel), " Tick 'Show hidden' to see hidden cards." if on and not g.show_hidden else ""]
 	card_list.deselect_all()
 	refresh()
@@ -777,6 +778,7 @@ func _delete_selected(nums: Array = []) -> void:
 		return
 	for x in sel:
 		g.delete_deduction(x)
+		preload("res://ui/tutorial.gd").note(g, "delete", [x])
 	status_label.text = "Deleted deduction %s." % _nums(sel)
 	card_list.deselect_all()
 	refresh()

@@ -401,7 +401,8 @@ static func switch_taken_bluff(w, n) -> bool:
 	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == bluff and e.get("shared", false)):
 		return false
 	var used: Array = w.evil_plan["bluffs"].values()
-	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty())
+	var told_window: bool = Evil.has_shared_window_sighting(w, n)
+	var spares: Array = w.bluffs.filter(func(r): return r not in used and rival_claimants(w, n, r).is_empty() and not (r == "monitor" and told_window))
 	if spares.is_empty():
 		return false
 	var spare: String = str(spares[0])
@@ -457,6 +458,8 @@ static func choose_double_claim(w, l, rival, role: String) -> bool:
 	if not l.is_evil() or not C.is_minion(l.role) or l.turned or l.id == w.demon_id or l.role == "scion" or l.claim_public or l.claimed_role != "" or l.silenced:
 		return false
 	if role == "" or C.ROLES.get(role, {}).get("kind", "") == "evil":
+		return false
+	if role == "monitor" and Evil.has_shared_window_sighting(w, l):
 		return false
 	# Never against a teammate's claim (Michael's playtest, Nov 22): the double claim is there to
 	# discredit a good claimant; against an ally it only hangs one of them.
