@@ -31,6 +31,7 @@ const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 var g
 ## The tutorial controller (ui/tutorial.gd), while one runs; null in every other case.
 var tutorial = null
+var _case_override: Dictionary = {}   # the tutorial's fixed case, while one runs
 var out: RichTextLabel
 var input: LineEdit
 var seed_box: SpinBox
@@ -251,10 +252,19 @@ func _on_new_case_start(count: int, script_def, case_seed: int) -> void:
 			size_opt.select(i)
 	current_script = script_def
 	seed_box.value = case_seed
+	_end_tutorial()
 	_new_case()
 func _new_case_button() -> void:
 	seed_box.value = _next_case_seed()
+	_end_tutorial()
 	_new_case()
+## A new case the player asks for ends any tutorial and its fixed case (Codex on #693).
+func _end_tutorial() -> void:
+	_case_override = {}
+	if tutorial != null:
+		tutorial.skip()
+		tutorial.queue_free()
+		tutorial = null
 func _new_case() -> void:
 	if g != null and (g.workshop_presenting or g.meeting_streaming()):
 		return
@@ -293,8 +303,12 @@ func _new_case() -> void:
 	headlines.clear()
 	g.stream_meeting = true
 	out.clear()
-	_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
-		current_script.duplicate_script() if current_script != null else null))
+	if not _case_override.is_empty():
+		# The tutorial's fixed case (sim/tutorial_case.gd): its seed, town, script and beats.
+		_print(g.new_case(int(_case_override["seed"]), int(_case_override["size"]), _case_override["script"], _case_override["scripted"]))
+	else:
+		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
+			current_script.duplicate_script() if current_script != null else null))
 	_consume_headlines()
 	# The Mistaken term's tooltip names only the causes this case's script allows.
 	TextTerms.set_honest_causes(preload("res://workshop/reading_challenges.gd").game_honest_causes(g.w.case_script))
@@ -323,7 +337,7 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 
@@ -348,6 +362,8 @@ func _on_more(i: int) -> void:
 			GameSettings.set_reduced_motion(reduced_motion)
 		MoreItem.MANUAL:
 			open_field_manual()
+		MoreItem.TUTORIAL:
+			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.SAVE_LOG:
@@ -491,6 +507,28 @@ func _tutorial_refuses(cmd: String) -> bool:
 		return false
 	_print("\n> " + cmd + "\n" + why)
 	return true
+
+## Starts the guided first case (tutorial_beats.md): Beadle's fixed case, run by the step list
+## in ui/tutorial_steps.gd. `steps` overrides the list (tests). Replaying starts it afresh.
+func start_tutorial(steps: Array = []) -> void:
+	if g != null and (g.workshop_presenting or g.meeting_streaming()):
+		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
+	if tutorial != null:
+		tutorial.skip()
+		tutorial.queue_free()
+	var TutorialCase = preload("res://sim/tutorial_case.gd")
+	_case_override = {"seed": TutorialCase.SEED, "size": 7, "script": TutorialCase.case_script(), "scripted": TutorialCase.scripted()}
+	var deal := func():
+		var keep: Dictionary = _case_override
+		_new_case()
+		_case_override = keep
+	deal.call()
+	tutorial = preload("res://ui/tutorial.gd").new(steps if not steps.is_empty() else preload("res://ui/tutorial_steps.gd").STEPS)
+	tutorial.restart = deal
+	tutorial.finished.connect(func(): _case_override = {})
+	add_child(tutorial)
+	tutorial.start(self)
+	refresh_actions()
 
 ## Rebuilds the action buttons (the tutorial, after its narrator's Continue).
 func refresh_actions() -> void:

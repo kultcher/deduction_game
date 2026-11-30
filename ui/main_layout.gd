@@ -81,6 +81,7 @@ static func build(m) -> void:
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
 	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
 	mp.add_item("Field Manual", m.MoreItem.MANUAL)
+	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
 	mp.add_item("Settings…", m.MoreItem.SETTINGS)
 	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
 	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.

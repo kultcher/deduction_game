@@ -5,6 +5,7 @@
 ##   allow      command prefixes the player may run ("talk agnes", "wait"); absent = any
 ##   buttons    label prefixes of buttons left enabled; absent = follow `allow` only for
 ##              commands (every button stays enabled)
+##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
@@ -12,6 +13,12 @@
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
+##   id         a name for the step, so goto() and the debug step list can jump to it
+##   spotlight  a box the screen is dimmed around, to draw the eye: an element's name (see
+##              target()), or {"rect": [x, y, w, h]} in fractions of the screen
+##   on_start   the name of a function in ui/tutorial_steps.gd, run as the step begins: f(main)
+##   on_end     the same, run as the step ends
+## docs/tutorial_steps.md has the whole list, with examples; ui/tutorial_steps.gd holds the steps.
 ## The reset deals the case again with `restart` and replays the commands the player ran up
 ## to the checkpoint. The sim is deterministic from its seed, so the town comes back as it
 ## was (Bailiff's suggestion, Nov 30); the meeting is replayed unstreamed, which runs the same
@@ -29,6 +36,7 @@ const UITheme = preload("res://ui/theme.gd")
 const ALWAYS_BUTTONS := ["Continue", "Leave conversation", "Next trace", "Done", "Finish the count", "Back to town view"]
 ## Commands that only look at things.
 const ALWAYS_COMMANDS := ["help", "log", "cast", "timeline", "board", "roles", "done", "bye", "leave"]
+const SKIP_LABEL := "Skip tutorial"   # DRAFT for Michael
 const DEFAULT_REASON := "Not yet: the tutorial will come to it."
 
 var m = null
@@ -47,6 +55,13 @@ var resets: int = 0
 var panel: PanelContainer
 var panel_text: RichTextLabel
 var panel_button: Button
+var panel_skip: Button
+var overlay: Control          # the dimmed screen round a spotlight
+var navigator: Window         # the debug step list (F9 in a debug build)
+## Where on_start / on_end functions live (tests swap it).
+var hooks = preload("res://ui/tutorial_steps.gd").new()
+## How dark the screen is round a spotlight.
+const SPOTLIGHT_DIM := Color(0, 0, 0, 0.6)
 
 func _init(steps_in: Array = []) -> void:
 	name = "Tutorial"
@@ -82,10 +97,13 @@ func current() -> Dictionary:
 ## "" if the command may run now, else the reason it may not.
 func refuse(cmd: String) -> String:
 	var step: Dictionary = current()
-	if not step.has("allow"):
-		return ""
 	var c: String = cmd.strip_edges().to_lower()
 	if c.get_slice(" ", 0) in ALWAYS_COMMANDS:
+		return ""
+	for p in step.get("forbid", []):
+		if c.begins_with(str(p).to_lower()):
+			return str(step.get("reason", DEFAULT_REASON))
+	if not step.has("allow"):
 		return ""
 	for p in step["allow"]:
 		if c.begins_with(str(p).to_lower()):
@@ -139,8 +157,7 @@ func reset_to_checkpoint() -> bool:
 	_watch(g)
 	history = replay
 	resets += 1
-	index = int(checkpoint["step"]) - 1
-	_advance()
+	_go_to(int(checkpoint["step"]))   # the case was dealt again: no step is being left
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
 	if m.has_method("_refresh_all"):
@@ -169,6 +186,7 @@ func skip() -> void:
 	index = steps.size()
 	if m != null and m.g != null and m.g.has_meta("tutorial"):
 		m.g.remove_meta("tutorial")
+	_clear_extras()
 	if panel != null:
 		panel.hide()
 	finished.emit()
@@ -222,9 +240,16 @@ func _done(step: Dictionary) -> bool:
 	return true
 
 func _advance() -> void:
-	index += 1
+	if active():
+		_hook(current().get("on_end", ""))
+	_go_to(index + 1)
+
+## Enters step i (or finishes, past the end). The step being left has already had its on_end.
+func _go_to(i: int) -> void:
+	index = i
 	last_cmd = ""
 	if not active():
+		_clear_extras()
 		if panel != null:
 			panel.hide()
 		finished.emit()
@@ -237,6 +262,7 @@ func _advance() -> void:
 		panel.visible = coach != ""
 		panel_text.text = coach
 		panel_button.visible = step.get("until", {}).get("ack", false)
+	_enter(step)
 	step_started.emit(step)
 
 func _acknowledge() -> void:
@@ -268,6 +294,7 @@ func _build_panel() -> void:
 	panel.offset_top = 64
 	panel.grow_vertical = Control.GROW_DIRECTION_END
 	layer.add_child(panel)
+	_build_extras(layer)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
@@ -285,5 +312,171 @@ func _build_panel() -> void:
 	panel_button.text = "Continue"
 	panel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel_button.pressed.connect(_acknowledge)
-	col.add_child(panel_button)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 10)
+	col.add_child(row)
+	panel_skip = Button.new()
+	panel_skip.name = "TutorialSkip"
+	panel_skip.text = SKIP_LABEL
+	panel_skip.pressed.connect(skip)
+	row.add_child(panel_skip)
+	row.add_child(panel_button)
 	panel.hide()
+
+
+# ---------------------------------------------------------------- authoring helpers
+
+## Jumps to the step with this id (the debug step list uses it). False if there's none.
+func goto(id: String) -> bool:
+	var i: int = find_step(id)
+	if i < 0:
+		return false
+	# The step being left ends; the destination is entered directly (Codex on #693).
+	if active():
+		_hook(current().get("on_end", ""))
+	_go_to(i)
+	check()
+	if m != null:
+		m.refresh_actions()
+	return true
+
+## The index of the step with this id, or -1.
+func find_step(id: String) -> int:
+	for i in range(steps.size()):
+		if str(steps[i].get("id", "")) == id:
+			return i
+	return -1
+
+## A screen element by name, for spotlight. The names below are the main screen's parts;
+## "button:<label start>" finds a button by its text; anything else is looked up as a node
+## name under the main scene. null if it isn't there or isn't showing.
+func target(name: String) -> Control:
+	if m == null:
+		return null
+	var c = null
+	match name:
+		"map": c = m.map_stage
+		"actions": c = m.actions
+		"log": c = m.out
+		"cast": c = m.cast_list
+		"profile": c = m.profile
+		"day": c = m.day_panel
+		"conversation": c = m.conversation_view
+		"meeting": c = m.meeting_view
+		"case_board": c = m.case_view
+		_:
+			if name.begins_with("button:"):
+				c = _find_button(m, name.substr(7))
+			else:
+				c = m.find_child(name, true, false)
+	return c if c is Control and c.is_visible_in_tree() else null
+
+func _find_button(node: Node, label: String):
+	for ch in node.get_children():
+		if ch is Button and ch.is_visible_in_tree() and ch.text.begins_with(label):
+			return ch
+		var found = _find_button(ch, label)
+		if found != null:
+			return found
+	return null
+
+## The spotlight's box on screen now, or an empty Rect2 (no spotlight, or its element is
+## hidden: then nothing is dimmed).
+func spotlight_rect() -> Rect2:
+	var sp = current().get("spotlight", null)
+	if overlay == null or sp == null:
+		return Rect2()
+	if sp is Dictionary and sp.has("rect"):
+		var f: Array = sp["rect"]
+		var screen: Vector2 = overlay.get_viewport_rect().size
+		return Rect2(float(f[0]) * screen.x, float(f[1]) * screen.y, float(f[2]) * screen.x, float(f[3]) * screen.y)
+	var c: Control = target(str(sp))
+	return c.get_global_rect().grow(6) if c != null else Rect2()
+
+func _enter(step: Dictionary) -> void:
+	if overlay != null:
+		overlay.queue_redraw()
+	if navigator != null and navigator.visible:
+		_fill_navigator()
+	_hook(step.get("on_start", ""))
+
+func _hook(fn) -> void:
+	var name := str(fn)
+	if name == "" or m == null:
+		return
+	if hooks != null and hooks.has_method(name):
+		hooks.call(name, m)
+	else:
+		push_warning("Tutorial: no function '%s' in ui/tutorial_steps.gd" % name)
+
+func _process(_delta: float) -> void:
+	if overlay != null and active() and current().has("spotlight"):
+		overlay.queue_redraw()
+
+## The screen dimmed all round the spotlight's box. It doesn't block clicks.
+func _draw_overlay() -> void:
+	var r: Rect2 = spotlight_rect()
+	if not r.has_area():
+		return
+	var s: Vector2 = overlay.get_viewport_rect().size
+	overlay.draw_rect(Rect2(0, 0, s.x, r.position.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(0, r.end.y, s.x, s.y - r.end.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(0, r.position.y, r.position.x, r.size.y), SPOTLIGHT_DIM)
+	overlay.draw_rect(Rect2(r.end.x, r.position.y, s.x - r.end.x, r.size.y), SPOTLIGHT_DIM)
+
+## Debug only: a list of the steps; pressing one jumps there (F9 in a debug build).
+func toggle_navigator() -> void:
+	if navigator == null:
+		navigator = Window.new()
+		navigator.name = "TutorialSteps"
+		navigator.title = "Tutorial steps (debug)"
+		navigator.visible = false   # a new Window starts shown
+		navigator.size = Vector2i(320, 520)
+		navigator.close_requested.connect(func(): navigator.hide())
+		var scroll := ScrollContainer.new()
+		scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		navigator.add_child(scroll)
+		var list := VBoxContainer.new()
+		list.name = "List"
+		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(list)
+		m.add_child(navigator)
+	if navigator.visible:
+		navigator.hide()
+		return
+	_fill_navigator()
+	navigator.popup_centered()
+
+func _fill_navigator() -> void:
+	var list: VBoxContainer = navigator.find_child("List", true, false)
+	for ch in list.get_children():
+		ch.queue_free()
+	for i in range(steps.size()):
+		var id: String = str(steps[i].get("id", ""))
+		var b := Button.new()
+		b.text = ("▶ " if i == index else "   ") + ("%d. %s" % [i + 1, id if id != "" else "(no id)"])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.disabled = id == ""
+		b.pressed.connect(func(): goto(id))
+		list.add_child(b)
+
+func _unhandled_key_input(ev: InputEvent) -> void:
+	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_F9 and active() and m != null \
+			and not preload("res://ui/game_settings.gd").release_ui():
+		toggle_navigator()
+
+func _clear_extras() -> void:
+	if overlay != null:
+		overlay.queue_redraw()
+	if navigator != null:
+		navigator.hide()
+
+func _build_extras(layer: CanvasLayer) -> void:
+	overlay = Control.new()
+	overlay.name = "TutorialSpotlight"
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.draw.connect(_draw_overlay)
+	layer.add_child(overlay)
+	layer.move_child(overlay, 0)   # under the narrator panel
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
