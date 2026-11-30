@@ -1014,21 +1014,28 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	var evil_teller: bool = (evil & (1 << src)) != 0 or (bool(mt.get("told_cursed", false)) and conv == src)
 	if evil_teller:
 		return 1.0
+	var script_roles: int = int(mt.get("town_count", 0)) + int(mt.get("minion_count", 0)) + int(mt.get("demon_count", 0))
+	if script_roles <= 0:
+		return 1.0
+	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
+	var p_nobody: float = monitor_nobody_prob_gd(mt, world, day_type)
+	var q: float = 0.6 / float(script_roles)
+	var p_broken: float = (p_nobody / float(script_roles) + 0.6 * maxf(0.0, 1.0 - p_nobody - p_walk) / float(script_roles - 1)) if script_roles > 1 else (p_nobody / float(script_roles))
+	var broken_ratio: float = p_broken / q
+
 	var mod: String = str(world.get("modifier", ""))
 	var holders: int = int(world.get("holders", 0))
 	var marked: int = int(world.get("marked", -1))
 	var delusional_teller: bool = marked != src and mod == "delusional" and (holders & (1 << src)) != 0
 	var omen_mask: int = int(mt.get("omen_mask", 0))
 	var omen_poisoned: bool = omen_mask != 0 and mod == "ill_omened" and (holders & omen_mask) != 0
+
+	var raw_ratio: float
 	if delusional_teller or omen_poisoned:
-		return 1.0
-	var script_roles: int = int(mt.get("town_count", 0)) + int(mt.get("minion_count", 0)) + int(mt.get("demon_count", 0))
-	if script_roles <= 0:
-		return 1.0
-	var q: float = 0.6 / float(script_roles)
-	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var b: float = float(mt.get("broken_chance", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))
+		raw_ratio = broken_ratio
+	else:
+		var b: float = float(mt.get("broken_chance", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR))
+		raw_ratio = (1.0 - b) * (p_walk / q) + b * broken_ratio
 	var hw: float = float(mt.get("hearing_weight", 1.0))
-	var raw_ratio: float = (1.0 - b) * (p_walk / q) + b
 	var ratio: float = hw * raw_ratio + (1.0 - hw)
 	return maxf(ratio, 1e-30)

@@ -805,6 +805,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 		for mt in monitor_tables:
 			var has_mc: bool = not mt.get("cross_converted", []).is_empty()
 			m_ints.append(int(mt.source_idx))
+			m_ints.append(int(mt.night))
 			m_ints.append(int(mt.role_kind))
 			m_ints.append(int(mt.target_good_idx))
 			m_ints.append(int(mt.monitor_good_idx))
@@ -827,6 +828,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 			if has_mc:
 				for v in mt.cross_converted:
 					m_doubles.append(float(v))
+		for sp in factor.get("scion_splits", []):
+			m_ints.append(int(sp.get("exec_day", 2147483647)))
 		bridge.LiveAttachMonitorTables(h, m_ints, m_doubles)
 	var mix: Dictionary = factor.get("list_mix", {})
 	if not mix.is_empty():
@@ -1075,6 +1078,9 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 	var demon_roles: Array = view.get("script_demons", [])
 	if demon_roles.is_empty():
 		demon_roles = ["demon"]
+	var declared_demon: String = str(view.get("declared_demon_type", ""))
+	if declared_demon != "" and declared_demon in demon_roles:
+		demon_roles = [declared_demon]
 	var mon_good_idx: int = town_roles.find("monitor")
 
 	var claimed_good: Array = []
@@ -1141,6 +1147,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		var night_cursed: bool = has_curse and night_tick >= env.curse_from and night_tick < env.curse_until
 		out.append({
 			"source_idx": src_idx,
+			"night": night,
 			"role_kind": role_kind,
 			"target_good_idx": target_good_idx,
 			"monitor_good_idx": mon_good_idx,

@@ -135,7 +135,7 @@ static func _known_walker(w, n, target) -> bool:
 		return false
 	for b in n.beliefs:
 		if str(b.get("kind", "")) == "saw" and int(b.get("phase", -1)) == content().NIGHT \
-				and str(b.get("who", "")) == target.id and str(b.get("how", "")) != "window":
+				and str(b.get("who", "")) == target.id:
 			return true
 	var Evil = load("res://sim/evil.gd")
 	for it in n.intel.values():
@@ -152,8 +152,7 @@ static func _seen_on_block_tonight(w, n, blk: String) -> Array:
 	var Evil = load("res://sim/evil.gd")
 	for b in n.beliefs:
 		if str(b.get("kind", "")) != "saw" or int(b.get("phase", -1)) != content().NIGHT \
-				or int(b.get("day", -1)) != w.day or str(b.get("block", "")) != blk \
-				or str(b.get("how", "")) == "window":
+				or int(b.get("day", -1)) != w.day or str(b.get("block", "")) != blk:
 			continue
 		var who_id: String = str(b.get("who", ""))
 		if who_id == "" or who_id == n.id or Evil.is_teammate(w, n, who_id):
@@ -164,7 +163,7 @@ static func _seen_on_block_tonight(w, n, blk: String) -> Array:
 	return out
 
 
-static func _forbidden_bluff_roles(w, n, plan: Dictionary) -> Dictionary:
+static func _forbidden_bluff_roles(w, n, plan: Dictionary, blk: String = "") -> Dictionary:
 	var forbid: Dictionary = {"monitor": true}
 	for m in w.npcs:
 		if not m.alive and int(m.death_day) < w.day and m.claim_public and str(m.claimed_role) != "":
@@ -175,6 +174,9 @@ static func _forbidden_bluff_roles(w, n, plan: Dictionary) -> Dictionary:
 			var br: String = str(bluffs.get(m.id, ""))
 			if br != "":
 				forbid[br] = true
+			# Never name a living teammate's real evil role on their own block (comes close to outing them).
+			if blk != "" and m.alive and str(m.home_block) == blk and str(m.role) != "":
+				forbid[str(m.role)] = true
 	return forbid
 
 
@@ -206,10 +208,8 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 	var C = content()
 	var blk: String = n.home_block
 	var active_script_roles: Array = (w.case_script.town + w.case_script.minions + w.case_script.demons) if (w.case_script != null and not w.case_script.town.is_empty()) else (C.GOOD_ROLES + C.EVIL_ROLES)
-	var forbid: Dictionary = _forbidden_bluff_roles(w, n, plan)
+	var forbid: Dictionary = _forbidden_bluff_roles(w, n, plan, blk)
 	var valid_roles: Array = _valid_bluff_roles(w, n, plan, active_script_roles, forbid)
-	var fallback_roles: Array = active_script_roles.filter(func(r): return not forbid.has(str(r)))
-	var role_pool: Array = valid_roles if not valid_roles.is_empty() else (fallback_roles if not fallback_roles.is_empty() else active_script_roles)
 
 	var seen_tonight: Array = _seen_on_block_tonight(w, n, blk)
 	var seen_claimed: Array = []
@@ -219,8 +219,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 			seen_claimed.append(wr)
 
 	var sg = w.by_id.get(s)
+	var sg_on_blk: bool = sg != null and sg.alive and str(sg.home_block) == blk
 	var sg_role: String = ""
-	if sg != null and sg.alive:
+	if sg_on_blk:
 		var kr: String = _known_role_of(w, n, sg)
 		if kr != "" and not forbid.has(kr) and (bool(C.ROLES.get(kr, {}).get("night_walk", false)) or _known_walker(w, n, sg)):
 			sg_role = kr
@@ -239,37 +240,42 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Arr
 	var role: String = ""
 
 	if not seen_tonight.is_empty():
-		walked = true
 		if not seen_claimed.is_empty():
+			walked = true
 			role = str(w.pick(seen_claimed))
 			why = "claimed a %s was abroad on %s, matching a walker seen there" % [C.role_name(role), C.block_name(blk)]
 		elif sg_role != "":
+			walked = true
 			role = sg_role
 			why = "claimed a %s was abroad on %s, pointing at %s's claimed gift" % [C.role_name(role), C.block_name(blk), s]
-		else:
-			role = str(w.pick(role_pool))
+		elif not valid_roles.is_empty():
+			walked = true
+			role = str(w.pick(valid_roles))
 			why = "claimed a %s was abroad on %s (someone was seen there)" % [C.role_name(role), C.block_name(blk)]
-	elif sg != null and sg.alive and w.chance(0.6):
+		else:
+			walked = false
+			why = "claimed nobody walked on %s (no valid walker role left to name)" % C.block_name(blk)
+	elif sg_on_blk and (sg_role != "" or not valid_roles.is_empty()) and w.chance(0.6):
 		walked = true
 		if sg_role != "":
 			role = sg_role
 			why = "claimed a %s was abroad on %s, matching %s's claimed gift" % [C.role_name(role), C.block_name(blk), s]
 		else:
-			var evil_pool: Array = role_pool.filter(func(r): return str(C.ROLES.get(str(r), {}).get("align", "")) != "good")
+			var evil_pool: Array = valid_roles.filter(func(r): return str(C.ROLES.get(str(r), {}).get("align", "")) != "good")
 			if not prior_valid.is_empty() and w.chance(0.4):
 				role = str(w.pick(prior_valid))
 			elif not evil_pool.is_empty():
 				role = str(w.pick(evil_pool))
 			else:
-				role = str(w.pick(role_pool))
+				role = str(w.pick(valid_roles))
 			why = "claimed a %s was abroad on %s, to point at %s, evil's scapegoat" % [C.role_name(role), C.block_name(blk), s]
 	elif mate != null and mate != n and mate.alive and w.chance(0.4):
 		walked = false
 		why = "claimed nobody walked on %s, to cover %s, a fellow evil" % [C.block_name(blk), mate.id]
 	else:
-		walked = w.chance(0.5)
+		walked = (not valid_roles.is_empty()) and w.chance(0.5)
 		if walked:
-			role = str(w.pick(prior_valid)) if (not prior_valid.is_empty() and w.chance(0.4)) else str(w.pick(role_pool))
+			role = str(w.pick(prior_valid)) if (not prior_valid.is_empty() and w.chance(0.4)) else str(w.pick(valid_roles))
 			why = "claimed a %s was abroad on %s" % [C.role_name(role), C.block_name(blk)]
 		else:
 			why = "claimed nobody walked on %s" % C.block_name(blk)
@@ -288,12 +294,17 @@ func fake_medium_reading(w, n, dd, s: String, sg, _d, _goods: Array, _other: Cal
 	var C = content()
 	var blk: String = dd.home_block
 	var active_script_roles: Array = (w.case_script.town + w.case_script.minions + w.case_script.demons) if (w.case_script != null and not w.case_script.town.is_empty()) else (C.GOOD_ROLES + C.EVIL_ROLES)
-	var forbid: Dictionary = _forbidden_bluff_roles(w, n, w.evil_plan)
+	var forbid: Dictionary = _forbidden_bluff_roles(w, n, w.evil_plan, blk)
 	var valid_roles: Array = _valid_bluff_roles(w, n, w.evil_plan, active_script_roles, forbid)
-	var role_pool: Array = valid_roles if not valid_roles.is_empty() else active_script_roles
-	var sg_known: String = _known_role_of(w, n, sg) if sg != null else ""
+	var sg_known: String = _known_role_of(w, n, sg) if (sg != null and str(sg.home_block) == blk) else ""
 	var sg_ok: bool = sg_known != "" and not forbid.has(sg_known) and (bool(C.ROLES.get(sg_known, {}).get("night_walk", false)) or _known_walker(w, n, sg))
-	var role: String = sg_known if (sg_ok and w.chance(0.6)) else str(w.pick(role_pool))
+	var role: String = ""
+	if sg_ok and (valid_roles.is_empty() or w.chance(0.6)):
+		role = sg_known
+	elif not valid_roles.is_empty():
+		role = str(w.pick(valid_roles))
+	else:
+		return {}
 	e["data"] = {"block": blk, "walked": true, "role": role}
 	e["text"] = _spoken_text(blk, true, role)
 	return {"entry": e, "why": "made up a reading from the late Monitor %s that a %s was abroad on %s, to point at %s" % [dd.id, C.role_name(role), C.block_name(blk), s], "frames": true}

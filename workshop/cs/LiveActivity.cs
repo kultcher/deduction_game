@@ -238,6 +238,7 @@ internal static class LiveActivityKernel
     {
         public int ExecutedIdx;
         public int AliveDemonMask;
+        public int ExecDay = int.MaxValue;
         /// <summary>The quiet-night guards for each side of the succession (AttachGuards), or null.</summary>
         public GuardSet PreGuards;
         public GuardSet PostGuards;
@@ -337,6 +338,7 @@ internal static class LiveActivityKernel
     internal sealed class MonitorTableData
     {
         public int SourceIdx;
+        public int Night;
         public int RoleKind;            // 0 good, 1 minion, 2 demon, -1 off-script
         public int TargetGoodIdx;       // 0..TownCount-1 if RoleKind == 0, else -1
         public int MonitorGoodIdx;      // index of "monitor" in script town roles, or -1
@@ -2354,6 +2356,7 @@ internal static class LiveActivityKernel
         for (int t = 0; t < count; t++)
         {
             int srcIdx = ints[iPos++];
+            int night = ints[iPos++];
             int roleKind = ints[iPos++];
             int targetGoodIdx = ints[iPos++];
             int monitorGoodIdx = ints[iPos++];
@@ -2381,6 +2384,7 @@ internal static class LiveActivityKernel
             tables[t] = new MonitorTableData
             {
                 SourceIdx = srcIdx,
+                Night = night,
                 RoleKind = roleKind,
                 TargetGoodIdx = targetGoodIdx,
                 MonitorGoodIdx = monitorGoodIdx,
@@ -2400,28 +2404,35 @@ internal static class LiveActivityKernel
                 CrossConverted = cConv,
             };
         }
+        // Optional trailing Scion split execution days (one per split) so SplitScore uses the
+        // executed Demon before ExecDay and the successor from ExecDay on.
+        for (int s = 0; s < factor.ScionSplits.Length && iPos < ints.Length; s++)
+            factor.ScionSplits[s].ExecDay = ints[iPos++];
         factor.MonitorTables = tables;
     }
 
     /// <summary>
-    /// Exact probability that an honest, sound Monitor reports "a R walked" in <paramref name="world"/>:
-    ///   sum_{p != src} c[p] * E[1 / (1 + K_{-p})] * match(p, R | world),
+    /// Exact probability that an honest, sound Monitor reports "a R walked" in <paramref name="world"/>,
+    /// together with P("nobody walked") = prod_{p != src} (1 - c[p]):
+    ///   P_walk(R) = sum_{p != src} c[p] * E[1 / (1 + K_{-p})] * match(p, R | world),
     /// where K_{-p} is the Poisson-binomial count of other crossers on the block.
-    /// Summing over every script role R plus prod_{p != src} (1 - c[p]) equals 1 identically.
+    /// Summing P_walk(R) over every script role R plus P_nobody equals 1 identically.
     /// </summary>
-    internal static double MonitorWalkedProb(MonitorTableData mt, WorldEntry world, bool dayType)
+    internal static (double pWalk, double pNobody) MonitorWalkedAndNobodyProb(
+        MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1)
     {
         int n = mt.CrossGood.Length;
         int src = mt.SourceIdx;
         if (n <= 1)
-            return 0.0;
+            return (0.0, 1.0);
 
         Span<double> c = stackalloc double[n];
         int evil = world.Evil;
-        int demon = world.DemonOrMinusOne;
+        int demon = demonOverride >= 0 ? demonOverride : world.DemonOrMinusOne;
         int conv = world.ConvertedOrMinusOne;
         int marked = world.Marked;
 
+        double pNobody = 1.0;
         for (int p = 0; p < n; p++)
         {
             if (p == src)
@@ -2439,6 +2450,7 @@ internal static class LiveActivityKernel
                 c[p] = mt.CrossGood[p];
             if (c[p] < 0.0) c[p] = 0.0;
             else if (c[p] > 1.0) c[p] = 1.0;
+            pNobody *= 1.0 - c[p];
         }
 
         // Good roles already accounted for by good people in this world (plus monitor for src).
@@ -2540,10 +2552,15 @@ internal static class LiveActivityKernel
 
             total += c[p] * invExp * match;
         }
-        return total;
+        return (total, pNobody);
     }
 
-    internal static double MonitorScoreWorld(WorldEntry world, MonitorTableData[] tables, bool dayType)
+    internal static double MonitorWalkedProb(MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1) =>
+        MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride).pWalk;
+
+    internal static double MonitorScoreWorld(
+        WorldEntry world, MonitorTableData[] tables, bool dayType,
+        int priorDemon = -1, int priorUntil = 0)
     {
         if (tables.Length == 0)
             return 1.0;
@@ -2558,37 +2575,60 @@ internal static class LiveActivityKernel
                 || (mt.ToldCursed && world.ConvertedOrMinusOne == src);
             if (evilTeller)
                 continue;
+
+            int scriptRoles = mt.TownCount + mt.MinionCount + mt.DemonCount;
+            if (scriptRoles <= 0)
+                continue;
+            int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
+            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            // Evil baseline for naming a specific role: q = 0.6 / S.
+            // Broken Monitor (sim/roles/monitor.gd:80-93) depends on the world:
+            //   - if nobody crossed, always says "walked" with uniform 1/S;
+            //   - if someone crossed, 60% says "walked" uniform over the S-1 roles other than the picked crosser's.
+            double q = 0.6 / scriptRoles;
+            double pBroken = scriptRoles > 1
+                ? (pNobody / scriptRoles + 0.6 * Math.Max(0.0, 1.0 - pNobody - pWalk) / (scriptRoles - 1))
+                : (pNobody / scriptRoles);
+            double brokenRatio = pBroken / q;
+
             bool delusionalTeller = world.Marked != src
                 && world.EffectiveModifier == WorldEntry.ModDelusional
                 && (world.Holders & (1 << src)) != 0;
             bool omenPoisoned = mt.OmenMask != 0
                 && world.EffectiveModifier == WorldEntry.ModIllOmened
                 && (world.Holders & mt.OmenMask) != 0;
-            if (delusionalTeller || omenPoisoned)
-                continue;
 
-            int scriptRoles = mt.TownCount + mt.MinionCount + mt.DemonCount;
-            if (scriptRoles <= 0)
-                continue;
-            // Broken/lying Monitor baseline for naming a specific role: P(says "walked") / scriptRoles.
-            // Broken Monitor says walked=true 60% on walked nights (sim/roles/monitor.gd:87).
-            double q = 0.6 / scriptRoles;
-            double pWalk = MonitorWalkedProb(mt, world, dayType);
-            double b = mt.BrokenChance;
-            double rawRatio = (1.0 - b) * (pWalk / q) + b;
+            double rawRatio;
+            if (delusionalTeller || omenPoisoned)
+            {
+                rawRatio = brokenRatio;
+            }
+            else
+            {
+                double b = mt.BrokenChance;
+                rawRatio = (1.0 - b) * (pWalk / q) + b * brokenRatio;
+            }
             double ratio = mt.HearingWeight * rawRatio + (1.0 - mt.HearingWeight);
             prod *= Math.Max(ratio, GdFloor1e30);
         }
         return prod;
     }
 
-    /// <summary>Direct entry point for GD/C# parity tests on a single attached Monitor table.</summary>
+    /// <summary>Direct entry points for GD/C# parity tests on a single attached Monitor table.</summary>
     public static double MonitorWalkedProbForTest(long packedWorld, int factorHandle, int tableIdx, bool dayType)
     {
         var factor = SolverContext.GetMovementFactor(factorHandle);
         if (factor == null || tableIdx < 0 || tableIdx >= factor.MonitorTables.Length)
             return 0.0;
         return MonitorWalkedProb(factor.MonitorTables[tableIdx], new WorldEntry(packedWorld), dayType);
+    }
+
+    public static double MonitorWalkedScoreForTest(long packedWorld, int factorHandle, bool dayType)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null || factor.MonitorTables.Length == 0)
+            return 1.0;
+        return MonitorScoreWorld(new WorldEntry(packedWorld), factor.MonitorTables, dayType);
     }
 
     /// <summary>Collects bitmask of people whose Marked status is read by MonitorTables in a factor tree.</summary>
@@ -3019,7 +3059,7 @@ internal static class LiveActivityKernel
             factor.PeopleCount, evil, convIdx, world.DemonOrMinusOne, false,
             split.PostGood, split.PostMinion, dayType ? split.PostMinion : split.PostDemon, Array.Empty<double>(),
             split.PostScenes, factor.TracePasserEps, factor.TraceUnknownWeight, null, 1.0, dayType, split.PostGuards, split.NormPostGood);
-        return preS * postS;
+        return preS * postS * MonitorScoreWorld(world, factor.MonitorTables, dayType, split.ExecutedIdx, split.ExecDay);
     }
 
     private static double BaseScore(

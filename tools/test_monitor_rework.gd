@@ -30,7 +30,9 @@ func _check(cond: bool, msg: String) -> void:
 
 func _init() -> void:
 	_test_sum_to_one_and_parity()
+	_test_broken_monitor_closed_form()
 	_test_crowded_dilution_and_marked()
+	_test_declared_demon_and_scion_split()
 	_test_case_eval_end_to_end()
 	_test_smarter_evil_bluffs()
 	if failures.is_empty():
@@ -117,6 +119,103 @@ func _test_sum_to_one_and_parity() -> void:
 
 	_check(max_sum_err < 1e-12, "Sum over all script roles + nobody_walked == 1.0 identically (max err=%s)" % str(max_sum_err))
 	_check(max_parity_err < 1e-12, "C# MonitorWalkedProb matches GDScript mirror to < 1e-12 (max err=%s)" % str(max_parity_err))
+
+	# Also verify full MonitorScoreWorld parity (including Delusional & evil tellers) C# vs GD:
+	var mon_p: Dictionary = {
+		"id": "mon_par", "fact_id": "mon_par", "kind": "report",
+		"source": p0, "role": "monitor", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"},
+		"data": {"block": "square", "walked": true, "role": "poisoner"},
+		"text": "a Poisoner walked on square",
+	}
+	var cards_s: Array = [claim_p1, mon_p]
+	var view_s: Dictionary = _make_view(cards_s, town, minions, demons)
+	var f_s: Dictionary = LiveActivity.factors(view_s, cards_s, {})[0]
+	var fh_s: int = LiveActivity._ensure_factor_handle(f_s)
+	var mt_s: Dictionary = f_s.monitor_tables[0]
+	var score_worlds: Array = [
+		{"evil": (1 << 3) | (1 << 4), "demon": 3, "marked": 2, "modifier": "marked", "holders": (1 << 2), "converted": -1},
+		{"evil": (1 << 3) | (1 << 4), "demon": 3, "marked": -1, "modifier": "delusional", "holders": (1 << 0), "converted": -1},
+		{"evil": (1 << 0) | (1 << 4), "demon": 4, "marked": 2, "modifier": "marked", "holders": (1 << 2), "converted": -1},
+	]
+	var max_score_err: float = 0.0
+	for sw in score_worlds:
+		var pw: int = SolverBackend.pack_world(sw)
+		for dt in [false, true]:
+			var s_gd: float = LiveActivity.monitor_walked_score_gd(mt_s, sw, dt)
+			var s_cs: float = float(bridge.LiveMonitorWalkedScore(pw, fh_s, dt))
+			max_score_err = maxf(max_score_err, absf(s_gd - s_cs))
+	_check(max_score_err < 1e-12, "C# MonitorScoreWorld matches GDScript mirror across sound/Delusional/evil worlds (max err=%s)" % str(max_score_err))
+
+
+func _test_broken_monitor_closed_form() -> void:
+	# Quiet block (P_nobody = 1, P_walk = 0): broken Monitor always says "walked" at 1/S,
+	# so brokenRatio = (1/S) / (0.6/S) = 1 / 0.6 (~1.6667).
+	var mt_quiet: Dictionary = {
+		"source_idx": 0, "night": 1, "role_kind": 0, "target_good_idx": 1, "monitor_good_idx": 0,
+		"town_count": 7, "minion_count": 2, "demon_count": 1, "omen_mask": 0,
+		"told_cursed": false, "night_cursed": false, "broken_chance": 0.1,
+		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+		"claimed_good_idx": [-1, 1, -1, -1, -1, -1, -1],
+		"cross_good": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+		"cross_minion": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+		"cross_demon": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+		"cross_converted": [],
+	}
+	var w_del: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 5, "marked": -1, "modifier": "delusional", "holders": (1 << 0), "converted": -1}
+	var sc_quiet_del: float = LiveActivity.monitor_walked_score_gd(mt_quiet, w_del, false)
+	_check(absf(sc_quiet_del - (1.0 / 0.6)) < 1e-12,
+		"Broken/Delusional Monitor on quiet block scores (1/S)/(0.6/S) = 1/0.6 (got %.6f)" % sc_quiet_del)
+
+	# Certain named-role crosser (P_nobody = 0, P_walk = 1): broken Monitor NEVER names the
+	# true crosser's role, so brokenRatio == 0 (floored at 1e-30).
+	var mt_certain: Dictionary = mt_quiet.duplicate(true)
+	mt_certain["cross_good"][1] = 1.0
+	var sc_certain_del: float = LiveActivity.monitor_walked_score_gd(mt_certain, w_del, false)
+	_check(sc_certain_del <= 1e-29,
+		"Broken/Delusional Monitor when named role is certain to cross scores ~0 (got %s)" % str(sc_certain_del))
+
+
+func _test_declared_demon_and_scion_split() -> void:
+	Caches.clear_all()
+	var town: Array = ["monitor", "seer", "nightwatch", "warden", "clerk", "dowser", "archivist"]
+	var minions: Array = ["poisoner", "scion"]
+	var demons: Array = ["demon", "hexer"]
+	var p0: String = C.CAST[0].id
+	var mon_demon: Dictionary = {"id": "mon_d", "fact_id": "mon_d", "kind": "report", "source": p0, "role": "monitor", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "demon"}, "text": "a Demon walked on square"}
+	var mon_hexer: Dictionary = {"id": "mon_h", "fact_id": "mon_h", "kind": "report", "source": p0, "role": "monitor", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"}, "data": {"block": "square", "walked": true, "role": "hexer"}, "text": "a Hexer walked on square"}
+	var view_decl: Dictionary = _make_view([mon_demon, mon_hexer], town, minions, demons)
+	view_decl["declared_demon_type"] = "hexer"
+	var f_d: Dictionary = LiveActivity.factors(view_decl, [mon_demon, mon_hexer], {})[0]
+	var mt_d: Dictionary = f_d.monitor_tables[0]
+	var mt_h: Dictionary = f_d.monitor_tables[1]
+	_check(int(mt_d.role_kind) == -1 and int(mt_h.role_kind) == 2 and int(mt_h.demon_count) == 1,
+		"Declared demon type restricts Demon role matching to the declared type (demon kind=%d, hexer kind=%d, D=%d)" % [int(mt_d.role_kind), int(mt_h.role_kind), int(mt_h.demon_count)])
+
+	# Scion succession SplitScore: Monitor report on Night 1 (before Day-2 execution of p5) must
+	# affect the Scion split branch (where p5 was Demon on Night 1 and p6 succeeded on Day 2).
+	var sight_n2: Dictionary = {"id": "s_n2", "fact_id": "s_n2", "kind": "sighting", "source": C.CAST[2].id, "subject": C.CAST[3].id, "subjects": [C.CAST[3].id], "block": "market", "night": 2, "observed_at": {"day": 2, "phase": "night"}}
+	var view_sc: Dictionary = _make_view([mon_demon, sight_n2], town, ["scion"], ["demon"], ["marked"])
+	view_sc["day"] = 3
+	view_sc["people"][5]["alive"] = false
+	view_sc["timeline"] = {
+		"deaths": {C.CAST[5].id: 2},
+		"death_ticks": {C.CAST[5].id: 10},
+		"executions": {"2": [C.CAST[5].id]},
+		"events": [
+			{"kind": "demon_death", "by": "", "subjects": [C.CAST[1].id], "at": {"day": 1, "phase": "night"}},
+			{"kind": "execution", "by": "town", "subjects": [C.CAST[5].id], "at": {"day": 2, "phase": "evening"}},
+		],
+	}
+	var f_with: Dictionary = LiveActivity.factors(view_sc, [mon_demon, sight_n2], {})[0]
+	var f_no_mon: Dictionary = LiveActivity.factors(view_sc, [sight_n2], {})[0]
+	var w_split: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 6, "marked": 2, "modifier": "marked", "holders": (1 << 2), "converted": -1}
+	var s_with: float = LiveActivity.score(w_split, f_with)
+	var s_no_mon: float = LiveActivity.score(w_split, f_no_mon)
+	_check(not f_with.scion_splits.is_empty() and absf(s_with - s_no_mon) > 1e-4,
+		"Scion succession SplitScore incorporates pre-execution Monitor reports (splits=%d, with=%.4f, without=%.4f)" % [f_with.scion_splits.size(), s_with, s_no_mon])
 
 
 func _test_crowded_dilution_and_marked() -> void:
@@ -245,12 +344,15 @@ func _test_smarter_evil_bluffs() -> void:
 	var dead_good = goods[1]
 	var walker_good = goods[2]
 
-	# Setup: mn bluffs monitor, d bluffs warden; sg is an UNCLAIMED seer (non-walking, unknown to evil).
+	# Setup: mn bluffs monitor, d bluffs warden AND lives on mn.home_block (so d's real role "demon"
+	# must be excluded!). sg is an UNCLAIMED seer living on mn.home_block.
 	w.day = 2
 	w.phase = C.NIGHT
 	w.evil_plan["bluffs"][mn.id] = "monitor"
 	w.evil_plan["bluffs"][d.id] = "warden"
 	w.evil_plan["scapegoat"] = sg.id
+	d.home_block = mn.home_block
+	sg.home_block = mn.home_block
 	sg.role = "seer"
 	sg.claim_public = false
 	sg.claimed_role = ""
@@ -265,6 +367,7 @@ func _test_smarter_evil_bluffs() -> void:
 	var leaked_sg: bool = false
 	var named_dead: bool = false
 	var named_mate_bluff: bool = false
+	var named_mate_real: bool = false
 	var named_non_walker: bool = false
 	for _i in range(60):
 		var gen: Dictionary = mdef.generate_bluff_reading(w, mn, w.evil_plan, sg.id, d, [])
@@ -277,10 +380,22 @@ func _test_smarter_evil_bluffs() -> void:
 				named_dead = true
 			if r == "warden":
 				named_mate_bluff = true
+			if r == "demon":
+				named_mate_real = true
 			if str(C.ROLES.get(r, {}).get("align", "")) == "good" and not bool(C.ROLES.get(r, {}).get("night_walk", false)):
 				named_non_walker = true
-	_check(not leaked_sg and not named_dead and not named_mate_bluff and not named_non_walker,
-		"Evil Monitor bluff never leaks unclaimed sg.role, never names dead holder, teammate bluff, or non-walking good role")
+	_check(not leaked_sg and not named_dead and not named_mate_bluff and not named_mate_real and not named_non_walker,
+		"Evil Monitor bluff never leaks unclaimed sg.role, never names dead holder, teammate bluff, teammate real role on blk, or non-walking good role")
+
+	# Scapegoat on a DIFFERENT block must not trigger the scapegoat-pointing reason:
+	var other_blk: String = "market" if mn.home_block != "market" else "docks"
+	sg.home_block = other_blk
+	var off_blk_sg_reason: bool = false
+	for _i in range(40):
+		var gen_off: Dictionary = mdef.generate_bluff_reading(w, mn, w.evil_plan, sg.id, d, [])
+		if str(gen_off.get("why", "")).contains("scapegoat"):
+			off_blk_sg_reason = true
+	_check(not off_blk_sg_reason, "Evil Monitor scapegoat branch is gated on sg.home_block == blk")
 
 	# Also check fake_medium_reading never leaks unclaimed sg.role:
 	var med_leaked: bool = false
@@ -291,15 +406,28 @@ func _test_smarter_evil_bluffs() -> void:
 			med_leaked = true
 	_check(not med_leaked, "Monitor fake_medium_reading never leaks unclaimed sg.role")
 
-	# If mn itself saw walker_good (who publicly claims clerk, non-walking) on mn.home_block tonight,
-	# mn must NOT say "nobody walked" and should name clerk!
+	# Window sightings on mn.home_block tonight count as seen walkers too:
 	walker_good.claim_public = true
 	walker_good.claimed_role = "clerk"
-	mn.beliefs.append({"kind": "saw", "who": walker_good.id, "block": mn.home_block, "day": w.day, "phase": C.NIGHT, "how": "street"})
+	mn.beliefs.append({"kind": "saw", "who": walker_good.id, "block": mn.home_block, "day": w.day, "phase": C.NIGHT, "how": "window"})
 	var all_named_clerk: bool = true
 	for _i in range(20):
 		var gen2: Dictionary = mdef.generate_bluff_reading(w, mn, w.evil_plan, sg.id, d, [])
 		var dd2: Dictionary = gen2.get("entry", {}).get("data", {})
 		if not bool(dd2.get("walked", false)) or str(dd2.get("role", "")) != "clerk":
 			all_named_clerk = false
-	_check(all_named_clerk, "Evil Monitor who saw a living claimed walker on its block tonight names their claimed role and never says nobody walked")
+	_check(all_named_clerk, "Evil Monitor who saw a living claimed walker on its block tonight (including from a window) names their claimed role and never says nobody walked")
+
+	# Fallback when NO valid roles remain: generate_bluff_reading says nobody walked, fake_medium_reading returns {}.
+	var old_sc = w.case_script
+	var tiny_sc = ScriptDef.default_script()
+	tiny_sc.town = ["monitor", "seer", "clerk"]
+	tiny_sc.minions = []
+	tiny_sc.demons = ["demon"]
+	w.case_script = tiny_sc
+	mn.beliefs = []
+	var gen_empty: Dictionary = mdef.generate_bluff_reading(w, mn, w.evil_plan, sg.id, d, [])
+	var fm_empty: Dictionary = mdef.fake_medium_reading(w, mn, dead_good, sg.id, sg, d, goods, Callable(), {"day": 2, "role": "monitor"}, false)
+	w.case_script = old_sc
+	_check(not bool(gen_empty.get("entry", {}).get("data", {}).get("walked", true)) and (fm_empty.is_empty() or dead_good.home_block != d.home_block),
+		"When no valid walker roles remain, Monitor bluff falls back to nobody walked instead of excluded roles")

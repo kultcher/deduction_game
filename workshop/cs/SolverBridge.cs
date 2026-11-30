@@ -693,6 +693,9 @@ public partial class SolverBridge : RefCounted
     public static double LiveMonitorWalkedProb(long packedWorld, int factorHandle, int tableIdx, bool dayType) =>
         LiveActivityKernel.MonitorWalkedProbForTest(packedWorld, factorHandle, tableIdx, dayType);
 
+    public static double LiveMonitorWalkedScore(long packedWorld, int factorHandle, bool dayType) =>
+        LiveActivityKernel.MonitorWalkedScoreForTest(packedWorld, factorHandle, dayType);
+
     public static double LiveScoreWorld(long packedWorld, int factorHandle) =>
         LiveActivityKernel.ScoreWorld(packedWorld, factorHandle);
 
