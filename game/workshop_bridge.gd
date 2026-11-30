@@ -17,6 +17,12 @@ static func possible_roles(g) -> Array:
 	return C.ROLES.keys().filter(func(r): return ScriptDef.status_of(r) != "experimental" or (sc != null and sc.has(r)))
 
 
+## The town roles this case's script may deal (null deals the Default script's).
+static func script_town(g) -> Array:
+	var sc = g.w.case_script
+	return (sc.town if sc != null and not sc.town.is_empty() else ScriptDef.DEFAULT_TOWN).duplicate()
+
+
 ## The minions this case's script may deal (null deals the Default script's). Not
 ## possible_roles, which keeps every ready role for the solver whatever the script.
 static func script_minions(g) -> Array:
@@ -49,7 +55,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		"public_events": [], "rules": {"initial_evil_count": 1 + C.SETUPS.get(g.w.n_npcs, {"minions": 1}).minions,
 			"modifier_options": g.w.case_script.secrets.duplicate() if g.w.case_script != null else C.SECRET_MOD_LIST.duplicate(), "one_modifier_kind": true,
 			"other_modifier_holders": 1, "roles": possible_roles(g),
-			"minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g),
+			"town": script_town(g), "minions": script_minions(g), "demons": script_demons(g), "confessor_share": confessor_share(g),
 			"declared_demon": g.w.declared_demon_type},
 		# Only the Demonologist's own view holds the raw watch record. A listener hears it
 		# through day-log receipts cited in a case (watch_log, workshop/location_solver.gd).

@@ -238,6 +238,7 @@ internal static class LiveActivityKernel
     {
         public int ExecutedIdx;
         public int AliveDemonMask;
+        public int ExecDay = int.MaxValue;
         /// <summary>The quiet-night guards for each side of the succession (AttachGuards), or null.</summary>
         public GuardSet PreGuards;
         public GuardSet PostGuards;
@@ -327,6 +328,36 @@ internal static class LiveActivityKernel
         /// holds Ill-Omened, every good reader's gift was poisoned that night, so a good teller's
         /// list or count takes the broken branch outright (Codex on #547). 0 for none.</summary>
         public int ListMixOmenMask;
+        /// <summary>Monitor `walked == true` role-crossing tables attached via AttachMonitorTables.</summary>
+        public MonitorTableData[] MonitorTables = Array.Empty<MonitorTableData>();
+    }
+
+    /// <summary>Compiled per-card data for a Monitor "a R walked on B" report (walked == true).
+    /// Scores P(the randomly picked crosser matches R | world) / q, where q = 0.6 / scriptRoles
+    /// is the broken/lying Monitor baseline for naming a specific role.</summary>
+    internal sealed class MonitorTableData
+    {
+        public int SourceIdx;
+        public int Night;
+        public int RoleKind;            // 0 good, 1 minion, 2 demon, -1 off-script
+        public int TargetGoodIdx;       // 0..TownCount-1 if RoleKind == 0, else -1
+        public int MonitorGoodIdx;      // index of "monitor" in script town roles, or -1
+        public int TownCount;
+        public int MinionCount;
+        public int DemonCount;
+        public int DeclaredDemonCount;
+        public int OmenMask;
+        public bool ToldCursed;
+        public bool NightCursed;
+        public bool DemonRoleMatchesActual;
+        public double BrokenChance;
+        public double HearingWeight;
+        public double MarkedEvilChance;
+        public int[] ClaimedGoodIdx = Array.Empty<int>();
+        public double[] CrossGood = Array.Empty<double>();
+        public double[] CrossMinion = Array.Empty<double>();
+        public double[] CrossDemon = Array.Empty<double>();
+        public double[] CrossConverted = Array.Empty<double>();
     }
 
     /// <summary>A Warden's guard of a door on a night the Demon killed nobody. In a world where
@@ -1922,6 +1953,79 @@ internal static class LiveActivityKernel
         return outBuf;
     }
 
+    /// <summary>
+    /// Computes Monitor crossing probabilities for ALL N people on (night, blockCode) in one call.
+    /// Stride is 4 doubles per person (good, minion, demon, converted) if includeConverted is true,
+    /// else 3 (good, minion, demon).
+    /// </summary>
+    public static double[] ComputeMonitorCrossings(
+        int night,
+        int blockCode,
+        bool includeConverted,
+        int[] personHomes,
+        int[] personDeathBeforeNight,
+        int[] demonAttackEvents,
+        bool hasCurse,
+        int curseFrom,
+        int curseUntil,
+        int[] cardInts,
+        double[] cardDoubles)
+    {
+        int nPeople = personHomes.Length;
+        int stride = includeConverted ? 4 : 3;
+        double[] outBuf = new double[nPeople * stride];
+        if (blockCode == -1)
+        {
+            return outBuf;
+        }
+        int cardCount = cardInts.Length / CardStride;
+        var seenInc = new List<int>(16);
+        var nightObs = new List<int>(16);
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            int kind = cardInts[off];
+            int roleCode = cardInts[off + 7];
+            if (!IsRelevantCard(kind, roleCode))
+            {
+                continue;
+            }
+            int flags = cardInts[off + 1];
+            if (cardInts[off + 9] != night || kind == KindTrace || ((flags & FlagQuoted) != 0 && kind != KindAlibi))
+            {
+                continue;
+            }
+            int incTok = cardInts[off + 15];
+            if (!seenInc.Contains(incTok))
+            {
+                seenInc.Add(incTok);
+                nightObs.Add(c);
+            }
+        }
+        int[] obsArr = nightObs.Count > 0 ? nightObs.ToArray() : Array.Empty<int>();
+
+        for (int p = 0; p < nPeople; p++)
+        {
+            int b = p * stride;
+            outBuf[b] = ComputeCrossingCore(
+                p, night, AlignGood, blockCode, obsArr, personHomes, personDeathBeforeNight,
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            outBuf[b + 1] = ComputeCrossingCore(
+                p, night, AlignMinion, blockCode, obsArr, personHomes, personDeathBeforeNight,
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            outBuf[b + 2] = ComputeCrossingCore(
+                p, night, AlignDemon, blockCode, obsArr, personHomes, personDeathBeforeNight,
+                demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            if (includeConverted)
+            {
+                outBuf[b + 3] = ComputeCrossingCore(
+                    p, night, AlignConverted, blockCode, obsArr, personHomes, personDeathBeforeNight,
+                    demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, cardCount);
+            }
+        }
+        return outBuf;
+    }
+
     private static double ComputeCrossingCore(
         int personIdx,
         int night,
@@ -2234,6 +2338,326 @@ internal static class LiveActivityKernel
         }
         SetListNorm(f.ListMixNext, src);
         SetListNorm(f.ListMixAlt, src);
+    }
+
+    public static void AttachMonitorTables(int factorHandle, int[] ints, double[] doubles)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null || ints.Length == 0)
+            return;
+        int n = factor.PeopleCount;
+        int count = ints[0];
+        if (count <= 0)
+        {
+            factor.MonitorTables = Array.Empty<MonitorTableData>();
+            return;
+        }
+        var tables = new MonitorTableData[count];
+        int iPos = 1;
+        int dPos = 0;
+        for (int t = 0; t < count; t++)
+        {
+            int srcIdx = ints[iPos++];
+            int night = ints[iPos++];
+            int roleKind = ints[iPos++];
+            int targetGoodIdx = ints[iPos++];
+            int monitorGoodIdx = ints[iPos++];
+            int townCount = ints[iPos++];
+            int minionCount = ints[iPos++];
+            int demonCount = ints[iPos++];
+            int declaredDemonCount = ints[iPos++];
+            int omenMask = ints[iPos++];
+            int flags = ints[iPos++]; // bit0 toldCursed, bit1 nightCursed, bit2 hasConverted, bit3 demonRoleMatchesActual
+            bool toldCursed = (flags & 1) != 0;
+            bool nightCursed = (flags & 2) != 0;
+            bool hasConv = (flags & 4) != 0;
+            bool demonRoleMatchesActual = (flags & 8) != 0;
+
+            var claimed = new int[n];
+            for (int p = 0; p < n; p++)
+                claimed[p] = ints[iPos++];
+
+            double brokenChance = doubles[dPos++];
+            double hearingWeight = doubles[dPos++];
+            double markedEvilChance = doubles[dPos++];
+            double[] cGood = SliceDoubles(doubles, ref dPos, n);
+            double[] cMinion = SliceDoubles(doubles, ref dPos, n);
+            double[] cDemon = SliceDoubles(doubles, ref dPos, n);
+            double[] cConv = hasConv ? SliceDoubles(doubles, ref dPos, n) : Array.Empty<double>();
+
+            tables[t] = new MonitorTableData
+            {
+                SourceIdx = srcIdx,
+                Night = night,
+                RoleKind = roleKind,
+                TargetGoodIdx = targetGoodIdx,
+                MonitorGoodIdx = monitorGoodIdx,
+                TownCount = townCount,
+                MinionCount = minionCount,
+                DemonCount = demonCount,
+                DeclaredDemonCount = declaredDemonCount,
+                OmenMask = omenMask,
+                ToldCursed = toldCursed,
+                NightCursed = nightCursed,
+                DemonRoleMatchesActual = demonRoleMatchesActual,
+                BrokenChance = brokenChance,
+                HearingWeight = hearingWeight,
+                MarkedEvilChance = markedEvilChance,
+                ClaimedGoodIdx = claimed,
+                CrossGood = cGood,
+                CrossMinion = cMinion,
+                CrossDemon = cDemon,
+                CrossConverted = cConv,
+            };
+        }
+        // Optional trailing Scion split execution days (one per split) so SplitScore uses the
+        // executed Demon before ExecDay and the successor from ExecDay on.
+        for (int s = 0; s < factor.ScionSplits.Length && iPos < ints.Length; s++)
+            factor.ScionSplits[s].ExecDay = ints[iPos++];
+        factor.MonitorTables = tables;
+    }
+
+    /// <summary>
+    /// Exact probability that an honest, sound Monitor reports "a R walked" in <paramref name="world"/>,
+    /// together with P("nobody walked") = prod_{p != src} (1 - c[p]):
+    ///   P_walk(R) = sum_{p != src} c[p] * E[1 / (1 + K_{-p})] * match(p, R | world),
+    /// where K_{-p} is the Poisson-binomial count of other crossers on the block.
+    /// Summing P_walk(R) over every script role R plus P_nobody equals 1 identically.
+    /// </summary>
+    internal static (double pWalk, double pNobody) MonitorWalkedAndNobodyProb(
+        MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1)
+    {
+        int n = mt.CrossGood.Length;
+        int src = mt.SourceIdx;
+        if (n <= 1)
+            return (0.0, 1.0);
+
+        Span<double> c = stackalloc double[n];
+        int evil = world.Evil;
+        int demon = demonOverride >= 0 ? demonOverride : world.DemonOrMinusOne;
+        int conv = world.ConvertedOrMinusOne;
+        int marked = world.Marked;
+
+        double pNobody = 1.0;
+        for (int p = 0; p < n; p++)
+        {
+            if (p == src)
+            {
+                c[p] = 0.0;
+                continue;
+            }
+            if (p == conv && mt.CrossConverted.Length > p)
+                c[p] = mt.CrossConverted[p];
+            else if (p == demon)
+                c[p] = dayType ? mt.CrossMinion[p] : mt.CrossDemon[p];
+            else if ((evil & (1 << p)) != 0)
+                c[p] = mt.CrossMinion[p];
+            else
+                c[p] = mt.CrossGood[p];
+            if (c[p] < 0.0) c[p] = 0.0;
+            else if (c[p] > 1.0) c[p] = 1.0;
+            pNobody *= 1.0 - c[p];
+        }
+
+        // Good roles already accounted for by good people in this world (plus monitor for src).
+        long usedGoodMask = 0L;
+        if (mt.MonitorGoodIdx >= 0 && mt.MonitorGoodIdx < 63)
+            usedGoodMask |= 1L << mt.MonitorGoodIdx;
+        for (int p = 0; p < n; p++)
+        {
+            if (p == src || (evil & (1 << p)) != 0)
+                continue;
+            int cg = mt.ClaimedGoodIdx[p];
+            if (cg >= 0 && cg < 63)
+                usedGoodMask |= 1L << cg;
+        }
+        int usedGoodCount = BitOperations.PopCount((ulong)usedGoodMask);
+        int unclaimedGoodCount = mt.TownCount - usedGoodCount;
+        int evilRoleCount = mt.DemonCount + mt.MinionCount;
+
+        // Exact E[1 / (1 + K_{-p})] via Poisson-binomial DP for each crosser p with c[p] > 0.
+        Span<double> dp = stackalloc double[n];
+        double total = 0.0;
+        for (int p = 0; p < n; p++)
+        {
+            if (p == src || c[p] <= 0.0)
+                continue;
+
+            bool isOrigEvil = (evil & (1 << p)) != 0;
+            bool isDemon = p == demon;
+            bool isConvTonight = p == conv && mt.NightCursed;
+            bool isMarked = p == marked && !isOrigEvil && !isConvTonight;
+
+            double match = 0.0;
+            if (isDemon)
+            {
+                if (mt.RoleKind == 2 && mt.DemonRoleMatchesActual && mt.DeclaredDemonCount > 0)
+                    match = 1.0 / mt.DeclaredDemonCount;
+            }
+            else if (isOrigEvil)
+            {
+                if (mt.RoleKind == 1 && mt.MinionCount > 0)
+                    match = 1.0 / mt.MinionCount;
+            }
+            else
+            {
+                double goodProb = 0.0;
+                if (mt.RoleKind == 0 && mt.TargetGoodIdx >= 0)
+                {
+                    int cg = mt.ClaimedGoodIdx[p];
+                    if (cg >= 0)
+                    {
+                        goodProb = cg == mt.TargetGoodIdx ? 1.0 : 0.0;
+                    }
+                    else if (unclaimedGoodCount > 0)
+                    {
+                        goodProb = (mt.TargetGoodIdx < 63 && (usedGoodMask & (1L << mt.TargetGoodIdx)) != 0)
+                            ? 0.0
+                            : 1.0 / unclaimedGoodCount;
+                    }
+                    else if (mt.TownCount > 0)
+                    {
+                        goodProb = 1.0 / mt.TownCount;
+                    }
+                }
+                if (isMarked)
+                {
+                    if ((mt.RoleKind == 1 || mt.RoleKind == 2) && evilRoleCount > 0)
+                        match = mt.MarkedEvilChance / evilRoleCount;
+                    else if (mt.RoleKind == 0)
+                        match = (1.0 - mt.MarkedEvilChance) * goodProb;
+                }
+                else
+                {
+                    match = goodProb;
+                }
+            }
+
+            if (match <= 0.0)
+                continue;
+
+            dp.Clear();
+            dp[0] = 1.0;
+            int maxK = 0;
+            for (int j = 0; j < n; j++)
+            {
+                if (j == src || j == p)
+                    continue;
+                double cj = c[j];
+                if (cj <= 0.0)
+                    continue;
+                double omc = 1.0 - cj;
+                maxK++;
+                for (int k = maxK; k >= 1; k--)
+                    dp[k] = dp[k] * omc + dp[k - 1] * cj;
+                dp[0] *= omc;
+            }
+            double invExp = 0.0;
+            for (int k = 0; k <= maxK; k++)
+                invExp += dp[k] / (1.0 + k);
+
+            total += c[p] * invExp * match;
+        }
+        return (total, pNobody);
+    }
+
+    internal static double MonitorWalkedProb(MonitorTableData mt, WorldEntry world, bool dayType, int demonOverride = -1) =>
+        MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride).pWalk;
+
+    internal static double MonitorScoreWorld(
+        WorldEntry world, MonitorTableData[] tables, bool dayType,
+        int priorDemon = -1, int priorUntil = 0)
+    {
+        if (tables.Length == 0)
+            return 1.0;
+        double prod = 1.0;
+        for (int t = 0; t < tables.Length; t++)
+        {
+            var mt = tables[t];
+            int src = mt.SourceIdx;
+            if (src < 0)
+                continue;
+            bool evilTeller = (world.Evil & (1 << src)) != 0
+                || (mt.ToldCursed && world.ConvertedOrMinusOne == src);
+            if (evilTeller)
+                continue;
+
+            int scriptRoles = mt.TownCount + mt.MinionCount + mt.DemonCount;
+            if (scriptRoles <= 0)
+                continue;
+            int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
+            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            // Evil baseline for naming a specific role: q = 0.6 / S.
+            // Broken Monitor (sim/roles/monitor.gd:80-93) depends on the world:
+            //   - if nobody crossed, always says "walked" with uniform 1/S;
+            //   - if someone crossed, 60% says "walked" uniform over the S-1 roles other than the picked crosser's.
+            double q = 0.6 / scriptRoles;
+            double pBroken = scriptRoles > 1
+                ? (pNobody / scriptRoles + 0.6 * Math.Max(0.0, 1.0 - pNobody - pWalk) / (scriptRoles - 1))
+                : (pNobody / scriptRoles);
+            double brokenRatio = pBroken / q;
+
+            bool delusionalTeller = world.Marked != src
+                && world.EffectiveModifier == WorldEntry.ModDelusional
+                && (world.Holders & (1 << src)) != 0;
+            bool omenPoisoned = mt.OmenMask != 0
+                && world.EffectiveModifier == WorldEntry.ModIllOmened
+                && (world.Holders & mt.OmenMask) != 0;
+
+            double rawRatio;
+            if (delusionalTeller || omenPoisoned)
+            {
+                rawRatio = brokenRatio;
+            }
+            else
+            {
+                double b = mt.BrokenChance;
+                rawRatio = (1.0 - b) * (pWalk / q) + b * brokenRatio;
+            }
+            double ratio = mt.HearingWeight * rawRatio + (1.0 - mt.HearingWeight);
+            prod *= Math.Max(ratio, GdFloor1e30);
+        }
+        return prod;
+    }
+
+    /// <summary>Direct entry points for GD/C# parity tests on a single attached Monitor table.</summary>
+    public static double MonitorWalkedProbForTest(long packedWorld, int factorHandle, int tableIdx, bool dayType)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null || tableIdx < 0 || tableIdx >= factor.MonitorTables.Length)
+            return 0.0;
+        return MonitorWalkedProb(factor.MonitorTables[tableIdx], new WorldEntry(packedWorld), dayType);
+    }
+
+    public static double MonitorWalkedScoreForTest(long packedWorld, int factorHandle, bool dayType)
+    {
+        var factor = SolverContext.GetMovementFactor(factorHandle);
+        if (factor == null || factor.MonitorTables.Length == 0)
+            return 1.0;
+        return MonitorScoreWorld(new WorldEntry(packedWorld), factor.MonitorTables, dayType);
+    }
+
+    /// <summary>Collects bitmask of people whose Marked status is read by MonitorTables in a factor tree.</summary>
+    internal static int MonitorMarkedMask(CompiledMovementFactor factor)
+    {
+        if (factor == null)
+            return 0;
+        int mask = 0;
+        for (int t = 0; t < factor.MonitorTables.Length; t++)
+        {
+            var mt = factor.MonitorTables[t];
+            for (int p = 0; p < mt.CrossGood.Length; p++)
+            {
+                if (p != mt.SourceIdx && mt.CrossGood[p] > 0.0)
+                    mask |= 1 << p;
+            }
+        }
+        if (factor.ListMixWatcher >= 0)
+        {
+            mask |= MonitorMarkedMask(factor.ListMixNext);
+            mask |= MonitorMarkedMask(factor.ListMixAlt);
+        }
+        return mask;
     }
 
     public static void AttachGuards(int factorHandle, int[] ints, double[] doubles)
@@ -2610,7 +3034,8 @@ internal static class LiveActivityKernel
             factor.Guards,
             factor.NormGood,
             UnrequitedHolder(world, factor),
-            factor.ProfUnrequited);
+            factor.ProfUnrequited)
+        * MonitorScoreWorld(world, factor.MonitorTables, dayType);
 
     /// <summary>The good Unrequited holder whose own profile column applies in this world, or -1
     /// (burdens prototype). The Scion split branches keep the plain good column (an
@@ -2640,7 +3065,7 @@ internal static class LiveActivityKernel
             factor.PeopleCount, evil, convIdx, world.DemonOrMinusOne, false,
             split.PostGood, split.PostMinion, dayType ? split.PostMinion : split.PostDemon, Array.Empty<double>(),
             split.PostScenes, factor.TracePasserEps, factor.TraceUnknownWeight, null, 1.0, dayType, split.PostGuards, split.NormPostGood);
-        return preS * postS;
+        return preS * postS * MonitorScoreWorld(world, factor.MonitorTables, dayType, split.ExecutedIdx, split.ExecDay);
     }
 
     private static double BaseScore(

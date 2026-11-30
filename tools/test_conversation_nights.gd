@@ -303,6 +303,8 @@ func _one_night_story() -> void:
 		var goods: Array = w.living_good()
 		var x = goods[0]
 		var block: String = m.home_block
+		w.evil_plan["bluffs"][m.id] = "nightwatch"
+		m.claimed_role = "nightwatch"
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
 			"data": {"block": block, "seen": [x.id]}, "text": "I watched it: I saw %s out" % x.name})
 		w.day = 2
