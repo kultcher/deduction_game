@@ -96,6 +96,10 @@ internal static class LiveActivityKernel
     /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: none or unknown);
     /// doubles: the chance a Confessor is dealt, the workplace chance. The path builder only.</summary>
     public const int KindSummon = 10;
+    /// <summary>A refusal to say where one was on a night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
+    /// [3] the refuser; doubles: the answer weight (the power on its likelihood), the good
+    /// out-rate. At home it shows nothing; out, it reads like the refuser's own "home".</summary>
+    public const int KindRefusal = 11;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -424,6 +428,7 @@ internal static class LiveActivityKernel
         || kind == KindTrace
         || kind == KindCoverage
         || kind == KindAlibi
+        || kind == KindRefusal
         || (kind == KindReport && ((moveRoleCode >= MoveRoleNightwatch && moveRoleCode <= MoveRoleMedium) || moveRoleCode == MoveRoleMonitor || moveRoleCode == MoveRoleConfessor));
 
     /// <summary>
@@ -1296,6 +1301,18 @@ internal static class LiveActivityKernel
                     return isOut ? (currentAlign != AlignGood ? 0.7 : 0.3) : 0.9;
                 }
                 return 1.0;
+            }
+            case KindRefusal:
+            {
+                // At home the good and the evil refuse alike; out, it reads like their own
+                // "home" (the good at the card's out-rate, the evil at 0.7), at the card's power.
+                // A summoned good person believes it stayed home (LiveActivity._observed).
+                if (cardInts[off + 3] != personIdx || !isOut || (path.Summoned && currentAlign == AlignGood))
+                {
+                    return 1.0;
+                }
+                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 0.7;
+                return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
             {

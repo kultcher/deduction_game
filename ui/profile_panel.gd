@@ -39,7 +39,7 @@ var conf_opt: OptionButton      # confidence in the role guess: Flimsy, Maybe, L
 var secret_opt: OptionButton
 var secret_conf_opt: OptionButton
 var tab_buttons: Array = []
-var body: RichTextLabel
+var body: FormattedTextLabel
 var _page: PanelContainer
 var _shown: Array = []   # everything below the name list: hidden until someone is chosen
 var bars
@@ -210,6 +210,7 @@ func build() -> void:
 			profile_workshop_requested.emit(current(), "personality"))
 	pv.add_child(bars)
 	body = FormattedTextLabel.new()
+	body.card_links_require_modifier = true
 	body.connect("manual_requested", manual_requested.emit)
 	body.bbcode_enabled = true
 	body.hint_underlined = false
@@ -245,8 +246,9 @@ func build() -> void:
 	body.add_theme_color_override("default_color", UITheme.color("ink"))
 	body.meta_clicked.connect(func(meta):
 		var s = str(meta)
-		if s.begins_with("card:"):
-			var n = s.substr(5).to_int()
+		var n := int(meta.get("card", 0)) if meta is Dictionary else (
+			s.substr(5).to_int() if s.begins_with("card:") else 0)
+		if n > 0 and not body.opens_manual(meta):
 			if state != null:
 				state.select_card(n)
 			card_clicked.emit(n))

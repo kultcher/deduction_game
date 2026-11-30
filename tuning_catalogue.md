@@ -195,6 +195,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PROMISE_OFFER_BONUS` | `0.03` |  | `game/game_conversation.gd` |
 | `PROMISE_KEPT_BONUS` | `0.06` |  | `game/game_conversation.gd` |
 | `PROMISE_BROKEN_DROP` | `0.15` |  | `game/game_conversation.gd` |
+| `SUSPECT_VIGIL_BROKEN_DROP` | `0.08` | A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign", Michael, Nov 29): about half the protection one, since nobody's safety was at stake. | `game/game_conversation.gd` |
 | `WARD_SIGIL_BONUS` | `0.05` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `WARD_SIGIL_TARGET_BONUS` | `0.15` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `SELF_SUPPORT_BONUS` | `0.03` |  | `game/workshop_presentation.gd`, `sim/mind_cases.gd` |
@@ -479,10 +480,14 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HINT_FOLLOWUP_TRUST_SLOPE` | `2.0` |  | `sim/mind_press.gd` |
 | `HINT_FOLLOWUP_PRIVACY_SLOPE` | `0.8` |  | `sim/mind_press.gd` |
 | `HINT_FOLLOWUP_AFRAID_OFFSET` | `-0.3` |  | `sim/mind_press.gd` |
-| `PROTECTION_REQ_MIN_TRUST` | `0.45` |  | `sim/mind_dialogue.gd` |
+| `PROTECTION_REQ_MIN_TRUST` | `0.45` |  | `sim/mind_dialogue.gd`, `sim/vigil_suspect.gd` |
 | `PROTECTION_REQ_BASE` | `0.35` |  | `sim/mind_dialogue.gd` |
 | `PROTECTION_REQ_TRUST_SLOPE` | `1.5` |  | `sim/mind_dialogue.gd` |
 | `PROTECTION_REQ_CAP` | `0.85` |  | `sim/mind_dialogue.gd` |
+| `VIGIL_SUSPECT_ASK_CHANCE` | `0.25` | Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29). The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike, and how suspicious it must be to name someone (where an opinion turns to doubt). When the player offers, a less confident NPC needs more than this. | `sim/vigil_suspect.gd` |
+| `VIGIL_SUSPECT_MIN_SUSP` | `0.45` |  | `game/game_conversation.gd`, `sim/mind_dialogue.gd`, `sim/vigil_suspect.gd` |
+| `VIGIL_SUSPECT_BUS_DAY` | `4` | From which day the Demon may throw a walking teammate under the bus with a Lookout ask (Michael, Nov 29): day 4 in a 10-NPC town, day 3 in a 7-NPC town (seven or fewer). | `sim/vigil_suspect.gd` |
+| `VIGIL_SUSPECT_BUS_DAY_SMALL` | `3` |  | `sim/vigil_suspect.gd` |
 | `PROTECTION_DISCLOSE_MULT` | `1.6` |  | `game/game_conversation.gd` |
 | `PROTECTION_DISCLOSE_MIN` | `0.05` |  | `game/game_conversation.gd` |
 | `PROTECTION_DISCLOSE_MAX` | `0.85` |  | `game/game_conversation.gd` |
@@ -728,6 +733,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `VIGIL_MISS` | `0.05` | A player vigil that should have seen someone and didn't: the town's allowance that the Demonologist missed them (the player can't be wrong; the town doesn't know that). With the walker-claim split below, an empty vigil on a claimed walker's block is about 10:1 against the claim (strong, not certain). Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
 | `GOOD_OWN_ALIBI_OUT` | `0.2` | A good person who was out at night still telling the town "I was home": hiding a night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17 (40 passive 10-NPC games, every NPC asked each morning): 26% of good people who were out said "home" to the player (51 of 199); good people at home always said so. Before Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was proof of evil (Michael: "a caught lie from someone who could be good stops being proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else stays hard. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_activity_base.gd` |
 | `EXCUSED_OWN_ALIBI_OUT` | `0.35` | While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home" alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael, Nov 19, Quill's form): the lie softens a little. | `workshop/live_assessment.gd` |
+| `REFUSAL_ANSWER_WEIGHT` | `0.85` | A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an answer about that night. When home, the good and the evil refuse alike, so it shows nothing; when out, it reads like that person's own "I was home", at this power of its likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting places one out then costs about this share of a caught "home" lie, in log-odds; with nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_assessment.gd` |
 | `CONTRADICTED_EXCUSE_WEIGHT` | `0.5` | An excuse that something contradicts (a claimed watch with no watch report) counts as a second caught lie at this share of the first's doubt (Michael, Nov 19). | `workshop/source_doubt.gd` |
 | `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty, staying home anyway, and a secret's outing (before Nov 5: 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
 | `WALKER_CLAIM_HOME` | `0.03` |  | `workshop/live_activity_base.gd` |
@@ -768,7 +774,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CIRCUMSTANTIAL_SMEAR_MAX` | `0.015` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_SMEAR_FRIEND_BONUS` | `0.005` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_SMEAR_FRIEND_MIN_TRUST` | `0.65` |  | `workshop/circumstantial.gd` |
-| `CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT` | `0.25 / 0.35` |  | `workshop/circumstantial.gd` |
+| `CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT` | `0.25 / 0.35` |  | `workshop/circumstantial.gd`, `workshop/live_assessment.gd` |
 | `CIRCUMSTANTIAL_STAGE1_NOISE_FLOOR` | `0.01` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_ASSOC_MIN_SUSP` | `0.32` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_HOSTILE_VOTE_MAX_SUSP` | `0.28` |  | `workshop/circumstantial.gd` |

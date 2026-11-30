@@ -255,7 +255,6 @@ func build(font: Font) -> void:
 	board.view_changed.connect(_update_day_label)
 	board.card_activated.connect(add_to_workshop)
 	board.card_context_requested.connect(show_card_menu)
-	board.manual_requested.connect(manual_requested.emit)
 	board.row_clicked.connect(func(kind, id):
 		state.toggle(state.people if kind == "person" else state.places, id)
 		if kind == "person" and board.board_view() != "statements":

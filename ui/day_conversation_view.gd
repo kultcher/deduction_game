@@ -295,4 +295,5 @@ func reveal_all() -> void:
 
 func _on_dialogue_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		reveal_all()
+		if not speech.manual_under_pointer:
+			reveal_all()

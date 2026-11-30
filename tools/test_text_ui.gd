@@ -60,9 +60,18 @@ func _run() -> void:
 		_check(preload("res://ui/column_menus.gd").is_open(scene.case_view.card_menu) and scene.case_view._context_card == number, "right-clicking the role text opens the enclosing card's actions")
 		preload("res://ui/column_menus.gd").close(scene.case_view.card_menu)
 		await _click(profile.body.global_position + seer_at, MOUSE_BUTTON_LEFT)
-		await _expect_page(scene, "role:seer", "left-clicking the role word opens its manual page")
-		profile.body.meta_clicked.emit("card:%d" % number)
-		_check(scene.case_view.visible and scene.case_state.selected_card == number, "the card number still opens the card")
+		_check(scene.case_view.visible and scene.case_state.selected_card == number
+			and scene.get_node_or_null("FieldManual") == null, "a plain term click opens and selects the profile card")
+		scene.case_view.hide()
+		var ctrl := InputEventKey.new()
+		ctrl.keycode = KEY_CTRL
+		ctrl.pressed = true
+		Input.parse_input_event(ctrl)
+		await process_frame
+		await _click(profile.body.global_position + seer_at, MOUSE_BUTTON_LEFT)
+		ctrl.pressed = false
+		Input.parse_input_event(ctrl)
+		await _expect_page(scene, "role:seer", "Ctrl-click on a profile card term opens its manual page")
 	var cv = scene.case_view
 	cv.visible = true
 	cv.set_panel_open("profile", true)
@@ -81,18 +90,22 @@ func _run() -> void:
 	cv.state.select_card(number)
 	cv.board.fit_selection()
 	await _settle()
-	var term_rects: Array = cv.board._term_hits.get(number, [])
 	var board_at := Vector2(-1, -1)
-	for hit in term_rects:
-		if hit.id == "role:seer" and cv.board._hit(hit.rect.get_center()).get("n") == number:
-			board_at = hit.rect.get_center()
+	for item in cv.board._items:
+		if item.n == number and cv.board._hit(item.rect.get_center()).get("n") == number:
+			board_at = item.rect.get_center()
 			break
-	_check(board_at.x >= 0, "visible terms on board cards have a click target")
+	_check(board_at.x >= 0, "the board card has a click target")
 	if board_at.x >= 0:
-		_check(C.ROLES.seer.desc in cv.board._get_tooltip(board_at), "board card terms show the same definition")
-		await _click(cv.board.global_position + board_at, MOUSE_BUTTON_LEFT)
-		await _expect_page(scene, "role:seer", "clicking the term on the board card opens the manual")
-
+		var activated: Array = []
+		cv.board.card_activated.connect(func(n): activated.append(n))
+		var board_position: Vector2 = cv.board.global_position + board_at
+		await _click(board_position, MOUSE_BUTTON_LEFT)
+		_check(cv.state.selected_card == number and scene.get_node_or_null("FieldManual") == null,
+			"single click selects the board card")
+		await _click(board_position, MOUSE_BUTTON_LEFT, true)
+		_check(activated == [number] and scene.get_node_or_null("FieldManual") == null,
+			"double-click activates the board card for the Workshop")
 	cv.show_card_menu(number, Vector2i(300, 300))
 	var card_action := -1
 	for i in cv.card_menu.item_count:
@@ -195,12 +208,13 @@ func _move(at: Vector2) -> void:
 	Input.parse_input_event(motion)
 	await _settle()
 
-func _click(at: Vector2, button: int) -> void:
+func _click(at: Vector2, button: int, double_click: bool = false) -> void:
 	await _move(at)
 	var event = InputEventMouseButton.new()
 	event.position = at
 	event.global_position = at
 	event.button_index = button
+	event.double_click = double_click
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame

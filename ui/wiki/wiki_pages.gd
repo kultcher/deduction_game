@@ -18,8 +18,15 @@ func _init(script_roles: Array = [], include_drafts: bool = false) -> void:
 
 func ids() -> PackedStringArray:
 	var result := PackedStringArray()
-	for id in _terms.ids(["role", "secret", "mechanic"]):
+	var named := {}   # role and burden titles: a mechanic with the same name is its marker
+	for id in _terms.ids(["role", "secret"]):
 		if has_term_page(id):
+			result.append(id)
+			named[_terms.lookup(id).label] = true
+	for id in _terms.ids(["mechanic"]):
+		# The Ill-Omened board marker's term (mechanic:omen) shares the burden's name and rules:
+		# one page, the burden's (Herald, after #677). Its page() still resolves for links.
+		if not named.has(_terms.lookup(id).label):
 			result.append(id)
 	return result
 

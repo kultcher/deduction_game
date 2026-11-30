@@ -14,10 +14,7 @@ signal row_clicked(kind, id)        # a row label: person | place
 signal view_changed                # pan/zoom or the initial fit changed
 signal person_context_requested(id) # right-click a person's row label
 signal card_context_requested(num, at)
-signal manual_requested(id: String)
 
-const TextTerms = preload("res://ui/text_terms.gd")
-const WikiPages = preload("res://ui/wiki/wiki_pages.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const CardModel = preload("res://game/card_model.gd")
@@ -60,10 +57,6 @@ var _hover = 0                   # card number under the mouse
 var _panning = false
 var _moving_pin = 0
 var _press_pos = Vector2.ZERO
-var _board_terms := TextTerms.new()
-var _term_cache: Dictionary = {}
-var _term_hits: Dictionary = {}
-var _pressed_term := ""
 var _font: Font
 var _plaque_font: Font
 var _card_font: Font   # the cards' own face (Michael, Nov 29); _font stays for the board's chrome
@@ -263,7 +256,6 @@ func _lod() -> int:
 
 func _draw() -> void:
 	_items = []
-	_term_hits.clear()
 	_row_hits = []
 	_extra_hits = []
 	draw_rect(Rect2(Vector2.ZERO, size), UITheme.color("bg"))
@@ -483,10 +475,10 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 		if note_lines < 1 and main_lines > 1:
 			main_lines -= 1
 			note_lines = int(floor((room - main_lines * _card_font.get_height(fs)) / _card_font.get_height(small)))
-	_draw_fitted(text, Vector2(tx, top), width, fs, main_lines, _ink * fade, n, card.get("kind", "") == "claim")
+	_draw_fitted(text, Vector2(tx, top), width, fs, main_lines, _ink * fade)
 	if note != "" and note_lines >= 1:
 		var note_top: float = top + main_lines * _card_font.get_height(fs)
-		_draw_fitted(note, Vector2(tx, note_top), width, small, note_lines, UITheme.color("ink_soft") * fade, n)
+		_draw_fitted(note, Vector2(tx, note_top), width, small, note_lines, UITheme.color("ink_soft") * fade)
 	if heard != "":
 		_draw_fitted(heard, Vector2(tx, r.end.y - pad - _card_font.get_height(small)), width, small, 1, UITheme.color("ink_soft") * fade)
 	if it["mark"] == "nominated":
@@ -574,8 +566,7 @@ func _add_card_runs(para: TextParagraph, text: String, fs: int) -> void:
 	if run != "":
 		para.add_string(run, _font if run_digits else _card_font, digit_fs if run_digits else fs)
 
-func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: int, col: Color,
-		card_number: int = 0, role_context: bool = false) -> void:
+func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: int, col: Color) -> void:
 	var key: String = "%s|%d|%d|%d" % [text, fs, int(width), max_lines]
 	var para: TextParagraph = _para_cache.get(key)
 	if para == null:
@@ -589,8 +580,7 @@ func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: i
 		para.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
 		_para_cache[key] = para
 	var spans: Array = _name_spans(text)
-	var terms: Array = _card_term_matches(text, role_context) if card_number > 0 else []
-	if spans.is_empty() and terms.is_empty():
+	if spans.is_empty():
 		para.draw(get_canvas_item(), at, col)
 		return
 	# Names in their person's colour (Michael, Nov 19): draw glyph by glyph, colouring
@@ -602,7 +592,6 @@ func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: i
 	for i in shown:
 		var rid: RID = para.get_line_rid(i)
 		var base := Vector2(at.x, y + para.get_line_ascent(i))
-		var line_height := para.get_line_size(i).y
 		var trim: int = ts.shaped_text_get_trim_pos(rid)
 		var x: float = 0.0
 		var glyphs: Array = ts.shaped_text_get_glyphs(rid)
@@ -615,12 +604,7 @@ func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: i
 				if int(gl.start) >= sp[0] and int(gl.start) < sp[1]:
 					gcol = Color(sp[2], col.a)
 					break
-			var repeats := int(gl.get("repeat", 1))
-			for term in terms:
-				if int(gl.start) >= term.start and int(gl.start) < term.end:
-					_register_term_hit(card_number, term.id, Rect2(at.x + x, y, gl.advance * repeats, line_height), base.y, gcol)
-					break
-			for r in repeats:
+			for r in int(gl.get("repeat", 1)):
 				if gl.font_rid != RID():
 					ts.font_draw_glyph(gl.font_rid, get_canvas_item(), gl.font_size, base + Vector2(x, 0) + gl.offset, gl.index, gcol)
 				x += gl.advance
@@ -632,31 +616,6 @@ func _draw_fitted(text: String, at: Vector2, width: float, fs: int, max_lines: i
 					ts.font_draw_glyph(gl.font_rid, get_canvas_item(), gl.font_size, base + Vector2(ex, 0) + gl.offset, gl.index, col)
 				ex += gl.advance
 		y += para.get_line_size(i).y
-
-func _card_term_matches(text: String, role_context: bool) -> Array:
-	var key := str(role_context) + ":" + text
-	if not _term_cache.has(key):
-		if _term_cache.size() >= 600:
-			_term_cache.clear()
-		_term_cache[key] = _board_terms.find_matches(text, {"role_context": role_context}).filter(
-			func(hit): return WikiPages.has_term_page(hit.id))
-	return _term_cache[key]
-
-func _register_term_hit(number: int, id: String, rect: Rect2, baseline: float, ink: Color) -> void:
-	var visible_rect := rect.intersection(_content_rect())
-	if not visible_rect.has_area():
-		return
-	if not _term_hits.has(number):
-		_term_hits[number] = []
-	_term_hits[number].append({"id": id, "rect": visible_rect})
-	if baseline + 2.0 < visible_rect.end.y:
-		draw_line(Vector2(visible_rect.position.x, baseline + 2.0), Vector2(visible_rect.end.x, baseline + 2.0), ink, 1.0)
-
-func _term_at(pos: Vector2, number: int) -> String:
-	for hit in _term_hits.get(number, []):
-		if hit.rect.has_point(pos):
-			return hit.id
-	return ""
 
 ## [start, end, colour] for each townsperson's name in `text`, whole words only.
 func _name_spans(text: String) -> Array:
@@ -1020,13 +979,11 @@ func _gui_input(ev: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			if mb.pressed:
 				_press_pos = mb.position
-				_pressed_term = ""
 				for rh in _row_hits:
 					if rh["rect"].has_point(mb.position):
 						row_clicked.emit(rh["row"]["kind"], rh["row"]["id"])
 						return
 				var h = _hit(mb.position)
-				_pressed_term = _term_at(mb.position, h.get("n", 0))
 				if h.is_empty():
 					_panning = true
 					if not mb.double_click:
@@ -1037,17 +994,12 @@ func _gui_input(ev: InputEvent) -> void:
 					state.select_card(h["n"])
 				else:
 					state.select_card(h["n"])
-					if mb.double_click and _pressed_term.is_empty():
+					if mb.double_click:
 						card_activated.emit(h["n"])
 					queue_redraw()
 			else:
 				_panning = false
 				_moving_pin = 0
-				var id := _pressed_term
-				_pressed_term = ""
-				if not id.is_empty() and mb.position.distance_to(_press_pos) <= 5.0 and id == _term_at(mb.position, _hit(mb.position).get("n", 0)):
-					manual_requested.emit(id)
-					accept_event()
 		elif mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			for rh in _row_hits:
 				if rh["row"]["kind"] == "person" and rh["rect"].has_point(mb.position):
@@ -1103,10 +1055,6 @@ func _get_tooltip(at: Vector2) -> String:
 					hint += " Right-click to open or minimize their profile."
 				return hint
 		return ""
-	var id := _term_at(at, h["n"])
-	if not id.is_empty():
-		var hint: String = _board_terms.lookup(id).tooltip
-		return hint
 	var card: Dictionary = g.board[h["n"] - 1]
 	_tip_card = card if card.get("kind", "") == "trace" else {}
 	var t = "#%d  %s" % [card["n"], card.get("text", "")]
@@ -1123,7 +1071,6 @@ func _get_tooltip(at: Vector2) -> String:
 
 ## Dragging a card off the board (to the working set). Pinned deductions move instead.
 func _get_drag_data(at: Vector2):
-	_pressed_term = ""
 	var h = _hit(at)
 	if h.is_empty() or h.get("pinned", false):
 		return null

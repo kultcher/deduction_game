@@ -551,7 +551,7 @@ func _test_evil_promised_vigil_and_ward_avoidance() -> void:
 	same_block_good.claimed_role = "seer"
 	w.public_claims.append({"day": 1, "who": same_block_good.id, "role": "seer"})
 	# Demon receives a vigil promise on their own home block (like Jory in 95955).
-	GameConversation._offer_command(g, d, "vigil", true)
+	GameConversation._offer_command(g, d, "vigil", true, d.home_block)
 	_check(Evil._knows_promised_vigil_tonight(d, d.home_block, w.day),
 		"GameConversation._offer_command records promised vigil block in evil recipient's intel")
 	var kt: String = Evil.choose_kill_target(w)
@@ -563,7 +563,7 @@ func _test_evil_promised_vigil_and_ward_avoidance() -> void:
 	w.day = 2
 	m.home_block = alt_blk
 	g.offer = {}
-	GameConversation._offer_command(g, m, "vigil", false)
+	GameConversation._offer_command(g, m, "vigil", false, alt_blk)
 	_check(Evil._knows_promised_vigil_tonight(m, alt_blk, 2) and not Evil._knows_promised_vigil_tonight(d, alt_blk, 2),
 		"Minion vigil promise is not telepathically known to Demon before conversing")
 	Social.converse(w, d, m, "afternoon")

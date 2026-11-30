@@ -23,6 +23,7 @@ func _init() -> void:
 	_day_3_morning()
 	_replay_deals_the_same()
 	_tavern_and_day_3_meeting()
+	_lookout_asks()
 	_ordinary_untouched()
 	print("Tutorial case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -215,3 +216,14 @@ func _tavern_and_day_3_meeting() -> void:
 	_check(w.by_id["constance"].claim_public, "and Constance claims the Seer")
 	_check(w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 2 and e.get("shared", false)),
 		"and Dorian, a public Magistrate since day 2, tells his night 2 lie")
+
+
+## The tutorial's two Lookout asks (sim/vigil_suspect.gd, #662): Agnes about Hollis on day 1, and
+## about Constance on day 2.
+func _lookout_asks() -> void:
+	var w = _game().w
+	var VS = load("res://sim/vigil_suspect.gd")
+	var a1: Dictionary = VS.ask(w, w.by_id["agnes"])
+	w.day = 2
+	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
+	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") == "constance", "Agnes asks for a Lookout on Hollis on day 1, and on Constance on day 2")
