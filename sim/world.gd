@@ -304,6 +304,7 @@ func start_phase() -> void:
 			if n.is_evil() and (C.is_day_demon(n.role) or n.role == "breathstealer"):
 				n.loc = C.role_def(n.role).free_location(self, n, n.loc, Evil)
 	_pre_pair()
+	ScriptedCase.apply_busy(self)
 	Social.tavern_whispers(self)
 	for n in living():
 		n.history[time_key()] = n.loc if n.loc != "home" else "home:" + n.home_block

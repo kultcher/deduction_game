@@ -484,6 +484,11 @@ static func _public_claim_decision(w, n, bump: float = 0.0) -> String:
 	if n.is_evil():
 		switch_taken_bluff(w, n)
 	var role: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
+	# A scripted case (the tutorial) says who claims when.
+	var sc_claim = load("res://sim/scripted_case.gd").claims_today(w, n)
+	if sc_claim != null:
+		w.observe_decision(n, "claim", sc_claim, {"gate": "scripted"})
+		return role if sc_claim else ""
 	# Someone else claims my gift: the true holder counterclaims at its first chance, this
 	# meeting or (silenced, or it heard of the claim elsewhere) the next (Michael, Nov 19).
 	if not n.is_evil():
@@ -1350,19 +1355,27 @@ static func next_nomination(w):
 	var m: Dictionary = w.meeting
 	var cands: Array = []
 	var block: String = m["block"]
-	for n in w.living():
-		if n.id in m["nominators"] or n.silenced:
-			w.dlog.decision(n.id, "nomination", "gate", false,
-				{"gate": "silenced" if n.silenced else "no_nominations_remaining"})
-			continue
-		if n.is_evil():
-			var ev = _evil_nomination(w, n, m, block)
-			if ev != null:
-				cands.append(ev)
-			continue
-		var gc = _good_nomination(w, n, m, block)
-		if gc != null:
-			cands.append(gc)
+	# A scripted case's day (the tutorial): only its nominations, in order.
+	var scripted = load("res://sim/scripted_case.gd").next_nomination(w)
+	if scripted != null:
+		if scripted.is_empty():
+			return null
+		cands.append({"by": scripted["by"], "nominee": scripted["nominee"], "score": 1.0,
+			"reason": "Nominates %s, as the scripted case has it." % w.by_id[scripted["nominee"]].name})
+	if scripted == null:
+		for n in w.living():
+			if n.id in m["nominators"] or n.silenced:
+				w.dlog.decision(n.id, "nomination", "gate", false,
+					{"gate": "silenced" if n.silenced else "no_nominations_remaining"})
+				continue
+			if n.is_evil():
+				var ev = _evil_nomination(w, n, m, block)
+				if ev != null:
+					cands.append(ev)
+				continue
+			var gc = _good_nomination(w, n, m, block)
+			if gc != null:
+				cands.append(gc)
 	if cands.is_empty():
 		w.dlog.decision("world", "nomination_selection", "outcome", null, {"candidates": []})
 		return null

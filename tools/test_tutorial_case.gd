@@ -6,6 +6,8 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const TutorialCase = preload("res://sim/tutorial_case.gd")
 const C = preload("res://sim/content.gd")
+const Mind = preload("res://sim/mind.gd")
+const Social = preload("res://sim/social.gd")
 
 var fails = 0
 var checks = 0
@@ -13,6 +15,11 @@ var checks = 0
 func _init() -> void:
 	_deal_and_night_0()
 	_night_1()
+	for pv in [[false, false], [true, false], [false, true], [true, true]]:
+		_day_1_meeting(pv[0], pv[1])
+	_day_2(false)
+	_day_2(true)
+	_day_3_morning()
 	_ordinary_untouched()
 	print("Tutorial case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -82,3 +89,62 @@ func _ordinary_untouched() -> void:
 	g.detailed_logging = false
 	g.new_case(TutorialCase.SEED, 7)
 	_check(g.w.scripted.is_empty(), "an ordinary case has no script")
+
+
+## The next NPC nomination, opened and voted on with the player's vote. {} when there's none.
+func _npc_nominates(w, player_yes: bool) -> Dictionary:
+	var nm = Mind.next_nomination(w)
+	if nm == null:
+		return {}
+	w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
+	var res: Dictionary = w.vote_pending(player_yes)
+	res["by"] = nm["by"]
+	return res
+
+func _day_1_meeting(yes_nisha: bool, yes_hollis: bool) -> void:
+	var w = _game().w
+	w.begin_meeting()
+	var label: String = "player votes %s on Nisha, %s on Hollis" % ["yes" if yes_nisha else "no", "yes" if yes_hollis else "no"]
+	_check(w.by_id["agnes"].claim_public and w.by_id["hollis"].claim_public and not w.by_id["constance"].claim_public and not w.by_id["greta"].claim_public,
+		"day 1: Agnes and Hollis claim; Constance and Greta stay quiet (%s)" % label)
+	var a: Dictionary = _npc_nominates(w, yes_nisha)
+	var b: Dictionary = _npc_nominates(w, yes_hollis)
+	_check(a.get("by", "") == "agnes" and a.get("nominee", "") == "nisha" and b.get("by", "") == "nisha" and b.get("nominee", "") == "hollis",
+		"day 1: Agnes nominates Nisha, then Nisha nominates Hollis (%s)" % label)
+	_check(Mind.next_nomination(w) == null, "and nobody else nominates")
+	var hanged: String = w.end_meeting()
+	_check(hanged == "" and b.get("outcome", "") == "tie", "day 1 ends in a tie, nobody hanged (%s)" % label)
+
+func _day_2(player_yes: bool) -> void:
+	var w = _game().w
+	w.begin_meeting()
+	_npc_nominates(w, false)
+	_npc_nominates(w, false)
+	w.end_meeting()
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.MORNING
+	w.start_phase()
+	_check(w.by_id["hollis"].busy_with == "greta", "day 2 morning: Hollis is busy talking with Greta")
+	w.phase = C.EVENING
+	w.begin_meeting()
+	_check(Mind.next_nomination(w) == null, "day 2: Hollis waits for the player's nomination")
+	w.open_nomination("player", "hollis")
+	var res: Dictionary = w.vote_pending(player_yes)
+	var pan: Dictionary = _npc_nominates(w, false)
+	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
+	var hanged: String = w.end_meeting()
+	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
+	_check("dorian" in res.get("yes", []), "Dorian votes to hang his teammate")
+
+func _day_3_morning() -> void:
+	var w = _game().w
+	w.day = 2
+	var ans: Dictionary = Mind.answer_gift(w, w.by_id["constance"], 4)
+	_check(w.by_id["constance"].told_readings == 0, "before day 3, Constance shares no reading, even when she'd tell everything")
+	w.day = 3
+	w.phase = C.MORNING
+	var c = Social.approach_candidate(w)
+	_check(c != null and c["npc"].id == "greta" and c["agenda"] == "news", "day 3 morning: Greta comes to the player with news")
+	var again = Social.approach_candidate(w)
+	_check(again == null or again["npc"].id != "greta" or again["agenda"] != "news", "only once")
