@@ -34,6 +34,7 @@ internal static class CaseEvalKernel
         public readonly double[] Move;
         public readonly bool MovementOk;
         public readonly double[] Q;
+        public readonly byte[] QDynamic;
 
         public CompiledCaseEntry(
             int universeHandle,
@@ -52,7 +53,8 @@ internal static class CaseEvalKernel
             int numTests,
             double[] move,
             bool movementOk,
-            double[] q)
+            double[] q,
+            byte[] qDynamic)
         {
             UniverseHandle = universeHandle;
             NPeople = nPeople;
@@ -71,6 +73,7 @@ internal static class CaseEvalKernel
             Move = move;
             MovementOk = movementOk;
             Q = q;
+            QDynamic = qDynamic;
         }
     }
 
@@ -288,6 +291,7 @@ internal static class CaseEvalKernel
         byte[] flatTables,
         byte[] flatValids,
         double[] q,
+        byte[] qDyn,
         int[] testTargetSpecs,
         int[] moveFactorSpecs,
         double[] moveFactorDoubles,
@@ -637,6 +641,8 @@ internal static class CaseEvalKernel
         int[] finalGroupBits = plainBits ? ixTeams : groupBitsList!.ToArray();
         double[] qCopy = new double[q.Length];
         Array.Copy(q, qCopy, q.Length);
+        byte[] qDynCopy = new byte[qDyn.Length];
+        Array.Copy(qDyn, qDynCopy, qDyn.Length);
 
         var entry = new CompiledCaseEntry(
             universeHandle,
@@ -655,7 +661,8 @@ internal static class CaseEvalKernel
             mTests,
             move,
             movementOk,
-            qCopy);
+            qCopy,
+            qDynCopy);
 
         return SolverContext.RegisterCompiledCase(entry);
     }
@@ -1398,10 +1405,9 @@ internal static class CaseEvalKernel
         double lrWeak = tuningDoubles[1];
         double lrModerate = tuningDoubles[2];
         double lrStrong = tuningDoubles[3];
+        double qFloor = tuningDoubles.Length > 4 ? tuningDoubles[4] : 0.01;
 
-        // 1. Case & own-state likelihoods:
-        double[] caseLike = ComputeClassLikeCore(nc, k, cc.States, cc.Dead, cc.Q, caseErrs, -1);
-
+        // 1. Own-state & test-factor likelihoods (needed before listener-weighted q):
         double[] ownLike = new double[ns];
         for (int o = 0; o < ns; o++)
         {
@@ -1416,7 +1422,6 @@ internal static class CaseEvalKernel
             ownLike[o] = ownStateWeights.Length == ns ? v * ownStateWeights[o] : v;
         }
 
-        // 2. Test-factor likelihoods:
         int mTests = cc.NumTests;
         double[] testLike = new double[nc];
         Array.Fill(testLike, 1.0);
@@ -1438,13 +1443,87 @@ internal static class CaseEvalKernel
             }
         }
 
+        // 2. Listener-weighted q (Lantern's fix on #676): for table-checked reports, weigh
+        //    the chance a bluff fits across the worlds the listener still holds possible
+        //    (weighted by prior, fitsBefore, movement/deaths, test factors, and own readings).
+        int[] team = cc.Team;
+        double[] move = cc.Move;
+        bool movementOk = cc.MovementOk;
+        double[] effQ = new double[k];
+        bool anyDyn = false;
+        if (cc.QDynamic != null && cc.QDynamic.Length == k)
+        {
+            for (int j = 0; j < k; j++)
+            {
+                if (cc.QDynamic[j] != 0)
+                {
+                    anyDyn = true;
+                    break;
+                }
+            }
+        }
+        if (anyDyn)
+        {
+            double[] preWeight = new double[nc];
+            for (int c = 0; c < nc; c++)
+            {
+                if (cc.Dead[c] != 0)
+                {
+                    continue;
+                }
+                double moveC = movementOk ? move[c] : 0.0;
+                double baseC = teamPrior[team[c]] * fitsBefore[c] * moveC * testLike[c];
+                if (baseC <= 0.0)
+                {
+                    continue;
+                }
+                double ownW = 0.0;
+                int rowBase = c * ns;
+                for (int o = 0; o < ns; o++)
+                {
+                    ownW += counts[rowBase + o] * ownLike[o];
+                }
+                preWeight[c] = baseC * ownW;
+            }
+            for (int j = 0; j < k; j++)
+            {
+                if (cc.QDynamic![j] != 0)
+                {
+                    double wValid = 0.0;
+                    double wHold = 0.0;
+                    for (int c = 0; c < nc; c++)
+                    {
+                        byte st = cc.States[c * k + j];
+                        if (st == 2)
+                        {
+                            continue;
+                        }
+                        double wc = preWeight[c];
+                        wValid += wc;
+                        if (st == 0)
+                        {
+                            wHold += wc;
+                        }
+                    }
+                    effQ[j] = wValid > 0.0 ? GodotClamp(wHold / wValid, qFloor, 1.0) : cc.Q[j];
+                }
+                else
+                {
+                    effQ[j] = cc.Q[j];
+                }
+            }
+        }
+        else
+        {
+            Array.Copy(cc.Q, effQ, k);
+        }
+
+        double[] caseLike = ComputeClassLikeCore(nc, k, cc.States, cc.Dead, effQ, caseErrs, -1);
+
         // 3. Base & posterior class-state weights:
         int totalCells = nc * ns;
         double[] baseArr = new double[totalCells];
         double[] postArr = new double[totalCells];
-        int[] team = cc.Team;
-        double[] move = cc.Move;
-        bool movementOk = cc.MovementOk;
 
         for (int c = 0; c < nc; c++)
         {
@@ -1539,7 +1618,7 @@ internal static class CaseEvalKernel
         for (int j = 0; j < k; j++)
         {
             double err = caseErrs[j];
-            double qj = cc.Q[j];
+            double qj = effQ[j];
             accurate[j] = (1.0 - err) / GodotMax((1.0 - err) + err * qj, 1e-12);
         }
         for (int j = 0; j < ko; j++)
@@ -1632,7 +1711,7 @@ internal static class CaseEvalKernel
                     double[] wTmp = new double[totalCells];
                     for (int skip = 0; skip < k; skip++)
                     {
-                        double[] likeSkip = ComputeClassLikeCore(nc, k, states, dead, cc.Q, caseErrs, skip);
+                        double[] likeSkip = ComputeClassLikeCore(nc, k, states, dead, effQ, caseErrs, skip);
                         for (int idx = 0; idx < totalCells; idx++)
                         {
                             wTmp[idx] = baseArr[idx] * likeSkip[idx / ns];

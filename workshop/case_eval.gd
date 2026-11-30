@@ -150,12 +150,14 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array) -> Dictionary:
 	var nc: int = cc.team.size()
 	var ns: int = oc.states
-	var case_like = _class_like_gd(cc, cc.reports.map(func(c): return err_for.call(c)), -1)
 	var own_like = _state_like(view, own, own.map(func(c): return err_for.call(c)), oc.codes)
 	var own_w: PackedFloat64Array = oc.get("weights", PackedFloat64Array())
 	if own_w.size() == ns:
 		for o in range(ns):
 			own_like[o] *= own_w[o]
+	var test_like = _test_like(view, cc, listener, own_ids)
+	var eff_q: PackedFloat64Array = _listener_q_gd(cc, team_prior, fits_before, oc.counts, own_like, test_like, ns)
+	var case_like = _class_like_gd(cc, cc.reports.map(func(c): return err_for.call(c)), -1, eff_q)
 	# Live role uniqueness is checked per world in Roles.fits, where an evil claimant may
 	# bluff; a global "two people claimed one gift" gate would void every world.
 	var compatible: bool = true
@@ -169,7 +171,6 @@ static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, card
 	if not cc.movement_ok:
 		move.resize(nc)
 		move.fill(0.0)
-	var test_like = _test_like(view, cc, listener, own_ids)
 	for c in range(nc):
 		var w0: float = team_prior[team[c]] * fits[c] if compatible else 0.0
 		for o in range(ns):
@@ -196,7 +197,7 @@ static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, card
 		"impossible": a2[1] <= 0.0}
 	result["people"] = _people(view, cc, base, post, ns)
 	var test_used: Array = cc.tests.filter(func(f): return _route_credit(view, f, listener, own_ids) > 0.0)
-	var joint = _joint(view, cc, oc, own, base, post, ns, err_for)
+	var joint = _joint(view, cc, oc, own, base, post, ns, err_for, eff_q)
 	result["consistent"] = joint.consistent
 	result["acceptance"] = joint.acceptance
 	result["credence"] = joint.credence
@@ -210,7 +211,7 @@ static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, card
 		result["theory_fit"] = _theory_fit(view, case_data, cards, _expand(cc, oc, post), listener.get("knowledge", {}))
 	if listener.get("id", "") == "":
 		# Only the board's strength label needs it: the reference listener.
-		result["pivotal"] = _pivotal(cc, base, ns, err_for, p0, result.category)
+		result["pivotal"] = _pivotal(cc, base, ns, err_for, p0, result.category, eff_q)
 	return result
 
 static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, cc_h: int, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array) -> Dictionary:
@@ -287,7 +288,7 @@ static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, card
 		1 if need_expand else 0,
 		cc.team.size(),
 	])
-	var tuning_doubles := PackedFloat64Array([DEFAULT_ERR, LR_WEAK, LR_MODERATE, LR_STRONG])
+	var tuning_doubles := PackedFloat64Array([DEFAULT_ERR, LR_WEAK, LR_MODERATE, LR_STRONG, Tuning.Workshop.CHANCE_CONTENT_FLOOR])
 
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("CaseEval.evaluate_posterior", pack_u)
@@ -465,7 +466,7 @@ static func _theory_fit(view: Dictionary, case_data: Dictionary, cards: Array, p
 	return fit / total if total > 0.0 else 0.0
 
 ## Cards the case rests on: removing any one of them would drop the strength category.
-static func _pivotal(cc: Dictionary, base: PackedFloat64Array, ns: int, err_for: Callable, p0: float, cat: String) -> Array:
+static func _pivotal(cc: Dictionary, base: PackedFloat64Array, ns: int, err_for: Callable, p0: float, cat: String, eff_q = null) -> Array:
 	if cat in ["none", "contradicts"]:
 		return []
 	var reports: Array = cc.reports
@@ -474,7 +475,7 @@ static func _pivotal(cc: Dictionary, base: PackedFloat64Array, ns: int, err_for:
 	var errs: Array = reports.map(func(c): return err_for.call(c))
 	var out: Array = []
 	for skip in range(reports.size()):
-		var like = _class_like_gd(cc, errs, skip)
+		var like = _class_like_gd(cc, errs, skip, eff_q)
 		var w = base.duplicate()
 		for k in range(w.size()):
 			w[k] *= like[k / ns]

@@ -336,10 +336,15 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 		curse_until,
 	])
 
+	var q_dyn := PackedByteArray()
+	q_dyn.resize(k)
+	for j in range(k):
+		q_dyn[j] = 1 if uses_table_chance_content(reports[j]) else 0
+
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("CaseEval.compile", pack_u)
 	var b = SolverBackend._bridge()
-	var cc_h: int = int(b.CaseEvalCompile(u_handle, fallback, header, dead, premise, flat_tables, flat_valids, q_packed, test_specs, move_specs, move_doubles, forbidden_specs))
+	var cc_h: int = int(b.CaseEvalCompile(u_handle, fallback, header, dead, premise, flat_tables, flat_valids, q_packed, q_dyn, test_specs, move_specs, move_doubles, forbidden_specs))
 	_cc_handles[key] = cc_h
 
 	var raw_ints: PackedInt32Array = b.CaseEvalGetCompiledInts(cc_h)
@@ -373,7 +378,7 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 
 	var out = {"input": key_input, "key": key, "reports": reports, "tables": tables, "valids": valids, "move": move,
 		"movement": movement.map(func(f): return f.label), "factors": movement, "tests": tests, "test_hold": test_hold, "group": group, "group_bits": group_bits, "movement_ok": movement_ok,
-		"q": q_arr, "team": team, "rep": rep, "count": count,
+		"q": q_arr, "q_dyn": q_dyn, "team": team, "rep": rep, "count": count,
 		"premise": prem, "dead": is_dead, "states": states, "class_of": class_of, "k": k,
 		"cs_handle": cc_h, "cs_gen": _cc_generation}
 	for factor in movement:
@@ -680,14 +685,67 @@ static func _factor(st: int, err: float, q: float) -> float:
 static func _class_like(cc: Dictionary, errs: Array, skip: int) -> PackedFloat64Array:
 	return _class_like_cs(cc, errs, skip)
 
-static func _class_like_gd(cc: Dictionary, errs: Array, skip: int) -> PackedFloat64Array:
+static func _listener_q_gd(cc: Dictionary, team_prior: PackedFloat64Array, fits_before: PackedFloat64Array, counts: PackedFloat64Array, own_like: PackedFloat64Array, test_like: PackedFloat64Array, ns: int) -> PackedFloat64Array:
+	var k: int = cc.k
+	var out := PackedFloat64Array()
+	out.resize(k)
+	var q_dyn: PackedByteArray = cc.get("q_dyn", PackedByteArray())
+	var any_dyn: bool = false
+	if q_dyn.size() == k:
+		for j in range(k):
+			if q_dyn[j] != 0:
+				any_dyn = true
+				break
+	if not any_dyn:
+		for j in range(k):
+			out[j] = float(cc.q[j])
+		return out
+	var nc: int = cc.team.size()
+	var dead: PackedByteArray = cc.dead
+	var team: PackedInt32Array = cc.team
+	var move: PackedFloat64Array = cc.move
+	var states: PackedByteArray = cc.states
+	var move_ok: bool = cc.movement_ok
+	var pre_weight := PackedFloat64Array()
+	pre_weight.resize(nc)
+	for c in range(nc):
+		if dead[c] != 0:
+			continue
+		var move_c: float = move[c] if move_ok else 0.0
+		var base_c: float = team_prior[team[c]] * fits_before[c] * move_c * test_like[c]
+		if base_c <= 0.0:
+			continue
+		var own_w: float = 0.0
+		var row_base: int = c * ns
+		for o in range(ns):
+			own_w += counts[row_base + o] * own_like[o]
+		pre_weight[c] = base_c * own_w
+	var q_floor: float = Tuning.Workshop.CHANCE_CONTENT_FLOOR
+	for j in range(k):
+		if q_dyn[j] != 0:
+			var w_valid: float = 0.0
+			var w_hold: float = 0.0
+			for c in range(nc):
+				var st: int = states[c * k + j]
+				if st == 2:
+					continue
+				var wc: float = pre_weight[c]
+				w_valid += wc
+				if st == 0:
+					w_hold += wc
+			out[j] = clampf(w_hold / w_valid, q_floor, 1.0) if w_valid > 0.0 else float(cc.q[j])
+		else:
+			out[j] = float(cc.q[j])
+	return out
+
+static func _class_like_gd(cc: Dictionary, errs: Array, skip: int, q_override = null) -> PackedFloat64Array:
 	var nc: int = cc.team.size()
 	var k: int = cc.k
 	var like = PackedFloat64Array()
 	like.resize(nc)
 	var states: PackedByteArray = cc.states
 	var dead: PackedByteArray = cc.dead
-	var q: Array = cc.q
+	var q = cc.q if q_override == null else q_override
 	var f = PackedFloat64Array()
 	f.resize(3 * k)
 	for c in range(k):
@@ -881,8 +939,16 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var alt: PackedFloat64Array = _class_fits(view, cc, swapped, knowledge)
 		# A broken reading says these words only by chance (CaseEval.chance_content).
 		var content_p: float = chance_content(view, card)
+		# If this reading's content is also checked by the report table (st == 1), case_like
+		# already applies err * q on failing classes; avoid double-counting err * q here.
+		var r_idx: int = cc.reports.find(card) if uses_table_chance_content(card) else -1
+		var cc_states: PackedByteArray = cc.states
+		var cc_k: int = cc.k
 		for c in range(out.size()):
-			out[c] += alone_broken * content_p * alt[c]
+			if r_idx >= 0 and fits[c] == 0.0 and cc_states[c * cc_k + r_idx] == 1:
+				out[c] += (all_sound + alone_broken * content_p) * alt[c]
+			else:
+				out[c] += alone_broken * content_p * alt[c]
 	if total < 1.0 - 1e-12 and total > 0.0:
 		for c in range(out.size()):
 			out[c] /= total
@@ -1240,7 +1306,7 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 ##   credence     the prior chance every case report's source could read healthily, times
 ##                each reading's own accuracy: how far a listener who looks for no rival
 ##                explanation takes the reports on trust
-static func _joint(view: Dictionary, cc: Dictionary, oc: Dictionary, own: Array, base: PackedFloat64Array, post: PackedFloat64Array, ns: int, err_for: Callable) -> Dictionary:
+static func _joint(view: Dictionary, cc: Dictionary, oc: Dictionary, own: Array, base: PackedFloat64Array, post: PackedFloat64Array, ns: int, err_for: Callable, eff_q = null) -> Dictionary:
 	var k: int = cc.k
 	var ko: int = own.size()
 	var states: PackedByteArray = cc.states
@@ -1249,9 +1315,10 @@ static func _joint(view: Dictionary, cc: Dictionary, oc: Dictionary, own: Array,
 	# A reading that holds was accurate with chance (1 - err) / ((1 - err) + err q).
 	var accurate = PackedFloat64Array()
 	var cards: Array = cc.reports + own
-	for card in cards:
+	for j in range(cards.size()):
+		var card: Dictionary = cards[j]
 		var err: float = err_for.call(card)
-		var q: float = chance_content(view, card)
+		var q: float = float(eff_q[j]) if (eff_q != null and j < k) else (own_chance_content(view, card) if j >= k else chance_content(view, card))
 		accurate.append((1.0 - err) / maxf((1.0 - err) + err * q, 1e-12))
 	var held = PackedFloat64Array()
 	held.resize(k + ko)

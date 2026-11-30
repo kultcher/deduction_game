@@ -50,6 +50,10 @@ internal static class SolverKernel
     public const int ContentAugur = 9;
     public const int ContentMonitor = 10;          // targetOrSecret: bit0 walked, bits1-2 role class (0 none, 1 minion, 2 demon, 3 other)
     public const int ContentConfessorForgot = 11;  // every chip: evil or Marked, never the source
+    public const int ContentRoleInGroupGood = 12;  // pairOrGroupMask has at least one good soul (Clerk)
+    public const int ContentRoleInGroupMinion = 13;// pairOrGroupMask has at least one non-Demon evil soul (Archivist)
+    public const int ContentRoleTarget = 14;       // targetOrSecret: bits0-4 targetIdx, bits5-6 align (0 good, 1 minion, 2 demon), bit7 markedRegisters; pairOrGroupMask = scion alive-demon mask (Executor, Gravedigger)
+    public const int ContentTargetNotDemon = 15;   // targetOrSecret is not the Demon (Registrar yes with minion in slate)
 
     // Conclusion type codes (holds / _build_premise_mask):
     public const int ConclEvilOrSuspicious = 0;
@@ -694,6 +698,46 @@ internal static class SolverKernel
                 return true;
             }
 
+            case ContentRoleInGroupGood:
+                return (pairOrGroupMask & ~w.Evil) != 0;
+
+            case ContentRoleInGroupMinion:
+            {
+                int demonIdx = w.DemonOrMinusOne;
+                int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
+                return (pairOrGroupMask & w.Evil & ~demonBit) != 0;
+            }
+
+            case ContentRoleTarget:
+            {
+                int tIdx = targetOrSecretCode & 31;
+                if (tIdx >= nPeople)
+                    return false;
+                int alignCls = (targetOrSecretCode >> 5) & 3;
+                bool markedReg = (targetOrSecretCode & (1 << 7)) != 0;
+                int tBit = 1 << tIdx;
+                bool isEvil = (w.Evil & tBit) != 0;
+                int demonIdx = w.DemonOrMinusOne;
+                bool isDemon = w.HasDemon ? demonIdx == tIdx : isEvil;
+                bool isMarked = markedReg && w.Marked == tIdx;
+                if (alignCls == 0)
+                    return !isEvil;
+                if (alignCls == 1)
+                    return (isEvil && !isDemon) || isMarked;
+                // Only accept an evil non-Demon via Scion succession when target's hanging could
+                // actually trigger a public succession and world.Demon was alive at that hanging.
+                bool scionSucc = isEvil && pairOrGroupMask != 0 && (!w.HasDemon || (demonIdx >= 0 && (pairOrGroupMask & (1 << demonIdx)) != 0));
+                return isDemon || scionSucc || isMarked;
+            }
+
+            case ContentTargetNotDemon:
+            {
+                int tIdx = targetOrSecretCode;
+                if (tIdx < 0 || tIdx >= nPeople)
+                    return false;
+                return !w.HasDemon || w.DemonOrMinusOne != tIdx;
+            }
+
             default:
                 return true;
         }
@@ -882,8 +926,9 @@ internal static class SolverKernel
             return accepted;
         }
 
-        // Chronicler and Augur depend on world.Demon, which sig_groups collapses; evaluate per world.
-        if (cardKindCode == CardKindReport && (contentMode == ContentChronicler || contentMode == ContentAugur || contentMode == ContentMonitor))
+        // Content modes that depend on world.Demon (which sig_groups collapses) evaluate per world.
+        if (cardKindCode == CardKindReport && (contentMode == ContentChronicler || contentMode == ContentAugur || contentMode == ContentMonitor
+            || contentMode == ContentRoleInGroupMinion || contentMode == ContentRoleTarget || contentMode == ContentTargetNotDemon))
         {
             byte[] valid = contentOnly ? AllOnes(n) : EvaluateValidTable(
                 universeHandle,
