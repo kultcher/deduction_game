@@ -36,7 +36,8 @@
     in mind"). A less confident NPC needs more suspicion: below middling confidence, the
     threshold rises toward certainty in proportion (0.64 at confidence 0.15). The player then
     agrees or declines. It never costs a question.
-- **Scripted asks** (`w.scripted_lookouts`, `[{day, asker, suspect}]`): the ask comes up for
+- **Scripted asks** (the scripted case's `lookouts`, `[{day, asker, suspect}]`, read from
+  `w.scripted` since #670): the ask comes up for
   certain when the player talks to that asker that day, whatever it believes. This is for the
   tutorial (night 1: Agnes about Hollis; night 2: Agnes about Constance).
 - **The promise:**
