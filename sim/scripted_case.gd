@@ -1,0 +1,142 @@
+## A scripted case (the tutorial; docs/design/tutorial.md and tutorial_beats.md, Michael Nov 29):
+## every deal, reading, poison, walk, kill and lie it names is fixed instead of rolled. NPC dialogue
+## still goes through the normal voices. `w.scripted` holds it; empty (every ordinary case), and
+## nothing here changes a thing.
+##
+## Keys, all optional:
+##   cast:        [npc id, ...]                 who is in the town, in this order
+##   homes:       {npc id: block}
+##   roles:       {npc id: role}                the whole deal (one Demon, its Minions, the town)
+##   bluff_list:  [role, ...]                   the roles evil may bluff (w.bluffs)
+##   bluffs:      {evil npc id: role}           who bluffs what (evil_plan.bluffs)
+##   scapegoat:   npc id
+##   no_burdens:  true                          no burden is dealt
+##   red_herring: {seer id: npc id}
+##   kills:       {night: npc id}               the Demon's kill each night
+##   poison:      {night: npc id}               the Poisoner's target each night
+##   watch:       {night: block}                the Night Watch's block each night
+##   guard:       {night: npc id | "none"}      the Warden's guard each night ("none": stays home)
+##   readings:    {"<id>:<night>": {data, text, true}}   a good gift's reading that night
+##   fakes:       {"<id>:<day>": {data, text, why}}      evil's made-up reading (night pass of
+##                that night, or the day pass for a day gift)
+## Night and day numbers are the world's `day` when they happen (night 0 is setup).
+
+const C = preload("res://sim/content.gd")
+
+
+static func on(w) -> bool:
+	return w != null and not w.scripted.is_empty()
+
+
+static func _val(w, key: String, default = null):
+	return w.scripted.get(key, default) if on(w) else default
+
+
+## The cast entries for the town, in the script's order, or [] to draw as usual.
+static func cast(w) -> Array:
+	var ids: Array = _val(w, "cast", [])
+	if ids.is_empty():
+		return []
+	var by: Dictionary = {}
+	for c in C.CAST:
+		by[c["id"]] = c
+	return ids.filter(func(i): return by.has(i)).map(func(i): return by[i])
+
+
+static func apply_homes(w) -> void:
+	var homes: Dictionary = _val(w, "homes", {})
+	for id in homes:
+		if w.by_id.has(id):
+			w.by_id[id].home_block = str(homes[id])
+
+
+## The deal: roles, alignments, the evil team's ids and the bluff list. True if it applied.
+static func apply_roles(w) -> bool:
+	var roles: Dictionary = _val(w, "roles", {})
+	if roles.is_empty():
+		return false
+	w.minion_ids = []
+	for n in w.npcs:
+		var r: String = str(roles.get(n.id, n.role))
+		n.role = r
+		var align: String = str(C.ROLES.get(r, {}).get("align", "good"))
+		n.alignment = "evil" if align == "evil" else "good"
+		if C.is_demon(r):
+			w.demon_id = n.id
+			w.first_demon_id = n.id
+		elif n.alignment == "evil":
+			w.minion_ids.append(n.id)
+	w.minion_id = w.minion_ids[0] if not w.minion_ids.is_empty() else ""
+	w.initial_good_roles = w.npcs.filter(func(n): return n.alignment != "evil").map(func(n): return n.role)
+	w.initial_minion_ids = w.minion_ids.duplicate()
+	w.initial_evil_ids = ([w.demon_id] + w.minion_ids).duplicate()
+	var bl: Array = _val(w, "bluff_list", [])
+	if not bl.is_empty():
+		w.bluffs = bl.duplicate()
+	return true
+
+
+static func no_burdens(w) -> bool:
+	return bool(_val(w, "no_burdens", false))
+
+
+## After the evil plan is made: who bluffs what, the scapegoat, and the Seer's red herring.
+static func apply_plan(w) -> void:
+	if not on(w):
+		return
+	var bluffs: Dictionary = _val(w, "bluffs", {})
+	for id in bluffs:
+		w.evil_plan["bluffs"][id] = str(bluffs[id])
+	var sg: String = str(_val(w, "scapegoat", ""))
+	if sg != "":
+		w.evil_plan["scapegoat"] = sg
+	var rh: Dictionary = _val(w, "red_herring", {})
+	for id in rh:
+		if w.by_id.has(id):
+			w.by_id[id].red_herring = str(rh[id])
+
+
+## Tonight's fixed choice for a night key ("kills", "poison", "watch", "guard"), or "" to choose as usual.
+static func night_choice(w, key: String) -> String:
+	var m: Dictionary = _val(w, key, {})
+	return str(m.get(str(w.day), m.get(w.day, "")))
+
+
+## A fixed reading for n tonight, laid over the generated one ({} = keep it).
+static func reading(w, n) -> Dictionary:
+	var m: Dictionary = _val(w, "readings", {})
+	return m.get("%s:%d" % [n.id, w.day], {})
+
+
+## A fixed made-up reading for evil n this pass ({} = make one up as usual).
+static func fake(w, n) -> Dictionary:
+	var m: Dictionary = _val(w, "fakes", {})
+	return m.get("%s:%d" % [n.id, w.day], {})
+
+
+## Lay a scripted entry over a generated one: its data, and (for a good gift) truth. The text is
+## the gift's own wording for that data, unless the script gives one.
+static func overlay(w, role: String, entry: Dictionary, s: Dictionary) -> Dictionary:
+	var out: Dictionary = entry.duplicate(true)
+	if s.has("data"):
+		out["data"] = s["data"].duplicate(true)
+	var text: String = str(s.get("text", ""))
+	if text == "" and s.has("data"):
+		text = render(w, role, out["data"])
+	if text != "":
+		out["text"] = text
+	if s.has("true"):
+		out["true"] = bool(s["true"])
+	out["scripted"] = true
+	return out
+
+
+## A reading's spoken text, as the gift itself words it, for the shapes the tutorial uses.
+static func render(w, role: String, d: Dictionary) -> String:
+	if d.has("nominator") and d.has("nominee"):
+		return C.role_def("magistrate")._spoken_text(w, str(d["nominator"]), str(d["nominee"]), bool(d.get("same", false)))
+	if d.has("pair") and d.has("role"):
+		return "I learned that one of %s is the %s" % [w._names(d["pair"]), C.role_name(str(d["role"]))]
+	if d.has("pair") and d.has("yes"):
+		return "I looked at %s: %s" % [w._names(d["pair"]), "one of them reads as the Demon" if bool(d["yes"]) else "neither is the Demon"]
+	return ""

@@ -11,6 +11,7 @@ const Mind = preload("res://sim/mind.gd")
 const Evil = preload("res://sim/evil.gd")
 const Social = preload("res://sim/social.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const ScriptedCase = preload("res://sim/scripted_case.gd")
 
 var rng = RandomNumberGenerator.new()
 var seed_value = 0
@@ -96,6 +97,9 @@ var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its
 var confessor_loc: String = "" # tonight's summons place (the Confessor rework), "" when none
 var player_vigil = ""
 var player_vigil_seen: Array = []
+## A scripted case (the tutorial): what it fixes instead of rolling. Empty for every ordinary case
+## (sim/scripted_case.gd).
+var scripted: Dictionary = {}
 var player_loc = ""
 var phase_player_loc = ""   # where the Demonologist spent the phase now ending (the Hexer's wariness)
 
