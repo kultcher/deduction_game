@@ -44,8 +44,8 @@ tutorial case will run in.
 every case plays as before.
 
 **Not in this PR**
-- **The step list and coach text.** They need the tutorial case: Beadle's scripted beats, the
-  script and Bailiff's day 3 snapshot. The coach text then goes to Michael as one wording
+- **The step list and coach text.** They need the tutorial case: Beadle's scripted beats
+  (#670 and its part 2). The coach text then goes to Michael as one wording
   pass.
 - **Skip and replay entry points.** The title screen's "How to play" and a More menu entry
   wait for the case, so they have something to start.
