@@ -107,6 +107,14 @@ func register_term(definition: Dictionary) -> bool:
 	_patterns.append_array(patterns)
 	return true
 
+## Enumerate by kind without exposing mutable registry entries.
+func ids(kinds: Array = []) -> PackedStringArray:
+	var result := PackedStringArray()
+	for id in _terms:
+		if kinds.is_empty() or _terms[id].kind in kinds:
+			result.append(id)
+	return result
+
 ## Returns a copy, so a surface cannot accidentally change the other surfaces' terms.
 func lookup(id: String) -> Dictionary:
 	var term: Dictionary = _terms.get(id, {}).duplicate(true)

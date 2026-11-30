@@ -1,0 +1,5 @@
+DRAFT
+# Searching places
+Select a place on the map and choose Search here. Start with the scene of the killing if you want to look for a trace.
+
+A trace gives you places to ask about. Compare them with what townsfolk tell you about their usual haunts, then weigh the result with your other [circumstantial evidence](mechanic:circumstantial).
