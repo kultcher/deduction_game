@@ -96,8 +96,7 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   pair), so the table can't say how often a bluff fits. The Lamplighter's count isn't
 ##   checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["archivist", "clerk", "executor", "gravedigger", "registrar", "martyr",
-	"nightwatch", "warden", "veteran", "seer"]
+const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer"]
 
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	# The player's own word "X holds secret S" (SharedLedger._add_player_words) names X

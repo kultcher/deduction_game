@@ -721,10 +721,6 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleMartyr && (flags & FlagMartyrEvil) != 0 && (flags & FlagMartyrExecutedOk) == 0)
-            {
-                return 0.0;
-            }
             if (roleId == RoleSexton)
             {
                 int dataNight = cardInts[off + 10];
@@ -1261,17 +1257,24 @@ internal static class RoleConstraintsKernel
                     return 0.0;
                 }
                 martyrTargetToken = mToken;
-                if ((flags & FlagMartyrEvil) != 0 && !deludedReader)
+                if ((flags & FlagMartyrEvil) != 0)
                 {
-                    int target = cardInts[off + 16];
-                    // A condemned the Revenant turned evil registers evil at a hanging inside
-                    // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
-                    int hangTick = cardInts[off + 20];
-                    bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
-                        && hangTick >= curseFrom && hangTick < curseUntil;
-                    if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                    if ((flags & FlagMartyrExecutedOk) == 0)
                     {
                         return 0.0;
+                    }
+                    if (!deludedReader)
+                    {
+                        int target = cardInts[off + 16];
+                        // A condemned the Revenant turned evil registers evil at a hanging inside
+                        // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
+                        int hangTick = cardInts[off + 20];
+                        bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
+                            && hangTick >= curseFrom && hangTick < curseUntil;
+                        if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                        {
+                            return 0.0;
+                        }
                     }
                 }
             }
