@@ -252,10 +252,19 @@ func _on_new_case_start(count: int, script_def, case_seed: int) -> void:
 			size_opt.select(i)
 	current_script = script_def
 	seed_box.value = case_seed
+	_end_tutorial()
 	_new_case()
 func _new_case_button() -> void:
 	seed_box.value = _next_case_seed()
+	_end_tutorial()
 	_new_case()
+## A new case the player asks for ends any tutorial and its fixed case (Codex on #693).
+func _end_tutorial() -> void:
+	_case_override = {}
+	if tutorial != null:
+		tutorial.skip()
+		tutorial.queue_free()
+		tutorial = null
 func _new_case() -> void:
 	if g != null and (g.workshop_presenting or g.meeting_streaming()):
 		return

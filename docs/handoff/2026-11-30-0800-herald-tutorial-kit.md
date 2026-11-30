@@ -44,7 +44,7 @@ was #671.
 **Zero drift:** UI only.
 
 **Measured**
-- `test_tutorial_kit` (new, in `ci_fast_suites`) has 12 checks:
+- `test_tutorial_kit` (new, in `ci_fast_suites`) has 15 checks:
   - the real case is dealt;
   - Skip is on the panel;
   - a spotlight on an element encloses it, and a fractional box is exact;
@@ -52,7 +52,8 @@ was #671.
   - the hooks run in order;
   - `forbid` and `goto` work;
   - the debug list shows and jumps;
-  - Skip ends it.
+  - Skip ends it;
+  - the starter morning opens only trips to Agnes or Hollis, night 1 takes the real lookout buttons, and New case ends the tutorial (Codex).
 - Also passing: test_tutorial_controller, test_tutorial_case, test_playtest_release,
   test_workshop_ui, test_text_ui and test_field_manual.
 - At 1280×800, the dimming was checked by pixel: the area outside the box is about 60% darker.

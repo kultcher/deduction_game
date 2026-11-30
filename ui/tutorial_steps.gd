@@ -16,7 +16,9 @@ const STEPS = [
 	# ---- Day 1 --------------------------------------------------------------------------
 	{"id": "d1_morning", "spotlight": "map",
 		"coach": "DRAFT: Each phase you can do one thing. Talk to Agnes or Hollis this morning.",
-		"allow": ["go", "talk agnes", "talk hollis"], "reason": "DRAFT: Talk to Agnes or Hollis this morning.",
+		# Agnes works mornings at the chapel (Chapel Hill), Hollis at the bakery (the Market):
+		# only those trips are open, so a wrong trip can't strand the morning (Codex on #693).
+		"allow": ["go agnes", "go hollis", "go hill", "go chapel", "go market", "go bakery", "talk agnes", "talk hollis"], "reason": "DRAFT: Talk to Agnes or Hollis this morning.",
 		"until": {"state": "talk"}},
 	{"id": "d1_talk", "spotlight": "conversation",
 		"coach": "DRAFT: Three questions per talk. Ask about their gift, and about others.",
@@ -31,7 +33,7 @@ const STEPS = [
 		"until": {"state": "night"}},
 	{"id": "d1_night", "spotlight": "actions",
 		"coach": "DRAFT: Agnes asked you to watch Hollis. Keep a lookout on the Market.",
-		"allow": ["lookout market", "vigil market"], "buttons": ["Keep your word", "Keep a lookout on the Market", "Keep vigil on the Market"],
+		"allow": ["lookout market", "vigil market"], "buttons": ["Keep your word", "Keep a lookout on", "Keep vigil on"],
 		"reason": "DRAFT: Keep your lookout on the Market tonight.", "until": {"day": 2}},
 
 	# ---- Day 2: to write (tutorial_beats.md §2) ------------------------------------------

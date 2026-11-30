@@ -73,5 +73,17 @@ func _run() -> void:
 	check(t.current().get("id", "") == "a", "pressing a step in it jumps there")
 	t.panel_skip.pressed.emit()
 	check(not t.active() and not t.navigator.visible, "Skip tutorial ends it")
+	# The starter list's day 1 morning can't strand the player; night 1 takes the real buttons;
+	# a New case the player asks for ends the tutorial (Codex on #693).
+	scene.start_tutorial()
+	await process_frame
+	t = scene.tutorial
+	t.goto("d1_morning")
+	check(t.refuse("go docks") != "" and t.refuse("go agnes") == "" and t.refuse("go market") == "", "the first morning opens only trips to Agnes or Hollis")
+	var night: Dictionary = t.steps[t.find_step("d1_night")]
+	check(t._matches("Keep vigil on…", night["buttons"]) and t._matches("Keep a lookout on…", night["buttons"]), "night 1 leaves the real lookout buttons enabled")
+	scene._new_case_button()
+	await process_frame
+	check(scene.tutorial == null and scene._case_override.is_empty() and scene.g.w.scripted.is_empty(), "New case ends the tutorial and deals an ordinary case")
 	print("Tutorial kit: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
