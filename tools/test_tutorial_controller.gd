@@ -94,9 +94,12 @@ func _run() -> void:
 	# (Codex P1 on #671).
 	g.hide_card(1, true)
 	Tutorial.note(g, "hide", [1, true])
+	# So is what a screen keeps on the game itself, like the daily guess's locked picks.
+	g.set_meta("daily_guess_locked", {"picks": [], "demon_changes": 1})
+	Tutorial.note(g, "meta", ["daily_guess_locked", {"picks": [], "demon_changes": 1}])
 	scene._run("wait")
 	await process_frame
-	check(t.current().get("id", "") == "day3" and t.checkpoint.get("commands", -1) == 3, "the checkpoint step records where the case stands (%s)" % str(t.checkpoint))
+	check(t.current().get("id", "") == "day3" and t.checkpoint.get("commands", -1) == 4, "the checkpoint step records where the case stands (%s)" % str(t.checkpoint))
 	var at_checkpoint: String = _fingerprint(g)
 	scene._run("wait")
 	scene._run("wait")
@@ -105,7 +108,7 @@ func _run() -> void:
 	var ok = await t.reset_to_checkpoint()
 	await process_frame
 	check(ok and _fingerprint(scene.g) == at_checkpoint, "the reset brings the town back as it was at the checkpoint")
-	check(t.current().get("id", "") == "day3" and t.history.size() == 3 and t.resets == 1 and scene.g.board[0].get("hidden", false) and t.panel.visible, "and picks the tutorial up at the checkpoint's step")
+	check(t.current().get("id", "") == "day3" and t.history.size() == 4 and t.resets == 1 and scene.g.board[0].get("hidden", false) and scene.g.get_meta("daily_guess_locked", {}).get("demon_changes", 0) == 1 and t.panel.visible, "and picks the tutorial up at the checkpoint's step")
 	# A failure the step names sends it back by itself.
 	scene._run("wait")
 	scene.g.w.npcs[0].death_cause = "executed"

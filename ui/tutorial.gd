@@ -37,8 +37,8 @@ var index: int = -1
 var last_cmd: String = ""
 ## Everything the player did that changes the case, in order: {"kind", "cmd"} for a command
 ## ("cmd", or "workshop" for a presentation) and {"kind", "args"} for what the screens change
-## without one (a Workshop filing, a retraction, a hidden or deleted card, a profile guess:
-## Codex P1 on #671). The screens report those through note().
+## without one (a Workshop filing, a retraction, a hidden or deleted card, a profile guess, the
+## daily guess's locked picks: Codex on #671). The screens report those through note().
 var history: Array = []
 var checkpoint: Dictionary = {}   # {"commands": n, "step": index, "day": day} once one is set
 ## Deals the tutorial case afresh (main's new-case path with the tutorial's seed and script).
@@ -133,6 +133,8 @@ func reset_to_checkpoint() -> bool:
 				g.set_guess(a[0], a[1], a[2], a[3])
 			"secret_guess":
 				g.set_secret_guess(a[0], a[1], a[2])
+			"meta":
+				g.set_meta(a[0], a[1])
 	g.stream_meeting = streamed
 	_watch(g)
 	history = replay

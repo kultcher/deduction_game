@@ -36,7 +36,7 @@ tutorial case will run in.
     suggestion: the sim is deterministic from its seed.
   - The tutorial picks up at the checkpoint's step.
   - **What's replayed besides commands (Codex P1):** Workshop filings, retractions, hidden or
-    deleted cards and profile guesses are recorded too, through `Tutorial.note()` at each
+    deleted cards, profile guesses and the daily guess's locked picks are recorded too, through `Tutorial.note()` at each
     screen that makes them, and replayed in order.
   - `tutorial_beats.md` §4 now lists the reset under Herald.
 - **Known risk:** the test replays waits only. Replaying talks, presentations and a meeting
