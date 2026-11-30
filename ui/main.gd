@@ -28,6 +28,8 @@ const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 
 var g
+## The tutorial controller (ui/tutorial.gd), while one runs; null in every other case.
+var tutorial = null
 var out: RichTextLabel
 var input: LineEdit
 var seed_box: SpinBox
@@ -443,10 +445,14 @@ func _open_live_workshop(number: int = 0) -> void:
 func _run_workshop(cmd: String, progress: Callable) -> void:
 	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
 		return
+	if _tutorial_refuses(cmd):
+		return
 	var previous_state = g.state
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
+	if tutorial != null:
+		tutorial.after_command(cmd)
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
 		_consume_headlines()
@@ -470,10 +476,26 @@ func _on_submit(text: String) -> void:
 	history.append(t)
 	hist_i = history.size()
 	_run(t)
+## The tutorial's step may not allow this command: say why and run nothing.
+func _tutorial_refuses(cmd: String) -> bool:
+	if tutorial == null or not tutorial.active():
+		return false
+	var why: String = tutorial.refuse(cmd)
+	if why == "":
+		return false
+	_print("\n> " + cmd + "\n" + why)
+	return true
+
+## Rebuilds the action buttons (the tutorial, after its narrator's Continue).
+func refresh_actions() -> void:
+	Actions.refresh(self)
+
 func _run(cmd: String) -> void:
 	# While a finished conversation or a reading holds the old phase, nothing runs until the
 	# player leaves or presses Done: a command would clear the page and strand the hold (Codex, #369).
 	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
+		return
+	if _tutorial_refuses(cmd):
 		return
 	var previous_state = g.state
 	_print("\n> " + cmd)
@@ -483,6 +505,8 @@ func _run(cmd: String) -> void:
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
 	var out: String = g.command(cmd)
+	if tutorial != null:
+		tutorial.after_command(cmd)
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
 	# the player leaves the conversation, so the log never runs ahead of the scene.
