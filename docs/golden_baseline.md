@@ -44,7 +44,23 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
+### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_b89e4d7`
+
+`tools/golden/baseline_b89e4d7/` is the capture from `argon/fix-role-content-free-credit` at `b89e4d7`:
+`baseline_52ba47b` plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
+Gravedigger, Registrar, and Martyr; script-only broken readings; listener-weighted `q` in
+`CaseEval.evaluate`; Scion succession mask on `ContentRoleTarget`; 0.30 Marked misread weight and
+fallen Ill-Omened skip in `RoleConstraints` for Executor/Gravedigger/Martyr).
+- **What diverged:** all five seeds part at record 1 (day 1 morning, because starting readings now
+  score `q` by listener-weighted world share instead of fixed 0.5):
+  - **42:** same hanging (Agnes, day 3) and outcome (day 3).
+  - **900:** same hanging (Odette, day 3) and outcome (day 3).
+  - **54875:** hangings shift from Odette (day 2) and Agnes (day 3) to Edda (day 2) and Constance (day 3, game ends day 3).
+  - **692:** Constance (the Demon) is hanged on day 2 instead of day 3, and Merrin (good) is hanged on day 3 (day 4).
+  - **98933:** same hanging (Dorian, day 3) and outcome (day 4).
+- **Stability:** two local captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
 
 `tools/golden/baseline_52ba47b/` is the capture from `claude/beadle-vigil-suspect` at `52ba47b`:
 `baseline_35aee13` plus the Vigil redesign (#662, Michael, Nov 29). A frightened NPC's trade for its
