@@ -3,23 +3,23 @@
 # Workshop, UI and text included (Quill's audit, Nov 20: two suites outside both lists broke
 # main unseen that day).
 # Keep the list sorted: add a new suite at its alphabetical place, not at the end, so two
-# PRs that each add a suite rarely touch the same line (Nov 17). CI deals the list out
-# to the four shards in this order (suite i goes to shard i mod 4).
+# PRs that each add a suite rarely touch the same line (Nov 17).
+# Only suites that run in about 15 seconds or less on CI (tools/ci_suite_times.txt). A slower
+# suite goes on tools/ci_slow_suites.txt if it guards what NPCs believe or do and has caught
+# PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
+# the shards by recorded time (tools/ci_pick_suites.py).
 test_agreement_trust
 test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting
 test_ask_night_results
-test_attention_0b
 test_audit_ui
 test_augur_demon
 test_augur_rework
 test_augur_wording
 test_badge_text
-test_bare_compile
 test_beliefs
 test_block_reading_subjects
-test_bluff_blend
 test_board
 test_bot_m4
 test_build_info
@@ -32,19 +32,14 @@ test_canvas_card_text
 test_card_wording_fixes
 test_carried_answers
 test_case_eval
-test_case_memory
 test_case_metrics_dead
 test_case_script
 test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
-test_claim_only_reveal
 test_codex_fixes
 test_confessed_night
-test_connections
 test_connections_cases
-test_connections_core
-test_connections_pairings
 test_connections_why
 test_control_flow
 test_conversation_nights
@@ -55,7 +50,6 @@ test_day_defence
 test_day_plaque
 test_day_presence
 test_daytime_defence_lines
-test_defence_grounds
 test_defence_repeats
 test_delusional_reading
 test_demon_candidates
@@ -67,35 +61,27 @@ test_dialogue_fixes_accusations_votes
 test_dialogue_fixes_gossip_reasons
 test_dialogue_fixes_testimony
 test_dialogue_opinion_pass
-test_dialogue_voices
 test_double_claim
-test_double_claim_response
 test_evidence_context
 test_evidence_honesty
 test_evil_owned_lie
-test_evil_play
 test_execution_aftermath
-test_fabrication_check
 test_factor_norm_handles
 test_field_manual
 test_fixes_crowd_augur_lovers_pan
 test_forced_bluffs
 test_framed_defence
-test_free_move
 test_gift_doubt
 test_gift_doubt_good
 test_gossip_tiers
 test_gravedigger_bluff
 test_gravedigger_lean
-test_grim_reveal
 test_group_defence
 test_haunt_learning
-test_held_signals
 test_hint_cards
 test_hint_families
 test_honest_forgetting
 test_honest_mistake
-test_joint_reasons
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims
@@ -117,26 +103,18 @@ test_mechanics_defences
 test_mechanics_relays
 test_mechanics_sharing
 test_mechanics_sightings
-test_medium_night0_frame
 test_medium_relay_challenge
-test_meeting_flow
 test_meeting_gossip
 test_meeting_m2a
-test_meeting_m2b
-test_meeting_m2c
 test_meeting_m2d
-test_meeting_reasons
 test_meeting_stage
-test_meeting_stream
 test_mistake_signpost
 test_nav_crumbs
 test_new_case_memory
 test_night0_fake_sightings
-test_night_sighting_rebuttal
 test_nightwatch_whole_list
 test_nomination_and_evil_tuning
 test_nomination_case
-test_nov28_ui
 test_npc_chatter
 test_npc_fixes_shifts_dead_haunt
 test_npc_openness
@@ -153,13 +131,11 @@ test_playtest_23973
 test_playtest_52102
 test_playtest_89077
 test_playtest_90470
-test_playtest_94541
 test_playtest_release
 test_playtest_ui_nov22
 test_points_elsewhere
 test_poison_chance
 test_poison_outing
-test_poison_self_doubt
 test_premise_centring
 test_premise_migration
 test_premise_step1
@@ -174,9 +150,7 @@ test_private_share_boost
 test_public_nights
 test_public_revisions
 test_reading_confirm
-test_reading_trust
 test_readings_agree
-test_recency
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu
@@ -186,7 +160,6 @@ test_response_bundles
 test_reveal_card
 test_review_fixes
 test_role_check_doubt
-test_roles_dead
 test_roles_evil
 test_roles_night_sight
 test_roles_official
@@ -200,10 +173,8 @@ test_selection_highlights
 test_self_doubt_poisoner
 test_sexton_toll_tour
 test_shared_delusion
-test_shared_model
 test_sighter_contest
 test_sighting_followup
-test_silence_pressure
 test_social
 test_social_evidence_boundary
 test_social_trust
@@ -216,7 +187,6 @@ test_text_formatter
 test_text_terms
 test_text_ui
 test_theme_checkbox
-test_too_clean_bluffs
 test_totem_evidence
 test_town_note
 test_town_ui
@@ -230,9 +200,6 @@ test_tutorial_controller
 test_tutorial_kit
 test_ui_nov30
 test_unrequited_counterclaim
-test_unrequited_withhold
-test_vigil_nightwatch
-test_vigil_suspect
 test_vote_shape
 test_ward_thanks
 test_warden_challenge

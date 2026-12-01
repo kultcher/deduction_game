@@ -73,10 +73,21 @@ $GODOT --headless --path . --script res://tools/autoplay.gd -- --seed 1 --games 
 python3 tools/tuning_index.py                                     # after editing sim/tuning.gd comments
 ```
 
-`tools/ci_fast_suites.txt` is what CI runs on a PR, plus `tools/ci_slow_suites.txt` when the
-PR changes `sim/` or `workshop/`; main and the nightly run run everything. Run a suite by
-itself with `$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print
-failures and still exit 0, so use the runner, which checks the text.
+CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `ci.yml`'s header):
+- **docs:** only `.md` files. Nothing runs.
+- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md` and test scripts. The fast
+  list runs, and golden is skipped.
+- **code:** anything else. The fast list and golden run.
+- **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list and
+  golden run.
+
+In every lane, the suites the PR adds or changes run too. The fast list
+(`tools/ci_fast_suites.txt`) holds suites of about 15 s or less. The slow list
+(`tools/ci_slow_suites.txt`) is kept to about 15 minutes. Shards are balanced by the times in
+`tools/ci_suite_times.txt`. Main and the nightly run run everything, and a red nightly is fixed
+the next day. Run a suite by itself with
+`$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print failures and
+still exit 0, so use the runner, which checks the text.
 
 The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 (`GODOT=godot`) and the .NET 8 SDK.
@@ -126,9 +137,10 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 - **Tests:** a suite that needs a particular deal finds a seed with `tools/fixture_seeds.gd`
   rather than hard-coding one. New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
-  is kept sorted so that PRs don't all conflict on its last line). A slower suite that tests
-  what NPCs do or believe can go on `tools/ci_slow_suites.txt` instead; otherwise it runs
-  on main only.
+  is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
+  and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
+  can go on `tools/ci_slow_suites.txt`, which stays at about 15 minutes in all (Michael,
+  Dec 1). A PR always runs the suites it changes.
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## What you may decide, and what waits for Michael
