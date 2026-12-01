@@ -529,12 +529,26 @@ internal static class RoleConstraintsKernel
                 bool srcIsSelf = (flags & 4) != 0;
                 bool relIsSelf = (flags & 8) != 0;
                 bool hasMeetMask = (flags & 16) != 0;
+                bool isLive = (flags & 32) != 0;
+                bool convEvilAtStmt = (flags & 64) != 0;
 
                 int evilAtObs = convEvilAtObs ? (evil | convBit) : evil;
-                // 1. Solver.source_valid (world-dependent part; gift_time & observer_alive pre-checked):
-                if (!testimonyOnly)
+                // 1. Solver.source_valid (world-dependent part; gift_time & observer_alive pre-checked when live && !testimonyOnly):
+                if (testimonyOnly)
                 {
-                    if (srcIdx < 0 || (evilAtObs & (1 << srcIdx)) != 0)
+                    int evilAtStmt = convEvilAtStmt ? (evil | convBit) : evil;
+                    if (srcIdx >= 0 && (evilAtStmt & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (srcIdx >= 0 && (evilAtObs & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                    if (isLive && !WorldDomainKernel.Healthy(packedWorlds[i], srcIdx))
                     {
                         continue;
                     }

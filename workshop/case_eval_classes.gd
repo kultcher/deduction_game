@@ -1475,6 +1475,10 @@ static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_c
 			flags |= 8
 		if meet_mask >= 0:
 			flags |= 16
+		if live:
+			flags |= 32
+		if testimony_only and Solver._curse_active_at(view, TimeModel.statement_time(card)):
+			flags |= 64
 		var omen_mask: int = 0
 		for cid in card.get("omen_claimants", []):
 			var ci: int = ids.find(str(cid))

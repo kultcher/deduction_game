@@ -277,14 +277,29 @@ func _forgot_in_judgement() -> void:
 		cd_sc.conclusion = {"type": "evil", "target": "g", "at": "Original alignment"}
 		var ev_sc: Dictionary = CaseEval.evaluate(v_sc, cd_sc)
 		check(float(ev_sc.lr) < 1.25, "Confessor %s reading does not self-convict the teller (LR=x%.3f < 1.25)" % [pair[0], float(ev_sc.lr)])
-	# C# RoleConstraintsKernel.ConfessorForgotWeights vs GDScript _confessor_weight exact parity:
+	# C# RoleConstraintsKernel.ConfessorForgotWeights vs GDScript _confessor_weight exact parity
+	# (including testimony_only reports and live self-sourced readings with Delusional worlds):
 	var v_par: Dictionary = _mview([card], 0.5)
 	var u_par: Array = Solver.universe(v_par)
 	var sh_par: PackedFloat64Array = Solver.confessor_place_shares(v_par, card)
+	var card_to: Dictionary = card.duplicate(true)
+	card_to["testimony_only"] = true
 	var cs_cf: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card], "", true, -1, PackedInt32Array())
+	var cs_cf_self: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card], "g", true, -1, PackedInt32Array())
+	var cs_cf_to: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card_to], "", true, -1, PackedInt32Array())
 	var max_cf_diff: float = 0.0
 	for i in range(u_par.size()):
-		var gd_w: float = CaseEval._confessor_weight(v_par, u_par[i], card, "", sh_par)
-		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf[i]) - gd_w))
-	check(max_cf_diff < 1e-12, "C# ConfessorForgotWeights matches GDScript _confessor_weight across all %d worlds (max_diff=%.12f)" % [u_par.size(), max_cf_diff])
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf[i]) - CaseEval._confessor_weight(v_par, u_par[i], card, "", sh_par)))
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf_self[i]) - CaseEval._confessor_weight(v_par, u_par[i], card, "g", sh_par)))
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf_to[i]) - CaseEval._confessor_weight(v_par, u_par[i], card_to, "", sh_par)))
+	# Explicit Delusional self-sourced check on a live view:
+	var v_del: Dictionary = v_par.duplicate(true)
+	v_del["world_options"] = v_del.world_options.duplicate(true)
+	v_del.world_options["modifiers"] = ["delusional"]
+	var g_idx: int = Solver.person_index(v_del, "g")
+	var w_del: Dictionary = {"evil": 1, "demon": 0, "marked": -1, "modifier": "delusional", "holders": 1 << g_idx}
+	var cs_del: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_del, [w_del], [card], "g", true, -1, PackedInt32Array())
+	var gd_del: float = CaseEval._confessor_weight(v_del, w_del, card, "g", sh_par)
+	max_cf_diff = maxf(max_cf_diff, absf(float(cs_del[0]) - gd_del))
+	check(max_cf_diff < 1e-12 and absf(float(cs_del[0]) - 1.0) < 1e-12, "C# ConfessorForgotWeights matches GDScript _confessor_weight across %d worlds + testimony_only + Delusional self (max_diff=%.12f)" % [u_par.size(), max_cf_diff])
 
