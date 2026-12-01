@@ -149,7 +149,10 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return _chance_chronicler(view)
 	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
-	if role_id in ["monitor", "martyr"]:
+	if role_id in ["monitor", "martyr", "nightwatch"]:
+		# Night Watch's list is checked in LiveActivity while its report_table holds in every
+		# valid world (when all seen were alive), so q = 1.0 avoids double-counting / free
+		# honesty credit (just like Monitor and Martyr).
 		return 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
@@ -168,7 +171,7 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 			if rdef.count_mode == "walkers":
 				return 1.0 / float(view.people.size())
 		if rdef.shape == "NIGHT_ROUTE":
-			return 0.25
+			return 1.0
 	return 0.5
 
 static var _valid_cache: Dictionary = {}

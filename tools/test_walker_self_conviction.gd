@@ -5,6 +5,7 @@ extends SceneTree
 
 const LiveActivity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
 const C = preload("res://sim/content.gd")
 
 var checks: int = 0
@@ -89,10 +90,14 @@ func _init() -> void:
 		"duty_only": true, "observed_at": {"day": 1, "phase": "night"},
 		"data": {"block": "docks", "seen": []},
 	}]
-	# The Night Watch is left out of the destination conditioning for now: its list scoring
-	# leaned on the old 1/N spread (test_nightwatch_whole_list, test_workshop_vote_and_alibi,
-	# test_workshop_regressions). Its follow-up turns this check back on.
-	# _check_walker("nightwatch", v_nw, c_nw, v_nw.people[0])
+	_check_walker("nightwatch", v_nw, c_nw, v_nw.people[0])
+	var nw_rep: Dictionary = {
+		"id": "nw_q", "kind": "report", "role": "nightwatch", "source": "a", "night": 1,
+		"observed_at": {"day": 1, "phase": "night"},
+		"data": {"block": "docks", "seen": ["b"]},
+	}
+	var q_nw: float = CaseEval.chance_content(v_nw, nw_rep)
+	_check(is_equal_approx(q_nw, 1.0), "nightwatch: fixed chance_content is 1.0 (no free honesty credit, q=%.3f)" % q_nw)
 
 	# 3. Medium report when 2 Demon victims died on different blocks (market & hill).
 	var med_events: Array = [

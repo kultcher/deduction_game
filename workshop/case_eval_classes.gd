@@ -987,12 +987,21 @@ static func _route_trusted(cards: Array, listener: Dictionary) -> Array:
 ## (SourceDoubt.list_broken_chance). The movement model mixes the two (LiveActivity._list_mix).
 static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -> Array:
 	var SourceDoubt = preload("res://workshop/source_doubt.gd")
+	var by_card: Dictionary = listener.get("challenge_reports", {})
+	var nw_broken := func(c: Dictionary) -> float:
+		var b: float = SourceDoubt.list_broken_chance(view, listener, c)
+		var cr: float = clampf(float(by_card.get(c.id, 1.0)), 0.0, 1.0)
+		return 1.0 - (1.0 - b) * cr if cr < 1.0 else b
+	var nw_candidates: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_broken.call(c) > 0.0)
+	var by_latest_night := func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", "")))
+	nw_candidates.sort_custom(by_latest_night)
+	var nw_ids: Array = nw_candidates.slice(0, SourceDoubt.LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))
 	var out: Array = []
 	# Counts take the mix slots the lists leave (SourceDoubt.LIST_MIX_MAX, shared), the latest
 	# nights first, chosen among these judged cards only.
-	var lists_mixed: int = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and SourceDoubt.list_broken_chance(view, listener, c) > 0.0).size()
+	var lists_mixed: int = nw_ids.size()
 	var counts: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "lamplighter" and SourceDoubt.count_mixable(view, listener, c))
-	counts.sort_custom(func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", ""))))
+	counts.sort_custom(by_latest_night)
 	var count_ids: Array = counts.slice(0, maxi(0, SourceDoubt.LIST_MIX_MAX - lists_mixed)).map(func(c): return str(c.get("id", "")))
 	for card in cards:
 		if str(card.get("id", "")) in count_ids:
@@ -1001,13 +1010,11 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			mixed["count_mix"] = true
 			out.append(mixed)
 			continue
-		if card.get("kind", "") == "report" and str(card.get("role", "")) == "nightwatch":
-			var b: float = SourceDoubt.list_broken_chance(view, listener, card)
-			if b > 0.0:
-				var copy: Dictionary = card.duplicate()
-				copy["broken_chance"] = b
-				out.append(copy)
-				continue
+		if str(card.get("id", "")) in nw_ids:
+			var copy: Dictionary = card.duplicate()
+			copy["broken_chance"] = nw_broken.call(card)
+			out.append(copy)
+			continue
 		out.append(card)
 	return out
 

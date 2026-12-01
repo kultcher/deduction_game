@@ -1089,11 +1089,10 @@ internal static class LiveActivityKernel
 
         // Condition an honest walker's gift destination on its own report for this night
         // (weight 1.0 rather than 1/N across all valid blocks), so naming one block doesn't
-        // self-convict an honest Warden, Medium, or Confessor while still requiring the
-        // reported block to be in the gift's valid destination pool. The Night Watch is left
-        // out for now: its list scoring leaned on the old 1/N spread (a follow-up, Lantern).
+        // self-convict an honest Warden, Night Watch, Medium, or Confessor while still
+        // requiring the reported block to be in the gift's valid destination pool.
         if (profKind == ProfGift && destCount > 0
-            && (roleCode == MoveRoleWarden || roleCode == MoveRoleMedium || roleCode == MoveRoleConfessor))
+            && (roleCode == MoveRoleWarden || roleCode == MoveRoleNightwatch || roleCode == MoveRoleMedium || roleCode == MoveRoleConfessor))
         {
             int blkSlot = roleCode == MoveRoleWarden ? 10 : 11;
             int repDest = -1;

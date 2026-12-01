@@ -44,7 +44,14 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 1, walker self-conviction: Warden, Medium, Confessor): `baseline_ac353cb`
+### Current baseline (Dec 1, walker self-conviction: Night Watch + q=1.0): `baseline_83b84fb`
+
+`tools/golden/baseline_83b84fb/` is a Linux CI capture (`run 46714605216`) of PR #713 (`argon/nightwatch-self-conviction` at `83b84fb`). It is `baseline_ac353cb` plus conditioning an honest Night Watch's own destination on its watched block (`LiveActivity.BuildProfilePaths`, `_profile_paths`), setting Night Watch's fixed `chance_content` (`q`) to `1.0` (`CaseEval._chance_content_fixed`), and wiring `listener.challenge_reports` into `CaseEval._list_broken` for `"misled"` Night Watch challenges.
+- **What diverged:**
+  - **900:** identical to `baseline_ac353cb` (177 records, Day 3 good wins, `[odette]`).
+  - **42, 54875, 692, 98933:** diverge at record 1 (day 1 phase 0); every seed reaches the exact same day, hangings, and outcome with 0 fallbacks (`42`: Day 3 good wins, `[agnes]`; `54875`: Day 3 good wins, `[edda, constance]`; `692`: Day 4, `[constance, merrin]`; `98933`: Day 4, `[bart, dorian]`).
+
+### Earlier baseline (Dec 1, walker self-conviction: Warden, Medium, Confessor): `baseline_ac353cb`
 
 `tools/golden/baseline_ac353cb/` is a Linux capture of `claude/walker-self-conviction` (#709: Argon's #706 commit,
 narrowed by Lantern) merged with main at `a6eb7df`, taken at `ac353cb`. It is `baseline_9da0533` plus conditioning an
