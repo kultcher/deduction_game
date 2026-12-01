@@ -84,8 +84,11 @@ static func _default_summary(w, speaker_id: String, raw_fact: Dictionary) -> Str
 	var spk_name: String = w.by_id[speaker_id].name if w.by_id.has(speaker_id) else speaker_id
 	var k: String = str(raw_fact.get("kind", ""))
 	if k == "info":
-		var rn: String = C.role_name(str(raw_fact.get("role", ""))) if raw_fact.get("role", "") != "" else "gift"
-		return "%s's %s reading (night %d)" % [spk_name, rn, int(raw_fact.get("day", 0))]
+		var role_id: String = str(raw_fact.get("role", ""))
+		var rn: String = C.role_name(role_id) if role_id != "" else "gift"
+		var rdef = C.role_def(role_id) if role_id != "" else null
+		var period: String = "day" if (rdef != null and rdef.day) else "night"
+		return "%s's %s reading (%s %d)" % [spk_name, rn, period, int(raw_fact.get("day", 0))]
 	if k == "sighting":
 		var who_id: String = str(raw_fact.get("subject", [""])[0])
 		var who_nm: String = w.by_id[who_id].name if w.by_id.has(who_id) else who_id

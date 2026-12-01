@@ -171,7 +171,7 @@ static func add_card(g, fact: Dictionary) -> int:
 			up["learned"] = learned
 			up["view"] = CardModel.view_of(up)
 			for k in old.keys():
-				if not up.has(k) and k not in ["anonymous", "via", "source", "text"]:
+				if not up.has(k) and k not in ["anonymous", "via", "source", "text", "tavern_gossip", "workshop_usable", "pressable"]:
 					up[k] = old[k]
 			# A case filed on the unnamed card still finds it (Codex on #613): its old evidence id
 			# stays an alias of the card (workshop_canvas.gd supports()).
