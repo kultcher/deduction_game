@@ -643,6 +643,9 @@ internal static class RoleConstraintsKernel
         bool routesOkay = headerInts[10] != 0;
         // The Minion roles on the script (0: unknown), for the Seer's Scion odds below.
         int scriptMinionCount = headerInts.Length > 15 ? headerInts[15] : 0;
+        // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
+        int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
+        double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
 
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
@@ -1451,8 +1454,63 @@ internal static class RoleConstraintsKernel
         }
 
         double finalWeight = seerWeight * markedRoleWeight;
+        bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
+        int revAssignIdx = -1;
+        if (checkNonCurseRev)
+        {
+            for (int a = 0; a < assignCount; a++)
+            {
+                if (assignRoles[a] == RoleRevenant)
+                {
+                    revAssignIdx = a;
+                    break;
+                }
+            }
+        }
+
         if (hasRegistrar)
         {
+            bool regHasRev = checkNonCurseRev && (revAssignIdx >= 0 || regRoles[0] == RoleRevenant || regRoles[1] == RoleRevenant || regRoles[2] == RoleRevenant);
+            if (regHasRev)
+            {
+                bool cleanOk = RegistrarMatches(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    regRoles,
+                    regMinionBits,
+                    regNoMask,
+                    regYesTargets.Slice(0, regYesCount),
+                    world.Marked,
+                    evil,
+                    good,
+                    minions,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    nonCurseExecMask);
+                if (cleanOk)
+                {
+                    return finalWeight;
+                }
+                bool fallbackOk = RegistrarMatches(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    regRoles,
+                    regMinionBits,
+                    regNoMask,
+                    regYesTargets.Slice(0, regYesCount),
+                    world.Marked,
+                    evil,
+                    good,
+                    minions,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    0);
+                return fallbackOk ? finalWeight * nonCurseRevWeight : 0.0;
+            }
             bool regOk = RegistrarMatches(
                 assignRoles,
                 assignMasks,
@@ -1467,8 +1525,65 @@ internal static class RoleConstraintsKernel
                 minions,
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
-                thPickStack.Slice(0, thCount));
+                thPickStack.Slice(0, thCount),
+                0);
             return regOk ? finalWeight : 0.0;
+        }
+
+        if (checkNonCurseRev && revAssignIdx >= 0 && (assignMasks[revAssignIdx] & nonCurseExecMask) != 0)
+        {
+            int fullRevMask = assignMasks[revAssignIdx];
+            int cleanRevMask = fullRevMask & ~nonCurseExecMask;
+            if (cleanRevMask != 0)
+            {
+                assignMasks[revAssignIdx] = cleanRevMask;
+                bool cleanOk;
+                if (thCount == 0)
+                {
+                    cleanOk = Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0);
+                }
+                else
+                {
+                    Span<int> forbiddenClean = stackalloc int[16];
+                    cleanOk = TownHallMatches(
+                        assignRoles,
+                        assignMasks,
+                        assignCount,
+                        thR0Stack.Slice(0, thCount),
+                        thR1Stack.Slice(0, thCount),
+                        thPickStack.Slice(0, thCount),
+                        0,
+                        good,
+                        forbiddenClean,
+                        0);
+                }
+                assignMasks[revAssignIdx] = fullRevMask;
+                if (cleanOk)
+                {
+                    return finalWeight;
+                }
+            }
+            bool fallbackOk;
+            if (thCount == 0)
+            {
+                fallbackOk = Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0);
+            }
+            else
+            {
+                Span<int> forbiddenFallback = stackalloc int[16];
+                fallbackOk = TownHallMatches(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    0,
+                    good,
+                    forbiddenFallback,
+                    0);
+            }
+            return fallbackOk ? finalWeight * nonCurseRevWeight : 0.0;
         }
 
         if (thCount == 0)
@@ -1504,18 +1619,38 @@ internal static class RoleConstraintsKernel
         int minions,
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
-        ReadOnlySpan<int> thPick)
+        ReadOnlySpan<int> thPick,
+        int revExcludeMask = 0)
     {
         Span<int> baseRoles = stackalloc int[Math.Max(1, curCount)];
         Span<int> baseMasks = stackalloc int[Math.Max(1, curCount)];
         curRoles.Slice(0, curCount).CopyTo(baseRoles);
         curMasks.Slice(0, curCount).CopyTo(baseMasks);
 
+        if (revExcludeMask != 0)
+        {
+            for (int a = 0; a < curCount; a++)
+            {
+                if (baseRoles[a] == RoleRevenant)
+                {
+                    baseMasks[a] &= ~revExcludeMask;
+                    if (baseMasks[a] == 0)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
         Span<int> basePools = stackalloc int[3];
         for (int k = 0; k < 3; k++)
         {
             int rk = regRoles[k];
             basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions : good) & ~regNoMask;
+            if (revExcludeMask != 0 && rk == RoleRevenant)
+            {
+                basePools[k] &= ~revExcludeMask;
+            }
             for (int a = 0; a < curCount; a++)
             {
                 if (baseRoles[a] == rk)

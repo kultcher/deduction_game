@@ -1249,6 +1249,10 @@ class Workshop:
 
 	## Role constraints, movement & public/speech evidence (`workshop/*.gd`)
 	const BLUFF_WEIGHT = 0.92
+	## Soft likelihood weight when a world assigns the Revenant role to someone who was
+	## executed without triggering a Revenant curse. Not 0.0 because a Sexton's bell, a
+	## broken totem, or an evil-only vote can suppress a real Revenant's curse.
+	const REVENANT_NON_CURSE_WEIGHT = 0.05
 	## A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is
 	## to make the claim than a real holder, by whether it answers an evil reading of them
 	## (`RoleConstraints.burden_claim_factors`). Measured (Beadle, 277 passive 10-NPC games, seeds
