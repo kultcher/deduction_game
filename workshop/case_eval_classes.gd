@@ -75,18 +75,26 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
 	if cards.any(func(c): return c.get("role", "") == "augur") and not case_data.get("reading_challenges", {}).is_empty():
 		key_input.append(case_data.get("reading_challenges", {}).keys())
-	if not view.get("regular_haunts", {}).is_empty():
-		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
+	# movement factor: without it in the key, a declaration kept the old movement scores.
+	var share: float = Movement.Live.day_demon_share(view)
+	var is_live_view: bool = Domain.live(view)
+	var has_rel_move: bool = Movement.Live.available(view) and not Movement.Live.relevant(cards).is_empty()
+	var has_move_factor: bool = has_rel_move or (Movement.Live.available(view) and share > 0.0 and Movement.Live.hex_factor_enabled and Movement.Live.has_day_evidence(cards))
+	var has_silenced: bool = view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced")
+	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
+	var has_confessor: bool = cards.any(func(c): return str(c.get("role", "")) == "confessor")
+	if not view.get("regular_haunts", {}).is_empty() and (has_move_factor or reads_watch or has_silenced or has_confessor or not is_live_view):
+		key_input.append(view.regular_haunts)  # traces, presence, and Confessor read regular knowledge
 	if known.any(func(c): return _is_forgot_place(c)):
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
-	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
+	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
-	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
-	if reads_watch and not view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
+	if reads_watch and not has_silenced:
 		key_input.append(view.get("watched", []))
-	if view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
+	if has_silenced:
 		key_input.append(view.get("watched", []))  # Breathstealer by presence reads the watch record
 		if cards.is_empty() and not DayPresence.bare_reads_view:
 			# The connections model's no-card baseline reads no cards for presence.
@@ -96,9 +104,6 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# (DayPresence.breath_factor), so they belong in the key: without them a later view
 			# with different day cards reused an older answer (BACKLOG section 6, Nov 17).
 			key_input.append(view.get("cards", []))
-	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
-	# movement factor: without it in the key, a declaration kept the old movement scores.
-	var share: float = Movement.Live.day_demon_share(view)
 	if share > 0.0 or view.has("declared_demon_type"):
 		key_input.append(share)
 	if share > 0.0 and not Movement.Live.hex_factor_enabled:
@@ -1081,15 +1086,19 @@ static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledg
 	if own_forgot.is_empty():
 		return fits
 	fits = fits.duplicate() # never modify a cached table
+	var u_key: String = Solver._universe_key(view)
 	var universe: Array = Solver.universe(view)
+	var cc_reps_handle: int = _cc_reps_handle(u_key, universe, cc.rep)
+	var reps: Array = []
+	if cc_reps_handle < 0:
+		for c in range(cc.rep.size()):
+			reps.append(universe[cc.rep[c]])
 	var self_id: String = str(knowledge.get("self", ""))
-	var shares: Array = own_forgot.map(func(c): return Solver.confessor_place_shares(view, c))
-	for x in range(fits.size()):
-		if fits[x] <= 0.0:
-			continue
-		var w_rep: Dictionary = universe[cc.rep[x]]
-		for fi in range(own_forgot.size()):
-			fits[x] *= _confessor_weight(view, w_rep, own_forgot[fi], self_id, shares[fi])
+	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, own_forgot, self_id, Domain.live(view), cc_reps_handle, PackedInt32Array())
+	if not cf_weights.is_empty():
+		for x in range(fits.size()):
+			if fits[x] > 0.0:
+				fits[x] *= cf_weights[x]
 	return fits
 
 static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
