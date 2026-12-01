@@ -1,0 +1,24 @@
+DRAFT
+
+# Traces and crime scenes
+
+When the Demon kills, it leaves something behind. Finding it is the closest thing to catching the killer in the act — and the easiest thing in the game to over-read.
+
+# Finding a trace
+
+Each killing leaves a scene: the victim's cottage, on their home block. Go there and search it — that is one of your day's actions. If you never search a scene, whatever was left there stays unknown.
+
+What you find is a trace: a token or a scent.
+
+- **A token** names two places.
+- **A scent** names three places.
+
+The places are drawn from their owner's rounds — the places they work and the places they spend their free time. So a trace points at everyone who frequents those places: not a name, but a narrowed field. A trace usually still leaves several suspects standing.
+
+# What a trace can and cannot prove
+
+A trace can tell you whose rounds fit the killing — and, just as usefully, whose do not. If someone's work and haunts never touch the named places, the trace argues against them. Compare the places with what people have told you about their work and their haunts, and the field narrows further.
+
+What a trace cannot do is name the killer. And a scene can hold a second mark: someone who was only passing the victim's block that night can leave a trace of their own. Two marks at one scene do not mean two killers — one of them may belong to a passer-by.
+
+A trace is strongest beside other evidence: a sighting of someone out that night, a reading that names them, a claim that does not fit. On its own, it is a list of places. With the rest of your board behind it, it is a case.

@@ -1,0 +1,32 @@
+DRAFT
+
+# Player special abilities
+
+You are the Demonologist, not a townsfolk with a gift — but you are not powerless. You have tools no one else in Hollowmere has, and how you spend them can decide a case. Most of them can be used only once, so spend them where they matter most.
+
+# Ward
+
+**Once per case**, you can chalk a warding sigil at someone's door. If the Demon attempts to kill them that night, the kill fails — and you learn that the Demon came to that door. A ward works against a [Hexer](role:daykiller) too: if the Hexer's chosen victim is warded, the kill fails.
+
+Use it on the person the town cannot afford to lose, or the person evil most wants dead. A ward spent on someone the Demon never visits is a ward wasted — but you cannot know that until morning. See [Ward](mechanic:ward).
+
+# Clemency
+
+**Once per case**, you can cancel a nomination as it is made. The person you spare is saved from the vote entirely, and they will trust you more for it. The rest of the town will judge you by what they think of the person you spared — so spend it on someone you are willing to be seen defending. See [Clemency](mechanic:clemency).
+
+---
+
+# Vigil
+
+Each night you may keep a vigil on one block: you watch it, and you learn whether its residents left home. You do **not** see people arriving on the block from elsewhere — only whether the people who live there went out. A vigil that sees nobody leave is still information: it clears the block's residents of walking that night, as far as your own eyes go. See [Vigil](mechanic:vigil).
+
+Each night you choose: ward a door, keep a vigil, or sleep. You cannot do all three.
+
+# The rest of your tools
+
+- **Searching.** Choose a place on the map and search it — start with the scene of a killing, where a [trace](mechanic:trace) may be waiting. See [Traces and crime scenes](guide:traces).
+- **Gossip.** In the evening, you can listen at [the Tavern](guide:tavern). Gossip is second-hand and unattributed, but it tells you what the town is saying — and sometimes what someone let slip.
+- **The Town Hall.** Check the town's records at [the Town Hall](guide:town_hall). A record can settle whether a role is in play, which is sometimes all you need to break a claim.
+- **Your guess.** You can record who you believe the Demon is — see [Guessing the Demon](guide:guessing_the_demon). It is private bookkeeping: it hangs no one, the town never sees it, and it changes nothing about the case. It is there to keep your own thinking honest, for the reveal when the case ends.
+
+Your tools are strongest in combination: a vigil that puts someone out, a search that finds a trace, a record that breaks their alibi. One tool rarely closes a case. Three, pointed at the same person, often do.

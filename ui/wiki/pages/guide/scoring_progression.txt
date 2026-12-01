@@ -1,0 +1,9 @@
+DRAFT
+
+# Scoring and Progression
+
+Scoring and progression are not in the game yet.
+
+There is no score at the end of a case, no rank to earn, and no reward that carries over to the next one. A case ends when the Demon's host is executed, or when the town falls — and that ending is the whole of it, for now.
+
+This page will describe scoring and progression when they are built.

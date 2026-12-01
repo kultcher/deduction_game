@@ -1,0 +1,19 @@
+DRAFT
+
+# The Drowned Lamb
+
+The Drowned Lamb is Hollowmere's tavern, on the Square. In the evening, when the day's work is done, the town gathers there — and the town talks. Going to the tavern to listen takes your evening action, and the meeting follows.
+
+# Gossip
+
+Each evening you will hear a few anonymous rumours — things people have said to each other during the day: readings that were shared, claims that someone holds a gift, hints about what a gift might be, and things about people's haunts and friendships.
+
+No rumour ever says who said it. "Someone heard" is all you get.
+
+# What gossip is good for
+
+A rumour is a lead, not proof. It tells you where to look and who to ask. If a rumour interests you, track down the person it came from and hear it from them directly — a reading heard first-hand is worth far more than one heard at the bar.
+
+# What gossip is not
+
+A rumour cannot be filed in the [Case Workshop](guide:case_workshop), and you cannot press anyone about one. What is said at the bar stays at the bar, until someone says it to your face.

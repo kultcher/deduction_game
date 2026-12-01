@@ -1,9 +1,12 @@
 ## Public reference pages. The caller supplies only the role IDs printed on the script.
+## Guide articles (ui/wiki/guide_defs.gd) are listed and resolved here too, but
+## they are not terms: nothing links them from ordinary game text.
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
+const GuideDefs = preload("res://ui/wiki/guide_defs.gd")
 const PAGE_ROOT = "res://ui/wiki/pages"
 
 var _terms = TextTerms.new()
@@ -28,6 +31,12 @@ func ids() -> PackedStringArray:
 		# one page, the burden's (Herald, after #677). Its page() still resolves for links.
 		if not named.has(_terms.lookup(id).label):
 			result.append(id)
+			named[_terms.lookup(id).label] = true
+	for guide in GuideDefs.GUIDES:
+		# Guide titles must not repeat a term page's title (the test forbids it).
+		if not named.has(guide.title):
+			result.append("guide:" + guide.id)
+			named[guide.title] = true
 	return result
 
 ## Call with an ID returned by TextTerms. People and retired burdens have no page.
@@ -36,6 +45,8 @@ static func has_term_page(id: String) -> bool:
 		id.begins_with("secret:") and id.trim_prefix("secret:") in C.SECRET_MOD_LIST)
 
 func page(id: String) -> Dictionary:
+	if id.begins_with("guide:"):
+		return _guide_page(id)
 	var term: Dictionary = _terms.lookup(id)
 	if term.is_empty() or not has_term_page(id):
 		return {}
@@ -61,6 +72,19 @@ func page(id: String) -> Dictionary:
 		"secret":
 			result.description = C.SECRET_MODS[content_id].desc
 	return result
+
+## Guide articles carry no role data: the blurb is the description, the prose
+## file is the article. Unknown guide IDs resolve to nothing, like unknown terms.
+func _guide_page(id: String) -> Dictionary:
+	for guide in GuideDefs.GUIDES:
+		if "guide:" + str(guide.get("id", "")) == id:
+			return {
+				"id": id, "title": guide.title, "category": guide.category, "icon_path": "",
+				"aliases": guide.get("aliases", []), "description": guide.get("blurb", ""),
+				"tags": PackedStringArray(), "team": "", "kind": "", "marked": false,
+				"red_herring": false, "on_script": false, "prose": read_prose(id),
+			}
+	return {}
 
 ## Paths mirror the registry ID without putting a colon in Windows filenames.
 func read_prose(id: String, include_all: bool = false) -> String:
