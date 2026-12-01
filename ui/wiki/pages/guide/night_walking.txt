@@ -1,0 +1,21 @@
+DRAFT
+
+# Out after dark
+
+Most people in Hollowmere stay home at night. To be out at night — walking between home and somewhere else — is called night-walking, and it is one of the most important things in a case. Someone who is out on the night of a killing may have seen something. Someone who is out and should not have been may have done something.
+
+# Who walks
+
+Some gifts send their holders out every night: the [Night Watch](role:nightwatch) watches a block, the [Lamplighter](role:lamplighter) walks the lamp route, the [Warden](role:warden) guards a door, the [Medium](role:medium) visits the dead, and the [Confessor](role:confessor) summons someone to confess. The Demon's minions walk too — the [Poisoner](role:poisoner) to poison, the [Brute](role:brute) to hunt in the Demon's place — and the [Demon](role:demon) itself goes out to kill.
+
+Ordinary townsfolk almost never go out. A burden can also draw its holder out at night, for reasons of its own.
+
+# Why it matters
+
+A night-walker can be seen. If someone was seen out on the night of a killing, that sighting is evidence. If someone claims they stayed home all night and someone else saw them out, that claim is a lie. And some gifts exist to catch walkers: the Night Watch learns who moved through its block, and the Monitor learns who walked on their home block.
+
+Walkers travel directly from place to place, so they are usually seen at one end of their journey or the other — at home, or where they were going.
+
+---
+
+Read [Days and Nights](guide:days_and_nights) for what happens after dark, and [Traces and crime scenes](guide:traces) for what walkers leave behind.

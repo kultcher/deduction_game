@@ -1,0 +1,23 @@
+DRAFT
+
+# Welcome to Hollowmere
+
+Hollowmere is a small town with a Demon in it. Every night, someone dies. Every day, the town gathers to decide who hangs for it. You are the Demonologist — an outsider the town has called in to find the Demon before there is no town left to save.
+
+You have no gift of your own, and no one here owes you their trust. What you have is your wits: you can talk to people, search the places where things happened, weigh what you learn, and argue your case at the meeting. Your vote counts the same as anyone else's.
+
+# How a case is set
+
+Every case has one Demon, hidden among the townsfolk. In a town of seven, five are townsfolk and one is a minion doing the Demon's work. In a town of ten, seven are townsfolk and two are minions. Each townsfolk carries a gift — a way of learning things — and one of them also carries a burden, something that weighs on them on top of their gift.
+
+You do not know who is who. The town does not know either. Some of them are lying, and some of them are simply wrong.
+
+# How to win
+
+You win when the town executes the Demon's host. You lose if the Demon survives to the end of the final day — the sixth day in a town of seven, the eighth in a town of ten — or if only two people are left alive and the Demon is one of them.
+
+That is the whole of it. Everything else — the talking, the searching, the cases — is how you get there.
+
+---
+
+Learn [how a case plays out](guide:game_flow), and what you can do with your [special abilities](guide:player_abilities).

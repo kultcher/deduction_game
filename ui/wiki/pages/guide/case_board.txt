@@ -1,0 +1,28 @@
+DRAFT
+
+# Case Board
+
+The board is everything you know, laid out where you can see it. Every conversation, every reading, every sighting, every vote becomes a card — and the board is where you put the cards together.
+
+# The views
+
+Three views, across the top:
+
+- **Places & sightings** — what happened where: sightings, conversations, vigils, alibis, traces, and what was found at a scene.
+- **Statements** — what people said: their homes and haunts, their readings, their claims, the Town Hall's records, hints, refusals, opinions, accusations, and secrets.
+- **Process** — how the case has gone: votes, executions, deaths, and the rest of the town's business.
+
+A fourth choice, All cards, shows everything at once. The board itself is a grid: in the places view you can arrange its rows by place or by person.
+
+# Filters
+
+The filter row narrows the board to what you are looking for:
+
+- **Search** — type words, a day (d2), a night (n1), or two names joined with a + to find cards that mention both.
+- **Kinds, People, Places** — pick one or more of each. "Match any" shows a card that fits any of your picks; "match all" shows only cards that fit each group you picked from.
+- **Show hidden** — reveals cards you have set aside.
+- **Hide Unselected** — dims everything that is not part of your current selection, so the board shows only what you are working with.
+- **Clear filters** — puts everything back.
+- **Day controls** — step through the days, or fit a day, your selection, or the whole case to the screen.
+
+At the bottom, the board shows the deductions it has drawn from the cards you hold, and the profiles of the people you have noted — click a portrait to record what you think someone is. The [Workshop](guide:case_workshop) opens from the board, and it is where cards become cases.

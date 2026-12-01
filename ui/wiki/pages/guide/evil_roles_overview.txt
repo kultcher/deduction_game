@@ -1,0 +1,26 @@
+DRAFT
+
+# Evil roles overview
+
+Evil is a team, not a single monster. One of them is the Demon, and the rest are minions — each with its own way of helping the Demon win. You will never see the list of evil roles for a case. You have to work out which of them are in play from what they do.
+
+# The Demon
+
+There is always one Demon, and it kills one person each night — never the night before you arrived. There are two kinds, and telling them apart matters, because they leave different evidence behind. You can say which kind you believe it is at a meeting: **declare walker** or **declare hexer**, once a day.
+
+- **The Walker.** The night-walking Demon. It walks to its victim's block to kill, and it leaves a [trace](mechanic:trace) at the scene. Night sightings, vigils, and traces can catch it — see [Night-walking](guide:night_walking) and [Traces and crime scenes](guide:traces).
+- **The Hexer.** The day-killing Demon. It never walks at night. Once a day it hexes a public place it stands in, and that night one good soul who works or idles there dies at home. A Hexer leaves no streets to watch and no night sightings to find — only the pattern of where its victims spent their days.
+
+# The minions
+
+- **[Poisoner](role:poisoner).** Each night, poisons one person; their gift fails or lies until the next night. A poisoned Seer, a poisoned Clerk — whole cases have been built on readings that were never true.
+- **[Breathstealer](role:breathstealer).** Once a day, silences someone on the same block, from that evening's meeting until the next evening. A silenced person can still vote, but they cannot speak.
+- **[Revenant](role:revenant).** Hides a totem somewhere each day it has none in play. If it is hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found. Search a suspect's places — a totem found frees whoever it turned.
+- **[Brute](role:brute).** While it lives, it hunts and kills in place of the Demon, and the Demon stays home. The killing still leaves traces — two of them.
+- **[Scion](role:scion).** If the Demon is executed while five or more people are still alive, the Scion becomes the Demon. Executing the Demon is not always the end of the case.
+
+---
+
+# Bluffs
+
+Every evil player claims a townsfolk gift. A Poisoner may claim to be a [Psychologist](role:psychologist), a Demon may claim to be a [Clerk](role:clerk), a Scion may claim to be a [Martyr](role:martyr). The claim is chosen to fit: a bluff that explains what they were seen doing, or that vouches for a teammate. Judge a claim by what backs it, not by how confidently it is told. See [Evil](guide:evil) for how the team behaves, and [Facts of the world](guide:facts_of_the_world) for what the script can tell you about which roles are in play.

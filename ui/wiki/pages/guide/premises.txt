@@ -1,0 +1,29 @@
+DRAFT
+
+# Premises
+
+Every case is built around a premise: the claim the case is arguing. The premise is what the town is being asked to believe, and every card in the case is evidence for it, or against it.
+
+# The claims you can make
+
+A premise always names a person and says one thing about them:
+
+- **Who they are** — is evil, is suspicious, is good, is the Demon, is not the Demon.
+- **What they carry** — is Marked, carries a hidden burden, was turned by the Revenant's curse.
+- **What they said** — is bluffing their claimed gift, lied about a reading, told the truth about a reading, was misled by a reading, gave an unreliable reading, has readings that don't fit together.
+
+One special claim is offered only for someone the town has already hanged: that they were the Demon when hanged. It is offered only where a Scion could be on the script — a Scion may have risen in their place — and it is never offered in the negative.
+
+A case can also hold supporting evidence that is not itself a claim: cards that set the scene for the argument without arguing a point of their own.
+
+---
+
+# What premises do
+
+A premise does two things. First, it tells the town what the case is about, so their replies can answer the claim rather than the cards. Second, it decides where the case's evidence counts: the cards in a case weigh in full on the people the case is about, and a third as much on everyone else.
+
+# The Town Hall's either-or
+
+Some evidence is not a claim at all, but a fact that settles one. A [Town Hall](guide:town_hall) record says: either this role is in play, or that one is — never both. When you bring such a record into a case, the case asks you which role you believe is in play. Answering it turns the record into a premise of its own: if the Medium is in play, then the Psychologist is not — and a Psychologist's claim is a lie.
+
+Answer a premise's questions plainly, and the case argues what you mean it to argue. Leave them blank, and the town will hear a case that does not know its own mind.

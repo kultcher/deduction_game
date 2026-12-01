@@ -1,0 +1,21 @@
+DRAFT
+
+# Four blocks
+
+Hollowmere is four blocks joined by roads: the Square at the centre, the Market, the Docks, and Chapel Hill. Every block connects to every other, so anywhere in town is a short walk from anywhere else.
+
+Each person in town has a home on one of the blocks, and a workplace somewhere in town. Where someone lives and works shapes everything you learn about them: who could have seen what, and where they would have been.
+
+# Places
+
+The Square holds [the Tavern](guide:tavern) — the Drowned Lamb — and [the Town Hall](guide:town_hall), along with the town well. The mill stands on the Docks, and the chapel on Chapel Hill. Other places — workshops, shops, houses — fill in the rest.
+
+# Moving around
+
+Choose a place on the map to go there. Each part of the day gives you one action, so each move costs you time: going somewhere is choosing not to be somewhere else.
+
+# Searching
+
+Select a place and search it. Start with the scene of a killing: searching there may turn up a [trace](mechanic:trace), and a trace gives you places to ask about. See [Traces and crime scenes](guide:traces).
+
+At night, the map shows the living townsfolk at their homes — that is your planning view, not what really happened. Who actually went out is something you have to discover.

@@ -1,0 +1,21 @@
+DRAFT
+
+# Every evening
+
+After your evening action, the town gathers for the meeting. This is where cases are argued and people are hanged. You can take the floor once to present a case, nominate someone you suspect, call on someone to speak, and vote.
+
+# Nominations and the block
+
+Anyone at the meeting can nominate someone. A nomination needs the votes of half the living voters, rounded up — you included — to put its target [on the block](mechanic:on_the_block). The person on the block at the end of the meeting is hanged at dusk.
+
+A later nomination can displace the person on the block, but only with more votes than put them there. If a vote ties the count, the block is cleared and nobody is hanged.
+
+# Your part in it
+
+Your one formal say is the case you present — build it in the [Case Workshop](guide:case_workshop) and take the floor with it. You can also [call on](mechanic:call_on) someone to speak, press them on what they have said, and vote yes or no on every nomination. Once per case, you can spend your [clemency](mechanic:clemency) to cancel a nomination as it is made.
+
+# When the rope falls
+
+Hanging the wrong person costs the town a life and a day. Some hangings carry worse: if the condemned was a [Revenant](role:revenant), its curse may turn one of those who voted for it — find its totem to break the curse. A [Martyr](role:martyr) may die in the condemned's place, and then both are proven good.
+
+Executing the Demon's host wins the case — unless a [Scion](role:scion) still lives and five or more are still alive, in which case the Scion rises to take its place. Then the Demon has a new host, and the case goes on.
