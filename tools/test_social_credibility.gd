@@ -764,6 +764,35 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	_check(uninformed.credibility > c_equal_test + 0.03,
 		"0.35 casual statement mistake docks Credibility substantially less than a 1.0 formal claim mistake (%.3f vs %.3f)" % [uninformed.credibility, c_equal_test])
 
+	# 5) Bayesian prior weight (CRED_PRIOR_WEIGHT): one wrong formal claim dampens to mild
+	# skepticism even across multiple dawns, while repeated misses compound toward distrust.
+	uninformed.claim_record = {
+		victim.id: {"type": "evil", "day": 1, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+	}
+	uninformed.credibility = 0.5
+	for _d in range(3):
+		Credibility.dawn(g)
+	var after_one_miss: float = uninformed.credibility
+	_check(after_one_miss < 0.45 and after_one_miss > 0.34,
+		"a single wrong formal claim stays in mild skepticism across 3 dawns (%.3f)" % after_one_miss)
+
+	var victim2 = goods[5]
+	var victim3 = goods[6]
+	g.w.public_event("demon_death", [victim2.id], "town")
+	g.w.public_event("demon_death", [victim3.id], "town")
+	Mind.refresh_beliefs(g.w, uninformed, "additional demon deaths")
+	uninformed.claim_record = {
+		victim.id: {"type": "evil", "day": 1, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+		victim2.id: {"type": "evil", "day": 2, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+		victim3.id: {"type": "evil", "day": 3, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+	}
+	uninformed.credibility = 0.5
+	for _d in range(3):
+		Credibility.dawn(g)
+	var after_three_misses: float = uninformed.credibility
+	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.30,
+		"three wrong formal claims compound substantially further than one miss (%.3f vs %.3f)" % [after_three_misses, after_one_miss])
+
 
 # ---- test_phase4_1_reveal_and_rumor_pacing
 

@@ -200,4 +200,4 @@ static func _agreement(g, n):
 		var w_s: float = clampf(float(claim.get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
 		total += w_s * CaseEval.shift(float(ev.prior), float(ev.posterior))
 		weight_sum += w_s
-	return total / weight_sum if weight_sum > 0.0 else null
+	return total / (weight_sum + Tuning.Trust.CRED_PRIOR_WEIGHT) if weight_sum > 0.0 else null
