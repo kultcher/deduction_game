@@ -202,9 +202,9 @@ class Roles:
 	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
 	## lever (b), Nov 29: rare).
 	const MARTYR = {
-		"trust_min": 0.6,
-		"sure_start": 0.8,
-		"sure_end": 0.55,
+		"trust_min": 0.45,
+		"sure_start": 0.60,
+		"sure_end": 0.40,
 		"spent_gift": 0.1,
 		"bluff_chance": 0.3,
 		"grab_chance": 0.1,
