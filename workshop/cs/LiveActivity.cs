@@ -966,8 +966,8 @@ internal static class LiveActivityKernel
         {
             ProfDemon => night > 0 ? 1.0 : 0.0,
             ProfMinion => 0.25,
-            // The Warden has no guard on night 0 (triage 7.1), so a night-0 outing isn't its gift.
-            ProfGift => roleCode == MoveRoleWarden && night < 1 ? 0.0 : 1.0,
+            // The Warden and Confessor have no gift on night 0 (min_gift_day = 1), so a night-0 outing isn't their gift.
+            ProfGift => (roleCode == MoveRoleWarden || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
             ProfSecret => 0.55,
             _ => 0.05
         };
@@ -1051,6 +1051,37 @@ internal static class LiveActivityKernel
             if (destCount == 0)
             {
                 rate = 0.0;
+            }
+        }
+        else if (profKind == ProfGift && roleCode == MoveRoleConfessor)
+        {
+            // Condition a good Confessor's gift destination on its own claimed meeting block
+            // for this night (weight 1.0 rather than 1/4), so naming 1 of 4 blocks doesn't
+            // penalize an honest Confessor x4.2 per reading while conflicting blocks or
+            // off-route sightings still rule it out via CardWeight.
+            int cfDest = -1;
+            for (int c = 0; c < cardCount; c++)
+            {
+                int off = c * CardStride;
+                if (cardInts[off] == KindReport && (cardInts[off + 1] & FlagQuoted) == 0
+                    && cardInts[off + 7] == MoveRoleConfessor && cardInts[off + 2] == personIdx
+                    && cardInts[off + 9] == night && cardInts[off + 11] >= 0)
+                {
+                    cfDest = cardInts[off + 11];
+                    break;
+                }
+            }
+            if (cfDest >= 0)
+            {
+                destStack[destCount++] = cfDest;
+            }
+            else
+            {
+                destStack[0] = BlockSquare;
+                destStack[1] = BlockMarket;
+                destStack[2] = BlockDocks;
+                destStack[3] = BlockHill;
+                destCount = 4;
             }
         }
         else if (profKind == ProfDemon)

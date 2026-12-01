@@ -415,8 +415,8 @@ const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
 	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
-	if profile == "gift" and night < 1 and role_of(cards, person.id) == "warden":
-		rate = 0.0  # no guard on night 0 (triage 7.1): a night-0 outing isn't the Warden's gift
+	if profile == "gift" and night < 1 and role_of(cards, person.id) in ["warden", "confessor"]:
+		rate = 0.0  # no gift on night 0 (min_gift_day = 1): a night-0 outing isn't their gift
 	if profile == "ordinary" and not skip_claim_bump:
 		for card in cards:
 			if card.kind == "secret_claim" and not card.get("quoted", false) and card.subject == person.id and night >= card.applies.from and night <= card.applies.through \
@@ -436,6 +436,16 @@ static func _profile_paths(view: Dictionary, person: Dictionary, night: int, pro
 			destinations = view.people.filter(func(p): return p.id in victims and not History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
 		elif role == "warden":
 			destinations = view.people.filter(func(p): return p.id != person.id and History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
+		elif role == "confessor":
+			var cf_dest: String = ""
+			for c in cards:
+				if c.kind == "report" and not c.get("quoted", false) and c.get("role", "") == "confessor" \
+						and c.get("source", "") == person.id and int(c.get("night", -1)) == night \
+						and C.LOCATIONS.has(str(c.get("data", {}).get("loc", ""))):
+					cf_dest = C.loc_block(str(c.data.loc))
+					break
+			if cf_dest != "":
+				destinations = [cf_dest]
 		if destinations.is_empty():
 			rate = 0.0
 	if profile == "demon":

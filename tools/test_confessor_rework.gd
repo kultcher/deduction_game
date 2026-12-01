@@ -233,7 +233,10 @@ func _forgot_in_judgement() -> void:
 	Caches.clear_all()
 	var m0: float = ask.call(_mview([], 0.5), [], marked_d)
 	var m1: float = ask.call(_mview([card], 0.5), [card], marked_d)
-	check(m1 > m0 * 1.02, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
+	# Without the old x4.44 Confessor self-conviction bug (which inflated Marked on others by
+	# pushing g to ~65% evil), the genuine place-weight lift on d is ~1.5% (0.1429 -> 0.1450;
+	# lumped Marked holders would leave m1 == m0).
+	check(m1 > m0 * 1.01, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
 	# Two listeners alike but for one haunt: e known to haunt the tavern, or not.
 	var v_plain: Dictionary = _mview([card], 0.5)
 	var v_knows: Dictionary = _mview([card], 0.5)
@@ -262,4 +265,26 @@ func _forgot_in_judgement() -> void:
 	var p_plain: float = float(CaseEval.evaluate(vo, cd0, me).get("posterior", -1.0))
 	var p_own: float = float(CaseEval.evaluate(vo, cd0, me_own).get("posterior", -1.0))
 	check(p_own > p_plain * 1.05, "the Confessor's own forgotten reading at the tavern makes its worker likelier evil (%.4f against %.4f)" % [p_own, p_plain])
+	# Regression: a Confessor's own reading must not convict the Confessor itself (was x4.2-4.4
+	# Strong evil before conditioning ProfGift on the claimed meeting block).
+	var good_card: Dictionary = {"id": "cfg", "fact_id": "cfg", "kind": "report", "role": "confessor", "source": "g", "night": 2,
+		"data": {"target": "d", "good": true, "loc": "tavern"}, "observed_at": {"day": 2, "phase": "night"}}
+	for pair in [["forgot", card], ["good", good_card]]:
+		Caches.clear_all()
+		var v_sc: Dictionary = _mview([pair[1]], 0.5)
+		var cd_sc: Dictionary = Solver.empty_case()
+		cd_sc.cards = [pair[1].id]
+		cd_sc.conclusion = {"type": "evil", "target": "g", "at": "Original alignment"}
+		var ev_sc: Dictionary = CaseEval.evaluate(v_sc, cd_sc)
+		check(float(ev_sc.lr) < 1.25, "Confessor %s reading does not self-convict the teller (LR=x%.3f < 1.25)" % [pair[0], float(ev_sc.lr)])
+	# C# RoleConstraintsKernel.ConfessorForgotWeights vs GDScript _confessor_weight exact parity:
+	var v_par: Dictionary = _mview([card], 0.5)
+	var u_par: Array = Solver.universe(v_par)
+	var sh_par: PackedFloat64Array = Solver.confessor_place_shares(v_par, card)
+	var cs_cf: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card], "", true, -1, PackedInt32Array())
+	var max_cf_diff: float = 0.0
+	for i in range(u_par.size()):
+		var gd_w: float = CaseEval._confessor_weight(v_par, u_par[i], card, "", sh_par)
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf[i]) - gd_w))
+	check(max_cf_diff < 1e-12, "C# ConfessorForgotWeights matches GDScript _confessor_weight across all %d worlds (max_diff=%.12f)" % [u_par.size(), max_cf_diff])
 
