@@ -653,7 +653,7 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 	for c in held:
 		var mentions_c: Array = _mentions(c)
 		if c.kind != "context":
-			if c.kind in ["trace", "coverage", "totem"]:
+			if c.kind in ["trace", "coverage", "totem", "town_hall"]:
 				has_global_noncontext = true
 			for pid in mentions_c:
 				mentioned_noncontext[pid] = true

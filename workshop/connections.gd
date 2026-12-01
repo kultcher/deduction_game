@@ -758,6 +758,85 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				for x in ids:
 					placed[x] = true
 				out.append({"key": "psychologist:" + id, "ids": ids, "ctx": [], "kind": "unit"})
+	# Town Hall records ("exactly one of these two gifts is in play"), read together with any
+	# held claims (and unplaced non-night reports) of those gifts. Just like a double claim
+	# below, a Town Hall record says nothing alone and a single role claim says nothing alone;
+	# together — with other non-night/non-trace cards naming those claimants as context —
+	# clearing one claimant (e.g. a Demon victim) falsifies the other's claim.
+	var th_ids: Array = []
+	for id in held:
+		if by_id[id].kind == "town_hall" and not placed.has(id):
+			th_ids.append(id)
+	if not th_ids.is_empty():
+		# Group Town Hall cards that share a role into connected components so chained
+		# records (e.g. [A, B] and [B, C]) are judged together.
+		var th_groups: Array = []
+		for th_id in th_ids:
+			var th_roles: Array = by_id[th_id].get("data", {}).get("roles", by_id[th_id].get("roles", []))
+			var rset: Dictionary = {}
+			for r in th_roles:
+				if str(r) != "":
+					rset[str(r)] = true
+			if rset.is_empty():
+				continue
+			var merged_idx: Array = []
+			for gi in range(th_groups.size()):
+				var overlap: bool = false
+				for r in rset:
+					if th_groups[gi].roles.has(r):
+						overlap = true
+						break
+				if overlap:
+					merged_idx.append(gi)
+			if merged_idx.is_empty():
+				th_groups.append({"th": [th_id], "roles": rset})
+			else:
+				var base_g: Dictionary = th_groups[merged_idx[0]]
+				base_g.th.append(th_id)
+				for r in rset:
+					base_g.roles[r] = true
+				for mi in range(merged_idx.size() - 1, 0, -1):
+					var other_g: Dictionary = th_groups[merged_idx[mi]]
+					base_g.th.append_array(other_g.th)
+					for r in other_g.roles:
+						base_g.roles[r] = true
+					th_groups.remove_at(merged_idx[mi])
+		for grp in th_groups:
+			var rset: Dictionary = grp.roles
+			var ids: Array = grp.th.duplicate()
+			var claimants: Dictionary = {}
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if not placed.has(id) and c.kind == "claim" and rset.has(str(c.get("role", ""))):
+					ids.append(id)
+					var src: String = str(c.get("source", ""))
+					if src != "":
+						claimants[src] = true
+			# Include unplaced non-night reports declaring any of these roles (whether or not
+			# a separate claim card was also held), matching the double-claim rule below.
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if not placed.has(id) and not is_night.call(c) and c.kind == "report" and rset.has(str(c.get("role", ""))) and not c.get("testimony_only", false) and id not in ids:
+					ids.append(id)
+					var src: String = str(c.get("source", ""))
+					if src != "":
+						claimants[src] = true
+			if claimants.is_empty():
+				continue
+			for id in ids:
+				placed[id] = true
+			var declares_th := func(c: Dictionary) -> bool:
+				return c.kind == "report" and rset.has(str(c.get("role", ""))) and claimants.has(str(c.get("source", "")))
+			var ctx: Array = []
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if id in ids or is_night.call(c) or c.kind in TRACE_KINDS or declares_th.call(c):
+					continue
+				if not names_memo.has(id):
+					names_memo[id] = _names(by_id, [id], people)
+				if names_memo[id].any(func(p): return claimants.has(p)):
+					ctx.append(id)
+			out.append({"key": "town_hall:" + str(grp.th[0]), "ids": ids, "ctx": ctx, "kind": "unit"})
 	# Two or more people claiming one gift, read together (Michael, Nov 16): the judge knows
 	# how many can hold it, so the claims say together what neither says alone (at least one
 	# claimant lies). Every other held card naming a claimant is context, so what else is
