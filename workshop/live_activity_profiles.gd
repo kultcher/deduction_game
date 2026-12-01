@@ -412,6 +412,27 @@ static func good_walk_chance(cards: Array, person: String) -> float:
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
 
+## The block claimed by `person`'s own unquoted `role` report on `night`, or "" if none.
+static func _reported_walker_dest(cards: Array, person_id: String, role: String, night: int) -> String:
+	for c in cards:
+		if c.kind != "report" or c.get("quoted", false) or c.get("role", "") != role \
+				or c.get("source", "") != person_id or int(c.get("night", -1)) != night:
+			continue
+		var blk: String = ""
+		if role == "warden":
+			blk = str(c.get("block", ""))
+		elif role == "medium":
+			blk = str(c.get("data", {}).get("block", c.get("block", "")))
+		elif role == "nightwatch":
+			blk = str(c.get("data", {}).get("block", ""))
+		elif role == "confessor":
+			var loc: String = str(c.get("data", {}).get("loc", ""))
+			if C.LOCATIONS.has(loc):
+				blk = C.loc_block(loc)
+		if blk != "" and C.BLOCKS.has(blk):
+			return blk
+	return ""
+
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
 	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
@@ -436,16 +457,16 @@ static func _profile_paths(view: Dictionary, person: Dictionary, night: int, pro
 			destinations = view.people.filter(func(p): return p.id in victims and not History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
 		elif role == "warden":
 			destinations = view.people.filter(func(p): return p.id != person.id and History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
-		elif role == "confessor":
-			var cf_dest: String = ""
-			for c in cards:
-				if c.kind == "report" and not c.get("quoted", false) and c.get("role", "") == "confessor" \
-						and c.get("source", "") == person.id and int(c.get("night", -1)) == night \
-						and C.LOCATIONS.has(str(c.get("data", {}).get("loc", ""))):
-					cf_dest = C.loc_block(str(c.data.loc))
-					break
-			if cf_dest != "":
-				destinations = [cf_dest]
+		# Condition an honest walker's gift destination on its own report for this night
+		# (weight 1.0 rather than 1/N across all valid blocks), so naming one block doesn't
+		# self-convict an honest Warden, Medium, or Confessor while still requiring the
+		# reported block to be a valid gift destination (and off-route sightings or
+		# conflicting blocks still rule it out via _observed). The Night Watch is left out
+		# for now: its list scoring leaned on the old 1/N spread (a follow-up, Lantern).
+		if not destinations.is_empty() and role in ["warden", "medium", "confessor"]:
+			var rep_dest: String = _reported_walker_dest(cards, person.id, role, night)
+			if rep_dest != "" and rep_dest in destinations:
+				destinations = [rep_dest]
 		if destinations.is_empty():
 			rate = 0.0
 	if profile == "demon":
