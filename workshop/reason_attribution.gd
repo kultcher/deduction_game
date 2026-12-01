@@ -866,31 +866,24 @@ static func _augment_joint_leave_one_out(
 		if csrc != self_id and found_own_joint:
 			break
 		var crole: String = str(cand.get("role", ""))
-		var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
-		var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
-		if pr_wo.total <= 1e-18:
-			continue
-		var shift_wo: float = CaseEval.shift(pr0.evil, pr_wo.evil)
-		# What leaving the card out changes is measured within this model: its posterior with
-		# every card, computed the same way (the same role re-check when the removal needs one).
-		# `full_shift` is the belief's own shift, from the connections model; any gap between
-		# the two would otherwise be credited to whichever card was removed (playtest 89077:
-		# three Lamplighter counts that moved nothing each credited with 0.38 of the gap).
-		var with_shift: float = full_shift
 		var cx_drop: Variant = _connections_drop(loo_ctx, cid, pid, pr0)
+		var drop: float
 		if cx_drop != null:
-			# Measured in the model that formed the belief: the listener's chance with every held
-			# card against the same refresh without this one (Nov 18: Hollis's own Gravedigger
-			# reading moved Odette 0.50 -> 0.81 there, through the core, while the attribution's
-			# own model saw almost nothing).
-			shift_wo = with_shift - float(cx_drop)
-		elif same_model_loo:
-			var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
-			var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
-			if pr_all.total <= 1e-18:
+			drop = float(cx_drop)
+		else:
+			var post_wo: PackedFloat64Array = _loo_post(loo_ctx, cand)
+			var pr_wo: Dictionary = _person_probs(view, reps, post_wo, p_idx)
+			if pr_wo.total <= 1e-18:
 				continue
-			with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
-		var drop: float = with_shift - shift_wo
+			var shift_wo: float = CaseEval.shift(pr0.evil, pr_wo.evil)
+			var with_shift: float = full_shift
+			if same_model_loo:
+				var base_id: String = LOO_NONE if _needs_fits_recheck(loo_ctx, cand) else LOO_FULL
+				var pr_all: Dictionary = _person_probs(view, reps, _loo_post(loo_ctx, {"id": base_id}), p_idx)
+				if pr_all.total <= 1e-18:
+					continue
+				with_shift = CaseEval.shift(pr0.evil, pr_all.evil)
+			drop = with_shift - shift_wo
 		if drop < 0.08:
 			continue
 		var joint_contrib: float = 0.45 * drop * belief_scale
@@ -1146,8 +1139,8 @@ static func _subset_fits(view: Dictionary, cc: Dictionary, cards: Array, knowled
 	var neutral_ref: Array = [cc.key, cc.rep, "ra_neutral", live, card_sig]
 	var neutral_key: int = hash(neutral_ref)
 	if not _fits_cache.has(neutral_key) or _fits_cache[neutral_key].ref != neutral_ref:
-		if _fits_cache.size() > 256:
-			_fits_cache.clear()
+		if _fits_cache.size() >= 2048:
+			SolverBackend.evict_half(_fits_cache)
 		_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": CaseEval._fits_over(view, cc, cards, {}, range(nc))}
 	var neutral: PackedFloat64Array = _fits_cache[neutral_key].out
 	var personal: Dictionary = {
@@ -1162,9 +1155,10 @@ static func _subset_fits(view: Dictionary, cc: Dictionary, cards: Array, knowled
 		var p_ref: Array = [cc.key, cc.rep, "ra_personal", live, card_sig, personal]
 		var p_key: int = hash(p_ref)
 		if not _fits_cache.has(p_key) or _fits_cache[p_key].ref != p_ref:
-			if _fits_cache.size() > 256:
-				_fits_cache.clear()
-				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+			if _fits_cache.size() >= 2048:
+				SolverBackend.evict_half(_fits_cache)
+				if not _fits_cache.has(neutral_key):
+					_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
 			var open: Array = []
 			for c_idx in range(nc):
 				if neutral[c_idx] > 0.0:

@@ -358,8 +358,8 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result
 	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
-	if route_cache.size() >= 512:
-		route_cache.clear()
+	if route_cache.size() >= 4096:
+		SolverBackend.evict_half(route_cache)
 	route_cache[key] = {"input": input.duplicate(true), "result": result}
 	return result
 
