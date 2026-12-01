@@ -62,8 +62,18 @@ $GODOT --headless --path . --script tools/autoplay.gd -- --seed 1 --games 5 --np
 python3 tools/tuning_index.py                                      # after editing sim/tuning.gd
 ```
 
-- `tools/ci_fast_suites.txt` runs on every PR, plus `tools/ci_slow_suites.txt` when a PR
-  touches `sim/` or `workshop/`. Main and nightly runs execute all suites.
+- PR CI takes a lane from the changed files (Dec 1; see `ci.yml`'s header):
+  - **docs:** only `.md` files. Nothing runs.
+  - **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md` and test scripts.
+    The fast list runs; golden is skipped.
+  - **code:** anything else. The fast list and golden run.
+  - **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list
+    and golden run.
+
+  Each lane also runs the suites the PR changes. The fast list is
+  `tools/ci_fast_suites.txt` (suites of about 15 s or less) and the slow list is
+  `tools/ci_slow_suites.txt` (about 15 minutes in all). Main and nightly runs execute every
+  suite.
 - Some suites print failures and still exit 0; check output text or use
   `tools/run_gd_tests.py`.
 
@@ -99,8 +109,9 @@ python3 tools/tuning_index.py                                      # after editi
     and never self-merge (Bailiff merges).
   - Never commit `tools/_probe*` scripts, scratch files, or unrelated local dirty files.
 - **Tests:** use `tools/fixture_seeds.gd` instead of hard-coding deal seeds. New suites are
-  `tools/test_*.gd`; add fast ones (< ~15s) to `tools/ci_fast_suites.txt` alphabetically,
-  or slower belief/behaviour suites to `tools/ci_slow_suites.txt`.
+  `tools/test_*.gd`; add fast ones (< ~15s) to `tools/ci_fast_suites.txt` alphabetically.
+  Slower suites run on main and nightly only, unless they've caught PR breaks in what NPCs
+  believe or do; those can go on `tools/ci_slow_suites.txt` (kept to about 15 minutes).
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## Decisions and communication with Michael
