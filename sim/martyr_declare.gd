@@ -40,18 +40,31 @@ static func sure_bar(w, condemned) -> float:
 			bar -= float(T.spent_gift)
 	return bar
 
-static func _good_would(w, m, condemned) -> bool:
+## Bar reduction when the player voted no on the nomination, scaled to the Martyr's view of
+## player credibility: player_no_base (0.03) at starting credibility (0.5), rising linearly to
+## player_no_max (0.12) at max credibility (0.9), and clamped to 0 for a discredited player.
+static func player_no_bump(m) -> float:
+	if m == null:
+		return 0.0
+	var T: Dictionary = Tuning.Roles.MARTYR
+	var t_cred: float = (float(m.credibility) - float(Tuning.Trust.CREDIBILITY_START)) / float(Tuning.Trust.CRED_SPAN)
+	return clampf(lerpf(float(T.player_no_base), float(T.player_no_max), t_cred), 0.0, float(T.player_no_max))
+
+static func _good_would(w, m, condemned, player_no: bool = false) -> bool:
 	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
 	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
-	return trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= sure_bar(w, condemned)
+	var bar: float = sure_bar(w, condemned) - (player_no_bump(m) if player_no else 0.0)
+	return trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= bar
 
 ## Whether the good Martyr `m` declares for `condemned`, logged as a decision.
-static func good_declares(w, m, condemned) -> bool:
+static func good_declares(w, m, condemned, res: Dictionary = {}) -> bool:
 	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
 	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
-	var bar: float = sure_bar(w, condemned)
-	var yes: bool = _good_would(w, m, condemned)
-	w.observe_decision(m, "martyr_declare", yes, {"trust": snappedf(trust, 0.01), "believes_good": snappedf(good, 0.01), "bar": snappedf(bar, 0.01), "trust_min": Tuning.Roles.MARTYR.trust_min}, condemned.id)
+	var player_no: bool = res.has("player_yes") and not bool(res.get("player_yes", false))
+	var bump: float = player_no_bump(m) if player_no else 0.0
+	var bar: float = sure_bar(w, condemned) - bump
+	var yes: bool = _good_would(w, m, condemned, player_no)
+	w.observe_decision(m, "martyr_declare", yes, {"trust": snappedf(trust, 0.01), "believes_good": snappedf(good, 0.01), "bar": snappedf(bar, 0.01), "player_no_bump": snappedf(bump, 0.001), "trust_min": Tuning.Roles.MARTYR.trust_min}, condemned.id)
 	return yes
 
 ## Lever (b) (Michael, Nov 29): one that means to declare for `nominee` votes no, so that it
@@ -65,7 +78,8 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> Stri
 	if not v.is_evil():
 		if v.role != "martyr" or w.living_with_role("martyr") != v:
 			return ""
-		return "good" if _good_would(w, v, nominee) else ""
+		var player_no: bool = bool(w.meeting.get("player_votes_no", false))
+		return "good" if _good_would(w, v, nominee, player_no) else ""
 	if nominee.is_evil() or w.evil_plan.get("martyr_bluffed", false):
 		return ""
 	if str(w.evil_plan.get("bluffs", {}).get(v.id, "")) != "martyr":
@@ -86,7 +100,7 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	var by = null
 	var bluff: bool = false
 	var mart = w.living_with_role("martyr")
-	if mart != null and not mart.is_evil() and _can_declare(w, mart, condemned, res) and good_declares(w, mart, condemned):
+	if mart != null and not mart.is_evil() and _can_declare(w, mart, condemned, res) and good_declares(w, mart, condemned, res):
 		by = mart
 	elif not condemned.is_evil() and not w.evil_plan.get("martyr_bluffed", false):
 		# One given the Martyr as its bluff declares as it planned at the vote (holds_vote).

@@ -192,20 +192,24 @@ class Roles:
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
-	## thresholds approved by Michael Nov 29, via Seneschal). At the meeting's end, once
-	## a hanging is decided, a good Martyr declares for the condemned when it trusts them at least
-	## trust_min and believes them good at least the bar: sure_start with the whole town, falling
-	## in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
-	## condemned whose claimed gift was first-night-only, and falls by it for an ongoing reader.
+	## thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end,
+	## once a hanging is decided, a good Martyr declares for the condemned when it trusts them at
+	## least trust_min and believes them good at least the bar: sure_start with the whole town,
+	## falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
+	## condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and
+	## falls by a player-credibility bump when the player votes no (player_no_base at starting
+	## credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below).
 	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
 	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
 	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
 	## lever (b), Nov 29: rare).
 	const MARTYR = {
-		"trust_min": 0.6,
-		"sure_start": 0.8,
-		"sure_end": 0.55,
+		"trust_min": 0.45,
+		"sure_start": 0.60,
+		"sure_end": 0.40,
 		"spent_gift": 0.1,
+		"player_no_base": 0.03,
+		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
 		"grab_chance": 0.1,
 	}

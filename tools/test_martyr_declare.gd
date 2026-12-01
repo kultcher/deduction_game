@@ -65,6 +65,7 @@ func _init() -> void:
 	_good_holds_vote()
 	_bluffer_drops_old_cover()
 	_bar_falls()
+	_player_no_bump()
 	print("Martyr declaration: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -196,6 +197,32 @@ func _bar_falls() -> void:
 			x.alive = false
 	var late: float = MartyrDeclare.sure_bar(w, s.c)
 	_check(is_equal_approx(full, float(Tuning.Roles.MARTYR.sure_start)) and is_equal_approx(late, float(Tuning.Roles.MARTYR.sure_end)), "the bar falls from sure_start to sure_end as the town shrinks to four (%.2f, %.2f)" % [full, late])
+
+func _player_no_bump() -> void:
+	var s: Dictionary = _setup(7006)
+	var w = s.w
+	var base_bar: float = MartyrDeclare.sure_bar(w, s.c)
+	s.m.credibility = 0.2
+	var b_low: float = MartyrDeclare.player_no_bump(s.m)
+	s.m.credibility = 0.5
+	var b_mid: float = MartyrDeclare.player_no_bump(s.m)
+	s.m.credibility = 0.9
+	var b_hi: float = MartyrDeclare.player_no_bump(s.m)
+	_check(is_equal_approx(b_low, 0.0) and is_equal_approx(b_mid, 0.03) and is_equal_approx(b_hi, 0.12), "player_no_bump scales from 0.0 (low cred) to 0.03 (0.5) to 0.12 (0.9) (%.3f, %.3f, %.3f)" % [b_low, b_mid, b_hi])
+	# Borderline good belief (base_bar - 0.08): fails without player no or at cred=0.5, passes at cred=0.9 with player no.
+	s.m.suspicion[s.c.id] = 1.0 - (base_bar - 0.08)
+	s.m.credibility = 0.5
+	w.meeting["player_votes_no"] = true
+	var h_mid: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
+	var d_mid: bool = MartyrDeclare.good_declares(w, s.m, s.c, {"player_yes": false})
+	s.m.credibility = 0.9
+	w.meeting["player_votes_no"] = false
+	var h_yes: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
+	var d_yes: bool = MartyrDeclare.good_declares(w, s.m, s.c, {"player_yes": true})
+	w.meeting["player_votes_no"] = true
+	var h_hi: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
+	var d_hi: bool = MartyrDeclare.good_declares(w, s.m, s.c, {"player_yes": false})
+	_check(h_mid == "" and not d_mid and h_yes == "" and not d_yes and h_hi == "good" and d_hi, "high-credibility player voting no tips a borderline nominee into holding vote and declaring")
 
 ## A bluffer switching its untold cover to the Martyr doesn't volunteer the old cover's readings
 ## (Codex on #641).
