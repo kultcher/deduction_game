@@ -561,11 +561,14 @@ func _drop_card_posterior_parity() -> void:
 		var pid: String = view.people[0].id if view.people[0].id != n.id else view.people[1].id
 		for cid in held_ids:
 			var post_fast: Dictionary = Connections.drop_card_posterior(view, base_case, listener, held_ids, state, full_res, cid)
-			var post_ref: Dictionary = Connections.refresh(view, base_case, listener, held_ids.filter(func(id): return id != cid), state).get("posterior", {})
+			var prev_en: bool = Connections.cache_enabled
+			Connections.cache_enabled = false
+			var post_ref: Dictionary = Connections._drop_card_fixed_core(view, base_case, listener, held_ids, state, full_res, cid, {}, true)
+			Connections.cache_enabled = prev_en
 			for p in post_ref:
 				max_diff = maxf(max_diff, absf(float(post_fast.get(p, -1.0)) - float(post_ref[p])))
 			var _d = ReasonAttr._connections_drop(ctx, cid, pid, pr0)
 			checked_drops += 1
 	check(checked_drops > 0 and play_wrong == 0 and Connections.cache_stats.wrong == 0 and max_diff < 1e-12,
-		"Connections.drop_card_posterior matches full refresh across %d card drops (max diff %.12f, wrong=%d)" % [checked_drops, max_diff, Connections.cache_stats.wrong])
+		"Connections.drop_card_posterior matches uncached fixed-core reference across %d card drops (max diff %.12f, wrong=%d)" % [checked_drops, max_diff, Connections.cache_stats.wrong])
 	Connections.cache_verify = false
