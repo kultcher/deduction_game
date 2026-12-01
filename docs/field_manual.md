@@ -6,7 +6,7 @@ Add explanations in a UTF-8 text file under `ui/wiki/pages`. For example, `mecha
 
 Copy the Trace file to start a new article. The first line `DRAFT` makes the article visible in development builds for review. Release builds show the generated rules and omit draft prose. Remove the marker once the text is approved. Close and reopen the manual to see edits while running locally from the project.
 
-Use plain paragraphs, `# Heading`, `- A bullet`, a line that is just `---` for a divider, `**bold**`, `*italic*`, `__underline__`, and `[the link text](mechanic:trace)`. The linked ID must belong to a manual page. Single underscores are never emphasis, so snake_case IDs stay literal. A marker only counts when a matching closer follows it on the same line. Add an unregistered mechanic in `ui/term_defs.gd` so its tooltip and page share the same term.
+Use plain paragraphs, `# Heading`, `- A bullet`, a line that is just `---` for a divider, `**bold**`, `*italic*`, `__underline__`, and `[the link text](mechanic:trace)`. The linked ID must belong to a manual page. Single underscores are never emphasis, so snake_case IDs stay literal. A marker only counts when a matching closer follows it on the same line. A marker may open before a link and close after it, e.g. `**[Delusional](secret:delusional)**`. Add an unregistered mechanic in `ui/term_defs.gd` so its tooltip and page share the same term.
 
 Write about how to use what the player learns. Leave rule text and numbers in their existing definitions. CI checks that registered terms have pages and article links resolve.
 

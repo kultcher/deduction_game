@@ -85,6 +85,19 @@ func _run() -> void:
 		"Mistaken uses the live case tooltip")
 	TextTerms.set_honest_causes(null)
 
+	var probe := Manual.new()
+	probe._pages = pages
+	probe._overview = ""
+	root.add_child(probe)
+	probe._article.clear()
+	probe._append_links("**[Delusional](secret:delusional).** The holder does not know.")
+	var rendered: String = probe._article.get_parsed_text()
+	_check("Delusional." in rendered and "**" not in rendered,
+		"Emphasis wrapped around a link renders bold, not literal markers: %s" % [rendered])
+	probe.queue_free()
+	_check("town notices" not in pages.read_prose("guide:player_abilities", true),
+		"Player abilities never claims a private Demon guess is seen by the town")
+
 	root.size = Vector2i(1280, 800)
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false

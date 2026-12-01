@@ -189,53 +189,64 @@ func _heading(text: String, size_px: int) -> void:
 	_article.pop()
 
 func _append_links(text: String) -> void:
-	var cursor := 0
-	for link in _pages.link_matches(text):
-		_add_formatted(text.substr(cursor, link.get_start() - cursor))
-		var target: String = link.get_string(2)
-		var exists: bool = not _pages.page(target).is_empty()
-		if exists:
-			_article.push_meta(target)
-		_add_formatted(link.get_string(1))
-		if exists:
-			_article.pop()
-		cursor = link.get_end()
-	_add_formatted(text.substr(cursor))
+	_add_formatted(text, _pages.link_matches(text))
 
 ## Inline emphasis in prose: **bold**, *italic*, __underline__. A marker only
 ## counts when a matching closer follows it on the same line (or, once open, this
 ## marker is its closer); otherwise the marker is literal text. Single
 ## underscores are never emphasis: snake_case IDs would false-trigger.
-func _add_formatted(text: String) -> void:
+## Emphasis may wrap a link: the scan is a single pass, so a marker opened
+## before a link still applies to the link's label and closes after it, instead
+## of leaking out as literal text on either side.
+func _add_formatted(text: String, links: Array[RegExMatch] = []) -> void:
 	var bold := false
 	var italic := false
 	var underline := false
+	var link_idx := 0
 	var i := 0
 	while i < text.length():
+		var link: RegExMatch = null
+		var link_start := -1
+		if link_idx < links.size():
+			link = links[link_idx]
+			link_start = link.get_start()
 		var next := _next_marker(text, i)
-		if next == -1:
+		if link != null and link_start >= i and (next == -1 or link_start < next):
+			if link_start > i:
+				_add_run(text.substr(i, link_start - i), bold, italic, underline)
+			var target: String = link.get_string(2)
+			var exists: bool = not _pages.page(target).is_empty()
+			if exists:
+				_article.push_meta(target)
+			_add_run(link.get_string(1), bold, italic, underline)
+			if exists:
+				_article.pop()
+			i = link.get_end()
+			link_idx += 1
+		elif next == -1:
 			_add_run(text.substr(i), bold, italic, underline)
 			break
-		if next > i:
-			_add_run(text.substr(i, next - i), bold, italic, underline)
-		if text.substr(next, 2) == "**":
-			if bold or _has_closer(text, next + 2, "**"):
-				bold = not bold
-			else:
-				_add_run("**", bold, italic, underline)
-			i = next + 2
-		elif text.substr(next, 2) == "__":
-			if underline or _has_closer(text, next + 2, "__"):
-				underline = not underline
-			else:
-				_add_run("__", bold, italic, underline)
-			i = next + 2
-		else:  # Single "*".
-			if italic or _has_closer(text, next + 1, "*"):
-				italic = not italic
-			else:
-				_add_run("*", bold, italic, underline)
-			i = next + 1
+		else:
+			if next > i:
+				_add_run(text.substr(i, next - i), bold, italic, underline)
+			if text.substr(next, 2) == "**":
+				if bold or _has_closer(text, next + 2, "**"):
+					bold = not bold
+				else:
+					_add_run("**", bold, italic, underline)
+				i = next + 2
+			elif text.substr(next, 2) == "__":
+				if underline or _has_closer(text, next + 2, "__"):
+					underline = not underline
+				else:
+					_add_run("__", bold, italic, underline)
+				i = next + 2
+			else:  # Single "*".
+				if italic or _has_closer(text, next + 1, "*"):
+					italic = not italic
+				else:
+					_add_run("*", bold, italic, underline)
+				i = next + 1
 
 func _add_run(text: String, bold: bool, italic: bool, underline: bool) -> void:
 	if text.is_empty():
