@@ -152,6 +152,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CRED_MIN` | `0.1` |  | `game/credibility.gd`, `game/demon_declaration.gd`, `workshop/source_doubt.gd` |
 | `CRED_MAX` | `0.9` |  | `game/credibility.gd`, `game/demon_declaration.gd`, `workshop/source_doubt.gd` |
 | `CRED_CORROBORATION_MIN` | `0.06` | Minimum independent posterior movement from baseline prior before an NPC scores a recorded player claim at Dawn (unless public alignment proof already exists). | `game/credibility.gd` |
+| `CRED_PRIOR_WEIGHT` | `1.5` | Neutral prior weight (Bayesian shrinkage) in the track-record denominator: agreement = total / (weight_sum + CRED_PRIOR_WEIGHT). Keeps a single early miss from cratering credibility to the floor while repeated misses still compound. | `game/credibility.gd` |
 | `CRED_WEIGHT_FORMAL` | `1.0` | Track-record weights: formal deductions/nominations vs bare meeting statements. | `game/credibility.gd`, `game/game_meeting.gd`, `game/game_presentation.gd`, `game/workshop_presentation.gd` |
 | `CRED_WEIGHT_STATEMENT` | `0.35` |  | `game/game_meeting.gd` |
 | `CRED_WEIGHT_BARE_NOMINATION` | `1.0` |  | `game/game_meeting.gd` |

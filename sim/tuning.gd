@@ -324,6 +324,10 @@ class Trust:
 	## Minimum independent posterior movement from baseline prior before an NPC scores
 	## a recorded player claim at Dawn (unless public alignment proof already exists).
 	const CRED_CORROBORATION_MIN = 0.06
+	## Neutral prior weight (Bayesian shrinkage) in the track-record denominator:
+	## agreement = total / (weight_sum + CRED_PRIOR_WEIGHT). Keeps a single early
+	## miss from cratering credibility to the floor while repeated misses still compound.
+	const CRED_PRIOR_WEIGHT = 1.5
 	## Track-record weights: formal deductions/nominations vs bare meeting statements.
 	const CRED_WEIGHT_FORMAL = 1.0
 	const CRED_WEIGHT_STATEMENT = 0.35
