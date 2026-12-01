@@ -1,7 +1,7 @@
 # 2026-12-01, Claude-Lantern: walker self-conviction for the Warden, Medium and Confessor (`claude/walker-self-conviction`, replaces #706)
 
-- **Base:** main `c215e8b` (after #707), carrying Argon's #706 commit `e683664`. **Status:** PR open,
-  moves golden (re-baselined to `baseline_2393e28`). **Next actor:** Bailiff reviews and merges; then
+- **Base:** main `a6eb7df` (after #707 and #708), carrying Argon's #706 commit `e683664`. **Status:** PR open,
+  moves golden (re-baselined to `baseline_ac353cb`). **Next actor:** Bailiff reviews and merges; then
   Lantern does the Night Watch follow-up.
 - **What changed:** an honest Warden's, Medium's or Confessor's gift destination is now conditioned on
   their own report (`LiveActivity.BuildProfilePaths` in C#, `_profile_paths` in GDScript). Before
@@ -22,6 +22,6 @@
 - **Measured:** these 8 suites pass: walker_self_conviction, nightwatch_whole_list,
   workshop_vote_and_alibi, workshop_regressions, confessor_rework, confessor_summons,
   workshop_live_activity and own_alibi_lies. The first five were rerun after merging main.
-  Golden: two Linux captures are identical. Against `baseline_e666d19`, only 692 moves, in
+  Golden: two Linux captures are identical. Against `baseline_9da0533`, only 692 moves, in
   suspicion values under 1e-4, with the same votes, hangings and outcome. See
   `docs/golden_baseline.md`.
