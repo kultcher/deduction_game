@@ -70,8 +70,12 @@ python tools/golden_diff.py tools/golden/<CI BASELINE dir> <scratch_dir> --tol 0
 python tools/tuning_index.py                                      # after editing sim/tuning.gd (keeps tuning_catalogue.md in sync)
 ```
 
-- `tools/ci_fast_suites.txt` runs on every PR, plus `tools/ci_slow_suites.txt` when the PR
-  changes `sim/` or `workshop/`. Main and nightly runs execute everything.
+- PR CI takes a lane from the changed files (Dec 1; see `AGENTS.md` and `ci.yml`'s header):
+  docs (only `.md`: nothing runs); presentation (only `ui/`, `assets/`, `fonts/`, `addons/`,
+  `.md` and test scripts: the fast list, no golden); code (anything else: the fast list and
+  golden); belief (anything under `sim/`, `workshop/` or `game/`: the fast list, the slow list
+  and golden). Every PR also runs the suites it changes. Main and nightly runs execute
+  everything.
 - Some suites print failures and still exit 0; check the text or use `tools/run_gd_tests.py`.
 - PowerShell 5.1 notes: use `;` instead of `&&`, and pass multi-line PR bodies via
   `--body-file` to `gh pr create` / `gh pr comment`.
