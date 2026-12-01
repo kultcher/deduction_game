@@ -254,6 +254,7 @@ static func build(m) -> void:
 	logpanel.add_theme_stylebox_override("panel", UITheme.panel("inset"))
 	logpanel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	logbox.add_child(logpanel)
+	m.log_panel = logpanel
 	m.out = FormattedTextLabel.new()
 	m.out.manual_requested.connect(m.open_field_manual)
 	m.out.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -391,6 +392,8 @@ static func build(m) -> void:
 	# stage's top corner opposite the day plaque (main.gd).
 	m.nav_crumbs = preload("res://ui/nav_crumbs.gd").new()
 	m.add_child(m.nav_crumbs)
+	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
+	m.add_child(m.deliberating)
 	m.map.show_back_sign = false   # the Town crumb takes its place
 	m.case_view.notes_requested.connect(m._open_notes)
 	m.case_view.roles_requested.connect(func(): Roles.open(m))
