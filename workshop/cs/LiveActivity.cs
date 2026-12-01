@@ -1053,37 +1053,6 @@ internal static class LiveActivityKernel
                 rate = 0.0;
             }
         }
-        else if (profKind == ProfGift && roleCode == MoveRoleConfessor)
-        {
-            // Condition a good Confessor's gift destination on its own claimed meeting block
-            // for this night (weight 1.0 rather than 1/4), so naming 1 of 4 blocks doesn't
-            // penalize an honest Confessor x4.2 per reading while conflicting blocks or
-            // off-route sightings still rule it out via CardWeight.
-            int cfDest = -1;
-            for (int c = 0; c < cardCount; c++)
-            {
-                int off = c * CardStride;
-                if (cardInts[off] == KindReport && (cardInts[off + 1] & FlagQuoted) == 0
-                    && cardInts[off + 7] == MoveRoleConfessor && cardInts[off + 2] == personIdx
-                    && cardInts[off + 9] == night && cardInts[off + 11] >= 0)
-                {
-                    cfDest = cardInts[off + 11];
-                    break;
-                }
-            }
-            if (cfDest >= 0)
-            {
-                destStack[destCount++] = cfDest;
-            }
-            else
-            {
-                destStack[0] = BlockSquare;
-                destStack[1] = BlockMarket;
-                destStack[2] = BlockDocks;
-                destStack[3] = BlockHill;
-                destCount = 4;
-            }
-        }
         else if (profKind == ProfDemon)
         {
             bool foundScene = false;
@@ -1116,6 +1085,40 @@ internal static class LiveActivityKernel
             destStack[2] = BlockDocks;
             destStack[3] = BlockHill;
             destCount = 4;
+        }
+
+        // Condition an honest walker's gift destination on its own report for this night
+        // (weight 1.0 rather than 1/N across all valid blocks), so naming one block doesn't
+        // self-convict an honest Warden, Night Watch, Medium, or Confessor while still
+        // requiring the reported block to be in the gift's valid destination pool.
+        if (profKind == ProfGift && destCount > 0
+            && (roleCode == MoveRoleWarden || roleCode == MoveRoleNightwatch || roleCode == MoveRoleMedium || roleCode == MoveRoleConfessor))
+        {
+            int blkSlot = roleCode == MoveRoleWarden ? 10 : 11;
+            int repDest = -1;
+            for (int c = 0; c < cardCount; c++)
+            {
+                int off = c * CardStride;
+                if (cardInts[off] == KindReport && (cardInts[off + 1] & FlagQuoted) == 0
+                    && cardInts[off + 7] == roleCode && cardInts[off + 2] == personIdx
+                    && cardInts[off + 9] == night && cardInts[off + blkSlot] >= 0)
+                {
+                    repDest = cardInts[off + blkSlot];
+                    break;
+                }
+            }
+            if (repDest >= 0)
+            {
+                for (int di = 0; di < destCount; di++)
+                {
+                    if (destStack[di] == repDest)
+                    {
+                        destStack[0] = repDest;
+                        destCount = 1;
+                        break;
+                    }
+                }
+            }
         }
 
         result.Add(PathSpec.StayHome(1.0 - rate));
