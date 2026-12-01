@@ -1667,6 +1667,10 @@ retired (for example `discounted,honesty`, which the legacy recompute still fill
 A full capture takes about 13 minutes in the container (the 10-NPC seeds are
 3 to 5 minutes each).
 
+### `baseline_06a028a` (PR #705, Dec 1 — Revenant non-curse execution penalty)
+- **Captured on:** Linux (`ubuntu-latest` CI `golden-linux` artifact from run `46574742465`; second Linux capture verified `--tol 0` by PR CI).
+- **What moved:** Only `seed_54875_10` (record 259, Day 3 meeting `wait`: `public_log/45/data/weights/edda` `0.7029 -> 0.25` after a non-curse execution). `seed_42_7`, `seed_692_10`, `seed_900_7`, and `seed_98933_10` are bit-for-bit identical.
+
 ## Porting notes
 
 The usual sources of drift in a port, in rough order of likelihood:
