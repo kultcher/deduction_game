@@ -63,7 +63,9 @@ func _play(game_seed: int, npcs: int, days: int) -> Dictionary:
 	var guard: int = 0
 	while g.state != "over" and int(g.w.day) <= days and guard < 400:
 		# The passive player: waits, declines, votes no, sleeps (tools/autoplay.gd).
-		g.command({"approach": "decline", "day": "wait", "talk": "bye", "meeting": "done" if g.town_quiet else "wait", "nomination": "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear", "night": "sleep"}.get(g.state, "look"))
+		# The dict literal is built eagerly every step, including before the first
+		# meeting, when w.meeting has no "pending" key: use .get() so it can't error.
+		g.command({"approach": "decline", "day": "wait", "talk": "bye", "meeting": "done" if g.town_quiet else "wait", "nomination": "vote no" if g.w.meeting.get("pending", {}).get("proceeded", false) else "hear", "night": "sleep"}.get(g.state, "look"))
 		guard += 1
 	var suspicion: Dictionary = {}
 	for n in g.w.npcs:
