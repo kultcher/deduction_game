@@ -21,6 +21,26 @@ static func _hard_timeline(view: Dictionary) -> Dictionary:
 	copy["events"] = tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 	return copy
 
+## Bitmask of people who were executed without triggering a Revenant curse.
+## Empty when a curse already fired (Revenant is pinned to curse.executed) or when
+## Revenant is known not to be on the script.
+static func _non_curse_executed_mask(view: Dictionary, ids: Array) -> int:
+	if view.get("chronology", {}).has("curse"):
+		return 0
+	var s_minions: Array = view.get("script_minions", [])
+	if not s_minions.is_empty() and "revenant" not in s_minions:
+		return 0
+	var execs: Dictionary = view.get("timeline", {}).get("executions", {})
+	if execs.is_empty():
+		return 0
+	var mask: int = 0
+	for day_key in execs:
+		for person in execs[day_key]:
+			var idx: int = ids.find(str(person))
+			if idx >= 0:
+				mask |= 1 << idx
+	return mask
+
 static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool) -> Dictionary:
 	var bridge = SolverBackend._bridge()
 	var ep: int = int(bridge.GetContextEpoch())
@@ -30,6 +50,7 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs]
 	# A missed forced trigger reads nominations, which the hard timeline leaves out.
 	input.append(missed_triggers(view, cards))
+	input.append(_non_curse_executed_mask(view, ids))
 	var key = hash(input)
 	if not cache.has(key) or cache[key].input != input:
 		if cache.size() >= 2048:
@@ -233,6 +254,9 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 	for oc in cards:
 		omen_all |= omen_mask(ids, oc)
 
+	var non_curse_exec: int = _non_curse_executed_mask(view, ids)
+	var non_curse_rev_milli: int = int(round(Tuning.Workshop.REVENANT_NON_CURSE_WEIGHT * 1000.0))
+
 	var header := PackedInt32Array([
 		ids.size(),
 		1 if bluffs else 0,
@@ -250,6 +274,8 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		mediums_mask,
 		omen_all,  # the hanged Ill-Omened claimants whose windows cover these cards
 		view.get("script_minions", []).size(),  # the Seer's Scion odds (0: unknown script)
+		non_curse_exec,
+		non_curse_rev_milli,
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])
@@ -1045,4 +1071,3 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	return SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
 		u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
 	)
-
