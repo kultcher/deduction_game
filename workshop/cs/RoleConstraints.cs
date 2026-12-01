@@ -474,6 +474,145 @@ internal static class RoleConstraintsKernel
         return outWeights;
     }
 
+    /// <summary>
+    /// Vectorised forgotten-Confessor place weight pass over packedWorlds (1:1 port of
+    /// CaseEval._confessor_weight + Solver.confessor_forgot_weight).
+    /// cardSpecs layout (8 ints per card):
+    ///   [0] srcIdx
+    ///   [1] relIdx (-1 if no relay_source)
+    ///   [2] flags: bit0=testimonyOnly, bit1=convEvilAtObs, bit2=srcIsSelf, bit3=relIsSelf, bit4=hasMeetMask
+    ///   [3] omenMask: bitmask of card.omen_claimants
+    ///   [4] meetMask: Solver.confessor_meet_mask (when hasMeetMask)
+    ///   [5] sharesOffset: start index in sharesBuf
+    ///   [6] sharesLen: number of people in sharesBuf slice
+    ///   [7] nLocs: C.LOCATIONS.size()
+    /// </summary>
+    public static double[] ConfessorForgotWeights(
+        long[] packedWorlds,
+        int[] cardSpecs,
+        double[] sharesBuf,
+        double markedEvilChance)
+    {
+        int uLen = packedWorlds.Length;
+        double[] outWeights = new double[uLen];
+        if (uLen == 0)
+        {
+            return outWeights;
+        }
+        int nCards = cardSpecs.Length / 8;
+        if (nCards == 0)
+        {
+            Array.Fill(outWeights, 1.0);
+            return outWeights;
+        }
+
+        for (int i = 0; i < uLen; i++)
+        {
+            var w = new WorldEntry(packedWorlds[i]);
+            int evil = w.Evil;
+            int marked = w.Marked;
+            int markedBit = marked >= 0 ? (1 << marked) : 0;
+            bool hasConv = w.HasConverted;
+            int convBit = hasConv ? (1 << w.ConvertedRaw) : 0;
+            int mod = w.EffectiveModifier;
+            int holders = w.Holders;
+            double weight = 1.0;
+
+            for (int c = 0; c < nCards; c++)
+            {
+                int off = c * 8;
+                int srcIdx = cardSpecs[off];
+                int relIdx = cardSpecs[off + 1];
+                int flags = cardSpecs[off + 2];
+                bool testimonyOnly = (flags & 1) != 0;
+                bool convEvilAtObs = (flags & 2) != 0;
+                bool srcIsSelf = (flags & 4) != 0;
+                bool relIsSelf = (flags & 8) != 0;
+                bool hasMeetMask = (flags & 16) != 0;
+                bool isLive = (flags & 32) != 0;
+                bool convEvilAtStmt = (flags & 64) != 0;
+
+                int evilAtObs = convEvilAtObs ? (evil | convBit) : evil;
+                // 1. Solver.source_valid (world-dependent part; gift_time & observer_alive pre-checked when live && !testimonyOnly):
+                if (testimonyOnly)
+                {
+                    int evilAtStmt = convEvilAtStmt ? (evil | convBit) : evil;
+                    if (srcIdx >= 0 && (evilAtStmt & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (srcIdx >= 0 && (evilAtObs & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                    if (isLive && !WorldDomainKernel.Healthy(packedWorlds[i], srcIdx))
+                    {
+                        continue;
+                    }
+                }
+                // 2. Delusional / Ill-Omened reader skip:
+                if (srcIdx >= 0 && !srcIsSelf && mod == WorldEntry.ModDelusional && (holders & (1 << srcIdx)) != 0)
+                {
+                    continue;
+                }
+                if (mod == WorldEntry.ModIllOmened && (holders & cardSpecs[off + 3]) != 0)
+                {
+                    continue;
+                }
+                // 3. Solver._report_content for forgotten Confessor:
+                if (hasMeetMask)
+                {
+                    int srcBit = srcIdx >= 0 ? (1 << srcIdx) : 0;
+                    int cand = cardSpecs[off + 4] & ~srcBit;
+                    int regMask = evilAtObs | markedBit;
+                    if ((cand & regMask) == 0)
+                    {
+                        continue;
+                    }
+                }
+                // 4. Medium relay check:
+                if (relIdx >= 0)
+                {
+                    int relBit = 1 << relIdx;
+                    if ((evil & relBit) != 0)
+                    {
+                        continue;
+                    }
+                    if (!relIsSelf && mod == WorldEntry.ModDelusional && (holders & relBit) != 0)
+                    {
+                        continue;
+                    }
+                }
+                // 5. Solver.confessor_forgot_weight:
+                int sOff = cardSpecs[off + 5];
+                int sLen = cardSpecs[off + 6];
+                int nLocs = cardSpecs[off + 7];
+                double reg = 0.0;
+                double at = 0.0;
+                for (int p = 0; p < sLen; p++)
+                {
+                    double sh = sharesBuf[sOff + p];
+                    if (sh < 0.0)
+                    {
+                        continue;
+                    }
+                    double r = (evilAtObs & (1 << p)) != 0 ? 1.0 : (p == marked ? markedEvilChance : 0.0);
+                    reg += r;
+                    at += r * sh;
+                }
+                if (reg > 0.0)
+                {
+                    weight *= (at / reg) * (double)nLocs;
+                }
+            }
+            outWeights[i] = weight;
+        }
+        return outWeights;
+    }
+
     public static double[] TryLookupMemo(int memoSlot, int people, long[] packedWorlds, int markedMask, int mediums)
     {
         var entry = SolverContext.GetRoleConstraintMemo(memoSlot);

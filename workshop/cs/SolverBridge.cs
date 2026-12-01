@@ -515,6 +515,17 @@ public partial class SolverBridge : RefCounted
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             cardSpecs, blockMasks, markedEvilChance);
 
+    public static double[] RoleConfessorForgotWeightsByHandle(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] cardSpecs,
+        double[] sharesBuf,
+        double markedEvilChance) =>
+        RoleConstraintsKernel.ConfessorForgotWeights(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            cardSpecs, sharesBuf, markedEvilChance);
+
     public static double[] RoleBluffWeightsSimple(long[] packedWorlds, int[] declaredBits, double bluffWeight) =>
         RoleConstraintsKernel.BluffWeightsSimple(packedWorlds, declaredBits, bluffWeight);
 

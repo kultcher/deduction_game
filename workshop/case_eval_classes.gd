@@ -1264,9 +1264,10 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 		mc_weights = _marked_count_weights_cs(view, reps, counting, self_id, live, cc_reps_handle, sub_idx)
 	var has_mc: bool = not mc_weights.is_empty()
 	# A forgotten Confessor reading names the place: worlds whose evil souls are tied to it fit
-	# better (Solver.confessor_forgot_weight; Michael, Nov 29). The shares are world-independent.
+	# better (Solver.confessor_forgot_weight; Michael, Nov 29). Vectorized in C# to avoid per-class GDScript loops.
 	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
-	var forgot_shares: Array = forgot_cards.map(func(card): return Solver.confessor_place_shares(view, card))
+	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, forgot_cards, self_id, live, cc_reps_handle, sub_idx) if not forgot_cards.is_empty() else PackedFloat64Array()
+	var has_cf: bool = not cf_weights.is_empty()
 	var ids: Array = Solver.person_ids(view)
 	var all_mask: int = (1 << ids.size()) - 1
 	for x in range(which.size()):
@@ -1292,10 +1293,8 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 				content *= rh_w if rh_w > 0.0 else DEFAULT_ERR
 		if content > 0.0 and has_mc:
 			content *= mc_weights[x]
-		if content > 0.0 and not forgot_cards.is_empty():
-			var w_cf: Dictionary = reps[x] if cc_reps_handle < 0 else universe[cc.rep[which[x]]]
-			for fi in range(forgot_cards.size()):
-				content *= _confessor_weight(view, w_cf, forgot_cards[fi], self_id, forgot_shares[fi])
+		if content > 0.0 and has_cf:
+			content *= cf_weights[x]
 		var w_mult: float = w_all[which[x]] if has_w_all else (weights[x] if has_weights else 1.0)
 		out[which[x]] = content * w_mult
 	return out
@@ -1442,6 +1441,66 @@ static func _confessor_weight(view: Dictionary, world: Dictionary, card: Diction
 			if mod == "delusional" and (holders & (1 << rel)) and str(card.relay_source) != self_id:
 				return 1.0
 	return Solver.confessor_forgot_weight(view, world, card, shares)
+
+## Vectorised forgotten-Confessor place weight pass (RoleConstraintsKernel.ConfessorForgotWeights)
+## over `cc_reps_handle` (`sub_indices`) or fallback `reps`: mirrors `_confessor_weight` in one C# call.
+static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_cards: Array, self_id: String, live: bool, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+	var ids: Array = Solver.person_ids(view)
+	var card_specs := PackedInt32Array()
+	var shares_buf := PackedFloat64Array()
+	var n_locs: int = Solver.C.LOCATIONS.size()
+
+	for card in forgot_cards:
+		var src_str: String = str(card.get("source", ""))
+		var src_idx: int = ids.find(src_str)
+		var testimony_only: bool = bool(card.get("testimony_only", false))
+		var obs_at: Dictionary = card.get("observed_at", {}) if card.get("observed_at") is Dictionary else {}
+		if live and not testimony_only:
+			if src_idx < 0 or not Domain.gift_time(card) or not Solver.History.observer_alive(view, src_str, obs_at):
+				continue
+		var shares: PackedFloat64Array = Solver.confessor_place_shares(view, card)
+		if shares.is_empty():
+			continue
+		var rel_str: String = str(card.get("relay_source", "")) if card.has("relay_source") else ""
+		var rel_idx: int = ids.find(rel_str) if rel_str != "" else -1
+		var meet_mask: int = Solver.confessor_meet_mask(view, card)
+		var flags: int = 0
+		if testimony_only:
+			flags |= 1
+		if Solver._curse_active_at(view, obs_at):
+			flags |= 2
+		if src_str == self_id:
+			flags |= 4
+		if rel_str != "" and rel_str == self_id:
+			flags |= 8
+		if meet_mask >= 0:
+			flags |= 16
+		if live:
+			flags |= 32
+		if testimony_only and Solver._curse_active_at(view, TimeModel.statement_time(card)):
+			flags |= 64
+		var omen_mask: int = 0
+		for cid in card.get("omen_claimants", []):
+			var ci: int = ids.find(str(cid))
+			if ci >= 0:
+				omen_mask |= 1 << ci
+		var s_off: int = shares_buf.size()
+		shares_buf.append_array(shares)
+		card_specs.append(src_idx)
+		card_specs.append(rel_idx)
+		card_specs.append(flags)
+		card_specs.append(omen_mask)
+		card_specs.append(meet_mask if meet_mask >= 0 else 0)
+		card_specs.append(s_off)
+		card_specs.append(shares.size())
+		card_specs.append(n_locs)
+
+	if card_specs.is_empty():
+		return PackedFloat64Array()
+	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
+	return SolverBackend._bridge().RoleConfessorForgotWeightsByHandle(
+		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_EVIL_CHANCE
+	)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
 ## (`sub_indices`) or fallback `reps`: evaluates `source_valid` (pre-checking world-independent
