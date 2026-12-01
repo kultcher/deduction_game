@@ -159,8 +159,8 @@ static func build(m) -> void:
 	m.travel_button.offset_bottom = -14
 	m.travel_button.add_theme_font_size_override("font_size", 19)
 	m.travel_button.pressed.connect(m._on_travel_pressed)
-	# On the whole-town view in the evening, before you've chosen where to go: straight to the
-	# tavern's gossip, in the Travel button's place (Michael, Nov 29).
+	# Once committed to the Square in the evening: straight to the tavern's gossip, in
+	# the Travel button's place (Michael, Nov 29; Square-committed, Dec 1).
 	m.gossip_button = Button.new()
 	m.gossip_button.name = "GossipButton"
 	m.gossip_button.text = "Listen to the gossip"
@@ -172,8 +172,22 @@ static func build(m) -> void:
 	m.gossip_button.offset_bottom = -14
 	m.gossip_button.add_theme_font_size_override("font_size", 19)
 	m.gossip_button.pressed.connect(func(): m._run_seq(["go tavern", "gossip"]))
+	# The same slot, morning/afternoon: the Town Hall records (Michael, Dec 1). The two
+	# never show in the same phase, so they share the Travel button's place.
+	m.town_hall_button = Button.new()
+	m.town_hall_button.name = "TownHallButton"
+	m.town_hall_button.text = "Check the Town Hall Records (3/3)"
+	m.town_hall_button.visible = false
+	m.town_hall_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	m.town_hall_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m.town_hall_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	m.town_hall_button.offset_top = -14
+	m.town_hall_button.offset_bottom = -14
+	m.town_hall_button.add_theme_font_size_override("font_size", 19)
+	m.town_hall_button.pressed.connect(func(): m._run_seq(["go town_hall", "records"]))
 	m.map_stage.add_child(m.travel_button)
 	m.map_stage.add_child(m.gossip_button)
+	m.map_stage.add_child(m.town_hall_button)
 	# While the town meets, the meeting circle takes the map's place.
 	m.meeting_view = MeetingView.new()
 	m.meeting_view.custom_minimum_size = Vector2(500, 300)
@@ -206,7 +220,12 @@ static func build(m) -> void:
 	m.profile = ProfilePanel.new(true)
 	m.profile.build()
 	m.profile.manual_requested.connect(m.open_field_manual)
-	m.profile.custom_minimum_size = Vector2(360, 0)
+	# Full-size from the first paint: the filled panel measures 580x721 (guesses grid
+	# wide, header + tabs + 140px page tall — same for every NPC, measured headless),
+	# so the empty "Choose someone" state reserves that footprint instead of one
+	# dropdown row, and clicking a person doesn't shove the map over (Michael, Dec 1).
+	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
+	m.profile.custom_minimum_size = Vector2(580, 721)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
 	m.profile.changed.connect(func():
 		m.theory_label.text = m.g.theory_status()
