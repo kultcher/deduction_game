@@ -131,3 +131,38 @@ four items, including pressing the Town Hall button end-to-end (uses 3 → 2, ph
   `Vector2(580, 721)`.
 - `ui/profile_panel.gd` — `_hold_panel_size()` + deferred call in `refresh()`.
 - `tools/test_main_view_ui.gd` (new), `tools/ci_fast_suites.txt` — suite + fast-list entry.
+
+## CI follow-up (Dec 1, 2026, ~22:00 UTC)
+
+**What failed:** CI failed on `tools/test_control_flow.gd`, `_test_day_pane` — the
+check "a person clicked before committing zooms to their block and isn't offered for a
+talk". Reproduced locally (same single failure, 7eeac744).
+
+**Why the expectation was superseded:** two of its three conjuncts no longer hold by
+design after item 1. The click now picks the person (`_select_person` + `_day_pick = id`
+in `ui/main.gd` `_on_map_clicked`), and a picked person gets a "Talk to \<name\>" button
+— the pre-existing Nov 29 walk-to-talk in `ui/main_actions.gd` `day()` (uncommitted
+branch): it asks first via `talk_confirm`, then `talk_to_person` walks you to their block
+and talks. It is the same button picking someone from the Townsfolk list produces. The
+click itself moves nobody and starts no conversation, so this is not a commit-gate
+bypass. And the click no longer zooms: the old gate path zoomed to the block, the new NPC
+path selects the profile without zooming. Kept that way (small implementation call):
+item 1's scenario is already zoomed to the block, where zoom is a no-op, and the map
+offers no NPC hit rects at town view, so the zoom case only exists in a direct
+`_on_map_clicked` call. The test file's own header ("nobody's offered for a talk until
+you've clicked them") already describes the new behaviour.
+
+**Fix (test-only, no implementation change):** `_test_day_pane`'s pre-commit click
+scenario is now the item-1 scenario — Examine the person's block first (so `zoom_block`
+is their block), then click the person, then assert: the profile is selected
+(`scene.profile.current() == id` and `scene._day_pick == id`), the pane offers
+"Talk to \<name\>", `not g.moved`, and `zoom_block` stays on their block. The
+"before you've clicked anyone, nobody's offered for a talk" check is unchanged (still
+true). The scenario now runs against Isolde on the Market block.
+
+**Measured:** `test_control_flow` PASS — 56 checks, 0 failures. Shard 1 of the
+presentation-lane CI split (`tools/ci_pick_suites.py --shard 1 --shards 4
+tools/ci_fast_suites.txt`, 62 suites including `test_control_flow`): **62/62 passed,
+failures: none** (~21 min, Godot .NET 4.7.2, this branch). No other shard re-run: the
+change touches only `test_control_flow.gd` plus this handoff entry, and CI runs the
+remaining shards itself.
