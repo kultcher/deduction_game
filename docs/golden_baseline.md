@@ -44,7 +44,19 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
+### Current baseline (Dec 1, the Revenant non-curse penalty): `baseline_9da0533`
+
+`tools/golden/baseline_9da0533/` is a Linux capture of #705 (Argon's `argon/revenant-non-curse-rule`)
+merged with main, taken by Bailiff at `9da0533` on `claude/nice-mayer-naok85`. It replaces
+Argon's `baseline_06a028a`, which was cut from CI on the older main (before #707). It is
+`baseline_e666d19` plus a soft penalty in the case judge (`RoleConstraints`) against
+assigning the Revenant to someone executed without the curse firing.
+- **What diverged:** 42, 692, 900 and 98933 are identical. 54875 parts at record 258, at the
+  day 3 meeting, where Edda's weight after a non-curse execution drops from about 0.70 to
+  0.25. Its hangings and outcome are the same: good wins on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
 
 `tools/golden/baseline_e666d19/` is a Linux capture of #698 (`argon/tune-martyr-declare`) merged with
 main, taken by Bailiff at `e666d19` on `claude/nice-mayer-naok85` (replacing Argon's Windows capture
@@ -1681,10 +1693,6 @@ retired (for example `discounted,honesty`, which the legacy recompute still fill
 
 A full capture takes about 13 minutes in the container (the 10-NPC seeds are
 3 to 5 minutes each).
-
-### `baseline_06a028a` (PR #705, Dec 1 — Revenant non-curse execution penalty)
-- **Captured on:** Linux (`ubuntu-latest` CI `golden-linux` artifact from run `46574742465`; second Linux capture verified `--tol 0` by PR CI).
-- **What moved:** Only `seed_54875_10` (record 259, Day 3 meeting `wait`: `public_log/45/data/weights/edda` `0.7029 -> 0.25` after a non-curse execution). `seed_42_7`, `seed_692_10`, `seed_900_7`, and `seed_98933_10` are bit-for-bit identical.
 
 ## Porting notes
 
