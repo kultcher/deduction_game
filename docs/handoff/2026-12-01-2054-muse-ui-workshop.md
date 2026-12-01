@@ -187,3 +187,63 @@ no `sim/`, no `game/` changes.
   `WorkshopDrawer.execute`, `CaseView.workshop_execute`, `Main._run_workshop`.
   Suggested tag: UI, owner Herald. (Left for the main-view batch or a follow-up
   because it touches `ui/main.gd` / `ui/main_layout.gd`.)
+
+## CI follow-up (Dec 1 2026, 22:38 UTC)
+
+**What failed:** CI on PR #716 failed `test_mechanics_conclusions` — 1 check:
+"Mechanics conclusion checks: 288; failures: 1", with a script error
+`Out of bounds get index '0'` at `_ui` (`tools/test_mechanics_conclusions.gd:80`,
+`choices[0]`). The solver-level half (all 7 conclusion types) passed untouched.
+
+**Why:** `_ui` drove each premise's question parameter through the answer window
+— `editor._open_answer(id)`, then `case_box.find_children("*", "OptionButton",
+...)`. Item 7 removed the premise branch of `_refresh_case` by design (Michael:
+drop the whole premise answer window), so `_refresh_case` adds nothing for a
+premise node and `case_box` has no OptionButtons. No implementation behaviour
+was wrong; the test was driving a removed UI path.
+
+**Fix (test-only, `tools/test_mechanics_conclusions.gd` `_ui`):** removed the
+`editor._open_answer(id)` call and the trailing `editor.answer_window.hide()`
+for the premise loop. The parameters are now driven on the canvas itself, where
+the same pickers live (`ui/live_workshop_fields.gd`): after
+`set_premise_field(type/person)`, the new "exposes its question controls" check
+asserts `detail_label(editor, editor.board.nodes[id])` is non-empty with the
+expected field ("mod" for secret_mod, "role" for notrole, "report" for
+unreliable), then `set_premise_field` sets the parameter ("delusional" /
+"surveyor" / the report id). For "unreliable" the report id is the first entry
+of `reports_for(editor, "greta")` — the same list the old answer-window picker
+showed (["Choose the report being questioned"] + reports), so index 1 in the
+old picker is exactly `reports[0].id`; `reports_for` was non-empty in the `_ui`
+context, no fallback sourcing was needed. `set_premise_field` writes the same
+`node.conclusion[field]` the old picker wrote, so the filed case is identical.
+`_open_answer` itself (inherited from `ui/case_workshop_canvas.gd:70`) and the
+window are untouched — other card types still use them. The "files from the
+actual editor" and "retains question parameters after UI filing" checks are
+unchanged and are the end-to-end proof the canvas path works.
+
+**Measured (Godot .NET 4.7.2, local, same worktree):**
+- `test_mechanics_conclusions`: reproduced the failure first (288 checks,
+  1 failure, script error at `choices[0]`), then after the fix **301 checks,
+  0 failures, no script error** (13 more checks: the new detail-label check
+  per type plus the reports non-empty check).
+- Workshop suite set from the original batch, plus `test_connections_pairings`
+  (`--timeout 1800`): **20/20 pass** — `test_workshop` 21.4s,
+  `test_workshop_canvas` 21.6s, `test_workshop_cases` 21.6s,
+  `test_mistake_signpost` 39.9s, `test_workshop_live_canvas` 77.6s,
+  `test_workshop_live` 15.4s, `test_workshop_live_ui` 29.4s,
+  `test_workshop_ui` 54.6s, `test_workshop_ui_selection` 48.6s,
+  `test_workshop_presentation` 43.3s, `test_workshop_nested_cases` 27.4s,
+  `test_workshop_remaining` 34.5s, `test_workshop_why` 25.5s,
+  `test_premise_step3` 27.3s, `test_premise_centring` 27.9s,
+  `test_workshop_card_answers` 16.6s, `test_workshop_reading_identity` 24.0s,
+  `test_workshop_regressions` 34.5s, `test_relay_challenge_menu` 11.7s,
+  `test_connections_pairings` 617.1s.
+- CI presentation lane, shard 2 of 4 (`tools/ci_pick_suites.py --shard 2
+  --shards 4 tools/ci_fast_suites.txt`, the shard containing
+  `test_mechanics_conclusions`): **62/62 pass**, including
+  `test_mechanics_conclusions` 15.2s. (The workshop suites are spread across
+  all four shards by recorded time, so this is the shard holding the failing
+  suite plus the 19-suite workshop set above; shards 1, 3 and 4 were not
+  re-run locally — CI covers them.)
+- No implementation files changed in this follow-up; golden not applicable
+  (presentation lane).
