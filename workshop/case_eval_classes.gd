@@ -131,7 +131,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	var key = hash(key_input)
 	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
 		return _compiled[key]
-	if _compiled.size() >= 1024:
+	if _compiled.size() >= 4096:
 		_compiled.clear()
 		_cc_handles.clear()
 		_cc_generation += 1
@@ -900,6 +900,7 @@ static func _is_movement_role_card(card: Dictionary) -> bool:
 ## lets an evil teller lie in the worlds where they are evil.
 ## Measuring switch (tools and tests): off, doubt doesn't reach the role check (before Nov 17).
 static var doubted_role_check: bool = true
+static var _doubted_fits_cache: Dictionary = {}
 
 static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, listener: Dictionary) -> PackedFloat64Array:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
@@ -919,6 +920,30 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# reading the weights are exact whatever its doubt.
 		for e in doubted:
 			e[1] = minf(float(e[1]), 1.0 - 1e-6)
+	var drf_key: int = 0
+	var drf_ref: Array = []
+	if cache_enabled:
+		var live: bool = Domain.live(view)
+		var personal_sig: Array = [
+			knowledge.get("self", ""),
+			knowledge.get("own_role", ""),
+			knowledge.get("own_outings", {}),
+			knowledge.get("public_roles", {}),
+			knowledge.get("own_reports", []).map(func(oid): return Solver.card_by_id(view, str(oid))),
+		]
+		var doubted_sig: Array = doubted.map(func(e): return [e[0].id, e[1]])
+		drf_ref = [
+			cc.key, cc.rep, cc.k,
+			Solver._universe_key(view), view.people, view.get("timeline", {}),
+			view.get("live_activity", false), live, view.get("world_options", {}),
+			view.get("regular_haunts", {}), view.get("chronology", {}),
+			Solver.Roles.burden_claim_factors(view, cards) if live else [],
+			Solver.Roles.missed_triggers(view, cards) if live else [],
+			cards, personal_sig, doubted_sig, fits,
+		]
+		drf_key = hash(drf_ref)
+		if _doubted_fits_cache.has(drf_key) and _doubted_fits_cache[drf_key].ref == drf_ref:
+			return _doubted_fits_cache[drf_key].out
 	# The chance that every doubted reading is genuine, and each one's chance of being the
 	# only broken one.
 	var all_sound: float = 1.0
@@ -957,6 +982,10 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	if total < 1.0 - 1e-12 and total > 0.0:
 		for c in range(out.size()):
 			out[c] /= total
+	if cache_enabled:
+		if _doubted_fits_cache.size() >= 4096:
+			SolverBackend.evict_half(_doubted_fits_cache)
+		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out}
 	return out
 
 ## A Warden's guard on a quiet night sets the Demon's route only as far as the listener
@@ -1061,8 +1090,8 @@ static func _bare_world_fits(view: Dictionary, personal: Dictionary, u_neutral: 
 			for x in range(open_u.size()):
 				out[open_u[x]] = sub_t[x]
 	if cache_enabled:
-		if _bare_fits_cache.size() >= 256:
-			_bare_fits_cache.clear()
+		if _bare_fits_cache.size() >= 1024:
+			SolverBackend.evict_half(_bare_fits_cache)
 		_bare_fits_cache[key] = {"ref": ref, "out": out}
 	return out
 
@@ -1163,8 +1192,8 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 				w_all = Solver.Roles.bluff_weights(view, reps, role_cards, cc_reps_handle, PackedInt32Array())
 			neutral = _fits_over(view, cc, role_cards, {}, range(nc), w_all)
 		if cache_enabled:
-			if _fits_cache.size() >= 1024:
-				_fits_cache.clear()
+			if _fits_cache.size() >= 8192:
+				SolverBackend.evict_half(_fits_cache)
 			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
 	if personal.own_role == "" and personal.own_outings.is_empty() and personal.get("public_roles", {}).is_empty():
 		return neutral
@@ -1206,9 +1235,10 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 			w_all = Solver.Roles.bluff_weights(view, reps, cards, cc_reps_handle, PackedInt32Array())
 		out = _fits_over(view, cc, cards, personal, open, w_all)
 	if cache_enabled:
-		if _fits_cache.size() >= 1024:
-			_fits_cache.clear()
-			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+		if _fits_cache.size() >= 8192:
+			SolverBackend.evict_half(_fits_cache)
+			if not _fits_cache.has(neutral_key):
+				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
 		_fits_cache[key] = {"ref": ref.duplicate(true), "out": out}
 	return out
 
