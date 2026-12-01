@@ -459,10 +459,11 @@ static func _profile_paths(view: Dictionary, person: Dictionary, night: int, pro
 			destinations = view.people.filter(func(p): return p.id != person.id and History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
 		# Condition an honest walker's gift destination on its own report for this night
 		# (weight 1.0 rather than 1/N across all valid blocks), so naming one block doesn't
-		# self-convict an honest Warden, Night Watch, Medium, or Confessor while still
-		# requiring the reported block to be a valid gift destination (and off-route
-		# sightings or conflicting blocks still rule it out via _observed).
-		if not destinations.is_empty() and role in ["warden", "nightwatch", "medium", "confessor"]:
+		# self-convict an honest Warden, Medium, or Confessor while still requiring the
+		# reported block to be a valid gift destination (and off-route sightings or
+		# conflicting blocks still rule it out via _observed). The Night Watch is left out
+		# for now: its list scoring leaned on the old 1/N spread (a follow-up, Lantern).
+		if not destinations.is_empty() and role in ["warden", "medium", "confessor"]:
 			var rep_dest: String = _reported_walker_dest(cards, person.id, role, night)
 			if rep_dest != "" and rep_dest in destinations:
 				destinations = [rep_dest]
