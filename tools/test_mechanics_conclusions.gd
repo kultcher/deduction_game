@@ -73,21 +73,28 @@ func _ui(g, number: int, other: int) -> void:
 		check(editor.board.nodes[id].conclusion.get("type") == type and editor.board.nodes[id].conclusion.get("target") == "greta", type + " premise is set on the card")
 		for n in [number, other]:
 			editor.board.connect_cards("e:" + Live.Evidence.normalize_card(g.board[n - 1]).id, id)
-		editor._open_answer(id)
-		var choices: Array = editor.case_box.find_children("*", "OptionButton", true, false)
-		check(not choices.is_empty(), type + " exposes its question controls")
+		# The premise answer window is gone by design (Michael: drop the whole
+		# premise answer window); the same pickers live on the canvas itself,
+		# so drive the premise fields there instead of opening the window.
+		var expected_field: String = {"secret_mod": "mod", "notrole": "role", "unreliable": "report"}[type]
+		var detail: Dictionary = LiveWorkshopFields.detail_label(editor, editor.board.nodes[id])
+		check(not detail.is_empty() and detail.get("field") == expected_field, type + " exposes its question controls")
 		if type == "secret_mod":
-			choices[0].item_selected.emit(Assess.C.SECRET_MOD_LIST.find("delusional"))
+			LiveWorkshopFields.set_premise_field(editor, id, "mod", "delusional")
 		elif type == "notrole":
-			choices[0].item_selected.emit(Assess.C.GOOD_ROLES.find("surveyor"))
+			LiveWorkshopFields.set_premise_field(editor, id, "role", "surveyor")
 		else:
-			choices[0].item_selected.emit(1)
+			# The old answer-window picker listed ["Choose the report being
+			# questioned"] + reports_for(greta); index 1 was the first report.
+			var reports: Array = LiveWorkshopFields.reports_for(editor, "greta")
+			check(not reports.is_empty(), "unreliable has a report to question")
+			if not reports.is_empty():
+				LiveWorkshopFields.set_premise_field(editor, id, "report", reports[0].id)
 		var filed: int = editor._file()
 		check(filed > 0, type + " files from the actual editor: " + g.last_error)
 		if filed > 0:
 			var captured = Assess.prepare(GamePresentation.workshop_snapshot(g, [filed], "nisha"))
 			check(captured.ready, type + " retains question parameters after UI filing: " + str(captured.issues))
-		editor.answer_window.hide()
 	editor.queue_free()
 	await process_frame
 

@@ -47,12 +47,28 @@ func _run() -> void:
 	flat.nodes[structure].positions = {"nisha": "evil"}
 	flat.nodes[flat_root].positions = {"nisha": "good"}
 	flat.connect_cards(structure, flat_root)
-	check(not Solver.analyze(flat.view, flat.compile(flat_root)).errors.is_empty(), "incompatible assumptions on a root and supporting premise are exposed")
+	# Compile no longer emits positions (Dec 1): the Assume UI is gone, so the node
+	# fields stay out of the compiled case and nothing conflicts there.
+	var compiled = flat.compile(flat_root)
+	check(compiled.positions.is_empty() and compiled.lines.all(func(l): return not l.has("assumption_sets")), "compile emits no positions or assumption sets")
+	# The solver core still flags the conflict when positions are present in the case
+	# data (the dead-but-harmless machinery, as case_eval's derived positions can
+	# still supply them): inject them the way compile used to.
+	compiled.positions = {"nisha": "good"}
+	for line in compiled.lines:
+		if line.id == structure:
+			line["assumption_sets"] = [{"nisha": "evil"}]
+	check(not Solver.analyze(flat.view, compiled).errors.is_empty(), "incompatible assumptions on a root and supporting premise are exposed")
 	var nested = flat.add_premise("constance", "support", Vector2.ZERO)
 	flat.nodes[nested].positions = {"nisha": "good"}
 	flat.connect_cards(nested, structure)
 	flat.nodes[flat_root].positions = {}
-	check(not Solver.analyze(flat.view, flat.compile(flat_root)).errors.is_empty(), "conflicting assumptions inside a nested branch cannot silently overwrite each other")
+	var compiled_nested = flat.compile(flat_root)
+	compiled_nested.positions = {}
+	for line in compiled_nested.lines:
+		if line.id == structure:
+			line["assumption_sets"] = [{"nisha": "evil"}, {"nisha": "good"}]
+	check(not Solver.analyze(flat.view, compiled_nested).errors.is_empty(), "conflicting assumptions inside a nested branch cannot silently overwrite each other")
 	board.nodes["e:rumor"].at = [987.0, 333.0]
 	check(Jury.evaluate(board.view, board.compile(hollis), neutral.duplicate(true)).agreement == linked.agreement, "physical layout cannot alter conviction")
 	var no_alibi = accusation.duplicate(true)
@@ -258,7 +274,8 @@ func _given_link(view: Dictionary, session) -> void:
 	var merged: Array = mg.nodes.keys().filter(func(k): return mg.nodes[k].kind == "contradiction")
 	check(merged.size() == 1 and mg.links.any(func(e): return e.from == maside and e.to == merged[0] and e.kind == "given"), "merging the alibi into a contradiction keeps the given link onto it")
 	check("survey" in mg.compile(mroot).cards, "and the given premise's evidence stays in the root's (%s)" % str(mg.compile(mroot).cards))
-	# A given premise's assumptions go with the line it runs through (Codex on #159).
+	# A given premise's assumptions no longer go with the line it runs through (Dec 1):
+	# compile emits no assumption_sets, so the direct line carries none.
 	var ma = Model.new(view)
 	var aroot: String = ma.add_premise("hollis", "evil", Vector2.ZERO)
 	var aaside: String = ma.add_premise("constance", "good", Vector2(0, 200))
@@ -267,6 +284,6 @@ func _given_link(view: Dictionary, session) -> void:
 	ma.connect_cards("e:dowse", aaside)
 	ma.connect_cards(aaside, "e:survey")
 	var direct_lines: Array = ma.compile(aroot).lines.filter(func(l): return l.id == "direct")
-	check(direct_lines.size() == 1 and direct_lines[0].get("assumption_sets", []) == [{"nisha": "good"}], "a given premise's assumptions go with the line it runs through (%s)" % str(direct_lines))
+	check(direct_lines.size() == 1 and not direct_lines[0].has("assumption_sets"), "a given premise's assumptions no longer ride the line it runs through (%s)" % str(direct_lines))
 	var reopened = Model.new(view)
 	check(reopened.restore(JSON.parse_string(JSON.stringify(m.export_data())), session) == "" and reopened.links.any(func(e): return e.kind == "given"), "a saved canvas with a given link reopens with it (Codex on #159)")
