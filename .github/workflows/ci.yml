@@ -2,7 +2,15 @@ name: CI
 
 # Build the C# solver, run the suites and diff the golden capture against the frozen
 # baseline, on the .NET build of Godot. C# is the only solver (Nov 4 cutover).
-#   pull requests: fast suite list + golden diff (gate: identical to $BASELINE)
+#   pull requests, by lane (Michael, Dec 1), from the files the PR changes:
+#     docs:          only .md files: no suites, no golden
+#     presentation:  only ui/, assets/, fonts/, addons/, .md files and test scripts: the fast
+#                    list, no golden (the sim never reads those, so golden can't move)
+#     code:          anything else: the fast list + golden diff (gate: identical to $BASELINE)
+#     belief:        anything under sim/, workshop/ or game/: fast + slow list + golden diff
+#                    The fast list holds suites of about 15 s or less; the slow list is kept to
+#                    about 15 min. Shards are balanced by recorded time (tools/ci_pick_suites.py,
+#                    tools/ci_suite_times.txt).
 #   main:          full suite (sharded) + golden diff + Windows golden check
 #   manual:        same as main; tick "windows" to include the Windows check
 #   nightly:       full suite + golden diff on main, so a red suite can't hide when
@@ -47,6 +55,8 @@ jobs:
     outputs:
       docs_only: ${{ steps.check.outputs.docs_only }}
       belief: ${{ steps.check.outputs.belief }}
+      presentation: ${{ steps.check.outputs.presentation }}
+      tests: ${{ steps.check.outputs.tests }}
     steps:
       - uses: actions/checkout@v4
         if: github.event_name == 'pull_request'
@@ -70,11 +80,23 @@ jobs:
           # A change under sim/ or workshop/ (what NPCs do and believe) also runs the slow
           # list, tools/ci_slow_suites.txt: suites outside the fast list that have caught what
           # PR CI missed (Michael, Nov 19).
-          if grep -qE '^(sim|workshop)/' <<< "$files"; then
+          # Dec 1: game/ too, since #627 (game/ only) broke a slow-list suite.
+          if grep -qE '^(sim|workshop|game)/' <<< "$files"; then
             echo "belief=true" >> "$GITHUB_OUTPUT"
-            echo "Touches sim/ or workshop/: the slow list runs too." >> "$GITHUB_STEP_SUMMARY"
+            echo "Touches sim/, workshop/ or game/: the slow list runs too." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "belief=false" >> "$GITHUB_OUTPUT"
+          fi
+          # Any suite the PR adds or changes runs too, whichever list it's on (Dec 1).
+          echo "tests=$(grep -oE '^tools/test_[^/]*\.gd$' <<< "$files" | xargs -rn1 basename | sed 's/\.gd$//' | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+          # The presentation lane (Michael, Dec 1): every changed file is under ui/, assets/,
+          # fonts/ or addons/, a Markdown file, or a test script. Nothing the sim reads, so the
+          # golden capture can't move and is skipped; the fast list still runs.
+          if [[ -n "$files" ]] && ! grep -qvE '^(ui|assets|fonts|addons)/|\.md$|^tools/test_[^/]*\.gd(\.uid)?$|^tools/ci_fast_suites\.txt$' <<< "$files"; then
+            echo "presentation=true" >> "$GITHUB_OUTPUT"
+            echo "Presentation only: golden skipped." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "presentation=false" >> "$GITHUB_OUTPUT"
           fi
 
   suites:
@@ -104,8 +126,19 @@ jobs:
         shell: bash
         run: |
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
-            # Pull requests run the fast list (tools/ci_fast_suites.txt), split across shards.
-            mapfile -t all < <(grep -v '^\s*#' tools/ci_fast_suites.txt | sed '/^\s*$/d')
+            # Pull requests run the fast list, plus the slow list when the PR touches sim/,
+            # workshop/ or game/, dealt to the shards by recorded time (Michael, Dec 1).
+            lists=(tools/ci_fast_suites.txt)
+            if [[ "${{ needs.changes.outputs.belief }}" == "true" ]]; then lists+=(tools/ci_slow_suites.txt); fi
+            # The PR's own changed suites (deleted ones are dropped).
+            : > "$RUNNER_TEMP/changed_suites.txt"
+            for t in ${{ needs.changes.outputs.tests }}; do [[ -f "tools/$t.gd" ]] && echo "$t" >> "$RUNNER_TEMP/changed_suites.txt"; done
+            lists+=("$RUNNER_TEMP/changed_suites.txt")
+            picked=$(python3 tools/ci_pick_suites.py --shard ${{ matrix.shard }} --shards 4 "${lists[@]}")
+            python3 tools/ci_pick_suites.py --shard 1 --shards 4 --summary "${lists[@]}" >> "$GITHUB_STEP_SUMMARY"
+            echo "suites=$picked" >> "$GITHUB_OUTPUT"
+            echo "Suites: $picked"
+            exit 0
           else
             # Main and manual runs: every suite except test_meeting_stream, which gets shard 4
             # alone. (test_trace was retired on Nov 4.)
@@ -117,14 +150,6 @@ jobs:
           done
           if [[ "${{ github.event_name }}" != "pull_request" && "${{ matrix.shard }}" == "4" ]]; then
             picked+=(test_meeting_stream)
-          fi
-          # A pull request touching sim/ or workshop/ adds the slow list, dealt across the
-          # shards the same way.
-          if [[ "${{ github.event_name }}" == "pull_request" && "${{ needs.changes.outputs.belief }}" == "true" ]]; then
-            mapfile -t slow < <(grep -v '^\s*#' tools/ci_slow_suites.txt | sed '/^\s*$/d')
-            for i in "${!slow[@]}"; do
-              if (( i % 4 == ${{ matrix.shard }} - 1 )); then picked+=("${slow[$i]}"); fi
-            done
           fi
           echo "suites=${picked[*]}" >> "$GITHUB_OUTPUT"
           echo "Suites: ${picked[*]}"
@@ -142,7 +167,8 @@ jobs:
   golden:
     name: Golden diff (Linux)
     needs: changes
-    if: needs.changes.outputs.docs_only != 'true'
+    # Skipped for docs-only and presentation-only pull requests (Michael, Dec 1).
+    if: needs.changes.outputs.docs_only != 'true' && needs.changes.outputs.presentation != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
