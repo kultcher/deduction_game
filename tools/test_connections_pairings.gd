@@ -15,9 +15,12 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
 const Game = preload("res://game/game.gd")
+const GameBoard = preload("res://game/game_board.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Mind = preload("res://sim/mind.gd")
+const MindLedger = preload("res://sim/mind_ledger.gd")
 const C = preload("res://sim/content.gd")
 const Connections = preload("res://workshop/connections.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
@@ -36,6 +39,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_grouping()
+	_town_hall_pairing()
 	_rows_in_game()
 	_fixes_inside_a_night()
 	Connections.force_row = ""
@@ -139,6 +143,58 @@ func _grouping() -> void:
 	check(day.get("kind", "") == "day" and day.get("ids", []) == ["ev1", "loc2", "loc3", "log"], "hexer: day logs, daytime sightings and evening cards are the day connection (%s)" % str(day.get("ids", [])))
 	check(day.get("ctx", []) == ["home_a"], "hexer: the day connection is read with the profile cards")
 	check(Connections.items(by_id, held.filter(func(id): return by_id[id].kind not in Connections.DAY_KINDS), people, "hexer").all(func(it): return it.kind != "day"), "hexer: no day cards, no day connection")
+
+
+func _town_hall_pairing() -> void:
+	var people: Array = ["a", "b", "c", "d"]
+	var cards: Array = [
+		{"id": "th1", "kind": "town_hall", "data": {"roles": ["medium", "psychologist"]}},
+		{"id": "cl_a", "kind": "claim", "source": "a", "role": "medium"},
+		{"id": "cl_b", "kind": "claim", "source": "b", "role": "psychologist"},
+		{"id": "cl_c", "kind": "claim", "source": "c", "role": "seer"},
+		{"id": "rd_d", "kind": "report", "role": "dowser", "source": "d", "data": {"group": ["a", "c"], "count": 0}},
+	]
+	var by_id: Dictionary = {}
+	var held: Array = []
+	for c in cards:
+		by_id[c.id] = c
+		held.append(c.id)
+	held.sort()
+	var its: Array = Connections.items(by_id, held, people, "none")
+	check(_once(its, held), "town_hall: every held card sits in exactly one item")
+	var th_it: Dictionary = _item(its, "town_hall:th1")
+	check(not th_it.is_empty() and th_it.get("kind", "") == "unit", "town_hall: forms a built-in unit item")
+	check("th1" in th_it.get("ids", []) and "cl_a" in th_it.get("ids", []) and "cl_b" in th_it.get("ids", []), "town_hall: pairs the record with both matching claims (%s)" % str(th_it.get("ids", [])))
+	check(not ("cl_c" in th_it.get("ids", [])), "town_hall: leaves unrelated claims out of the unit")
+	check("rd_d" in th_it.get("ctx", []), "town_hall: includes other non-night readings naming a claimant as context")
+	# End-to-end: a listener holding both claims who receives only the Town Hall record
+	# falsifies the surviving claimant when the other claimant is a Demon victim.
+	var g = Game.new()
+	g.detailed_logging = false
+	g.log_dir = "user://test_logs"
+	g.new_case(14323, 10)
+	var w = g.w
+	var goods: Array = w.living_good()
+	var listener = goods[0]
+	var victim = goods[1]
+	var faker = w.demon()
+	listener.role = "warden"
+	listener.info_log = []
+	listener.applied_info = 0
+	listener.ledger.clear()
+	listener.workshop_state.clear()
+	victim.alive = false
+	victim.death_day = 1
+	w.public_event("demon_death", [victim.id], "town")
+	MindLedger.hear_claim(w, listener, victim.id, "medium", 1.0, "public")
+	MindLedger.hear_claim(w, listener, faker.id, "psychologist", 1.0, "public")
+	Mind.refresh_beliefs(w, listener, "baseline before town hall")
+	var before_susp: float = float(listener.suspicion[faker.id])
+	var c_th: int = GameBoard.add_card(g, {"kind": "town_hall", "subject": [], "roles": ["medium", "psychologist"], "source": "player", "day": 2, "phase": C.MORNING, "text": "Town Hall: one of Medium or Psychologist is in play."})
+	var ded_n: int = GameBoard.file_deduction(g, {"type": "evil", "a": faker.id}, [c_th])
+	GamePresentation._evaluate_deduction(g, listener, g.board[ded_n - 1], 1.0, false)
+	var after_susp: float = float(listener.suspicion[faker.id])
+	check(after_susp > before_susp + 0.35, "town_hall: presenting a Town Hall card against pre-held claims sharply raises standing suspicion of the falsified claimant (%.3f -> %.3f)" % [before_susp, after_susp])
 
 
 func _play(g, day: int) -> void:
