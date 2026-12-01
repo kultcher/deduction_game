@@ -67,7 +67,6 @@ func set_game(game) -> void:
 		# The editor reads the live case as it starts, so it waits for a game.
 		editor = Editor.new()
 		editor.g = g
-		editor.execute = execute
 		editor.filed.connect(func(): filed.emit())
 		editor.cards_dropped.connect(_drop_cards)
 		editor.contents_changed.connect(func(): changed.emit())

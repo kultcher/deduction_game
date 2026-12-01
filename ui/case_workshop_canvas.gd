@@ -14,7 +14,6 @@ var answer_id = ""
 var case_root = ""
 var premise_person: OptionButton
 var premise_type: OptionButton
-var present_button: Button
 var selection_label: Label
 var preview_window: Window
 
@@ -69,6 +68,10 @@ func _begin_link(id: String) -> void:
 	status.text = "Linking from %s. Click a destination card; Esc cancels." % board.title(id)
 
 func _open_answer(id: String) -> void:
+	# Premises have no Details entry (Dec 1): their fields on the card are the editor.
+	# This is the one choke point for the card click, double-click and context menu.
+	if board.nodes.has(id) and board.nodes[id].kind == "premise":
+		return
 	answer_id = id
 	focus_card = board.nodes[id].get("card", "")
 	active_line = ""
@@ -84,7 +87,9 @@ func _card_available(card: Dictionary) -> bool:
 func _context(id: String) -> void:
 	context_id = id
 	context_menu.clear()
-	context_menu.add_item("Answer / inspect", 0)
+	# Premises have no Details entry (Dec 1): no Answer item for them.
+	if board.nodes[id].kind != "premise":
+		context_menu.add_item("Answer / inspect", 0)
 	context_menu.add_item("Link to another card", 1)
 	if board.nodes[id].kind == "evidence":
 		var report = _report(board.nodes[id].card)

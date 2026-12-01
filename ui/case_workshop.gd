@@ -217,7 +217,7 @@ func _question(card: Dictionary) -> void:
 					updated["blocks"] = chosen.filter(func(v): return v.begins_with("block:")).map(func(v): return v.trim_prefix("block:"))
 				current.answers[card.id] = updated
 				_edit())
-		if role in ["surveyor", "dowser"]:
+		if role in ["surveyor", "dowser"] and _identity_hint() != "":
 			_label(box, _identity_hint(), 15, "muted")
 		if role == "seer" and card.data.yes:
 			var reasons: Array = ["", "demon", "red_herring", "marked"] if _marked_answers() else ["", "demon", "red_herring"]
