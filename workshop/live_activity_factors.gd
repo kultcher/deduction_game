@@ -852,6 +852,11 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 
 static func _scion_succession_splits_cs(view: Dictionary, ids: Array, env: Dictionary, cards: Array, guard_items: Array = []) -> Array:
 	var out: Array = []
+	# Same test the judge's role universe uses (Solver._scion_on_script / RoleConstraints):
+	# empty script_minions means unknown script (allow Scion); otherwise require "scion".
+	var minions: Array = view.get("script_minions", [])
+	if not (minions.is_empty() or ("scion" in minions)):
+		return out
 	var execs: Dictionary = view.get("timeline", {}).get("executions", {})
 	if execs.is_empty():
 		return out
