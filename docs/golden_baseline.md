@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
+### Current baseline (Dec 1, walker self-conviction: Warden, Medium, Confessor): `baseline_2393e28`
+
+`tools/golden/baseline_2393e28/` is a Linux capture of `claude/walker-self-conviction` (Argon's #706 commit,
+narrowed by Lantern) merged with main, at `2393e28`. It is `baseline_e666d19` plus conditioning an honest
+Warden's, Medium's or Confessor's own gift destination on its own report (`LiveActivity.BuildProfilePaths`,
+`_profile_paths`), so a walker's honest report no longer counts against them. The Night Watch is left
+unconditioned, as before (follow-up).
+- **What diverged:**
+  - **42, 900, 54875, 98933:** identical to `baseline_e666d19`.
+  - **692:** diverges at record 52 (day 2, refresh #41) in the suspicion values only (under 1e-4; within
+    1e-4 until record 217); same votes, hangings (Constance day 2, Merrin day 3) and outcome (day 4, 230 records).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
 
 `tools/golden/baseline_e666d19/` is a Linux capture of #698 (`argon/tune-martyr-declare`) merged with
 main, taken by Bailiff at `e666d19` on `claude/nice-mayer-naok85` (replacing Argon's Windows capture
