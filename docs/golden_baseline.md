@@ -44,7 +44,22 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_1e87f66`
+### Current baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
+
+`tools/golden/baseline_e666d19/` is a Linux capture of #698 (`argon/tune-martyr-declare`) merged with
+main, taken by Bailiff at `e666d19` on `claude/nice-mayer-naok85` (replacing Argon's Windows capture
+`baseline_6c23e1f`, which it matches within 1e-9). Approved by Michael on Dec 1, via Seneschal. It is
+`baseline_1e87f66` plus lower good-Martyr declaration thresholds in `Tuning.Roles.MARTYR`
+(`trust_min` 0.60 → 0.45, `sure_start` 0.80 → 0.60, `sure_end` 0.55 → 0.40) and a player-no
+credibility bump (`player_no_base = 0.03` at 0.5 credibility, scaling linearly to
+`player_no_max = 0.12` at 0.9 credibility, clamped to 0 below).
+- **What diverged:**
+  - **42, 692, 900:** identical to `baseline_1e87f66`.
+  - **54875:** diverges at record 76 (day 1 evening, where the good Martyr holds its vote); same hangings (Edda day 2, Constance day 3) and outcome (good win day 3; 279 vs 280 refreshes).
+  - **98933:** diverges at record 33 (day 1 evening, where the good Martyr holds its vote); Bart now hangs on day 2 in addition to Dorian on day 3, still reaching day 4 (268 vs 314 refreshes).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_1e87f66`
 
 `tools/golden/baseline_1e87f66/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
 merged with main, taken by Bailiff at `1e87f66` on `claude/nice-mayer-naok85`. Argon's own
