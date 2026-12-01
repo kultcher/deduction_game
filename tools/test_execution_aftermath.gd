@@ -95,7 +95,8 @@ func _test_gravedigger_rapport() -> void:
 	w.executions.append({"day": 2, "id": ex_minion.id, "nominator": "player", "yes": [gd_npc.id], "no": [], "player_yes": true, "player_nominated": true})
 	w.day = 3
 	var t1: float = listener.trust
-	var gd_evil_entry: Dictionary = {"day": 2, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_minion.id, "role": ex_minion.role if C.ROLES[ex_minion.role]["align"] == "evil" else "poisoner"}, "true": true, "shared": true, "text": "Was Poisoner"}
+	var ex_role: String = ex_minion.role if (C.ROLES[ex_minion.role]["align"] == "evil" and ex_minion.role != "revenant") else "poisoner"
+	var gd_evil_entry: Dictionary = {"day": 2, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_minion.id, "role": ex_role}, "true": true, "shared": true, "text": "Was Poisoner"}
 	Mind.apply_info(w, listener, gd_npc, gd_evil_entry, 0.8)
 	var expected_boost: float = 0.08 + 0.06 * Mind.trait_of(listener, "insight")
 	_check(is_equal_approx(listener.trust, minf(listener.trust_cap, t1 + expected_boost)),
