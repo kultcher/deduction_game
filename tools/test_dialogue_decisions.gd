@@ -89,6 +89,7 @@ func _live() -> void:
 	g.state = "meeting"
 	g.command("nominate " + target.id)
 	g.command("press skip") # the supporters (M2c) speak before the vote; the vote itself is silent
+	g.command("hear") # Proceed opens the vote (Dec 1)
 	g.command("vote yes")
 	# After the tally, a voter who voted no may say why (meeting plan M2d); nobody else speaks.
 	var tally: Dictionary = w.meeting.get("results", [{}])[-1] if not w.meeting.get("results", []).is_empty() else {}

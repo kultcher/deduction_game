@@ -153,6 +153,7 @@ func _test_meeting(scene) -> void:
 	scene._run("nominate %s raw" % t.name.to_lower())
 	_check(mv.visible and mv.stage_busy() and mv.stage.queue.size() + 1 >= 1, "a nomination's defence comes forward on the stage")
 	_check(mv.stage.status_pill.text.begins_with("Nominee's Defence") or mv.stage.status_pill.text.begins_with("Accuser's Case"), "the status pill names the trial step (%s)" % mv.stage.status_pill.text)
+	scene._run("hear")
 	scene._run("vote no")
 	var res: Dictionary = g.w.meeting["results"].back()
 	_check(mv.stage_busy() == (not mv._deferred.is_empty()) and mv.animating(), "the vote waits for the speakers before it, and counts as animating")
@@ -172,7 +173,10 @@ func _test_meeting(scene) -> void:
 	for i in range(60):
 		if g.state not in ["meeting", "nomination"]:
 			break
-		scene._run("vote no" if g.state == "nomination" else ("done" if g.town_quiet else "wait"))
+		if g.state == "nomination":
+			scene._run("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+		else:
+			scene._run("done" if g.town_quiet else "wait")
 		scene.finish_streaming()
 		mv.finish()
 	_check(g.state not in ["meeting", "nomination"], "the meeting closes")

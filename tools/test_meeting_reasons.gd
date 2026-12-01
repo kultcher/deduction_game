@@ -376,7 +376,7 @@ func _measure_passive_nominations(n_games: int, sizes: Array = [7, 10]) -> Dicti
 									good_noms_above_floor += 1
 									if not items_logged.is_empty():
 										good_noms_with_reason += 1
-						cmd = "vote no"
+						cmd = "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 					"night": cmd = "sleep"
 				g.command(cmd)
 			fallbacks += g.unprepared_refreshes.size()

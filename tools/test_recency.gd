@@ -165,7 +165,7 @@ func _cited() -> void:
 				"day": p.command("wait")
 				"meeting": p.command("done" if p.town_quiet else "wait")
 				"talk": p.command("bye")
-				"nomination": p.command("vote no")
+				"nomination": p.command("vote no" if p.w.meeting.pending.get("proceeded", false) else "hear")
 				"night": p.command("sleep")
 				_: break
 		for l in p.w.living():

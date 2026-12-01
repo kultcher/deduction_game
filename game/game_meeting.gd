@@ -352,21 +352,35 @@ static func vote_requirement_text(g) -> String:
 	return "%d to put %s on the block%s; %d to tie (no one will be executed)." % [maxi(minimum, high + 1), name, replacement, high]
 
 
+## The nomination opens (meeting plan M2, reworked Dec 1): Present, Press and Proceed
+## are offered from the start; the vote waits until the player Proceeds ('hear'), puts
+## a case on the nomination, or auto-Proceeds by pressing with a case already on it.
+## `proceeded` lives on the pending nomination: it is set by 'hear', by a case put on
+## the nomination, and by a press (or skip) while a case is already on it. It also
+## marks the nomination as shown, so a later 'look' re-displays the prompt without
+## clearing the player's one case on it.
 static func _show_nomination(g) -> void:
 	g.state = "nomination"
-	g.statement_used = false
 	var nm: Dictionary = g.w.meeting["pending"]
+	if not nm.has("proceeded"):
+		g.statement_used = false
+		nm["proceeded"] = false
 	var t = g.w.by_id[nm["nominee"]]
 	g._headline("nomination", ("You nominate %s" % t.name) if nm["by"] == "player" else ("%s nominates %s" % [g.w.by_id[nm["by"]].name, t.name]))
 	var blk = ""
 	if g.w.meeting["block"] != "":
 		blk = " %s is on the block with %d votes." % [g.w.by_id[g.w.meeting["block"]].name, g.w.meeting["block_count"]]
 	var opts: String = ""
-	if nm.get("press", "") == "open":
-		opts = "You may press them before the town ('press role', 'press night [N]' or 'press card <#>', once), or 'hear' the town first. "
+	if nm.get("proceeded", false):
+		opts = "'vote yes' / 'vote no'"
 	else:
-		opts = "'hear' the town first, or "
-	opts += "'vote yes' / 'vote no' now (the town still speaks before you vote)"
+		var bits: Array = []
+		if not g.statement_used and int(nm.get("case_card", 0)) == 0:
+			bits.append("'case <case#>' to put a filed case about them to the town")
+		if nm.get("press", "") == "open":
+			bits.append("press them before the town ('press role', 'press night [N]' or 'press card <#>', once)")
+		bits.append("'hear' the town, then vote")
+		opts = ", ".join(PackedStringArray(bits))
 	# Clemency works from the start of a nomination (Michael, Nov 27: approved wording).
 	if g.w.tools["clemency"] > 0 and nm["by"] != "player":
 		opts += ", or 'clemency' to spare them"
@@ -397,7 +411,12 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			if not GamePresentation._presentation_gate(g, card, g.w.living().filter(func(v): return v != t), [t.id], "deduction", "nomination"):
 				return
+			# The supporters and the gate can replace the pending dict (a dry vote
+			# snapshots w.meeting and restores it): rebind before writing, or
+			# Proceed is lost and the vote stays gated.
+			nm = g.w.meeting["pending"]
 			g.statement_used = true
+			nm["proceeded"] = true  # a case on the nomination goes straight to the vote
 			if nm.get("press", "") == "open":
 				nm["press"] = "closed"  # the case is Step 5; the press (Step 3) is behind it
 			if already_public(g, card):
@@ -415,10 +434,16 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 		"press":
 			_press(g, t, r)
 		"hear", "listen":
-			if nm.get("supporters_done", false):
-				g._err("The town has had its say on %s." % t.name)
+			# Proceed: the town speaks if it hasn't, then the vote opens. After a press
+			# the town has already spoken, so this just moves on to the vote.
+			if nm.get("proceeded", false):
+				g._err("You've already proceeded to the vote on %s." % t.name)
 				return
 			_run_supporters(g)
+			# _run_supporters can replace the pending dict (dry-vote restore): rebind
+			# before writing, or Proceed is lost and the vote stays gated.
+			nm = g.w.meeting["pending"]
+			nm["proceeded"] = true
 			_player_turn_prompt(g)
 		"clemency":
 			if g.w.tools["clemency"] <= 0:
@@ -436,6 +461,17 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			var no = verb in ["no", "n"] or (verb == "vote" and r in ["no", "n", "nay"])
 			if not yes and not no:
 				g._err("'vote yes' or 'vote no'.")
+				return
+			# The vote waits until Proceed: press them, put a case about them, or hear
+			# the town first (text follows the UI, Dec 1).
+			if not nm.get("proceeded", false):
+				var ways: Array = []
+				if not g.statement_used:
+					ways.append("put a case about them ('case <case#>')")
+				if nm.get("press", "") == "open":
+					ways.append("press them")
+				ways.append("'hear' the town")
+				g._err("The vote isn't open yet — %s first." % " or ".join(PackedStringArray(ways)))
 				return
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
@@ -474,7 +510,18 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			GameBoard._facts(g, res.get("resistance_facts", []))  # "their readings agree with what I know" cards
 			_after_vote(g)
 		_:
-			g._err("On this nomination: %s%s%svote yes | vote no" % ["press role | press night [N] | press card <#> | hear | " if nm.get("press", "") == "open" else ("hear | " if not nm.get("supporters_done", false) else ""), "" if g.statement_used else "case <case#> | ", "clemency | " if g.w.tools["clemency"] > 0 else ""])
+			var bits: Array = []
+			if nm.get("press", "") == "open":
+				bits.append("press role | press night [N] | press card <#>")
+			if not g.statement_used:
+				bits.append("case <case#>")
+			if g.w.tools["clemency"] > 0 and nm["by"] != "player":
+				bits.append("clemency")
+			if nm.get("proceeded", false):
+				bits.append("vote yes | vote no")
+			else:
+				bits.append("hear (proceed to the vote)")
+			g._err("On this nomination: %s." % " | ".join(PackedStringArray(bits)))
 
 
 ## Step 3, the podium press: one public question to the nominee before the town weighs in.
@@ -506,6 +553,7 @@ static func _press(g, t, r: String) -> void:
 			nm["press"] = "skipped"
 			g._narr("You hold your peace.")
 			_run_supporters(g)
+			_auto_proceed(g)
 			_player_turn_prompt(g)
 			return
 		"role", "gift", "readings":
@@ -541,6 +589,9 @@ static func _press(g, t, r: String) -> void:
 		_:
 			g._err("Press them on what? 'press role', 'press night [N]', 'press card <#>' or 'press skip'.")
 			return
+	# The podium call can replace the pending dict (a dry vote snapshots
+	# w.meeting and restores it): rebind before writing, or the press is lost.
+	nm = g.w.meeting["pending"]
 	nm["press"] = "done"
 	nm["press_mode"] = res.get("mode", mode)
 	g._lines(res.get("lines", []))
@@ -551,7 +602,15 @@ static func _press(g, t, r: String) -> void:
 	g.w.dlog.add("podium_press", "player", t.id, {"mode": nm["press_mode"], "card": int(card.get("n", 0)), "night": int(res.get("night", -1)), "outcome": res.get("outcome", "")},
 		"The Demonologist presses %s (%s): %s." % [t.name, nm["press_mode"], res.get("outcome", "")])
 	_run_supporters(g)
+	_auto_proceed(g)
 	_player_turn_prompt(g)
+
+
+## After a press (or a skip): a case already on this nomination means the player's
+## word is in, so the press flows straight to the vote (auto-Proceed).
+static func _auto_proceed(g) -> void:
+	if g.statement_used:
+		g.w.meeting["pending"]["proceeded"] = true
 
 
 ## Step 5, the player's turn: once the town has spoken, a filed case about the nominee
@@ -559,12 +618,19 @@ static func _press(g, t, r: String) -> void:
 static func _player_turn_prompt(g) -> void:
 	var nm: Dictionary = g.w.meeting["pending"]
 	var opts: Array = []
-	if not g.statement_used:
-		if not nomination_cases(g, nm["nominee"]).is_empty():
+	if nm.get("proceeded", false):
+		# After Proceed (or auto-Proceed): the vote, and Clemency.
+		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
+			opts.append("'clemency'")
+		opts.append("'vote yes' or 'vote no'")
+	else:
+		# After a press that hasn't proceeded: a case, Clemency, or Proceed.
+		# The vote itself isn't offered until Proceed.
+		if not g.statement_used and not nomination_cases(g, nm["nominee"]).is_empty():
 			opts.append("'case <case#>' (put a filed case about them to the town; once)")
-	if g.w.tools["clemency"] > 0 and nm["by"] != "player":
-		opts.append("'clemency'")
-	opts.append("'vote yes' or 'vote no'")
+		if g.w.tools["clemency"] > 0 and nm["by"] != "player":
+			opts.append("'clemency'")
+		opts.append("'hear' to proceed to the vote")
 	g._prompt("Your turn: %s." % ", ".join(PackedStringArray(opts)))
 
 
@@ -579,6 +645,10 @@ static func _run_supporters(g) -> void:
 	if nm.get("press", "") == "open":
 		nm["press"] = "closed"
 	var res: Dictionary = MindSupport.run(g.w, nm["nominee"], nm["by"])
+	# The supporters' speeches flush beliefs, and a flush can run a dry vote
+	# (would_vote / dry_margin), which snapshots w.meeting and restores it —
+	# replacing the pending dict. Rebind, or the speakers list lands on a dead dict.
+	nm = g.w.meeting["pending"]
 	nm["supporters"] = res.get("speakers", [])
 	if res.get("lines", []).is_empty():
 		# Say so, rather than nothing (Michael, Nov 27: approved wording; playtest 52102).

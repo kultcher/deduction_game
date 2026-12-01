@@ -411,7 +411,7 @@ func _test_multi_day_smoke() -> void:
 			elif g.state == "talk":
 				g.command("bye")
 			elif g.state == "nomination":
-				g.command("vote no")
+				g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			elif g.state == "night":
 				g.command("sleep")
 			else:

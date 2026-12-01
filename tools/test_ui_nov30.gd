@@ -8,6 +8,8 @@ const C = preload("res://sim/content.gd")
 const BoardModel = preload("res://game/board_model.gd")
 const BoardView = preload("res://ui/board_view.gd")
 const MainActions = preload("res://ui/main_actions.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
+const GameBoard = preload("res://game/game_board.gd")
 
 var checks = 0
 var fails = 0
@@ -24,6 +26,13 @@ func _initialize() -> void:
 func _labels(scene) -> Array:
 	return scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion()).map(func(b): return b.text)
 
+
+func _button(scene, text: String) -> Button:
+	for b in scene.actions.get_children():
+		if b is Button and not b.is_queued_for_deletion() and b.text == text:
+			return b
+	return null
+
 func _run() -> void:
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
@@ -34,7 +43,8 @@ func _run() -> void:
 	await process_frame
 	var g = scene.g
 
-	# Clemency: offered as soon as a townsperson's nomination opens, before "Hear the town".
+	# Nomination flow (Dec 1): Present, Press and Proceed from the start; the vote
+	# waits until Proceed; Clemency is offered from the start.
 	var a = g.w.living()[0]
 	var b = g.w.living()[1]
 	g.state = "nomination"
@@ -42,9 +52,51 @@ func _run() -> void:
 	MainActions.refresh(scene)
 	await process_frame
 	var labels: Array = _labels(scene)
-	check(labels.has("Hear the town") and labels.has("Invoke Clemency (once per case)"), "Clemency is offered before the town is heard (%s)" % str(labels))
+	check(labels.has("Present a case about them…") and labels.has("Press them before the town…") and labels.has("Proceed") and labels.has("Invoke Clemency (once per case)"), "the nomination opens with Present, Press, Proceed and Clemency (%s)" % str(labels))
+	check(not labels.has("Vote to execute") and not labels.has("Vote to spare"), "and the vote buttons wait until Proceed")
+	# Present is disabled once a case is on this nomination — but not by a case
+	# presented from the floor today (two separate budgets).
+	var put: Button = _button(scene, "Present a case about them…")
+	check(put != null and not put.disabled, "Present starts live on a fresh nomination")
+	g.statement_used = true
+	MainActions.refresh(scene)
+	await process_frame
+	put = _button(scene, "Present a case about them…")
+	check(put != null and put.disabled and "already put a case" in put.tooltip_text, "Present is greyed out with a reason once a case is on the nomination")
+	g.statement_used = false
+	g.presented_today = true
+	MainActions.refresh(scene)
+	await process_frame
+	put = _button(scene, "Present a case about them…")
+	check(put != null and not put.disabled, "a floor case today does not grey it out")
+	g.presented_today = false
 	g.state = "day"
 	g.w.meeting.erase("pending")
+
+	# Nominating on a case starts with Present greyed out, and Press auto-flows to
+	# Proceed (the case is already on the nomination).
+	g.w.day = 2
+	g.w.phase = C.EVENING
+	g.stream_meeting = false
+	GameMeeting._start_meeting(g)
+	var t = g.w.living().filter(func(n): return not n.silenced and g.w.can_nominate("player", n.id) == "")[0]
+	var filed: int = GameBoard.file_deduction(g, {"type": "evil", "a": t.id}, [g.board.filter(func(c): return c.get("kind", "") in ["sighting", "info", "claim"])[0].n])
+	check(filed > 0, "setup: a case against the nominee is filed")
+	g.command("nominate " + t.name.to_lower())
+	check(g.state == "nomination" and g.statement_used, "nominating on the case spends the statement")
+	MainActions.refresh(scene)
+	await process_frame
+	put = _button(scene, "Present a case about them…")
+	labels = _labels(scene)
+	check(put != null and put.disabled, "Present starts greyed out on a nomination made on a case")
+	check(labels.has("Press them before the town…") and labels.has("Proceed") and not labels.has("Vote to execute"), "Press and Proceed are offered, the vote still waits")
+	g.command("press skip")
+	MainActions.refresh(scene)
+	await process_frame
+	labels = _labels(scene)
+	check(labels.has("Vote to execute") and labels.has("Vote to spare") and not labels.has("Present a case about them…") and not labels.has("Proceed"), "pressing with a case on the nomination auto-Proceeds to the vote-only step")
+	g.command("vote no")
+	check(g.state == "meeting", "and the vote resolves the nomination")
 
 	# File / update case: greyed out, with a reason, until a case is selected.
 	scene._open_live_workshop()

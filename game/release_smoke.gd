@@ -76,7 +76,7 @@ func _passive(g) -> String:
 		"meeting":
 			return "done" if g.town_quiet else "wait"
 		"nomination":
-			return "vote no"
+			return "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 		"night":
 			return "sleep"
 	return "look"

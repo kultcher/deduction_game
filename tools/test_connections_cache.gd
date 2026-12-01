@@ -63,7 +63,7 @@ func _play(game_seed: int, npcs: int, days: int) -> Dictionary:
 	var guard: int = 0
 	while g.state != "over" and int(g.w.day) <= days and guard < 400:
 		# The passive player: waits, declines, votes no, sleeps (tools/autoplay.gd).
-		g.command({"approach": "decline", "day": "wait", "talk": "bye", "meeting": "done" if g.town_quiet else "wait", "nomination": "vote no", "night": "sleep"}.get(g.state, "look"))
+		g.command({"approach": "decline", "day": "wait", "talk": "bye", "meeting": "done" if g.town_quiet else "wait", "nomination": "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear", "night": "sleep"}.get(g.state, "look"))
 		guard += 1
 	var suspicion: Dictionary = {}
 	for n in g.w.npcs:
@@ -172,7 +172,7 @@ func _play_magistrate_presentations(game_seed: int) -> Dictionary:
 				else:
 					g.command("done" if g.town_quiet else "wait")
 			"nomination":
-				g.command("vote no")
+				g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night":
 				if mag_id != "" and int(g.w.day) == 1:
 					var has_elig_nom: bool = g.w.public_log.any(func(e):
