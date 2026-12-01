@@ -11,12 +11,15 @@ const CaseState = preload("res://ui/case_state.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CardList = preload("res://ui/card_list.gd")
 const Mind = preload("res://sim/mind.gd")
+const Psychologist = preload("res://sim/roles/psychologist.gd")
 
 var fails = 0
 
 func _init() -> void:
 	_test_canonical_time()
 	_test_merge_disclosures()
+	_test_gossip_upgrade_clears_rumour_flags()
+	_test_psychologist_day_role_summary()
 	_test_revision_labels()
 	_test_dated_observations_and_public_confidence()
 	_test_views_and_markers()
@@ -279,6 +282,53 @@ func _test_private_scope_hook() -> void:
 	_check(CardModel.disclosure_scope(card) == "public", "said to the town later: public (one card, two disclosures)")
 	var own: Dictionary = g.board[0]
 	_check(CardModel.disclosure_scope(own) == "", "your own observations and setup facts have no scope")
+
+func _test_gossip_upgrade_clears_rumour_flags() -> void:
+	var g = _game(8106)
+	var a = g.w.npcs[0]
+	var b = g.w.npcs[1]
+	var c = g.w.npcs[2]
+	var gossip_n: int = GameBoard.add_card(g, {
+		"kind": "info", "role": "clerk", "day": 0,
+		"source": "rumour", "anonymous": true, "tavern_gossip": true,
+		"workshop_usable": false, "pressable": false, "class": "speech",
+		"subject": [b.id, c.id],
+		"data": {"pair": [b.id, c.id], "role": "archivist"},
+		"text": "Rumour says the Clerk saw the Archivist among %s and %s." % [b.name, c.name],
+	})
+	var upgraded_n: int = GameBoard.add_card(g, {
+		"kind": "info", "role": "clerk", "day": 0,
+		"source": a.id, "subject": [b.id, c.id],
+		"data": {"pair": [b.id, c.id], "role": "archivist"},
+		"text": "%s says they are the Clerk and saw the Archivist among %s and %s." % [a.name, b.name, c.name],
+	})
+	_check(upgraded_n == gossip_n, "named reading upgrades the anonymous gossip card in place")
+	var card: Dictionary = g.board[upgraded_n - 1]
+	_check(not card.get("anonymous", false), "upgraded card is no longer anonymous")
+	_check(not card.get("tavern_gossip", false), "upgraded card drops tavern_gossip flag")
+	_check(card.get("workshop_usable", true), "upgraded card is workshop_usable")
+	_check(card.get("pressable", true), "upgraded card is pressable")
+	_check(card.get("source", "") == a.id, "upgraded card attributes the named reader")
+
+func _test_psychologist_day_role_summary() -> void:
+	var g = _game(8107)
+	var a = g.w.npcs[0]
+	var augur_rec: Dictionary = Psychologist.build_statement_record(g.w, a.id, {
+		"kind": "info", "role": "augur", "day": 3, "phase": C.EVENING,
+		"source": a.id, "subject": [a.id],
+		"data": {"level": "warm", "phase": 0, "loc": "chapel"},
+		"text": "Warm at the chapel.",
+	}, false)
+	var seer_rec: Dictionary = Psychologist.build_statement_record(g.w, a.id, {
+		"kind": "info", "role": "seer", "day": 2, "phase": C.NIGHT,
+		"source": a.id, "subject": [g.w.npcs[1].id, g.w.npcs[2].id],
+		"data": {"pair": [g.w.npcs[1].id, g.w.npcs[2].id], "seen": true},
+		"text": "One of them is the Demon.",
+	}, false)
+	var aug_sum: String = str(augur_rec.get("public_stmt", {}).get("summary", ""))
+	var seer_sum: String = str(seer_rec.get("public_stmt", {}).get("summary", ""))
+	_check("(day 3)" in aug_sum and not "(night 3)" in aug_sum, "day-timed Augur summary uses day N, not night N (%s)" % aug_sum)
+	_check("(night 2)" in seer_sum, "night-timed Seer summary keeps night N (%s)" % seer_sum)
 
 func _check(ok: bool, what: String) -> void:
 	print(("PASS " if ok else "FAIL ") + what)
