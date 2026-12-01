@@ -937,6 +937,8 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			Solver._universe_key(view), view.people, view.get("timeline", {}),
 			view.get("live_activity", false), live, view.get("world_options", {}),
 			view.get("regular_haunts", {}), view.get("chronology", {}),
+			Solver.Roles.burden_claim_factors(view, cards) if live else [],
+			Solver.Roles.missed_triggers(view, cards) if live else [],
 			cards, personal_sig, doubted_sig, fits,
 		]
 		drf_key = hash(drf_ref)
