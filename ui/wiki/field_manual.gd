@@ -5,7 +5,9 @@ const Pages = preload("res://ui/wiki/wiki_pages.gd")
 const UITheme = preload("res://ui/theme.gd")
 
 const KIND_NAMES = {"info": "Information", "protect": "Protection", "passive": "Passive", "evil": "Evil"}
-const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic"}
+const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic",
+	"basics": "Basics", "people": "People", "evidence": "Evidence",
+	"roles_evil": "Roles & Evil", "progress": "Progress"}
 
 var current_id: String = ""
 var _pages
@@ -171,6 +173,9 @@ func _display(id: String, entry: Dictionary) -> void:
 			for line in entry.prose.split("\n"):
 				if line.begins_with("# "):
 					_heading(line.substr(2), 23)
+				elif line.strip_edges() == "---":
+					_article.add_hr(90, 2, UITheme.color("border"))
+					_article.add_text("\n")
 				else:
 					_append_links("• " + line.substr(2) if line.begins_with("- ") else line)
 					_article.add_text("\n")
@@ -179,20 +184,83 @@ func _display(id: String, entry: Dictionary) -> void:
 func _heading(text: String, size_px: int) -> void:
 	_article.push_font_size(size_px)
 	_article.push_bold()
-	_article.add_text(text + "\n")
+	_add_formatted(text + "\n")
 	_article.pop()
 	_article.pop()
 
 func _append_links(text: String) -> void:
 	var cursor := 0
 	for link in _pages.link_matches(text):
-		_article.add_text(text.substr(cursor, link.get_start() - cursor))
+		_add_formatted(text.substr(cursor, link.get_start() - cursor))
 		var target: String = link.get_string(2)
 		var exists: bool = not _pages.page(target).is_empty()
 		if exists:
 			_article.push_meta(target)
-		_article.add_text(link.get_string(1))
+		_add_formatted(link.get_string(1))
 		if exists:
 			_article.pop()
 		cursor = link.get_end()
-	_article.add_text(text.substr(cursor))
+	_add_formatted(text.substr(cursor))
+
+## Inline emphasis in prose: **bold**, *italic*, __underline__. A marker only
+## counts when a matching closer follows it on the same line (or, once open, this
+## marker is its closer); otherwise the marker is literal text. Single
+## underscores are never emphasis: snake_case IDs would false-trigger.
+func _add_formatted(text: String) -> void:
+	var bold := false
+	var italic := false
+	var underline := false
+	var i := 0
+	while i < text.length():
+		var next := _next_marker(text, i)
+		if next == -1:
+			_add_run(text.substr(i), bold, italic, underline)
+			break
+		if next > i:
+			_add_run(text.substr(i, next - i), bold, italic, underline)
+		if text.substr(next, 2) == "**":
+			if bold or _has_closer(text, next + 2, "**"):
+				bold = not bold
+			else:
+				_add_run("**", bold, italic, underline)
+			i = next + 2
+		elif text.substr(next, 2) == "__":
+			if underline or _has_closer(text, next + 2, "__"):
+				underline = not underline
+			else:
+				_add_run("__", bold, italic, underline)
+			i = next + 2
+		else:  # Single "*".
+			if italic or _has_closer(text, next + 1, "*"):
+				italic = not italic
+			else:
+				_add_run("*", bold, italic, underline)
+			i = next + 1
+
+func _add_run(text: String, bold: bool, italic: bool, underline: bool) -> void:
+	if text.is_empty():
+		return
+	if bold:
+		_article.push_bold()
+	if italic:
+		_article.push_italics()
+	if underline:
+		_article.push_underline()
+	_article.add_text(text)
+	if underline:
+		_article.pop()
+	if italic:
+		_article.pop()
+	if bold:
+		_article.pop()
+
+func _next_marker(text: String, from: int) -> int:
+	var best := -1
+	for marker in ["**", "__", "*"]:
+		var at := text.find(marker, from)
+		if at != -1 and (best == -1 or at < best):
+			best = at
+	return best
+
+func _has_closer(text: String, from: int, marker: String) -> bool:
+	return text.find(marker, from) != -1

@@ -3,6 +3,8 @@ extends SceneTree
 const C = preload("res://sim/content.gd")
 const Pages = preload("res://ui/wiki/wiki_pages.gd")
 const TextTerms = preload("res://ui/text_terms.gd")
+const Manual = preload("res://ui/wiki/field_manual.gd")
+const GuideDefs = preload("res://ui/wiki/guide_defs.gd")
 const TRACE = "mechanic:trace"
 const SEER = "role:seer"
 
@@ -27,6 +29,20 @@ func _run() -> void:
 			var target: String = match_result.get_string(2)
 			if pages.page(target).is_empty():
 				broken.append([id, target])
+	var guide_missing: Array = []
+	var guide_bad_category: Array = []
+	for guide in GuideDefs.GUIDES:
+		var gid: String = "guide:" + guide.id
+		var gentry := pages.page(gid)
+		if gentry.is_empty():
+			guide_missing.append(gid)
+			continue
+		if not Manual.CATEGORY_NAMES.has(gentry.category):
+			guide_bad_category.append(gid)
+		for match_result in pages.link_matches(pages.read_prose(gid, true)):
+			var target: String = match_result.get_string(2)
+			if pages.page(target).is_empty():
+				broken.append([gid, target])
 	for role_id in C.ROLES:
 		var entry := pages.page("role:" + role_id)
 		var role = C.role_def(role_id)
@@ -36,6 +52,8 @@ func _run() -> void:
 	_check(missing.is_empty(), "Every public rules term has a page: %s" % [missing])
 	_check(drift.is_empty(), "Every role page uses its definition's title, team and description: %s" % [drift])
 	_check(broken.is_empty(), "Every prose link resolves: %s" % [broken])
+	_check(guide_missing.is_empty(), "Every guide has a page: %s" % [guide_missing])
+	_check(guide_bad_category.is_empty(), "Every guide category has a display name: %s" % [guide_bad_category])
 	_check(pages.page(SEER).on_script and not pages.page("role:poisoner").on_script, "The role marker follows the public script list")
 	_check(pages.page("person:agnes").is_empty(), "People have no manual page")
 	var titles := {}
@@ -46,6 +64,11 @@ func _run() -> void:
 			repeated.append(t)
 		titles[t] = true
 	_check(repeated.is_empty() and pages.page("mechanic:omen").title == "Ill-Omened", "No topic is listed twice; the omen marker's term still resolves (%s)" % [repeated])
+	var unlabelled: Array = []
+	for id in pages.ids():
+		if not Manual.CATEGORY_NAMES.has(pages.page(id).get("category", "")):
+			unlabelled.append(id)
+	_check(unlabelled.is_empty(), "Every listed page has a labelled category: %s" % [unlabelled])
 	for retired in ["lovers", "sleepwalker"]:
 		var id: String = "secret:" + retired
 		_check(id not in pages.ids() and pages.page(id).is_empty()
