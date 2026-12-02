@@ -21,18 +21,20 @@ static func _combo_sig(labels: Array, cap: int = 4) -> String:
 		if s != "" and s not in uniq:
 			uniq.append(s)
 	uniq.sort()
+	if uniq.size() == 1 and labels.size() >= 2:
+		return "%sx%d" % [uniq[0], labels.size()]
 	if uniq.size() <= cap:
 		return "+".join(PackedStringArray(uniq))
 	return "+".join(PackedStringArray(uniq.slice(0, cap))) + "+(%d)" % uniq.size()
 
-static func _labels_for_ids(by_id: Dictionary, ids: Array) -> Array:
+static func _raw_labels_for_ids(by_id: Dictionary, ids: Array) -> Array:
 	var out: Array = []
 	for cid in ids:
 		var id_s: String = str(cid)
 		if not by_id.has(id_s):
 			continue
 		var lbl: String = card_label(by_id[id_s])
-		if lbl != "" and lbl not in out:
+		if lbl != "":
 			out.append(lbl)
 	return out
 
@@ -97,24 +99,22 @@ static func sample(acc: Dictionary, g) -> void:
 			by_id[str(c.get("id", ""))] = c
 		var item_labels: Dictionary = {}
 		for it in conn.get("items", []):
-			var labels: Array = _labels_for_ids(by_id, it.get("cards", []))
-			item_labels[str(it.get("key", ""))] = labels
-			if labels.is_empty():
+			var raw_labels: Array = _raw_labels_for_ids(by_id, it.get("cards", []))
+			item_labels[str(it.get("key", ""))] = raw_labels
+			if raw_labels.is_empty():
 				continue
 			var leans: Dictionary = it.get("lean", {})
 			if leans.is_empty():
 				continue
-			if labels.size() == 1:
-				_sample_leans(kinds, str(labels[0]), leans, n.id, w)
+			if raw_labels.size() == 1:
+				_sample_leans(kinds, str(raw_labels[0]), leans, n.id, w)
 			else:
-				_sample_leans(combos, "item:" + _combo_sig(labels), leans, n.id, w)
+				_sample_leans(combos, "item:" + _combo_sig(raw_labels), leans, n.id, w)
 		var core: Dictionary = conn.get("core", {})
 		if not core.get("members", []).is_empty() and not core.get("lean", {}).is_empty():
 			var core_labels: Array = []
 			for k in core.get("seed", []) + core.get("members", []):
-				for lbl in item_labels.get(str(k), []):
-					if lbl not in core_labels:
-						core_labels.append(lbl)
+				core_labels.append_array(item_labels.get(str(k), []))
 			if not core_labels.is_empty():
 				_sample_leans(combos, "core:" + _combo_sig(core_labels), core.get("lean", {}), n.id, w)
 		var case_cards_by_key: Dictionary = {}
@@ -125,7 +125,7 @@ static func sample(acc: Dictionary, g) -> void:
 			if leans.is_empty():
 				continue
 			var cids: Array = case_cards_by_key.get(str(ce.get("key", "")), [])
-			var labels: Array = _labels_for_ids(by_id, cids)
+			var labels: Array = _raw_labels_for_ids(by_id, cids)
 			if labels.is_empty():
 				continue
 			var who: String = "player:" if str(ce.get("presenter", "")) == "player" else "npc:"

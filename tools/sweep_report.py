@@ -262,7 +262,7 @@ def _evidence_table(title, rows, out, min_n=1, limit=25):
     if not shown:
         return
     out.append("### %s\n" % title)
-    out.append("| Evidence | n | Mean |lean| | Max |lean| | Mean + on evil | Mean + on good | Evil precision (+ leans) |")
+    out.append("| Evidence | n | Mean abs lean | Max abs lean | Mean + on evil | Mean + on good | Evil precision (+ leans) |")
     out.append("|---|---|---|---|---|---|---|")
     for r in shown:
         pe = ("+%.2f (%d)" % (r["mean_pos_evil"], r["n_pos_evil"])) if r["mean_pos_evil"] is not None else "–"

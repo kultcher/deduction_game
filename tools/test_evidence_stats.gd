@@ -56,5 +56,25 @@ func _run() -> void:
 	var rec: Dictionary = SweepRecord.build(g, {"seed": 42, "evidence_stats": acc})
 	check(rec.get("evidence_kinds", {}) == out.evidence_kinds, "SweepRecord.build merges evidence_stats")
 
+	# Multi-card item with repeated same label must land in evidence_combos, never evidence_kinds.
+	check(EvidenceStats._combo_sig(["archivist", "archivist"]) == "archivistx2", "repeated same-label combo formats as archivistx2")
+	var self_n = g.w.living().filter(func(n): return not n.is_evil())[0]
+	var target_n = g.w.living().filter(func(n): return n.id != self_n.id)[0]
+	var syn_acc: Dictionary = EvidenceStats.new_acc()
+	var fake_g := {
+		"w": g.w,
+		"_workshop_evaluations": {
+			self_n.id + ":good": {
+				"input": [{"view": {"cards": [{"id": "c1", "kind": "report", "role": "archivist"}, {"id": "c2", "kind": "report", "role": "archivist"}]}, "listener": {"connections": {"cases": []}}}],
+				"proposal": {"connections": {"items": [{"key": "i1", "cards": ["c1", "c2"], "lean": {target_n.id: 0.42}}], "core": {}, "cases": {"entries": []}}},
+			}
+		},
+	}
+	# _workshop_evaluations has only self_n:good, so other living NPCs skip cleanly.
+	EvidenceStats.sample(syn_acc, fake_g)
+	var syn_out: Dictionary = EvidenceStats.finalize(syn_acc)
+	check(syn_out.evidence_kinds.is_empty() and syn_out.evidence_combos.has("item:archivistx2"),
+		"2-card same-label item goes to evidence_combos (item:archivistx2), not evidence_kinds")
+
 	print("Evidence stats: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
