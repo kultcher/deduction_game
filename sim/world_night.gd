@@ -400,9 +400,6 @@ func actor_fits_trace_truth(actor, tr: Dictionary) -> bool:
 			if actor.work in locs:
 				return true
 			return actor.haunts.any(func(h): return h in locs)
-		"quarter":
-			var ev_loc: String = actor.history.get(time_key(int(tr.get("day", day)), C.EVENING), "home:" + actor.home_block)
-			return actor.home_block == tr.get("home_block", "") or loc_block(ev_loc) == tr.get("evening_block", "")
 		"connection":
 			var v_id: String = tr.get("victim", "")
 			var v = by_id.get(v_id)
@@ -485,40 +482,6 @@ func _build_locations_trace(actor, v, slot: int, used_keys: Dictionary, prev_loc
 		"actor": actor.id,
 	}
 
-func _build_quarter_trace(actor, v, slot: int, used_keys: Dictionary) -> Dictionary:
-	var ev_loc: String = actor.history.get(time_key(day, C.EVENING), "home:" + actor.home_block)
-	var ev_block: String = loc_block(ev_loc)
-	var pairs: Array = []
-	if ev_block != actor.home_block:
-		pairs.append([actor.home_block, ev_block])
-	else:
-		for other_b in C.BLOCKS.keys():
-			if other_b != actor.home_block:
-				pairs.append([actor.home_block, other_b])
-				pairs.append([other_b, ev_block])
-	var fresh: Array = pairs.filter(func(pr): return not used_keys.has("quarter:%s:%s:%d" % [pr[0], pr[1], day]))
-	var chosen_pair: Array = pick(fresh if not fresh.is_empty() else pairs)
-	var hb: String = chosen_pair[0]
-	var eb: String = chosen_pair[1]
-	var h_tok: String = C.QUARTER_TOKENS.get(hb, C.BLOCKS[hb]["trace"])
-	var e_mat: String = C.BLOCKS[eb]["trace"]
-	var item_lbl: String = "%s dusted with %s" % [h_tok, e_mat]
-	return {
-		"trace_family": "quarter",
-		"trace_subtype": "home_or_evening",
-		"trace_key": "quarter:%s:%s:%d" % [hb, eb, day],
-		"trace_slot": slot,
-		"scene_trace_count": 1,
-		"day": day,
-		"victim": v.id,
-		"home_block": hb,
-		"evening_block": eb,
-		"item_label": item_lbl,
-		"scene_prose": "Near the body lies %s, pointing to someone who lives on %s or spent day %d's evening on %s." % [item_lbl, C.block_name(hb), day, C.block_name(eb)],
-		"card_text": "At %s's scene: %s (lives on %s or D%d evening on %s)." % [v.name, h_tok, C.block_name(hb), day, C.block_name(eb)],
-		"actor": actor.id,
-	}
-
 func _build_connection_trace(actor, v, slot: int) -> Dictionary:
 	return {
 		"trace_family": "connection",
@@ -547,9 +510,6 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 	var family_options: Array = []
 	var loc_w: float = Tuning.Setup.TRACE_LOCATIONS_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("locations") else 1.0)
 	family_options.append({"family": "locations", "weight": loc_w})
-	var q_w: float = Tuning.Setup.TRACE_QUARTER_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("quarter") else 1.0)
-	if q_w > 0.0:
-		family_options.append({"family": "quarter", "weight": q_w})
 	var conn_key: String = "connection:%s:%d" % [v.id, day]
 	if not used_keys.has(conn_key) and (actor.home_block == v.home_block or _has_public_bond(actor.id, v.id) or _shared_daytime_loc(actor, v, day)):
 		var c_w: float = Tuning.Setup.TRACE_CONNECTION_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("connection") else 1.0)
@@ -567,8 +527,6 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 			chosen_family = opt.family
 			break
 	match chosen_family:
-		"quarter":
-			return _build_quarter_trace(actor, v, slot, used_keys)
 		"connection":
 			return _build_connection_trace(actor, v, slot)
 		_:

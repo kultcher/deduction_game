@@ -661,10 +661,6 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 				var places: String = C.loc_list_or(card.get("locs", []))
 				var item_lbl: String = card.get("item_label", "that")
 				lines.append(say_voiced(n, "trace_fit_locations", "Plenty of us go by %s every week. Finding %s hardly pins a murder on me." % [places, item_lbl], {"places": places, "item": item_lbl}))
-			"quarter":
-				var hb_lbl: String = C.block_name(card.get("trace_home_block", "square"))
-				var eb_lbl: String = C.block_name(card.get("trace_evening_block", "square"))
-				lines.append(say_voiced(n, "trace_fit_quarter", "Half the village either lives on %s or walks %s by evening. That's thin ground to accuse me on." % [hb_lbl, eb_lbl], {"home_block": hb_lbl, "evening_block": eb_lbl}))
 			"connection":
 				var vname: String = w.by_id[card.get("victim", "")].name if w.by_id.has(card.get("victim", "")) else "them"
 				lines.append(say_voiced(n, "trace_fit_connection", "Knowing %s or living near their lane doesn't make me a killer." % vname, {"victim": vname}))
@@ -678,9 +674,6 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 		elif pointer_loc != "":
 			var w_loc_lbl: String = w.loc_name(pointer_loc)
 			lines.append(say_voiced(n, "trace_point_work", "%s works at %s; that fits this trace as well as anyone." % [pointer_target.name, w_loc_lbl], {"loc": w_loc_lbl, "target": pointer_target.name}))
-		elif card.get("trace_family", "") == "quarter" and pointer_target.home_block == card.get("trace_home_block", ""):
-			var q_blk_lbl: String = C.block_name(pointer_target.home_block)
-			lines.append(say_voiced(n, "trace_point_quarter", "%s lives over on %s, if you're following that trail." % [pointer_target.name, q_blk_lbl], {"block": q_blk_lbl, "target": pointer_target.name}))
 		elif card.get("trace_family", "") == "connection":
 			lines.append(say_voiced(n, "trace_point_connection", "%s had ties around that cottage as well, if you're asking around." % pointer_target.name, {"target": pointer_target.name}))
 	w.dlog.add("trace_reaction", n.id, pointer_target.id if pointer_target != null else "", {"card": card.get("n", 0), "fits_self": fits_me, "minion_guarded": is_minion, "haunt_shared": pointer_loc if pointer_is_haunt else ""})

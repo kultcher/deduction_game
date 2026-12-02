@@ -47,7 +47,7 @@ func _init() -> void:
 
 
 func _test_pure_location_trace_generation() -> void:
-	_check(is_zero_approx(Tuning.Setup.TRACE_QUARTER_BASE_WEIGHT) and is_zero_approx(Tuning.Setup.TRACE_CONNECTION_BASE_WEIGHT), "quarter and connection trace base weights are 0.0")
+	_check(is_zero_approx(Tuning.Setup.TRACE_CONNECTION_BASE_WEIGHT), "connection trace base weight is 0.0")
 	var all_locations_only: bool = true
 	var total_rolled: int = 0
 	# 20 seeds, both town sizes (the zero base weights above make other families impossible).

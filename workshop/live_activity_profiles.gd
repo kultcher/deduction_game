@@ -6,7 +6,7 @@ extends "res://workshop/live_activity_base.gd"
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
 ## A whereabouts refusal that keeps its night (LiveAssessment; REFUSAL_ANSWER_WEIGHT): an answer
 ## about that night in the movement model. A gift refusal keeps no night and stays out.
@@ -23,7 +23,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -631,40 +631,6 @@ static func _evaluate_trace_for_person_impl(view: Dictionary, cards: Array, trac
 		if haunts.size() < 2:
 			missing_parts.append("%d haunt%s unknown/uncited" % [2 - haunts.size(), "s" if 2 - haunts.size() > 1 else ""])
 		return {"state": "unknown", "weight": unk_w, "missing": ", ".join(PackedStringArray(missing_parts)), "reason": ""}
-	elif fam == "quarter":
-		var hb: String = d.get("home_block", "")
-		var eb: String = d.get("evening_block", "")
-		var cited_home: String = ""
-		var evening_blocks: Array = []
-		for c in cards:
-			if c.get("quoted", false):
-				continue
-			if c.get("kind", "") == "context" and c.get("subject", "") == person_id:
-				if c.get("context_kind", "") == "home":
-					cited_home = c.get("block", c.get("data", {}).get("block", ""))
-				elif c.get("context_kind", "") == "work":
-					var phases: Array = c.get("data", {}).get("work_phases", [])
-					var wloc: String = c.get("data", {}).get("loc", "")
-					if C.EVENING in phases and C.LOCATIONS.has(wloc):
-						var wb: String = C.LOCATIONS[wloc]["block"]
-						if wb not in evening_blocks:
-							evening_blocks.append(wb)
-			elif c.get("kind", "") == "evening" and c.get("night", -1) == night and person_id in c.get("subjects", [c.get("subject", "")]):
-				var sb: String = c.get("block", "")
-				if sb != "" and sb not in evening_blocks:
-					evening_blocks.append(sb)
-		if cited_home != "" and cited_home == hb:
-			return {"state": "matches", "weight": match_w, "missing": "", "reason": "lives on " + C.block_name(hb)}
-		if eb in evening_blocks:
-			return {"state": "matches", "weight": match_w, "missing": "", "reason": "on %s on evening %d" % [C.block_name(eb), night]}
-		if cited_home != "" and cited_home != hb and not evening_blocks.is_empty() and not (eb in evening_blocks):
-			return {"state": "contradicts", "weight": contra_w, "missing": "", "reason": "lives elsewhere and spent evening %d off %s" % [night, C.block_name(eb)]}
-		var q_missing: Array = []
-		if cited_home == "":
-			q_missing.append("home uncited")
-		if evening_blocks.is_empty():
-			q_missing.append("evening %d unknown" % night)
-		return {"state": "unknown", "weight": unk_w, "missing": ", ".join(PackedStringArray(q_missing)), "reason": ""}
 	elif fam == "connection":
 		var victim: String = d.get("victim", "")
 		var vblock: String = d.get("victim_block", d.get("scene_block", ""))
@@ -816,10 +782,6 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 				return 1.0 if out and matches_block else 1.0 - hw
 			if card.get("complete", false) and person not in card.get("excluded", []):
 				return 1.0 if not C.vigil_sees_path(card.block, path, _home_of(view, person)) else VIGIL_MISS
-		"evening":
-			if person in card.get("subjects", [card.get("subject", "")]):
-				# Heard at relay weight when passed on (Codex on #602); a firsthand card weighs 1.
-				return 1.0 if card.block == evening else 1.0 - float(card.get("hearing_weight", 1.0))
 		"coverage":
 			if person not in card.get("excluded", []):
 				return 1.0 if not C.vigil_sees_path(card.block, path, _home_of(view, person)) else VIGIL_MISS
@@ -892,10 +854,7 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 				var nw_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
 				return (1.0 - nw_err) if ((card.data.block in path) == (person in card.data.seen)) else nw_err
 		"trace":
-			if alignment == "demon":
-				if card.get("data", {}).has("family"):
-					return 1.0
-				return (0.6 if card.data.material == evening else 0.0) + 0.4 / C.BLOCKS.size()
+			return 1.0
 	return 1.0
 
 
