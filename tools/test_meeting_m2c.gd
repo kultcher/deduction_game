@@ -116,6 +116,11 @@ func _test_flow() -> void:
 	_check(not g.w.meeting.pending.get("supporters_done", false), "supporters wait until the press is settled")
 	g.command("press skip")
 	_check(g.w.meeting.pending.get("supporters_done", false), "skipping the press hands the floor to the supporters")
+	var early: String = g.command("vote no")
+	_check("isn't open yet" in early and g.state == "nomination", "but the vote still waits for Proceed after the supporters have spoken")
+	g.command("hear")
+	g.command("vote no")
+	_check(g.state == "meeting", "Proceed opens the vote")
 	var g2 = _meeting_game(9202)
 	var t2 = _unclaimed(g2)[0]
 	var case2: int = GameBoard.file_deduction(g2, {"type": "evil", "a": t2.id}, [g2.board.filter(func(c): return c.get("kind", "") in ["sighting", "info", "claim"])[0].n])

@@ -207,7 +207,7 @@ func _play(sd: int, size: int, dynamic: bool = true, force_demon: String = ""):
 			"day": g.command("wait")
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			"talk": g.command("bye")
-			"nomination": g.command("vote no")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 	if g.state == "over" or g.w.day < STOP_DAY:

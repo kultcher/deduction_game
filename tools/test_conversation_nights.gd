@@ -263,7 +263,7 @@ func _where_were_you() -> void:
 				"night":
 					g.command("sleep")
 				"meeting", "nomination":
-					g.command("done" if g.state == "meeting" else "vote no")
+					g.command("done" if g.state == "meeting" else ("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"))
 					g.command("wait")
 				"approach":
 					g.command("decline")

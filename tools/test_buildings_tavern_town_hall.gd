@@ -257,7 +257,7 @@ func _test_town_hall_building_and_limits() -> void:
 				"Town Hall rejects consultation in the Evening without spending phase or uses")
 			g.command("wait")
 			while g.state in ["meeting", "nomination"]:
-				g.command("done" if g.town_quiet else ("vote no" if g.state == "nomination" else "wait"))
+				g.command("done" if g.town_quiet else (("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear") if g.state == "nomination" else "wait"))
 			if g.state == "night":
 				g.command("sleep")
 			if g.state == "approach":
@@ -290,7 +290,7 @@ func _test_town_hall_building_and_limits() -> void:
 	if g.w.phase == C.EVENING:
 		g.command("wait")
 		while g.state in ["meeting", "nomination"]:
-			g.command("done" if g.town_quiet else ("vote no" if g.state == "nomination" else "wait"))
+			g.command("done" if g.town_quiet else (("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear") if g.state == "nomination" else "wait"))
 		if g.state == "night":
 			g.command("sleep")
 		if g.state == "approach":
