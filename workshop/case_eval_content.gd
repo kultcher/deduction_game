@@ -154,6 +154,12 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		# valid world (when all seen were alive), so q = 1.0 avoids double-counting / free
 		# honesty credit (just like Monitor and Martyr).
 		return 1.0
+	if role_id == "warden":
+		# Ordinary door reports hold in all valid worlds (guard physics live in LiveActivity /
+		# RoleConstraints), so q = 1.0 avoids free honesty credit. Quiet-night save claims
+		# (`data.saved == true`) constrain the saved target to be good in Solver.report_table,
+		# so they keep q = 0.5 (Codex P2 on #726).
+		return 0.5 if bool(d.get("saved", false)) else 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
 		if rdef.shape == "SECRET_PAIR":

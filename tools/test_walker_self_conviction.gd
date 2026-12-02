@@ -82,6 +82,15 @@ func _init() -> void:
 		"data": {"target": "b", "block": "market"},
 	}]
 	_check_walker("warden", v_w, c_w, v_w.people[0])
+	var q_w: float = CaseEval.chance_content(v_w, c_w[0])
+	_check(is_equal_approx(q_w, 1.0), "warden: fixed chance_content is 1.0 (no free honesty credit, q=%.3f)" % q_w)
+	var w_saved: Dictionary = {
+		"id": "w_saved", "kind": "report", "role": "warden", "source": "a", "night": 1,
+		"block": "market", "observed_at": {"day": 1, "phase": "night"},
+		"data": {"target": "b", "block": "market", "saved": true},
+	}
+	var q_w_saved: float = CaseEval.chance_content(v_w, w_saved)
+	_check(is_equal_approx(q_w_saved, 0.5), "warden save claim: keeps chance_content 0.5 (q=%.3f)" % q_w_saved)
 
 	# 2. Night Watch report on a block (night 1, duty_only isolates teller's own movement factor).
 	var v_nw: Dictionary = _base_view()
