@@ -56,8 +56,9 @@ func _run() -> void:
 	var rec: Dictionary = SweepRecord.build(g, {"seed": 42, "evidence_stats": acc})
 	check(rec.get("evidence_kinds", {}) == out.evidence_kinds, "SweepRecord.build merges evidence_stats")
 
-	# Multi-card item with repeated same label must land in evidence_combos, never evidence_kinds.
+	# Multi-card item with repeated same label or mixed duplicates must preserve multiplicities.
 	check(EvidenceStats._combo_sig(["archivist", "archivist"]) == "archivistx2", "repeated same-label combo formats as archivistx2")
+	check(EvidenceStats._combo_sig(["seer", "seer", "sighting"]) == "seerx2+sighting", "mixed duplicate combo preserves multiplicity (seerx2+sighting)")
 	var self_n = g.w.living().filter(func(n): return not n.is_evil())[0]
 	var target_n = g.w.living().filter(func(n): return n.id != self_n.id)[0]
 	var syn_acc: Dictionary = EvidenceStats.new_acc()

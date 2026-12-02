@@ -15,17 +15,20 @@ static func card_label(c: Dictionary) -> String:
 	return kind
 
 static func _combo_sig(labels: Array, cap: int = 4) -> String:
-	var uniq: Array = []
+	var counts: Dictionary = {}
 	for lbl in labels:
 		var s: String = str(lbl)
-		if s != "" and s not in uniq:
-			uniq.append(s)
+		if s != "":
+			counts[s] = int(counts.get(s, 0)) + 1
+	var uniq: Array = counts.keys()
 	uniq.sort()
-	if uniq.size() == 1 and labels.size() >= 2:
-		return "%sx%d" % [uniq[0], labels.size()]
-	if uniq.size() <= cap:
-		return "+".join(PackedStringArray(uniq))
-	return "+".join(PackedStringArray(uniq.slice(0, cap))) + "+(%d)" % uniq.size()
+	var parts: Array = []
+	for u in uniq:
+		var c: int = int(counts[u])
+		parts.append("%sx%d" % [u, c] if c >= 2 else str(u))
+	if parts.size() <= cap:
+		return "+".join(PackedStringArray(parts))
+	return "+".join(PackedStringArray(parts.slice(0, cap))) + "+(%d)" % parts.size()
 
 static func _raw_labels_for_ids(by_id: Dictionary, ids: Array) -> Array:
 	var out: Array = []
