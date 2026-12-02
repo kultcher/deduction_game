@@ -151,16 +151,30 @@ func _init() -> void:
 		nw_seen[dyn.script_rule_value(nw_rule)] = true
 	_check(rules_ok, "dynamic scripts keep every script rule and raise no warnings (one Demon-ID gift, two targeted role-ID, two kill protection, 5-7 night-walkers)")
 	_check(nw_seen.keys().all(func(n): return n >= 5 and n <= 7) and nw_seen.size() >= 2, "script night-walkers vary around six, counting the Demon (%s)" % [nw_seen.keys()])
-	# Deal-level: night-walkers in play, counting the Demon, 2-4 at 7 and 3-5 at 10.
+	# Deal-level: night-walkers in play, counting the Demon and any walking burden, 2-4 at 7 and 3-5 at 10.
 	var band_ok = true
 	var dealt_counts = {7: {}, 10: {}}
 	for sd in range(600, 640):
 		var size: int = 7 if sd % 2 else 10
 		var dl = _deal(sd, size, ScriptBuilder.dynamic({"seed": sd}) if sd % 3 else null)
-		var nwalk: int = dl.roles.values().filter(func(x): return "night_walker" in ScriptDef.tags_of(x[0])).size() + 1
+		var nwalk: int = dl.roles.values().filter(func(x): return ("night_walker" in ScriptDef.tags_of(x[0])) or (x[1] in ScriptDef.WALKING_SECRETS)).size() + 1
 		dealt_counts[size][nwalk] = true
 		band_ok = band_ok and nwalk >= (2 if size == 7 else 3) and nwalk <= (4 if size == 7 else 5)
-	_check(band_ok, "dealt night-walkers stay in the band, counting the Demon (7: %s, 10: %s)" % [dealt_counts[7].keys(), dealt_counts[10].keys()])
+	_check(band_ok, "dealt night-walkers stay in the band, counting the Demon and walking burdens (7: %s, 10: %s)" % [dealt_counts[7].keys(), dealt_counts[10].keys()])
+	var roles_4_walk = ["warden", "nightwatch", "lamplighter", "poisoner"]
+	var roles_1_walk = ["warden"]
+	_check(ScriptDef.deal_ok(roles_4_walk, 10, "") and ScriptDef.deal_ok(roles_4_walk, 10, "marked")
+		and not ScriptDef.deal_ok(roles_4_walk, 10, "unrequited") and ScriptDef.deal_ok(roles_1_walk, 10, "unrequited"),
+		"ScriptDef.deal_ok counts Unrequited toward the night-walker band")
+	var unreq_sc = ScriptDef.default_script()
+	unreq_sc.forced = ["unrequited"]
+	var unreq_band_ok = true
+	for sd in range(640, 660):
+		var sz: int = 7 if sd % 2 else 10
+		var dl = _deal(sd, sz, unreq_sc)
+		var nwalk: int = dl.roles.values().filter(func(x): return ("night_walker" in ScriptDef.tags_of(x[0])) or (x[1] in ScriptDef.WALKING_SECRETS)).size() + 1
+		unreq_band_ok = unreq_band_ok and nwalk >= (2 if sz == 7 else 3) and nwalk <= (4 if sz == 7 else 5)
+	_check(unreq_band_ok, "forced Unrequited deals stay in the night-walker band across sizes")
 	var both = ScriptDef.default_script()
 	both.town.append("augur")
 	_check(both.rule_problems().any(func(w): return w.begins_with("2 Demon ID roles")), "Seer and Augur together break the one-Demon-ID limit")

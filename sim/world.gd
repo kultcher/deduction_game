@@ -110,10 +110,11 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
-	_assign_roles()
+	var dealt_secret: String = _pick_secret_mod() if not ScriptedCase.no_burdens(self) else ""
+	_assign_roles(dealt_secret)
 	_assign_relationships()
-	if not ScriptedCase.no_burdens(self):
-		_assign_secret_mod()
+	if dealt_secret != "":
+		_assign_secret_mod(dealt_secret)
 
 	for n in npcs:
 		for m in npcs:
@@ -153,7 +154,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 
 ## Roles from the script, no duplicates, with a little protection: at least two
 ## start-knowledge gifts and one strong identifier (Seer, Dowser or Gravedigger).
-func _assign_roles() -> void:
+func _assign_roles(dealt_secret: String = "") -> void:
 	var cfg: Dictionary = C.SETUPS.get(n_npcs, {"town": n_npcs - 2, "minions": 1})
 	var sc = case_script
 	# Forced roles (custom games) are dealt first; the rest is drawn as before, so the
@@ -175,11 +176,11 @@ func _assign_roles() -> void:
 	# already fits is kept as drawn (same draws as before the rule existed); otherwise gifts
 	# and minions are redrawn together until everything holds. After 200 tries the last
 	# draw stands.
-	if not ScriptDef.deal_ok(good + mins, n_npcs):
+	if not ScriptDef.deal_ok(good + mins, n_npcs, dealt_secret):
 		for attempt in range(200):
 			good = forced_town + shuffled(town_pool).slice(0, cfg["town"] - forced_town.size())
 			mins = forced_mins + shuffled(minion_pool).slice(0, cfg["minions"] - forced_mins.size())
-			if guaranteed.call(good) and ScriptDef.deal_ok(good + mins, n_npcs):
+			if guaranteed.call(good) and ScriptDef.deal_ok(good + mins, n_npcs, dealt_secret):
 				break
 	var order = shuffled(npcs)
 	var forced_demon: Array = sc.forced_in(sc.demons)
@@ -212,14 +213,25 @@ func _assign_roles() -> void:
 		if rdef != null:
 			rdef.setup_world(self, n)
 
+func _pick_secret_mod() -> String:
+	if case_script == null or case_script.secrets.is_empty():
+		return ""
+	var forced_secret: Array = case_script.forced_in(case_script.secrets)
+	if not forced_secret.is_empty():
+		return forced_secret[0]
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([seed_value, "secret_mod"])
+	return case_script.secrets[r.randi() % case_script.secrets.size()]
+
 ## One burden per case, on a townsfolk, on top of their gift (burdens prototype: the Lovers retired).
-func _assign_secret_mod() -> void:
+func _assign_secret_mod(chosen: String = "") -> void:
 	initial_secret_holders = []
 	var goods = shuffled(npcs.filter(func(n): return not n.is_evil()))
 	if goods.size() < 2:
 		return
-	var forced_secret: Array = case_script.forced_in(case_script.secrets)
-	var k: String = forced_secret[0] if not forced_secret.is_empty() else pick(case_script.secrets)
+	var k: String = chosen if chosen != "" else _pick_secret_mod()
+	if k == "":
+		return
 	# Placement rules (ScriptDef.PLACEMENT_RULES): the Rumormonger never holds a secret
 	# alone; Unrequited (like the retired Lovers and Sleepwalker) never lands on a night-walker
 	# (Case 22485). Each rule

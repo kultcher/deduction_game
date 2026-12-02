@@ -55,8 +55,9 @@ const SCRIPT_RULES = [
 		"min": 5, "max": 7, "target": 6, "why": "night-walkers, counting the Demon: about six on the script leaves the deal room to land near its target"},
 ]
 ## Deal-level limits (World._assign_roles retries until they hold, like DRAW_RULES):
-## night-walkers in play, counting the Demon, by town size. Secrets that walk (Lovers,
-## Sleepwalker) are placed after the deal and aren't counted.
+## night-walkers in play, counting the Demon and any dealt walking burden (Unrequited),
+## by town size.
+const WALKING_SECRETS: Array = ["unrequited"]
 const DEAL_RULES = [
 	{"id": "night_walkers_in_play", "tag": "night_walker", "plus_demon": true,
 		"by_size": {7: [2, 4], 10: [3, 5]}, "why": "about three night-walkers in a 7-person town and four in a 10-person one, counting the Demon"},
@@ -291,13 +292,15 @@ func rule_problems() -> Array:
 	return out
 
 
-## Whether a dealt set of roles (town + minions + the demon) keeps to DEAL_RULES at this size.
-static func deal_ok(roles: Array, count: int) -> bool:
+## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.
+static func deal_ok(roles: Array, count: int, secret: String = "") -> bool:
 	for rule in DEAL_RULES:
 		var band = rule.by_size.get(count, null)
 		if band == null:
 			continue
 		var n: int = roles.filter(func(r): return rule.tag in tags_of(r)).size() + (1 if rule.get("plus_demon", false) else 0)
+		if rule.id == "night_walkers_in_play" and secret in WALKING_SECRETS:
+			n += 1
 		if n < band[0] or n > band[1]:
 			return false
 	return true
