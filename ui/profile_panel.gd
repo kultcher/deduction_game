@@ -414,6 +414,7 @@ func refresh() -> void:
 	bars.show_traits(p["traits"], id)
 	if tab == 0:
 		_hold_page_size.call_deferred()
+	_hold_panel_size.call_deferred()
 
 ## The page keeps at least the size it has on the About tab (the traits view), so switching to
 ## "Their claims" or "About them" doesn't shrink it and shift the screen (Michael, Nov 29).
@@ -421,6 +422,16 @@ func _hold_page_size() -> void:
 	if _page == null or not _page.is_inside_tree() or tab != 0:
 		return
 	_page.custom_minimum_size = _page.custom_minimum_size.max(_page.get_combined_minimum_size())
+
+## The panel keeps at least the size it has once someone is shown, so the empty "Choose
+## someone" state reserves the same footprint and the column doesn't jump when a person is
+## clicked (Michael, Dec 1). Town screen only (compact): the case-board instance is
+## untouched. Mirrors _hold_page_size, one level up; the layout floor in main_layout.gd
+## covers the first paint, before anyone has been viewed.
+func _hold_panel_size() -> void:
+	if not compact or not is_inside_tree():
+		return
+	custom_minimum_size = custom_minimum_size.max(get_combined_minimum_size())
 
 func _append_profile(text: String, context: Dictionary = {}, card_number: int = 0) -> void:
 	var style = {"surface": "paper", "icon_size": 18}

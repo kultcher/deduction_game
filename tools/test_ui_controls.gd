@@ -392,9 +392,9 @@ func inspect_then_talk():
 	var cards = g.board.size()
 	scene._on_map_clicked("npc", n.id)
 	check(g.state == "day" and not g.moved and g.w.phase == phase and g.loc == loc and g.w.rng.state == rng and g.board.size() == cards, "map portrait inspection spends no movement, action, question, card or RNG")
-	# Before you've committed to a block, its people aren't clickable on the map: the click looks
-	# closer at their block, picks nobody, and leaves the townsfolk's highlight alone (Michael, Nov 29).
-	check(scene._day_pick == "" and scene.map.zoom_block == g.w.loc_block(n.loc) and scene.map.selected_npc == "" and scene.cast_list.selected == "", "a map portrait click before committing only looks at the block")
+	# Before you've committed to a block, a click on someone on the map opens their profile, which
+	# is free and read-only (Michael, Dec 1, #715; it used to only look closer at the block, Nov 29).
+	check(scene._day_pick == n.id and not g.moved, "a map portrait click before committing opens their profile without moving")
 	scene._on_town_person_clicked(n.id)
 	scene._on_town_person_clicked(n.id)
 	check(g.state == "day" and not g.moved and g.w.rng.state == rng, "cast portrait selection also stays informational")

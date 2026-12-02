@@ -55,7 +55,8 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
-var gossip_button: Button   # "Listen to the gossip" in its place on the whole-town view, evenings (Nov 29)
+var gossip_button: Button   # "Listen to the gossip" once committed to the Square, evenings (Dec 1)
+var town_hall_button: Button   # "Check the Town Hall Records (n/3)" once committed to the Square, morning/afternoon (Dec 1)
 var conversation_view
 var conversation_show_map = false
 var _deferred_log_events: Array = []  # the phase change after a conversation that ran out of questions (see _run)
@@ -777,6 +778,13 @@ func _leave_finished_conversation() -> void:
 		_stream_meeting()
 	else:
 		_refresh_all()
+## A shortcut that walks somewhere and acts there: no walk when the player is already there,
+## since "go" to where you stand is refused and would stop the action (Codex on #715).
+func go_then(loc: String, cmd: String) -> void:
+	if g != null and str(g.loc) == loc:
+		_run(cmd)
+	else:
+		_run_seq(["go " + loc, cmd])
 ## Several commands from one click (e.g. walk to someone, then talk to them).
 func _run_seq(cmds: Array) -> void:
 	for c in cmds:
@@ -911,9 +919,22 @@ func _sync_travel_button() -> void:
 		and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 	travel_button.visible = show
 	if gossip_button != null:
-		gossip_button.visible = g != null and g.state == "day" and not g.moved and zb == "" and g.w.phase == C.EVENING \
+		gossip_button.visible = g != null and g.state == "day" and g.moved and g.w.loc_block(g.loc) == "square" and g.w.phase == C.EVENING \
 			and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
 			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
+	# Beside the gossip button, in the Travel button's slot: the Town Hall records, once
+	# committed to the Square in the morning/afternoon. Greyed out at 0/3, never hidden,
+	# so the budget stays visible (Michael, Dec 1).
+	if town_hall_button != null:
+		var th_show: bool = g != null and g.state == "day" and g.moved and g.w.loc_block(g.loc) == "square" and g.w.phase in [C.MORNING, C.AFTERNOON] \
+			and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
+			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
+		town_hall_button.visible = th_show
+		if th_show:
+			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
+			if town_hall_button.text != th_label:
+				town_hall_button.text = th_label
+		town_hall_button.disabled = g == null or g.w.town_hall_uses_left <= 0
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:
@@ -1007,10 +1028,12 @@ func _swatch(c: Color) -> ImageTexture:
 func _on_map_clicked(kind: String, id: String) -> void:
 	if _presenting() and kind != "npc":
 		return
-	# By day, a block's people and buildings answer only once you've committed to that block;
-	# before, a click on them looks closer at the block (Michael, Nov 29). Travelling goes
+	# By day, a block's buildings answer only once you've committed to that block;
+	# before, a click on them looks closer at the block (Michael, Nov 29). People are
+	# exempt: clicking an NPC on a zoomed-in block opens their profile, committed or
+	# not (Michael, Dec 1) — profile viewing is free/read-only. Travelling goes
 	# through "Travel to <block>" and its question.
-	if g != null and g.state == "day" and kind in ["npc", "location", "scene", "home"]:
+	if g != null and g.state == "day" and kind in ["location", "scene", "home"]:
 		var target_block: String = _clicked_block(kind, id)
 		if target_block != "" and (not g.moved or target_block != g.w.loc_block(g.loc)):
 			if not g.moved and C.BLOCKS.has(target_block) and map.zoom_block != target_block:

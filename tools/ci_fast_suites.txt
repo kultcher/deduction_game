@@ -93,6 +93,7 @@ test_lie_severity
 test_lie_severity_votes
 test_location_art
 test_location_solver
+test_main_view_ui
 test_map_graveyard
 test_map_lighting
 test_map_return
