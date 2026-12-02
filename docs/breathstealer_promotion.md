@@ -65,3 +65,27 @@ With some or all of these options in place, we can create some devious multi-Dem
 Above, I marked the Hush-Fever Burden idea with a (?) after Hidden because I'm not sure how the solver would interpret it. If it was truly hidden, then there'd be scenarios that would all-but confirm it anyway. If it was claimable, then it could maybe too easily short-circuit a Breathstealer's cover? Then again, evil could also claim it to hide a Breathstealer, so I'm not sure.
 
 In any case, between the lot of these potential additions, there'd be a lot of scenarios to game out.
+
+---
+
+## Technical Assessment & Design Notes (Argon, Dec 2)
+
+### Tenable / Cleanest Fits
+- **Breathstealer promoted to Pukka-style Demon (solo script first):** Clean fit. Removes Breathstealer's daytime `DayPresence` special case (`workshop/day_presence.gd`) and moves it onto the standard night-walking Demon path (`LiveActivity` `profile == "demon"`), shifting the target night to `night = event_day - 1` (`silenced` or `demon_death` at `e.at.day == night + 1`) and enabling Night 0 Demon walks on Breathstealer scripts. Protection check only runs on visit night; if warded/saved, no Day `N+1` silence or Night `N+1` death occurs.
+- **Confessor rework (#4 — silenced next day instead of forgetting):** Highest leverage, lowest cost way to add benign Day 1/2 silence without introducing a new role or hidden state; also gives evil a clean bluff to cover a Breathstealer.
+- **Anchorite (#3) & evil fake-silence:** Tenable as long as Anchorite's learned reading reuses existing report/card evaluation paths, and the hard exclusion of `silenced_ids` in `workshop/circumstantial.gd` (`_passive_survivor_floor`) is relaxed when good/fake sources of silence exist on the script.
+- **Progressive daytime silence ("Too much silence?"):** Tenable as dialogue/phase gating in `sim/`, assuming the solver treats meeting/evening silence as the public signal.
+
+### Moderate Work / Prerequisites
+- **Multi-Demon scripts:** Today `LiveActivity` and `CaseEval` use a 2-way `day_demon_share` scalar (`hexer` vs baseline Demon). Supporting `baseline + hexer + breathstealer` cleanly requires replacing that scalar with a general per-Demon-type weight distribution.
+- **Burden: Hush-Fever (#1):** Current Burdens (`Marked`, `Delusional`, `Sleepwalker`) are static per-game assignments in `RoleConstraints`. A Burden that moves every night would explode world enumeration (`N^days` states), so in the solver it is only tenable as an unlinked ambient noise rate for silence (like `confessor_share`), not a deducible puzzle.
+
+### Constrained / High-Cost Ideas
+- **Anathema (#2 — "speaking the unspeakable silences you"):** Tracking raw dialogue across private NPC-to-NPC shares (`npc_share`) creates invisible silences that aren't explainable in hindsight. **Tenable redesign:** scope strictly to **public meeting actions** (e.g. anyone who publicly accuses, nominates, presents a case against, or calls out the Anathema at a meeting, capped at 2–3 targets). That stays 100% visible in the meeting log and reduces the solver cost to reading a public per-day `"named at meeting"` list.
+- **Mentalist (#5):** Cross-coupling a copied reading's likelihood and walk profile to another player's hidden role inside every candidate world is a major architectural headache if unconstrained (evil bluffers are easy—`CaseEval` already treats evil reports as arbitrary noise—but good Mentalist worlds require cross-role physics). **Tenable redesign if desired:** never night-walk + explicitly name the copied role on the card (copying an info gift into `{target_good_match, target_evil_noise, mismatch}`), expecting an ongoing maintenance cost for action roles and future Town roles.
+
+### Name / Letter-Based Ability Ideas (For Posterity)
+All static-name bitmask checks in `RoleConstraints`, zero movement coupling, very cheap for the solver:
+1. **One letter from each evil person's name (limited / start):** Strongest design — unordered set of letters (2 in 7-NPC, 3 in 10-NPC) avoids Day 1 Demon sniping since letters aren't tied to which evil player holds them.
+2. **Shared letter count between teller's name and Demon's name:** Clean single `demon_id` bitmask (feels like a name-based `Surveyor`; long names like `Bartholomew` -> `Bart` or bucketed counts would keep overlaps balanced).
+3. **Ongoing one letter per night from the Demon's name:** Simple for the solver, but needs cast-name length/letter tuning (`Bartholomew` has 10 unique letters vs `Edda` 3, `Lian`/`Jory` 4; rare letters like `w, k, y, b, m, f` can snipe Day 1 unless sampled carefully).
