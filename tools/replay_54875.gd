@@ -64,7 +64,7 @@ func _init() -> void:
 			if continuation_steps.size() >= 100:
 				errors.append("Extra nomination continuation exceeded its guard.")
 				break
-			var extra: String = "vote no" if g.state == "nomination" else "wait"
+			var extra: String = ("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear") if g.state == "nomination" else "wait"
 			continuation_steps.append({"day": g.w.day, "state": g.state, "command": extra, "before_original_seq": action.get("original_seq", 0)})
 			actions.push_front(action)
 			actions.push_front({"command": extra})

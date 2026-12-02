@@ -769,7 +769,7 @@ func _run_checkpoint_sweep(games: int) -> Dictionary:
 					"day": cmd = "wait"
 					"talk": cmd = "bye"
 					"meeting": cmd = "done" if g.town_quiet else "wait"
-					"nomination": cmd = "vote no"
+					"nomination": cmd = "vote no" if w.meeting.pending.get("proceeded", false) else "hear"
 					"night": cmd = "sleep"
 				g.command(cmd)
 			if w.day in [1, 2, 3] and not recorded_days.has(w.day):

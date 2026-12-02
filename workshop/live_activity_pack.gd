@@ -323,14 +323,43 @@ static func routes(view: Dictionary, cards: Array, answers: Dictionary = {}, kno
 	SolverBackend.end_stage(_st)
 	return _res
 
+## Mirrors LiveActivityKernel.EvaluateRoutes's nightsOrder collection: when no card
+## adds a night (no relevant non-evening/non-trace card with night >= 0, and no unquoted
+## relay_source), EvaluateRoutes loops 0 times and returns {"okay": true, "nights": {}, "forced_lamp": []}.
+static func _has_route_night(cards: Array) -> bool:
+	for c in cards:
+		if c.has("relay_source") and not bool(c.get("quoted", false)):
+			return true
+		var k: String = str(c.get("kind", ""))
+		if k == "evening" or k == "trace":
+			continue
+		if int(c.get("night", -1)) < 0:
+			continue
+		if k in ["sighting", "coverage", "alibi"] or is_night_refusal(c) or (k == "report" and str(c.get("role", "")) in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]):
+			return true
+	return false
+
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
-	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, knowledge), answers, knowledge, strict_reports]
+	if not _has_route_night(cards):
+		return {"okay": true, "nights": {}, "forced_lamp": []}
+	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if
+	# future lie-about-me work adds knowledge.evil to LiveEvaluateRoutes).
+	var people_homes: Array = view.people.map(func(p): return [p.id, p.get("home", "")])
+	var deaths: Dictionary = view.get("timeline", {}).get("deaths", {})
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var route_knowledge: Array = [
+		str(knowledge.get("self", "")) if knowledge.get("self") is String else "",
+		str(knowledge.get("own_role", "")),
+		knowledge.get("own_outings", {}),
+	]
+	var mv_in: Array = movement_inputs(view, cards, knowledge)
+	var input = [people_homes, deaths, curse, mv_in[0], mv_in[1], answers, route_knowledge, strict_reports]
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result
 	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
-	if route_cache.size() >= 512:
-		route_cache.clear()
+	if route_cache.size() >= 4096:
+		SolverBackend.evict_half(route_cache)
 	route_cache[key] = {"input": input.duplicate(true), "result": result}
 	return result
 

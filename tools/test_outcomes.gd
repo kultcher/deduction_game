@@ -80,6 +80,7 @@ func _init() -> void:
 	g.w.begin_meeting()
 	g.w.open_nomination("player", g.w.living_good()[0].id)
 	g.state = "nomination"
+	g.command("hear") # Proceed opens the vote (Dec 1)
 	g.command("vote no")
 	_check(g.prediction_snapshots[-1]["reason"] == "before_vote", "votes freeze a theory even when no guess is recorded")
 	GameDayNight._resolve_night(g)

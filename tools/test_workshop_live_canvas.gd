@@ -296,7 +296,7 @@ func _main_ui() -> void:
 	LiveWorkshopFields.set_premise_field(editor, editor.case_root, "person", editor.board._default_target())
 	check(editor.g == main.g and editor.board.view.get("live", false), "main menu opens the live editor rather than the fixture canvas")
 	check(main.get_window().gui_embed_subwindows, "Workshop dialogs are embedded in the game window")
-	check([editor.answer_window, editor.preview_window, editor.progress_window, editor.context_menu].all(func(window): return window.transient and not window.transient_to_focused and window.is_embedded()), "live answer, results, progress and context windows are embedded transient dialogs")
+	check([editor.answer_window, editor.preview_window, editor.context_menu].all(func(window): return window.transient and not window.transient_to_focused and window.is_embedded()), "live answer, results and context windows are embedded transient dialogs")
 	check(not main.g.prediction_spoiled, "opening the live editor does not enable debug spoilers")
 	var number: int = main.g.board[0].n
 	main.case_view.show_card_menu(number, Vector2i(200, 200))
@@ -320,9 +320,11 @@ func _main_ui() -> void:
 	check(withdrawal.visible and withdrawal.transient and withdrawal.is_embedded(), "dynamically created withdrawal panel is also an embedded dialog")
 	withdrawal.close_requested.emit()
 	var convinced = main.g.talk_with
-	await editor._send("convince %d" % filed_number)
-	check(convinced.name in editor.result_output.text and not ("No case assessment was delivered" in editor.result_output.text) and main.g.questions_left == 2, "live screen submits a home-context case through the main callback and lists the delivery by listener (%s)" % editor.result_output.text.replace("\n", " | "))
-	check(not editor.progress_window.visible and not editor.presenting, "presentation progress closes and releases the editor after delivery")
+	# Presenting is by typed command now (Dec 1): the filed case goes in as `convince`,
+	# and the delivery is recorded on the game, not in a Workshop results window.
+	main.g.workshop_deliveries.clear()
+	main.g.command("convince %d" % filed_number)
+	check(main.g.workshop_deliveries.any(func(d): return d.name == convinced.name) and main.g.questions_left == 2, "typed convince presents the filed case and records the delivery by listener (%s)" % ", ".join(PackedStringArray(main.g.workshop_deliveries.map(func(d): return d.name))))
 	editor.preview_window.hide()
 	main.seed_box.value = 693
 	main._new_case()

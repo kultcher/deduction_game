@@ -48,7 +48,7 @@ func _play(seed_v: int, size: int) -> Game:
 			"day": cmd = "wait"
 			"talk": cmd = "bye"
 			"meeting": cmd = "done" if g.town_quiet else "wait"
-			"nomination": cmd = "vote no"
+			"nomination": cmd = "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 			"night": cmd = "sleep"
 		g.command(cmd)
 	return g

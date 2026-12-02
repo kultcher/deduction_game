@@ -30,28 +30,24 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
-    2. \*Passing information on: hidden sources and deliberate seeding `[decided]`
-    3. Evil seeds made-up information through a trusted townsperson `[tentative]`
-    4. A gift-holder seeks protection before revealing `[decided: direction]`
-    5. Good NPCs lie tactically `[open]`
-    6. Pointing the player to who knows more `[decided]`
-    7. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
+    2. Evil seeds made-up information through a trusted townsperson `[tentative]`
+    3. A gift-holder seeks protection before revealing `[decided: direction]`
+    4. Good NPCs lie tactically `[open]`
+    5. Pointing the player to who knows more `[decided]`
+    6. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
-  2. The Augur rework: Hot, Warm and Cold `[decided]`
-  3. The Confessor rework: a summons at night `[decided]`
-  4. The Martyr rework: a public declaration `[decided]`
-  5. The Changeling (Minion) `[open]`
+  2. The Changeling (Minion) `[open]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. Smarter evil `[deferred]`
-  2. Vigil redesign: requests to watch a suspect `[decided: requests; rename open]`
+  2. Lookout (Vigil) redesign: what's left `[decided: direction; amounts open]`
   3. What does Insight do now? `[deferred]`
   4. The Breathstealer overhaul `[decided: add; option open]`
   5. Burdens: what's left after landing `[open]`
-  6. Learning resources: tooltips, an in-game wiki and a tutorial `[decided: direction]`
+  6. Learning resources: the Field Manual's content and later tutorials `[decided: direction]`
   7. Player toolbox `[open]`
   8. A case archive `[decided: direction]`
   9. Scoring system `[open]`
@@ -60,17 +56,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Platforms and resolution `[decided: direction]`
   2. Developer tools in player builds `[decided]`
   3. A Settings menu `[decided: direction]`
-  4. A title screen, or main menu `[decided: direction]`
-  5. How to Play `[decided: direction]`
-  6. Credits, licences and a visible version `[decided: direction]`
-  7. Quit confirmation `[decided: direction]`
-  8. Case notes that are actually saved `[decided: direction]`
-  9. Mid-case save and resume `[decided: direction]`
-  10. Basic UI sound effects `[decided: direction]`
-  11. A "case history" module `[open]`
-  12. Shrinking the assets `[decided: direction]`
-  13. Sharp UI plaques at 1440p and 4K `[decided: direction]`
-  14. Architecture cleanup `[decided: direction]`
+  4. Credits, licences and a visible version `[decided: direction]`
+  5. Case notes that are actually saved `[decided: direction]`
+  6. Mid-case save and resume `[decided: direction]`
+  7. Basic UI sound effects `[decided: direction]`
+  8. A "case history" module `[open]`
+  9. Shrinking the assets `[decided: direction]`
+  10. Sharp UI plaques at 1440p and 4K `[decided: direction]`
+  11. Architecture cleanup `[decided: direction]`
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
   2. The Test juror reporting a condition separately `[later]`
@@ -166,41 +159,6 @@ Lantern). Nothing is open here.
 
   Owners when chosen: Beadle, with Herald for the lines. [open]
 
-- **Passing information on: hidden sources and deliberate seeding** (Michael, Nov 21; widened
-  to every role Nov 28). It began as "a hidden Seer seeds its readings into the gossip
-  network": before revealing, a Seer passes its information through someone it trusts, as
-  hearsay, so the town is pointed the right way without exposing the Seer. Michael (Nov 28)
-  made it general. The design is in
-  [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.7.
-  - **The source is always hidden** when information is passed on: in private, to the player,
-    and at the meeting. The exceptions are a dead person's reading, and anything the source has
-    since said publicly.
-  - **Deliberate seeding,** by any good role: a holder picks someone it trusts and passes its
-    information on.
-
-    | Constant | Value | What it does |
-    |---|---|---|
-    | `SEED_TRUST_MIN` | 0.7 | how much the holder must trust someone to seed through them |
-    | `SEED_CHANCE` | 0.35 | the chance to seed, ×1.5 when the reading points at a suspected Demon |
-    | `SEED_RELAY_CHANCE` | 0.4 | the chance the person seeded passes it on |
-
-  - **"Ask about <person>" no longer depends on that person's gossip.** What surfaces goes by
-    role:
-    - asking "are you the Seer, or have you heard of one" surfaces a Seer reading the NPC has
-      heard, always, with the source hidden; likewise for each role;
-    - asking about the dead always surfaces their claim and readings, if the NPC knows them;
-    - an evil NPC surfaces such information 25% of the time, and never if it incriminates the
-      Demon.
-  - **Hidden sources built** (Nov 28): Lantern's #599 and #607 (an unnamed relay in the belief
-    model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's #613
-    (the NPC side: passing on unnamed, the player's tiers, the dead named, evil's 25%).
-  - **Deliberate seeding built** (Nov 29, Beadle's seeding PR, `sim/social_seed.gd`).
-  - **Evil access check built** (Nov 29, Beadle's evil-access PR): an evil NPC passes on a
-    reading or claim only if it heard it, or has since talked with whoever heard, told or first
-    said it. With that, the item is built.
-
-  Owner Beadle. [decided]
-
 - **Evil seeds made-up information through a trusted townsperson** (Michael, Nov 28). The evil
   mirror of deliberate seeding: an evil NPC passes a made-up reading through a good person who
   trusts it, so the lie spreads with the source hidden. A possibility for later. Owner Beadle.
@@ -274,55 +232,6 @@ The one performance item, "Late-game meeting and presenting cost", is in
   - **Explain an execution's purpose:** propose an information-seeking execution (for a
     Gravedigger read) without asserting the target is the Demon.
 
-- **The Augur rework: Hot, Warm and Cold** (Michael, Nov 21–22; released to build Nov 28).
-  Design in [docs/design/augur_rework.md](docs/design/augur_rework.md). Each night the Augur
-  learns how close it came to evil in its first free part of the day:
-  - **Hot:** the Demon was in the same building. The Demon learns of it that night.
-  - **Warm:** the Demon was on its block, or a Minion was in the same building.
-  - **Cold:** neither.
-
-  Marked can give a false Hot or Warm; a Scion that hasn't triggered gives no Hot. Whether
-  Hot is too strong is checked in play. Owners: Lantern (the judge), Beadle (movement, and the
-  Demon's targeting), Herald (the text). Moves golden. [decided]
-
-- **The Confessor rework: a summons at night** (Michael, Nov 22 and 28; released to build
-  Nov 28). Design in [docs/design/confessor_rework.md](docs/design/confessor_rework.md). Each
-  night the Confessor summons one person to a place: the summoned person's workplace or either of
-  their two haunts, a third each (Michael, Nov 28).
-  - **The result:** a good person is learnt as good. Otherwise the Confessor forgets who came,
-    but knows where. Marked triggers the forgetting half the time.
-  - **The summoned person doesn't remember it** (Michael, Nov 28): out as if in a trance, it
-    honestly says it was home, like a Sleepwalker. So the Confessor can be bluffed, and its
-    reveal can explain someone's sighting.
-  - **The choice is made in the moment:** it can't be announced in advance or asked for by
-    the player.
-  - **Not the same person two nights running.**
-  - **An evil person summoned still acts:** the summons first, then its own action. It can
-    be seen on its home block, the summons's block, or its own target's. It doesn't remember
-    the summons either.
-
-  Owners: Beadle (the choice, the accounts, evil's excuses), Lantern (being summoned as a
-  reason to be out), Herald (the text and lines). Moves golden. [decided]
-
-- **The Martyr rework: a public declaration** (Michael, Nov 22 and 28; released to build
-  Nov 28). Design in [docs/design/martyr_rework.md](docs/design/martyr_rework.md).
-  - **The declaration:** once per case, at the meeting's end, once a hanging is decided, the
-    Martyr may declare. If the condemned is good, the Martyr hangs instead, proving both good.
-  - **When it can't:** for a nomination it voted yes on.
-  - **When it fails:** when the Martyr is poisoned or Delusional.
-  - **Bluffing:** evil may bluff a declaration.
-  - **When an NPC declares:** Beadle proposes the thresholds. They weigh its trust in the
-    condemned, the value of the condemned's gift (a first-night-only gift, such as the
-    Clerk's, rarely), and the state of the game (less picky as the town shrinks).
-  - **It retires** today's Martyr-bluff behaviour (#412).
-  - **Built (Nov 29, Beadle's Martyr PR, `sim/martyr_declare.gd`),** held for Michael's OK on
-    the thresholds (`Tuning.Roles.MARTYR`). Still to come: Herald's cutscene and narration, and
-    accusations that cite a failed declaration.
-
-  Owners: Beadle (declaring and bluffing), Lantern ("nothing happened" in the judge), Herald
-  (the declaration and its lines), Herald and Limner (the execution cutscene, for a save and
-  for a failed or bluffed declaration). Moves golden. [decided]
-
 - **The Changeling (Minion)** (Michael, Nov 30; accepted for the backlog the same day). Each
   night it walks every block, appearing as a different person on each, which sows distrust and
   puts decoys at murder scenes. Exploration in
@@ -378,8 +287,11 @@ The one performance item, "Late-game meeting and presenting cost", is in
 
   [deferred]
 
-- **Vigil redesign: requests to watch a suspect** (Michael, Nov 29, via Herald's tutorial
-  session; it replaces the Nov 20 deferred "Vigil request and reward rework"). Owners Beadle (the
+- **Lookout (Vigil) redesign: what's left** (Michael, Nov 29, via Herald's tutorial
+  session; it replaces the Nov 20 deferred "Vigil request and reward rework").
+  - **Built (checked Dec 1):** the requests to watch a suspect (Beadle, #662) and the rename to
+    "Lookout" with its offer, request and voices (Herald, #692). What's left is the two
+    carried-over notes below, and watching Michael's concern in play. Owners Beadle (the
   requests) and Herald (the wording). Queued after Beadle's current work; the tutorial uses this
   request form on both nights, so it's built before Herald's tutorial controller needs it (timing
   with Herald).
@@ -401,7 +313,7 @@ The one performance item, "Late-game meeting and presenting cost", is in
       generic for wards and vigils until this rework settles how vigils are asked for; then
       Herald writes the vigil one.
 
-  [decided: requests; rename open]
+  [decided: direction; amounts open]
 
 - **What does Insight do now?** (Michael, Nov 20, deferred) A general pass on what Insight
   does. It bundles two items. Owners Lantern and Beadle.
@@ -477,8 +389,16 @@ The one performance item, "Late-game meeting and presenting cost", is in
 
   [open]
 
-- **Learning resources: tooltips, an in-game wiki and a tutorial.** (Nov 3 plan v8, zone
-  18; restored Nov 8) Three layers, from one data registry so they never drift:
+- **Learning resources: the Field Manual's content and later tutorials.** (Nov 3 plan v8,
+  zone 18; restored Nov 8)
+  - **Status (Michael, Dec 1):** all three layers have frameworks. The Field Manual is built
+    (#677, #683, #699), as is the tutorial's engine and authoring kit (#670, #671, #673, #693),
+    which Michael is writing the steps for. Tooltips are ongoing polish and need no backlog
+    entry. What's left is content: the Field Manual's pages, and the later tutorials named in
+    [docs/design/tutorial.md](docs/design/tutorial.md) (traces, burdens, poison and Delusion,
+    the toolbox, evil's play, the Workshop's deeper features).
+  - **The original plan,** kept for the record: three layers, from one data registry so they
+    never drift:
   1. **Tooltips and terms:** extend `ui/text_terms.gd` beyond roles and people to the
      mechanics (Marked, Delusional, On the Block, Vigil, Ward, Clemency, Traces,
      Circumstantial, traits, night order), plus tooltips on UI controls.
@@ -536,6 +456,10 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   - bundled open-licence fonts.
 
   **From now on, new UI is checked at 1280×800 as well as 1080p.** Owner Herald.
+  - **Status (Dec 1):** the open-licence fonts are bundled, with their licences (#649, #652),
+    and new screens are checked at 1280×800. The 720p and Deck readability pass and the
+    window and ultrawide clamps aren't confirmed done.
+
   [decided: direction]
 - **Developer tools in player builds** (audit P1 items 7 and 8).
   - **Hidden in release builds:** the Debug checkbox, Write dev log, and the raw command line.
@@ -544,17 +468,20 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     it (below). The end-of-case file dumps stop going into the player's log with an OS path,
     and the heavy tracing is gated on a debug flag. How much feeds the case history is to decide
     with Michael.
+  - **Status (Dec 1):** the Debug checkbox, Write dev log and the command line are hidden in
+    release builds (#624), and the case seed box stays. More ▸ Save my case log writes the logs
+    on request. Heavy tracing was pruned (#606). Not confirmed: whether the end-of-case dumps
+    still print an OS path to the player.
 
   Owners Herald, with Bailiff. [decided]
 - **A Settings menu** (audit P0 items 4 and 5): display mode, resolution, UI scale, music
   volume and mute, and reduced motion remembered. Owner Herald. [decided: direction]
-- **A title screen, or main menu** (audit P1 item 9). Owner Herald. [decided: direction]
-- **How to Play** (audit P1 item 9): after the mechanics settle, under onboarding ("Learning
-  resources", section 4). Owner Herald. [decided: direction]
+  - **Status (Dec 1):** built in #624: fullscreen or windowed, music volume and mute, and
+    reduced motion, all remembered. Left: resolution and UI scale.
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
-- **Quit confirmation**, including the window's close button (audit P1 item 6). Owner Herald.
-  [decided: direction]
+  - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
+    font licences ship with the build (#649). Left: a credits screen.
 - **Case notes that are actually saved** (audit P1 item 6). Today they say "saved as you type",
   but live only in memory. Owner Herald. [decided: direction]
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim

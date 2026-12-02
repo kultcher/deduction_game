@@ -203,6 +203,7 @@ test_tutorial_kit
 test_ui_nov30
 test_unrequited_counterclaim
 test_vote_shape
+test_walker_self_conviction
 test_ward_thanks
 test_warden_challenge
 test_warden_quiet_route

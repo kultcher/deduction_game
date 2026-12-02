@@ -37,6 +37,9 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip]
 	if observations.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor" and bool(c.get("data", {}).get("walked", false))):
 		input.append({"monitor_script": [view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", []), str(view.get("declared_demon_type", ""))]})
+	if not view.get("timeline", {}).get("executions", {}).is_empty():
+		var minions: Array = view.get("script_minions", [])
+		input.append({"scion_possible": minions.is_empty() or ("scion" in minions)})
 	if view.get("chronology", {}).has("curse"):
 		input.append(view.chronology.curse)
 	if day_demon_share(view) > 0.0:
@@ -61,8 +64,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		return cache[key].result
 	var result: Array = _factors_cs(view, cards, observations)
 	_ensure_factor_handle(result[0])
-	if cache.size() >= 512:
-		cache.clear()
+	if cache.size() >= 2048:
+		SolverBackend.evict_half(cache)
 	cache[key] = {"input": input.duplicate(true), "result": result}
 	return result
 

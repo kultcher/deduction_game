@@ -64,7 +64,7 @@ func _played_game(sd: int, day: int):
 			"meeting":
 				g.command("done" if g.town_quiet else "wait")
 			"nomination":
-				g.command("vote no")
+				g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"approach":
 				g.command("decline")
 			_:
@@ -99,8 +99,11 @@ func _test_flow() -> void:
 	_check(g.w.meeting.pending.get("press", "") == "done", "a press is spent once used")
 	var again: String = g.command("press role")
 	_check("already had your chance" in again and g.state == "nomination", "only one press per nomination")
+	var early: String = g.command("vote no")
+	_check("isn't open yet" in early and g.state == "nomination", "the vote waits for Proceed after a press")
+	g.command("hear")
 	g.command("vote no")
-	_check(g.state == "meeting", "voting after a press resolves the nomination as before")
+	_check(g.state == "meeting", "voting after Proceed resolves the nomination as before")
 	var g2 = _meeting_game(8402)
 	var t2 = _unclaimed(g2)[0]
 	var case2: int = GameBoard.file_deduction(g2, {"type": "evil", "a": t2.id}, [g2.board.filter(func(c): return c.get("kind", "") in ["sighting", "info", "claim"])[0].n])
@@ -111,13 +114,22 @@ func _test_flow() -> void:
 	var g3 = _meeting_game(8403)
 	var t3 = _unclaimed(g3)[0]
 	g3.command("nominate %s raw" % t3.name.to_lower())
+	var refused: String = g3.command("vote no")
+	_check("isn't open yet" in refused and g3.state == "nomination", "voting straight away is refused: the vote waits for Proceed")
+	g3.command("hear")
+	_check(g3.w.meeting.pending.get("press", "") == "closed", "Proceeding without pressing closes the press")
 	g3.command("vote no")
-	_check(g3.state == "meeting", "voting straight away skips the press")
+	_check(g3.state == "meeting", "Proceeding straight away skips the press, then the vote resolves")
 	var g4 = _meeting_game(8404)
 	var t4 = _unclaimed(g4)[0]
 	g4.command("nominate %s raw" % t4.name.to_lower())
 	g4.command("press skip")
-	_check(g4.w.meeting.pending.get("press", "") == "skipped" and g4.state == "nomination", "'press skip' holds your peace and keeps the vote open")
+	_check(g4.w.meeting.pending.get("press", "") == "skipped" and g4.state == "nomination", "'press skip' holds your peace and keeps the nomination open")
+	var gated: String = g4.command("vote no")
+	_check("isn't open yet" in gated and g4.state == "nomination", "a skipped press still waits for Proceed before the vote")
+	g4.command("hear")
+	g4.command("vote no")
+	_check(g4.state == "meeting", "and Proceed opens it")
 
 
 func _test_press_role() -> void:

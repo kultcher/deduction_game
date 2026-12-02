@@ -18,6 +18,16 @@ static var _stage_stack: Array = []
 static var _boundary_calls: Dictionary = {}
 static var _boundary_pack_usec: Dictionary = {}
 
+## Evict the oldest half of entries from an insertion-ordered Dictionary cache
+## rather than clearing the entire working set on a size cliff.
+static func evict_half(cache: Dictionary) -> void:
+	var n: int = cache.size() / 2
+	if n <= 0:
+		return
+	var keys: Array = cache.keys()
+	for i in range(n):
+		cache.erase(keys[i])
+
 const STAGES: Array[String] = [
 	"outer_prep",          # jury.gd, shared_ledger.gd, circumstantial.gd
 	"pack_inputs",         # dictionary -> Packed*Array repacking & handle registration

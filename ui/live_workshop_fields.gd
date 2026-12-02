@@ -5,42 +5,6 @@ extends RefCounted
 
 const Live = preload("res://game/workshop_canvas.gd")
 
-static func premise_details(m, node: Dictionary) -> void:
-	var conclusion: Dictionary = node.get("conclusion", {})
-	if not conclusion.is_empty() and m.board.view.get("chronology", {}).has("curse") and conclusion.get("type") in m.EPOCH_TYPES:
-		var epochs: Array = m.board.view.chronology.epochs.keys()
-		var epoch = m._option(m.case_box, epochs)
-		epoch.select(epochs.find(conclusion.at))
-		epoch.item_selected.connect(func(i): conclusion.at = epochs[i]; m._edit())
-	if conclusion.get("type") == "secret_mod":
-		# Only the hidden burden (burdens rework): a known one is argued through its claim.
-		var kinds: Array = Live.Assess.HIDDEN_BURDENS
-		var choice = m._option(m.case_box, kinds.map(func(kind): return Live.Assess.C.secret_name(kind)))
-		if not conclusion.has("mod"):
-			conclusion["mod"] = kinds[0]
-		choice.select(kinds.find(conclusion.mod))
-		choice.item_selected.connect(func(i): conclusion.mod = kinds[i]; m._edit())
-	if conclusion.get("type") == "notrole":
-		var roles: Array = Live.Assess.C.GOOD_ROLES
-		var choice = m._option(m.case_box, roles.map(func(role): return Live.Assess.C.role_name(role)))
-		if not conclusion.has("role"):
-			var claims: Array = m.board.view.cards.filter(func(card): return card.source == conclusion.target and card.get("role", "") in roles)
-			conclusion["role"] = claims[0].role if not claims.is_empty() else roles[0]
-		choice.select(roles.find(conclusion.role))
-		choice.item_selected.connect(func(i): conclusion.role = roles[i]; m._edit())
-		m._label(m.case_box, "Judges this person's included gift declaration. It does not assign an unclaimed role.", 16)
-	if conclusion.get("type") in ["lied", "truthful", "misled", "unreliable"]:
-		var reports: Array = m.board.view.cards.filter(func(card): return card.kind == "report" and card.source == conclusion.target and not card.has("relay_source") and not card.get("testimony_only", false))
-		var choice = m._option(m.case_box, ["Choose the report being questioned"] + reports.map(func(card): return card.text))
-		choice.select(1 + reports.find(reports.filter(func(card): return card.id == conclusion.get("report", ""))[0]) if reports.any(func(card): return card.id == conclusion.get("report", "")) else 0)
-		choice.item_selected.connect(func(i):
-			if i == 0:
-				conclusion.erase("report")
-			else:
-				conclusion["report"] = reports[i - 1].id
-			m._edit())
-		m._label(m.case_box, "Link that original report and the grounds for questioning it. Lying and impairment remain different explanations.", 16)
-
 # ------------------------------------------------------------ premises on the card
 
 ## Add a premise. Blank unless a claim type was preselected (scripted callers).
@@ -197,7 +161,8 @@ static func field_popup(m, id: String, field: String) -> void:
 			m.field_menu.clear()
 			var p_values: Array = []
 			for person in m.board.view.people:
-				var face = m.WorkshopSkin.tex("art/portraits/" + person.id, 0.08)
+				# Uniform portrait box, so every row in the picker is the same height.
+				var face = m.WorkshopSkin.tex("art/portraits/" + person.id, 0.08, m.WorkshopSkin.PORTRAIT_MENU_BOX)
 				var dead: bool = m.g != null and m.g.w.by_id.has(person.id) and not m.g.w.by_id[person.id].alive
 				var p_text: String = person.name + (" (dead)" if dead else "")
 				if face != null:
@@ -227,7 +192,8 @@ static func field_popup(m, id: String, field: String) -> void:
 	match field:
 		"person":
 			for person in m.board.view.people:
-				var face = m.WorkshopSkin.tex("art/portraits/" + person.id, 0.08)
+				# Uniform portrait box, so every row in the picker is the same height.
+				var face = m.WorkshopSkin.tex("art/portraits/" + person.id, 0.08, m.WorkshopSkin.PORTRAIT_MENU_BOX)
 				var dead: bool = m.g != null and m.g.w.by_id.has(person.id) and not m.g.w.by_id[person.id].alive
 				var text: String = person.name + (" (dead)" if dead else "")
 				if face != null:
@@ -253,7 +219,8 @@ static func field_popup(m, id: String, field: String) -> void:
 				values.append(types[i])
 		"role":
 			for role in m.C.GOOD_ROLES:
-				var icon = m.WorkshopSkin.tex("ui/roles/" + role, 0.06)
+				# Uniform role-icon box, same uneven-row fix as the portrait pickers.
+				var icon = m.WorkshopSkin.tex("ui/roles/" + role, 0.06, m.WorkshopSkin.ROLE_MENU_BOX)
 				if icon != null:
 					m.field_menu.add_icon_item(icon, m.C.role_name(role), values.size())
 				else:

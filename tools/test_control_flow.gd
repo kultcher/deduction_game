@@ -373,7 +373,7 @@ func _test_traces_before_meeting(scene) -> void:
 				"approach": scene._run("decline")
 				"talk": scene._run("bye")
 				"meeting": scene._run("done" if g.town_quiet else "wait")
-				"nomination": scene._run("vote no")
+				"nomination": scene._run("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 				"night": scene._run("sleep")
 				"over": break
 				_: scene._run("wait")

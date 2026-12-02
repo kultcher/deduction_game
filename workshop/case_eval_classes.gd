@@ -75,18 +75,26 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
 	if cards.any(func(c): return c.get("role", "") == "augur") and not case_data.get("reading_challenges", {}).is_empty():
 		key_input.append(case_data.get("reading_challenges", {}).keys())
-	if not view.get("regular_haunts", {}).is_empty():
-		key_input.append(view.regular_haunts)  # traces and presence read the listener's regular knowledge
+	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
+	# movement factor: without it in the key, a declaration kept the old movement scores.
+	var share: float = Movement.Live.day_demon_share(view)
+	var is_live_view: bool = Domain.live(view)
+	var has_rel_move: bool = Movement.Live.available(view) and not Movement.Live.relevant(cards).is_empty()
+	var has_move_factor: bool = has_rel_move or (Movement.Live.available(view) and share > 0.0 and Movement.Live.hex_factor_enabled and Movement.Live.has_day_evidence(cards))
+	var has_silenced: bool = view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced")
+	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
+	var has_confessor: bool = cards.any(func(c): return str(c.get("role", "")) == "confessor")
+	if not view.get("regular_haunts", {}).is_empty() and (has_move_factor or reads_watch or has_silenced or has_confessor or not is_live_view):
+		key_input.append(view.regular_haunts)  # traces, presence, and Confessor read regular knowledge
 	if known.any(func(c): return _is_forgot_place(c)):
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
-	if not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty():
+	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
-	var reads_watch: bool = cards.any(func(c): return str(c.get("role", "")) == "augur")  # Augur levels read DayPresence (Codex on #609)
-	if reads_watch and not view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
+	if reads_watch and not has_silenced:
 		key_input.append(view.get("watched", []))
-	if view.get("timeline", {}).get("events", []).any(func(e): return e.get("kind", "") == "silenced"):
+	if has_silenced:
 		key_input.append(view.get("watched", []))  # Breathstealer by presence reads the watch record
 		if cards.is_empty() and not DayPresence.bare_reads_view:
 			# The connections model's no-card baseline reads no cards for presence.
@@ -96,9 +104,6 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			# (DayPresence.breath_factor), so they belong in the key: without them a later view
 			# with different day cards reused an older answer (BACKLOG section 6, Nov 17).
 			key_input.append(view.get("cards", []))
-	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
-	# movement factor: without it in the key, a declaration kept the old movement scores.
-	var share: float = Movement.Live.day_demon_share(view)
 	if share > 0.0 or view.has("declared_demon_type"):
 		key_input.append(share)
 	if share > 0.0 and not Movement.Live.hex_factor_enabled:
@@ -126,7 +131,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	var key = hash(key_input)
 	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
 		return _compiled[key]
-	if _compiled.size() >= 1024:
+	if _compiled.size() >= 4096:
 		_compiled.clear()
 		_cc_handles.clear()
 		_cc_generation += 1
@@ -895,6 +900,7 @@ static func _is_movement_role_card(card: Dictionary) -> bool:
 ## lets an evil teller lie in the worlds where they are evil.
 ## Measuring switch (tools and tests): off, doubt doesn't reach the role check (before Nov 17).
 static var doubted_role_check: bool = true
+static var _doubted_fits_cache: Dictionary = {}
 
 static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, listener: Dictionary) -> PackedFloat64Array:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
@@ -914,6 +920,30 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# reading the weights are exact whatever its doubt.
 		for e in doubted:
 			e[1] = minf(float(e[1]), 1.0 - 1e-6)
+	var drf_key: int = 0
+	var drf_ref: Array = []
+	if cache_enabled:
+		var live: bool = Domain.live(view)
+		var personal_sig: Array = [
+			knowledge.get("self", ""),
+			knowledge.get("own_role", ""),
+			knowledge.get("own_outings", {}),
+			knowledge.get("public_roles", {}),
+			knowledge.get("own_reports", []).map(func(oid): return Solver.card_by_id(view, str(oid))),
+		]
+		var doubted_sig: Array = doubted.map(func(e): return [e[0].id, e[1]])
+		drf_ref = [
+			cc.key, cc.rep, cc.k,
+			Solver._universe_key(view), view.people, view.get("timeline", {}),
+			view.get("live_activity", false), live, view.get("world_options", {}),
+			view.get("regular_haunts", {}), view.get("chronology", {}),
+			Solver.Roles.burden_claim_factors(view, cards) if live else [],
+			Solver.Roles.missed_triggers(view, cards) if live else [],
+			cards, personal_sig, doubted_sig, fits,
+		]
+		drf_key = hash(drf_ref)
+		if _doubted_fits_cache.has(drf_key) and _doubted_fits_cache[drf_key].ref == drf_ref:
+			return _doubted_fits_cache[drf_key].out
 	# The chance that every doubted reading is genuine, and each one's chance of being the
 	# only broken one.
 	var all_sound: float = 1.0
@@ -952,6 +982,10 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	if total < 1.0 - 1e-12 and total > 0.0:
 		for c in range(out.size()):
 			out[c] /= total
+	if cache_enabled:
+		if _doubted_fits_cache.size() >= 4096:
+			SolverBackend.evict_half(_doubted_fits_cache)
+		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out}
 	return out
 
 ## A Warden's guard on a quiet night sets the Demon's route only as far as the listener
@@ -982,12 +1016,21 @@ static func _route_trusted(cards: Array, listener: Dictionary) -> Array:
 ## (SourceDoubt.list_broken_chance). The movement model mixes the two (LiveActivity._list_mix).
 static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -> Array:
 	var SourceDoubt = preload("res://workshop/source_doubt.gd")
+	var by_card: Dictionary = listener.get("challenge_reports", {})
+	var nw_broken := func(c: Dictionary) -> float:
+		var b: float = SourceDoubt.list_broken_chance(view, listener, c)
+		var cr: float = clampf(float(by_card.get(c.id, 1.0)), 0.0, 1.0)
+		return 1.0 - (1.0 - b) * cr if cr < 1.0 else b
+	var nw_candidates: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and not c.get("quoted", false) and not c.get("duty_only", false) and nw_broken.call(c) > 0.0)
+	var by_latest_night := func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", "")))
+	nw_candidates.sort_custom(by_latest_night)
+	var nw_ids: Array = nw_candidates.slice(0, SourceDoubt.LIST_MIX_MAX).map(func(c): return str(c.get("id", "")))
 	var out: Array = []
 	# Counts take the mix slots the lists leave (SourceDoubt.LIST_MIX_MAX, shared), the latest
 	# nights first, chosen among these judged cards only.
-	var lists_mixed: int = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "nightwatch" and SourceDoubt.list_broken_chance(view, listener, c) > 0.0).size()
+	var lists_mixed: int = nw_ids.size()
 	var counts: Array = cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == "lamplighter" and SourceDoubt.count_mixable(view, listener, c))
-	counts.sort_custom(func(a, b2): return int(a.get("night", -1)) > int(b2.get("night", -1)) or (int(a.get("night", -1)) == int(b2.get("night", -1)) and str(a.get("id", "")) < str(b2.get("id", ""))))
+	counts.sort_custom(by_latest_night)
 	var count_ids: Array = counts.slice(0, maxi(0, SourceDoubt.LIST_MIX_MAX - lists_mixed)).map(func(c): return str(c.get("id", "")))
 	for card in cards:
 		if str(card.get("id", "")) in count_ids:
@@ -996,13 +1039,11 @@ static func _list_broken(view: Dictionary, cards: Array, listener: Dictionary) -
 			mixed["count_mix"] = true
 			out.append(mixed)
 			continue
-		if card.get("kind", "") == "report" and str(card.get("role", "")) == "nightwatch":
-			var b: float = SourceDoubt.list_broken_chance(view, listener, card)
-			if b > 0.0:
-				var copy: Dictionary = card.duplicate()
-				copy["broken_chance"] = b
-				out.append(copy)
-				continue
+		if str(card.get("id", "")) in nw_ids:
+			var copy: Dictionary = card.duplicate()
+			copy["broken_chance"] = nw_broken.call(card)
+			out.append(copy)
+			continue
 		out.append(card)
 	return out
 
@@ -1049,8 +1090,8 @@ static func _bare_world_fits(view: Dictionary, personal: Dictionary, u_neutral: 
 			for x in range(open_u.size()):
 				out[open_u[x]] = sub_t[x]
 	if cache_enabled:
-		if _bare_fits_cache.size() >= 256:
-			_bare_fits_cache.clear()
+		if _bare_fits_cache.size() >= 1024:
+			SolverBackend.evict_half(_bare_fits_cache)
 		_bare_fits_cache[key] = {"ref": ref, "out": out}
 	return out
 
@@ -1081,15 +1122,19 @@ static func _class_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledg
 	if own_forgot.is_empty():
 		return fits
 	fits = fits.duplicate() # never modify a cached table
+	var u_key: String = Solver._universe_key(view)
 	var universe: Array = Solver.universe(view)
+	var cc_reps_handle: int = _cc_reps_handle(u_key, universe, cc.rep)
+	var reps: Array = []
+	if cc_reps_handle < 0:
+		for c in range(cc.rep.size()):
+			reps.append(universe[cc.rep[c]])
 	var self_id: String = str(knowledge.get("self", ""))
-	var shares: Array = own_forgot.map(func(c): return Solver.confessor_place_shares(view, c))
-	for x in range(fits.size()):
-		if fits[x] <= 0.0:
-			continue
-		var w_rep: Dictionary = universe[cc.rep[x]]
-		for fi in range(own_forgot.size()):
-			fits[x] *= _confessor_weight(view, w_rep, own_forgot[fi], self_id, shares[fi])
+	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, own_forgot, self_id, Domain.live(view), cc_reps_handle, PackedInt32Array())
+	if not cf_weights.is_empty():
+		for x in range(fits.size()):
+			if fits[x] > 0.0:
+				fits[x] *= cf_weights[x]
 	return fits
 
 static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary) -> PackedFloat64Array:
@@ -1147,8 +1192,8 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 				w_all = Solver.Roles.bluff_weights(view, reps, role_cards, cc_reps_handle, PackedInt32Array())
 			neutral = _fits_over(view, cc, role_cards, {}, range(nc), w_all)
 		if cache_enabled:
-			if _fits_cache.size() >= 1024:
-				_fits_cache.clear()
+			if _fits_cache.size() >= 8192:
+				SolverBackend.evict_half(_fits_cache)
 			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
 	if personal.own_role == "" and personal.own_outings.is_empty() and personal.get("public_roles", {}).is_empty():
 		return neutral
@@ -1190,9 +1235,10 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 			w_all = Solver.Roles.bluff_weights(view, reps, cards, cc_reps_handle, PackedInt32Array())
 		out = _fits_over(view, cc, cards, personal, open, w_all)
 	if cache_enabled:
-		if _fits_cache.size() >= 1024:
-			_fits_cache.clear()
-			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+		if _fits_cache.size() >= 8192:
+			SolverBackend.evict_half(_fits_cache)
+			if not _fits_cache.has(neutral_key):
+				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
 		_fits_cache[key] = {"ref": ref.duplicate(true), "out": out}
 	return out
 

@@ -161,18 +161,15 @@ static func _build(m) -> void:
 		"nomination":
 			var nm: Dictionary = w.meeting["pending"]
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
-			m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
-			m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
-			if not nm.get("supporters_done", false):
-				# Steps 3-4 first (meeting plan M2c/M2d): press them, or let the town speak.
-				if nm.get("press", "") == "open":
-					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
-					pr.tooltip_text = "One public question before the town weighs in. Voting without pressing skips it."
-					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
-				var hear = m._button(m.actions, "Hear the town", func(): m._run("hear"))
-				hear.tooltip_text = "Let bystanders speak for or against them; then it's your turn."
-			elif not m.g.statement_used:
-				# Option (b), Michael, Nov 19: one filed case about the nominee, judged as at the podium.
+			if nm.get("proceeded", false):
+				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
+				m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
+				m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
+			else:
+				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
+				# vote buttons wait until Proceed. Present is always shown but disabled
+				# once a case is on this nomination (statement_used); a case presented
+				# from the floor today does not disable it (separate budget).
 				var nominee: String = nm["nominee"]
 				var cases: Array = GameMeeting.nomination_cases(m.g, nominee)
 				var put = m._button(m.actions, "Present a case about them…", func():
@@ -184,9 +181,19 @@ static func _build(m) -> void:
 						return
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
 						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false))
-				put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else "You have no filed case about them. Build one in the Workshop."
+				if m.g.statement_used:
+					put.disabled = true
+					put.tooltip_text = "You've already put a case on this nomination."
+				else:
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else "You have no filed case about them. Build one in the Workshop."
+				if nm.get("press", "") == "open":
+					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
+					pr.tooltip_text = "One public question before the town weighs in."
+					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
+				var proceed = m._button(m.actions, "Proceed", func(): m._run("hear"))
+				proceed.tooltip_text = "The town has spoken; move on to the vote." if nm.get("supporters_done", false) else "Let bystanders speak for or against them; then vote."
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
-			# "Hear the town" (playtest, Nov 30).
+			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
 				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
 		"night":

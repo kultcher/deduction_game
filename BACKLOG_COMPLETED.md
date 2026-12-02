@@ -9,6 +9,108 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+
+## Built, Dec 1, 2026 (closed by Claude-Vicar, backlog sweep)
+
+- **Passing information on: hidden sources and deliberate seeding** (Michael, Nov 21; widened
+  to every role Nov 28). It began as "a hidden Seer seeds its readings into the gossip
+  network": before revealing, a Seer passes its information through someone it trusts, as
+  hearsay, so the town is pointed the right way without exposing the Seer. Michael (Nov 28)
+  made it general. The design is in
+  [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.7.
+  - **The source is always hidden** when information is passed on: in private, to the player,
+    and at the meeting. The exceptions are a dead person's reading, and anything the source has
+    since said publicly.
+  - **Deliberate seeding,** by any good role: a holder picks someone it trusts and passes its
+    information on.
+
+    | Constant | Value | What it does |
+    |---|---|---|
+    | `SEED_TRUST_MIN` | 0.7 | how much the holder must trust someone to seed through them |
+    | `SEED_CHANCE` | 0.35 | the chance to seed, ×1.5 when the reading points at a suspected Demon |
+    | `SEED_RELAY_CHANCE` | 0.4 | the chance the person seeded passes it on |
+
+  - **"Ask about <person>" no longer depends on that person's gossip.** What surfaces goes by
+    role:
+    - asking "are you the Seer, or have you heard of one" surfaces a Seer reading the NPC has
+      heard, always, with the source hidden; likewise for each role;
+    - asking about the dead always surfaces their claim and readings, if the NPC knows them;
+    - an evil NPC surfaces such information 25% of the time, and never if it incriminates the
+      Demon.
+  - **Hidden sources built** (Nov 28): Lantern's #599 and #607 (an unnamed relay in the belief
+    model), Quill's #602 (unnamed sightings and private relays as evidence) and Beadle's #613
+    (the NPC side: passing on unnamed, the player's tiers, the dead named, evil's 25%).
+  - **Deliberate seeding built** (Nov 29, Beadle's seeding PR, `sim/social_seed.gd`).
+  - **Evil access check built** (Nov 29, Beadle's evil-access PR): an evil NPC passes on a
+    reading or claim only if it heard it, or has since talked with whoever heard, told or first
+    said it. With that, the item is built.
+
+  Owner Beadle. [decided]
+  - **Closed Dec 1 (Vicar's sweep):** built in #599, #602, #607, #613, #621, #622 and #632, as the item records.
+
+- **The Augur rework: Hot, Warm and Cold** (Michael, Nov 21–22; released to build Nov 28).
+  Design in [docs/design/augur_rework.md](docs/design/augur_rework.md). Each night the Augur
+  learns how close it came to evil in its first free part of the day:
+  - **Hot:** the Demon was in the same building. The Demon learns of it that night.
+  - **Warm:** the Demon was on its block, or a Minion was in the same building.
+  - **Cold:** neither.
+
+  Marked can give a false Hot or Warm; a Scion that hasn't triggered gives no Hot. Whether
+  Hot is too strong is checked in play. Owners: Lantern (the judge), Beadle (movement, and the
+  Demon's targeting), Herald (the text). Moves golden. [decided]
+  - **Closed Dec 1 (Vicar's sweep):** built in #609 (the judge), #616 (the wording) and #640 (the Demon learns of a Hot). The tuning notes for after play are in augur_rework.md.
+
+- **The Confessor rework: a summons at night** (Michael, Nov 22 and 28; released to build
+  Nov 28). Design in [docs/design/confessor_rework.md](docs/design/confessor_rework.md). Each
+  night the Confessor summons one person to a place: the summoned person's workplace or either of
+  their two haunts, a third each (Michael, Nov 28).
+  - **The result:** a good person is learnt as good. Otherwise the Confessor forgets who came,
+    but knows where. Marked triggers the forgetting half the time.
+  - **The summoned person doesn't remember it** (Michael, Nov 28): out as if in a trance, it
+    honestly says it was home, like a Sleepwalker. So the Confessor can be bluffed, and its
+    reveal can explain someone's sighting.
+  - **The choice is made in the moment:** it can't be announced in advance or asked for by
+    the player.
+  - **Not the same person two nights running.**
+  - **An evil person summoned still acts:** the summons first, then its own action. It can
+    be seen on its home block, the summons's block, or its own target's. It doesn't remember
+    the summons either.
+
+  Owners: Beadle (the choice, the accounts, evil's excuses), Lantern (being summoned as a
+  reason to be out), Herald (the text and lines). Moves golden. [decided]
+  - **Closed Dec 1 (Vicar's sweep):** built in #614, #617, #619, #642, #643, #657, #659 and #696, including the trance rule and the early-game withholding.
+
+- **The Martyr rework: a public declaration** (Michael, Nov 22 and 28; released to build
+  Nov 28). Design in [docs/design/martyr_rework.md](docs/design/martyr_rework.md).
+  - **The declaration:** once per case, at the meeting's end, once a hanging is decided, the
+    Martyr may declare. If the condemned is good, the Martyr hangs instead, proving both good.
+  - **When it can't:** for a nomination it voted yes on.
+  - **When it fails:** when the Martyr is poisoned or Delusional.
+  - **Bluffing:** evil may bluff a declaration.
+  - **When an NPC declares:** Beadle proposes the thresholds. They weigh its trust in the
+    condemned, the value of the condemned's gift (a first-night-only gift, such as the
+    Clerk's, rarely), and the state of the game (less picky as the town shrinks).
+  - **It retires** today's Martyr-bluff behaviour (#412).
+  - **Built (Nov 29, Beadle's Martyr PR, `sim/martyr_declare.gd`),** held for Michael's OK on
+    the thresholds (`Tuning.Roles.MARTYR`). Still to come: Herald's cutscene and narration, and
+    accusations that cite a failed declaration.
+
+  Owners: Beadle (declaring and bluffing), Lantern ("nothing happened" in the judge), Herald
+  (the declaration and its lines), Herald and Limner (the execution cutscene, for a save and
+  for a failed or bluffed declaration). Moves golden. [decided]
+  - **Closed Dec 1 (Vicar's sweep):** built in #612, #618, #641, #660, #681, #689 and #690, with lever (b) and Argon's declaration tuning.
+
+- **A title screen, or main menu** (audit P1 item 9). Owner Herald. [decided: direction]
+  - **Closed Dec 1 (Vicar's sweep):** built in Herald's playtest-release PR (#624): New case, How to play, Settings and Quit, with the version in the corner; Limner's vignette (#626).
+
+- **How to Play** (audit P1 item 9): after the mechanics settle, under onboarding ("Learning
+  resources", section 4). Owner Herald. [decided: direction]
+  - **Closed Dec 1 (Vicar's sweep):** the title's How to play opens the Field Manual (#677, #680, #683, #699).
+
+- **Quit confirmation**, including the window's close button (audit P1 item 6). Owner Herald.
+  [decided: direction]
+  - **Closed Dec 1 (Vicar's sweep):** built in #624, for Exit Game, the title's Quit and the window's close button.
+
 ## Dropped, Nov 28, 2026 (Michael; recorded by Claude-Vicar)
 
 Four Tabled entries Michael had Argon remove in #615. Their text is kept here for the record.

@@ -87,7 +87,7 @@ func _play(sd: int, day: int):
 					g.testimony_step()
 				g.command("done")
 			"nomination":
-				g.command("vote no")
+				g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"talk":
 				g.command("bye")
 			"approach":
