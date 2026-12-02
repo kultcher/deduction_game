@@ -44,7 +44,14 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 2, the nomination flow): `baseline_9d29353`
+### Current baseline (Dec 2, Warden chance_content fix): `baseline_e5076d2`
+
+`tools/golden/baseline_e5076d2/` is a Linux CI capture (`run 46969952613`) of PR #726 (`argon/warden-chance-content` at `e5076d2`). It is `baseline_9d29353` plus removing the free honesty bonus (`q = 0.5 → 1.0`) from ordinary Warden door reports in `CaseEval._chance_content_fixed` while keeping `q = 0.5` for quiet-night `saved == true` claims.
+- **What diverged:**
+  - **42, 900, 54875, 98933:** identical to `baseline_9d29353`.
+  - **692:** diverges at record 52, refresh #41 (Nisha, day 2 phase 2) at float rounding (~1e-16), and >1e-12 at record 56, refresh #45 (Nisha, day 2 phase 2); same 200 records, 165 refreshes, 32 steps, same executions (`[(2, constance), (3, merrin)]`), and same Day 4 outcome.
+
+### Earlier baseline (Dec 2, the nomination flow): `baseline_9d29353`
 
 `tools/golden/baseline_9d29353/` is a Linux capture of #718 (Muse's nomination flow) merged with main,
 taken by Bailiff at `9d29353` on `claude/nice-mayer-naok85`. It is `baseline_5d9a9c0` plus the
