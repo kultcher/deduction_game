@@ -123,6 +123,7 @@ func _record() -> void:
 			n.claim_record.erase(nominee.id)
 		w.open_nomination(nominator.id, nominee.id)
 		g.state = "nomination"
+		g.command("hear") # Proceed opens the vote (Dec 1)
 		g.command(verb)
 		var recs: Array = w.living().filter(func(n): return n != nominee).map(func(n): return n.claim_record.get(nominee.id, {}))
 		if verb == "vote yes":

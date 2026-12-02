@@ -90,6 +90,8 @@ func _run() -> void:
 			if b.text == "Present a case about them…":
 				put = b
 		check(put != null and not put.disabled, "with no case filed, Present a case about them is live (it was greyed out)")
+		var vote_labels: Array = scene.actions.get_children().filter(func(b): return b is Button).map(func(b): return b.text)
+		check(not vote_labels.has("Vote to execute") and not vote_labels.has("Vote to spare"), "the vote buttons still wait until Proceed")
 		if put != null:
 			scene.case_view.visible = false
 			put.pressed.emit()

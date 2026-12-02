@@ -84,7 +84,7 @@ func _init() -> void:
 				"day": g.command("wait")
 				"meeting": g.command("done" if g.town_quiet else "wait")
 				"talk": g.command("bye")
-				"nomination": g.command("vote no")
+				"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 				_: g.command("wait")
 	var e: float = maxf(1.0, float(evenings))
 	print("GOSSIP_TIERS games=%d npcs=%d evenings=%d targets tier1>=%d tier2>=%d" % [int(args.games), int(args.npcs), evenings, t1, t2])

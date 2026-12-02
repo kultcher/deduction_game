@@ -552,8 +552,10 @@ func _print_scale(cases: Array) -> void:
 ## A safe substitute for a presentation the game already blocked.
 func _unblocked(cmd: String) -> String:
 	if cmd.begins_with("case"):
-		# The case was refused: vote as the bot would have without it.
+		# The case was refused: proceed, then vote as the bot would have without it.
 		var nm: Dictionary = g.w.meeting.get("pending", {})
+		if not nm.get("proceeded", false):
+			return "hear"
 		return "vote yes" if _scores().get(nm.get("nominee", ""), 0.0) >= VOTE_P else "vote no"
 	if cmd.begins_with("press"):
 		return "press skip"
@@ -735,7 +737,7 @@ func _decide_inner() -> String:
 			"meeting":
 				return "done" if g.town_quiet else "wait"
 			"nomination":
-				return "vote no"
+				return "vote no" if w.meeting.pending.get("proceeded", false) else "hear"
 			"night":
 				return "sleep"
 		return "look"
@@ -834,6 +836,8 @@ func _decide_inner() -> String:
 					return "case %d" % int(cases[-1].n)
 			if w.tools["clemency"] > 0 and nm["by"] != "player" and s <= CLEMENCY_P and rng.randf() < 0.5:
 				return "clemency"
+			if not nm.get("proceeded", false):
+				return "hear"  # Proceed (Dec 1): the vote waits until the town has been heard
 			return "vote yes" if s >= VOTE_P else "vote no"
 		"night":
 			var promised = new_night_option(g)
