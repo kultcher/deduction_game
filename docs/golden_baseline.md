@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 2, the nomination flow): `baseline_9d29353`
+### Current baseline (Dec 2, purge retired quarter and evening traces): `baseline_b98ee88`
+
+`tools/golden/baseline_b98ee88/` is a Linux CI capture (`run 46970078982`) of PR #725 (`argon/purge-quarter-evening-traces` at `b98ee88`). It is `baseline_9d29353` plus purging retired `quarter` traces and removing `"evening"` / legacy `"material"` entries from `NIGHT_KINDS` and `LiveActivity` (keeping `"evening"` in `DAY_KINDS` for `DayPresence`).
+- **What diverged:** all 5 seeds diverge on Day 1 phase 2 (night 0 `"evening"` trace removal):
+  - **42:** diverges at record 10, refresh #5 (Dorian, day 1 phase 2); same outcome — Day 3 good wins (`[agnes]`), nominator shifts `fenwick` → `dorian`, 171 records (vs 124), 134 refreshes (vs 94), 34 steps (vs 27).
+  - **54875:** diverges at record 9, refresh #5 (Hollis, day 1 phase 2); Day 2 hanging shifts `edda` → `greta`, Day 3 `constance`, still Day 3 good wins, 371 records (vs 350), 321 refreshes (vs 297), 47 steps (vs 50).
+  - **692:** diverges at record 9, refresh #5 (Odette, day 1 phase 2); same 200 records, 165 refreshes, 32 steps, Day 4 in-progress, same executions (`[(2, constance), (3, merrin)]`).
+  - **900:** diverges at record 7, refresh #3 (Kiran, day 1 phase 2); same 189 records, 148 refreshes, 38 steps, Day 3 good wins (`[odette]`).
+  - **98933:** diverges at record 6, refresh #2 (Hollis, day 1 phase 2); same 355 records, 307 refreshes, 45 steps, Day 4 in-progress, same executions (`[(2, dorian), (3, bart)]`).
+
+### Earlier baseline (Dec 2, the nomination flow): `baseline_9d29353`
 
 `tools/golden/baseline_9d29353/` is a Linux capture of #718 (Muse's nomination flow) merged with main,
 taken by Bailiff at `9d29353` on `claude/nice-mayer-naok85`. It is `baseline_5d9a9c0` plus the
