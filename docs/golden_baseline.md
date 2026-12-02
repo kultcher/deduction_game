@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 1, Item 8b: fixed-membership counterfactual in `drop_card_posterior`): `baseline_5d9a9c0`
+### Current baseline (Dec 2, the nomination flow): `baseline_9d29353`
+
+`tools/golden/baseline_9d29353/` is a Linux capture of #718 (Muse's nomination flow) merged with main,
+taken by Bailiff at `9d29353` on `claude/nice-mayer-naok85`. It is `baseline_5d9a9c0` plus the
+player's new meeting order: Present, Press and Proceed are open from the start, and the vote comes
+after Proceed. Each nomination also logs `proceeded`.
+- **What diverged:** every seed, at its first nomination. The capture's passive player now takes
+  extra `hear` steps (42: 25 → 28 steps; 54875: 41 → 51; 692: 29 → 33; 900: 32 → 39;
+  98933: 37 → 46), and each nomination carries `proceeded`.
+- **What didn't change:** every NPC belief refresh is identical, in the same count on every seed,
+  and so are every hanging, its yes-voters and the outcome.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, Item 8b: fixed-membership counterfactual in `drop_card_posterior`): `baseline_5d9a9c0`
 
 `tools/golden/baseline_5d9a9c0/` is a Linux CI capture (`run 46747654003`) of PR #717 (`argon/perf-8b-fixed-core-drop` at `5d9a9c0`). It is `baseline_83b84fb` plus replacing the full-rebuild `Connections.refresh` fallback in `Connections.drop_card_posterior` (`workshop/connections.gd`) with the speech-only fixed-membership counterfactual `_drop_card_fixed_core` and sharing `cx_run_memo` across drops in `ReasonAttribution._connections_drop`.
 - **What diverged:**
