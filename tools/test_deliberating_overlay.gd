@@ -1,5 +1,6 @@
-## Verifies the "Deliberating..." loading overlay: 1.5 s show delay, circular progress ring &
-## percentage label, placement centred above the log panel, and async command thread parity.
+## Verifies the "Deliberating..." loading overlay: circular ring & percentage display,
+## >1.5 s gate, full-screen input blocking while busy, placement centred above the log
+## panel, and main-thread command execution parity.
 ##   godot --headless --path . --script res://tools/test_deliberating_overlay.gd
 extends SceneTree
 
@@ -23,37 +24,22 @@ func _frames(n: int = 3) -> void:
 		await process_frame
 
 func _run() -> void:
-	# 1. Overlay delay, step progress, and finish reset.
+	# 1. Overlay visuals & state reset.
 	var ov := DeliberatingOverlay.new()
-	check(not ov.visible and not ov.active, "overlay starts hidden and inactive")
+	check(not ov.visible, "overlay starts hidden")
 	check(ov.title_label.text == "Deliberating...", "title says Deliberating...")
 	check(ov.pct_label.text == "0%", "initial percentage is 0%")
 
-	ov.begin(4)
-	check(ov.active and not ov.visible, "begin() marks active but keeps hidden before 1.5 s")
-	ov.tick(1.49)
-	check(not ov.visible, "still hidden at 1.49 s")
-	ov.tick(0.05)
-	check(ov.visible, "becomes visible once 1.5 s elapses")
-	var p0: float = ov.progress
-	check(p0 > 0.0 and ov.pct_label.text.ends_with("%"), "shows positive percentage below the ring (%s)" % ov.pct_label.text)
-
-	ov.note_step()
-	ov.tick(0.01)
-	var p1: float = ov.progress
-	check(p1 > p0, "note_step() advances progress monotonically (%.3f -> %.3f)" % [p0, p1])
-
-	for _i in range(6):
-		ov.note_step()
-	ov.tick(0.01)
-	var p2: float = ov.progress
-	check(p2 >= p1 and p2 < 1.0, "progress stays bounded < 100%% without regressing even past initial estimate (%.3f)" % p2)
+	ov.show_progress(0.75)
+	check(ov.visible and ov.pct_label.text == "75%" and absf(ov.ring.ratio - 0.75) < 1e-6,
+		"show_progress(0.75) reveals overlay with circular ring at 75%% (%s)" % ov.pct_label.text)
 
 	ov.finish()
-	check(not ov.visible and not ov.active and ov.progress == 0.0 and ov.pct_label.text == "0%", "finish() hides and resets overlay")
+	check(not ov.visible and ov.progress == 0.0 and ov.pct_label.text == "0%",
+		"finish() hides and resets overlay")
 	ov.free()
 
-	# 2. Main UI async command execution, placement above log panel, and state parity.
+	# 2. Main UI main-thread deferred overlay, input blocker, placement above log panel, and state parity.
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
 	scene.pacing_enabled = false
@@ -72,28 +58,35 @@ func _run() -> void:
 
 	if scene.g.state == "approach":
 		scene._run("decline")
-	scene.async_commands = true
-	scene._run("wait")
-	check(scene._cmd_busy and scene.deliberating.active, "async _run sets _cmd_busy and activates deliberating overlay")
+	scene.defer_deliberating = true
+	scene._est_deliberation_sec = 0.2
+	check(not scene._should_show_deliberating("go kitchen"), "non-deliberation command stays immediate")
+	check(not scene._should_show_deliberating("wait"), "fast estimate (< 1.5 s) does not flash overlay")
 
-	# Verify placement centred above the text log when visible.
-	scene.deliberating.visible = true
+	scene._est_deliberation_sec = 2.0
+	check(scene._should_show_deliberating("wait"), "slow estimate (>= 1.5 s) activates overlay before command runs")
+	scene._run("wait")
+	check(scene._cmd_busy and scene.cmd_blocker.visible and scene.deliberating.visible,
+		"while waiting a frame, _cmd_busy, cmd_blocker, and deliberating overlay are all active")
+
+	# Verify placement centred above the text log while visible.
 	scene._place_deliberating()
 	var dr: Rect2 = scene.deliberating.get_global_rect()
 	var lr: Rect2 = scene.log_panel.get_global_rect()
 	check(absf(dr.get_center().x - lr.get_center().x) <= 2.0 and dr.end.y <= lr.position.y,
 		"overlay sits centred horizontally above log_panel (ov %s vs log %s)" % [str(dr), str(lr)])
 
-	var guard: int = 0
-	while scene._cmd_busy and guard < 2400:
-		await process_frame
-		guard += 1
-	await _frames(2)
+	# Re-entrant command/click during _cmd_busy is blocked cleanly.
+	var prev_day: int = scene.g.w.day
+	var prev_phase: int = scene.g.w.phase
+	scene._run("sleep")
+	check(scene.g.w.day == prev_day and scene.g.w.phase == prev_phase, "re-entrant command is ignored while _cmd_busy")
 
-	check(not scene._cmd_busy and not scene.deliberating.active and not scene.deliberating.visible,
-		"overlay clears cleanly once async command completes")
+	await _frames(3)
+	check(not scene._cmd_busy and not scene.cmd_blocker.visible and not scene.deliberating.visible,
+		"overlay and input blocker clear once main-thread command finishes")
 	check(scene.g.w.day == ref.w.day and scene.g.w.phase == ref.w.phase and scene.g.state == ref.state,
-		"async threaded command matches synchronous day/phase/state (%d/%d/%s)" % [scene.g.w.day, scene.g.w.phase, scene.g.state])
+		"main-thread deferred command matches synchronous day/phase/state (%d/%d/%s)" % [scene.g.w.day, scene.g.w.phase, scene.g.state])
 
 	scene.queue_free()
 	await _frames(2)

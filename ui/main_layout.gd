@@ -392,6 +392,12 @@ static func build(m) -> void:
 	# stage's top corner opposite the day plaque (main.gd).
 	m.nav_crumbs = preload("res://ui/nav_crumbs.gd").new()
 	m.add_child(m.nav_crumbs)
+	m.cmd_blocker = Control.new()
+	m.cmd_blocker.name = "CommandInputBlocker"
+	m.cmd_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.cmd_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	m.cmd_blocker.visible = false
+	m.add_child(m.cmd_blocker)
 	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
 	m.add_child(m.deliberating)
 	m.map.show_back_sign = false   # the Town crumb takes its place

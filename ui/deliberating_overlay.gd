@@ -1,5 +1,5 @@
-## Small floating progress card shown centred above the text log when a command takes longer
-## than SHOW_DELAY seconds on a worker thread (Michael, Dec 1).
+## Small floating progress card shown centred above the text log before a command that is
+## expected to take longer than SHOW_DELAY seconds runs on the main thread (Michael, Dec 1).
 extends PanelContainer
 
 const UITheme = preload("res://ui/theme.gd")
@@ -25,16 +25,7 @@ class _CircularRing extends Control:
 var title_label: Label
 var ring: _CircularRing
 var pct_label: Label
-
-var active: bool = false
-var elapsed: float = 0.0
-var step_elapsed: float = 0.0
-var done_steps: int = 0
-var expected_steps: int = 1
 var progress: float = 0.0
-
-var _mutex := Mutex.new()
-var _thread_done: int = 0
 
 func _init() -> void:
 	name = "DeliberatingOverlay"
@@ -73,56 +64,15 @@ func _init() -> void:
 	pct_label.add_theme_font_size_override("font_size", 15)
 	box.add_child(pct_label)
 
-func begin(expected: int = 1) -> void:
-	_mutex.lock()
-	_thread_done = 0
-	_mutex.unlock()
-	active = true
-	visible = false
-	elapsed = 0.0
-	step_elapsed = 0.0
-	done_steps = 0
-	expected_steps = maxi(1, expected)
-	progress = 0.0
-	ring.ratio = 0.0
-	pct_label.text = "0%"
-
-## Thread-safe step counter bumped after each NPC belief refresh on the worker thread.
-func note_step() -> void:
-	_mutex.lock()
-	_thread_done += 1
-	_mutex.unlock()
+func show_progress(ratio: float = 0.0) -> void:
+	progress = clampf(ratio, 0.0, 1.0)
+	ring.ratio = progress
+	pct_label.text = "%d%%" % roundi(progress * 100.0)
+	visible = true
+	ring.queue_redraw()
 
 func finish() -> void:
-	active = false
 	visible = false
-	elapsed = 0.0
-	step_elapsed = 0.0
-	done_steps = 0
 	progress = 0.0
 	ring.ratio = 0.0
 	pct_label.text = "0%"
-
-func tick(delta: float) -> void:
-	if not active:
-		return
-	var step_delta: float = maxf(0.0, delta)
-	elapsed += step_delta
-	step_elapsed += step_delta
-	_mutex.lock()
-	var td: int = _thread_done
-	_mutex.unlock()
-	if td > done_steps:
-		done_steps = td
-		step_elapsed = 0.0
-		if done_steps >= expected_steps:
-			expected_steps = done_steps + 1
-	var base: float = float(done_steps) / float(expected_steps)
-	var within_step: float = 0.85 * (1.0 - exp(-step_elapsed / 0.9))
-	var raw: float = clampf(base + within_step / float(expected_steps), 0.0, 0.99)
-	progress = maxf(progress, raw)
-	if elapsed >= SHOW_DELAY:
-		visible = true
-		ring.ratio = progress
-		pct_label.text = "%d%%" % roundi(progress * 100.0)
-		ring.queue_redraw()
