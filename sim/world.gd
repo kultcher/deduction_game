@@ -110,11 +110,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
-	var dealt_secret: String = _pick_secret_mod() if not ScriptedCase.no_burdens(self) else ""
-	_assign_roles(dealt_secret)
+	_assign_roles()
 	_assign_relationships()
-	if dealt_secret != "":
-		_assign_secret_mod(dealt_secret)
+	if not ScriptedCase.no_burdens(self):
+		_assign_secret_mod()
 
 	for n in npcs:
 		for m in npcs:
@@ -182,6 +181,10 @@ func _assign_roles(dealt_secret: String = "") -> void:
 			mins = forced_mins + shuffled(minion_pool).slice(0, cfg["minions"] - forced_mins.size())
 			if guaranteed.call(good) and ScriptDef.deal_ok(good + mins, n_npcs, dealt_secret):
 				break
+	for n in npcs:
+		n.alignment = "good"
+		n.role = ""
+		n.red_herring = ""
 	var order = shuffled(npcs)
 	var forced_demon: Array = sc.forced_in(sc.demons)
 	order[0].role = forced_demon[0] if not forced_demon.is_empty() else (sc.demons[0] if sc.demons.size() == 1 else pick(sc.demons))
@@ -213,25 +216,21 @@ func _assign_roles(dealt_secret: String = "") -> void:
 		if rdef != null:
 			rdef.setup_world(self, n)
 
-func _pick_secret_mod() -> String:
-	if case_script == null or case_script.secrets.is_empty():
-		return ""
-	var forced_secret: Array = case_script.forced_in(case_script.secrets)
-	if not forced_secret.is_empty():
-		return forced_secret[0]
-	var r := RandomNumberGenerator.new()
-	r.seed = hash([seed_value, "secret_mod"])
-	return case_script.secrets[r.randi() % case_script.secrets.size()]
-
 ## One burden per case, on a townsfolk, on top of their gift (burdens prototype: the Lovers retired).
-func _assign_secret_mod(chosen: String = "") -> void:
+func _assign_secret_mod() -> void:
 	initial_secret_holders = []
 	var goods = shuffled(npcs.filter(func(n): return not n.is_evil()))
 	if goods.size() < 2:
 		return
-	var k: String = chosen if chosen != "" else _pick_secret_mod()
-	if k == "":
-		return
+	var forced_secret: Array = case_script.forced_in(case_script.secrets)
+	var k: String = forced_secret[0] if not forced_secret.is_empty() else pick(case_script.secrets)
+	if k in ScriptDef.WALKING_SECRETS:
+		var dealt_roles: Array = initial_good_roles + initial_minion_ids.map(func(id): return by_id[id].role)
+		if not ScriptDef.deal_ok(dealt_roles, n_npcs, k):
+			_assign_roles(k)
+			goods = shuffled(npcs.filter(func(n): return not n.is_evil()))
+			if goods.size() < 2:
+				return
 	# Placement rules (ScriptDef.PLACEMENT_RULES): the Rumormonger never holds a secret
 	# alone; Unrequited (like the retired Lovers and Sleepwalker) never lands on a night-walker
 	# (Case 22485). Each rule
