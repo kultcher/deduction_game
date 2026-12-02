@@ -28,6 +28,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Cases and the Workshop](#cases-and-the-workshop)
     1. Argon's audit: cleanup `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
+    3. Psychologist `pair` inference for NPCs `[open]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -35,9 +36,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     4. Good NPCs lie tactically `[open]`
     5. Pointing the player to who knows more `[decided]`
     6. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
+    7. Augur bluff tuning `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
+    1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
+    2. Vectorize relayed Seer (`testimony_only`) weights in C# (Audit Item 7) `[decided]`
+    3. Decouple 1-trace murder scenes from the joint movement factor (Audit Item 10) `[open]`
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The Changeling (Minion) `[open]`
@@ -137,6 +142,19 @@ Lantern). Nothing is open here.
 
   [decided: direction]
 
+- **Psychologist `pair` inference for NPCs** (Michael, Dec 2, from sweep `#46827664616`).
+  `psychologist:<id>` + its two statements `[A, B]` are grouped as a unit in
+  `workshop/connections.gd`, but `pair` readings ("one of these two statements was false")
+  currently only fire when explicit case `answers` pick `false_slot` and `false_reason`.
+  Because NPC evaluations carry no `answers`, Psychologist `pair` readings produce almost zero
+  inference for NPCs (`-6.1` bot / `-8.5` passive `*`, `3/3,383` positive leans). Add a
+  disjunctive `NOT (A_valid AND B_valid)` check when the Psychologist is healthy inside the
+  cached `Connections` unit so each listener weighs both statements' truth and both speakers'
+  trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
+  cache/performance impact.
+
+  [open]
+
 ### NPC behaviour
 
 - **Legwork that shapes the meeting** (Michael, Nov 22). Today, who the player talks to during
@@ -200,6 +218,17 @@ Lantern). Nothing is open here.
   Not yet assigned (Michael). Likely Beadle for the bluff, with Lantern for the belief side.
   [decided]
 
+- **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
+  executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
+  for most roles) because `Augur.generate_bluff_reading` computes `true_level` from the
+  bluffer's real daytime location (only altering it when softening a small-crowd Demon `hot`
+  or framing the scapegoat) and skips `me` when the Demon bluffs Augur. Decide whether to make
+  evil Augur bluffs fabricate more actively (covering teammates or steering toward good
+  crowds), steer the Demon away from taking Augur, or leave the lower execution rate as an
+  intended trade-off. Owner: **Beadle**.
+
+  [open]
+
 ### Numbers
 
 ### Tentative social tuning (Oct 20–21 discussion)
@@ -208,8 +237,28 @@ Candidates for a unified retuning proposal, not approved changes.
 
 ### Performance
 
-The one performance item, "Late-game meeting and presenting cost", is in
-[BACKLOG_WATCH.md](BACKLOG_WATCH.md) (Michael, Nov 18); performance work is Argon's.
+"Late-game meeting and presenting cost" is tracked in [BACKLOG_WATCH.md](BACKLOG_WATCH.md)
+(Michael, Nov 18); performance work is Argon's. Audit Items 1–5, 8, and 9's memoization from
+[docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md) landed in #711,
+#714, and #717; still open from the audit:
+
+- **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
+  `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
+  same listener per presentation for trust tweaks that do not change the cards on the table;
+  defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
+  Owners: **Argon** / **Beadle**. `[decided: direction]`
+
+- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
+  per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
+  `workshop/cs/RoleConstraints.cs` alongside the other vectorized weights (zero-drift).
+  Owner: **Argon**. `[decided]`
+
+- **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
+  1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
+  trust discounting, yet still spin up the full movement-factor pipeline; split them into a
+  lightweight factor (respecting Scion succession when on script) and bundle trace items
+  uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
+  `Connections` item grouping). `[open]`
 
 ## 3. Medium features (several days; touch a few systems)
 
@@ -375,6 +424,12 @@ The one performance item, "Late-game meeting and presenting cost", is in
     Since Nov 10 the judge weighs "who was near each silencing" itself
     (`DayPresence.breath_factor`), and since #157 (Nov 14) it assumes a Breathstealer that
     hunts. Check what's still missing for the player before choosing an option. (Folded in Nov 18, Michael.)
+
+  - **Solo-Demon promotion exploration (Dec 2):** Promotion pitch and solver feasibility notes in
+    [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md) (#724). Local solo-Demon
+    prototype (`argon/breathstealer-demon-proto`: Night 0 visit -> Day 1 dawn silence -> Night 1
+    death, Warden walking from Night 0, doomed victim suppressed from home-window sightings on
+    the visit night) is ready for Michael's playtest.
 
 - **Burdens: what's left after landing** (from "The secrets rework", which landed in #547,
   Nov 23). Design in [docs/design/burdens.md](docs/design/burdens.md). On deck there: Carouser and
