@@ -59,6 +59,8 @@ func _run() -> void:
 	# Multi-card item with repeated same label or mixed duplicates must preserve multiplicities.
 	check(EvidenceStats._combo_sig(["archivist", "archivist"]) == "archivistx2", "repeated same-label combo formats as archivistx2")
 	check(EvidenceStats._combo_sig(["seer", "seer", "sighting"]) == "seerx2+sighting", "mixed duplicate combo preserves multiplicity (seerx2+sighting)")
+	check(EvidenceStats._combo_sig(["a", "b", "c", "d", "e"]) == "a+b+c+d+e" and EvidenceStats._combo_sig(["a", "b", "c", "d", "e"]) != EvidenceStats._combo_sig(["a", "b", "c", "d", "f"]),
+		"5+ label signatures stay distinct without truncation")
 	var self_n = g.w.living().filter(func(n): return not n.is_evil())[0]
 	var target_n = g.w.living().filter(func(n): return n.id != self_n.id)[0]
 	var syn_acc: Dictionary = EvidenceStats.new_acc()
@@ -66,8 +68,15 @@ func _run() -> void:
 		"w": g.w,
 		"_workshop_evaluations": {
 			self_n.id + ":good": {
-				"input": [{"view": {"cards": [{"id": "c1", "kind": "report", "role": "archivist"}, {"id": "c2", "kind": "report", "role": "archivist"}]}, "listener": {"connections": {"cases": []}}}],
-				"proposal": {"connections": {"items": [{"key": "i1", "cards": ["c1", "c2"], "lean": {target_n.id: 0.42}}], "core": {}, "cases": {"entries": []}}},
+				"input": [{"view": {"cards": [{"id": "c1", "kind": "report", "role": "archivist"}, {"id": "c2", "kind": "report", "role": "archivist"}, {"id": "c3", "kind": "report", "role": "seer"}]}, "listener": {"connections": {"cases": []}}}],
+				"proposal": {"connections": {
+					"items": [
+						{"key": "i1", "cards": ["c1", "c2"], "lean": {target_n.id: 0.42}},
+						{"key": "i2", "cards": ["c3"], "lean": {}},
+					],
+					"core": {"seed": ["i1", "i2"], "members": [], "lean": {target_n.id: 0.31}},
+					"cases": {"entries": []},
+				}},
 			}
 		},
 	}
@@ -76,6 +85,8 @@ func _run() -> void:
 	var syn_out: Dictionary = EvidenceStats.finalize(syn_acc)
 	check(syn_out.evidence_kinds.is_empty() and syn_out.evidence_combos.has("item:archivistx2"),
 		"2-card same-label item goes to evidence_combos (item:archivistx2), not evidence_kinds")
+	check(syn_out.evidence_combos.has("core:archivistx2+seer"),
+		"multi-seed core without extra members records in evidence_combos (core:archivistx2+seer)")
 
 	print("Evidence stats: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

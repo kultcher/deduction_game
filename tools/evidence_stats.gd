@@ -14,7 +14,7 @@ static func card_label(c: Dictionary) -> String:
 		return str(c.get("role", ""))
 	return kind
 
-static func _combo_sig(labels: Array, cap: int = 4) -> String:
+static func _combo_sig(labels: Array) -> String:
 	var counts: Dictionary = {}
 	for lbl in labels:
 		var s: String = str(lbl)
@@ -26,9 +26,7 @@ static func _combo_sig(labels: Array, cap: int = 4) -> String:
 	for u in uniq:
 		var c: int = int(counts[u])
 		parts.append("%sx%d" % [u, c] if c >= 2 else str(u))
-	if parts.size() <= cap:
-		return "+".join(PackedStringArray(parts))
-	return "+".join(PackedStringArray(parts.slice(0, cap))) + "+(%d)" % parts.size()
+	return "+".join(PackedStringArray(parts))
 
 static func _raw_labels_for_ids(by_id: Dictionary, ids: Array) -> Array:
 	var out: Array = []
@@ -91,7 +89,7 @@ static func sample(acc: Dictionary, g) -> void:
 			continue
 		var ev: Dictionary = g._workshop_evaluations.get(n.id + ":good", {})
 		var conn: Dictionary = ev.get("proposal", {}).get("connections", {})
-		if conn.is_empty():
+		if conn.is_empty() or bool(conn.get("impossible", false)):
 			continue
 		var inputs: Array = ev.get("input", [])
 		if inputs.is_empty():
@@ -114,9 +112,10 @@ static func sample(acc: Dictionary, g) -> void:
 			else:
 				_sample_leans(combos, "item:" + _combo_sig(raw_labels), leans, n.id, w)
 		var core: Dictionary = conn.get("core", {})
-		if not core.get("members", []).is_empty() and not core.get("lean", {}).is_empty():
+		var core_keys: Array = core.get("seed", []) + core.get("members", [])
+		if core_keys.size() >= 2 and not bool(core.get("impossible", false)) and not core.get("lean", {}).is_empty():
 			var core_labels: Array = []
-			for k in core.get("seed", []) + core.get("members", []):
+			for k in core_keys:
 				core_labels.append_array(item_labels.get(str(k), []))
 			if not core_labels.is_empty():
 				_sample_leans(combos, "core:" + _combo_sig(core_labels), core.get("lean", {}), n.id, w)
