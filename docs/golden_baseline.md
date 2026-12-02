@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 1, walker self-conviction: Night Watch + q=1.0): `baseline_83b84fb`
+### Current baseline (Dec 1, Item 8b: fixed-membership counterfactual in `drop_card_posterior`): `baseline_5d9a9c0`
+
+`tools/golden/baseline_5d9a9c0/` is a Linux CI capture (`run 46747654003`) of PR #717 (`argon/perf-8b-fixed-core-drop` at `5d9a9c0`). It is `baseline_83b84fb` plus replacing the full-rebuild `Connections.refresh` fallback in `Connections.drop_card_posterior` (`workshop/connections.gd`) with the speech-only fixed-membership counterfactual `_drop_card_fixed_core` and sharing `cx_run_memo` across drops in `ReasonAttribution._connections_drop`.
+- **What diverged:**
+  - **42:** diverges at record 41 (day 2 phase 1 `wait`, Dorian's spoken reasons for Agnes/Merrin); same outcome — Day 3 good wins (`[agnes]`), 0 fallbacks, 94 refreshes.
+  - **54875:** diverges at record 163 (day 2 phase 2 `vote no`, Edda's cover spoken reason for Constance); same outcome — Day 3 good wins (`[(2, edda), (3, constance)]`), 0 fallbacks, 297 refreshes (vs 306).
+  - **692:** diverges at record 140 (day 3 phase 2, Lian cover refresh #118); same outcome — Day 4 in-progress (`[(2, constance), (3, merrin)]`), 0 fallbacks, 165 refreshes (vs 175).
+  - **900:** diverges at record 105 (day 2 phase 2, Isolde cover refresh #88); same outcome — Day 3 good wins (`[odette]`), 0 fallbacks, 148 refreshes (vs 143).
+  - **98933:** diverges at record 97 (day 2 phase 2, Bart refresh #83); Day 4 in-progress, same two executions in reversed order (`[(2, dorian), (3, bart)]` vs `[(2, bart), (3, dorian)]`), 0 fallbacks, 307 refreshes (vs 297).
+
+### Earlier baseline (Dec 1, walker self-conviction: Night Watch + q=1.0): `baseline_83b84fb`
 
 `tools/golden/baseline_83b84fb/` is a Linux CI capture (`run 46714605216`) of PR #713 (`argon/nightwatch-self-conviction` at `83b84fb`). It is `baseline_ac353cb` plus conditioning an honest Night Watch's own destination on its watched block (`LiveActivity.BuildProfilePaths`, `_profile_paths`), setting Night Watch's fixed `chance_content` (`q`) to `1.0` (`CaseEval._chance_content_fixed`), and wiring `listener.challenge_reports` into `CaseEval._list_broken` for `"misled"` Night Watch challenges.
 - **What diverged:**

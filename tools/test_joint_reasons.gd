@@ -118,7 +118,7 @@ func _init() -> void:
 				if not cx.is_empty() and cid in cx.get("held", []):
 					# The belief model itself, as the attribution measures it (Nov 18).
 					p_full = float(cx.result.posterior.get(pid, 0.0))
-					p_wo = float(Connections.refresh(cx.view, cx.value, cx.weigher, cx.held.filter(func(id): return id != cid), cx.state).posterior.get(pid, 0.0))
+					p_wo = float(Connections.drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid).get(pid, 0.0))
 				else:
 					var wo_case: Dictionary = base_case.duplicate(true)
 					wo_case["cards"] = attended.filter(func(c): return str(c.id) != cid).map(func(c): return str(c.id))
