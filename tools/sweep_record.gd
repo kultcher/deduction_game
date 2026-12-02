@@ -7,6 +7,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const BreathStats = preload("res://tools/breath_stats.gd")
+const EvidenceStats = preload("res://tools/evidence_stats.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -217,6 +218,8 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	# ---- the Marked watch (Michael, Nov 27): burden claims, the claimers' standing, and what
 	# became of an evil Marked claimer once the real holder was hanged. Reads only.
 	rec.merge(_marked_watch(w, ctx.get("marked_watch_samples", [])))
+	# ---- evidence impact (tools/evidence_stats.gd): belief swings by single kind, combo, and case.
+	rec.merge(EvidenceStats.finalize(ctx.get("evidence_stats", {})))
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)
