@@ -205,6 +205,73 @@ def marked_watch(games):
             rows["demon" if c.get("demon") else "minion"].append({"delta": delta, "hanged": c.get("hanged"), "survived": c.get("survived"), "won": won})
     return {"marked_games": len(watched), "with_evil_claim": len(with_evil), "holder_never_hanged": len(never), "holder_never_hanged_all": len(never_all), "after_holder": rows}
 
+
+def _agg_evidence(games, field):
+    acc = defaultdict(lambda: {"n": 0, "sum_abs": 0.0, "max_abs": 0.0,
+                               "n_pos_evil": 0, "sum_pos_evil": 0.0,
+                               "n_pos_good": 0, "sum_pos_good": 0.0,
+                               "n_neg_good": 0, "sum_neg_good": 0.0})
+    used = 0
+    for r in games:
+        m = r.get(field)
+        if not isinstance(m, dict):
+            continue
+        used += 1
+        for k, b in m.items():
+            t = acc[k]
+            t["n"] += int(b.get("n", 0))
+            t["sum_abs"] += float(b.get("sum_abs", 0.0))
+            t["max_abs"] = max(t["max_abs"], float(b.get("max_abs", 0.0)))
+            t["n_pos_evil"] += int(b.get("n_pos_evil", 0))
+            t["sum_pos_evil"] += float(b.get("sum_pos_evil", 0.0))
+            t["n_pos_good"] += int(b.get("n_pos_good", 0))
+            t["sum_pos_good"] += float(b.get("sum_pos_good", 0.0))
+            t["n_neg_good"] += int(b.get("n_neg_good", 0))
+            t["sum_neg_good"] += float(b.get("sum_neg_good", 0.0))
+    rows = []
+    for k, b in acc.items():
+        n = b["n"]
+        if n <= 0:
+            continue
+        npos = b["n_pos_evil"] + b["n_pos_good"]
+        rows.append({
+            "key": k,
+            "n": n,
+            "mean_abs": b["sum_abs"] / n,
+            "max_abs": b["max_abs"],
+            "n_pos_evil": b["n_pos_evil"],
+            "mean_pos_evil": (b["sum_pos_evil"] / b["n_pos_evil"]) if b["n_pos_evil"] else None,
+            "n_pos_good": b["n_pos_good"],
+            "mean_pos_good": (b["sum_pos_good"] / b["n_pos_good"]) if b["n_pos_good"] else None,
+            "evil_precision": (b["n_pos_evil"] / npos) if npos else None,
+        })
+    rows.sort(key=lambda x: (-x["mean_abs"], -x["n"], x["key"]))
+    return used, rows
+
+
+def evidence_impact(games):
+    """Belief log-odds swings by single evidence kind, joint combination, and presented case."""
+    used_k, kinds = _agg_evidence(games, "evidence_kinds")
+    _, combos = _agg_evidence(games, "evidence_combos")
+    _, cases = _agg_evidence(games, "evidence_cases")
+    return {"games": used_k, "kinds": kinds, "combos": combos, "cases": cases}
+
+
+def _evidence_table(title, rows, out, min_n=1, limit=25):
+    shown = [r for r in rows if r["n"] >= min_n][:limit]
+    if not shown:
+        return
+    out.append("### %s\n" % title)
+    out.append("| Evidence | n | Mean abs lean | Max abs lean | Mean + on evil | Mean + on good | Evil precision (+ leans) |")
+    out.append("|---|---|---|---|---|---|---|")
+    for r in shown:
+        pe = ("+%.2f (%d)" % (r["mean_pos_evil"], r["n_pos_evil"])) if r["mean_pos_evil"] is not None else "–"
+        pg = ("+%.2f (%d)" % (r["mean_pos_good"], r["n_pos_good"])) if r["mean_pos_good"] is not None else "–"
+        ep = pct(r["evil_precision"]) if r["evil_precision"] is not None else "–"
+        out.append("| %s | %d | %.2f | %.2f | %s | %s | %s |" % (
+            r["key"], r["n"], r["mean_abs"], r["max_abs"], pe, pg, ep))
+    out.append("")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl")
@@ -414,6 +481,17 @@ def main():
             out.append("| %s | %d | %s | %d | %d | %d |" % (kind.capitalize(), len(rs), ("%+.3f" % mean(ds)) if ds else "—",
                 sum(1 for r in rs if r["hanged"]), sum(1 for r in rs if r["survived"]), sum(1 for r in rs if r["won"])))
         out.append("")
+
+    # ---------------- evidence impact
+    ev = evidence_impact(games)
+    summary["evidence_impact"] = ev
+    if ev["games"] > 0 and (ev["kinds"] or ev["combos"] or ev["cases"]):
+        out.append("## Evidence impact\n")
+        out.append("After-meeting log-odds swings (`|lean| >= 0.05`) across good living NPCs (%d games recorded). Positive leans push toward evil; evil precision is the share of positive leans targeting true evil.\n" % ev["games"])
+        min_combo = 1 if ev["games"] < 30 else 10
+        _evidence_table("Single-evidence kinds", ev["kinds"], out, min_n=1, limit=30)
+        _evidence_table("Top joint combinations (`item:` and `core:`)", ev["combos"], out, min_n=min_combo, limit=25)
+        _evidence_table("Top presented cases", ev["cases"], out, min_n=min_combo, limit=25)
 
     # ---------------- health
     out.append("## Health\n")

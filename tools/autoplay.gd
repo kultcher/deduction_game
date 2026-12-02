@@ -70,6 +70,7 @@ const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
+const EvidenceStats = preload("res://tools/evidence_stats.gd")
 
 ## Analyst decision thresholds on the juror's posterior P(evil) (bot policy, not game tuning).
 const TELL_P = 0.55
@@ -130,6 +131,7 @@ var last_guard: int = 0
 ## sampled at each dawn and after each meeting. Reads only.
 var mw_samples: Array = []
 var _mw_last_key: String = ""
+var ev_stats: Dictionary = {}
 
 func _init() -> void:
 	var args = _parse(OS.get_cmdline_user_args())
@@ -190,7 +192,7 @@ func _init() -> void:
 		if jsonl != null:
 			var rec: Dictionary = SweepRecord.build(g, {"seed": seed_v, "mode": _mode_name(),
 				"insight": insight, "sha": str(args.get("sha", "")), "dynamic": dynamic_scripts, "metrics": r["metrics"], "r": r,
-				"commands": last_commands, "guard": last_guard, "marked_watch_samples": mw_samples, "stuck": r["metrics"].get("guard_exhausted", false),
+				"commands": last_commands, "guard": last_guard, "marked_watch_samples": mw_samples, "evidence_stats": ev_stats, "stuck": r["metrics"].get("guard_exhausted", false),
 				"wall_s": (Time.get_ticks_msec() - t0) / 1000.0})
 			jsonl.store_line(JSON.stringify(rec))
 			jsonl.flush()
@@ -281,6 +283,7 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	var recorded_day = -1
 	mw_samples = []
 	_mw_last_key = ""
+	ev_stats = EvidenceStats.new_acc()
 	_mw_sample()
 	while g.state != "over" and guard < 600:
 		guard += 1
@@ -415,6 +418,8 @@ func _mw_sample() -> void:
 	for pid in sums:
 		mean[pid] = snappedf(float(sums[pid]) / float(counts[pid]), 0.0001)
 	mw_samples.append({"day": g.w.day, "phase": phase, "mean_evil": mean})
+	if phase == "after_meeting":
+		EvidenceStats.sample(ev_stats, g)
 
 func _scale_snapshot() -> Dictionary:
 	var w = g.w

@@ -116,6 +116,10 @@ One JSON object per game. Flat fields:
     `first_nominated_after` (the first day it was nominated after the hanging, or -1),
     `hanged` (hanged after the holder) and `survived`. The dawn sample is the first look at a
     new day, before any conversation an NPC opens at dawn.
+- **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
+  and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
+  (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
+  `n_neg_good`, `sum_neg_good`).
 - **Bot:** `player_commands`, `player_nominations`, `player_nominations_executed_evil`,
   `player_nominations_executed_good`.
 - **Health:** `wall_s`, `guard` (commands issued), `stuck` (the 600-command guard ran
