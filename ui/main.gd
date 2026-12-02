@@ -778,6 +778,13 @@ func _leave_finished_conversation() -> void:
 		_stream_meeting()
 	else:
 		_refresh_all()
+## A shortcut that walks somewhere and acts there: no walk when the player is already there,
+## since "go" to where you stand is refused and would stop the action (Codex on #715).
+func go_then(loc: String, cmd: String) -> void:
+	if g != null and str(g.loc) == loc:
+		_run(cmd)
+	else:
+		_run_seq(["go " + loc, cmd])
 ## Several commands from one click (e.g. walk to someone, then talk to them).
 func _run_seq(cmds: Array) -> void:
 	for c in cmds:

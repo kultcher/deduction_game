@@ -171,7 +171,7 @@ static func build(m) -> void:
 	m.gossip_button.offset_top = -14
 	m.gossip_button.offset_bottom = -14
 	m.gossip_button.add_theme_font_size_override("font_size", 19)
-	m.gossip_button.pressed.connect(func(): m._run_seq(["go tavern", "gossip"]))
+	m.gossip_button.pressed.connect(func(): m.go_then("tavern", "gossip"))
 	# The same slot, morning/afternoon: the Town Hall records (Michael, Dec 1). The two
 	# never show in the same phase, so they share the Travel button's place.
 	m.town_hall_button = Button.new()
@@ -184,7 +184,7 @@ static func build(m) -> void:
 	m.town_hall_button.offset_top = -14
 	m.town_hall_button.offset_bottom = -14
 	m.town_hall_button.add_theme_font_size_override("font_size", 19)
-	m.town_hall_button.pressed.connect(func(): m._run_seq(["go town_hall", "records"]))
+	m.town_hall_button.pressed.connect(func(): m.go_then("town_hall", "records"))
 	m.map_stage.add_child(m.travel_button)
 	m.map_stage.add_child(m.gossip_button)
 	m.map_stage.add_child(m.town_hall_button)

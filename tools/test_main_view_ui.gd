@@ -159,6 +159,28 @@ func _run() -> void:
 	check(g.w.town_hall_uses_left == 2 and g.w.phase == C.AFTERNOON,
 		"pressing the button walks to the Town Hall and consults (uses left %d, now %s)" % [g.w.town_hall_uses_left, C.PHASES[g.w.phase]])
 
+	# Already standing there: no "go" first, which would be refused and stop the action
+	# (Codex P2 on #715).
+	scene.inspect_pages.clear()   # the last reading held the phase; read it through
+	scene._phase_held = false
+	g.state = "day"
+	g.moved = true
+	g.loc = "town_hall"
+	scene._sync_travel_button()
+	scene.town_hall_button.pressed.emit()
+	await _frames(8)
+	check(g.w.town_hall_uses_left == 1, "pressing it at the Town Hall consults without walking (uses left %d)" % g.w.town_hall_uses_left)
+	g.w.phase = C.EVENING
+	g.state = "day"
+	g.moved = true
+	g.loc = "tavern"
+	scene.inspect_pages.clear()
+	scene._phase_held = false
+	scene.go_then("tavern", "gossip")
+	await _frames(8)
+	var errs: Array = g.last_events.filter(func(e): return str(e.get("k", "")) == "error")
+	check(errs.is_empty() and not scene.inspect_pages.is_empty(), "gossip at the tavern runs without walking (%s)" % str(errs))
+
 	scene.queue_free()
 	print("Main-view UI: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
