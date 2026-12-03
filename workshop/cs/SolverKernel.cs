@@ -706,7 +706,7 @@ internal static class SolverKernel
             {
                 int demonIdx = w.DemonOrMinusOne;
                 int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int markedBit = (!contentOnly && w.Marked >= 0) ? (1 << w.Marked) : 0;
+                int markedBit = (!contentOnly && w.Marked >= 0 && w.Marked != sourceIdx) ? (1 << w.Marked) : 0;
                 return (pairOrGroupMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
             }
 
@@ -781,7 +781,7 @@ internal static class SolverKernel
             {
                 int demonIdx = w.DemonOrMinusOne;
                 int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                int markedBit = (markedRegisters && w.Marked >= 0) ? (1 << w.Marked) : 0;
+                int markedBit = (markedRegisters && w.Marked >= 0 && w.Marked != sourceIdx) ? (1 << w.Marked) : 0;
                 return (testimonyMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
             }
 

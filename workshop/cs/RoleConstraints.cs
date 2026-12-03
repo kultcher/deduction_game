@@ -1259,7 +1259,7 @@ internal static class RoleConstraintsKernel
                 }
                 else
                 {
-                    bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0;
+                    bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && world.Marked != source && (groupMask & (1 << world.Marked)) != 0;
                     int savedCount = assignCount;
                     int savedIdx = -1;
                     int savedMask = 0;

@@ -703,6 +703,11 @@ func _run() -> void:
 	check(not s_arch_mk.worlds.is_empty() and s_arch_mk.worlds.any(func(w2): return int(w2.marked) in [3, 4] and (int(w2.evil) & ((1 << 3) | (1 << 4))) == 0), "Solver.solve accepts Archivist pair explained by Marked villager when neither is evil")
 	archivist.data.pair = ["b", "d"]
 	check(not Solver.Roles.fits(view, world, [archivist], knowledge), "two unmarked good candidates cannot satisfy Archivist")
+	var self_mk_world: Dictionary = world.duplicate(true)
+	self_mk_world.marked = 2
+	self_mk_world.holders = 4
+	archivist.data.pair = ["c", "d"]
+	check(not Solver.Roles.fits(view, self_mk_world, [archivist], knowledge), "Marked Archivist source cannot explain its own pair via Marked registration")
 	# Archivist sim Marked registration regression:
 	var g_am = Game.new()
 	g_am.detailed_logging = false

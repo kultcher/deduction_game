@@ -1188,7 +1188,9 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 				return (group_mask & ~world.evil) != 0
 			"minion":
 				var d_bit_t: int = (1 << int(world.get("demon", -1))) if (world.has("demon") and int(world.get("demon", -1)) >= 0) else 0
-				var m_bit_t: int = (1 << int(world.marked)) if (rdef.marked_registers and int(world.get("marked", -1)) >= 0) else 0
+				var t_src_idx: int = person_index(view, str(card.get("source", "")))
+				var m_idx_t: int = int(world.get("marked", -1))
+				var m_bit_t: int = (1 << m_idx_t) if (rdef.marked_registers and m_idx_t >= 0 and m_idx_t != t_src_idx) else 0
 				return (group_mask & ((world.evil & ~d_bit_t) | m_bit_t)) != 0
 			_:
 				var reads_evil: bool = (world.evil & group_mask) != 0 or (rdef.marked_registers and world.marked >= 0 and (group_mask & (1 << world.marked)) != 0)
@@ -1619,7 +1621,9 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if pi_a >= 0:
 				ar_mask |= 1 << pi_a
 		var d_bit_a: int = (1 << int(world.demon)) if (world.has("demon") and int(world.demon) >= 0) else 0
-		var m_bit_a: int = (1 << int(world.marked)) if (not content_only and int(world.get("marked", -1)) >= 0) else 0
+		var a_src_idx: int = -1 if from_testimony else person_index(view, str(card.get("source", "")))
+		var m_idx_a: int = int(world.get("marked", -1))
+		var m_bit_a: int = (1 << m_idx_a) if (not content_only and m_idx_a >= 0 and m_idx_a != a_src_idx) else 0
 		return ar_mask != 0 and (ar_mask & ((int(world.evil) & ~d_bit_a) | m_bit_a)) != 0
 	if card.role == "monitor":
 		var m_blk: String = str(card.data.get("block", ""))
