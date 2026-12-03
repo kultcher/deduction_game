@@ -105,26 +105,17 @@ class Storyteller:
 	const SCORE_FLOOR = 0.5
 	const SOFTMAX_TEMP = 2.5
 
-	# Stage 1: Town & Minion Bag
+	# Stage 2: Town Bag (conditioned on Challenge)
 	const ONGOING_INFO_BELOW_FLOOR = -3.0
 	const ONGOING_INFO_CRITICAL = -5.0
 	const EVIL_ID_EXCESS = -2.5
 	const PASSIVE_EXCESS = -2.0
 	const SEXTON_NO_TARGET = -2.0
 	const MEDIUM_LOW_INFO = -1.5
-	const MISINFO_BASELINE = 1.0
-
-	# Stage 2: Burden & Holder Role
-	const DELUSIONAL_RICH_ONGOING = 0.0
-	const DELUSIONAL_THIN_ONGOING = -3.5
-	const DELUSIONAL_THIN_LIMITED = 0.0
-	const DELUSIONAL_NON_INFO = -2.5
+	const DELUSIONAL_THIN_TOWN = -3.5
 	const DELUSIONAL_POISONER_THIN = -2.0
 	const MARKED_ZERO_READERS = -6.0
 	const MARKED_ONE_READER = -4.0
-	const MARKED_HIGH_VALUE = 1.5
-	const MARKED_WALKER = 0.5
-	const ILL_OMENED_PRESSURE = 1.5
 
 	# Stage 3: Evil Bluff Pool
 	const BLUFF_ACTIVE_INFO = 2.5

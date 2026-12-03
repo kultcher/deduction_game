@@ -19,31 +19,32 @@ The Gentle Deal Curator is **Phase 1** of the Storyteller. Its goal is to quietl
 Create a new pure-simulation module `sim/storyteller_deal.gd` (plus its `.uid` file) called from `sim/world.gd` during `setup()`.
 
 ### Proposed Call Flow in `sim/world.gd`
-Currently, `World._setup()` calls `_assign_roles()`, `_assign_relationships()`, and `_assign_secret_mod()`. When `Tuning.Setup.STORYTELLER_CURATE_DEAL` (default `false` on prototype) is enabled, `StorytellerDeal.curate_setup(self)` runs on a dedicated sub-RNG (`hash([seed_value, n_npcs, "storyteller_deal"])`):
+Currently, `World._setup()` calls `_assign_roles()`, `_assign_relationships()`, and `_assign_secret_mod()`. When `Tuning.Setup.STORYTELLER_CURATE_DEAL` (default `false` on prototype) is enabled, `StorytellerDeal.curate_setup(self)` runs on a dedicated sub-RNG (`hash([seed_value, n_npcs, "storyteller_deal"])`) in a **Challenge-First** pipeline:
 
-1. **Stage 1 (Town & Minion Bag):** Sample `10` legal `(good, mins, demon)` bags passing `ScriptDef.DRAW_RULES` and `ScriptDef.deal_ok()`. Exclude `executor` (conditional one-shot) from ongoing-info counts.
-2. **Stage 2 (Burden & Holder Role):** Immediately after bag curation, pick legal `(burden_kind, holder_role)` respecting `ScriptDef.PLACEMENT_RULES` and `ScriptDef.deal_ok(..., burden_kind)` (so Unrequited is ineligible on max-walker bags unless forced, avoiding post-bag redraws). Score each burden by the mean score of its legal holder roles.
+1. **Stage 1 (Set Challenge — Burden, Demon, Minions):** Draw the Burden uniformly from eligible script burdens (`>= 2` legal holder roles in `sc.town` via `ScriptDef.placement_allows`, or `forced`), draw the Demon uniformly (respecting `forced`), and draw the Minion(s) uniformly (respecting `forced`). Fixing the challenge up front keeps burden frequencies uniform (~25% each) and lets Stage 2 shape the town bag around it.
+2. **Stage 2 (Town Bag conditioned on Challenge):** Sample `10` legal `good` town bags passing `ScriptDef.DRAW_RULES`, `ScriptDef.deal_ok(good + mins, n_npcs, burden)` (so Unrequited's walker-band cap is satisfied without post-bag redraws), and `>= 2` legal holder roles for the chosen burden. Exclude `executor` (conditional one-shot) from ongoing-info counts. Apply protective guards for thin Delusional towns and low-reader Marked towns.
 3. **Stage 3 (Evil Bluff Pool):** Sample `8` legal bluff pools of size `maxi(3, evil_count + 1)` from out-of-play `sc.town` (respecting `sc.forced_bluffs`).
-4. **Stage 4 (Map Seating & Unrequited Beloved):** Sample `8` permutations of `npcs` for seating (scoring Evil `home_block` clustering; zero personality typing), run `ScriptedCase.apply_roles`, `setup_world`, and `_assign_relationships()`, then place the Stage 2 burden (choosing Unrequited's `beloved` via cross-block preference once `home_block`s are set).
+4. **Stage 4 (Map Seating, Random Burden Holder & Unrequited Beloved):** Sample `8` permutations of `npcs` for seating (scoring Evil `home_block` clustering; zero personality typing), run `ScriptedCase.apply_roles`, `setup_world`, and `_assign_relationships()`, place the Stage 1 burden on a **uniformly random legal holder** (holder curation is intentionally deferred to Storyteller Phase 2), and choose Unrequited's `beloved` via cross-block preference once `home_block`s are set.
 5. **Companion Evil AI Hook (Separate Follow-Up):** Keep `Evil.make_plan()` untouched until Augur bluffing is tuned (`BACKLOG.md`).
 
-## Scoring Specification (4 Stages)
+## Scoring Specification (Challenge-First Stages)
 
-All weights below are initial starting points to live in `sim/tuning.gd` (`Tuning.Storyteller` or `Tuning.Setup`) and be tuned via 100+ seed distribution sweeps. Keep scores additive around a neutral baseline (`10.0`), clamped above a small positive floor (e.g. `0.5`) so even quirky deals remain legally possible.
+All weights below live in `sim/tuning.gd` (`class Storyteller`) and are tuned via 100+ seed distribution sweeps. Scores are additive around a neutral baseline (`10.0`), clamped above a small positive floor (`0.5`) so even quirky deals remain legally possible.
 
-### Stage 1: Town & Minion Bag (`curate_bag`)
-Generate `10` legal `(good, mins, demon)` candidates passing `DRAW_RULES` and `ScriptDef.deal_ok()`.
+### Stage 2: Town Bag (`_curate_town_bag`, conditioned on Challenge)
+Generate `10` legal `good` town candidates passing `DRAW_RULES`, `ScriptDef.deal_ok(..., burden)`, and `>= 2` legal holder roles for the chosen burden.
 
 | Signal | Check (using `ScriptDef.tags_of` & `RoleDef`) | Gentle Weight | Rationale |
 |---|---|---:|---|
-| **Ongoing info floor** | Count roles where `C.role_def(r).is_ongoing_info()` is true. Penalize `< 3` in 10-NPC towns (`< 2` in 7-NPC towns). | `-3.0` if below floor (`-5.0` if `<= 1`) | Prevents frontloaded cases that dry up after Day 1 kills/hangings. |
+| **Ongoing info floor** | Count roles where `StorytellerDeal.is_curated_ongoing_info(r)` is true (excludes `executor`). Penalize `< 3` in 10-NPC towns (`< 2` in 7-NPC towns). | `-3.0` if below floor (`-5.0` if `<= 1` / `0`) | Prevents frontloaded cases that dry up after Day 1 kills/hangings. |
 | **Heavy evil-ID stack** | Count roles tagged `evil_id` or `demon_id`. Penalize `>= 4` in 10-NPC towns (`>= 3` in 7-NPC). | `-2.5` per excess | Prevents Day 2 town steamrolls. |
-| **Passive / protection stack** | Count roles with no `first_night_info` and no `ongoing_info`. Penalize `>= 4` in 10-NPC (`>= 3` in 7-NPC). | `-2.0` per excess | Keeps enough active leads on the board. |
+| **Passive / protection stack** | Count roles with no `first_night_info` and no curated ongoing info. Penalize `>= 4` in 10-NPC (`>= 3` in 7-NPC). | `-2.0` per excess | Keeps enough active leads on the board. |
 | **Dead-role synergy: Sexton** | If `"sexton"` is in `good`, check whether at least one dealt Minion strongly cares about suppression (`poisoner`, `scion`, `revenant`, `brute`). | `-2.0` if no active Minion target | Avoids dealing a Sexton whose bell has little leverage. |
 | **Dead-role synergy: Medium** | If `"medium"` is in `good`, check count of ongoing/night-info roles that can die with unshared info. | `-1.5` if `< 2` | Ensures Medium has meaningful dead leads to recover. |
-| **Misinformation baseline** | Mild bonus when at least one misinformation source (e.g. `poisoner` in `mins`, or `delusional`/`marked` eligible on script) is available. | `+1.0` | Keeps puzzles from becoming purely mechanical solves. |
+| **Delusional thin-town guard** | Protective only: if `burden == "delusional"` and `ongoing_cnt < floor_need`, penalize the thin town (`-3.5`); if `"poisoner"` is also in `mins`, penalize an additional `-2.0`. Neutral (`0.0`) on normal/rich info bags. | `-3.5` (`-5.5` w/ Poisoner) | Protects thin-info towns from Delusional (and Poisoner + Delusional stacking) without inflating Delusional frequency. |
+| **Marked reader guard** | If `burden == "marked"`, count dealt `good` roles with `marked_registers == true`. | `-6.0` if `0`; `-4.0` if `1` | Avoids invisible Marked deals without starving Marked's overall deal share. |
 
-### Stage 2: Evil Bluff Pool (`curate_bluffs`)
+### Stage 3: Evil Bluff Pool (`_curate_bluffs`)
 Generate `8` candidate bluff pools of size `maxi(3, evil_count + 1)` from out-of-play `sc.town` roles (respecting `sc.forced_bluffs`).
 
 | Signal | Check | Gentle Weight | Rationale |
@@ -53,24 +54,14 @@ Generate `8` candidate bluff pools of size `maxi(3, evil_count + 1)` from out-of
 | **Walker cover** | If Evil has any night-walking role (walking Demon, `poisoner`, `brute`), at least 1 bluff has `"night_walker"` tag. | `+2.5` (or `-2.5` if `0`) | Gives evil walkers a credible cover story if spotted out. |
 | **Avoid bricked pools** | Count bluffs without `generate_bluff_reading` (`sexton`, `veteran`, `warden`). Penalize if `>= 2` of the pool are unbluffable/thin. | `-2.5` per excess | Prevents handing Evil a dead bluff kit (shrinks naturally as those bluffs are built). |
 
-### Stage 3: Light-Touch Map & Seating (`curate_seating`)
-Sample `8` candidate permutations of `npcs` for assigning `(demon, minions, good)`.
+### Stage 4: Light-Touch Map Seating, Random Burden Holder & Beloved (`_curate_seating_and_place_burden`)
+Sample `8` candidate permutations of `npcs` for assigning `(demon, minions, good)`. Place the Stage 1 burden on a uniformly random legal good holder (specific holder role selection is deferred to Storyteller Phase 2), and if `burden == "unrequited"`, softmax-score candidate `beloved` targets by `home_block`.
 
 | Signal | Check | Gentle Weight | Rationale |
 |---|---|---:|---|
-| **Evil home-block clustering** | Check `home_block` of all Evil NPCs. Penalize if **all** Evil NPCs share the same block; mild penalty if 2 of 2 share on a 7-NPC town. | `-4.0` if all Evil on 1 block | Prevents single-Surveyor or single-Monitor Day 1 blowouts. |
+| **Evil home-block clustering** | Check `home_block` of all Evil NPCs. Penalize if **all** Evil NPCs share the same block; mild penalty if 2 of 2 share on a 7-NPC town. | `-4.0` (10-NPC) / `-2.5` (7-NPC) | Prevents single-Surveyor or single-Monitor Day 1 blowouts. |
+| **Unrequited beloved block** | Score candidate `beloved` (`!= holder`) by `home_block` vs `holder.home_block`. | `+2.5` cross-block / `-2.5` same-block | Ensures nightly visits cross blocks and generate sightings. |
 | **No trait typing** | Explicitly excluded. | `0.0` | Preserves zero meta-readability from cast personalities. |
-
-### Stage 2: Burden & Holder Role (`_curate_burden_and_role`)
-Runs immediately after Stage 1, evaluating legal `(burden_kind, holder_role)` tuples that pass `ScriptDef.PLACEMENT_RULES`, `ScriptDef.deal_ok(..., burden_kind)`, and `sc.forced_in(sc.secrets)`. Unrequited's cross-block `beloved` pick runs in Stage 4 after seating assigns `home_block`s.
-
-| Burden | Signal | Gentle Weight | Rationale |
-|---|---|---:|---|
-| **Delusional** | Protective only: neutral (`0.0`) on info roles when `>= 3` ongoing info or limited info when `<= 2`. **If `<= 2` (info-light town), penalize placing Delusional on an ongoing info role (`-3.5`)**. Penalize non-info roles (`-2.5`). | Conditional (see left) | Michael's guardrail: protect thin-info towns from Delusional without artificially boosting Delusional frequency in rich towns. |
-| **Marked** | Count dealt town roles with `marked_registers == true` (excluding the candidate holder themselves). If `< 2` readers exist on the script/deal, strongly down-weight selecting Marked (`-4.0`); if `0` readers can read the candidate, disallow/penalize (`-6.0`). Prefer high-value roles (Warden, Gravedigger, Seer, Confessor: `+1.5`) and slight bump for night-walkers (`+0.5`). | Conditional (see left) | Matches `docs/design/storyteller.md` Marked guidance; avoids invisible Marked deals. |
-| **Ill-Omened** | Prefer night-walkers or secretive/high-value roles that naturally attract nomination pressure. | `+1.5` | Makes the forced nomination claim and execution dilemma actually fire. |
-| **Unrequited** | Prefer picking a `beloved` whose `home_block != holder.home_block`. | `+2.5` (`-2.5` if same block) | Ensures nightly visits actually cross blocks and generate sightings. |
-| **Misinformation cap** | If `poisoner` is in `mins` AND town ongoing info is `<= 2`, mildly down-weight `delusional` in favor of `marked` / `unrequited` / `ill_omened`. | `-2.0` | Prevents Poisoner + Delusional stacking on thin-info bags. |
 
 ## Verification & Testing Plan
 

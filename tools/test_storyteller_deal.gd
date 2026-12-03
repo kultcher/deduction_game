@@ -61,8 +61,10 @@ func _collect_stats(seed_start: int, count: int, size: int, curate: int) -> Dict
 		"low_ongoing": 0,
 		"all_evil_one_block": 0,
 		"no_walker_bluff": 0,
-		"thin_delusional_ongoing": 0,
+		"thin_delusional_town": 0,
 		"delusional_total": 0,
+		"low_reader_marked": 0,
+		"marked_total": 0,
 		"same_block_unrequited": 0,
 		"unrequited_total": 0,
 		"burdens": {"delusional": 0, "marked": 0, "ill_omened": 0, "unrequited": 0},
@@ -95,8 +97,17 @@ func _collect_stats(seed_start: int, count: int, size: int, curate: int) -> Dict
 			st.burdens[b_kind] += 1
 		if b_kind == "delusional":
 			st.delusional_total += 1
-			if ongoing_cnt <= 2 and StorytellerDeal.is_curated_ongoing_info(holder.role):
-				st.thin_delusional_ongoing += 1
+			if ongoing_cnt < floor_need:
+				st.thin_delusional_town += 1
+		if b_kind == "marked":
+			st.marked_total += 1
+			var readers: int = 0
+			for role in good:
+				var rdef = C.role_def(role)
+				if rdef != null and bool(rdef.marked_registers):
+					readers += 1
+			if readers < 2:
+				st.low_reader_marked += 1
 		if b_kind == "unrequited":
 			st.unrequited_total += 1
 			if holder.beloved != "" and w.by_id[holder.beloved].home_block == holder.home_block:
@@ -139,23 +150,28 @@ func _init() -> void:
 	_check(st_on.low_ongoing <= st_off.low_ongoing, "curated low-ongoing (<3) deals <= baseline (%d vs %d)" % [st_on.low_ongoing, st_off.low_ongoing])
 	_check(st_on.all_evil_one_block <= st_off.all_evil_one_block, "curated all-evil-on-one-block <= baseline (%d vs %d)" % [st_on.all_evil_one_block, st_off.all_evil_one_block])
 	_check(st_on.no_walker_bluff <= st_off.no_walker_bluff, "curated zero-walker bluff pools <= baseline (%d vs %d)" % [st_on.no_walker_bluff, st_off.no_walker_bluff])
-	_check(st_on.thin_delusional_ongoing <= st_off.thin_delusional_ongoing, "curated thin-town Delusional on ongoing info <= baseline (%d vs %d)" % [st_on.thin_delusional_ongoing, st_off.thin_delusional_ongoing])
+	_check(st_on.thin_delusional_town <= st_off.thin_delusional_town, "curated thin-town Delusional deals <= baseline (%d vs %d)" % [st_on.thin_delusional_town, st_off.thin_delusional_town])
+	_check(st_on.low_reader_marked <= st_off.low_reader_marked, "curated low-reader (<2) Marked deals <= baseline (%d vs %d)" % [st_on.low_reader_marked, st_off.low_reader_marked])
 	_check(st_on.same_block_unrequited <= st_off.same_block_unrequited, "curated same-block Unrequited beloved <= baseline (%d vs %d)" % [st_on.same_block_unrequited, st_off.same_block_unrequited])
 	var all_burdens_present: bool = true
 	for bk in st_on.burdens:
-		all_burdens_present = all_burdens_present and int(st_on.burdens[bk]) >= 15
-	_check(all_burdens_present, "all 4 burdens stay well-represented under curation (%s)" % str(st_on.burdens))
+		all_burdens_present = all_burdens_present and int(st_on.burdens[bk]) >= 30
+	_check(all_burdens_present, "all 4 burdens stay well-represented (>= 30/200) under curation (%s)" % str(st_on.burdens))
 
 	print("STORYTELLER 200-SEED 10-NPC COMPARISON (1000..1199):")
 	print("  low_ongoing (<3):           off=%d/200  on=%d/200" % [st_off.low_ongoing, st_on.low_ongoing])
 	print("  all_evil_same_block:        off=%d/200  on=%d/200" % [st_off.all_evil_one_block, st_on.all_evil_one_block])
 	print("  no_walker_bluff:            off=%d/200  on=%d/200" % [st_off.no_walker_bluff, st_on.no_walker_bluff])
-	print("  thin_delusional_on_ongoing: off=%d/%d    on=%d/%d" % [st_off.thin_delusional_ongoing, st_off.delusional_total, st_on.thin_delusional_ongoing, st_on.delusional_total])
+	print("  thin_delusional_town:       off=%d/%d   on=%d/%d" % [st_off.thin_delusional_town, st_off.delusional_total, st_on.thin_delusional_town, st_on.delusional_total])
+	print("  low_reader_marked (<2):     off=%d/%d   on=%d/%d" % [st_off.low_reader_marked, st_off.marked_total, st_on.low_reader_marked, st_on.marked_total])
 	print("  same_block_unrequited:      off=%d/%d   on=%d/%d" % [st_off.same_block_unrequited, st_off.unrequited_total, st_on.same_block_unrequited, st_on.unrequited_total])
 	print("  burdens_off=%s" % str(st_off.burdens))
 	print("  burdens_on =%s" % str(st_on.burdens))
-	print("STORYTELLER 100-SEED 7-NPC CURATED: low_ongoing=%d/100 all_evil_1blk=%d/100 no_walk_bluff=%d/100 same_blk_unreq=%d/%d" % [
-		st7_on.low_ongoing, st7_on.all_evil_one_block, st7_on.no_walker_bluff, st7_on.same_block_unrequited, st7_on.unrequited_total])
+	print("STORYTELLER 100-SEED 7-NPC CURATED: low_ongoing=%d/100 all_evil_1blk=%d/100 no_walk_bluff=%d/100 thin_del=%d/%d low_mk=%d/%d same_blk_unreq=%d/%d burdens=%s" % [
+		st7_on.low_ongoing, st7_on.all_evil_one_block, st7_on.no_walker_bluff,
+		st7_on.thin_delusional_town, st7_on.delusional_total,
+		st7_on.low_reader_marked, st7_on.marked_total,
+		st7_on.same_block_unrequited, st7_on.unrequited_total, str(st7_on.burdens)])
 
 	if fails == 0:
 		print("test_storyteller_deal: ALL %d CHECKS PASSED" % checks)

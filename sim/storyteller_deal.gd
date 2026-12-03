@@ -4,12 +4,11 @@
 ## metadata (zero solver calls, zero personality-to-role typing) and picks via softmax
 ## weighted sampling on a dedicated sub-RNG (`hash([seed_value, n_npcs, "storyteller_deal"])`).
 ##
-## Pipeline:
-##   1. Curate Town & Minion bag (`_curate_bag`)
-##   2. Curate Burden & holder role (`_curate_burden_and_role`) — before bluffs & seating so
-##      Unrequited's walker-band rule never invalidates later stages
+## Pipeline (Challenge-First):
+##   1. Set Challenge: Burden, Demon, Minions (`_pick_challenge`)
+##   2. Curate Town bag around Challenge (`_curate_town_bag`)
 ##   3. Curate Evil bluff pool (`_curate_bluffs`)
-##   4. Curate map seating & Unrequited's beloved (`_curate_seating_and_beloved`)
+##   4. Curate map seating, random legal Burden holder & Unrequited's beloved (`_curate_seating_and_place_burden`)
 extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
@@ -81,31 +80,61 @@ static func curate_setup(w) -> void:
 	var sc = w.case_script
 	var cfg: Dictionary = C.SETUPS.get(w.n_npcs, {"town": w.n_npcs - 2, "minions": 1})
 
-	var bag_res: Dictionary = _curate_bag(w, st_rng, cfg, sc)
-	var good: Array = bag_res.good
-	var mins: Array = bag_res.mins
-	var demon_role: String = bag_res.demon
+	var challenge: Dictionary = _pick_challenge(w, st_rng, cfg, sc)
+	var burden_kind: String = str(challenge.burden)
+	var mins: Array = challenge.mins
+	var demon_role: String = str(challenge.demon)
 
-	var burden_res: Dictionary = _curate_burden_and_role(w, st_rng, sc, good, mins)
+	var bag_res: Dictionary = _curate_town_bag(w, st_rng, cfg, sc, challenge)
+	var good: Array = bag_res.good
 	var evil_count: int = 1 + mins.size()
 	var bluff_res: Dictionary = _curate_bluffs(st_rng, sc, good, mins, demon_role, evil_count)
 
-	_curate_seating_and_beloved(w, st_rng, good, mins, demon_role, bluff_res.bluffs, burden_res)
+	var holder_role: String = _curate_seating_and_place_burden(w, st_rng, good, mins, demon_role, bluff_res.bluffs, burden_kind)
 	w.dlog.add("storyteller_deal", "world", "", {
 		"bag_score": bag_res.score,
-		"burden": burden_res.kind,
-		"burden_role": burden_res.role,
-		"burden_score": burden_res.score,
+		"burden": burden_kind,
+		"burden_holder_role": holder_role,
 		"bluff_score": bluff_res.score,
 		"bluffs": w.bluffs,
-	}, "Storyteller curated deal (bag %.1f, burden %s on %s %.1f, bluffs %.1f)." % [
-		bag_res.score, burden_res.kind if burden_res.kind != "" else "none",
-		burden_res.role if burden_res.role != "" else "-", burden_res.score, bluff_res.score])
+	}, "Storyteller curated deal (burden %s on %s, bag %.1f, bluffs %.1f)." % [
+		burden_kind if burden_kind != "" else "none",
+		holder_role if holder_role != "" else "-",
+		bag_res.score, bluff_res.score])
 
 
-# ---------------------------------------------------------------- Stage 1: Town & Minion Bag
+# ---------------------------------------------------------------- Stage 1: Set Challenge (Burden + Evil)
 
-static func _score_bag(w, sc, good: Array, mins: Array) -> float:
+static func _pick_challenge(w, r: RandomNumberGenerator, cfg: Dictionary, sc) -> Dictionary:
+	var burden_kind: String = ""
+	if not ScriptedCase.no_burdens(w) and sc != null and not sc.secrets.is_empty():
+		var forced_secret: Array = sc.forced_in(sc.secrets)
+		if not forced_secret.is_empty():
+			burden_kind = str(forced_secret[0])
+		else:
+			var eligible: Array = sc.secrets.filter(func(k):
+				return sc.town.filter(func(role): return ScriptDef.placement_allows(k, role)).size() >= 2
+			)
+			var kind_pool: Array = eligible if not eligible.is_empty() else sc.secrets
+			burden_kind = str(kind_pool[r.randi_range(0, kind_pool.size() - 1)])
+
+	var forced_demon: Array = sc.forced_in(sc.demons)
+	var demon_role: String = str(forced_demon[0]) if not forced_demon.is_empty() else str(sc.demons[0] if sc.demons.size() == 1 else sc.demons[r.randi_range(0, sc.demons.size() - 1)])
+
+	var forced_mins: Array = sc.forced_in(sc.minions)
+	var minion_pool: Array = sc.minions.filter(func(role): return not role in forced_mins)
+	var mins: Array = forced_mins + _shuffled(r, minion_pool).slice(0, cfg["minions"] - forced_mins.size())
+
+	return {
+		"burden": burden_kind,
+		"mins": mins,
+		"demon": demon_role,
+	}
+
+
+# ---------------------------------------------------------------- Stage 2: Town Bag (around Challenge)
+
+static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) -> float:
 	var T = Tuning.Storyteller
 	var s: float = float(T.BASE_SCORE)
 	var is_10: bool = w.n_npcs >= 9
@@ -146,23 +175,29 @@ static func _score_bag(w, sc, good: Array, mins: Array) -> float:
 		if night_leads < 2:
 			s += float(T.MEDIUM_LOW_INFO)
 
-	var has_misinfo: bool = "poisoner" in mins
-	if not has_misinfo and not ScriptedCase.no_burdens(w) and sc != null:
-		has_misinfo = "delusional" in sc.secrets or "marked" in sc.secrets
-	if has_misinfo:
-		s += float(T.MISINFO_BASELINE)
+	if burden_kind == "delusional" and ongoing_cnt < floor_need:
+		s += float(T.DELUSIONAL_THIN_TOWN)
+		if "poisoner" in mins:
+			s += float(T.DELUSIONAL_POISONER_THIN)
+	elif burden_kind == "marked":
+		var readers: int = 0
+		for role in good:
+			var rdef = C.role_def(role)
+			if rdef != null and bool(rdef.marked_registers):
+				readers += 1
+		if readers == 0:
+			s += float(T.MARKED_ZERO_READERS)
+		elif readers == 1:
+			s += float(T.MARKED_ONE_READER)
 
 	return _clamp_score(s)
 
 
-static func _curate_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc) -> Dictionary:
+static func _curate_town_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc, challenge: Dictionary) -> Dictionary:
 	var forced_town: Array = sc.forced_in(sc.town)
 	var town_pool: Array = sc.town.filter(func(role): return not role in forced_town and not role in sc.forced_bluffs)
-	var forced_mins: Array = sc.forced_in(sc.minions)
-	var minion_pool: Array = sc.minions.filter(func(role): return not role in forced_mins)
-	var forced_demon: Array = sc.forced_in(sc.demons)
-	var forced_secret_arr: Array = [] if (ScriptedCase.no_burdens(w) or sc.secrets.is_empty()) else sc.forced_in(sc.secrets)
-	var forced_secret: String = str(forced_secret_arr[0]) if not forced_secret_arr.is_empty() else ""
+	var mins: Array = challenge.mins
+	var burden_kind: String = str(challenge.burden)
 
 	var guaranteed := func(g: Array) -> bool:
 		return g.filter(func(role): return role in C.START_ROLES).size() >= 2 and g.any(func(role): return role in C.IDENTIFIER_ROLES)
@@ -172,104 +207,21 @@ static func _curate_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc) -> Dic
 	var scores: Array = []
 	for _c in range(n_cands):
 		var good: Array = []
-		var mins: Array = []
 		var last_good: Array = []
-		var last_mins: Array = []
 		var picked: bool = false
 		for _attempt in range(200):
 			good = forced_town + _shuffled(r, town_pool).slice(0, cfg["town"] - forced_town.size())
-			mins = forced_mins + _shuffled(r, minion_pool).slice(0, cfg["minions"] - forced_mins.size())
 			last_good = good
-			last_mins = mins
-			if guaranteed.call(good) and ScriptDef.deal_ok(good + mins, w.n_npcs, forced_secret):
+			var holder_ok: bool = burden_kind == "" or good.filter(func(role): return ScriptDef.placement_allows(burden_kind, role)).size() >= 2
+			if holder_ok and guaranteed.call(good) and ScriptDef.deal_ok(good + mins, w.n_npcs, burden_kind):
 				picked = true
 				break
 		if not picked:
 			good = last_good
-			mins = last_mins
-		var demon_role: String = forced_demon[0] if not forced_demon.is_empty() else (sc.demons[0] if sc.demons.size() == 1 else sc.demons[r.randi_range(0, sc.demons.size() - 1)])
-		var sc_val: float = _score_bag(w, sc, good, mins)
-		cands.append({"good": good, "mins": mins, "demon": demon_role, "score": sc_val})
+		var sc_val: float = _score_town_bag(w, good, mins, burden_kind)
+		cands.append({"good": good, "score": sc_val})
 		scores.append(sc_val)
 	return cands[_softmax_index(r, scores)]
-
-
-# ---------------------------------------------------------------- Stage 2: Burden & Holder Role
-
-static func _score_burden_pair(good: Array, mins: Array, burden_kind: String, holder_role: String) -> float:
-	var T = Tuning.Storyteller
-	var s: float = float(T.BASE_SCORE)
-	var tags: Array = ScriptDef.tags_of(holder_role)
-	var rdef = C.role_def(holder_role)
-	var n_ongoing: int = good.filter(func(r): return is_curated_ongoing_info(r)).size()
-
-	match burden_kind:
-		"delusional":
-			if rdef != null and rdef.kind != "info":
-				s += float(T.DELUSIONAL_NON_INFO)
-			elif n_ongoing <= 2 and is_curated_ongoing_info(holder_role):
-				s += float(T.DELUSIONAL_THIN_ONGOING)
-			if "poisoner" in mins and n_ongoing <= 2:
-				s += float(T.DELUSIONAL_POISONER_THIN)
-		"marked":
-			var readers: int = 0
-			for other in good:
-				if other == holder_role:
-					continue
-				var odef = C.role_def(other)
-				if odef != null and bool(odef.marked_registers):
-					readers += 1
-			if readers == 0:
-				s += float(T.MARKED_ZERO_READERS)
-			elif readers == 1:
-				s += float(T.MARKED_ONE_READER)
-			if holder_role in ["warden", "gravedigger", "seer", "confessor"]:
-				s += float(T.MARKED_HIGH_VALUE)
-			if "night_walker" in tags:
-				s += float(T.MARKED_WALKER)
-		"ill_omened":
-			if "night_walker" in tags or holder_role in ["warden", "seer", "gravedigger", "confessor"]:
-				s += float(T.ILL_OMENED_PRESSURE)
-		"unrequited":
-			pass
-	return _clamp_score(s)
-
-
-static func _curate_burden_and_role(w, r: RandomNumberGenerator, sc, good: Array, mins: Array) -> Dictionary:
-	if ScriptedCase.no_burdens(w) or sc == null or sc.secrets.is_empty() or good.size() < 2:
-		return {"kind": "", "role": "", "score": 0.0}
-	var forced_secret: Array = sc.forced_in(sc.secrets)
-	var kind_pool: Array = forced_secret.duplicate() if not forced_secret.is_empty() else sc.secrets.duplicate()
-	if forced_secret.is_empty():
-		var band_ok: Array = kind_pool.filter(func(k): return ScriptDef.deal_ok(good + mins, w.n_npcs, k))
-		if not band_ok.is_empty():
-			kind_pool = band_ok
-
-	var legal_by_kind: Array = []
-	var kind_scores: Array = []
-	for k in kind_pool:
-		var legal_roles: Array = good.filter(func(role): return ScriptDef.placement_allows(k, role))
-		if legal_roles.size() < 2:
-			continue
-		var r_scores: Array = []
-		var total_s: float = 0.0
-		for role in legal_roles:
-			var sc_val: float = _score_burden_pair(good, mins, k, role)
-			r_scores.append(sc_val)
-			total_s += sc_val
-		legal_by_kind.append({"kind": k, "roles": legal_roles, "role_scores": r_scores, "mean": total_s / float(legal_roles.size())})
-		kind_scores.append(total_s / float(legal_roles.size()))
-
-	if legal_by_kind.is_empty():
-		return {"kind": "", "role": "", "score": 0.0}
-
-	var chosen_bucket: Dictionary = legal_by_kind[_softmax_index(r, kind_scores)]
-	var role_idx: int = _softmax_index(r, chosen_bucket.role_scores)
-	return {
-		"kind": chosen_bucket.kind,
-		"role": chosen_bucket.roles[role_idx],
-		"score": float(chosen_bucket.role_scores[role_idx]),
-	}
 
 
 # ---------------------------------------------------------------- Stage 3: Evil Bluff Pool
@@ -321,7 +273,7 @@ static func _curate_bluffs(r: RandomNumberGenerator, sc, good: Array, mins: Arra
 	return cands[_softmax_index(r, scores)]
 
 
-# ---------------------------------------------------------------- Stage 4: Map Seating & Unrequited Beloved
+# ---------------------------------------------------------------- Stage 4: Map Seating, Random Burden Holder & Unrequited Beloved
 
 static func _score_seating(order: Array, evil_count: int) -> float:
 	var T = Tuning.Storyteller
@@ -334,7 +286,7 @@ static func _score_seating(order: Array, evil_count: int) -> float:
 	return _clamp_score(s)
 
 
-static func _curate_seating_and_beloved(w, r: RandomNumberGenerator, good: Array, mins: Array, demon_role: String, bluffs_in: Array, burden_res: Dictionary) -> void:
+static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: Array, mins: Array, demon_role: String, bluffs_in: Array, burden_kind: String) -> String:
 	var evil_count: int = 1 + mins.size()
 	var n_cands: int = maxi(1, int(Tuning.Storyteller.SEATING_CANDIDATES))
 	var cands: Array = []
@@ -377,24 +329,16 @@ static func _curate_seating_and_beloved(w, r: RandomNumberGenerator, good: Array
 	w._assign_relationships()
 
 	w.initial_secret_holders = []
-	var b_kind: String = str(burden_res.get("kind", ""))
-	if b_kind == "":
-		return
-	var legal_goods: Array = w.npcs.filter(func(n): return not n.is_evil() and ScriptDef.placement_allows(b_kind, n.role))
+	if burden_kind == "":
+		return ""
+	var legal_goods: Array = w.npcs.filter(func(n): return not n.is_evil() and ScriptDef.placement_allows(burden_kind, n.role))
 	if legal_goods.size() < 2:
-		return
-	var b_role: String = str(burden_res.get("role", ""))
-	var holder = null
-	for n in legal_goods:
-		if n.role == b_role:
-			holder = n
-			break
-	if holder == null:
-		holder = legal_goods[r.randi_range(0, legal_goods.size() - 1)]
+		return ""
+	var holder = legal_goods[r.randi_range(0, legal_goods.size() - 1)]
 
-	holder.secret_mod = b_kind
-	holder.burden_self_known = b_kind not in ScriptDef.HIDDEN_SECRETS
-	if b_kind == "unrequited":
+	holder.secret_mod = burden_kind
+	holder.burden_self_known = burden_kind not in ScriptDef.HIDDEN_SECRETS
+	if burden_kind == "unrequited":
 		var others: Array = w.npcs.filter(func(n): return n != holder)
 		var b_scores: Array = []
 		for m in others:
@@ -404,5 +348,6 @@ static func _curate_seating_and_beloved(w, r: RandomNumberGenerator, good: Array
 		holder.beloved = others[_softmax_index(r, b_scores)].id
 	w.burden_holder_id = holder.id
 	w.initial_secret_holders = [holder.id]
-	w.dlog.add("secret_mod", holder.id, holder.beloved, {"mod": b_kind, "beloved": holder.beloved},
-		"Secret: %s is %s%s." % [holder.name, C.secret_name(b_kind), (", in love with %s" % w.by_id[holder.beloved].name) if holder.beloved != "" else ""])
+	w.dlog.add("secret_mod", holder.id, holder.beloved, {"mod": burden_kind, "beloved": holder.beloved},
+		"Secret: %s is %s%s." % [holder.name, C.secret_name(burden_kind), (", in love with %s" % w.by_id[holder.beloved].name) if holder.beloved != "" else ""])
+	return holder.role
