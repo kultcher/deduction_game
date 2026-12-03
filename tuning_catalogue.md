@@ -13,7 +13,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/script_def.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -68,6 +68,45 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRACE_PASSER_PRIOR_FLOOR` | `0.05` |  | `workshop/live_activity_factors.gd` |
 | `NIGHT_PRESSURE_DECAY` | `0.6` |  | `sim/world_night.gd` |
 | `PSYCH_EVIL_TEAMMATE_TRUST_PROB` | `0.75` |  | `sim/world_night.gd` |
+| `STORYTELLER_CURATE_DEAL` | `false` | Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift. | `sim/storyteller_deal.gd` |
+
+## Storyteller
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `BAG_CANDIDATES` | `10` |  | `sim/storyteller_deal.gd` |
+| `BLUFF_CANDIDATES` | `8` |  | `sim/storyteller_deal.gd` |
+| `SEATING_CANDIDATES` | `8` |  | `sim/storyteller_deal.gd` |
+| `BASE_SCORE` | `10.0` |  | `sim/storyteller_deal.gd` |
+| `SCORE_FLOOR` | `0.5` |  | `sim/storyteller_deal.gd` |
+| `SOFTMAX_TEMP` | `2.5` |  | `sim/storyteller_deal.gd` |
+| `ONGOING_INFO_BELOW_FLOOR` | `-3.0` |  | (unused) |
+| `ONGOING_INFO_CRITICAL` | `-5.0` |  | (unused) |
+| `EVIL_ID_EXCESS` | `-2.5` |  | (unused) |
+| `PASSIVE_EXCESS` | `-2.0` |  | (unused) |
+| `SEXTON_NO_TARGET` | `-2.0` |  | (unused) |
+| `MEDIUM_LOW_INFO` | `-1.5` |  | (unused) |
+| `MISINFO_BASELINE` | `1.0` |  | (unused) |
+| `DELUSIONAL_RICH_ONGOING` | `0.0` |  | (unused) |
+| `DELUSIONAL_THIN_ONGOING` | `-3.5` |  | (unused) |
+| `DELUSIONAL_THIN_LIMITED` | `0.0` |  | (unused) |
+| `DELUSIONAL_NON_INFO` | `-2.5` |  | (unused) |
+| `DELUSIONAL_POISONER_THIN` | `-2.0` |  | (unused) |
+| `MARKED_ZERO_READERS` | `-6.0` |  | (unused) |
+| `MARKED_ONE_READER` | `-4.0` |  | (unused) |
+| `MARKED_HIGH_VALUE` | `1.5` |  | (unused) |
+| `MARKED_WALKER` | `0.5` |  | (unused) |
+| `ILL_OMENED_PRESSURE` | `1.5` |  | (unused) |
+| `BLUFF_ACTIVE_INFO` | `2.5` |  | (unused) |
+| `BLUFF_NO_INFO` | `-3.0` |  | (unused) |
+| `BLUFF_QUIET_PAIR` | `1.5` |  | (unused) |
+| `BLUFF_WALKER_COVER` | `2.5` |  | (unused) |
+| `BLUFF_NO_WALKER_COVER` | `-2.5` |  | (unused) |
+| `BLUFF_BRICKED_EXCESS` | `-2.5` |  | (unused) |
+| `EVIL_CLUSTER_10` | `-4.0` |  | (unused) |
+| `EVIL_CLUSTER_7` | `-2.5` |  | (unused) |
+| `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
+| `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
 
 ## Roles
 

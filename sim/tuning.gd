@@ -92,6 +92,53 @@ class Setup:
 	const TRACE_PASSER_PRIOR_FLOOR = 0.05
 	const NIGHT_PRESSURE_DECAY = 0.6
 	const PSYCH_EVIL_TEAMMATE_TRUST_PROB = 0.75
+	## Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by
+	## default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift.
+	const STORYTELLER_CURATE_DEAL = false
+
+
+class Storyteller:
+	const BAG_CANDIDATES = 10
+	const BLUFF_CANDIDATES = 8
+	const SEATING_CANDIDATES = 8
+	const BASE_SCORE = 10.0
+	const SCORE_FLOOR = 0.5
+	const SOFTMAX_TEMP = 2.5
+
+	# Stage 1: Town & Minion Bag
+	const ONGOING_INFO_BELOW_FLOOR = -3.0
+	const ONGOING_INFO_CRITICAL = -5.0
+	const EVIL_ID_EXCESS = -2.5
+	const PASSIVE_EXCESS = -2.0
+	const SEXTON_NO_TARGET = -2.0
+	const MEDIUM_LOW_INFO = -1.5
+	const MISINFO_BASELINE = 1.0
+
+	# Stage 2: Burden & Holder Role
+	const DELUSIONAL_RICH_ONGOING = 0.0
+	const DELUSIONAL_THIN_ONGOING = -3.5
+	const DELUSIONAL_THIN_LIMITED = 0.0
+	const DELUSIONAL_NON_INFO = -2.5
+	const DELUSIONAL_POISONER_THIN = -2.0
+	const MARKED_ZERO_READERS = -6.0
+	const MARKED_ONE_READER = -4.0
+	const MARKED_HIGH_VALUE = 1.5
+	const MARKED_WALKER = 0.5
+	const ILL_OMENED_PRESSURE = 1.5
+
+	# Stage 3: Evil Bluff Pool
+	const BLUFF_ACTIVE_INFO = 2.5
+	const BLUFF_NO_INFO = -3.0
+	const BLUFF_QUIET_PAIR = 1.5
+	const BLUFF_WALKER_COVER = 2.5
+	const BLUFF_NO_WALKER_COVER = -2.5
+	const BLUFF_BRICKED_EXCESS = -2.5
+
+	# Stage 4: Map Seating & Unrequited Beloved
+	const EVIL_CLUSTER_10 = -4.0
+	const EVIL_CLUSTER_7 = -2.5
+	const UNREQUITED_CROSS_BLOCK = 2.5
+	const UNREQUITED_SAME_BLOCK = -2.5
 
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
