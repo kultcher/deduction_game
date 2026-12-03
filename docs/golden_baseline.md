@@ -44,6 +44,13 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
+### Pending rebaseline (Dec 3, Archivist Marked + Registrar Night 0 slate): `argon/archivist-marked-registrar-slate`
+
+Waiting on Linux CI capture (`--tol 0`) by Bailiff against `baseline_86fb658`. Local Windows captures (`golden_arch_1` vs `golden_arch_2`, identical at `--tol 0 --ignore engine`) show:
+- **42, 692, 900:** match `baseline_86fb658` within tolerance (`--tol 1e-12`).
+- **54875:** diverges at record 1 (`dorian`, Day 1 phase 0) because `dorian` is Archivist and `archivist.marked_registers = true` lowers initial belief on his pair (`greta`, `edda`), shifting Greta's execution from Day 2 to Day 3 (`greta` hanged; Day 4 phase 0 `over=false`, 358 records, 307 refreshes vs Day 3 good win in `baseline_86fb658`).
+- **98933:** diverges at record 1 (`odette`, Day 1 phase 0) because Demon `odette` bluffs Archivist and `vet/lift` moves `-0.016 -> -0.008`; same 355 records, 307 refreshes, Day 4 in-progress, and same executions (`[(2, dorian), (3, bart)]`).
+
 ### Current baseline (Dec 2, purge retired quarter and evening traces): `baseline_86fb658`
 
 `tools/golden/baseline_86fb658/` is a Linux CI capture (`run 46998688996`) of PR #725 (`argon/purge-quarter-evening-traces` merged with `main` at `86fb658`). It is `baseline_e5076d2` plus purging retired `quarter` traces and removing `"evening"` / legacy `"material"` entries from `NIGHT_KINDS` and `LiveActivity` (keeping `"evening"` in `DAY_KINDS` for `DayPresence`).

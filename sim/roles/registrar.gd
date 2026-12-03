@@ -78,7 +78,7 @@ func on_reading_heard(listener, source, entry: Dictionary, fresh: bool) -> void:
 		listener.cleared[tgt] = true
 
 
-func draw_slate(w, broken: bool = false) -> Array:
+func draw_slate(w, _broken: bool = false) -> Array:
 	var sc = w.case_script
 	var town_pool: Array = sc.town.filter(func(r): return r != "registrar")
 	var minion_pool: Array = sc.minions.duplicate()
@@ -90,19 +90,8 @@ func draw_slate(w, broken: bool = false) -> Array:
 			var mr: String = "scion" if mid == w.scion_rose else str(w.by_id[mid].role)
 			if mr in minion_pool and not (mr in in_minions):
 				in_minions.append(mr)
-	var out_good: Array = town_pool.filter(func(r): return not (r in in_good))
-	var out_minions: Array = minion_pool.filter(func(r): return not (r in in_minions))
 	var use_minion: bool = not minion_pool.is_empty() and town_pool.size() >= 2 and w.chance(0.5)
 	var roles: Array = []
-	if broken:
-		# A Delusional Registrar draws an out-of-play slate whenever the script has enough
-		# spare roles, so the Night 0 reading is genuinely false.
-		if use_minion and not out_minions.is_empty() and out_good.size() >= 2:
-			roles.append(w.pick(out_minions))
-			roles.append_array(w.shuffled(out_good).slice(0, 2))
-			return w.shuffled(roles)
-		if out_good.size() >= 3:
-			return w.shuffled(out_good).slice(0, 3)
 	if use_minion:
 		var m_pick: String = w.pick(minion_pool)
 		roles.append(m_pick)
@@ -128,7 +117,7 @@ func draw_slate(w, broken: bool = false) -> Array:
 func _ensure_slate(w, n) -> Array:
 	if n.registrar_roles.size() == 3:
 		return n.registrar_roles
-	n.registrar_roles = draw_slate(w, n.secret_mod == "delusional")
+	n.registrar_roles = draw_slate(w)
 	return n.registrar_roles
 
 
@@ -194,16 +183,13 @@ func _slate_has_in_play(w, roles: Array) -> bool:
 func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
 	if w.day == 0:
-		# Like Executor's Night 0 charge, the Registrar's permanent 3-role register is only
-		# corrupted if the Registrar is permanently Delusional; a Night 0 blind poison cannot
-		# permanently brick Night 1+ checks or break the solver's >=1 in-play invariant on
-		# later healthy nights.
-		var slate_broken: bool = n.secret_mod == "delusional"
-		var roles: Array = draw_slate(w, slate_broken)
+		# Neither Poison nor Delusion corrupts the Registrar's permanent Night 0 slate:
+		# it always contains >= 1 in-play role, and only Night 1+ checks can be mistaken.
+		var roles: Array = draw_slate(w)
 		if roles.size() != 3:
 			return {}
 		n.registrar_roles = roles.duplicate()
-		var ok: bool = not slate_broken and _slate_has_in_play(w, roles)
+		var ok: bool = _slate_has_in_play(w, roles)
 		return {
 			"data": {"roles": roles.duplicate()},
 			"true": ok,

@@ -1,7 +1,7 @@
 ## Archivist role definition and simulation hooks.
 ##
 ## Shape: ROLE_IN_GROUP ({pair, role}) — starts knowing that one of two people is a
-## particular minion.
+## particular minion. Marked may register as a minion for this reading.
 extends "res://sim/role_def.gd"
 
 
@@ -16,6 +16,7 @@ func _init() -> void:
 	shape = "ROLE_IN_GROUP"
 	role_group_key = "pair"
 	role_target_pool = "minion"
+	marked_registers = true
 
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
@@ -24,22 +25,45 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 
 func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
-	var mid: String = w.pick(w.minion_ids)
-	var mrole: String = w.by_id[mid].role
-	var other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
-	var pair: Array = w.shuffled([mid, other.id])
-	var ok = true
 	var C = content()
+	var mid: String = ""
+	var mrole: String = ""
+	var other = null
+	var pair: Array = []
+	var ok: bool = true
+	var why: String = ""
+
 	if broken:
 		var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
 		pair = w.shuffled(goods).slice(0, 2).map(func(m): return m.id)
 		mrole = w.pick(w.case_script.minions)
 		ok = false
-	return {
+	else:
+		var marked_npc = null
+		for m in w.npcs:
+			if m != n and not m.is_evil() and m.secret_mod == "marked":
+				marked_npc = m
+				break
+		var pool: Array = w.minion_ids.duplicate()
+		if marked_npc != null and w.registers_evil(marked_npc):
+			pool.append(marked_npc.id)
+		mid = w.pick(pool) if not pool.is_empty() else ""
+		other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
+		pair = w.shuffled([mid, other.id])
+		if marked_npc != null and mid == marked_npc.id:
+			mrole = w.pick(w.case_script.minions)
+			ok = false
+			why = "a Marked soul reads as a Minion"
+		else:
+			mrole = w.by_id[mid].role
+	var out: Dictionary = {
 		"data": {"pair": pair, "role": mrole},
 		"true": ok,
 		"text": "I learned that one of %s is the %s" % [w._names(pair), C.role_name(mrole)],
 	}
+	if why != "":
+		out["why"] = why
+	return out
 
 
 func generate_bluff_reading(w, _n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:

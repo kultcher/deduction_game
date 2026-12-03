@@ -1208,7 +1208,7 @@ internal static class RoleConstraintsKernel
                 bool evilRole = (flags & FlagReadRoleEvil) != 0;
                 // A Marked target registering evil lets an honest reader get this result, but it doesn't make
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
-                if (!contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
+                if (groupMode != 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
                     // A Marked soul registers as an evil role only 30% of the time in the sim
                     // (Tuning.Roles.GRAVEDIGGER.marked_evil_chance, shared by Gravedigger & Executor).
@@ -1257,9 +1257,38 @@ internal static class RoleConstraintsKernel
                         }
                     }
                 }
-                else if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                else
                 {
-                    return 0.0;
+                    bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0;
+                    int savedCount = assignCount;
+                    int savedIdx = -1;
+                    int savedMask = 0;
+                    if (markedInPair)
+                    {
+                        for (int ai = 0; ai < assignCount; ai++)
+                        {
+                            if (assignRoles[ai] == readRoleId)
+                            {
+                                savedIdx = ai;
+                                savedMask = assignMasks[ai];
+                                break;
+                            }
+                        }
+                    }
+                    if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    {
+                        if (markedInPair)
+                        {
+                            assignCount = savedCount;
+                            if (savedIdx >= 0)
+                            {
+                                assignMasks[savedIdx] = savedMask;
+                            }
+                            markedRoleWeight *= 0.50;
+                            continue;
+                        }
+                        return 0.0;
+                    }
                 }
             }
             else if (roleId == RoleExecutor)

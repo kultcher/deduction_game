@@ -345,6 +345,7 @@ internal static class SolverKernel
         WorldEntry w,
         int nPeople,
         bool isLive,
+        bool contentOnly,
         int contentMode,
         int sourceIdx,
         bool convEvilAtObs,
@@ -705,7 +706,8 @@ internal static class SolverKernel
             {
                 int demonIdx = w.DemonOrMinusOne;
                 int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                return (pairOrGroupMask & w.Evil & ~demonBit) != 0;
+                int markedBit = (!contentOnly && w.Marked >= 0) ? (1 << w.Marked) : 0;
+                return (pairOrGroupMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
             }
 
             case ContentRoleTarget:
@@ -779,7 +781,8 @@ internal static class SolverKernel
             {
                 int demonIdx = w.DemonOrMinusOne;
                 int demonBit = demonIdx >= 0 ? (1 << demonIdx) : 0;
-                return (testimonyMask & w.Evil & ~demonBit) != 0;
+                int markedBit = (markedRegisters && w.Marked >= 0) ? (1 << w.Marked) : 0;
+                return (testimonyMask & ((w.Evil & ~demonBit) | markedBit)) != 0;
             }
 
             case TestimRoleInGroupAlignEvil:
@@ -822,6 +825,7 @@ internal static class SolverKernel
                     w,
                     nPeople,
                     isLive,
+                    false,
                     fallbackContentMode,
                     fbSourceIdx,
                     convEvilAtObs,
@@ -953,6 +957,7 @@ internal static class SolverKernel
                         w,
                         nPeople,
                         isLive,
+                        contentOnly,
                         contentMode,
                         sourceIdx,
                         convEvilAtObs,
@@ -1005,6 +1010,7 @@ internal static class SolverKernel
                         w,
                         nPeople,
                         isLive,
+                        contentOnly,
                         contentMode,
                         sourceIdx,
                         convEvilAtObs,

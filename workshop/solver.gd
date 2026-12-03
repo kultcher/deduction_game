@@ -683,6 +683,7 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 					testim_shape = 1
 				"minion":
 					testim_shape = 2
+					marked_reg = bool(rdef.marked_registers)
 				_:
 					var named_align: String = str(C.ROLES.get(str(data.get("role", "")), {}).get("align", ""))
 					testim_shape = 3 if named_align == "evil" else 4
@@ -1186,7 +1187,9 @@ static func _testimony_content(view: Dictionary, world: Dictionary, card: Dictio
 			"good":
 				return (group_mask & ~world.evil) != 0
 			"minion":
-				return (group_mask & world.evil & ~(1 << int(world.get("demon", -1)))) != 0
+				var d_bit_t: int = (1 << int(world.get("demon", -1))) if (world.has("demon") and int(world.get("demon", -1)) >= 0) else 0
+				var m_bit_t: int = (1 << int(world.marked)) if (rdef.marked_registers and int(world.get("marked", -1)) >= 0) else 0
+				return (group_mask & ((world.evil & ~d_bit_t) | m_bit_t)) != 0
 			_:
 				var reads_evil: bool = (world.evil & group_mask) != 0 or (rdef.marked_registers and world.marked >= 0 and (group_mask & (1 << world.marked)) != 0)
 				return reads_evil if Domain.C.ROLES.get(data.role, {}).get("align") == "evil" else (world.evil & group_mask) == 0
@@ -1464,8 +1467,8 @@ static func marked_count_weight(view: Dictionary, world: Dictionary, card: Dicti
 	return p if as_evil else 1.0 - p
 
 ## What a report says, given a valid source (see source_valid): does it hold here?
-static func _report_content(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary) -> bool:
-	return _report_content_impl(view, world, card, answer, false)
+static func _report_content(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary, content_only: bool = false) -> bool:
+	return _report_content_impl(view, world, card, answer, false, content_only)
 
 ## The Confessor rework (docs/design/confessor_rework.md): who could have met the Confessor
 ## at the place a reading names, as a mask, or -1 when it names none. The summons meets at the
@@ -1583,7 +1586,7 @@ static func _role_target_holds_gd(view: Dictionary, world: Dictionary, t_idx: in
 	return not is_evil
 
 
-static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary, from_testimony: bool) -> bool:
+static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dictionary, answer: Dictionary, from_testimony: bool, content_only: bool = false) -> bool:
 	_ensure_people(view)
 	if card.role == "gravedigger":
 		var gd_r_impl: String = str(card.data.get("role", ""))
@@ -1616,7 +1619,8 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 			if pi_a >= 0:
 				ar_mask |= 1 << pi_a
 		var d_bit_a: int = (1 << int(world.demon)) if (world.has("demon") and int(world.demon) >= 0) else 0
-		return ar_mask != 0 and (ar_mask & int(world.evil) & ~d_bit_a) != 0
+		var m_bit_a: int = (1 << int(world.marked)) if (not content_only and int(world.get("marked", -1)) >= 0) else 0
+		return ar_mask != 0 and (ar_mask & ((int(world.evil) & ~d_bit_a) | m_bit_a)) != 0
 	if card.role == "monitor":
 		var m_blk: String = str(card.data.get("block", ""))
 		var m_walked: bool = bool(card.data.get("walked", false))

@@ -239,8 +239,9 @@ func _init() -> void:
 	_finish()
 
 
-## Poison can't reach a Registrar's night-0 register (Steward A10): it isn't a cause a Mistaken
-## call can claim there, though a Medium's transmission of it can be poisoned.
+## Neither Poison nor Delusion reaches a Registrar's night-0 register (Steward A10;
+## sim/roles/registrar.gd): the register itself always carries >=1 in-play role, though
+## later readings and a Medium's transmission of the register can be mistaken.
 func _unpoisonable() -> void:
 	var reg0: Dictionary = {"kind": "report", "role": "registrar", "source": "a", "observed_at": {"day": 0, "phase": "night"}, "data": {}}
 	var reg1: Dictionary = {"kind": "report", "role": "registrar", "source": "a", "observed_at": {"day": 1, "phase": "night"}, "data": {}}
@@ -248,7 +249,7 @@ func _unpoisonable() -> void:
 	check(not RC.cause_reaches("poison", reg0), "poison can't reach a Registrar's night-0 register")
 	check(RC.cause_reaches("poison", reg1) and RC.cause_reaches("poison", seer0), "but it reaches the Registrar's later readings, and other gifts on night 0")
 	check(RC.cause_reaches("poison", reg0, true), "and a Medium's transmission of the night-0 register can be poisoned")
-	check(RC.cause_reaches("delusion", reg0), "a Delusional Registrar's night-0 register can still be wrong")
+	check(not RC.cause_reaches("delusion", reg0) and RC.cause_reaches("delusion", reg1), "delusion doesn't reach a Registrar's night-0 register, only Night 1+ checks")
 
 
 func _finish() -> void:
