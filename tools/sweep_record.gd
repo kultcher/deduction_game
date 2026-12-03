@@ -64,12 +64,13 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["scion_rose"] = w.npcs.any(func(n): return start_role(w, n) == "scion" and C.is_demon(n.role))
 	rec["secret_holders"] = secret_holders
 	var dealt: Array = town + minions
-	var walkers: int = dealt.filter(func(x): return _walks(x)).size() + 1  # the Demon walks
+	var extra_walk: int = 1 if secret in ScriptDef.WALKING_SECRETS else 0
+	var walkers: int = dealt.filter(func(x): return _walks(x)).size() + 1 + extra_walk  # the Demon + walking burden walk
 	rec["night_walkers_dealt"] = walkers
 	rec["start_knowledge_dealt"] = town.filter(func(x): return x in C.START_ROLES).size()
 	rec["identifiers_dealt"] = town.filter(func(x): return x in C.IDENTIFIER_ROLES).size()
 	var guaranteed: bool = rec["start_knowledge_dealt"] >= 2 and rec["identifiers_dealt"] >= 1
-	rec["deal_fallback"] = not (guaranteed and ScriptDef.deal_ok(dealt, w.n_npcs))
+	rec["deal_fallback"] = not (guaranteed and ScriptDef.deal_ok(dealt, w.n_npcs, secret))
 	# ---- outcome
 	rec["winner"] = r.get("winner", w.winner)
 	rec["reason"] = w.end_reason
