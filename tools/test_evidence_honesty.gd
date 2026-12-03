@@ -54,8 +54,13 @@ func _chance_content() -> void:
 		"movement-checked readings keep the fixed chance (their content is checked by the movement model, not the report table)")
 	var arch: Dictionary = _report("arch", "a", "archivist", 0, {"pair": ["b", "c"], "role": "poisoner"})
 	var q_arch: float = CaseEval.chance_content(view, arch)
-	check(q_arch < 0.5 and q_arch > 0.05,
+	check(not is_equal_approx(q_arch, 0.5) and q_arch > 0.05 and q_arch < 0.95,
 		"Archivist readings now use the world-share chance rather than a fixed 0.5 (q=%.3f)" % q_arch)
+	var view_unmarked: Dictionary = view.duplicate(true)
+	view_unmarked.world_options.modifiers = ["unrequited"]
+	var q_arch_unmarked: float = CaseEval.chance_content(view_unmarked, arch)
+	check(q_arch_unmarked < 0.5 and q_arch_unmarked > 0.05,
+		"Archivist world-share chance stays below 0.5 when Marked is absent (q=%.3f)" % q_arch_unmarked)
 
 
 func _vigil_against_walker() -> void:
