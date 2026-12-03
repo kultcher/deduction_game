@@ -576,13 +576,10 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	if e.kind == "trace" and e.source == "evidence" and e.content.get("crime_night") == night and e.content.get("scene_block") in C.BLOCKS and e.content.get("victim") in ids and e.content.get("scene", "") != "":
 		if snapshot.public_events.any(func(event): return event.kind == "demon_death" and event.at.day == night and e.content.victim in event.subjects) and snapshot.people.filter(func(p): return p.id == e.content.victim)[0].home == e.content.scene_block:
 			var fam: String = e.content.get("trace_family", "")
-			if fam in ["locations", "quarter", "connection"]:
+			if fam in ["locations", "connection"]:
 				if fam == "locations":
 					var tlocs = e.content.get("locs", [])
 					if not (tlocs is Array) or tlocs.size() < 2 or tlocs.size() > 3 or not tlocs.all(func(l): return l in C.LOCATIONS):
-						return {}
-				elif fam == "quarter":
-					if e.content.get("trace_home_block", "") not in C.BLOCKS or e.content.get("trace_evening_block", "") not in C.BLOCKS:
 						return {}
 				elif fam == "connection":
 					if e.content.get("victim_block", e.content.scene_block) not in C.BLOCKS:
@@ -595,18 +592,12 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 					"scene_trace_count": maxi(1, int(e.content.get("scene_trace_count", 1))),
 					"trace_key": e.content.get("trace_key", ""),
 					"locs": e.content.get("locs", []).duplicate(),
-					"home_block": e.content.get("trace_home_block", ""),
-					"evening_block": e.content.get("trace_evening_block", ""),
 					"victim": e.content.victim,
 					"victim_block": e.content.get("victim_block", e.content.scene_block),
 					"scene_block": e.content.scene_block,
 					"scene": e.content.scene,
 					"item_label": e.content.get("item_label", ""),
 				}
-				return card
-			if e.content.get("material") in C.BLOCKS:
-				card["kind"] = "trace"
-				card["data"] = {"material": e.content.material, "scene_block": e.content.scene_block, "victim": e.content.victim, "scene": e.content.scene}
 				return card
 	return {}
 

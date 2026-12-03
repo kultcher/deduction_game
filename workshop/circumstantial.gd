@@ -118,18 +118,12 @@ static func extract_hub_incidents(
 
 	# Index active structured traces so Stage 2 never double-dips on context already backing a Stage 1 trace.
 	var conn_trace_victims: Dictionary = {}
-	var quarter_trace_evenings: Dictionary = {}
 	for tc in active_cards:
 		if tc.get("kind", "") == "trace":
 			var tdata: Dictionary = tc.get("data", {})
 			var tfam: String = str(tdata.get("family", ""))
 			if tfam == "connection" and str(tdata.get("victim", "")) != "":
 				conn_trace_victims[str(tdata.get("victim", ""))] = true
-			elif tfam == "quarter":
-				var qday: int = int(tc.get("night", -1))
-				var qev: String = str(tdata.get("evening_block", ""))
-				if qday >= 1 and qev != "":
-					quarter_trace_evenings["%d:%s" % [qday, qev]] = true
 
 	# Pre-index public daytime/evening block sightings across active cards for same-slot silencing checks.
 	var block_presence: Dictionary = {}
@@ -175,20 +169,16 @@ static func extract_hub_incidents(
 			var day_num: int = int(c.get("day", c.get("observed_at", {}).get("day", -1)))
 			var phase_str: String = str(c.get("observed_at", {}).get("phase", ""))
 			var blk: String = str(c.get("block", ""))
-			var backs_quarter_trace: bool = (kind == "evening" and quarter_trace_evenings.has("%d:%s" % [day_num, blk]))
-			if backs_quarter_trace:
-				stage1_bearing[cid] = true
-			else:
-				# Being near a silencing is no longer an incident here: Breathstealer by presence
-				# (workshop/day_presence.gd breath_factor) weighs it jointly across every
-				# silencing in CaseEval, so the card only stays relevant to the target.
-				for sv in silenced_map.get(day_num, []):
-					if sv == target:
-						continue
-					var direct_pair: bool = sv in subjs
-					var same_slot: bool = blk != "" and phase_str != "" and sv in block_presence.get("%d:%s:%s" % [day_num, phase_str, blk], [])
-					if direct_pair or same_slot:
-						matched_cards[cid] = true
+			# Being near a silencing is no longer an incident here: Breathstealer by presence
+			# (workshop/day_presence.gd breath_factor) weighs it jointly across every
+			# silencing in CaseEval, so the card only stays relevant to the target.
+			for sv in silenced_map.get(day_num, []):
+				if sv == target:
+					continue
+				var direct_pair: bool = sv in subjs
+				var same_slot: bool = blk != "" and phase_str != "" and sv in block_presence.get("%d:%s:%s" % [day_num, phase_str, blk], [])
+				if direct_pair or same_slot:
+					matched_cards[cid] = true
 			if c.get("orig_kind", "") == "conversation" and subjs.size() == 2:
 				var partner: String = subjs[0] if subjs[1] == target else subjs[1]
 				var p_susp: float = float(post_stage1_susp.get(partner, 0.1))

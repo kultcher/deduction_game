@@ -58,7 +58,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRACE_CAST_BAND_LO` | `0.6` |  | `sim/world_night.gd` |
 | `TRACE_CAST_BAND_HI` | `0.85` |  | `sim/world_night.gd` |
 | `TRACE_LOCATIONS_BASE_WEIGHT` | `3.5` |  | `sim/world_night.gd` |
-| `TRACE_QUARTER_BASE_WEIGHT` | `0.0` |  | `sim/world_night.gd` |
 | `TRACE_CONNECTION_BASE_WEIGHT` | `0.0` |  | `sim/world_night.gd` |
 | `TRACE_FRESH_FAMILY_WEIGHT` | `1.25` |  | `sim/world_night.gd` |
 | `EXTRA_TRACE_CHANCE` | `0.45` |  | `sim/world_night.gd` |

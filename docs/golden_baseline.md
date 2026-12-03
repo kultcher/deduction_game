@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 2, Warden chance_content fix): `baseline_e5076d2`
+### Current baseline (Dec 2, purge retired quarter and evening traces): `baseline_86fb658`
+
+`tools/golden/baseline_86fb658/` is a Linux CI capture (`run 46998688996`) of PR #725 (`argon/purge-quarter-evening-traces` merged with `main` at `86fb658`). It is `baseline_e5076d2` plus purging retired `quarter` traces and removing `"evening"` / legacy `"material"` entries from `NIGHT_KINDS` and `LiveActivity` (keeping `"evening"` in `DAY_KINDS` for `DayPresence`).
+- **What diverged:** all 5 seeds diverge on Day 1 phase 2 (night 0 `"evening"` trace removal):
+  - **42:** diverges at record 10, refresh #5 (Dorian, day 1 phase 2); same outcome — Day 3 good wins (`[agnes]`), nominator shifts `fenwick` → `dorian`, 171 records (vs 124), 134 refreshes (vs 94), 34 steps (vs 27).
+  - **54875:** diverges at record 9, refresh #5 (Hollis, day 1 phase 2); Day 2 hanging shifts `edda` → `greta`, Day 3 `constance`, still Day 3 good wins, 371 records (vs 350), 321 refreshes (vs 297), 47 steps (vs 50).
+  - **692:** diverges at record 9, refresh #5 (Odette, day 1 phase 2); same 200 records, 165 refreshes, 32 steps, Day 4 in-progress, same executions (`[(2, constance), (3, merrin)]`).
+  - **900:** diverges at record 7, refresh #3 (Kiran, day 1 phase 2); same 189 records, 148 refreshes, 38 steps, Day 3 good wins (`[odette]`).
+  - **98933:** diverges at record 6, refresh #2 (Hollis, day 1 phase 2); same 355 records, 307 refreshes, 45 steps, Day 4 in-progress, same executions (`[(2, dorian), (3, bart)]`).
+
+### Earlier baseline (Dec 2, Warden chance_content fix): `baseline_e5076d2`
 
 `tools/golden/baseline_e5076d2/` is a Linux CI capture (`run 46969952613`) of PR #726 (`argon/warden-chance-content` at `e5076d2`). It is `baseline_9d29353` plus removing the free honesty bonus (`q = 0.5 → 1.0`) from ordinary Warden door reports in `CaseEval._chance_content_fixed` while keeping `q = 0.5` for quiet-night `saved == true` claims.
 - **What diverged:**

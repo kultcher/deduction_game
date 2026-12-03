@@ -99,8 +99,8 @@ func _init() -> void:
 		if str(e.get("text", "")) == convo.text:
 			c_card = e
 	check(not c_card.is_empty() and str(c_card.get("source", "")) == teller.id and c_card.get("testimony_only", false), "the Workshop card is the teller's testimony (%s)" % str({"source": c_card.get("source", ""), "testimony_only": c_card.get("testimony_only", false)}))
-	# An unnamed meeting seen in the evening is an evening card: it too is heard at relay
-	# weight (Codex on #602), so the movement model doesn't take it as firsthand.
+	# An unnamed meeting seen in the evening is an evening card for DayPresence (retired from
+	# night movement), softened by relay weight (Codex on #602).
 	var eve_n: int = GameBoard.add_card(g, {"kind": "conversation", "subject": [subject.id, other.id], "block": block, "loc": "", "source": witness.id, "via": teller.id, "anonymous": true,
 		"day": 1, "phase": C.EVENING, "text": "%s says someone saw %s and %s talking on the %s on the first evening." % [teller.name, subject.name, other.name, block]})
 	var e_card: Dictionary = {}
@@ -110,7 +110,22 @@ func _init() -> void:
 	check(str(e_card.get("kind", "")) == "evening" and is_equal_approx(float(e_card.get("hearing_weight", 1.0)), C.RELAY_WEIGHT), "an unnamed evening meeting is an evening card heard at relay weight (%s)" % str({"kind": e_card.get("kind", ""), "hearing_weight": e_card.get("hearing_weight", "none")}))
 	var off_block: String = "hill" if block != "hill" else "square"
 	var lk: float = LiveProfiles._observed(e_card, subject.id, off_block, [], "good", {}, 1)
-	check(is_equal_approx(lk, 1.0 - C.RELAY_WEIGHT), "and doesn't rule out another evening block outright (x%.2f)" % lk)
+	check(is_equal_approx(lk, 1.0), "evening cards are retired from night movement (x%.2f)" % lk)
+	var eve_share_at = func(card: Dictionary) -> float:
+		var uniform := PackedFloat64Array()
+		uniform.resize(DayPresence.SLOTS)
+		uniform.fill(1.0 / DayPresence.SLOTS)
+		var key: String = "1:%d" % DayPresence.phase_index("evening")
+		var out: Dictionary = {subject.id: {key: uniform}}
+		DayPresence._apply_evidence({}, [card], out)
+		var t: float = 0.0
+		for i in range(DayPresence.HOME):
+			if DayPresence.place_block(i) == block:
+				t += out[subject.id][key][i]
+		return t
+	var e_full: Dictionary = e_card.duplicate(true)
+	e_full.erase("hearing_weight")
+	check(eve_share_at.call(e_card) < eve_share_at.call(e_full) - 1e-6, "and moves DayPresence evening table less at relay weight (%.3f vs %.3f)" % [eve_share_at.call(e_card), eve_share_at.call(e_full)])
 	# The same sighting from a named witness, on a fresh deal, counts for more.
 	var g2 = Game.new()
 	g2.log_dir = "user://test_logs"

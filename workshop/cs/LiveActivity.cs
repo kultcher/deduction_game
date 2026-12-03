@@ -36,7 +36,6 @@ internal static class LiveActivityKernel
     // Card kind codes (slot 0):
     public const int KindOther = 0;
     public const int KindSighting = 1;
-    public const int KindEvening = 2;
     public const int KindTrace = 3;
     public const int KindCoverage = 4;
 
@@ -424,7 +423,6 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsRelevantCard(int kind, int moveRoleCode) =>
         kind == KindSighting
-        || kind == KindEvening
         || kind == KindTrace
         || kind == KindCoverage
         || kind == KindAlibi
@@ -549,7 +547,7 @@ internal static class LiveActivityKernel
                 continue;
             }
             int night = cardInts[off + 9];
-            if (night >= 0 && kind != KindEvening && kind != KindTrace && !nightsOrder.Contains(night))
+            if (night >= 0 && kind != KindTrace && !nightsOrder.Contains(night))
             {
                 nightsOrder.Add(night);
             }
@@ -1279,15 +1277,6 @@ internal static class LiveActivityKernel
                 }
                 return 1.0;
             }
-            case KindEvening:
-            {
-                if ((cardInts[off + 4] & personBit) != 0)
-                {
-                    // Heard at relay weight when passed on (Codex on #602); a firsthand card packs 1.
-                    return cardInts[off + 10] == eveningBlock ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
-                }
-                return 1.0;
-            }
             case KindCoverage:
             {
                 if ((cardInts[off + 5] & personBit) == 0)
@@ -1410,14 +1399,6 @@ internal static class LiveActivityKernel
             }
             case KindTrace:
             {
-                if (currentAlign == AlignDemon)
-                {
-                    if ((flags & FlagTraceHasFamily) != 0)
-                    {
-                        return 1.0;
-                    }
-                    return (cardInts[off + 11] == eveningBlock ? 0.6 : 0.0) + (0.4 / BlockCount);
-                }
                 return 1.0;
             }
             default:

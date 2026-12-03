@@ -242,14 +242,6 @@ const TRACE_SCENTS = {
 	"tavern:well:wharf": "pitched barrels, river-brine, and wet cork",
 }
 
-## Quarter-specific pocket/cloak items for `quarter` traces (distinct from street-drop mud/straw).
-const QUARTER_TOKENS = {
-	"square": "a brass hitching-ring clasp",
-	"market": "a stamped iron scale-weight",
-	"docks": "a tarred horn rope-toggle",
-	"hill": "a carved yew cloak-toggle",
-}
-
 const LOC_SCENT_NOTES = {
 	"bakery": "warm yeast",
 	"chapel": "beeswax incense",

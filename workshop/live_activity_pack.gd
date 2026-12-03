@@ -156,8 +156,6 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		match k_str:
 			"sighting":
 				kind_code = 1
-			"evening":
-				kind_code = 2
 			"trace":
 				kind_code = 3
 			"coverage":
@@ -331,7 +329,7 @@ static func _has_route_night(cards: Array) -> bool:
 		if c.has("relay_source") and not bool(c.get("quoted", false)):
 			return true
 		var k: String = str(c.get("kind", ""))
-		if k == "evening" or k == "trace":
+		if k == "trace":
 			continue
 		if int(c.get("night", -1)) < 0:
 			continue

@@ -112,12 +112,10 @@ const Presentations = preload("res://sim/dialogue_presentations.gd")
 const CAST_IDS_WORKSHOP_SLICE5_VOICES_A = ["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "hollis", "isolde", "jory", "kiran", "lian", "merrin", "nisha", "odette"]
 const SLICE5_SLOTS = {
 	"trace_fit_locations": {"places": "the Bakery or the Tavern", "item": "a brass farthing"},
-	"trace_fit_quarter": {"home_block": "the Square", "evening_block": "Market Lane"},
 	"trace_fit_connection": {"victim": "Rowan"},
 	"trace_not_me": {},
 	"trace_point_haunt": {"loc": "the Tavern", "target": "Edda"},
 	"trace_point_work": {"loc": "the Bakery", "target": "Edda"},
-	"trace_point_quarter": {"block": "the Square", "target": "Edda"},
 	"trace_point_connection": {"target": "Edda"},
 	"pressed_multi_trace_case": {},
 	"circumstantial_hub_landed": {"target": "Edda"},
@@ -468,7 +466,7 @@ func dialogue_batches_5_6_7__game(seed_val: int = 5601, size: int = 10):
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 328, "Agnes voice pack contains all 328 keys (got %d; +2 for the Martyr declaration, Nov 29; +4 for the Lookout, Nov 30)" % ref_keys.size())
+	_check(ref_keys.size() == 326, "Agnes voice pack contains all 326 keys (got %d; -2 quarter trace keys)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()
