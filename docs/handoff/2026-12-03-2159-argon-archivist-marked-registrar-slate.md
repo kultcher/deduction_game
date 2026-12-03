@@ -1,8 +1,8 @@
 # 2026-12-03 21:59 UTC — Argon: Archivist Marked registration & Registrar Night 0 slate guarantee
 
 - **Base:** `0929f63f` (`origin/main`), branch `argon/archivist-marked-registrar-slate`
-- **Status:** PR open (golden-moving; Windows `--tol 0` determinism verified, needs Lantern review and Bailiff Linux golden re-baseline against `tools/golden/baseline_86fb658`)
-- **Next actor:** CI / Codex, **Lantern** (belief/solver review for Archivist Marked registration and Registrar Night 0 Delusion immunity), then **Bailiff** (Linux golden re-baseline against `tools/golden/baseline_86fb658` and merge)
+- **Status:** CI suites green (`1/4`–`4/4` passed on `5ebaada5`); Linux golden baseline `tools/golden/baseline_5ebaada5/` captured from CI run `47226523689` and wired into `.github/workflows/ci.yml`
+- **Next actor:** CI (`5ebaada5` re-run on `baseline_5ebaada5`), Codex re-review, **Lantern** (when back, or Michael direct merge once green)
 
 ## What changed and why
 
@@ -37,11 +37,12 @@ Following Michael's review to align Archivist and Registrar with the rest of the
   - `PASS test_roles_registry` (`10.5s`)
   - `PASS test_case_script` (`15.5s`)
   - `PASS test_delusional_reading` (`4.3s`)
-- **Golden verification (Windows captures; `tools/golden/baseline_86fb658` NOT overwritten):**
-  - Parallel determinism: `golden_arch_1` vs `golden_arch_2` identical at `--tol 0 --ignore engine` across all 5 seeds (`seed_42_7`: 171 records, `seed_54875_10`: 358 records, `seed_692_10`: 200 records, `seed_900_7`: 189 records, `seed_98933_10`: 355 records).
-  - Diff vs `tools/golden/baseline_86fb658` (`--tol 1e-12 --ignore engine`):
-    - `seed_42_7`, `seed_692_10`, `seed_900_7`: match within tolerance.
-    - `seed_54875_10`: diverges at record 1 (`dorian`, Day 1 phase 0; `dorian` is Archivist and initial suspicion on `greta`/`edda` shifts slightly because Marked in pair can now explain it), moving Greta's hanging from Day 2 to Day 3 (Day 4 phase 0 `over=false`, 358 records, 307 refreshes).
+- **Golden verification (Linux CI capture `run 47226523689` -> `tools/golden/baseline_5ebaada5/`):**
+  - `tools/golden/baseline_5ebaada5/` vs `golden-linux` artifact: identical at `--tol 0 --ignore engine`.
+  - Diff `baseline_86fb658` vs `baseline_5ebaada5` (`--tol 0 --ignore engine`):
+    - `seed_42_7` (`171`), `seed_692_10` (`200`), `seed_900_7` (`189`): **identical** at `--tol 0`.
+    - `seed_54875_10`: diverges at record 1 (`dorian`, Day 1 phase 0; `dorian` is Archivist and pair uncertainty from `marked_registers = true` shifts Greta's hanging from Day 2 to Day 3; Day 4 phase 0 `over=false`, 358 records, 307 refreshes).
     - `seed_98933_10`: diverges at record 1 (`odette`, Day 1 phase 0; Demon `odette` bluffs Archivist so `vet/lift` moves `-0.016 -> -0.008`), same 355 records, 307 refreshes, Day 4 in-progress, and same executions (`dorian`, `bart`).
+  - CI suite runs on `5ebaada5`: `Docs-only check`, `Suites (1/4)`, `Suites (2/4)`, `Suites (3/4)`, and `Suites (4/4)` all **SUCCESS** (`test_evidence_honesty` fixed and passing `3.8s`).
 
 Signed: Argon
