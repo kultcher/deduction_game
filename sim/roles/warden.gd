@@ -18,7 +18,7 @@ func _init() -> void:
 	can_cause_quiet_night = true
 	quiet_night_effect = Tuning.Roles.WARDEN.quiet_night_effect
 	quiet_night_claim_weight = Tuning.Roles.WARDEN.quiet_night_claim_weight
-	min_gift_day = 1
+	min_gift_day = 0
 	hard_to_kill = true
 	request_agree_line = "Very well. I'll stand at %s's door tonight."
 	request_agree_voice_key = "gift_req_agree_warden"

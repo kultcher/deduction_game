@@ -367,6 +367,10 @@ static func has_day_evidence(cards: Array) -> bool:
 ## (tools/measure_evidence.gd --declare), where it overrides the view's. Empty in play.
 static var declared_demon_type: String = ""
 
+static func is_delayed_demon(view: Dictionary) -> bool:
+	var demons: Array = view.get("script_demons", [])
+	return not demons.is_empty() and demons.all(func(d): return C.is_delayed_demon(str(d)))
+
 static func day_demon_share(view: Dictionary) -> float:
 	var declared: String = declared_demon_type
 	if declared == "":
@@ -434,10 +438,11 @@ static func _reported_walker_dest(cards: Array, person_id: String, role: String,
 	return ""
 
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
-	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
+	var delayed: bool = is_delayed_demon(view)
+	var rates = {"demon": 1.0 if (night > 0 or delayed) else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
-	if profile == "gift" and night < 1 and role_of(cards, person.id) in ["warden", "confessor"]:
-		rate = 0.0  # no gift on night 0 (min_gift_day = 1): a night-0 outing isn't their gift
+	if profile == "gift" and night < 1 and (role_of(cards, person.id) == "confessor" or (role_of(cards, person.id) == "warden" and not delayed)):
+		rate = 0.0  # no gift on night 0 (except Warden against a delayed Demon): a night-0 outing isn't their gift
 	if profile == "ordinary" and not skip_claim_bump:
 		for card in cards:
 			if card.kind == "secret_claim" and not card.get("quoted", false) and card.subject == person.id and night >= card.applies.from and night <= card.applies.through \
@@ -469,7 +474,13 @@ static func _profile_paths(view: Dictionary, person: Dictionary, night: int, pro
 		if destinations.is_empty():
 			rate = 0.0
 	if profile == "demon":
-		var scenes: Array = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == night)
+		var scenes: Array = []
+		if delayed:
+			scenes = view.get("timeline", {}).get("events", []).filter(func(e):
+				return (e.kind in ["demon_death", "silenced"] and e.at.day == night + 1) \
+					or (e.kind == "demon_attack" and e.at.day == night))
+		else:
+			scenes = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == night)
 		if not scenes.is_empty():
 			var victim: String = scenes[0].subjects[0]
 			destinations = view.people.filter(func(p): return p.id == victim).map(func(p): return p.home)

@@ -645,6 +645,12 @@ static func _morning_report(g) -> void:
 				[v.name, v.occupation, C.block_name(v.home_block)])
 			GameBoard._facts(g, [{"kind": "death", "subject": [id], "block": v.home_block, "source": "player", "night": g.w.day - 1,
 				"text": "%s was killed by the Demon on night %d (home on %s)." % [v.name, g.w.day - 1, C.block_name(v.home_block)]}])
+	for n in g.w.living():
+		if n.silenced and n.silence_day == g.w.day:
+			g._narr("%s woke with no voice and cannot speak today." % n.name)
+			g._headline("silenced", "%s's voice has been stolen" % n.name, "They can still vote, but cannot speak today")
+			GameBoard._facts(g, [{"kind": "silenced", "subject": [n.id], "source": "player", "day": g.w.day, "phase": C.MORNING,
+				"text": "Day %d: %s's voice was stolen in the night (silenced; can still vote)." % [g.w.day, n.name]}])
 	for save in g.w.ward_saves:
 		if save.night == g.w.day - 1:
 			var held = "Your ward held at %s's door last night." % g.w.by_id[save.target].name

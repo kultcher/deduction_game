@@ -708,6 +708,8 @@ static func choose_kill_target(w) -> String:
 		if pc["role"] == "warden" and w.by_id[pc["who"]].alive and pc["who"] != d.id:
 			warden_claimed = true
 	for n in w.living_good():
+		if n.breath_doom_night >= 0:
+			continue
 		var parts = _public_threat(w, n)
 		if parts.has("info_claim") and C.ROLES.get(n.claimed_role, {}).get("first_night", false) and w.day >= 1:
 			# Their start knowledge is already out: less of a threat than a gift that keeps reporting,

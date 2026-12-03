@@ -28,18 +28,19 @@ func open_meeting() -> void:
 		if n.silence_pending == day and is_minion_suppressed():
 			n.silence_pending = -1
 			dlog.add("silence_suppressed", "world", n.id, {}, "The church bell holds: %s is not silenced at the meeting." % n.name)
-		if n.silence_pending == day:
+		if n.silence_pending == day or (n.silenced and n.silence_day == day):
 			n.silence_pending = -1
 			n.silenced = true
 			n.silence_day = day
 			meeting["silenced"].append(n.id)
-			public_event("silenced", [n.id], "")
-			dlog.add("silenced", "world", n.id, {}, "%s cannot speak at the meeting (the Breathstealer's work)." % n.name)
-			# Evil wanted them quiet: a point in their favour with everyone else.
-			for real in living():
-				var l = real.shadow if real.is_evil() else real
-				if l != null and real != n:
-					Mind.ledger_hear(self, l, "silenced:%s:%d" % [n.id, day], [], 1.0, [], {"kind": "silenced", "subject": n.id, "day": day})
+			if not public_log.any(func(e): return e["kind"] == "silenced" and e["day"] == day and n.id in e["subjects"]):
+				public_event("silenced", [n.id], "")
+				dlog.add("silenced", "world", n.id, {}, "%s cannot speak at the meeting (the Breathstealer's work)." % n.name)
+				# Evil wanted them quiet: a point in their favour with everyone else.
+				for real in living():
+					var l = real.shadow if real.is_evil() else real
+					if l != null and real != n:
+						Mind.ledger_hear(self, l, "silenced:%s:%d" % [n.id, day], [], 1.0, [], {"kind": "silenced", "subject": n.id, "day": day})
 	Mind.refresh_all_consensus(self)  # yesterday's accusations count for less today
 
 func can_nominate(by: String, nominee: String) -> String:

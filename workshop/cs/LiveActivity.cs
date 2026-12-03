@@ -962,12 +962,13 @@ internal static class LiveActivityKernel
         int cardCount,
         bool skipClaimBump = false)
     {
+        bool delayedDemon = demonAttackEvents.Length >= 2 && demonAttackEvents[0] == -2;
         double rate = profKind switch
         {
-            ProfDemon => night > 0 ? 1.0 : 0.0,
+            ProfDemon => (night > 0 || delayedDemon) ? 1.0 : 0.0,
             ProfMinion => 0.25,
-            // The Warden and Confessor have no gift on night 0 (min_gift_day = 1), so a night-0 outing isn't their gift.
-            ProfGift => (roleCode == MoveRoleWarden || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
+            // The Confessor (and Warden except against a delayed Demon) has no gift on night 0, so a night-0 outing isn't their gift.
+            ProfGift => ((roleCode == MoveRoleWarden && !delayedDemon) || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
             ProfSecret => 0.55,
             _ => 0.05
         };
@@ -1055,10 +1056,11 @@ internal static class LiveActivityKernel
         }
         else if (profKind == ProfDemon)
         {
+            int matchKey = delayedDemon ? -(night + 10) : night;
             bool foundScene = false;
             for (int e = 0; e + 1 < demonAttackEvents.Length; e += 2)
             {
-                if (demonAttackEvents[e] == night)
+                if (demonAttackEvents[e] == matchKey)
                 {
                     foundScene = true;
                     int victimIdx = demonAttackEvents[e + 1];

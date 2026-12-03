@@ -7,9 +7,10 @@ func _init() -> void:
 	display_name = "Breathstealer"
 	align = "evil"
 	kind = "evil"
-	minion = true
-	day = true
-	desc = "Once a day, silences someone on the same block, from that evening's meeting until the next evening. Silenced people can still vote."
+	minion = false
+	day = false
+	status = "experimental"
+	desc = "Each night, walks to a person's home. That person is silenced the next day and dies the following night."
 	shape = "NONE"
 
 
@@ -33,42 +34,8 @@ static func preferred_target(w, bs, evil):
 	return best
 
 
-## Where it spends a free phase (world.start_phase; `idle` is its ordinary choice). It hunts
-## (Nov 14): it may go where its preferred target is working, and otherwise, until it has
-## silenced today, it goes out to the public place on whose block the most good people are,
-## rather than home or somewhere empty.
-func free_location(w, bs, idle: String, evil) -> String:
-	if not bs.alive or not bs.is_evil() or bs.breath_day == w.day or w.day < 1 or w.is_minion_suppressed():
-		return idle
-	var target = preferred_target(w, bs, evil)
-	if target != null and w.phase in target.work_phases and target.work in PUBLIC:
-		if w.decision_roll(bs, "breath_seek_target", Tuning.Roles.BREATHSTEALER.seek_target_chance, {"target": target.id}, target.work):
-			return target.work
-	# Only people it may silence today count: not yesterday's, not anyone silenced already.
-	var good_on: Dictionary = {}
-	for m in w.living_good():
-		if m.id == bs.breath_last or m.silenced or m.silence_pending >= 0:
-			continue
-		if w.phase in m.work_phases and m.work in PUBLIC:  # (placed later in this loop, so read the schedule)
-			var blk: String = w.loc_block(m.work)
-			good_on[blk] = int(good_on.get(blk, 0)) + 1
-	var here: int = int(good_on.get(w.loc_block(idle), 0)) if idle in PUBLIC else 0
-	if here > 0:
-		return idle
-	var best: String = ""
-	var best_n: int = 0
-	for l in PUBLIC:
-		var n: int = int(good_on.get(w.loc_block(l), 0))
-		if n > best_n:
-			best_n = n
-			best = l
-	if best != "":
-		w.dlog.think(bs.id, "breath_go_out", "Hunting: goes to %s, where good people are working." % content().loc_name(best))
-		return best
-	if w.phase == content().EVENING and not idle in PUBLIC:
-		# Few work evenings; the idle crowd is at the tavern (World._choose_idle_location).
-		w.dlog.think(bs.id, "breath_go_out", "Hunting: goes to the tavern for the evening crowd.")
-		return "tavern"
+## Deprecated daytime hook (the Breathstealer now kills by night with a one-day delay).
+func free_location(_w, _bs, idle: String, _evil) -> String:
 	return idle
 
 
@@ -120,18 +87,6 @@ func breath_target(w, bs, evil) -> String:
 	return best
 
 
-func run_day_gift(w, bs, _mind, evil) -> void:
-	if not bs.is_evil() or bs.breath_day == w.day:
-		return
-	if w.is_minion_suppressed():
-		return  # the Sexton's bell: no silencing until the next night
-	var tgt: String = breath_target(w, bs, evil)
-	if tgt == "":
-		return
-	bs.breath_day = w.day
-	bs.breath_last = tgt
-	if bs.gift_broken():
-		w.dlog.add("breath_failed", bs.id, tgt, {}, "%s tries to steal %s's breath, but is poisoned." % [bs.name, w.by_id[tgt].name])
-	else:
-		w.by_id[tgt].silence_pending = w.day
-		w.dlog.add("breath", bs.id, tgt, {"loc": bs.loc}, "%s steals %s's breath: silent from this evening's meeting." % [bs.name, w.by_id[tgt].name])
+## Handled as a delayed-kill night Demon in World.resolve_night.
+func run_day_gift(_w, _bs, _mind, _evil) -> void:
+	pass

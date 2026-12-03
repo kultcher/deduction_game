@@ -42,6 +42,8 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 		input.append({"scion_possible": minions.is_empty() or ("scion" in minions)})
 	if view.get("chronology", {}).has("curse"):
 		input.append(view.chronology.curse)
+	if is_delayed_demon(view):
+		input.append({"delayed_demon": view.get("script_demons", [])})
 	if day_demon_share(view) > 0.0:
 		# The Hexer factor reads schedules, sightings and the watch record (day presence).
 		input.append({"day_demon_share": day_demon_share(view), "watched": view.get("watched", []), "hex_on": hex_factor_enabled,

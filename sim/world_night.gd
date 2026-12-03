@@ -29,9 +29,10 @@ func resolve_night() -> void:
 
 	var kill_t = ""
 	# A Hexer (day-killing demon) kills from today's hex, without walking, unless an active
-	# Brute hunts in its place.
+	# Brute hunts in its place. A delayed Demon (Breathstealer) visits from Night 0 onward.
 	var hexer_kills: bool = C.is_day_demon(demon().role) and not brute_active
-	if not first and demon().alive:
+	var delayed_demon: bool = demon() != null and C.is_delayed_demon(demon().role) and not brute_active
+	if (not first or delayed_demon) and demon() != null and demon().alive:
 		kill_t = C.role_def(demon().role).night_victim(self, demon()) if hexer_kills else Evil.choose_kill_target(self)
 		var s_kill: String = ScriptedCase.night_choice(self, "kills")
 		if s_kill != "" and by_id.has(s_kill) and by_id[s_kill].alive:
@@ -54,7 +55,7 @@ func resolve_night() -> void:
 			warden_t = s_guard
 		# No guard on night 0: there's no kill to stop yet (Michael, Nov 13; triage 7.1).
 		# The pick still runs so the random stream doesn't shift.
-		if first:
+		if first and not delayed_demon:
 			warden_t = ""
 	var watch = living_with_role("nightwatch")
 	var watch_block = ""
@@ -105,13 +106,26 @@ func resolve_night() -> void:
 				_receive_info(n, watch_block, medium_t, lamp, confessor_t)
 	var was_defer: bool = defer_beliefs
 	defer_beliefs = true
+	if not first and delayed_demon and demon() != null and demon().alive:
+		for prev_v in living().duplicate():
+			if prev_v.breath_doom_night == day - 1:
+				prev_v.breath_doom_night = -1
+				prev_v.silenced = false
+				_kill(prev_v)
 	var kill_outcome = ""
 	if kill_t != "":
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
 		kill_outcome = outcome
 		if outcome == "killed":
-			_kill(v)
+			if delayed_demon:
+				v.breath_doom_night = day
+				v.silenced = true
+				v.silence_day = day + 1
+				dlog.add("breath", demon_id, kill_t, {"night": day, "day": day + 1},
+					"%s steals %s's breath in the night: silenced on day %d and doomed on night %d." % [demon().name, v.name, day + 1, day + 1])
+			else:
+				_kill(v)
 		else:
 			if outcome == "protected_player":
 				ward_saves.append({"target": kill_t, "night": day})
@@ -355,7 +369,7 @@ func _night_sightings() -> void:
 				where = o.night_block
 			elif not o.out_last_night and o.home_block in path:
 				var is_mon: bool = (o.role == "monitor") or (o.is_evil() and evil_plan.get("bluffs", {}).get(o.id, "") == "monitor")
-				if not is_mon:
+				if not is_mon and not (o.breath_doom_night == day and wn == demon()):
 					saw = chance(Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE)
 					where = o.home_block
 			if saw:
