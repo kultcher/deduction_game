@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
+### Current baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_0053875`
+
+`tools/golden/baseline_0053875/` is a Linux capture of `claude/beadle-spell-nominate` at `0053875` (main `2040d06` merged in): `baseline_1b3e149` plus
+the Unrequited spell gap closed (Michael, Dec 4; Steward #695 A1). Under the spell an Unrequited
+neither nominates its beloved nor speaks against them from the podium; votes stay exempt.
+- **What diverged:**
+  - **42, 54875, 692, 900:** identical to `baseline_1b3e149`.
+  - **98933:** diverges at record 22 (day 1 meeting, Merrin's refresh). Merrin is the Unrequited, in love with Edda.
+    - **Before:** Nisha (good, the Martyr) was hanged on day 2, sparing Dorian.
+    - **Now:** Dorian (good) is hanged on day 2, nominated by Merrin, then Bart (good) on day 3.
+    - **Either way:** the game is still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
 
 `tools/golden/baseline_1b3e149/` is a Linux capture of `claude/game-knowledge-rates` at `1b3e149`: `baseline_8965700` plus Michael's Nov 30 rule that NPCs reason from their own town, not the game's own rates (items 1–6 and 1b; one commit each).
 - **What diverged, item by item** (a capture after each golden-moving item):

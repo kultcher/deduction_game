@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Beadle
 - **Base:** main `7707664b`
-- **Status:** PR open; golden re-baselined to `baseline_e03166d`
+- **Status:** PR open; golden re-baselined to `baseline_0053875` (on main `2040d06`, after #742 moved the baseline)
 - **Next actor:** Codex, then Bailiff (golden-moving: merge in the golden queue)
 
 ## What changed and why
@@ -17,4 +17,4 @@ Steward #695 found (A1) that a spellbound Unrequited could still nominate its be
 
 - `test_burden_unrequited`: 40 checks, 0 failures. Three are new: it never nominates the beloved, never speaks against them in 30 podium tries, and may nominate once the spell breaks. Without the fix, the first two fail (16 of 30 speeches against).
 - Also pass: `test_burden_unrequited_walk`, `test_meeting_flow`, `test_npc_interactions`.
-- **Golden:** moves on 98933 only; see `docs/golden_baseline.md`. There, spellbound Merrin had nominated its beloved Dorian (hanged day 2). Now Bart is hanged day 2 and Merrin day 3. Two captures are identical; it's re-baselined to `baseline_e03166d`.
+- **Golden:** moves on 98933 only; see `docs/golden_baseline.md`. On the first base (`baseline_8965700`), spellbound Merrin had nominated its beloved Dorian. After main moved to `baseline_1b3e149`, the deal is different: Merrin loves Edda. Its day 1 behaviour still changes, so Dorian is hanged on day 2 and Bart on day 3, instead of Nisha (the Martyr) on day 2. Two captures are identical, and it's re-baselined to `baseline_0053875`.
