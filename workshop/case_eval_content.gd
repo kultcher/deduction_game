@@ -309,6 +309,34 @@ static func _build_premise_mask_cs(view: Dictionary, u_key: String, universe: Ar
 	SolverBackend.record_boundary_call("Solver.premise_mask", pack_u)
 	return SolverBackend._bridge().SolverPremiseMask(u_handle, fallback, is_live, c_code, target_idx, sec_mod, conv_evil)
 
+## How far this listener credits hearing a reading as it was told: the route it came by and
+## the trust it puts in its teller and relayers (the shared ledger's reliability), without
+## the gift's own doubt (poison, Delusion: `accuracy_origin`) or an accepted challenge. In
+## [0, 1]; 1 when nothing is doubted. Its doubt (1 - this) fades the whole reading toward
+## saying nothing: the role check too, not only the honest error (Michael, Dec 4, the Test
+## juror fix), so a doubted hearing never counts against its teller.
+static func reading_hearing(card: Dictionary, listener: Dictionary) -> float:
+	var rel: Dictionary = listener.get("reading_reliability", {})
+	var acc: String = str(card.get("accuracy_origin", ""))
+	var h: float = 1.0
+	if acc == "" or not rel.has(acc):
+		for key in [Solver.semantic_key(card), card.get("fact_id", ""), card.id]:
+			if key != "" and rel.has(key):
+				h = float(rel[key])
+				break
+	if (card.has("relay_source") or card.has("route_origin")) and rel.has(card.id) and acc != card.id:
+		h *= float(rel[card.id])
+	return clampf(h, 0.0, 1.0)
+
+## reading_error without the listener's doubt of the reading itself (its hearing and route,
+## the trust in its tellers, and poison or Delusion, `accuracy_origin`): only an accepted
+## challenge, from DEFAULT_ERR (OWN_ERR for its own). Used when that doubt goes to the role
+## check instead (CaseEval._with_reading_doubt), so it isn't charged twice.
+static func reading_error_gift(card: Dictionary, listener: Dictionary, own_ids: Array = []) -> float:
+	var r: float = float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
+	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR
+	return clampf(1.0 - clampf(r, 0.0, 1.0) * (1.0 - base_err), OWN_ERR, 1.0)
+
 ## The chance a reading is wrong despite a good, healthy source, for this listener:
 ## their reliability for it (impairment, a doubted route, a challenge they accept),
 ## starting from DEFAULT_ERR, or OWN_ERR for their own reading. A reading their own
