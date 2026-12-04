@@ -522,6 +522,20 @@ func _test_registrar_sim() -> void:
 	_check(str(n1_read.get("data", {}).get("target", "")) == target_good.id and bool(n1_read.get("data", {}).get("yes", false)) == true,
 		"Registrar checks requested target on Night 1 and returns Yes when target holds a slate role")
 
+	# Delusional Registrar keeps >= 1 in-play role on the Night 0 slate too (no all-out-of-play exception):
+	var del_ok: bool = true
+	for dsd in range(9500, 9515):
+		var g_del = Game.new()
+		g_del.detailed_logging = false
+		g_del.new_case(dsd, 7, sc)
+		var w_del = g_del.w
+		var rg_del = w_del.npc_with_role("registrar")
+		rg_del.secret_mod = "delusional"
+		var d_slate: Array = C.role_def("registrar").draw_slate(w_del, true)
+		var d_has_ip: bool = d_slate.any(func(r): return (r in w_del.initial_good_roles) or w_del.npcs.any(func(p): return p.role == r))
+		del_ok = del_ok and d_slate.size() == 3 and d_has_ip
+	_check(del_ok, "Delusional Registrar draw_slate still guarantees >=1 in-play role on Night 0")
+
 	# Marked never triggers false Yes on a 3-good-role slate, and triggers ~50% on a Minion slate:
 	target_good.secret_mod = "marked"
 	var non_match_good: Array = ["archivist", "clerk", "dowser", "gravedigger", "seer", "warden"].filter(func(r): return r != target_good.role).slice(0, 3)
@@ -684,7 +698,35 @@ func _run() -> void:
 	archivist.data.pair = ["g", "d"]
 	check(Solver.Roles.fits(view, world, [archivist], knowledge), "named minion plus good candidate fits Archivist")
 	archivist.data.pair = ["d", "e"]
-	check(not Solver.Roles.fits(view, world, [archivist], knowledge), "two good candidates cannot satisfy Archivist")
+	check(Solver.Roles.fits(view, world, [archivist], knowledge), "Marked good candidate (e) satisfies Archivist via Marked registration")
+	var s_arch_mk = Solver.solve(view, [archivist], {"c": "good", "d": "good", "e": "good"}, {}, knowledge)
+	check(not s_arch_mk.worlds.is_empty() and s_arch_mk.worlds.any(func(w2): return int(w2.marked) in [3, 4] and (int(w2.evil) & ((1 << 3) | (1 << 4))) == 0), "Solver.solve accepts Archivist pair explained by Marked villager when neither is evil")
+	archivist.data.pair = ["b", "d"]
+	check(not Solver.Roles.fits(view, world, [archivist], knowledge), "two unmarked good candidates cannot satisfy Archivist")
+	var self_mk_world: Dictionary = world.duplicate(true)
+	self_mk_world.marked = 2
+	self_mk_world.holders = 4
+	archivist.data.pair = ["c", "d"]
+	check(not Solver.Roles.fits(view, self_mk_world, [archivist], knowledge), "Marked Archivist source cannot explain its own pair via Marked registration")
+	# Archivist sim Marked registration regression:
+	var g_am = Game.new()
+	g_am.detailed_logging = false
+	g_am.new_case(9601, 7)
+	var w_am = g_am.w
+	var ar_n = w_am.living_good()[0]
+	var mk_n = w_am.living_good()[1]
+	ar_n.secret_mod = ""
+	for gn in w_am.living_good():
+		if gn != ar_n:
+			gn.secret_mod = ""
+	mk_n.secret_mod = "marked"
+	var ar_marked_hits: int = 0
+	for _ai in range(80):
+		var rd_ar: Dictionary = C.role_def("archivist").generate_reading(w_am, ar_n, {}, Mind)
+		var p_ar: Array = rd_ar.get("data", {}).get("pair", [])
+		if mk_n.id in p_ar and not p_ar.any(func(pid): return pid in w_am.minion_ids):
+			ar_marked_hits += 1
+	check(C.role_def("archivist").marked_registers and ar_marked_hits > 0, "Archivist marked_registers=true and healthy Archivist can falsely peg Marked villager as Minion (%d/80)" % ar_marked_hits)
 	var no = report("no", "a", "seer", {"pair": ["g", "b"], "yes": false})
 	check(Solver.Roles.fits(view, world, [no], knowledge), "healthy Seer negative permits a minion")
 	no.data.pair = ["f", "b"]
