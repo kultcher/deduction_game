@@ -1321,20 +1321,23 @@ internal static class LiveActivityKernel
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
                         return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
                     }
-                    return isOut ? (currentAlign != AlignGood ? 0.7 : 0.3) : 0.9;
+                    // Anyone at home says "home"; one out who is evil says it too (it's hiding
+                    // something); a good person out, told on by another, rarely would (Michael,
+                    // Nov 30: what a person would reason, not the game's own rates).
+                    return isOut ? (currentAlign != AlignGood ? 1.0 : 0.3) : 1.0;
                 }
                 return 1.0;
             }
             case KindRefusal:
             {
                 // At home the good and the evil refuse alike; out, it reads like their own
-                // "home" (the good at the card's out-rate, the evil at 0.7), at the card's power.
+                // "home" (the good at the card's out-rate; the evil always would), at the card's power.
                 // A summoned good person believes it stayed home (LiveActivity._observed).
                 if (cardInts[off + 3] != personIdx || !isOut || (path.Summoned && currentAlign == AlignGood))
                 {
                     return 1.0;
                 }
-                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 0.7;
+                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
                 return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:

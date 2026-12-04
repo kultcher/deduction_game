@@ -815,16 +815,19 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 						return 1.0
 					# out_rate: higher while an excuse for a caught lie stands (LiveAssessment._mark_excuses).
 					return 1.0 if not out else float(card.get("out_rate", GOOD_OWN_ALIBI_OUT))
-				return (0.7 if alignment != "good" else 0.3) if out else 0.9
+				# Anyone at home says "home"; one out who is evil says it too (it's hiding
+				# something); a good person out, told on by another, rarely would (Michael, Nov 30:
+				# what a person would reason, not the game's own rates; KindAlibi in C#).
+				return (1.0 if alignment != "good" else 0.3) if out else 1.0
 		"refusal":
 			# A refusal to say where one was that night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
 			# at home the good and the evil refuse alike; out, it reads like their own "home"
-			# (the good at the card's out-rate, the evil at 0.7), at the card's power. A summoned
+			# (the good at the card's out-rate; the evil always would), at the card's power. A summoned
 			# good person believes it stayed home, so its refusal says nothing (KindRefusal in C#).
 			if card.subject == person and is_night_refusal(card):
 				if not out or (summoned and alignment == "good"):
 					return 1.0
-				var base: float = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if alignment == "good" else 0.7
+				var base: float = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if alignment == "good" else 1.0
 				return pow(base, float(card.answer_weight))
 		"report":
 			if card.role == "warden" and card.source == person:
