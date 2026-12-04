@@ -8,6 +8,21 @@ static var demon_route_cache = {}
 static func relevant(cards: Array) -> Array:
 	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
+## A person's own "home" counts only on a contested night (Michael, Nov 30, the game-knowledge
+## rates' 1b): with nothing else that night that could place anyone out (an unquoted sighting,
+## vigil, trace or night-walker's report), "I was home" is what everyone says and weighs
+## nothing. A witness's word for someone else, the listener's own knowledge and quoted cards
+## are left as they are.
+static func contested_alibis(cards: Array) -> Array:
+	var contested: Dictionary = {}
+	for c in relevant(cards):
+		if c.kind in ["alibi", "refusal"] or c.get("quoted", false):
+			continue
+		contested[int(c.get("night", -1))] = true
+	return cards.filter(func(c): return not (c.get("kind", "") == "alibi" and not c.get("known_self", false) \
+		and not c.get("quoted", false) and str(c.get("source", "")) == str(c.get("subject", "")) \
+		and not contested.has(int(c.get("night", -1)))))
+
 ## A whereabouts refusal that keeps its night (LiveAssessment; REFUSAL_ANSWER_WEIGHT): an answer
 ## about that night in the movement model. A gift refusal keeps no night and stays out.
 static func is_night_refusal(c: Dictionary) -> bool:

@@ -25,6 +25,7 @@ static func factors(view: Dictionary, cards: Array, value: Dictionary) -> Array:
 static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary) -> Array:
 	if not available(view):
 		return []
+	cards = contested_alibis(cards)
 	var known: Array = own_home_cards(view)
 	if not known.is_empty() and not relevant(cards).is_empty():
 		cards = cards + known  # never a movement factor from the listener's own nights alone
