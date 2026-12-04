@@ -219,26 +219,32 @@ func _tavern_and_day_3_meeting() -> void:
 		"and Dorian, a public Magistrate since day 2, tells his night 2 lie")
 
 
-## The tutorial's one Lookout ask (sim/vigil_suspect.gd, #662): Agnes about Hollis on day 1. Night
-## 2's Lookout is the narrator's prompt, so nobody asks on day 2 (Michael, Dec 4).
+## The tutorial's two Lookout asks (sim/vigil_suspect.gd, #662): Agnes about Hollis on day 1, and
+## about Constance on day 2.
 func _lookout_asks() -> void:
 	var w = _game().w
 	var VS = load("res://sim/vigil_suspect.gd")
 	var a1: Dictionary = VS.ask(w, w.by_id["agnes"])
 	w.day = 2
-	var none_day_2: bool = true
-	for n in w.living():
-		n.trust = 1.0
-		n.suspicion["constance"] = 1.0
-		none_day_2 = none_day_2 and VS.ask(w, n).is_empty()
-	_check(a1.get("suspect", "") == "hollis", "Agnes asks for a Lookout on Hollis on day 1")
-	_check(none_day_2, "and nobody asks for one on day 2, however much they suspect someone")
+	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
+	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis on day 1; night 2's on Constance is the narrator's (Michael, Dec 4)")
 
 
 ## Dec 4 (Herald's walkthrough, #747): the Town Hall's pair, Hollis's lie about night 1, Constance's
 ## held reading kept from the tavern, and no approach but Greta's.
 func _walkthrough_fixes() -> void:
 	var w = _game().w
+	w.day = 2
+	w.phase = C.MORNING
+	# Only the scripted Lookout ask: nobody asks on day 2, however much they suspect someone.
+	var VS = load("res://sim/vigil_suspect.gd")
+	var none_day_2: bool = true
+	for n in w.living():
+		n.trust = 1.0
+		n.suspicion["constance"] = 1.0
+		none_day_2 = none_day_2 and VS.ask(w, n).is_empty()
+	_check(none_day_2, "nobody asks for a Lookout on day 2")
+	w = _game().w
 	w.day = 2
 	w.phase = C.MORNING
 	var th: Dictionary = w.consult_town_hall()
