@@ -257,25 +257,26 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 	var how = "window"
 	# The gift whose night's work they just told of ("" = none): its result follows.
 	var duty_role: String = ""
-	# A claimed night-walking gift keeps its story: an evil bluff always tells the duty,
-	# a real holder tells it whenever they were actually out (Case 22485: a claimed
-	# Lamplighter must never say "home all night").
-	if C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).uses_night_duty_alibi(w, n, nd, was_out):
-		var duty_res: Dictionary = C.role_def(n.claimed_role).night_duty_alibi(w, n, nd, was_out, block, _mind(), C.block_name)
-		lines.append(duty_res["line"])
-		facts.append(duty_res["fact"])
-		vantage = duty_res["vantage"]
-		how = duty_res["how"]
-		duty_role = n.claimed_role
-	elif not was_out and _home_refuses(w, n, nd):
+	if not was_out and _home_refuses(w, n, nd):
 		# Home, but a private soul keeps even that to itself now and then (Michael, Dec 4): the
-		# same roll for good and evil at home, so a refusal never tells which. Not a lie.
+		# same roll for good and evil at home, so a refusal never tells which. Not a lie. Rolled before
+		# a claimed duty's story, so an evil duty-bluffer at home refuses as often (Codex on #746).
 		w.dlog.think(n.id, "stonewall", "Was home, but keeps where they were to themself.")
 		refused_whereabouts = true
 		lines.append(whereabouts_refusal(n, nd))
 		_append_distrust(w, n, lines)  # as any refusal reads, so home and out sound alike
 		facts.append({"kind": "refusal", "subject": [n.id], "source": n.id, "day": nd, "phase": C.NIGHT,
 			"text": "%s refused to say where they were on night %d." % [n.name, nd]})
+	elif C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).uses_night_duty_alibi(w, n, nd, was_out):
+		# A claimed night-walking gift keeps its story: an evil bluff always tells the duty,
+		# a real holder tells it whenever they were actually out (Case 22485: a claimed
+		# Lamplighter must never say "home all night").
+		var duty_res: Dictionary = C.role_def(n.claimed_role).night_duty_alibi(w, n, nd, was_out, block, _mind(), C.block_name)
+		lines.append(duty_res["line"])
+		facts.append(duty_res["fact"])
+		vantage = duty_res["vantage"]
+		how = duty_res["how"]
+		duty_role = n.claimed_role
 	elif not was_out:
 		lines.append(home_alibi(w, n, nd))
 		facts.append(_alibi_home(n, nd))

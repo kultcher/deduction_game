@@ -65,5 +65,20 @@ func _init() -> void:
 			check(str(good.dialogue_memory["night_accounts"][str(nd)].get("kind", "")) == "refusal", "the refusal is the night's account")
 			break
 	check(got_refusal, "a private soul at home sometimes answers with a refusal")
+	# Codex on #746: an evil NPC at home with a disclosed night-duty bluff (a Confessor) rolls the
+	# same refusal before telling its duty story, so it refuses as often as a good NPC at home.
+	evil.claimed_role = "confessor"
+	evil.claim_public = true
+	evil.traits["privacy"] = 1.0
+	var e_ref: int = 0
+	var e_duty: int = 0
+	for i in 600:
+		evil.dialogue_memory["night_accounts"] = {}
+		var r2: Dictionary = Answers.answer_night(w, evil, nd)
+		if r2.facts.any(func(f): return f.get("kind", "") == "refusal"):
+			e_ref += 1
+		else:
+			e_duty += 1
+	check(absf(float(e_ref) / 600.0 - want) < 0.05 and e_duty > 0, "an evil Confessor bluffer at home refuses at the same rate, else tells its duty (%d of 600 refused)" % e_ref)
 	print("Home refusals: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
