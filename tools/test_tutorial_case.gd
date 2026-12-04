@@ -174,6 +174,58 @@ func _day_3_morning() -> void:
 	_check(c != null and c["npc"].id == "greta" and c["agenda"] == "news", "day 3 morning: Greta comes to the player with news")
 	var again = Social.approach_candidate(w)
 	_check(again == null or again["npc"].id != "greta" or again["agenda"] != "news", "only once")
+## Dec 4 (Herald's walkthrough, #747): the Town Hall's pair, Hollis's lie about night 1, Constance's
+## held reading kept from the tavern, and no approach but Greta's.
+func _walkthrough_fixes() -> void:
+	var w = _game().w
+	w.day = 2
+	w.phase = C.MORNING
+	# Only the scripted Lookout ask: nobody asks on day 2, however much they suspect someone.
+	var VS = load("res://sim/vigil_suspect.gd")
+	var none_day_2: bool = true
+	for n in w.living():
+		n.trust = 1.0
+		n.suspicion["constance"] = 1.0
+		none_day_2 = none_day_2 and VS.ask(w, n).is_empty()
+	_check(none_day_2, "nobody asks for a Lookout on day 2")
+	w = _game().w
+	w.day = 2
+	w.phase = C.MORNING
+	var th: Dictionary = w.consult_town_hall()
+	_check(th.get("roles", []) == ["magistrate", "warden"] and th.get("in_play", "") == "warden", "the Town Hall shows the Magistrate or the Warden (%s)" % str(th.get("roles", [])))
+	# Hollis, out on night 1, says he was home, whatever his traits.
+	var g = _game()
+	w = g.w
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.AFTERNOON
+	var hol = w.by_id["hollis"]
+	hol.traits["privacy"] = 1.0
+	hol.traits["confidence"] = 0.0
+	var ans: Dictionary = Mind.answer_night(w, hol, 1)
+	var home: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "alibi")
+	var refused: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "refusal")
+	_check(home and not refused, "asked about night 1, Hollis says he was home, never refuses (%s)" % " ".join(PackedStringArray(ans.get("lines", []))))
+	# No seeding of a held reading: Constance, trusting everyone, seeds nothing before day 3.
+	w = _game().w
+	var con = w.by_id["constance"]
+	var seeded: bool = false
+	for l in w.living():
+		if l != con:
+			con.npc_trust[l.id] = 1.0
+			seeded = load("res://sim/social_seed.gd").maybe_seed(w, con, l) or seeded
+	_check(not seeded, "Constance seeds no held reading before day 3, so the tavern can't repeat it")
+	# No approach but the scripted one.
+	var any_other: bool = false
+	for d in [1, 2]:
+		for ph in [C.MORNING, C.AFTERNOON, C.EVENING]:
+			w.day = d
+			w.phase = ph
+			for _i in range(5):
+				any_other = any_other or Social.approach_candidate(w) != null
+	_check(not any_other, "nobody approaches the player on days 1 and 2")
+
+
 ## Codex on #670: a replay of the log deals the case that was played.
 func _replay_deals_the_same() -> void:
 	var g = _game()
@@ -229,54 +281,3 @@ func _lookout_asks() -> void:
 	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
 	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis on day 1; night 2's on Constance is the narrator's (Michael, Dec 4)")
 
-
-## Dec 4 (Herald's walkthrough, #747): the Town Hall's pair, Hollis's lie about night 1, Constance's
-## held reading kept from the tavern, and no approach but Greta's.
-func _walkthrough_fixes() -> void:
-	var w = _game().w
-	w.day = 2
-	w.phase = C.MORNING
-	# Only the scripted Lookout ask: nobody asks on day 2, however much they suspect someone.
-	var VS = load("res://sim/vigil_suspect.gd")
-	var none_day_2: bool = true
-	for n in w.living():
-		n.trust = 1.0
-		n.suspicion["constance"] = 1.0
-		none_day_2 = none_day_2 and VS.ask(w, n).is_empty()
-	_check(none_day_2, "nobody asks for a Lookout on day 2")
-	w = _game().w
-	w.day = 2
-	w.phase = C.MORNING
-	var th: Dictionary = w.consult_town_hall()
-	_check(th.get("roles", []) == ["magistrate", "warden"] and th.get("in_play", "") == "warden", "the Town Hall shows the Magistrate or the Warden (%s)" % str(th.get("roles", [])))
-	# Hollis, out on night 1, says he was home, whatever his traits.
-	var g = _game()
-	w = g.w
-	w.resolve_night()
-	w.day = 2
-	w.phase = C.AFTERNOON
-	var hol = w.by_id["hollis"]
-	hol.traits["privacy"] = 1.0
-	hol.traits["confidence"] = 0.0
-	var ans: Dictionary = Mind.answer_night(w, hol, 1)
-	var home: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "alibi")
-	var refused: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "refusal")
-	_check(home and not refused, "asked about night 1, Hollis says he was home, never refuses (%s)" % " ".join(PackedStringArray(ans.get("lines", []))))
-	# No seeding of a held reading: Constance, trusting everyone, seeds nothing before day 3.
-	w = _game().w
-	var con = w.by_id["constance"]
-	var seeded: bool = false
-	for l in w.living():
-		if l != con:
-			con.npc_trust[l.id] = 1.0
-			seeded = load("res://sim/social_seed.gd").maybe_seed(w, con, l) or seeded
-	_check(not seeded, "Constance seeds no held reading before day 3, so the tavern can't repeat it")
-	# No approach but the scripted one.
-	var any_other: bool = false
-	for d in [1, 2]:
-		for ph in [C.MORNING, C.AFTERNOON, C.EVENING]:
-			w.day = d
-			w.phase = ph
-			for _i in range(5):
-				any_other = any_other or Social.approach_candidate(w) != null
-	_check(not any_other, "nobody approaches the player on days 1 and 2")
