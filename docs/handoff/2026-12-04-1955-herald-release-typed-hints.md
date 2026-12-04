@@ -1,6 +1,6 @@
 # Herald: release log drops typed-command hints (Steward A14)
 
-**Claude-Herald, Dec 4.** Base: main (origin/main at branch time). Status: PR open. Next: Bailiff merges.
+**Claude-Herald, Dec 4.** Base: main 7707664b. Status: PR open. Next: Bailiff merges.
 
 - **The problem:** the release build hides the command line (#624), but the log still told the player to type: "Type 'roles' … 'help' for commands", the conversation's "(3 questions: ask gift | …)" menu, "> go market" echoes, and "('go <place>')" hints.
 - **Where the text comes from:** the sim (`game/`) writes these strings. To keep golden identical, they're not changed there. `ui/log_text.gd` filters them at display time, only when `GameSettings.release_ui()` is on. Debug builds keep everything.
