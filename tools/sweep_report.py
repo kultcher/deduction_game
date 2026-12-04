@@ -207,10 +207,8 @@ def marked_watch(games):
 
 
 def _agg_evidence(games, field):
-    acc = defaultdict(lambda: {"n": 0, "sum_abs": 0.0, "max_abs": 0.0,
-                               "n_pos_evil": 0, "sum_pos_evil": 0.0,
-                               "n_pos_good": 0, "sum_pos_good": 0.0,
-                               "n_neg_good": 0, "sum_neg_good": 0.0})
+    """Sums one evidence section's buckets over the games (tools/evidence_stats.gd)."""
+    acc = defaultdict(lambda: defaultdict(float))
     used = 0
     for r in games:
         m = r.get(field)
@@ -219,42 +217,57 @@ def _agg_evidence(games, field):
         used += 1
         for k, b in m.items():
             t = acc[k]
-            t["n"] += int(b.get("n", 0))
-            t["sum_abs"] += float(b.get("sum_abs", 0.0))
-            t["max_abs"] = max(t["max_abs"], float(b.get("max_abs", 0.0)))
-            t["n_pos_evil"] += int(b.get("n_pos_evil", 0))
-            t["sum_pos_evil"] += float(b.get("sum_pos_evil", 0.0))
-            t["n_pos_good"] += int(b.get("n_pos_good", 0))
-            t["sum_pos_good"] += float(b.get("sum_pos_good", 0.0))
-            t["n_neg_good"] += int(b.get("n_neg_good", 0))
-            t["sum_neg_good"] += float(b.get("sum_neg_good", 0.0))
+            for f, v in b.items():
+                if f == "max_abs":
+                    t[f] = max(t[f], float(v))
+                else:
+                    t[f] += float(v)
     rows = []
     for k, b in acc.items():
-        n = b["n"]
+        n = int(b["n"])
         if n <= 0:
             continue
-        npos = b["n_pos_evil"] + b["n_pos_good"]
+        npe, npg = int(b["n_pos_evil"]), int(b["n_pos_good"])
+        nne, nng = int(b["n_neg_evil"]), int(b["n_neg_good"])
+        npos, nneg = npe + npg, nne + nng
         rows.append({
             "key": k,
             "n": n,
             "mean_abs": b["sum_abs"] / n,
             "max_abs": b["max_abs"],
-            "n_pos_evil": b["n_pos_evil"],
-            "mean_pos_evil": (b["sum_pos_evil"] / b["n_pos_evil"]) if b["n_pos_evil"] else None,
-            "n_pos_good": b["n_pos_good"],
-            "mean_pos_good": (b["sum_pos_good"] / b["n_pos_good"]) if b["n_pos_good"] else None,
-            "evil_precision": (b["n_pos_evil"] / npos) if npos else None,
+            "n_pos_evil": npe,
+            "mean_pos_evil": (b["sum_pos_evil"] / npe) if npe else None,
+            "n_pos_good": npg,
+            "mean_pos_good": (b["sum_pos_good"] / npg) if npg else None,
+            "n_neg_evil": nne,
+            "mean_neg_evil": (b["sum_neg_evil"] / nne) if nne else None,
+            "n_neg_good": nng,
+            "n_dead": int(b["n_dead"]),
+            "evil_precision": (npe / npos) if npos else None,
+            # What precision chance alone gives: the evil share among the listener's living
+            # others when each push was held (older records lack it).
+            "chance": (b["sum_chance_pos"] / npos) if npos and "sum_chance_pos" in b else None,
+            # Of the clearing leans, the share that cleared someone evil (a bluff that worked).
+            "clears_evil_share": (nne / nneg) if nneg else None,
         })
     rows.sort(key=lambda x: (-x["mean_abs"], -x["n"], x["key"]))
     return used, rows
 
 
 def evidence_impact(games):
-    """Belief log-odds swings by single evidence kind, joint combination, and presented case."""
+    """Belief log-odds swings by single evidence kind, joint combination, and presented case,
+    each as card-days and (newer records) once per card, plus single kinds by teller."""
     used_k, kinds = _agg_evidence(games, "evidence_kinds")
     _, combos = _agg_evidence(games, "evidence_combos")
     _, cases = _agg_evidence(games, "evidence_cases")
-    return {"games": used_k, "kinds": kinds, "combos": combos, "cases": cases}
+    _, kinds_once = _agg_evidence(games, "evidence_kinds_once")
+    _, by_teller = _agg_evidence(games, "evidence_kinds_by_teller_once")
+    return {"games": used_k, "kinds": kinds, "combos": combos, "cases": cases,
+            "kinds_once": kinds_once, "by_teller_once": by_teller}
+
+
+def _fmt_mean(m, n):
+    return ("%+.2f (%d)" % (m, n)) if m is not None else "–"
 
 
 def _evidence_table(title, rows, out, min_n=1, limit=25):
@@ -262,14 +275,45 @@ def _evidence_table(title, rows, out, min_n=1, limit=25):
     if not shown:
         return
     out.append("### %s\n" % title)
-    out.append("| Evidence | n | Mean abs lean | Max abs lean | Mean + on evil | Mean + on good | Evil precision (+ leans) |")
-    out.append("|---|---|---|---|---|---|---|")
+    out.append("| Evidence | n | Mean abs lean | Max abs lean | Mean + on evil | Mean + on good | Mean − on evil (clears evil) | Evil precision (+ leans) | Chance | Leans about the dead |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in shown:
-        pe = ("+%.2f (%d)" % (r["mean_pos_evil"], r["n_pos_evil"])) if r["mean_pos_evil"] is not None else "–"
-        pg = ("+%.2f (%d)" % (r["mean_pos_good"], r["n_pos_good"])) if r["mean_pos_good"] is not None else "–"
-        ep = pct(r["evil_precision"]) if r["evil_precision"] is not None else "–"
-        out.append("| %s | %d | %.2f | %.2f | %s | %s | %s |" % (
-            r["key"], r["n"], r["mean_abs"], r["max_abs"], pe, pg, ep))
+        ne = ("−%.2f (%d)" % (r["mean_neg_evil"], r["n_neg_evil"])) if r["mean_neg_evil"] is not None else "–"
+        out.append("| %s | %d | %.2f | %.2f | %s | %s | %s | %s | %s | %d |" % (
+            r["key"], r["n"], r["mean_abs"], r["max_abs"], _fmt_mean(r["mean_pos_evil"], r["n_pos_evil"]),
+            _fmt_mean(r["mean_pos_good"], r["n_pos_good"]), ne,
+            pct(r["evil_precision"]) if r["evil_precision"] is not None else "–",
+            pct(r["chance"]) if r["chance"] is not None else "–", r["n_dead"]))
+    out.append("")
+
+
+def _teller_table(rows, out, min_n=1):
+    """Single kinds, once per card, split by who told them: evil precision against chance, and
+    how often the clearing leans cleared someone evil."""
+    by_kind = defaultdict(dict)
+    for r in rows:
+        kind, _, cls = r["key"].partition("|")
+        by_kind[kind][cls] = r
+    shown = sorted(by_kind, key=lambda k: -sum(x["n"] for x in by_kind[k].values()))
+    if not shown:
+        return
+    out.append("### Single-evidence kinds by teller (once per card)\n")
+    out.append("Precision is the share of a kind's pushes toward evil that landed on someone evil; chance is what random pushes would give. \"Clears evil\" is the share of its clearing leans that cleared someone evil. Teller classes: a good teller (its gift may still have been poisoned on a night), a Delusional one, an evil one, and public cards with no teller.\n")
+    out.append("| Evidence | Good teller: precision / chance (n) | Delusional | Evil teller | Public | Good teller: clears evil | Evil teller: clears evil |")
+    out.append("|---|---|---|---|---|---|---|")
+    def cell(r):
+        if r is None or r["evil_precision"] is None:
+            return "–"
+        return "%s / %s (%d)" % (pct(r["evil_precision"]), pct(r["chance"]) if r["chance"] is not None else "–", r["n_pos_evil"] + r["n_pos_good"])
+    def clears(r):
+        if r is None or r["clears_evil_share"] is None:
+            return "–"
+        return "%s of %d" % (pct(r["clears_evil_share"]), r["n_neg_evil"] + r["n_neg_good"])
+    for k in shown:
+        d = by_kind[k]
+        if sum(x["n"] for x in d.values()) < min_n:
+            continue
+        out.append("| %s | %s | %s | %s | %s | %s | %s |" % (k, cell(d.get("good")), cell(d.get("delusional")), cell(d.get("evil")), cell(d.get("public")), clears(d.get("good")), clears(d.get("evil"))))
     out.append("")
 
 def main():
@@ -487,9 +531,11 @@ def main():
     summary["evidence_impact"] = ev
     if ev["games"] > 0 and (ev["kinds"] or ev["combos"] or ev["cases"]):
         out.append("## Evidence impact\n")
-        out.append("After-meeting log-odds swings (`|lean| >= 0.05`) across good living NPCs (%d games recorded). Positive leans push toward evil; evil precision is the share of positive leans targeting true evil.\n" % ev["games"])
+        out.append("After-meeting log-odds swings (`|lean| >= 0.05`) across good living NPCs (%d games recorded). Positive leans push toward evil; evil precision is the share of positive leans (about the living) targeting true evil, and chance is what random pushes would give (the evil share among each listener's living others). Leans about the dead are counted apart.\n" % ev["games"])
         min_combo = 1 if ev["games"] < 30 else 10
-        _evidence_table("Single-evidence kinds", ev["kinds"], out, min_n=1, limit=30)
+        _evidence_table("Single-evidence kinds (card-days: counted at every meeting while held)", ev["kinds"], out, min_n=1, limit=30)
+        _evidence_table("Single-evidence kinds (once per card, listener and target)", ev["kinds_once"], out, min_n=1, limit=30)
+        _teller_table(ev["by_teller_once"], out)
         _evidence_table("Top joint combinations (`item:` and `core:`)", ev["combos"], out, min_n=min_combo, limit=25)
         _evidence_table("Top presented cases", ev["cases"], out, min_n=min_combo, limit=25)
 

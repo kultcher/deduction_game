@@ -88,5 +88,52 @@ func _run() -> void:
 	check(syn_out.evidence_combos.has("core:archivistx2+seer"),
 		"multi-seed core without extra members records in evidence_combos (core:archivistx2+seer)")
 
+	# The fixes for reading the numbers (Quill, Dec 4): leans that clear someone evil, leans
+	# about the dead kept apart, a once-per-card count beside card-days, a teller split, and
+	# the chance line.
+	var listener = g.w.living().filter(func(n): return not n.is_evil())[0]
+	var evil_t = g.w.living().filter(func(n): return n.is_evil())[0]
+	var good_t = g.w.living().filter(func(n): return not n.is_evil() and n.id != listener.id)[0]
+	var teller = g.w.living().filter(func(n): return not n.is_evil() and n.id != listener.id and n.id != good_t.id)[0]
+	var dead_t = g.w.npcs.filter(func(n): return n.id not in [listener.id, evil_t.id, good_t.id, teller.id])[0]
+	var dead_was_alive: bool = dead_t.alive
+	dead_t.alive = false
+	var fake2 := {
+		"w": g.w,
+		"_workshop_evaluations": {
+			listener.id + ":good": {
+				"input": [{"view": {"cards": [{"id": "s1", "kind": "report", "role": "seer", "source": teller.id},
+					{"id": "s2", "kind": "report", "role": "seer", "source": evil_t.id}]}, "listener": {"connections": {"cases": []}}}],
+				"proposal": {"connections": {
+					"items": [
+						{"key": "j1", "cards": ["s1"], "lean": {evil_t.id: 0.5, good_t.id: -0.3, dead_t.id: 0.4}},
+						{"key": "j2", "cards": ["s2"], "lean": {evil_t.id: -0.6}},
+					],
+					"core": {}, "cases": {"entries": []},
+				}},
+			}
+		},
+	}
+	var acc2: Dictionary = EvidenceStats.new_acc()
+	EvidenceStats.sample(acc2, fake2)
+	EvidenceStats.sample(acc2, fake2)
+	var out2: Dictionary = EvidenceStats.finalize(acc2)
+	dead_t.alive = dead_was_alive
+	var seer: Dictionary = out2.evidence_kinds.get("seer", {})
+	var seer_once: Dictionary = out2.evidence_kinds_once.get("seer", {})
+	check(int(seer.get("n_neg_evil", 0)) == 2 and is_equal_approx(float(seer.get("sum_neg_evil", 0.0)), 1.2),
+		"a lean that clears someone evil is counted (%s)" % str(seer))
+	check(int(seer.get("n_dead", 0)) == 2 and int(seer.get("n_pos_evil", 0)) == 2 and int(seer.get("n_pos_good", 0)) == 0,
+		"a lean about the dead is counted apart, not as a push on someone good")
+	check(int(seer.get("n", 0)) == 8 and int(seer_once.get("n", 0)) == 4,
+		"card-days count every sample (8); once counts each card, listener and target once (%d)" % int(seer_once.get("n", 0)))
+	check(out2.evidence_kinds_by_teller_once.has("seer|good") and out2.evidence_kinds_by_teller_once.has("seer|evil")
+		and int(out2.evidence_kinds_by_teller_once["seer|evil"].get("n_neg_evil", 0)) == 1,
+		"single kinds split by teller: an evil teller's reading clearing evil is its own row")
+	var others: Array = g.w.living().filter(func(n): return n.id != listener.id)
+	var expect: float = float(others.filter(func(n): return n.is_evil()).size()) / float(others.size())
+	check(is_equal_approx(float(seer_once.get("sum_chance_pos", -1.0)), snappedf(expect, 0.0001)),
+		"the chance line is the evil share among the listener's living others (%.3f)" % expect)
+
 	print("Evidence stats: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
