@@ -37,11 +37,12 @@ Generate `10` legal `good` town candidates passing `DRAW_RULES`, `ScriptDef.deal
 | Signal | Check (using `ScriptDef.tags_of` & `RoleDef`) | Gentle Weight | Rationale |
 |---|---|---:|---|
 | **Ongoing info floor** | Count roles where `StorytellerDeal.is_curated_ongoing_info(r)` is true (excludes `executor`). Penalize `< 3` in 10-NPC towns (`< 2` in 7-NPC towns). | `-3.0` if below floor (`-5.0` if `<= 1` / `0`) | Prevents frontloaded cases that dry up after Day 1 kills/hangings. |
-| **Heavy evil-ID stack** | Count roles tagged `evil_id` or `demon_id`. Penalize `>= 4` in 10-NPC towns (`>= 3` in 7-NPC). | `-2.5` per excess | Prevents Day 2 town steamrolls. |
+| **Heavy evil-ID stack** | Count live evil-identifiers: roles tagged `evil_id` or `demon_id`, except the posthumous ones below. Penalize `>= 4` in 10-NPC towns (`>= 3` in 7-NPC). | `-2.5` per excess | Prevents Day 2 town steamrolls. |
+| **Posthumous evil-ID pair** | Roles tagged both `evil_id` and `targeted_role_id` (Executor, Gravedigger) learn a dead person's role: a different play pattern that rarely reaches the Demon, so they're a pool of their own (Michael, Dec 4). Penalize when both are dealt. | `-1.0` (`POSTHUMOUS_EVIL_ID_EXCESS`) | Keeps two posthumous readers from crowding one town, without holding either back much. |
 | **Passive / protection stack** | Count roles with no `first_night_info` and no curated ongoing info. Penalize `>= 4` in 10-NPC (`>= 3` in 7-NPC). | `-2.0` per excess | Keeps enough active leads on the board. |
 | **Dead-role synergy: Sexton** | If `"sexton"` is in `good`, check whether at least one dealt Minion strongly cares about suppression (`poisoner`, `scion`, `revenant`, `brute`). | `-2.0` if no active Minion target | Avoids dealing a Sexton whose bell has little leverage. |
 | **Dead-role synergy: Medium** | If `"medium"` is in `good`, check count of ongoing/night-info roles that can die with unshared info. | `-1.5` if `< 2` | Ensures Medium has meaningful dead leads to recover. |
-| **Delusional thin-town guard** | Protective only: if `burden == "delusional"` and `ongoing_cnt < floor_need`, penalize the thin town (`-3.5`); if `"poisoner"` is also in `mins`, penalize an additional `-2.0`. Neutral (`0.0`) on normal/rich info bags. | `-3.5` (`-5.5` w/ Poisoner) | Protects thin-info towns from Delusional (and Poisoner + Delusional stacking) without inflating Delusional frequency. |
+| **Delusional thin-town guard** | Protective only: if `burden == "delusional"` and `ongoing_cnt < floor_need`, penalize the thin town (`-3.5`); if `"poisoner"` is also in `mins`, penalize an additional `-1.0` (was `-2.0` until Dec 4: Michael asked to hold the Poisoner back less). Neutral (`0.0`) on normal/rich info bags. | `-3.5` (`-4.5` w/ Poisoner) | Protects thin-info towns from Delusional (and Poisoner + Delusional stacking) without inflating Delusional frequency. |
 | **Marked reader guard** | If `burden == "marked"`, count dealt `good` roles with `marked_registers == true`. | `-6.0` if `0`; `-4.0` if `1` | Avoids invisible Marked deals without starving Marked's overall deal share. |
 
 ### Stage 3: Evil Bluff Pool (`_curate_bluffs`)
@@ -76,12 +77,10 @@ Sample `8` candidate permutations of `npcs` for assigning `(demon, minions, good
 
 Record these requirements in `docs/design/storyteller.md` for the full turn-by-turn Storyteller (Phase 2+):
 
-1. **Hybrid "Who Is Winning" Lean Signal (Nights 1 and 2):**
-   - Primary signal remains living good NPCs' combined suspicion (as settled Nov 29; never reads player guesses or private notes).
-   - Add a **single neutral `CaseEval` / `Connections` check on the public record** once at the start of Nights 1 and 2 as a guardrail: if NPC suspicion looks safe for Evil, but the public-record solver already pins the Demon in the top 1 to 2 spots ("sleeping town" scenario), veto the "lean good" nudge and stay neutral.
+1. **Lean signal (Nights 0 to 2):** the living good NPCs' combined suspicion, with the player's public cases feeding it (Michael, Nov 29 and Dec 4). **No solver veto:** the earlier idea of a nightly public-record solver check overriding the town's view isn't taken up (Michael, Dec 4).
 2. **Player-Set Storyteller Difficulty / Lean Mode:**
    - Expose a case-setup / Settings option (defaulting to **Balanced / Dramatic**, the standard lean design in `storyteller.md`).
    - Allow players to opt into **Good-Friendly** (Storyteller leans good at every opportunity) or **Evil-Friendly / Ruthless** (Storyteller leans evil at every turn). This aligns cleanly with Michael's 3-way bot test harness (`no Storyteller` / `always evil` / `always good`).
-3. **Drama Tracker for the End-of-Game Reveal:**
-   - Have the Storyteller record a lightweight structured log of **turning points and big shifts** throughout the case (e.g., a major suspicion swing on the Demon, a key revelation or counter-claim, a pivotal Marked/Delusional misdirect that steered a hanging, a clutch Warden/Veteran/Martyr save, or a dramatic late-game flip).
-   - Surface the top 3 to 5 beats in the **end-of-game Grim Reveal** (`docs/design/grim_reveal.md`) as a short narrative recap of how the case unfolded, without spoiling or lecturing about Storyteller mechanics mid-game.
+3. **Drama tracker, for the reveal** (Michael, Dec 4; `docs/design/storyteller.md`):
+   - The Storyteller keeps track of the choices it made and flags the ones that created interesting play, so those moments can go into the grim reveal (`docs/design/grim_reveal.md`).
+   - This isn't the Storyteller explaining its decisions (rule 5 in `storyteller.md` stands); it's picking out the good moments.

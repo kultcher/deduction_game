@@ -82,12 +82,13 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `SOFTMAX_TEMP` | `2.5` |  | `sim/storyteller_deal.gd` |
 | `ONGOING_INFO_BELOW_FLOOR` | `-3.0` |  | (unused) |
 | `ONGOING_INFO_CRITICAL` | `-5.0` |  | (unused) |
-| `EVIL_ID_EXCESS` | `-2.5` |  | (unused) |
+| `EVIL_ID_EXCESS` | `-2.5` |  | (only inside `sim/tuning.gd`) |
+| `POSTHUMOUS_EVIL_ID_EXCESS` | `-1.0` | Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own, much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4). | (unused) |
 | `PASSIVE_EXCESS` | `-2.0` |  | (unused) |
 | `SEXTON_NO_TARGET` | `-2.0` |  | (unused) |
 | `MEDIUM_LOW_INFO` | `-1.5` |  | (unused) |
 | `DELUSIONAL_THIN_TOWN` | `-3.5` |  | (unused) |
-| `DELUSIONAL_POISONER_THIN` | `-2.0` |  | (unused) |
+| `DELUSIONAL_POISONER_THIN` | `-1.0` | Dec 4: was -2.0 (Michael: hold the Poisoner back less) | (unused) |
 | `MARKED_ZERO_READERS` | `-6.0` |  | (unused) |
 | `MARKED_ONE_READER` | `-4.0` |  | (unused) |
 | `BLUFF_ACTIVE_INFO` | `2.5` |  | (unused) |

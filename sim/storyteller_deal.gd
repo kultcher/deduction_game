@@ -74,6 +74,18 @@ static func is_curated_ongoing_info(role_id: String) -> bool:
 	return rdef != null and rdef.is_ongoing_info()
 
 
+## Posthumous evil-ID: learns a dead person's role (Executor, Gravedigger).
+static func is_posthumous_evil_id(role_id: String) -> bool:
+	var t: Array = ScriptDef.tags_of(role_id)
+	return "evil_id" in t and "targeted_role_id" in t
+
+
+## Live evil-ID: a reading that can identify evil among the living (incl. Demon-ID).
+static func is_live_evil_id(role_id: String) -> bool:
+	var t: Array = ScriptDef.tags_of(role_id)
+	return ("evil_id" in t or "demon_id" in t) and not is_posthumous_evil_id(role_id)
+
+
 static func curate_setup(w) -> void:
 	var st_rng := RandomNumberGenerator.new()
 	st_rng.seed = hash([w.seed_value, w.n_npcs, "storyteller_deal"])
@@ -146,13 +158,18 @@ static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) ->
 	elif ongoing_cnt < floor_need:
 		s += float(T.ONGOING_INFO_BELOW_FLOOR)
 
+	# Live evil-identifiers (readings of the living) and posthumous ones (a dead person's
+	# role: Executor, Gravedigger) are separate pools; the posthumous play pattern is
+	# different and rarely reaches the Demon, so its excess penalty is much softer.
 	var evil_id_cnt: int = good.filter(func(r):
-		var t: Array = ScriptDef.tags_of(r)
-		return "evil_id" in t or "demon_id" in t
+		return is_live_evil_id(r)
 	).size()
 	var evil_id_lim: int = 4 if is_10 else 3
 	if evil_id_cnt >= evil_id_lim:
 		s += float(T.EVIL_ID_EXCESS) * float(evil_id_cnt - evil_id_lim + 1)
+	var posthumous_cnt: int = good.filter(func(r): return is_posthumous_evil_id(r)).size()
+	if posthumous_cnt >= 2:
+		s += float(T.POSTHUMOUS_EVIL_ID_EXCESS) * float(posthumous_cnt - 1)
 
 	var passive_cnt: int = good.filter(func(r):
 		var t: Array = ScriptDef.tags_of(r)

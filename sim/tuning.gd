@@ -109,11 +109,14 @@ class Storyteller:
 	const ONGOING_INFO_BELOW_FLOOR = -3.0
 	const ONGOING_INFO_CRITICAL = -5.0
 	const EVIL_ID_EXCESS = -2.5
+	## Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own,
+	## much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4).
+	const POSTHUMOUS_EVIL_ID_EXCESS = -1.0
 	const PASSIVE_EXCESS = -2.0
 	const SEXTON_NO_TARGET = -2.0
 	const MEDIUM_LOW_INFO = -1.5
 	const DELUSIONAL_THIN_TOWN = -3.5
-	const DELUSIONAL_POISONER_THIN = -2.0
+	const DELUSIONAL_POISONER_THIN = -1.0  # Dec 4: was -2.0 (Michael: hold the Poisoner back less)
 	const MARKED_ZERO_READERS = -6.0
 	const MARKED_ONE_READER = -4.0
 

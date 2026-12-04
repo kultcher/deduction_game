@@ -7,6 +7,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -157,6 +158,21 @@ func _init() -> void:
 	for bk in st_on.burdens:
 		all_burdens_present = all_burdens_present and int(st_on.burdens[bk]) >= 30
 	_check(all_burdens_present, "all 4 burdens stay well-represented (>= 30/200) under curation (%s)" % str(st_on.burdens))
+
+	# 5. Posthumous evil-identifiers (Executor, Gravedigger) are their own, softer pool
+	#    (Michael, Dec 4): kept out of the live evil-ID count, penalised only as a pair.
+	_check(StorytellerDeal.is_posthumous_evil_id("executor") and StorytellerDeal.is_posthumous_evil_id("gravedigger"),
+		"Executor and Gravedigger are posthumous evil-identifiers")
+	_check(not StorytellerDeal.is_posthumous_evil_id("seer") and not StorytellerDeal.is_posthumous_evil_id("archivist"),
+		"Seer and Archivist are not posthumous")
+	_check(not StorytellerDeal.is_live_evil_id("executor") and StorytellerDeal.is_live_evil_id("dowser") and StorytellerDeal.is_live_evil_id("seer"),
+		"the live evil-ID pool leaves out the posthumous roles and keeps Dowser and Seer")
+	var w10: Dictionary = {"n_npcs": 10}
+	var rest: Array = ["gravedigger", "clerk", "archivist", "lamplighter", "monitor", "nightwatch", "registrar"]
+	var with_pair: float = StorytellerDeal._score_town_bag(w10, ["executor"] + rest, ["poisoner"], "")
+	var without: float = StorytellerDeal._score_town_bag(w10, ["martyr"] + rest, ["poisoner"], "")
+	_check(is_equal_approx(with_pair - without, float(Tuning.Storyteller.POSTHUMOUS_EVIL_ID_EXCESS)),
+		"dealing both posthumous readers costs POSTHUMOUS_EVIL_ID_EXCESS and nothing else (%.2f vs %.2f)" % [with_pair, without])
 
 	print("STORYTELLER 200-SEED 10-NPC COMPARISON (1000..1199):")
 	print("  low_ongoing (<3):           off=%d/200  on=%d/200" % [st_off.low_ongoing, st_on.low_ongoing])
