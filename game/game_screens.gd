@@ -250,6 +250,8 @@ static func _script(g) -> String:
 	out.append(C.DEMON_NIGHT_RULE)
 	for r in sc.minions:
 		out.append("  %-12s %s" % [C.role_name(r), C.ROLES[r]["desc"]])
+	if sc.secrets.is_empty():
+		return "\n".join(out)
 	out.append("Burdens: %s in play, on top of a gift:" % ("one" if sc.secrets_in_play == 1 else str(sc.secrets_in_play)))
 	for k in sc.secrets:
 		out.append("  %-12s %s%s" % [C.secret_name(k), "Hidden: " if k in ScriptDefRef.HIDDEN_SECRETS else "", C.SECRET_MODS[k]["desc"]])

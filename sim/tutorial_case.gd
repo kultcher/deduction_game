@@ -29,6 +29,7 @@ static func case_script():
 	s.minions = ["poisoner"]
 	s.demons = ["demon"]
 	s.secrets = []
+	s.secrets_in_play = 0
 	return s
 
 
@@ -76,6 +77,8 @@ static func scripted() -> Dictionary:
 		# Constance may tell the player privately she's the Seer, but shares no reading before day 3;
 		# Greta keeps hers for her day 3 approach.
 		"hold_readings": {"constance": 3, "greta": 3},
+		# Asked about a night he was out, Hollis says he was home, so night 1's Lookout catches the lie.
+		"lies_home": ["hollis"],
 		# Day 2 morning: Hollis is deep in talk (not with Dorian), so the player goes to the Town Hall.
 		"busy": {"2:0": [["hollis", "greta"]]},
 		# Day 3 morning: Greta finds the player, says she's the Gravedigger and that Hollis was the Poisoner.
@@ -101,6 +104,9 @@ static func scripted() -> Dictionary:
 		# Day 3 meeting: Dorian says he saw Constance out on the Docks from his window on night 2;
 		# the player's own Vigil saw her stay home.
 		"meeting_sightings": {"3": {"dorian": {"who": "constance", "block": "docks", "night": 2, "how": "window"}}},
-		# Day 1: Agnes asks for a Lookout on Hollis; day 2, on Constance (sim/vigil_suspect.gd, #662).
-		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}, {"day": 2, "asker": "agnes", "suspect": "constance"}],
+		# Day 1: Agnes asks for a Lookout on Hollis (sim/vigil_suspect.gd, #662). Night 2's Lookout on
+		# Chapel Hill is the narrator's prompt, not an NPC's ask (Michael, Dec 4).
+		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}],
+		# Day 2 morning: the Town Hall shows the Magistrate (Dorian's bluff, not in play) or the Warden.
+		"town_hall": [["magistrate", "warden"]],
 	}

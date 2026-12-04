@@ -153,6 +153,8 @@ static func ask(w, n) -> Dictionary:
 	if sid != "":
 		n.dialogue_memory["lookout_day"] = w.day
 		return _request(w, n, w.by_id[sid], "scripted")
+	if w.scripted.has("lookouts"):
+		return {}  # a scripted case with lookout asks has only those (the tutorial)
 	# One request a day. A Lookout ask has its own record, not request_day: it offers no gift in
 	# trade, so it mustn't hold back their public claim as a disclosure deal would (Codex, #662).
 	if n.request_day == w.day or int(n.dialogue_memory.get("lookout_day", -1)) == w.day or n.trust < Tuning.Dialogue.PROTECTION_REQ_MIN_TRUST:
