@@ -102,7 +102,9 @@ func _grouping() -> void:
 	var n1: Dictionary = _item(none, "night:1")
 	# A Warden's guard too: on a quiet night it says the Demon came to that door, which means
 	# something only beside who was seen near it (Quill, Nov 19: weighed alone it moved no one).
-	check(n1.get("kind", "") == "unit" and n1.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "ev1"], "a night's sighting, alibi, Lamplighter count, Warden guard and evening card are one item (%s)" % str(n1.get("ids", [])))
+	# An evening card isn't night evidence since the quarter-trace purge (#725): it stays out
+	# of the night's item and the movement connection, and joins the day connection under a Hexer.
+	check(n1.get("kind", "") == "unit" and n1.get("ids", []) == ["s1", "al1", "lamp1", "guard1"], "a night's sighting, alibi, Lamplighter count and Warden guard are one item, without the evening card (%s)" % str(n1.get("ids", [])))
 	check(n1.get("ctx", []) == ["claim_a"], "its context is the named people's claims, not everyone's (%s)" % str(n1.get("ctx", [])))
 	var n2: Dictionary = _item(none, "night:2")
 	check(n2.get("ids", []) == ["s2"] and n2.get("ctx", []) == ["secret_e"], "another night is its own item, with a named person's confessed secret as context")
@@ -132,7 +134,7 @@ func _grouping() -> void:
 	var walker: Array = Connections.items(by_id, held, people, "walker")
 	var mv: Dictionary = _item(walker, "movement")
 	check(_once(walker, held), "walker: every held card is in exactly one item")
-	check(mv.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "ev1", "s2", "tr"], "walker: every night and the trace are one movement connection (%s)" % str(mv.get("ids", [])))
+	check(mv.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "s2", "tr"], "walker: every night and the trace are one movement connection (%s)" % str(mv.get("ids", [])))
 	check(not walker.any(func(it): return it.key.begins_with("night:") or it.key.begins_with("trace:")), "walker: no night or trace stands alone")
 	check("home_a" in mv.get("ctx", []) and "claim_a" in mv.get("ctx", []) and "secret_e" in mv.get("ctx", []), "walker: profiles and the named people's claims and secrets are its context")
 
