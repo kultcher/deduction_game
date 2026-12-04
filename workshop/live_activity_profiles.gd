@@ -425,6 +425,18 @@ static func good_walk_chance(cards: Array, person: String) -> float:
 	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * PROFILE_RATES.secret
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
+## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
+## person would reason, not the game's own rates): the night-walking share of the script's
+## minion roles walks, and any other minion goes out like anyone else
+## (w/M + (1 - w/M) * the ordinary rate). In thousandths, as the C# kernel receives it. An
+## unknown script keeps PROFILE_RATES.minion.
+static func minion_walk_rate(view: Dictionary) -> float:
+	var mins: Array = view.get("script_minions", [])
+	if mins.is_empty():
+		return PROFILE_RATES.minion
+	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
+
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
 
 ## The block claimed by `person`'s own unquoted `role` report on `night`, or "" if none.
@@ -449,7 +461,7 @@ static func _reported_walker_dest(cards: Array, person_id: String, role: String,
 	return ""
 
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
-	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
+	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": minion_walk_rate(view), "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
 	if profile == "gift" and night < 1 and role_of(cards, person.id) in ["warden", "confessor"]:
 		rate = 0.0  # no gift on night 0 (min_gift_day = 1): a night-0 outing isn't their gift

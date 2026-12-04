@@ -963,7 +963,8 @@ internal static class LiveActivityKernel
         double rate = profKind switch
         {
             ProfDemon => night > 0 ? 1.0 : 0.0,
-            ProfMinion => 0.25,
+            // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
+            ProfMinion => demonAttackEvents.Length >= 2 && demonAttackEvents[0] == -3 ? demonAttackEvents[1] / 1000.0 : 0.25,
             // The Warden and Confessor have no gift on night 0 (min_gift_day = 1), so a night-0 outing isn't their gift.
             ProfGift => (roleCode == MoveRoleWarden || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
             ProfSecret => 0.55,
