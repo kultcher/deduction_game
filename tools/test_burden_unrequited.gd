@@ -115,6 +115,7 @@ func _init() -> void:
 			break
 	_check(grave == "hill" and o.secret["dest"] == "hill" and "grave" in o.secret["me"], "once the beloved is dead, it visits their grave on Chapel Hill")
 	_evil_bluff()
+	_spell_blocks_nomination_and_pile_on()
 	print("Unrequited: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -267,3 +268,38 @@ func _evil_bluff() -> void:
 		vv.alive = true
 		vv.death_day = -1
 		vv.death_cause = ""
+
+
+## Under the spell, it never nominates its beloved, nor speaks against them from the podium
+## (Michael, Dec 4; Steward #695 A1). Once the spell breaks it may. Its vote is untouched.
+func _spell_blocks_nomination_and_pile_on() -> void:
+	var MM = load("res://sim/mind_meeting.gd")
+	var MS = load("res://sim/mind_support.gd")
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(54875, 10)
+	var w = g.w
+	w.day = 4
+	var o = w.living_good()[0]
+	var b = w.living_good()[1]
+	for m in w.npcs:
+		m.secret_mod = "" if m.secret_mod in ["marked", "unrequited", "ill_omened"] else m.secret_mod
+		o.suspicion[m.id] = 0.0
+	o.secret_mod = "unrequited"
+	o.beloved = b.id
+	o.suspicion[b.id] = 0.97
+	o.cleared.erase(b.id)
+	var m: Dictionary = w.meeting
+	m["nominated"] = []
+	m["nominators"] = []
+	var pick = MM._good_nomination_impl(w, o, m, "", 0)
+	_check(pick == null or str(pick.get("nominee", "")) != b.id, "under the spell, it never nominates its beloved, however it suspects them")
+	var against: int = 0
+	for i in 30:
+		var c: Dictionary = MS._choose_good(w, o, b, {"nominator": "", "accused": 0})
+		if str(c.get("side", "")) == "against":
+			against += 1
+	_check(against == 0, "nor speaks against them from the podium (%d of 30)" % against)
+	o.dialogue_memory["unrequited_spell_broken"] = true
+	pick = MM._good_nomination_impl(w, o, m, "", 0)
+	_check(pick != null and str(pick.get("nominee", "")) == b.id, "once the spell breaks, it may nominate them")
