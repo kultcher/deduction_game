@@ -148,13 +148,15 @@ static func delusion_possible(view: Dictionary) -> bool:
 	return "delusional" in view.get("world_options", {}).get("modifiers", ["delusional"])
 
 ## The readings a "Delusional all along" call on `id` covers: every reading in `cards` the
-## same reader told themselves (relays aside), the called one first.
+## same reader told themselves (relays aside), the called one first. A reading Delusion can't
+## reach is left out: a Registrar's night-0 register is always a valid slate (#729), so the call
+## doesn't discount it (Michael, Dec 4).
 static func reader_group(cards: Array, id: String, teller: String) -> Array:
 	var out: Array = [id]
 	for c in cards:
 		if c.get("kind", "") != "report" or c.id == id or c.get("testimony_only", false):
 			continue
-		if str(c.get("source", "")) == teller and not c.has("relay_source"):
+		if str(c.get("source", "")) == teller and not c.has("relay_source") and cause_reaches("delusion", c):
 			out.append(c.id)
 	return out
 
