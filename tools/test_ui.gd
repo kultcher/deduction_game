@@ -210,11 +210,11 @@ func _init() -> void:
 			t = n
 			break
 	var inspected_phase = g.w.phase
-	# On the map, a person isn't clickable until you've committed to their block (Michael, Nov 29):
-	# the click looks closer at their block and picks nobody.
+	# On the map, a click on a person before committing opens their profile without moving
+	# (Michael, Dec 1, #715; it used to only look at their block).
 	scene._on_map_clicked("npc", t.id)
 	await process_frame
-	_check(scene._day_pick == "" and scene.map.zoom_block == g.w.loc_block(t.loc) and not g.moved, "a map click on a person before committing only looks at their block")
+	_check(scene._day_pick == t.id and not g.moved, "a map click on a person before committing opens their profile without moving")
 	scene.map.zoom_to("")
 	# The townsfolk list still picks someone to talk to.
 	scene._on_town_person_clicked(t.id)
