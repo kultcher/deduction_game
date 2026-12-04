@@ -1056,10 +1056,10 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	if script_roles <= 0:
 		return 1.0
 	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var p_nobody: float = monitor_nobody_prob_gd(mt, world, day_type)
 	var q: float = 0.6 / float(script_roles)
-	var p_broken: float = (p_nobody / float(script_roles) + 0.6 * maxf(0.0, 1.0 - p_nobody - p_walk) / float(script_roles - 1)) if script_roles > 1 else (p_nobody / float(script_roles))
-	var broken_ratio: float = p_broken / q
+	# A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30: not
+	# the sim's exact pattern of mistakes), so its branch is neutral.
+	var broken_ratio: float = 1.0
 
 	var mod: String = str(world.get("modifier", ""))
 	var holders: int = int(world.get("holders", 0))

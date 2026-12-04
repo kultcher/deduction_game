@@ -2622,16 +2622,12 @@ internal static class LiveActivityKernel
             if (scriptRoles <= 0)
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
-            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            var (pWalk, _) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
             // Evil baseline for naming a specific role: q = 0.6 / S.
-            // Broken Monitor (sim/roles/monitor.gd:80-93) depends on the world:
-            //   - if nobody crossed, always says "walked" with uniform 1/S;
-            //   - if someone crossed, 60% says "walked" uniform over the S-1 roles other than the picked crosser's.
+            // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
+            // not the sim's exact pattern of mistakes), so its branch is neutral.
             double q = 0.6 / scriptRoles;
-            double pBroken = scriptRoles > 1
-                ? (pNobody / scriptRoles + 0.6 * Math.Max(0.0, 1.0 - pNobody - pWalk) / (scriptRoles - 1))
-                : (pNobody / scriptRoles);
-            double brokenRatio = pBroken / q;
+            const double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src
                 && world.EffectiveModifier == WorldEntry.ModDelusional

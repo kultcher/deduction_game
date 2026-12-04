@@ -164,16 +164,17 @@ func _test_broken_monitor_closed_form() -> void:
 	}
 	var w_del: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 5, "marked": -1, "modifier": "delusional", "holders": (1 << 0), "converted": -1}
 	var sc_quiet_del: float = LiveActivity.monitor_walked_score_gd(mt_quiet, w_del, false)
-	_check(absf(sc_quiet_del - (1.0 / 0.6)) < 1e-12,
-		"Broken/Delusional Monitor on quiet block scores (1/S)/(0.6/S) = 1/0.6 (got %.6f)" % sc_quiet_del)
+	# A broken Monitor says anything plausible (Michael, Nov 30): its branch is neutral.
+	_check(absf(sc_quiet_del - 1.0) < 1e-12,
+		"Broken/Delusional Monitor on a quiet block is neutral (got %.6f)" % sc_quiet_del)
 
-	# Certain named-role crosser (P_nobody = 0, P_walk = 1): broken Monitor NEVER names the
-	# true crosser's role, so brokenRatio == 0 (floored at 1e-30).
+	# Certain named-role crosser: a broken Monitor's word is still neutral, not read by the
+	# sim's exact pattern of mistakes.
 	var mt_certain: Dictionary = mt_quiet.duplicate(true)
 	mt_certain["cross_good"][1] = 1.0
 	var sc_certain_del: float = LiveActivity.monitor_walked_score_gd(mt_certain, w_del, false)
-	_check(sc_certain_del <= 1e-29,
-		"Broken/Delusional Monitor when named role is certain to cross scores ~0 (got %s)" % str(sc_certain_del))
+	_check(absf(sc_certain_del - 1.0) < 1e-12,
+		"Broken/Delusional Monitor when the named role is certain to cross is neutral too (got %s)" % str(sc_certain_del))
 
 
 func _test_declared_demon_and_scion_split() -> void:
