@@ -280,4 +280,3 @@ func _lookout_asks() -> void:
 	w.day = 2
 	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
 	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis on day 1; night 2's on Constance is the narrator's (Michael, Dec 4)")
-
