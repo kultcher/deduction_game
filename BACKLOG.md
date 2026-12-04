@@ -37,6 +37,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     5. Pointing the player to who knows more `[decided]`
     6. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
     7. Augur bluff tuning `[open]`
+    8. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -226,6 +227,13 @@ Lantern). Nothing is open here.
   evil Augur bluffs fabricate more actively (covering teammates or steering toward good
   crowds), steer the Demon away from taking Augur, or leave the lower execution rate as an
   intended trade-off. Owner: **Beadle**.
+
+  [open]
+
+- **Mixed Demon scripts: evil coordinates the Demon's type** (Michael, Dec 4, via Seneschal).
+  Once mixed-Demon scripts can include the Breathstealer (the solo-Breathstealer prototype is on
+  `argon/breathstealer-demon-proto`), the evil team should coordinate not only who to scapegoat
+  but whether to hide which kind of Demon theirs is. Owner: **Beadle**.
 
   [open]
 
