@@ -79,6 +79,8 @@ static func scripted() -> Dictionary:
 		"hold_readings": {"constance": 3, "greta": 3},
 		# Asked about a night he was out, Hollis says he was home, so night 1's Lookout catches the lie.
 		"lies_home": ["hollis"],
+		# Day 2 afternoon: Hollis is at the tavern, for the player to confront.
+		"places": {"2:1": {"hollis": "tavern"}},
 		# Day 2 morning: the Town Hall shows the Magistrate (Dorian's bluff, not in play) or the Warden.
 		"town_hall": [["magistrate", "warden"]],
 		# Day 2 morning: Hollis is deep in talk (not with Dorian), so the player goes to the Town Hall.

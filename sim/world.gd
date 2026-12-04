@@ -323,6 +323,7 @@ func start_phase() -> void:
 				n.loc = C.role_def(n.role).free_location(self, n, n.loc, Evil)
 	_pre_pair()
 	ScriptedCase.apply_busy(self)
+	ScriptedCase.apply_places(self)
 	Social.tavern_whispers(self)
 	for n in living():
 		n.history[time_key()] = n.loc if n.loc != "home" else "home:" + n.home_block

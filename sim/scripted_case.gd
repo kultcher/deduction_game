@@ -30,6 +30,7 @@
 ##                always say they were home rather than refuse
 ##   hold_readings: {npc id: day}               shares no reading (privately or in public) before
 ##                that day; it may still say what its gift is
+##   places:      {"<day>:<phase>": {npc id: place}}  where that NPC is that phase (off work)
 ##   busy:        {"<day>:<phase>": [[a, b], ...]}  a and b are deep in talk that phase
 ##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then; with this key
 ##                set, no other NPC approaches the player
@@ -227,6 +228,21 @@ static func lies_home(w, n) -> bool:
 static func holds_readings(w, n) -> bool:
 	var m: Dictionary = _val(w, "hold_readings", {})
 	return m.has(n.id) and int(w.day) < int(m[n.id])
+
+
+## This phase's scripted whereabouts: each NPC listed is at that place, off work and free to talk
+## (a chance conversation that drew it elsewhere is called off).
+static func apply_places(w) -> void:
+	var m: Dictionary = _val(w, "places", {}).get("%d:%d" % [w.day, w.phase], {})
+	for id in m:
+		var n = w.by_id.get(str(id))
+		if n == null or not n.alive:
+			continue
+		if n.busy_with != "" and w.by_id.has(n.busy_with):
+			w.by_id[n.busy_with].busy_with = ""
+		n.busy_with = ""
+		n.working = false
+		n.loc = str(m[id])
 
 
 ## This phase's scripted conversations: pairs them, freeing anyone either was talking with.

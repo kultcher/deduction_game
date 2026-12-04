@@ -224,6 +224,13 @@ func _walkthrough_fixes() -> void:
 			for _i in range(5):
 				any_other = any_other or Social.approach_candidate(w) != null
 	_check(not any_other, "nobody approaches the player on days 1 and 2")
+	# Day 2 afternoon: Hollis is at the tavern, whatever he'd choose.
+	w = _game().w
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.AFTERNOON
+	w.start_phase()
+	_check(w.by_id["hollis"].loc == "tavern" and not w.by_id["hollis"].working, "day 2 afternoon: Hollis is at the tavern (%s)" % w.by_id["hollis"].loc)
 
 
 ## Codex on #670: a replay of the log deals the case that was played.
