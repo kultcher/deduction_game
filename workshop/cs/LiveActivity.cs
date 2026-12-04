@@ -963,7 +963,8 @@ internal static class LiveActivityKernel
         double rate = profKind switch
         {
             ProfDemon => night > 0 ? 1.0 : 0.0,
-            ProfMinion => 0.25,
+            // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
+            ProfMinion => demonAttackEvents.Length >= 2 && demonAttackEvents[0] == -3 ? demonAttackEvents[1] / 1000.0 : 0.25,
             // The Warden and Confessor have no gift on night 0 (min_gift_day = 1), so a night-0 outing isn't their gift.
             ProfGift => (roleCode == MoveRoleWarden || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
             ProfSecret => 0.55,
@@ -1321,20 +1322,23 @@ internal static class LiveActivityKernel
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
                         return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
                     }
-                    return isOut ? (currentAlign != AlignGood ? 0.7 : 0.3) : 0.9;
+                    // Anyone at home says "home"; one out who is evil says it too (it's hiding
+                    // something); a good person out, told on by another, rarely would (Michael,
+                    // Nov 30: what a person would reason, not the game's own rates).
+                    return isOut ? (currentAlign != AlignGood ? 1.0 : 0.3) : 1.0;
                 }
                 return 1.0;
             }
             case KindRefusal:
             {
                 // At home the good and the evil refuse alike; out, it reads like their own
-                // "home" (the good at the card's out-rate, the evil at 0.7), at the card's power.
+                // "home" (the good at the card's out-rate; the evil always would), at the card's power.
                 // A summoned good person believes it stayed home (LiveActivity._observed).
                 if (cardInts[off + 3] != personIdx || !isOut || (path.Summoned && currentAlign == AlignGood))
                 {
                     return 1.0;
                 }
-                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 0.7;
+                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
                 return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
@@ -2618,16 +2622,12 @@ internal static class LiveActivityKernel
             if (scriptRoles <= 0)
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
-            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            var (pWalk, _) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
             // Evil baseline for naming a specific role: q = 0.6 / S.
-            // Broken Monitor (sim/roles/monitor.gd:80-93) depends on the world:
-            //   - if nobody crossed, always says "walked" with uniform 1/S;
-            //   - if someone crossed, 60% says "walked" uniform over the S-1 roles other than the picked crosser's.
+            // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
+            // not the sim's exact pattern of mistakes), so its branch is neutral.
             double q = 0.6 / scriptRoles;
-            double pBroken = scriptRoles > 1
-                ? (pNobody / scriptRoles + 0.6 * Math.Max(0.0, 1.0 - pNobody - pWalk) / (scriptRoles - 1))
-                : (pNobody / scriptRoles);
-            double brokenRatio = pBroken / q;
+            double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src
                 && world.EffectiveModifier == WorldEntry.ModDelusional

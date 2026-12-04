@@ -1176,17 +1176,10 @@ class Workshop:
 	const WITHHELD_DEFER_FACTOR = 1.15
 	const WITHHELD_DEFLECT_FACTOR = 1.6
 	const WITHHELD_DAY_STEP = 1.25
-	## Time a person spends at their own workplace, as a place they might have hexed: the
-	## Hexer's own-workplace wariness (about (0.4 - 0.25) / 0.4 at midday).
+	## Time a person spends at their own workplace, as a place they might have hexed, counts
+	## for less: nobody fouls their own workplace. A person's guess, set by feel (Michael,
+	## Nov 30, kept when the Hexer's other game-derived rates went).
 	const HEX_OWN_WORK_WEIGHT = 0.4
-	## The share of a free phase a Hexer gives to seeking its target at the target's work
-	## (sim HEXER.seek_target_chance, Nov 10), as the solver models it.
-	const HEX_SEEK_SHARE = 0.25
-	## A hunting Breathstealer in a free phase: the chance it is on its victim's block, for
-	## the presence reasoning (workshop/day_presence.gd hunt_block; Nov 14). It seeks its
-	## preferred target's workplace (sim BREATHSTEALER.seek_target_chance 0.6) or goes where
-	## good people are working.
-	const BREATH_HUNT_REACH = 0.7
 	## The badge's cut points on a case's strength (the odds ratio on its premise), Michael Nov 19:
 	## from the case slate's vote measure (docs/case_slate/), a Weak case sways one or two good
 	## votes, a Moderate one about half, a Strong one most (it carries a nomination with the
@@ -1267,11 +1260,10 @@ class Workshop:
 	const REVENANT_NON_CURSE_WEIGHT = 0.05
 	## A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is
 	## to make the claim than a real holder, by whether it answers an evil reading of them
-	## (`RoleConstraints.burden_claim_factors`). Measured (Beadle, 277 passive 10-NPC games, seeds
-	## 7000-7276, 142 dealt Marked): read evil, evil bluffed Marked in 20 of 180 chances, and all
-	## 18 holders read evil claimed. Unprompted: below zero means the deal's own share (the chance
-	## a good claimant holds that burden), which leaves an unprompted claim neutral (Michael);
-	## measured, it was about 0.08 (27 claims from 831 evil players against 56 of 142 holders).
+	## (`RoleConstraints.burden_claim_factors`): a convenient excuse right after an accusation is
+	## a little suspicious, set by feel (Michael, Nov 30: what a person would reason, not the
+	## game's own rates). Unprompted: below zero means the deal's own share (the chance a good
+	## claimant holds that burden), which leaves an unprompted claim neutral (Michael).
 	const BURDEN_BLUFF_REACTIVE = 0.11
 	const BURDEN_BLUFF_UNPROMPTED = -1.0
 	## Softens the reactive ratio so a claim answering an evil reading leaves its claimant about
@@ -1300,14 +1292,13 @@ class Workshop:
 	## 10:1 against the claim (strong, not certain).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.05
-	## A good person who was out at night still telling the town "I was home": hiding a
-	## night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17
-	## (40 passive 10-NPC games, every NPC asked each morning): 26% of good people who were
-	## out said "home" to the player (51 of 199); good people at home always said so. Before
-	## Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was
-	## proof of evil (Michael: "a caught lie from someone who could be good stops being
-	## proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else
-	## stays hard. Passed per card via `workshop/live_activity_pack.gd`.
+	## A good person who was out at night still telling the town "I was home": a person's
+	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
+	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be
+	## good isn't proof (Michael, Nov 17). Anyone at home says "home", and so does an evil
+	## person out (Michael, Nov 30: what a person would reason, not the game's own rates). A
+	## witness's alibi for someone else stays hard. Passed per card via
+	## `workshop/live_activity_pack.gd`.
 	const GOOD_OWN_ALIBI_OUT = 0.2
 	## While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that
 	## fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home"

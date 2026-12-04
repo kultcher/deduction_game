@@ -8,6 +8,21 @@ static var demon_route_cache = {}
 static func relevant(cards: Array) -> Array:
 	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
 
+## A person's own "home" counts only on a contested night (Michael, Nov 30, the game-knowledge
+## rates' 1b): with nothing else that night that could place anyone out (an unquoted sighting,
+## vigil, trace or night-walker's report), "I was home" is what everyone says and weighs
+## nothing. A witness's word for someone else, the listener's own knowledge and quoted cards
+## are left as they are.
+static func contested_alibis(cards: Array) -> Array:
+	var contested: Dictionary = {}
+	for c in relevant(cards):
+		if c.kind in ["alibi", "refusal"] or c.get("quoted", false):
+			continue
+		contested[int(c.get("night", -1))] = true
+	return cards.filter(func(c): return not (c.get("kind", "") == "alibi" and not c.get("known_self", false) \
+		and not c.get("quoted", false) and str(c.get("source", "")) == str(c.get("subject", "")) \
+		and not contested.has(int(c.get("night", -1)))))
+
 ## A whereabouts refusal that keeps its night (LiveAssessment; REFUSAL_ANSWER_WEIGHT): an answer
 ## about that night in the movement model. A gift refusal keeps no night and stays out.
 static func is_night_refusal(c: Dictionary) -> bool:
@@ -410,6 +425,18 @@ static func good_walk_chance(cards: Array, person: String) -> float:
 	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * PROFILE_RATES.secret
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
+## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
+## person would reason, not the game's own rates): the night-walking share of the script's
+## minion roles walks, and any other minion goes out like anyone else
+## (w/M + (1 - w/M) * the ordinary rate). In thousandths, as the C# kernel receives it. An
+## unknown script keeps PROFILE_RATES.minion.
+static func minion_walk_rate(view: Dictionary) -> float:
+	var mins: Array = view.get("script_minions", [])
+	if mins.is_empty():
+		return PROFILE_RATES.minion
+	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
+
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
 
 ## The block claimed by `person`'s own unquoted `role` report on `night`, or "" if none.
@@ -434,7 +461,7 @@ static func _reported_walker_dest(cards: Array, person_id: String, role: String,
 	return ""
 
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
-	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
+	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": minion_walk_rate(view), "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
 	if profile == "gift" and night < 1 and role_of(cards, person.id) in ["warden", "confessor"]:
 		rate = 0.0  # no gift on night 0 (min_gift_day = 1): a night-0 outing isn't their gift
@@ -815,16 +842,19 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 						return 1.0
 					# out_rate: higher while an excuse for a caught lie stands (LiveAssessment._mark_excuses).
 					return 1.0 if not out else float(card.get("out_rate", GOOD_OWN_ALIBI_OUT))
-				return (0.7 if alignment != "good" else 0.3) if out else 0.9
+				# Anyone at home says "home"; one out who is evil says it too (it's hiding
+				# something); a good person out, told on by another, rarely would (Michael, Nov 30:
+				# what a person would reason, not the game's own rates; KindAlibi in C#).
+				return (1.0 if alignment != "good" else 0.3) if out else 1.0
 		"refusal":
 			# A refusal to say where one was that night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
 			# at home the good and the evil refuse alike; out, it reads like their own "home"
-			# (the good at the card's out-rate, the evil at 0.7), at the card's power. A summoned
+			# (the good at the card's out-rate; the evil always would), at the card's power. A summoned
 			# good person believes it stayed home, so its refusal says nothing (KindRefusal in C#).
 			if card.subject == person and is_night_refusal(card):
 				if not out or (summoned and alignment == "good"):
 					return 1.0
-				var base: float = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if alignment == "good" else 0.7
+				var base: float = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if alignment == "good" else 1.0
 				return pow(base, float(card.answer_weight))
 		"report":
 			if card.role == "warden" and card.source == person:
@@ -1026,10 +1056,10 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	if script_roles <= 0:
 		return 1.0
 	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var p_nobody: float = monitor_nobody_prob_gd(mt, world, day_type)
 	var q: float = 0.6 / float(script_roles)
-	var p_broken: float = (p_nobody / float(script_roles) + 0.6 * maxf(0.0, 1.0 - p_nobody - p_walk) / float(script_roles - 1)) if script_roles > 1 else (p_nobody / float(script_roles))
-	var broken_ratio: float = p_broken / q
+	# A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30: not
+	# the sim's exact pattern of mistakes), so its branch is neutral.
+	var broken_ratio: float = 1.0
 
 	var mod: String = str(world.get("modifier", ""))
 	var holders: int = int(world.get("holders", 0))
