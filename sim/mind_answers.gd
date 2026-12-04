@@ -227,6 +227,20 @@ static func confessed_before_town(n, nd: int) -> bool:
 	return prior.get("kind", "") == "secret" and prior.get("owner", "") == n.id and bool(prior.get("public", false))
 
 
+## Whether n, home on night nd, declines to say so (Michael, Dec 4: home refusals). It keeps
+## to its first answer for the night: a home alibi given stays given, a refusal stays a
+## refusal. Otherwise a privacy roll, the same for good and evil, so a refusal is never a tell.
+static func _home_refuses(w, n, nd: int) -> bool:
+	var prior: String = str(n.dialogue_memory.get("night_accounts", {}).get(str(nd), {}).get("kind", ""))
+	if prior == "refusal":
+		return true
+	if prior != "":
+		return false
+	var privacy: float = trait_of(n, "privacy")
+	var p: float = clampf(Tuning.Dialogue.HOME_REFUSAL_CHANCE * 2.0 * privacy, 0.0, 1.0)
+	return w.decision_roll(n, "home_refusal", p, {"privacy": privacy})
+
+
 static func answer_night(w, n, night: int = -1) -> Dictionary:
 	_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -251,6 +265,15 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		vantage = duty_res["vantage"]
 		how = duty_res["how"]
 		duty_role = n.claimed_role
+	elif not was_out and _home_refuses(w, n, nd):
+		# Home, but a private soul keeps even that to itself now and then (Michael, Dec 4): the
+		# same roll for good and evil at home, so a refusal never tells which. Not a lie.
+		w.dlog.think(n.id, "stonewall", "Was home, but keeps where they were to themself.")
+		refused_whereabouts = true
+		lines.append(whereabouts_refusal(n, nd))
+		_append_distrust(w, n, lines)  # as any refusal reads, so home and out sound alike
+		facts.append({"kind": "refusal", "subject": [n.id], "source": n.id, "day": nd, "phase": C.NIGHT,
+			"text": "%s refused to say where they were on night %d." % [n.name, nd]})
 	elif not was_out:
 		lines.append(home_alibi(w, n, nd))
 		facts.append(_alibi_home(n, nd))
