@@ -5,6 +5,12 @@ Dec 1, 2026 - Michael
 ## The Problem
 - The Breathstealer has long been a weak point for evil and a boon for good. Silence just doesn't do much by itself, even when it's not tied to the Breathstealer's day movement, which was leading town to ID and execute the Breathstealer quickly every time it appeared. The Breathstealer was also loud, which closed off other minion worlds.
 
+## Decisions so far (Michael, Dec 4)
+
+- **Hanging the Breathstealer doesn't save its marked victim:** the victim still dies the next night.
+- **The victim's silence from dawn stays as it is for now,** to judge its balance by feel.
+- **Evil's framing will be fixed for the delayed kill,** since the death comes a night after the visit.
+
 ## The Pitch
 Rather than try to push the silence effect into relevence, we'll take a weak ability and put it somewhere that needs a buff - and more identity - the Demon itself. Currently, we only have our one basic Demon, which is strictly worse than it's BotC analogue the Imp, as it has no actual ability, just it's kill. Giving it the ability to silence gives it an identity and a little boost without overpowering it (hopefully).
 
@@ -44,6 +50,7 @@ alt names: Muzzler, Nameless, Unspoken
 3. Town: Anchorite: Each night, chooses someone. That person learns (something), but is silenced the next day.
 and/or
 4. Mechanic change: Confessor: Rather than "forgetting" who they saw the night before, the Confessor is silenced the next day.
+   - **Space to explore, not a commitment** (Michael, Dec 4). It's one way to add sources of silence, so the Breathstealer has enough uncertainty around it. The Confessor stays as built for now (forgetting, and the trance rule).
 
 5. "Mentalist": Each night, chooses a person and has their ability until the next night. If evil is chosen, may learn arbitrary information. Can only choose each player once per game.
 (This one serves dual roles: it can duplicate people's abilities so if they are silenced, it can still report. On non-silence scripts, it can act as a confirmer against poison/delusion/evil: if it's information disagrees, then there may be something amiss with the other person.)
@@ -78,7 +85,7 @@ In any case, between the lot of these potential additions, there'd be a lot of s
 
 ### Moderate Work / Prerequisites
 - **Multi-Demon scripts:** Today `LiveActivity` and `CaseEval` use a 2-way `day_demon_share` scalar (`hexer` vs baseline Demon). Supporting `baseline + hexer + breathstealer` cleanly requires replacing that scalar with a general per-Demon-type weight distribution.
-- **Burden: Hush-Fever (#1):** Current Burdens (`Marked`, `Delusional`, `Sleepwalker`) are static per-game assignments in `RoleConstraints`. A Burden that moves every night would explode world enumeration (`N^days` states), so in the solver it is only tenable as an unlinked ambient noise rate for silence (like `confessor_share`), not a deducible puzzle.
+- **Burden: Hush-Fever (#1):** Current Burdens (`Marked`, `Delusional`, `Ill-Omened`, `Unrequited`; the Sleepwalker is retired) are static per-game assignments in `RoleConstraints`. A Burden that moves every night would explode world enumeration (`N^days` states), so in the solver it is only tenable as an unlinked ambient noise rate for silence (like `confessor_share`), not a deducible puzzle.
 
 ### Constrained / High-Cost Ideas
 - **Anathema (#2 — "speaking the unspeakable silences you"):** Tracking raw dialogue across private NPC-to-NPC shares (`npc_share`) creates invisible silences that aren't explainable in hindsight. **Tenable redesign:** scope strictly to **public meeting actions** (e.g. anyone who publicly accuses, nominates, presents a case against, or calls out the Anathema at a meeting, capped at 2–3 targets). That stays 100% visible in the meeting log and reduces the solver cost to reading a public per-day `"named at meeting"` list.

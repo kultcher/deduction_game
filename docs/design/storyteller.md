@@ -13,7 +13,7 @@ Here, a *true reading* is the answer a sober, healthy ability gives after applyi
 The Storyteller decides how far to lean before it makes each choice, rather than choosing case by case (Michael, Nov 29).
 
 - **Setup and first-night information lean evil.** This gives bluffs time to take hold and gives innocent suspects a case to answer.
-- **After that, it reads the town.** It checks the good town's current suspicion: the living good NPCs' combined view, not the player's.
+- **After that, it reads the town.** It checks the good town's current suspicion: the living good NPCs' combined view, not the player's private guesses. The player's **public cases** (filed and presented) count towards that view (Michael, Dec 4).
   - **Evil is well represented among the town's top three suspects:** lean evil.
   - **Evil is mostly cleared in the town's eyes:** lean good.
   - **Otherwise:** choose close to arbitrarily, within plausibility.
@@ -27,6 +27,12 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 3. **Late in the case:** the Storyteller leans on nights 0, 1 and 2 (counting the first night as night 0), and is mostly neutral from night 3 on. Fewer choices remain by then in any case.
 4. **The player's own guesses** are left out. Leaning against them would feel like the game cheating.
 5. **The grim reveal doesn't explain the Storyteller's choices.** They all stay within the rules, so they need no explaining.
+
+**Settled (Michael, Dec 4), after Vicar's review of Argon's Phase 1 prototype (`argon/storyteller-gentle-deal-proto`):**
+- **Deal curation is part of the Storyteller.** It's a more deliberate replacement for the existing "bag shaping" guards and guidelines: the town's roles, the evil bluffs and the seating are drawn from a few legal candidates and weighed, rather than shaped by fixed rules.
+- **The player's public cases** feed the town's suspicion the Storyteller reads (above). The rest of the Nov 29 rule stands.
+- **No solver veto on the lean.** The prototype plan's idea of a nightly solver check that overrides the town's view isn't taken up.
+- **A drama tracker, for the reveal.** The Storyteller keeps track of the choices it made and flags the ones that created interesting play, so those moments can go into the grim reveal. This isn't the Storyteller explaining its decisions (rule 5 stands); it's picking out the good moments.
 
 ## Testing it
 
