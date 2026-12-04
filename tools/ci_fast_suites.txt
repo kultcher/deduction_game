@@ -82,6 +82,7 @@ test_group_defence
 test_haunt_learning
 test_hint_cards
 test_hint_families
+test_home_refusals
 test_honest_forgetting
 test_honest_mistake
 test_judge_for_profile

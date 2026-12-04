@@ -867,6 +867,10 @@ class Dialogue:
 	## Night whereabouts, confession, stonewalling & slip rates
 	const CONFESS_TRUST_PIVOT = 0.6
 	const CONFESS_TRUST_SLOPE = 1.5
+	## Home refusals (Michael, Dec 4): an NPC who stayed home declines to say where it was this
+	## often at middling privacy, scaling with privacy (0 at none, twice this at the most). The
+	## same for good and evil at home, so the judge's "a refusal from home tells nothing" holds.
+	const HOME_REFUSAL_CHANCE = 0.08
 	const CONFESS_PRIVACY_PIVOT = 0.4
 	const CONFESS_PRIVACY_SLOPE = 1.0
 	const CONFESS_PRESSURE_SLOPE = 0.8

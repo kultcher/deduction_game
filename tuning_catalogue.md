@@ -513,6 +513,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `GUESS_NERVES_STRENGTH` | `0.5` | "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up gets the same deflection as a wrong one, and either may show the press's nervous tell, at PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this. | `sim/social_approaches.gd` |
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |
+| `HOME_REFUSAL_CHANCE` | `0.08` | Home refusals (Michael, Dec 4): an NPC who stayed home declines to say where it was this often at middling privacy, scaling with privacy (0 at none, twice this at the most). The same for good and evil at home, so the judge's "a refusal from home tells nothing" holds. | `sim/mind_answers.gd` |
 | `CONFESS_PRIVACY_PIVOT` | `0.4` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
 | `CONFESS_PRIVACY_SLOPE` | `1.0` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
 | `CONFESS_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_answers.gd` |
