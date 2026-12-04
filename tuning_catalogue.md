@@ -18,7 +18,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
-| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/solver.gd` |
+| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/solver.gd` |
 | `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` |  | (only inside `sim/tuning.gd`) |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
@@ -88,7 +88,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `DOWSER` | `{ # A bluffing Dowser's count (sim/roles/dowser.gd generate_bluff_reading; tr...` |  | `sim/roles/dowser.gd` |
 | `HEARTHWITCH` | `{ }` |  | (unused) |
 | `CLERK` | `{ }` |  | (unused) |
-| `ARCHIVIST` | `{ }` |  | (unused) |
+| `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
 | `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd`, `workshop/cs/RoleConstraints.cs` |
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | (unused) |

@@ -51,7 +51,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
 		pair = w.shuffled([mid, other.id])
 		if marked_npc != null and mid == marked_npc.id:
-			if not w.minion_ids.is_empty() and w.chance(0.75):
+			if not w.minion_ids.is_empty() and w.chance(Tuning.Roles.ARCHIVIST.marked_real_role_chance):
 				mrole = w.by_id[w.pick(w.minion_ids)].role
 			else:
 				mrole = w.pick(w.case_script.minions)

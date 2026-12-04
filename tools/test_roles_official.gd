@@ -699,6 +699,15 @@ func _run() -> void:
 	check(Solver.Roles.fits(view, world, [archivist], knowledge), "named minion plus good candidate fits Archivist")
 	archivist.data.pair = ["d", "e"]
 	check(Solver.Roles.fits(view, world, [archivist], knowledge), "Marked good candidate (e) satisfies Archivist via Marked registration")
+	# Priced from the sim's own numbers (Michael, Dec 4): picked p/(k+1) against a real Minion's
+	# (1-p)/k + p/(k+1), then naming a role a Minion holds c/k + (1-c)/S of the time.
+	var w_true: float = Solver.Roles.fit_weight(view, world, [archivist.duplicate(true).merged({"data": {"pair": ["g", "d"], "role": archivist.data.role}}, true)], knowledge)
+	var w_mk: float = Solver.Roles.fit_weight(view, world, [archivist], knowledge)
+	var mk_p: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	var mk_c: float = float(Tuning.Roles.ARCHIVIST.marked_real_role_chance)
+	var mk_s: int = view.get("script_minions", []).size()
+	print("  archivist Marked weight %.4f (a real Minion's pair %.4f)" % [w_mk, w_true])
+	check(w_mk > 0.0 and w_mk < 0.5 * w_true, "a Marked-explained Archivist pair weighs well under a real Minion's pair (%.4f vs %.4f; p=%.2f c=%.2f S=%d)" % [w_mk, w_true, mk_p, mk_c, mk_s])
 	var s_arch_mk = Solver.solve(view, [archivist], {"c": "good", "d": "good", "e": "good"}, {}, knowledge)
 	check(not s_arch_mk.worlds.is_empty() and s_arch_mk.worlds.any(func(w2): return int(w2.marked) in [3, 4] and (int(w2.evil) & ((1 << 3) | (1 << 4))) == 0), "Solver.solve accepts Archivist pair explained by Marked villager when neither is evil")
 	archivist.data.pair = ["b", "d"]

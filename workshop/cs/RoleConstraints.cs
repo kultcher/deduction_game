@@ -785,6 +785,10 @@ internal static class RoleConstraintsKernel
         // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
+        // The Archivist's Marked registration (sim/roles/archivist.gd): the Marked's chance of
+        // registering evil, and of then naming a real Minion's role.
+        double archMarkedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
+        double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
@@ -1284,7 +1288,7 @@ internal static class RoleConstraintsKernel
                             {
                                 assignMasks[savedIdx] = savedMask;
                             }
-                            markedRoleWeight *= 0.50;
+                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, archMarkedEvil, archMarkedRealRole);
                             continue;
                         }
                         return 0.0;
@@ -2105,6 +2109,36 @@ internal static class RoleConstraintsKernel
             }
         }
         return false;
+    }
+
+    /// How likely an honest Archivist names this Minion role on a pair holding the Marked and no
+    /// Minion with that role, against a pair holding the Minion itself (sim/roles/archivist.gd).
+    /// With k Minions, the Marked joins the pick pool when it registers evil (p): picked p/(k+1)
+    /// of the time, where a real Minion is picked (1-p)/k + p/(k+1). Picked, the Marked names a
+    /// real Minion's role with chance c (this role, 1 in k, if a Minion can hold it), and
+    /// otherwise any of the script's S Minion roles.
+    private static double ArchivistMarkedWeight(int minions, int readRoleId, Span<int> roles, Span<int> masks, int count,
+        int scriptMinionCount, double p, double c)
+    {
+        int k = System.Numerics.BitOperations.PopCount((uint)minions);
+        double scriptShare = scriptMinionCount > 0 ? 1.0 / scriptMinionCount : 0.0;
+        if (k == 0)
+        {
+            return p * scriptShare;
+        }
+        int holders = minions;
+        for (int i = 0; i < count; i++)
+        {
+            if (roles[i] == readRoleId)
+            {
+                holders &= masks[i];
+                break;
+            }
+        }
+        double roleShare = (holders != 0 ? c / k : 0.0) + (1.0 - c) * scriptShare;
+        double picked = p / (k + 1);
+        double realPicked = (1.0 - p) / k + picked;
+        return picked * roleShare / realPicked;
     }
 
     private static bool AssignRole(Span<int> roles, Span<int> masks, ref int count, int roleId, int candidates)
