@@ -106,7 +106,9 @@ func resolve_night() -> void:
 				_receive_info(n, watch_block, medium_t, lamp, confessor_t)
 	var was_defer: bool = defer_beliefs
 	defer_beliefs = true
-	if not first and delayed_demon and demon() != null and demon().alive:
+	# A mark dies the night after the visit even if the Breathstealer has since been hanged (and a
+	# Scion took over) or a Brute hunts tonight (Michael, Dec 4): the doom was sealed at the visit.
+	if not first:
 		for prev_v in living().duplicate():
 			if prev_v.breath_doom_night == day - 1:
 				prev_v.breath_doom_night = -1
@@ -120,6 +122,7 @@ func resolve_night() -> void:
 		if outcome == "killed":
 			if delayed_demon:
 				v.breath_doom_night = day
+				breath_marks[str(day)] = v.id
 				v.silenced = true
 				v.silence_day = day + 1
 				dlog.add("breath", demon_id, kill_t, {"night": day, "day": day + 1},

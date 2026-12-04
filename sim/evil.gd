@@ -155,7 +155,32 @@ static func review_scapegoat(w) -> void:
 	else:
 		w.dlog.think(w.demon_id, "scapegoat", "Evil keeps scapegoat %s (scores %s)." % [cur, str(table)], {"scores": table})
 
-## Phase 4.3: Select at most one daily_planter from Day 2 onward to seed a plausible
+## A delayed Demon (the Breathstealer prototype) walks from night 0, and the night that
+## incriminates is its visit, the night before the death, at the mark's home (Michael, Dec 4).
+## Every other Demon: from night 1, the night of the death, at the scene.
+static func _delayed_demon(w) -> bool:
+	return w.by_id.has(w.demon_id) and C.is_delayed_demon(w.by_id[w.demon_id].role)
+
+## The first night a made-up sighting can mean anything: the first night the Demon walks.
+static func first_walk_night(w) -> int:
+	return 0 if _delayed_demon(w) else 1
+
+## The block where the Demon's walk on night nd ended, as evil knows it: the scene of that
+## night's death (the first, or with `last` the last, when there were two), or for a delayed
+## Demon its mark's home. "" when it struck no one.
+static func strike_block(w, nd: int, last: bool = false) -> String:
+	if _delayed_demon(w):
+		var mark: String = str(w.breath_marks.get(str(nd), ""))
+		return w.by_id[mark].home_block if w.by_id.has(mark) else ""
+	var out: String = ""
+	for sid in w.scenes:
+		if int(w.scenes[sid].get("day", -2)) == nd:
+			out = str(w.scenes[sid].get("block", ""))
+			if not last:
+				break
+	return out
+
+## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
 ## and public log facts (never peeking at the player's private vigil or unshared Good info).
 static func plan_daily_frame(w) -> void:
@@ -165,7 +190,7 @@ static func plan_daily_frame(w) -> void:
 	plan["daily_planter"] = ""
 	plan["plants_today"] = 0
 	plan["planter_sighting"] = {}
-	if w.day < 2:
+	if w.day < first_walk_night(w) + 1:
 		return
 	var sg_id: String = str(plan.get("scapegoat", ""))
 	if sg_id == "" or not w.by_id.has(sg_id) or not w.by_id[sg_id].alive:
@@ -173,11 +198,7 @@ static func plan_daily_frame(w) -> void:
 	if w.public_log.any(func(ev): return ev.get("kind", "") == "martyr" and sg_id in ev.get("subjects", [])):
 		return
 	var nd: int = w.day - 1
-	var death_block: String = ""
-	for sid in w.scenes:
-		if int(w.scenes[sid].get("day", -2)) == nd:
-			death_block = str(w.scenes[sid].get("block", ""))
-			break
+	var death_block: String = strike_block(w, nd)
 	if death_block == "":
 		return
 	var sg = w.by_id[sg_id]
@@ -327,6 +348,11 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	# innocent. The first victim's frame is told on the night they died instead, when the
 	# Demon did walk (BACKLOG, "An evil Medium's relay about the first victim names night 0").
 	var frame_night: int = night if night >= 1 else maxi(1, dd.death_day)
+	# A delayed Demon's mark was visited the night before it died: that's the night to name.
+	if _delayed_demon(w):
+		for k in w.breath_marks:
+			if str(w.breath_marks[k]) == dd.id:
+				frame_night = int(k)
 	if frame_ok and sg.home_block != dd.home_block:
 		opts.append([1.5, {"item": {"type": "sighting", "who": s, "block": dd.home_block, "night": frame_night, "lie": true},
 			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s], "frames": true}])
@@ -1257,17 +1283,17 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 		# who passed where, so a sighting can only repeat it (Constance, 54875: "I saw Isolde"
 		# privately, "I saw Jory" in her Night Watch reading for the same night).
 		var watch: Dictionary = _own_fake_reading(n, nd, "nightwatch")
-		# Never a night-0 sighting: the Demon doesn't walk then, so a night-0 sighting tells
+		# Never a sighting before the Demon's first walk (night 0 for most Demons): it would tell
 		# nothing, and a liar's would only make honest night-0 sighters look like liars
-		# (Michael, Nov 18).
-		if nd >= 1 and not watch.is_empty():
+		# (Michael, Nov 18). A delayed Demon walks night 0, so night 0 counts there (Dec 4).
+		if nd >= first_walk_night(w) and not watch.is_empty():
 			var seen: Array = watch.get("data", {}).get("seen", []).filter(func(x): return x != n.id and w.by_id.has(x))
 			if watch["data"].get("block", "") == vantage and not seen.is_empty():
 				var who: String = s if s in seen else seen[0]
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
 				w.dlog.think(n.id, "lie", "Told of seeing %s %s, from its made-up watch." % [w.by_id[who].name, C.spoken_when(nd, -1)], {"lie": true})
 			cache[key] = result if result != null else false
-		elif s != n.id and w.by_id[s].alive and nd >= 1 and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
+		elif s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
 			var detail = "leaving_home" if (how == "window" and w.by_id[s].home_block == vantage and w.chance(0.5)) else "street"
 			result = {"kind": "saw", "who": s, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": detail}
 			w.dlog.think(n.id, "lie", "Made up seeing %s, evil's scapegoat, on %s at night, %s." % [w.by_id[s].name, C.block_name(vantage), "from their window" if how == "window" else "while out"], {"lie": true})
@@ -1325,13 +1351,14 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 
 static func fake_gossip(w, speaker):
 	var s: String = w.evil_plan["scapegoat"]
-	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18).
-	if w.day < 2 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
+	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);
+	# a delayed Demon does walk night 0 (Dec 4).
+	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
 		return null
 	var block: String = w.by_id[s].home_block
-	for sid in w.scenes:
-		if w.scenes[sid]["day"] == w.day - 1:
-			block = w.scenes[sid]["block"]
+	var struck: String = strike_block(w, w.day - 1, true)
+	if struck != "":
+		block = struck
 	var sg = w.by_id[s]
 	w.dlog.think(speaker.id, "lie", "Spread a false rumour that %s was out on %s." % [w.by_id[s].name, C.block_name(block)], {"lie": true})
 	return {"lines": ["You overhear %s telling the room that %s was skulking around %s last night." % [speaker.name, sg.name, C.block_name(block)]],

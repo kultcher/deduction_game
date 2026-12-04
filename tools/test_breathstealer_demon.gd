@@ -9,6 +9,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
+const Evil = preload("res://sim/evil.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -123,6 +124,26 @@ func _run() -> void:
 	var gd_w: float = LiveActivity._likelihood_gd(view, w_cards, people[0], "good")
 	check(absf(cs_w - gd_w) < 1e-12 and cs_w > cs_good,
 		"Warden Night 0 sighting matches C#/GDScript parity under Breathstealer (warden %.5f > ordinary %.5f, diff %.12f)" % [cs_w, cs_good, absf(cs_w - gd_w)])
+
+	# 6. Evil's frames name the visit night at the mark's home, from night 0 (Michael, Dec 4)
+	var g6 := Game.new()
+	g6.new_case(42, 7, _solo_bs_script())
+	var v6 = g6.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	check(str(g6.w.breath_marks.get("0", "")) == v6.id, "the night-0 mark is recorded (breath_marks)")
+	check(Evil.first_walk_night(g6.w) == 0, "a delayed Demon walks from night 0, so evil's sightings may name it")
+	check(Evil.strike_block(g6.w, 0) == v6.home_block, "night 0's incriminating block is the mark's home")
+	var gd := Game.new()
+	gd.new_case(42, 7)
+	check(Evil.first_walk_night(gd.w) == 1 and Evil.strike_block(gd.w, 0) == "", "the ordinary Demon: night 1 on, at the death scene (unchanged)")
+
+	# 7. Hanging the Breathstealer doesn't save its mark (Michael, Dec 4)
+	var g7 := Game.new()
+	g7.new_case(42, 7, _solo_bs_script())
+	var v7 = g7.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	g7.w.demon().alive = false
+	g7.w.day = 1
+	g7.w.resolve_night()
+	check(not v7.alive and v7.death_cause == "demon", "%s, marked on night 0, still dies on night 1 with the Breathstealer dead" % v7.name)
 
 	print("Breathstealer demon: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
