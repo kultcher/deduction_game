@@ -222,6 +222,12 @@ def _agg_evidence(games, field):
                     t[f] = max(t[f], float(v))
                 else:
                     t[f] += float(v)
+            # Records from before the Dec 4 fields (clears evil, the dead, chance) lack them:
+            # those columns come only from records that have them (Codex on #736).
+            if "sum_chance_pos" in b:
+                t["_new"] += 1
+                t["_npos_new"] += float(b.get("n_pos_evil", 0)) + float(b.get("n_pos_good", 0))
+                t["_nng_new"] += float(b.get("n_neg_good", 0))
     rows = []
     for k, b in acc.items():
         n = int(b["n"])
@@ -229,7 +235,9 @@ def _agg_evidence(games, field):
             continue
         npe, npg = int(b["n_pos_evil"]), int(b["n_pos_good"])
         nne, nng = int(b["n_neg_evil"]), int(b["n_neg_good"])
-        npos, nneg = npe + npg, nne + nng
+        npos = npe + npg
+        has_new = b["_new"] > 0
+        npos_new, nneg_new = int(b["_npos_new"]), nne + int(b["_nng_new"])
         rows.append({
             "key": k,
             "n": n,
@@ -242,13 +250,14 @@ def _agg_evidence(games, field):
             "n_neg_evil": nne,
             "mean_neg_evil": (b["sum_neg_evil"] / nne) if nne else None,
             "n_neg_good": nng,
-            "n_dead": int(b["n_dead"]),
+            # None when no record had the field (older records), shown as a dash.
+            "n_dead": int(b["n_dead"]) if has_new else None,
             "evil_precision": (npe / npos) if npos else None,
             # What precision chance alone gives: the evil share among the listener's living
-            # others when each push was held (older records lack it).
-            "chance": (b["sum_chance_pos"] / npos) if npos and "sum_chance_pos" in b else None,
+            # others when each push was held, over the records that carry it.
+            "chance": (b["sum_chance_pos"] / npos_new) if npos_new else None,
             # Of the clearing leans, the share that cleared someone evil (a bluff that worked).
-            "clears_evil_share": (nne / nneg) if nneg else None,
+            "clears_evil_share": (nne / nneg_new) if has_new and nneg_new else None,
         })
     rows.sort(key=lambda x: (-x["mean_abs"], -x["n"], x["key"]))
     return used, rows
@@ -279,11 +288,12 @@ def _evidence_table(title, rows, out, min_n=1, limit=25):
     out.append("|---|---|---|---|---|---|---|---|---|---|")
     for r in shown:
         ne = ("−%.2f (%d)" % (r["mean_neg_evil"], r["n_neg_evil"])) if r["mean_neg_evil"] is not None else "–"
-        out.append("| %s | %d | %.2f | %.2f | %s | %s | %s | %s | %s | %d |" % (
+        dead = str(r["n_dead"]) if r["n_dead"] is not None else "–"
+        out.append("| %s | %d | %.2f | %.2f | %s | %s | %s | %s | %s | %s |" % (
             r["key"], r["n"], r["mean_abs"], r["max_abs"], _fmt_mean(r["mean_pos_evil"], r["n_pos_evil"]),
             _fmt_mean(r["mean_pos_good"], r["n_pos_good"]), ne,
             pct(r["evil_precision"]) if r["evil_precision"] is not None else "–",
-            pct(r["chance"]) if r["chance"] is not None else "–", r["n_dead"]))
+            pct(r["chance"]) if r["chance"] is not None else "–", dead))
     out.append("")
 
 
