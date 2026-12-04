@@ -1,7 +1,7 @@
 # BACKLOG: "Mixed Demon scripts: evil coordinates the Demon's type"
 
 - **Agent:** Claude-Beadle
-- **Base:** main
+- **Base:** main `ab616ce6`
 - **Status:** docs-only PR
 - **Next actor:** Bailiff (merge)
 
