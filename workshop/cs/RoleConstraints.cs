@@ -1181,7 +1181,11 @@ internal static class RoleConstraintsKernel
             // hanged claimant truly held Ill-Omened.
             bool omenReader = live && !contentOnly && (flags & FlagOmenWindow) != 0
                 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0;
-            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran)
+            // A Registrar's night-0 slate is always valid, healthy or not (#729): only its
+            // night-1+ yes/no checks can be wrong, so a broken Registrar's card keeps its slate
+            // and skips the check (Michael, Dec 4).
+            bool registrarSlateOnly = (deludedReader || omenReader) && roleId == RoleRegistrar;
+            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
             }
@@ -1396,7 +1400,7 @@ internal static class RoleConstraintsKernel
                         return 0.0;
                     }
                 }
-                if ((regMeta & (1 << 3)) != 0)
+                if ((regMeta & (1 << 3)) != 0 && !registrarSlateOnly)
                 {
                     int rTarget = cardInts[off + 16];
                     if (rTarget < 0 || rTarget == source)
