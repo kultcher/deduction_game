@@ -271,6 +271,8 @@ func _new_case_button() -> void:
 func _end_tutorial() -> void:
 	_case_override = {}
 	if tutorial != null:
+		if tutorial.skipped.is_connected(_on_tutorial_skipped):
+			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
 		tutorial.skip()
 		tutorial.queue_free()
 		tutorial = null
@@ -527,6 +529,8 @@ func start_tutorial(steps: Array = []) -> void:
 	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
 	if tutorial != null:
+		if tutorial.skipped.is_connected(_on_tutorial_skipped):
+			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
 		tutorial.skip()
 		tutorial.queue_free()
 	var TutorialCase = preload("res://sim/tutorial_case.gd")
@@ -535,13 +539,28 @@ func start_tutorial(steps: Array = []) -> void:
 		var keep: Dictionary = _case_override
 		_new_case()
 		_case_override = keep
+		daily_guess_off_for = g   # no daily guess in the tutorial (tutorial_beats.md §1)
 	deal.call()
-	tutorial = preload("res://ui/tutorial.gd").new(steps if not steps.is_empty() else preload("res://ui/tutorial_steps.gd").STEPS)
+	var Steps = preload("res://ui/tutorial_steps.gd")
+	tutorial = preload("res://ui/tutorial.gd").new(steps if not steps.is_empty() else Steps.STEPS)
+	if steps.is_empty():
+		tutorial.off_commands = Steps.OFF_COMMANDS
+		tutorial.off_buttons = Steps.OFF_BUTTONS
 	tutorial.restart = deal
-	tutorial.finished.connect(func(): _case_override = {})
+	tutorial.finished.connect(func():
+		_case_override = {}
+		GameSettings.set_tutorial_seen(true))
+	tutorial.skipped.connect(_on_tutorial_skipped)
 	add_child(tutorial)
 	tutorial.start(self)
 	refresh_actions()
+
+## Skip tutorial: before the player has done anything, it offers a case of their own (the New
+## Case screen); later, the tutorial case carries on without the narrator.
+func _on_tutorial_skipped() -> void:
+	if tutorial != null and tutorial.history.is_empty() and new_case_screen != null:
+		new_case_screen.case_seed = int(seed_box.value)
+		new_case_screen.open(false, debug_check.button_pressed, true)
 
 ## Rebuilds the action buttons (the tutorial, after its narrator's Continue).
 func refresh_actions() -> void:

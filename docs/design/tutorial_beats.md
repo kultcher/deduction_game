@@ -1,6 +1,6 @@
 # The introductory tutorial: beat map (design note)
 
-**Status: approved by Michael (Nov 29), including §5's open items. Nothing is built.** Written by Claude-Herald from
+**Status: approved by Michael (Nov 29), including §5's open items. Built (Dec 4): `ui/tutorial_steps.gd`, with the narrator's words in `ui/tutorial_text.gd`.** Written by Claude-Herald from
 Michael's direction of Nov 29. The case itself (roles, nights, lies) is in
 `docs/design/tutorial.md` (Vicar). This note covers what's taught when, what's forced, and what's
 left open.
@@ -190,5 +190,4 @@ lands.
 1. **Day 1 morning:** the player chooses Agnes or Hollis (§2).
 2. **The Vigil request:** (a), an NPC asks the player to watch someone it suspects (§3). If it
    points at evil too strongly in normal play, NPCs ask less often.
-3. **Hollis is "he",** as in the cast. `tutorial.md` says "she" in places; Vicar is asked to fix
-   it.
+3. **Hollis is "he",** as in the cast. `tutorial.md` now says so throughout (Herald, Dec 4).

@@ -1,15 +1,19 @@
 ## The tutorial controller (docs/design/tutorial_beats.md §4): a list of steps in data, worked
 ## through in order. Each step may
-##   coach      narrator text, shown in a panel when the step begins ("" for none)
+##   coach      narrator text, shown in a panel when the step begins ("" for none); absent =
+##              the step id's line in ui/tutorial_text.gd (COACH), where Michael edits them
 ##   highlight  label prefixes of buttons to outline
 ##   allow      command prefixes the player may run ("talk agnes", "wait"); absent = any
 ##   buttons    label prefixes of buttons left enabled; absent = follow `allow` only for
 ##              commands (every button stays enabled)
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
-##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command
+##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
+##              absent = the step id's line in ui/tutorial_text.gd (REASON)
+##   grey       label prefixes of buttons greyed out (with `reason`), the rest left alone
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
-##              command run). Absent = done as soon as it begins.
+##              command run), case_on (an id a filed case of yours names). Absent = done as
+##              soon as it begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
@@ -29,15 +33,20 @@ extends Node
 
 signal step_started(step: Dictionary)
 signal finished
+## The player pressed Skip tutorial (after `finished`). `history` says whether they'd begun.
+signal skipped
+
+const Text = preload("res://ui/tutorial_text.gd")
 
 const UITheme = preload("res://ui/theme.gd")
 
 ## Buttons that move the story along or back out, never greyed out.
-const ALWAYS_BUTTONS := ["Continue", "Leave conversation", "Next trace", "Done", "Finish the count", "Back to town view"]
+## "Wave them off" declines an approach, which would otherwise stand in a forced step's way.
+const ALWAYS_BUTTONS := ["Continue", "Leave conversation", "Next trace", "Done", "Finish the count", "Back to town view", "Wave them off"]
 ## Commands that only look at things.
-const ALWAYS_COMMANDS := ["help", "log", "cast", "timeline", "board", "roles", "done", "bye", "leave"]
-const SKIP_LABEL := "Skip tutorial"   # DRAFT for Michael
-const DEFAULT_REASON := "Not yet: the tutorial will come to it."
+const ALWAYS_COMMANDS := ["help", "log", "cast", "timeline", "board", "roles", "done", "bye", "leave", "decline"]
+const SKIP_LABEL := Text.SKIP_LABEL
+const DEFAULT_REASON := Text.DEFAULT_REASON
 
 var m = null
 var steps: Array = []
@@ -52,6 +61,10 @@ var checkpoint: Dictionary = {}   # {"commands": n, "step": index, "day": day} o
 ## Deals the tutorial case afresh (main's new-case path with the tutorial's seed and script).
 var restart: Callable
 var resets: int = 0
+## Off for the whole tutorial, whatever the step (the ward, Clemency, searching): command and
+## button-label prefixes. Empty unless the real step list sets them (ui/tutorial_steps.gd).
+var off_commands: Array = []
+var off_buttons: Array = []
 var panel: PanelContainer
 var panel_text: RichTextLabel
 var panel_button: Button
@@ -83,6 +96,15 @@ static func note(g, kind: String, args: Array) -> void:
 		var t = g.get_meta("tutorial")
 		if t != null and is_instance_valid(t) and t.active():
 			t.history.append({"kind": kind, "args": args.duplicate(true)})
+			t.call_deferred("_after_note")   # a filed case may end a step (until case_on)
+
+func _after_note() -> void:
+	if not active():
+		return
+	var before: int = index
+	check()
+	if index != before and m != null:
+		m.refresh_actions()
 
 func _watch(g) -> void:
 	if g != null:
@@ -100,15 +122,30 @@ func refuse(cmd: String) -> String:
 	var c: String = cmd.strip_edges().to_lower()
 	if c.get_slice(" ", 0) in ALWAYS_COMMANDS:
 		return ""
+	for p in off_commands:
+		if c.begins_with(str(p).to_lower()):
+			return Text.OFF_REASON
 	for p in step.get("forbid", []):
 		if c.begins_with(str(p).to_lower()):
-			return str(step.get("reason", DEFAULT_REASON))
+			return reason(step)
 	if not step.has("allow"):
 		return ""
 	for p in step["allow"]:
 		if c.begins_with(str(p).to_lower()):
 			return ""
-	return str(step.get("reason", DEFAULT_REASON))
+	return reason(step)
+
+## The step's one line for what it doesn't allow: its own, else tutorial_text.gd's for its id.
+func reason(step: Dictionary) -> String:
+	if step.has("reason"):
+		return str(step["reason"])
+	return str(Text.REASON.get(str(step.get("id", "")), DEFAULT_REASON))
+
+## The step's narrator text: its own, else tutorial_text.gd's for its id.
+func coach_text(step: Dictionary) -> String:
+	if step.has("coach"):
+		return str(step["coach"])
+	return str(Text.COACH.get(str(step.get("id", "")), ""))
 
 ## After a command has run: note it, and move on when the step's condition is met.
 ## Returns true if the command failed the tutorial and the case went back to the checkpoint:
@@ -158,6 +195,11 @@ func reset_to_checkpoint() -> bool:
 	history = replay
 	resets += 1
 	_go_to(int(checkpoint["step"]))   # the case was dealt again: no step is being left
+	# The checkpoint's "<id>_reset" line, if tutorial_text.gd has one, says why it's begun again.
+	var again: String = str(Text.COACH.get(str(current().get("id", "")) + "_reset", ""))
+	if again != "" and panel != null:
+		panel.visible = true
+		panel_text.text = again
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
 	if m.has_method("_refresh_all"):
@@ -190,6 +232,7 @@ func skip() -> void:
 	if panel != null:
 		panel.hide()
 	finished.emit()
+	skipped.emit()
 	if m != null:
 		m.refresh_actions()
 
@@ -205,9 +248,14 @@ func decorate(main) -> void:
 		for b in parent.get_children():
 			if not (b is Button) or b.is_queued_for_deletion():
 				continue
-			if step.has("buttons") and not _matches(b.text, step["buttons"]) and not _matches(b.text, ALWAYS_BUTTONS):
+			if _matches(b.text, off_buttons):
 				b.disabled = true
-				b.tooltip_text = str(step.get("reason", DEFAULT_REASON))
+				b.tooltip_text = Text.OFF_REASON
+				continue
+			var greyed: bool = (step.has("buttons") and not _matches(b.text, step["buttons"])) or (step.has("grey") and _matches(b.text, step["grey"]))
+			if greyed and not _matches(b.text, ALWAYS_BUTTONS):
+				b.disabled = true
+				b.tooltip_text = reason(step)
 			if step.has("highlight") and _matches(b.text, step["highlight"]) and not b.disabled:
 				b.add_theme_stylebox_override("normal", _highlight_style())
 				b.set_meta("tutorial_highlight", true)
@@ -237,6 +285,8 @@ func _done(step: Dictionary) -> bool:
 		return false
 	if u.has("cmd") and not last_cmd.begins_with(str(u["cmd"]).to_lower()):
 		return false
+	if u.has("case_on") and g.on_deck_case(str(u["case_on"])).is_empty():
+		return false
 	return true
 
 func _advance() -> void:
@@ -257,7 +307,7 @@ func _go_to(i: int) -> void:
 	var step: Dictionary = current()
 	if step.get("checkpoint", false) and m != null and m.g != null:
 		checkpoint = {"commands": history.size(), "step": index, "day": int(m.g.w.day)}
-	var coach: String = str(step.get("coach", ""))
+	var coach: String = coach_text(step)
 	if panel != null:
 		panel.visible = coach != ""
 		panel_text.text = coach
@@ -309,7 +359,7 @@ func _build_panel() -> void:
 	col.add_child(panel_text)
 	panel_button = Button.new()
 	panel_button.name = "TutorialContinue"
-	panel_button.text = "Continue"
+	panel_button.text = Text.CONTINUE_LABEL
 	panel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel_button.pressed.connect(_acknowledge)
 	var row := HBoxContainer.new()

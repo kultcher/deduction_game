@@ -59,6 +59,14 @@ static func apply_window_mode() -> void:
 static func release_ui() -> bool:
 	return not OS.is_debug_build() or "--release-ui" in OS.get_cmdline_user_args()
 
+## Whether the player has finished or skipped the tutorial: the title's first New case starts it.
+## Headless runs (tests, tools) keep no settings, so they count it as seen.
+static func tutorial_seen() -> bool:
+	return not _active() or bool(_read("tutorial", "seen", false))
+
+static func set_tutorial_seen(on: bool) -> void:
+	_write("tutorial", "seen", on)
+
 ## The version Bailiff sets (application/config/version); "" if none.
 static func version() -> String:
 	return preload("res://sim/build_info.gd").version()

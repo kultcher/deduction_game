@@ -37,7 +37,8 @@ func _run() -> void:
 	var t = scene.tutorial
 	check(scene.g.w.npcs.size() == 7 and scene.g.w.by_id.has("dorian") and scene.g.w.by_id["dorian"].role == "demon", "start_tutorial deals Beadle's case")
 	check(t.current().get("id", "") == "welcome" and t.panel.visible and t.panel_skip.visible, "it opens on the welcome text, with Skip on the narrator panel")
-	t._acknowledge()
+	t._acknowledge()   # welcome
+	t._acknowledge()   # winning and losing
 	await process_frame
 	var r: Rect2 = t.spotlight_rect()
 	check(t.current().get("id", "") == "script" and r.has_area() and r.encloses(t.target("button:Roles").get_global_rect()), "a spotlight on an element boxes that element")
@@ -89,7 +90,7 @@ func _run() -> void:
 	t.goto("d1_evening")
 	check(t.refuse("go docks") != "" and t.refuse("go tavern") == "" and t.refuse("gossip") == "", "the first evening opens only the trip to the tavern")
 	var night: Dictionary = t.steps[t.find_step("d1_night")]
-	check(t._matches("Keep vigil on…", night["buttons"]) and t._matches("Keep a lookout on…", night["buttons"]), "night 1 leaves the real lookout buttons enabled")
+	check(t._matches("Keep your word: lookout on the Market", night["buttons"]) and t._matches("Keep a lookout on…", night["buttons"]), "night 1 leaves the real lookout buttons enabled")
 	scene._new_case_button()
 	await process_frame
 	check(scene.tutorial == null and scene._case_override.is_empty() and scene.g.w.scripted.is_empty(), "New case ends the tutorial and deals an ordinary case")
