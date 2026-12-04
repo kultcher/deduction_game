@@ -125,12 +125,12 @@ func _test_evidence() -> void:
 	var hk_watched: Array = LA.hex_kills(hv_w, [], ["v", "s", "x"])
 	var share_free: float = float(hk_free[0].shares[0][1]) if not hk_free.is_empty() else -1.0
 	var share_watched: float = float(hk_watched[0].shares[0][1]) if not hk_watched.is_empty() else -1.0
-	_check(share_free > 0.0 and share_watched >= 0.0 and share_watched < 0.5 * share_free, "a suspect watched off the victim's work block that morning gets no seek share there (%.3f to %.3f)" % [share_free, share_watched])
+	_check(share_free > 0.0 and share_watched >= 0.0 and share_watched < share_free, "a suspect watched off the victim's work block that morning counts for less there (%.3f to %.3f)" % [share_free, share_watched])
 	var hv_h: Dictionary = hv.duplicate(true)
 	var seen_home: Array = [{"id": "h1", "kind": "location", "source": "player", "subjects": ["s"], "day": 1, "block": "hill", "at_home": true, "observed_at": {"day": 1, "phase": "morning"}}]
 	var hk_home: Array = LA.hex_kills(hv_h, seen_home, ["v", "s", "x"])
 	var share_home: float = float(hk_home[0].shares[0][1]) if not hk_home.is_empty() else -1.0
-	_check(share_home >= 0.0 and share_home < 0.5 * share_free, "a suspect the player saw at home that morning gets no seek share either (%.3f)" % share_home)
+	_check(share_home >= 0.0 and share_home < share_free, "a suspect the player saw at home that morning counts for less too (%.3f)" % share_home)
 	# The dead are nowhere.
 	var dead_view: Dictionary = _view(ids, 2, [{"kind": "demon_death", "subjects": ["c"], "at": {"day": 1, "phase": "night"}, "by": ""}])
 	_check(DayPresence.on_block(DayPresence.build(dead_view, cards), "c", 2, 0, "square") == 0.0, "someone killed in the night is nowhere the next day")
@@ -169,8 +169,8 @@ func _test_breath_factor() -> void:
 	_check(DayPresence.breath_factor(_view(ids, 3, [], watched), cards).is_empty(), "no factor without a silencing")
 
 
-## The hunting Breathstealer (Nov 14): tied to a place, it is there; free, it can reach any
-## block its record doesn't rule out, with HUNT_REACH.
+## The Breathstealer's whereabouts: tied to a place, it is there; free, it is wherever its
+## ordinary day put it, against where the victim was (no hunting prior; Michael, Nov 30).
 func _test_hunt_block() -> void:
 	var at := func(loc: String) -> PackedFloat64Array:
 		var d := PackedFloat64Array()
@@ -188,9 +188,8 @@ func _test_hunt_block() -> void:
 		"free": {"1:0": spread}, "seen_off": {"1:0": off_market}}
 	_check(is_equal_approx(DayPresence.hunt_block(table, "co", "v", 1, 0), 1.0), "working on the victim's block: there")
 	_check(is_zero_approx(DayPresence.hunt_block(table, "away", "v", 1, 0)), "working on another block: an alibi")
-	_check(is_equal_approx(DayPresence.hunt_block(table, "free", "v", 1, 0), DayPresence.HUNT_REACH), "free: could have hunted the victim down (%.2f)" % DayPresence.hunt_block(table, "free", "v", 1, 0))
+	_check(is_equal_approx(DayPresence.hunt_block(table, "free", "v", 1, 0), DayPresence.same_block(table, "free", "v", 1, 0)) and DayPresence.hunt_block(table, "free", "v", 1, 0) > 0.0, "free: as likely on the victim's block as an ordinary day puts them (%.2f)" % DayPresence.hunt_block(table, "free", "v", 1, 0))
 	_check(is_zero_approx(DayPresence.hunt_block(table, "seen_off", "v", 1, 0)), "free but ruled off the victim's block: an alibi")
-	_check(DayPresence.hunt_block(table, "free", "v", 1, 0) > DayPresence.same_block(table, "free", "v", 1, 0), "a free person counts for more than an ordinary wander would give")
 	# An NPC's (soft) report moves a free person's reach (Codex on #157): seen at the bakery,
 	# up; seen at the wharf, down. The prior is the spread; the report reweights it.
 	var soft := func(loc: String) -> PackedFloat64Array:
@@ -222,8 +221,8 @@ func _test_hunt_block() -> void:
 	told["watched"] = {"1:0": off_square}
 	prior["watched"] = {"1:0": spread}
 	var r_watched: float = DayPresence.hunt_block(told, "watched", "v", 1, 0, prior)
-	_check(r_watched > DayPresence.HUNT_REACH and r_watched < 0.9, "ruled off another block, the reach rises a little and stays uncertain (%.2f)" % r_watched)
-	_check(is_equal_approx(r_free, DayPresence.HUNT_REACH) and r_near > r_free and r_far < r_free, "a reported sighting near the victim raises a free person's reach, one elsewhere lowers it (%.2f / %.2f / %.2f)" % [r_near, r_free, r_far])
+	_check(r_watched > r_free and r_watched < 0.9, "ruled off another block, the chance rises a little and stays uncertain (%.2f)" % r_watched)
+	_check(r_near > r_free and r_far < r_free, "a reported sighting near the victim raises a free person's chance, one elsewhere lowers it (%.2f / %.2f / %.2f)" % [r_near, r_free, r_far])
 
 
 ## The C# kernel (CaseEval move kind 3) agrees with the GDScript reference, and the solver

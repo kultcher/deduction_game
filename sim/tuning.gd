@@ -1176,17 +1176,10 @@ class Workshop:
 	const WITHHELD_DEFER_FACTOR = 1.15
 	const WITHHELD_DEFLECT_FACTOR = 1.6
 	const WITHHELD_DAY_STEP = 1.25
-	## Time a person spends at their own workplace, as a place they might have hexed: the
-	## Hexer's own-workplace wariness (about (0.4 - 0.25) / 0.4 at midday).
+	## Time a person spends at their own workplace, as a place they might have hexed, counts
+	## for less: nobody fouls their own workplace. A person's guess, set by feel (Michael,
+	## Nov 30, kept when the Hexer's other game-derived rates went).
 	const HEX_OWN_WORK_WEIGHT = 0.4
-	## The share of a free phase a Hexer gives to seeking its target at the target's work
-	## (sim HEXER.seek_target_chance, Nov 10), as the solver models it.
-	const HEX_SEEK_SHARE = 0.25
-	## A hunting Breathstealer in a free phase: the chance it is on its victim's block, for
-	## the presence reasoning (workshop/day_presence.gd hunt_block; Nov 14). It seeks its
-	## preferred target's workplace (sim BREATHSTEALER.seek_target_chance 0.6) or goes where
-	## good people are working.
-	const BREATH_HUNT_REACH = 0.7
 	## The badge's cut points on a case's strength (the odds ratio on its premise), Michael Nov 19:
 	## from the case slate's vote measure (docs/case_slate/), a Weak case sways one or two good
 	## votes, a Moderate one about half, a Strong one most (it carries a nomination with the
