@@ -348,12 +348,9 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	# innocent. The first victim's frame is told on the night they died instead, when the
 	# Demon did walk (BACKLOG, "An evil Medium's relay about the first victim names night 0").
 	var frame_night: int = night if night >= 1 else maxi(1, dd.death_day)
-	# A delayed Demon's mark was visited the night before it died: that's the night to name.
-	if _delayed_demon(w):
-		for k in w.breath_marks:
-			if str(w.breath_marks[k]) == dd.id:
-				frame_night = int(k)
-	if frame_ok and sg.home_block != dd.home_block:
+	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
+	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
+	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w):
 		opts.append([1.5, {"item": {"type": "sighting", "who": s, "block": dd.home_block, "night": frame_night, "lie": true},
 			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):

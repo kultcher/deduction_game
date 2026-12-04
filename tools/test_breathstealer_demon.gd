@@ -155,6 +155,17 @@ func _run() -> void:
 	g7.w.day = 1
 	g7.w.resolve_night()
 	check(not v7.alive and v7.death_cause == "demon", "%s, marked on night 0, still dies on night 1 with the Breathstealer dead" % v7.name)
+	# ...and an evil Medium never frames the dead mark: that relay would come two nights after the
+	# visit, and Michael wants frames the day after it (Dec 4).
+	var ev7 = g7.w.npcs.filter(func(n): return n.is_evil() and n.alive)[0]
+	g7.w.day = 2
+	var med_frames: int = 0
+	for i in 30:
+		var it: Dictionary = Evil._fake_medium_item(g7.w, ev7, v7, str(g7.w.evil_plan.get("scapegoat", "")))
+		# Only a frame counts (a sighting of the scapegoat); the harmless "idle" relay names an innocent.
+		if str(it.get("item", {}).get("type", "")) == "sighting" and not bool(it.get("item", {}).get("idle", false)):
+			med_frames += 1
+	check(med_frames == 0, "an evil Medium's relay never frames a sighting on the Breathstealer's dead mark (%d of 30)" % med_frames)
 
 	# 8. The mark's death scene is the visitor's, even when someone else kills that night (Codex on #734)
 	var g8 = _bs_case()
