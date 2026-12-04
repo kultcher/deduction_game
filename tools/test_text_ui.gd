@@ -170,6 +170,14 @@ func _log() -> void:
 	log_text.append_to(label, "> ask about Seer [case board: #999]")
 	await _settle()
 	_check("> ask about Seer [case board: #999]" in label.get_parsed_text() and _hint_point(label, C.ROLES["seer"]["desc"]).x < 0, "typed commands remain literal and do not acquire role hints or generated card links")
+	# The release build has no command line: the log drops what tells the player to type (Steward A14).
+	var rel = LogText.new()
+	rel.release = true
+	_check(rel.for_release("> go market") == null and rel.for_release("(3 questions: ask gift | ask night | bye)") == null, "release log drops echoed commands and the typed-question menu")
+	_check(rel.for_release("Arrived. Type 'roles' for the gifts that may be in play, 'help' for commands.") == "Arrived." and rel.for_release("You can't do that now. Type 'help'.") == "You can't do that now.", "release log cuts 'Type ...' sentences")
+	_check(rel.for_release("Where will you spend the morning? ('go <place | block | person>', e.g. 'go town hall', or a crime scene by the victim's name)") == "Where will you spend the morning?" and rel.for_release("First choose where to spend this phase ('go <place>').") == "First choose where to spend this phase.", "release log cuts typed-command hints")
+	_check(rel.for_release("('apologise <number>': 1: you accused her)") == "(1: you accused her)" and rel.for_release("Type 'grimoire lies' to see every lie.") == null, "release log keeps the apology list and drops hint-only lines")
+	_check(rel.for_release('Agnes: "I\'d not say \'go\' so lightly."') == 'Agnes: "I\'d not say \'go\' so lightly."' and LogText.new().release == false, "speech is untouched, and debug builds keep the hints")
 	var normal = label.get_theme_font("normal_font") as SystemFont
 	var bold = label.get_theme_font("bold_font") as SystemFont
 	_check(normal != null and bold != null and normal.font_names == bold.font_names and bold.font_weight == 700, "bold rich-text faces keep the normal font family")
