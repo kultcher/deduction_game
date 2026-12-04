@@ -44,7 +44,13 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
+### Current baseline (Dec 4, no secret-walker allowance in the judge): `baseline_ea8fb4b`
+
+`tools/golden/baseline_ea8fb4b/` is a Linux capture of `claude/no-secret-allowance` at `ea8fb4b`: `baseline_1b3e149` plus `good_walk_chance` keeping the retired secret errand's share at home, as the movement model already does (no generic "secret walker" allowance).
+- **What diverged:** suspicion values only. The first divergence is at record 3 (98933) to record 51 (692), and every hanging, outcome and day count is unchanged on all five seeds.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
 
 `tools/golden/baseline_1b3e149/` is a Linux capture of `claude/game-knowledge-rates` at `1b3e149`: `baseline_8965700` plus Michael's Nov 30 rule that NPCs reason from their own town, not the game's own rates (items 1–6 and 1b; one commit each).
 - **What diverged, item by item** (a capture after each golden-moving item):
