@@ -414,6 +414,10 @@ static func breath_factor(view: Dictionary, cards: Array = []) -> Dictionary:
 	var minions: Array = view.get("script_minions", [])
 	if not minions.is_empty() and "breathstealer" not in minions:
 		return {}
+	# The daytime hunt is the Minion Breathstealer's. As a Demon its silencing comes from a
+	# night visit, which the movement model reads (LiveActivity.demon_visits), not presence.
+	if not C.is_minion("breathstealer"):
+		return {}
 	var silencings: Array = []
 	var seen: Dictionary = {}
 	for e in view.get("timeline", {}).get("events", []):

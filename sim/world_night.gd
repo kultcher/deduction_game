@@ -106,12 +106,17 @@ func resolve_night() -> void:
 				_receive_info(n, watch_block, medium_t, lamp, confessor_t)
 	var was_defer: bool = defer_beliefs
 	defer_beliefs = true
-	if not first and delayed_demon and demon() != null and demon().alive:
+	# A mark dies the night after the visit even if the Breathstealer has since been hanged (and a
+	# Scion took over) or a Brute hunts tonight (Michael, Dec 4): the doom was sealed at the visit.
+	if not first:
 		for prev_v in living().duplicate():
 			if prev_v.breath_doom_night == day - 1:
 				prev_v.breath_doom_night = -1
 				prev_v.silenced = false
-				_kill(prev_v)
+				# The scene is the visitor's, from the night of the visit, not tonight's killer's (a
+				# Brute hunting, or a Scion who took over): the death comes from that walk (Codex on #734).
+				var visit: Dictionary = breath_visitors.get(prev_v.id, {})
+				_kill(prev_v, by_id.get(str(visit.get("by", "")), null), int(visit.get("night", -1)))
 	var kill_outcome = ""
 	if kill_t != "":
 		var v = by_id[kill_t]
@@ -120,6 +125,8 @@ func resolve_night() -> void:
 		if outcome == "killed":
 			if delayed_demon:
 				v.breath_doom_night = day
+				breath_marks[str(day)] = v.id
+				breath_visitors[v.id] = {"by": demon_id, "night": day}
 				v.silenced = true
 				v.silence_day = day + 1
 				dlog.add("breath", demon_id, kill_t, {"night": day, "day": day + 1},
@@ -596,17 +603,24 @@ func night_killer():
 		return brute
 	return demon()
 
-func _kill(v) -> void:
+## `by` and `trace_night`: a delayed death's scene, read from the visitor's walk on the visit
+## night (the Breathstealer prototype); otherwise tonight's killer, tonight.
+func _kill(v, by = null, trace_night: int = -1) -> void:
 	v.alive = false
 	v.death_day = day
 	v.death_cause = "demon"
 	v.loc = "dead"
 	deaths_last_night.append(v.id)
-	var killer = night_killer()
+	var killer = by if by != null else night_killer()
 	var brute_killed: bool = killer.role == "brute"
-	var ev_loc: String = killer.history.get(time_key(day, C.EVENING), "home:" + killer.home_block)
+	var tn: int = trace_night if trace_night >= 0 else day
+	var ev_loc: String = killer.history.get(time_key(tn, C.EVENING), "home:" + killer.home_block)
 	var true_block: String = loc_block(ev_loc)
+	# The trace builders read `day` (the evening route, the day's haunts): the visit night's.
+	var tonight: int = day
+	day = tn
 	var killer_trace: Dictionary = build_actor_trace(killer, v, 0)
+	day = tonight
 	case_traces.append(killer_trace.duplicate(true))
 	var traces: Array = [killer_trace]
 	var passer_actor_id: String = ""

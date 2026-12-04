@@ -272,11 +272,14 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 	var n: int = env.homes.size()
 	var alt: Array = []
 	var bridge = SolverBackend._bridge()
+	# With a delayed Demon possible (a leading (-2, share), live_activity_pack.gd) the kernel
+	# reads the Demon's walk from visit pairs only, so a guarded attack is one too (Codex on #737).
+	var delayed: bool = env.demon_events.size() >= 2 and int(env.demon_events[0]) == -2
 	for sub in range(1, 1 << items.size()):
 		var ev_sub := PackedInt32Array(env.demon_events)
 		for j in range(items.size()):
 			if sub & (1 << j):
-				ev_sub.append(int(items[j].night))
+				ev_sub.append(-(int(items[j].night) + 10) if delayed else int(items[j].night))
 				ev_sub.append(int(items[j].target))
 		var raw: PackedFloat64Array = bridge.LiveAllProfiles(
 			include_converted, env.homes, env.deaths, ev_sub, env.has_curse, env.curse_from, env.curse_until,
