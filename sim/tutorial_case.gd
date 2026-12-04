@@ -101,6 +101,7 @@ static func scripted() -> Dictionary:
 		# Day 3 meeting: Dorian says he saw Constance out on the Docks from his window on night 2;
 		# the player's own Vigil saw her stay home.
 		"meeting_sightings": {"3": {"dorian": {"who": "constance", "block": "docks", "night": 2, "how": "window"}}},
-		# Day 1: Agnes asks for a Lookout on Hollis; day 2, on Constance (sim/vigil_suspect.gd, #662).
-		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}, {"day": 2, "asker": "agnes", "suspect": "constance"}],
+		# Day 1: Agnes asks for a Lookout on Hollis (sim/vigil_suspect.gd, #662). Night 2's Lookout
+		# on Constance is the narrator's prompt, not an NPC's ask (Michael, Dec 4).
+		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}],
 	}

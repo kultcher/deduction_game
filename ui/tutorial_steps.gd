@@ -62,7 +62,8 @@ const STEPS = [
 		"buttons": ["Nominate"], "until": {"state": "nomination"}},
 	{"id": "d2_vote", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "night"}},
-	# Night, forced: a lookout on Chapel Hill, where Constance lives.
+	# Night, forced: a lookout on Chapel Hill, where Constance lives. The narrator prompts it
+	# because she's been quiet; no one asks (Michael, Dec 4).
 	{"id": "d2_night", "spotlight": "actions", "allow": ["lookout hill", "vigil hill"],
 		"buttons": ["Keep your word: lookout", "Keep a lookout on"], "until": {"day": 3}},
 

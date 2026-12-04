@@ -123,7 +123,9 @@ text itself comes later, as one wording pass for Michael.
   - trust, when Hollis's panic nomination fails;
   - that evil can turn on its own.
 
-**Night: forced Vigil on Constance's block.** She stays home. Dorian kills Nisha.
+**Night: forced Vigil on Constance's block.** No one asks for it (Michael, Dec 4): the narrator
+prompts it, because Constance has been quiet, sharing no readings and claiming her gift only in
+private if at all, so the player watches to see if she goes out. She stays home. Dorian kills Nisha.
 
 ### Day 3: open
 
@@ -154,10 +156,10 @@ He also suggests renaming "Vigil" (for example, "Surveil").
 
 **For the tutorial, (a) is chosen** (Michael, Nov 29). It needs the fewest changes. His
 concern: being asked to watch someone may point the player too strongly at evil. If it does,
-NPCs ask less often; the tutorial keeps it, since its two nights are forced anyway. It fits both
-nights:
+NPCs ask less often; the tutorial keeps it, since its two nights are forced anyway.
 - **Night 1:** Agnes suspects Hollis from her own Archivist reading.
-- **Night 2:** someone asks for an eye on Constance.
+- **Night 2:** no ask (Michael, Dec 4). The narrator prompts the Lookout on Constance's block
+  because she's been quiet (§2).
 
 Either way, the request also introduces trust. The redesign and the name are a new mechanic and
 new wording, so they go to Seneschal as a backlog proposal. The tutorial can use whatever

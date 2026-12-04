@@ -38,7 +38,7 @@ const COACH := {
 	"d2_evening": "DRAFT: The evening is yours.",
 	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",
 	"d2_vote": "DRAFT: Watch whom the town trusts. Even the evil may vote against their own.",
-	"d2_night": "DRAFT: Keep a lookout on Chapel Hill tonight, where Constance lives.",
+	"d2_night": "DRAFT: Constance has been quiet. She's shared no readings, and claimed her gift only in private, if at all. Keep a lookout on Chapel Hill tonight and see if she goes out.",
 
 	# ---- Day 3 ----------------------------------------------------------------------------
 	"d3": "DRAFT: The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Field Manual explains how.",
