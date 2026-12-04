@@ -116,6 +116,7 @@ test_nav_crumbs
 test_new_case_memory
 test_night0_fake_sightings
 test_nightwatch_whole_list
+test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case
 test_npc_chatter
