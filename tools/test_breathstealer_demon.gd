@@ -145,5 +145,18 @@ func _run() -> void:
 	g7.w.resolve_night()
 	check(not v7.alive and v7.death_cause == "demon", "%s, marked on night 0, still dies on night 1 with the Breathstealer dead" % v7.name)
 
+	# 8. The mark's death scene is the visitor's, even when someone else kills that night (Codex on #734)
+	var g8 := Game.new()
+	g8.new_case(42, 7, _solo_bs_script())
+	var v8 = g8.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	var bs8 = g8.w.demon()
+	var heir = g8.w.npcs.filter(func(n): return n.is_evil() and n != bs8)[0]
+	bs8.alive = false
+	g8.w.demon_id = heir.id   # as a Scion taking over would
+	g8.w.day = 1
+	g8.w.resolve_night()
+	var scene8: Dictionary = g8.w.scenes.get("scene_" + v8.id, {})
+	check(not v8.alive and bs8.name in str(scene8.get("why", "")), "%s's death scene is generated from %s, the visitor, not %s (%s)" % [v8.name, bs8.name, heir.name, str(scene8.get("why", ""))])
+
 	print("Breathstealer demon: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

@@ -113,7 +113,9 @@ func resolve_night() -> void:
 			if prev_v.breath_doom_night == day - 1:
 				prev_v.breath_doom_night = -1
 				prev_v.silenced = false
-				_kill(prev_v)
+				# The scene is the visitor's, not tonight's killer's (a Brute hunting, or a Scion
+				# who took over): the death comes from that earlier walk (Codex on #734).
+				_kill(prev_v, by_id.get(str(breath_visitors.get(prev_v.id, "")), null))
 	var kill_outcome = ""
 	if kill_t != "":
 		var v = by_id[kill_t]
@@ -123,6 +125,7 @@ func resolve_night() -> void:
 			if delayed_demon:
 				v.breath_doom_night = day
 				breath_marks[str(day)] = v.id
+				breath_visitors[v.id] = demon_id
 				v.silenced = true
 				v.silence_day = day + 1
 				dlog.add("breath", demon_id, kill_t, {"night": day, "day": day + 1},
@@ -599,13 +602,13 @@ func night_killer():
 		return brute
 	return demon()
 
-func _kill(v) -> void:
+func _kill(v, by = null) -> void:
 	v.alive = false
 	v.death_day = day
 	v.death_cause = "demon"
 	v.loc = "dead"
 	deaths_last_night.append(v.id)
-	var killer = night_killer()
+	var killer = by if by != null else night_killer()
 	var brute_killed: bool = killer.role == "brute"
 	var ev_loc: String = killer.history.get(time_key(day, C.EVENING), "home:" + killer.home_block)
 	var true_block: String = loc_block(ev_loc)
