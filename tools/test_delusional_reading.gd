@@ -107,15 +107,15 @@ func _init() -> void:
 	# A Delusional Registrar's night-0 slate is still always one valid slate (#729): only its
 	# night-1+ checks can be wrong, so the judge keeps the slate (Michael, Dec 4). Two different
 	# slates from one Registrar can't both stand, broken or not; its wrong check is excused.
-	var reg0: Dictionary = {"id": "reg0", "kind": "report", "source": "a", "role": "registrar", "night": 0,
+	var slate0: Dictionary = {"id": "slate0", "kind": "report", "source": "a", "role": "registrar", "night": 0,
 		"data": {"roles": ["seer", "clerk", "warden"]}, "observed_at": {"day": 0, "phase": "night"}}
-	var reg1: Dictionary = {"id": "reg1", "kind": "report", "source": "a", "role": "registrar", "night": 1,
+	var slate1: Dictionary = {"id": "slate1", "kind": "report", "source": "a", "role": "registrar", "night": 1,
 		"data": {"roles": ["medium", "dowser", "sexton"], "target": "c", "yes": true}, "observed_at": {"day": 1, "phase": "night"}}
-	var reg_ok: Dictionary = reg1.duplicate(true)
-	reg_ok.data.roles = ["seer", "clerk", "warden"]
-	view.cards = [reg0, reg1]
-	check(Solver.Roles.fit_weight(view, world, [reg0, reg1], {}, {}, true) == 0.0, "a Delusional Registrar's two different slates can't both stand")
-	view.cards = [reg0, reg_ok]
-	check(Solver.Roles.fit_weight(view, world, [reg0, reg_ok], {}, {}, true) > 0.0, "a Delusional Registrar's one slate stands, its check excused")
+	var slate_ok: Dictionary = slate1.duplicate(true)
+	slate_ok.data.roles = ["seer", "clerk", "warden"]
+	view.cards = [slate0, slate1]
+	check(Solver.Roles.fit_weight(view, world, [slate0, slate1], {}, {}, true) == 0.0, "a Delusional Registrar's two different slates can't both stand")
+	view.cards = [slate0, slate_ok]
+	check(Solver.Roles.fit_weight(view, world, [slate0, slate_ok], {}, {}, true) > 0.0, "a Delusional Registrar's one slate stands, its check excused")
 	print("delusional reading: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
