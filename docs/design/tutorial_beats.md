@@ -47,22 +47,21 @@ text itself comes later, as one wording pass for Michael.
 
 ### Day 1
 
-**Morning: forced, talk to Agnes or Hollis (the player chooses).**
+**Morning: forced, talk to Agnes** (Michael, Dec 4; replaces "Agnes or Hollis, the player
+chooses").
 - **Taught:**
   - blocks and moving;
   - time as the cost of every choice (a phase and three questions);
+  - a request: as the talk opens Agnes asks the player to keep a lookout on Hollis (the scripted
+    ask), which introduces trust;
   - asking about a gift;
   - asking about others;
   - haunts, in one line only.
 - **Afterwards:** a short note on traits, since the talk will have revealed at least one.
-- **Why these two (Michael, Nov 29):** both have a reading to share, and both readings come out
-  at the meeting anyway, so the choice is safe.
-  - Agnes, the Archivist: Hollis or Nisha is the Poisoner.
-  - Hollis, bluffing Clerk: Dorian or Greta is the Magistrate.
-- **What it teaches either way:** a claim and a reading, before the player knows whom to
-  believe.
+- **What it teaches:** a claim and a reading (Agnes, the Archivist: Hollis or Nisha is the
+  Poisoner), before the player knows whom to believe.
 
-**Afternoon: free.**
+**Afternoon: free.** The player can talk to Hollis now, if they like.
 - **Not available:** the Town Hall (it's taught on day 2).
 - **Taught,** if the player talks to anyone: that anyone can lie and a reading can be wrong. Hollis
   claims Clerk around here.
@@ -189,7 +188,8 @@ lands.
 
 ## 5. Settled (Michael, Nov 29)
 
-1. **Day 1 morning:** the player chooses Agnes or Hollis (§2).
+1. **Day 1 morning:** a forced talk with Agnes, who asks for the lookout on Hollis (§2; Michael,
+   Dec 4, replacing the choice of Agnes or Hollis).
 2. **The Vigil request:** (a), an NPC asks the player to watch someone it suspects (§3). If it
    points at evil too strongly in normal play, NPCs ask less often.
 3. **Hollis is "he",** as in the cast. `tutorial.md` now says so throughout (Herald, Dec 4).

@@ -86,7 +86,7 @@ func _run() -> void:
 	await process_frame
 	t = scene.tutorial
 	t.goto("d1_morning")
-	check(t.refuse("go docks") != "" and t.refuse("go agnes") == "" and t.refuse("go market") == "", "the first morning opens only trips to Agnes or Hollis")
+	check(t.refuse("go docks") != "" and t.refuse("go agnes") == "" and t.refuse("go hill") == "" and t.refuse("go market") != "", "the first morning opens only the trip to Agnes (Michael, Dec 4)")
 	t.goto("d1_evening")
 	check(t.refuse("go docks") != "" and t.refuse("go tavern") == "" and t.refuse("gossip") == "", "the first evening opens only the trip to the tavern")
 	var night: Dictionary = t.steps[t.find_step("d1_night")]

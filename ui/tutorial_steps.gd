@@ -20,15 +20,15 @@ const STEPS = [
 	{"id": "script", "spotlight": "button:Roles", "allow": [], "buttons": [], "until": {"ack": true}},
 
 	# ---- Day 1 ----------------------------------------------------------------------------
-	# Morning, forced: talk to Agnes or Hollis (the player chooses). Agnes works at the chapel
-	# (Chapel Hill), Hollis at the bakery (the Market): only those trips are open, so a wrong one
-	# can't strand the morning (Codex on #693).
+	# Morning, forced: talk to Agnes (Michael, Dec 4). As the talk opens she asks for a lookout on
+	# Hollis (the scripted ask). She works at the chapel, on Chapel Hill: only that trip is open,
+	# so a wrong one can't strand the morning (Codex on #693).
 	{"id": "d1_morning", "spotlight": "map",
-		"allow": ["go agnes", "go hollis", "go hill", "go chapel", "go market", "go bakery", "talk agnes", "talk hollis"],
-		"buttons": ["Talk to Agnes", "Talk to Hollis"], "until": {"state": "talk"}},
+		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
+		"buttons": ["Talk to Agnes"], "until": {"talk_with": "agnes"}},
 	{"id": "d1_talk", "spotlight": "conversation", "until": {"phase": C.AFTERNOON}},
 	{"id": "d1_traits", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Afternoon, free, but the Town Hall waits for day 2.
+	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},
 	# Evening, forced: the tavern's gossip. The tavern is on the Square: only that trip.
 	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"],
@@ -37,7 +37,7 @@ const STEPS = [
 	{"id": "d1_meeting", "spotlight": "meeting", "allow": ["wait", "hear", "vote", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "night"}},
 	{"id": "d1_guesses", "spotlight": "cast", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Night, forced: a lookout on the Market (Agnes's ask, if the player talked to her).
+	# Night, forced: a lookout on the Market, as Agnes asked.
 	{"id": "d1_night", "spotlight": "actions", "allow": ["lookout market", "vigil market"],
 		"buttons": ["Keep your word: lookout", "Keep a lookout on"], "until": {"day": 2}},
 

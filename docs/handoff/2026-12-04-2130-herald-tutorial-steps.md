@@ -30,12 +30,9 @@
 2. **Hollis doesn't deny leaving home on day 2.** "Ask about last night" gets a refusal ("my nocturnal movements… outside the scope"), so there's no lie for the lookout to catch.
 3. **The tavern leaks Constance's held reading on day 1:** "someone heard a Seer reading: Dorian and Agnes, neither is the Demon".
 4. **The Town Hall shows "the Magistrate or the Gravedigger",** where the beats have "the Magistrate or the Warden".
-5. **Night 1's lookout ask needs the player to talk to Agnes that day.** If the player picks Hollis on day 1, Agnes never asks. Night 2's ask is gone: the narrator prompts it instead (Michael, Dec 4), so the day 2 entry is removed from `sim/tutorial_case.gd`'s `lookouts` and `test_tutorial_case` follows.
+5. **The lookout asks (settled, Michael, Dec 4):** day 1 morning is now a forced talk with Agnes, whose scripted ask about Hollis opens the talk, and the afternoon is free (Hollis included). Night 2 has no ask: the narrator prompts it, so the day 2 entry is removed from `sim/tutorial_case.gd`'s `lookouts` and `test_tutorial_case` follows.
 6. **Unscripted approaches interrupt forced beats.** Agnes's "Word's come round" on the day 1 evening blocks the forced gossip until it's waved off. The tutorial now always allows that.
 7. **The script window says "Burdens: one in play"** and counts "1 burden", but the tutorial case has none.
-
-## Questions for Michael (via Seneschal)
-- **For #5:** should Agnes bring the night 1 ask to the player (a scripted approach), or should a step force a talk with her?
 
 ## Small calls made on Michael's behalf
 - **The tutorial starts on the first New case,** with Skip on its first panel.

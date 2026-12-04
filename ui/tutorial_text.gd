@@ -19,14 +19,14 @@ const COACH := {
 	"script": "DRAFT: Roles opens the script. It lists every gift that may be in play: the town's gifts, the Minions and the Demon. Not every role on it is dealt: here the Lamplighter isn't. Later cases bring bigger scripts, and burdens.",
 
 	# ---- Day 1 ----------------------------------------------------------------------------
-	"d1_morning": "DRAFT: The town is split into blocks. Each phase you go somewhere and do one thing there. Agnes and Hollis both have something to tell you: go and talk to one of them.",
-	"d1_talk": "DRAFT: A talk is three questions. Ask about their gift, then about the others. Each person also has haunts, where they like to be.",
+	"d1_morning": "DRAFT: The town is split into blocks. Each phase you go somewhere and do one thing there. Agnes, the priest, has something to tell you: find her at the chapel and talk to her.",
+	"d1_talk": "DRAFT: Agnes wants your help: a promise is free, and keeping it earns trust. A talk is three questions. Ask about her gift, then about the others. Each person also has haunts, where they like to be.",
 	"d1_traits": "DRAFT: You learned something of their nature: a trait. Traits shape how people judge what they hear.",
-	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like. Anyone can lie, and a reading can be wrong.",
+	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like: Hollis, perhaps. Anyone can lie, and a reading can be wrong.",
 	"d1_evening": "DRAFT: Evenings, the tavern trades gossip, some of it second-hand. Go and listen.",
 	"d1_meeting": "DRAFT: The town meets each evening. Hear the town's nominations and vote. A tie clears the block, and the first meeting often hangs no one.",
 	"d1_guesses": "DRAFT: On anyone's profile you can note your guess at their role. It costs nothing.",
-	"d1_night": "DRAFT: At night you keep a lookout on one block, and see who leaves home there. Agnes doesn't trust Hollis: watch the Market.",
+	"d1_night": "DRAFT: At night you keep a lookout on one block, and see who leaves home there. You promised Agnes: watch the Market, where Hollis lives.",
 
 	# ---- Day 2 ----------------------------------------------------------------------------
 	"d2_dawn": "DRAFT: The Demon kills by night. Someone didn't wake.",
@@ -47,7 +47,7 @@ const COACH := {
 }
 
 const REASON := {
-	"d1_morning": "DRAFT: Talk to Agnes or Hollis this morning.",
+	"d1_morning": "DRAFT: Talk to Agnes this morning.",
 	"d1_afternoon": "DRAFT: The Town Hall comes tomorrow.",
 	"d1_evening": "DRAFT: Listen to the gossip at the tavern tonight.",
 	"d1_meeting": "DRAFT: Let the town make its nominations first.",

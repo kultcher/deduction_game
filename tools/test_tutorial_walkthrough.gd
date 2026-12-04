@@ -113,9 +113,9 @@ func _run() -> void:
 
 	# ---- Day 1 ----
 	check(id() == "d1_morning", "day 1 morning is next")
-	check(act("go docks").begins_with("REFUSED") and act("go town hall").begins_with("REFUSED"), "the first morning refuses other trips")
+	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Hollis's too")
 	act("go agnes")
-	act("talk agnes")
+	check(act("talk agnes").contains("watch the Market"), "Agnes asks for a lookout on the Market as the talk opens")
 	check(id() == "d1_talk", "talking to Agnes opens the talk step")
 	check(act("offer ward").begins_with("REFUSED: " + Text.OFF_REASON), "offering the ward is off, with its reason")
 	act("yes")
