@@ -34,6 +34,12 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 - **No solver veto on the lean.** The prototype plan's idea of a nightly solver check that overrides the town's view isn't taken up.
 - **A drama tracker, for the reveal.** The Storyteller keeps track of the choices it made and flags the ones that created interesting play, so those moments can go into the grim reveal. This isn't the Storyteller explaining its decisions (rule 5 stands); it's picking out the good moments.
 
+**Settled (Michael, Dec 4, later):**
+- **The judge knows nothing about the Storyteller:** neither what it does nor what it could do, and it never reads anything differently because of the Storyteller's lean.
+  - **Curated reading content** (phase 2) is taken by the judge at face value, with no discount.
+  - **Curated seating is left as it is.** In the 7-NPC town the judge over-rates "two neighbours could be the evil pair" by about 2×, and that's accepted for now.
+- **Default leans are modest.** Leaning evil doesn't mean choosing for evil every time. It takes the form "while leaning evil, Y of every X choices favour evil". The values come later, once it's clear how many choices a setup actually makes.
+
 ## Testing it
 
 Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
