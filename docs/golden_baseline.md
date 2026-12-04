@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 3, Archivist Marked + Registrar Night 0 slate): `baseline_5ebaada5`
+### Current baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
+
+`tools/golden/baseline_8965700/` is a Linux capture of `claude/archivist-marked-weight` at `8965700`: `baseline_5ebaada5` plus
+pricing an Archivist pair explained only by a Marked villager from the sim's own numbers
+(`MARKED_EVIL_CHANCE` and the new `ARCHIVIST.marked_real_role_chance`), in place of a flat ×0.50.
+- **What diverged:**
+  - **42, 692, 900:** identical to `baseline_5ebaada5`.
+  - **98933:** diverges at record 1 (Odette's first Archivist reading lifts its pair a little less); the same hangings (Dorian day 2, Bart day 3) and the same day-4 state.
+  - **54875:** diverges at record 15 (day 1, Lian's refresh); the game turns. Greta is hanged on day 2 instead of day 3, then Constance on day 3, and good wins on day 3 (it had been still running on day 4).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 3, Archivist Marked + Registrar Night 0 slate): `baseline_5ebaada5`
 
 `tools/golden/baseline_5ebaada5/` is the Linux CI capture (`run 47226523689`) of PR #729 (`argon/archivist-marked-registrar-slate` at `5ebaada5`). It is `baseline_86fb658` plus enabling `marked_registers = true` on Archivist (with in-play bias and Marked pair fallback in the solver) and removing the Delusional all-out-of-play Night 0 slate exception on Registrar.
 - **What diverged:**
