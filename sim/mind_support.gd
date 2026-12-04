@@ -269,6 +269,10 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 static func _counter_claim_ready(w, s, d) -> bool:
 	if s.is_evil() or s.claim_public or not d.claim_public or d.claimed_role == "":
 		return false
+	# Under the spell, not even its own gift claimed by the beloved turns it on them (Codex on
+	# #745): no "they're lying". The spell breaking is what turns it.
+	if load("res://sim/burdens.gd").shields_beloved(s, d.id):
+		return false
 	return s.role == d.claimed_role and C.has_role_def(s.role)
 
 

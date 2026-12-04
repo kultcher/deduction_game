@@ -300,6 +300,14 @@ func _spell_blocks_nomination_and_pile_on() -> void:
 		if str(c.get("side", "")) == "against":
 			against += 1
 	_check(against == 0, "nor speaks against them from the podium (%d of 30)" % against)
+	# Nor calls the beloved a liar for claiming its own gift (Codex on #745).
+	b.claim_public = true
+	b.claimed_role = o.role
+	o.claim_public = false
+	_check(not MS._counter_claim_ready(w, o, b), "nor calls them a liar for claiming its own gift")
 	o.dialogue_memory["unrequited_spell_broken"] = true
+	_check(MS._counter_claim_ready(w, o, b), "once the spell breaks, it may counter-claim them")
+	b.claim_public = false
+	b.claimed_role = ""
 	pick = MM._good_nomination_impl(w, o, m, "", 0)
 	_check(pick != null and str(pick.get("nominee", "")) == b.id, "once the spell breaks, it may nominate them")
