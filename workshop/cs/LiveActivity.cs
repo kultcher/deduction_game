@@ -2627,7 +2627,7 @@ internal static class LiveActivityKernel
             // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
             // not the sim's exact pattern of mistakes), so its branch is neutral.
             double q = 0.6 / scriptRoles;
-            const double brokenRatio = 1.0;
+            double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src
                 && world.EffectiveModifier == WorldEntry.ModDelusional
