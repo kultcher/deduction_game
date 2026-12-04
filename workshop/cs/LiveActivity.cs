@@ -962,13 +962,16 @@ internal static class LiveActivityKernel
         int cardCount,
         bool skipClaimBump = false)
     {
+        // A delayed Demon possible (live_activity_pack.gd): a leading (-2, share in thousandths),
+        // and its visits as (-(night + 10), victim).
         bool delayedDemon = demonAttackEvents.Length >= 2 && demonAttackEvents[0] == -2;
+        double delayedShare = delayedDemon ? demonAttackEvents[1] / 1000.0 : 0.0;
         double rate = profKind switch
         {
-            ProfDemon => (night > 0 || delayedDemon) ? 1.0 : 0.0,
+            ProfDemon => night > 0 ? 1.0 : delayedShare,
             ProfMinion => 0.25,
             // The Confessor (and Warden except against a delayed Demon) has no gift on night 0, so a night-0 outing isn't their gift.
-            ProfGift => ((roleCode == MoveRoleWarden && !delayedDemon) || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
+            ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
             ProfSecret => 0.55,
             _ => 0.05
         };

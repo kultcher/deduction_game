@@ -158,5 +158,24 @@ func _run() -> void:
 	var scene8: Dictionary = g8.w.scenes.get("scene_" + v8.id, {})
 	check(not v8.alive and bs8.name in str(scene8.get("why", "")), "%s's death scene is generated from %s, the visitor, not %s (%s)" % [v8.name, bs8.name, heir.name, str(scene8.get("why", ""))])
 
+	_check_visits_from_events()
 	print("Breathstealer demon: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## The judge reads the Demon's visits from the events, whatever the script's mix (Lantern):
+## a silencing is the night before's visit, a mark's death isn't a walk, and any other
+## killing is that night's visit. Night 0's walk is the delayed share of the script's Demons.
+func _check_visits_from_events() -> void:
+	var ev := func(kind: String, day: int, who: String) -> Dictionary:
+		return {"kind": kind, "at": {"day": day}, "subjects": [who]}
+	var view: Dictionary = {"script_demons": ["breathstealer", "demon"], "timeline": {"events": [
+		ev.call("silenced", 1, "a"),      # visited on night 0
+		ev.call("demon_death", 1, "a"),   # the mark dies on night 1: no walk
+		ev.call("silenced", 2, "b"),      # visited on night 1
+		ev.call("demon_death", 3, "c"),   # an ordinary kill on night 3
+	]}}
+	var visits: Array = LiveActivity.demon_visits(view)
+	check(visits == [[0, "a"], [1, "b"], [3, "c"]], "visits from events on a mixed script (%s)" % str(visits))
+	check(is_equal_approx(LiveActivity.delayed_demon_share(view), 0.5), "night 0's Demon walk is the delayed share of the script's Demons")
+	check(LiveActivity.delayed_demon_share({"script_demons": ["demon"]}) == 0.0 and LiveActivity.delayed_demon_share({}) == 0.0, "no delayed Demon on the script (or an unknown one): no night-0 walk")
