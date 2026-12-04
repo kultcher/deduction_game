@@ -67,8 +67,8 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
-	var delayed: bool = is_delayed_demon(view)
-	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), delayed]
+	var delayed_share: float = delayed_demon_share(view)
+	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), delayed_share]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -83,24 +83,15 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		homes[i] = _block_code(str(p.get("home", "")))
 		deaths[i] = int(d_map.get(ids[i], 2147483647))
 	var demon_events := PackedInt32Array()
-	if delayed:
+	if delayed_share > 0.0:
+		# A delayed Demon possible (LiveActivityKernel reads this): a leading (-2, share in
+		# thousandths), then each visit night n as (-(n + 10), victim), from demon_visits. Every
+		# reader of these pairs keys on a death night (>= 0) or a visit (<= -10), never on -2.
 		demon_events.append(-2)
-		demon_events.append(1)
-		var seen_visits: Dictionary = {}
-		for ev in view.get("timeline", {}).get("events", []):
-			var ek: String = str(ev.get("kind", ""))
-			var ev_day: int = int(ev.get("at", {}).get("day", -1))
-			var subs: Array = ev.get("subjects", [])
-			var v_idx: int = ids.find(subs[0]) if not subs.is_empty() else -1
-			var visit_night: int = -1
-			if ek in ["demon_death", "silenced"] and ev_day >= 1:
-				visit_night = ev_day - 1
-			elif ek == "demon_attack" and ev_day >= 0:
-				visit_night = ev_day
-			if visit_night >= 0 and not seen_visits.has(visit_night):
-				seen_visits[visit_night] = true
-				demon_events.append(-(visit_night + 10))
-				demon_events.append(v_idx)
+		demon_events.append(int(round(delayed_share * 1000.0)))
+		for v in demon_visits(view):
+			demon_events.append(-(int(v[0]) + 10))
+			demon_events.append(ids.find(str(v[1])))
 	for ev in view.get("timeline", {}).get("events", []):
 		if ev.get("kind", "") in ["demon_death", "demon_attack"]:
 			var ev_day: int = int(ev.get("at", {}).get("day", -1))

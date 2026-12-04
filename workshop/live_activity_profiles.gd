@@ -367,9 +367,49 @@ static func has_day_evidence(cards: Array) -> bool:
 ## (tools/measure_evidence.gd --declare), where it overrides the view's. Empty in play.
 static var declared_demon_type: String = ""
 
-static func is_delayed_demon(view: Dictionary) -> bool:
+## The share of the script's Demon types that visit by night and kill the night after (the
+## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
+## none on the script or an unknown script.
+static func delayed_demon_share(view: Dictionary) -> float:
 	var demons: Array = view.get("script_demons", [])
-	return not demons.is_empty() and demons.all(func(d): return C.is_delayed_demon(str(d)))
+	if demons.is_empty():
+		return 0.0
+	# In thousandths, as the C# kernel receives it, so both models read the same rate.
+	return roundf(1000.0 * float(demons.filter(func(d): return C.is_delayed_demon(str(d))).size()) / float(demons.size())) / 1000.0
+
+static func is_delayed_demon(view: Dictionary) -> bool:
+	return delayed_demon_share(view) > 0.0
+
+## With a delayed Demon possible, the Demon's visits read from the events, whatever the
+## script's mix: a silencing on day d is a visit on night d-1; an attack on day d is a visit
+## that night; a death on day d is a visit that night unless its victim was silenced that day
+## (a mark dying of an earlier visit, with no walk). [[night, victim id], ...], the first of
+## each night, in event order.
+static func demon_visits(view: Dictionary) -> Array:
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var silenced_on: Dictionary = {}
+	for e in events:
+		if str(e.get("kind", "")) == "silenced":
+			for v in e.get("subjects", []):
+				silenced_on["%d:%s" % [int(e.get("at", {}).get("day", -1)), str(v)]] = true
+	var out: Array = []
+	var seen: Dictionary = {}
+	for e in events:
+		var ek: String = str(e.get("kind", ""))
+		var d: int = int(e.get("at", {}).get("day", -1))
+		var subs: Array = e.get("subjects", [])
+		var victim: String = str(subs[0]) if not subs.is_empty() else ""
+		var visit: int = -1
+		if ek == "silenced" and d >= 1:
+			visit = d - 1
+		elif ek == "demon_attack" and d >= 0:
+			visit = d
+		elif ek == "demon_death" and d >= 0 and not silenced_on.has("%d:%s" % [d, victim]):
+			visit = d
+		if visit >= 0 and not seen.has(visit):
+			seen[visit] = true
+			out.append([visit, victim])
+	return out
 
 static func day_demon_share(view: Dictionary) -> float:
 	var declared: String = declared_demon_type
@@ -438,11 +478,14 @@ static func _reported_walker_dest(cards: Array, person_id: String, role: String,
 	return ""
 
 static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
-	var delayed: bool = is_delayed_demon(view)
-	var rates = {"demon": 1.0 if (night > 0 or delayed) else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
+	var delayed_share: float = delayed_demon_share(view)
+	var delayed: bool = delayed_share > 0.0
+	var rates = {"demon": 1.0 if night > 0 else delayed_share, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
 	var rate: float = rates[profile]
-	if profile == "gift" and night < 1 and (role_of(cards, person.id) == "confessor" or (role_of(cards, person.id) == "warden" and not delayed)):
-		rate = 0.0  # no gift on night 0 (except Warden against a delayed Demon): a night-0 outing isn't their gift
+	if profile == "gift" and night < 1 and role_of(cards, person.id) == "confessor":
+		rate = 0.0  # no gift on night 0 (min_gift_day = 1): a night-0 outing isn't their gift
+	elif profile == "gift" and night < 1 and role_of(cards, person.id) == "warden":
+		rate *= delayed_share  # the Warden guards on night 0 only against a delayed Demon
 	if profile == "ordinary" and not skip_claim_bump:
 		for card in cards:
 			if card.kind == "secret_claim" and not card.get("quoted", false) and card.subject == person.id and night >= card.applies.from and night <= card.applies.through \
@@ -474,15 +517,17 @@ static func _profile_paths(view: Dictionary, person: Dictionary, night: int, pro
 		if destinations.is_empty():
 			rate = 0.0
 	if profile == "demon":
-		var scenes: Array = []
+		var victim: String = ""
 		if delayed:
-			scenes = view.get("timeline", {}).get("events", []).filter(func(e):
-				return (e.kind in ["demon_death", "silenced"] and e.at.day == night + 1) \
-					or (e.kind == "demon_attack" and e.at.day == night))
+			for v in demon_visits(view):
+				if int(v[0]) == night:
+					victim = str(v[1])
+					break
 		else:
-			scenes = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == night)
-		if not scenes.is_empty():
-			var victim: String = scenes[0].subjects[0]
+			var scenes: Array = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == night)
+			if not scenes.is_empty():
+				victim = scenes[0].subjects[0]
+		if victim != "":
 			destinations = view.people.filter(func(p): return p.id == victim).map(func(p): return p.home)
 	var result: Array = [{"path": [], "weight": 1.0 - rate}]
 	var unknown_lamp: bool = profile == "gift" and role_of(cards, person.id) == ""
