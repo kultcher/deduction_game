@@ -88,6 +88,13 @@ func _init() -> void:
 	no_del.world_options.modifiers = ["marked"]
 	check(not Challenges.valid(no_del, "arch", {"mode": "delusional", "supports": []}), "but not where the script can't deal Delusional")
 	check(Challenges.reader_group(all_cards, "arch", "a") == ["arch", "arch2"], "it covers the same reader's readings, not another's (%s)" % str(Challenges.reader_group(all_cards, "arch", "a")))
+	# A Registrar's night-0 register is always a valid slate (#729): Delusion can't reach it, so a
+	# "Delusional all along" call on the same reader's later check leaves it out (Michael, Dec 4).
+	var reg0: Dictionary = {"id": "reg0", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 0, "phase": "night"}}
+	var reg1: Dictionary = {"id": "reg1", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 1, "phase": "night"}}
+	var reg2: Dictionary = {"id": "reg2", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 2, "phase": "night"}}
+	check(Challenges.reader_group([reg0, reg1, reg2], "reg1", "r") == ["reg1", "reg2"],
+		"a Delusional call on a Registrar's check leaves out its night-0 register (%s)" % str(Challenges.reader_group([reg0, reg1, reg2], "reg1", "r")))
 	var value2 = Solver.empty_case()
 	value2.conclusion.at = v2.alignment_epoch
 	value2.cards = ["arch", "arch2", "barch"]
