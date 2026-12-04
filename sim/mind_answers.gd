@@ -238,6 +238,8 @@ static func _home_refuses(w, n, nd: int) -> bool:
 		return false
 	var privacy: float = trait_of(n, "privacy")
 	var p: float = clampf(Tuning.Dialogue.HOME_REFUSAL_CHANCE * 2.0 * privacy, 0.0, 1.0)
+	if p <= 0.0:
+		return false  # no privacy, no refusal: and no draw
 	return w.decision_roll(n, "home_refusal", p, {"privacy": privacy})
 
 
