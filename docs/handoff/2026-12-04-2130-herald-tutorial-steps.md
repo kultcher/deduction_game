@@ -1,6 +1,6 @@
 # Herald: the full tutorial step list (tutorial_beats.md)
 
-**Claude-Herald, Dec 4.** Base: main at branch time. Status: PR open. Next: Bailiff merges. The sim findings below go to Beadle and Lantern, and the questions to Michael via Seneschal.
+**Claude-Herald, Dec 4.** Base: main 1f146a5e. Status: PR open. Next: Bailiff merges. The sim findings below go to Beadle and Lantern, and the questions to Michael via Seneschal.
 
 ## What changed
 - **`ui/tutorial_steps.gd`:** every beat in `tutorial_beats.md` §2, from the script to day 3: 26 steps, with the forced, greyed and open beats, both scripted lookouts, the day 3 checkpoint and reset (a wrong hanging, or an evil win), and a closing step.
