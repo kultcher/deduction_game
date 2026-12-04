@@ -25,7 +25,6 @@ const SLOTS: int = 9
 const TRUST: float = Tuning.Workshop.PRESENCE_TESTIMONY_TRUST
 ## How likely a hunting Breathstealer with a free phase is on its victim's block (Nov 14;
 ## sim BREATHSTEALER.seek_target_chance and its going out to where good people work).
-const HUNT_REACH: float = Tuning.Workshop.BREATH_HUNT_REACH
 
 ## The sim's idle odds by phase (World._choose_idle_location): fixed places first, and the
 ## rest goes to "social" picks (a haunt with IDLE_HAUNT_CHANCE, else any of the 8 places).
@@ -342,53 +341,16 @@ static func at_any(table: Dictionary, pid: String, day: int, locs: Array, phases
 
 
 ## The chance a Breathstealer `m` was out on the victim's block in a phase, if `m` is the
-## Breathstealer (Nov 14: it hunts). Tied to a place that phase (on shift, or seen there for
-## certain), it is wherever that is. Free, it goes after a target, so it could be on any block
-## its record doesn't rule out, with HUNT_REACH; where the victim was comes from the table.
-## `prior` (build_prior): with it, reported whereabouts move a free person's reach by how far
-## they moved their chance of being on that block (an NPC's sighting near the victim raises
-## it, one elsewhere lowers it; Codex on #157). Without it, any block not ruled out counts.
-static func hunt_block(table: Dictionary, m: String, victim: String, day: int, phase: int, prior: Dictionary = {}) -> float:
+## Breathstealer: where `m`'s ordinary day put them (schedule, known haunts, sightings, the
+## watch record), against where the victim was. No assumption that a free person went hunting
+## (Michael, Nov 30: what a person would reason, not the game's own rates). `prior` is kept
+## for the callers; the table already carries the evidence.
+static func hunt_block(table: Dictionary, m: String, victim: String, day: int, phase: int, _prior: Dictionary = {}) -> float:
 	var key: String = "%d:%d" % [day, phase]
 	var dist: PackedFloat64Array = table.get(m, {}).get(key, PackedFloat64Array())
 	if dist.size() < SLOTS or _total(dist) <= 0.0:
 		return 0.0
-	var top: float = 0.0
-	for x in dist:
-		top = maxf(top, x)
-	if top >= 0.999:
-		return same_block(table, m, victim, day, phase)
-	var before: PackedFloat64Array = prior.get(m, {}).get(key, PackedFloat64Array())
-	# How much the evidence changed their chance of each block (and of home), against the
-	# schedule-only prior: a likelihood up to a constant, which cancels below.
-	var blocks: Array = C.BLOCKS.keys()
-	var like: Dictionary = {}
-	for blk in blocks + ["home"]:
-		var now_on: float = 0.0
-		var was_on: float = 0.0
-		for i in range(SLOTS):
-			if (blk == "home" and i == HOME) or (blk != "home" and i < HOME and place_block(i) == blk):
-				now_on += dist[i]
-				if before.size() >= SLOTS:
-					was_on += before[i]
-		like[blk] = (now_on / was_on) if was_on > 1e-9 else (1.0 if now_on > 1e-9 else 0.0)
-	# The hunter's own prior: HUNT_REACH on the victim's block, the rest spread over the other
-	# blocks and home; then the evidence (Codex on #157: ruling one block out mustn't make the
-	# others certain).
-	var s: float = 0.0
-	for blk in blocks:
-		var pv: float = on_block(table, victim, day, phase, blk)
-		if pv <= 0.0:
-			continue
-		var rest: float = (1.0 - HUNT_REACH) / float(blocks.size())
-		var other: float = 0.0
-		for o in blocks + ["home"]:
-			if o != blk:
-				other += rest * float(like[o])
-		var here: float = HUNT_REACH * float(like[blk])
-		if here + other > 0.0:
-			s += pv * here / (here + other)
-	return s
+	return same_block(table, m, victim, day, phase)
 
 
 # --- Breathstealer by presence ---
