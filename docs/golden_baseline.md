@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
+### Current baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_e03166d`
+
+`tools/golden/baseline_e03166d/` is a Linux capture of `claude/beadle-spell-nominate` at `e03166d`: `baseline_8965700` plus
+the Unrequited spell gap closed (Michael, Dec 4; Steward #695 A1). Under the spell an Unrequited
+neither nominates its beloved nor speaks against them from the podium; votes stay exempt.
+- **What diverged:**
+  - **42, 54875, 692, 900:** identical to `baseline_8965700`.
+  - **98933:** diverges at record 22 (day 1 meeting, Merrin's refresh), and the game turns.
+    - **Before:** spellbound Merrin nominated Dorian, its beloved, who was hanged on day 2; then Bart on day 3.
+    - **Now:** Merrin can't, so Bart is hanged on day 2 (nominated by Edda), then Merrin on day 3.
+    - **Either way:** the game is still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
 
 `tools/golden/baseline_8965700/` is a Linux capture of `claude/archivist-marked-weight` at `8965700`: `baseline_5ebaada5` plus
 pricing an Archivist pair explained only by a Marked villager from the sim's own numbers
