@@ -90,8 +90,21 @@ func _run() -> void:
 	var day_was: int = w.day
 	w.day = nd + 1
 	check(not sdef.may_share_reading(w, d, e), "the day after the 'toll' it keeps quiet, as a real Sexton does while the bell holds")
+	# Nor in private gossip: the NPC-to-NPC share offers it only on that timing (Codex on #741).
+	var Social = load("res://sim/social.gd")
+	var listener = w.npcs.filter(func(m): return m.alive and not m.is_evil())[0]
+	var offers: Callable = func() -> bool:
+		for i in 40:
+			var it = Social._pick_item(w, d, listener)
+			if it is Dictionary and str(it.get("kind", "")) == "reading" and str(it.get("entry", {}).get("role", "")) == "sexton":
+				return true
+		return false
+	var was_shared: bool = bool(e.get("shared", false))
+	e["shared"] = false
+	check(not offers.call(), "nor gossips of it the day after")
 	w.day = nd + 2
 	check(sdef.may_share_reading(w, d, e), "from the second morning it may tell of it")
+	e["shared"] = was_shared
 	w.day = day_was
 	print("Sexton fake toll (seed %d): %d checks, %d failures" % [int(f.seed), checks, fails])
 	quit(1 if fails else 0)

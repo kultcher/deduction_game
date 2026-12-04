@@ -95,6 +95,11 @@ static func _pick_item(w, s, l):
 		var sg: String = w.evil_plan.get("scapegoat", "")
 		for e in s.info_log:
 			if e.get("fake", false) and not e["shared"] and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
+				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
+				var rr: String = str(e.get("role", ""))
+				if C.has_role_def(rr) and not C.role_def(rr).may_share_reading(w, s, e):
+					continue
 				# Same willingness formula as a good NPC sharing a real reading.
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": "reading:%d:%s" % [e["day"], e["role"]], "lie": true}])
