@@ -114,7 +114,10 @@ static func _record(acc: Dictionary, section: String, sig: String, ident: String
 		var t: Array = [target.is_evil(), bool(target.alive)]
 		var lv: float = float(leans[pid])
 		_bump(buckets, sig, lv, t, chance)
-		acc["last"]["%s|%s|%s|%s|%s" % [section, sig, ident, self_id, ps]] = [section, sig, lv, t, chance]
+		# Keyed by the card set, not its label: a teller whose alignment changes mid-game (the
+		# Revenant's curse) moves the card to its latest teller row instead of counting it twice
+		# (Codex on #736).
+		acc["last"]["%s|%s|%s|%s" % [section, ident, self_id, ps]] = [section, sig, lv, t, chance]
 
 ## The share of evil among a listener's living others.
 static func _chance(w, self_id: String) -> float:

@@ -23,12 +23,12 @@ All of it is tooling, with no game change, so golden doesn't move.
   - a once-per-card table sits beside the card-days one;
   - a by-teller table shows precision against chance, and how often each teller's clearing leans cleared someone evil.
   - Old records render with "–" in the new columns.
-- **`tools/test_evidence_stats.gd`:** 15 checks, up from 10, covering clears-evil, dead targets, once against card-days, the teller split and the chance line.
+- **`tools/test_evidence_stats.gd`:** 16 checks, up from 10, covering clears-evil, dead targets, once against card-days, the teller split, a teller who turns evil mid-game, and the chance line.
 - **`docs/balance_sweep.md`:** the new fields.
 
 ## What I measured
 
-- **The suite:** `test_evidence_stats`, 15 checks, 0 failures.
+- **The suite:** `test_evidence_stats`, 16 checks, 0 failures.
 - **A local smoke run:** 2 games, 10 NPCs, bot mode, seeds 1–2. It renders every new table, but that's too few to read anything from.
 - **Old records:** the report on `sweep-results/run-46814338970` still renders.
 - **Not done:** a sweep with the fixes. A 10-NPC game takes about 8 minutes here, so a real sample needs the sweep workflow.

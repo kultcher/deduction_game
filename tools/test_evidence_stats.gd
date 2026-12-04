@@ -135,5 +135,19 @@ func _run() -> void:
 	check(is_equal_approx(float(seer_once.get("sum_chance_pos", -1.0)), snappedf(expect, 0.0001)),
 		"the chance line is the evil share among the listener's living others (%.3f)" % expect)
 
+	# A teller turned evil mid-game (the Revenant's curse) moves its card to the evil row in the
+	# once count, rather than counting it under both (Codex on #736).
+	var acc3: Dictionary = EvidenceStats.new_acc()
+	EvidenceStats.sample(acc3, fake2)
+	var was_align: String = str(teller.alignment)
+	teller.alignment = "evil"
+	EvidenceStats.sample(acc3, fake2)
+	teller.alignment = was_align
+	var out3: Dictionary = EvidenceStats.finalize(acc3)
+	var good_row: Dictionary = out3.evidence_kinds_by_teller_once.get("seer|good", {})
+	var turned_row: Dictionary = out3.evidence_kinds_by_teller_once.get("seer|evil", {})
+	check(good_row.is_empty() and int(turned_row.get("n", 0)) == 3 + 1,
+		"a teller who turns evil moves its card to the evil row once, not both (%s / %s)" % [str(good_row.get("n", 0)), str(turned_row.get("n", 0))])
+
 	print("Evidence stats: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
