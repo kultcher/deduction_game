@@ -160,6 +160,11 @@ class Roles:
 	}
 
 	const ARCHIVIST = {
+		# A healthy Archivist's pair can hold the Marked when it registers evil
+		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and
+		# otherwise any Minion role on the script. The judge prices a Marked-explained pair from
+		# the same two numbers (RoleConstraints, the Archivist's Marked weight) (Michael, Dec 4).
+		"marked_real_role_chance": 0.75,
 	}
 
 	const GRAVEDIGGER = {

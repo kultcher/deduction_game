@@ -276,6 +276,10 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		view.get("script_minions", []).size(),  # the Seer's Scion odds (0: unknown script)
 		non_curse_exec,
 		non_curse_rev_milli,
+		# The Archivist's Marked weight: its chance of registering evil and of naming a real
+		# Minion's role (sim/roles/archivist.gd), in thousandths.
+		int(round(Tuning.Setup.MARKED_EVIL_CHANCE * 1000.0)),
+		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])
