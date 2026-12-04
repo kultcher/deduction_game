@@ -67,7 +67,7 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
-	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {})]
+	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", [])]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -81,7 +81,9 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		var p: Dictionary = view.people[i]
 		homes[i] = _block_code(str(p.get("home", "")))
 		deaths[i] = int(d_map.get(ids[i], 2147483647))
-	var demon_events := PackedInt32Array()
+	# A leading (-3, the minion night-walk rate in thousandths): LiveActivityKernel reads it; every
+	# reader of the pairs keys on a death night (>= 0) and skips it.
+	var demon_events := PackedInt32Array([-3, int(round(minion_walk_rate(view) * 1000.0))])
 	for ev in view.get("timeline", {}).get("events", []):
 		if ev.get("kind", "") in ["demon_death", "demon_attack"]:
 			var ev_day: int = int(ev.get("at", {}).get("day", -1))
