@@ -199,6 +199,7 @@ func _run_playtest_nov4_fixes() -> void:
 
 func _run_dialogue_batches_5_6_7() -> void:
 	_test_voice_pack_completeness_and_symmetry()
+	_test_rebut_lied_about_me()
 	_test_botc_rival_pair_and_marked_gate()
 	_test_live_presentation_and_evil_parity()
 	_test_vn_greetings_expressions_and_rng_parity()
@@ -463,10 +464,35 @@ func dialogue_batches_5_6_7__game(seed_val: int = 5601, size: int = 10):
 	return g
 
 
+## Rebutting a lie told about them (lied_about_me.md §3; Michael, Dec 5): two variants per voice
+## and key, every one naming the night and the home alibi; a variant is picked from
+## the slots, the same way every time.
+func _test_rebut_lied_about_me() -> void:
+	var keys := ["rebut_lied_about_me", "rebut_lied_about_me_unsure", "rebut_lied_about_me_private", "rebut_lied_about_me_private_unsure"]
+	var bad: Array = []
+	for id in CAST_IDS_WORKSHOP_SLICE5_VOICES_A:
+		for k in keys:
+			var v = Voices.VOICES[id].get(k, null)
+			if not (v is Array) or v.size() != 2:
+				bad.append("%s.%s" % [id, k])
+				continue
+			for t in v:
+				var low: String = t.to_lower()
+				if not ("{night}" in t and ("home" in low or "my house" in low or "stir" in low or "went out" in low)) or t.begins_with("{night}"):
+					bad.append("%s.%s: %s" % [id, k, t])
+	_check(bad.is_empty(), "every voice has two rebuttals per key, naming the night and the home alibi (%s)" % ", ".join(PackedStringArray(bad)))
+	var slots := {"liar": "Lian", "night": "the second night", "claim": "I was out on the Docks"}
+	var a: String = Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", slots)
+	_check(a == Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", slots) and "Lian" in a and "the second night" in a and not ("{" in a), "a rebuttal fills its slots and picks the same variant every time (%s)" % a)
+	var seen := {}
+	for liar in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merrin", "Nisha"]:
+		seen[Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", {"liar": liar, "night": "the second night", "claim": "I was out"}).replace(liar, "X")] = true
+	_check(seen.size() == 2, "both variants come up across different liars (%d)" % seen.size())
+
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 326, "Agnes voice pack contains all 326 keys (got %d; -2 quarter trace keys)" % ref_keys.size())
+	_check(ref_keys.size() == 330, "Agnes voice pack contains all 330 keys (got %d; -2 quarter trace keys, +4 rebut_lied_about_me)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()

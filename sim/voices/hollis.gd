@@ -339,4 +339,11 @@ const LINES = {
 	"lookout_none": "I appreciate the offer, but I have no one to nominate for observation. Not yet.",
 	"request_vigil_suspect": "I harbour doubts about {name}. Would you keep watch on {block} tonight?",
 	"lookout_declined": "Understood. I would nonetheless counsel vigilance.",
+	# Rebutting a lie told about them (lied_about_me.md §3; Michael, Dec 5). Slots: {liar} the name,
+	# {night} the ordinal ("the second night"), {claim} what was said, in their own first person,
+	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
+	"rebut_lied_about_me": ["{liar} asserts {claim} on {night}. That is not an error of observation; it is false. I was at home.", "For the record: on {night} I remained at home. {liar}'s claim is untrue, and {liar} knows it."],
+	"rebut_lied_about_me_unsure": ["Whatever {liar} saw, it was not I. On {night} I was at home.", "I cannot speak to what {liar} saw. I can speak to where I was: at home, on {night}."],
+	"rebut_lied_about_me_private": ["The statement is false. On {night} I was at home, and {liar} knows as much.", "{liar} told the town {claim}? Then {liar} told it something untrue. I was at home on {night}."],
+	"rebut_lied_about_me_private_unsure": ["I will not ascribe a motive to {liar}. I will say only that I was at home on {night}.", "Whatever the cause of {liar}'s error, the claim is wrong. I was at home on {night}."],
 }
