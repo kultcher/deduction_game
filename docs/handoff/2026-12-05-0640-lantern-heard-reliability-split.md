@@ -1,0 +1,35 @@
+# Lantern: a doubted reading fades as a whole (the Test juror fix)
+
+- **Agent:** Claude-Lantern
+- **Base:** main `6361072` (merged in)
+- **Status:** PR open, golden-moving. Next actor: Bailiff. Golden-moving PRs go one at a time. My Sexton silence PR may also move golden; whichever of the two merges second, I'll re-baseline on top of the first.
+
+## What changed and why
+
+Quill found that the Test juror leaned *against* M when it heard M's own Archivist reading (×1.136 on seed 1). The judge doubted a heard reading twice:
+- The role check zeroed the worlds where M was honest but the reading was false.
+- The honest-error term also penalised the worlds where it was true.
+
+Michael approved the fix (Dec 4). Now:
+
+- **`CaseEval._with_reading_doubt`:** each case report's doubt goes into `reading_doubt` once: 1 − (1 − honest doubt) × hearing. The honest doubt is poison or Delusion (the "honest" map). Hearing is how the reading reached the listener: route, relay and trust in the tellers (`reading_hearing`, or the route weight `SharedLedger._doubt_adjusted` now keeps apart for a reading told straight to the listener).
+  - **What stays out of it:** the listener's source doubt of the teller (a caught lie). The role check already lets an evil teller lie where they're evil, so this stays in the honest branch (`reading_teller_rel`, with the honest share divided out so it isn't charged twice).
+  - **What keeps the ordinary path:** a reading the listener's own knowledge disowns, or disbelieves outright (reliability 0, a teller caught lying), still counts against its teller. So do own readings.
+- **The role check takes that doubt** (`_doubted_role_fits`). The honest branch keeps only the gift's own error (`reading_error_gift`), so the doubt isn't counted twice.
+- **`_said_nothing_at_chance`:** each doubted reading's own "alone broken" share (now reported by `_doubted_role_fits`) is rescored at the content's chance alone. The reading fades toward saying nothing in every world, and the result doesn't depend on card order.
+
+## Measured
+
+- **Quill's seed 1 Archivist case:** M's reading, heard by the juror, goes from ×1.136 (counting against M) to ×0.979 (slightly clearing M). At full trust it gives ×0.989; with complete doubt it reduces to M's bare claim of the gift (×0.925). Quill's Seer variants are **not** re-checked yet.
+- **Golden:** every seed diverges from record 1.
+  - 42, 692 and 900 keep their hangings and outcomes.
+  - 54875 turns: two good players are hanged instead of the Poisoner and the Demon, and the game runs to day 4 instead of ending in a good win on day 3.
+  - 98933 hangs Bart and Merrin (both good) instead of Dorian and Bart (both good), still running on day 4.
+  - Details are in `docs/golden_baseline.md`. Two captures were identical.
+- **Suites:** the CI fast list passes (254 of 254). It caught two problems along the way:
+  - Card-order dependence (`test_role_check_doubt`, `test_town_note`).
+  - A Gravedigger caught claiming a proven Revenant held a good role drew suspicion 0.10 instead of main's 0.62 (`test_workshop_tuning_probe`). Its reliability was 0 because the listener disbelieved it outright, and the first version read that as a doubtful hearing. Now such a reading keeps the ordinary path (0.62 again).
+
+## For Michael
+
+On the golden seeds a heard reading now moves people a little less, and one Poisoner game (54875) loses its way. This is the intended effect of doubting a heard reading once rather than twice; it isn't a target on good's win rate. A balance sweep would say whether it's broad. I haven't run one.

@@ -44,7 +44,16 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, no secret-walker allowance in the judge): `baseline_f39e641`
+### Current baseline (Dec 5, a doubted reading fades as a whole): `baseline_052ce15`
+
+`tools/golden/baseline_052ce15/` is a Linux capture of `claude/heard-reliability-split` at `052ce15` (main `6361072` merged in): `baseline_f39e641` plus the Test juror fix. A listener's doubt in a reading (its hearing, route and trust in its tellers, poison or Delusion) goes to the role check once, and a doubted reading fades toward saying nothing rather than counting against its teller. A known lie still counts.
+- **What diverged:** every seed, from record 1 (day 1 suspicion: a heard reading's teller is credited a little less).
+  - **42, 692, 900:** the same hangings and outcomes.
+  - **54875:** the game turns. Before: Greta (the Poisoner) on day 2, then Constance (the Demon) on day 3, a good win. After: Odette (a good Veteran) on day 2, then Lian (the good Martyr) on day 3, still running on day 4.
+  - **98933:** Bart (good) on day 2 and Merrin (good) on day 3, instead of Dorian (good) on day 2 and Bart on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, no secret-walker allowance in the judge): `baseline_f39e641`
 
 `tools/golden/baseline_f39e641/` is a Linux capture of `claude/no-secret-allowance` at `f39e641` (main `2027e5f` merged in): `baseline_0053875` plus `good_walk_chance` keeping the retired secret errand's share at home, as the movement model already does (no generic "secret walker" allowance).
 - **What diverged:** suspicion values only, first at record 3 (98933) to record 51 (692). Every hanging, outcome and day count is unchanged on all five seeds.
