@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
+### Current baseline (Dec 5, a lie told the town is answered on the spot): `baseline_fde320c`
+
+`tools/golden/baseline_fde320c/` is a Linux capture of `claude/beadle-lied-rebut` at `fde320c`: `baseline_b4c6d93` plus
+lie-about-me part 3 (§3a). When a sighting told at the meeting puts someone out on a night it spent at home,
+that person moves up to speak next, says the teller lied, and its home alibi for that night goes public.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_b4c6d93`.
+  - **42:** diverges at record 45 (day 2). Fenwick rebuts Agnes's sighting of it on night 1. The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 147 (day 3). Merrin rebuts Hollis's sighting of it on night 2. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
 
 `tools/golden/baseline_b4c6d93/` is a Linux capture of `claude/beadle-lied-trust` at `b4c6d93`: `baseline_33ee926` plus
 lie-about-me part 2 (Michael, Nov 30), on Lantern's part 1 (#758, zero drift). Told directly that it was out on a
