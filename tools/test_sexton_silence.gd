@@ -77,6 +77,16 @@ func _init() -> void:
 	check(RC.sexton_silence_factors(_view(5, events, ["seer", "clerk"]), [claim]).is_empty(), "no doubt from silence on a script without a Sexton (the claim is already a bluff)")
 	var dead_early: Array = events + [{"kind": "execution", "subjects": ["c"], "at": {"day": 1}}]
 	check(RC.sexton_silence_factors(_view(6, dead_early), [claim]).is_empty(), "a Sexton hanged before the first night it could toll draws none")
+	# Codex on #755: a toll is told at the meeting two days after its night, so a claimant who
+	# died before telling had no chance to: that night says nothing.
+	var killed_n1: Array = events + [{"kind": "demon_death", "subjects": ["c"], "at": {"day": 1}}]
+	check(RC.sexton_silence_factors(_view(6, killed_n1), [claim]).is_empty(), "a Sexton killed on the first night (dead before telling) draws none")
+	var hanged_d3: Array = events + [{"kind": "execution", "subjects": ["c"], "at": {"day": 3}}]
+	check(RC.sexton_silence_factors(_view(6, hanged_d3), [claim]).is_empty(), "nor one hanged on day 3, before the meeting that would tell of a first-night toll")
+	var killed_n3: Array = events + [{"kind": "demon_death", "subjects": ["c"], "at": {"day": 3}}]
+	var f_n3: Array = RC.sexton_silence_factors(_view(6, killed_n3), [claim])
+	var p_n1: float = 1.0 - _chance(5, 2, true)
+	check(f_n3.size() == 1 and is_equal_approx(float(f_n3[0][1]), 1.0 / p_n1), "one killed on the third night counts only the first night, whose toll it lived to tell (%s, expected %.4f)" % [f_n3, 1.0 / p_n1])
 	var quoted: Dictionary = claim.duplicate()
 	quoted["quoted"] = true
 	check(RC.sexton_silence_factors(_view(5, events), [quoted]).is_empty(), "a quoted claim is someone else's word: none")

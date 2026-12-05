@@ -916,7 +916,8 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 ## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
 ## can see (Sexton.toll_parts_for: the living, the dead, a hanging that day), and tells the town
 ## at a meeting once the bell has worn off (from the second morning after). So a listener
-## expects a claimed Sexton who stayed alive through nights 1 .. day - 3 to have told of a
+## expects a claimed Sexton who lived to tell (to the meeting two days after each night) through
+## nights 1 .. day - 3 to have told of a
 ## toll by now with chance 1 - P, P the product over those nights of (1 - that night's chance).
 ## A claimant who hasn't told of one is weighed by it: the worlds where they're evil take 1 / P
 ## (an evil bluffer may say anything), which is P on the worlds where they're the real Sexton.
@@ -957,8 +958,11 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	for src in srcs:
 		var p_none: float = 1.0
 		for night in range(1, day - 2):
-			if int(deaths.get(src, 2147483647)) <= night:
-				break  # dead before this night: no toll from here on
+			# A toll on this night is told at the meeting of day night + 2 at the earliest: a
+			# claimant dead by then (the toll night's kill, a hanging, the next night's kill)
+			# had no chance to tell, so the night says nothing (Codex on #755).
+			if int(deaths.get(src, 2147483647)) <= night + 2:
+				break
 			var living: int = 0
 			for pid in ids:
 				if int(deaths.get(pid, 2147483647)) > night:
