@@ -2,7 +2,7 @@
 
 **Claude-Beadle.**
 - **Base:** part 2 (`claude/beadle-lied-trust`, #760), on main. **Merge after #760.**
-- **Status:** PR open, moves golden; re-baselined to `baseline_fde320c`.
+- **Status:** PR open, moves golden; re-baselined to `baseline_533a16f`.
 - **Next actor:** Codex, then Bailiff (golden queue, after #760).
 
 ## What changed (docs/design/lied_about_me.md §3a and §3c)
@@ -32,3 +32,10 @@
 
 ## Next
 - Part 4, gossip (§4).
+
+## Follow-ups (Dec 5)
+- **Codex on #761:** an unanswered lie now gets the victim a turn past the one-interjection limit. `test_lied_rebuttal` checks it (10 checks).
+- **Herald's lines (#759) on main:**
+  - **`{night}` slot:** it now carries an ordinal ("the second night") through the new `C.ordinal_night`, never "last night", which read as "home on last night". This also corrects the private rebuttal merged in #760.
+  - **Tests:** they now read the rebuttal's statement, since some approved lines don't name the liar.
+- **Re-baselined** on main with #759 and #760: `baseline_533a16f` replaces `baseline_fde320c`. The same seeds move (42 and 692), with the same hangings and outcomes.

@@ -44,9 +44,9 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a lie told the town is answered on the spot): `baseline_fde320c`
+### Current baseline (Dec 5, a lie told the town is answered on the spot): `baseline_533a16f`
 
-`tools/golden/baseline_fde320c/` is a Linux capture of `claude/beadle-lied-rebut` at `fde320c`: `baseline_b4c6d93` plus
+`tools/golden/baseline_533a16f/` is a Linux capture of `claude/beadle-lied-rebut` at `fde320c`: `baseline_b4c6d93` plus
 lie-about-me part 3 (§3a). When a sighting told at the meeting puts someone out on a night it spent at home,
 that person moves up to speak next, says the teller lied, and its home alibi for that night goes public.
 - **What diverged:**
