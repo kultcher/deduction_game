@@ -23,8 +23,8 @@ Michael approved the fix (Dec 4). Now:
 - **Quill's seed 1 Archivist case:** M's reading, heard by the juror, goes from ×1.136 (counting against M) to ×0.979 (slightly clearing M). At full trust it gives ×0.989; with complete doubt it reduces to M's bare claim of the gift (×0.925). Quill's Seer variants are **not** re-checked yet.
 - **Golden:** every seed diverges from record 1.
   - 42, 692 and 900 keep their hangings and outcomes.
-  - 54875 turns: two good players are hanged instead of the Poisoner and the Demon, and the game runs to day 4 instead of ending in a good win on day 3.
-  - 98933 hangs Bart and Merrin (both good) instead of Dorian and Bart (both good), still running on day 4.
+  - 54875 turns: no hanging on day 2, then the Revenant (evil) on day 3, still running on day 4, instead of the Poisoner and the Demon and a good win on day 3.
+  - 98933 hangs the same two good people in the other order (Bart, then Dorian), still running on day 4.
   - Details are in `docs/golden_baseline.md`. Two captures were identical.
 - **Suites:** the CI fast list passes (254 of 254). It caught two problems along the way:
   - Card-order dependence (`test_role_check_doubt`, `test_town_note`).
@@ -32,4 +32,11 @@ Michael approved the fix (Dec 4). Now:
 
 ## For Michael
 
-On the golden seeds a heard reading now moves people a little less, and one Poisoner game (54875) loses its way. This is the intended effect of doubting a heard reading once rather than twice; it isn't a target on good's win rate. A balance sweep would say whether it's broad. I haven't run one.
+On the golden seeds a heard reading now moves people a little less, and one Poisoner game (54875) runs longer: the town hangs the Revenant on day 3 rather than the Poisoner and the Demon. This is the intended effect of doubting a heard reading once rather than twice; it isn't a target on good's win rate. A balance sweep would say whether it's broad. I haven't run one.
+
+## Codex on #756 (follow-up)
+
+- **`Jury._eval_listener`** now carries `reading_route` and `reading_source_doubt`, so the route/source split reaches NPC beliefs on the ordinary refresh path.
+- **The rescoring uses the posterior's listener-weighted chance** (`_listener_q_gd`), so a fully doubted reading reduces to its bare claim.
+- **Found with those:** the connections judge's listener may not carry `own_reports`, so a listener's own readings were being routed as heard. A reading whose source is the listener is now always their own.
+- These moved golden again (54875 and 98933 above). Re-baselined; two captures were identical.

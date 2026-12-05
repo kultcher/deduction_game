@@ -202,6 +202,9 @@ static func _eval_listener(listener: Dictionary, own: Array, challenges: Diction
 	return {"id": listener.get("id", "listener"), "suspicion": listener.get("suspicion", {}),
 		"npc_trust": listener.get("npc_trust", {}), "knowledge": knowledge,
 		"reading_reliability": listener.get("reading_reliability", {}), "reading_doubt": listener.get("reading_doubt", {}),
+		# A direct reading's route weight and source doubt, kept apart (SharedLedger._doubt_adjusted)
+		# so CaseEval._with_reading_doubt reads only the route as hearing (Codex on #756).
+		"reading_route": listener.get("reading_route", {}), "reading_source_doubt": listener.get("reading_source_doubt", {}),
 		"challenge_reports": challenges.get("reports", {}), "challenge_sources": challenges.get("sources", {})}
 
 ## A bounded listener who looked for no rival explanation ("provisional"), or who
