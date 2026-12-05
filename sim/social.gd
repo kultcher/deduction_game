@@ -662,9 +662,14 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		what = "claimed a reading that names me evil, and I'm not"
 	else:
 		return false
-	if target.dialogue_memory.get(key, false):
+	# Once per teller and claim, at the strength it came: heard as hearsay first, the same lie
+	# shown firsthand later (the player's real receipt) still takes the full loss, without the
+	# hearsay's floor charged again (Codex on #760). An older record of `true` was firsthand.
+	var prior = target.dialogue_memory.get(key, null)
+	var upgrade: bool = firsthand and str(prior) == "hearsay"
+	if prior != null and not upgrade:
 		return false
-	target.dialogue_memory[key] = true
+	target.dialogue_memory[key] = "firsthand" if firsthand else "hearsay"
 	var before: float = float(target.npc_trust.get(teller_id, 0.5))
 	var guilt: float = -1.0
 	if firsthand and kind == "sighting":
@@ -672,7 +677,9 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if data.has("nightwatch_seen"):
 			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "seen": data["nightwatch_seen"]}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
-	var after: float = before - Tuning.Social.TRUST_ACCUSED_ME
+	if upgrade and guilt <= 0.0:
+		return false  # nothing firsthand adds: the hearsay loss stands
+	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
 	if guilt > 0.0:
 		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
 	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
