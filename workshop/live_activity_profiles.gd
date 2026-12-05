@@ -418,11 +418,14 @@ static func mix_demon(walking: float, still: float, share: float) -> float:
 static func good_walk_chance(cards: Array, person: String) -> float:
 	var role: String = role_of(cards, person)
 	var gift: bool = bool(C.ROLES.get(role, {}).get("night_walk", false))
+	# With the secret errand retired, its share stays home, as in the movement model's own
+	# profiles (_without_errand): no generic "secret walker" allowance (Michael, Dec 4).
+	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
 	if role != "" and not gift:
-		return 0.9 * PROFILE_RATES.ordinary + 0.1 * PROFILE_RATES.secret
+		return 0.9 * PROFILE_RATES.ordinary + 0.1 * secret
 	if gift:
-		return WALKER_CLAIM_HOME * PROFILE_RATES.ordinary + WALKER_CLAIM_GIFT * PROFILE_RATES.gift + WALKER_CLAIM_SECRET * PROFILE_RATES.secret
-	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * PROFILE_RATES.secret
+		return WALKER_CLAIM_HOME * PROFILE_RATES.ordinary + WALKER_CLAIM_GIFT * PROFILE_RATES.gift + WALKER_CLAIM_SECRET * secret
+	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 ## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
