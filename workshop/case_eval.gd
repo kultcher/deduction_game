@@ -164,8 +164,8 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 ## doubt: the reliability at `accuracy_origin`) stays out, as in SharedLedger._doubt_adjusted:
 ## the role check already lets an evil teller lie where they are evil. It goes to the honest
 ## branch alone ("reading_teller_rel", with the honest share divided out so it isn't charged
-## twice). A reading the listener's own knowledge disowns, and own readings, keep the
-## ordinary path (CaseEvalContent.reading_error).
+## twice). A reading the listener's own knowledge disowns or disbelieves outright, and own
+## readings, keep the ordinary path (CaseEvalContent.reading_error).
 static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: Array, own_ids: Array) -> Dictionary:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
 	var rel: Dictionary = listener.get("reading_reliability", {})
@@ -189,6 +189,11 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 			teller = 1.0 - clampf(float(sources.get(card.id, 0.0)), 0.0, 1.0)
 		elif acc != "" and rel.has(acc):
 			teller = clampf(float(rel[acc]), 0.0, 1.0)
+		if hearing <= 0.000001:
+			# Disbelieved outright (a teller caught lying, a hearing the listener rejects): like
+			# a disowned reading, it stays on the ordinary path, where a known lie still counts
+			# against its teller.
+			continue
 		var d: float = 1.0 - (1.0 - honest) * hearing
 		if d <= 0.000001:
 			continue
