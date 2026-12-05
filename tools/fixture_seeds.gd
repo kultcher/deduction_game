@@ -296,3 +296,20 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 		if recast.is_valid():
 			out.recast[id] = float(recast_r.posterior.get(id, -1.0))
 	return out
+
+
+## The first seed whose fresh deal (night 0, nothing played or public yet) `pick.call(g)` finds
+## the scenario in: {"seed", "g", ...what pick returned}, or {}. For checks that set up their own
+## cards on a bare deal and only need the right cast.
+static func search_deal(pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT) -> Dictionary:
+	var found: Dictionary = {}
+	for seed_v in range(from, from + count):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(seed_v, npcs)
+		found = pick.call(g)
+		if not found.is_empty():
+			found["seed"] = seed_v
+			found["g"] = g
+			break
+	return found
