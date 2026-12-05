@@ -339,4 +339,11 @@ const LINES = {
 	"lookout_none": "I've no one to bet against yet.",
 	"request_vigil_suspect": "I don't trust {name}'s hand. Watch {block} tonight?",
 	"lookout_declined": "Your hand to play. Keep an eye on them.",
+	# Rebutting a lie told about them (lied_about_me.md §3; Michael, Dec 5). Slots: {liar} the name,
+	# {night} the ordinal ("the second night"), {claim} what was said, in their own first person,
+	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
+	"rebut_lied_about_me": ["Oh, {liar} says {claim} on {night}? Charming. I was home, and {liar} knows it. Shall we ask why {liar} said it?", "A lovely story, {liar}. Untrue, sadly. I was home on {night}."],
+	"rebut_lied_about_me_unsure": ["I wonder what {liar} thinks was seen. I was home on {night}.", "Not me, I'm afraid. Home on {night}. Perhaps {liar} could try again."],
+	"rebut_lied_about_me_private": ["{liar} said that? How interesting. It's a lie; I was home on {night}.", "And you believed it long enough to ask? I was home on {night}. {liar} knows it."],
+	"rebut_lied_about_me_private_unsure": ["A mistake, maybe. Still, I was home on {night}.", "Wrong, I'm afraid. I was home on {night}. Ask {liar} what was really seen."],
 }

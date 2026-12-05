@@ -339,4 +339,11 @@ const LINES = {
 	"lookout_none": "No name to give. Not yet.",
 	"request_vigil_suspect": "I don't trust {name}. Watch {block} tonight and record what you see.",
 	"lookout_declined": "Noted. Keep them on the list.",
+	# Rebutting a lie told about them (lied_about_me.md §3; Michael, Dec 5). Slots: {liar} the name,
+	# {night} the ordinal ("the second night"), {claim} what was said, in their own first person,
+	# without the night ("I was out on the Docks"). Unsure: they can't tell a lie from a mistake.
+	"rebut_lied_about_me": ["{liar} says {claim} on {night}. False. I was home. {liar} knows it, so ask why {liar} said it.", "That's a lie. I was home on {night}. Move on to who was actually out."],
+	"rebut_lied_about_me_unsure": ["Wrong. I was home on {night}. Find out what {liar} actually saw.", "Not me. Home on {night}. Check {liar}'s account against the others."],
+	"rebut_lied_about_me_private": ["It's a lie. I was home on {night}, and {liar} knows it. Use that.", "{liar} said that? False. Home on {night}. That tells you something about {liar}."],
+	"rebut_lied_about_me_private_unsure": ["Wrong, whatever the reason. I was home on {night}.", "I was home on {night}. Whether {liar} lied or erred, that's the fact."],
 }
