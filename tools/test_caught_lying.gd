@@ -114,6 +114,11 @@ func _init() -> void:
 	me.npc_trust[hs.id] = 0.6
 	me.dialogue_memory.erase("caught:%s:sighting:1" % hs.id)
 	_check(Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, false) and is_equal_approx(me.npc_trust[hs.id], 0.6 - loss), "hearsay of a lie costs only the old small loss")
+	# Shown the same lie firsthand afterwards, it takes the full loss, not the floor again (Codex on #760).
+	var gh: float = LieGuilt.guilt(w, me, hs.id, {"kind": "sighting", "night": 1})
+	var before_up: float = me.npc_trust[hs.id]
+	_check(Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, true) and absf(me.npc_trust[hs.id] - before_up * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * gh)) < 0.0001, "heard first as hearsay, then shown firsthand: the full loss follows (%.3f -> %.3f)" % [before_up, me.npc_trust[hs.id]])
+	_check(not Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, true) and not Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, false), "and after that, neither way charges it again")
 	# A Night Watch list naming it, on a script with a Poisoner: an honest slip is possible, so the
 	# loss is smaller than a plain sighting's, and never under the old loss.
 	var gw: float = LieGuilt.guilt(w, me, watcher.id, {"kind": "nightwatch", "night": 1, "seen": [me.id]})
