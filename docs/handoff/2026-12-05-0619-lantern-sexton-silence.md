@@ -31,5 +31,5 @@ BACKLOG "Sexton bluffs" (Michael, Nov 30, `[decided]`): the town should grow dou
 
 ## For Michael
 
-- **It is strong.** The sim's own toll weighing gives a real Sexton well over a 90% chance to toll on each night once people are dying. So by day 5 a silent claimant is close to certainly evil in the role check. That's "what a person would reason" from how a real Sexton behaves, with no constant to soften it. If it reads too certain, a cap would be a new constant (your call).
+- **It is strong.** The sim's own toll weighing gives a real Sexton about a 90% chance to toll on each night once people are dying (in the test town). So by day 5 a silent claimant is close to certainly evil in the role check. That's "what a person would reason" from how a real Sexton behaves, with no constant to soften it. If it reads too certain, a cap would be a new constant (your call).
 - **Evil bluffers fake tolls on the same weighing since #741,** so silence is now rare from either side. In practice the doubt bites mainly when a bluffer's fake toll didn't happen.
