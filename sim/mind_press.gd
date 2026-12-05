@@ -437,11 +437,14 @@ static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary
 	if n.is_evil() and str(n.history.get(w.time_key(night, C.NIGHT), "home")).begins_with("night:"):
 		w.dlog.think(n.id, "lie", "Called %s a liar for seeing it out on night %d." % [witness.name, night], {"lie": true, "why": "denying a true sighting of its night's work"})
 	# Herald's lines, approved by Michael (Dec 5): {claim} in the speaker's first person without
-	# the night, {night} the spoken ordinal. Confident or unsure, by its confidence.
+	# the night, {night} the spoken ordinal. The unsure line when it can't tell a lie from a
+	# slip (an honest mistake at least as likely as a lie, LieGuilt) or isn't a confident soul.
+	var guilt: float = load("res://sim/lie_guilt.gd").guilt(w, n, src, {"kind": "sighting", "night": night})
+	var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
 	var blk: String = str(card.get("block", ""))
 	var slots: Dictionary = {"liar": witness.name, "night": C.spoken_night(night, w.day),
 		"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
-	if trait_of(n, "confidence") > 0.6:
+	if sure:
 		return say_voiced(n, "rebut_lied_about_me_private", "%s is lying about seeing me. I was home %s." % [witness.name, C.spoken_when(night, w.day)], slots)
 	return say_voiced(n, "rebut_lied_about_me_private_unsure", "I was home %s. I don't know why %s would say otherwise." % [C.spoken_when(night, w.day), witness.name], slots)
 
