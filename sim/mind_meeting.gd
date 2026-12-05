@@ -1273,6 +1273,11 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false,
 				{"gate": "already_nominated_or_self"}, t.id, trace_id)
 			continue
+		# Under the spell, an Unrequited never nominates its beloved (Michael, Dec 4; Steward
+		# #695 A1). Its vote stays its own, on purpose.
+		if Burdens.shields_beloved(n, t.id):
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "unrequited_beloved"}, t.id, trace_id)
+			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
 		var clear_adj: float = -Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(t.id) else 0.0
 		var resent: float = _mind().resentment_toward(w, n, t.id)
