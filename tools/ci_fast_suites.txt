@@ -114,6 +114,7 @@ test_meeting_m2a
 test_meeting_m2d
 test_meeting_stage
 test_mistake_signpost
+test_monitor_nobody_contest
 test_nav_crumbs
 test_new_case_memory
 test_night0_fake_sightings
@@ -179,6 +180,7 @@ test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
 test_sexton_fake_toll
+test_sexton_silence
 test_sexton_toll_tour
 test_shared_delusion
 test_sighter_contest

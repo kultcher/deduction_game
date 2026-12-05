@@ -203,16 +203,19 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 			teller = 1.0 - clampf(float(sources.get(card.id, 0.0)), 0.0, 1.0)
 		elif acc != "" and rel.has(acc):
 			teller = clampf(float(rel[acc]), 0.0, 1.0)
-		if hearing <= 0.000001:
+		# The teller's own discredit, the honest share divided out.
+		var teller_own: float = 1.0 if honest >= 1.0 - 1e-9 else clampf(teller / (1.0 - honest), 0.0, 1.0)
+		if hearing <= 0.000001 or teller_own <= 0.000001:
 			# Disbelieved outright (a teller caught lying, a hearing the listener rejects): like
 			# a disowned reading, it stays on the ordinary path, where a known lie still counts
-			# against its teller.
+			# against its teller. The teller is checked apart from the route too, now that a
+			# direct reading keeps them apart (Codex on #756).
 			continue
 		var d: float = 1.0 - (1.0 - honest) * hearing
 		if d <= 0.000001:
 			continue
 		merged[card.id] = d
-		teller_rel[card.id] = 1.0 if honest >= 1.0 - 1e-9 else clampf(teller / (1.0 - honest), 0.0, 1.0)
+		teller_rel[card.id] = teller_own
 	if teller_rel.is_empty():
 		return listener
 	var out: Dictionary = listener.duplicate()

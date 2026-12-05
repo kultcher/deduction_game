@@ -319,6 +319,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	who_base["knowledge"] = known
 	var has_burden := false
 	var has_nw_ll := false
+	var has_sexton := false
 	var card_bcode: Array = []
 	card_bcode.resize(n_cards)
 	var card_is_nw_ll: Array = []
@@ -333,6 +334,8 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
+		if str(c.get("role", "")) == "sexton":
+			has_sexton = true
 	var card_bkey: Array = []
 	var card_bfactor: Array = []
 	var card_bmissed: Array = []
@@ -399,6 +402,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"who_base": who_base,
 		"all_heard": listener.get("reading_reliability", {}),
 		"has_burden": has_burden,
+		"has_sexton": has_sexton,
 		"card_bcode": card_bcode,
 		"card_bkey": card_bkey,
 		"card_bfactor": card_bfactor,
@@ -472,6 +476,21 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 
 
 static func _mix_key_fast(ctx: Dictionary, idxs: Array, cards: Array, listener: Dictionary) -> int:
+	var k: int = _mix_key_fast_inner(ctx, idxs, cards, listener)
+	if not ctx.get("has_sexton", false):
+		return k
+	return _with_sexton_silence(k, ctx.view, cards)
+
+## A claimed Sexton's silence (RoleConstraints.sexton_silence_factors) reads every card the
+## listener holds (a toll told outside the judged ones) and the day, which the rest of the key
+## leaves out, so it is keyed itself (Codex on #755).
+static func _with_sexton_silence(k: int, view: Dictionary, cards: Array) -> int:
+	if not cards.any(func(c): return str(c.get("role", "")) == "sexton"):
+		return k
+	var sx: Array = Solver.Roles.sexton_silence_factors(view, cards)
+	return k if sx.is_empty() else hash([k, sx])
+
+static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, listener: Dictionary) -> int:
 	var has_b: bool = ctx.has_burden
 	var has_nl: bool = ctx.has_nw_ll
 	if not has_b and not has_nl:
@@ -548,6 +567,9 @@ static func _mix_key_fast(ctx: Dictionary, idxs: Array, cards: Array, listener: 
 ## view, which the rest of the key leaves out (Lantern, Nov 19; the Lamplighter fix (b)). Exact
 ## whatever the chance reads; only makes the key finer, so lists stay as they were.
 static func _mix_key(view: Dictionary, listener: Dictionary, cards: Array) -> int:
+	return _with_sexton_silence(_mix_key_inner(view, listener, cards), view, cards)
+
+static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array) -> int:
 	# A claimed burden's weight reads every card the listener holds (the earliest telling, and
 	# whether an evil reading came first: RoleConstraints.burden_claim_factors), not only the
 	# judged ones, so it is keyed itself (Argon on #507).

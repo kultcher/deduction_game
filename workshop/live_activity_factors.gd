@@ -337,6 +337,11 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# A Confessor's word places the soul it names at the meeting block (the summons):
 			# an evil teller can invent it, so it's contested like a sighting (Codex on #617).
 			named = [c.data.get("target", "")]
+		elif _monitor_nobody(c):
+			# A Monitor's "no one walked by my house" places everyone else off its block that
+			# night: an evil Monitor can say it whoever walked, so it's contested like a sighting,
+			# about everyone it would clear (Michael, Dec 4).
+			named = ids.filter(func(x): return x != str(c.get("source", "")))
 		for who in named:
 			var pi: int = ids.find(str(who))
 			if pi < 0:
@@ -380,7 +385,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			var minus: Array = cards.filter(func(c):
 				var src: String = str(c.get("source", ""))
 				var rel: String = str(c.get("relay_source", "~"))
-				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"])
+				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
@@ -458,6 +463,13 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			conv.append(per)
 		out.append({"person": pi, "sighters": sighters, "subsets": subsets, "converted": conv})
 	return out
+
+
+## A Monitor's "no one walked by my house", which the movement model scores for everyone but
+## its teller (LiveActivityKernel: the Monitor case; a duty-only copy pins nothing).
+static func _monitor_nobody(c: Dictionary) -> bool:
+	return c.get("kind", "") == "report" and str(c.get("role", "")) == "monitor" and not c.get("duty_only", false) \
+		and c.get("data") is Dictionary and not bool(c.data.get("walked", false))
 
 
 static func _told_cursed(curse: Dictionary, card: Dictionary) -> bool:
