@@ -26,6 +26,17 @@
 4. **`tools/test_storyteller_deal.gd`:** four new checks covering who counts as posthumous and live,
    and that dealing both posthumous roles costs exactly the new penalty.
 
+5. **Codex's two findings** (fixed in 2c5b3a36):
+   - **Illegal towns.** A forced script could leave no legal town for the Minion already picked,
+     and that town was still dealt. Now only legal towns are scored, and the challenge is re-picked
+     up to `CHALLENGE_TRIES` (20) times. That's a retry cap local to `storyteller_deal.gd`, like
+     the uncurated dealer's 200 tries; it isn't tuning.
+   - **Replay.** `tools/log_replay.gd` now restores curation from the log's `storyteller_deal`
+     record, so replays rebuild the town that was played.
+   - Suite checks 6 and 7 cover both fixes; each failed before its fix.
+6. **Michael accepted option (a), Dec 4:** the Poisoner keeps an even share of the Minion draw
+   under curation, with no weighting mechanic.
+
 ## Measured
 
 The probe deals 3,000 hands per cell (seeds 1 to 3000, a dynamic script for each seed) and records
