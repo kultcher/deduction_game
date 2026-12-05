@@ -597,10 +597,11 @@ static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
 	# was told of (Codex on #613): it never turns against the unnamed source.
 	if teller != null and relay_hides_source(w.by_id.get(str(item.get("from", ""))), teller, item):
 		return
+	var firsthand: bool = not item.get("relay", false)
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
-		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))})
+		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))}, firsthand)
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:
-		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]})
+		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]}, firsthand)
 
 ## What `target` knows to be false about itself, said by `teller_id`:
 ## - "sighting": out on night `day`, when it spent that night at home;
@@ -624,7 +625,12 @@ static func _asserts_evil(e: Dictionary) -> bool:
 		return false
 	return shape in EVIL_ASSERTING_SHAPES
 
-static func caught_lying(w, target, teller_id: String, kind: String, data: Dictionary) -> bool:
+## A firsthand lie (told to it directly, or a real receipt the player shows it) costs nearly all
+## its trust in the teller, as sure as it is that it wasn't an honest slip (LieGuilt; Michael,
+## Nov 30): trust *= 1 - TRUST_LIED_ABOUT_ME_SHARE * guilt, never less than the old flat
+## TRUST_ACCUSED_ME. Hearsay ("Agnes says Bart saw you out") keeps the flat loss: the relayer
+## could have made up "Bart said" (as the judge's knowledge.evil, Lantern).
+static func caught_lying(w, target, teller_id: String, kind: String, data: Dictionary, firsthand: bool = true) -> bool:
 	if target == null or not target.alive or teller_id == "" or teller_id == target.id or teller_id == "player" or not w.by_id.has(teller_id):
 		return false
 	var key: String = ""
@@ -643,7 +649,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if rdef != null and str(rdef.get("shape")) == "NIGHT_ROUTE":
 			if not target.id in e.get("data", {}).get("seen", []):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1))})
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "nightwatch_seen": e.get("data", {}).get("seen", []).duplicate()}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
@@ -656,12 +662,28 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		what = "claimed a reading that names me evil, and I'm not"
 	else:
 		return false
-	if target.dialogue_memory.get(key, false):
+	# Once per teller and claim, at the strength it came: heard as hearsay first, the same lie
+	# shown firsthand later (the player's real receipt) still takes the full loss, without the
+	# hearsay's floor charged again (Codex on #760). An older record of `true` was firsthand.
+	var prior = target.dialogue_memory.get(key, null)
+	var upgrade: bool = firsthand and str(prior) == "hearsay"
+	if prior != null and not upgrade:
 		return false
-	target.dialogue_memory[key] = true
+	target.dialogue_memory[key] = "firsthand" if firsthand else "hearsay"
 	var before: float = float(target.npc_trust.get(teller_id, 0.5))
-	target.npc_trust[teller_id] = clampf(before - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0)
-	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind},
+	var guilt: float = -1.0
+	if firsthand and kind == "sighting":
+		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1))}
+		if data.has("nightwatch_seen"):
+			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "seen": data["nightwatch_seen"]}
+		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
+	if upgrade and guilt <= 0.0:
+		return false  # nothing firsthand adds: the hearsay loss stands
+	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
+	if guilt > 0.0:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
+	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])
 	return true
 

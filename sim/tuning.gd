@@ -611,6 +611,10 @@ class Social:
 	const TRUST_VOTED_AGAINST = 0.1
 	const TRUST_VOTED_FOR = 0.03
 	const TRUST_ACCUSED_ME = 0.1
+	## Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure
+	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
+	## stays the floor, so a likely honest slip still costs that much.
+	const TRUST_LIED_ABOUT_ME_SHARE = 0.95
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2

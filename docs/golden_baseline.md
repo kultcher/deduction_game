@@ -44,7 +44,21 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a doubted reading fades as a whole): `baseline_33ee926`
+### Current baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
+
+`tools/golden/baseline_b4c6d93/` is a Linux capture of `claude/beadle-lied-trust` at `b4c6d93`: `baseline_33ee926` plus
+lie-about-me part 2 (Michael, Nov 30), on Lantern's part 1 (#758, zero drift). Told directly that it was out on a
+night it spent at home, an NPC keeps only 5% of its trust in the teller, scaled by how sure it is
+that it wasn't an honest slip. The old 0.1 drop is the floor, and hearsay and readings keep the old drop.
+- **What diverged:**
+  - **54875, 900:** identical to `baseline_33ee926`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh). The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+  - **98933:** diverges at record 165 (day 2, Dorian's refresh). The same hangings (Bart day 2, Dorian day 3), still running on day 4.
+  - **Either way:** only NPCs' trust in each other moves on these seeds; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a doubted reading fades as a whole): `baseline_33ee926`
 
 `tools/golden/baseline_33ee926/` is a Linux capture of `claude/heard-reliability-split` at `33ee926` (main `6361072` merged in): `baseline_f39e641` plus the Test juror fix. A listener's doubt in a reading (its hearing, route and trust in its tellers, poison or Delusion) goes to the role check once, and a doubted reading fades toward saying nothing rather than counting against its teller. A known lie still counts.
 - **What diverged:** every seed, from record 1 (day 1 suspicion: a heard reading's teller is credited a little less).
