@@ -145,8 +145,10 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		return pressed
 	if night >= 0:
 		# Shown someone's sighting of a night it spent at home, it knows that person lied about it.
-		if kind == "sighting" and str(card.get("source", "")) != "player":
-			load("res://sim/social.gd").caught_lying(w, n, str(card.get("source", "")), "sighting", {"day": int(night)})
+		# The card is a real receipt from the board: it lands at full strength on its original
+		# witness (relay_source), never on whoever passed it on (lied_about_me.md 3b).
+		if kind == "sighting" and _sighting_witness(card) != "player":
+			load("res://sim/social.gd").caught_lying(w, n, _sighting_witness(card), "sighting", {"day": int(night)})
 		# Shown a sighting of themselves, they may add what the death record says of that night
 		# (BACKLOG "Explicit night-sighting rebuttals"): after whatever else they answer, speech
 		# only, to the Demonologist alone (no one else hears it, so no ledger entry).
@@ -411,11 +413,20 @@ static func _note_press(n, night: int) -> void:
 ## witness a liar, with Confidence over the same gate. Evil uses it freely; a good NPC says it
 ## only if it really was home (one who knows the sighting is true doesn't). A line only: it
 ## adds no doubt of the witness. {} when it doesn't apply.
+## Who saw it, on a sighting card: the original witness of a relayed sighting (relay_source),
+## else its source. (A Medium's relayed reading has the fields the other way round; it isn't a
+## sighting and never comes here: Argon's note on lied_about_me.md.)
+static func _sighting_witness(card: Dictionary) -> String:
+	return str(card.get("relay_source", card.get("source", "")))
+
+
+## Shown a sighting of itself on a night it says it spent at home, it calls the witness a liar,
+## always (lied_about_me.md 3b): its confidence sets only how hard it says it. Evil does the
+## same wherever its account says home, so the outrage is never a tell.
 static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary) -> Dictionary:
-	# The meeting defence's Confidence gate (MindMeeting, "is lying, and you should ask...").
-	if str(card.get("kind", "")) != "sighting" or trait_of(n, "confidence") <= 0.6:
+	if str(card.get("kind", "")) != "sighting":
 		return {}
-	var src: String = str(card.get("relay_source", card.get("source", "")))
+	var src: String = _sighting_witness(card)
 	if src == "" or src == n.id or not w.by_id.has(src):
 		return {}
 	if not reply.get("facts", []).any(func(f): return f.get("kind", "") == "alibi" and f.get("home", false) and f.get("source", "") == n.id):
@@ -425,7 +436,10 @@ static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary
 	var witness = w.by_id[src]
 	if n.is_evil() and str(n.history.get(w.time_key(night, C.NIGHT), "home")).begins_with("night:"):
 		w.dlog.think(n.id, "lie", "Called %s a liar for seeing it out on night %d." % [witness.name, night], {"lie": true, "why": "denying a true sighting of its night's work"})
-	return say_voiced(n, "press_witness_lying", "%s is lying about seeing me." % witness.name, {"witness": witness.name})
+	if trait_of(n, "confidence") > 0.6:
+		return say_voiced(n, "press_witness_lying", "%s is lying about seeing me." % witness.name, {"witness": witness.name})
+	# Placeholder wording for Herald and Michael: the same rebuttal, said less boldly.
+	return say_voiced(n, "press_witness_lying_soft", "I was home that night. I don't know why %s would say otherwise." % witness.name, {"witness": witness.name})
 
 ## Whether n has named its gift (or evil its bluff): publicly, or privately to the player
 ## (`max_tier` 3, as the roles' duty checks read it; Codex on #368).

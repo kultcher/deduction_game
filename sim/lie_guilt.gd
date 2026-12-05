@@ -1,0 +1,47 @@
+## "A lie about me that I know is false" (docs/design/lied_about_me.md; Michael, Nov 30), the
+## behaviour side: how sure an NPC is that a claim about itself was a lie, not an honest slip.
+## It asks the judge's own helper (SourceDoubt.innocent_share_of_claim, Lantern's part 1), so
+## the judge and behaviour never disagree on whether it was a lie. guilt = 1 - innocent share.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
+
+
+## What `n` knows of the case for the helper: the town's public view (ReasonAttribution), its
+## own nights at home (as WorkshopBridge.own_home builds them, from its own history), and the
+## script's public facts the helper reads (the Confessor's share, the minions).
+static func view_for(w, n) -> Dictionary:
+	var view: Dictionary = ReasonAttribution.public_view_from_world(w)
+	var nights: Dictionary = {}
+	for key in n.history:
+		if str(key).ends_with(":3") and str(n.history[key]).begins_with("home"):
+			nights[str(key).trim_suffix(":3")] = Tuning.Workshop.OWN_ERR
+	view["own_home"] = {"self": n.id, "block": n.home_block, "nights": nights}
+	var sc = w.case_script
+	var town: Array = sc.town if sc != null else ScriptDef.DEFAULT_TOWN
+	var share: float = 0.0
+	if not town.is_empty() and "confessor" in town:
+		share = clampf(float(C.SETUPS.get(w.n_npcs, {}).get("town", town.size())) / float(town.size()), 0.0, 1.0)
+	view["confessor_share"] = share
+	view["script_town"] = town.duplicate()
+	view["script_minions"] = (sc.minions if sc != null else ScriptDef.default_minions()).duplicate()
+	return view
+
+
+## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
+## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
+## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list).
+static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
+	var night: int = int(claim.get("night", -1))
+	var card: Dictionary
+	if str(claim.get("kind", "")) == "nightwatch":
+		card = {"kind": "report", "role": "nightwatch", "source": teller_id, "night": night,
+			"data": {"seen": claim.get("seen", []).duplicate()}}
+	else:
+		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
+	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
+	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)

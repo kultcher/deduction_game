@@ -9,6 +9,8 @@ const Game = preload("res://game/game.gd")
 const Social = preload("res://sim/social.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const LieGuilt = preload("res://sim/lie_guilt.gd")
+const Press = preload("res://sim/mind_press.gd")
 
 var checks = 0
 var fails = 0
@@ -48,7 +50,12 @@ func _init() -> void:
 	# teller's rapport by the gossip bond, so the logged reasons are what's compared.)
 	Social._deliver(w, teller, me, {"kind": "sighting", "about": me.id, "block": "market", "day": 1, "from": teller.id, "key": "sighting:%s:1" % me.id})
 	_check(_caught(w, me, teller) == 1, "told it was out on a night it spent at home, it trusts the teller less")
-	_check(_drop(w, me, teller) == [loss], "by the public-accusation loss")
+	# Lied about to its face (Michael, Nov 30): trust *= 1 - 0.95 * guilt, never less than the old loss.
+	var g1: float = LieGuilt.guilt(w, me, teller.id, {"kind": "sighting", "night": 1})
+	var ent: Dictionary = _caught_entries(w, me, teller)[0]["data"]
+	var from1: float = float(ent["from"])
+	var want1: float = clampf(minf(from1 - loss, from1 * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * g1)), 0.0, 1.0)
+	_check(g1 > 0.9 and absf(float(ent["to"]) - want1) < 0.011, "a firsthand lie costs nearly all its trust in the teller (guilt %.3f; %.2f -> %.2f)" % [g1, from1, float(ent["to"])])
 	Social._deliver(w, teller, me, {"kind": "sighting", "about": me.id, "block": "market", "day": 1, "from": teller.id, "key": "sighting:%s:1" % me.id})
 	_check(_caught(w, me, teller) == 1, "the same lie counts once")
 	# A sighting of a night it really was out: no lie it can prove.
@@ -102,6 +109,30 @@ func _init() -> void:
 	ev2.history[w.time_key(1, C.NIGHT)] = "home:" + ev2.home_block
 	Social._deliver(w, teller, ev2, {"kind": "sighting", "about": ev2.id, "block": "market", "day": 1, "from": teller.id, "key": "sighting:%s:1" % ev2.id})
 	_check(_caught(w, ev2, teller) == 1, "an evil NPC told it was out on a night it spent at home trusts the teller less too")
+	# Hearsay keeps the old loss: the relayer could have made up "X said" (lied_about_me.md; Lantern).
+	var hs = goods[8] if goods.size() > 8 else goods[3]
+	me.npc_trust[hs.id] = 0.6
+	me.dialogue_memory.erase("caught:%s:sighting:1" % hs.id)
+	_check(Social.caught_lying(w, me, hs.id, "sighting", {"day": 1}, false) and is_equal_approx(me.npc_trust[hs.id], 0.6 - loss), "hearsay of a lie costs only the old small loss")
+	# A Night Watch list naming it, on a script with a Poisoner: an honest slip is possible, so the
+	# loss is smaller than a plain sighting's, and never under the old loss.
+	var gw: float = LieGuilt.guilt(w, me, watcher.id, {"kind": "nightwatch", "night": 1, "seen": [me.id]})
+	_check(gw > 0.0 and gw <= g1, "a Night Watch list counts as surely a lie only as far as no poison or Delusion explains it (guilt %.3f vs %.3f)" % [gw, g1])
+	# Pressed with a relayed sighting card (3b): the original witness pays, not the relayer.
+	var wit = goods[2]
+	var rel = goods[3]
+	me.npc_trust[wit.id] = 0.6
+	me.npc_trust[rel.id] = 0.6
+	me.history[w.time_key(1, C.NIGHT)] = "home:" + me.home_block
+	me.dialogue_memory.erase("caught:%s:sighting:1" % wit.id)
+	me.dialogue_memory.erase("caught:%s:sighting:1" % rel.id)
+	var relayed_card: Dictionary = {"kind": "sighting", "subject": [me.id], "source": rel.id, "relay_source": wit.id, "phase": C.NIGHT, "day": 1, "block": "market", "text": "x"}
+	var before_rel: float = me.npc_trust[rel.id]
+	me.traits["confidence"] = 0.2
+	var r: Dictionary = Press.press(w, me, relayed_card)
+	_check(me.npc_trust[wit.id] < 0.6 - loss and is_equal_approx(me.npc_trust[rel.id], before_rel), "a relayed sighting the player shows lands on the original witness, not the relayer (%.3f, %.3f)" % [me.npc_trust[wit.id], me.npc_trust[rel.id]])
+	var said: String = " ".join(PackedStringArray(r.get("lines", []).map(func(x): return str(x.get("text", x)) if x is Dictionary else str(x))))
+	_check(wit.name in said, "even an unconfident NPC rebuts it, naming the witness: %s" % said)
 	# The player's own word never counts here.
 	_check(not Social.caught_lying(w, me, "player", "sighting", {"day": 1}), "the player's own card isn't an NPC's lie")
 	print("Caught lying about me: %d checks, %d failures" % [checks, fails])
