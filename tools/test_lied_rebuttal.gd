@@ -73,6 +73,17 @@ func _init() -> void:
 	var st3: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
 	MM._queue_reactions(w, st3, liar, [_sighting(liar, ev, 1)])
 	check(st3.get("rebut", {}).has(ev.id), "evil whose account says home rebuts as its good self would")
+	# Evil home that night, but out as a claimed Lamplighter on its rounds: its cover says out (Codex on #761).
+	ev.history[w.time_key(1, C.NIGHT)] = "home:" + ev.home_block
+	ev.dialogue_memory["night_accounts"] = {}
+	ev.claimed_role = "lamplighter"
+	ev.claim_public = true
+	var st6: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st6, liar, [_sighting(liar, ev, 1)])
+	check(not st6.get("rebut", {}).has(ev.id), "evil out on a claimed walking duty that night doesn't say it was home")
+	ev.claimed_role = ""
+	ev.claim_public = false
+	ev.history[w.time_key(1, C.NIGHT)] = "night:docks"
 	ev.dialogue_memory["night_accounts"] = {}
 	var st4: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
 	MM._queue_reactions(w, st4, liar, [_sighting(liar, ev, 1)])

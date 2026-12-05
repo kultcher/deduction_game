@@ -230,15 +230,20 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 		st["rebut"][v.id] = mine
 
 
-## Whether `v` says it was home on night `nd`: it was (good or evil), or evil whose account of
-## that night is a home alibi (its cover).
+## Whether `v` says it was home on night `nd`. Good: it was. Evil goes by its cover first (Codex
+## on #761): an account of that night already given decides; else a claimed walking duty that
+## covers the night (an evil Lamplighter "out" even when it stayed home) means it says out; else
+## where it really was.
 static func says_home(w, v, nd: int) -> bool:
-	if str(v.history.get(w.time_key(nd, C.NIGHT), "home:" + v.home_block)).begins_with("home"):
-		return true
+	var home: bool = str(v.history.get(w.time_key(nd, C.NIGHT), "home:" + v.home_block)).begins_with("home")
 	if not v.is_evil():
-		return false
+		return home
 	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
-	return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
+	if not acct.is_empty():
+		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
+	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
+		return false
+	return home
 
 
 ## Its turn: answer each lie about it told to the town, once per liar and night. The line, and
