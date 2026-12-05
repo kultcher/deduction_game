@@ -88,6 +88,13 @@ func _init() -> void:
 	no_del.world_options.modifiers = ["marked"]
 	check(not Challenges.valid(no_del, "arch", {"mode": "delusional", "supports": []}), "but not where the script can't deal Delusional")
 	check(Challenges.reader_group(all_cards, "arch", "a") == ["arch", "arch2"], "it covers the same reader's readings, not another's (%s)" % str(Challenges.reader_group(all_cards, "arch", "a")))
+	# A Registrar's night-0 register is always a valid slate (#729): Delusion can't reach it, so a
+	# "Delusional all along" call on the same reader's later check leaves it out (Michael, Dec 4).
+	var reg0: Dictionary = {"id": "reg0", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 0, "phase": "night"}}
+	var reg1: Dictionary = {"id": "reg1", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 1, "phase": "night"}}
+	var reg2: Dictionary = {"id": "reg2", "kind": "report", "role": "registrar", "source": "r", "observed_at": {"day": 2, "phase": "night"}}
+	check(Challenges.reader_group([reg0, reg1, reg2], "reg1", "r") == ["reg1", "reg2"],
+		"a Delusional call on a Registrar's check leaves out its night-0 register (%s)" % str(Challenges.reader_group([reg0, reg1, reg2], "reg1", "r")))
 	var value2 = Solver.empty_case()
 	value2.conclusion.at = v2.alignment_epoch
 	value2.cards = ["arch", "arch2", "barch"]
@@ -97,5 +104,18 @@ func _init() -> void:
 	check(hit.get("group", []) == ["arch", "arch2"] and not r2.reports.has("barch"), "assessed as one call on both of a's readings, leaving b's alone (%s, %s)" % [str(hit.get("group", [])), str(r2.reports.keys())])
 	if r2.reports.has("arch"):
 		check(is_equal_approx(float(r2.reports.get("arch", 1.0)), float(r2.reports.get("arch2", 1.0))), "both readings take the same discount (%.3f, %.3f)" % [float(r2.reports.get("arch", 1.0)), float(r2.reports.get("arch2", 1.0))])
+	# A Delusional Registrar's night-0 slate is still always one valid slate (#729): only its
+	# night-1+ checks can be wrong, so the judge keeps the slate (Michael, Dec 4). Two different
+	# slates from one Registrar can't both stand, broken or not; its wrong check is excused.
+	var slate0: Dictionary = {"id": "slate0", "kind": "report", "source": "a", "role": "registrar", "night": 0,
+		"data": {"roles": ["seer", "clerk", "warden"]}, "observed_at": {"day": 0, "phase": "night"}}
+	var slate1: Dictionary = {"id": "slate1", "kind": "report", "source": "a", "role": "registrar", "night": 1,
+		"data": {"roles": ["medium", "dowser", "sexton"], "target": "c", "yes": true}, "observed_at": {"day": 1, "phase": "night"}}
+	var slate_ok: Dictionary = slate1.duplicate(true)
+	slate_ok.data.roles = ["seer", "clerk", "warden"]
+	view.cards = [slate0, slate1]
+	check(Solver.Roles.fit_weight(view, world, [slate0, slate1], {}, {}, true) == 0.0, "a Delusional Registrar's two different slates can't both stand")
+	view.cards = [slate0, slate_ok]
+	check(Solver.Roles.fit_weight(view, world, [slate0, slate_ok], {}, {}, true) > 0.0, "a Delusional Registrar's one slate stands, its check excused")
 	print("delusional reading: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

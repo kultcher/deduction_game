@@ -44,7 +44,33 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
+### Current baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_0053875`
+
+`tools/golden/baseline_0053875/` is a Linux capture of `claude/beadle-spell-nominate` at `0053875` (main `2040d06` merged in): `baseline_1b3e149` plus
+the Unrequited spell gap closed (Michael, Dec 4; Steward #695 A1). Under the spell an Unrequited
+neither nominates its beloved nor speaks against them from the podium; votes stay exempt.
+- **What diverged:**
+  - **42, 54875, 692, 900:** identical to `baseline_1b3e149`.
+  - **98933:** diverges at record 22 (day 1 meeting, Merrin's refresh). Merrin is the Unrequited, in love with Edda.
+    - **Before:** Nisha (good, the Martyr) was hanged on day 2, sparing Dorian.
+    - **Now:** Dorian (good) is hanged on day 2, nominated by Merrin, then Bart (good) on day 3.
+    - **Either way:** the game is still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
+
+`tools/golden/baseline_1b3e149/` is a Linux capture of `claude/game-knowledge-rates` at `1b3e149`: `baseline_8965700` plus Michael's Nov 30 rule that NPCs reason from their own town, not the game's own rates (items 1–6 and 1b; one commit each).
+- **What diverged, item by item** (a capture after each golden-moving item):
+  - **1 (an own "home" at human rates) and 1b (only on a contested night):** suspicion values move on every seed (from record 1 on 54875, 900 and 98933), but every hanging and outcome is unchanged.
+  - **3 (the Hexer and Breathstealer read from presence):** identical; no golden seed has a hex or a silencing.
+  - **5 (a minion's night-walk rate from the script, 0.25 to 0.288):** every seed diverges at record 1.
+    - **42, 54875 and 900:** the same hangings and outcomes.
+    - **692:** the same hangings, still running on day 4 (225 records, from 200).
+    - **98933:** Nisha (good) is hanged on day 2 instead of Dorian then Bart (both good), still running on day 4.
+  - **6 (a broken Monitor's word is neutral):** identical; no golden seed deals the Monitor.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
 
 `tools/golden/baseline_8965700/` is a Linux capture of `claude/archivist-marked-weight` at `8965700`: `baseline_5ebaada5` plus
 pricing an Archivist pair explained only by a Marked villager from the sim's own numbers
