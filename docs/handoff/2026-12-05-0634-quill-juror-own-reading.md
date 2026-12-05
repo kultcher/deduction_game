@@ -1,8 +1,8 @@
 # The Test juror on the accused's own readings: a check for #756
 
-- **Base:** `claude/heard-reliability-split` (#756, Lantern) at 313ce2de. The branch is
+- **Base:** main after #756 (695129e). The branch is
   `claude/quill-juror-own-reading`.
-- **Status:** the PR merges after #756. It's test-only, so golden doesn't move.
+- **Status:** PR open. It's test-only, so golden doesn't move.
 - **Next actor:** Bailiff.
 
 ## What changed
