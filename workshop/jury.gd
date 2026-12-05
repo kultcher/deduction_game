@@ -767,6 +767,11 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		var outer_scale: float = Tuning.Workshop.JURY_BELIEF_SCALE if per_card_trust else (0.5 + source_trust)
 		var raw_req: float = net_weight * outer_scale
 		var hard_proof: bool = direct_fatal or curse_origin == id or (not ev.impossible and float(odds.prior) > 0.01 and (float(odds.posterior) <= 0.0005 or float(odds.posterior) >= 0.9995))
+		# A lie about the listener it knows is false (knowledge.evil): its own memory, not an
+		# argument, so confidence doesn't resist it once it has carried the judge (about 99.8%
+		# with no honest explanation; docs/design/lied_about_me.md, part 1).
+		if not hard_proof and not ev.impossible and float(odds.posterior) >= 0.99 and baseline.get("knowledge", {}).get("evil", []).any(func(l): return str(l.get("person", "")) == id):
+			hard_proof = true
 		# Profile context supplies premises to other evidence, but no standalone Stage 1 contribution.
 		var withdrawn_empty: bool = is_zero_approx(raw_req) and not has_global_noncontext and not mentioned_noncontext.has(id)
 		var lean_map: Dictionary = baseline.get("lean", {})
