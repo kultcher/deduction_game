@@ -956,13 +956,26 @@ static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
 	var srcs: Array = first_tick.keys()
 	srcs.sort()
 	for src in srcs:
+		var silenced: Dictionary = {}
+		for e in tl.get("events", []):
+			if str(e.get("kind", "")) == "silenced" and src in e.get("subjects", []):
+				silenced[int(e.get("at", {}).get("day", -1))] = true
 		var p_none: float = 1.0
 		for night in range(1, day - 2):
-			# A toll on this night is told at the meeting of day night + 2 at the earliest: a
-			# claimant dead by then (the toll night's kill, a hanging, the next night's kill)
-			# had no chance to tell, so the night says nothing (Codex on #755).
-			if int(deaths.get(src, 2147483647)) <= night + 2:
-				break
+			# A toll on this night is told at a meeting from day night + 2 on. The night counts
+			# only once such a meeting has passed with the claimant alive and free to speak: dead
+			# by then, or silenced at every one so far, they had no chance to tell (Codex on #755).
+			var spoke: bool = false
+			for m in range(night + 2, day):
+				if int(deaths.get(src, 2147483647)) <= m:
+					break
+				if not silenced.has(m):
+					spoke = true
+					break
+			if not spoke:
+				if int(deaths.get(src, 2147483647)) <= night + 2:
+					break
+				continue
 			var living: int = 0
 			for pid in ids:
 				if int(deaths.get(pid, 2147483647)) > night:

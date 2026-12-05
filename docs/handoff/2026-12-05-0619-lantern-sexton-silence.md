@@ -22,7 +22,7 @@ BACKLOG "Sexton bluffs" (Michael, Nov 30, `[decided]`): the town should grow dou
 
 ## Measured
 
-- New suite `test_sexton_silence` (13 checks, fast list). Only nights the claimant lived to tell of count: a toll is told at the meeting two days after its night (Codex on #755). In a 7-NPC town with a hanging each day and a kill on night 2:
+- New suite `test_sexton_silence` (15 checks, fast list). A night counts only once a meeting from two days after it has passed with the claimant alive and not silenced (Codex on #755). The connections cache keys the silence factors too (Codex on #755). In a 7-NPC town with a hanging each day and a kill on night 2:
   - **Day 5:** a silent claimant is ×129 likelier evil (P = 0.0077).
   - **Day 6:** ×1,294.
 - Golden: identical at `--tol 0`, two captures (no golden seed has a silent Sexton claimant by day 4).

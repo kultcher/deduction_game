@@ -87,6 +87,13 @@ func _init() -> void:
 	var f_n3: Array = RC.sexton_silence_factors(_view(6, killed_n3), [claim])
 	var p_n1: float = 1.0 - _chance(5, 2, true)
 	check(f_n3.size() == 1 and is_equal_approx(float(f_n3[0][1]), 1.0 / p_n1), "one killed on the third night counts only the first night, whose toll it lived to tell (%s, expected %.4f)" % [f_n3, 1.0 / p_n1])
+	# Codex on #755: silenced at the meeting that would have told of a first-night toll, the
+	# claimant had no chance to: on day 4 nothing counts; on day 5 the day-4 meeting did.
+	var silenced_d3: Array = events + [{"kind": "silenced", "subjects": ["c"], "at": {"day": 3}}]
+	check(RC.sexton_silence_factors(_view(4, silenced_d3), [claim]).is_empty(), "a Sexton silenced at the day-3 meeting draws none on day 4")
+	var silenced_d4: Array = events + [{"kind": "silenced", "subjects": ["c"], "at": {"day": 4}}]
+	var f_sil5: Array = RC.sexton_silence_factors(_view(5, silenced_d4), [claim])
+	check(f_sil5.size() == 1 and is_equal_approx(float(f_sil5[0][1]), 1.0 / p_n1), "silenced on day 4, on day 5 the first night counts (the day-3 meeting was free) but not the second (%s, expected %.4f)" % [f_sil5, 1.0 / p_n1])
 	var quoted: Dictionary = claim.duplicate()
 	quoted["quoted"] = true
 	check(RC.sexton_silence_factors(_view(5, events), [quoted]).is_empty(), "a quoted claim is someone else's word: none")
