@@ -240,6 +240,13 @@ static func plan_daily_frame(w) -> void:
 				bw["text"] = "I watched %s: I saw %s out" % [C.block_name(death_block), sg.name]
 				w.dlog.think(best_m.id, "lie", "Rewrites its untold night-%d watch report to frame %s on %s (was: %s)." % [nd, sg.name, C.block_name(death_block), was_text],
 					{"lie": true, "why": "plant a frame on the scapegoat", "rewrite": true, "day": nd})
+				# The reveal lists what was told: the night's "prepares" entry becomes the rewritten
+				# report, as blend_clerk_readings does (it was never told as first prepared).
+				for le in w.dlog.entries:
+					if le["type"] == "fake_info" and le["actor"] == best_m.id and str(le["data"].get("role", "")) == "nightwatch" and int(le["data"].get("day", -1)) == nd:
+						le["data"] = bw.duplicate(true)
+						le["reason"] = "%s (evil, bluffing nightwatch) prepares: %s [plant a frame on the scapegoat]" % [best_m.name, bw["text"]]
+				w.dlog.add("fake_info_reworked", best_m.id, "", bw.duplicate(true), "%s (evil, bluffing nightwatch) reworks its untold report: %s [plant a frame on the scapegoat]" % [best_m.name, bw["text"]])
 		plan["daily_planter"] = best_m.id
 		plan["planter_sighting"] = best_sight.duplicate(true)
 		plan["fake_sightings"]["%s:%d" % [best_m.id, nd]] = best_sight.duplicate(true)
