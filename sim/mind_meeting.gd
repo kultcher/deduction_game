@@ -837,6 +837,9 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			C.role_def(n.role).on_public_claim(w, n, lines, facts, _mind())
 	elif C.has_role_def(n.role) and not n.is_evil() and n.claimed_role == n.role:
 		C.role_def(n.role).on_public_update(w, n, lines, facts, _mind())
+	if n.is_evil() and C.has_role_def(n.claimed_role):
+		# What a real holder would tell of besides readings, on its timing (Codex on #741).
+		C.role_def(n.claimed_role).on_bluff_public(w, n, lines, facts, _mind())
 	if share_readings and C.has_readings(n.claimed_role):
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
@@ -1272,6 +1275,11 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		if t.id in m["nominated"] or t.id == n.id:
 			w.dlog.decision(n.id, "nomination", "gate", false,
 				{"gate": "already_nominated_or_self"}, t.id, trace_id)
+			continue
+		# Under the spell, an Unrequited never nominates its beloved (Michael, Dec 4; Steward
+		# #695 A1). Its vote stays its own, on purpose.
+		if Burdens.shields_beloved(n, t.id):
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "unrequited_beloved"}, t.id, trace_id)
 			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
 		var clear_adj: float = -Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(t.id) else 0.0

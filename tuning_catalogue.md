@@ -13,7 +13,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/script_def.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -68,6 +68,39 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRACE_PASSER_PRIOR_FLOOR` | `0.05` |  | `workshop/live_activity_factors.gd` |
 | `NIGHT_PRESSURE_DECAY` | `0.6` |  | `sim/world_night.gd` |
 | `PSYCH_EVIL_TEAMMATE_TRUST_PROB` | `0.75` |  | `sim/world_night.gd` |
+| `STORYTELLER_CURATE_DEAL` | `false` | Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift. | `sim/storyteller_deal.gd` |
+
+## Storyteller
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `BAG_CANDIDATES` | `10` |  | `sim/storyteller_deal.gd` |
+| `BLUFF_CANDIDATES` | `8` |  | `sim/storyteller_deal.gd` |
+| `SEATING_CANDIDATES` | `8` |  | `sim/storyteller_deal.gd` |
+| `BASE_SCORE` | `10.0` |  | `sim/storyteller_deal.gd` |
+| `SCORE_FLOOR` | `0.5` |  | `sim/storyteller_deal.gd` |
+| `SOFTMAX_TEMP` | `2.5` |  | `sim/storyteller_deal.gd` |
+| `ONGOING_INFO_BELOW_FLOOR` | `-3.0` |  | (unused) |
+| `ONGOING_INFO_CRITICAL` | `-5.0` |  | (unused) |
+| `EVIL_ID_EXCESS` | `-2.5` |  | (only inside `sim/tuning.gd`) |
+| `POSTHUMOUS_EVIL_ID_EXCESS` | `-1.0` | Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own, much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4). | (unused) |
+| `PASSIVE_EXCESS` | `-2.0` |  | (unused) |
+| `SEXTON_NO_TARGET` | `-2.0` |  | (unused) |
+| `MEDIUM_LOW_INFO` | `-1.5` |  | (unused) |
+| `DELUSIONAL_THIN_TOWN` | `-3.5` |  | (unused) |
+| `DELUSIONAL_POISONER_THIN` | `-1.0` | Dec 4: was -2.0 (Michael: hold the Poisoner back less) | (unused) |
+| `MARKED_ZERO_READERS` | `-6.0` |  | (unused) |
+| `MARKED_ONE_READER` | `-4.0` |  | (unused) |
+| `BLUFF_ACTIVE_INFO` | `2.5` |  | (unused) |
+| `BLUFF_NO_INFO` | `-3.0` |  | (unused) |
+| `BLUFF_QUIET_PAIR` | `1.5` |  | (unused) |
+| `BLUFF_WALKER_COVER` | `2.5` |  | (unused) |
+| `BLUFF_NO_WALKER_COVER` | `-2.5` |  | (unused) |
+| `BLUFF_BRICKED_EXCESS` | `-2.5` |  | (unused) |
+| `EVIL_CLUSTER_10` | `-4.0` |  | (unused) |
+| `EVIL_CLUSTER_7` | `-2.5` |  | (unused) |
+| `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
+| `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
 
 ## Roles
 
@@ -513,6 +546,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `GUESS_NERVES_STRENGTH` | `0.5` | "Are you the <gift>?" (playtest 52102, Michael, Nov 27): a right guess short of owning up gets the same deflection as a wrong one, and either may show the press's nervous tell, at PRESS_NERVES_HIDING (right) or _HONEST (wrong) x (1 - Composure) x this. | `sim/social_approaches.gd` |
 | `CONFESS_TRUST_PIVOT` | `0.6` | Night whereabouts, confession, stonewalling & slip rates | `sim/mind_answers.gd` |
 | `CONFESS_TRUST_SLOPE` | `1.5` |  | `sim/mind_answers.gd` |
+| `HOME_REFUSAL_CHANCE` | `0.08` | Home refusals (Michael, Dec 4): an NPC who stayed home declines to say where it was this often at middling privacy, scaling with privacy (0 at none, twice this at the most). The same for good and evil at home, so the judge's "a refusal from home tells nothing" holds. | `sim/mind_answers.gd` |
 | `CONFESS_PRIVACY_PIVOT` | `0.4` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
 | `CONFESS_PRIVACY_SLOPE` | `1.0` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
 | `CONFESS_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_answers.gd` |

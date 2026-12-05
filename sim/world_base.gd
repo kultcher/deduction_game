@@ -296,9 +296,16 @@ func consult_town_hall() -> Dictionary:
 	var out_pool: Array = case_script.town.filter(func(r): return not (r in initial_good_roles) and not (r in town_hall_shown_roles))
 	if in_pool.is_empty() or out_pool.is_empty():
 		return {}
-	var r_in: String = in_pool[_town_hall_rng.randi_range(0, in_pool.size() - 1)]
-	var r_out: String = out_pool[_town_hall_rng.randi_range(0, out_pool.size() - 1)]
-	var pair: Array = [r_in, r_out] if _town_hall_rng.randi_range(0, 1) == 0 else [r_out, r_in]
+	var pair: Array = ScriptedCase.town_hall_pair(self, Tuning.Setup.TOWN_HALL_USES_PER_CASE - town_hall_uses_left)
+	var r_in: String
+	var r_out: String
+	if pair.size() == 2:
+		r_in = pair[0] if pair[0] in initial_good_roles else pair[1]
+		r_out = pair[1] if r_in == pair[0] else pair[0]
+	else:
+		r_in = in_pool[_town_hall_rng.randi_range(0, in_pool.size() - 1)]
+		r_out = out_pool[_town_hall_rng.randi_range(0, out_pool.size() - 1)]
+		pair = [r_in, r_out] if _town_hall_rng.randi_range(0, 1) == 0 else [r_out, r_in]
 	town_hall_shown_roles.append(r_in)
 	town_hall_shown_roles.append(r_out)
 	town_hall_uses_left -= 1

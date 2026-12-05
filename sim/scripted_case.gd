@@ -26,13 +26,19 @@
 ##                votes; the rest vote no. "*" covers any other nominee that day
 ##   claims:      {day: [npc id, ...]}          public claims at that day's meeting; with this key
 ##                set, nobody claims in public on a day that doesn't list them
+##   lies_home:   [npc id, ...]                 evil NPCs who, asked about a night they were out,
+##                always say they were home rather than refuse
 ##   hold_readings: {npc id: day}               shares no reading (privately or in public) before
 ##                that day; it may still say what its gift is
+##   places:      {"<day>:<phase>": {npc id: place}}  where that NPC is that phase (off work)
 ##   busy:        {"<day>:<phase>": [[a, b], ...]}  a and b are deep in talk that phase
-##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then
+##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then; with this key
+##                set, no other NPC approaches the player
 ##   tavern_claims: {day: [npc id, ...]}        that evening's tavern talk names their claim
 ##   meeting_sightings: {day: {npc id: {who, block, night, how}}}  an evil NPC tells the town a
 ##                made-up sighting at that day's meeting
+##   town_hall:   [[role, role], ...]           each Town Hall consultation's pair, in order and
+##                as shown; one is in play, the other on the script but not
 ## Night and day numbers are the world's `day` when they happen (night 0 is setup).
 
 const C = preload("res://sim/content.gd")
@@ -88,6 +94,13 @@ static func apply_roles(w) -> bool:
 	if not bl.is_empty():
 		w.bluffs = bl.duplicate()
 	return true
+
+
+## The Town Hall's scripted pair for the next consultation, as shown ([first, second], one of them
+## in play), or [] to draw as usual. `index` counts consultations already made.
+static func town_hall_pair(w, index: int) -> Array:
+	var pairs: Array = _val(w, "town_hall", [])
+	return pairs[index].duplicate() if index < pairs.size() else []
 
 
 static func no_burdens(w) -> bool:
@@ -206,10 +219,30 @@ static func claims_today(w, n):
 	return n.id in _val(w, "claims", {}).get(str(w.day), [])
 
 
+## Whether evil n, asked about a night it was out, always says it was home (never stonewalls).
+static func lies_home(w, n) -> bool:
+	return n.id in _val(w, "lies_home", [])
+
+
 ## Whether n keeps its readings to itself today.
 static func holds_readings(w, n) -> bool:
 	var m: Dictionary = _val(w, "hold_readings", {})
 	return m.has(n.id) and int(w.day) < int(m[n.id])
+
+
+## This phase's scripted whereabouts: each NPC listed is at that place, off work and free to talk
+## (a chance conversation that drew it elsewhere is called off).
+static func apply_places(w) -> void:
+	var m: Dictionary = _val(w, "places", {}).get("%d:%d" % [w.day, w.phase], {})
+	for id in m:
+		var n = w.by_id.get(str(id))
+		if n == null or not n.alive:
+			continue
+		if n.busy_with != "" and w.by_id.has(n.busy_with):
+			w.by_id[n.busy_with].busy_with = ""
+		n.busy_with = ""
+		n.working = false
+		n.loc = str(m[id])
 
 
 ## This phase's scripted conversations: pairs them, freeing anyone either was talking with.

@@ -66,8 +66,8 @@ play and the two that evil bluffs.
 
 ### Night 0
 - **Agnes (Archivist)** learns that Hollis or Nisha is the Poisoner.
-- **Hollis (Poisoner)** poisons Constance. As Clerk she makes up a reading: Dorian or Greta is
-  the Magistrate. It covers her teammate.
+- **Hollis (Poisoner)** poisons Constance. As Clerk he makes up a reading: Dorian or Greta is
+  the Magistrate. It covers his teammate.
 - **Constance (Seer), poisoned,** checks Dorian and Agnes, and gets a false **No**.
 - **Nisha (Night Watch)** watches a block where nobody stirs.
 
@@ -78,9 +78,9 @@ play and the two that evil bluffs.
 - **Gossip:** the player hears that Bartholomew has claimed Warden.
 
 ### Night 1
-- **The player keeps a Vigil on Hollis's block** and sees her leave home.
-- **Hollis** poisons Greta. It has no effect, since no one was hanged on day 1. Her logged
-  reason: Greta was named in her own Clerk lie.
+- **The player keeps a Vigil on Hollis's block** and sees him leave home.
+- **Hollis** poisons Greta. It has no effect, since no one was hanged on day 1. His logged
+  reason: Greta was named in his own Clerk lie.
 - **Constance** checks Greta and Nisha, and gets a true **No**.
 - **Nisha** watches Greta's block and sees Hollis.
 - **Dorian** kills Bartholomew.
@@ -128,7 +128,7 @@ play and the two that evil bluffs.
   - the player's own Vigil shows Constance stayed home;
   - Constance's Yes on Agnes and Dorian, with Agnes trusted, points at him.
 - **The poisoned No explains itself on day 3.** Constance's first reading (Dorian and Agnes:
-  No) and her third (the same pair: Yes) conflict. A Poisoner is proven, and she poisoned on
+  No) and her third (the same pair: Yes) conflict. A Poisoner is proven, and he poisoned her on
   night 0. That's the moment to teach that a reading can be wrong.
 - **The early path:** the Town Hall's "the Magistrate or the Warden is in play", together with
   Bartholomew's Warden claim, already says Dorian's Magistrate claim is false. That rewards a

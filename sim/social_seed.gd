@@ -47,6 +47,8 @@ static func suspected_demon(w, n) -> String:
 static func maybe_seed(w, s, l) -> bool:
 	if s.is_evil() or s.claim_public or not s.alive or not l.alive:
 		return false
+	if load("res://sim/scripted_case.gd").holds_readings(w, s):
+		return false  # the tutorial's held readings stay held, seeded or not
 	var trust: float = float(s.npc_trust.get(l.id, 0.5))
 	if trust < Tuning.Social.SEED_TRUST_MIN:
 		return false

@@ -515,6 +515,12 @@ func on_public_update(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 
+## At a meeting, for an evil NPC out (or coming out) as this role's bluff: what a real holder
+## would tell the town that isn't a reading, on the same timing (Sexton: a faked toll).
+func on_bluff_public(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
 ## A public account of night `nd` given under this role's duty alibi (the podium press).
 ## Sexton: telling of the toll before the town means evil now knows the bell rang.
 func on_public_duty_account(_w, _n, _nd: int) -> void:

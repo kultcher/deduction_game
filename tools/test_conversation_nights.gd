@@ -100,6 +100,7 @@ func compact_answers():
 	n.home_block = "square"
 	n.traits.gossip = 1.0
 	n.traits.insight = 1.0
+	n.traits.privacy = 0.0  # no home refusal roll: this counts the sighting draws alone
 	n.pressure = 0.0
 	w.day = 2
 	n.history[w.time_key(1, C.NIGHT)] = "home:square"
@@ -200,6 +201,7 @@ func direct_night_willingness():
 	n.home_block = "square"
 	n.history[w.time_key(2, C.NIGHT)] = "home:square"
 	n.traits.gossip = 0.0
+	n.traits.privacy = 0.0  # no home refusal roll: this counts the willingness draw alone
 	n.npc_trust[t.id] = 0.95
 	n.beliefs = [{"kind": "saw", "who": t.id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
 	var told = 0

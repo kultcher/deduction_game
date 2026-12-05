@@ -24,18 +24,20 @@ func gift_live_tonight(_w, _n) -> bool:
 	return false
 
 
+## What weighs on tolling tonight: the same for a real Sexton and an evil one faking it.
+static func _toll_parts(w) -> Dictionary:
+	return {
+		"few_left": Tuning.Roles.SEXTON.toll_few_left if w.living().size() <= 4 else 0.0,
+		"deaths": Tuning.Roles.SEXTON.toll_per_dead * w.npcs.filter(func(m): return not m.alive).size(),
+		"executed_today": 0.35 if w.executed_today != "" else 0.0,
+		"base": -0.2,
+	}
+
+
 func try_toll(w, sx, mind) -> bool:
 	if sx == null or sx.is_evil() or sx.gift_used or w.day < 1:
 		return false
-	var few_left: float = Tuning.Roles.SEXTON.toll_few_left if w.living().size() <= 4 else 0.0
-	var dead_cnt: float = Tuning.Roles.SEXTON.toll_per_dead * w.npcs.filter(func(m): return not m.alive).size()
-	var has_exec_today: float = 0.35 if w.executed_today != "" else 0.0
-	var toll: bool = mind.decide(w, sx, "sexton_toll", {
-		"few_left": few_left,
-		"deaths": dead_cnt,
-		"executed_today": has_exec_today,
-		"base": -0.2,
-	}, "Toll the church bell tonight to suppress all minions?")
+	var toll: bool = mind.decide(w, sx, "sexton_toll", _toll_parts(w), "Toll the church bell tonight to suppress all minions?")
 	if not toll:
 		return false
 	sx.gift_used = true
@@ -67,6 +69,25 @@ func _tolled_on(w, n, nd: int) -> bool:
 	return n != null and n.role == "sexton" and not n.is_evil() and n.gift_used and nd == w.sexton_tolled_night
 
 
+## Evil bluffing the Sexton fakes one toll (Michael, Nov 30; playtest 90470), on a night a
+## real Sexton would toll: decided each night with the same weighing (`_toll_parts`), so
+## neither its timing nor its silence is a tell. The bell isn't rung: no minion is suppressed
+## and it doesn't walk; it only says it did.
+func generate_bluff_reading(w, n, _plan: Dictionary, _s: String, _mate, _asked: Array) -> Dictionary:
+	if w.day < 1 or int(n.dialogue_memory.get("fake_toll_night", -1)) >= 0:
+		return {}
+	var mind = load("res://sim/mind.gd")
+	if not mind.decide(w, n, "sexton_toll", _toll_parts(w), "Bluffing the Sexton: say it tolled the church bell tonight, as a real Sexton might?"):
+		return {}
+	n.dialogue_memory["fake_toll_night"] = w.day
+	return {"entry": {"data": {"night": w.day}, "text": "I tolled the church bell"},
+		"why": "said it tolled the church bell on a night a real Sexton would have, to fit its Sexton bluff"}
+
+
+func _fake_tolled_on(n, nd: int) -> bool:
+	return n != null and n.is_evil() and int(n.dialogue_memory.get("fake_toll_night", -1)) == nd
+
+
 ## Asked where they were on a night they were out: "reveal" (tell of the toll and the
 ## gift), "withhold" (refuse to say; never a lie) or "" (not this role's business).
 func honest_outing(w, n, nd: int, mind, public: bool) -> String:
@@ -88,7 +109,10 @@ func honest_outing(w, n, nd: int, mind, public: bool) -> String:
 
 
 func uses_night_duty_alibi(w, n, nd: int, was_out: bool) -> bool:
-	return was_out and _tolled_on(w, n, nd) and n.claimed_role == "sexton"
+	if n.claimed_role != "sexton":
+		return false
+	# A faked toll's night gets the same story, wherever the bluffer really was.
+	return (was_out and _tolled_on(w, n, nd)) or _fake_tolled_on(n, nd)
 
 
 func night_duty_alibi(w, n, nd: int, was_out: bool, block: String, mind, block_name_fn: Callable) -> Dictionary:
@@ -142,13 +166,35 @@ func on_public_claim(w, n, lines: Array, facts: Array, mind) -> void:
 
 ## Already out as the Sexton when the bell was tolled: tell of it once it has worn off
 ## (the same timing as going public after a toll). Codex review of PR #69.
-func may_share_reading(w, n, _entry: Dictionary) -> bool:
-	return n.is_evil() or n.dialogue_memory.get("toll_told_public", false) or toll_window_over(w)
+func may_share_reading(w, n, entry: Dictionary) -> bool:
+	# A faked toll is told on the real one's timing: once the bell would have worn off.
+	if n.is_evil():
+		return w.day >= int(entry.get("day", w.day)) + 2
+	return n.dialogue_memory.get("toll_told_public", false) or toll_window_over(w)
 
 
 func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
 	if toll_window_over(w):
 		_tell_toll(w, n, lines, facts, mind)
+
+
+## Evil out as the Sexton tells the town of its faked toll as a real Sexton tells of its own:
+## once the bell would have worn off (Codex on #741). The same words and card.
+func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1))
+	if nd < 0 or n.dialogue_memory.get("toll_told_public", false) or w.day < nd + 2:
+		return
+	n.dialogue_memory["toll_told_public"] = true
+	for e in n.info_log:
+		if e.get("fake", false) and int(e.get("day", -1)) == nd and str(e.get("text", "")) == "I tolled the church bell":
+			e["shared"] = true
+	var C = content()
+	var when: String = C.spoken_when(nd, w.day)
+	w.dlog.think(n.id, "lie", "Told the town it tolled the church bell %s, as its Sexton bluff." % when, {"lie": true})
+	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
+	facts.append({"kind": "sighting", "subject": [n.id], "block": n.home_block, "day": nd, "phase": 3,
+		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
+		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
 
 
 func on_public_duty_account(w, n, nd: int) -> void:

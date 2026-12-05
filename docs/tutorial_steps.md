@@ -2,12 +2,17 @@
 
 The guided first case runs a list of steps, in order. The steps live in
 `ui/tutorial_steps.gd` (`STEPS`), and each step is a dictionary.
+- **The narrator's words** live in `ui/tutorial_text.gd`, one line per step id: `COACH` for the
+  narrator panel, `REASON` for a greyed-out button or a refused command. Edit the wording there;
+  the step list only says what happens.
 - The engine is `ui/tutorial.gd`.
 - The case itself is Beadle's (`sim/tutorial_case.gd`): who claims, lies, dies and votes how.
 - The beats it follows are in `docs/design/tutorial_beats.md`.
 
 **To try it:** More ▸ Replay tutorial, or `main.start_tutorial()` from code. Edit the file,
-then start it again.
+then start it again. A player's first New case from the title starts it too; finishing or
+skipping it marks it seen (`[tutorial] seen` in `user://settings.cfg`; delete it to see the
+first run again).
 
 ## A step's fields
 
@@ -16,13 +21,14 @@ Every field is optional. A step with none just passes.
 | Field | What it does | Example |
 |---|---|---|
 | `id` | A name, so `goto()` and the debug step list can jump here. | `"d1_morning"` |
-| `coach` | Text in the narrator panel at the top. The panel also carries Skip tutorial. | `"Talk to Agnes or Hollis."` |
+| `coach` | Text in the narrator panel at the top. The panel also carries Skip tutorial. Absent: the step id's line in `tutorial_text.gd`. | `"Talk to Agnes or Hollis."` |
 | `spotlight` | Dims the whole screen except one box, to draw the eye (below). | `"map"` |
 | `highlight` | Outlines the action buttons whose labels start with these words. | `["Wait"]` |
 | `allow` | Only these commands may run (by how they start); others are refused, with `reason`. | `["go", "talk agnes"]` |
 | `forbid` | These commands are refused; everything else is allowed. | `["records"]` |
 | `buttons` | Only action buttons starting with these labels stay enabled; others grey out, with `reason` as the tooltip. | `["Wait", "Talk to Agnes"]` |
-| `reason` | The one line shown on a greyed-out button or a refused command. | `"Talk to Agnes first."` |
+| `grey` | Action buttons starting with these labels grey out; the rest stay as they are. | `["Check the Town Hall"]` |
+| `reason` | The one line shown on a greyed-out button or a refused command. Absent: the step id's line in `tutorial_text.gd`'s `REASON`. | `"Talk to Agnes first."` |
 | `until` | When the step is done (below). | `{"phase": C.AFTERNOON}` |
 | `on_start` | A function in `ui/tutorial_steps.gd`, run as the step begins: `func name(main)`. | `"open_board"` |
 | `on_end` | The same, run as the step ends. | `"open_board"` |
@@ -32,6 +38,12 @@ Every field is optional. A step with none just passes.
 Some buttons and commands always work, whatever the step allows:
 - **Buttons:** Continue, Leave conversation, Done and the other "move along" buttons.
 - **Commands:** help, log, cast, the board and roles.
+- **Waving off an approach** (the "Wave them off" button, `decline`), which would otherwise stand
+  in a forced step's way.
+
+Some are off for the whole tutorial, whatever the step: the ward, Clemency and searching a place
+(`OFF_COMMANDS` and `OFF_BUTTONS` in `ui/tutorial_steps.gd`, with `OFF_REASON` from the text
+file). The daily guess is off too.
 
 ### The spotlight
 
@@ -54,6 +66,7 @@ If the element isn't on screen, nothing is dimmed. The darkness is `SPOTLIGHT_DI
 | `loc` | the player is at that place (`"tavern"`) |
 | `talk_with` | the player is talking to that person (`"agnes"`) |
 | `cmd` | the last command started with this (`"gossip"`) |
+| `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
 
 Several keys must all hold. With no `until`, the step passes at once.
 
@@ -82,13 +95,14 @@ A name that isn't on screen dims nothing, so it never breaks a step.
 | `tutorial.toggle_navigator()` | The debug step list (F9 in a debug build): every step, and a click jumps there. |
 | `tutorial.skip()` | Ends the tutorial; everything is allowed again. |
 | `tutorial.current()` | The step the player is on (`current().id`). |
-| `tutorial.reset_to_checkpoint()` | Restarts the case at the checkpoint, as a wrong hanging does. |
+| `tutorial.reset_to_checkpoint()` | Restarts the case at the checkpoint, as a wrong hanging does. The narrator then says the checkpoint's `<id>_reset` line from the text file, if there is one. |
 
 ## Notes
 
-- **Placeholders:** the text in `ui/tutorial_steps.gd` is a placeholder marked `DRAFT`.
-- **Coverage:** the starter list covers day 1 and the day 3 checkpoint. Day 2 is one
-  placeholder step.
+- **Placeholders:** every line in `ui/tutorial_text.gd` is a placeholder marked `DRAFT`, for
+  Michael's one wording pass.
+- **Coverage:** every beat in `tutorial_beats.md` §2, days 1 to 3, with the day 3 reset.
+  `tools/test_tutorial_walkthrough.gd` plays it all through.
 - **Not built yet** (Michael, Nov 30), on request only:
   - commands played for the player;
   - opening a Field Manual page from a step;

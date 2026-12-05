@@ -164,8 +164,11 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			"trust": (trust - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}
 		if _mind().decide(w, s, "support_vouch", v_parts, "Vouch for %s's early claim?" % d.id):
 			return {"move": "vouch", "side": "for", "claim": kc}
+	# Under the spell, an Unrequited never speaks against its beloved (Michael, Dec 4; Steward
+	# #695 A1): no reason of its own against them, no "I don't trust them". Speaking for them stays.
+	var spellbound: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id)
 	# 3. Pile on: I suspect them, with a reason of my own the town hasn't heard today.
-	if sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
+	if not spellbound and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
 		var p_parts: Dictionary = {"base": Tuning.Meeting.SUPPORT_PILE_ON_BASE,
 			"suspicion": (sus - Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP) * Tuning.Meeting.SUPPORT_PILE_ON_SLOPE,
 			"confidence": (MindMeeting.trait_of(s, "confidence") - 0.5) * Tuning.Meeting.ACCUSE_CONFIDENCE_SLOPE,
@@ -178,7 +181,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
 			return {"move": "vibes", "side": "for"}
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN:
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound:
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):
@@ -265,6 +268,10 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 
 static func _counter_claim_ready(w, s, d) -> bool:
 	if s.is_evil() or s.claim_public or not d.claim_public or d.claimed_role == "":
+		return false
+	# Under the spell, not even its own gift claimed by the beloved turns it on them (Codex on
+	# #745): no "they're lying". The spell breaking is what turns it.
+	if load("res://sim/burdens.gd").shields_beloved(s, d.id):
 		return false
 	return s.role == d.claimed_role and C.has_role_def(s.role)
 

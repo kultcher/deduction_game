@@ -1,0 +1,219 @@
+## The whole tutorial (ui/tutorial_steps.gd over Beadle's case, tutorial_beats.md): played step
+## by step through the step list's own gates, as the main scene runs them. Each forced beat
+## refuses what it doesn't teach; every step is reached in order; the coach text comes from
+## ui/tutorial_text.gd; the ward, Clemency and searching are off throughout; a filed case
+## against Hollis ends the case board step; a wrong hanging on day 3 deals the day again; and
+## hanging Dorian wins.
+##   godot --headless --path . --script res://tools/test_tutorial_walkthrough.gd
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Text = preload("res://ui/tutorial_text.gd")
+const Steps = preload("res://ui/tutorial_steps.gd")
+const Tutorial = preload("res://ui/tutorial.gd")
+
+var checks = 0
+var fails = 0
+var scene
+var t
+var seen: Array = []
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+## A command as the main scene runs it in the tutorial: refused with the step's reason, or run
+## and then handed to the step list. The meeting is played out unstreamed.
+func act(cmd: String) -> String:
+	var why: String = t.refuse(cmd)
+	if why != "":
+		return "REFUSED: " + why
+	var out: String = str(scene.g.command(cmd))
+	while scene.g.meeting_streaming():
+		scene.g.testimony_step()
+	t.after_command(cmd)
+	_note_step()
+	return out
+
+func ack() -> void:
+	t._acknowledge()
+	_note_step()
+
+func id() -> String:
+	return str(t.current().get("id", ""))
+
+func _note_step() -> void:
+	if t.active() and (seen.is_empty() or seen[-1] != id()):
+		seen.append(id())
+
+## A case that `target` is evil from the board cards `pick` accepts, filed as the Workshop files it
+## (and noted for the tutorial's replay).
+func file_case(target: String, pick: Callable) -> int:
+	var g = scene.g
+	var WorkshopCanvas = preload("res://game/workshop_canvas.gd")
+	var CanvasModel = preload("res://workshop/canvas_model.gd")
+	var nums: Array = []
+	for i in range(g.board.size()):
+		if pick.call(g.board[i]):
+			nums.append(i + 1)
+	var view: Dictionary = WorkshopCanvas.view(g)
+	var model = CanvasModel.new(view)
+	var root: String = model.selected
+	model.nodes[root].conclusion = {"type": "evil", "target": target, "at": view.alignment_epoch}
+	for num in nums:
+		var node: String = "e:" + WorkshopCanvas.Evidence.normalize_card(g.board[int(num) - 1]).id
+		if model.nodes.has(node):
+			model.connect_cards(node, root)
+	var value: Dictionary = model.compile(root)
+	var n: int = WorkshopCanvas.file(g, value, 0)
+	Tutorial.note(g, "file", [value, 0])
+	return n
+
+## Hollis is evil: the night 1 lookout saw him go out, and he wouldn't say where he was.
+func file_case_on_hollis() -> int:
+	return file_case("hollis", func(c): return ("lookout" in str(c.get("text", "")) and "Hollis go out" in str(c.get("text", ""))) or (c.get("kind", "") == "alibi" and "hollis" in Array(c.get("subject", []))))
+
+## Dorian is evil: he says he saw Constance out on night 2, and the lookout saw no one leave
+## Chapel Hill; Constance's reading names him or Agnes.
+func file_case_on_dorian() -> int:
+	return file_case("dorian", func(c):
+		var txt: String = str(c.get("text", ""))
+		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Dorian says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
+
+## Waits out the day (waving off any approach) until the meeting opens.
+func to_meeting() -> void:
+	for _i in range(8):
+		if scene.g.state == "meeting":
+			return
+		act("decline" if scene.g.state == "approach" else "wait")
+
+func _run() -> void:
+	scene = load("res://ui/main.tscn").instantiate()
+	scene.show_script_at_start = false
+	root.add_child(scene)
+	await process_frame
+	scene.start_tutorial()
+	await process_frame
+	t = scene.tutorial
+	_note_step()
+
+	# ---- Before day 1 ----
+	check(id() == "welcome" and t.panel_text.text == Text.COACH["welcome"] and t.panel_skip.text == Text.SKIP_LABEL, "the narrator's text and Skip come from tutorial_text.gd")
+	check(scene.daily_guess_off_for == scene.g, "the daily guess is off for the tutorial case")
+	check(act("go agnes").begins_with("REFUSED"), "nothing runs until the narrator's Continue")
+	ack()
+	ack()
+	check(id() == "script" and t.spotlight_rect().has_area(), "the script step points at the Roles button")
+	ack()
+
+	# ---- Day 1 ----
+	check(id() == "d1_morning", "day 1 morning is next")
+	check(act("go docks").begins_with("REFUSED") and act("go hollis").begins_with("REFUSED"), "the first morning refuses other trips, Hollis's too")
+	act("go agnes")
+	check(act("talk agnes").contains("watch the Market"), "Agnes asks for a lookout on the Market as the talk opens")
+	check(id() == "d1_talk", "talking to Agnes opens the talk step")
+	check(act("offer ward").begins_with("REFUSED: " + Text.OFF_REASON), "offering the ward is off, with its reason")
+	act("yes")
+	act("ask gift")
+	act("ask about hollis")
+	act("ask night")
+	check(id() == "d1_traits", "the talk's end brings the note on traits")
+	ack()
+	check(id() == "d1_afternoon" and act("records").begins_with("REFUSED"), "the Town Hall waits for day 2")
+	check(act("search").begins_with("REFUSED: " + Text.OFF_REASON), "searching is off")
+	act("wait")
+	check(id() == "d1_evening", "the evening is the tavern's")
+	if scene.g.state == "approach":
+		check(act("decline") != "" and scene.g.state == "day", "an approach can always be waved off")
+	check(act("go market").begins_with("REFUSED"), "the evening refuses other trips")
+	act("go tavern")
+	act("gossip")
+	check(id() == "d1_meeting" and scene.g.state == "meeting", "the gossip leads into the meeting")
+	check(act("nominate hollis").begins_with("REFUSED"), "the player can't nominate on day 1")
+	for c in ["wait", "hear", "vote no", "wait", "hear", "vote no", "wait", "done"]:
+		act(c)
+	check(id() == "d1_guesses" and scene.g.state == "night", "the meeting closes on the note about guesses")
+	check(not scene.g.w.npcs.any(func(n): return n.death_cause == "executed"), "day 1 hangs nobody")
+	ack()
+	check(id() == "d1_night" and act("lookout docks").begins_with("REFUSED") and act("sleep").begins_with("REFUSED"), "night 1 allows only the Market's lookout")
+	act("lookout market")
+
+	# ---- Day 2 ----
+	check(id() == "d2_dawn" and scene.g.w.day == 2 and not scene.g.w.by_id["bart"].alive, "dawn of day 2: Bartholomew is dead")
+	ack()
+	check(id() == "d2_morning" and act("go hollis").begins_with("REFUSED"), "day 2 morning sends the player to the Town Hall, not Hollis")
+	act("go town hall")
+	act("records")
+	check(id() == "d2_records", "the Town Hall's records")
+	ack()
+	check(id() == "d2_afternoon" and act("go market").begins_with("REFUSED"), "the afternoon is for finding Hollis")
+	act("go tavern")
+	act("talk hollis")
+	check(id() == "d2_talk" and act("ask gift").begins_with("REFUSED"), "the first question is about last night")
+	act("ask night")
+	check(id() == "d2_talk_rest", "then the talk is the player's")
+	act("bye")
+	check(id() == "d2_board" and act("wait").begins_with("REFUSED"), "the case board step waits for a case")
+	var filed: int = file_case_on_hollis()
+	await process_frame
+	_note_step()
+	check(filed > 0 and id() == "d2_evening", "filing a case against Hollis ends the case board step (#%d)" % filed)
+	act("wait")
+	check(id() == "d2_meeting" and act("wait").begins_with("REFUSED"), "the day 2 meeting waits for the player's nomination")
+	act("nominate hollis")
+	check(id() == "d2_vote", "nominating Hollis moves to the vote")
+	for c in ["hear", "vote no", "wait", "hear", "vote no", "wait", "done"]:
+		act(c)
+	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Hollis hangs even though the player voted no")
+	check(id() == "d2_night" and act("lookout market").begins_with("REFUSED"), "night 2 allows only Chapel Hill's lookout")
+	act("lookout hill")
+
+	# ---- Day 3: the checkpoint, a wrong hanging, then the win ----
+	check(id() == "d3" and scene.g.w.day == 3 and not t.checkpoint.is_empty(), "day 3 sets the checkpoint")
+	var at_checkpoint: int = t.history.size()
+	to_meeting()
+	check(scene.g.state == "meeting", "day 3's meeting (%s)" % scene.g.state)
+	# The town won't hang an innocent on the player's word alone, so the wrong hanging is
+	# made directly: the reset is the step list's to handle, whatever brought it about.
+	var greta = scene.g.w.by_id["greta"]
+	greta.alive = false
+	greta.death_cause = "executed"
+	greta.death_day = 3
+	t.after_command("done")
+	await process_frame
+	check(id() == "d3" and scene.g.w.day == 3 and scene.g.w.by_id["greta"].alive and t.resets == 1 and t.history.size() == at_checkpoint, "hanging Greta deals day 3 again")
+	check(t.panel.visible and t.panel_text.text == Text.COACH["d3_reset"], "the reset says why")
+	to_meeting()
+	file_case_on_dorian()
+	act("nominate dorian")
+	act("hear")
+	check(act("vote yes").contains("Agnes, Constance, Greta"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748)")
+	# Dorian may answer with a nomination of his own; the town lets it fail.
+	for _i in range(12):
+		if scene.g.state in ["night", "over"] or scene.g.w.game_over:
+			break
+		if scene.g.state == "nomination":
+			act("hear")
+			act("vote no")
+		elif "No one else rises" in act("wait") or scene.g.state == "meeting":
+			act("done")
+	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Dorian wins, and the narrator closes the case")
+	ack()
+	check(not t.active(), "Continue ends the tutorial")
+
+	# Every step was reached, in the list's order.
+	var order: Array = Steps.STEPS.map(func(s): return str(s["id"]))
+	check(seen == order, "every step is reached in order (%s)" % ", ".join(PackedStringArray(seen)))
+	# Every step's narrator line exists (or is deliberately empty), and every key is a step.
+	var missing: Array = order.filter(func(s): return not Text.COACH.has(s) and s != "d2_talk_rest")
+	var stray: Array = Text.COACH.keys().filter(func(k): return not (k in order) and not k.ends_with("_reset"))
+	stray.append_array(Text.REASON.keys().filter(func(k): return not (k in order)))
+	check(missing.is_empty() and stray.is_empty(), "tutorial_text.gd covers the steps, with no stray keys (missing %s, stray %s)" % [missing, stray])
+
+	print("Tutorial walkthrough: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)

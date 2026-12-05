@@ -110,10 +110,13 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
-	_assign_roles()
-	_assign_relationships()
-	if not ScriptedCase.no_burdens(self):
-		_assign_secret_mod()
+	if load("res://sim/storyteller_deal.gd").is_enabled():
+		load("res://sim/storyteller_deal.gd").curate_setup(self)
+	else:
+		_assign_roles()
+		_assign_relationships()
+		if not ScriptedCase.no_burdens(self):
+			_assign_secret_mod()
 
 	for n in npcs:
 		for m in npcs:
@@ -323,6 +326,7 @@ func start_phase() -> void:
 				n.loc = C.role_def(n.role).free_location(self, n, n.loc, Evil)
 	_pre_pair()
 	ScriptedCase.apply_busy(self)
+	ScriptedCase.apply_places(self)
 	Social.tavern_whispers(self)
 	for n in living():
 		n.history[time_key()] = n.loc if n.loc != "home" else "home:" + n.home_block

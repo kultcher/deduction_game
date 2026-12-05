@@ -82,6 +82,7 @@ test_group_defence
 test_haunt_learning
 test_hint_cards
 test_hint_families
+test_home_refusals
 test_honest_forgetting
 test_honest_mistake
 test_judge_for_profile
@@ -116,6 +117,7 @@ test_nav_crumbs
 test_new_case_memory
 test_night0_fake_sightings
 test_nightwatch_whole_list
+test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case
 test_npc_chatter
@@ -175,6 +177,7 @@ test_script_editor_bluffs
 test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
+test_sexton_fake_toll
 test_sexton_toll_tour
 test_shared_delusion
 test_sighter_contest
@@ -202,6 +205,7 @@ test_turned_premise
 test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
+test_tutorial_walkthrough
 test_ui_nov30
 test_unrequited_counterclaim
 test_vote_shape
