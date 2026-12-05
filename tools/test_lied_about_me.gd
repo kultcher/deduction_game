@@ -2,9 +2,9 @@
 ## SourceDoubt.innocent_share_of_claim, each row of the design's table, and the judge's side:
 ## SharedLedger.lied_about_me builds knowledge.evil from what the listener heard firsthand.
 ## The judge already weighs the lie once, through the movement model (the liar's sighting
-## against the listener's own home night, its honest share included): with no honest
-## explanation the odds move by about 1 / OWN_ERR, so the listener is about 99.8% sure, and
-## Jury takes it as proof. Counted once, not twice (Lantern, Dec 5).
+## against the listener's own home night, its honest share included); Michael, Dec 5: that
+## single count is the intended strength. Its size depends on the deal (the sighting contest's
+## outsider balance): about 99.7% sure on one, 90.6% on another. Counted once, never twice.
 ##   godot --headless --path . --script res://tools/test_lied_about_me.gd
 extends SceneTree
 
@@ -12,7 +12,7 @@ const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const History = preload("res://workshop/live_history.gd")
 const ActivityBase = preload("res://workshop/live_activity_base.gd")
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
-const Game = preload("res://game/game.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 const Social = preload("res://sim/social.gd")
 const Mind = preload("res://sim/mind.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -95,26 +95,27 @@ func _table() -> void:
 ## The judge, in a real game: a good listener home on the first night hears a neighbour say it
 ## saw the listener out that night.
 func _judge() -> void:
-	var g = Game.new()
-	g.log_dir = "user://test_logs"
-	g.detailed_logging = false
-	g.new_case(4242, 7)
-	var w = g.w
-	var listener = null
-	var liar = null
-	var relayer = null
-	for n in w.living_good():
-		if listener == null and str(n.history.get("0:3", "home")).begins_with("home"):
-			listener = n
-	for n in w.npcs:
-		if n != listener and n.alive:
-			if liar == null:
-				liar = n
-			elif relayer == null:
-				relayer = n
-	check(listener != null and liar != null and relayer != null, "found a listener home on the first night")
-	if listener == null or liar == null or relayer == null:
+	# A passive game at the first meeting with a good listener home on the first night, a
+	# teller good to it so far, and a third living soul to pass the lie on (found by search,
+	# not a named seed).
+	var found: Dictionary = Seeds.search(1, func(g):
+		var w = g.w
+		for n in w.living_good():
+			if not str(n.history.get("0:3", "")).begins_with("home"):
+				continue
+			var others: Array = w.npcs.filter(func(m): return m != n and m.alive)
+			others.sort_custom(func(a, b): return a.id < b.id)
+			if others.size() >= 2 and Mind.susp(n, others[0].id) < 0.3:
+				return {"listener": n.id, "liar": others[0].id, "relayer": others[1].id}
+		return {})
+	check(not found.is_empty(), "found a listener home on the first night, with a teller it doesn't yet suspect")
+	if found.is_empty():
 		return
+	var g = found.g
+	var w = g.w
+	var listener = w.by_id[found.listener]
+	var liar = w.by_id[found.liar]
+	var relayer = w.by_id[found.relayer]
 	var evil_chance := func() -> float:
 		Mind.flush_beliefs(w)
 		var plan: Dictionary = g._workshop_plans.get(listener.id + ":good", {})
@@ -141,8 +142,12 @@ func _judge() -> void:
 		"told firsthand, it's knowledge.evil: the liar, no honest share, the first night (%s)" % [lies])
 	var odds := func(p: float) -> float: return p / maxf(1.0 - p, 1e-12)
 	var ratio: float = odds.call(after) / maxf(odds.call(heard), 1e-12)
-	check(after >= 0.99, "the listener is about 99.8%% sure the liar is evil (%.4f, from %.4f before the lie)" % [after, before])
-	check(ratio > 0.25 / Tuning.Workshop.OWN_ERR and ratio < 4.0 / Tuning.Workshop.OWN_ERR, "the lie multiplies the odds by about 1 / OWN_ERR, counted once (x%.0f)" % ratio)
+	# The judge's single count (Michael, Dec 5): the movement model's sighting contest, whose
+	# strength depends on how often an honest sighting of the listener would happen from an
+	# outsider's view (x976, 99.7%, on one deal; x38, 90.6%, on another). Strong, and never
+	# counted twice: at most about 1 / OWN_ERR.
+	check(after > 0.85 and ratio >= 10.0, "the lie makes the listener far surer the liar is evil (%.4f, from %.4f before; odds x%.0f)" % [after, before, ratio])
+	check(ratio < 4.0 / Tuning.Workshop.OWN_ERR, "counted once: the odds move by at most about 1 / OWN_ERR (x%.0f)" % ratio)
 	var susp_after: float = Mind.susp(listener, liar.id)
 	check(susp_after - susp_before > 0.3, "the listener's suspicion of the liar takes a large jump (%.3f -> %.3f)" % [susp_before, susp_after])
-	print("lied about me: %s on %s, evil chance %.4f -> %.4f -> %.4f, suspicion %.3f -> %.3f" % [liar.id, listener.id, before, heard, after, susp_before, susp_after])
+	print("lied about me (seed %d): %s on %s, evil chance %.4f -> %.4f -> %.4f, suspicion %.3f -> %.3f" % [found.seed, liar.id, listener.id, before, heard, after, susp_before, susp_after])

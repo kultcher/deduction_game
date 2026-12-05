@@ -48,3 +48,17 @@ A doubted reading fades toward saying nothing, but a known lie still counts in f
 
 - **Counted once instead of twice.** The design said to multiply, and I left that out because the judge already counts the lie (see the table). If you want the lie to weigh more than the judge gives it, that's a separate choice. The "honest-mistake share" semantics are already the movement model's.
 - **Where it's built.** `knowledge.evil` is built in `SharedLedger.prepare`, not in `WorkshopBridge`, because the bridge never sees the cards an NPC heard; prepare is where they meet `own_home`.
+
+## Follow-up (Codex on #758, and Michael's decision)
+
+- **Michael accepts part 1 as built (Dec 5):** the judge's existing single count is the intended strength. This is noted in `docs/design/lied_about_me.md`.
+- **Codex fixes:**
+  - The helper rejects only the relayed copy (`relay_source`). A direct copy carries `route_origin` merely because a Medium relay also exists, and stays the witness's own.
+  - The curse check reads the original receipt's statement time.
+  - The test finds its deal with `fixture_seeds` instead of a named seed.
+- **Found with the seed search: the single count's strength depends on the deal.**
+  - Seed 4242: the liar's evil chance goes from 30.9% to 99.74% (odds ×976).
+  - Seed 100000 (Agnes lying about Kiran, both good, Kiran home on the first night): it goes from 21.6% to 90.6% (odds ×38). Suspicion goes from 0.000 to 0.622.
+  - The likely cause is the sighting contest's balance: an invented sighting is weighed as likely as an honest one would be from an outsider's view, so the lie weighs less where the listener being out is more plausible to an outsider.
+  - It's never more than about 1 ÷ OWN_ERR (no double count). The test now checks that range.
+- **Golden:** still identical to `baseline_33ee926` across two captures.

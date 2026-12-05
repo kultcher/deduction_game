@@ -490,7 +490,10 @@ static func lied_about_me(prepared: Dictionary, facts: Dictionary, owners: Dicti
 		if share < 0.0:
 			continue
 		if not curse.is_empty():
-			var t: int = TimeModel.tick(TimeModel.statement_time(card))
+			# When it was told: the original receipt keeps reported_at, which the adapted
+			# sighting may not (Codex on #758).
+			var told: Dictionary = facts[id] if facts[id].get("reported_at") is Dictionary else card
+			var t: int = TimeModel.tick(TimeModel.statement_time(told))
 			if t >= int(curse.get("from", 0)) and t < int(curse.get("until", 0)):
 				continue
 		var who: String = str(card.get("source", ""))
