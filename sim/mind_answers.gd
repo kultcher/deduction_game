@@ -341,7 +341,13 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 				"privacy_stonewalls": -(trait_of(n, "privacy") - 0.5) * Tuning.Dialogue.LIE_BOLD_PRIVACY_SLOPE}
 			if hiding.begins_with("hidden "):
 				lie_parts["gift_declines"] = Tuning.Dialogue.HIDDEN_GIFT_DECLINE_BIAS
-			var bold: bool = false if owned else (prior_kind == "alibi") if prior_kind in ["alibi", "refusal"] else decide(w, n, "lie_or_stonewall", lie_parts, "Hiding (%s): lie outright rather than stonewall?" % hiding)
+			var bold: bool
+			if owned:
+				bold = false
+			elif load("res://sim/scripted_case.gd").lies_home(w, n):
+				bold = true  # the tutorial's scripted liar says home, so the Lookout catches it
+			else:
+				bold = (prior_kind == "alibi") if prior_kind in ["alibi", "refusal"] else decide(w, n, "lie_or_stonewall", lie_parts, "Hiding (%s): lie outright rather than stonewall?" % hiding)
 			if owned:
 				# They already owned being out that night: the same plain account, not a lie.
 				Podium._plain_account(w, n, nd, block, lines, facts)

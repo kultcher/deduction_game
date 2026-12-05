@@ -15,10 +15,12 @@ static var _icon_shader: Shader = null
 
 ## The roles list (the script, as in Clocktower): the town's gifts on the left; the demon's
 ## side and the secrets on the right. Each with its icon, what it does, and who has claimed it.
-static func setup_summary(count: int) -> String:
+## `no_burdens`: a script with no burdens (the tutorial) leaves the burden count out.
+static func setup_summary(count: int, no_burdens: bool = false) -> String:
 	# Setup rules count burdens (code: secrets), not holders.
 	var rules: Dictionary = C.SETUPS.get(count, {"town": count - 2, "minions": 1, "secrets": 1})
-	return "Good: %d gifted townsfolk / %d burden%s · Evil: %d minion%s / 1 demon" % [rules.town, rules.secrets, "" if rules.secrets == 1 else "s", rules.minions, "" if rules.minions == 1 else "s"]
+	var burdens: String = "" if no_burdens else " / %d burden%s" % [rules.secrets, "" if rules.secrets == 1 else "s"]
+	return "Good: %d gifted townsfolk%s · Evil: %d minion%s / 1 demon" % [rules.town, burdens, rules.minions, "" if rules.minions == 1 else "s"]
 
 static func set_pinned(m, on: bool) -> void:
 	m.roles_pinned = on
@@ -64,7 +66,8 @@ static func build(m, embedded: bool) -> void:
 	var sc = m.g.w.case_script
 	var minions: int = m.g.w.minion_ids.size()
 	group(m, sections, "Gifts of the town", sc.town, "good", embedded)
-	group(m, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
+	if not sc.secrets.is_empty():
+		group(m, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
 	group(m, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
 	var demon_box = group(m, sections, "Demon" if sc.demons.size() == 1 else "Demons: one in play", sc.demons, "evil", embedded)
 	var night_rule = Label.new()
@@ -75,7 +78,7 @@ static func build(m, embedded: bool) -> void:
 	demon_box.add_child(night_rule)
 	var summary = Label.new()
 	summary.name = "SetupSummary"
-	summary.text = setup_summary(m.g.w.n_npcs)
+	summary.text = setup_summary(m.g.w.n_npcs, sc.secrets.is_empty())
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.add_theme_color_override("font_color", UITheme.color("ink"))
 	m.roles_box.add_child(summary)
