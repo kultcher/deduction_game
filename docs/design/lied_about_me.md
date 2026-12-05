@@ -29,7 +29,12 @@ Verified in both the sim and the judge (no fix needed):
 | A Confessor placing me at the meeting place | — | **never** (a summons is exactly that) |
 | A reading calling me evil, or naming my role | — | **never, for now** (role constraints already weigh Marked, Red Herring, curse, and broken gifts) |
 
-- **Shared helper:** `SourceDoubt.innocent_share_of_claim(view, card, self_id)` returns a share in `[0, 1]`, or `-1` for "not provable". Behaviour calls it too.
+- **Built (#758, Dec 5):** the judge already counts the lie once, so the multiplication below is **not** built (Michael, Dec 5: the existing single count is the intended strength).
+  - **Where the count comes from:** the movement model weighs the liar's sighting against the listener's own home night, honest share included (the Confessor summons, and the broken branch for a Night Watch list).
+  - **Measured (seed 4242, 7 NPCs):** the liar's evil chance goes from 30.9% to 99.74% (odds about ×1 ÷ OWN_ERR). Suspicion goes from 0.015 to 0.694.
+  - **Why the multiplication is left out:** it counted the lie twice (100.0000%, odds ×488,000).
+  - **`knowledge.evil`:** built in `SharedLedger.lied_about_me` (prepare holds every heard card and `own_home`; the bridge doesn't). It serves as knowledge for the cache keys, the Jury guard (a known lie at an evil chance of 0.99 or more is hard proof) and behaviour.
+- **Shared helper:** `SourceDoubt.innocent_share_of_claim(view, card, self_id, listener = {})` returns a share in `[0, 1]`, or `-1` for "not provable". Behaviour calls it too.
 - **The judge:**
   - `knowledge.evil = [{person, innocent_share, night, card}]` is built in `game/workshop_bridge.gd` from `own_home` against firsthand cards. It is knowledge, not ledger evidence, and goes into the `Connections` and `CaseEval` cache keys.
   - `CaseEval._class_fits` and its C# mirror (`RoleConstraints` / `CaseEvalKernel`, alongside `knowledge.good`, with parity) multiply each world where that person is good by `innocent_share` (floored by memory doubt; see Argon's notes below). `Jury` treats it as hard proof so the NPC's confidence does not resist.
