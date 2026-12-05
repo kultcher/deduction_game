@@ -7,8 +7,8 @@
 
 ## What changed
 
-- **New suite, `tools/test_juror_own_reading.gd`.** It builds the cases from my Dec 4 trace: seeds 1
-  and 2, 10 NPCs, one card on "M is evil". For each card it checks that the Test juror's odds lie
+- **New suite, `tools/test_juror_own_reading.gd`.** It builds the cases from my Dec 4 trace on two fresh deals found by `fixture_seeds.search_deal` (new: a deal-only search, since a played game's public claims move full weight on their own; Codex on #757):
+  10 NPCs, one card on "M is evil". For each card it checks that the Test juror's odds lie
   between full weight and neutral, within 3%. As heard, a reading should only lose weight; it should
   never turn against its own teller.
 - **The cards:**
@@ -17,7 +17,7 @@
 - **`tools/ci_fast_suites.txt`:** the suite is added in its alphabetical place. It takes about 7
   seconds.
 
-## Measured (on #756 at 5c1eaf80, after its Codex fixes; 313ce2de differed by at most ×0.005; seeds 1 and 2 give the same numbers)
+## Measured (on #756 at 5c1eaf80, after its Codex fixes; 313ce2de differed by at most ×0.005; both fixtures give the same numbers)
 
 | Card | Juror | Full weight | Before #756 (juror) |
 |---|---|---|---|
