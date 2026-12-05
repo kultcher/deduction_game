@@ -110,10 +110,13 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
-	_assign_roles()
-	_assign_relationships()
-	if not ScriptedCase.no_burdens(self):
-		_assign_secret_mod()
+	if load("res://sim/storyteller_deal.gd").is_enabled():
+		load("res://sim/storyteller_deal.gd").curate_setup(self)
+	else:
+		_assign_roles()
+		_assign_relationships()
+		if not ScriptedCase.no_burdens(self):
+			_assign_secret_mod()
 
 	for n in npcs:
 		for m in npcs:
