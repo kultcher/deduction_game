@@ -26,10 +26,15 @@ func gift_live_tonight(_w, _n) -> bool:
 
 ## What weighs on tolling tonight: the same for a real Sexton and an evil one faking it.
 static func _toll_parts(w) -> Dictionary:
+	return toll_parts_for(w.living().size(), w.npcs.filter(func(m): return not m.alive).size(), w.executed_today != "")
+
+## The same weighing from the public record alone (living, dead, a hanging that day), which is
+## also how the town expects a real Sexton to toll (RoleConstraints.sexton_silence_factors).
+static func toll_parts_for(living: int, dead: int, executed_today: bool) -> Dictionary:
 	return {
-		"few_left": Tuning.Roles.SEXTON.toll_few_left if w.living().size() <= 4 else 0.0,
-		"deaths": Tuning.Roles.SEXTON.toll_per_dead * w.npcs.filter(func(m): return not m.alive).size(),
-		"executed_today": 0.35 if w.executed_today != "" else 0.0,
+		"few_left": Tuning.Roles.SEXTON.toll_few_left if living <= 4 else 0.0,
+		"deaths": Tuning.Roles.SEXTON.toll_per_dead * dead,
+		"executed_today": 0.35 if executed_today else 0.0,
 		"base": -0.2,
 	}
 

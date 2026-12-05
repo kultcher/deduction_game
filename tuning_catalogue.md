@@ -143,7 +143,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd` |
+| `SIGMOID_SLOPE` | `4.0` |  | `sim/mind.gd`, `workshop/role_constraints.gd` |
 | `PARANOIA_PER_DEAD` | `0.07` |  | `sim/mind.gd` |
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |

@@ -179,6 +179,7 @@ test_scroll_cue
 test_selection_highlights
 test_self_doubt_poisoner
 test_sexton_fake_toll
+test_sexton_silence
 test_sexton_toll_tour
 test_shared_delusion
 test_sighter_contest
