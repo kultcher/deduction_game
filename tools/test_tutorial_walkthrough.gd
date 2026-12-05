@@ -192,10 +192,16 @@ func _run() -> void:
 	file_case_on_dorian()
 	act("nominate dorian")
 	act("hear")
-	# The town doesn't yet back a case on Dorian (reported to Beadle and Lantern, Dec 4), so the
-	# hanging is made directly; the step list's ending is what's under test here.
-	scene.g.w.execute("dorian", {})
-	act("vote yes")
+	check(act("vote yes").contains("Agnes, Constance, Greta"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748)")
+	# Dorian may answer with a nomination of his own; the town lets it fail.
+	for _i in range(12):
+		if scene.g.state in ["night", "over"] or scene.g.w.game_over:
+			break
+		if scene.g.state == "nomination":
+			act("hear")
+			act("vote no")
+		elif "No one else rises" in act("wait") or scene.g.state == "meeting":
+			act("done")
 	check(scene.g.w.game_over and str(scene.g.w.winner) == "good" and id() == "end", "hanging Dorian wins, and the narrator closes the case")
 	ack()
 	check(not t.active(), "Continue ends the tutorial")
