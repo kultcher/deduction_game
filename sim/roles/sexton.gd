@@ -178,6 +178,25 @@ func on_public_update(w, n, lines: Array, facts: Array, mind) -> void:
 		_tell_toll(w, n, lines, facts, mind)
 
 
+## Evil out as the Sexton tells the town of its faked toll as a real Sexton tells of its own:
+## once the bell would have worn off (Codex on #741). The same words and card.
+func on_bluff_public(w, n, lines: Array, facts: Array, mind) -> void:
+	var nd: int = int(n.dialogue_memory.get("fake_toll_night", -1))
+	if nd < 0 or n.dialogue_memory.get("toll_told_public", false) or w.day < nd + 2:
+		return
+	n.dialogue_memory["toll_told_public"] = true
+	for e in n.info_log:
+		if e.get("fake", false) and int(e.get("day", -1)) == nd and str(e.get("text", "")) == "I tolled the church bell":
+			e["shared"] = true
+	var C = content()
+	var when: String = C.spoken_when(nd, w.day)
+	w.dlog.think(n.id, "lie", "Told the town it tolled the church bell %s, as its Sexton bluff." % when, {"lie": true})
+	lines.append(mind.say_voiced(n, "sexton_toll_public", "I tolled the church bell %s. No minion's work held from then until the next nightfall." % when, {"when": when}))
+	facts.append({"kind": "sighting", "subject": [n.id], "block": n.home_block, "day": nd, "phase": 3,
+		"source": n.id, "duty_claim": true, "duty": "sexton", "public": true,
+		"text": "%s says they tolled the church bell on night %d: minion powers suppressed until the next night." % [n.name, nd]})
+
+
 func on_public_duty_account(w, n, nd: int) -> void:
 	if _tolled_on(w, n, nd):
 		w.evil_plan["bell_believed"] = w.sexton_tolled_night

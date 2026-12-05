@@ -105,6 +105,21 @@ func _run() -> void:
 	w.day = nd + 2
 	check(sdef.may_share_reading(w, d, e), "from the second morning it may tell of it")
 	e["shared"] = was_shared
+	# At the meeting (Codex on #741): out as the Sexton, it tells the town of the toll on the
+	# real one's timing, in the real one's words, once.
+	var MM = load("res://sim/mind_meeting.gd")
+	var told: Callable = func() -> bool:
+		var ls: Array = []
+		var fs: Array = []
+		MM._go_public(w, d, ls, fs)
+		return fs.any(func(x): return str(x.get("duty", "")) == "sexton" and bool(x.get("public", false)) and int(x.get("day", -1)) == nd)
+	d.claim_public = true
+	d.dialogue_memory.erase("toll_told_public")
+	w.day = nd + 1
+	check(not told.call(), "at the meeting the day after, it doesn't yet tell of the toll")
+	w.day = nd + 2
+	check(told.call(), "from the second day, it tells the town it tolled the bell, as a real Sexton does")
+	check(not told.call(), "and only once")
 	w.day = day_was
 	print("Sexton fake toll (seed %d): %d checks, %d failures" % [int(f.seed), checks, fails])
 	quit(1 if fails else 0)
