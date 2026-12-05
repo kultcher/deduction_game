@@ -135,7 +135,17 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards, knowledge)
 	var broken_parts: Array = []
 	fits = _doubted_role_fits(view, cc, cards, knowledge, fits, listener, broken_parts)
-	fits = _said_nothing_at_chance(cc, fits, broken_parts, err_for)
+	if not broken_parts.is_empty():
+		# The content's chance as the posterior weighs it for this listener (_listener_q_gd,
+		# as CaseEvalKernel.EvaluatePosterior), so the rescoring cancels the factor the
+		# posterior applies (Codex on #756).
+		var own_like_q = _state_like(view, own, own.map(func(c): return err_for.call(c)), oc.codes)
+		var own_w_q: PackedFloat64Array = oc.get("weights", PackedFloat64Array())
+		if own_w_q.size() == int(oc.states):
+			for o in range(int(oc.states)):
+				own_like_q[o] *= own_w_q[o]
+		var eff_q: PackedFloat64Array = _listener_q_gd(cc, team_prior, fits_before, oc.counts, own_like_q, _test_like(view, cc, listener, own_ids), int(oc.states))
+		fits = _said_nothing_at_chance(cc, fits, broken_parts, err_for, eff_q)
 	fits = delusion_odds_fits(view, cc, case_data, fits)
 	if view.get("chronology", {}).has("curse"):
 		fits = fits.duplicate() # Never modify a cached role table.
@@ -173,8 +183,12 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 	var teller_rel: Dictionary = {}
 	var routes: Dictionary = listener.get("reading_route", {})
 	var sources: Dictionary = listener.get("reading_source_doubt", {})
+	var me: String = str(listener.get("id", ""))
 	for card in cards:
-		if card.get("kind", "") != "report" or card.get("quoted", false) or card.get("testimony_only", false) or card.id in own_ids:
+		# Own readings, by own_reports or by source: the connections judge's listener may not
+		# carry own_reports (Codex on #756 found the route maps missing; this showed with them).
+		if card.get("kind", "") != "report" or card.get("quoted", false) or card.get("testimony_only", false) or card.id in own_ids \
+				or (me != "" and str(card.get("source", "")) == me):
 			continue
 		if TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
 			continue
@@ -211,7 +225,7 @@ static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: A
 ## the honest branch the kernel applies to the class (err and q by the content's state): each
 ## reading's share is rescored by its own q / factor, so the whole reading fades toward saying
 ## nothing, whatever the order of the cards.
-static func _said_nothing_at_chance(cc: Dictionary, fits: PackedFloat64Array, parts: Array, err_for: Callable) -> PackedFloat64Array:
+static func _said_nothing_at_chance(cc: Dictionary, fits: PackedFloat64Array, parts: Array, err_for: Callable, eff_q: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	if parts.is_empty():
 		return fits
 	var k: int = int(cc.k)
@@ -231,7 +245,7 @@ static func _said_nothing_at_chance(cc: Dictionary, fits: PackedFloat64Array, pa
 		var card: Dictionary = cc.reports[j]
 		var share: PackedFloat64Array = pt[1]
 		var e: float = clampf(float(err_for.call(card)), 1e-9, 1.0)
-		var q: float = clampf(float(cc.q[j]), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+		var q: float = clampf(float(eff_q[j] if eff_q.size() == k else cc.q[j]), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
 		for x in range(out.size()):
 			if share[x] <= 0.0:
 				continue
