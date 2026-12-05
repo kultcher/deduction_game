@@ -96,6 +96,7 @@ test_lamplighter_count_mix
 test_lie_severity
 test_lie_severity_votes
 test_lied_about_me
+test_lied_gossip
 test_lied_rebuttal
 test_location_art
 test_location_solver
