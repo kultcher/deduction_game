@@ -32,3 +32,11 @@ None.
   It's on the fast list (about 90 s).
 - Also pass: `test_sexton_toll_tour`, `test_forced_bluffs`, `test_evil_play`, `test_roles_registry`.
 - Golden is identical to `baseline_8965700` at `--tol 0` on all five seeds. None of them has a Sexton bluffer.
+
+## Follow-up (Codex on #741, Dec 5)
+- **Evil out as the Sexton now tells the town of its faked toll at the meeting,** as a real Sexton does. It uses the same words and card, starts on the second day after the "toll" night, and tells it once. A new generic role hook, `on_bluff_public`, runs for evil bluffers in `MindMeeting._go_public`.
+- **Asked about its gift in private,** the bluffer gives the same passive answer as a real Sexton. Neither tells of a toll that way.
+- **Measured:**
+  - `test_sexton_fake_toll`: 13 checks, now including the meeting path.
+  - Golden is identical to `baseline_0053875` at `--tol 0`.
+  - `test_sexton_toll_tour`, `test_forced_bluffs`, `test_evil_play`, `test_roles_registry` and `test_meeting_flow` pass.
