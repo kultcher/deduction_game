@@ -215,20 +215,28 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 ## Evil answers only where its own account says home, as its good self would (3c).
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	for f in facts:
-		if str(f.get("kind", "")) != "sighting" or str(f.get("source", "")) != s.id or int(f.get("phase", -1)) != C.NIGHT:
+		if str(f.get("source", "")) != s.id:
 			continue
-		var subj: Array = f.get("subject", [])
-		if subj.size() != 1 or not w.by_id.has(str(subj[0])):
-			continue
-		var v = w.by_id[str(subj[0])]
-		var nd: int = int(f.get("day", -1))
-		if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
-			continue
-		if not st.has("rebut"):
-			st["rebut"] = {}
-		var mine: Array = st["rebut"].get(v.id, [])
-		mine.append({"liar": s.id, "night": nd, "block": str(f.get("block", ""))})
-		st["rebut"][v.id] = mine
+		# [victim id, night, block]: a sighting of one person, or each person a Night Watch's
+		# report names (a reading, told as `info`; Codex on #763).
+		var named: Array = []
+		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
+			named.append([str(f.subject[0]), int(f.get("day", -1)), str(f.get("block", ""))])
+		elif str(f.get("kind", "")) == "info" and str(f.get("role", "")) == "nightwatch" and not f.has("phase") and f.get("data") is Dictionary:
+			for x in f.data.get("seen", []):
+				named.append([str(x), int(f.get("day", -1)), str(f.data.get("block", ""))])
+		for nm in named:
+			if not w.by_id.has(nm[0]):
+				continue
+			var v = w.by_id[nm[0]]
+			var nd: int = int(nm[1])
+			if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
+				continue
+			if not st.has("rebut"):
+				st["rebut"] = {}
+			var mine: Array = st["rebut"].get(v.id, [])
+			mine.append({"liar": s.id, "night": nd, "block": nm[2]})
+			st["rebut"][v.id] = mine
 
 
 ## Whether `v` says it was home on night `nd`. Good: it was. Evil goes by its cover first (Codex

@@ -56,6 +56,13 @@ func _init() -> void:
 	st5["speakers"].insert(0, v2)
 	MM._queue_reactions(w, st5, liar, [_sighting(liar, v2, 1)])
 	check(st5["speakers"].find(v2, 1) == 3, "having spoken and interjected already, it still gets a turn to answer a new lie")
+	# A Night Watch's report told the town, naming it out on a night it was home (Codex on #763).
+	var v3 = goods[6]
+	v3.history[w.time_key(1, C.NIGHT)] = "home:" + v3.home_block
+	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "source": liar.id, "day": 1, "subject": [v3.id], "data": {"block": "docks", "seen": [v3.id]}, "text": "x"}
+	var st7: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st7, liar, [nw])
+	check(st7.get("rebut", {}).has(v3.id), "a Night Watch report naming it out on a night it was home is answered too")
 	# Once per liar and night.
 	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
 	var l2: Array = []
