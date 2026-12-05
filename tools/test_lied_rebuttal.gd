@@ -1,0 +1,73 @@
+## Lie-about-me part 3 (docs/design/lied_about_me.md 3a): a sighting told the town that puts
+## someone out on a night it spent at home is answered on the spot. The victim moves up to speak
+## next, rebuts in Herald's words, and its home alibi for that night is heard by the town. Once per
+## liar and night; nothing when it really was out; evil answers only where its account says home.
+##   godot --headless --path . --script res://tools/test_lied_rebuttal.gd
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const MM = preload("res://sim/mind_meeting.gd")
+const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var checks: int = 0
+var fails: int = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _sighting(liar, v, nd: int) -> Dictionary:
+	return {"kind": "sighting", "source": liar.id, "subject": [v.id], "day": nd, "phase": C.NIGHT, "block": "docks", "text": "x"}
+
+func _text(lines: Array) -> String:
+	return " ".join(PackedStringArray(lines.map(func(x): return str(x.get("text", x)) if x is Dictionary else str(x))))
+
+func _init() -> void:
+	var g := Game.new()
+	g.detailed_logging = false
+	g.new_case(FixtureSeeds.SEEDS_FROM, 10)
+	var w = g.w
+	w.day = 2
+	var goods: Array = w.living_good()
+	var v = goods[0]
+	var liar = goods[1]
+	v.history[w.time_key(1, C.NIGHT)] = "home:" + v.home_block
+	v.history[w.time_key(0, C.NIGHT)] = "night:docks"
+	var st: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
+	check(st.get("rebut", {}).has(v.id), "a sighting of it out on a night it spent at home queues its rebuttal")
+	check(st["speakers"].find(v) == 0, "and it moves up to speak next")
+	var lines: Array = []
+	var facts: Array = []
+	MM._rebut_lies(w, st, v, lines, facts)
+	check(liar.name in _text(lines), "it names the liar before the town: %s" % _text(lines))
+	var alibis: Array = facts.filter(func(f): return f.get("kind", "") == "alibi" and f.get("home", false) and int(f.get("day", -1)) == 1 and f.get("source", "") == v.id)
+	check(alibis.size() == 1 and bool(alibis[0].get("public", false)), "its home alibi for that night goes public")
+	var heard: bool = goods[2].ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % v.id))
+	check(heard, "and the town hears it as testimony")
+	# Once per liar and night.
+	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
+	var l2: Array = []
+	var f2: Array = []
+	MM._rebut_lies(w, st, v, l2, f2)
+	check(l2.is_empty() and f2.is_empty(), "the same lie is answered once")
+	# A sighting of a night it really was out: nothing to rebut.
+	var st2: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st2, liar, [_sighting(liar, v, 0)])
+	check(not st2.get("rebut", {}).has(v.id), "a true sighting isn't rebutted by a good NPC")
+	# Evil: out that night, but its account says home: it answers as its good self would.
+	var ev = w.evil_team()[0]
+	ev.history[w.time_key(1, C.NIGHT)] = "night:docks"
+	ev.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": ev.id}}
+	var st3: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st3, liar, [_sighting(liar, ev, 1)])
+	check(st3.get("rebut", {}).has(ev.id), "evil whose account says home rebuts as its good self would")
+	ev.dialogue_memory["night_accounts"] = {}
+	var st4: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st4, liar, [_sighting(liar, ev, 1)])
+	check(not st4.get("rebut", {}).has(ev.id), "evil with no home account of that night doesn't")
+	print("Lie rebuttal (public): %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)

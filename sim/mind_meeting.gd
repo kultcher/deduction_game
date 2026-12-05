@@ -57,6 +57,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
 		var reacting: bool = st["reactive"].has(n.id)
+		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		if not n.claim_public and _public_claim_decision(w, n) != "":
 			_public_disclosure(w, n, lines, facts)
 		elif n.claim_public:
@@ -144,6 +145,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 ## person just accused. Those yet to speak move up (by priority); someone who already spoke
 ## may interject once per meeting, for 1 or 2 only.
 static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
+	_queue_rebuttals(w, st, s, facts)
 	var claimed: Array = []
 	var named: Array = []
 	var accused: Array = []
@@ -203,6 +205,76 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		st["speakers"].insert(insert_at, l)
 		insert_at += 1
 		w.dlog.think(l.id, "testimony", "Reacts to %s (trigger %d): moves up to speak next." % [s.id, int(p[0])], {"trigger": p[0], "by": s.id, "interjection": not p[2]})
+
+## A sighting just told the town that puts someone out on a night it spent at home: it will
+## answer on the spot (lied_about_me.md 3a), moving up to speak next as anyone named does.
+## Evil answers only where its own account says home, as its good self would (3c).
+static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
+	for f in facts:
+		if str(f.get("kind", "")) != "sighting" or str(f.get("source", "")) != s.id or int(f.get("phase", -1)) != C.NIGHT:
+			continue
+		var subj: Array = f.get("subject", [])
+		if subj.size() != 1 or not w.by_id.has(str(subj[0])):
+			continue
+		var v = w.by_id[str(subj[0])]
+		var nd: int = int(f.get("day", -1))
+		if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
+			continue
+		if not st.has("rebut"):
+			st["rebut"] = {}
+		var mine: Array = st["rebut"].get(v.id, [])
+		mine.append({"liar": s.id, "night": nd, "block": str(f.get("block", ""))})
+		st["rebut"][v.id] = mine
+
+
+## Whether `v` says it was home on night `nd`: it was (good or evil), or evil whose account of
+## that night is a home alibi (its cover).
+static func says_home(w, v, nd: int) -> bool:
+	if str(v.history.get(w.time_key(nd, C.NIGHT), "home:" + v.home_block)).begins_with("home"):
+		return true
+	if not v.is_evil():
+		return false
+	var acct: Dictionary = v.dialogue_memory.get("night_accounts", {}).get(str(nd), {})
+	return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
+
+
+## Its turn: answer each lie about it told to the town, once per liar and night. The line, and
+## its own home alibi for that night, heard by the town as podium testimony is.
+static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> void:
+	var pending: Array = st.get("rebut", {}).get(n.id, [])
+	if pending.is_empty():
+		return
+	st["rebut"].erase(n.id)
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	for r in pending:
+		var key: String = "rebutted:%s:%d" % [str(r.liar), int(r.night)]
+		if n.dialogue_memory.get(key, false) or not w.by_id.has(str(r.liar)):
+			continue
+		n.dialogue_memory[key] = true
+		var liar = w.by_id[str(r.liar)]
+		var nd: int = int(r.night)
+		var guilt: float = LieGuilt.guilt(w, n, liar.id, {"kind": "sighting", "night": nd})
+		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+		var blk: String = str(r.block)
+		var slots: Dictionary = {"liar": liar.name, "night": C.spoken_night(nd, w.day),
+			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
+		var when: String = C.spoken_when(nd, w.day)
+		if sure:
+			lines.append(say_voiced(n, "rebut_lied_about_me", "%s says I was out %s. I was home, and %s knows it." % [liar.name, when, liar.name], slots))
+		else:
+			lines.append(say_voiced(n, "rebut_lied_about_me_unsure", "%s says I was out %s. I was home. I can't think why they'd say otherwise." % [liar.name, when], slots))
+		if not str(n.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home"):
+			w.dlog.think(n.id, "lie", "Told the town %s lied about seeing it out %s, though it was out." % [liar.name, when], {"lie": true, "why": "its cover says it was home"})
+		var alibi: Dictionary = {"kind": "alibi", "subject": [n.id], "home": true, "day": nd, "phase": C.NIGHT, "source": n.id,
+			"block": n.home_block, "public": true, "rebuts": liar.id,
+			"text": "%s says they were home (on %s) on night %d, and that %s lied about seeing them out." % [n.name, C.block_name(n.home_block), nd, liar.name]}
+		var accts: Dictionary = n.dialogue_memory.get("night_accounts", {})
+		accts[str(nd)] = alibi.duplicate(true)
+		n.dialogue_memory["night_accounts"] = accts
+		facts.append(alibi)
+		load("res://sim/mind_podium.gd")._town_hears(w, n, [alibi])
+		w.dlog.add("rebut_lie", n.id, liar.id, {"night": nd, "guilt": snappedf(guilt, 0.001), "sure": sure}, "%s rebuts %s before the town: home on night %d." % [n.name, liar.name, nd])
+
 
 ## Opening openness during testimony: a reaction boosts it; otherwise, once a few speakers
 ## have claimed, shared or accused, a private person holds their cards (plan 2.3).
