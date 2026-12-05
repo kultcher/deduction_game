@@ -585,13 +585,15 @@ static func _deal_delusion(view: Dictionary, src: String) -> float:
 ##   - anything else, -1: a Lamplighter's count names no one, a Monitor names a role, a
 ##     Confessor's summons is exactly that, and a reading about `self_id`'s alignment or role
 ##     is weighed by the role constraints. So are claims it can't pin on their teller: quoted,
-##     inferred, anonymous, or relayed (a Medium may have forged a dead witness's word).
+##     inferred, anonymous, or relayed (relay_source: a Medium may have forged a dead witness's word).
 ## `listener` (optional) sharpens the poison chance with what the listener knows of the roles.
 ## Shared by the judge (knowledge.evil, SharedLedger) and behaviour (trust, rebuttals).
 static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id: String, listener: Dictionary = {}) -> float:
 	if self_id == "" or card.get("quoted", false) or card.get("inferred", false) or card.get("testimony_only", false):
 		return -1.0
-	if card.has("relay_source") or card.has("route_origin"):
+	# The relayed copy (a Medium's word for the dead) carries relay_source; a direct copy carries
+	# route_origin only because such a relay also exists, and stays the witness's own (Codex on #758).
+	if card.has("relay_source"):
 		return -1.0
 	var src: String = str(card.get("source", ""))
 	if src == "" or src == self_id or src in ["player", "evidence", "town"] or Solver.person_index(view, src) < 0:
