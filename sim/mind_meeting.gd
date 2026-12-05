@@ -1374,6 +1374,16 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			"threshold_parts": {"day_base": day_base, "confidence": conf_term, "paranoia": para_term}}, t.id, trace_id)
 		if s < thr:
 			continue
+		# Lied about only today (lied_about_me.md §5): it rebuts now and nominates the liar today
+		# only if the town already leans against them; otherwise from the next meeting on, once its
+		# rebuttal and gossip have had time to work. The normal threshold still applies.
+		var lied_today: bool = n.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == t.id and int(r.get("day", -1)) == w.day)
+		if lied_today:
+			var town: float = town_view_of(w, t.id, [n.id])
+			if town < Tuning.Meeting.LIED_NOMINATE_TOWN_MIN:
+				w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "lied_same_day_town_cold", "town_view": snappedf(town, 0.001),
+					"min": Tuning.Meeting.LIED_NOMINATE_TOWN_MIN}, t.id, trace_id)
+				continue
 		var block_s: float = (action_susp(n, block) + _mind().resentment_toward(w, n, block)) if block != "" else 0.0
 		if block != "" and block_s >= s:
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
@@ -1382,6 +1392,18 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		return {"nominee": t.id, "by": n.id, "score": s,
 			"reason": "suspicion of %s %.2f >= threshold %.2f" % [t.id, s, thr]}
 	return null
+
+## The town's mean view of `id`: the average suspicion of it across the living, less `id` and
+## `skip` (the one weighing it).
+static func town_view_of(w, id: String, skip: Array = []) -> float:
+	var total: float = 0.0
+	var count: int = 0
+	for m in w.living():
+		if m.id == id or m.id in skip:
+			continue
+		total += susp(m, id)
+		count += 1
+	return total / float(count) if count > 0 else 0.0
 
 ## Shadow self (step 2): evil nominates as its good self would. Naming a teammate is
 ## high stakes (overridden unless caution has worn thin); pushing the scapegoat when the
