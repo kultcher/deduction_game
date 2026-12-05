@@ -17,15 +17,15 @@
 - **`tools/ci_fast_suites.txt`:** the suite is added in its alphabetical place. It takes about 7
   seconds.
 
-## Measured (on #756, 313ce2de; seeds 1 and 2 give the same numbers)
+## Measured (on #756 at 5c1eaf80, after its Codex fixes; 313ce2de differed by at most ×0.005; seeds 1 and 2 give the same numbers)
 
 | Card | Juror | Full weight | Before #756 (juror) |
 |---|---|---|---|
-| M's Archivist reading | ×0.980 | ×0.989 | ×1.156 |
-| M's Seer "no" | ×0.845 | ×0.814 | ×0.934 |
-| M's Seer "yes" | ×1.027 | ×1.063 | ×1.174 |
-| Someone else's Seer reading | ×1.050 | ×1.065 | ×1.044 |
-| Someone else's Seer reading on M | ×0.911 | ×0.879 | ×0.888 |
+| M's Archivist reading | ×0.982 | ×0.989 | ×1.156 |
+| M's Seer "no" | ×0.842 | ×0.814 | ×0.934 |
+| M's Seer "yes" | ×1.032 | ×1.063 | ×1.174 |
+| Someone else's Seer reading | ×1.052 | ×1.065 | ×1.044 |
+| Someone else's Seer reading on M | ×0.907 | ×0.879 | ×0.888 |
 
 - **The Seer variants, which Lantern didn't re-check, are fixed too.** M's own Seer "yes" now leans
   against M less as heard than at full weight, as it should.
