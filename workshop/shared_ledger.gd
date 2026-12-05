@@ -734,6 +734,10 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 	# worlds where they are evil.
 	var honest: Dictionary = {}
 	prepared.listener["reading_doubt"] = honest
+	var route_of: Dictionary = {}
+	var source_of: Dictionary = {}
+	prepared.listener["reading_route"] = route_of
+	prepared.listener["reading_source_doubt"] = source_of
 	for card in prepared.view.cards:
 		if card.get("testimony_only", false):
 			# The teller's account is not a gift that poison can break, so a night's gift doubt
@@ -802,6 +806,10 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 		var previous = maxf(float(prev_doubt.get("%s:%d" % [card.source, card.observed_at.day], 0.0)), float(prev_doubt.get(card.source + ":*", 0.0)))
 		var route_weight = prepared.listener.reading_reliability[card.id] / (1.0 - previous) if previous < 1.0 else 0.0
 		prepared.listener.reading_reliability[card.id] = route_weight * (1.0 - doubt)
+		# The two kept apart for CaseEval._with_reading_doubt: the route is how the reading was
+		# heard, the source doubt what the listener holds against its teller.
+		route_of[card.id] = route_weight
+		source_of[card.id] = doubt
 	return prepared
 
 static func _evaluate_adjusted(plan: Dictionary, prepared: Dictionary, suspicion: Dictionary) -> Dictionary:

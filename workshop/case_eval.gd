@@ -113,9 +113,9 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	var routed: Dictionary = {}
 	if doubted_role_check and view.get("world_options", {}).get("roles", false):
 		listener = _with_reading_doubt(view, listener, cards, own_ids)
-		routed = listener.get("reading_doubt", {})
+		routed = listener.get("reading_teller_rel", {})
 	var err_for = func(card: Dictionary) -> float:
-		var base_e: float = reading_error_gift(card, listener, own_ids) if float(routed.get(card.get("id", ""), 0.0)) > 0.0 else reading_error(view, card, listener, own_ids)
+		var base_e: float = reading_error_gift(card, listener, own_ids) if routed.has(card.get("id", "")) else reading_error(view, card, listener, own_ids)
 		if not corroborated_days.is_empty() and card.kind == "report" and card.get("role", "") != "psychologist" and not case_data.get("reading_challenges", {}).has(card.id):
 			for d_ok in corroborated_days:
 				if Graph.is_day_statement(card, int(d_ok)):
@@ -158,32 +158,47 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	# No compiled C# class table for this case (not registered): the GDScript posterior.
 	return _evaluate_posterior_gd(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, oc, team_prior, fits, fits_before)
 
-## The listener with each case report's whole doubt in reading_doubt: 1 - (1 - honest doubt) x
-## hearing (reading_hearing), the honest doubt the larger of its source doubt and the gift's
-## own (`accuracy_origin`), and a reading its own knowledge disowns doubted outright. Own
-## readings are known firsthand and keep theirs.
+## The listener with each case report's doubt in reading_doubt: 1 - (1 - honest doubt) x
+## hearing, the honest doubt its poison or Delusion (the "honest" map) and the hearing its
+## route and relay (reading_hearing). The trust put in its teller (a caught lie, a teller in
+## doubt: the reliability at `accuracy_origin`) stays out, as in SharedLedger._doubt_adjusted:
+## the role check already lets an evil teller lie where they are evil. It goes to the honest
+## branch alone ("reading_teller_rel", with the honest share divided out so it isn't charged
+## twice). A reading the listener's own knowledge disowns, and own readings, keep the
+## ordinary path (CaseEvalContent.reading_error).
 static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: Array, own_ids: Array) -> Dictionary:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
 	var rel: Dictionary = listener.get("reading_reliability", {})
 	var merged: Dictionary = doubts.duplicate()
-	var changed: bool = false
+	var teller_rel: Dictionary = {}
+	var routes: Dictionary = listener.get("reading_route", {})
+	var sources: Dictionary = listener.get("reading_source_doubt", {})
 	for card in cards:
 		if card.get("kind", "") != "report" or card.get("quoted", false) or card.get("testimony_only", false) or card.id in own_ids:
 			continue
-		var acc: String = str(card.get("accuracy_origin", ""))
-		var honest: float = clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)
-		if acc != "" and rel.has(acc):
-			honest = maxf(honest, 1.0 - clampf(float(rel[acc]), 0.0, 1.0))
-		var d: float = 1.0 - (1.0 - honest) * reading_hearing(card, listener)
 		if TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
-			d = 1.0
-		if d > 0.000001 and not is_equal_approx(d, float(doubts.get(card.id, 0.0))):
-			merged[card.id] = d
-			changed = true
-	if not changed:
+			continue
+		var honest: float = clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)
+		var acc: String = str(card.get("accuracy_origin", ""))
+		var hearing: float = reading_hearing(card, listener)
+		var teller: float = 1.0
+		if routes.has(card.id):
+			# A reading told straight to the listener: its reliability is route x (1 - source
+			# doubt), kept apart by SharedLedger._doubt_adjusted.
+			hearing = clampf(float(routes[card.id]), 0.0, 1.0)
+			teller = 1.0 - clampf(float(sources.get(card.id, 0.0)), 0.0, 1.0)
+		elif acc != "" and rel.has(acc):
+			teller = clampf(float(rel[acc]), 0.0, 1.0)
+		var d: float = 1.0 - (1.0 - honest) * hearing
+		if d <= 0.000001:
+			continue
+		merged[card.id] = d
+		teller_rel[card.id] = 1.0 if honest >= 1.0 - 1e-9 else clampf(teller / (1.0 - honest), 0.0, 1.0)
+	if teller_rel.is_empty():
 		return listener
 	var out: Dictionary = listener.duplicate()
 	out["reading_doubt"] = merged
+	out["reading_teller_rel"] = teller_rel
 	return out
 
 ## Where a doubted reading says nothing (its own "alone broken" share from

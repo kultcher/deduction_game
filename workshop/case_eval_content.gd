@@ -329,11 +329,12 @@ static func reading_hearing(card: Dictionary, listener: Dictionary) -> float:
 	return clampf(h, 0.0, 1.0)
 
 ## reading_error without the listener's doubt of the reading itself (its hearing and route,
-## the trust in its tellers, and poison or Delusion, `accuracy_origin`): only an accepted
-## challenge, from DEFAULT_ERR (OWN_ERR for its own). Used when that doubt goes to the role
-## check instead (CaseEval._with_reading_doubt), so it isn't charged twice.
+## poison or Delusion), which goes to the role check instead (CaseEval._with_reading_doubt)
+## so it isn't charged twice: the trust in its teller ("reading_teller_rel") and an accepted
+## challenge, from DEFAULT_ERR (OWN_ERR for its own).
 static func reading_error_gift(card: Dictionary, listener: Dictionary, own_ids: Array = []) -> float:
-	var r: float = float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
+	var r: float = float(listener.get("reading_teller_rel", {}).get(card.id, 1.0))
+	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
 	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR
 	return clampf(1.0 - clampf(r, 0.0, 1.0) * (1.0 - base_err), OWN_ERR, 1.0)
 
