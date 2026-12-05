@@ -18,6 +18,8 @@ const ScriptedCase = preload("res://sim/scripted_case.gd")
 
 ## Test / CLI override: -1 uses Tuning.Setup.STORYTELLER_CURATE_DEAL, 0 forces off, 1 forces on.
 static var enabled_override: int = -1
+## Re-picks of the challenge (Minions, Demon, burden) when no legal town can go with it.
+const CHALLENGE_TRIES = 20
 
 
 static func is_enabled() -> bool:
@@ -92,12 +94,21 @@ static func curate_setup(w) -> void:
 	var sc = w.case_script
 	var cfg: Dictionary = C.SETUPS.get(w.n_npcs, {"town": w.n_npcs - 2, "minions": 1})
 
-	var challenge: Dictionary = _pick_challenge(w, st_rng, cfg, sc)
+	# The Minions are fixed before the town is drawn, so some challenges admit no legal
+	# town (forced roles leaving the night-walker band short with a non-walking Minion).
+	# Re-pick the unforced challenge until a legal town exists; after the last try the
+	# final draw stands, as in the uncurated dealer.
+	var challenge: Dictionary = {}
+	var bag_res: Dictionary = {}
+	for _try in range(CHALLENGE_TRIES):
+		challenge = _pick_challenge(w, st_rng, cfg, sc)
+		bag_res = _curate_town_bag(w, st_rng, cfg, sc, challenge)
+		if bool(bag_res.legal):
+			break
 	var burden_kind: String = str(challenge.burden)
 	var mins: Array = challenge.mins
 	var demon_role: String = str(challenge.demon)
 
-	var bag_res: Dictionary = _curate_town_bag(w, st_rng, cfg, sc, challenge)
 	var good: Array = bag_res.good
 	var evil_count: int = 1 + mins.size()
 	var bluff_res: Dictionary = _curate_bluffs(st_rng, sc, good, mins, demon_role, evil_count)
@@ -234,10 +245,13 @@ static func _curate_town_bag(w, r: RandomNumberGenerator, cfg: Dictionary, sc, c
 				picked = true
 				break
 		if not picked:
-			good = last_good
+			continue  # an illegal bag is never scored or dealt
 		var sc_val: float = _score_town_bag(w, good, mins, burden_kind)
-		cands.append({"good": good, "score": sc_val})
+		cands.append({"good": good, "score": sc_val, "legal": true})
 		scores.append(sc_val)
+	if cands.is_empty():
+		var fallback: Array = forced_town + _shuffled(r, town_pool).slice(0, cfg["town"] - forced_town.size())
+		return {"good": fallback, "score": _score_town_bag(w, fallback, mins, burden_kind), "legal": false}
 	return cands[_softmax_index(r, scores)]
 
 

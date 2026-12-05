@@ -8,6 +8,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const LogReplay = preload("res://tools/log_replay.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -173,6 +174,32 @@ func _init() -> void:
 	var without: float = StorytellerDeal._score_town_bag(w10, ["martyr"] + rest, ["poisoner"], "")
 	_check(is_equal_approx(with_pair - without, float(Tuning.Storyteller.POSTHUMOUS_EVIL_ID_EXCESS)),
 		"dealing both posthumous readers costs POSTHUMOUS_EVIL_ID_EXCESS and nothing else (%.2f vs %.2f)" % [with_pair, without])
+
+	# 6. A challenge that admits no legal town is re-picked, never dealt illegally (Codex on
+	#    #751): forcing these six leaves the 7-NPC night-walker band short unless the
+	#    Minion walks.
+	var tight = ScriptDef.default_script()
+	tight.forced = ["archivist", "clerk", "seer", "gravedigger", "martyr", "marked"]
+	var tight_ok: bool = true
+	for sd in range(900, 940):
+		var c: Dictionary = _deal_snapshot(sd, 7, tight, 1)
+		var burden: String = c.holder.secret_mod if c.holder != null else ""
+		tight_ok = tight_ok and ScriptDef.deal_ok(c.good + c.mins, 7, burden)
+	_check(tight_ok, "curated 7-NPC deals with a tight forced script stay legal (Minion re-picked)")
+
+	# 7. Replaying a log deals the same town it was played with: curated logs carry a
+	#    storyteller_deal record, and the replay follows it, not the build's setting.
+	for mode in [1, 0]:
+		StorytellerDeal.enabled_override = mode
+		var gp = Game.new()
+		gp.new_case(4242, 10)
+		var events: Array = gp.w.dlog.entries.duplicate(true)
+		var played: Array = gp.w.npcs.map(func(n): return n.role)
+		StorytellerDeal.enabled_override = 1 - mode  # the replaying build leans the other way
+		var gr = LogReplay.new_game(events)
+		StorytellerDeal.enabled_override = -1
+		var replayed: Array = gr.w.npcs.map(func(n): return n.role) if gr != null else []
+		_check(replayed == played, "replay of %s log deals the same roles" % ("a curated" if mode == 1 else "an uncurated"))
 
 	print("STORYTELLER 200-SEED 10-NPC COMPARISON (1000..1199):")
 	print("  low_ongoing (<3):           off=%d/200  on=%d/200" % [st_off.low_ongoing, st_on.low_ongoing])

@@ -5,6 +5,7 @@ extends RefCounted
 const Game = preload("res://game/game.gd")
 const Canvas = preload("res://game/workshop_canvas.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
 
 static func load_events(path: String) -> Array:
 	var events: Array = []
@@ -34,16 +35,24 @@ static func new_game(events: Array):
 		return null
 	var script = null
 	var scripted: Dictionary = {}
+	# A curated deal logs a storyteller_deal record at setup; replay with curation on exactly
+	# when the log has one, whatever this build's default or the caller's override.
+	var curated: bool = false
 	for e in events:
 		if e.type == "case_script":
 			script = ScriptDef.from_dict(e.data.script)
 		elif e.type == "scripted_case":
 			scripted = e.data.scripted
+		elif e.type == "storyteller_deal":
+			curated = true
 		elif e.type == "player_command":
 			break
 	var g = Game.new()
 	g.detailed_logging = false
+	var prev_override: int = StorytellerDeal.enabled_override
+	StorytellerDeal.enabled_override = 1 if curated else 0
 	g.new_case(int(setup.data.seed), int(setup.data.npcs), script, scripted)
+	StorytellerDeal.enabled_override = prev_override
 	# The UI streams meetings one speaker at a time (ui/main.gd sets stream_meeting) and logs
 	# each step as a player_testimony record. A log with those records replays the same way,
 	# or the command that opens a meeting runs it whole and every digest after it differs
