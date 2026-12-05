@@ -458,9 +458,69 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			held_rumours.append(by_origin[o])
 		SourceDoubt.apply_sleepwalk_doubt(prepared.view, held_rumours, str(input.listener.id))
 		_add_player_words(prepared, presentations, withdrawn, owners, player_weight, input.get("now", {}))
+		var lies: Array = lied_about_me(prepared, facts, owners, ledger, str(input.listener.id))
+		if not lies.is_empty():
+			prepared.listener.knowledge["evil"] = lies
 	return {"ready": issues.is_empty(), "empty": facts.is_empty() and circumstantial_hubs.is_empty() and preload("res://workshop/public_evidence.gd").factors(prepared.view).is_empty() and not prepared.view.get("chronology", {}).has("curse"), "issues": issues, "owned": owned if issues.is_empty() else {},
 		"prepared": prepared, "facts": facts.keys(), "owners": owners, "quotations": quotations, "input": input,
 		"marked_questions": marked_questions, "circumstantial_hubs": circumstantial_hubs}
+
+## A lie about me that I know is false (docs/design/lied_about_me.md, part 1): every claim the
+## listener heard firsthand from its teller that its own knowledge proves false
+## (SourceDoubt.innocent_share_of_claim >= 0), as knowledge.evil:
+## [{person, innocent_share, night, card}], the smallest share kept per teller and night so a
+## claim heard twice counts once. Knowledge, like knowledge.good: the team prior weighs it
+## (CaseEval._team_prior). Firsthand: told at the meeting, or by the teller itself in private,
+## or a reading or claim of its own, or the teller's card the player shows (it fires on the
+## card's witness at full strength, Michael, Nov 30); never hearsay through someone else. Only a
+## good listener's own nights count (an evil mind passes no own_burden, and its home is its
+## cover's). A lie told while the Revenant's curse held is left out: the teller may have been
+## the converted one, evil only then.
+static func lied_about_me(prepared: Dictionary, facts: Dictionary, owners: Dictionary, ledger: Dictionary, listener_id: String) -> Array:
+	var view: Dictionary = prepared.view
+	if listener_id == "" or not view.get("own_burden", {}).has("self") or view.get("own_home", {}).get("nights", {}).is_empty():
+		return []
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	var best: Dictionary = {}
+	for card in view.get("cards", []):
+		var id: String = str(card.get("id", ""))
+		if not facts.has(id) or not _firsthand(facts[id], card, owners.get(id, []), ledger, listener_id):
+			continue
+		var share: float = SourceDoubt.innocent_share_of_claim(view, card, listener_id, prepared.listener)
+		if share < 0.0:
+			continue
+		if not curse.is_empty():
+			var t: int = TimeModel.tick(TimeModel.statement_time(card))
+			if t >= int(curse.get("from", 0)) and t < int(curse.get("until", 0)):
+				continue
+		var who: String = str(card.get("source", ""))
+		var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+		var k: String = "%s:%d" % [who, night]
+		if not best.has(k) or share < float(best[k].innocent_share) or (is_equal_approx(share, float(best[k].innocent_share)) and id < str(best[k].card)):
+			best[k] = {"person": who, "innocent_share": share, "night": night, "card": id}
+	var keys: Array = best.keys()
+	keys.sort()
+	return keys.map(func(k): return best[k])
+
+## Whether the listener heard `fact` from its own teller: an owner that isn't hearsay through
+## someone else (_card_route_trust's routes).
+static func _firsthand(fact: Dictionary, card: Dictionary, fact_owners: Array, ledger: Dictionary, listener_id: String) -> bool:
+	var source: String = str(fact.get("source", ""))
+	if source == "" or source == listener_id:
+		return false
+	var prov = fact.get("provenance", {})
+	var relay_src: String = str(card.get("relay_source", prov.get("via", "") if prov is Dictionary else ""))
+	if relay_src != "" and relay_src != source:
+		return false
+	for owner in fact_owners:
+		if owner in ["learned", "public"] or owner.begins_with("reading:") or owner.begins_with("claim:") or owner.begins_with("defence:") or owner.begins_with("case:"):
+			return true
+		if owner.begins_with("share:") or owner.begins_with("testimony:"):
+			var eid: String = owner.substr(owner.find(":") + 1)
+			var teller: String = str(ledger.get(eid, {}).get("meta", {}).get("workshop_teller", ""))
+			if teller == "" or teller == source:
+				return true
+	return false
 
 static func supported(receipt: Dictionary) -> bool:
 	if receipt.get("kind") == "info" and receipt.get("content", {}).get("role") == "medium":

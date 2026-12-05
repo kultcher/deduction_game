@@ -573,6 +573,53 @@ static func _deal_delusion(view: Dictionary, src: String) -> float:
 		return 0.0
 	return preload("res://workshop/role_constraints.gd")._deal_share(view, who, "delusional")
 
+## A lie about me that I know is false (docs/design/lied_about_me.md, part 1; Michael, Nov 30).
+## The share of an honest explanation for `card`'s claim about `self_id`, given what `self_id`
+## knows of its own night (view.own_home: the nights it spent at home), in [0, 1], or -1 when
+## the claim isn't provable false from its own knowledge:
+##   - a sighting of `self_id` out on a night it knows it was home (anyone's, a Lamplighter's or
+##     a Warden's too): the Confessor's summons that night (LiveActivityBase.summon_share: the
+##     summoned walks and sincerely believes it stayed home), 0 without a Confessor;
+##   - a Night Watch list naming `self_id` on such a night: the summons, or the list's gift
+##     broken that night (poison, or the teller's Delusion on the script);
+##   - anything else, -1: a Lamplighter's count names no one, a Monitor names a role, a
+##     Confessor's summons is exactly that, and a reading about `self_id`'s alignment or role
+##     is weighed by the role constraints. So are claims it can't pin on their teller: quoted,
+##     inferred, anonymous, or relayed (a Medium may have forged a dead witness's word).
+## `listener` (optional) sharpens the poison chance with what the listener knows of the roles.
+## Shared by the judge (knowledge.evil, SharedLedger) and behaviour (trust, rebuttals).
+static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id: String, listener: Dictionary = {}) -> float:
+	if self_id == "" or card.get("quoted", false) or card.get("inferred", false) or card.get("testimony_only", false):
+		return -1.0
+	if card.has("relay_source") or card.has("route_origin"):
+		return -1.0
+	var src: String = str(card.get("source", ""))
+	if src == "" or src == self_id or src in ["player", "evidence", "town"] or Solver.person_index(view, src) < 0:
+		return -1.0
+	var kind: String = str(card.get("kind", ""))
+	var role: String = str(card.get("role", ""))
+	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+	var named: bool = false
+	var nightwatch: bool = false
+	if kind == "sighting" and not card.get("duty_claim", false) and not card.get("duty_only", false):
+		named = self_id in card.get("subjects", [card.get("subject", "")])
+	elif kind == "report" and role == "nightwatch" and not card.get("duty_only", false) and card.get("data") is Dictionary:
+		named = self_id in card.data.get("seen", [])
+		nightwatch = true
+	if not named or night < 0:
+		return -1.0
+	var own: Dictionary = view.get("own_home", {})
+	if str(own.get("self", "")) != self_id or not own.get("nights", {}).has(str(night)):
+		return -1.0
+	var summon: float = clampf(preload("res://workshop/live_activity_base.gd").summon_share(view, night), 0.0, 1.0)
+	var broken: float = 0.0
+	if nightwatch:
+		var lst: Dictionary = listener if not listener.is_empty() else {"id": self_id, "knowledge": {"self": self_id}}
+		var poison: float = ReadingChallenges.poison_chance(view, lst, night, src)
+		var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
+		broken = 1.0 - (1.0 - poison) * (1.0 - delusional)
+	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
+
 static func could_hold_secret(role: String, secret: String) -> bool:
 	if role == "" or not C.has_role_def(role):
 		return true

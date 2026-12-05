@@ -95,6 +95,7 @@ test_kill_wheel
 test_lamplighter_count_mix
 test_lie_severity
 test_lie_severity_votes
+test_lied_about_me
 test_location_art
 test_location_solver
 test_main_view_ui
