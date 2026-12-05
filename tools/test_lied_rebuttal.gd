@@ -63,6 +63,7 @@ func _init() -> void:
 	var st7: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
 	MM._queue_reactions(w, st7, liar, [nw])
 	check(st7.get("rebut", {}).has(v3.id), "a Night Watch report naming it out on a night it was home is answered too")
+	check(str(st7.get("rebut", {}).get(v3.id, [{}])[0].get("claim", {}).get("kind", "")) == "nightwatch", "and weighed as a report, not a sighting")
 	# Once per liar and night.
 	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
 	var l2: Array = []

@@ -217,14 +217,17 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	for f in facts:
 		if str(f.get("source", "")) != s.id:
 			continue
-		# [victim id, night, block]: a sighting of one person, or each person a Night Watch's
-		# report names (a reading, told as `info`; Codex on #763).
+		# [victim id, night, block, claim]: a sighting of one person, or each person a Night
+		# Watch's report names (a reading, told as `info`; Codex on #763). The claim is weighed as
+		# what it was (LieGuilt.guilt: a report's poison and Delusion are honest mistakes too).
 		var named: Array = []
+		var nd0: int = int(f.get("day", -1))
 		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
-			named.append([str(f.subject[0]), int(f.get("day", -1)), str(f.get("block", ""))])
+			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0}])
 		elif str(f.get("kind", "")) == "info" and str(f.get("role", "")) == "nightwatch" and not f.has("phase") and f.get("data") is Dictionary:
-			for x in f.data.get("seen", []):
-				named.append([str(x), int(f.get("day", -1)), str(f.data.get("block", ""))])
+			var seen: Array = f.data.get("seen", [])
+			for x in seen:
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "seen": seen.duplicate()}])
 		for nm in named:
 			if not w.by_id.has(nm[0]):
 				continue
@@ -235,7 +238,7 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 			if not st.has("rebut"):
 				st["rebut"] = {}
 			var mine: Array = st["rebut"].get(v.id, [])
-			mine.append({"liar": s.id, "night": nd, "block": nm[2]})
+			mine.append({"liar": s.id, "night": nd, "block": nm[2], "claim": nm[3]})
 			st["rebut"][v.id] = mine
 
 
@@ -270,7 +273,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		n.dialogue_memory[key] = true
 		var liar = w.by_id[str(r.liar)]
 		var nd: int = int(r.night)
-		var guilt: float = LieGuilt.guilt(w, n, liar.id, {"kind": "sighting", "night": nd})
+		var guilt: float = LieGuilt.guilt(w, n, liar.id, r.get("claim", {"kind": "sighting", "night": nd}))
 		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
 		var blk: String = str(r.block)
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
