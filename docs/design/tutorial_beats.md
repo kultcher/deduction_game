@@ -1,6 +1,6 @@
 # The introductory tutorial: beat map (design note)
 
-**Status: approved by Michael (Nov 29), including §5's open items. Nothing is built.** Written by Claude-Herald from
+**Status: approved by Michael (Nov 29), including §5's open items. Built (Dec 4): `ui/tutorial_steps.gd`, with the narrator's words in `ui/tutorial_text.gd`.** Written by Claude-Herald from
 Michael's direction of Nov 29. The case itself (roles, nights, lies) is in
 `docs/design/tutorial.md` (Vicar). This note covers what's taught when, what's forced, and what's
 left open.
@@ -47,22 +47,21 @@ text itself comes later, as one wording pass for Michael.
 
 ### Day 1
 
-**Morning: forced, talk to Agnes or Hollis (the player chooses).**
+**Morning: forced, talk to Agnes** (Michael, Dec 4; replaces "Agnes or Hollis, the player
+chooses").
 - **Taught:**
   - blocks and moving;
   - time as the cost of every choice (a phase and three questions);
+  - a request: as the talk opens Agnes asks the player to keep a lookout on Hollis (the scripted
+    ask), which introduces trust;
   - asking about a gift;
   - asking about others;
   - haunts, in one line only.
 - **Afterwards:** a short note on traits, since the talk will have revealed at least one.
-- **Why these two (Michael, Nov 29):** both have a reading to share, and both readings come out
-  at the meeting anyway, so the choice is safe.
-  - Agnes, the Archivist: Hollis or Nisha is the Poisoner.
-  - Hollis, bluffing Clerk: Dorian or Greta is the Magistrate.
-- **What it teaches either way:** a claim and a reading, before the player knows whom to
-  believe.
+- **What it teaches:** a claim and a reading (Agnes, the Archivist: Hollis or Nisha is the
+  Poisoner), before the player knows whom to believe.
 
-**Afternoon: free.**
+**Afternoon: free.** The player can talk to Hollis now, if they like.
 - **Not available:** the Town Hall (it's taught on day 2).
 - **Taught,** if the player talks to anyone: that anyone can lie and a reading can be wrong. Hollis
   claims Clerk around here.
@@ -123,7 +122,9 @@ text itself comes later, as one wording pass for Michael.
   - trust, when Hollis's panic nomination fails;
   - that evil can turn on its own.
 
-**Night: forced Vigil on Constance's block.** She stays home. Dorian kills Nisha.
+**Night: forced Vigil on Constance's block.** No one asks for it (Michael, Dec 4): the narrator
+prompts it, because Constance has been quiet, sharing no readings and claiming her gift only in
+private if at all, so the player watches to see if she goes out. She stays home. Dorian kills Nisha.
 
 ### Day 3: open
 
@@ -154,10 +155,10 @@ He also suggests renaming "Vigil" (for example, "Surveil").
 
 **For the tutorial, (a) is chosen** (Michael, Nov 29). It needs the fewest changes. His
 concern: being asked to watch someone may point the player too strongly at evil. If it does,
-NPCs ask less often; the tutorial keeps it, since its two nights are forced anyway. It fits both
-nights:
+NPCs ask less often; the tutorial keeps it, since its two nights are forced anyway.
 - **Night 1:** Agnes suspects Hollis from her own Archivist reading.
-- **Night 2:** someone asks for an eye on Constance.
+- **Night 2:** no ask (Michael, Dec 4). The narrator prompts the Lookout on Constance's block
+  because she's been quiet (§2).
 
 Either way, the request also introduces trust. The redesign and the name are a new mechanic and
 new wording, so they go to Seneschal as a backlog proposal. The tutorial can use whatever
@@ -187,8 +188,8 @@ lands.
 
 ## 5. Settled (Michael, Nov 29)
 
-1. **Day 1 morning:** the player chooses Agnes or Hollis (§2).
+1. **Day 1 morning:** a forced talk with Agnes, who asks for the lookout on Hollis (§2; Michael,
+   Dec 4, replacing the choice of Agnes or Hollis).
 2. **The Vigil request:** (a), an NPC asks the player to watch someone it suspects (§3). If it
    points at evil too strongly in normal play, NPCs ask less often.
-3. **Hollis is "he",** as in the cast. `tutorial.md` says "she" in places; Vicar is asked to fix
-   it.
+3. **Hollis is "he",** as in the cast. `tutorial.md` now says so throughout (Herald, Dec 4).

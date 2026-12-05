@@ -1,0 +1,62 @@
+## Everything the tutorial's narrator says, in one place for Michael's wording pass.
+## Every line here is a placeholder (DRAFT). Each key is a step's id in ui/tutorial_steps.gd:
+## COACH is the narrator panel's text as the step begins; REASON is the one line on a
+## greyed-out button or a refused command during that step. Delete a COACH entry to show no
+## panel for that step; a step without a REASON uses DEFAULT_REASON.
+extends RefCounted
+
+const SKIP_LABEL := "Skip tutorial"
+const CONTINUE_LABEL := "Continue"
+const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
+## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
+## place and the daily guess (tutorial_beats.md §1).
+const OFF_REASON := "DRAFT: Not in this first case. You'll meet it later."
+
+const COACH := {
+	# ---- Before day 1: the script ---------------------------------------------------------
+	"welcome": "DRAFT: A Demon hides among these townsfolk, killing by night. Find it and see it hanged before evil wins. This first case walks you through three days.",
+	"win_lose": "DRAFT: Hang the Demon and the town wins. If the Demon outlasts the town, evil wins.",
+	"script": "DRAFT: Roles opens the script. It lists every gift that may be in play: the town's gifts, the Minions and the Demon. Not every role on it is dealt: here the Lamplighter isn't. Later cases bring bigger scripts, and burdens.",
+
+	# ---- Day 1 ----------------------------------------------------------------------------
+	"d1_morning": "DRAFT: The town is split into blocks. Each phase you go somewhere and do one thing there. Agnes, the priest, has something to tell you: find her at the chapel and talk to her.",
+	"d1_talk": "DRAFT: Agnes wants your help: a promise is free, and keeping it earns trust. A talk is three questions. Ask about her gift, then about the others. Each person also has haunts, where they like to be.",
+	"d1_traits": "DRAFT: You learned something of their nature: a trait. Traits shape how people judge what they hear.",
+	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like: Hollis, perhaps. Anyone can lie, and a reading can be wrong.",
+	"d1_evening": "DRAFT: Evenings, the tavern trades gossip, some of it second-hand. Go and listen.",
+	"d1_meeting": "DRAFT: The town meets each evening. Hear the town's nominations and vote. A tie clears the block, and the first meeting often hangs no one.",
+	"d1_guesses": "DRAFT: On anyone's profile you can note your guess at their role. It costs nothing.",
+	"d1_night": "DRAFT: At night you keep a lookout on one block, and see who leaves home there. You promised Agnes: watch the Market, where Hollis lives.",
+
+	# ---- Day 2 ----------------------------------------------------------------------------
+	"d2_dawn": "DRAFT: The Demon kills by night. Someone didn't wake.",
+	"d2_morning": "DRAFT: You'd like a word with Hollis, but he's deep in talk with Greta: people talk to each other, and can be busy. Go to the Town Hall instead.",
+	"d2_records": "DRAFT: The Town Hall's records narrow which gifts are in play. Set this beside what you heard at the tavern.",
+	"d2_afternoon": "DRAFT: Find Hollis. He isn't in sight, but he's often at the tavern. Ask him about last night.",
+	"d2_talk": "DRAFT: Ask Hollis where he was last night. Your lookout saw him leave home.",
+	"d2_board": "DRAFT: Everything you've learned is on the case board. Open the Workshop and build a case that Hollis is evil, from your lookout and what he told you.",
+	"d2_evening": "DRAFT: The evening is yours.",
+	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",
+	"d2_vote": "DRAFT: Watch whom the town trusts. Even the evil may vote against their own.",
+	"d2_night": "DRAFT: Constance has been quiet. She's shared no readings, and claimed her gift only in private, if at all. Keep a lookout on Chapel Hill tonight and see if she goes out.",
+
+	# ---- Day 3 ----------------------------------------------------------------------------
+	"d3": "DRAFT: The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Field Manual explains how.",
+	"d3_reset": "DRAFT: That was the wrong person. The day begins again: think it over and try once more.",
+	"end": "DRAFT: The Demon is dead and the town is saved. That's your first case.",
+}
+
+const REASON := {
+	"d1_morning": "DRAFT: Talk to Agnes this morning.",
+	"d1_afternoon": "DRAFT: The Town Hall comes tomorrow.",
+	"d1_evening": "DRAFT: Listen to the gossip at the tavern tonight.",
+	"d1_meeting": "DRAFT: Let the town make its nominations first.",
+	"d1_night": "DRAFT: Keep your lookout on the Market tonight.",
+	"d2_morning": "DRAFT: Hollis is busy. Go to the Town Hall this morning.",
+	"d2_records": "DRAFT: Read the Town Hall's records.",
+	"d2_afternoon": "DRAFT: Find Hollis at the tavern this afternoon.",
+	"d2_talk": "DRAFT: Ask Hollis about last night.",
+	"d2_board": "DRAFT: Build your case against Hollis first.",
+	"d2_meeting": "DRAFT: Nominate Hollis with your case.",
+	"d2_night": "DRAFT: Keep your lookout on Chapel Hill tonight.",
+}

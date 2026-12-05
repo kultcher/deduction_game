@@ -443,6 +443,10 @@ static func build(m) -> void:
 	m.title_screen.hide()
 	m.title_screen.new_case_requested.connect(func():
 		m.title_screen.hide()
+		# The first case is the tutorial, with Skip tutorial on its first panel (tutorial_beats §1).
+		if not m.GameSettings.tutorial_seen():
+			m.start_tutorial()
+			return
 		m.new_case_screen.case_seed = int(m.seed_box.value)
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)

@@ -204,6 +204,7 @@ test_turned_premise
 test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
+test_tutorial_walkthrough
 test_ui_nov30
 test_unrequited_counterclaim
 test_vote_shape
