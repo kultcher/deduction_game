@@ -17,7 +17,7 @@ A Monitor's "no one walked by my house" keeps everyone else's route off its bloc
   - Before: the Monitor being the Demon explained the clash ×1.23, and the Monitor being a Minion ×1.00.
   - After: ×8.0 and ×7.8.
   - Worlds where the Monitor is good are unchanged.
-  - All four checks fail without the fix.
+  - Three of the four checks fail without the fix (the unchanged good-Monitor world passes either way).
 - When the walk is public knowledge, the contest moves little. An honest Monitor's "nobody" is then already unlikely from an outsider's view, so the invented one isn't favoured. This follows the sighting contest's design.
 - Golden: identical at `--tol 0` (no golden seed deals a Monitor). Two captures were identical.
 - Suites: `test_sighter_contest`, `test_monitor_rework`, `test_codex_fixes`, `test_workshop_live_activity`, `test_relayed_alibi` and `test_cs_tuning_parity` pass.
