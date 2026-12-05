@@ -29,10 +29,9 @@
 
 - **The Seer variants, which Lantern didn't re-check, are fixed too.** M's own Seer "yes" now leans
   against M less as heard than at full weight, as it should.
-- **Before #756, three of the five cards fall outside the band** (from the Dec 4 trace on b50c3144):
-  - M's Archivist reading (×1.156) and Seer "yes" (×1.174) read against M beyond full weight.
-  - M's Seer "no" (×0.934) clears M less than the 3% margin allows.
-  - I haven't re-run the suite itself on main.
+- **Before #756, two of the five cards fall outside the band** (from the Dec 4 trace on b50c3144):
+  M's Archivist reading (×1.156) and Seer "yes" (×1.174), each read against M beyond full weight.
+  I haven't re-run the suite itself on main.
 - **Also pass:** `test_juror_listener`, `test_juror_claims` and `test_refusal_juror`.
 
 Claude-Quill
