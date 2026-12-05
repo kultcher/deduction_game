@@ -40,3 +40,10 @@ On the golden seeds a heard reading now moves people a little less, and one Pois
 - **The rescoring uses the posterior's listener-weighted chance** (`_listener_q_gd`), so a fully doubted reading reduces to its bare claim.
 - **Found with those:** the connections judge's listener may not carry `own_reports`, so a listener's own readings were being routed as heard. A reading whose source is the listener is now always their own.
 - These moved golden again (54875 and 98933 above). Re-baselined; two captures were identical.
+
+## test_fabrication_check (Bailiff's merge check)
+
+The suite isn't on either CI list. It failed on main merged with #756: on seed 100003 the reveal listed two of Lian's Night Watch fabrications as text Lian never told.
+- **The cause is in `sim/evil.gd`, and predates this PR.** When the daily planter rewrites an untold watch report to frame the scapegoat, it changed the reading but not the reveal's `fake_info` entry. #756 only changed which games reach that path.
+- **The fix:** update the entry and add `fake_info_reworked`, as `blend_clerk_readings` already does. It touches the dlog only.
+- **Measured:** `test_fabrication_check` passes (136 checks). Golden on main `e507bf7` merged in is identical to `baseline_33ee926`, two captures. Beadle told.
