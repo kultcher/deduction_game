@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a lie told the town is answered on the spot): `baseline_533a16f`
+### Current baseline (Dec 5, the same-day nomination gate for a lie): `baseline_0e3ffa2`
+
+`tools/golden/baseline_0e3ffa2/` is a Linux capture of `claude/beadle-lied-nominate` at `0e3ffa2`: `baseline_533a16f` plus
+lie-about-me parts 4 (gossip, zero drift) and 5. Lied about today, an NPC nominates the liar today only if the
+town's mean suspicion of them is at least 0.35 (`LIED_NOMINATE_TOWN_MIN`).
+- **What diverged:**
+  - **42, 54875, 692, 900:** identical to `baseline_533a16f`.
+  - **98933:** diverges at record 279 (day 3 meeting): a same-day nomination waits. The same hangings (Bart day 2, Dorian day 3), still running on day 4 (293 records, from 313).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a lie told the town is answered on the spot): `baseline_533a16f`
 
 `tools/golden/baseline_533a16f/` is a Linux capture of `claude/beadle-lied-rebut` at `fde320c`: `baseline_b4c6d93` plus
 lie-about-me part 3 (§3a). When a sighting told at the meeting puts someone out on a night it spent at home,
