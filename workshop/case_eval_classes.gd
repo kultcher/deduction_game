@@ -902,7 +902,10 @@ static func _is_movement_role_card(card: Dictionary) -> bool:
 static var doubted_role_check: bool = true
 static var _doubted_fits_cache: Dictionary = {}
 
-static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, listener: Dictionary) -> PackedFloat64Array:
+## parts, when given, is filled with each doubted reading's own "alone broken" share of the
+## result ([card id, PackedFloat64Array], after normalising): what CaseEval rescores as saying
+## nothing (_said_nothing_at_chance).
+static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, fits: PackedFloat64Array, listener: Dictionary, parts: Array = []) -> PackedFloat64Array:
 	var doubts: Dictionary = listener.get("reading_doubt", {})
 	if not doubted_role_check or doubts.is_empty() or not view.get("world_options", {}).get("roles", false):
 		return fits
@@ -943,6 +946,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		]
 		drf_key = hash(drf_ref)
 		if _doubted_fits_cache.has(drf_key) and _doubted_fits_cache[drf_key].ref == drf_ref:
+			parts.append_array(_doubted_fits_cache[drf_key].parts)
 			return _doubted_fits_cache[drf_key].out
 	# The chance that every doubted reading is genuine, and each one's chance of being the
 	# only broken one.
@@ -954,6 +958,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	for c in range(fits.size()):
 		out[c] = all_sound * fits[c]
 	var total: float = all_sound
+	var own_parts: Array = []
 	for e in doubted:
 		var card: Dictionary = e[0]
 		var doubt: float = e[1]
@@ -974,18 +979,28 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var r_idx: int = cc.reports.find(card) if uses_table_chance_content(card) else -1
 		var cc_states: PackedByteArray = cc.states
 		var cc_k: int = cc.k
+		var share := PackedFloat64Array()
+		share.resize(out.size())
 		for c in range(out.size()):
+			share[c] = alone_broken * content_p * alt[c]
 			if r_idx >= 0 and fits[c] == 0.0 and cc_states[c * cc_k + r_idx] == 1:
-				out[c] += (all_sound + alone_broken * content_p) * alt[c]
+				out[c] += all_sound * alt[c] + share[c]
 			else:
-				out[c] += alone_broken * content_p * alt[c]
+				out[c] += share[c]
+		own_parts.append([card.id, share])
 	if total < 1.0 - 1e-12 and total > 0.0:
 		for c in range(out.size()):
 			out[c] /= total
+		for pt in own_parts:
+			var sh: PackedFloat64Array = pt[1]
+			for c in range(sh.size()):
+				sh[c] /= total
+			pt[1] = sh
+	parts.append_array(own_parts)
 	if cache_enabled:
 		if _doubted_fits_cache.size() >= 4096:
 			SolverBackend.evict_half(_doubted_fits_cache)
-		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out}
+		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts.duplicate(true)}
 	return out
 
 ## A Warden's guard on a quiet night sets the Demon's route only as far as the listener

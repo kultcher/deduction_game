@@ -105,8 +105,17 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 		if p_c.kind == "report" and p_c.get("role", "") == "psychologist" and not p_c.get("quoted", false) and not case_data.get("reading_challenges", {}).has(p_c.id):
 			if str(p_c.get("data", {}).get("mode", "")) == "none_false":
 				corroborated_days[int(p_c.get("data", {}).get("day_heard", -1))] = p_c
+	# A reading the listener doubts (its hearing, its route, the trust in its tellers, poison
+	# or Delusion) fades toward saying nothing as a whole: the doubt goes to the role check
+	# (_doubted_role_fits, rescored by _said_nothing_at_chance) and the honest branch keeps only
+	# the gift's own error, so a doubted reading never counts against its teller (Michael,
+	# Dec 4, the Test juror fix).
+	var routed: Dictionary = {}
+	if doubted_role_check and view.get("world_options", {}).get("roles", false):
+		listener = _with_reading_doubt(view, listener, cards, own_ids)
+		routed = listener.get("reading_teller_rel", {})
 	var err_for = func(card: Dictionary) -> float:
-		var base_e: float = reading_error(view, card, listener, own_ids)
+		var base_e: float = reading_error_gift(card, listener, own_ids) if routed.has(card.get("id", "")) else reading_error(view, card, listener, own_ids)
 		if not corroborated_days.is_empty() and card.kind == "report" and card.get("role", "") != "psychologist" and not case_data.get("reading_challenges", {}).has(card.id):
 			for d_ok in corroborated_days:
 				if Graph.is_day_statement(card, int(d_ok)):
@@ -124,7 +133,19 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	# both sides they cancel, and the reading never moved anyone (playtest 37291).
 	var fits_before = _class_fits(view, cc, [], knowledge)
 	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards, knowledge)
-	fits = _doubted_role_fits(view, cc, cards, knowledge, fits, listener)
+	var broken_parts: Array = []
+	fits = _doubted_role_fits(view, cc, cards, knowledge, fits, listener, broken_parts)
+	if not broken_parts.is_empty():
+		# The content's chance as the posterior weighs it for this listener (_listener_q_gd,
+		# as CaseEvalKernel.EvaluatePosterior), so the rescoring cancels the factor the
+		# posterior applies (Codex on #756).
+		var own_like_q = _state_like(view, own, own.map(func(c): return err_for.call(c)), oc.codes)
+		var own_w_q: PackedFloat64Array = oc.get("weights", PackedFloat64Array())
+		if own_w_q.size() == int(oc.states):
+			for o in range(int(oc.states)):
+				own_like_q[o] *= own_w_q[o]
+		var eff_q: PackedFloat64Array = _listener_q_gd(cc, team_prior, fits_before, oc.counts, own_like_q, _test_like(view, cc, listener, own_ids), int(oc.states))
+		fits = _said_nothing_at_chance(cc, fits, broken_parts, err_for, eff_q)
 	fits = delusion_odds_fits(view, cc, case_data, fits)
 	if view.get("chronology", {}).has("curse"):
 		fits = fits.duplicate() # Never modify a cached role table.
@@ -146,6 +167,95 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 		return _evaluate_posterior_cs(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, cc_h, oc, team_prior, fits, fits_before)
 	# No compiled C# class table for this case (not registered): the GDScript posterior.
 	return _evaluate_posterior_gd(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, oc, team_prior, fits, fits_before)
+
+## The listener with each case report's doubt in reading_doubt: 1 - (1 - honest doubt) x
+## hearing, the honest doubt its poison or Delusion (the "honest" map) and the hearing its
+## route and relay (reading_hearing). The trust put in its teller (a caught lie, a teller in
+## doubt: the reliability at `accuracy_origin`) stays out, as in SharedLedger._doubt_adjusted:
+## the role check already lets an evil teller lie where they are evil. It goes to the honest
+## branch alone ("reading_teller_rel", with the honest share divided out so it isn't charged
+## twice). A reading the listener's own knowledge disowns or disbelieves outright, and own
+## readings, keep the ordinary path (CaseEvalContent.reading_error).
+static func _with_reading_doubt(view: Dictionary, listener: Dictionary, cards: Array, own_ids: Array) -> Dictionary:
+	var doubts: Dictionary = listener.get("reading_doubt", {})
+	var rel: Dictionary = listener.get("reading_reliability", {})
+	var merged: Dictionary = doubts.duplicate()
+	var teller_rel: Dictionary = {}
+	var routes: Dictionary = listener.get("reading_route", {})
+	var sources: Dictionary = listener.get("reading_source_doubt", {})
+	var me: String = str(listener.get("id", ""))
+	for card in cards:
+		# Own readings, by own_reports or by source: the connections judge's listener may not
+		# carry own_reports (Codex on #756 found the route maps missing; this showed with them).
+		if card.get("kind", "") != "report" or card.get("quoted", false) or card.get("testimony_only", false) or card.id in own_ids \
+				or (me != "" and str(card.get("source", "")) == me):
+			continue
+		if TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
+			continue
+		var honest: float = clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)
+		var acc: String = str(card.get("accuracy_origin", ""))
+		var hearing: float = reading_hearing(card, listener)
+		var teller: float = 1.0
+		if routes.has(card.id):
+			# A reading told straight to the listener: its reliability is route x (1 - source
+			# doubt), kept apart by SharedLedger._doubt_adjusted.
+			hearing = clampf(float(routes[card.id]), 0.0, 1.0)
+			teller = 1.0 - clampf(float(sources.get(card.id, 0.0)), 0.0, 1.0)
+		elif acc != "" and rel.has(acc):
+			teller = clampf(float(rel[acc]), 0.0, 1.0)
+		# The teller's own discredit, the honest share divided out.
+		var teller_own: float = 1.0 if honest >= 1.0 - 1e-9 else clampf(teller / (1.0 - honest), 0.0, 1.0)
+		if hearing <= 0.000001 or teller_own <= 0.000001:
+			# Disbelieved outright (a teller caught lying, a hearing the listener rejects): like
+			# a disowned reading, it stays on the ordinary path, where a known lie still counts
+			# against its teller. The teller is checked apart from the route too, now that a
+			# direct reading keeps them apart (Codex on #756).
+			continue
+		var d: float = 1.0 - (1.0 - honest) * hearing
+		if d <= 0.000001:
+			continue
+		merged[card.id] = d
+		teller_rel[card.id] = teller_own
+	if teller_rel.is_empty():
+		return listener
+	var out: Dictionary = listener.duplicate()
+	out["reading_doubt"] = merged
+	out["reading_teller_rel"] = teller_rel
+	return out
+
+## Where a doubted reading says nothing (its own "alone broken" share from
+## _doubted_role_fits), its likelihood is the content's chance alone (q) in every world, not
+## the honest branch the kernel applies to the class (err and q by the content's state): each
+## reading's share is rescored by its own q / factor, so the whole reading fades toward saying
+## nothing, whatever the order of the cards.
+static func _said_nothing_at_chance(cc: Dictionary, fits: PackedFloat64Array, parts: Array, err_for: Callable, eff_q: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
+	if parts.is_empty():
+		return fits
+	var k: int = int(cc.k)
+	var out: PackedFloat64Array = fits
+	var copied: bool = false
+	for pt in parts:
+		var j: int = -1
+		for r in range(k):
+			if str(cc.reports[r].get("id", "")) == str(pt[0]):
+				j = r
+				break
+		if j < 0:
+			continue
+		if not copied:
+			out = fits.duplicate()
+			copied = true
+		var card: Dictionary = cc.reports[j]
+		var share: PackedFloat64Array = pt[1]
+		var e: float = clampf(float(err_for.call(card)), 1e-9, 1.0)
+		var q: float = clampf(float(eff_q[j] if eff_q.size() == k else cc.q[j]), Tuning.Workshop.CHANCE_CONTENT_FLOOR, 1.0)
+		for x in range(out.size()):
+			if share[x] <= 0.0:
+				continue
+			var st: int = int(cc.states[x * k + j])
+			var factor: float = ((1.0 - e) + e * q) if st == 0 else (e * q if st == 1 else q)
+			out[x] = maxf(out[x] + share[x] * (q / maxf(factor, 1e-12) - 1.0), 0.0)
+	return out
 
 static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array) -> Dictionary:
 	var nc: int = cc.team.size()
