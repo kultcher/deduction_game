@@ -191,8 +191,9 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		var idx: int = st["speakers"].find(l)
 		var yet: bool = idx >= st["i"]
 		# A lie about it still unanswered gets it a turn, past the one-interjection limit (Codex on
-		# #761): it answers on the spot whatever it has already said.
-		var owed: bool = trigger == 2 and not st.get("rebut", {}).get(l.id, []).is_empty()
+		# #761): it answers on the spot whatever it has already said, and whatever else the
+		# speaker did to it (a rival claim to its gift outranks being named; Codex on #763).
+		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
 		if not yet and not owed and (trigger == 3 or st["interjected"].has(l.id) or not st["spoke_ids"].has(l.id)):
 			continue
 		picks.append([trigger, l, yet])
