@@ -94,7 +94,7 @@ class Setup:
 	const PSYCH_EVIL_TEAMMATE_TRUST_PROB = 0.75
 	## Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by
 	## default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift.
-	const STORYTELLER_CURATE_DEAL = false
+	const STORYTELLER_CURATE_DEAL = true
 
 
 class Storyteller:
