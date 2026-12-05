@@ -7,6 +7,7 @@ const History = preload("res://workshop/live_history.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const SextonRole = preload("res://sim/roles/sexton.gd")
 static var cache: Dictionary = {}
 static var cache_epoch: int = -1
 static var reuse = true
@@ -906,6 +907,69 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 		if not reactive and factor < 0.0:
 			factor = _deal_share(view, who, kind)
 		out.append([who, factor if burden_factor_override < 0.0 else burden_factor_override, Chronology.tick(Chronology.statement_time(card)), reactive])
+	# A claimed Sexton who never told of a toll, in the same channel (a factor on the worlds
+	# where the claimant is evil), so the role check and its cache keys read it.
+	out.append_array(sexton_silence_factors(view, cards))
+	return out
+
+## The town grows doubtful of a Sexton that never tolls (Michael, Nov 30, BACKLOG "Sexton
+## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
+## can see (Sexton.toll_parts_for: the living, the dead, a hanging that day), and tells the town
+## at a meeting once the bell has worn off (from the second morning after). So a listener
+## expects a claimed Sexton who stayed alive through nights 1 .. day - 3 to have told of a
+## toll by now with chance 1 - P, P the product over those nights of (1 - that night's chance).
+## A claimant who hasn't told of one is weighed by it: the worlds where they're evil take 1 / P
+## (an evil bluffer may say anything), which is P on the worlds where they're the real Sexton.
+## No new constant: the chances are the sim's own toll weighing, read from the public record.
+## [who, factor, statement tick, false] per claimant, as burden_claim_factors.
+static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
+	var out: Array = []
+	var day: int = int(view.get("day", 0))
+	if day < 4 or not view.get("live_activity", false):
+		return out
+	var town: Array = view.get("script_town", [])
+	if not town.is_empty() and not "sexton" in town:
+		return out
+	var ids: Array = ids_of(view)
+	var told: Dictionary = {}
+	for c in view.get("cards", []) + cards:
+		if str(c.get("role", "")) == "sexton" and str(c.get("kind", "")) == "report" and not c.get("quoted", false):
+			told[str(c.get("source", ""))] = true
+	var first_tick: Dictionary = {}
+	for c in cards:
+		if str(c.get("role", "")) != "sexton" or str(c.get("kind", "")) not in ["claim", "report"] \
+				or c.get("quoted", false) or c.get("inferred", false) or c.get("testimony_only", false):
+			continue
+		var src: String = str(c.get("source", ""))
+		if ids.find(src) < 0 or told.has(src):
+			continue
+		var t: int = Chronology.tick(Chronology.statement_time(c))
+		first_tick[src] = t if not first_tick.has(src) else mini(int(first_tick[src]), t)
+	if first_tick.is_empty():
+		return out
+	var tl: Dictionary = view.get("timeline", {})
+	var deaths: Dictionary = tl.get("deaths", {})
+	var executions: Dictionary = tl.get("executions", {})
+	var n_people: int = ids.size()
+	var slope: float = Tuning.Mind.SIGMOID_SLOPE
+	var srcs: Array = first_tick.keys()
+	srcs.sort()
+	for src in srcs:
+		var p_none: float = 1.0
+		for night in range(1, day - 2):
+			if int(deaths.get(src, 2147483647)) <= night:
+				break  # dead before this night: no toll from here on
+			var living: int = 0
+			for pid in ids:
+				if int(deaths.get(pid, 2147483647)) > night:
+					living += 1
+			var parts: Dictionary = SextonRole.toll_parts_for(living, n_people - living, not executions.get(str(night), []).is_empty())
+			var total: float = 0.0
+			for k in parts:
+				total += float(parts[k])
+			p_none *= 1.0 - 1.0 / (1.0 + exp(-total * slope))
+		if p_none < 1.0 - 1e-9 and p_none > 0.0:
+			out.append([ids.find(src), 1.0 / p_none, int(first_tick[src]), false])
 	return out
 
 ## The hangings after a Seer reading's night that a Scion's rise could follow: [hanged index,
