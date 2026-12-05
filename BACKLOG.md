@@ -636,6 +636,15 @@ be done "relatively soon, before we build any more larger features". Michael app
 four groups on Nov 19; see "Argon's audit: cleanup" (section 2).
 
 - **Brute kills scored as hexes on custom scripts.** **[later]**
+- **A Brute's kill read as the Demon's visit on a Breathstealer script** (Codex on #737;
+  Lantern's proposal, Michael made it open, Dec 4). With a Breathstealer and a Brute on the
+  script, `resolve_night` records the Brute's kill as a `demon_death` too.
+  `LiveActivity.demon_visits` skips the marked victim's delayed death, but it reads the
+  Brute's unmarked victim as the Breathstealer's visit. The movement model then lays the
+  Demon's route to the Brute's victim and blames sightings on the Brute's route on the
+  Demon, though the Demon stayed home. This predates #737, and no golden seed deals the
+  pair. A fix would tell the judge which deaths a Brute can account for (a world where the
+  victim is the Brute's, with the Demon home). Owner Lantern. **[open]**
 - **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
   readings that hold in every world: a Warden's quiet night, a Lamplighter's count, a Night
