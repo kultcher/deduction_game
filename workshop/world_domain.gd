@@ -65,7 +65,7 @@ static func _worlds_cs(view: Dictionary) -> Array:
 		var w: Dictionary = {
 			"evil": evil,
 			"marked": marked,
-			"modifier": mods[mslot],
+			"modifier": mods[mslot] if mslot >= 0 else "",
 			"holders": holders,
 		}
 		if identities:

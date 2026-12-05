@@ -82,6 +82,7 @@ test_group_defence
 test_haunt_learning
 test_hint_cards
 test_hint_families
+test_home_refusals
 test_honest_forgetting
 test_honest_mistake
 test_judge_for_profile
@@ -116,6 +117,7 @@ test_nav_crumbs
 test_new_case_memory
 test_night0_fake_sightings
 test_nightwatch_whole_list
+test_no_secret_worlds
 test_nomination_and_evil_tuning
 test_nomination_case
 test_npc_chatter
