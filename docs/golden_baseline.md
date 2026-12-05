@@ -44,7 +44,13 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_0053875`
+### Current baseline (Dec 5, no secret-walker allowance in the judge): `baseline_f39e641`
+
+`tools/golden/baseline_f39e641/` is a Linux capture of `claude/no-secret-allowance` at `f39e641` (main `2027e5f` merged in): `baseline_0053875` plus `good_walk_chance` keeping the retired secret errand's share at home, as the movement model already does (no generic "secret walker" allowance).
+- **What diverged:** suspicion values only, first at record 3 (98933) to record 51 (692). Every hanging, outcome and day count is unchanged on all five seeds.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_0053875`
 
 `tools/golden/baseline_0053875/` is a Linux capture of `claude/beadle-spell-nominate` at `0053875` (main `2040d06` merged in): `baseline_1b3e149` plus
 the Unrequited spell gap closed (Michael, Dec 4; Steward #695 A1). Under the spell an Unrequited

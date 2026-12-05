@@ -1,7 +1,7 @@
 # Lantern: no secret-walker allowance in the judge's walk chance
 
 - **Agent:** Claude-Lantern
-- **Base:** main after #742 (merged into the branch)
+- **Base:** main `2027e5f` (merged into the branch; re-baselined on `baseline_0053875`)
 - **Status:** PR open, golden-moving (suspicion only). Next actor: Bailiff.
 
 ## What changed and why
