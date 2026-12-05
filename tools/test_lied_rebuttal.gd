@@ -43,11 +43,19 @@ func _init() -> void:
 	var lines: Array = []
 	var facts: Array = []
 	MM._rebut_lies(w, st, v, lines, facts)
-	check(liar.name in _text(lines), "it names the liar before the town: %s" % _text(lines))
+	check(lines.size() == 1 and _text(lines) != "" and not ("on last night" in _text(lines)), "it answers before the town: %s" % _text(lines))
 	var alibis: Array = facts.filter(func(f): return f.get("kind", "") == "alibi" and f.get("home", false) and int(f.get("day", -1)) == 1 and f.get("source", "") == v.id)
 	check(alibis.size() == 1 and bool(alibis[0].get("public", false)), "its home alibi for that night goes public")
 	var heard: bool = goods[2].ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % v.id))
 	check(heard, "and the town hears it as testimony")
+	# Already spoken and already interjected once: a new lie about it still gets it a turn (Codex on #761).
+	var v2 = goods[5]
+	v2.history[w.time_key(1, C.NIGHT)] = "home:" + v2.home_block
+	var st5: Dictionary = {"i": 3, "speakers": w.living(), "reactive": {}, "interjected": {v2.id: true}, "spoke_ids": {v2.id: true}, "substantive_turns": 0}
+	st5["speakers"].erase(v2)
+	st5["speakers"].insert(0, v2)
+	MM._queue_reactions(w, st5, liar, [_sighting(liar, v2, 1)])
+	check(st5["speakers"].find(v2, 1) == 3, "having spoken and interjected already, it still gets a turn to answer a new lie")
 	# Once per liar and night.
 	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
 	var l2: Array = []

@@ -137,7 +137,8 @@ func _init() -> void:
 	var r: Dictionary = Press.press(w, me, relayed_card)
 	_check(me.npc_trust[wit.id] < 0.6 - loss and is_equal_approx(me.npc_trust[rel.id], before_rel), "a relayed sighting the player shows lands on the original witness, not the relayer (%.3f, %.3f)" % [me.npc_trust[wit.id], me.npc_trust[rel.id]])
 	var said: String = " ".join(PackedStringArray(r.get("lines", []).map(func(x): return str(x.get("text", x)) if x is Dictionary else str(x))))
-	_check(wit.name in said, "even an unconfident NPC rebuts it, naming the witness: %s" % said)
+	var rebutted: bool = r.get("lines", []).any(func(x): return x is Dictionary and wit.name in str(x.get("statement", "")) and "home" in str(x.get("statement", "")))
+	_check(rebutted and not ("on last night" in said), "even an unconfident NPC rebuts it: %s" % said)
 	# The player's own word never counts here.
 	_check(not Social.caught_lying(w, me, "player", "sighting", {"day": 1}), "the player's own card isn't an NPC's lie")
 	print("Caught lying about me: %d checks, %d failures" % [checks, fails])

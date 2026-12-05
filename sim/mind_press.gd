@@ -442,7 +442,7 @@ static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary
 	var guilt: float = load("res://sim/lie_guilt.gd").guilt(w, n, src, {"kind": "sighting", "night": night})
 	var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
 	var blk: String = str(card.get("block", ""))
-	var slots: Dictionary = {"liar": witness.name, "night": C.spoken_night(night, w.day),
+	var slots: Dictionary = {"liar": witness.name, "night": C.ordinal_night(night),
 		"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
 	if sure:
 		return say_voiced(n, "rebut_lied_about_me_private", "%s is lying about seeing me. I was home %s." % [witness.name, C.spoken_when(night, w.day)], slots)

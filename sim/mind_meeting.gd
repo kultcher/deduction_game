@@ -190,7 +190,10 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 			continue
 		var idx: int = st["speakers"].find(l)
 		var yet: bool = idx >= st["i"]
-		if not yet and (trigger == 3 or st["interjected"].has(l.id) or not st["spoke_ids"].has(l.id)):
+		# A lie about it still unanswered gets it a turn, past the one-interjection limit (Codex on
+		# #761): it answers on the spot whatever it has already said.
+		var owed: bool = trigger == 2 and not st.get("rebut", {}).get(l.id, []).is_empty()
+		if not yet and not owed and (trigger == 3 or st["interjected"].has(l.id) or not st["spoke_ids"].has(l.id)):
 			continue
 		picks.append([trigger, l, yet])
 		st["reactive"][l.id] = {"trigger": trigger, "by": s.id, "subject": subject, "bonus": Tuning.Meeting.REACTIVE_OPENNESS_BONUS}
@@ -256,7 +259,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		var guilt: float = LieGuilt.guilt(w, n, liar.id, {"kind": "sighting", "night": nd})
 		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
 		var blk: String = str(r.block)
-		var slots: Dictionary = {"liar": liar.name, "night": C.spoken_night(nd, w.day),
+		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
 			"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
 		var when: String = C.spoken_when(nd, w.day)
 		if sure:
