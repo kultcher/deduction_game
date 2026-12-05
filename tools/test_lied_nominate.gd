@@ -49,6 +49,8 @@ func _init() -> void:
 			m.suspicion[liar.id] = 0.0
 	w.day = 4
 	check(_nominee(w, v) == liar.id, "from the next meeting on, it nominates whatever the town thinks")
+	v.dialogue_memory["lied_about_me"].append({"liar": liar.id, "night": 3, "day": 4})
+	check(_nominee(w, v) == liar.id, "a second lie today doesn't take back what the first, a day earlier, allowed")
 	v.suspicion[liar.id] = 0.0
 	check(_nominee(w, v) == "", "and the lie alone isn't a nomination: with no suspicion, the normal threshold holds")
 	print("Lie nomination gate: %d checks, %d failures" % [checks, fails])

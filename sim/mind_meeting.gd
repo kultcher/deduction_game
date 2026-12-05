@@ -1386,7 +1386,10 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		# Lied about only today (lied_about_me.md §5): it rebuts now and nominates the liar today
 		# only if the town already leans against them; otherwise from the next meeting on, once its
 		# rebuttal and gossip have had time to work. The normal threshold still applies.
-		var lied_today: bool = n.dialogue_memory.get("lied_about_me", []).any(func(r): return str(r.get("liar", "")) == t.id and int(r.get("day", -1)) == w.day)
+		# A lie caught on an earlier day already made it free to nominate: a new one today doesn't
+		# take that back (Codex on #763).
+		var lie_days: Array = n.dialogue_memory.get("lied_about_me", []).filter(func(r): return str(r.get("liar", "")) == t.id).map(func(r): return int(r.get("day", -1)))
+		var lied_today: bool = not lie_days.is_empty() and lie_days.all(func(d): return d == w.day)
 		if lied_today:
 			var town: float = town_view_of(w, t.id, [n.id])
 			if town < Tuning.Meeting.LIED_NOMINATE_TOWN_MIN:
