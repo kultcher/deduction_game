@@ -41,6 +41,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     9. Augur chime-ins `[open]`
     10. Caught lying: lies about other people `[open]`
     11. Public rebuttal of a false reading `[open]`
+    12. The Changeling wears the Demon's face on purpose `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -273,6 +274,16 @@ Lantern). Nothing is open here.
   sure and unsure tones. Needs new lines from **Herald**.
 
   Owner: **Beadle**, with **Herald** for the wording.
+
+  [open]
+
+- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
+  #769 review). Today the Changeling wears the scapegoat's face, or, with no scapegoat, the
+  most-suspected good person's. A deliberate strategy would sometimes wear the Demon's: when the
+  Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
+  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason.
+
+  Owner: **Beadle**.
 
   [open]
 
