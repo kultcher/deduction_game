@@ -111,7 +111,12 @@ func _played(nudge: bool, pick: int = 0) -> Dictionary:
 	RC.self_doubt_poisoner = nudge
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(9503, 10)
+	# Off the Changeling: a street sighting may be its stolen face, which moves this deal's
+	# suspicions and isn't what this nudge is about.
+	var sc = load("res://sim/script_def.gd").default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	g.new_case(9503, 10, sc)
 	var w = g.w
 	if w.case_script != null and not ("poisoner" in w.case_script.minions):
 		w.case_script.minions.append("poisoner")

@@ -748,10 +748,13 @@ func _workshop_merge_order_of_operations() -> void:
 # ---- test_workshop_slice5_voices_and_bot
 
 
-func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7):
+func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7, sc = null):
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_val, size)
+	if sc == null:
+		g.new_case(seed_val, size)
+	else:
+		g.new_case(seed_val, size, sc)
 	for p in g.w.npcs:
 		for m in [p, p.shadow]:
 			if m == null:
@@ -769,7 +772,9 @@ func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7):
 
 
 func _test_live_voiced_trace_and_hub_delivery() -> void:
-	var g = workshop_slice5_voices_a__game(2502, 7)
+	# The hub's grounding rests on who could have been where; a Changeling on the script makes
+	# every glimpse a possible stolen face, which this voice check isn't about, so it's left off.
+	var g = workshop_slice5_voices_a__game(2502, 7, _no_changeling_script())
 	var listener = g.w.living_good()[0]
 	var target = g.w.living_good()[1]
 	var silenced_p = g.w.living_good()[2]
@@ -921,6 +926,12 @@ func _test_bears_on_trace_no_hidden_truth_leak() -> void:
 ## These fixtures reproduce playtests dealt with Delusional and Marked only, and test other
 ## mechanics; the burdens prototype's four-burden deal moved them (Agnes Unrequited on 98933,
 ## a Delusional rumour's prior halved on 95955), so they're dealt the two-burden script.
+func _no_changeling_script():
+	var s = ScriptDef.default_script()
+	s.minions.erase("changeling")
+	s.forced = s.forced.filter(func(r): return r != "changeling")
+	return s
+
 func _two_burden_script():
 	var s = ScriptDef.default_script()
 	s.secrets = ["delusional", "marked"]
