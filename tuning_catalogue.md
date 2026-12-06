@@ -553,8 +553,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CONFESS_PRIVACY_SLOPE` | `1.0` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
 | `CONFESS_PRESSURE_SLOPE` | `0.8` |  | `sim/mind_answers.gd` |
 | `CONFESS_COMPOSURE_DAMP` | `0.5` |  | `sim/mind_answers.gd` |
-| `LIE_BOLD_CONF_SLOPE` | `1.5` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
-| `LIE_BOLD_PRIVACY_SLOPE` | `0.6` |  | `sim/mind_answers.gd`, `sim/mind_podium.gd` |
+| `LIE_BOLD_CONF_SLOPE` | `1.5` |  | `sim/mind_answers.gd`, `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
+| `LIE_BOLD_PRIVACY_SLOPE` | `0.6` |  | `sim/mind_answers.gd`, `sim/mind_meeting.gd`, `sim/mind_podium.gd` |
 | `HIDDEN_GIFT_DECLINE_BIAS` | `-0.4` |  | `sim/mind_answers.gd` |
 | `PUBLIC_READINGS_MIN_TRUST` | `0.3` |  | `sim/mind_dialogue.gd` |
 | `SLIP_COMPOSURE_SCALE` | `0.25` |  | `sim/mind_answers.gd` |
