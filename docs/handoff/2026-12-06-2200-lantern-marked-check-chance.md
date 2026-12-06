@@ -2,7 +2,7 @@
 
 - **Base:** `claude/seer-marked-demon`, from main `d1f4d3d9`, with main `6952ff61` merged in
   (the Storyteller framework #789 and its docs).
-- **Status:** PR open. Moves golden; re-baselined to `baseline_5c08724`.
+- **Status:** PR open. Moves golden; re-baselined to `baseline_5c08724` (two captures identical; every hanging and outcome unchanged).
 - **Next actor:** Bailiff (review and merge). Quill builds the matching sim draws in the
   Storyteller batches.
 
@@ -50,7 +50,7 @@ percentage shipped. `docs/belief_model.md` now says so.
 - **test_role_content_fixed:** an Executor calling the Demon's victim the Demon now incriminates
   the teller x1.47, down from x1.76 at even odds and x2.36 at the sim's 30%. The floor moves
   from 1.5 to 1.3.
-- **Golden:** see `docs/golden_baseline.md`, "Current baseline".
+- **Golden:** every seed diverges from its first record, with the same hangings and outcomes. Seed 900 ends 7 records sooner, and on 98933 Hollis rather than Dorian nominates Bart. Details are in `docs/golden_baseline.md`.
 - **Not measured:** how often Marked readings convict across many games. That needs a sweep.
 
 ## The effect in game terms
