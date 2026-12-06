@@ -106,6 +106,7 @@ test_main_view_ui
 test_map_graveyard
 test_map_lighting
 test_map_return
+test_marked_role_weight
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions

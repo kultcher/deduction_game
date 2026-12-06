@@ -1334,7 +1334,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
-                        markedRoleWeight *= 0.30;
+                        markedRoleWeight *= markedEvil; // the rules' even chance, as the Gravedigger (Michael, Dec 6)
                         continue;
                     }
                     if (exRoleId == RoleDemon)
