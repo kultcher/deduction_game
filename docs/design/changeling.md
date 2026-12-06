@@ -1,7 +1,20 @@
 # The Changeling: a Minion who walks in other people's faces (design note)
 
 **Status: an exploration with Michael (Nov 30, 2026). On the backlog as "The Changeling
-(Minion)" `[open]` (Michael, Nov 30). Nothing is decided or built.** Written by Claude-Vicar.
+(Minion)" `[open]` (Michael, Nov 30). A playable mock exists (#769, `mock/changeling`, Dec 6),
+not for merging.** Written by Claude-Vicar.
+
+**Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
+- **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
+  per block.
+- **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
+  and "a face only once" are both off.
+- **It walks on night 0 too.**
+- **Traces stay as they are for now,** as "an interesting alternative to existing clue
+  profiles".
+- **The weakness (3.1) isn't built yet.**
+- **A player declaration** to steer the town on whether a Changeling is about: options in
+  [changeling_declaration.md](changeling_declaration.md).
 
 ## 1. The idea (Michael)
 
