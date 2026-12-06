@@ -716,7 +716,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		var lied: Array = target.dialogue_memory.get("lied_about_me", [])
 		var nd_l: int = int(data.get("day", -1))
 		if not lied.any(func(r): return str(r.get("liar", "")) == teller_id and int(r.get("night", -1)) == nd_l):
-			lied.append({"liar": teller_id, "night": nd_l})
+			lied.append({"liar": teller_id, "night": nd_l, "day": int(w.day)})
 		target.dialogue_memory["lied_about_me"] = lied
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])

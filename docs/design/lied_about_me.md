@@ -33,7 +33,10 @@ Verified in both the sim and the judge (no fix needed):
   - **Where the count comes from:** the movement model weighs the liar's sighting against the listener's own home night, honest share included (the Confessor summons, and the broken branch for a Night Watch list).
   - **Measured, seed 4242 (7 NPCs):** the liar's evil chance goes from 30.9% to 99.74% (odds about ×1 ÷ OWN_ERR). Suspicion goes from 0.015 to 0.694.
   - **Measured, seed 100000:** from 21.6% to 90.6% (odds ×38). Suspicion goes from 0.000 to 0.622.
-  - **Why it varies:** the strength depends on the deal, through the sighting contest's outsider balance. It is never more than about 1 ÷ OWN_ERR.
+  - **Why it varied (found Dec 6):** not the outsider balance. The judge weighed the heard sighting by the trust the listener took it in with, and read the rest as "this may mean nothing" in every world, the honest teller's included. Across twelve deals the lie's odds ran from ×5 (taken in at 60%) to ×2,000 (taken in at 100%).
+- **Built (Dec 6, Michael):** a sighting in `knowledge.evil` is heard at full weight (`known_lie`), and a later doubt about its teller doesn't fade it. It was certainly said; whether its teller is honest is what the contest weighs. Still one count.
+  - **Measured on the same twelve deals:** the liar's evil chance now ends at 99.76% to 100% on every deal (it was 23% to 99.94%). The listener's suspicion of the liar ends at about 0.69 (0.41 on the deal where the liar started at 2.5%); before, 0.14 to 0.70.
+  - **A Night Watch list** that names the listener keeps its reading reliability for now.
   - **Why the multiplication is left out:** it counted the lie twice (100.0000%, odds ×488,000).
   - **`knowledge.evil`:** built in `SharedLedger.lied_about_me` (prepare holds every heard card and `own_home`; the bridge doesn't). It serves as knowledge for the cache keys, the Jury guard (a known lie at an evil chance of 0.99 or more is hard proof) and behaviour.
 - **Shared helper:** `SourceDoubt.innocent_share_of_claim(view, card, self_id, listener = {})` returns a share in `[0, 1]`, or `-1` for "not provable". Behaviour calls it too.

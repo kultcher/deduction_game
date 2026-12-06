@@ -1,10 +1,11 @@
 ## A lie about me that I know is false (docs/design/lied_about_me.md, part 1; Michael, Nov 30).
 ## SourceDoubt.innocent_share_of_claim, each row of the design's table, and the judge's side:
 ## SharedLedger.lied_about_me builds knowledge.evil from what the listener heard firsthand.
-## The judge already weighs the lie once, through the movement model (the liar's sighting
-## against the listener's own home night, its honest share included); Michael, Dec 5: that
-## single count is the intended strength. Its size depends on the deal (the sighting contest's
-## outsider balance): about 99.7% sure on one, 90.6% on another. Counted once, never twice.
+## The judge weighs the lie once, through the movement model (the liar's sighting against the
+## listener's own home night, its honest share included); Michael, Dec 5: that single count is
+## the intended strength. The lie is heard at full weight, not by the trust it was taken in
+## with (Michael, Dec 6): before, its strength ranged from x5 to x2000 between deals with that
+## trust; now a proven lie leaves the liar about 99.8% to 100% likely evil on every deal measured.
 ##   godot --headless --path . --script res://tools/test_lied_about_me.gd
 extends SceneTree
 
@@ -19,6 +20,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const SharedLedger = preload("res://workshop/shared_ledger.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -142,12 +144,17 @@ func _judge() -> void:
 		"told firsthand, it's knowledge.evil: the liar, no honest share, the first night (%s)" % [lies])
 	var odds := func(p: float) -> float: return p / maxf(1.0 - p, 1e-12)
 	var ratio: float = odds.call(after) / maxf(odds.call(heard), 1e-12)
-	# The judge's single count (Michael, Dec 5): the movement model's sighting contest, whose
-	# strength depends on how often an honest sighting of the listener would happen from an
-	# outsider's view (x976, 99.7%, on one deal; x38, 90.6%, on another). Strong, and never
-	# counted twice: at most about 1 / OWN_ERR.
-	check(after > 0.85 and ratio >= 10.0, "the lie makes the listener far surer the liar is evil (%.4f, from %.4f before; odds x%.0f)" % [after, before, ratio])
-	check(ratio < 4.0 / Tuning.Workshop.OWN_ERR, "counted once: the odds move by at most about 1 / OWN_ERR (x%.0f)" % ratio)
+	# Heard at full weight (Michael, Dec 6), whatever the trust it was taken in with: the
+	# teller certainly said it, and whether they're honest is what the contest weighs.
+	var lie_cards: Array = plan.get("prepared", {}).get("view", {}).get("cards", []).filter(func(c): return c.get("known_lie", false))
+	check(not lie_cards.is_empty() and lie_cards.all(func(c): return str(c.source) == liar.id and is_equal_approx(float(c.get("hearing_weight", 0.0)), 1.0)),
+		"the lie's sighting is marked known_lie and heard at full weight (%s)" % [lie_cards.map(func(c): return [c.source, c.get("hearing_weight")])])
+	# The judge's single count: near-certain on every deal (99.8% to 100% across twelve).
+	check(after > 0.99 and ratio >= 100.0, "the lie makes the listener near-certain the liar is evil (%.4f, from %.4f before; odds x%.0f)" % [after, before, ratio])
+	# A later doubt about the teller (caught lying, argued a liar) doesn't fade the lie itself.
+	var adjusted: Dictionary = SharedLedger._doubt_adjusted(plan, {}, {liar.id + ":*": 0.9}, {liar.id + ":*": 0.9})
+	var adj_lie: Array = adjusted.view.cards.filter(func(c): return c.get("known_lie", false))
+	check(not adj_lie.is_empty() and adj_lie.all(func(c): return is_equal_approx(float(c.hearing_weight), 1.0)), "a doubt about the teller leaves the lie at full weight (%s)" % [adj_lie.map(func(c): return c.hearing_weight)])
 	var susp_after: float = Mind.susp(listener, liar.id)
 	check(susp_after - susp_before > 0.3, "the listener's suspicion of the liar takes a large jump (%.3f -> %.3f)" % [susp_before, susp_after])
 	print("lied about me (seed %d): %s on %s, evil chance %.4f -> %.4f -> %.4f, suspicion %.3f -> %.3f" % [found.seed, liar.id, listener.id, before, heard, after, susp_before, susp_after])

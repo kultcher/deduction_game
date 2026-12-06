@@ -646,6 +646,10 @@ class Social:
 
 # ---------------------------------------------------------------- 6. Town Meeting: Claims, Consensus, Nominations & Votes
 class Meeting:
+	## Lied about to its face at today's meeting, an NPC nominates the liar the same day only if the
+	## town's mean suspicion of the liar is at least this; otherwise it waits for the next meeting
+	## (docs/design/lied_about_me.md §5; Michael, Nov 30).
+	const LIED_NOMINATE_TOWN_MIN = 0.35
 	## Meeting plan M2a: opening testimony reacts to what's said, and private townsfolk
 	## fade once a wagon is rolling (docs/meeting_flow_plan.md sections 2.2-2.3).
 	const REACTIVE_OPENNESS_BONUS = 0.35
