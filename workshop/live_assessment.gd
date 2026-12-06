@@ -458,7 +458,9 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		card["context_kind"] = "vote"
 		card["data"] = {"nominee": content.nominee, "nominator": content.by, "yes": content.yes.duplicate(), "no": content.no.duplicate(), "player_yes": content.player_yes, "count": content.count, "threshold": content.threshold, "outcome": content.outcome}
 		return card # Public procedure, not guilt by association or majority vote.
-	if e.kind == "silenced" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1 and e.subjects.size() == 1 and e.subjects[0] in ids:
+	# The receipt is told at dawn (the Breathstealer Demon's mark wakes silenced) or, the older
+	# one, at the evening meeting; either matches the day's public silencing (Codex on #804).
+	if e.kind == "silenced" and e.source == "player" and e.observed_at.phase in ["morning", "evening"] and night >= 1 and e.subjects.size() == 1 and e.subjects[0] in ids:
 		if not snapshot.public_events.any(func(event): return event.kind == "silenced" and event.at.day == night and e.subjects[0] in event.subjects):
 			return {}
 		card["kind"] = "context"
@@ -581,8 +583,12 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 			if event.kind == "demon_death" and event.at.day == night:
 				card.excluded.append_array(event.subjects)
 		return card
-	if e.kind == "trace" and e.source == "evidence" and e.content.get("crime_night") == night and e.content.get("scene_block") in C.BLOCKS and e.content.get("victim") in ids and e.content.get("scene", "") != "":
-		if snapshot.public_events.any(func(event): return event.kind == "demon_death" and event.at.day == night and e.content.victim in event.subjects) and snapshot.people.filter(func(p): return p.id == e.content.victim)[0].home == e.content.scene_block:
+	# A trace is dated by the evening it speaks of (the card's night). For a delayed death that's
+	# the visit, the night before the death (crime_night); otherwise the two are the same (#804).
+	var crime_night: int = int(e.content.get("crime_night", -1)) if e.kind == "trace" else -1
+	var trace_dated: bool = crime_night == night or (crime_night == night + 1 and warden_guards_night0(snapshot))
+	if e.kind == "trace" and e.source == "evidence" and trace_dated and e.content.get("scene_block") in C.BLOCKS and e.content.get("victim") in ids and e.content.get("scene", "") != "":
+		if snapshot.public_events.any(func(event): return event.kind == "demon_death" and event.at.day == crime_night and e.content.victim in event.subjects) and snapshot.people.filter(func(p): return p.id == e.content.victim)[0].home == e.content.scene_block:
 			var fam: String = e.content.get("trace_family", "")
 			if fam in ["locations", "connection"]:
 				if fam == "locations":

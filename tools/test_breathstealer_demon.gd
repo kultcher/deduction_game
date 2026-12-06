@@ -234,3 +234,17 @@ func _check_visits_from_events() -> void:
 		"a Warden guards from night 0 only on a script with a delayed Demon")
 	check(not Domain.gift_time({"role": "warden", "observed_at": night0}) and Domain.gift_time({"role": "warden", "observed_at": night0, "gift_from": 0}),
 		"the judge reads a night-0 Warden report as a gift time only where the script opens it")
+	# Codex on #804. The receipts for a delayed Demon's work reach the judge: the dawn silencing
+	# receipt, and a delayed death's trace, dated by the visit evening it speaks of.
+	var people: Array = [{"id": "a", "home": "square"}, {"id": "b", "home": "market"}]
+	var snap_bs: Dictionary = {"people": people, "rules": {"demons": ["breathstealer"]}, "public_events": [
+		{"kind": "silenced", "at": {"day": 2, "phase": "evening"}, "subjects": ["b"]},
+		{"kind": "demon_death", "at": {"day": 2, "phase": "night"}, "subjects": ["b"]}]}
+	var snap_plain: Dictionary = snap_bs.duplicate(true)
+	snap_plain.rules = {"demons": ["demon"]}
+	var sil: Dictionary = {"id": "s", "fact_id": "s", "kind": "silenced", "source": "player", "text": "", "subjects": ["b"], "observed_at": {"day": 2, "phase": "morning"}, "content": {}}
+	check(str(LiveAssessment.activity_card(sil, snap_bs).get("context_kind", "")) == "silenced", "the dawn silencing receipt is read as the day's silencing")
+	var tr: Dictionary = {"id": "t", "fact_id": "t", "kind": "trace", "source": "evidence", "text": "", "subjects": [], "observed_at": {"day": 1, "phase": "evening"},
+		"content": {"block": "square", "crime_night": 2, "scene_block": "market", "victim": "b", "scene": "home_b", "trace_family": "connection", "victim_block": "market"}}
+	check(str(LiveAssessment.activity_card(tr, snap_bs).get("kind", "")) == "trace", "a delayed death's trace, dated the visit evening before the death, is read as a trace")
+	check(LiveAssessment.activity_card(tr, snap_plain).is_empty(), "with no delayed Demon on the script, a trace a day before its death isn't one")

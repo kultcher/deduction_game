@@ -275,7 +275,14 @@ static func _guard_alt(items: Array, env: Dictionary, packed: Dictionary, includ
 	var bridge = SolverBackend._bridge()
 	# With a delayed Demon possible (a leading (-2, share), live_activity_pack.gd) the kernel
 	# reads the Demon's walk from visit pairs only, so a guarded attack is one too (Codex on #737).
-	var delayed: bool = env.demon_events.size() >= 2 and int(env.demon_events[0]) == -2
+	# The header is leading (code, value) pairs with -10 < code < 0, (-3, minion rate) first, so
+	# scan them as the kernel does rather than reading the first (Codex on #804).
+	var delayed: bool = false
+	var h: int = 0
+	while h + 1 < env.demon_events.size() and int(env.demon_events[h]) > -10 and int(env.demon_events[h]) < 0:
+		if int(env.demon_events[h]) == -2 and int(env.demon_events[h + 1]) > 0:
+			delayed = true
+		h += 2
 	for sub in range(1, 1 << items.size()):
 		var ev_sub := PackedInt32Array(env.demon_events)
 		for j in range(items.size()):
