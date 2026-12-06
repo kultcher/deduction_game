@@ -12,6 +12,7 @@ const Jury = preload("res://workshop/jury.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Chronology = preload("res://workshop/chronology.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 ## One shared belief refresh: prepare the plan ("before"), then re-prepare with its source
 ## doubt if that changed and apply it ("after"). One call since meeting plan M2's cleanup.
@@ -435,7 +436,14 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
 		judged.prepared["listener"] = plan.prepared.listener.duplicate()
 		judged.prepared.listener["reading_reliability"] = plan.prepared.listener.get("reading_reliability", {}).duplicate()
-		judged.prepared.listener.reading_reliability[card.id] = 1.0
+		# Heard straight from its teller, its route is whole; the plan's existing source doubt
+		# about that teller is already folded in, as LiveAssessment folds it into the plan's own
+		# reports, so _doubt_adjusted's swap of the old doubt for the new one keeps it (Codex on #771).
+		var prev_doubt: Dictionary = plan.input.listener.get("source_doubt", plan.input.listener.get("discounted", {}))
+		var previous: float = maxf(float(prev_doubt.get("%s:%d" % [teller_id, day], 0.0)), float(prev_doubt.get(teller_id + ":*", 0.0)))
+		judged.prepared.listener.reading_reliability[card.id] = 1.0 - previous
+		if role == "warden" and bool(data.get("saved", false)):
+			judged.prepared.listener.reading_reliability[card.id] *= Tuning.Roles.WARDEN_SAVE_RELIABILITY
 	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
 	# honest doubt about a reading (poison, Delusion argued) reaches the role check, from the
 	# refresh's independent suspicion baseline, without its own effects (Codex on #771).
