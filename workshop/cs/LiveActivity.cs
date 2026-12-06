@@ -134,9 +134,15 @@ internal static class LiveActivityKernel
     public const int FlagKnownRoute = 1 << 16;
     /// A glimpse a Changeling's stolen face could explain (live_activity_pack.gd); slot 2 of its
     /// doubles is the chance that person's face was the one worn that night. One face a night
-    /// explains every glimpse of it that night, so it applies once per path (_faceUsed).
+    /// explains every glimpse of it that night, so it applies once per path: each contradicting
+    /// glimpse's "says nothing" share (1 - hearing weight) is combined in _faceProd, and the path
+    /// is weighed fc + (1 - fc) * _faceProd once at the end (FaceClose), whatever the card order
+    /// (Codex on #780).
     public const int FlagMayBeFace = 1 << 17;
-    [System.ThreadStatic] private static bool _faceUsed;
+    [System.ThreadStatic] private static double _faceProd;
+    [System.ThreadStatic] private static double _faceChance;
+    private static void FaceReset() { _faceProd = 1.0; _faceChance = -1.0; }
+    private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
     /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
     /// with the flavour secrets (Michael, Nov 21); the switch is for measuring it.
@@ -1277,9 +1283,9 @@ internal static class LiveActivityKernel
                     }
                     if (!(isOut && matchesBlock) && (flags & FlagMayBeFace) != 0)
                     {
-                        if (_faceUsed) return 1.0;
-                        _faceUsed = true;
-                        return 1.0 - cardDoubles[cardIdx * 2] * (1.0 - cardDoubles[cardIdx * 2 + 1]);
+                        _faceProd *= 1.0 - cardDoubles[cardIdx * 2];
+                        _faceChance = cardDoubles[cardIdx * 2 + 1];
+                        return 1.0;
                     }
                     return (isOut && matchesBlock) ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
                 }
@@ -1661,9 +1667,10 @@ internal static class LiveActivityKernel
                     for (int pi = 0; pi < paths.Count; pi++)
                     {
                         double pv = paths[pi].Weight;
-                        _faceUsed = false;
+                        FaceReset();
                         for (int ci = 0; ci < nightCards.Length; ci++)
                             pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, paths[pi], AlignGood, AlignGood);
+                        pv *= FaceClose();
                         sum += pv;
                     }
                     ord[n][e] = sum;
@@ -1681,9 +1688,10 @@ internal static class LiveActivityKernel
                     for (int e = 0; e < BlockCount; e++)
                     {
                         double pv = 1.0;
-                        _faceUsed = false;
+                        FaceReset();
                         for (int ci = 0; ci < nightCards.Length; ci++)
                             pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, AlignGood, AlignGood);
+                        pv *= FaceClose();
                         vis[n][bi][e] = pv;
                     }
                 }
@@ -1850,11 +1858,12 @@ internal static class LiveActivityKernel
                     {
                         PathSpec path = paths[pi];
                         double p = path.Weight;
-                        _faceUsed = false;
+                        FaceReset();
                         for (int ci = 0; ci < nightCards.Length; ci++)
                         {
                             p *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
                         }
+                        p *= FaceClose();
                         products[pi] = p;
                     }
                     tables[n][e] = products;
@@ -2127,11 +2136,12 @@ internal static class LiveActivityKernel
                 {
                     PathSpec path = paths[pi];
                     double wP = profW * evP * path.Weight;
-                    _faceUsed = false;
+                    FaceReset();
                     for (int oi = 0; oi < obsArr.Length; oi++)
                     {
                         wP *= Observed(obsArr[oi], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
                     }
+                    wP *= FaceClose();
                     denAll += wP;
                     if (path.Out && path.HasBlock(sceneBlockCode))
                     {

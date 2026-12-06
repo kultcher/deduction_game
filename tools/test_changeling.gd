@@ -13,6 +13,7 @@ const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Caches = preload("res://workshop/caches.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -34,17 +35,30 @@ func _main() -> void:
 	print("Changeling: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
-func _case(seed_v: int) -> Game:
+## The Default script with a Changeling forced in.
+static func _script():
 	var sc = ScriptDef.default_script()
 	sc.minions.append("changeling")
 	sc.forced = sc.forced + ["changeling"]
+	return sc
+
+func _case(seed_v: int) -> Game:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_v, 10, sc)
+	g.new_case(seed_v, 10, _script())
 	return g
 
+## A fresh 10-person deal with a living Changeling, found by fixture_seeds' range rather than
+## one named seed (Codex on #780).
+func _dealt() -> Game:
+	for seed_v in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT):
+		var g: Game = _case(seed_v)
+		if g.w.living_with_role("changeling") != null:
+			return g
+	return _case(Seeds.SEEDS_FROM)
+
 func _sim() -> void:
-	var g = _case(4242)
+	var g = _dealt()
 	var w = g.w
 	var cl = w.living_with_role("changeling")
 	check(cl != null, "a forced Changeling is dealt")
@@ -94,7 +108,7 @@ func _sim() -> void:
 ## its own face; an errand it already had is kept; a summons adds no second walk; a Night Watch
 ## reading names the face; its bluff is a gift that walks, never the Demon's.
 func _rules() -> void:
-	var g = _case(4242)
+	var g = _dealt()
 	var w = g.w
 	var cl = w.living_with_role("changeling")
 	if cl == null:
@@ -187,6 +201,15 @@ func _judge() -> void:
 	var one: Array = _prof(on, [card], "a")
 	var two: Array = _prof(on, [card, _seen("a", "d", "hill")], "a")
 	check(is_equal_approx(one[0], two[0]), "two witnesses to one face count once (%.4f, %.4f)" % [one[0], two[0]])
+	# A weak account and a firsthand glimpse of one face weigh the same in either order (Codex on
+	# #780): the face is one explanation for both, each glimpse's doubt still counts.
+	var weak: Dictionary = _seen("a", "e", "hill")
+	weak["hearing_weight"] = 0.2
+	var strong: Dictionary = _seen("a", "d", "hill")
+	var ws: Array = _prof(on, [weak, strong], "a")
+	var sw: Array = _prof(on, [strong, weak], "a")
+	check(is_equal_approx(ws[0], sw[0]) and is_equal_approx(ws[1], sw[1]), "a weak and a sure glimpse of one face: the order doesn't matter (%.4f, %.4f)" % [ws[0], sw[0]])
+	check(_prof(on, [weak], "a")[0] > ws[0] * 1.01, "a sure glimpse adds to a weak one of the same face")
 	var other_night: Array = _prof(on, [card, _seen("a", "d", "hill", 2)], "a")
 	check(other_night[0] < one[0] * 0.6, "seen again on another night still adds up (%.4f, %.4f)" % [other_night[0], one[0]])
 
@@ -230,30 +253,21 @@ func _judge() -> void:
 ## listener's own judge's chance the teller is good, with the face priced by the rules alone.
 ## The same false sighting, on the same plan, with the Changeling on the script and without it.
 func _face_estimate() -> void:
-	var g = _case(4242)
-	var guard: int = 0
-	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= 1):
-		guard += 1
-		match g.state:
-			"approach": g.command("decline")
-			"day": g.command("wait")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"talk": g.command("bye")
-			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
-			"night": g.command("sleep")
-			_: break
-	var w = g.w
-	var listener = null
-	var teller = null
-	for n in w.living_good():
-		if not str(n.history.get("0:3", "")).begins_with("home") or not g._workshop_plans.has(n.id + ":good"):
-			continue
-		var others: Array = w.npcs.filter(func(m): return m != n and m.alive)
-		others.sort_custom(func(a, b): return a.id < b.id)
-		if not others.is_empty():
-			listener = n
-			teller = others[0]
-			break
+	# The day-1 meeting of a Changeling game: a good listener home on the first night, with a
+	# plan, and someone to tell it a lie (fixture_seeds, Codex on #780).
+	var found: Dictionary = Seeds.search(1, func(g):
+		for n in g.w.living_good():
+			if not str(n.history.get("0:3", "")).begins_with("home") or not g._workshop_plans.has(n.id + ":good"):
+				continue
+			var others: Array = g.w.npcs.filter(func(m): return m != n and m.alive)
+			others.sort_custom(func(a, b): return a.id < b.id)
+			if not others.is_empty():
+				return {"listener": n.id, "teller": others[0].id}
+		return {}, 10, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, _script)
+	var g = found.get("g")
+	var w = g.w if g != null else null
+	var listener = w.by_id[found.listener] if w != null else null
+	var teller = w.by_id[found.teller] if w != null else null
 	check(listener != null, "a good listener home on the first night, with a plan")
 	if listener == null:
 		return
