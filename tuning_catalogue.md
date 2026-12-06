@@ -18,9 +18,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
-| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
+| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/solver.gd` |
-| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` |  | (only inside `sim/tuning.gd`) |
+| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Executor; the judge reads the rules' even chance, MARKED_EVIL_CHANCE (Michael, Dec 6) | (only inside `sim/tuning.gd`) |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
 | `LEGACY_EXTRA_SHIFT_DRAW` | `0.3` | the old roll, kept only so setup draws stay aligned | `sim/world.gd` |
 | `FRIEND_PAIR_CUTOFF` | `0.2` |  | `sim/world.gd` |
@@ -122,7 +122,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HEARTHWITCH` | `{ }` |  | (unused) |
 | `CLERK` | `{ }` |  | (unused) |
 | `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
-| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd`, `workshop/cs/RoleConstraints.cs` |
+| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | (unused) |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |

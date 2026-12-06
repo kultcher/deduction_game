@@ -785,9 +785,10 @@ internal static class RoleConstraintsKernel
         // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
-        // The Archivist's Marked registration (sim/roles/archivist.gd): the Marked's chance of
-        // registering evil, and of then naming a real Minion's role.
-        double archMarkedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
+        // A Marked soul's chance of registering evil, read by every gift that names a role (the
+        // Archivist, Gravedigger and Executor; Tuning.Setup.MARKED_EVIL_CHANCE), and the
+        // Archivist's chance of then naming a real Minion's role (sim/roles/archivist.gd).
+        double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
@@ -1218,9 +1219,12 @@ internal static class RoleConstraintsKernel
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
                 if (groupMode != 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
-                    // A Marked soul registers as an evil role only 30% of the time in the sim
-                    // (Tuning.Roles.GRAVEDIGGER.marked_evil_chance, shared by Gravedigger & Executor).
-                    markedRoleWeight *= 0.30;
+                    // A Marked soul "may register as evil" (the rules text): the judge reads it at
+                    // the even chance every gift uses (Tuning.Setup.MARKED_EVIL_CHANCE, header slot
+                    // 18), not the sim's own rate for these gifts (GRAVEDIGGER.marked_evil_chance),
+                    // which no player can know (Michael, Dec 6, option 1: no metagaming the
+                    // Storyteller).
+                    markedRoleWeight *= markedEvil;
                     continue;
                 }
 
@@ -1292,7 +1296,7 @@ internal static class RoleConstraintsKernel
                             {
                                 assignMasks[savedIdx] = savedMask;
                             }
-                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, archMarkedEvil, archMarkedRealRole);
+                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
                             continue;
                         }
                         return 0.0;
