@@ -41,8 +41,8 @@ Vicar drafts the answers with Michael. Michael decides.
    - **Built by:** Lantern. The judge (`workshop/`, the C# kernel), source doubt, the Workshop's
      shape fields on `RoleDef` (`shape`, `role_group_key`, `site_mode`, `count_mode` and so on).
 6. **Hint families.** Which of `HINT_PACKAGES` (official business, the town's affairs, night
-   sight, the dead, shelter, reading people, the gallows, true callings, searching, and two
-   more) it belongs to. A family needs two or more roles on a script, or the hint names the gift.
+   sight, the dead, shelter, reading people, the gallows, true callings, searching, light against the dark,
+   cheating death) it belongs to. A family needs two or more roles on a script, or the hint names the gift.
    - **Built by:** Beadle, with Herald for any new family's wording.
 7. **Overlaps and exclusivity.** Which roles cover the same ground? Does it need a jinx
    (`JINXES`, never on one script together) or a script cap (`SCRIPT_RULES`, e.g. one direct
