@@ -35,6 +35,8 @@ const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
 const SETTINGS_PATH = "user://settings.cfg"
 
+## The width of a chime-in under its small portrait (Michael, Dec 6: they may add a point of difference).
+const AGREE_TEXT_W := 128.0
 var formatter = Formatter.new()
 var renderer = Renderer.new()
 var portrait: TextureRect
@@ -395,6 +397,9 @@ func _fill_agree_row(agree: Array, more: int) -> void:
 		var said = Label.new()
 		said.text = str(a.get("text", ""))
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# A chime-in with a point of difference is a short sentence: wrap it under the face.
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size = Vector2(AGREE_TEXT_W, 0)
 		said.add_theme_font_size_override("font_size", 13)
 		said.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(str(a.get("speaker", "")))))
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
