@@ -40,8 +40,10 @@ func _run() -> void:
 	root.add_child(vp)
 	var puppet = load(scene).instantiate()
 	puppet.scale = Vector2.ONE * RENDER_SCALE
-	puppet.set_process(false)
 	vp.add_child(puppet)
+	# After adding it: Godot turns a node's processing back on when it enters the tree, and
+	# then the puppet ran on the real clock as well as the film's (about 5x too fast; Dec 6).
+	puppet.set_process(false)
 	puppet.stepped = mode == "stepped"
 	view.portrait.texture = vp.get_texture()
 	var label = Label.new()
@@ -62,5 +64,5 @@ func _run() -> void:
 		label.text = "paper puppet (%s)%s" % [mode, "   talking" if puppet.talking else ""]
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/f%04d.png" % [out_dir, f])
-	print("saved %d frames (%s) to %s" % [frames, mode, out_dir])
+	print("saved %d frames (%s) to %s; puppet clock %.2f s for %.2f s of film" % [frames, mode, out_dir, puppet.t, frames / FPS])
 	quit()

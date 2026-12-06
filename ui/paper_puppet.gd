@@ -48,12 +48,29 @@ void fragment() {
 @export var talk_nod = 0.8          ## extra head movement while talking, degrees
 @export var nudge_px = 0.8          ## stop-motion nudge, canvas pixels
 @export var blink_every = Vector2(2.2, 5.5)   ## seconds between blinks, from..to
+## How fast every sway, breath and drift runs (1 = as built; 0.5 = half as fast). Blinks,
+## glances and talking keep their own pace (Constance, Dec 6).
+@export var tempo = 1.0
+@export_group("Glances")
+## Pieces with `gaze` metadata (the irises) glance now and then: they ease to a new spot over
+## `gaze_ease` seconds and hold it. Range in canvas px: x from -gaze_back..1 of gaze_range.x
+## (positive x is the way she'd turn to face you), y within +-gaze_range.y.
+@export var gaze_range = Vector2(0.0, 0.0)
+@export var gaze_back = 0.3
+@export var gaze_every = Vector2(4.0, 9.0)    ## seconds between glances, from..to
+@export var gaze_ease = 0.9
+@export var gaze_home = 0.55                  ## chance a glance away returns to rest next
 
 var pieces: Array = []              # {sprite, shadow, rest_pos, rest_rot, index}
 var t = 0.0
 var rng = RandomNumberGenerator.new()
 var next_blink = 2.0
 var blink_until = -1.0
+var blink_start = -1.0
+var gaze_from = Vector2.ZERO
+var gaze_to = Vector2.ZERO
+var gaze_at = -10.0
+var next_gaze = 3.0
 var mouth_frame = 0
 var mouth_step = -1
 var _shadow_shader: Shader
@@ -125,7 +142,8 @@ func advance(delta: float) -> void:
 func _hash(n: float) -> float:
 	return fposmod(sin(n * 127.1 + 311.7) * 43758.5453, 1.0)
 
-func _pose(ts: float) -> void:
+func _pose(ts_real: float) -> void:
+	var ts = ts_real * tempo
 	var step_n = floor(t * step_fps)
 	if _body != null:
 		_body.rotation = _rest[_body][1] + deg_to_rad(body_sway * sin(TAU * ts / 6.3))
@@ -142,22 +160,54 @@ func _pose(ts: float) -> void:
 			nudge = Vector2(_hash(k) - 0.5, _hash(k + 3.0) - 0.5) * 2.0 * nudge_px
 			rot += (_hash(k + 5.0) - 0.5) * 0.5
 		s.rotation = p.rest_rot + deg_to_rad(rot)
+		if s.has_meta("gaze"):
+			nudge += _gaze() * Vector2(s.get_meta("gaze"))
 		s.position = p.rest_pos + nudge
 	_blink()
 	_mouth()
 	_place_shadows(1.0 + flicker * 0.12 * (sin(ts * 7.3) * 0.6 + sin(ts * 11.9 + 1.0) * 0.4))
 
+## Where the eyes are looking now (canvas px from rest), easing between glances.
+func _gaze() -> Vector2:
+	if gaze_range == Vector2.ZERO:
+		return Vector2.ZERO
+	if t >= next_gaze:
+		gaze_from = _gaze_now()
+		if gaze_to != Vector2.ZERO and rng.randf() < gaze_home:
+			gaze_to = Vector2.ZERO
+		else:
+			gaze_to = Vector2(rng.randf_range(-gaze_back, 1.0) * gaze_range.x, rng.randf_range(-1.0, 1.0) * gaze_range.y)
+		gaze_at = t
+		next_gaze = t + rng.randf_range(gaze_every.x, gaze_every.y)
+		if rng.randf() < 0.4 and t > blink_until + 0.5:   # a glance often comes with a blink
+			_start_blink()
+	return _gaze_now()
+
+func _gaze_now() -> Vector2:
+	var u = clampf((t - gaze_at) / gaze_ease, 0.0, 1.0)
+	return gaze_from.lerp(gaze_to, u * u * (3.0 - 2.0 * u))
+
+func _start_blink() -> void:
+	blink_start = t
+	blink_until = t + 0.19
+	next_blink = t + rng.randf_range(blink_every.x, blink_every.y)
+
+## A blink: half-shut, shut, half-shut, for pieces with a `half` texture; just shut otherwise.
 func _blink() -> void:
 	if t >= next_blink:
-		blink_until = t + 0.13
-		next_blink = t + rng.randf_range(blink_every.x, blink_every.y)
-	var shut = t < blink_until
+		_start_blink()
+	var into = t - blink_start
+	var shut = t < blink_until and into >= 0.05 and into < 0.13
+	var half = t < blink_until and not shut
 	for p in pieces:
 		var s: Sprite2D = p.sprite
 		if s.has_meta("shut"):
 			if not p.has("open"):
 				p.open = s.texture
-			s.texture = s.get_meta("shut") if shut else p.open
+			if half and s.has_meta("half"):
+				s.texture = s.get_meta("half")
+			else:
+				s.texture = s.get_meta("shut") if (shut or half) else p.open
 
 func _mouth() -> void:
 	for p in pieces:

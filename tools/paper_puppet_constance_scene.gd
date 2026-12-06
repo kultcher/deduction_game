@@ -1,7 +1,9 @@
 ## One-off (mock branch): builds ui/paper_puppet/constance.tscn from Michael's Constance layers
 ## (Krita, Dec 6), copied to assets/art/paper_puppet_poc/constance/ by
-## tools/paper_puppet_constance_prep.py. Motion only: hair and earring sway, breathing, a slow
-## head drift. No blinks or mouth shapes yet (no alternate eyes or mouths drawn).
+## tools/paper_puppet_constance_prep.py, and her half-shut and shut lids, made from her own lid
+## layers by tools/paper_puppet_constance_blink.py. Hair and earring sway, breathing and a slow
+## head drift, at three quarters of Edda's pace (Michael, Dec 6: "keep it conservative, slow her
+## down"; the first clip ran 5x fast through a capture bug, now fixed); blinks; and slow, occasional glances. No mouth shapes yet.
 ##   godot --headless --path . --script res://tools/paper_puppet_constance_scene.gd
 extends SceneTree
 
@@ -36,8 +38,8 @@ const PIECES = [
 	["mouth", "head", null, 0, 0.0, 0.0, 0.0],
 	["face_detail", "head", null, 0, 0.0, 0.0, 0.0],
 	["left_ear", "head", null, 1, 0.0, 0.0, 0.0],
-	["left_earring", "head", [390, 529], 1, 5.0, 1.8, 0.0],   # hangs from the lobe
-	["right_earring", "head", [669, 544], 1, 5.0, 1.9, 1.3],
+	["left_earring", "head", [390, 529], 1, 4.0, 1.8, 0.0],   # hangs from the lobe
+	["right_earring", "head", [669, 544], 1, 4.0, 1.9, 1.3],
 	["hair_back", "head", null, 2, 0.0, 0.0, 0.0],            # the bun: nothing behind it, so it stays
 	["front_hair_side", "head", [400, 366], 1, 3.0, 2.6, 1.0],
 	["front_hair_left1", "head", [585, 222], 2, 0.9, 3.1, 0.0],  # all four front locks hang from the parting
@@ -52,6 +54,10 @@ func _initialize() -> void:
 	root.set_script(load("res://ui/paper_puppet.gd"))
 	root.set("head_sway", 0.6)
 	root.set("body_sway", 0.2)
+	root.set("tempo", 0.75)
+	root.set("blink_every", Vector2(3.0, 7.0))
+	# She looks off to her right; a glance can come most of the way back toward you.
+	root.set("gaze_range", Vector2(10.0, 2.0))
 	var ref = Sprite2D.new()
 	ref.name = "Reference"
 	ref.texture = load("res://assets/art/paper_puppet_poc/constance/reference.jpg")
@@ -87,6 +93,11 @@ func _initialize() -> void:
 			s.set_meta("sway", p[4])
 			s.set_meta("period", p[5])
 			s.set_meta("phase", p[6])
+		if p[0].ends_with("_iris"):
+			s.set_meta("gaze", Vector2.ONE)
+		if p[0].ends_with("_lid"):
+			s.set_meta("half", load(DIR + p[0] + "_half.png"))
+			s.set_meta("shut", load(DIR + p[0] + "_shut.png"))
 		parent.add_child(s)
 		nodes.append(s)
 	for n in nodes:
