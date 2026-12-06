@@ -102,13 +102,35 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    sightings, it uses vague words like "a small chance". This replaces the Dec 5 option of
    stating the Marked odds in the Field Manual. Herald builds it.
 
+**Settled (Michael, Dec 6, latest): the Storyteller in play, calibration, and a setting.**
+1. **The judge reads a Marked registration at 65%** for the Seer, Gravedigger, Executor and
+   Augur. This replaces the Dec 5 even odds for the Gravedigger and Executor. Lantern builds it.
+2. **The Storyteller is always on in play.** "Off" exists only for tests, tutorials and sweeps.
+3. **A neutral lean matches the judge wherever the judge has a rate.** For Marked:
+   - neutral, 65%;
+   - an evil lean, 80%;
+   - a good lean, 50%.
+
+   Choices with no judge rate are spread evenly under a neutral lean.
+4. **A broken Seer or Augur under a neutral lean is wrong 75% of the time.** It isn't always
+   wrong, so a player can't simply invert the answer. The Augur mirrors the Seer on both the
+   Marked rate and broken readings.
+5. **A new setting before the case**, with four choices:
+   - **Storyteller favours good:** a full good lean all game.
+   - **Neutral.**
+   - **Balanced:** the dynamic lean described above.
+   - **Storyteller favours evil:** a full evil lean all game.
+
+   Quill builds the simulation side and Herald the UI. The default is to be confirmed;
+   Seneschal has assumed Balanced. This settles the open "strength setting" question below.
+
 ## Testing it
 
 Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
 
 ## Open questions
 
-- **Strength setting:** open. It's hard to quantify exactly, but Michael is open to one.
+- **Strength setting:** settled (Michael, Dec 6). There are four choices before the case: favours good, Neutral, Balanced and favours evil. See the Dec 6 latest list above. The default is to be confirmed.
 - **Player knowledge:** the tutorial tells the player that a Storyteller exists.
 - **Cost:** game logic first, with the solver in limited cases (above).
 - **Golden:** to settle when it's built.
@@ -136,6 +158,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **How can a true reading favor evil?** Suppose a Minion shares the building and the Demon visits another building on the block. Finding the Minion fully explains the Warm. The town has little reason to keep looking for the Demon on that block, even though both explanations were true.
 - **How can a mistaken reading help evil?** A false Cold can clear the real Demon. When the Demon was absent from the building, an isolated mistaken reading should almost always be Hot. This directs suspicion toward the people actually present. A Marked visitor makes a particularly plausible apparent Demon and can also cause a misleading Hot on a healthy day.
 - **Additional considerations.** Consecutive mistaken readings should support a consistent possible Demon. If a false Hot points to Agnes or Bart, prefer another Hot only when at least one of them is present. If only Bart fits both Hots, he is the candidate a third mistaken reading should preserve. Choose a plausible Warm or Cold when the candidate is elsewhere. An empty building apart from the Augur offers no one for a false Hot to implicate.
+
+**Dec 6 (Michael):** the Augur mirrors the Seer. The judge reads a Marked registration at 65%; the Storyteller uses 65%, 80% or 50% by lean. A broken Augur under a neutral lean is wrong 75% of the time.
 
 ## Chronicler
 
@@ -186,6 +210,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Use the Gravedigger's guidance. Discredit a trusted townsfolk with a plausible evil role, or back a dead evil NPC's good claim and distort the town's count of surviving evil.
 - **Additional considerations.** This is a one-shot reading on one preassigned person, whose death can come from any cause. Prefer assignments that have a reasonable chance of producing useful information while the case is still live.
 
+**Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
+
 ## Gravedigger
 
 - **What does the Storyteller choose?** Whether a hanged Marked person registers as evil for this reading and, if so, which Demon or Minion role they register as.
@@ -196,6 +222,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
+
+**Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
 ## Lamplighter
 
@@ -295,7 +323,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
   2. higher-value ongoing roles, or the Ill-Omened;
   3. first-night roles;
   4. the Martyr, almost never.
-- **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline.
+- **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline. (Superseded later on Dec 6: 65% under a neutral lean, 80% under an evil lean and 50% under a good lean, matching the judge's 65%.)
 - **The judge reads that registration at 65%** (Michael, Dec 6, later): "it fires more often than not, but by no means a guarantee", as Clocktower players think of it. The Storyteller's own baseline stays at about 80%. Lantern builds it.
 
 ## Sexton
