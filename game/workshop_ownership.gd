@@ -369,7 +369,7 @@ static func _stage_own_gift_doubt(n, proposal: Dictionary, adjusted: Dictionary)
 
 
 ## A heard reading `n` may know is false (LieGuilt.reading_false; SourceDoubt.reading_false_share),
-## judged on n's latest plan: the plan's own copy of the reading when it holds one (heard before
+## judged on n's latest plan with its source doubt applied, as its belief refresh judges: the plan's own copy of the reading when it holds one (heard before
 ## this refresh), else a card built from the entry as a reading told directly is (a report in the
 ## teller's name). {} for an evil mind, before its first plan, or when it can't be scored. Cached
 ## on the plan, which a refresh replaces.
@@ -388,7 +388,11 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		plan["reading_false"] = {}
 	if plan.reading_false.has(key):
 		return plan.reading_false[key]
-	var view: Dictionary = plan.prepared.view
+	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
+	# honest doubt about a reading (poison, Delusion argued) reaches the role check (Codex on #771).
+	var bundle: Dictionary = SourceDoubt.derive(plan, n.ledger, n.workshop_state.get("manual_source_doubt", {}))
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan, n.suspicion, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
+	var view: Dictionary = adjusted.view
 	var card: Dictionary = {}
 	for c in view.get("cards", []):
 		if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == teller_id and str(c.get("role", "")) == role \
@@ -402,6 +406,6 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
 		view = view.duplicate()
 		view["cards"] = view.get("cards", []) + [card]
-	var out: Dictionary = SourceDoubt.reading_false_share(view, card, plan.prepared.listener)
+	var out: Dictionary = SourceDoubt.reading_false_share(view, card, adjusted.listener)
 	plan.reading_false[key] = out
 	return out

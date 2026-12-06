@@ -13,6 +13,8 @@ const Mind = preload("res://sim/mind.gd")
 const LieGuilt = preload("res://sim/lie_guilt.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Shared = preload("res://workshop/shared_ledger.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -81,13 +83,27 @@ func _main() -> void:
 	check(not post.is_empty() and absf(float(post.p_false) - float(pre.p_false)) < 0.05 and absf(float(post.honest_share) - float(pre.honest_share)) < 0.05,
 		"heard, the plan's copy agrees with the built card (%s against %s)" % [post, pre])
 	var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
+	# The listener's judge as its belief refresh asks it: source doubt applied.
+	var bundle: Dictionary = SourceDoubt.derive(plan, x.ledger, x.workshop_state.get("manual_source_doubt", {}))
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan, x.suspicion, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
 	Caches.clear_all()
-	var bare: Dictionary = plan.prepared.case.duplicate(true)
-	bare.cards = []
-	var judged: float = float(CaseEval.evaluate(plan.prepared.view, bare, plan.prepared.listener).get("people", {}).get(a.id, {}).get("posterior", -1.0))
+	var judged: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, adjusted.listener).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var guilt: float = float(post.get("p_false", 0.0)) * (1.0 - float(post.get("honest_share", 1.0)))
 	check(absf(guilt - judged) < 0.05, "guilt matches the listener's own judge of the teller (%.3f against %.3f)" % [guilt, judged])
 	check(LieGuilt.reading_false(w, x, a.id, entry) == post, "asked again, the cached answer")
+	# An honest doubt about that night's reading (argued poisoned or misled; the refresh's
+	# reading_doubt) reaches the helper as it reaches the judge (Codex on #771): with it, guilt
+	# still matches the listener's judge of the teller.
+	var card: Dictionary = adjusted.view.cards.filter(func(c): return str(c.get("kind", "")) == "report" and str(c.get("source", "")) == a.id and str(c.get("role", "")) == "archivist")[0]
+	var doubted: Dictionary = adjusted.listener.duplicate(true)
+	doubted["reading_doubt"] = doubted.get("reading_doubt", {}).duplicate()
+	doubted.reading_doubt[card.id] = 0.8
+	var with_doubt: Dictionary = SourceDoubt.reading_false_share(adjusted.view, card, doubted)
+	Caches.clear_all()
+	var j_doubt: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, doubted).get("people", {}).get(a.id, {}).get("posterior", -1.0))
+	var g_doubt: float = float(with_doubt.get("p_false", 0.0)) * (1.0 - float(with_doubt.get("honest_share", 1.0)))
+	check(not with_doubt.is_empty() and with_doubt != post and absf(g_doubt - j_doubt) < 0.05,
+		"with an honest doubt about its night, guilt still matches the judge (%.3f against %.3f; %s)" % [g_doubt, j_doubt, with_doubt])
 	# No judge attached (a bare simulation): nothing to score with.
 	var saved: Callable = w.workshop_reading_false
 	w.workshop_reading_false = Callable()

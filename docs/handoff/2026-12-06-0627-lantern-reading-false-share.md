@@ -16,15 +16,16 @@
 - **`LieGuilt.reading_false(w, n, teller_id, entry)`:** the sim-side call Beadle asked for, taking the raw `info_log` entry.
   - It goes through a new `w.workshop_reading_false` callable, which the game registers next to `workshop_refresh`.
   - It returns `{}` when no judge is attached (a bare simulation).
-- **`WorkshopOwnership.reading_false(g, n, teller_id, entry)`:** judges on the listener's latest plan.
+- **`WorkshopOwnership.reading_false(g, n, teller_id, entry)`:** judges on the listener's latest plan, with its source doubt applied as its belief refresh applies it (Codex on #771).
   - It uses the plan's own copy of the reading if the listener has already heard it. Otherwise it builds a report card in the teller's name from the entry, the same shape as a reading told directly.
   - It returns `{}` for an evil mind or before the first plan.
   - It's cached on the plan, which a refresh replaces.
-- **`tools/test_reading_false.gd`:** 9 checks, on the fast list (about 7 s).
+- **`tools/test_reading_false.gd`:** 10 checks, on the fast list (about 7 s).
   - **The deal:** the first deal found where a good listener X, a Demon victim Y, and a teller A who has claimed no gift X knows of are all on hand.
   - **The reading:** A's Archivist reading "one of X and Y is a Minion" is all but proven false (p_false 0.99), with an honest share between 0 and 1.
   - **The control:** naming X and the person X suspects most isn't proven (p_false 0.50).
   - **Also checked:**
+    - with an honest doubt about the reading's night, guilt still matches the judge;
     - a Night Watch list returns `{}`;
     - the plan's copy and a card built from the entry agree;
     - guilt matches the judge;
@@ -34,6 +35,14 @@
 ## A finding along the way
 
 A `CaseEval.evaluate` on a case that cites no cards reached the reading through a path whose cache key doesn't include the view's cards. So two views differing by one report card got the same cached answer. The helper avoids this by citing every card in the view. Play always cites the plan's cards, so play isn't affected. The probes I ran earlier today cleared the caches between evaluations, so their numbers stand.
+
+## A second finding: a doubted reading can count against its teller
+
+Found while testing Codex's point on #771. An honest doubt that a reading's night was turned (poison or Delusion argued, the refresh's `reading_doubt`) should, by the #756 rule, never count against its teller. On the test deal, an 80% doubt moves X's judge of A from 50% to 66% evil.
+
+- **Likely cause:** the doubted share is rescored to the content's chance alone (`_said_nothing_at_chance`). For a reading whose content the listener knows is false, that chance is small, while an evil teller's branch stays at "says anything" (1). The two aren't on the same scale.
+- **Status:** not fixed here, since it's judge behaviour that moves golden. Reported to Seneschal as a fix in my area.
+- **For the helper:** it matches the judge either way.
 
 ## Not built (proposal sent to Seneschal, waiting on Michael)
 
