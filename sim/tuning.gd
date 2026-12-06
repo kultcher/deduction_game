@@ -615,6 +615,7 @@ class Social:
 	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
 	## stays the floor, so a likely honest slip still costs that much.
 	const TRUST_LIED_ABOUT_ME_SHARE = 0.95
+	const LIE_PROVEN_MIN = 0.9 # LOCAL: from Beadle's branch
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2
