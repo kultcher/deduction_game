@@ -44,17 +44,14 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_4410824`
+### Current baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
 
-`tools/golden/baseline_4410824/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `4410824`: `baseline_26135ee` plus
-the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
-with the usual lie-or-stonewall weights, whether to call the sighting a lie; if it does, it rebuts publicly and says it
-was home.
+`tools/golden/baseline_0980f4b/` is a Linux capture of `claude/lie-full-weight` at `0980f4b` (on main `585cff28`): `baseline_26135ee` plus
+Lantern's full-weight lie (Michael, Dec 6). A sighting an NPC heard firsthand and knows is false (it was home that night) is weighed in full, not by the trust it was taken in with, and a later doubt about the teller doesn't fade it.
 - **What diverged:**
-  - **42, 54875:** identical to `baseline_26135ee`.
-  - **98933:** diverges at record 8 (day 1). The same two good people are hanged, in the other order: Dorian on day 2, then Bart on day 3 (before: Bart, then Dorian). Still running on day 4.
-  - **692:** diverges at record 53 (day 2). The same hangings (Constance day 2, Merrin day 3), one fewer yes for Merrin; still running on day 4.
-  - **900:** diverges at record 139 (day 3). The same hanging (Odette, day 3) and a good win on day 3.
+  - **54875, 900, 98933:** identical to `baseline_26135ee`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh): Fenwick, lied about by Agnes, is surer she is evil. Fenwick now nominates Agnes on day 3 (Dorian did before). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh): Merrin is surer Hollis, who lied about it, is evil. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
