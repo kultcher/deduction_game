@@ -29,6 +29,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. Argon's audit: cleanup `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. Psychologist `pair` inference for NPCs `[open]`
+    4. Trace solver: let a scene hold two killer traces (Brute) `[open]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -159,6 +160,15 @@ Lantern). Nothing is open here.
   cached `Connections` unit so each listener weighs both statements' truth and both speakers'
   trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
   cache/performance impact.
+
+  [open]
+
+- **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
+  Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+  one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
+  while the Brute is experimental.
+
+  Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
   [open]
 
