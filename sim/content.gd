@@ -49,6 +49,13 @@ static func spoken_night(nd: int, today: int) -> String:
 		return "last night"
 	return ("the %s night" % ORDINALS[nd - 1]) if nd <= ORDINALS.size() else "night %d" % nd
 
+## A night as an ordinal, never "last night": "the second night" (a voice slot that a line
+## frames itself, e.g. "on {night}"; Herald's rebut_lied_about_me lines).
+static func ordinal_night(nd: int) -> String:
+	if nd == 0:
+		return "the night before you arrived"
+	return ("the %s night" % ORDINALS[nd - 1]) if nd >= 1 and nd <= ORDINALS.size() else "night %d" % nd
+
 ## A day as an ordinal, for text that isn't tied to today: "the second day".
 static func spoken_day(d: int) -> String:
 	return ("the %s day" % ORDINALS[d - 1]) if d >= 1 and d <= ORDINALS.size() else "day %d" % d
