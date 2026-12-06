@@ -44,10 +44,10 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, an NPC lied about tells its friends): `baseline_7bc63f5`
+### Current baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
 
-`tools/golden/baseline_7bc63f5/` is a Linux capture of `claude/beadle-lied-gossip` at `7bc63f5` (main `bfe60e3` merged in): `baseline_3a91dac` plus
-lie-about-me parts 3 and 4. Part 4 (gossip) adds an alibi and an opinion of the liar to what an NPC tells those it trusts; it moves no golden seed, so this capture is identical to part 3's.
+`tools/golden/baseline_26135ee/` is a Linux capture of `claude/beadle-lied-rebut` at `26135ee` (main `bfe60e3` merged in): `baseline_3a91dac` plus
+lie-about-me part 3 (§3a). When a sighting or Night Watch report told at the meeting puts someone out on a night it spent at home, that person gets a turn to say the teller lied, and its home alibi for that night goes public.
 - **What diverged:**
   - **54875, 900:** identical to `baseline_3a91dac`.
   - **42:** diverges at record 45 (day 2). Fenwick rebuts Agnes's sighting of it on night 1. The same hanging (Agnes, day 3) and a good win on day 3.
