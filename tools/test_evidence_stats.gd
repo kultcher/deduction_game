@@ -87,6 +87,19 @@ func _run() -> void:
 		"2-card same-label item goes to evidence_combos (item:archivistx2), not evidence_kinds")
 	check(syn_out.evidence_combos.has("core:archivistx2+seer"),
 		"multi-seed core without extra members records in evidence_combos (core:archivistx2+seer)")
+	# A core member with no lean of its own still names its teller: the core's lean on that
+	# teller is a self lean (Codex on #765).
+	var c3_teller = g.w.living().filter(func(n): return n.id != self_n.id and n.id != target_n.id)[0]
+	var fake_core := fake_g.duplicate(true)
+	fake_core["w"] = g.w
+	var ev_c: Dictionary = fake_core["_workshop_evaluations"][self_n.id + ":good"]
+	ev_c["input"][0]["view"]["cards"][2]["source"] = c3_teller.id
+	ev_c["proposal"]["connections"]["core"]["lean"] = {target_n.id: 0.31, c3_teller.id: -0.2}
+	var core_acc: Dictionary = EvidenceStats.new_acc()
+	EvidenceStats.sample(core_acc, fake_core)
+	var core_b: Dictionary = EvidenceStats.finalize(core_acc).evidence_combos.get("core:archivistx2+seer", {})
+	check(int(core_b.get("n_self_neg", 0)) == 1 and int(core_b.get("n_neg_good", 0)) + int(core_b.get("n_neg_evil", 0)) == 0,
+		"a core's lean on the teller of a member with no lean of its own is a self lean (%s)" % str(core_b))
 
 	# The fixes for reading the numbers (Quill, Dec 4): leans that clear someone evil, leans
 	# about the dead kept apart, a once-per-card count beside card-days, a teller split, and

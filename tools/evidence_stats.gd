@@ -181,14 +181,16 @@ static func sample(acc: Dictionary, g) -> void:
 			var cids: Array = it.get("cards", [])
 			var raw_labels: Array = _raw_labels_for_ids(by_id, cids)
 			item_labels[str(it.get("key", ""))] = raw_labels
+			# Before the skips below: an item with no lean of its own can still be a core
+			# member, and its tellers' leans there are self leans too (Codex on #765).
+			var tellers: Array = _tellers(by_id, cids)
+			item_tellers[str(it.get("key", ""))] = tellers
 			if raw_labels.is_empty():
 				continue
 			var leans: Dictionary = it.get("lean", {})
 			if leans.is_empty():
 				continue
 			var ident: String = ",".join(PackedStringArray(cids.map(func(x): return str(x))))
-			var tellers: Array = _tellers(by_id, cids)
-			item_tellers[str(it.get("key", ""))] = tellers
 			if raw_labels.size() == 1:
 				_record(acc, "kinds", str(raw_labels[0]), ident, leans, n.id, w, chance, tellers)
 				var only: Dictionary = by_id.get(str(cids[0]), {}) if cids.size() == 1 else {}
