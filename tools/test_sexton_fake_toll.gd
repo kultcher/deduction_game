@@ -9,6 +9,7 @@ const Game = preload("res://game/game.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
+const Mind = preload("res://sim/mind.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -32,7 +33,10 @@ func _step_to_night(g) -> void:
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			_: g.command("wait")
 
-## The first fixture seed whose Sexton-bluffing Demon fakes a toll within five nights: {g, n, night}.
+## The first fixture seed whose Demon gets the forced Sexton bluff, made to fake its toll on
+## night 1 (Beadle, Dec 6): the toll is a nightly weighing, and waiting for one cost minutes of
+## play on some deals. The answer is forced for that one night only; the later nights run
+## unforced, so the once-per-case guard is tested honestly. {g, n, night, seed}.
 func _faked() -> Dictionary:
 	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
 		var sc = ScriptDef.default_script()
@@ -44,21 +48,23 @@ func _faked() -> Dictionary:
 		var d = g.w.demon()
 		if str(g.w.evil_plan["bluffs"].get(d.id, "")) != "sexton":
 			continue
-		for _n in range(5):
-			if g.state == "over":
-				break
-			_step_to_night(g)
-			if g.state == "over":
-				break
-			g.command("sleep")
-			var fn: int = int(d.dialogue_memory.get("fake_toll_night", -1))
-			if fn >= 0:
-				return {"g": g, "n": d, "night": fn, "seed": seed_v}
+		# A forced bluff is out of play, so forcing the topic moves only the bluffer.
+		if g.w.npcs.any(func(m): return m.alive and not m.is_evil() and m.role == "sexton"):
+			continue
+		_step_to_night(g)
+		if g.state == "over":
+			continue
+		Mind.forced_decisions["sexton_toll"] = true
+		g.command("sleep")
+		Mind.forced_decisions.erase("sexton_toll")
+		var fn: int = int(d.dialogue_memory.get("fake_toll_night", -1))
+		if fn >= 0:
+			return {"g": g, "n": d, "night": fn, "seed": seed_v}
 	return {}
 
 func _run() -> void:
 	var f: Dictionary = _faked()
-	check(not f.is_empty(), "some fixture seed's Sexton-bluffing Demon fakes a toll within five nights")
+	check(not f.is_empty(), "the Sexton-bluffing Demon, made to toll on night 1, fakes it then")
 	if f.is_empty():
 		print("Sexton fake toll: %d checks, %d failures" % [checks, fails])
 		quit(1)

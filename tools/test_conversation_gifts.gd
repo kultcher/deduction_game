@@ -229,6 +229,9 @@ func refusal_privacy():
 	# bluff now backs into its gift and owns the outing (Claude-Beadle, Nov 16), and this
 	# fixture is about refusals.
 	w.evil_plan.bluffs[n.id] = "seer"
+	# Nor a burden to hide behind: a fake Unrequited love would explain the night out where the
+	# deal puts someone fitting on that block, and this fixture is about refusals.
+	w.evil_plan["burden_bluffs"] = {n.id: ""}
 	var target = w.living_good()[0]
 	n.home_block = "square"
 	n.history[w.time_key(1, C.NIGHT)] = "night:market"

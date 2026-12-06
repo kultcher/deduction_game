@@ -360,9 +360,14 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 	g.detailed_logging = false
 	g.new_case(92974, 7)
 	var w = g.w
-	var listener = w.living_good()[0]
-	var walker = w.living_good()[1]
-	var victim = w.living_good()[2]
+	# By what the checks need, not by seat (the deal moves with the Storyteller, Dec 6): good
+	# townsfolk without a burden, and a walker whose own gift doesn't take it out at night (so it
+	# has no credible walking claim).
+	var plain: Array = w.living_good().filter(func(n): return n.secret_mod == "")
+	var walker = plain.filter(func(n): return not ("night_walker" in C.role_def(n.role).tags))[0]
+	plain = plain.filter(func(n): return n != walker)
+	var listener = plain[0]
+	var victim = plain[1]
 	walker.home_block = "square"
 	victim.home_block = "docks"
 	victim.alive = false
@@ -375,7 +380,7 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 
 	# Off-murder-block night sighting ("hill" while walker lives on "square" and victim died on "docks")
 	# has LR < 1.0 in LiveActivity even when another card raises walker's suspicion.
-	var other = w.living_good()[3]
+	var other = plain[2]
 	var dowse_entry: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [walker.id, other.id], "count": 1}, "shared": true, "text": "1 evil in pair"}
 	Mind.apply_info(w, listener, other, dowse_entry, 1.0)
 	var wcard_off = preload("res://workshop/live_evidence.gd").normalize_card({

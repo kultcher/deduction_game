@@ -271,6 +271,9 @@ func _test_fake_watch_story() -> void:
 		m.info_log.append({"day": 1, "role": "nightwatch", "fake": true, "shared": false, "true": false,
 			"data": {"block": "hill", "seen": [goods[0].id]}, "text": "I watched Chapel Hill: I saw %s out" % goods[0].name})
 		m.traits["gossip"] = 0.9
+		# No privacy, so it doesn't decline to say it was home (the home-refusal roll, Dec 4):
+		# the willing answer is what's checked.
+		m.traits["privacy"] = 0.0
 		# Undisclosed, the watch result is withheld (never contradicted)...
 		var held = Mind.answer_night(w, m, 1)
 		var held_txt = " ".join(PackedStringArray(held["lines"].map(func(l): return l["text"])))

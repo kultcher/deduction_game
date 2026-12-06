@@ -179,14 +179,19 @@ func _ui() -> void:
 	scene._open_answer(r_id)
 	await process_frame
 	var slot = scene.find_children("Answer_*", "OptionButton", true, false)[0]
-	slot.select(1)
-	slot.item_selected.emit(1)
+	# The option for goods[2] by its name (the list is in name order, not seat order).
+	var pick_i: int = 1
+	for i in range(slot.item_count):
+		if slot.get_item_text(i) == goods[2].name:
+			pick_i = i
+	slot.select(pick_i)
+	slot.item_selected.emit(pick_i)
 	await process_frame
 	var fact: String = r_id.trim_prefix("e:")
 	check(scene.board.nodes[r_id].answers.get(fact, {}).get("slots", []) == [goods[2].id], "an actual answer signal records the chosen slot")
 	scene._open_answer(r_id)
 	await process_frame
-	check(scene.find_children("Answer_*", "OptionButton", true, false)[0].selected == 1, "the chosen slot survives the answer window's rebuild")
+	check(scene.find_children("Answer_*", "OptionButton", true, false)[0].selected == pick_i, "the chosen slot survives the answer window's rebuild")
 	scene.answer_window.hide()
 	scene._open_answer(d_id)
 	await process_frame

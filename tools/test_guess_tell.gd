@@ -31,10 +31,11 @@ func _world(sd: int):
 	g.w.day = 2
 	return g.w
 
-## A good NPC that has named nothing, its gift, and a gift it doesn't hold.
+## A good NPC that has named nothing, its gift, and a gift it doesn't hold. Without a burden: a
+## Marked holder answers a gift that reads Marked people (the Archivist) on its own terms.
 func _subject(w):
 	for m in w.living_good():
-		if not m.claim_public and m.max_tier < 3 and m.claimed_role == "":
+		if not m.claim_public and m.max_tier < 3 and m.claimed_role == "" and m.secret_mod == "":
 			var wrong: String = ""
 			for r in w.case_script.town:
 				if r != m.role:

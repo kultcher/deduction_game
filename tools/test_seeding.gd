@@ -153,8 +153,12 @@ func _pass_on() -> void:
 			second_hand_plain = second_hand_plain and seeds_in.call(m) == m0
 			# One who already held the reading by name merges it there (as #613 intends); the rest
 			# hear it unnamed.
+			# The listener may hold more than one seeded reading, and passes on one of them: the
+			# check is on whichever that was (Dec 6).
 			if not before_named:
-				hidden = hidden and (before_claim or not m.known_claims.has(s.id)) and m.ledger.has(Mind.anon_reading_eid(e)) and not m.ledger.has(Mind.info_eid(s.id, e))
+				var seeded: Array = l.hearsay.filter(func(h): return h.get("seed", false)).map(func(h): return h["entry"])
+				var kept_unnamed: bool = seeded.any(func(x): return m.ledger.has(Mind.anon_reading_eid(x)) and not m.ledger.has(Mind.info_eid(s.id, x)))
+				hidden = hidden and (before_claim or not m.known_claims.has(s.id)) and kept_unnamed
 	var p: float = float(passed) / maxf(1.0, float(tries))
 	print("passed on: %d of %d (%.2f)" % [passed, tries, p])
 	_check(marked, "the one seeded remembers the reading as seeded")

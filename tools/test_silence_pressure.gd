@@ -29,9 +29,14 @@ func _init() -> void:
 func _case():
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(54875, 10)
+	# No burden in the deal, and nobody silenced at this meeting (the Breathstealer's mark): the
+	# checks are about who speaks to fill a silence, not who may not (Dec 6: the deal moves).
+	g.new_case(54875, 10, null, {"no_burdens": true})
 	g.w.day = 1
 	g.w.begin_meeting()
+	for m in g.w.npcs:
+		m.silenced = false
+	g.w.meeting["silenced"] = []
 	return g
 
 func _set_testimony(w, second: bool) -> void:

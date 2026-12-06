@@ -119,7 +119,7 @@ func _private_answers() -> void:
 	var later_shared := 0
 	var shared_open := 0
 	var cases := 0
-	for sd in range(8100, 8180):
+	for sd in range(8100, 8260):
 		var w = _world(sd)
 		var p: Array = _pair(w)
 		if p.is_empty():
@@ -146,8 +146,9 @@ func _private_answers() -> void:
 				shared_open += 1
 				later_shared += int(rec.has("shared_at") and rec.shared_at is int and not a.known_claims[c.id]["readings"].is_empty())
 	print("closed claimants refused %d of %d; then answered %d (shared_at set %d)" % [refused, cases, shared_open, later_shared])
-	# About two in three (104 of 160 deals before #627, 106 after): "mostly" is more than three
-	# in five, on 80 deals (the 40 it had sat on either side of seven in ten by chance).
+	# About two in three (104 of 160 deals before #627, 106 after; 101 of 160 on the Storyteller's
+	# deal, Dec 6): "mostly" is more than three in five, on 160 deals (on 80 the Storyteller's deal
+	# came out 46, 57%, by chance alone).
 	_check(cases >= 20 and refused * 5 >= cases * 3, "a closed claimant that distrusts the asker mostly holds back")
 	_check(shape, "each private refusal is on the record: the asker alone knows of it, with its claim, kind and reason")
 	_check(shared_open >= 5 and later_shared == shared_open, "the reading told later reaches the asker, and the refusal gets shared_at")
