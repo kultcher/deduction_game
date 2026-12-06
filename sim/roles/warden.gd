@@ -18,7 +18,7 @@ func _init() -> void:
 	can_cause_quiet_night = true
 	quiet_night_effect = Tuning.Roles.WARDEN.quiet_night_effect
 	quiet_night_claim_weight = Tuning.Roles.WARDEN.quiet_night_claim_weight
-	min_gift_day = 0
+	min_gift_day = 1
 	hard_to_kill = true
 	request_agree_line = "Very well. I'll stand at %s's door tonight."
 	request_agree_voice_key = "gift_req_agree_warden"
@@ -88,11 +88,21 @@ func public_sighting_allowed(w, n, b: Dictionary) -> bool:
 	return w.by_id.has(guarded) and w.by_id[guarded].home_block == b.block
 
 
+## The first night a Warden stands guard: night 1, as on every ordinary script, or night 0 when
+## the script holds a Demon that visits by night and kills the night after (the experimental
+## Breathstealer Demon), whose night-0 visit is a threat worth guarding against. The night's
+## own guard is gated the same way in World._resolve_night (`delayed_demon`).
+func first_guard_night(w) -> int:
+	var sc = w.case_script if w != null else null
+	if sc != null and sc.demons.any(func(d): return content().is_delayed_demon(str(d))):
+		return 0
+	return min_gift_day
+
 ## Whose door a Warden (or an evil Warden bluff) says they guarded on night `nd`.
 ## A bluff invents one on the block they were really on (or anyone, if they stayed in),
 ## once per night, so the story stays the same however often they're asked.
 func warden_door(w, n, nd: int) -> String:
-	if n.warden_log.has(str(nd)) or not n.is_evil() or nd < min_gift_day:
+	if n.warden_log.has(str(nd)) or not n.is_evil() or nd < first_guard_night(w):
 		return n.warden_log.get(str(nd), "")
 	var hist: String = n.history.get(w.time_key(nd, 3), "home:" + n.home_block)
 	var was_out: bool = hist.begins_with("night:")
@@ -115,7 +125,7 @@ func told_saves(w, n) -> Dictionary:
 	if not n.is_evil():
 		return n.warden_saves
 	var out: Dictionary = {}
-	for nd in range(min_gift_day, w.day):
+	for nd in range(first_guard_night(w), w.day):
 		if not w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == nd):
 			continue
 		var door: String = warden_door(w, n, nd)
@@ -195,7 +205,7 @@ func uses_night_duty_alibi(_w, n, _nd: int, was_out: bool) -> bool:
 ## No door before the gift's first night (or none on record for a real Warden): the duty
 ## story is "home" then, so it doesn't explain being out.
 func duty_explains_outing(w, n, nd: int) -> bool:
-	if not uses_night_duty_alibi(w, n, nd, true) or nd < min_gift_day:
+	if not uses_night_duty_alibi(w, n, nd, true) or nd < first_guard_night(w):
 		return false
 	return n.is_evil() or n.warden_log.get(str(nd), "") != ""
 

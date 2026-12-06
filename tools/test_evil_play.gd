@@ -518,7 +518,12 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	Social._deliver(w, m1, gossip_good, plant_item)
 	Social._deliver(w, m1, goods[3], plant_item)
 	_check(int(w.evil_plan.get("plants_today", 0)) == 2, "plants_today increments on direct planter whispers to Good villagers")
-	_check(is_zero_approx(Social.news_bonus(w, m1, goods[4])), "daily_planter whisper bonus stops once MAX_DIRECT_PLANTS (2) is reached")
+	# A third villager the planter could otherwise whisper to: no planter bonus now (an ordinary
+	# good-news bonus from the villager's own side may remain; the deal decides that).
+	goods[4].traits["gossip"] = 0.80
+	goods[4].npc_trust[m1.id] = 0.65
+	var nb_after: float = Social.news_bonus(w, m1, goods[4])
+	_check(nb_after < Tuning.Social.PLANTER_WHISPER_BONUS - 1e-5, "daily_planter whisper bonus stops once MAX_DIRECT_PLANTS (2) is reached (%.2f)" % nb_after)
 
 	# Rule 4 (Meeting Patience): non-planter Evil does not echo meeting_agree_accuse before any Good villager speaks.
 	w.meeting = {"block": "", "block_count": 0, "nominated": [], "nominators": [], "results": [], "pending": {}, "accusations": [{"by": m1.id, "target": sg.id}]}
