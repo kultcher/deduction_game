@@ -233,7 +233,7 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 				continue
 			var v = w.by_id[nm[0]]
 			var nd: int = int(nm[1])
-			if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
+			if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd, true):
 				continue
 			if not st.has("rebut"):
 				st["rebut"] = {}
@@ -245,8 +245,11 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 ## Whether `v` says it was home on night `nd`. Good: it was. Evil goes by its cover first (Codex
 ## on #761): an account of that night already given decides; else a claimed walking duty that
 ## covers the night (an evil Lamplighter "out" even when it stayed home) means it says out; else
-## where it really was.
-static func says_home(w, v, nd: int) -> bool:
+## where it really was. Out with no account given (Michael, Dec 6), it decides on the spot with
+## `decide_now`, as when asked (mind_answers: lie outright or stonewall, the same weights): on a
+## lie it says home and rebuts a true sighting; else it leaves it to its defences. The decision
+## stands for that night, so it is taken once.
+static func says_home(w, v, nd: int, decide_now: bool = false) -> bool:
 	var home: bool = str(v.history.get(w.time_key(nd, C.NIGHT), "home:" + v.home_block)).begins_with("home")
 	if not v.is_evil():
 		return home
@@ -255,7 +258,16 @@ static func says_home(w, v, nd: int) -> bool:
 		return str(acct.get("kind", "")) == "alibi" and bool(acct.get("home", false))
 	if C.has_role_def(v.claimed_role) and C.role_def(v.claimed_role).uses_night_duty_alibi(w, v, nd, not home):
 		return false
-	return home
+	if home:
+		return true
+	var key: String = "fresh_cover:%d" % nd
+	if not v.dialogue_memory.has(key):
+		if not decide_now:
+			return false
+		var parts: Dictionary = {"confidence": (trait_of(v, "confidence") - 0.5) * Tuning.Dialogue.LIE_BOLD_CONF_SLOPE,
+			"privacy_stonewalls": -(trait_of(v, "privacy") - 0.5) * Tuning.Dialogue.LIE_BOLD_PRIVACY_SLOPE}
+		v.dialogue_memory[key] = decide(w, v, "lie_or_stonewall", parts, "Seen out on night %d, truly: call it a lie and say home?" % nd)
+	return bool(v.dialogue_memory[key])
 
 
 ## Its turn: answer each lie about it told to the town, once per liar and night. The line, and
@@ -284,7 +296,11 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		else:
 			lines.append(say_voiced(n, "rebut_lied_about_me_unsure", "%s says I was out %s. I was home. I can't think why they'd say otherwise." % [liar.name, when], slots))
 		if not str(n.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home"):
-			w.dlog.think(n.id, "lie", "Told the town %s lied about seeing it out %s, though it was out." % [liar.name, when], {"lie": true, "why": "its cover says it was home"})
+			var fresh: bool = n.dialogue_memory.has("fresh_cover:%d" % nd)
+			w.dlog.think(n.id, "lie", "Told the town %s lied about seeing it out %s, though it was out." % [liar.name, when], {"lie": true,
+				"why": "seen out truly, it calls the sighting a lie to hide it" if fresh else "its cover says it was home"})
+			if not (nd in n.lied_nights):
+				n.lied_nights.append(nd)
 		var alibi: Dictionary = {"kind": "alibi", "subject": [n.id], "home": true, "day": nd, "phase": C.NIGHT, "source": n.id,
 			"block": n.home_block, "public": true, "rebuts": liar.id,
 			"text": "%s says they were home (on %s) on night %d, and that %s lied about seeing them out." % [n.name, C.block_name(n.home_block), nd, liar.name]}
