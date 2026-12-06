@@ -44,7 +44,15 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the Storyteller deals every case): `baseline_6c7d913`
+### Current baseline (Dec 6, a reading proven false by what I know): `baseline_ab305a9`
+
+`tools/golden/baseline_ab305a9/` is a Linux capture of `claude/beadle-reading-lie` at `ab305a9` (main `cc8e68c`, with #781 and #784, merged in): `baseline_6c7d913` plus caught lying about me, by a reading (#778; Michael, Dec 6). A good NPC told firsthand a reading that names it trusts the teller less when its judge finds the reading at least 90% likely false (`LIE_PROVEN_MIN`) and what it knows makes that at least 3 times likelier, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new; Lantern's `p_false_prior`, #782).
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_6c7d913`.
+  - **692:** diverges at record 85 (day 2, Agnes's refresh): trust and suspicion move a little. The same hanging (Fenwick, the Scion, day 3, nominated by Merrin); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the Storyteller deals every case): `baseline_6c7d913`
 
 `tools/golden/baseline_6c7d913/` is a Linux capture of `claude/storyteller-only-deal` at `6c7d913` (main `7d6883d` merged in): `baseline_503a0aa` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
 - **What diverged:** every seed, from its first record (a different deal):
