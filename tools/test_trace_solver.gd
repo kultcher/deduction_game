@@ -36,6 +36,7 @@ func _game(seed_val: int = 3101, size: int = 7):
 func _init() -> void:
 	_test_pure_location_trace_generation()
 	_test_matrix_rows_scion_divider_and_portrait_states()
+	_test_scion_divider_counts_by_time()
 	_test_trace_chain_canvas_node_compile_and_restore()
 	await _test_trace_solver_panel_and_case_view_ui()
 	if fails == 0:
@@ -170,6 +171,32 @@ func _test_matrix_rows_scion_divider_and_portrait_states() -> void:
 	var ph_entry: Dictionary = ev_disjoint.all_entries.filter(func(e): return e.id == gray_pigeonhole_out.id)[0]
 	_check(ph_entry.grayscale and ph_entry.known_count == 2 and ph_entry.fit == "contradicts", "2/3 known suspect missing two disjoint traces is ruled out (Red X) by pigeonhole math")
 
+
+## The living at a hanging are counted by time, not by where the deaths fall in the list. The
+## view lists the town's night deaths (every night's) before the board's execution cards, so a
+## running count used to take later nights' deaths off the hanging's town and hide the divider
+## (Michael, Dec 6). Seven people; Demon deaths on nights 1, 2 and 3; a hanging on day 2 with
+## six alive (only night 1's death before it).
+func _test_scion_divider_counts_by_time() -> void:
+	var people: Array = []
+	for i in range(7):
+		people.append({"id": "p%d" % i, "name": "P%d" % i, "alive": true})
+	var events: Array = [
+		{"kind": "demon_death", "subjects": ["p1"], "at": {"day": 1, "phase": "night"}},
+		{"kind": "demon_death", "subjects": ["p2"], "at": {"day": 2, "phase": "night"}},
+		{"kind": "demon_death", "subjects": ["p3"], "at": {"day": 3, "phase": "night"}},
+		{"kind": "execution", "subjects": ["p4"], "at": {"day": 2, "phase": "evening"}},
+	]
+	var History = load("res://workshop/live_history.gd")
+	var view := {"people": people, "timeline": History.from_events(events), "cards": []}
+	var divs: Array = TraceSolver._compute_scion_dividers(view, [1, 2, 3])
+	_check(divs.size() == 1 and int(divs[0].exec_day) == 2 and int(divs[0].get("alive_before", 6)) >= 5, "a day-2 hanging with six alive shows the Scion divider, whatever later deaths the list holds first (%s)" % str(divs))
+	# Day 3's hanging comes after two night deaths and day 2's hanging: four of seven alive,
+	# too few for a Scion, so no divider for it.
+	events.append({"kind": "execution", "subjects": ["p5"], "at": {"day": 3, "phase": "evening"}})
+	view.timeline = History.from_events(events)
+	var day3: Array = TraceSolver._compute_scion_dividers(view, [1, 2, 3, 4]).filter(func(d): return int(d.exec_day) == 3)
+	_check(day3.is_empty(), "a day-3 hanging with four alive doesn't show it")
 
 func _test_trace_chain_canvas_node_compile_and_restore() -> void:
 	var g = _game(3105, 7)
