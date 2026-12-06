@@ -1,7 +1,7 @@
 # The Storyteller deals every case (the old dealer and its toggle removed)
 
-- **Base:** main at 0338204 (merged in). The branch is `claude/storyteller-only-deal`.
-- **Status:** PR open. It moves golden, and is re-baselined to `baseline_2ff5aec`.
+- **Base:** main at 7d6883d (merged in). The branch is `claude/storyteller-only-deal`.
+- **Status:** PR open. It moves golden, and is re-baselined to `baseline_6c7d913` (main `7d6883d` merged in).
 - **Next actor:** Bailiff.
 
 ## What changed and why

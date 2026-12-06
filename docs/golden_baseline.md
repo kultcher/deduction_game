@@ -44,15 +44,15 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the Storyteller deals every case): `baseline_2ff5aec`
+### Current baseline (Dec 6, the Storyteller deals every case): `baseline_6c7d913`
 
-`tools/golden/baseline_2ff5aec/` is a Linux capture of `claude/storyteller-only-deal` at `2ff5aec` (main `0338204` merged in): `baseline_0980f4b` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
+`tools/golden/baseline_6c7d913/` is a Linux capture of `claude/storyteller-only-deal` at `6c7d913` (main `7d6883d` merged in): `baseline_503a0aa` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
 - **What diverged:** every seed, from its first record (a different deal):
   - **42 (7 NPCs):** Merrin, the Demon, hanged on day 3: good wins on day 3, as before (on the old deal it was Agnes).
   - **54875:** Constance (good, the Rumormonger) hanged on day 2. On day 3, Lian, the Martyr, takes Dorian's place on the gallows. Still running on day 4.
-  - **692:** no hanging; still running on day 4.
+  - **692:** Fenwick, the Scion, hanged on day 3; still running on day 4.
   - **900 (7 NPCs):** Jory, the Breathstealer, hanged on day 2, and Kiran, the Demon, on day 3: good wins on day 3.
-  - **98933:** Isolde (good, the Gravedigger) hanged on day 2; still running on day 4.
+  - **98933:** Isolde (good, the Gravedigger) hanged on day 2, and Bart, the Poisoner, on day 3; still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
