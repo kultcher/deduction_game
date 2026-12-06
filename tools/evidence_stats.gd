@@ -125,6 +125,8 @@ static func _record(acc: Dictionary, section: String, sig: String, ident: String
 	if sig == "":
 		return
 	var buckets: Dictionary = acc[section]
+	if not tellers.is_empty():
+		chance = _chance(w, self_id, tellers)
 	for pid in leans:
 		var ps: String = str(pid)
 		if ps == self_id:
@@ -140,12 +142,13 @@ static func _record(acc: Dictionary, section: String, sig: String, ident: String
 		# (Codex on #736).
 		acc["last"]["%s|%s|%s|%s" % [section, ident, self_id, ps]] = [section, sig, lv, t, chance]
 
-## The share of evil among a listener's living others.
-static func _chance(w, self_id: String) -> float:
+## The share of evil among a listener's living others, leaving out `tellers` too: their leans
+## are counted apart, so the chance a push lands on evil is among the people left (Codex on #765).
+static func _chance(w, self_id: String, tellers: Array = []) -> float:
 	var others: int = 0
 	var evil: int = 0
 	for p in w.living():
-		if p.id == self_id:
+		if p.id == self_id or p.id in tellers:
 			continue
 		others += 1
 		if p.is_evil():

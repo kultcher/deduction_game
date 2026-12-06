@@ -149,10 +149,14 @@ func _run() -> void:
 	var gd_row: Dictionary = out2.evidence_kinds_by_teller_once.get("seer|good", {})
 	check(not gd_row.is_empty() and int(ev_row.get("n_self_neg", 0)) == 1 and int(ev_row.get("n_neg_evil", 0)) == 0 and int(gd_row.get("n_neg_evil", 0)) == 1,
 		"by teller: an evil teller clearing itself isn't 'clearing evil'; a good teller's clear of evil is (%s / %s)" % [str(ev_row), str(gd_row)])
-	var others: Array = g.w.living().filter(func(n): return n.id != listener.id)
-	var expect: float = float(others.filter(func(n): return n.is_evil()).size()) / float(others.size())
-	check(is_equal_approx(float(seer_once.get("sum_chance_pos", -1.0)), snappedf(2.0 * expect, 0.0001)),
-		"the chance line is the evil share among the listener's living others (%.3f)" % expect)
+	# Each push's chance leaves out the card's own teller as well as the listener (Codex on #765):
+	# s1's push (told by `teller`) and s2's (told by `evil_t`).
+	var share = func(skip: String) -> float:
+		var others: Array = g.w.living().filter(func(n): return n.id != listener.id and n.id != skip)
+		return float(others.filter(func(n): return n.is_evil()).size()) / float(others.size())
+	var expect: float = share.call(teller.id) + share.call(evil_t.id)
+	check(is_equal_approx(float(seer_once.get("sum_chance_pos", -1.0)), snappedf(expect, 0.0001)),
+		"the chance line is the evil share among the listener's living others, leaving out the teller (%.3f)" % expect)
 
 	# A teller turned evil mid-game (the Revenant's curse) moves its card to the evil row in the
 	# once count, rather than counting it under both (Codex on #736).

@@ -129,7 +129,8 @@ One JSON object per game. Flat fields:
     teller's gift may still have been poisoned on a night.
   - **Reading them:** leans about the dead are in `n_dead`, out of the precision tallies.
     `n_neg_evil` is evidence that cleared someone evil. The report prints a chance line beside
-    each precision: the evil share among each listener's living others when the push was held
+    each precision: the evil share among each listener's living others, leaving out the card's
+    own tellers (Dec 6), when the push was held
     (about a third in a 10-NPC town), since precision near it means the kind doesn't point at
     evil better than random.
   - **A card's own teller** (Dec 6, Michael): a card's lean on whoever told it goes to the
