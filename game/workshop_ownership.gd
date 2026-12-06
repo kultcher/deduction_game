@@ -11,6 +11,7 @@ const Connections = preload("res://workshop/connections.gd")
 const Jury = preload("res://workshop/jury.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const Chronology = preload("res://workshop/chronology.gd")
 
 ## One shared belief refresh: prepare the plan ("before"), then re-prepare with its source
 ## doubt if that changed and apply it ("after"). One call since meeting plan M2's cleanup.
@@ -421,6 +422,13 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 			for p in plan.prepared.view.get("people", []):
 				if str(p.get("id", "")) == str(data.get("target", "")):
 					card["block"] = str(p.get("home", ""))
+		# A reading observed inside a fallen Ill-Omened window carries the claimants it could
+		# have fallen under, as LiveAssessment.prepare marks them (Codex on #771), so the role
+		# check reads its poisoning in the worlds where one of them held the burden.
+		var t: int = Chronology.tick(card.observed_at)
+		var under: Array = plan.prepared.view.get("omen_windows", []).filter(func(o): return t >= int(o.from) and t < int(o.until)).map(func(o): return o.claimant)
+		if not under.is_empty():
+			card["omen_claimants"] = under
 		judged = plan.duplicate()
 		judged["prepared"] = plan.prepared.duplicate()
 		judged.prepared["view"] = plan.prepared.view.duplicate()

@@ -91,6 +91,21 @@ func _main() -> void:
 	var guard: Dictionary = {"day": 1, "phase": 3, "role": "warden", "data": {"target": x.id, "saved": false}}
 	var g_res: Dictionary = LieGuilt.reading_false(w, x, a.id, guard)
 	check(not g_res.is_empty() and float(g_res.honest_share) > 0.05, "a Warden's guard of me, built from its entry, keeps its honest teller (%s)" % [g_res])
+	# A reading observed inside a fallen Ill-Omened window carries its claimants, as
+	# LiveAssessment marks the plan's own (Codex on #771): poison can only add an honest
+	# explanation, never make the reading more surely false.
+	var xplan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
+	var had_omens: bool = xplan.prepared.view.has("omen_windows")
+	var saved_omens = xplan.prepared.view.get("omen_windows")
+	xplan.prepared.view["omen_windows"] = [{"claimant": found.z, "from": 3, "until": 7}]
+	xplan.reading_false.clear()
+	var o_res: Dictionary = LieGuilt.reading_false(w, x, a.id, entry)
+	check(not o_res.is_empty() and float(o_res.p_false) <= float(pre.p_false) + 1e-6, "inside an Ill-Omened window: judged, and no more surely false (%s against %s)" % [o_res, pre])
+	if had_omens:
+		xplan.prepared.view["omen_windows"] = saved_omens
+	else:
+		xplan.prepared.view.erase("omen_windows")
+	xplan.reading_false.clear()
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
