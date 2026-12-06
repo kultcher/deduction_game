@@ -20,7 +20,8 @@
   - **The circles:** they still crop from near the top, so each frames a face.
 - **`assets/art/standees/<id>.png`:** Michael's regenerated papercraft standees, all 15, used as
   they are. Each is a 416×520 PNG with transparency, a cream paper border and a base in the
-  person's colour.
+  person's colour. Isolde's was swapped for a second version the same evening (Michael: "the
+  shawl shape better matches Greta and Agnes'").
 - **`tools/art/small_portraits.py`:** makes the small portraits. Each crop is centred on the
   head, found from the top of the figure.
   - **Reproducible:** rerunning it reproduces the committed files byte for byte.
