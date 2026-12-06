@@ -48,7 +48,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
-    1. *Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6)* `[decided: direction; PR open]`
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The Changeling (Minion) `[open]`
@@ -337,13 +336,7 @@ Candidates for a unified retuning proposal, not approved changes.
 "Late-game meeting and presenting cost" is tracked in [BACKLOG_WATCH.md](BACKLOG_WATCH.md)
 (Michael, Nov 18); performance work is Argon's. Audit Items 1–5, 8, and 9's memoization from
 [docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md) landed in #711,
-#714, and #717; still open from the audit:
-
-- **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
-  `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
-  same listener per presentation for trust tweaks that do not change the cards on the table;
-  defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
-  Owners: **Argon** / **Beadle**. `[decided: direction; PR open]`
+#714, and #717. Item 6 landed in #798 (Dec 6).
 
 Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, Dec 6).
 
