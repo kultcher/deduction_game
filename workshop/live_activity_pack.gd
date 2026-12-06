@@ -130,6 +130,15 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 
 static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}) -> Dictionary:
 	var c_count: int = cards.size()
+	# A night someone says the Sexton's bell tolled: the bell stops the minions, and the
+	# Changeling walks in its own face (Michael, Dec 6), so no glimpse that night is a stolen
+	# face. A toll claimed by an evil Sexton is a bluff, but a per-person row can't weigh the
+	# Sexton's alignment, so any toll claim counts (a real toll is far likelier than a bluff).
+	var tolled_nights: Dictionary = {}
+	if float(face.get("share", 0.0)) > 0.0:
+		for tc in cards:
+			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
+				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
@@ -316,7 +325,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
 		# Night Watch list may name a face. Off the script, nothing here changes.
 		var face_share: float = float(face.get("share", 0.0))
-		if face_share > 0.0:
+		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
