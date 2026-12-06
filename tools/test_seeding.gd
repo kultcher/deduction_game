@@ -135,6 +135,11 @@ func _pass_on() -> void:
 		m.npc_trust[l.id] = 0.6
 		tries += 1
 		var e: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0]["entry"]
+		# A receiver the reading names hears it about themselves, which is kept another way
+		# (flagged to Beadle, Dec 6); these checks are about ordinary pass-ons.
+		if m.id in load("res://sim/gifts.gd").subjects(e):
+			tries -= 1  # not an attempt at an ordinary pass-on
+			continue
 		var before_claim: bool = m.known_claims.has(s.id)
 		var before_named: bool = m.ledger.has(Mind.info_eid(s.id, e))
 		# An ordinary relay of the seeded reading carries no seed mark either (Codex on #622).
