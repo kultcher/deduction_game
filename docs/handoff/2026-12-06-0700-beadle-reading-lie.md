@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Beadle
 - **Base:** Lantern's #771 (`claude/reading-false-share`), on main `4d0510f`
-- **Status:** PR open, stacked on #771. No golden change.
+- **Status:** PR open, stacked on #771. Golden re-baselined to `baseline_89eec6f` (see the follow-up).
 - **Next actor:** Bailiff (after #771 merges; then retarget to main)
 
 ## What changed and why
@@ -32,3 +32,7 @@ Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.9`
   - In passive play, readings that name a listener are mostly true: in a probe of 2 games, 12 were scored, all with p_false ≤ 0.5. So proven-false readings are rare.
   - The rule fires where Michael's cases arise, such as an Archivist pair naming you and a Demon victim, or a reading contradicting your own role.
   - Frequency over 12 passive games: see the PR.
+
+## Follow-up (Dec 6): with #771's later fixes, golden moves
+
+#771 moved on after this branched: a Warden report guards its target's block, an Ill-Omened window carries its claimants, and a built reading starts with the plan's doubt about its teller (`ca26ec4`). With those fixes the helper scores some early readings in seeds 54875, 900 and 98933 as proven false, so this PR moves golden there. #771 alone stays zero drift, since nothing calls the helper without this PR. Merged `ca26ec4` in and re-baselined: two captures identical, every hanging and outcome unchanged on all five seeds. `test_reading_lie`, `test_reading_false`, `test_caught_lying` and `test_lied_about_me` pass on the merge.

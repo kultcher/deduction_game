@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
+### Current baseline (Dec 6, a reading proven false is a lie told about me): `baseline_89eec6f`
+
+`tools/golden/baseline_89eec6f/` is a Linux capture of `claude/beadle-reading-lie` at `89eec6f` (Lantern's #771 at `ca26ec4` merged in): `baseline_503a0aa` plus
+caught lying about me, by a reading (Michael, Dec 6). A good NPC told firsthand a reading that names it, which its own judge finds
+at least 90% likely false (`LIE_PROVEN_MIN`), trusts the teller less, by how likely the teller is evil all the same.
+- **What diverged:**
+  - **42, 692:** identical to `baseline_503a0aa`.
+  - **54875:** diverges at record 14 (day 1, Dorian's refresh). The same hanging (Edda, day 3); still running on day 4.
+  - **900:** diverges at record 11 (day 1, Jory's refresh). The same hanging (Odette, day 3) and a good win on day 3.
+  - **98933:** diverges at record 49 (day 2, Hollis's refresh). The same hangings (Dorian day 2, Bart day 3); still running on day 4.
+  - **Either way:** trust and suspicion move a little; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
 
 `tools/golden/baseline_503a0aa/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `503a0aa` (main `8cc457c` merged in): `baseline_0980f4b` plus
 the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
