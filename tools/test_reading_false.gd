@@ -142,6 +142,29 @@ func _main() -> void:
 	var bl: Dictionary = SourceDoubt._blank_listener(learned)
 	check(bl.knowledge.good == [x.id] and not bl.has("npc_trust") and not bl.has("suspicion") and not bl.knowledge.has("evil") and bl.knowledge.own_role == "clerk",
 		"the base rate's listener knows only itself (%s)" % [bl])
+	# The base rate's view keeps no public evidence: no cards, deaths, events, or a Revenant's
+	# curse in the chronology, which would pin a role in every world (Codex on #782).
+	var cursed: Dictionary = xplan.prepared.view.duplicate()
+	cursed["chronology"] = {"curse": {"revenant": found.y}}
+	var bv: Dictionary = SourceDoubt._blank_view(cursed)
+	check(bv.cards.is_empty() and bv.timeline.deaths.is_empty() and bv.chronology.is_empty() and bv.people.all(func(p): return p.get("alive", true)),
+		"the base rate's view holds nothing that happened (cards %d, deaths %d, chronology %s)" % [bv.cards.size(), bv.timeline.deaths.size(), bv.chronology])
+	# A plan whose worlds have no identities yet (nobody has told it a reading that names a
+	# Demon): a Seer reading built for it opens them, so "the Demon is in the pair" isn't false in
+	# every world (Beadle on #782).
+	var opts_saved: Dictionary = xplan.prepared.view.world_options.duplicate()
+	xplan.prepared.view.world_options["identities"] = false
+	xplan.reading_false.clear()
+	var no_id: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	xplan.prepared.view["world_options"] = opts_saved
+	xplan.reading_false.clear()
+	check(not no_id.is_empty() and float(no_id.p_false) < 0.99 and no_id.has("p_false_prior") and float(no_id.p_false_prior) < 0.99,
+		"a Seer's yes heard before any reading named a Demon: its worlds have one to find (%s)" % [no_id])
+	var bare: Dictionary = xplan.prepared.view.duplicate()
+	bare["world_options"] = xplan.prepared.view.world_options.duplicate()
+	bare.world_options["identities"] = false
+	bare["cards"] = [{"id": "sx", "kind": "report", "source": a.id, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}, "observed_at": {"day": 0, "phase": "night"}}]
+	check(SourceDoubt.reading_false_share(bare, bare.cards[0], xplan.prepared.listener).is_empty(), "with no identities in the view, a Seer reading is unscored, never proven false")
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.

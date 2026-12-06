@@ -670,29 +670,11 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	without["cards"] = view.cards.filter(func(c): return str(c.get("id", "")) != id and not _same_reading(c, card))
 	var w0: PackedFloat64Array = _world_posterior(case_eval, without, listener, source)
 	var w1: PackedFloat64Array = _world_posterior(case_eval, view, listener, source)
-	# Content alone, as the role check reads it (content_only: any teller, no gift broken,
-	# nobody registering falsely), so every gift's own rule counts: a Martyr's "evil" needs its
-	# target hanged, a Registrar's role must be on the script (Beadle, on #771).
+	# Content alone (_content_table): whether what the reading says holds, world by world.
 	var universe: Array = Solver.universe(view)
-	var content: Dictionary = card.duplicate()
-	content["content_only"] = true
-	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
-	# And the report table's own content check, for gifts the role check doesn't read (a
-	# Rumormonger's named burden; Codex on #771): false if either says so.
-	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
-	# A Seer's content is whether the Demon is in the pair, as the graded test reads it
-	# (Solver.reading_holds_table): the role check would let a Red Herring stand for the
-	# Demon, which is an honest explanation for honest_share, not a true reading (Codex on #771).
-	if str(card.get("role", "")) == "seer":
-		table = Solver.reading_holds_table(view, card)
-		reported = PackedByteArray()
+	var table: PackedByteArray = _content_table(view, card, listener)
 	if w0.size() != table.size() or w1.size() != table.size():
 		return {}
-	if reported.size() == table.size():
-		table = table.duplicate()
-		for i in range(table.size()):
-			if reported[i] == 0:
-				table[i] = 0
 	var total0: float = 0.0
 	var false0: float = 0.0
 	var total1: float = 0.0
@@ -709,17 +691,48 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	var out: Dictionary = {"p_false": clampf(false0 / total0, 0.0, 1.0), "honest_share": clampf(honest1 / total1, 0.0, 1.0)}
 	# The same content's false chance from the setup alone (Michael, Dec 6: the evidence lift for
 	# a caught reading, #778): what the listener would think with nothing heard or seen.
-	var wp: PackedFloat64Array = _world_posterior(case_eval, _blank_view(view), _blank_listener(listener), source)
-	if wp.size() == table.size():
+	# Judged on the blank view throughout, its own worlds and content check, so nothing public
+	# (a Revenant's curse pinning a role, a hanging a gift's rule reads) leaks into the baseline
+	# (Codex on #782).
+	var blank: Dictionary = _blank_view(view)
+	var blank_listener: Dictionary = _blank_listener(listener)
+	var wp: PackedFloat64Array = _world_posterior(case_eval, blank, blank_listener, source)
+	var table_p: PackedByteArray = _content_table(blank, card, blank_listener)
+	if wp.size() == table_p.size() and wp.size() > 0:
 		var totalp: float = 0.0
 		var falsep: float = 0.0
-		for i in range(table.size()):
+		for i in range(table_p.size()):
 			totalp += wp[i]
-			if table[i] == 0:
+			if table_p[i] == 0:
 				falsep += wp[i]
 		if totalp > 0.0:
 			out["p_false_prior"] = clampf(falsep / totalp, 0.0, 1.0)
 	return out
+
+## Per world of Solver.universe(view), whether `card`'s content holds (1) or not (0): as the
+## role check reads it alone (content_only: any teller, no gift broken, nobody registering
+## falsely), so every gift's own rule counts (a Martyr's "evil" needs its target hanged, a
+## Registrar's role must be on the script; Beadle, on #771), and false too where the report
+## table says so (a Rumormonger's named burden; Codex on #771). A Seer's content is whether the
+## Demon is in the pair, as the graded test reads it (Solver.reading_holds_table): a Red Herring
+## standing for the Demon is an honest explanation for honest_share, not a true reading.
+static func _content_table(view: Dictionary, card: Dictionary, listener: Dictionary) -> PackedByteArray:
+	if str(card.get("role", "")) == "seer":
+		# Worlds without identities have no Demon to find: unscored, not false (Beadle on #782).
+		if not view.get("world_options", {}).get("identities", false):
+			return PackedByteArray()
+		return Solver.reading_holds_table(view, card)
+	var universe: Array = Solver.universe(view)
+	var content: Dictionary = card.duplicate()
+	content["content_only"] = true
+	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
+	if reported.size() == table.size():
+		table = table.duplicate()
+		for i in range(table.size()):
+			if reported[i] == 0:
+				table[i] = 0
+	return table
 
 ## Whether two readings' data say the same thing: equal once their unordered lists (a pair, a
 ## group, a Night Watch's seen list, a trio) are sorted, as Solver.semantic_key reads them.
@@ -750,6 +763,7 @@ static func _blank_view(view: Dictionary) -> Dictionary:
 	var blank: Dictionary = view.duplicate()
 	blank["cards"] = []
 	blank["timeline"] = History.from_events([])
+	blank["chronology"] = {}  # a Revenant's curse is public evidence, not setup (Codex on #782)
 	for k in ["omen_windows", "own_home"]:
 		blank.erase(k)
 	blank["people"] = view.get("people", []).map(func(p):
