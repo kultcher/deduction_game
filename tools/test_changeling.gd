@@ -28,6 +28,7 @@ func _init() -> void:
 
 func _main() -> void:
 	_sim()
+	_rules()
 	_judge()
 	_face_estimate()
 	print("Changeling: %d checks, %d failures" % [checks, fails])
@@ -86,6 +87,70 @@ func _sim() -> void:
 	var nw = C.role_def("nightwatch")
 	check(w.night_face_of(cl.id) == w.changeling_face, "a Night Watch reads the face")
 	check(w.night_face_of("nobody") == "nobody" and nw != null, "anyone else looks like themselves")
+
+
+## Michael's Dec 6 rules for the night and evil's play: the face is chosen with a reason (the
+## scapegoat, else the good soul the town suspects most, never a teammate); the bell keeps it in
+## its own face; an errand it already had is kept; a summons adds no second walk; a Night Watch
+## reading names the face; its bluff is a gift that walks, never the Demon's.
+func _rules() -> void:
+	var g = _case(4242)
+	var w = g.w
+	var cl = w.living_with_role("changeling")
+	if cl == null:
+		check(false, "a forced Changeling is dealt (rules)")
+		return
+	var cdef = C.role_def("changeling")
+	# The fallback face: no scapegoat, so the good soul the town suspects most.
+	var goods: Array = w.living().filter(func(m): return not m.is_evil())
+	var target = goods[goods.size() - 1]
+	for m in w.living():
+		if m != target:
+			m.suspicion[target.id] = 0.9
+	w.evil_plan["scapegoat"] = ""
+	var pick: Dictionary = cdef.pick_face(w, cl)
+	check(str(pick.face) == target.id and str(pick.why) != "", "with no scapegoat, it wears the good soul the town suspects most, and says why (%s)" % [pick])
+	# A teammate is never worn, even as the scapegoat or the most suspected.
+	var mate = w.evil_team().filter(func(m): return m != cl)[0]
+	w.evil_plan["scapegoat"] = mate.id
+	for m in w.living():
+		if m != mate:
+			m.suspicion[mate.id] = 1.0
+	var pick2: Dictionary = cdef.pick_face(w, cl)
+	check(str(pick2.face) != "" and not w.by_id[str(pick2.face)].is_evil(), "never a teammate's face (%s)" % [pick2])
+	# The tour logs its reason.
+	w._night_movement("", "", null, "")
+	var tours: Array = w.dlog.entries.filter(func(e): return e.get("type", "") == "changeling_tour")
+	check(not tours.is_empty() and str(tours[-1].get("data", {}).get("why", "")) != "", "the night's tour is logged with why that face")
+	# A Night Watch's full reading names the face, never the Changeling.
+	var watcher = goods[0] if goods[0] != w.by_id.get(w.changeling_face) else goods[1]
+	var nw = C.role_def("nightwatch")
+	var rd: Dictionary = nw.generate_reading(w, watcher, {"watch_block": C.BLOCKS.keys()[0]}, null)
+	var seen: Array = rd.get("data", rd.get("entry", {}).get("data", {})).get("seen", [])
+	check(not seen.is_empty() and w.changeling_face in seen and not cl.id in seen or watcher.gift_broken(), "a Night Watch's reading names the face it saw, not the Changeling (%s)" % [seen])
+	# The bell: it still walks every block, in its own face.
+	w.sexton_suppression_night = w.day
+	w._night_movement("", "", null, "")
+	var tour_b: Array = w.night_walkers.filter(func(x): return x["id"] == cl.id)
+	check(tour_b.size() == 1 and tour_b[0]["path"].size() == C.BLOCKS.size() and w.changeling_face == "" and w.night_face_of(cl.id) == cl.id, "on a bell night it walks every block in its own face")
+	w.sexton_suppression_night = -1
+	# An errand it already had that night is kept: the tour joins it.
+	w.night_walkers = w.night_walkers.filter(func(x): return x["id"] != cl.id)
+	w.changeling_id = ""
+	w.changeling_face = ""
+	var errand_block: String = C.BLOCKS.keys()[1] if C.BLOCKS.keys()[0] == cl.home_block else C.BLOCKS.keys()[0]
+	w._walk(cl, errand_block, "secret: an errand")
+	w._changeling_tour()
+	var mine: Array = w.night_walkers.filter(func(x): return x["id"] == cl.id)
+	check(mine.size() == 1 and str(mine[0]["block"]) == errand_block and str(mine[0]["why"]).begins_with("secret: an errand") and mine[0]["path"].size() == C.BLOCKS.size(), "an errand it already had is kept, the tour joined to it (%s)" % [mine])
+	# A summons merges into that walk: still one.
+	w._summon(cl, cl.home_block)
+	check(w.night_walkers.filter(func(x): return x["id"] == cl.id).size() == 1, "a Confessor's summons adds no second walk")
+	# Its bluff: a gift that walks, when one is left after the Demon's.
+	var bl: String = str(w.evil_plan["bluffs"].get(cl.id, ""))
+	var demon_bl: String = str(w.evil_plan["bluffs"].get(w.demon_id, ""))
+	var walking_left: bool = w.bluffs.any(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false)) and str(r) != demon_bl)
+	check(bl != demon_bl and (not walking_left or bool(C.ROLES.get(bl, {}).get("night_walk", false))), "its bluff walks at night when one is free, never the Demon's (%s; Demon %s)" % [bl, demon_bl])
 
 
 func _view(minions: Array) -> Dictionary:

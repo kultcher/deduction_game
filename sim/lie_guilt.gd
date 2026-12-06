@@ -43,6 +43,13 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 			"data": {"seen": claim.get("seen", []).duplicate()}}
 	else:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
+		# With a Changeling on the script, the face it may have worn is in the listener's own judge
+		# (Lantern, Dec 6: one rules-only estimate, no tuned share): its honest share for the teller.
+		var sc = w.case_script
+		if sc != null and "changeling" in sc.minions:
+			var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
+			if not rf.is_empty():
+				return clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
 	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
 	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)
 

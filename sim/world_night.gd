@@ -340,20 +340,33 @@ func _walk(n, block: String, why: String, path: Array = []) -> void:
 	n.loc = "night:" + block
 	night_walkers.append({"id": n.id, "block": block, "path": n.night_path, "why": why})
 
-## The Changeling walks every block in one stolen face (sim/roles/changeling.gd). Not while the
-## Sexton's bell suppresses minions.
+## The Changeling walks every block in one stolen face (sim/roles/changeling.gd), chosen with a
+## reason (Michael, Dec 6). On a night the Sexton's bell suppresses minions it still walks, in its
+## own face. An errand it already had that night (an Unrequited visit, a secret errand) is kept:
+## the tour joins that walk rather than replacing it.
 func _changeling_tour() -> void:
 	var cl = living_with_role("changeling")
-	if cl == null or is_minion_suppressed():
+	if cl == null:
 		return
-	var face: String = C.role_def("changeling").pick_face(self, cl)
-	if face == "":
-		return
-	changeling_id = cl.id
-	changeling_face = face
-	night_walkers = night_walkers.filter(func(wk): return wk["id"] != cl.id)
-	_walk(cl, cl.home_block, "walking every block in %s's face" % by_id[face].name, C.BLOCKS.keys())
-	dlog.add("changeling_tour", cl.id, face, {}, "%s walked every block wearing %s's face." % [cl.name, by_id[face].name])
+	var pick: Dictionary = {"face": "", "why": "the bell holds: in its own face"} if is_minion_suppressed() else C.role_def("changeling").pick_face(self, cl)
+	var face: String = str(pick.get("face", ""))
+	if face != "":
+		changeling_id = cl.id
+		changeling_face = face
+	var desc: String = ("walking every block in %s's face" % by_id[face].name) if face != "" else "walking every block in its own face"
+	var own: Array = night_walkers.filter(func(wk): return wk["id"] == cl.id)
+	if own.is_empty():
+		_walk(cl, cl.home_block, desc, C.BLOCKS.keys())
+	else:
+		var wk: Dictionary = own[0]
+		wk["path"] = C.BLOCKS.keys()
+		wk["why"] = "%s; and %s" % [str(wk.get("why", "")), desc]
+		cl.night_path = wk["path"].duplicate()
+	var why: String = str(pick.get("why", "")) if str(pick.get("why", "")) != "" else "no good soul left to wear"
+	if face != "":
+		dlog.add("changeling_tour", cl.id, face, {"why": why}, "%s walked every block wearing %s's face (%s)." % [cl.name, by_id[face].name, why])
+	else:
+		dlog.add("changeling_tour", cl.id, "", {"why": why}, "%s walked every block in its own face (%s)." % [cl.name, why])
 
 ## Who a walker looks like tonight: itself, or the Changeling's stolen face.
 func night_face_of(id: String) -> String:
