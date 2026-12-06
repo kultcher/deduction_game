@@ -361,6 +361,9 @@ Candidates for a unified retuning proposal, not approved changes.
   night it walks every block, appearing as a different person on each, which sows distrust and
   puts decoys at murder scenes. Exploration in
   [docs/design/changeling.md](docs/design/changeling.md).
+  - **Promoted to ready** (Michael, Dec 6): it takes the fourth Default Minion slot, so it's
+    dealt in normal games. The Dec 6 sweep showed it plays like an ordinary Minion. The
+    sub-points below are still open, and the declaration stays on hold.
   - **The weakness is open.** Michael leans towards "the faces it wears are people it met that
     day", so the false sightings trace back to it.
   - **The solver risk** (Michael): think very carefully about how it affects the judge when
@@ -467,7 +470,9 @@ Candidates for a unified retuning proposal, not approved changes.
   [deferred]
 
 - **The Breathstealer overhaul** (Michael, Nov 17: needs a thorough rework before any
-  more tuning; the items below feed it). **The Breathstealer confirms the good.** It only
+  more tuning; the items below feed it). **Dec 6 (Michael):** the Breathstealer becomes an
+  experimental Demon and leaves the Minion list, through Beadle's Breathstealer Demon PR.
+  Notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md). **The Breathstealer confirms the good.** It only
   silences the good, so a silenced person is proven good. Options: (a) it may silence a suspected teammate as cover; (b)
   silence goes quiet: not announced, the victim stonewalls with a small private tell, and
   evil can feign it; (c) both. Two more routes: a good secret that inflicts the same
