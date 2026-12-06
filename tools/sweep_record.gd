@@ -221,6 +221,9 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec.merge(_marked_watch(w, ctx.get("marked_watch_samples", [])))
 	# ---- evidence impact (tools/evidence_stats.gd): belief swings by single kind, combo, and case.
 	rec.merge(EvidenceStats.finalize(ctx.get("evidence_stats", {})))
+	# ---- the Storyteller during play (sim/storyteller.gd): its mode, the nights by lean, and its
+	# choices by kind. Missing in records from before Phase 2.
+	rec["storyteller"] = w.storyteller.summary() if w.storyteller != null else {}
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)

@@ -31,12 +31,17 @@ ERROR_RE = re.compile(r"(SCRIPT ERROR|^ERROR:|USER ERROR|Parse Error|Invalid cal
 def record_mode(a):
     """The mode a sweep record carries: autoplay's _mode_name, forced demon type included,
     so runner-written failure records fall in the same cell as the games (Codex, #138)."""
-    return a.mode + ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "")
+    st = getattr(a, "storyteller", "")
+    return a.mode + ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "") + \
+        ("_st_" + st if st and st != "auto" else "")
 
 
 def cell_name(a):
     # The forced demon type is in the name, so a local run never reuses another setting's records.
     force = ("_force_" + a.force_demon) if getattr(a, "force_demon", "") else ""
+    st = getattr(a, "storyteller", "")
+    if st and st != "auto":
+        force += "_st_" + st
     return "%d_%s_%s%s" % (a.npcs, a.mode, ("%.2f" % a.insight).rstrip("0").rstrip("."), force)
 
 
@@ -135,6 +140,8 @@ class Worker:
                 cmd.append("--no-declare")  # Phase 5: never declares the demon type
             if self.a.force_demon:
                 cmd += ["--force-demon", self.a.force_demon]
+            if getattr(self.a, "storyteller", ""):
+                cmd += ["--storyteller", self.a.storyteller]
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
                                     errors="replace")
             current = None
@@ -241,6 +248,8 @@ def main():
     ap.add_argument("--mode", required=True, help="passive, bot, bot_pre_m4, no_present or present_vote, "
                     "optionally with _nocross / _nodeclare (Phase 5)")
     ap.add_argument("--force-demon", default="", help="deal this demon type (autoplay --force-demon), e.g. daykiller")
+    ap.add_argument("--storyteller", default="", choices=["", "auto", "off", "neutral", "evil", "good"],
+                    help="the Storyteller's mode during play (autoplay --storyteller), for the three-way test")
     ap.add_argument("--insight", type=float, default=1.0)
     ap.add_argument("--seeds", required=True, help="first:last (last exclusive)")
     ap.add_argument("--procs", type=int, default=4)
