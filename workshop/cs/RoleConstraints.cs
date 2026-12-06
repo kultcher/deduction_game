@@ -208,26 +208,27 @@ internal static class RoleConstraintsKernel
     /// read by the Augur's Hot. Injected from sim/tuning.gd via SolverBridge.ConfigureTuning().
     private static double _markedDemonChance = double.NaN;
 
-    /// The judge's chance a Marked person checked by the Seer registers as the Demon
-    /// (Tuning.Setup.SEER_MARKED_DEMON_CHANCE; Michael, Dec 6). Injected the same way.
-    private static double _seerMarkedDemonChance = double.NaN;
+    /// The judge's chance a Marked person registers to a gift that checks them by name: as the
+    /// Demon to the Seer, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Michael, Dec 6). Injected the same way.
+    private static double _markedCheckChance = double.NaN;
 
-    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance) && !double.IsNaN(_seerMarkedDemonChance);
+    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance) && !double.IsNaN(_markedCheckChance);
 
-    public static double SeerMarkedDemonChance
+    public static double MarkedCheckChance
     {
         get
         {
-            if (double.IsNaN(_seerMarkedDemonChance))
+            if (double.IsNaN(_markedCheckChance))
                 throw new InvalidOperationException(
-                    "RoleConstraintsKernel.SeerMarkedDemonChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
-            return _seerMarkedDemonChance;
+                    "RoleConstraintsKernel.MarkedCheckChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
+            return _markedCheckChance;
         }
         set
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
-                throw new ArgumentOutOfRangeException(nameof(value), "SeerMarkedDemonChance must be finite.");
-            _seerMarkedDemonChance = value;
+                throw new ArgumentOutOfRangeException(nameof(value), "MarkedCheckChance must be finite.");
+            _markedCheckChance = value;
         }
     }
 
@@ -251,7 +252,7 @@ internal static class RoleConstraintsKernel
     internal static void ClearTuningForTest()
     {
         _markedDemonChance = double.NaN;
-        _seerMarkedDemonChance = double.NaN;
+        _markedCheckChance = double.NaN;
     }
 
     public static double SeerRhWeight(int candidatesMask, int demon, int marked, ReadOnlySpan<int> readingInts) =>
@@ -296,7 +297,7 @@ internal static class RoleConstraintsKernel
                     }
                     if ((pair & markedBit) != 0)
                     {
-                        w *= 1.0 - SeerMarkedDemonChance;
+                        w *= 1.0 - MarkedCheckChance;
                     }
                 }
                 else
@@ -332,7 +333,7 @@ internal static class RoleConstraintsKernel
                         }
                         if (!demonIn && !rhIn)
                         {
-                            w *= SeerMarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                     }
                     else
@@ -343,7 +344,7 @@ internal static class RoleConstraintsKernel
                         }
                         else if (markedIn)
                         {
-                            w *= SeerMarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                         else
                         {
@@ -1244,12 +1245,11 @@ internal static class RoleConstraintsKernel
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
                 if (groupMode != 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
-                    // A Marked soul "may register as evil" (the rules text): the judge reads it at
-                    // the even chance every gift uses (Tuning.Setup.MARKED_EVIL_CHANCE, header slot
-                    // 18), not the sim's own rate for these gifts (GRAVEDIGGER.marked_evil_chance),
-                    // which no player can know (Michael, Dec 6, option 1: no metagaming the
-                    // Storyteller).
-                    markedRoleWeight *= markedEvil;
+                    // A Marked soul "may register as evil" (the rules text): the judge reads a
+                    // Gravedigger's check of one soul at Tuning.Setup.MARKED_CHECK_CHANCE, "more often
+                    // than not, but by no means a guarantee" (Michael, Dec 6). Not the sim's own
+                    // rate (GRAVEDIGGER.marked_evil_chance), which no player can know.
+                    markedRoleWeight *= MarkedCheckChance;
                     continue;
                 }
 
@@ -1359,7 +1359,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
-                        markedRoleWeight *= markedEvil; // the rules' even chance, as the Gravedigger (Michael, Dec 6)
+                        markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
                         continue;
                     }
                     if (exRoleId == RoleDemon)

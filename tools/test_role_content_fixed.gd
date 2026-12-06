@@ -197,13 +197,13 @@ func _test_listener_weighted_q_parity() -> void:
 	var ex_ev: Array = [{"kind": "execution", "by": "town", "subjects": [v], "at": {"day": 1, "phase": "evening"}}]
 
 	# exec_demon_nv: an Executor calling the Demon's victim the Demon is false unless the victim was
-	# Marked and registered as the Demon. Since #783 the judge reads that at the rules' even chance
-	# (MARKED_EVIL_CHANCE, Michael, Dec 6), not the sim's 30%, so the honest-Marked explanation is
-	# larger and the teller is incriminated less: x2.36 before, x1.76 after. The floor is 1.5 so the
-	# check still says "incriminates, moderately".
+	# Marked and registered as the Demon. The judge reads that at MARKED_CHECK_CHANCE (65%; Michael,
+	# Dec 6), not the sim's 30%, so the honest-Marked explanation is larger and the teller is
+	# incriminated less: x2.36 at 30%, x1.76 at the even chance (#783), x1.47 at 65%. The floor is
+	# 1.3 so the check still says "incriminates, moderately".
 	var probes: Array = [
 		["exec_good_nv", {"id": "eg", "fact_id": "eg", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": on_good}}, nv_ev, {v: 1}, {}, 0.85, 1.15],
-		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.5, 10.0],
+		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.3, 10.0],
 		["gd_good_onscript", {"id": "gg", "fact_id": "gg", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": on_good}}, ex_ev, {v: 1}, {"1": [v]}, 0.80, 1.15],
 	]
 	var max_diff: float = 0.0
