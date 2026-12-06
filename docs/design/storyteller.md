@@ -82,6 +82,22 @@ The Storyteller decides how far to lean before it makes each choice, rather than
     grows (5% on night 0, 10% on night 1, 15% from night 2). Beadle and Lantern are looking at
     the mechanics.
 
+**Settled (Michael, Dec 6, later): batch 1 and the leans.** Quill builds them.
+1. **The good-lean trigger stays as set, for now.** Good's win rates are high enough that it
+   needs no help. As set, though, a good lean almost never fires: none of about 140 early nights
+   in Quill's test games. So in practice the Storyteller leans evil or stays neutral, and there's
+   no self-balancing. Quill's proposed alternative is to lean good when no evil is among the
+   town's top three suspects. It's on the backlog as "Revisit the Storyteller's good-lean
+   trigger" `[tentative]`.
+2. **Under an evil lean, 65% of choices favour evil** to start, to "see how that feels".
+3. **A neutral lean doesn't rule out a plausible result.** About half the time, a mistaken
+   reading shows something plausible: a plausible Minion, or a real evil's bluff. The other half
+   it shows something arbitrary but not wildly out of place. Michael's example, a mistaken
+   reading of a dead Minion: the wrong Minion role, or the Demon. The Demon would suggest the
+   person was still evil but a Scion took over.
+4. **The batch 1 role leans** are recorded under the Archivist, Clerk, Gravedigger and Seer
+   entries below.
+
 ## Testing it
 
 Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
@@ -103,6 +119,8 @@ Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one
 - **Additional considerations.** For a night-walking Minion, prefer candidates who actually go out, including someone who goes out because of Unrequited. The Demon should appear only rarely in either a healthy or a mistaken reading. Making that an absolute exclusion would let the player treat an Archivist pair as a Demon clear.
 
 When Marked registers as a specific Minion, favor a Minion role in play. Occasionally draw at random from the case script's Minion roles, including absent ones. A healthy Archivist therefore gives the town evidence that the named role is in play, with room for doubt. This extends the current Marked wording to cover registration as a specific Minion.
+
+**Batch 1 lean (Michael, Dec 6):** under an evil lean, an Archivist reading generally names no evils at all. If the deal has a night-walking Minion, at least one of the pair is a night-walking townsfolk.
 
 ## Augur
 
@@ -132,6 +150,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **How can a true reading favor evil?** Choose a role the Demon would prioritize killing and a second person whose own gift gives them reason to hide. Disclosing the pair gives the Demon two leads. Even the second person has something to lose by explaining why the Clerk must have found the first. The Clerk can still use the information privately.
 - **How can a mistaken reading help evil?** Prefer an evil NPC with an existing bluff, name their bluff role, and pair them with someone else who does not hold it. A planned bluff is enough at setup, before anyone has claimed publicly. Fall back to a random legal mistaken reading.
 - **Additional considerations.** Prefer pairs whose behavior fits the named role. For a night-walking role, two actual night walkers make the claim harder to settle from a single sighting.
+
+**Batch 1 lean (Michael, Dec 6):** an extra option under an evil lean, with no mistaken information: name a role whose holder doesn't want to claim early. That prevents early chains of confirmed claims, or makes them risky.
 
 ## Confessor
 
@@ -170,6 +190,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a true reading favor evil?** Little direct benefit from an accurate role identification. The Marked exception can make a healthy reading implicate a hanged innocent.
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
+
+**Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 
 ## Lamplighter
 
@@ -262,6 +284,14 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** A Yes on a Red Herring or Marked villager can keep suspicion on an innocent. Varying a Marked villager's registration across checks can also make the Seer doubt their gift. This can change the answer only when the other target does not already force a Yes.
 - **How can a mistaken reading help evil?** Hide a healthy Yes, especially one that would implicate the Demon. Alternatively, give a Yes that calls an earlier healthy No into question. Repeating the same pair produces the strongest apparent conflict. With only one shared name, the change can instead push suspicion toward the newly added person.
 - **Additional considerations.** Prefer a non-Marked Red Herring who wants to keep their role private and, ideally, walks at night, including through Unrequited. This gives the town a plausible reason to investigate the ping. The preference also leaves Marked free to complicate a different line of inquiry.
+
+**Batch 1 leans (Michael, Dec 6):**
+- **The Red Herring,** in order of preference:
+  1. night-walkers;
+  2. higher-value ongoing roles, or the Ill-Omened;
+  3. first-night roles;
+  4. the Martyr, almost never.
+- **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline.
 
 ## Sexton
 

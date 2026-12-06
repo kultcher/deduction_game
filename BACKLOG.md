@@ -44,6 +44,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     12. The Changeling wears the Demon's face on purpose `[open]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
+    2. Revisit the Storyteller's good-lean trigger `[tentative]`
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
     1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
@@ -304,6 +305,18 @@ Lantern). Nothing is open here.
     vigils and legwork.
 
   Owner: **Beadle**.
+
+  [tentative]
+
+- **Revisit the Storyteller's good-lean trigger** (Michael, Dec 6, via Seneschal). As set
+  (lean good when no evil is in the top half of the town's suspects), a good lean almost never
+  fires: none of about 140 early nights in Quill's test games. So the Storyteller leans evil or
+  stays neutral, and there's no self-balancing.
+  - **Left as is for now,** since good's win rates are high enough that it needs no help.
+  - **Quill's proposed alternative:** lean good when no evil is among the town's top three.
+  - Recorded in [docs/design/storyteller.md](docs/design/storyteller.md).
+
+  Owner: **Quill**.
 
   [tentative]
 
