@@ -103,8 +103,11 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    stating the Marked odds in the Field Manual. Herald builds it.
 
 **Settled (Michael, Dec 6, latest): the Storyteller in play, calibration, and a setting.**
-1. **The judge reads a Marked registration at 65%** for the Seer, Gravedigger, Executor and
-   Augur. This replaces the Dec 5 even odds for the Gravedigger and Executor. Lantern builds it.
+1. **The judge reads a Marked registration at 65% for every reader:** the Seer, Augur,
+   Gravedigger, Executor, Archivist, and the counting gifts (the Dowser and others). This
+   replaces the Dec 5 even odds for the Gravedigger and Executor. In the simulation, the rate is
+   0.65 under a neutral lean, 0.80 under an evil lean and 0.50 under a good lean. Lantern builds
+   the judge side.
 2. **The Storyteller is always on in play.** "Off" exists only for tests, tutorials and sweeps.
 3. **A neutral lean matches the judge wherever the judge has a rate.** For Marked:
    - neutral, 65%;
@@ -121,8 +124,8 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    - **Balanced:** the dynamic lean described above.
    - **Storyteller favours evil:** a full evil lean all game.
 
-   Quill builds the simulation side and Herald the UI. The default is to be confirmed;
-   Seneschal has assumed Balanced. This settles the open "strength setting" question below.
+   Quill builds the simulation side and Herald the UI. **The default is Balanced** (Michael,
+   Dec 6). This settles the open "strength setting" question below.
 
 ## Testing it
 
@@ -130,7 +133,7 @@ Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one
 
 ## Open questions
 
-- **Strength setting:** settled (Michael, Dec 6). There are four choices before the case: favours good, Neutral, Balanced and favours evil. See the Dec 6 latest list above. The default is to be confirmed.
+- **Strength setting:** settled (Michael, Dec 6). There are four choices before the case: favours good, Neutral, Balanced and favours evil. See the Dec 6 latest list above. The default is Balanced.
 - **Player knowledge:** the tutorial tells the player that a Storyteller exists.
 - **Cost:** game logic first, with the solver in limited cases (above).
 - **Golden:** to settle when it's built.

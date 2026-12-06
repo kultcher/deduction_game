@@ -10,6 +10,14 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 6, 2026 (closed by Claude-Vicar)
+
+- **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
+  `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
+  same listener per presentation for trust tweaks that do not change the cards on the table;
+  defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
+  Owners: **Argon** / **Beadle**. `[decided: direction]` **Built in #798** (Dec 6: Argon's work, with Lantern's guard).
+
 ## Built, Dec 1, 2026 (closed by Claude-Vicar, backlog sweep)
 
 - **Passing information on: hidden sources and deliberate seeding** (Michael, Nov 21; widened

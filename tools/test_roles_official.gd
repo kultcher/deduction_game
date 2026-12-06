@@ -703,7 +703,7 @@ func _run() -> void:
 	# (1-p)/k + p/(k+1), then naming a role a Minion holds c/k + (1-c)/S of the time.
 	var w_true: float = Solver.Roles.fit_weight(view, world, [archivist.duplicate(true).merged({"data": {"pair": ["g", "d"], "role": archivist.data.role}}, true)], knowledge)
 	var w_mk: float = Solver.Roles.fit_weight(view, world, [archivist], knowledge)
-	var mk_p: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	var mk_p: float = Tuning.Setup.MARKED_CHECK_CHANCE
 	var mk_c: float = float(Tuning.Roles.ARCHIVIST.marked_real_role_chance)
 	var mk_s: int = view.get("script_minions", []).size()
 	print("  archivist Marked weight %.4f (a real Minion's pair %.4f)" % [w_mk, w_true])

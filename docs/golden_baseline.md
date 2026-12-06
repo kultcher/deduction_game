@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+### Current baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
+
+`tools/golden/baseline_5c08724/` is a Linux capture of `claude/seer-marked-demon` at `5c08724` (main `6952ff6` merged in): `baseline_5b73813` plus
+Michael's Dec 6 decision. Every gift whose reading of a Marked soul the judge weighs reads it at `MARKED_CHECK_CHANCE` (0.65): the Seer, Augur,
+Gravedigger, Executor, Archivist, Monitor and the counting gifts. Before, it was the even chance. The sim's draws are unchanged.
+- **What diverged:** every seed, from its first record. The first refreshes weigh Marked explanations differently, so suspicions move by up to a
+  few hundredths.
+  - **42, 54875, 692:** the same hangings and the same outcome as `baseline_5b73813`.
+  - **900 (7 NPCs):** the same hangings (Jory on day 2, Kiran on day 3), and good wins on day 3. The game ends 7 records sooner (155, not 162).
+  - **98933:** the same hangings (Isolde on day 2, Bart on day 3). Bart is nominated by Hollis, not Dorian. Still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+- **The Martyr and Registrar** (added later in the same PR, at the same 65%): two captures at `04af67d` (main `ead045c` merged in) are identical to `baseline_5c08724`. No golden seed weighs a Martyr's or Registrar's Marked registration.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 
 `tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
 Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
