@@ -54,5 +54,24 @@ func _init() -> void:
 	var w_no: float = Roles._seer_rh_weight(1 << 3, 0, 1, [{"yes": false, "pair": 6, "ping": 0, "reason": ""}])
 	check(is_equal_approx(w_yes, seer_p), "Seer \"Demon\" on a good Marked soul: weighed at the Seer's chance (%.3f; %.2f)" % [w_yes, seer_p])
 	check(is_equal_approx(w_no, 1.0 - seer_p), "Seer \"not the Demon\" on a good Marked soul: weighed at 1 - the Seer's chance (%.3f)" % w_no)
+	# The Martyr and Registrar (Michael, Dec 6): a good Marked soul's evil registration weighs at
+	# the same chance, where before the judge took it at full weight.
+	var view2: Dictionary = {"people": people, "cards": [], "day": 3, "evil_count": 2, "alignment_epoch": "Original alignment", "live_activity": true,
+		"timeline": {"events": [], "deaths": {}, "executions": {"2": ["e"]}}, "world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}}
+	var w_marked_e: Dictionary = {"evil": 96, "demon": 5, "marked": 4, "modifier": "marked", "holders": 16}
+	var martyr: Dictionary = {"id": "mo", "kind": "report", "source": "a", "role": "martyr", "night": 2, "data": {"target": "e", "evil": true}, "observed_at": {"day": 2, "phase": "night"}}
+	var w_martyr: float = Roles.fit_weight(view2, w_marked_e, [martyr], {})
+	check(is_equal_approx(w_martyr, seer_p), "Martyr's evil outcome on a good Marked soul: weighed at the Marked check chance (%.3f)" % w_martyr)
+	var reg_yes: Dictionary = {"id": "ry", "kind": "report", "source": "a", "role": "registrar", "night": 1, "observed_at": {"day": 1, "phase": "night"},
+		"data": {"roles": ["clerk", "warden", "poisoner"], "target": "c", "yes": true}}
+	var reg_no: Dictionary = {"id": "rn", "kind": "report", "source": "a", "role": "registrar", "night": 2, "observed_at": {"day": 2, "phase": "night"},
+		"data": {"roles": ["clerk", "warden", "poisoner"], "target": "c", "yes": false}}
+	var view3: Dictionary = view2.duplicate(true)
+	view3.timeline = {"events": [], "deaths": {}}
+	var w_marked_c: Dictionary = {"evil": 96, "demon": 5, "marked": 2, "modifier": "marked", "holders": 4}
+	var w_reg: float = Roles.fit_weight(view3, w_marked_c, [reg_yes, reg_no], {})
+	check(is_equal_approx(w_reg, seer_p), "Registrar yes and no on one soul, a Minion on the slate: only Marked explains it, at the Marked check chance (%.3f)" % w_reg)
+	var w_reg_yes: float = Roles.fit_weight(view3, w_marked_c, [reg_yes], {})
+	check(is_equal_approx(w_reg_yes, 1.0), "Registrar yes alone on a good Marked soul who may hold a slate role: fits in full (%.3f)" % w_reg_yes)
 	print("Marked role weight: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

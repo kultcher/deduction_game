@@ -967,6 +967,7 @@ internal static class RoleConstraintsKernel
         int seerShiftedTo = 0;
         int veteranNight = -1;
         int martyrTargetToken = 0;
+        bool martyrMarkedWeighed = false;
         int executorTargetToken = 0;
         bool hasRegistrar = false;
         Span<int> regRoles = stackalloc int[3];
@@ -1465,6 +1466,14 @@ internal static class RoleConstraintsKernel
                         {
                             return 0.0;
                         }
+                        // A good Marked target "registers as evil" to the Martyr at the judge's
+                        // Marked check chance, as every reader (Michael, Dec 6); one declaration
+                        // weighs once however many cards carry it.
+                        if ((evil & (1 << target)) == 0 && !turnedAtHang && !martyrMarkedWeighed)
+                        {
+                            markedRoleWeight *= MarkedCheckChance;
+                            martyrMarkedWeighed = true;
+                        }
                     }
                 }
             }
@@ -1654,7 +1663,7 @@ internal static class RoleConstraintsKernel
             bool regHasRev = checkNonCurseRev && (revAssignIdx >= 0 || regRoles[0] == RoleRevenant || regRoles[1] == RoleRevenant || regRoles[2] == RoleRevenant);
             if (regHasRev)
             {
-                bool cleanOk = RegistrarMatches(
+                double cleanOk = RegistrarWeight(
                     assignRoles,
                     assignMasks,
                     assignCount,
@@ -1670,11 +1679,11 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     nonCurseExecMask);
-                if (cleanOk)
+                if (cleanOk >= 1.0)
                 {
                     return finalWeight;
                 }
-                bool fallbackOk = RegistrarMatches(
+                double fallbackOk = RegistrarWeight(
                     assignRoles,
                     assignMasks,
                     assignCount,
@@ -1690,9 +1699,9 @@ internal static class RoleConstraintsKernel
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
                     0);
-                return fallbackOk ? finalWeight * nonCurseRevWeight : 0.0;
+                return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
             }
-            bool regOk = RegistrarMatches(
+            double regOk = RegistrarWeight(
                 assignRoles,
                 assignMasks,
                 assignCount,
@@ -1708,7 +1717,7 @@ internal static class RoleConstraintsKernel
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount),
                 0);
-            return regOk ? finalWeight : 0.0;
+            return finalWeight * regOk;
         }
 
         if (checkNonCurseRev && revAssignIdx >= 0 && (assignMasks[revAssignIdx] & nonCurseExecMask) != 0)
@@ -1784,6 +1793,63 @@ internal static class RoleConstraintsKernel
             forbiddenRoles,
             0);
         return thOk ? finalWeight : 0.0;
+    }
+
+    /// <summary>
+    /// RegistrarMatches as a weight. A "yes" on a good Marked soul with a Minion on the slate may
+    /// be the Marked registering, at the judge's Marked check chance per such yes (Michael,
+    /// Dec 6), and is only needed where no real holder fits: 1 when the slate's roles fit as
+    /// told, else MarkedCheckChance^k (k: the yeses on the Marked soul) when they fit through it.
+    /// </summary>
+    private static double RegistrarWeight(
+        ReadOnlySpan<int> curRoles,
+        ReadOnlySpan<int> curMasks,
+        int curCount,
+        ReadOnlySpan<int> regRoles,
+        int regMinionBits,
+        int regNoMask,
+        ReadOnlySpan<int> regYesTargets,
+        int marked,
+        int evil,
+        int good,
+        int minions,
+        ReadOnlySpan<int> thR0,
+        ReadOnlySpan<int> thR1,
+        ReadOnlySpan<int> thPick,
+        int revExcludeMask = 0)
+    {
+        int markedYes = 0;
+        if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0)
+        {
+            for (int y = 0; y < regYesTargets.Length; y++)
+            {
+                if (regYesTargets[y] == marked)
+                {
+                    markedYes++;
+                }
+            }
+        }
+        if (markedYes == 0)
+        {
+            return RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask) ? 1.0 : 0.0;
+        }
+        if (RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 1.0;
+        }
+        if (!RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 0.0;
+        }
+        double w = 1.0;
+        for (int i = 0; i < markedYes; i++)
+        {
+            w *= MarkedCheckChance;
+        }
+        return w;
     }
 
     private static bool RegistrarMatches(
