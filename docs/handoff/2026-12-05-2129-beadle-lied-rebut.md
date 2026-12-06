@@ -39,3 +39,7 @@
   - **`{night}` slot:** it now carries an ordinal ("the second night") through the new `C.ordinal_night`, never "last night", which read as "home on last night". This also corrects the private rebuttal merged in #760.
   - **Tests:** they now read the rebuttal's statement, since some approved lines don't name the liar.
 - **Re-baselined** on main with #759 and #760: `baseline_533a16f` replaces `baseline_fde320c`. The same seeds move (42 and 692), with the same hangings and outcomes.
+
+## Follow-up (Dec 6): main with #764 merged in
+
+Merged main `bfe60e3` (#764) and re-baselined golden to `baseline_eb94cf6`: two captures identical; against main's `baseline_3a91dac`, every hanging and outcome is unchanged on all five seeds.
