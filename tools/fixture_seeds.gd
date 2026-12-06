@@ -98,6 +98,16 @@ static func was_out(w, n, nd: int) -> bool:
 ## the subject's own home alibi is rarer than the other cases (Nov 20), so 3× the usual.
 const FRAMED_SEEDS: int = 3 * SEEDS_COUNT
 
+## `l`'s trust in `s` as a lie's hearing weight reads it (Social._deliver): never below the
+## first caught-lying drop's "from" less the old flat loss, else as it stands.
+static func _trust_before_lie(w, l, s) -> float:
+	var now: float = float(l.npc_trust.get(s.id, 0.5))
+	for e in w.dlog.entries:
+		if e.get("type", "") == "npc_trust" and e.get("actor", "") == l.id and e.get("target", "") == s.id and e.get("data", {}).get("why", "") == "caught_lying":
+			return maxf(now, float(e["data"].get("from", 0.5)) - preload("res://sim/tuning.gd").Social.TRUST_ACCUSED_ME)
+	return now
+
+
 static func framed_sighting(day: int, need_bystander: bool = false, how: String = "", bystander_doubt: float = 0.0, from: int = SEEDS_FROM, subject_trust: float = 0.0, bystander_alibi: bool = true) -> Dictionary:
 	return search(day, func(g):
 		var w = g.w
@@ -111,7 +121,9 @@ static func framed_sighting(day: int, need_bystander: bool = false, how: String 
 				continue
 			if was_out(w, subject, int(fs.get("day", -1))) or (how != "" and str(fs.get("how", "")) != how):
 				continue
-			if float(subject.npc_trust.get(sighter.id, 0.5)) < subject_trust:
+			# Its trust in the sighter when it heard the sighting: being lied to cuts it after
+			# (Social.caught_lying, #760), which says nothing of how fully it was heard.
+			if _trust_before_lie(w, subject, sighter) < subject_trust:
 				continue
 			var about = func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sighter.id and subject.id in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
 			# A real frame puts them away from home: a sighting on their own block ("seen

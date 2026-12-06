@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
+### Current baseline (Dec 5, a known lie is still heard as evidence against its teller): `baseline_3a91dac`
+
+`tools/golden/baseline_3a91dac/` is a Linux capture of `claude/beadle-lie-hearing-weight` at `3a91dac`: `baseline_b4c6d93`
+plus a fix to #760. An NPC told a lie about its own night still loses nearly all its trust in the teller, but the lie
+itself is weighed at no less than the trust it held less the old flat drop, as before #760, so the steep cut no longer
+hides the lie as evidence of the teller's guilt.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_b4c6d93`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh). The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+  - **Either way:** suspicion values move a little; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
 
 `tools/golden/baseline_b4c6d93/` is a Linux capture of `claude/beadle-lied-trust` at `b4c6d93`: `baseline_33ee926` plus
 lie-about-me part 2 (Michael, Nov 30), on Lantern's part 1 (#758, zero drift). Told directly that it was out on a

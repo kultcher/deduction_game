@@ -445,8 +445,16 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		w.dlog.think(s.id, "lie", "Told %s %s." % [l.name, desc], {"lie": true})
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1
+	var trust_before: Dictionary = l.npc_trust.duplicate()
 	# An evil listener knows its own nights too (Codex on #506): checked before its branch below.
 	_check_caught_lying(w, l, item, s)
+	# A lie it knows is false costs the teller nearly all its trust (caught_lying, #760), but is
+	# heard as before #760: at most the old flat loss below the trust it held, so the collapse
+	# never discounts the lie as evidence of the teller's guilt (test_own_night_knowledge).
+	var heard_trust := func(id: String) -> float:
+		var was: float = float(trust_before.get(id, 0.5))
+		return maxf(float(l.npc_trust.get(id, 0.5)), was - Tuning.Social.TRUST_ACCUSED_ME)
+	var trust_heard: float = heard_trust.call(s.id)
 	if l.is_evil():
 		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
@@ -456,7 +464,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		return
 	# Repeats are handled by the listener's ledger (same reading never stacks).
 	# The teller's credibility is applied live by the listener's ledger (rel = the source).
-	var wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+	var wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 	var times: int = l.heard.get(item["key"].trim_prefix("relay:"), 0)
 	l.heard[item["key"].trim_prefix("relay:")] = times + 1
 	var hs = item.duplicate()
@@ -474,7 +482,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			# one its reader has told the town: those stay named.
 			if relay_hides_source(src, s, item):
 				hs["anon"] = true
-				var a_wgt: float = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+				var a_wgt: float = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 				Mind.apply_info(w, l, src, e, a_wgt, s.id, true, false, "private")
 			else:
 				Mind.apply_info(w, l, src, e, wgt, s.id)
@@ -503,9 +511,9 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 				sight_anon = false
 			if sight_anon:
 				hs["anon"] = true
-				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			if orig_src_id != s.id and not sight_anon:
-				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
+				var chain_trust: float = minf(trust_heard, heard_trust.call(orig_src_id))
 				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			if sight_anon:
 				card["source"] = ""  # the board's and Workshop's own reading of the card (Quill, #602)
