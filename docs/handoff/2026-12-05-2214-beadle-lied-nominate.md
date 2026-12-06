@@ -32,3 +32,7 @@
 ## Follow-up (Dec 6): main with #764 merged in
 
 Merged main `bfe60e3` (#764) and re-baselined golden to `baseline_67b8796`: two captures identical; against main's `baseline_3a91dac`, every hanging and outcome is unchanged on all five seeds.
+
+## Follow-up (Dec 6): after #761 merged
+
+Merged main `2c21358` (#761). Parts 4 and 5 move no golden seed beyond #761, so BASELINE points at main's `baseline_26135ee` (identical to this branch's capture) and the branch-only `baseline_1cd97d3` is dropped. Still held for Michael on the P1 (public view vs mean suspicion for the gate).
