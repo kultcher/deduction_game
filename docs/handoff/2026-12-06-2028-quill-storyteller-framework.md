@@ -36,6 +36,11 @@ batches of 3–5, each measured before the next.
     learned, what was true and why (`poisoned`, `delusional`, `marked`, `red_herring`). That's
     enough for reveal lines such as "On day 2, the Seer saw Bart as the Demon... but he was
     Marked". Herald builds the lines later; the wording is Michael's.
+  - **Evil abilities help evil or stay neutral** (Michael, Dec 6). A mistaken reading is passed
+    only wrong answers and marked `evil_ability`. Leaning evil picks the answer that feeds evil's
+    world. Otherwise it's generically wrong, drawn evenly, and never the gift working (that would
+    make the Poisoner's ability do nothing). This holds under a good lean too, until the good
+    lean's content is built.
   - **`SETUP_CHOICES`:** the setup choices by role, from the design doc. `setup_choices(w)` lists
     them for a deal.
 - **`sim/tuning.gd`:** new constants in `Storyteller` (proposed, Michael's call):
@@ -51,7 +56,7 @@ batches of 3–5, each measured before the next.
   - `sweep_report.py` labels these cells and pairs each with its passive twin.
   - Sweep records carry a `storyteller` summary: the mode, each night's lean, and choices by kind.
 - **`tools/measure_storyteller_choices.gd` (new):** counts setup choices per dealt case.
-- **`tools/test_storyteller_lean.gd` (new, 38 checks, on the fast list):** covers the thresholds
+- **`tools/test_storyteller_lean.gd` (new, 41 checks, on the fast list):** covers the thresholds
   (Demon first, two evil in the top three, none in the top half, mixed), a hanged evil, the
   last leaning night, the forced modes, `choose` / `choose_chance` in each mode, the world's
   stream untouched while active, ties, auto's two shares, determinism by seed, scripted cases off,
@@ -113,14 +118,17 @@ suspects are all innocent. This doesn't block the framework, since no role asks 
 - **Archivist:** the setup pair and Minion. Under an evil lean, it pairs the Minion with a
   townsfolk who's a valuable Demon target if they disclose (51%).
 
-The good-lean content for mistaken readings ("obviously wrong") waits for Lantern's answer on how
-NPCs read it. Until then those choices are drawn evenly when the lean is good.
+The good-lean content for mistaken readings is Michael's Dec 6 approach: a mistake the reader can
+see clashes with what it trusts, so it says "my gift may have been turned". It's paired with
+Beadle's change to when that doubt is voiced, and both come later. Until then a mistaken reading
+under a good lean is generically wrong, drawn evenly. #778 doesn't fire for readings that name
+the dead (the Gravedigger), so the evil-lean batches can go ahead.
 
 ## Measured
 
 - **Golden:** identical to `baseline_5b73813` at `--tol 0` on all five seeds (one Linux capture;
   no role asks yet).
-- **Suites:** these pass locally: `test_storyteller_lean` (38/38), `test_storyteller_deal`,
+- **Suites:** these pass locally: `test_storyteller_lean` (41/41), `test_storyteller_deal`,
   `test_bare_compile`, `test_evidence_stats`, `test_tutorial_controller`, `test_tuning_hoist`,
   `test_trace_solver` and `test_changeling`.
 - **Autoplay smoke:** `--storyteller evil` writes mode `passive_st_evil` and leans evil on every
