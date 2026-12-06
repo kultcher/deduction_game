@@ -55,6 +55,7 @@ Gravedigger, Executor, Archivist, Monitor and the counting gifts. Before, it was
   - **900 (7 NPCs):** the same hangings (Jory on day 2, Kiran on day 3), and good wins on day 3. The game ends 7 records sooner (155, not 162).
   - **98933:** the same hangings (Isolde on day 2, Bart on day 3). Bart is nominated by Hollis, not Dorian. Still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
+- **The Martyr and Registrar** (added later in the same PR, at the same 65%): two captures at `04af67d` (main `ead045c` merged in) are identical to `baseline_5c08724`. No golden seed weighs a Martyr's or Registrar's Marked registration.
 
 ### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 

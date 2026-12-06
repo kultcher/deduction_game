@@ -52,7 +52,7 @@ percentage shipped. `docs/belief_model.md` now says so.
 - **test_role_content_fixed:** an Executor calling the Demon's victim the Demon now incriminates
   the teller x1.47, down from x1.76 at even odds and x2.36 at the sim's 30%. The floor moves
   from 1.5 to 1.3.
-- **Golden:** every seed diverges from its first record, with the same hangings and outcomes. Seed 900 ends 7 records sooner, and on 98933 Hollis rather than Dorian nominates Bart. Details are in `docs/golden_baseline.md`.
+- **Golden:** every seed diverges from its first record, with the same hangings and outcomes. Seed 900 ends 7 records sooner, and on 98933 Hollis rather than Dorian nominates Bart. Adding the Martyr and Registrar moves nothing further: two captures at `04af67d` are identical to `baseline_5c08724`. Details are in `docs/golden_baseline.md`.
 - **Not measured:** how often Marked readings convict across many games. That needs a sweep.
 
 ## The effect in game terms
@@ -66,5 +66,8 @@ percentage shipped. `docs/belief_model.md` now says so.
 - **A count that includes a Marked soul** (Dowser, Hearthwitch, Surveyor, Magistrate) is likelier
   than before to have counted them as evil. So a high count leans a little more on the Marked
   explanation, and a low count a little less.
+- **A Martyr's or Registrar's evil result on someone who might be Marked** used to be fully
+  explained by Marked if the person was good. Now that explanation counts at 65%, so the result
+  points a little harder at the named person being truly evil.
 - **The teller is suspected less** when their reading is explained by a Marked soul, for example
   an Executor naming the Demon's victim as the Demon.
