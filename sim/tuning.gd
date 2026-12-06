@@ -618,11 +618,13 @@ class Social:
 	## A reading about it that its own judge finds this likely false (the reading left out;
 	## LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the
 	## teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong.
-	## 0.95, not the first 0.9: a Seer's "yes" on it and any one other soul is false about 8 times
-	## in 9 on the base rate alone (1 in 9 others is the Demon), so 0.9 caught readings nothing
-	## had disproved; real proofs (a Martyr naming it alive, a pair with the Demon's victim) are
-	## 0.99 or more (Lantern, #778).
-	const LIE_PROVEN_MIN = 0.95
+	const LIE_PROVEN_MIN = 0.9
+	## ...and only when what it knows lifts the reading's odds of being false at least this many
+	## times over a blank view's (the people, the script and its own self; no cards, deaths or
+	## events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about
+	## 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a
+	## Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778).
+	const LIE_PROVEN_LIFT = 3.0
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2

@@ -63,7 +63,12 @@ Verified in both the sim and the judge (no fix needed):
 
 - **When:** a good NPC is told a reading firsthand that names it (`Gifts.subjects`), and its own
   judge, with the reading left out, finds the reading false with probability `p_false ≥
-  LIE_PROVEN_MIN` (0.95; first approved at 0.9). `LieGuilt.reading_false` asks the listener's own plan
+  LIE_PROVEN_MIN` (0.9), **and** what it knows made it so: the odds of false must be at least
+  `LIE_PROVEN_LIFT` (3) times a blank view's (`p_false_prior`: the people, the script and its own
+  self, no cards, deaths or events; Lantern). A Seer's "yes" on it and one other soul is false
+  about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or
+  a Martyr naming it alive, is (Michael, Dec 6: option (c), after 0.95 was tried on the PR).
+  `LieGuilt.reading_false` asks the listener's own plan
   (`SourceDoubt.reading_false_share`, Lantern's #771); it returns nothing for a Night Watch list
   (the sighting path), an evil listener, or a world with no judge.
 - **How much:** `guilt = p_false × (1 − honest_share)`, where `honest_share` is the judge's chance

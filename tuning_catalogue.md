@@ -342,7 +342,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRUST_VOTED_FOR` | `0.03` |  | `sim/world_meeting.gd` |
 | `TRUST_ACCUSED_ME` | `0.1` |  | `sim/mind_meeting.gd`, `sim/social.gd` |
 | `TRUST_LIED_ABOUT_ME_SHARE` | `0.95` | Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME stays the floor, so a likely honest slip still costs that much. | `sim/social.gd` |
-| `LIE_PROVEN_MIN` | `0.95` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. 0.95, not the first 0.9: a Seer's "yes" on it and any one other soul is false about 8 times in 9 on the base rate alone (1 in 9 others is the Demon), so 0.9 caught readings nothing had disproved; real proofs (a Martyr naming it alive, a pair with the Demon's victim) are 0.99 or more (Lantern, #778). | `sim/social.gd` |
+| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/social.gd` |
+| `LIE_PROVEN_LIFT` | `3.0` | ...and only when what it knows lifts the reading's odds of being false at least this many times over a blank view's (the people, the script and its own self; no cards, deaths or events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778). | `sim/social.gd` |
 | `APPROACH_PHASE_CHANCE` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SCORE_THRESHOLD` | `0.35` |  | `sim/social_approaches.gd` |
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |
@@ -699,7 +700,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `BLUFF_UNREQUITED_CONTESTED_DAMP` | `0.4` | Unrequited may still be bluffed even after someone else has claimed it, damped by this. | `sim/burdens.gd` |
 | `SILENCE_START` | `0.05` | Evil's unprompted claim at the meeting ("bolder with silence", Michael Q16): the public share x (SILENCE_START + SILENCE_PER_DAY x silent days) x (1 - caution). With caution about 0.7, about 1 in 400 per evil NPC on day 1. Beadle's estimates. | `sim/burdens.gd` |
 | `SILENCE_PER_DAY` | `0.3` |  | `sim/burdens.gd` |
-| `UNREQUITED_VISIT_CHANCE` | `1.0` | The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd` |
+| `UNREQUITED_VISIT_CHANCE` | `1.0` | The Unrequited's night visit to the beloved's door (or grave): every night (Michael, Nov 28). | `sim/burdens.gd`, `workshop/live_activity.gd`, `workshop/live_activity_factors.gd` |
 
 ## Workshop
 

@@ -1,6 +1,6 @@
 ## Caught lying about me, by a reading (Michael, Dec 6): a good listener told firsthand a reading
 ## that names it and that its own judge finds all but proven false (LieGuilt.reading_false >=
-## LIE_PROVEN_MIN) trusts the teller less, by the #760 scale with guilt = p_false x (1 - the
+## LIE_PROVEN_MIN), by what it knows rather than the base rate (LIE_PROVEN_LIFT), trusts the teller less, by the #760 scale with guilt = p_false x (1 - the
 ## teller's honest share); it remembers the lie as a reading's and tells friends only its distrust.
 ## A reading that may be right, hearsay of one, and an evil listener change nothing.
 ##   godot --headless --path . --script res://tools/test_reading_lie.gd
@@ -77,6 +77,23 @@ func _main() -> void:
 	Mind.flush_beliefs(w)
 	var rf: Dictionary = LieGuilt.reading_false(w, x, a.id, entry)
 	check(not rf.is_empty() and float(rf.p_false) >= Tuning.Social.LIE_PROVEN_MIN, "the judge finds it all but proven false (%s)" % [rf])
+	check(Social._proof_lift(rf) >= Tuning.Social.LIE_PROVEN_LIFT, "and what it knows made it so, not the base rate (lift %.1f)" % Social._proof_lift(rf))
+	# A Seer's "yes" on it and a soul it has no reason to clear: false on the base rate alone (one
+	# in nine others is the Demon), not by anything it knows. Scored before any delivery below.
+	var seer_pick: Dictionary = {}
+	for s in w.npcs:
+		if not s.alive or s == x or s == a or s.id == found.z:
+			continue
+		var se: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, s.id], "yes": true}, "text": "test"}
+		var sr: Dictionary = LieGuilt.reading_false(w, x, a.id, se)
+		if sr.is_empty() or Social._proof_lift(sr) >= Tuning.Social.LIE_PROVEN_LIFT:
+			continue
+		if seer_pick.is_empty() or float(sr.p_false) > float(seer_pick.rf.p_false):
+			seer_pick = {"entry": se, "rf": sr}
+	check(not seer_pick.is_empty() and float(seer_pick.rf.p_false) >= 0.8, "a Seer's yes on it and a stranger is likely false on the base rate (%s)" % [seer_pick.get("rf", {})])
+	# Asked of the same teller, it isn't caught out (caught_lying returns before changing anything).
+	if not seer_pick.is_empty():
+		check(not Social.caught_lying(w, x, a.id, "reading", {"entry": seer_pick.entry}), "so it isn't a lie it can see")
 	var guilt: float = float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0)))
 	x.npc_trust[a.id] = 0.7
 	var before: float = 0.7

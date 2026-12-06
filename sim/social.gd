@@ -655,6 +655,24 @@ static func _asserts_evil(e: Dictionary) -> bool:
 		return false
 	return shape in EVIL_ASSERTING_SHAPES
 
+## How many times a listener's own knowledge lifts a reading's odds of being false over a blank
+## view's (LieGuilt.reading_false's p_false against its p_false_prior). 0 when there is no prior
+## to compare. A blank view that already finds it certainly false means no world it allows makes
+## the reading true, by what it knows of itself (a Registrar listing roles it doesn't hold) or by
+## the gift's own rule against what has happened (a Martyr's "evil" needs its target hanged, and
+## it lives): proof all the same (INF; Lantern).
+static func _proof_lift(rf: Dictionary) -> float:
+	if not rf.has("p_false_prior"):
+		return 0.0
+	var p: float = float(rf.get("p_false", 0.0))
+	var q: float = float(rf.get("p_false_prior", 1.0))
+	if q >= 1.0 or p >= 1.0:
+		return INF
+	if q <= 0.0:
+		return INF if p > 0.0 else 0.0
+	return (p / (1.0 - p)) / (q / (1.0 - q))
+
+
 ## A firsthand lie (told to it directly, or a real receipt the player shows it) costs nearly all
 ## its trust in the teller, as sure as it is that it wasn't an honest slip (LieGuilt; Michael,
 ## Nov 30): trust *= 1 - TRUST_LIED_ABOUT_ME_SHARE * guilt, never less than the old flat
@@ -690,11 +708,14 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# Heard firsthand, it asks its own judge (Michael, Dec 6; LieGuilt.reading_false, Lantern's
 		# #771): how likely the reading is false in the worlds it still believes, the reading left
 		# out, and how likely the teller is good all the same (a broken gift, a Marked name). It
-		# reacts only when the reading is all but proven false (LIE_PROVEN_MIN). With no judge to
+		# reacts only when the reading is all but proven false (LIE_PROVEN_MIN) and what it knows,
+		# not the base rate, made it so (LIE_PROVEN_LIFT, _proof_lift). With no judge to
 		# ask (hearsay, a sim-only world), the old rule: an evil-asserting reading naming it alone.
 		var rf: Dictionary = load("res://sim/lie_guilt.gd").reading_false(w, target, teller_id, e) if firsthand else {}
 		if not rf.is_empty():
 			if float(rf.get("p_false", 0.0)) < Tuning.Social.LIE_PROVEN_MIN:
+				return false
+			if _proof_lift(rf) < Tuning.Social.LIE_PROVEN_LIFT:
 				return false
 			reading_guilt = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
 		elif not _asserts_evil(e) or Gifts.implicated(e) != [target.id]:
