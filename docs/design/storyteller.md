@@ -97,6 +97,10 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    person was still evil but a Scion took over.
 4. **The batch 1 role leans** are recorded under the Archivist, Clerk, Gravedigger and Seer
    entries below.
+5. **The Field Manual gives no percentages for anything the Storyteller adjudicates** (Marked
+   registrations, mistaken readings, the Red Herring and so on). For other chances, such as
+   sightings, it uses vague words like "a small chance". This replaces the Dec 5 option of
+   stating the Marked odds in the Field Manual. Herald builds it.
 
 ## Testing it
 
@@ -292,6 +296,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
   3. first-night roles;
   4. the Martyr, almost never.
 - **A Marked soul checked by the Seer** usually registers as the Demon: about 80% of the time, as a baseline.
+- **The judge reads that registration at 65%** (Michael, Dec 6, later): "it fires more often than not, but by no means a guarantee", as Clocktower players think of it. The Storyteller's own baseline stays at about 80%. Lantern builds it.
 
 ## Sexton
 
