@@ -51,4 +51,5 @@ Michael picked (c) via Seneschal. `LIE_PROVEN_MIN` is back to 0.9, and a new `LI
   - `test_reading_lie` (12 checks) adds that the flagship's lift clears the bar (16.5). It also checks that a Seer's "yes" on the listener and a stranger is likely false on the base rate alone and isn't caught.
   - `test_caught_lying`, `test_reading_false`, `test_lied_about_me`, `test_lied_gossip`, `test_lied_nominate`, `test_lied_rebuttal` and `test_reading_trust` pass.
 - **Golden:** re-baselined to `baseline_45c2430`. Two captures were identical. Seeds 900 and 98933 move against `baseline_337760f`, with every hanging and outcome unchanged.
+- **Merged main (#780, the Changeling)** and #782 at `e302747`, which fixes a deal where the judge called a true Seer "yes" certainly false (found by this calibration). The suites above and `test_changeling` pass; two captures are identical to `baseline_45c2430`.
 - **Calibration of the figure 3** against Michael's examples and the 7- and 10-NPC tables: see the PR comment.

@@ -46,7 +46,7 @@ only by two intended 2c fixes:
 
 ### Current baseline (Dec 6, a reading proven false by what I know): `baseline_45c2430`
 
-`tools/golden/baseline_45c2430/` is a Linux capture of `claude/beadle-reading-lie` at `45c2430` (main `7d6883d`, with Lantern's #782 at `cfc173a` merged in): `baseline_337760f` with the cut-off for a reading lie changed (Michael, Dec 6, option (c)).
+`tools/golden/baseline_45c2430/` is a Linux capture of `claude/beadle-reading-lie` at `45c2430` (main `7d6883d`, with Lantern's #782 at `cfc173a` merged in; recaptured identical after merging main `1e9db43` (#780) and #782 at `e302747`): `baseline_337760f` with the cut-off for a reading lie changed (Michael, Dec 6, option (c)).
 A reading naming the listener counts as a lie it can see when its judge finds it at least 90% likely false (`LIE_PROVEN_MIN` 0.9, was 0.95) and what it knows makes it at least 3 times likelier to be false, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new).
 - **What diverged:**
   - **42, 54875, 692:** identical to `baseline_337760f`.
