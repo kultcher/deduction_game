@@ -1,9 +1,9 @@
 # Storyteller batch 1: the Seer, Gravedigger, Clerk and Archivist
 
 - **Base:** main at aa7c31a (#789 merged). The branch is `claude/storyteller-batch1`.
-- **Status:** PR open. It moves golden, and is re-baselined to `baseline_56dafaa`.
-- **Next actor:** Bailiff (golden queue). Lantern's #797 adds the same `MARKED_CHECK_CHANCE` line,
-  identical text in the same place, so either can merge first.
+- **Status:** PR open. It moves golden, and is re-baselined to `baseline_236c3a8` (on #797's
+  `baseline_5c08724`).
+- **Next actor:** Bailiff (golden queue). #797 is merged in.
 
 ## What changed and why
 
@@ -71,6 +71,15 @@ Michael's Dec 6 specifics (through Seneschal), on the framework from #789.
     reviving the test's dead soul;
   - `test_changeling`: the margin is now strictly lower, Lantern's fix.
 
+## A judge cache fix
+
+`test_connections_cache` on CI found the CaseEval compile cache drifting. With it on, a listener
+reused another listener's bare compile (no cards), because the compile reads the listener's own
+burden (it rules worlds out) but the key didn't hold it. Suspicions and the dev log then differed
+with the cache on and off. `own_burden` is now in the key, and cached and fresh match again (55/55).
+The same suite found the Storyteller logging a picked person as an object, which prints differently
+in every run; it now logs the id.
+
 ## The Augur and the setting
 
 - **The Augur** goes in batch 2, mirroring the Seer (Michael, Dec 6).
@@ -79,8 +88,9 @@ Michael's Dec 6 specifics (through Seneschal), on the framework from #789.
 
 ## Measured
 
-- **Golden:** two Linux captures were identical. Seeds 42, 54875, 900 and 98933 diverge from their
-  first record; 692 is unchanged. Each seed's outcome is in `docs/golden_baseline.md`.
+- **Golden:** two Linux captures (after merging #797) were identical. Seeds 42, 54875, 900 and 98933
+  diverge from their first record; 692 is unchanged. Each seed's outcome is in
+  `docs/golden_baseline.md`.
 - **Suites:**
   - the fast list, 269 suites, ran locally before the last fixes. 264 passed, and the 5 failures
     are fixed and pass;
