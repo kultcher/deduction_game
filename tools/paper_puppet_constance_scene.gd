@@ -121,10 +121,14 @@ func _initialize() -> void:
 			s.set_meta("shrug", [Vector2(SHRUG[nm][0][0], SHRUG[nm][0][1]), SHRUG[nm][1], SHRUG[nm][2]])
 		if nm == "mouth_0":
 			s.name = "Mouth"
+			# Michael's second set (Dec 6): closed, two small openings, wide, and an "O". Weighted
+			# toward the small ones so the wide shapes are accents, not the rhythm.
 			var frames: Array[Texture2D] = []
-			for i in range(4):
-				frames.append(load(DIR + "mouth_%d.png" % i))
+			for i in range(5):
+				frames.append(load(DIR + "mouth_v2_%d.png" % i))
 			s.set_meta("frames", frames)
+			s.set_meta("frame_weights", [0.8, 2.0, 2.0, 0.9, 0.7])
+			s.texture = frames[0]
 		if p[0].ends_with("_iris"):
 			s.set_meta("gaze", Vector2.ONE)
 		if p[0].ends_with("_lid"):

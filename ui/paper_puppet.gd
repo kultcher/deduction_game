@@ -282,8 +282,12 @@ func _mouth() -> void:
 		if talking:
 			if ms != mouth_step:
 				mouth_step = ms
-				var f = rng.randi_range(0, frames.size() - 1)
-				mouth_frame = (f + 1) % frames.size() if f == mouth_frame else f
+				# `frame_weights` (optional): how often each shape comes up; never the same twice running.
+				var w: Array = s.get_meta("frame_weights", [])
+				var f = mouth_frame
+				while f == mouth_frame:
+					f = rng.rand_weighted(PackedFloat32Array(w)) if w.size() == frames.size() else rng.randi_range(0, frames.size() - 1)
+				mouth_frame = f
 		else:
 			mouth_frame = 0
 		s.texture = frames[mouth_frame]
