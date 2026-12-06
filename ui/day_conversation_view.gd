@@ -7,6 +7,7 @@ const Formatter = preload("res://ui/text_formatter.gd")
 const Renderer = preload("res://ui/rich_text_renderer.gd")
 const FormattedLabel = preload("res://ui/formatted_text_label.gd")
 const VNPortraits = preload("res://ui/vn_portraits.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 const EXPRESSIONS = VNPortraits.EXPRESSIONS
 const FADE_SECONDS = 0.15
 const PORTRAIT_FRAME = [0.01, 0.02, 0.48, 1.0]   # anchors: left, top, right, bottom
@@ -39,6 +40,10 @@ var renderer = Renderer.new()
 var portrait: TextureRect
 var previous_portrait: TextureRect
 var portrait_tween: Tween
+## A paper puppet in the portrait's place, for a character with a rig (ui/puppet_portrait.gd).
+var puppet_host: Node
+## Reduced motion, once main has told the view (null until then: the saved setting decides).
+var reduced_motion = null
 var speaker: Label
 var speech: FormattedLabel
 var reveal_hint: Label
@@ -184,7 +189,8 @@ func begin(id: String, name: String) -> void:
 	lines.clear()
 	_stop_portrait_fade()
 	_portrait_frame(PORTRAIT_FRAME)
-	portrait.texture = _expression_texture(id, "neutral")
+	_set_puppet(id)
+	portrait.texture = puppet_host.texture() if puppet_host != null else _expression_texture(id, "neutral")
 	speaker.text = name
 	speaker.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
 	_render()
@@ -207,6 +213,7 @@ func show_item(title: String, texture: Texture2D, text: String) -> void:
 	_build()
 	person_id = ""
 	_stop_portrait_fade()
+	_set_puppet("")
 	_portrait_frame(ITEM_FRAME)
 	portrait.texture = texture
 	speaker.text = title
@@ -223,12 +230,31 @@ func _portrait_frame(frame: Array) -> void:
 		r.anchor_right = frame[2]
 		r.anchor_bottom = frame[3]
 
+## The speaker's puppet, made or kept; none for an item or a character without a rig.
+func _set_puppet(id: String) -> void:
+	if puppet_host != null and puppet_host.id == id:
+		return
+	if puppet_host != null:
+		puppet_host.queue_free()
+		puppet_host = null
+	if id != "" and PuppetPortrait.has(id):
+		puppet_host = PuppetPortrait.make(id, reduced_motion)
+		add_child(puppet_host)
+
+## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
+func set_reduced_motion(on: bool) -> void:
+	reduced_motion = on
+	if puppet_host != null:
+		puppet_host.set_reduced_motion(on)
+
 func _expression_texture(id: String, expression: String) -> Texture2D:
 	return VNPortraits.texture(id, expression)
 
 ## Presentation only: callers supply a public expression cue, not hidden game state.
 func set_expression(expression: String) -> void:
 	_build()
+	if puppet_host != null:
+		return   # a puppet has no expressions yet
 	var texture = _expression_texture(person_id, expression)
 	if portrait.texture == texture:
 		return
@@ -266,6 +292,8 @@ func consume(events: Array) -> void:
 		lines = spoken
 		set_expression(expression)
 		_render()
+		if puppet_host != null:
+			puppet_host.on_line()
 
 func _render() -> void:
 	speech.clear()
@@ -281,6 +309,10 @@ func _render() -> void:
 		reveal_hint.visible = reveal_total > 0
 
 func _process(delta: float) -> void:
+	if puppet_host != null:
+		# She talks while her line is being revealed, and the puppet rests while the view is hidden.
+		puppet_host.set_active(is_visible_in_tree())
+		puppet_host.set_talking(speech != null and speech.visible_characters >= 0 and speech.visible_characters < reveal_total)
 	if is_visible_in_tree() and speech != null and speech.visible_characters >= 0 and speech.visible_characters < reveal_total:
 		reveal_position = minf(float(reveal_total), reveal_position + delta * REVEAL_PER_SECOND)
 		speech.visible_characters = int(reveal_position)
