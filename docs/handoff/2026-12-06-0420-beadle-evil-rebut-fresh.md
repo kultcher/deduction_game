@@ -33,3 +33,7 @@ that had given no account of that night would not, and left the accusation to it
   meeting on either; nominations 171 → 164; good wins 8 → 9.
 - Golden: two captures identical; against `baseline_26135ee`, 42 and 54875 identical, 98933 swaps
   the order of the same two hangings, 692 and 900 keep their hangings and outcomes.
+
+## Follow-up (Dec 6): after #766 merged
+
+Merged main `8cc457c` (Lantern's #766) and re-baselined to `baseline_503a0aa` (replacing the branch-only `baseline_4410824`): two captures identical, the same seeds move as before (98933, 692, 900), outcomes unchanged. `test_connections_core`'s `_wrong_sighting` check now compares the whole seed with and without the wrong sighting; the deal's draws shifted the fixture to seed 100002, where the framed subject's own sighting also seeds "movement" (Lantern OK'd, and suggested the whole-seed comparison).
