@@ -252,7 +252,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ## "I was seen out, but no one died that night" / "the death was on another block" (BACKLOG
 ## "Explicit night-sighting rebuttals", Michael): an argument from the public death record,
 ## said in the defender's own words. Speech only: it carries no weight and changes no belief,
-## since the judge already reasons from the same record (LiveActivity._profile_paths sends the
+## since the judge already reasons from the same record (the movement kernel, BuildProfilePaths, sends the
 ## Demon straight to a victim's home on a death night, by `demon_routes`: from its home block to the victim's).
 ## Returns {} or {"variant": "other_block"|"no_death", "night": nd, "cites": {...}}.
 ##   other_block: a public Demon death on night nd, and `block` (where they were seen) is neither

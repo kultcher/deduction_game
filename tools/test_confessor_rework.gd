@@ -90,7 +90,7 @@ func _init() -> void:
 
 ## Part 2: the summons in the movement model. On a script that can deal a Confessor, a good
 ## person seen out on its workplace's block, who sincerely says it was home, is less likely to
-## be lying than without one; nothing changes off such scripts; the kernel and the mirror agree.
+## be lying than without one; nothing changes off such scripts.
 func _mview(cards: Array, share: float) -> Dictionary:
 	var people: Array = []
 	var homes: Dictionary = {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
@@ -121,7 +121,6 @@ func _summons() -> void:
 	check(r1 > r0 * 1.05, "a Confessor on the script makes a good person seen at its workplace's block, saying home, likelier good (x%.3f against x%.3f)" % [r1, r0])
 	var v0: Dictionary = _mview(cards, 0.0)
 	check(Activity._likelihood(v0, cards, a, "good") == Activity._likelihood(_mview(cards, 0.0), cards, a, "good"), "(fixture) stable")
-	# The kernel and the mirror agree, with and without a Confessor, for several people and cards.
 	# The Confessor's reading places people: d (the Confessor, home in the square) heard a's
 	# confession at the smithy (the market) on night 2.
 	var rd: Dictionary = {"id": "cf2", "fact_id": "cf2", "kind": "report", "role": "confessor", "source": "d", "night": 2,
@@ -146,17 +145,6 @@ func _summons() -> void:
 		if int(ct.person) == 0 and 3 in ct.get("sighters", []):
 			contested = true
 	check(contested, "the soul a Confessor names is contested by the Confessor, as a sighting by its sighter")
-	var worst: float = 0.0
-	var sets: Array = [cards, [seen], [home], [], [seen, rd], [a_docks, rd], [d_seen_docks, rd], [home, rd]]
-	for share in [0.0, 0.5, 1.0]:
-		for cs in sets:
-			var v: Dictionary = _mview(cs, share)
-			for p in v.people:
-				for al in ["good", "minion"]:
-					var k: float = Activity._likelihood(v, cs, p, al)
-					var g: float = Activity._likelihood_gd(v, cs, p, al)
-					worst = maxf(worst, absf(k - g) / maxf(absf(g), 1e-12))
-	check(worst < 1e-9, "the C# kernel's summons matches the GDScript mirror (worst relative %s)" % str(worst))
 
 
 ## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A

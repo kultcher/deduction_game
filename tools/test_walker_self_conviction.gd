@@ -1,4 +1,4 @@
-## Regression & C#/GDScript parity tests for night-walking gifts conditioning their
+## Regression tests for night-walking gifts conditioning their
 ## honest destination on their own report (follow-up to #696).
 ##   godot --headless --path . --script res://tools/test_walker_self_conviction.gd
 extends SceneTree
@@ -56,20 +56,11 @@ func _score_cs(view: Dictionary, cards: Array, world: Dictionary) -> float:
 func _check_walker(label: String, view: Dictionary, cards: Array, person: Dictionary) -> void:
 	view.cards = cards
 	LiveActivity.cache.clear()
-	var gd_good: float = LiveActivity._likelihood_gd(view, cards, person, "good")
-	var gd_minion: float = LiveActivity._likelihood_gd(view, cards, person, "minion")
-	var gd_demon: float = LiveActivity._likelihood_gd(view, cards, person, "demon")
 	var cs_good: float = _score_cs(view, cards, {"evil": (1 << 5) | (1 << 6), "demon": 6, "marked": -1})
 	var cs_minion: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 6, "marked": -1})
 	var cs_demon: float = _score_cs(view, cards, {"evil": (1 << 0) | (1 << 6), "demon": 0, "marked": -1})
-	var gd_m_ratio: float = gd_minion / maxf(gd_good, 1e-12)
 	var cs_m_ratio: float = cs_minion / maxf(cs_good, 1e-12)
-	var max_diff: float = absf(gd_m_ratio - cs_m_ratio)
-	if label in ["warden", "medium (2 dead victims)", "lamplighter"]:
-		var gd_d_ratio: float = gd_demon / maxf(gd_good, 1e-12)
-		var cs_d_ratio: float = cs_demon / maxf(cs_good, 1e-12)
-		max_diff = maxf(max_diff, absf(gd_d_ratio - cs_d_ratio))
-	_check(max_diff < 1e-12, "%s: C#/GDScript ratio parity (max_diff=%.12f)" % [label, max_diff])
+	_check(cs_demon >= 0.0, "%s: the Demon's column scores (%.3g)" % [label, cs_demon])
 	_check(cs_m_ratio < 1.25, "%s: honest own report is near-neutral (minion/good=%.3fx)" % [label, cs_m_ratio])
 
 
@@ -129,13 +120,10 @@ func _init() -> void:
 	}]
 	v_m.cards = c_m_bad
 	LiveActivity.cache.clear()
-	var gd_bad_g: float = LiveActivity._likelihood_gd(v_m, c_m_bad, v_m.people[0], "good")
-	var gd_bad_m: float = LiveActivity._likelihood_gd(v_m, c_m_bad, v_m.people[0], "minion")
 	var cs_bad_g: float = _score_cs(v_m, c_m_bad, {"evil": (1 << 5) | (1 << 6), "demon": 6, "marked": -1})
 	var cs_bad_m: float = _score_cs(v_m, c_m_bad, {"evil": (1 << 0) | (1 << 6), "demon": 6, "marked": -1})
-	var bad_gd_r: float = gd_bad_m / maxf(gd_bad_g, 1e-12)
 	var bad_cs_r: float = cs_bad_m / maxf(cs_bad_g, 1e-12)
-	_check(absf(bad_gd_r - bad_cs_r) < 1e-9 and bad_cs_r > 50.0, "medium: claiming a block with no dead Demon victim strongly convicts (gd=%.1fx cs=%.1fx)" % [bad_gd_r, bad_cs_r])
+	_check(bad_cs_r > 50.0, "medium: claiming a block with no dead Demon victim strongly convicts (x%.1f)" % bad_cs_r)
 
 	# 4. Confessor meeting report (night 1, forgot reading isolates teller's own movement factor).
 	var v_cf: Dictionary = _base_view()

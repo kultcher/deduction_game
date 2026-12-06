@@ -34,9 +34,9 @@ func _init() -> void:
 	var witness: Dictionary = _alibi("wit", "b", "a")
 	var seen: Dictionary = {"id": "s1", "fact_id": "s1", "kind": "sighting", "source": "c", "subject": "a", "subjects": ["a"], "night": 1, "block": "square",
 		"data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "night"}}
-	for backend in ["cs", "gd"]:
+	for backend in ["cs"]:
 		var L: Callable = func(cards: Array, al: String) -> float:
-			return Activity._likelihood(view, cards, a, al) if backend == "cs" else Activity._likelihood_gd(view, cards, a, al)
+			return Activity._likelihood(view, cards, a, al)
 		var demon_bare: float = L.call([], "demon")
 		var demon_own: float = L.call([own], "demon")
 		var good_own: float = L.call([own], "good")

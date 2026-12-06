@@ -193,6 +193,24 @@ func _judge() -> void:
 	var vigil: Dictionary = {"id": "v", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "block": "docks", "night": 1, "complete": true, "excluded": ["a"], "observed_at": {"day": 1}}
 	check(is_equal_approx(_prof(on, [vigil], "a")[0], _prof(off, [vigil], "a")[0]), "a Vigil isn't fooled")
 
+	# On a night a Sexton's toll is claimed the Changeling walks in its own face (Michael, Dec 6):
+	# that night's glimpse is read as it would be off the script; another night's is not.
+	var toll: Dictionary = {"id": "toll", "kind": "report", "source": "j", "role": "sexton", "night": 1, "data": {"night": 1}, "observed_at": {"day": 1}}
+	var tolled_on: Array = _prof(on, [card, toll], "a")
+	var tolled_off: Array = _prof(off, [card, toll], "a")
+	check(is_equal_approx(tolled_on[0], tolled_off[0]), "a bell night: no stolen face, the glimpse is read as off the script (%.4f, %.4f)" % [tolled_on[0], tolled_off[0]])
+	var toll2: Dictionary = toll.duplicate(true)
+	toll2["night"] = 2
+	toll2.data.night = 2
+	check(_prof(on, [card, toll2], "a")[0] > _prof(off, [card, toll2], "a")[0] * 1.5, "a toll on another night leaves this night's face open")
+	# A Night Watch list may name a face: one naming a good soul out on the hill weighs less
+	# against it with a Changeling on the script.
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
+	var w_on: Array = _prof(on, [watch], "a")
+	var w_off: Array = _prof(off, [watch], "a")
+	check(w_on[0] > w_off[0], "a Night Watch list may name the stolen face (%.4f against %.4f)" % [w_on[0], w_off[0]])
+	check(is_equal_approx(_prof(on, [watch, toll], "a")[0], _prof(off, [watch, toll], "a")[0]), "but not on a bell night")
+
 	var firsthand: Array = [_seen("a", "c", "hill")]
 	check(Activity._routes_cs(off, firsthand, {}, {}, false).nights["1"].forced_out.has("a"), "without one, a believed glimpse forces a night out")
 	check(not Activity._routes_cs(on, firsthand, {}, {}, false).nights.get("1", {"forced_out": []}).forced_out.has("a"), "with one, it doesn't")
