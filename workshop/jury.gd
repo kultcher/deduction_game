@@ -773,7 +773,7 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		# lower for a reading a broken gift or a Marked soul could explain (docs/design/
 		# lied_about_me.md, parts 1 and 2b; Michael, Dec 6).
 		if not hard_proof and not ev.impossible:
-			var shares: Array = baseline.get("knowledge", {}).get("evil", []).filter(func(l): return str(l.get("person", "")) == id).map(func(l): return float(l.get("innocent_share", 0.0)))
+			var shares: Array = baseline.get("knowledge", {}).get("evil", []).filter(func(l): return str(l.get("person", "")) == id).map(func(l): return 1.0 if str(l.get("kind", "")) == "reading" else float(l.get("innocent_share", 0.0)))
 			if not shares.is_empty() and float(odds.posterior) >= 0.99 * (1.0 - clampf(shares.min(), 0.0, 1.0)):
 				hard_proof = true
 		# Profile context supplies premises to other evidence, but no standalone Stage 1 contribution.
