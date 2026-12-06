@@ -20,6 +20,12 @@
 ##   draw (what the sim did before Phase 2).
 ## - **Plausibility first:** callers pass only options that are legal and plausible. The
 ##   Storyteller only weighs them.
+## - **Evil abilities help evil or stay neutral** (Michael, Dec 6). A mistaken reading (poison,
+##   Delusion) is the evil side's ability, so its caller passes only wrong answers and marks the
+##   choice `evil_ability`: leaning evil picks the wrong answer that feeds evil's world, and
+##   otherwise (neutral, or leaning good until the good lean's content is built) it's generically
+##   wrong, drawn evenly. It never becomes the gift working, which would make the Poisoner's
+##   ability do nothing.
 ## - **The drama tracker:** every leaned choice, and every note a role makes about a reading
 ##   that went wrong (poison, Delusion, Marked, a Red Herring), is kept in `drama` and the dev
 ##   log, so the grimoire reveal can pick out the moments that made the case (Michael, Dec 4).
@@ -167,8 +173,11 @@ static func town_view(w) -> Dictionary:
 
 ## Which way this choice goes: EVIL, GOOD or "" (drawn evenly). `setup` marks a choice made
 ## while dealing out first-night information, which leans less often (Michael, Dec 6).
-func _favour(setup: bool) -> String:
+func _favour(setup: bool, evil_ability: bool = false) -> String:
 	if lean == NEUTRAL:
+		return ""
+	# An evil ability never turns against evil: under a good lean it's drawn evenly.
+	if evil_ability and lean == GOOD:
 		return ""
 	var share: float = 1.0
 	if mode == "auto":
@@ -190,12 +199,13 @@ func _count(kind: String, favour: String) -> void:
 ## (negative); 0 is neutral. Leaning evil takes the highest score, leaning good the lowest, ties
 ## drawn from the Storyteller's stream. With the Storyteller off this is exactly `w.pick`.
 ## `ctx` goes into the log: who it's for (`for`) and anything the reveal would want.
-func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false):
+## `evil_ability`: the choice is an evil ability's (a mistaken reading); see the header.
+func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false):
 	if options.is_empty():
 		return null
 	if mode == "off":
 		return w.pick(options)
-	var favour: String = _favour(setup) if score.is_valid() else ""
+	var favour: String = _favour(setup, evil_ability) if score.is_valid() else ""
 	var pool: Array = options
 	if favour != "":
 		var scores: Array = options.map(func(o): return float(score.call(o)))
@@ -217,10 +227,10 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 ## lean's; otherwise it's drawn at chance `p`. With the Storyteller off this is `w.chance(p)`.
 ## The odds needn't come out exact: NPCs and the judge read the situation as a person would,
 ## not by the true rate (Michael, Nov 29).
-func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionary = {}, setup: bool = false) -> bool:
+func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false) -> bool:
 	if mode == "off":
 		return w.chance(p)
-	var favour: String = _favour(setup)
+	var favour: String = _favour(setup, evil_ability)
 	var result: bool
 	if favour == EVIL:
 		result = evil_if_true

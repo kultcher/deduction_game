@@ -120,6 +120,7 @@ func _init() -> void:
 	var evil_picks: Array = []
 	for i in 20:
 		evil_picks.append(st.choose(w, "test_evil", ["a", "b", "c"], score))
+	_check(st.choose(w, "test_evil_ability", ["a", "b", "c"], score, {}, false, true) == "a", "leaning evil, an evil ability's choice still goes evil's way")
 	_check(evil_picks.all(func(p): return p == "a"), "leaning evil at full share picks the option that helps evil: %s" % str(evil_picks))
 	_check(str(w.rng.state) == r0, "an active Storyteller's choices draw nothing from the world's stream")
 	_check(st.choose_chance(w, "test_ch", 0.1, true) == true and st.choose_chance(w, "test_ch", 0.9, false) == false, "leaning evil, a chance comes out evil's way")
@@ -134,6 +135,14 @@ func _init() -> void:
 	_read(w, 1)
 	_check(st.choose(w, "test_good", ["a", "b", "c"], score) == "c", "leaning good picks the option that helps good")
 	_check(st.choose_chance(w, "test_ch", 0.9, true) == false, "leaning good, a chance comes out good's way")
+	var ev_picks: Dictionary = {}
+	for i in 60:
+		ev_picks[st.choose(w, "test_evil_ability", ["a", "b", "c"], score, {}, false, true)] = true
+	_check(ev_picks.size() == 3 and int(st.choices["test_evil_ability"].favoured_good) == 0, "leaning good, an evil ability's choice is drawn evenly, never good's way: %s" % str(ev_picks.keys()))
+	var ev_ch: Dictionary = {}
+	for i in 60:
+		ev_ch[st.choose_chance(w, "test_evil_ability_ch", 0.5, true, {}, false, true)] = true
+	_check(ev_ch.size() == 2, "leaning good, an evil ability's chance is drawn at its odds")
 	var flat: Dictionary = {}
 	for i in 60:
 		flat[st.choose(w, "test_flat", ["a", "b"], func(_o): return 0.0)] = true
