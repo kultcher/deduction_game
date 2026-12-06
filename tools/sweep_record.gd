@@ -219,6 +219,8 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	# ---- the Marked watch (Michael, Nov 27): burden claims, the claimers' standing, and what
 	# became of an evil Marked claimer once the real holder was hanged. Reads only.
 	rec.merge(_marked_watch(w, ctx.get("marked_watch_samples", [])))
+	# ---- per-evil standing and the Changeling (sweep mock, Dec 6; never merges): see _evil_watch.
+	rec.merge(_evil_watch(w))
 	# ---- evidence impact (tools/evidence_stats.gd): belief swings by single kind, combo, and case.
 	rec.merge(EvidenceStats.finalize(ctx.get("evidence_stats", {})))
 	# ---- health
@@ -286,3 +288,71 @@ static func _marked_watch(w, samples: Array) -> Dictionary:
 				"first_nominated_after": first_nom, "hanged": hanged, "survived": n.alive})
 	return {"burden_claims": claims, "claimer_suspicion": standing,
 		"after_holder": {"holder": holder, "holder_hanged_day": hanged_day, "evil_claimers": evil_claimers}}
+
+
+## Sweep mock (Dec 6, Michael's Changeling sweep; never merges). Reads only.
+## - evil_standing: per evil-at-start person, its role and the living good NPCs' mean suspicion of
+##   it at the end (or the last value before it died).
+## - the Changeling's events, from w.dlog (Lantern's list): tours, own-face and bell nights, faces
+##   by night, scapegoat faces, glimpses of a face and those passed on, Night Watch lists naming a
+##   face, faces later hanged, and the Changeling seen as itself.
+static func _evil_watch(w) -> Dictionary:
+	var M = load("res://sim/mind.gd")
+	var standing: Array = []
+	for n in w.npcs:
+		if not (n.id in w.initial_evil_ids):
+			continue
+		var goods: Array = w.npcs.filter(func(x): return not x.is_evil() and x.alive and x != n)
+		var tot := 0.0
+		for gd in goods:
+			tot += float(M.susp(gd, n.id))
+		standing.append({"id": n.id, "role": str(n.role), "demon": n.id == w.first_demon_id,
+			"town_susp": snappedf(tot / maxf(1.0, float(goods.size())), 0.0001), "alive": bool(n.alive),
+			"death_day": int(n.death_day), "death_cause": str(n.death_cause)})
+	var out := {"evil_standing": standing, "changeling_dealt": false, "changeling_tours": 0,
+		"changeling_own_face_nights": 0, "changeling_bell_nights": 0, "changeling_faces": [],
+		"changeling_face_scapegoat": 0, "face_glimpses": 0, "face_glimpses_told": 0, "face_nw_named": 0,
+		"face_hanged": 0, "changeling_seen_as_itself": 0}
+	var cl = null
+	for n in w.npcs:
+		if str(n.role) == "changeling" or (n.id in w.initial_evil_ids and w.dlog.entries.any(func(e): return e["type"] == "changeling_tour" and e["actor"] == n.id)):
+			cl = n
+			break
+	if cl == null:
+		return out
+	out["changeling_dealt"] = true
+	var face_by_night: Dictionary = {}
+	for e in w.dlog.entries:
+		if e["type"] != "changeling_tour":
+			continue
+		out["changeling_tours"] += 1
+		var why: String = str(e.get("data", {}).get("why", ""))
+		if str(e["target"]) == "":
+			out["changeling_own_face_nights"] += 1
+			if why.begins_with("the bell holds"):
+				out["changeling_bell_nights"] += 1
+		else:
+			face_by_night[int(e["day"])] = str(e["target"])
+			out["changeling_faces"].append(str(e["target"]))
+			if "scapegoat" in why:
+				out["changeling_face_scapegoat"] += 1
+	var glimpses: Array = []
+	for e in w.dlog.entries:
+		if e["type"] == "night_sighting":
+			if e.get("data", {}).has("really"):
+				glimpses.append([str(e["actor"]), str(e["target"]), int(e["day"])])
+			elif str(e["target"]) == cl.id:
+				out["changeling_seen_as_itself"] += 1
+	out["face_glimpses"] = glimpses.size()
+	for gl in glimpses:
+		if w.dlog.entries.any(func(e): return e["type"] == "volunteer_sighting" and str(e["actor"]) == gl[0] and str(e["target"]) == gl[1] and int(e.get("data", {}).get("night", -99)) == gl[2]):
+			out["face_glimpses_told"] += 1
+	for n in w.npcs:
+		for en in n.info_log:
+			if str(en.get("role", "")) == "nightwatch" and face_by_night.has(int(en.get("day", -1))) and face_by_night[int(en.get("day", -1))] in en.get("data", {}).get("seen", []):
+				out["face_nw_named"] += 1
+	for ex in w.executions:
+		var hid: String = str(ex.get("id", ""))
+		if face_by_night.keys().any(func(nd): return int(nd) < int(ex.get("day", -1)) and face_by_night[nd] == hid):
+			out["face_hanged"] += 1
+	return out
