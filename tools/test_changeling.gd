@@ -64,7 +64,9 @@ func _sim() -> void:
 	check(cl != null, "a forced Changeling is dealt")
 	if cl == null:
 		return
-	check(ScriptDef.status_of("changeling") == "experimental" and not "changeling" in ScriptDef.default_minions(), "it stays off the Default script")
+	# Ready since the Breathstealer became a Demon and left the Minions (Michael, Dec 6): it fills
+	# the Default script's fourth Minion and is dealt in normal games.
+	check(ScriptDef.status_of("changeling") == "ready" and "changeling" in ScriptDef.default_minions(), "it is on the Default script")
 	var faces: Dictionary = {}
 	var named_self: int = 0
 	var face_seen: int = 0
