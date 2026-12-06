@@ -157,6 +157,26 @@ static func _pick_item(w, s, l):
 			var topic_w: float = (Tuning.Social.SHARE_GIFT_TOPIC_BASE + (1.0 - priv) * Tuning.Social.SHARE_GIFT_TOPIC_OPENNESS + gos * Tuning.Social.SHARE_GIFT_TOPIC_GOSSIP) * unclaimed_mult
 			cands.append([topic_w, {"kind": "gift_topic", "about": s.id, "from": s.id, "role": my_role, "package": pkg, "key": "gift_topic:" + s.id,
 				"can_hint": can_hint, "can_claim": can_claim, "lie": s.is_evil()}])
+	# Lied about to its face (lied_about_me.md §4): it tells those it trusts, in the kinds that
+	# already exist: its "home" for that night, and its distrust of the liar with the lie as the
+	# reason. The usual share weights; the listener weighs it by its trust in the teller.
+	if bond >= Tuning.Social.SEED_TRUST_MIN:
+		for r in s.dialogue_memory.get("lied_about_me", []):
+			var liar_id: String = str(r.get("liar", ""))
+			var nd_r: int = int(r.get("night", -1))
+			if liar_id == l.id or not w.by_id.has(liar_id) or not w.by_id[liar_id].alive or nd_r < 0:
+				continue
+			# Its cover first, as at the meeting (Codex on #762): evil whose account or claimed
+			# walking duty says it was out that night doesn't say home in private either.
+			if s.is_evil() and not load("res://sim/mind_meeting.gd").says_home(w, s, nd_r):
+				continue
+			var lw: float = gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
+			var akey_r: String = "alibi:%s:%d" % [s.id, nd_r]
+			if not _told(s, l, akey_r):
+				cands.append([lw, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_r, "from": s.id, "key": akey_r, "lied_about_me": liar_id}])
+			if not _told(s, l, "opinion:" + liar_id):
+				cands.append([lw, {"kind": "opinion", "about": liar_id, "why": "said I was out on night %d, and I was home" % nd_r, "from": s.id,
+					"key": "opinion:" + liar_id, "lied_about_me": liar_id}])
 	# Things anyone might pass on: what they saw at night, what they've heard, others' secrets.
 	var has_recent_night_sighting: bool = false
 	for b in s.beliefs:
@@ -691,6 +711,13 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 	if guilt > 0.0:
 		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
 	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	if guilt > 0.0:
+		# Remembered, to tell those it trusts (lied_about_me.md §4).
+		var lied: Array = target.dialogue_memory.get("lied_about_me", [])
+		var nd_l: int = int(data.get("day", -1))
+		if not lied.any(func(r): return str(r.get("liar", "")) == teller_id and int(r.get("night", -1)) == nd_l):
+			lied.append({"liar": teller_id, "night": nd_l})
+		target.dialogue_memory["lied_about_me"] = lied
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])
 	return true
