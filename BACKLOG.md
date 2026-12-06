@@ -29,6 +29,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. Argon's audit: cleanup `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. Psychologist `pair` inference for NPCs `[open]`
+    4. Trace solver: let a scene hold two killer traces (Brute) `[open]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -47,9 +48,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
-    1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
-    2. Vectorize relayed Seer (`testimony_only`) weights in C# (Audit Item 7) `[decided]`
-    3. Decouple 1-trace murder scenes from the joint movement factor (Audit Item 10) `[open]`
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The Changeling (Minion) `[open]`
@@ -159,6 +157,15 @@ Lantern). Nothing is open here.
   cached `Connections` unit so each listener weighs both statements' truth and both speakers'
   trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
   cache/performance impact.
+
+  [open]
+
+- **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
+  Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+  one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
+  while the Brute is experimental.
+
+  Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
   [open]
 
@@ -329,25 +336,9 @@ Candidates for a unified retuning proposal, not approved changes.
 "Late-game meeting and presenting cost" is tracked in [BACKLOG_WATCH.md](BACKLOG_WATCH.md)
 (Michael, Nov 18); performance work is Argon's. Audit Items 1–5, 8, and 9's memoization from
 [docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md) landed in #711,
-#714, and #717; still open from the audit:
+#714, and #717. Item 6 landed in #798 (Dec 6).
 
-- **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
-  `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
-  same listener per presentation for trust tweaks that do not change the cards on the table;
-  defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
-  Owners: **Argon** / **Beadle**. `[decided: direction]`
-
-- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
-  per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
-  `workshop/cs/RoleConstraints.cs` alongside the other vectorized weights (zero-drift).
-  Owner: **Argon**. `[decided]`
-
-- **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
-  1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
-  trust discounting, yet still spin up the full movement-factor pipeline; split them into a
-  lightweight factor (respecting Scion succession when on script) and bundle trace items
-  uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
-  `Connections` item grouping). `[open]`
+Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, Dec 6).
 
 ## 3. Medium features (several days; touch a few systems)
 

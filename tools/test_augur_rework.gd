@@ -2,7 +2,7 @@
 ## judge's level chances and the sim's reading.
 ##   - Hot: the Demon of that day at the Augur's place; Warm: the Demon elsewhere on the block,
 ##     or a Minion at the place; Cold: neither. A good Marked soul registers as the Demon at
-##     Setup.MARKED_DEMON_CHANCE. Chances by person from where they may have been.
+##     Setup.MARKED_CHECK_CHANCE. Chances by person from where they may have been.
 ##   - A Scion that rose after the reading was a Minion that day: the Demon of the day is the
 ##     hanged soul, at the Scion's odds (as the Seer's reading).
 ##   - The sim: the first free part of the day, at a town place; Hot/Warm/Cold from where
@@ -53,7 +53,7 @@ func _init() -> void:
 	var p4: Array = probs.call(4, 1 << 4, -1)
 	check(_near(p4[2], 0.5) and _near(p4[1], 0.25) and _near(p4[0], 0.25), "the Demon at the place half the time: Hot 0.5, Warm 0.25, Cold 0.25")
 	var mk: Array = probs.call(3, 1 << 3, 1)
-	var reg: float = Tuning.Setup.MARKED_DEMON_CHANCE
+	var reg: float = Tuning.Setup.MARKED_CHECK_CHANCE  # the judge's chance (Michael, Dec 6: the Augur mirrors the Seer)
 	check(_near(mk[2], reg) and _near(mk[0], 1.0 - reg), "a Marked soul at the place: a false Hot at the Marked chance (%.2f)" % mk[2])
 	check(_near(probs.call(3, 1 << 3, 2)[1], reg), "a Marked soul on the block: a false Warm at the Marked chance")
 	var sums_ok: bool = true

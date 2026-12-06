@@ -133,7 +133,7 @@ internal static class CaseEvalKernel
     {
         double noHot = 1.0;
         double cold = 1.0;
-        double reg = RoleConstraintsKernel.MarkedDemonChance;
+        double reg = RoleConstraintsKernel.MarkedCheckChance;
         for (int j = 0; j < nPeople; j++)
         {
             if (j == srcIdx)
@@ -1341,7 +1341,10 @@ internal static class CaseEvalKernel
         double[] routeCredits,
         double[] testLog2Ratios,
         double biasFactor,
-        double[] ownStateWeights)
+        double[] ownStateWeights,
+        int[] brokenPartIndices,
+        double[] brokenPartShares,
+        double[] postFitsMult)
     {
         // evalInts layout (9 ints):
         //  [0] ns (own states count)
@@ -1518,6 +1521,55 @@ internal static class CaseEvalKernel
             Array.Copy(cc.Q, effQ, k);
         }
 
+        double[] activeFits = fits;
+        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc)
+        {
+            double[] adjFits = (double[])fits.Clone();
+            if (brokenPartIndices.Length > 0)
+            {
+                int nParts = brokenPartIndices.Length;
+                if (brokenPartShares.Length != nParts * nc)
+                {
+                    throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: brokenPartShares length mismatch (nParts={nParts}, nc={nc}, len={brokenPartShares.Length})");
+                }
+                byte[] stArr = cc.States;
+                for (int pi = 0; pi < nParts; pi++)
+                {
+                    int j = brokenPartIndices[pi];
+                    if (j < 0 || j >= k)
+                    {
+                        continue;
+                    }
+                    double e = GodotClamp(caseErrs[j], 1e-9, 1.0);
+                    double q = GodotClamp(effQ[j], qFloor, 1.0);
+                    int shOff = pi * nc;
+                    for (int x = 0; x < nc; x++)
+                    {
+                        double sh = brokenPartShares[shOff + x];
+                        if (sh <= 0.0)
+                        {
+                            continue;
+                        }
+                        byte st = stArr[x * k + j];
+                        double factor = st == 0 ? ((1.0 - e) + e * q) : (st == 1 ? e * q : q);
+                        adjFits[x] = GodotMax(adjFits[x] + sh * (q / GodotMax(factor, 1e-12) - 1.0), 0.0);
+                    }
+                }
+            }
+            if (postFitsMult.Length == nc)
+            {
+                for (int x = 0; x < nc; x++)
+                {
+                    adjFits[x] *= postFitsMult[x];
+                }
+            }
+            else if (postFitsMult.Length != 0)
+            {
+                throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: postFitsMult length mismatch (nc={nc}, len={postFitsMult.Length})");
+            }
+            activeFits = adjFits;
+        }
+
         double[] caseLike = ComputeClassLikeCore(nc, k, cc.States, cc.Dead, effQ, caseErrs, -1);
 
         // 3. Base & posterior class-state weights:
@@ -1528,7 +1580,7 @@ internal static class CaseEvalKernel
         for (int c = 0; c < nc; c++)
         {
             double tp = teamPrior[team[c]];
-            double w0 = tp * fits[c];
+            double w0 = tp * activeFits[c];
             double fb = fitsBefore[c];
             double cl = caseLike[c];
             double moveC = movementOk ? move[c] : 0.0;
@@ -1776,5 +1828,73 @@ internal static class CaseEvalKernel
         }
 
         return outBuf;
+    }
+
+    /// <summary>
+    /// Vectorized blend + normalization for _doubted_role_fits: returns flat double[(1 + nD) * nc]
+    /// holding out[0..nc-1] followed by share_d[0..nc-1] for each doubted reading d.
+    /// </summary>
+    public static double[] BlendDoubtedFits(
+        int ccHandle,
+        double[] fits,
+        double allSound,
+        double[] aloneBrokens,
+        double[] contentPs,
+        int[] rIndices,
+        double[] flatAlts,
+        double total)
+    {
+        var cc = SolverContext.GetCompiledCase(ccHandle)
+            ?? throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: invalid ccHandle {ccHandle}");
+        int nc = fits.Length;
+        int k = cc.K;
+        int nD = aloneBrokens.Length;
+        if (cc.Team.Length != nc)
+        {
+            throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: fits length ({nc}) != cc nc ({cc.Team.Length})");
+        }
+        if (contentPs.Length != nD || rIndices.Length != nD || flatAlts.Length != nD * nc)
+        {
+            throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: input length mismatch (nD={nD}, nc={nc})");
+        }
+
+        double[] result = new double[(1 + nD) * nc];
+        for (int c = 0; c < nc; c++)
+        {
+            result[c] = allSound * fits[c];
+        }
+
+        byte[] states = cc.States;
+        for (int d = 0; d < nD; d++)
+        {
+            double ab = aloneBrokens[d];
+            double cp = contentPs[d];
+            int rIdx = rIndices[d];
+            int altOff = d * nc;
+            int shOff = (1 + d) * nc;
+            for (int c = 0; c < nc; c++)
+            {
+                double altC = flatAlts[altOff + c];
+                double sh = ab * cp * altC;
+                result[shOff + c] = sh;
+                if (rIdx >= 0 && fits[c] == 0.0 && states[c * k + rIdx] == 1)
+                {
+                    result[c] += allSound * altC + sh;
+                }
+                else
+                {
+                    result[c] += sh;
+                }
+            }
+        }
+
+        if (total < 1.0 - 1e-12 && total > 0.0)
+        {
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] /= total;
+            }
+        }
+        return result;
     }
 }

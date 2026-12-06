@@ -62,6 +62,7 @@ static func clear_all() -> void:
 	Reasoner.matches.clear()
 	Reasoner.preparations.clear()
 	RoleConstraints.cache.clear()
+	RoleConstraints._bluff_weights_cache.clear()
 	RoleConstraints._names_evil_cache.clear()
 	RoleConstraints._burden_share_cache.clear()
 	SharedLedger.last_reason_ctx = {}
