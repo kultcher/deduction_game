@@ -334,6 +334,11 @@ func _attach_workshop_world() -> void:
 				if id not in endorsed:
 					proof.receipts.erase(id) # Quoting a case is not endorsing its accounts.
 		return proof
+	w.workshop_reading_false = func(n, teller_id, entry):
+		var game = weak_game.get_ref()
+		if game == null or game.w != weak_world.get_ref():
+			return {}
+		return WorkshopOwnership.reading_false(game, n, teller_id, entry)
 	w.workshop_present = func(n, card, targets, direction, venue, speak):
 		var game = weak_game.get_ref()
 		if game == null or game.w != weak_world.get_ref():

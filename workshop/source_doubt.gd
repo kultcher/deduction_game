@@ -624,6 +624,85 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	var face: float = Tuning.Workshop.CHANGELING_HONEST_SHARE * preload("res://workshop/live_activity_base.gd").changeling_share(view)
 	return clampf(1.0 - (1.0 - summon) * (1.0 - broken) * (1.0 - face), 0.0, 1.0)
 
+## A reading the listener may know is false (Beadle's "readings proven false", part 2b of
+## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share}, or {} when it can't
+## be scored. Both come from the listener's own judge (its view and listener, public facts such
+## as a Demon victim or a Martyr's save included), so behaviour and the judge agree:
+## - p_false: the chance the reading's content is false, judged with the reading left out (it
+##   can't vouch for itself). Content is checked as the role check reads it alone (content_only:
+##   whoever told it, nobody registering falsely), with every gift's own rule; per world, so a
+##   reading naming a specific Minion role counts as true wherever its person could hold it.
+## - honest_share: once the reading is counted, the share of the listener's worlds in which its
+##   teller is good: every innocent way it came to be told, the gift broken (poison, Delusion, a
+##   Red Herring) or the listener's belief wrong (the person it names Marked and registering
+##   evil, or evil after all). Guilt for the teller, p_false x (1 - honest_share), is then about
+##   the listener's own judge of the teller once it has heard the reading.
+## Not scored: anything but a role reading the role check weighs, a Night Watch route list
+## (a sighting: innocent_share_of_claim), a relayed (a Medium may forge) or quoted copy, a card
+## missing from the view, or a view without roles. `card` must be in view.cards.
+static func reading_false_share(view: Dictionary, card: Dictionary, listener: Dictionary) -> Dictionary:
+	if str(card.get("kind", "")) != "report" or bool(card.get("quoted", false)) or card.has("relay_source") \
+			or str(card.get("role", "")) in ["", "nightwatch"] or not view.get("world_options", {}).get("roles", false):
+		return {}
+	var source: String = str(card.get("source", ""))
+	var id: String = str(card.get("id", ""))
+	if Solver.person_index(view, source) < 0 or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
+		return {}
+	var case_eval = load("res://workshop/case_eval.gd")
+	var without: Dictionary = view.duplicate()
+	without["cards"] = view.cards.filter(func(c): return str(c.get("id", "")) != id)
+	var w0: PackedFloat64Array = _world_posterior(case_eval, without, listener, source)
+	var w1: PackedFloat64Array = _world_posterior(case_eval, view, listener, source)
+	# Content alone, as the role check reads it (content_only: any teller, no gift broken,
+	# nobody registering falsely), so every gift's own rule counts: a Martyr's "evil" needs its
+	# target hanged, a Registrar's role must be on the script (Beadle, on #771).
+	var universe: Array = Solver.universe(view)
+	var content: Dictionary = card.duplicate()
+	content["content_only"] = true
+	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	# And the report table's own content check, for gifts the role check doesn't read (a
+	# Rumormonger's named burden; Codex on #771): false if either says so.
+	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
+	if w0.size() != table.size() or w1.size() != table.size():
+		return {}
+	if reported.size() == table.size():
+		table = table.duplicate()
+		for i in range(table.size()):
+			if reported[i] == 0:
+				table[i] = 0
+	var total0: float = 0.0
+	var false0: float = 0.0
+	var total1: float = 0.0
+	var honest1: float = 0.0
+	for i in range(table.size()):
+		total0 += w0[i]
+		total1 += w1[i]
+		if table[i] == 0:
+			false0 += w0[i]
+		if not Solver.position_holds(view, universe[i], source, "evil"):
+			honest1 += w1[i]
+	if total0 <= 0.0 or total1 <= 0.0:
+		return {}
+	return {"p_false": clampf(false0 / total0, 0.0, 1.0), "honest_share": clampf(honest1 / total1, 0.0, 1.0)}
+
+## The listener's posterior over every world (CaseEval's capture), on a case citing every card
+## in the view: cited, they're in the judge's cache keys, so the views with and without the
+## reading never share a cached answer (a case citing nothing did).
+static func _world_posterior(case_eval, view: Dictionary, listener: Dictionary, target: String) -> PackedFloat64Array:
+	var case_data: Dictionary = Solver.empty_case()
+	case_data.cards = view.get("cards", []).map(func(c): return str(c.get("id", "")))
+	case_data.conclusion = {"type": "evil", "target": target, "at": str(view.get("alignment_epoch", ""))}
+	var was: bool = case_eval.capture_worlds
+	var before: int = case_eval.captured.size()
+	case_eval.capture_worlds = true
+	case_eval.evaluate(view, case_data, listener)
+	case_eval.capture_worlds = was
+	if case_eval.captured.size() <= before:
+		return PackedFloat64Array()
+	var out: PackedFloat64Array = case_eval.captured[-1].worlds
+	case_eval.captured.resize(before)
+	return out
+
 static func could_hold_secret(role: String, secret: String) -> bool:
 	if role == "" or not C.has_role_def(role):
 		return true
