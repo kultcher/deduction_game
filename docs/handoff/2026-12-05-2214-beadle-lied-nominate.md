@@ -28,3 +28,7 @@
 ## Next
 - The sweep checks from the brief: the victim isn't the lone yes, and there's no nomination spree.
 - Planting (part 7) stays on hold.
+
+## Follow-up (Dec 6): main with #764 merged in
+
+Merged main `bfe60e3` (#764) and re-baselined golden to `baseline_67b8796`: two captures identical; against main's `baseline_3a91dac`, every hanging and outcome is unchanged on all five seeds.
