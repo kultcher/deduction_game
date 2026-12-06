@@ -345,12 +345,14 @@ static func _search(g) -> void:
 		var scene_traces: Array = sc.get("traces", [])
 		if scene_traces.is_empty():
 			var tb: String = sc.get("trace_block", sc["block"])
-			g._narr("Near the body you find %s. Whoever did this most likely spent the evening of day %d on %s." % [C.BLOCKS[tb]["trace"], sc["day"], C.block_name(tb)])
+			# The evening the trace speaks of: the death's, or a delayed death's visit day.
+			var td: int = int(sc.get("trace_day", sc["day"]))
+			g._narr("Near the body you find %s. Whoever did this most likely spent the evening of day %d on %s." % [C.BLOCKS[tb]["trace"], td, C.block_name(tb)])
 			g.w.dlog.add("player_search", "player", sc["victim"], {"trace_block": tb, "trace_true": sc.get("trace_true", true)}, sc.get("why", ""))
-			GameBoard._facts(g, [{"kind": "trace", "subject": [], "block": tb, "source": "evidence", "day": sc["day"], "phase": C.EVENING,
+			GameBoard._facts(g, [{"kind": "trace", "subject": [], "block": tb, "source": "evidence", "day": td, "phase": C.EVENING,
 				"scene": l, "scene_block": sc.block, "victim": sc.victim, "crime_night": sc.day, "material": tb,
 				"text": "Trace at %s's death scene: the killer most likely spent the evening of day %d on %s." %
-					[g.w.by_id[sc["victim"]].name, sc["day"], C.block_name(tb)]}])
+					[g.w.by_id[sc["victim"]].name, td, C.block_name(tb)]}])
 			return
 		var new_cards: Array = []
 		for tr in scene_traces:
@@ -360,7 +362,7 @@ static func _search(g) -> void:
 				"subject": [],
 				"block": sc["block"],
 				"source": "evidence",
-				"day": sc["day"],
+				"day": int(tr.get("trace_day", sc["day"])),
 				"phase": C.EVENING,
 				"scene": l,
 				"scene_block": sc["block"],

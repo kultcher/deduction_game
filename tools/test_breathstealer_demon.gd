@@ -96,6 +96,9 @@ func _run() -> void:
 	check(not v0.alive and v0.death_cause == "demon" and v0.death_day == 1,
 		"%s dies on Night 1 (cause=demon, day=1)" % v0.name)
 	check(g.w.scenes.has("scene_" + v0.id), "delayed Night 1 death still creates Demon scene trace")
+	var sc1: Dictionary = g.w.scenes.get("scene_" + v0.id, {})
+	check(int(sc1.get("trace_day", -1)) == 0 and sc1.get("traces", []).all(func(t): return t.get("trace_slot", 0) != 0 or int(t.get("trace_day", -1)) == 0),
+		"its trace speaks of the visit day (0), not the death night (Codex on #804)")
 
 	# 2. Protect visit target on Night 1 -> blocks Day 2 silence and Night 2 death
 	var g2 := Game.new()

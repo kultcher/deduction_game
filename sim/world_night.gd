@@ -621,6 +621,9 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 	day = tn
 	var killer_trace: Dictionary = build_actor_trace(killer, v, 0)
 	day = tonight
+	# The day whose company and evening the trace describes, which a delayed death's scene
+	# (dated by the death) must carry to the card (Codex on #804).
+	killer_trace["trace_day"] = tn
 	case_traces.append(killer_trace.duplicate(true))
 	var traces: Array = [killer_trace]
 	var passer_actor_id: String = ""
@@ -655,7 +658,7 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 		why += " Extra trace added by passing night-walker %s." % by_id[passer_actor_id].name
 	var sid = "scene_" + v.id
 	scenes[sid] = {"name": "%s's cottage" % v.name, "block": v.home_block, "victim": v.id, "day": day,
-		"trace_block": true_block, "trace_true": true, "traces": traces, "trace": killer_trace,
+		"trace_block": true_block, "trace_true": true, "trace_day": tn, "traces": traces, "trace": killer_trace,
 		"passer_ids": passers.map(func(wk): return wk["id"]), "passer_trace_actor": passer_actor_id,
 		"why": why, "searched": false}
 	dlog.add("kill", demon_id, v.id, {"role": v.role, "scene": sid, "trace_family": killer_trace.trace_family,
