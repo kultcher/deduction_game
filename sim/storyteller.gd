@@ -1,0 +1,283 @@
+## The Storyteller's hand during play (Phase 2 framework; docs/design/storyteller.md).
+##
+## The deal (sim/storyteller_deal.gd) is the Storyteller's first act. This is the rest: once at
+## the very start of each night it reads the town and settles a lean (evil, good or neutral)
+## that holds for every choice until the next night. Role code that has a choice to make (a
+## Red Herring, what a broken gift shows, whether a Marked soul registers) asks `choose` or
+## `choose_chance`, giving each option a score: positive helps evil, negative helps good.
+##
+## - **The read** (Michael, Nov 29 and Dec 6): the town's view is the living good NPCs'
+##   suspicion, averaged. Lean evil when at least two of the town's top three suspects are evil
+##   or the Demon is first; lean good when no evil is in the top half; otherwise neutral. A
+##   hanged evil always counts as one of the top three. The player's public cases aren't read
+##   directly: they already move town suspicion (Michael, Dec 6).
+## - **When:** night 0 (setup and first-night information) leans evil; nights 1 and 2 read the
+##   town; from night 3 on the Storyteller is neutral.
+## - **Modest:** while leaning, only a share of choices go the lean's way; the rest are drawn
+##   evenly. Setup choices have their own, smaller share.
+## - **Its own random stream,** apart from the world's, so the Storyteller's draws never shift
+##   the rest of the case. With the Storyteller off, a choice falls back to the world's own
+##   draw (what the sim did before Phase 2).
+## - **Plausibility first:** callers pass only options that are legal and plausible. The
+##   Storyteller only weighs them.
+## - **The drama tracker:** every leaned choice, and every note a role makes about a reading
+##   that went wrong (poison, Delusion, Marked, a Red Herring), is kept in `drama` and the dev
+##   log, so the grimoire reveal can pick out the moments that made the case (Michael, Dec 4).
+##   The judge never reads any of this (Michael, Dec 4).
+extends RefCounted
+
+const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
+
+## auto: read the town (play). off: no Storyteller (each choice is the world's own draw, as
+## before Phase 2). neutral: every choice drawn evenly from the Storyteller's stream. evil /
+## good: lean that way on every night, on every choice (Michael's three-way test, Nov 29).
+const MODES = ["auto", "off", "neutral", "evil", "good"]
+const EVIL = "evil"
+const GOOD = "good"
+const NEUTRAL = "neutral"
+
+## The choices the Storyteller makes while dealing out setup and first-night information, by the
+## role whose gift needs it (docs/design/storyteller.md). Only roles held by a good soul count:
+## an evil bluffer's "reading" is evil's choice. The deal's own choices (the town's roles, the
+## bluffs, seating, the Burden's holder and the beloved) are the deal's, not listed here.
+const SETUP_CHOICES = {
+	"seer": "the Red Herring",
+	"clerk": "the pair named and the role heard",
+	"archivist": "the pair named and the Minion role",
+	"rumormonger": "the pair named",
+	"registrar": "the three roles on the list",
+	"chronicler": "the trio",
+	"executor": "the person assigned",
+}
+## Setup choices that only arise with a Marked soul in the town: whether they register.
+const SETUP_MARKED_CHOICES = {
+	"surveyor": "whether a Marked resident registers as evil",
+}
+
+## The mode in play.
+const PLAY_MODE = "auto"
+## Tools and sweeps set this (autoplay --storyteller MODE). "" = PLAY_MODE.
+static var mode_override: String = ""
+
+var mode: String = "auto"
+var rng := RandomNumberGenerator.new()
+var lean: String = NEUTRAL
+var lean_night: int = -1
+var reads: Array = []      # {night, lean, top3, top3_evil, demon_first, evil_in_top_half, why}
+var drama: Array = []      # {day, phase, kind, ...} for the reveal
+var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, even}
+
+
+static func resolve_mode(w) -> String:
+	var m: String = mode_override if mode_override != "" else PLAY_MODE
+	if not m in MODES:
+		push_warning("Storyteller: unknown mode %s, using auto" % m)
+		m = "auto"
+	# Scripted cases (tutorials, fixtures) are hand-made: the Storyteller stays out.
+	if w != null and not w.scripted.is_empty():
+		m = "off"
+	return m
+
+
+func _init(w = null) -> void:
+	mode = resolve_mode(w)
+	if w != null:
+		rng.seed = hash([w.seed_value, w.n_npcs, "storyteller"])
+
+
+func is_active() -> bool:
+	return mode != "off"
+
+
+# ---------------------------------------------------------------- the nightly read
+
+## Once, at the very start of each night (World.resolve_night). Settles the lean for that
+## night and the day after it.
+func read_town(w) -> void:
+	var night: int = int(w.day)
+	lean_night = night
+	var rec: Dictionary = {"night": night, "mode": mode}
+	match mode:
+		"off", "neutral":
+			lean = NEUTRAL
+			rec["why"] = "the Storyteller is %s" % mode
+		"evil", "good":
+			lean = mode
+			rec["why"] = "the Storyteller always leans %s (test arm)" % mode
+		_:
+			var view: Dictionary = town_view(w)
+			rec.merge(view)
+			if night == 0:
+				lean = EVIL
+				rec["why"] = "setup and the first night lean evil"
+			elif night > Tuning.Storyteller.LEAN_LAST_NIGHT:
+				lean = NEUTRAL
+				rec["why"] = "night %d: past the nights the Storyteller leans" % night
+			elif view.demon_first or view.top3_evil >= Tuning.Storyteller.LEAN_EVIL_TOP3:
+				lean = EVIL
+				rec["why"] = "the Demon leads the town's suspicion" if view.demon_first \
+					else "%d of the town's top three suspects are evil" % view.top3_evil
+			elif not view.evil_in_top_half:
+				lean = GOOD
+				rec["why"] = "no evil in the top half of the town's suspicion"
+			else:
+				lean = NEUTRAL
+				rec["why"] = "the town's suspicion is mixed"
+	rec["lean"] = lean
+	reads.append(rec)
+	w.dlog.add("storyteller_read", "world", "", rec, str(rec.get("why", "")))
+
+
+## The town's view: living good NPCs' suspicion of each living soul, averaged, highest first.
+## A hanged evil counts as one of the top three (Michael, Nov 29). Reads only; draws nothing.
+static func town_view(w) -> Dictionary:
+	var goods: Array = w.npcs.filter(func(n): return n.alive and not n.is_evil())
+	var living: Array = w.npcs.filter(func(n): return n.alive)
+	var scored: Array = []
+	for c in living:
+		var tot: float = 0.0
+		var cnt: int = 0
+		for g in goods:
+			if g == c:
+				continue
+			tot += Mind.susp(g, c.id)
+			cnt += 1
+		scored.append([c.id, tot / maxf(1.0, float(cnt))])
+	scored.sort_custom(func(a, b): return a[1] > b[1] if a[1] != b[1] else a[0] < b[0])
+	var hanged_evil: Array = []
+	for ex in w.executions:
+		var hid: String = str(ex.get("id", ""))
+		if w.by_id.has(hid) and w.by_id[hid].is_evil() and not hid in hanged_evil:
+			hanged_evil.append(hid)
+	var ranking: Array = hanged_evil + scored.map(func(s): return s[0])
+	var top3: Array = ranking.slice(0, 3)
+	var top3_evil: int = top3.filter(func(id): return w.by_id[id].is_evil()).size()
+	var dm = w.demon()
+	var demon_first: bool = not scored.is_empty() and dm != null and scored[0][0] == dm.id
+	var half: int = int(ceil(living.size() / 2.0))
+	var top_half: Array = hanged_evil + scored.slice(0, half).map(func(s): return s[0])
+	var evil_in_top_half: bool = top_half.any(func(id): return w.by_id[id].is_evil())
+	return {"top3": top3, "top3_evil": top3_evil, "demon_first": demon_first,
+		"evil_in_top_half": evil_in_top_half,
+		"scores": scored.slice(0, 5).map(func(s): return [s[0], snappedf(s[1], 0.001)])}
+
+
+# ---------------------------------------------------------------- choices
+
+## Which way this choice goes: EVIL, GOOD or "" (drawn evenly). `setup` marks a choice made
+## while dealing out first-night information, which leans less often (Michael, Dec 6).
+func _favour(setup: bool) -> String:
+	if lean == NEUTRAL:
+		return ""
+	var share: float = 1.0
+	if mode == "auto":
+		share = Tuning.Storyteller.SETUP_LEAN_SHARE if setup else Tuning.Storyteller.LEAN_SHARE
+	return lean if rng.randf() < share else ""
+
+
+func _count(kind: String, favour: String) -> void:
+	if not choices.has(kind):
+		choices[kind] = {"made": 0, "favoured_evil": 0, "favoured_good": 0, "even": 0}
+	choices[kind].made += 1
+	match favour:
+		EVIL: choices[kind].favoured_evil += 1
+		GOOD: choices[kind].favoured_good += 1
+		_: choices[kind].even += 1
+
+
+## Pick one of `options`. `score` maps an option to how much it helps evil (positive) or good
+## (negative); 0 is neutral. Leaning evil takes the highest score, leaning good the lowest, ties
+## drawn from the Storyteller's stream. With the Storyteller off this is exactly `w.pick`.
+## `ctx` goes into the log: who it's for (`for`) and anything the reveal would want.
+func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false):
+	if options.is_empty():
+		return null
+	if mode == "off":
+		return w.pick(options)
+	var favour: String = _favour(setup) if score.is_valid() else ""
+	var pool: Array = options
+	if favour != "":
+		var scores: Array = options.map(func(o): return float(score.call(o)))
+		var best: float = scores.max() if favour == EVIL else scores.min()
+		pool = []
+		for i in options.size():
+			if scores[i] == best:
+				pool.append(options[i])
+		if pool.size() == options.size():
+			favour = ""  # every option scores alike: nothing to lean on
+	var picked = pool[rng.randi_range(0, pool.size() - 1)]
+	_count(kind, favour)
+	_log_choice(w, kind, favour, options.size(), picked, ctx)
+	return picked
+
+
+## A yes-or-no choice with a set chance (a Marked soul registering, a broken gift's answer).
+## `evil_if_true`: whether a true result helps evil. Leaning that way makes the result the
+## lean's; otherwise it's drawn at chance `p`. With the Storyteller off this is `w.chance(p)`.
+## The odds needn't come out exact: NPCs and the judge read the situation as a person would,
+## not by the true rate (Michael, Nov 29).
+func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionary = {}, setup: bool = false) -> bool:
+	if mode == "off":
+		return w.chance(p)
+	var favour: String = _favour(setup)
+	var result: bool
+	if favour == EVIL:
+		result = evil_if_true
+	elif favour == GOOD:
+		result = not evil_if_true
+	else:
+		result = rng.randf() < p
+	_count(kind, favour)
+	_log_choice(w, kind, favour, 2, result, ctx)
+	return result
+
+
+func _log_choice(w, kind: String, favour: String, n_options: int, picked, ctx: Dictionary) -> void:
+	var data: Dictionary = ctx.duplicate(true)
+	data.merge({"kind": kind, "lean": lean, "favour": favour, "options": n_options, "picked": picked}, true)
+	var who: String = str(ctx.get("for", ""))
+	var why: String = ("the Storyteller, leaning %s, chose for %s" % [favour, favour]) if favour != "" \
+		else "the Storyteller chose evenly (leaning %s)" % lean
+	w.dlog.add("storyteller_choice", "world", who, data, why)
+	if favour != "":
+		note(w, "choice", data)
+
+
+# ---------------------------------------------------------------- the drama tracker
+
+## Keep a moment for the reveal. `kind` says what happened: "choice" (a leaned choice), or a
+## reading gone wrong ("poisoned", "delusional", "marked", "red_herring"). `data` carries who
+## read (`reader`), about whom (`subjects`), what they learned (`reported`), what was true
+## (`truth`) and the reading's role (`role`), so a line like "On day 2, the Seer saw Bart as
+## the Demon... but he was Marked" can be written from it (Herald; the wording is Michael's).
+func note(w, kind: String, data: Dictionary) -> void:
+	var rec: Dictionary = data.duplicate(true)
+	rec.merge({"day": int(w.day), "phase": str(w.phase), "kind": kind, "lean": lean}, true)
+	drama.append(rec)
+	w.dlog.add("storyteller_drama", str(data.get("reader", "world")), "", rec, "kept for the reveal: %s" % kind)
+
+
+## The setup choices this deal gives the Storyteller: [{role, holder, choice}], one per good
+## holder of a role in SETUP_CHOICES (and SETUP_MARKED_CHOICES when a Marked soul is dealt).
+static func setup_choices(w) -> Array:
+	var marked: bool = w.npcs.any(func(n): return n.secret_mod == "marked")
+	var out: Array = []
+	for n in w.npcs:
+		if n.is_evil():
+			continue
+		var role: String = str(n.role)
+		if SETUP_CHOICES.has(role):
+			out.append({"role": role, "holder": n.id, "choice": SETUP_CHOICES[role]})
+		elif marked and SETUP_MARKED_CHOICES.has(role):
+			out.append({"role": role, "holder": n.id, "choice": SETUP_MARKED_CHOICES[role]})
+	return out
+
+
+## A summary for sweep records: nights by lean, and choices by kind.
+func summary() -> Dictionary:
+	var by_lean: Dictionary = {EVIL: 0, GOOD: 0, NEUTRAL: 0}
+	for r in reads:
+		by_lean[r.lean] = int(by_lean.get(r.lean, 0)) + 1
+	return {"mode": mode, "nights_by_lean": by_lean, "leans": reads.map(func(r): return r.lean),
+		"choices": choices.duplicate(true), "drama": drama.size()}

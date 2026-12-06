@@ -16,6 +16,10 @@
 ##
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer.
+## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
+## default: it reads the town), off (no Storyteller), neutral (choices drawn evenly from its own
+## stream), evil or good (lean that way on every night and choice). Michael's three-way test
+## (Nov 29) plus the neutral arm. A mode other than auto is part of the sweep cell's name.
 ## Balance sweep (docs/balance_sweep.md): --dynamic deals each case from
 ## ScriptBuilder.dynamic seeded by the case seed, so a game is reproducible from its seed.
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
@@ -69,6 +73,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
+const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 
@@ -122,6 +127,7 @@ var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
 var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
+var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
 var m4 = true
 var _demon_key = ""
@@ -151,6 +157,12 @@ func _init() -> void:
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
 	force_minion = str(args.get("force-minion", ""))
+	storyteller_mode = str(args.get("storyteller", ""))
+	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
+		push_error("--storyteller must be one of %s (got %s)" % [str(Storyteller.MODES), storyteller_mode])
+		quit(2)
+		return
+	Storyteller.mode_override = storyteller_mode
 	m4 = not args.has("pre-m4")
 	no_present = args.has("no-present")
 	present_and_vote = args.has("present-and-vote")
@@ -697,6 +709,9 @@ func _mode_name() -> String:
 	# A forced demon type is part of the cell too, so sweep records of a forced cell never
 	# merge with the same mode and seed dealt normally (Codex, #138).
 	var forced: String = "_force_" + force_demon if force_demon != "" else ""
+	# So is a Storyteller mode other than play's (auto), for the three-way test.
+	if storyteller_mode != "" and storyteller_mode != "auto":
+		forced += "_st_" + storyteller_mode
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"
