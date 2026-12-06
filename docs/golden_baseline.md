@@ -44,7 +44,19 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+### Current baseline (Dec 6, Storyteller batch 1): `baseline_56dafaa`
+
+`tools/golden/baseline_56dafaa/` is a Linux capture of `claude/storyteller-batch1` at `56dafaa` (main `aa7c31a`, with #789): `baseline_5b73813` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring, Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream. Seeds whose deal has one of those roles take one fewer world draw at setup, so everything after shifts.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Jory, the Demon, hanged on day 2: good wins on day 2.
+    - **900 (7):** nobody hanged by day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5b73813` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 
 `tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
 Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
