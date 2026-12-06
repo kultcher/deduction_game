@@ -974,6 +974,9 @@ internal static class RoleConstraintsKernel
         int regMinionBits = 0;
         int regNoMask = 0;
         int regYesMask = 0;
+        // The nights a Registrar checked this world's Marked soul and was told "yes": each is its
+        // own registration (Codex on #797), while regYesTargets holds each target once.
+        long regMarkedYesNights = 0;
         Span<int> regYesTargets = stackalloc int[32];
         int regYesCount = 0;
 
@@ -1415,6 +1418,11 @@ internal static class RoleConstraintsKernel
                     }
                     if ((regMeta & (1 << 4)) != 0)
                     {
+                        int rNight = cardInts[off + 9];
+                        if (rTarget == world.Marked && rNight >= 0 && rNight < 64)
+                        {
+                            regMarkedYesNights |= 1L << rNight;
+                        }
                         if ((regYesMask & (1 << rTarget)) == 0)
                         {
                             if (regYesCount >= regYesTargets.Length)
@@ -1678,6 +1686,7 @@ internal static class RoleConstraintsKernel
                     thR0Stack.Slice(0, thCount),
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
                     nonCurseExecMask);
                 if (cleanOk >= 1.0)
                 {
@@ -1698,6 +1707,7 @@ internal static class RoleConstraintsKernel
                     thR0Stack.Slice(0, thCount),
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
                     0);
                 return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
             }
@@ -1716,6 +1726,7 @@ internal static class RoleConstraintsKernel
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount),
+                regMarkedYesNights,
                 0);
             return finalWeight * regOk;
         }
@@ -1799,7 +1810,7 @@ internal static class RoleConstraintsKernel
     /// RegistrarMatches as a weight. A "yes" on a good Marked soul with a Minion on the slate may
     /// be the Marked registering, at the judge's Marked check chance per such yes (Michael,
     /// Dec 6), and is only needed where no real holder fits: 1 when the slate's roles fit as
-    /// told, else MarkedCheckChance^k (k: the yeses on the Marked soul) when they fit through it.
+    /// told, else MarkedCheckChance^k (k: the nights the Marked soul was told "yes") when they fit through it.
     /// </summary>
     private static double RegistrarWeight(
         ReadOnlySpan<int> curRoles,
@@ -1816,18 +1827,13 @@ internal static class RoleConstraintsKernel
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
         ReadOnlySpan<int> thPick,
+        long markedYesNights,
         int revExcludeMask = 0)
     {
         int markedYes = 0;
-        if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0)
+        if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0 && regYesTargets.IndexOf(marked) >= 0)
         {
-            for (int y = 0; y < regYesTargets.Length; y++)
-            {
-                if (regYesTargets[y] == marked)
-                {
-                    markedYes++;
-                }
-            }
+            markedYes = Math.Max(1, System.Numerics.BitOperations.PopCount((ulong)markedYesNights));
         }
         if (markedYes == 0)
         {

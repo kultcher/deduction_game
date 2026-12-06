@@ -71,6 +71,13 @@ func _init() -> void:
 	var w_marked_c: Dictionary = {"evil": 96, "demon": 5, "marked": 2, "modifier": "marked", "holders": 4}
 	var w_reg: float = Roles.fit_weight(view3, w_marked_c, [reg_yes, reg_no], {})
 	check(is_equal_approx(w_reg, seer_p), "Registrar yes and no on one soul, a Minion on the slate: only Marked explains it, at the Marked check chance (%.3f)" % w_reg)
+	# Two nights' "yes" on the same Marked soul are two registrations (Codex on #797).
+	var reg_yes3: Dictionary = reg_yes.duplicate(true)
+	reg_yes3.id = "ry3"
+	reg_yes3.night = 3
+	reg_yes3.observed_at = {"day": 3, "phase": "night"}
+	var w_reg2: float = Roles.fit_weight(view3, w_marked_c, [reg_yes, reg_yes3, reg_no], {})
+	check(is_equal_approx(w_reg2, seer_p * seer_p), "two nights' yes on that soul: the Marked check chance twice (%.4f)" % w_reg2)
 	var w_reg_yes: float = Roles.fit_weight(view3, w_marked_c, [reg_yes], {})
 	check(is_equal_approx(w_reg_yes, 1.0), "Registrar yes alone on a good Marked soul who may hold a slate role: fits in full (%.3f)" % w_reg_yes)
 	print("Marked role weight: %d checks, %d failures" % [checks, fails])
