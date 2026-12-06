@@ -3,6 +3,13 @@ extends Window
 
 const Pages = preload("res://ui/wiki/wiki_pages.gd")
 const UITheme = preload("res://ui/theme.gd")
+const Tuning = preload("res://sim/tuning.gd")
+## The gifts of the dead read a Marked soul as an evil role this often (Michael, Dec 6, from
+## Lantern's audit): the sim's and the judge's GRAVEDIGGER_MARKED_EVIL_CHANCE. DRAFT wording,
+## for Michael's end-of-project pass.
+const DEAD_READS_MARKED = ["gravedigger", "executor"]
+static func marked_dead_line() -> String:
+	return "To the [Gravedigger](role:gravedigger) and the [Executor](role:executor), a [Marked](secret:marked) soul reads as an evil role %d%% of the time." % roundi(Tuning.Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE * 100.0)
 
 const KIND_NAMES = {"info": "Information", "protect": "Protection", "passive": "Passive", "evil": "Evil"}
 const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic",
@@ -165,7 +172,13 @@ func _display(id: String, entry: Dictionary) -> void:
 			_article.add_text("\n" + " · ".join(entry.tags) + "\n")
 		if entry.marked:
 			_article.add_text("\n")
-			_append_links("[Marked](secret:marked) can affect this gift's readings.\n")
+			if id.trim_prefix("role:") in DEAD_READS_MARKED:
+				_append_links("[Marked](secret:marked) can affect this gift's readings: a Marked soul reads as an evil role %d%% of the time.\n" % roundi(Tuning.Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE * 100.0))
+			else:
+				_append_links("[Marked](secret:marked) can affect this gift's readings.\n")
+		if id == "secret:marked":
+			_article.add_text("\n")
+			_append_links(marked_dead_line() + "\n")
 		if entry.red_herring:
 			_article.add_text("A red herring can affect this gift's readings.\n")
 		if not entry.prose.is_empty():

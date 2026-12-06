@@ -131,6 +131,15 @@ func _run() -> void:
 	_check(manual.current_id == "mechanic:circumstantial", "Article links open the target in the same window")
 	manual._go_back()
 	_check(manual.current_id == TRACE, "Back returns to Trace")
+	# The gifts of the dead read a Marked soul as an evil role 30% of the time (Michael, Dec 6).
+	var pct: String = "%d%% of the time" % roundi(preload("res://sim/tuning.gd").Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE * 100.0)
+	var said: Array = []
+	for page in ["role:gravedigger", "role:executor", "secret:marked"]:
+		if manual.show_page(page) and pct in manual._article.get_parsed_text():
+			said.append(page)
+	_check(said.size() == 3, "the Gravedigger, Executor and Marked pages give the Marked chance (%s)" % ", ".join(PackedStringArray(said)))
+	_check(manual.show_page(SEER) and not (pct in manual._article.get_parsed_text()), "other gifts don't")
+	manual.show_page(TRACE)
 	manual._search.text_changed.emit("seEr")
 	_check(manual._topics.get_item_metadata(0) == SEER, "Search updates the topic list")
 	manual.close_requested.emit()
