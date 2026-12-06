@@ -1,0 +1,204 @@
+## Verifies the solo Breathstealer Demon prototype (Pukka-style delayed kill):
+##   1. Night 0 visit -> Day 1 silence -> Night 1 death (with Demon scene trace)
+##   2. Warding on visit night blocks Day N+1 silence and Night N+1 death
+##   3. Warding on death night does not save an already-doomed victim
+##   4. LiveActivity C#/GDScript parity (< 1e-12) for Night 0 and delayed Demon visits
+##   godot --headless --path . --script res://tools/test_breathstealer_demon.gd
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const LiveActivity = preload("res://workshop/live_activity.gd")
+const Evil = preload("res://sim/evil.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const C = preload("res://sim/content.gd")
+
+var checks: int = 0
+var fails: int = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _solo_bs_script():
+	var sc = ScriptDef.default_script()
+	sc.demons = ["breathstealer"]
+	return sc
+
+## A solo-Breathstealer game from the fixture seed range with a night-0 mark and an evil
+## teammate (who can stand in as the heir): the first such seed, not a hard-coded one.
+func _bs_case():
+	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var g := Game.new()
+		g.new_case(seed_v, 7, _solo_bs_script())
+		var marked: Array = g.w.living().filter(func(n): return n.breath_doom_night == 0)
+		if marked.size() == 1 and g.w.npcs.any(func(n): return n.is_evil() and n.id != g.w.demon_id):
+			return g
+	return null
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _step_to_night(g) -> void:
+	for _i in range(100):
+		if g.state in ["night", "over"]:
+			break
+		match str(g.state):
+			"approach": g.command("decline")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+			"meeting": g.command("done" if g.town_quiet else "wait")
+			_: g.command("wait")
+
+func _run() -> void:
+	# 1. Night 0 visit -> Day 1 silence -> Night 1 death
+	var g := Game.new()
+	g.new_case(42, 7, _solo_bs_script())
+	check(g.w.demon().role == "breathstealer", "solo script deals breathstealer as the Demon")
+	var doomed1 = g.w.living().filter(func(n): return n.breath_doom_night == 0)
+	check(doomed1.size() == 1, "Night 0 chooses one target (breath_doom_night == 0)")
+	var v0 = doomed1[0]
+	check(v0.silenced and v0.silence_day == 1, "%s is silenced on Day 1 after Night 0 visit" % v0.name)
+	check(g.w.public_log.any(func(e): return e["kind"] == "silenced" and e["day"] == 1 and v0.id in e["subjects"]),
+		"Day 1 dawn emits public silenced event")
+	check(v0.out_last_night or not g.w.dlog.entries.any(func(e): return int(e.get("day", -1)) == 0 and e.get("type", "") == "night_sighting" and e.get("actor", "") == v0.id and e.get("target", "") == g.w.demon_id),
+		"Night 0 victim staying home gets no window sighting of Breathstealer")
+
+	_step_to_night(g)
+	g.command("sleep")
+	check(not v0.alive and v0.death_cause == "demon" and v0.death_day == 1,
+		"%s dies on Night 1 (cause=demon, day=1)" % v0.name)
+	check(g.w.scenes.has("scene_" + v0.id), "delayed Night 1 death still creates Demon scene trace")
+
+	# 2. Protect visit target on Night 1 -> blocks Day 2 silence and Night 2 death
+	var g2 := Game.new()
+	var sc2 = _solo_bs_script()
+	g2.new_case(42, 7, sc2)
+	var v0_b = g2.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	_step_to_night(g2)
+	var cands = g2.w.living_good().filter(func(n): return n.id != v0_b.id and n.role != "veteran")
+	var warded = cands[0]
+	g2.w.scripted = {"kills": {1: warded.id}, "guard": {1: "none"}}
+	g2.command("ward " + warded.id)
+	check(not warded.silenced and warded.breath_doom_night == -1,
+		"warding %s on Night 1 visit blocks Day 2 silence and Night 2 doom" % warded.name)
+	check(g2.w.ward_saves.any(func(s): return s["target"] == warded.id and s["night"] == 1),
+		"ward_saves records that ward blocked Night 1 Breathstealer visit")
+	check(not v0_b.alive and v0_b.death_day == 1, "already-doomed Day 1 victim still dies on Night 1")
+
+	# 3. Protect doomed victim on Night 2 (death night) -> does NOT save them
+	var g3 := Game.new()
+	g3.new_case(42, 7, _solo_bs_script())
+	var v0_c = g3.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	_step_to_night(g3)
+	var next_t = g3.w.living_good().filter(func(n): return n.id != v0_c.id and n.role != "veteran")[0]
+	var other_t = g3.w.living_good().filter(func(n): return n.id != next_t.id and n.id != v0_c.id and n.role != "veteran")[0]
+	g3.w.scripted = {"kills": {1: next_t.id, 2: other_t.id}, "guard": {1: "none", 2: "none"}}
+	g3.command("sleep")
+	check(next_t.silenced and next_t.breath_doom_night == 1, "%s silenced Day 2 and doomed for Night 2" % next_t.name)
+	_step_to_night(g3)
+	g3.command("ward " + next_t.id)
+	check(not next_t.alive and next_t.death_cause == "demon" and next_t.death_day == 2,
+		"warding already-doomed %s on Night 2 death night does NOT prevent death (state=%s day=%d alive=%s cause=%s dday=%d demon_alive=%s)" % [next_t.name, str(g3.state), g3.w.day, str(next_t.alive), str(next_t.death_cause), next_t.death_day, str(g3.w.demon().alive)])
+
+	# 4. LiveActivity C#/GDScript parity on solo Breathstealer view (Night 0 visit vs Day 1 silence)
+	var people: Array = [
+		{"id": "alice", "name": "Alice", "home": "square"},
+		{"id": "bob", "name": "Bob", "home": "market"},
+		{"id": "cora", "name": "Cora", "home": "docks"},
+		{"id": "dan", "name": "Dan", "home": "hill"},
+	]
+	var view: Dictionary = {
+		"live_activity": true,
+		"script_demons": ["breathstealer"],
+		"people": people,
+		"timeline": {
+			"deaths": {},
+			"events": [{"kind": "silenced", "at": {"day": 1}, "subjects": ["dan"]}],
+		},
+		"chronology": {},
+	}
+	var card_hill := {"id": "c0", "kind": "sighting", "source": "bob", "subject": "alice", "subjects": ["alice"], "night": 0, "block": "hill"}
+	var cards: Array = [card_hill]
+	var cs_dem: float = LiveActivity._likelihood(view, cards, people[0], "demon")
+	var gd_dem: float = LiveActivity._likelihood_gd(view, cards, people[0], "demon")
+	var cs_good: float = LiveActivity._likelihood(view, cards, people[0], "good")
+	var gd_good: float = LiveActivity._likelihood_gd(view, cards, people[0], "good")
+	check(absf(cs_dem - gd_dem) < 1e-12 and absf(cs_good - gd_good) < 1e-12,
+		"C#/GDScript LiveActivity parity on Night 0 Breathstealer view (diff %.12f)" % maxf(absf(cs_dem - gd_dem), absf(cs_good - gd_good)))
+	check(cs_dem > cs_good and cs_dem > 0.0,
+		"Night 0 sighting on Day-1-silenced victim's route favours Demon (demon %.5f > good %.5f)" % [cs_dem, cs_good])
+
+	# 5. Warden Night 0 parity under delayed Demon
+	var claim_w := {"id": "cw", "kind": "claim", "source": "alice", "subject": "alice", "role": "warden", "data": {"role": "warden"}}
+	var w_cards: Array = [card_hill, claim_w]
+	var cs_w: float = LiveActivity._likelihood(view, w_cards, people[0], "good")
+	var gd_w: float = LiveActivity._likelihood_gd(view, w_cards, people[0], "good")
+	check(absf(cs_w - gd_w) < 1e-12 and cs_w > cs_good,
+		"Warden Night 0 sighting matches C#/GDScript parity under Breathstealer (warden %.5f > ordinary %.5f, diff %.12f)" % [cs_w, cs_good, absf(cs_w - gd_w)])
+
+	# 6. Evil's frames name the visit night at the mark's home, from night 0 (Michael, Dec 4)
+	var g6 = _bs_case()
+	var v6 = g6.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	check(str(g6.w.breath_marks.get("0", "")) == v6.id, "the night-0 mark is recorded (breath_marks)")
+	check(Evil.first_walk_night(g6.w) == 0, "a delayed Demon walks from night 0, so evil's sightings may name it")
+	check(Evil.strike_block(g6.w, 0) == v6.home_block, "night 0's incriminating block is the mark's home")
+	var gd := Game.new()
+	gd.new_case(FixtureSeeds.SEEDS_FROM, 7)
+	check(Evil.first_walk_night(gd.w) == 1 and Evil.strike_block(gd.w, 0) == "", "the ordinary Demon: night 1 on, at the death scene (unchanged)")
+
+	# 7. Hanging the Breathstealer doesn't save its mark (Michael, Dec 4)
+	var g7 = _bs_case()
+	var v7 = g7.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	g7.w.demon().alive = false
+	g7.w.day = 1
+	g7.w.resolve_night()
+	check(not v7.alive and v7.death_cause == "demon", "%s, marked on night 0, still dies on night 1 with the Breathstealer dead" % v7.name)
+	# ...and an evil Medium never frames the dead mark: that relay would come two nights after the
+	# visit, and Michael wants frames the day after it (Dec 4).
+	var ev7 = g7.w.npcs.filter(func(n): return n.is_evil() and n.alive)[0]
+	g7.w.day = 2
+	var med_frames: int = 0
+	for i in 30:
+		var it: Dictionary = Evil._fake_medium_item(g7.w, ev7, v7, str(g7.w.evil_plan.get("scapegoat", "")))
+		# Only a frame counts (a sighting of the scapegoat); the harmless "idle" relay names an innocent.
+		if str(it.get("item", {}).get("type", "")) == "sighting" and not bool(it.get("item", {}).get("idle", false)):
+			med_frames += 1
+	check(med_frames == 0, "an evil Medium's relay never frames a sighting on the Breathstealer's dead mark (%d of 30)" % med_frames)
+
+	# 8. The mark's death scene is the visitor's, even when someone else kills that night (Codex on #734)
+	var g8 = _bs_case()
+	var v8 = g8.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
+	var bs8 = g8.w.demon()
+	var heir = g8.w.npcs.filter(func(n): return n.is_evil() and n != bs8)[0]
+	bs8.alive = false
+	g8.w.demon_id = heir.id   # as a Scion taking over would
+	g8.w.day = 1
+	g8.w.resolve_night()
+	var scene8: Dictionary = g8.w.scenes.get("scene_" + v8.id, {})
+	check(not v8.alive and bs8.name in str(scene8.get("why", "")), "%s's death scene is generated from %s, the visitor, not %s (%s)" % [v8.name, bs8.name, heir.name, str(scene8.get("why", ""))])
+	var visit_eve: String = g8.w.loc_block(bs8.history.get(g8.w.time_key(0, C.EVENING), "home:" + bs8.home_block))
+	check(str(scene8.get("trace_block", "")) == visit_eve, "its trace reads %s's route on the visit night (night 0: %s), not the night of the death (%s)" % [bs8.name, visit_eve, str(scene8.get("trace_block", ""))])
+
+	_check_visits_from_events()
+	print("Breathstealer demon: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+## The judge reads the Demon's visits from the events, whatever the script's mix (Lantern):
+## a silencing is the night before's visit, a mark's death isn't a walk, and any other
+## killing is that night's visit. Night 0's walk is the delayed share of the script's Demons.
+func _check_visits_from_events() -> void:
+	var ev := func(kind: String, day: int, who: String) -> Dictionary:
+		return {"kind": kind, "at": {"day": day}, "subjects": [who]}
+	var view: Dictionary = {"script_demons": ["breathstealer", "demon"], "timeline": {"events": [
+		ev.call("silenced", 1, "a"),      # visited on night 0
+		ev.call("demon_death", 1, "a"),   # the mark dies on night 1: no walk
+		ev.call("silenced", 2, "b"),      # visited on night 1
+		ev.call("demon_death", 3, "c"),   # an ordinary kill on night 3
+	]}}
+	var visits: Array = LiveActivity.demon_visits(view)
+	check(visits == [[0, "a"], [1, "b"], [3, "c"]], "visits from events on a mixed script (%s)" % str(visits))
+	check(is_equal_approx(LiveActivity.delayed_demon_share(view), 0.5), "night 0's Demon walk is the delayed share of the script's Demons")
+	check(LiveActivity.delayed_demon_share({"script_demons": ["demon"]}) == 0.0 and LiveActivity.delayed_demon_share({}) == 0.0, "no delayed Demon on the script (or an unknown one): no night-0 walk")

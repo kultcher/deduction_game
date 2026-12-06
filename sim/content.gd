@@ -434,8 +434,8 @@ const ROLES = {
 		"desc": "Never walks by night. Once a day it hexes a public place it's in; that night one good soul who works or idles there dies."},
 	"poisoner": {"name": "Poisoner", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "Each night, poisons one person; their gift fails or lies until the next night."},
-	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil", "minion": true, "day": true,
-		"desc": "Once a day, silences someone on the same block, from that evening's meeting until the next evening. Silenced people can still vote."},
+	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
+		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
@@ -449,7 +449,7 @@ const ROLES = {
 ## The script: what may be in play in a case. No duplicates.
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
-const MINION_ROLES = ["breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
+const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
 const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
@@ -474,13 +474,18 @@ static func has_readings(r: String) -> bool:
 ## night without walking) and isn't a dealable role yet.
 const DEMON_ROLES = ["demon"]
 const DAY_DEMONS = ["daykiller"]
+const DELAYED_DEMONS = ["breathstealer"]
 
 static func is_demon(r: String) -> bool:
-	return r in DEMON_ROLES or r in DAY_DEMONS
+	return r in DEMON_ROLES or r in DAY_DEMONS or r in DELAYED_DEMONS
 
 ## A demon type that never walks at night to kill.
 static func is_day_demon(r: String) -> bool:
 	return r in DAY_DEMONS
+
+## A demon type whose night visit silences the next day and kills the following night.
+static func is_delayed_demon(r: String) -> bool:
+	return r in DELAYED_DEMONS
 
 static func is_minion(r: String) -> bool:
 	var rdef = role_def(r)

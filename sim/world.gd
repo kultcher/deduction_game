@@ -202,6 +202,14 @@ func start_phase() -> void:
 			n.talked_today = []
 		if day >= 1:
 			_morning_executor_gifts()
+			for n in living():
+				if n.silenced and n.silence_day == day and not public_log.any(func(e): return e["kind"] == "silenced" and e["day"] == day and n.id in e["subjects"]):
+					public_event("silenced", [n.id], "")
+					dlog.add("silenced", "world", n.id, {}, "%s woke with no voice (the Breathstealer's work)." % n.name)
+					for real in living():
+						var l = real.shadow if real.is_evil() else real
+						if l != null and real != n:
+							Mind.ledger_hear(self, l, "silenced:%s:%d" % [n.id, day], [], 1.0, [], {"kind": "silenced", "subject": n.id, "day": day})
 	if phase == C.EVENING:
 		# A silence lasts until the next evening.
 		for n in living():
@@ -215,7 +223,7 @@ func start_phase() -> void:
 			n.loc = n.work
 		else:
 			n.loc = _choose_idle_location(n)
-			if n.is_evil() and (C.is_day_demon(n.role) or n.role == "breathstealer"):
+			if n.is_evil() and C.is_day_demon(n.role):
 				n.loc = C.role_def(n.role).free_location(self, n, n.loc, Evil)
 	_pre_pair()
 	ScriptedCase.apply_busy(self)
