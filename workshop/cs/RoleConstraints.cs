@@ -787,9 +787,9 @@ internal static class RoleConstraintsKernel
         // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
-        // A Marked soul's chance of registering evil, read by every gift that names a role (the
-        // Archivist, Gravedigger and Executor; Tuning.Setup.MARKED_EVIL_CHANCE), and the
-        // Archivist's chance of then naming a real Minion's role (sim/roles/archivist.gd).
+        // A Marked soul's chance of registering evil to the Archivist (Tuning.Setup.MARKED_CHECK_CHANCE;
+        // the Gravedigger and Executor read MarkedCheckChance directly), and the Archivist's chance
+        // of then naming a real Minion's role (sim/roles/archivist.gd).
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 

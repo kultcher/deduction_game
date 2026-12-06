@@ -54,6 +54,5 @@ func _init() -> void:
 	var w_no: float = Roles._seer_rh_weight(1 << 3, 0, 1, [{"yes": false, "pair": 6, "ping": 0, "reason": ""}])
 	check(is_equal_approx(w_yes, seer_p), "Seer \"Demon\" on a good Marked soul: weighed at the Seer's chance (%.3f; %.2f)" % [w_yes, seer_p])
 	check(is_equal_approx(w_no, 1.0 - seer_p), "Seer \"not the Demon\" on a good Marked soul: weighed at 1 - the Seer's chance (%.3f)" % w_no)
-	check(not is_equal_approx(even, float(Tuning.Setup.MARKED_EVIL_CHANCE)), "the Gravedigger's and Executor's chance differs from the even odds the Archivist reads")
 	print("Marked role weight: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

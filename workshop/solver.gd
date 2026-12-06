@@ -1437,7 +1437,7 @@ static func _mark_options(required: bool) -> Array:
 	return [false, true]
 
 ## Whether a reading counts people and a Marked person among them registers evil by chance
-## (Tuning.Setup.MARKED_EVIL_CHANCE, sim World.registers_evil): the Dowser and Hearthwitch
+## (Tuning.Setup.MARKED_CHECK_CHANCE, sim World.registers_evil): the Dowser and Hearthwitch
 ## (a group count), the Surveyor (blocks, or a parity of a block), the Magistrate (parity).
 static func marked_counts(card: Dictionary) -> bool:
 	if str(card.get("kind", "")) != "report" or card.get("quoted", false):
@@ -1465,7 +1465,7 @@ static func marked_count_weight(view: Dictionary, world: Dictionary, card: Dicti
 	_mark_reads_only = -1
 	if as_evil == as_good:
 		return 1.0
-	var p: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	var p: float = Tuning.Setup.MARKED_CHECK_CHANCE
 	return p if as_evil else 1.0 - p
 
 ## What a report says, given a valid source (see source_valid): does it hold here?
@@ -1543,7 +1543,7 @@ static func confessor_place_shares(view: Dictionary, card: Dictionary) -> Packed
 ## them, each alike), against the chance of naming it knowing nothing (one place of the town's).
 ## It averages 1 over the places a reading could name, so it moves belief between worlds only by
 ## who is tied to the place, not towards or away from the reading being honest. The Marked soul
-## counts at its chance of registering evil (Tuning.Setup.MARKED_EVIL_CHANCE), the curse's
+## counts at its chance of registering evil (Tuning.Setup.MARKED_CHECK_CHANCE), the curse's
 ## convert once turned. 1 when the reading names no place or no one here registers evil (the
 ## content check settles that world).
 static func confessor_forgot_weight(view: Dictionary, world: Dictionary, card: Dictionary, shares: PackedFloat64Array = PackedFloat64Array()) -> float:
@@ -1563,7 +1563,7 @@ static func confessor_forgot_weight(view: Dictionary, world: Dictionary, card: D
 	for i in range(shares.size()):
 		if shares[i] < 0.0:
 			continue
-		var r: float = 1.0 if (evil & (1 << i)) != 0 else (Tuning.Setup.MARKED_EVIL_CHANCE if i == marked else 0.0)
+		var r: float = 1.0 if (evil & (1 << i)) != 0 else (Tuning.Setup.MARKED_CHECK_CHANCE if i == marked else 0.0)
 		reg += r
 		at += r * shares[i]
 	if reg <= 0.0:
