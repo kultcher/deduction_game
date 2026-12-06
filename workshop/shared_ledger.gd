@@ -461,6 +461,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		var lies: Array = lied_about_me(prepared, facts, owners, ledger, str(input.listener.id))
 		if not lies.is_empty():
 			prepared.listener.knowledge["evil"] = lies
+		mark_readings_about_me(prepared, facts, owners, ledger, str(input.listener.id))
 	return {"ready": issues.is_empty(), "empty": facts.is_empty() and circumstantial_hubs.is_empty() and preload("res://workshop/public_evidence.gd").factors(prepared.view).is_empty() and not prepared.view.get("chronology", {}).has("curse"), "issues": issues, "owned": owned if issues.is_empty() else {},
 		"prepared": prepared, "facts": facts.keys(), "owners": owners, "quotations": quotations, "input": input,
 		"marked_questions": marked_questions, "circumstantial_hubs": circumstantial_hubs}
@@ -513,6 +514,53 @@ static func lied_about_me(prepared: Dictionary, facts: Dictionary, owners: Dicti
 	var keys: Array = best.keys()
 	keys.sort()
 	return keys.map(func(k): return best[k])
+
+## Readings about me that I may know are false (docs/design/lied_about_me.md, part 2b; Michael,
+## Dec 6): every role reading the listener heard firsthand from its teller that names it (a
+## Night Watch list stays with lied_about_me, as a sighting), marked "reading_about_me" for
+## _doubt_adjusted, which judges them with the refresh's own view (reading_lies). A good
+## listener's only; a reading told while the Revenant's curse held is left out, as above.
+static func mark_readings_about_me(prepared: Dictionary, facts: Dictionary, owners: Dictionary, ledger: Dictionary, listener_id: String) -> void:
+	var view: Dictionary = prepared.view
+	if listener_id == "" or not view.get("own_burden", {}).has("self"):
+		return
+	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
+	for card in view.get("cards", []):
+		var id: String = str(card.get("id", ""))
+		if str(card.get("kind", "")) != "report" or str(card.get("role", "")) in ["", "nightwatch"] or bool(card.get("quoted", false)) \
+				or card.has("relay_source") or not listener_id in card.get("subjects", []):
+			continue
+		if not facts.has(id) or not _firsthand(facts[id], card, owners.get(id, []), ledger, listener_id):
+			continue
+		if not curse.is_empty():
+			var told: Dictionary = facts[id] if facts[id].get("reported_at") is Dictionary else card
+			var t: int = TimeModel.tick(TimeModel.statement_time(told))
+			if t >= int(curse.get("from", 0)) and t < int(curse.get("until", 0)):
+				continue
+		card["reading_about_me"] = true
+
+## The readings about me (mark_readings_about_me) the listener's own judge proves false
+## (SourceDoubt.reading_false_share, p_false at least LIE_PROVEN_MIN), added to knowledge.evil
+## with kind "reading" and the judge's honest share as their innocent share. Judged on the
+## refresh's adjusted view and listener, so its source doubt and baseline suspicion are the
+## ones the refresh weighs. Knowledge only: the posterior is unchanged, and the Jury reads it
+## for hard proof (one count, Michael, Dec 6).
+static func reading_lies(prepared: Dictionary) -> void:
+	var listener: Dictionary = prepared.listener
+	var lies: Array = listener.get("knowledge", {}).get("evil", []).duplicate()
+	var added: bool = false
+	for card in prepared.view.get("cards", []):
+		if not bool(card.get("reading_about_me", false)):
+			continue
+		var res: Dictionary = SourceDoubt.reading_false_share(prepared.view, card, listener)
+		if res.is_empty() or float(res.p_false) < Tuning.Social.LIE_PROVEN_MIN:
+			continue
+		lies.append({"person": str(card.get("source", "")), "innocent_share": float(res.honest_share), "p_false": float(res.p_false),
+			"night": int(card.get("night", card.get("observed_at", {}).get("day", -1))), "card": str(card.get("id", "")), "kind": "reading"})
+		added = true
+	if added:
+		listener.knowledge = listener.get("knowledge", {}).duplicate()
+		listener.knowledge["evil"] = lies
 
 ## Whether the listener heard `fact` from its own teller: an owner that isn't hearsay through
 ## someone else (_card_route_trust's routes).
@@ -884,6 +932,7 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 		# heard, the source doubt what the listener holds against its teller.
 		route_of[card.id] = route_weight
 		source_of[card.id] = doubt
+	reading_lies(prepared)
 	return prepared
 
 static func _evaluate_adjusted(plan: Dictionary, prepared: Dictionary, suspicion: Dictionary) -> Dictionary:
