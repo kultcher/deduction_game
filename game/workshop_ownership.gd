@@ -388,16 +388,12 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		plan["reading_false"] = {}
 	if plan.reading_false.has(key):
 		return plan.reading_false[key]
-	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
-	# honest doubt about a reading (poison, Delusion argued) reaches the role check (Codex on #771).
-	var bundle: Dictionary = SourceDoubt.derive(plan, n.ledger, n.workshop_state.get("manual_source_doubt", {}))
-	# The suspicion the refresh judges from: the independent baseline, without the refresh's own
-	# effects, which would otherwise come back through the prior (Codex on #771).
-	var baseline: Dictionary = _candidate_outside(n, n.workshop_state)
-	var adjusted: Dictionary = Shared._doubt_adjusted(plan, baseline, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
-	var view: Dictionary = adjusted.view
+	# The plan's own copy of the reading, or a card built from the entry and added to a copy of
+	# the plan before its doubt is applied, so the listener's doubt about that teller reaches a
+	# new reading too (Codex on #771); heard straight from its teller, its route is whole.
+	var judged: Dictionary = plan
 	var card: Dictionary = {}
-	for c in view.get("cards", []):
+	for c in plan.prepared.view.get("cards", []):
 		if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == teller_id and str(c.get("role", "")) == role \
 				and not c.has("relay_source") and not bool(c.get("quoted", false)) and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data:
 			card = c
@@ -407,8 +403,24 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
 			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,
 			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
-		view = view.duplicate()
-		view["cards"] = view.get("cards", []) + [card]
+		judged = plan.duplicate()
+		judged["prepared"] = plan.prepared.duplicate()
+		judged.prepared["view"] = plan.prepared.view.duplicate()
+		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
+		judged.prepared["listener"] = plan.prepared.listener.duplicate()
+		judged.prepared.listener["reading_reliability"] = plan.prepared.listener.get("reading_reliability", {}).duplicate()
+		judged.prepared.listener.reading_reliability[card.id] = 1.0
+	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
+	# honest doubt about a reading (poison, Delusion argued) reaches the role check, from the
+	# refresh's independent suspicion baseline, without its own effects (Codex on #771).
+	var bundle: Dictionary = SourceDoubt.derive(judged, n.ledger, n.workshop_state.get("manual_source_doubt", {}))
+	var baseline: Dictionary = _candidate_outside(n, n.workshop_state)
+	var adjusted: Dictionary = Shared._doubt_adjusted(judged, baseline, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
+	var view: Dictionary = adjusted.view
+	for c in view.get("cards", []):
+		if str(c.get("id", "")) == str(card.get("id", "")):
+			card = c
+			break
 	var out: Dictionary = SourceDoubt.reading_false_share(view, card, adjusted.listener)
 	plan.reading_false[key] = out
 	return out
