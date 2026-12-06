@@ -254,7 +254,7 @@ static func _said_nothing_at_chance(cc: Dictionary, fits: PackedFloat64Array, pa
 				continue
 			var st: int = int(cc.states[x * k + j])
 			var factor: float = ((1.0 - e) + e * q) if st == 0 else (e * q if st == 1 else q)
-			out[x] = maxf(out[x] + share[x] * (q / maxf(factor, 1e-12) - 1.0), 0.0)
+			out[x] = maxf(out[x] + share[x] * (1.0 / maxf(factor, 1e-12) - 1.0), 0.0)
 	return out
 
 static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array) -> Dictionary:
