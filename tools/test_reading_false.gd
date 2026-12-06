@@ -80,6 +80,12 @@ func _main() -> void:
 	var martyr: Dictionary = {"day": 1, "phase": 3, "role": "martyr", "data": {"target": x.id, "evil": true}}
 	var m_res: Dictionary = LieGuilt.reading_false(w, x, a.id, martyr)
 	check(not m_res.is_empty() and float(m_res.p_false) >= 0.9, "a Martyr's \"evil\" naming me, alive: proven false (%s)" % [m_res])
+	# A Rumormonger's named secret is checked by the report table, not the role check (Codex on
+	# #771): naming me with a secret I know I don't hold is mostly false, not certainly true.
+	var secret: String = "delusional" if x.secret_mod != "delusional" else "unrequited"
+	var rumour: Dictionary = {"day": 0, "phase": 3, "role": "rumormonger", "data": {"pair": [x.id, found.y], "secret": secret}}
+	var r_res: Dictionary = LieGuilt.reading_false(w, x, a.id, rumour)
+	check(not r_res.is_empty() and float(r_res.p_false) > 0.3, "a Rumormonger's secret I know I don't hold, on me and another: its content is checked (%s)" % [r_res])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
