@@ -74,14 +74,22 @@ func _main() -> void:
 	check(not pre.is_empty() and float(pre.honest_share) > 0.0 and float(pre.honest_share) < 1.0, "an honest share remains: a broken gift, or the victim Marked (%s)" % [pre])
 	var open: Dictionary = LieGuilt.reading_false(w, x, a.id, stranger)
 	check(not open.is_empty() and float(open.p_false) < 0.9, "naming me and the one I suspect most: not proven (%s)" % [open])
+	# A Martyr's "evil" needs its target hanged (Beadle, on #771): one naming the living
+	# listener is false by the gift's own rule.
+	var martyr: Dictionary = {"day": 1, "phase": 3, "role": "martyr", "data": {"target": x.id, "evil": true}}
+	var m_res: Dictionary = LieGuilt.reading_false(w, x, a.id, martyr)
+	check(not m_res.is_empty() and float(m_res.p_false) >= 0.9, "a Martyr's \"evil\" naming me, alive: proven false (%s)" % [m_res])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
 	Social._deliver(w, a, x, {"kind": "reading", "entry": entry, "about": "", "from": a.id, "key": "reading:0:archivist:test"})
 	Mind.flush_beliefs(w)
 	var post: Dictionary = LieGuilt.reading_false(w, x, a.id, entry)
-	check(not post.is_empty() and absf(float(post.p_false) - float(pre.p_false)) < 0.05 and absf(float(post.honest_share) - float(pre.honest_share)) < 0.05,
-		"heard, the plan's copy agrees with the built card (%s against %s)" % [post, pre])
+	# p_false only: hearing the reading may change the listener's trust in its teller, and so
+	# the weight its copy is heard at (Beadle, on #771); the honest share is checked against
+	# the judge below.
+	check(not post.is_empty() and absf(float(post.p_false) - float(pre.p_false)) < 0.05,
+		"heard, the plan's copy agrees with the built card on p_false (%s against %s)" % [post, pre])
 	var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
 	# The listener's judge as its belief refresh asks it: source doubt applied.
 	var bundle: Dictionary = SourceDoubt.derive(plan, x.ledger, x.workshop_state.get("manual_source_doubt", {}))

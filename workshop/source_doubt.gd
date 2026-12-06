@@ -627,9 +627,9 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 ## be scored. Both come from the listener's own judge (its view and listener, public facts such
 ## as a Demon victim or a Martyr's save included), so behaviour and the judge agree:
 ## - p_false: the chance the reading's content is false, judged with the reading left out (it
-##   can't vouch for itself). Content is checked at the level of who registers as evil (the
-##   role table's content_only mode), so a reading naming a specific Minion role counts as true
-##   in a world where its person is any Minion: it errs towards not firing.
+##   can't vouch for itself). Content is checked as the role check reads it alone (content_only:
+##   whoever told it, nobody registering falsely), with every gift's own rule; per world, so a
+##   reading naming a specific Minion role counts as true wherever its person could hold it.
 ## - honest_share: once the reading is counted, the share of the listener's worlds in which its
 ##   teller is good: every innocent way it came to be told, the gift broken (poison, Delusion, a
 ##   Red Herring) or the listener's belief wrong (the person it names Marked and registering
@@ -651,10 +651,15 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	without["cards"] = view.cards.filter(func(c): return str(c.get("id", "")) != id)
 	var w0: PackedFloat64Array = _world_posterior(case_eval, without, listener, source)
 	var w1: PackedFloat64Array = _world_posterior(case_eval, view, listener, source)
-	var table: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
+	# Content alone, as the role check reads it (content_only: any teller, no gift broken,
+	# nobody registering falsely), so every gift's own rule counts: a Martyr's "evil" needs its
+	# target hanged, a Registrar's role must be on the script (Beadle, on #771).
+	var universe: Array = Solver.universe(view)
+	var content: Dictionary = card.duplicate()
+	content["content_only"] = true
+	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
 	if w0.size() != table.size() or w1.size() != table.size():
 		return {}
-	var universe: Array = Solver.universe(view)
 	var total0: float = 0.0
 	var false0: float = 0.0
 	var total1: float = 0.0
