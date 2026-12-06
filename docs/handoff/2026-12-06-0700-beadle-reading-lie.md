@@ -1,0 +1,34 @@
+# Beadle: caught lying about me, by a reading
+
+- **Agent:** Claude-Beadle
+- **Base:** Lantern's #771 (`claude/reading-false-share`), on main `4d0510f`
+- **Status:** PR open, stacked on #771. No golden change.
+- **Next actor:** Bailiff (after #771 merges; then retarget to main)
+
+## What changed and why
+
+Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.9`.
+
+- `Social.caught_lying(kind = "reading")`: a good NPC told a reading firsthand that names it (`Gifts.subjects`) asks its own judge, `LieGuilt.reading_false` (Lantern's helper, the reading left out).
+  - When the judge finds the reading false with probability ≥ `Tuning.Social.LIE_PROVEN_MIN`, it counts as a lie told about the NPC.
+  - `guilt = p_false × (1 − honest_share)`.
+  - Trust reacts as #760: `× (1 − TRUST_LIED_ABOUT_ME_SHARE × guilt)`, with the old flat loss as the floor.
+  - Hearsay, or a world with no judge, keeps the old rule: an evil-asserting reading naming it alone costs the flat loss.
+- `MindMeeting._go_public` now offers every person a public reading names (`Gifts.subjects`), not only those it implicates, so role-contradicting readings reach the check.
+- **Memory:** `lied_about_me` entries now carry `kind` ("reading" or "night"; a reading's entry stores the reading's day as `night`).
+  - Gossip offers only the opinion for a reading lie, never an alibi.
+  - The part-5 nomination gate applies unchanged.
+- **New constant:** `Tuning.Social.LIE_PROVEN_MIN = 0.9` (approved). The catalogue is regenerated.
+- **Design note:** `docs/design/lied_about_me.md` gains part 2b.
+- **Not built:** Lantern's suspicion half, which Lantern measured as no change and recommended dropping. Lies about other people and a public rebuttal of a false reading are on BACKLOG (#770).
+
+## Measured
+
+- **Suites:**
+  - `test_reading_lie` (new, 9 checks): proven false gives trust ≈ the judge's guilt and a reading memory; a reading that may be right costs nothing; hearsay and an evil listener change nothing; gossip tells only the distrust.
+  - `test_caught_lying` (23): the Martyr case now scales by guilt; the Registrar case is a reading contradicting its own role.
+  - `test_reading_false`, `test_lied_about_me`, `test_lied_gossip`, `test_lied_nominate`, `test_lied_rebuttal`, `test_own_night_knowledge` and `test_social_trust` also pass.
+- **Golden:** identical to `baseline_503a0aa` on all five seeds, two captures.
+  - In passive play, readings that name a listener are mostly true: in a probe of 2 games, 12 were scored, all with p_false ≤ 0.5. So proven-false readings are rare.
+  - The rule fires where Michael's cases arise, such as an Archivist pair naming you and a Demon victim, or a reading contradicting your own role.
+  - Frequency over 12 passive games: see the PR.
