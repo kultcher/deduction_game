@@ -140,7 +140,10 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	var has_delusion_odds: bool = not case_data.get("delusion_odds", {}).is_empty() and Domain.live(view)
 	var has_curse: bool = view.get("chronology", {}).has("curse")
 	var post_fits_mult := PackedFloat64Array()
-	if cc_h >= 0 and not broken_parts.is_empty():
+	# An argued Delusion premise multiplies its factors into the fits one at a time; a
+	# precomputed product (fits * (f1 * f2)) can differ in the last bit from that, so those
+	# cases keep the GDScript path (Lantern, on #790).
+	if cc_h >= 0 and not broken_parts.is_empty() and not has_delusion_odds:
 		# Move _said_nothing_at_chance (and its _listener_q_gd dependency) into
 		# CaseEvalEvaluatePosterior so eff_q is computed once in C#.
 		if has_delusion_odds or has_curse:
