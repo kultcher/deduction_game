@@ -12,7 +12,7 @@ func _init() -> void:
 	tags = ["night_walker"]
 	minion = true
 	night_walk = true
-	status = "experimental"
+	status = "ready"  # mock (never merge): dealt like any Minion for the Dec 6 sweep
 	desc = "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."
 	shape = "NONE"
 
