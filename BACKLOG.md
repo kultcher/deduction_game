@@ -45,7 +45,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
-    1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
+    1. *Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6)* `[decided: direction; PR open]`
     2. Vectorize relayed Seer (`testimony_only`) weights in C# (Audit Item 7) `[decided]`
     3. Decouple 1-trace murder scenes from the joint movement factor (Audit Item 10) `[open]`
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
@@ -304,7 +304,7 @@ Candidates for a unified retuning proposal, not approved changes.
   `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
   same listener per presentation for trust tweaks that do not change the cards on the table;
   defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
-  Owners: **Argon** / **Beadle**. `[decided: direction]`
+  Owners: **Argon** / **Beadle**. `[decided: direction; PR open]`
 
 - **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
   per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
