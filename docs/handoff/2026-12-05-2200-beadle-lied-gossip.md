@@ -36,3 +36,7 @@
 ## Follow-up (Dec 6): main with #764 merged in
 
 Merged main `bfe60e3` (#764) and re-baselined golden to `baseline_db66ff8`: two captures identical; against main's `baseline_3a91dac`, every hanging and outcome is unchanged on all five seeds.
+
+## Follow-up (Dec 6): after #761 merged
+
+Merged main `2c21358` (#761). This branch moves no golden seed beyond #761, so BASELINE points at main's `baseline_26135ee` (its capture is identical to this branch's) and the branch-only `baseline_7bc63f5` is dropped. Codex fix since: evil keeps to its cover in lie-about-me gossip (`bec2134`).
