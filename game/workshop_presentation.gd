@@ -240,6 +240,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		if str(rc.get("mode", "")) in ["impaired", "misled"] and rc_src != "" and g.w.by_id.has(rc_src) and rc_src not in stated:
 			preload("res://game/credibility.gd").record(n, "good", rc_src, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)
 	if direction != "deduction":
+		var was_def_hear: bool = g.w.defer_beliefs
+		if targets.size() > 1:
+			g.w.defer_beliefs = true
 		for target in targets:
 			preload("res://game/credibility.gd").record(n, "good" if direction == "defend" else "evil", target, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL,
 				int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)  # a cited case owns the claim (Codex on #262)
@@ -251,6 +254,10 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			var scoped: Array = assessment.claims.filter(func(c): return c.conclusion.target == target and c.conclusion.type == root.conclusion.type)
 			var agreement: float = scoped[0].agreement if not scoped.is_empty() else assessment.agreement
 			Mind.ledger_hear(g.w, n, eid, [], maxf(0.0, agreement), Mind.support_ref(card), meta)
+		if targets.size() > 1:
+			g.w.defer_beliefs = was_def_hear
+			if not was_def_hear:
+				Mind.flush_beliefs(g.w, n)
 	var voiced_stance: String = assessment.stance
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
@@ -277,6 +284,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var pressure_before: float = n.pressure
 	var self_support: bool = direction == "defend" and targets == [n.id] and venue == "private"
 	var self_support_variant: String = ""
+	var was_def_trust: bool = g.w.defer_beliefs
+	g.w.defer_beliefs = true
+	var trust_refresh_notes: Array = []
 	if self_support:
 		# Beliefs use the shared receipts; appreciation remains the original social
 		# response. Knowing oneself good supplies no evidential agreement bonus.
@@ -288,7 +298,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			text = "You've told me that already. Thank you."
 		elif Mind.card_clears(card, n.id, true):
 			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.SELF_SUPPORT_BONUS, "the Demonologist spoke up for me")
-			Mind.refresh_beliefs(g.w, n, " (self-support rapport)")
+			trust_refresh_notes.append("self-support rapport")
 			self_support_variant = "thanks"
 			text = "Thank you for believing me."
 		else:
@@ -301,24 +311,33 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# Always judged on the narrower pass: the broader assessment's sign doesn't bound it
 		# (hearsay can lift a case its own cards and the listener's readings argue against;
 		# Codex review of PR #92).
-		var judged: float = _reward_agreement(plan, snapshot, state.outside, assessment)
+		var narrow_cache: Dictionary = {}
+		var judged: float = _reward_agreement(plan, snapshot, state.outside, assessment, narrow_cache)
 		if not fresh.is_empty() and judged >= 0.6:
 			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.PRESENTATION_REWARD, "the presented reports support the argument")
-			Mind.refresh_beliefs(g.w, n, " (presentation trust reward)")
+			trust_refresh_notes.append("presentation trust reward")
 		elif judged <= Tuning.Trust.PRESENTATION_WRONG_AGREEMENT:
 			Mind.set_trust(g.w, n, n.trust - Tuning.Trust.PRESENTATION_WRONG_COST, "the presented reports argue against the claim")
-			Mind.refresh_beliefs(g.w, n, " (presentation wrong-premise cost)")
-		if _challenge_backfired(plan, snapshot, state.outside, assessment):
+			trust_refresh_notes.append("presentation wrong-premise cost")
+		if _challenge_backfired(plan, snapshot, state.outside, assessment, narrow_cache):
 			# Premises step 3: doubting a reading the evidence backs up costs the same; a
 			# neutral challenge costs nothing. Judged on the case plus own readings.
 			Mind.set_trust(g.w, n, n.trust - Tuning.Trust.PRESENTATION_WRONG_COST, "the doubted reading holds up")
-			Mind.refresh_beliefs(g.w, n, " (challenge backfire cost)")
+			trust_refresh_notes.append("challenge backfire cost")
 		Profiler.close(reward_span)
 	# The premise's agreement gates its protect / believed-role preference (Mind).
 	if not state.has("presentation_agreement"):
 		state.presentation_agreement = {}
 	state.presentation_agreement[key] = float(assessment.agreement)
-	Mind._refresh_ledger_preferences(g.w, n)
+	g.w.defer_beliefs = was_def_trust
+	if not trust_refresh_notes.is_empty():
+		if not was_def_trust:
+			g.w.pending_beliefs = g.w.pending_beliefs.filter(func(p): return not is_same(p[0], n) and (n.shadow == null or not is_same(p[0], n.shadow)))
+		Mind.refresh_beliefs(g.w, n, " (%s)" % ", ".join(PackedStringArray(trust_refresh_notes)))
+		if n.is_evil() or was_def_trust:
+			Mind._refresh_ledger_preferences(g.w, n)
+	else:
+		Mind._refresh_ledger_preferences(g.w, n)
 	var presented_hubs: Array = root.get("workshop_case", {}).get("circumstantial", [])
 	var hub_canonical_tail: String = ""
 	var hub_voiced_tail: String = ""
@@ -342,7 +361,12 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 				state.smear_penalized = {}
 			if not state.smear_penalized.has(signature):
 				state.smear_penalized[signature] = true
+				var was_def_smear: bool = g.w.defer_beliefs
+				g.w.defer_beliefs = true
 				Mind.set_trust(g.w, n, n.trust - smear.penalty, "the Demonologist padded a case with thin circumstantial smears")
+				g.w.defer_beliefs = was_def_smear
+				if not was_def_smear:
+					g.w.pending_beliefs = g.w.pending_beliefs.filter(func(p): return not is_same(p[0], n) and (n.shadow == null or not is_same(p[0], n.shadow)))
 				Mind.refresh_beliefs(g.w, n, " (circumstantial smear backlash)")
 			var smear_fb: String = "Thin guilt-by-association doesn't make a case for me."
 			hub_canonical_tail = " " + smear_fb
@@ -631,23 +655,27 @@ static func _snapshot(g, n, card: Dictionary, targets: Array, direction: String,
 
 ## Premises step 3: did a challenge in this case backfire for this listener, judged like the
 ## trust reward on the case cards plus their own readings?
-static func _challenge_backfired(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary) -> bool:
+static func _challenge_backfired(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary, narrow_cache: Dictionary = {}) -> bool:
 	var broad: Array = assessment.get("reading_challenges", [])
 	if broad.is_empty():
 		return false
 	# Always the narrower pass (as for the wrong-premise cost): hearsay can't decide it.
-	var narrow: Dictionary = Shared.response(plan, snapshot, outside, true)
+	if not narrow_cache.has("res"):
+		narrow_cache["res"] = Shared.response(plan, snapshot, outside, true)
+	var narrow: Dictionary = narrow_cache["res"]
 	var results: Array = narrow.get("reading_challenges", broad) if not narrow.is_empty() else broad
 	return results.any(func(r): return r.get("backfire", false))
 
 ## Agreement for the trust reward: the case cards plus the listener's own readings only, not
 ## hearsay the player may never have heard (premises pass, step 0b). A listener with no
 ## hearsay in view gets the same number as the reply, so skip the second pass then.
-static func _reward_agreement(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary) -> float:
+static func _reward_agreement(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary, narrow_cache: Dictionary = {}) -> float:
 	var me: String = str(plan.prepared.listener.get("id", ""))
 	var considered: Array = assessment.get("reasoning", {}).get("considered", [])
 	var extra: bool = plan.prepared.view.cards.any(func(c): return c.id in considered and c.id not in snapshot.selected and not (str(c.get("kind", "")) == "report" and str(c.get("source", "")) == me))
 	if not extra:
 		return float(assessment.agreement)
-	var narrow: Dictionary = Shared.response(plan, snapshot, outside, true)
+	if not narrow_cache.has("res"):
+		narrow_cache["res"] = Shared.response(plan, snapshot, outside, true)
+	var narrow: Dictionary = narrow_cache["res"]
 	return float(narrow.get("agreement", 0.0)) if not narrow.is_empty() else float(assessment.agreement)
