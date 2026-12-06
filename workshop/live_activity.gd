@@ -35,7 +35,7 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	if observations.is_empty() and not (day_demon_share(view) > 0.0 and hex_factor_enabled and has_day_evidence(cards)):
 		return []
 	var tc_digests: Array = view.get("trace_assessments", []).map(func(ta): return str(ta.get("digest", "")))
-	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip, view.get("script_minions", [])]
+	var input = [view.people, view.get("timeline", {}), movement_inputs(view, cards, {}, true), tc_digests, view.get("regular_haunts", {}), sighter_contests_enabled, quiet_guards_enabled, quiet_guards_skip, view.get("script_minions", []), view.get("evil_count", 2)]
 	if observations.any(func(c): return str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "monitor" and bool(c.get("data", {}).get("walked", false))):
 		input.append({"monitor_script": [view.get("script_town", []), view.get("script_minions", []), view.get("script_demons", []), str(view.get("declared_demon_type", ""))]})
 	if not view.get("timeline", {}).get("executions", {}).is_empty():
@@ -137,7 +137,7 @@ static func _likelihood_dispatch(view: Dictionary, cards: Array, person: Diction
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
-	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []))
+	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("LiveActivity._likelihood", pack_u)
 	var cs_val: float = float(SolverBackend._bridge().LiveSingleLikelihood(
@@ -155,7 +155,7 @@ static func unrequited_likelihood(view: Dictionary, cards: Array, person: Dictio
 		push_error("LiveActivity.unrequited_likelihood: %s isn't in the view" % str(person.get("id", "")))
 		return 1.0
 	var env: Dictionary = _pack_view_env(view, ids)
-	var packed: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []))
+	var packed: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveUnrequitedProfiles(Tuning.Burden.UNREQUITED_VISIT_CHANCE, env.homes, env.deaths, env.demon_events,
 		packed.ints, packed.doubles)
 	return raw[p_idx]
@@ -177,7 +177,7 @@ static func _crossing_probability_dispatch(view: Dictionary, cards: Array, perso
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
-	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []))
+	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("LiveActivity.crossing_probability", pack_u)
 	var cs_val: float = float(SolverBackend._bridge().LiveCrossingProbability(

@@ -49,6 +49,20 @@ static func make_plan(w) -> Dictionary:
 	for mid in w.minion_ids:
 		bl[mid] = ordered[k % ordered.size()]
 		k += 1
+	# The Changeling is out every night: it prefers a walking gift to explain that (Michael, Dec 6),
+	# never the Demon's, which is chosen first. Swapped with the teammate holding it, if any.
+	for mid in w.minion_ids:
+		if str(w.by_id[mid].role) != "changeling" or bool(C.ROLES.get(str(bl[mid]), {}).get("night_walk", false)):
+			continue
+		var walking: Array = ordered.slice(1).filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false)) and r != bl[d.id])
+		if walking.is_empty():
+			continue
+		var had: String = str(bl[mid])
+		for other in w.minion_ids:
+			if other != mid and str(bl[other]) == str(walking[0]):
+				bl[other] = had
+		bl[mid] = str(walking[0])
+		w.dlog.think(mid, "bluff", "Out every night in a stolen face: bluffs the %s, a gift that walks, to explain it." % C.role_name(str(walking[0])), {"bluff": walking[0], "was": had})
 	var plan = {
 		"mood": mood,
 		"scapegoat": "",
