@@ -39,6 +39,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     7. Augur bluff tuning `[open]`
     8. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
     9. Augur chime-ins `[open]`
+    10. Caught lying: lies about other people `[open]`
+    11. Public rebuttal of a false reading `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -248,6 +250,29 @@ Lantern). Nothing is open here.
   - **Proposed constants:** `AUGUR_CHIME_BUMP` 0.3, `AUGUR_CHIME_MAX` 2.
 
   Owner: **Beadle**, with **Lantern** for the belief weight.
+
+  [open]
+
+- **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
+  reading-lie build). Today an NPC reacts to a lie only when the claim names it: a sighting of it
+  out on a night it spent home, and, once built, a reading about it that its own knowledge all
+  but proves false (`LIE_PROVEN_MIN`). A claim about someone else that the listener can prove
+  false, such as a reading clearing someone its own reading caught, or a sighting of a person it
+  was with all night, doesn't register. Would reuse the same judge helper and guilt scaling;
+  what makes it cheap enough to check every listener is the open question.
+
+  Owner: **Beadle**, with **Lantern** for the judge helper.
+
+  [open]
+
+- **Public rebuttal of a false reading** (Michael, Dec 6, via Seneschal; out of scope of the
+  reading-lie build). A sighting told at the meeting that puts someone out on a night they spent
+  home is answered on the spot (lie-about-me part 3). A reading the listener can prove false
+  isn't: it only costs trust and is told to friends. This would let it say so before the town
+  ("A's reading says one of us is evil; it isn't me, and Y died to the Demon"), with the same
+  sure and unsure tones. Needs new lines from **Herald**.
+
+  Owner: **Beadle**, with **Herald** for the wording.
 
   [open]
 
