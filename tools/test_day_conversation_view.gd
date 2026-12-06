@@ -2,6 +2,7 @@ extends SceneTree
 const MainActions = preload("res://ui/main_actions.gd")
 const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
 
 ## Counted checks, not bare assert(): a failure prints a FAIL line instead of hanging the
 ## run (Steward, Nov 19).
@@ -30,6 +31,11 @@ func _run() -> void:
 		var id: String = cast_member.id
 		scene.conversation_view.begin(id, cast_member.name)
 		var texture: Texture2D = scene.conversation_view.portrait.texture
+		if PuppetPortrait.has(id):
+			# A rigged character shows their paper puppet (Limner, Dec 6); their still portraits,
+			# which the rest of the game uses, are checked below all the same.
+			_check(texture is ViewportTexture, "line 21 (puppet)")
+			texture = scene.conversation_view._expression_texture(id, "neutral")
 		_check(texture != null and texture.get_size() == Vector2(1024, 1536), "line 21")
 		_check(texture == scene.conversation_view._expression_texture(id, "neutral"), "line 22")
 		for expression in ["warm", "harsh", "concerned", "sorrowful"]:

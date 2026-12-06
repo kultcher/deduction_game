@@ -1,0 +1,200 @@
+## The paper puppet (Limner, Dec 6): Constance's rig (ui/puppets/constance.tscn, run by
+## ui/paper_puppet.gd) and how the conversation view shows it (ui/puppet_portrait.gd).
+##   - the rig: every piece has its art, stacked in Michael's Krita order; same clock, same pose;
+##   - blinks run half-shut, shut, half-shut; the mouth moves only while she talks, never the
+##     same shape twice running;
+##   - each gesture returns her exactly to where she'd be without it; there's no turn;
+##   - reduced motion: she holds still but for blinks and the mouth, and gestures are ignored;
+##   - the view: Constance gets her puppet, others their portraits; expression cues leave the
+##     puppet alone; an item clears it; she talks while her line is revealed.
+##   godot --headless --path . --script res://tools/test_paper_puppet.gd
+extends SceneTree
+
+const SCENE = "res://ui/puppets/constance.tscn"
+const PuppetPortrait = preload("res://ui/puppet_portrait.gd")
+const ConversationView = preload("res://ui/day_conversation_view.gd")
+
+var _checks: int = 0
+var _fails: int = 0
+
+func _check(ok: bool, label: String) -> void:
+	_checks += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		_fails += 1
+		push_error("FAIL: " + label)
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	await _test_rig()
+	await _test_blink_and_mouth()
+	await _test_gestures()
+	await _test_reduced()
+	await _test_view()
+	print("%d checks, %d failed" % [_checks, _fails])
+	quit(1 if _fails > 0 else 0)
+
+func _puppet() -> Node2D:
+	var p = load(SCENE).instantiate()
+	root.add_child(p)
+	p.set_process(false)   # the tests drive its clock (right after adding: ready turns it on)
+	await process_frame
+	return p
+
+## Every piece's transform and texture, to compare two puppets.
+func _pose(p: Node2D) -> Array:
+	var out = []
+	for e in p.pieces:
+		var s: Sprite2D = e.sprite
+		out.append([s.name, s.global_position.snapped(Vector2.ONE * 0.001), snappedf(s.global_rotation, 0.00001),
+			s.global_scale.snapped(Vector2.ONE * 0.00001), s.texture.resource_path])
+	return out
+
+func _sprite(p: Node2D, n: String) -> Sprite2D:
+	return p.find_child(n, true, false)
+
+func _test_rig() -> void:
+	var p = await _puppet()
+	_check(p.pieces.size() >= 30, "the rig has its pieces (%d)" % p.pieces.size())
+	_check(p.pieces.all(func(e): return e.sprite.texture != null), "every piece has its art")
+	var zs: Array = p.pieces.map(func(e): return e.sprite.z_index)
+	var unique = {}
+	for z in zs:
+		unique[z] = true
+	_check(unique.size() == zs.size() and _sprite(p, "FaceBase").z_index > _sprite(p, "LeftIris").z_index
+		and _sprite(p, "Neck").z_index < _sprite(p, "FaceBase").z_index
+		and _sprite(p, "FrontHairRight2").z_index == zs.max() and _sprite(p, "RightEye").z_index == zs.min(),
+		"stacked in Michael's order: the eyes at the back, irises under the face, the front lock on top")
+	_check(not p.stepped and p.tempo < 1.0, "she moves smoothly and slower than the rig's default")
+	var q = await _puppet()
+	for i in range(90):
+		p.advance(1.0 / 30.0)
+		q.advance(1.0 / 30.0)
+	_check(_pose(p) == _pose(q), "the same clock gives the same pose")
+	p.queue_free()
+	q.queue_free()
+
+func _test_blink_and_mouth() -> void:
+	var p = await _puppet()
+	var lid = _sprite(p, "LeftLid")
+	var seen: Array = []
+	for i in range(30 * 8):
+		p.advance(1.0 / 30.0)
+		var f: String = lid.texture.resource_path.get_file().get_basename()
+		if seen.is_empty() or seen[-1] != f:
+			seen.append(f)
+	var first = seen.find("left_lid_shut")
+	_check(first > 0 and seen[first - 1] == "left_lid_half" and seen[first + 1] == "left_lid_half" and seen[first + 2] == "left_lid",
+		"a blink runs half-shut, shut, half-shut, open (%s)" % [seen.slice(0, 6)])
+	_check(seen.count("left_lid_shut") >= 2 and seen.count("left_lid_shut") <= 4, "she blinks every few seconds (%d in 8 s)" % seen.count("left_lid_shut"))
+	var mouth = _sprite(p, "Mouth")
+	var rest = mouth.texture
+	var shapes: Array = []
+	p.talking = true
+	for i in range(30 * 4):
+		p.advance(1.0 / 30.0)
+		var m = mouth.texture.resource_path
+		if shapes.is_empty() or shapes[-1] != m:
+			shapes.append(m)
+	_check(shapes.size() >= 15, "talking, her mouth changes shape several times a second (%d in 4 s)" % shapes.size())
+	var distinct = {}
+	for m in shapes:
+		distinct[m] = true
+	_check(distinct.size() >= 4, "she uses most of her mouth shapes (%d)" % distinct.size())
+	p.talking = false
+	p.advance(1.0 / 30.0)
+	_check(mouth.texture == rest, "silent, her mouth is at rest")
+	p.queue_free()
+
+func _test_gestures() -> void:
+	_check(not "turn" in load("res://ui/paper_puppet.gd").GESTURES, "there's no turn gesture (dropped, Dec 6)")
+	for g in ["nod", "tilt", "shrug"]:
+		var a = await _puppet()
+		var b = await _puppet()
+		for i in range(20):
+			a.advance(1.0 / 30.0)
+			b.advance(1.0 / 30.0)
+		a.play_gesture(g)
+		var moved = false
+		for i in range(30 * 4):
+			a.advance(1.0 / 30.0)
+			b.advance(1.0 / 30.0)
+			if _pose(a) != _pose(b):
+				moved = true
+		_check(moved and a.gesture == "", "%s: she moves, and it ends" % g)
+		_check(_pose(a) == _pose(b), "%s: afterwards she's exactly where she'd be without it" % g)
+		a.queue_free()
+		b.queue_free()
+
+func _test_reduced() -> void:
+	var p = await _puppet()
+	p.set_reduced_motion(true)
+	p.advance(1.0 / 30.0)
+	var still = _pose(p).map(func(r): return r.slice(0, 4))
+	p.play_gesture("nod")
+	var held = true
+	for i in range(30 * 6):
+		p.advance(1.0 / 30.0)
+		if _pose(p).map(func(r): return r.slice(0, 4)) != still:
+			held = false
+	_check(held, "reduced motion: nothing sways, drifts, glances or nods")
+	_check(p.gesture == "", "reduced motion: gestures are ignored")
+	var lid = _sprite(p, "LeftLid")
+	var blinked = false
+	for i in range(30 * 8):
+		p.advance(1.0 / 30.0)
+		if lid.texture.resource_path.ends_with("_shut.png"):
+			blinked = true
+	_check(blinked, "reduced motion: she still blinks")
+	p.queue_free()
+
+func _test_view() -> void:
+	_check(PuppetPortrait.has("constance") and not PuppetPortrait.has("bart"), "Constance has a rig; others don't")
+	var view = ConversationView.new()
+	root.add_child(view)
+	await process_frame
+	view.begin("constance", "Constance")
+	_check(view.puppet_host != null and view.portrait.texture is ViewportTexture, "talking to Constance, her portrait is her puppet")
+	var host = view.puppet_host
+	view.set_expression("harsh")
+	_check(view.portrait.texture is ViewportTexture, "an expression cue leaves the puppet in place")
+	view.consume([{"k": "speech", "speaker": "constance", "text": "Thou wert at the mill the second night? Then thou saw'st what I saw, and said nothing of it."}])
+	view._process(1.0 / 30.0)
+	_check(host.puppet.talking, "she talks while her line is being revealed")
+	view.reveal_all()
+	view._process(1.0 / 30.0)
+	_check(not host.puppet.talking, "and stops when it's all shown")
+	view.begin("constance", "Constance")
+	_check(view.puppet_host == host, "a new conversation with her keeps the same puppet")
+	view.begin("bart", "Bartholomew")
+	_check(view.puppet_host == null and not (view.portrait.texture is ViewportTexture), "Bartholomew keeps his portrait")
+	view.begin("constance", "Constance")
+	view.show_item("A torn glove", null, "Found by the well.")
+	_check(view.puppet_host == null, "an item clears the puppet")
+	view.begin("constance", "Constance")
+	view.hide()
+	view._process(1.0 / 30.0)
+	_check(view.puppet_host.viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED and not view.puppet_host.puppet.is_processing(),
+		"hidden, the puppet neither renders nor runs")
+	# The gestures come from the host's own RNG: the same lines give the same gestures.
+	var h1 = PuppetPortrait.make("constance", false)
+	var h2 = PuppetPortrait.make("constance", false)
+	root.add_child(h1)
+	root.add_child(h2)
+	await process_frame
+	var g1 = []
+	var g2 = []
+	for i in range(20):
+		h1.on_line()
+		h2.on_line()
+		g1.append(h1.puppet.gesture)
+		g2.append(h2.puppet.gesture)
+		h1.puppet.gesture = ""
+		h2.puppet.gesture = ""
+	_check(g1 == g2 and g1.count("") < 20 and g1.count("") > 5, "a new line sometimes brings a gesture, from the puppet's own dice (%s)" % [g1])
+	view.queue_free()
+	h1.queue_free()
+	h2.queue_free()
+	await process_frame
