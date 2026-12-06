@@ -90,7 +90,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **New design note: a checklist for adding a role.** It covers questions to answer, files to
   touch and owners, and the path from experimental to ready. #791
 - **Field Manual rule:** no percentages for anything the Storyteller decides; vague words for
-  other chances. #792
+  other chances. Herald's audit found no odds in any player-facing text, so the rule is already
+  met (#777, which would have stated a 30%, never merged). #792, #793
 - **Backlog:**
   - **New items:**
     - Window sightings rise night by night (tentative, Beadle);
@@ -116,5 +117,4 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Batch 1 role leans** (Seer Red Herring order, Gravedigger, Clerk, Archivist). Quill. (#791)
 - **The Storyteller is always on in play,** plus a pre-case setting: favours good, Neutral,
   Balanced (default), favours evil. Quill and Herald. (#794, #796)
-- **Field Manual drops the Gravedigger's stated 30%.** Herald. (#792)
 - **Window sightings rise by night (5%, 10%, 15%)** is tentative, on the backlog. Beadle. (#787)
