@@ -353,6 +353,12 @@ Candidates for a unified retuning proposal, not approved changes.
     lie about itself that it knows is false, such as "I saw you out" when it was home. With a
     Changeling on the script, that reaction has to soften, since a good soul could genuinely
     be mistaken about another good soul's night.
+  - **A player declaration** (Michael, Dec 6): the player can declare the Changeling present
+    or absent, and NPCs take that as true. It merges with the demon-type declaration into one
+    "working assumptions" mechanic. Decisions in
+    [docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10. It's
+    built once the Changeling leaves mock status: Lantern leads, Herald does the meeting
+    action, panel and wording, and Quill grades Workshop cases under the assumptions.
 
   Owners: Beadle, Lantern. [open]
 
