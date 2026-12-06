@@ -1,7 +1,9 @@
 ## Records the paper-puppet test (ui/paper_puppet.gd) in the conversation view, as PNG frames.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/paper_puppet_capture.gd -- \
 ##       <out_dir> [stepped|smooth|still] [seconds] [scene] [speaker id] [quiet]
-## "quiet" leaves her silent throughout (a puppet with no mouth shapes yet).
+## "quiet" leaves her silent throughout (a puppet with no mouth shapes yet); "gestures" has her
+## talk in four bursts and play each gesture once (ui/paper_puppet.gd play_gesture), named on
+## screen as it plays.
 ## She talks from 1 s to 4 s and from 5.5 s to 7.5 s. Deterministic: 1/30 s a frame. No simulation.
 extends SceneTree
 
@@ -12,6 +14,8 @@ const FPS = 30.0
 const RENDER_SCALE = 0.6
 const LINE = "Thou wert at the mill the second night? Then thou saw'st what I saw, and said nothing of it."
 const TALK = [[1.0, 4.0], [5.5, 7.5]]
+const DEMO_TALK = [[0.6, 3.0], [4.2, 6.6], [8.2, 10.8], [12.4, 14.4]]
+const DEMO_GESTURES = [[1.3, "nod"], [4.6, "tilt"], [8.6, "turn"], [12.9, "shrug"]]
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -24,6 +28,8 @@ func _run() -> void:
 	var scene: String = args[3] if args.size() > 3 else DEFAULT_SCENE
 	var speaker: String = args[4] if args.size() > 4 else "edda"
 	var quiet: bool = args.size() > 5 and args[5] == "quiet"
+	var demo: bool = args.size() > 5 and args[5] == "gestures"
+	var played = {}
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	root.size = SIZE
 	var view = ConversationView.new()
@@ -57,11 +63,17 @@ func _run() -> void:
 	var frames = int(seconds * FPS)
 	for f in range(frames):
 		var t = f / FPS
-		puppet.talking = not quiet and TALK.any(func(w): return t >= w[0] and t < w[1])
+		var talk_windows: Array = DEMO_TALK if demo else TALK
+		puppet.talking = not quiet and talk_windows.any(func(w): return t >= w[0] and t < w[1])
+		if demo:
+			for g in DEMO_GESTURES:
+				if t >= g[0] and not played.has(g[1]):
+					played[g[1]] = true
+					puppet.play_gesture(g[1])
 		if mode != "still":
 			puppet.advance(1.0 / FPS)
 		view._process(1.0 / FPS)
-		label.text = "paper puppet (%s)%s" % [mode, "   talking" if puppet.talking else ""]
+		label.text = "paper puppet (%s)%s%s" % [mode, "   talking" if puppet.talking else "", ("   " + puppet.gesture) if demo and puppet.gesture != "" else ""]
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("%s/f%04d.png" % [out_dir, f])
 	print("saved %d frames (%s) to %s; puppet clock %.2f s for %.2f s of film" % [frames, mode, out_dir, puppet.t, frames / FPS])

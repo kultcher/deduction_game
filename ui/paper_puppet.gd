@@ -48,6 +48,7 @@ void fragment() {
 @export var talk_nod = 0.8          ## extra head movement while talking, degrees
 @export var nudge_px = 0.8          ## stop-motion nudge, canvas pixels
 @export var blink_every = Vector2(2.2, 5.5)   ## seconds between blinks, from..to
+@export var mouth_rate = 8.0                  ## mouth shapes a second while talking
 ## How fast every sway, breath and drift runs (1 = as built; 0.5 = half as fast). Blinks,
 ## glances and talking keep their own pace (Constance, Dec 6).
 @export var tempo = 1.0
@@ -67,6 +68,54 @@ var rng = RandomNumberGenerator.new()
 var next_blink = 2.0
 var blink_until = -1.0
 var blink_start = -1.0
+# Gestures (Constance, Dec 6): play_gesture("nod" | "tilt" | "turn" | "shrug").
+## Each is a few channels keyed over time, [seconds, amount], eased between keys. Channels:
+##   tilt: the head leans (gesture_tilt degrees at 1);
+##   nod:  the head drops a little and pieces with `nod` metadata (canvas px at 1) slide: the
+##         face features further than the hair, which reads as the face tipping down;
+##   turn: the head shifts toward you and pieces with `turn` metadata slide (features with it,
+##         ears and back hair against it), which reads as a small turn;
+##   shrug: the head settles and pieces with `shrug` metadata ([offset px, degrees, stretch])
+##          rise.
+const GESTURES = {
+	"nod": {"nod": [[0.0, 0.0], [0.22, 1.0], [0.42, 0.25], [0.62, 0.8], [0.95, 0.0]]},
+	"tilt": {"tilt": [[0.0, 0.0], [0.5, 1.0], [1.7, 1.0], [2.4, 0.0]]},
+	"turn": {"turn": [[0.0, 0.0], [0.55, 1.0], [2.2, 1.0], [2.9, 0.0]]},
+	"shrug": {"shrug": [[0.0, 0.0], [0.3, 1.0], [0.65, 1.0], [1.15, 0.0]], "tilt": [[0.0, 0.0], [0.35, 0.35], [0.7, 0.35], [1.15, 0.0]]},
+}
+@export_group("Gestures")
+@export var gesture_tilt = 6.0          ## degrees at a full tilt
+@export var gesture_head_drop = Vector2(0.0, 8.0)   ## head offset at a full nod, canvas px
+@export var gesture_head_turn = Vector2(6.0, 0.0)   ## head offset at a full turn
+@export var gesture_head_shrug = Vector2(0.0, 6.0)  ## head settles this far at a full shrug
+var gesture = ""
+var gesture_at = -10.0
+var _ch = {"tilt": 0.0, "nod": 0.0, "turn": 0.0, "shrug": 0.0}
+
+func play_gesture(name: String) -> void:
+	if GESTURES.has(name):
+		gesture = name
+		gesture_at = t
+
+func _channels() -> void:
+	for k in _ch:
+		_ch[k] = 0.0
+	if gesture == "":
+		return
+	var g: Dictionary = GESTURES[gesture]
+	var u = t - gesture_at
+	var done = true
+	for k in g:
+		var keys: Array = g[k]
+		if u < keys[-1][0]:
+			done = false
+		for i in range(keys.size() - 1):
+			if u >= keys[i][0] and u < keys[i + 1][0]:
+				var f = (u - keys[i][0]) / (keys[i + 1][0] - keys[i][0])
+				_ch[k] = lerpf(keys[i][1], keys[i + 1][1], f * f * (3.0 - 2.0 * f))
+	if done:
+		gesture = ""
+
 var gaze_from = Vector2.ZERO
 var gaze_to = Vector2.ZERO
 var gaze_at = -10.0
@@ -105,7 +154,7 @@ func _collect(node: Node) -> void:
 			# Internal: never saved into the scene, so the rig stays just the pieces.
 			c.add_child(shadow, false, Node.INTERNAL_MODE_FRONT)
 			pieces.append({"sprite": c, "shadow": shadow, "rest_pos": c.position,
-				"rest_rot": c.rotation, "index": pieces.size() + 1})
+				"rest_rot": c.rotation, "rest_scale": c.scale, "index": pieces.size() + 1})
 		_collect(c)
 
 func _depth(s: Sprite2D) -> float:
@@ -145,12 +194,15 @@ func _hash(n: float) -> float:
 func _pose(ts_real: float) -> void:
 	var ts = ts_real * tempo
 	var step_n = floor(t * step_fps)
+	_channels()
 	if _body != null:
 		_body.rotation = _rest[_body][1] + deg_to_rad(body_sway * sin(TAU * ts / 6.3))
 		_body.scale = _rest[_body][2] * Vector2(1.0, 1.0 + breath * sin(TAU * ts / 4.2))
 	if _head != null:
 		var nod = talk_nod * sin(TAU * ts * 1.7) if talking else 0.0
-		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod)
+		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod + gesture_tilt * _ch.tilt)
+		_head.position = _rest[_head][0] + gesture_head_drop * _ch.nod + gesture_head_turn * _ch.turn + gesture_head_shrug * _ch.shrug
+		_head.scale = _rest[_head][2] * Vector2(1.0, 1.0 - 0.015 * _ch.nod)
 	for p in pieces:
 		var s: Sprite2D = p.sprite
 		var rot = float(s.get_meta("sway", 0.0)) * sin(TAU * ts / float(s.get_meta("period", 2.9)) + float(s.get_meta("phase", 0.0)))
@@ -162,6 +214,17 @@ func _pose(ts_real: float) -> void:
 		s.rotation = p.rest_rot + deg_to_rad(rot)
 		if s.has_meta("gaze"):
 			nudge += _gaze() * Vector2(s.get_meta("gaze"))
+		if s.has_meta("nod"):
+			nudge += Vector2(s.get_meta("nod")) * _ch.nod
+		if s.has_meta("turn"):
+			nudge += Vector2(s.get_meta("turn")) * _ch.turn
+		if s.has_meta("shrug"):
+			# [offset px, degrees, stretch]: stretch grows it upward from its pivot, so a
+			# piece cut off by the frame's bottom edge rises without lifting off it.
+			var sh: Array = s.get_meta("shrug")
+			nudge += Vector2(sh[0]) * _ch.shrug
+			s.rotation += deg_to_rad(float(sh[1]) * _ch.shrug)
+			s.scale = p.rest_scale * Vector2(1.0, 1.0 + float(sh[2]) * _ch.shrug)
 		s.position = p.rest_pos + nudge
 	_blink()
 	_mouth()
@@ -215,7 +278,7 @@ func _mouth() -> void:
 		if not s.has_meta("frames"):
 			continue
 		var frames: Array = s.get_meta("frames")
-		var ms = int(floor(t * 8.0))
+		var ms = int(floor(t * mouth_rate))
 		if talking:
 			if ms != mouth_step:
 				mouth_step = ms
