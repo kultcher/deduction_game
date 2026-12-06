@@ -385,7 +385,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	var day: int = int(entry.get("day", -1))
 	var phase: String = ["morning", "afternoon", "evening", "night"][clampi(int(entry.get("phase", 3)), 0, 3)]
 	var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
-	var key: String = "%s:%s:%d:%s:%s" % [teller_id, role, day, phase, str(data)]
+	var key: String = "%s:%s:%s:%d:%s:%s" % [str(entry.get("kind", "reading")), teller_id, role, day, phase, str(data) + str(entry.get("block", ""))]
 	if not plan.has("reading_false"):
 		plan["reading_false"] = {}
 	if plan.reading_false.has(key):
@@ -395,12 +395,24 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	# new reading too (Codex on #771); heard straight from its teller, its route is whole.
 	var judged: Dictionary = plan
 	var card: Dictionary = {}
+	# A sighting of `n` ({"kind": "sighting", "day": night, "block"}): the Changeling's face and
+	# the summons are in the judge's own honest share (SourceDoubt._sighting_false_share).
+	var sighting: bool = str(entry.get("kind", "")) == "sighting"
 	for c in plan.prepared.view.get("cards", []):
-		if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == teller_id and str(c.get("role", "")) == role \
-				and not c.has("relay_source") and not bool(c.get("quoted", false)) and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data:
+		var same: bool = (str(c.get("kind", "")) == "sighting" and n.id in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day) if sighting \
+			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data)
+		if same and str(c.get("source", "")) == teller_id and not c.has("relay_source") and not bool(c.get("quoted", false)):
 			card = c
 			break
-	if card.is_empty():
+	if card.is_empty() and sighting:
+		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "sighting", "source": teller_id, "subject": n.id, "subjects": [n.id],
+			"block": str(entry.get("block", "")), "night": day, "observed_at": {"day": day, "phase": "night"},
+			"hearing_weight": 1.0, "base_hearing_weight": 1.0, "known_lie": true}
+		judged = plan.duplicate()
+		judged["prepared"] = plan.prepared.duplicate()
+		judged.prepared["view"] = plan.prepared.view.duplicate()
+		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
+	elif card.is_empty():
 		card = {"id": "heard-reading:" + key, "fact_id": "heard-reading:" + key, "kind": "report", "source": teller_id, "role": role,
 			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
 			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,

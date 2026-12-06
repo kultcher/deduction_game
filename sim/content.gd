@@ -440,6 +440,8 @@ const ROLES = {
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."},
+	"changeling": {"name": "Changeling", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
+		"desc": "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."},
 	"scion": {"name": "Scion", "align": "evil", "kind": "evil", "minion": true,
 		"desc": "If the Demon is executed while five or more are alive, the Scion becomes the Demon."},
 }
@@ -447,8 +449,8 @@ const ROLES = {
 ## The script: what may be in play in a case. No duplicates.
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
-const MINION_ROLES = ["breathstealer", "brute", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "poisoner", "revenant", "scion"]
+const MINION_ROLES = ["breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
