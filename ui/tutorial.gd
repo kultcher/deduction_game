@@ -165,8 +165,17 @@ func reset_to_checkpoint() -> bool:
 	if checkpoint.is_empty() or not restart.is_valid():
 		return false
 	var replay: Array = history.slice(0, int(checkpoint["commands"]))
+	# The case being left may be partway through streaming a meeting, and a new case can't be
+	# dealt over one. Its meeting is played out first (the case is thrown away anyway): Quill on
+	# the Storyteller deal, Dec 6, where the checkpoint fell as a meeting opened.
+	var old = m.g
+	if old != null:
+		while old.meeting_streaming():
+			old.testimony_step()
 	restart.call()
 	var g = m.g
+	if g == null or g == old:
+		return false   # the deal was refused (a presentation still running): don't replay onto the old case
 	var streamed: bool = g.stream_meeting
 	g.stream_meeting = false
 	for h in replay:
