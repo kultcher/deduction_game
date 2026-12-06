@@ -166,6 +166,10 @@ static func _pick_item(w, s, l):
 			var nd_r: int = int(r.get("night", -1))
 			if liar_id == l.id or not w.by_id.has(liar_id) or not w.by_id[liar_id].alive or nd_r < 0:
 				continue
+			# Its cover first, as at the meeting (Codex on #762): evil whose account or claimed
+			# walking duty says it was out that night doesn't say home in private either.
+			if s.is_evil() and not load("res://sim/mind_meeting.gd").says_home(w, s, nd_r):
+				continue
 			var lw: float = gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
 			var akey_r: String = "alibi:%s:%d" % [s.id, nd_r]
 			if not _told(s, l, akey_r):

@@ -32,3 +32,7 @@
 
 ## Next
 - Part 5, the nomination gate (`LIED_NOMINATE_TOWN_MIN = 0.35`), then the sweep checks.
+
+## Follow-up (Dec 6): main with #764 merged in
+
+Merged main `bfe60e3` (#764) and re-baselined golden to `baseline_db66ff8`: two captures identical; against main's `baseline_3a91dac`, every hanging and outcome is unchanged on all five seeds.
