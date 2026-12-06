@@ -10,6 +10,7 @@ const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Jury = preload("res://workshop/jury.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
 ## One shared belief refresh: prepare the plan ("before"), then re-prepare with its source
 ## doubt if that changed and apply it ("after"). One call since meeting plan M2's cleanup.
@@ -365,3 +366,42 @@ static func _stage_own_gift_doubt(n, proposal: Dictionary, adjusted: Dictionary)
 	else:
 		n.workshop_state.erase("own_delusion")
 	n.workshop_state["delusion_of"] = dl.of
+
+
+## A heard reading `n` may know is false (LieGuilt.reading_false; SourceDoubt.reading_false_share),
+## judged on n's latest plan: the plan's own copy of the reading when it holds one (heard before
+## this refresh), else a card built from the entry as a reading told directly is (a report in the
+## teller's name). {} for an evil mind, before its first plan, or when it can't be scored. Cached
+## on the plan, which a refresh replaces.
+static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Dictionary:
+	if n == null or n.is_evil():
+		return {}
+	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
+	if plan.is_empty() or not plan.get("ready", false) or plan.get("empty", false):
+		return {}
+	var role: String = str(entry.get("role", ""))
+	var day: int = int(entry.get("day", -1))
+	var phase: String = ["morning", "afternoon", "evening", "night"][clampi(int(entry.get("phase", 3)), 0, 3)]
+	var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
+	var key: String = "%s:%s:%d:%s:%s" % [teller_id, role, day, phase, str(data)]
+	if not plan.has("reading_false"):
+		plan["reading_false"] = {}
+	if plan.reading_false.has(key):
+		return plan.reading_false[key]
+	var view: Dictionary = plan.prepared.view
+	var card: Dictionary = {}
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == teller_id and str(c.get("role", "")) == role \
+				and not c.has("relay_source") and not bool(c.get("quoted", false)) and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data:
+			card = c
+			break
+	if card.is_empty():
+		card = {"id": "heard-reading:" + key, "fact_id": "heard-reading:" + key, "kind": "report", "source": teller_id, "role": role,
+			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
+			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,
+			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
+		view = view.duplicate()
+		view["cards"] = view.get("cards", []) + [card]
+	var out: Dictionary = SourceDoubt.reading_false_share(view, card, plan.prepared.listener)
+	plan.reading_false[key] = out
+	return out
