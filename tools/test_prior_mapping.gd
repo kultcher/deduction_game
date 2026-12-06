@@ -25,12 +25,17 @@ func _init():
 	# a true "yes" on the Demon and one good person (the trajectory-based fixtures broke
 	# whenever tuning changed play).
 	var seen = 0
-	for sd in [4, 15, 6, 3]:  # 17 left Nov 13: with no night-0 Warden its Seer pair barely rises (the open "Seer's rise looks small" item)
+	# The first four deals with a good Seer who holds no burden (a Delusional or Unrequited
+	# Seer reads its own pair otherwise), found rather than named: the deal moves with the
+	# Storyteller's curation.
+	for sd in range(1, 80):
+		if seen >= 4:
+			break
 		var g = Game.new()
 		g.log_dir = "user://test_logs"
 		g.new_case(sd, 10)
 		var seer = g.w.npc_with_role("seer")
-		if seer == null or seer.is_evil() or seer.workshop_state.is_empty():
+		if seer == null or seer.is_evil() or seer.secret_mod != "" or seer.workshop_state.is_empty():
 			continue
 		var other = g.w.npcs.filter(func(m): return m.id != seer.id and m.id != g.w.demon_id and not m.is_evil() and m.id != seer.red_herring)[0]
 		var pair = [g.w.demon_id, other.id]
@@ -59,7 +64,7 @@ func _init():
 		# +0.11 to +0.14 (open question, Oct 30). Guard the direction and the gain over the
 		# old mapping.
 		_check(lift > 0.08 and lift > old_lift, "seed %d: a true Seer 'yes' raises its pair, more than under the old prior (%+.2f vs %+.2f)" % [sd, lift, old_lift])
-	_check(seen >= 2, "at least two fixture seeds have a good Seer (%d)" % seen)
+	_check(seen >= 4, "four deals with a good Seer were found (%d)" % seen)
 	print("Prior mapping: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 

@@ -1,4 +1,4 @@
-## Storyteller Phase 1 Gentle Deal Curation tests and 200-seed distribution probe.
+## The Storyteller's deal (the only deal path since Dec 6): tests and a 200-seed distribution probe.
 ##   godot --headless --path . --script res://tools/test_storyteller_deal.gd
 extends SceneTree
 
@@ -9,6 +9,12 @@ const ScriptBuilder = preload("res://sim/script_builder.gd")
 const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const LogReplay = preload("res://tools/log_replay.gd")
+
+## The pre-Storyteller dealer's counts on seeds 1000..1199, 10 NPCs (measured Dec 6 on main
+## da81070 before it was removed): the curated deal must stay no worse than these.
+## Totals: Delusional 39, Marked 59, Unrequited 40 of the 200.
+const OLD_DEAL_1000_10 = {"low_ongoing": 80, "all_evil_one_block": 3, "no_walker_bluff": 15,
+	"thin_delusional_town": 20, "low_reader_marked": 3, "same_block_unrequited": 8}
 
 var checks: int = 0
 var fails: int = 0
@@ -21,12 +27,10 @@ func _check(ok: bool, msg: String) -> void:
 		push_error("FAIL: " + msg)
 
 
-func _deal_snapshot(sd: int, size: int, sc, curate: int) -> Dictionary:
-	StorytellerDeal.enabled_override = curate
+func _deal_snapshot(sd: int, size: int, sc) -> Dictionary:
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(sd, size, sc)
-	StorytellerDeal.enabled_override = -1
 	var w = g.w
 	var roles: Dictionary = {}
 	var good_roles: Array = []
@@ -58,7 +62,7 @@ func _deal_snapshot(sd: int, size: int, sc, curate: int) -> Dictionary:
 	}
 
 
-func _collect_stats(seed_start: int, count: int, size: int, curate: int) -> Dictionary:
+func _collect_stats(seed_start: int, count: int, size: int) -> Dictionary:
 	var st := {
 		"low_ongoing": 0,
 		"all_evil_one_block": 0,
@@ -74,7 +78,7 @@ func _collect_stats(seed_start: int, count: int, size: int, curate: int) -> Dict
 	}
 	var floor_need: int = 3 if size >= 9 else 2
 	for sd in range(seed_start, seed_start + count):
-		var d: Dictionary = _deal_snapshot(sd, size, null, curate)
+		var d: Dictionary = _deal_snapshot(sd, size, null)
 		var w = d.w
 		var good: Array = d.good
 		var mins: Array = d.mins
@@ -119,8 +123,8 @@ func _collect_stats(seed_start: int, count: int, size: int, curate: int) -> Dict
 
 func _init() -> void:
 	# 1. Determinism when curated ON.
-	var a1: Dictionary = _deal_snapshot(4242, 10, null, 1)
-	var a2: Dictionary = _deal_snapshot(4242, 10, null, 1)
+	var a1: Dictionary = _deal_snapshot(4242, 10, null)
+	var a2: Dictionary = _deal_snapshot(4242, 10, null)
 	_check(a1.roles == a2.roles and a1.bluffs == a2.bluffs, "curated deal is deterministic by seed")
 
 	# 2. Custom forced roles, forced bluffs, forced burden stay respected.
@@ -129,7 +133,7 @@ func _init() -> void:
 	custom.forced_bluffs = ["seer", "clerk"]
 	var custom_ok: bool = true
 	for sd in range(700, 725):
-		var c: Dictionary = _deal_snapshot(sd, 10, custom, 1)
+		var c: Dictionary = _deal_snapshot(sd, 10, custom)
 		var g: Array = c.good
 		var m: Array = c.mins
 		var bl: Array = c.bluffs
@@ -142,19 +146,19 @@ func _init() -> void:
 	_check(custom_ok, "curated deals respect custom forced roles, forced bluffs, forced Unrequited, and walker band")
 
 	# 3. 100 curated 7-NPC deals remain 100% legal.
-	var st7_on: Dictionary = _collect_stats(2000, 100, 7, 1)
+	var st7_on: Dictionary = _collect_stats(2000, 100, 7)
 	_check(st7_on.legal_all, "100 curated 7-NPC deals satisfy DRAW_RULES, DEAL_RULES (incl. Unrequited), and PLACEMENT_RULES")
 
 	# 4. 200-seed 10-NPC before/after comparison.
-	var st_off: Dictionary = _collect_stats(1000, 200, 10, 0)
-	var st_on: Dictionary = _collect_stats(1000, 200, 10, 1)
+	var st_on: Dictionary = _collect_stats(1000, 200, 10)
 	_check(st_on.legal_all, "200 curated 10-NPC deals satisfy DRAW_RULES, DEAL_RULES (incl. Unrequited), and PLACEMENT_RULES")
-	_check(st_on.low_ongoing <= st_off.low_ongoing, "curated low-ongoing (<3) deals <= baseline (%d vs %d)" % [st_on.low_ongoing, st_off.low_ongoing])
-	_check(st_on.all_evil_one_block <= st_off.all_evil_one_block, "curated all-evil-on-one-block <= baseline (%d vs %d)" % [st_on.all_evil_one_block, st_off.all_evil_one_block])
-	_check(st_on.no_walker_bluff <= st_off.no_walker_bluff, "curated zero-walker bluff pools <= baseline (%d vs %d)" % [st_on.no_walker_bluff, st_off.no_walker_bluff])
-	_check(st_on.thin_delusional_town <= st_off.thin_delusional_town, "curated thin-town Delusional deals <= baseline (%d vs %d)" % [st_on.thin_delusional_town, st_off.thin_delusional_town])
-	_check(st_on.low_reader_marked <= st_off.low_reader_marked, "curated low-reader (<2) Marked deals <= baseline (%d vs %d)" % [st_on.low_reader_marked, st_off.low_reader_marked])
-	_check(st_on.same_block_unrequited <= st_off.same_block_unrequited, "curated same-block Unrequited beloved <= baseline (%d vs %d)" % [st_on.same_block_unrequited, st_off.same_block_unrequited])
+	var old: Dictionary = OLD_DEAL_1000_10
+	_check(st_on.low_ongoing <= int(old.low_ongoing), "curated low-ongoing (<3) deals <= the old deal (%d vs %d)" % [st_on.low_ongoing, old.low_ongoing])
+	_check(st_on.all_evil_one_block <= int(old.all_evil_one_block), "curated all-evil-on-one-block <= the old deal (%d vs %d)" % [st_on.all_evil_one_block, old.all_evil_one_block])
+	_check(st_on.no_walker_bluff <= int(old.no_walker_bluff), "curated zero-walker bluff pools <= the old deal (%d vs %d)" % [st_on.no_walker_bluff, old.no_walker_bluff])
+	_check(st_on.thin_delusional_town <= int(old.thin_delusional_town), "curated thin-town Delusional deals <= the old deal (%d vs %d)" % [st_on.thin_delusional_town, old.thin_delusional_town])
+	_check(st_on.low_reader_marked <= int(old.low_reader_marked), "curated low-reader (<2) Marked deals <= the old deal (%d vs %d)" % [st_on.low_reader_marked, old.low_reader_marked])
+	_check(st_on.same_block_unrequited <= int(old.same_block_unrequited), "curated same-block Unrequited beloved <= the old deal (%d vs %d)" % [st_on.same_block_unrequited, old.same_block_unrequited])
 	var all_burdens_present: bool = true
 	for bk in st_on.burdens:
 		all_burdens_present = all_burdens_present and int(st_on.burdens[bk]) >= 30
@@ -182,34 +186,26 @@ func _init() -> void:
 	tight.forced = ["archivist", "clerk", "seer", "gravedigger", "martyr", "marked"]
 	var tight_ok: bool = true
 	for sd in range(900, 940):
-		var c: Dictionary = _deal_snapshot(sd, 7, tight, 1)
+		var c: Dictionary = _deal_snapshot(sd, 7, tight)
 		var burden: String = c.holder.secret_mod if c.holder != null else ""
 		tight_ok = tight_ok and ScriptDef.deal_ok(c.good + c.mins, 7, burden)
 	_check(tight_ok, "curated 7-NPC deals with a tight forced script stay legal (Minion re-picked)")
 
-	# 7. Replaying a log deals the same town it was played with: curated logs carry a
-	#    storyteller_deal record, and the replay follows it, not the build's setting.
-	for mode in [1, 0]:
-		StorytellerDeal.enabled_override = mode
-		var gp = Game.new()
-		gp.new_case(4242, 10)
-		var events: Array = gp.w.dlog.entries.duplicate(true)
-		var played: Array = gp.w.npcs.map(func(n): return n.role)
-		StorytellerDeal.enabled_override = 1 - mode  # the replaying build leans the other way
-		var gr = LogReplay.new_game(events)
-		StorytellerDeal.enabled_override = -1
-		var replayed: Array = gr.w.npcs.map(func(n): return n.role) if gr != null else []
-		_check(replayed == played, "replay of %s log deals the same roles" % ("a curated" if mode == 1 else "an uncurated"))
+	# 7. Replaying a log deals the same town it was played with (the deal is seeded apart from
+	#    the world's own random stream; Codex on #751).
+	var gp = Game.new()
+	gp.new_case(4242, 10)
+	var events: Array = gp.w.dlog.entries.duplicate(true)
+	var played: Array = gp.w.npcs.map(func(n): return n.role)
+	var gr = LogReplay.new_game(events)
+	var replayed: Array = gr.w.npcs.map(func(n): return n.role) if gr != null else []
+	_check(replayed == played, "replay of a log deals the same roles")
+	_check(events.any(func(e): return e.type == "storyteller_deal"), "every deal logs its storyteller_deal record")
 
-	print("STORYTELLER 200-SEED 10-NPC COMPARISON (1000..1199):")
-	print("  low_ongoing (<3):           off=%d/200  on=%d/200" % [st_off.low_ongoing, st_on.low_ongoing])
-	print("  all_evil_same_block:        off=%d/200  on=%d/200" % [st_off.all_evil_one_block, st_on.all_evil_one_block])
-	print("  no_walker_bluff:            off=%d/200  on=%d/200" % [st_off.no_walker_bluff, st_on.no_walker_bluff])
-	print("  thin_delusional_town:       off=%d/%d   on=%d/%d" % [st_off.thin_delusional_town, st_off.delusional_total, st_on.thin_delusional_town, st_on.delusional_total])
-	print("  low_reader_marked (<2):     off=%d/%d   on=%d/%d" % [st_off.low_reader_marked, st_off.marked_total, st_on.low_reader_marked, st_on.marked_total])
-	print("  same_block_unrequited:      off=%d/%d   on=%d/%d" % [st_off.same_block_unrequited, st_off.unrequited_total, st_on.same_block_unrequited, st_on.unrequited_total])
-	print("  burdens_off=%s" % str(st_off.burdens))
-	print("  burdens_on =%s" % str(st_on.burdens))
+	print("STORYTELLER 200-SEED 10-NPC (1000..1199), the old deal / now:")
+	for k in ["low_ongoing", "all_evil_one_block", "no_walker_bluff", "thin_delusional_town", "low_reader_marked", "same_block_unrequited"]:
+		print("  %-24s %d / %d" % [k, int(old[k]), int(st_on[k])])
+	print("  burdens now=%s" % str(st_on.burdens))
 	print("STORYTELLER 100-SEED 7-NPC CURATED: low_ongoing=%d/100 all_evil_1blk=%d/100 no_walk_bluff=%d/100 thin_del=%d/%d low_mk=%d/%d same_blk_unreq=%d/%d burdens=%s" % [
 		st7_on.low_ongoing, st7_on.all_evil_one_block, st7_on.no_walker_bluff,
 		st7_on.thin_delusional_town, st7_on.delusional_total,

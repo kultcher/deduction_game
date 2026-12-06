@@ -33,6 +33,12 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
+## Good townsfolk without a burden (an Unrequited victim never suspects its beloved), so the
+## cast is chosen by what the checks need rather than by seat.
+func _plain(w) -> Array:
+	return w.living_good().filter(func(n): return n.secret_mod == "")
+
+
 func _clean_game(seed_val: int, size: int = 10):
 	var g = Game.new()
 	g.detailed_logging = false
@@ -61,7 +67,7 @@ func _test_gravedigger_rapport() -> void:
 	var g = _clean_game(97930, 10)
 	var w = g.w
 	w.day = 2
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var listener = goods[0]
 	var gd_npc = goods[1]
 	var ex_friend = goods[2]
@@ -109,7 +115,7 @@ func _test_revenant_curse() -> void:
 	var rv = w.evil_team()[0]
 	rv.role = "revenant"
 	rv.alignment = "evil"
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var voters: Array = [goods[0].id, goods[1].id, goods[2].id]
 	var observer = goods[3]
 	w.day = 2
@@ -138,7 +144,7 @@ func _test_grief_resentments() -> void:
 	w.dlog.configure_trace(true)
 	w.day = 2
 	w.phase = C.EVENING
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var ex = goods[0]
 	var mourner_no = goods[1]
 	var mourner_yes = goods[2]
@@ -222,9 +228,10 @@ func _test_freed_soul() -> void:
 	var w = g.w
 	w.day = 2
 	w.phase = C.EVENING
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var victim = goods[0]
-	var suspect = w.evil_team()[0]
+	# A Minion: the Seer pairs below put it beside the Demon.
+	var suspect = w.evil_team().filter(func(n): return n.id != w.demon_id)[0]
 	var pub_ally = goods[1]
 	var priv_whisperer = goods[2]
 
@@ -240,7 +247,8 @@ func _test_freed_soul() -> void:
 	_check(pre_turn_susp > 0.12, "precondition: the victim's own readings raise the suspect before the turn (%.3f)" % pre_turn_susp)
 
 	# Turn `victim` evil via Revenant curse.
-	var rv = w.evil_team()[1] if w.evil_team().size() > 1 else suspect
+	var rv_pool: Array = w.evil_team().filter(func(n): return n.id != suspect.id)
+	var rv = rv_pool[0] if not rv_pool.is_empty() else suspect
 	w.public_event("vote", [rv.id], "town", {"nominee": rv.id, "nominator": "player", "yes": [victim.id, pub_ally.id], "no": [], "player_yes": true, "count": 3, "threshold": 3, "outcome": "on_block"})
 	w.public_event("execution", [rv.id], "town")
 	w.public_event("curse", [rv.id], rv.id)
