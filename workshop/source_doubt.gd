@@ -721,12 +721,15 @@ static func _blank_view(view: Dictionary) -> Dictionary:
 		return q)
 	return blank
 
-## The listener knowing only itself: who it is, that it's good, and its own gift.
+## The listener knowing only itself: who it is, that it's good, and its own gift. Nobody else
+## known good (a Martyr's public save is evidence, not setup; Codex on #782), and no learned
+## suspicion, trust or doubt (each read at its neutral default).
 static func _blank_listener(listener: Dictionary) -> Dictionary:
 	var blank: Dictionary = listener.duplicate()
 	var k: Dictionary = listener.get("knowledge", {})
-	blank["knowledge"] = {"self": k.get("self", ""), "good": k.get("good", true), "own_role": k.get("own_role", "")}
-	for key in ["reading_doubt", "reading_reliability", "suspicion"]:
+	var me: String = str(k.get("self", listener.get("id", "")))
+	blank["knowledge"] = {"self": me, "good": [me] if me != "" else [], "own_role": k.get("own_role", "")}
+	for key in ["reading_doubt", "reading_reliability", "suspicion", "npc_trust"]:
 		blank.erase(key)
 	return blank
 

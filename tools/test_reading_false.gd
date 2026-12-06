@@ -136,6 +136,12 @@ func _main() -> void:
 	var seer_open: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}}
 	var so_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
 	check(so_res.has("p_false_prior") and _lift(so_res) < 3.0, "a Seer's yes on me and a living soul: about the base rate (p_false %.3f, prior %.3f, lift %.1f)" % [float(so_res.get("p_false", -1.0)), float(so_res.get("p_false_prior", -1.0)), _lift(so_res)])
+	# The blank listener knows only itself (Codex on #782): no one else known good (a Martyr's
+	# save is evidence), no learned trust.
+	var learned: Dictionary = {"id": x.id, "npc_trust": {a.id: 0.9}, "suspicion": {a.id: 0.8}, "knowledge": {"self": x.id, "good": [x.id, found.z], "own_role": "clerk", "evil": [{"person": a.id}]}}
+	var bl: Dictionary = SourceDoubt._blank_listener(learned)
+	check(bl.knowledge.good == [x.id] and not bl.has("npc_trust") and not bl.has("suspicion") and not bl.knowledge.has("evil") and bl.knowledge.own_role == "clerk",
+		"the base rate's listener knows only itself (%s)" % [bl])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
