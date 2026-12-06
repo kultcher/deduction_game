@@ -620,9 +620,10 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 		var poison: float = ReadingChallenges.poison_chance(view, lst, night, src)
 		var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
 		broken = 1.0 - (1.0 - poison) * (1.0 - delusional)
-	# With a Changeling on the script, it may have been its stolen face the teller saw.
-	var face: float = Tuning.Workshop.CHANGELING_HONEST_SHARE * preload("res://workshop/live_activity_base.gd").changeling_share(view)
-	return clampf(1.0 - (1.0 - summon) * (1.0 - broken) * (1.0 - face), 0.0, 1.0)
+	# A Changeling's stolen face is priced by the judge itself (the movement model's face chance),
+	# so the judge's own honest share for a sighting carries it (reading_false_share; Michael,
+	# Dec 6: one estimate, from the rules and the listener's suspicion, no tuned rate).
+	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
 
 ## A reading the listener may know is false (Beadle's "readings proven false", part 2b of
 ## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share}, or {} when it can't
@@ -641,6 +642,8 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 ## (a sighting: innocent_share_of_claim), a relayed (a Medium may forge) or quoted copy, a card
 ## missing from the view, or a view without roles. `card` must be in view.cards.
 static func reading_false_share(view: Dictionary, card: Dictionary, listener: Dictionary) -> Dictionary:
+	if str(card.get("kind", "")) == "sighting":
+		return _sighting_false_share(view, card, listener)
 	if str(card.get("kind", "")) != "report" or bool(card.get("quoted", false)) or card.has("relay_source") \
 			or str(card.get("role", "")) in ["", "nightwatch"] or not view.get("world_options", {}).get("roles", false):
 		return {}
@@ -684,6 +687,37 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	if total0 <= 0.0 or total1 <= 0.0:
 		return {}
 	return {"p_false": clampf(false0 / total0, 0.0, 1.0), "honest_share": clampf(honest1 / total1, 0.0, 1.0)}
+
+## A sighting of the listener on a night it knows it spent at home (view.own_home), told by its
+## teller: p_false is the listener's certainty of its own night (1 - its own error), and
+## honest_share the listener's judge's chance the teller is good once the sighting is counted.
+## That honest share is the one estimate the judge and behaviour share of "it wasn't a lie": a
+## Confessor's summons, or with a Changeling on the script its stolen face, which the movement
+## model prices from the rules alone (the face chance among the living), weighed against the
+## listener's own suspicion of the teller (Michael, Dec 6). {} for anything else.
+static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: Dictionary) -> Dictionary:
+	var me: String = str(view.get("own_home", {}).get("self", listener.get("id", "")))
+	var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+	var nights: Dictionary = view.get("own_home", {}).get("nights", {})
+	var source: String = str(card.get("source", ""))
+	var id: String = str(card.get("id", ""))
+	if me == "" or not me in card.get("subjects", [card.get("subject", "")]) or not nights.has(str(night)) or bool(card.get("quoted", false)) \
+			or card.has("relay_source") or Solver.person_index(view, source) < 0 or source == me \
+			or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
+		return {}
+	var w1: PackedFloat64Array = _world_posterior(load("res://workshop/case_eval.gd"), view, listener, source)
+	var universe: Array = Solver.universe(view)
+	if w1.size() != universe.size():
+		return {}
+	var total: float = 0.0
+	var honest: float = 0.0
+	for i in range(w1.size()):
+		total += w1[i]
+		if not Solver.position_holds(view, universe[i], source, "evil"):
+			honest += w1[i]
+	if total <= 0.0:
+		return {}
+	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": clampf(honest / total, 0.0, 1.0)}
 
 ## The listener's posterior over every world (CaseEval's capture), on a case citing every card
 ## in the view: cited, they're in the judge's cache keys, so the views with and without the

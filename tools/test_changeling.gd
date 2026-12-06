@@ -10,6 +10,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const Activity = preload("res://workshop/live_activity.gd")
 const History = preload("res://workshop/live_history.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Caches = preload("res://workshop/caches.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
@@ -28,6 +29,7 @@ func _init() -> void:
 func _main() -> void:
 	_sim()
 	_judge()
+	_face_estimate()
 	print("Changeling: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -136,4 +138,54 @@ func _judge() -> void:
 	var lied_on: Dictionary = on.duplicate()
 	lied_on["own_home"] = {"self": "a", "block": "docks", "nights": nights}
 	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_off, card, "a")), "a lie about me stays a lie off the script")
-	check(is_equal_approx(SourceDoubt.innocent_share_of_claim(lied_on, card, "a"), Tuning.Workshop.CHANGELING_HONEST_SHARE), "on it, mostly an honest glimpse")
+	# The face isn't a tuned share any more: the judge prices it (Michael, Dec 6), so the claim's
+	# own innocent share is the summons and a broken list only, on the script or off it.
+	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_on, card, "a")), "the face isn't a constant in the claim's innocent share")
+
+
+## One estimate of "this false sighting of me was the face, not a lie" (Michael, Dec 6): the
+## listener's own judge's chance the teller is good, with the face priced by the rules alone.
+## The same false sighting, on the same plan, with the Changeling on the script and without it.
+func _face_estimate() -> void:
+	var g = _case(4242)
+	var guard: int = 0
+	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= 1):
+		guard += 1
+		match g.state:
+			"approach": g.command("decline")
+			"day": g.command("wait")
+			"meeting": g.command("done" if g.town_quiet else "wait")
+			"talk": g.command("bye")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+			"night": g.command("sleep")
+			_: break
+	var w = g.w
+	var listener = null
+	var teller = null
+	for n in w.living_good():
+		if not str(n.history.get("0:3", "")).begins_with("home") or not g._workshop_plans.has(n.id + ":good"):
+			continue
+		var others: Array = w.npcs.filter(func(m): return m != n and m.alive)
+		others.sort_custom(func(a, b): return a.id < b.id)
+		if not others.is_empty():
+			listener = n
+			teller = others[0]
+			break
+	check(listener != null, "a good listener home on the first night, with a plan")
+	if listener == null:
+		return
+	var plan: Dictionary = g._workshop_plans[listener.id + ":good"]
+	var card: Dictionary = {"id": "face-test", "fact_id": "face-test", "kind": "sighting", "source": teller.id, "subject": listener.id, "subjects": [listener.id],
+		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
+	var on: Dictionary = plan.prepared.view.duplicate()
+	on["cards"] = on.get("cards", []) + [card]
+	var off: Dictionary = on.duplicate()
+	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
+	Caches.clear_all()
+	var with_face: Dictionary = SourceDoubt.reading_false_share(on, card, plan.prepared.listener)
+	Caches.clear_all()
+	var no_face: Dictionary = SourceDoubt.reading_false_share(off, card, plan.prepared.listener)
+	check(not with_face.is_empty() and float(with_face.p_false) > 0.99, "a sighting of me on a night I spent home is false (%s)" % [with_face])
+	check(float(with_face.get("honest_share", 0.0)) > float(no_face.get("honest_share", 1.0)), "with a Changeling on the script, the judge leaves more room for an honest glimpse (%s against %s)" % [with_face, no_face])
+	print("face estimate: %s tells %s it saw them out on the first night: honest share %.3f with a Changeling on the script, %.3f without" % [teller.id, listener.id, float(with_face.get("honest_share", -1.0)), float(no_face.get("honest_share", -1.0))])
+
