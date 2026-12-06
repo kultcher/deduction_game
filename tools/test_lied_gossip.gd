@@ -67,5 +67,18 @@ func _init() -> void:
 			Social._deliver(w, v, friend, it)
 			told += 1
 	check(told == 2, "each told once to a listener: the alibi and the distrust (%d)" % told)
+	# Evil keeps to its cover (Codex on #762): an account saying it was out that night means no
+	# home alibi or "I was home" opinion in private either.
+	var ev = w.living().filter(func(x): return x.is_evil())[0]
+	ev.dialogue_memory["lied_about_me"] = [{"liar": liar.id, "night": 1, "day": 2}]
+	ev.traits["gossip"] = 1.0
+	ev.traits["confidence"] = 1.0
+	ev.npc_trust[friend.id] = 0.9
+	ev.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false}}
+	var o4: Dictionary = _offers(w, ev, friend, liar.id)
+	check(int(o4.alibi) == 0 and int(o4.opinion) == 0, "evil whose account says it was out doesn't say home in private (%s)" % str(o4))
+	ev.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true}}
+	var o5: Dictionary = _offers(w, ev, friend, liar.id)
+	check(int(o5.alibi) > 0, "but with a home account it does (%s)" % str(o5))
 	print("Lie gossip: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
