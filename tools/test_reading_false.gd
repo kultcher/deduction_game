@@ -86,6 +86,11 @@ func _main() -> void:
 	var rumour: Dictionary = {"day": 0, "phase": 3, "role": "rumormonger", "data": {"pair": [x.id, found.y], "secret": secret}}
 	var r_res: Dictionary = LieGuilt.reading_false(w, x, a.id, rumour)
 	check(not r_res.is_empty() and float(r_res.p_false) > 0.3, "a Rumormonger's secret I know I don't hold, on me and another: its content is checked (%s)" % [r_res])
+	# A Warden's guard walks to its target's home (Codex on #771): a built report places it there,
+	# so a good Warden guarding me remains a fair explanation.
+	var guard: Dictionary = {"day": 1, "phase": 3, "role": "warden", "data": {"target": x.id, "saved": false}}
+	var g_res: Dictionary = LieGuilt.reading_false(w, x, a.id, guard)
+	check(not g_res.is_empty() and float(g_res.honest_share) > 0.05, "a Warden's guard of me, built from its entry, keeps its honest teller (%s)" % [g_res])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
