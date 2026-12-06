@@ -44,7 +44,20 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
+### Current baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_4410824`
+
+`tools/golden/baseline_4410824/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `4410824`: `baseline_26135ee` plus
+the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
+with the usual lie-or-stonewall weights, whether to call the sighting a lie; if it does, it rebuts publicly and says it
+was home.
+- **What diverged:**
+  - **42, 54875:** identical to `baseline_26135ee`.
+  - **98933:** diverges at record 8 (day 1). The same two good people are hanged, in the other order: Dorian on day 2, then Bart on day 3 (before: Bart, then Dorian). Still running on day 4.
+  - **692:** diverges at record 53 (day 2). The same hangings (Constance day 2, Merrin day 3), one fewer yes for Merrin; still running on day 4.
+  - **900:** diverges at record 139 (day 3). The same hanging (Odette, day 3) and a good win on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
 
 `tools/golden/baseline_26135ee/` is a Linux capture of `claude/beadle-lied-rebut` at `26135ee` (main `bfe60e3` merged in): `baseline_3a91dac` plus
 lie-about-me part 3 (§3a). When a sighting or Night Watch report told at the meeting puts someone out on a night it spent at home, that person gets a turn to say the teller lied, and its home alibi for that night goes public.
