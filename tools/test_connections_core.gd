@@ -413,7 +413,7 @@ func _wrong_sighting() -> void:
 		# Off, the wrong sighting adds nothing to her seed: the same as not holding it at all (her
 		# own firsthand cards may seed the same holder; seed 100002's Edda saw Jory out on night 0).
 		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return id != wrong[0]), {})
-		check(wrong[0] not in off.core.firsthand and (holder in without_wrong.core.seed) == (holder in off.core.seed), "%s reading, option off: it doesn't" % row)
+		check(wrong[0] not in off.core.firsthand and _sorted(off.core.seed) == _sorted(without_wrong.core.seed), "%s reading, option off: it doesn't" % row)
 		print("NOTE: the framed subject on its sighter, %s reading: %.2f with the wrong sighting in her core's seed, %.2f without (core members %d and %d)" % [row,
 			float(on.posterior.get(found.sighter, -1.0)), float(off.posterior.get(found.sighter, -1.0)), on.core.members.size(), off.core.members.size()])
 	Connections.force_row = ""
@@ -515,3 +515,9 @@ func _in_game(seed_v: int, npcs: int, day: int) -> void:
 		check(not redone.get("cache_hit", true) and (core.get("seed", []).is_empty() or not again.get("rebuilt", true)) and again.get("members", ["?"]) == memory.members,
 			"%s %s: redone the same day, the core's members stay" % [tag, n.id])
 	check(remembered >= 2 and dated == remembered, "%s: every good NPC's core memory is dated today (%d of %d)" % [tag, dated, remembered])
+
+
+func _sorted(a: Array) -> Array:
+	var b: Array = a.duplicate()
+	b.sort()
+	return b
