@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+### Current baseline (Dec 6, the Breathstealer becomes a Demon; the Changeling is dealt): `baseline_031e572`
+
+`tools/golden/baseline_031e572/` is a Linux capture of `claude/breathstealer-demon` at `031e572` (main `144004a` merged in): `baseline_5b73813` with the Breathstealer Demon prototype on main (Michael, Dec 6). The Breathstealer leaves the Minions (it's now an experimental Demon, not dealt), and the Changeling is promoted to ready to fill the Default script's fourth Minion, so every deal draws from a different Minion pool. Every good NPC's judge also allows a stolen face on any night glimpse.
+- **What diverged:** every seed, from its first records (a different deal):
+  - **42 (7 NPCs):** Nisha hanged on day 2; still running on day 4 (before: Merrin, the Demon, hanged on day 3, a good win).
+  - **54875:** Isolde hanged on day 2 and Constance on day 3; still running on day 4.
+  - **692:** Hollis, the Demon, hanged on day 3: good wins on day 3 (before: still running on day 4).
+  - **900 (7 NPCs):** Isolde hanged on day 3; still running on day 4 (before: a good win on day 3).
+  - **98933:** Dorian hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 
 `tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
 Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
