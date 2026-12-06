@@ -623,7 +623,7 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
 
 ## A reading the listener may know is false (Beadle's "readings proven false", part 2b of
-## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share}, or {} when it can't
+## docs/design/lied_about_me.md; Michael, Dec 6): {p_false, honest_share, p_false_prior}, or {} when it can't
 ## be scored. Both come from the listener's own judge (its view and listener, public facts such
 ## as a Demon victim or a Martyr's save included), so behaviour and the judge agree:
 ## - p_false: the chance the reading's content is false, judged with the reading left out (it
@@ -635,6 +635,10 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 ##   Red Herring) or the listener's belief wrong (the person it names Marked and registering
 ##   evil, or evil after all). Guilt for the teller, p_false x (1 - honest_share), is then about
 ##   the listener's own judge of the teller once it has heard the reading.
+## - p_false_prior: the same content's false chance with no evidence beyond the setup (the
+##   listener knowing only itself; _blank_view), so a caller can tell a reading the evidence
+##   disproves from one the base rate alone makes unlikely (Michael, Dec 6: the lift gate, #778).
+##   Absent when the blank view's worlds don't line up with the view's.
 ## Not scored: anything but a role reading the role check weighs, a Night Watch route list
 ## (a sighting: innocent_share_of_claim), a relayed (a Medium may forge) or quoted copy, a card
 ## missing from the view, or a view without roles. `card` must be in view.cards.
@@ -687,7 +691,44 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 			honest1 += w1[i]
 	if total0 <= 0.0 or total1 <= 0.0:
 		return {}
-	return {"p_false": clampf(false0 / total0, 0.0, 1.0), "honest_share": clampf(honest1 / total1, 0.0, 1.0)}
+	var out: Dictionary = {"p_false": clampf(false0 / total0, 0.0, 1.0), "honest_share": clampf(honest1 / total1, 0.0, 1.0)}
+	# The same content's false chance from the setup alone (Michael, Dec 6: the evidence lift for
+	# a caught reading, #778): what the listener would think with nothing heard or seen.
+	var wp: PackedFloat64Array = _world_posterior(case_eval, _blank_view(view), _blank_listener(listener), source)
+	if wp.size() == table.size():
+		var totalp: float = 0.0
+		var falsep: float = 0.0
+		for i in range(table.size()):
+			totalp += wp[i]
+			if table[i] == 0:
+				falsep += wp[i]
+		if totalp > 0.0:
+			out["p_false_prior"] = clampf(falsep / totalp, 0.0, 1.0)
+	return out
+
+## The listener's view with no evidence beyond the setup: the people, the script and its deal
+## (the same worlds), and nothing heard, seen or happened since (no cards, deaths or public
+## events). With _blank_listener, reading_false_share's p_false_prior.
+static func _blank_view(view: Dictionary) -> Dictionary:
+	var blank: Dictionary = view.duplicate()
+	blank["cards"] = []
+	blank["timeline"] = History.from_events([])
+	for k in ["omen_windows", "own_home"]:
+		blank.erase(k)
+	blank["people"] = view.get("people", []).map(func(p):
+		var q: Dictionary = p.duplicate()
+		q["alive"] = true
+		return q)
+	return blank
+
+## The listener knowing only itself: who it is, that it's good, and its own gift.
+static func _blank_listener(listener: Dictionary) -> Dictionary:
+	var blank: Dictionary = listener.duplicate()
+	var k: Dictionary = listener.get("knowledge", {})
+	blank["knowledge"] = {"self": k.get("self", ""), "good": k.get("good", true), "own_role": k.get("own_role", "")}
+	for key in ["reading_doubt", "reading_reliability", "suspicion"]:
+		blank.erase(key)
+	return blank
 
 ## The listener's posterior over every world (CaseEval's capture), on a case citing every card
 ## in the view: cited, they're in the judge's cache keys, so the views with and without the

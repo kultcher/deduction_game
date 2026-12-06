@@ -128,6 +128,14 @@ func _main() -> void:
 	var seer: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.y], "yes": true}}
 	var s_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer)
 	check(not s_res.is_empty() and float(s_res.p_false) >= 0.9, "a Seer's yes on me and the Demon's victim: all but proven false, a Red Herring or no (%s)" % [s_res])
+	# The base rate (Michael, Dec 6: the evidence lift, #778): the same content's false chance
+	# with nothing but the setup. Naming me and the Demon's victim, the evidence lifts it well
+	# past the base rate; a Seer's yes on me and a living soul, nothing has lifted it.
+	check(pre.has("p_false_prior") and float(pre.p_false_prior) > 0.0 and float(pre.p_false_prior) < float(pre.p_false) and _lift(pre) >= 3.0,
+		"naming me and the Demon's victim: well past the base rate (prior %.3f, lift %.1f)" % [float(pre.get("p_false_prior", -1.0)), _lift(pre)])
+	var seer_open: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}}
+	var so_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	check(so_res.has("p_false_prior") and _lift(so_res) < 3.0, "a Seer's yes on me and a living soul: about the base rate (p_false %.3f, prior %.3f, lift %.1f)" % [float(so_res.get("p_false", -1.0)), float(so_res.get("p_false_prior", -1.0)), _lift(so_res)])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
@@ -168,3 +176,10 @@ func _main() -> void:
 	check(LieGuilt.reading_false(w, x, a.id, entry).is_empty(), "without a judge attached: {}")
 	w.workshop_reading_false = saved
 	print("reading false (seed %d): %s tells %s that one of %s and %s is the %s: %s; naming %s instead: %s; judge %.3f" % [found.seed, a.id, x.id, x.id, found.y, found.role, post, found.z, open, judged])
+
+
+## The odds the evidence moved a reading's false chance by, from its base rate.
+func _lift(r: Dictionary) -> float:
+	var p: float = clampf(float(r.get("p_false", 0.0)), 1e-6, 1.0 - 1e-6)
+	var q: float = clampf(float(r.get("p_false_prior", 1.0)), 1e-6, 1.0 - 1e-6)
+	return (p / (1.0 - p)) / (q / (1.0 - q))
