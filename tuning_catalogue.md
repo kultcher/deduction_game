@@ -274,7 +274,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
 | `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
-| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social_seed.gd` |
+| `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social.gd`, `sim/social_seed.gd` |
 | `SEED_CHANCE` | `0.35` |  | `sim/social_seed.gd` |
 | `SEED_DEMON_BOOST` | `1.5` |  | `sim/social_seed.gd` |
 | `SEED_RELAY_CHANCE` | `0.4` |  | `sim/social_seed.gd` |
@@ -369,6 +369,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
+| `LIED_NOMINATE_TOWN_MIN` | `0.35` | Lied about to its face at today's meeting, an NPC nominates the liar the same day only if the town's mean suspicion of the liar is at least this; otherwise it waits for the next meeting (docs/design/lied_about_me.md §5; Michael, Nov 30). | `sim/mind_meeting.gd` |
 | `REACTIVE_OPENNESS_BONUS` | `0.35` | Meeting plan M2a: opening testimony reacts to what's said, and private townsfolk fade once a wagon is rolling (docs/meeting_flow_plan.md sections 2.2-2.3). | `sim/mind_meeting.gd` |
 | `CROWD_FADE_PRIVACY_FLOOR` | `0.45` |  | `sim/mind_meeting.gd` |
 | `CROWD_FADE_SLOPE` | `0.18` |  | `sim/mind_meeting.gd` |
