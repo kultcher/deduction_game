@@ -131,7 +131,9 @@ static func _likelihood_dispatch(view: Dictionary, cards: Array, person: Diction
 	var ids: Array = view.people.map(func(p): return p.id)
 	var p_idx: int = ids.find(person.id)
 	if p_idx < 0:
-		return _likelihood_gd(view, cards, person, alignment)
+		# Not one of the view's people (no GDScript mirror since Dec 6): says nothing of them.
+		push_error("LiveActivity._likelihood: %s isn't in the view" % str(person.get("id", "")))
+		return 1.0
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
@@ -145,12 +147,13 @@ static func _likelihood_dispatch(view: Dictionary, cards: Array, person: Diction
 	))
 	return cs_val
 
-## The C# Unrequited holder column for one person (LiveActivityProfiles._unrequited_likelihood_gd mirrors it).
+## The C# Unrequited holder column for one person.
 static func unrequited_likelihood(view: Dictionary, cards: Array, person: Dictionary) -> float:
 	var ids: Array = view.people.map(func(p): return p.id)
 	var p_idx: int = ids.find(person.id)
 	if p_idx < 0:
-		return _unrequited_likelihood_gd(view, cards, person)
+		push_error("LiveActivity.unrequited_likelihood: %s isn't in the view" % str(person.get("id", "")))
+		return 1.0
 	var env: Dictionary = _pack_view_env(view, ids)
 	var packed: Dictionary = _pack_activity_cards(ids, env.homes, cards, {}, {}, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
 	var raw: PackedFloat64Array = SolverBackend._bridge().LiveUnrequitedProfiles(Tuning.Burden.UNREQUITED_VISIT_CHANCE, env.homes, env.deaths, env.demon_events,
@@ -169,7 +172,8 @@ static func _crossing_probability_dispatch(view: Dictionary, cards: Array, perso
 	var ids: Array = view.people.map(func(p): return p.id)
 	var p_idx: int = ids.find(person.id)
 	if p_idx < 0:
-		return _crossing_probability_gd(view, cards, person, night, alignment, scene_block)
+		push_error("LiveActivity.crossing_probability: %s isn't in the view" % str(person.get("id", "")))
+		return 0.0
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}

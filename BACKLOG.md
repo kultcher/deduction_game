@@ -39,6 +39,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     7. Augur bluff tuning `[open]`
     8. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
     9. Augur chime-ins `[open]`
+    10. Caught lying: lies about other people `[open]`
+    11. Public rebuttal of a false reading `[open]`
+    12. The Changeling wears the Demon's face on purpose `[open]`
   - [Numbers](#numbers)
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
@@ -251,6 +254,39 @@ Lantern). Nothing is open here.
 
   [open]
 
+- **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
+  reading-lie build). Today an NPC reacts to a lie only when the claim names it: a sighting of it
+  out on a night it spent home, and, once built, a reading about it that its own knowledge all
+  but proves false (`LIE_PROVEN_MIN`). A claim about someone else that the listener can prove
+  false, such as a reading clearing someone its own reading caught, or a sighting of a person it
+  was with all night, doesn't register. Would reuse the same judge helper and guilt scaling;
+  what makes it cheap enough to check every listener is the open question.
+
+  Owner: **Beadle**, with **Lantern** for the judge helper.
+
+  [open]
+
+- **Public rebuttal of a false reading** (Michael, Dec 6, via Seneschal; out of scope of the
+  reading-lie build). A sighting told at the meeting that puts someone out on a night they spent
+  home is answered on the spot (lie-about-me part 3). A reading the listener can prove false
+  isn't: it only costs trust and is told to friends. This would let it say so before the town
+  ("A's reading says one of us is evil; it isn't me, and Y died to the Demon"), with the same
+  sure and unsure tones. Needs new lines from **Herald**.
+
+  Owner: **Beadle**, with **Herald** for the wording.
+
+  [open]
+
+- **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
+  #769 review). Today the Changeling wears the scapegoat's face, or, with no scapegoat, the
+  most-suspected good person's. A deliberate strategy would sometimes wear the Demon's: when the
+  Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
+  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason.
+
+  Owner: **Beadle**.
+
+  [open]
+
 ### Numbers
 
 ### Tentative social tuning (Oct 20–21 discussion)
@@ -317,6 +353,12 @@ Candidates for a unified retuning proposal, not approved changes.
     lie about itself that it knows is false, such as "I saw you out" when it was home. With a
     Changeling on the script, that reaction has to soften, since a good soul could genuinely
     be mistaken about another good soul's night.
+  - **A player declaration** (Michael, Dec 6): the player can declare the Changeling present
+    or absent, and NPCs take that as true. It merges with the demon-type declaration into one
+    "working assumptions" mechanic. Decisions in
+    [docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10. It's
+    built once the Changeling leaves mock status: Lantern leads, Herald does the meeting
+    action, panel and wording, and Quill grades Workshop cases under the assumptions.
 
   Owners: Beadle, Lantern. [open]
 

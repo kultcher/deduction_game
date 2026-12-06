@@ -785,3 +785,35 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
   - The sighting still counts fully against its teller, because the NPC's own knowledge that it was home contradicts it.
   - Measured (Lantern's figures, as relayed): Lian 82% → 92% on seed 100100, and 62% → 99% on 100027.
 - **Being measured:** whether an NPC's own sightings and vigils, which are firsthand, should seed its core. Lantern is measuring it, and Michael decides after.
+
+## Known issues
+
+### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)
+
+- **Rule it strains:** #756 (Michael, Dec 4). A reading the listener honestly doubts fades toward saying nothing, leaving at least the bare claim of the gift.
+- **The scenario** (seed 100009, 7 NPCs, at the second day's meeting):
+  - Greta, the Psychologist (good, no claim), tells Edda, the Gravedigger (good, Marked, and she knows it), an invented first-night Archivist reading: "one of Edda and Dorian is the Poisoner". Dorian is the Seer, killed by the Demon on night 1.
+  - Edda already holds Nisha's Clerk reading, "one of Greta and Jory is the Psychologist". Jory claims Surveyor, so the reading in effect names Greta.
+  - Edda's honest doubt about Greta's night was set by hand, from 0 to 99.9%. In play it was 4%.
+- **Edda's judge of Greta:**
+
+  | Situation | Greta's evil chance |
+  |---|---|
+  | Nothing said | 4.8% |
+  | A bare "I'm the Archivist" | 11.5% (it clashes with Nisha's reading) |
+  | The reading, no doubt | 29% |
+  | The reading, 90% doubt | 5.7% |
+  | The reading, 99% doubt | 1.4% |
+  | The reading, 99.9% doubt | 1.0% |
+
+  At high doubt Greta ends below even "nothing said". The clash between her claim and Nisha's reading should have left her at about the bare-claim level.
+- **Likely cause** (not proven): the broken-gift branch also discounts the claim, through the content's chance. On five clean deals, high doubt settled at the bare-claim level, as it should.
+- **Parked:** `claude/doubted-reading-scale` holds a one-line experiment, rescoring the broken share at likelihood 1 in `CaseEval._said_nothing_at_chance`. Results were mixed: it didn't fix 100009, and it shifted beliefs about unrelated readings.
+- **Pick it up** if a playtest shows a teller cleared because someone was sure their gift was turned.
+
+### Judge priors and the Storyteller (audit, Lantern, Dec 6)
+
+Michael's principle (Nov 30, Dec 6): NPCs weigh every possibility the script allows as equally likely, and don't know how the Storyteller deals.
+- **Deal shares already follow it:** the world list, the burden and Delusion shares, the Confessor's and the Changeling's chance of being in play, and the number of minions.
+- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `NIGHTWATCH_REPORT_ERROR`.
+- **`GRAVEDIGGER_MARKED_EVIL_CHANCE` (30%) copied the sim's implementation.** Michael (Dec 6) keeps it in the judge, and Herald states it in the Field Manual's Gravedigger, Executor and Marked pages (#777). The rules now say it.
