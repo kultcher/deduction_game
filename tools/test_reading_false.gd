@@ -161,8 +161,17 @@ func _main() -> void:
 	Caches.clear_all()
 	var judged: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, adjusted.listener).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var guilt: float = float(post.get("p_false", 0.0)) * (1.0 - float(post.get("honest_share", 1.0)))
-	check(absf(guilt - judged) < 0.05, "guilt matches the listener's own judge of the teller (%.3f against %.3f)" % [guilt, judged])
+	# The honest share is the judge's own: 1 - honest_share is its posterior that the teller is
+	# evil, so guilt is that posterior times p_false, on any deal (Quill, #781: a deal where the
+	# teller is suspect for other reasons too keeps p_false below 1).
+	check(absf(guilt - float(post.get("p_false", 0.0)) * judged) < 0.02, "guilt is the listener's own judge of the teller, times p_false (%.3f against %.3f x %.3f)" % [guilt, judged, float(post.get("p_false", 0.0))])
 	check(LieGuilt.reading_false(w, x, a.id, entry) == post, "asked again, the cached answer")
+	# The plan keeps a pair sorted (Solver.semantic_key): the same reading told with its pair the
+	# other way round is the plan's copy, not a second card vouching for the first (Quill, #781).
+	var flipped: Dictionary = entry.duplicate(true)
+	flipped.data.pair = [entry.data.pair[1], entry.data.pair[0]]
+	var f_res: Dictionary = LieGuilt.reading_false(w, x, a.id, flipped)
+	check(not f_res.is_empty() and absf(float(f_res.p_false) - float(post.p_false)) < 1e-6, "the pair either way round is the same reading (%s against %s)" % [f_res, post])
 	# An honest doubt about that night's reading (argued poisoned or misled; the refresh's
 	# reading_doubt) reaches the helper as it reaches the judge (Codex on #771): with it, guilt
 	# still matches the listener's judge of the teller.
@@ -174,7 +183,7 @@ func _main() -> void:
 	Caches.clear_all()
 	var j_doubt: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, doubted).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var g_doubt: float = float(with_doubt.get("p_false", 0.0)) * (1.0 - float(with_doubt.get("honest_share", 1.0)))
-	check(not with_doubt.is_empty() and with_doubt != post and absf(g_doubt - j_doubt) < 0.05,
+	check(not with_doubt.is_empty() and with_doubt != post and absf(g_doubt - float(with_doubt.get("p_false", 0.0)) * j_doubt) < 0.02,
 		"with an honest doubt about its night, guilt still matches the judge (%.3f against %.3f; %s)" % [g_doubt, j_doubt, with_doubt])
 	# No judge attached (a bare simulation): nothing to score with.
 	var saved: Callable = w.workshop_reading_false

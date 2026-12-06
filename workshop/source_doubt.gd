@@ -651,8 +651,10 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	if Solver.person_index(view, source) < 0 or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
 		return {}
 	var case_eval = load("res://workshop/case_eval.gd")
+	# Without the reading: the card and any other copy of it (its teller, gift, night and
+	# content, however its lists are ordered), so it can't vouch for itself.
 	var without: Dictionary = view.duplicate()
-	without["cards"] = view.cards.filter(func(c): return str(c.get("id", "")) != id)
+	without["cards"] = view.cards.filter(func(c): return str(c.get("id", "")) != id and not _same_reading(c, card))
 	var w0: PackedFloat64Array = _world_posterior(case_eval, without, listener, source)
 	var w1: PackedFloat64Array = _world_posterior(case_eval, view, listener, source)
 	# Content alone, as the role check reads it (content_only: any teller, no gift broken,
@@ -705,6 +707,28 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 		if totalp > 0.0:
 			out["p_false_prior"] = clampf(falsep / totalp, 0.0, 1.0)
 	return out
+
+## Whether two readings' data say the same thing: equal once their unordered lists (a pair, a
+## group, a Night Watch's seen list, a trio) are sorted, as Solver.semantic_key reads them.
+static func same_content(a, b) -> bool:
+	if not (a is Dictionary and b is Dictionary):
+		return a == b
+	return _sorted_lists(a) == _sorted_lists(b)
+
+static func _sorted_lists(d: Dictionary) -> Dictionary:
+	var out: Dictionary = d.duplicate(true)
+	for key in ["pair", "group", "seen", "trio"]:
+		if out.get(key) is Array:
+			out[key].sort()
+	return out
+
+## Whether `c` is another copy of the reading `card`: the same teller, gift, night and content,
+## told by them or passed on.
+static func _same_reading(c: Dictionary, card: Dictionary) -> bool:
+	return str(c.get("kind", "")) == "report" and str(c.get("source", "")) == str(card.get("source", "")) \
+		and str(c.get("role", "")) == str(card.get("role", "")) \
+		and int(c.get("observed_at", {}).get("day", -1)) == int(card.get("observed_at", {}).get("day", -2)) \
+		and same_content(c.get("data", {}), card.get("data", {}))
 
 ## The listener's view with no evidence beyond the setup: the people, the script and its deal
 ## (the same worlds), and nothing heard, seen or happened since (no cards, deaths or public
