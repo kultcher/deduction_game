@@ -136,6 +136,7 @@ test_own_alibi_lies
 test_own_burden_knowledge
 test_own_route_knowledge
 test_pacing
+test_paper_puppet
 test_peer_role_gossip
 test_place_icons
 test_plaque_menus
@@ -164,6 +165,7 @@ test_public_nights
 test_public_revisions
 test_reading_confirm
 test_reading_false
+test_reading_lie
 test_readings_agree
 test_regular_clues
 test_relay_bluff

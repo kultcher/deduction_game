@@ -110,13 +110,8 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
-	if load("res://sim/storyteller_deal.gd").is_enabled():
-		load("res://sim/storyteller_deal.gd").curate_setup(self)
-	else:
-		_assign_roles()
-		_assign_relationships()
-		if not ScriptedCase.no_burdens(self):
-			_assign_secret_mod()
+	# The Storyteller deals the roles, bluffs, seating, bonds and burden (sim/storyteller_deal.gd).
+	load("res://sim/storyteller_deal.gd").curate_setup(self)
 
 	for n in npcs:
 		for m in npcs:
@@ -153,108 +148,6 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	phase = C.MORNING
 	start_phase()
 	dlog.end_action()
-
-## Roles from the script, no duplicates, with a little protection: at least two
-## start-knowledge gifts and one strong identifier (Seer, Dowser or Gravedigger).
-func _assign_roles(dealt_secret: String = "") -> void:
-	var cfg: Dictionary = C.SETUPS.get(n_npcs, {"town": n_npcs - 2, "minions": 1})
-	var sc = case_script
-	# Forced roles (custom games) are dealt first; the rest is drawn as before, so the
-	# Default script deals exactly what the global lists always did.
-	var forced_town: Array = sc.forced_in(sc.town)
-	# Forced evil bluffs (custom games) never enter the town's draw.
-	var town_pool: Array = sc.town.filter(func(r): return not r in forced_town and not r in sc.forced_bluffs)
-	var forced_mins: Array = sc.forced_in(sc.minions)
-	var minion_pool: Array = sc.minions.filter(func(r): return not r in forced_mins)
-	var good: Array = []
-	var guaranteed = func(g: Array) -> bool:
-		return g.filter(func(r): return r in C.START_ROLES).size() >= 2 and g.any(func(r): return r in C.IDENTIFIER_ROLES)
-	for attempt in range(200):
-		good = forced_town + shuffled(town_pool).slice(0, cfg["town"] - forced_town.size())
-		if guaranteed.call(good):
-			break
-	var mins: Array = forced_mins + shuffled(minion_pool).slice(0, cfg["minions"] - forced_mins.size())
-	# Night-walkers in play must sit in the size's band (ScriptDef.DEAL_RULES). A deal that
-	# already fits is kept as drawn (same draws as before the rule existed); otherwise gifts
-	# and minions are redrawn together until everything holds. After 200 tries the last
-	# draw stands.
-	if not ScriptDef.deal_ok(good + mins, n_npcs, dealt_secret):
-		for attempt in range(200):
-			good = forced_town + shuffled(town_pool).slice(0, cfg["town"] - forced_town.size())
-			mins = forced_mins + shuffled(minion_pool).slice(0, cfg["minions"] - forced_mins.size())
-			if guaranteed.call(good) and ScriptDef.deal_ok(good + mins, n_npcs, dealt_secret):
-				break
-	for n in npcs:
-		n.alignment = "good"
-		n.role = ""
-		n.red_herring = ""
-	var order = shuffled(npcs)
-	var forced_demon: Array = sc.forced_in(sc.demons)
-	order[0].role = forced_demon[0] if not forced_demon.is_empty() else (sc.demons[0] if sc.demons.size() == 1 else pick(sc.demons))
-	order[0].alignment = "evil"
-	demon_id = order[0].id
-	first_demon_id = demon_id
-	minion_ids = []
-	for i in range(mins.size()):
-		order[1 + i].role = mins[i]
-		order[1 + i].alignment = "evil"
-		minion_ids.append(order[1 + i].id)
-	minion_id = minion_ids[0]
-	var k = 0
-	for i in range(1 + mins.size(), order.size()):
-		order[i].role = good[k]
-		k += 1
-	initial_good_roles = good.duplicate()
-	initial_minion_ids = minion_ids.duplicate()
-	initial_evil_ids = ([demon_id] + minion_ids).duplicate()
-	var evil_count = 1 + mins.size()
-	# Evil only ever bluffs a gift that is on the script.
-	# Forced bluffs come first, then the rest drawn as before (the same draw when there are none).
-	var fb: Array = sc.forced_bluffs.filter(func(r): return r in sc.town and not role_in_play(r))
-	bluffs = fb + shuffled(sc.town.filter(func(r): return not role_in_play(r) and not r in fb)).slice(0, maxi(0, maxi(3, evil_count + 1) - fb.size()))
-	# A scripted case's deal replaces the draw (the draw still happened, for the random stream).
-	ScriptedCase.apply_roles(self)
-	for n in npcs:
-		var rdef = C.role_def(n.role)
-		if rdef != null:
-			rdef.setup_world(self, n)
-
-## One burden per case, on a townsfolk, on top of their gift (burdens prototype: the Lovers retired).
-func _assign_secret_mod() -> void:
-	initial_secret_holders = []
-	var goods = shuffled(npcs.filter(func(n): return not n.is_evil()))
-	if goods.size() < 2:
-		return
-	var forced_secret: Array = case_script.forced_in(case_script.secrets)
-	var k: String = forced_secret[0] if not forced_secret.is_empty() else pick(case_script.secrets)
-	if k in ScriptDef.WALKING_SECRETS:
-		var dealt_roles: Array = initial_good_roles + initial_minion_ids.map(func(id): return by_id[id].role)
-		if not ScriptDef.deal_ok(dealt_roles, n_npcs, k):
-			_assign_roles(k)
-			goods = shuffled(npcs.filter(func(n): return not n.is_evil()))
-			if goods.size() < 2:
-				return
-	# Placement rules (ScriptDef.PLACEMENT_RULES): the Rumormonger never holds a secret
-	# alone; Unrequited (like the retired Lovers and Sleepwalker) never lands on a night-walker
-	# (Case 22485). Each rule
-	# narrows the candidates in turn, as the hand-written checks always did.
-	for rule in ScriptDef.PLACEMENT_RULES:
-		if rule.has("except") and k in rule.except:
-			continue
-		if rule.has("only") and not k in rule.only:
-			continue
-		goods = goods.filter(func(n): return not C.role_def(n.role).get(rule.not_on_flag))
-		if goods.size() < 2:
-			return
-	var a = goods[0]
-	a.secret_mod = k
-	a.burden_self_known = k not in ScriptDef.HIDDEN_SECRETS
-	if k == "unrequited":
-		# The beloved: anyone else, who may be evil, and doesn't know (burdens.md section 2.1).
-		a.beloved = pick(npcs.filter(func(n): return n != a)).id
-	burden_holder_id = a.id
-	initial_secret_holders = npcs.filter(func(n): return not n.is_evil() and n.secret_mod != "").map(func(n): return n.id)
-	dlog.add("secret_mod", a.id, a.beloved, {"mod": k, "beloved": a.beloved}, "Secret: %s is %s%s." % [a.name, C.secret_name(k), (", in love with %s" % by_id[a.beloved].name) if a.beloved != "" else ""])
 
 func _assign_relationships() -> void:
 	for i in range(npcs.size()):

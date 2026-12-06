@@ -13,7 +13,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -68,7 +68,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRACE_PASSER_PRIOR_FLOOR` | `0.05` |  | `workshop/live_activity_factors.gd` |
 | `NIGHT_PRESSURE_DECAY` | `0.6` |  | `sim/world_night.gd` |
 | `PSYCH_EVIL_TEAMMATE_TRUST_PROB` | `0.75` |  | `sim/world_night.gd` |
-| `STORYTELLER_CURATE_DEAL` | `false` | Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift. | `sim/storyteller_deal.gd` |
 
 ## Storyteller
 
@@ -342,6 +341,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRUST_VOTED_FOR` | `0.03` |  | `sim/world_meeting.gd` |
 | `TRUST_ACCUSED_ME` | `0.1` |  | `sim/mind_meeting.gd`, `sim/social.gd` |
 | `TRUST_LIED_ABOUT_ME_SHARE` | `0.95` | Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME stays the floor, so a likely honest slip still costs that much. | `sim/social.gd` |
+| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/social.gd` |
+| `LIE_PROVEN_LIFT` | `3.0` | ...and only when what it knows lifts the reading's odds of being false at least this many times over a blank view's (the people, the script and its own self; no cards, deaths or events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778). | `sim/social.gd` |
 | `APPROACH_PHASE_CHANCE` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SCORE_THRESHOLD` | `0.35` |  | `sim/social_approaches.gd` |
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |

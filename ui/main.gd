@@ -391,6 +391,8 @@ func _set_reduced_motion(on: bool) -> void:
 	reduced_motion = on
 	if map != null:
 		map.reduced_motion = on
+	if conversation_view != null:
+		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if more_popup != null:
 		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
 

@@ -264,7 +264,9 @@ rather than particular gifts. Every role and secret has an icon
 - **The deal** keeps a little protection: at least two start-knowledge gifts (Archivist,
   Clerk, Surveyor, Rumormonger) and at least one identifier (Seer, Dowser, Gravedigger,
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
-  meet it.
+  meet it. The Storyteller deals every case (Michael, Dec 6): it draws a few legal towns,
+  bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
+  `docs/storyteller_gentle_deal_plan.md`).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which

@@ -128,6 +128,43 @@ func _main() -> void:
 	var seer: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.y], "yes": true}}
 	var s_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer)
 	check(not s_res.is_empty() and float(s_res.p_false) >= 0.9, "a Seer's yes on me and the Demon's victim: all but proven false, a Red Herring or no (%s)" % [s_res])
+	# The base rate (Michael, Dec 6: the evidence lift, #778): the same content's false chance
+	# with nothing but the setup. Naming me and the Demon's victim, the evidence lifts it well
+	# past the base rate; a Seer's yes on me and a living soul, nothing has lifted it.
+	check(pre.has("p_false_prior") and float(pre.p_false_prior) > 0.0 and float(pre.p_false_prior) < float(pre.p_false) and _lift(pre) >= 3.0,
+		"naming me and the Demon's victim: well past the base rate (prior %.3f, lift %.1f)" % [float(pre.get("p_false_prior", -1.0)), _lift(pre)])
+	var seer_open: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}}
+	var so_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	check(so_res.has("p_false_prior") and _lift(so_res) < 3.0, "a Seer's yes on me and a living soul: about the base rate (p_false %.3f, prior %.3f, lift %.1f)" % [float(so_res.get("p_false", -1.0)), float(so_res.get("p_false_prior", -1.0)), _lift(so_res)])
+	# The blank listener knows only itself (Codex on #782): no one else known good (a Martyr's
+	# save is evidence), no learned trust.
+	var learned: Dictionary = {"id": x.id, "npc_trust": {a.id: 0.9}, "suspicion": {a.id: 0.8}, "knowledge": {"self": x.id, "good": [x.id, found.z], "own_role": "clerk", "evil": [{"person": a.id}]}}
+	var bl: Dictionary = SourceDoubt._blank_listener(learned)
+	check(bl.knowledge.good == [x.id] and not bl.has("npc_trust") and not bl.has("suspicion") and not bl.knowledge.has("evil") and bl.knowledge.own_role == "clerk",
+		"the base rate's listener knows only itself (%s)" % [bl])
+	# The base rate's view keeps no public evidence: no cards, deaths, events, or a Revenant's
+	# curse in the chronology, which would pin a role in every world (Codex on #782).
+	var cursed: Dictionary = xplan.prepared.view.duplicate()
+	cursed["chronology"] = {"curse": {"revenant": found.y}}
+	var bv: Dictionary = SourceDoubt._blank_view(cursed)
+	check(bv.cards.is_empty() and bv.timeline.deaths.is_empty() and bv.chronology.is_empty() and bv.people.all(func(p): return p.get("alive", true)),
+		"the base rate's view holds nothing that happened (cards %d, deaths %d, chronology %s)" % [bv.cards.size(), bv.timeline.deaths.size(), bv.chronology])
+	# A plan whose worlds have no identities yet (nobody has told it a reading that names a
+	# Demon): a Seer reading built for it opens them, so "the Demon is in the pair" isn't false in
+	# every world (Beadle on #782).
+	var opts_saved: Dictionary = xplan.prepared.view.world_options.duplicate()
+	xplan.prepared.view.world_options["identities"] = false
+	xplan.reading_false.clear()
+	var no_id: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	xplan.prepared.view["world_options"] = opts_saved
+	xplan.reading_false.clear()
+	check(not no_id.is_empty() and float(no_id.p_false) < 0.99 and no_id.has("p_false_prior") and float(no_id.p_false_prior) < 0.99,
+		"a Seer's yes heard before any reading named a Demon: its worlds have one to find (%s)" % [no_id])
+	var bare: Dictionary = xplan.prepared.view.duplicate()
+	bare["world_options"] = xplan.prepared.view.world_options.duplicate()
+	bare.world_options["identities"] = false
+	bare["cards"] = [{"id": "sx", "kind": "report", "source": a.id, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}, "observed_at": {"day": 0, "phase": "night"}}]
+	check(SourceDoubt.reading_false_share(bare, bare.cards[0], xplan.prepared.listener).is_empty(), "with no identities in the view, a Seer reading is unscored, never proven false")
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
@@ -147,8 +184,17 @@ func _main() -> void:
 	Caches.clear_all()
 	var judged: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, adjusted.listener).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var guilt: float = float(post.get("p_false", 0.0)) * (1.0 - float(post.get("honest_share", 1.0)))
-	check(absf(guilt - judged) < 0.05, "guilt matches the listener's own judge of the teller (%.3f against %.3f)" % [guilt, judged])
+	# The honest share is the judge's own: 1 - honest_share is its posterior that the teller is
+	# evil, so guilt is that posterior times p_false, on any deal (Quill, #781: a deal where the
+	# teller is suspect for other reasons too keeps p_false below 1).
+	check(absf(guilt - float(post.get("p_false", 0.0)) * judged) < 0.02, "guilt is the listener's own judge of the teller, times p_false (%.3f against %.3f x %.3f)" % [guilt, judged, float(post.get("p_false", 0.0))])
 	check(LieGuilt.reading_false(w, x, a.id, entry) == post, "asked again, the cached answer")
+	# The plan keeps a pair sorted (Solver.semantic_key): the same reading told with its pair the
+	# other way round is the plan's copy, not a second card vouching for the first (Quill, #781).
+	var flipped: Dictionary = entry.duplicate(true)
+	flipped.data.pair = [entry.data.pair[1], entry.data.pair[0]]
+	var f_res: Dictionary = LieGuilt.reading_false(w, x, a.id, flipped)
+	check(not f_res.is_empty() and absf(float(f_res.p_false) - float(post.p_false)) < 1e-6, "the pair either way round is the same reading (%s against %s)" % [f_res, post])
 	# An honest doubt about that night's reading (argued poisoned or misled; the refresh's
 	# reading_doubt) reaches the helper as it reaches the judge (Codex on #771): with it, guilt
 	# still matches the listener's judge of the teller.
@@ -160,7 +206,7 @@ func _main() -> void:
 	Caches.clear_all()
 	var j_doubt: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, doubted).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var g_doubt: float = float(with_doubt.get("p_false", 0.0)) * (1.0 - float(with_doubt.get("honest_share", 1.0)))
-	check(not with_doubt.is_empty() and with_doubt != post and absf(g_doubt - j_doubt) < 0.05,
+	check(not with_doubt.is_empty() and with_doubt != post and absf(g_doubt - float(with_doubt.get("p_false", 0.0)) * j_doubt) < 0.02,
 		"with an honest doubt about its night, guilt still matches the judge (%.3f against %.3f; %s)" % [g_doubt, j_doubt, with_doubt])
 	# No judge attached (a bare simulation): nothing to score with.
 	var saved: Callable = w.workshop_reading_false
@@ -168,3 +214,10 @@ func _main() -> void:
 	check(LieGuilt.reading_false(w, x, a.id, entry).is_empty(), "without a judge attached: {}")
 	w.workshop_reading_false = saved
 	print("reading false (seed %d): %s tells %s that one of %s and %s is the %s: %s; naming %s instead: %s; judge %.3f" % [found.seed, a.id, x.id, x.id, found.y, found.role, post, found.z, open, judged])
+
+
+## The odds the evidence moved a reading's false chance by, from its base rate.
+func _lift(r: Dictionary) -> float:
+	var p: float = clampf(float(r.get("p_false", 0.0)), 1e-6, 1.0 - 1e-6)
+	var q: float = clampf(float(r.get("p_false_prior", 1.0)), 1e-6, 1.0 - 1e-6)
+	return (p / (1.0 - p)) / (q / (1.0 - q))

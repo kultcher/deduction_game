@@ -45,7 +45,9 @@ func _setup(sd: int) -> Dictionary:
 			for id in m.suspicion:
 				m.suspicion[id] = 0.1
 			Mind.refresh_beliefs(w, m, " (clean)")
-	var L = w.living_good()[0]
+	# The listener holds no burden (an Unrequited one never suspects its beloved; a Delusional
+	# one already doubts its gift), so the checks see the belief model alone.
+	var L = w.living_good().filter(func(n): return n.secret_mod == "")[0]
 	var others: Array = w.npcs.filter(func(x): return x != L)
 	return {"g": g, "w": w, "L": L, "A": others[0], "B": others[1], "C": others[2], "D": others[3]}
 

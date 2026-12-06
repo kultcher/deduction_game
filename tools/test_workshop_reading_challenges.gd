@@ -254,19 +254,25 @@ func _ownership() -> void:
 	var g = Game.new()
 	g.new_case(44814, 10)
 	g.w.dlog.detailed = false
-	var n = g.w.by_id.nisha
+	# Chosen by what the case needs rather than by name (the deal moves with the Storyteller's
+	# curation, Dec 6): the listener and the case's target are good townsfolk without a burden;
+	# the teller is a Minion telling a made-up Surveyor reading, as the original fixture's was.
+	var plain: Array = g.w.living_good().filter(func(m): return m.secret_mod == "")
+	var n = plain[0]
+	var target = plain[1]
+	var teller = g.w.by_id[g.w.minion_ids[0]]
 	n.info_log = []
 	n.known_claims = {}
 	n.ledger = {}
 	n.role = "warden"
 	n.workshop_state = {"reasoning_mode": "full", "confidence_mode": "scale"}
 	n.trust = 0.8
-	n.npc_trust.greta = 0.9
-	var number = GameBoard.add_card(g, {"kind": "info", "role": "surveyor", "source": "greta", "day": 0, "phase": 3,
+	n.npc_trust[teller.id] = 0.9
+	var number = GameBoard.add_card(g, {"kind": "info", "role": "surveyor", "source": teller.id, "day": 0, "phase": 3,
 		"subject": [], "data": {"count": 1}, "text": "Owned Surveyor one regression."})
 	var board = Canvas.new(Live.view(g))
 	var root_id: String = board.selected
-	board.nodes[root_id].conclusion.target = "hollis"
+	board.nodes[root_id].conclusion.target = target.id
 	var id: String = Live.Evidence.normalize_card(g.board[number - 1]).id
 	board.connect_cards("e:" + id, root_id)
 	var filed = Live.file(g, board.compile(root_id))
@@ -279,7 +285,8 @@ func _ownership() -> void:
 	var response = GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0)
 	check(response.get("workshop", false) and not response.get("reading_challenges", response.get("assessment", {}).get("reading_challenges", [])).is_empty(), "challenge reaches actual shared response")
 	var challenged: Dictionary = n.workshop_state.requested.duplicate(true)
-	check(challenged.get("hollis", 0.0) < initial.get("hollis", 0.0), "accepted skepticism reduces the actual owned report effect")
+	# Smaller either way: the case may implicate or clear its target, as the deal falls.
+	check(absf(challenged.get(target.id, 0.0)) < absf(initial.get(target.id, 0.0)), "accepted skepticism reduces the actual owned report effect (%.3f -> %.3f)" % [initial.get(target.id, 0.0), challenged.get(target.id, 0.0)])
 	GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0)
 	check(n.workshop_state.requested == challenged, "repeated challenge cannot stack discount")
 	board.remove_modifier(modifier)
@@ -287,7 +294,11 @@ func _ownership() -> void:
 	GamePresentation._evaluate_deduction(g, n, g.board[filed - 1], 1.0)
 	check(n.workshop_state.requested == initial, "heard revision retracts exclusive challenge and restores original report weight")
 	g.workshop_retract(filed, n.id)
-	check(n.workshop_state.get("requested", {}).values().all(func(v): return is_zero_approx(v)), "withdrawal removes case-only report and challenge effects")
+	# The case's report and its challenge go with the case; what the listener holds from the
+	# board itself (the player's public sightings) stays, and may still move people a little.
+	var facts_left: Array = n.workshop_state.get("facts", [])
+	check(not facts_left.any(func(f): return id in str(f)) and n.workshop_state.get("owned", {}).is_empty(),
+		"withdrawal removes case-only report and challenge effects (%d board facts left)" % facts_left.size())
 
 func _restore() -> void:
 	var session = preload("res://workshop/session.gd").new()

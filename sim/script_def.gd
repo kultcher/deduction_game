@@ -1,6 +1,6 @@
 ## A case's script: the town roles, minions, demons and secrets that may be in play.
 ## Public, like a Clocktower script: everyone (player and NPCs) knows what is on it, and
-## evil never bluffs a role that isn't. The case deals its roles from it (World._assign_roles).
+## evil never bluffs a role that isn't. The case deals its roles from it (StorytellerDeal, sim/storyteller_deal.gd).
 ##
 ## Size: 15 town, 4 minions, 4 secrets, 1-4 demons (one Demon is always dealt). Smaller
 ## scripts are allowed (an exclusion drops a role) as long as every town size can be dealt;
@@ -34,7 +34,7 @@ const SUGGESTED_TAGS = {
 	"protection": 1,
 	"night_walker": 1,
 }
-## What the deal guarantees in play (World._assign_roles retries until these hold), and
+## What the deal guarantees in play (the Storyteller's deal retries until these hold), and
 ## the spare roles a script should carry beyond each minimum so the guarantee doesn't give
 ## the dealt roles away: with exactly two start-knowledge gifts on a script, a player knows
 ## both are in play. `spare` is the ideal; one spare is the floor before the editor warns.
@@ -54,7 +54,7 @@ const SCRIPT_RULES = [
 	{"id": "night_walkers", "tag": "night_walker", "sides": ["town", "minions"], "plus_demon": true,
 		"min": 5, "max": 7, "target": 6, "why": "night-walkers, counting the Demon: about six on the script leaves the deal room to land near its target"},
 ]
-## Deal-level limits (World._assign_roles retries until they hold, like DRAW_RULES):
+## Deal-level limits (the Storyteller's deal retries until they hold, like DRAW_RULES):
 ## night-walkers in play, counting the Demon and any dealt walking burden (Unrequited),
 ## by town size.
 const WALKING_SECRETS: Array = ["unrequited"]
@@ -64,7 +64,7 @@ const DEAL_RULES = [
 ]
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
 const JINXES = []
-## Deal-level placement of the one secret (World._assign_secret_mod). `except` lists the
+## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the
 ## secrets the rule skips; `not_on_flag` names a RoleDef flag the holder's role must not have.
 ## Burdens whose claim the design forces at a trigger (Michael, Nov 22): a real holder always
 ## claims then, so one who let the trigger pass in silence can't be a real holder when they
