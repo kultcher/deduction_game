@@ -196,9 +196,14 @@ func _test_listener_weighted_q_parity() -> void:
 	var nv_ev: Array = [{"kind": "demon_death", "by": "", "subjects": [v], "at": {"day": 1, "phase": "night"}}]
 	var ex_ev: Array = [{"kind": "execution", "by": "town", "subjects": [v], "at": {"day": 1, "phase": "evening"}}]
 
+	# exec_demon_nv: an Executor calling the Demon's victim the Demon is false unless the victim was
+	# Marked and registered as the Demon. Since #783 the judge reads that at the rules' even chance
+	# (MARKED_EVIL_CHANCE, Michael, Dec 6), not the sim's 30%, so the honest-Marked explanation is
+	# larger and the teller is incriminated less: x2.36 before, x1.76 after. The floor is 1.5 so the
+	# check still says "incriminates, moderately".
 	var probes: Array = [
 		["exec_good_nv", {"id": "eg", "fact_id": "eg", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": on_good}}, nv_ev, {v: 1}, {}, 0.85, 1.15],
-		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.8, 10.0],
+		["exec_demon_nv", {"id": "ed", "fact_id": "ed", "kind": "report", "source": m, "role": "executor", "night": 2, "observed_at": {"day": 2, "phase": "morning"}, "data": {"target": v, "role": "demon"}}, nv_ev, {v: 1}, {}, 1.5, 10.0],
 		["gd_good_onscript", {"id": "gg", "fact_id": "gg", "kind": "report", "source": m, "role": "gravedigger", "night": 1, "observed_at": {"day": 1, "phase": "night"}, "data": {"executed": v, "role": on_good}}, ex_ev, {v: 1}, {"1": [v]}, 0.80, 1.15],
 	]
 	var max_diff: float = 0.0
@@ -222,7 +227,7 @@ func _test_listener_weighted_q_parity() -> void:
 		max_diff = maxf(max_diff, absf(float(cs_ev.lr) - float(gd_ev.lr)))
 		_check(float(cs_ev.lr) >= float(p[5]) and float(cs_ev.lr) <= float(p[6]),
 			"listener-weighted q %s in expected range [%.2f, %.2f] (got x%.3f)" % [lbl, float(p[5]), float(p[6]), float(cs_ev.lr)])
-	_check(max_diff < 1e-9, "C# and GDScript listener-weighted q posteriors match (max_diff=%.2e)" % max_diff)
+	_check(max_diff < 1e-9, "C# and GDScript listener-weighted q posteriors match (max_diff=%s)" % str(max_diff))
 
 
 func _test_broken_readings_on_script() -> void:

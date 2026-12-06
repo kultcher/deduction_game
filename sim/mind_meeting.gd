@@ -977,7 +977,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			# Anyone the reading names who knows it's false about them (caught lying): caught_lying
 			# decides per person (a route report by their own nights; an evil reading only when it
 			# names them alone).
-			for t_id in implicated(e):
+			for t_id in Gifts.subjects(e):
 				if w.by_id.has(t_id):
 					load("res://sim/social.gd").caught_lying(w, w.by_id[t_id], n.id, "reading", {"entry": e})
 			var pub_fact: Dictionary = info_fact(w, n, e)

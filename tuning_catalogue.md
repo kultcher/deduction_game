@@ -13,14 +13,14 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/world.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
-| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
+| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/solver.gd` |
-| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` |  | (only inside `sim/tuning.gd`) |
+| `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Executor; the judge reads the rules' even chance, MARKED_EVIL_CHANCE (Michael, Dec 6) | (only inside `sim/tuning.gd`) |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
 | `LEGACY_EXTRA_SHIFT_DRAW` | `0.3` | the old roll, kept only so setup draws stay aligned | `sim/world.gd` |
 | `FRIEND_PAIR_CUTOFF` | `0.2` |  | `sim/world.gd` |
@@ -68,7 +68,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRACE_PASSER_PRIOR_FLOOR` | `0.05` |  | `workshop/live_activity_factors.gd` |
 | `NIGHT_PRESSURE_DECAY` | `0.6` |  | `sim/world_night.gd` |
 | `PSYCH_EVIL_TEAMMATE_TRUST_PROB` | `0.75` |  | `sim/world_night.gd` |
-| `STORYTELLER_CURATE_DEAL` | `false` | Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift. | `sim/storyteller_deal.gd` |
 
 ## Storyteller
 
@@ -101,6 +100,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `EVIL_CLUSTER_7` | `-2.5` |  | (unused) |
 | `UNREQUITED_CROSS_BLOCK` | `2.5` |  | `sim/storyteller_deal.gd` |
 | `UNREQUITED_SAME_BLOCK` | `-2.5` |  | `sim/storyteller_deal.gd` |
+| `LEAN_LAST_NIGHT` | `2` | The last night the Storyteller leans: night 0 (setup and the first night) leans evil, nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29). | `sim/storyteller.gd` |
+| `LEAN_EVIL_TOP3` | `2` | Lean evil when at least this many of the town's top three suspects are evil (or the Demon leads). A hanged evil counts as one of the three (Michael, Nov 29). | `sim/storyteller.gd` |
+| `LEAN_SHARE` | `0.65` | While leaning, the share of choices made the lean's way; the rest are drawn evenly. "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6). | `sim/storyteller.gd` |
+| `SETUP_LEAN_SHARE` | `0.36` | The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6). A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd), so about one per case leans (Michael, Dec 6). | `sim/storyteller.gd` |
 
 ## Roles
 
@@ -122,7 +125,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HEARTHWITCH` | `{ }` |  | (unused) |
 | `CLERK` | `{ }` |  | (unused) |
 | `ARCHIVIST` | `{ # A healthy Archivist's pair can hold the Marked when it registers evil # (...` |  | `sim/roles/archivist.gd`, `workshop/role_constraints.gd` |
-| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd`, `workshop/cs/RoleConstraints.cs` |
+| `GRAVEDIGGER` | `{ "marked_evil_chance": Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE, # A good Graved...` |  | `sim/roles/executor.gd`, `sim/roles/gravedigger.gd`, `sim/world_meeting.gd` |
 | `NIGHTWATCH` | `{ "req_already_wondering": 0.3, }` |  | `sim/roles/nightwatch.gd` |
 | `RUMORMONGER` | `{ }` |  | (unused) |
 | `MEDIUM` | `{ "relay_reading_scale": 0.6, "dead_suspicion_min": 0.35, }` |  | `sim/roles/medium.gd` |
@@ -342,6 +345,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRUST_VOTED_FOR` | `0.03` |  | `sim/world_meeting.gd` |
 | `TRUST_ACCUSED_ME` | `0.1` |  | `sim/mind_meeting.gd`, `sim/social.gd` |
 | `TRUST_LIED_ABOUT_ME_SHARE` | `0.95` | Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME stays the floor, so a likely honest slip still costs that much. | `sim/social.gd` |
+| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/social.gd` |
+| `LIE_PROVEN_LIFT` | `3.0` | ...and only when what it knows lifts the reading's odds of being false at least this many times over a blank view's (the people, the script and its own self; no cards, deaths or events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778). | `sim/social.gd` |
 | `APPROACH_PHASE_CHANCE` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SCORE_THRESHOLD` | `0.35` |  | `sim/social_approaches.gd` |
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |

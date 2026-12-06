@@ -106,6 +106,7 @@ test_main_view_ui
 test_map_graveyard
 test_map_lighting
 test_map_return
+test_marked_role_weight
 test_martyr_failed_save
 test_mechanics_claims
 test_mechanics_conclusions
@@ -135,6 +136,7 @@ test_own_alibi_lies
 test_own_burden_knowledge
 test_own_route_knowledge
 test_pacing
+test_paper_puppet
 test_peer_role_gossip
 test_place_icons
 test_plaque_menus
@@ -163,6 +165,7 @@ test_public_nights
 test_public_revisions
 test_reading_confirm
 test_reading_false
+test_reading_lie
 test_readings_agree
 test_regular_clues
 test_relay_bluff
@@ -174,6 +177,7 @@ test_reveal_card
 test_revenant_non_curse
 test_review_fixes
 test_role_check_doubt
+test_role_content_fixed
 test_roles_evil
 test_roles_night_sight
 test_roles_official
@@ -196,6 +200,7 @@ test_social_evidence_boundary
 test_social_trust
 test_soundtrack
 test_state_digest
+test_storyteller_lean
 test_street_sighting_claimed
 test_symmetric_vote
 test_term_defs

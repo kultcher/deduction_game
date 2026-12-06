@@ -31,6 +31,7 @@ func _setup(sd: int) -> Dictionary:
 		m.secret_mod = "" if m.secret_mod in ["marked", "unrequited", "ill_omened"] else m.secret_mod
 		m.secret = {}
 		m.silenced = false
+		m.silence_pending = -1  # no Breathstealer silence waiting at the meeting: these turns speak
 	o.secret_mod = "unrequited"
 	o.beloved = b.id
 	o.burden_self_known = true

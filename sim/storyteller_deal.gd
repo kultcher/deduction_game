@@ -1,4 +1,5 @@
-## Storyteller Phase 1: Gentle Deal Curation (`docs/storyteller_gentle_deal_plan.md`).
+## The deal (Storyteller Phase 1, `docs/storyteller_gentle_deal_plan.md`): every case is dealt
+## here (Michael, Dec 6: the only deal path; the pre-Storyteller dealer is gone).
 ##
 ## Soft-scores small batches of legal deals (`N = 8..10`) using pure role/tag/location
 ## metadata (zero solver calls, zero personality-to-role typing) and picks via softmax
@@ -16,18 +17,8 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptedCase = preload("res://sim/scripted_case.gd")
 
-## Test / CLI override: -1 uses Tuning.Setup.STORYTELLER_CURATE_DEAL, 0 forces off, 1 forces on.
-static var enabled_override: int = -1
 ## Re-picks of the challenge (Minions, Demon, burden) when no legal town can go with it.
 const CHALLENGE_TRIES = 20
-
-
-static func is_enabled() -> bool:
-	if enabled_override == 0:
-		return false
-	if enabled_override == 1:
-		return true
-	return bool(Tuning.Setup.STORYTELLER_CURATE_DEAL)
 
 
 static func _shuffled(r: RandomNumberGenerator, arr: Array) -> Array:
@@ -97,7 +88,7 @@ static func curate_setup(w) -> void:
 	# The Minions are fixed before the town is drawn, so some challenges admit no legal
 	# town (forced roles leaving the night-walker band short with a non-walking Minion).
 	# Re-pick the unforced challenge until a legal town exists; after the last try the
-	# final draw stands, as in the uncurated dealer.
+	# final draw stands (as the pre-Storyteller dealer's did after 200).
 	var challenge: Dictionary = {}
 	var bag_res: Dictionary = {}
 	for _try in range(CHALLENGE_TRIES):

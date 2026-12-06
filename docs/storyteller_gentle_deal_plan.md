@@ -12,14 +12,14 @@ The Gentle Deal Curator is **Phase 1** of the Storyteller. Its goal is to quietl
 - **Zero solver calls at setup:** All scoring reads `ScriptDef.tags_of()`, `RoleDef` flags (`is_ongoing_info()`, `marked_registers`, `night_walk`), and NPC `home_block` metadata. Setup overhead stays under 1 ms.
 - **No personality-to-role typing:** Never score role placement against NPC personality traits (`confidence`, `insight`, etc.), so players cannot meta-read roles from cast archetypes.
 - **Respect custom games & scripted cases:** Custom forced roles, forced bluffs, forced burdens (`ScriptDef.forced_in()`), and `ScriptedCase.apply_roles()` always take precedence; the Curator only scores the remaining flexible slots.
-- **Feature-flag & clean RNG isolation:** Gate behind a `Tuning.Setup` toggle (or Storyteller mode) and run candidate sampling on a dedicated sub-RNG seeded from `w.seed_value` so turning curation on/off or adjusting candidate count is deterministic and easy to A/B test.
+- **Clean RNG isolation:** candidate sampling runs on a dedicated sub-RNG seeded from `w.seed_value`, so adjusting the candidate count is deterministic and easy to A/B test. (The prototype's `STORYTELLER_CURATE_DEAL` toggle is gone: since Dec 6 this is the only deal path, by Michael's decision.)
 
 ## Architecture & Integration Points
 
 Create a new pure-simulation module `sim/storyteller_deal.gd` (plus its `.uid` file) called from `sim/world.gd` during `setup()`.
 
-### Proposed Call Flow in `sim/world.gd`
-Currently, `World._setup()` calls `_assign_roles()`, `_assign_relationships()`, and `_assign_secret_mod()`. When `Tuning.Setup.STORYTELLER_CURATE_DEAL` (default `false` on prototype) is enabled, `StorytellerDeal.curate_setup(self)` runs on a dedicated sub-RNG (`hash([seed_value, n_npcs, "storyteller_deal"])`) in a **Challenge-First** pipeline:
+### Call Flow in `sim/world.gd`
+`World._setup()` calls `StorytellerDeal.curate_setup(self)`, the only deal path since Dec 6 (the pre-Storyteller `_assign_roles()` / `_assign_secret_mod()` are removed; `_assign_relationships()` is called from Stage 4). It runs on a dedicated sub-RNG (`hash([seed_value, n_npcs, "storyteller_deal"])`) in a **Challenge-First** pipeline:
 
 1. **Stage 1 (Set Challenge — Burden, Demon, Minions):** Draw the Burden uniformly from eligible script burdens (`>= 2` legal holder roles in `sc.town` via `ScriptDef.placement_allows`, or `forced`), draw the Demon uniformly (respecting `forced`), and draw the Minion(s) uniformly (respecting `forced`). Fixing the challenge up front keeps burden frequencies uniform (~25% each) and lets Stage 2 shape the town bag around it.
 2. **Stage 2 (Town Bag conditioned on Challenge):** Sample `10` legal `good` town bags passing `ScriptDef.DRAW_RULES`, `ScriptDef.deal_ok(good + mins, n_npcs, burden)` (so Unrequited's walker-band cap is satisfied without post-bag redraws), and `>= 2` legal holder roles for the chosen burden. Exclude `executor` (conditional one-shot) from ongoing-info counts. Apply protective guards for thin Delusional towns and low-reader Marked towns.
@@ -66,7 +66,7 @@ Sample `8` candidate permutations of `npcs` for assigning `(demon, minions, good
 
 ## Verification & Testing Plan
 
-1. **Determinism & golden:** Because `curate_*` changes deals, Phase 1 is **golden-moving** once turned on by default. Keep a toggle (`Tuning.Setup.STORYTELLER_CURATE_DEAL`) so tests can verify both off (zero-drift against pre-curation baseline) and on (Linux `--tol 0` re-baseline via Bailiff).
+1. **Determinism & golden:** making curation the only deal path (Dec 6) moved golden and re-baselined it. `test_storyteller_deal` keeps the old dealer's counts on its 200-seed range as fixed bounds the curated deal must not exceed.
 2. **Distribution sanity probe (`tools/test_storyteller_deal.gd`):** Run 200 seeds (both 7-NPC and 10-NPC, Default script + custom scripts with forced roles/bluffs/burdens) and verify:
    - 100% pass `DRAW_RULES`, `DEAL_RULES`, `PLACEMENT_RULES`, and custom forced constraints.
    - Sharp drop in: `< 3` ongoing-info bags (10-NPC), Delusional on ongoing info in thin towns, Marked with `< 2` readers, all-Evil-on-same-block deals, and 0-walker bluff pools for walking Evil.

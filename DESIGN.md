@@ -264,7 +264,20 @@ rather than particular gifts. Every role and secret has an icon
 - **The deal** keeps a little protection: at least two start-knowledge gifts (Archivist,
   Clerk, Surveyor, Rumormonger) and at least one identifier (Seer, Dowser, Gravedigger,
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
-  meet it.
+  meet it. The Storyteller deals every case (Michael, Dec 6): it draws a few legal towns,
+  bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
+  `docs/storyteller_gentle_deal_plan.md`).
+- **The Storyteller during play** (Phase 2, `sim/storyteller.gd`; design in
+  `docs/design/storyteller.md`). Once at the start of each night it reads the town (the living
+  good NPCs' suspicion; the player's cases count only through it, Michael, Dec 6) and settles a
+  lean: evil when two of the town's top three suspects are evil or the Demon leads (a hanged evil
+  counts as one of the three), good when no evil is in the top half, otherwise neutral. Night 0
+  leans evil; nights 1 and 2 read the town; from night 3 it's neutral. While leaning, only a
+  share of choices go the lean's way (`Tuning.Storyteller.LEAN_SHARE`, and a smaller
+  `SETUP_LEAN_SHARE` for setup choices). It draws from its own random stream, so the rest of the
+  case doesn't shift, and keeps each leaned choice and each reading gone wrong for the reveal
+  (the drama tracker). The judge knows nothing of it. Roles join in small batches; until a role
+  asks the Storyteller, its choices are the world's own draw, as before.
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which

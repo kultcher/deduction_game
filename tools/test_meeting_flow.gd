@@ -136,11 +136,15 @@ func _run_playtest_regressions() -> void:
 # ---- test_backlog_batch3
 
 
+## These fixtures test meetings, not burdens (several cleared them by hand): the deal holds none,
+## so the Storyteller's choice of burden doesn't reach the checks (Dec 6).
+const NO_BURDENS = {"no_burdens": true}
+
 func fresh(count: int = 10):
 	var g = Game.new()
 	g.detailed_logging = false
 	g.log_dir = "user://batch3_tests"
-	g.new_case(4242, count)
+	g.new_case(4242, count, null, NO_BURDENS)
 	return g
 
 
@@ -238,6 +242,9 @@ func pressed_nights():
 				n.history[g.w.time_key(1, C.NIGHT)] = ("home:" if mode == "home" else "night:") + n.home_block
 				if not evil: n.role = "clerk"
 				else: g.w.evil_plan.bluffs[n.id] = mode
+				# No burden to hide behind (a fake Unrequited love would cover the night where the
+				# deal puts someone fitting on that block); the bluffs here are the subject.
+				g.w.evil_plan["burden_bluffs"] = {n.id: ""}
 				g.w.rng.seed = seed_value
 			# An evil walking bluff not yet named, caught out on a night its duty would cover,
 			# backs into the bluff and owns the outing, as a good walker does (Claude-Beadle,
@@ -304,7 +311,7 @@ func backlog_batch4__fresh():
 	var g = Game.new()
 	g.detailed_logging = false
 	g.log_dir = "user://batch4_tests"
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	return g
 
 
@@ -404,7 +411,7 @@ func volunteered_sightings():
 func _game(sd: int, size: int = 10):
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(sd, size)
+	g.new_case(sd, size, null, NO_BURDENS)
 	return g
 
 
@@ -492,6 +499,9 @@ func _nomination_case() -> void:
 	var t2 = r2[3]
 	n2.info_log[0]["shared"] = true
 	var lis = w2.living_good().filter(func(x): return x != n2 and x != t2)[0]
+	# Settle the listener's beliefs first, so "before" doesn't miss a refresh the setup left
+	# pending and the recap would merely trigger.
+	Mind.refresh_beliefs(w2, lis, " (settle before the recap)")
 	var before = lis.suspicion[t2.id]
 	var cs2 = Mind.nomination_case(w2, n2, t2, "")
 	_check(absf(lis.suspicion[t2.id] - before) < 0.001, "recapping a public reason moves nobody (%.3f -> %.3f)" % [before, lis.suspicion[t2.id]])
@@ -581,7 +591,7 @@ func _defence_moves() -> void:
 func claude_batch__game(sd: int):
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(sd, 7)
+	g.new_case(sd, 7, null, NO_BURDENS)
 	return g
 
 
@@ -591,7 +601,7 @@ func claude_batch__game(sd: int):
 func _test_listener_mean_centering_and_tie_symmetry() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(97930, 7)
+	g.new_case(97930, 7, null, NO_BURDENS)
 	var goods: Array = g.w.living_good()
 	var seer = goods[0]
 	var p1 = goods[1]
@@ -639,7 +649,7 @@ func _test_listener_mean_centering_and_tie_symmetry() -> void:
 func _test_bandwagon_pullback_vs_model_standout() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(7101, 7)
+	g.new_case(7101, 7, null, NO_BURDENS)
 	var w = g.w
 	w.day = 2
 	w.begin_meeting()
@@ -683,7 +693,7 @@ func _test_bandwagon_pullback_vs_model_standout() -> void:
 func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 	var g = Game.new()
 	g.detailed_logging = true
-	g.new_case(92974, 10)
+	g.new_case(92974, 10, null, NO_BURDENS)
 	var w = g.w
 	w.day = 3
 	w.begin_meeting()
@@ -724,7 +734,7 @@ func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 func _test_player_ballot_leverage_trim() -> void:
 	var g = Game.new()
 	g.detailed_logging = true
-	g.new_case(42, 7)
+	g.new_case(42, 7, null, NO_BURDENS)
 	var w = g.w
 	w.day = 2
 	w.begin_meeting()
@@ -754,7 +764,7 @@ func _run_checkpoint_sweep(games: int) -> Dictionary:
 			var g = Game.new()
 			g.detailed_logging = false
 			g.log_dir = "user://test_logs/sweep_4_2"
-			g.new_case(seed_v, npc_count)
+			g.new_case(seed_v, npc_count, null, NO_BURDENS)
 			var w = g.w
 			var recorded_days: Dictionary = {}
 			var guard: int = 0
@@ -838,7 +848,7 @@ func _record_day_snapshot(w, st: Dictionary) -> void:
 func _test_case_98933_polish_fixes() -> void:
 	var g = Game.new()
 	g.detailed_logging = true
-	g.new_case(98933, 10)
+	g.new_case(98933, 10, null, NO_BURDENS)
 	var w = g.w
 
 	# 1) Good nominator self-vote follow-through on Day 1 + exact trace sum parity.
@@ -938,7 +948,7 @@ func playtest_followups__fresh():
 	var g = Game.new()
 	g.detailed_logging = false
 	g.log_dir = "user://followup_tests"
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	return g
 
 
@@ -1017,7 +1027,7 @@ func public_sightings():
 func playtest_regressions__game():
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(25923, 10)
+	g.new_case(25923, 10, null, NO_BURDENS)
 	return g
 
 

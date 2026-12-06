@@ -44,7 +44,36 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
+### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+
+`tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
+Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
+the rules' even chance (`MARKED_EVIL_CHANCE`, as every other gift), not the sim's own 30%. The sim is unchanged.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_ab305a9`.
+  - **692:** diverges at record 330 (day 3 evening, Nisha's refresh). Her suspicions move by under a ten-thousandth. The same hanging (Fenwick, day 3, 6 yes); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a reading proven false by what I know): `baseline_ab305a9`
+
+`tools/golden/baseline_ab305a9/` is a Linux capture of `claude/beadle-reading-lie` at `ab305a9` (main `cc8e68c`, with #781 and #784, merged in): `baseline_6c7d913` plus caught lying about me, by a reading (#778; Michael, Dec 6). A good NPC told firsthand a reading that names it trusts the teller less when its judge finds the reading at least 90% likely false (`LIE_PROVEN_MIN`) and what it knows makes that at least 3 times likelier, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new; Lantern's `p_false_prior`, #782).
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_6c7d913`.
+  - **692:** diverges at record 85 (day 2, Agnes's refresh): trust and suspicion move a little. The same hanging (Fenwick, the Scion, day 3, nominated by Merrin); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the Storyteller deals every case): `baseline_6c7d913`
+
+`tools/golden/baseline_6c7d913/` is a Linux capture of `claude/storyteller-only-deal` at `6c7d913` (main `7d6883d` merged in): `baseline_503a0aa` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
+- **What diverged:** every seed, from its first record (a different deal):
+  - **42 (7 NPCs):** Merrin, the Demon, hanged on day 3: good wins on day 3, as before (on the old deal it was Agnes).
+  - **54875:** Constance (good, the Rumormonger) hanged on day 2. On day 3, Lian, the Martyr, takes Dorian's place on the gallows. Still running on day 4.
+  - **692:** Fenwick, the Scion, hanged on day 3; still running on day 4.
+  - **900 (7 NPCs):** Jory, the Breathstealer, hanged on day 2, and Kiran, the Demon, on day 3: good wins on day 3.
+  - **98933:** Isolde (good, the Gravedigger) hanged on day 2, and Bart, the Poisoner, on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
 
 `tools/golden/baseline_503a0aa/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `503a0aa` (main `8cc457c` merged in): `baseline_0980f4b` plus
 the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,

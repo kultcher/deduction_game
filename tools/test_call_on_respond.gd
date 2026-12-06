@@ -107,6 +107,10 @@ func _init() -> void:
 			h3.known_claims = {}
 			h3.trust = 0.9 if trusting else 0.1
 			h3.info_log = h3.info_log.filter(func(x): return str(x.get("role", "")) != "rumormonger")
+			# A Rumormonger whose one reading went with the filter holds nothing back: "nothing"
+			# would be the truth, not a pretence.
+			if h3.info_log.is_empty():
+				continue
 			var r3: Dictionary = MindCallOn.respond(w3, h3)
 			if r3["outcome"] == "shared":
 				continue

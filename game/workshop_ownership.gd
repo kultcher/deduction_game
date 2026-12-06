@@ -400,7 +400,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	var sighting: bool = str(entry.get("kind", "")) == "sighting"
 	for c in plan.prepared.view.get("cards", []):
 		var same: bool = (str(c.get("kind", "")) == "sighting" and n.id in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day) if sighting \
-			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data)
+			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and SourceDoubt.same_content(c.get("data", {}), data))
 		if same and str(c.get("source", "")) == teller_id and not c.has("relay_source") and not bool(c.get("quoted", false)):
 			card = c
 			break
@@ -434,6 +434,15 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		judged["prepared"] = plan.prepared.duplicate()
 		judged.prepared["view"] = plan.prepared.view.duplicate()
 		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
+		# The worlds a reading needs, as LiveAssessment.prepare opens them for the plan's own: a
+		# role reading needs roles, and one that names a Demon, a Minion's role or a whole team
+		# needs identities, or a Seer's "the Demon is in the pair" holds in no world at all
+		# (Beadle on #782: seed 2's first meeting, before anyone told a Seer reading).
+		var opts: Dictionary = plan.prepared.view.get("world_options", {}).duplicate()
+		opts["roles"] = true
+		if role in ["archivist", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]:
+			opts["identities"] = true
+		judged.prepared.view["world_options"] = opts
 		judged.prepared["listener"] = plan.prepared.listener.duplicate()
 		judged.prepared.listener["reading_reliability"] = plan.prepared.listener.get("reading_reliability", {}).duplicate()
 		# Heard straight from its teller, its route is whole; the plan's existing source doubt

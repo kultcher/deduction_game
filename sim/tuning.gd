@@ -28,7 +28,7 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3
+	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads the rules' even chance, MARKED_EVIL_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation
 	const EXTRA_WORK_SHIFT_CHANCE = 0.0  # Nov 10: everyone works a single shift (was 0.3)
@@ -92,9 +92,6 @@ class Setup:
 	const TRACE_PASSER_PRIOR_FLOOR = 0.05
 	const NIGHT_PRESSURE_DECAY = 0.6
 	const PSYCH_EVIL_TEAMMATE_TRUST_PROB = 0.75
-	## Storyteller Phase 1 gentle deal curation (docs/storyteller_gentle_deal_plan.md). Off by
-	## default on prototype branch so baseline comparisons and A/B sweeps stay zero-drift.
-	const STORYTELLER_CURATE_DEAL = false
 
 
 class Storyteller:
@@ -133,6 +130,21 @@ class Storyteller:
 	const EVIL_CLUSTER_7 = -2.5
 	const UNREQUITED_CROSS_BLOCK = 2.5
 	const UNREQUITED_SAME_BLOCK = -2.5
+
+	# Phase 2: the Storyteller's hand during play (sim/storyteller.gd; Michael, Dec 6).
+	## The last night the Storyteller leans: night 0 (setup and the first night) leans evil,
+	## nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29).
+	const LEAN_LAST_NIGHT = 2
+	## Lean evil when at least this many of the town's top three suspects are evil (or the
+	## Demon leads). A hanged evil counts as one of the three (Michael, Nov 29).
+	const LEAN_EVIL_TOP3 = 2
+	## While leaning, the share of choices made the lean's way; the rest are drawn evenly.
+	## "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6).
+	const LEAN_SHARE = 0.65
+	## The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6).
+	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
+	## so about one per case leans (Michael, Dec 6).
+	const SETUP_LEAN_SHARE = 0.36
 
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
@@ -615,6 +627,16 @@ class Social:
 	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
 	## stays the floor, so a likely honest slip still costs that much.
 	const TRUST_LIED_ABOUT_ME_SHARE = 0.95
+	## A reading about it that its own judge finds this likely false (the reading left out;
+	## LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the
+	## teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong.
+	const LIE_PROVEN_MIN = 0.9
+	## ...and only when what it knows lifts the reading's odds of being false at least this many
+	## times over a blank view's (the people, the script and its own self; no cards, deaths or
+	## events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about
+	## 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a
+	## Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778).
+	const LIE_PROVEN_LIFT = 3.0
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2
