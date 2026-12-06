@@ -88,8 +88,25 @@ static func resolve_mode(w) -> String:
 
 func _init(w = null) -> void:
 	mode = resolve_mode(w)
+	# The deal's setup choices come before night 0's read: setup leans as night 0 will (evil in
+	# play; the forced arms their own way; Codex on #799).
+	match mode:
+		"auto", "evil": lean = EVIL
+		"good": lean = GOOD
+		_: lean = NEUTRAL
 	if w != null:
 		rng.seed = hash([w.seed_value, w.n_npcs, "storyteller"])
+
+
+## Setup choices that need the whole deal (the Burden placed, the seats taken), made once the
+## deal is done (World.setup, after StorytellerDeal.curate_setup): the Seer's Red Herring.
+func after_deal(w) -> void:
+	if not is_active():
+		return
+	var seer_def = load("res://sim/content.gd").role_def("seer")
+	for n in w.npcs:
+		if str(n.role) == "seer" and n.red_herring == "":
+			seer_def.choose_red_herring(w, n)
 
 
 func is_active() -> bool:

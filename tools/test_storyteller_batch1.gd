@@ -75,12 +75,12 @@ func _init() -> void:
 	for m in goods:
 		if m != holder:
 			best = maxf(best, seer_rd.red_herring_value(m))
-	seer_rd.setup_world(w, holder)
+	seer_rd.choose_red_herring(w, holder)
 	_check(seer_rd.red_herring_value(w.by_id[holder.red_herring]) == best and best == 3.0, "leaning evil, the Red Herring is a night-walker (value %.0f)" % seer_rd.red_herring_value(w.by_id[holder.red_herring]))
 	_lean(w, "neutral")
 	var herrings: Dictionary = {}
 	for i in 40:
-		seer_rd.setup_world(w, holder)
+		seer_rd.choose_red_herring(w, holder)
 		herrings[holder.red_herring] = true
 	_check(herrings.size() >= 3, "neutral, the Red Herring is drawn evenly (%d different)" % herrings.size())
 	_check(seer_rd.red_herring_value(w.by_id[goods[1].id]) >= -1.0 and (goods.filter(func(m): return m.role == "martyr").is_empty() or seer_rd.red_herring_value(goods.filter(func(m): return m.role == "martyr")[0]) < 0.0), "the Martyr is the least wanted Red Herring")
@@ -98,27 +98,59 @@ func _init() -> void:
 	_check(absf(r_good - Tuning.Storyteller.MARKED_CHECK_GOOD) < 0.03, "leaning good, at MARKED_CHECK_GOOD (%.3f)" % r_good)
 	_check(st.drama.any(func(d): return d.kind == "marked" and d.get("reader", "") == holder.id), "a Marked registration is kept for the reveal")
 
-	# ---- 3. A broken Seer: always wrong leaning evil; wrong at SEER_BROKEN_WRONG otherwise,
-	# a good lean included (poison is evil's ability).
+	# ---- 3. A broken Seer (Michael, Dec 6): under neutral and leaning good, wrong at
+	# SEER_BROKEN_WRONG (poison is evil's: never simply working). Leaning evil, his rule: the
+	# Demon in the pair reads "No"; the Red Herring or a Marked soul reads "Yes"; anyone else,
+	# wrong at the same rate, so the answer can't be inverted.
 	var seer_holder = goods.filter(func(m): return m != subj)[0]
 	seer_holder.poisoned = true
-	seer_holder.red_herring = ""
-	var wrong_rate := func(mode: String) -> float:
+	seer_holder.red_herring = goods.filter(func(m): return m != seer_holder)[0].id
+	var tally := func(mode: String) -> Dictionary:
 		_lean(w, mode)
-		return _rate(400, func():
+		var t: Dictionary = {"demon": 0, "demon_no": 0, "rh": 0, "rh_yes": 0, "plain": 0, "plain_wrong": 0}
+		for i in 600:
 			var e: Dictionary = seer_rd.generate_reading(w, seer_holder, {}, Mind)
 			var pair: Array = e.data.pair
-			var truth: bool = pair.has(w.demon_id)
-			var marked_in: bool = pair.any(func(id): return w.by_id[id].secret_mod == "marked")
-			return marked_in or e.data.yes != truth)
-	var w_evil: float = wrong_rate.call("evil")
-	var w_neu: float = wrong_rate.call("neutral")
-	var w_good: float = wrong_rate.call("good")
-	_check(w_evil > 0.99, "leaning evil, a broken Seer is always wrong (%.3f)" % w_evil)
-	_check(absf(w_neu - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.08, "neutral, a broken Seer is wrong at SEER_BROKEN_WRONG (%.3f)" % w_neu)
-	_check(absf(w_good - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.08, "leaning good, a broken Seer still errs at the neutral rate, never just works (%.3f)" % w_good)
+			if pair.has(w.demon_id):
+				t.demon += 1
+				if not e.data.yes:
+					t.demon_no += 1
+			elif pair.has(seer_holder.red_herring) or pair.any(func(id): return w.by_id[id].secret_mod == "marked"):
+				t.rh += 1
+				if e.data.yes:
+					t.rh_yes += 1
+			else:
+				t.plain += 1
+				if e.data.yes:
+					t.plain_wrong += 1
+		return t
+	var te: Dictionary = tally.call("evil")
+	_check(te.demon > 0 and te.demon_no == te.demon, "leaning evil, a broken Seer looking at the Demon reads No (%d of %d)" % [te.demon_no, te.demon])
+	_check(te.rh > 0 and te.rh_yes == te.rh, "leaning evil, a broken Seer looking at the Red Herring or a Marked soul reads Yes (%d of %d)" % [te.rh_yes, te.rh])
+	_check(te.plain > 30 and absf(float(te.plain_wrong) / te.plain - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.12, "leaning evil, anyone else is wrong at the neutral rate (%d of %d)" % [te.plain_wrong, te.plain])
+	for mode in ["neutral", "good"]:
+		var tn: Dictionary = tally.call(mode)
+		_check(tn.plain > 30 and absf(float(tn.plain_wrong) / tn.plain - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.12, "%s, a broken Seer is wrong at SEER_BROKEN_WRONG (%d of %d)" % [mode, tn.plain_wrong, tn.plain])
+		_check(tn.demon > 0 and absf(float(tn.demon_no) / tn.demon - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.15, "%s, the Demon's pair isn't always hidden (%d of %d read No)" % [mode, tn.demon_no, tn.demon])
 	_check(st.drama.any(func(d): return d.kind == "poisoned" and d.get("reader", "") == seer_holder.id), "a poisoned Seer's wrong answer is kept for the reveal")
 	seer_holder.poisoned = false
+
+	# ---- 3b. In a real deal, the Red Herring is chosen once the Burden is placed, at the setup
+	# lean (Codex on #799): with the Storyteller favouring evil, the night-walker comes first.
+	Storyteller.mode_override = "evil"
+	var dealt: Dictionary = FixtureSeeds.search_deal(func(g):
+		var seers: Array = g.w.npcs.filter(func(m): return m.role == "seer" and not m.is_evil())
+		return {"seer": seers[0].id} if not seers.is_empty() and g.w.npcs.any(func(m): return not m.is_evil() and m.role != "seer" and _walks(m)) else {}, 10, FixtureSeeds.SEEDS_FROM, 200)
+	Storyteller.mode_override = ""
+	_check(not dealt.is_empty(), "found a deal with a good Seer and a walking good soul")
+	if not dealt.is_empty():
+		var dw = dealt.g.w
+		var sh = dw.by_id[dealt.seer]
+		var dbest: float = -9.0
+		for m in dw.npcs:
+			if m != sh and not m.is_evil():
+				dbest = maxf(dbest, seer_rd.red_herring_value(m))
+		_check(sh.red_herring != "" and seer_rd.red_herring_value(dw.by_id[sh.red_herring]) == dbest, "a dealt Red Herring, favouring evil, is the best by Michael's order (%s, value %.0f of %.0f)" % [sh.red_herring, seer_rd.red_herring_value(dw.by_id[sh.red_herring]) if sh.red_herring != "" else -9.0, dbest])
 
 	# ---- 4. The Gravedigger's mistaken role.
 	var gd_rd = C.role_def("gravedigger")

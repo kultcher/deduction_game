@@ -24,10 +24,17 @@ func _init() -> void:
 ## (Michael, Dec 6): a night-walker (a walking gift or the Unrequited), an ongoing gift or the
 ## Ill-Omened, a first-night gift; the Martyr almost never. Otherwise drawn evenly.
 func setup_world(w, holder) -> void:
-	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
-	if w.storyteller == null:
-		holder.red_herring = w.pick(cands).id
+	# With the Storyteller active, it chooses once the deal is done (the Burden placed):
+	# Storyteller.after_deal -> choose_red_herring (Codex on #799).
+	if w.storyteller != null and w.storyteller.is_active():
+		holder.red_herring = ""
 		return
+	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
+	holder.red_herring = w.pick(cands).id
+
+
+func choose_red_herring(w, holder) -> void:
+	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
 	var pick = w.storyteller.choose(w, "seer_red_herring", cands, func(m): return red_herring_value(m),
 		{"for": holder.id}, true)
 	holder.red_herring = pick.id
@@ -279,12 +286,19 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 				yes = true
 	var reported_yes: bool = yes
 	if broken:
-		# Poison and Delusion are evil's: wrong most of the time, always when leaning evil;
-		# never simply the gift working (Michael, Dec 6).
+		# Poison and Delusion are evil's: wrong most of the time, never simply the gift working
+		# (Michael, Dec 6). Leaning evil (his rule): the Demon in the pair reads "No"; else the
+		# Red Herring or a Marked soul in it reads "Yes"; anyone else, wrong as under neutral, so
+		# the answer can't simply be inverted. The Demon's rule comes first (a small call).
 		var wrong: bool
 		if st != null:
+			var p_evil: float = Tuning.Storyteller.SEER_BROKEN_WRONG
+			if true_yes:
+				p_evil = 1.0 if yes else 0.0
+			elif herring_hit or pair.any(func(pid): return w.by_id[pid].secret_mod == "marked"):
+				p_evil = 0.0 if yes else 1.0
 			wrong = st.choose_chance(w, "seer_broken", Tuning.Storyteller.SEER_BROKEN_WRONG, true,
-				{"for": n.id, "pair": pair}, false, true, 1.0)
+				{"for": n.id, "pair": pair}, false, true, p_evil)
 		else:
 			wrong = w.chance(0.5)
 		reported_yes = (not yes) if wrong else yes
