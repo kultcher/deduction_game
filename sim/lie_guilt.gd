@@ -32,6 +32,16 @@ static func view_for(w, n) -> Dictionary:
 	return view
 
 
+## How much of the stolen-face doubt a listener sets aside when told a lie about itself, from
+## its Confidence: none at or below LIE_FACE_CONFIDENCE_LOW, all at or above
+## LIE_FACE_CONFIDENCE_HIGH, in a straight line between.
+static func face_disregard(n) -> float:
+	var lo: float = Tuning.Social.LIE_FACE_CONFIDENCE_LOW
+	var hi: float = Tuning.Social.LIE_FACE_CONFIDENCE_HIGH
+	var c: float = float(n.traits.get("confidence", 0.5))
+	return clampf((c - lo) / maxf(hi - lo, 0.001), 0.0, 1.0)
+
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
 ## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list).
@@ -54,7 +64,11 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	if sc != null and "changeling" in sc.minions and (not nightwatch or n.id in claim.get("seen", [])):
 		var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
 		if not rf.is_empty():
-			var judged: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+			# The stolen face is the judge's doubt; how far the listener lets it excuse a lie about
+			# itself is its Confidence (Michael, Dec 6): a confident soul says "I was home, you're
+			# lying" and sets the face aside, a diffident one gives the teller its benefit.
+			var honest: float = float(rf.get("honest_share", 1.0)) - float(rf.get("face_share", 0.0)) * face_disregard(n)
+			var judged: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - clampf(honest, 0.0, 1.0)), 0.0, 1.0)
 			return judged if not nightwatch or share < 0.0 else judged * (1.0 - clampf(share, 0.0, 1.0))
 	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)
 

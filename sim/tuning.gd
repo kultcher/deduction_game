@@ -638,6 +638,13 @@ class Social:
 	## 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a
 	## Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778).
 	const LIE_PROVEN_LIFT = 3.0
+	## Told a lie about itself that a Changeling's stolen face could explain (a glimpse of it out
+	## on a night it was home), a listener sets the face aside by its Confidence (Michael, Dec 6;
+	## LieGuilt.face_disregard): at or below LOW it allows the face in full, as its judge does;
+	## at or above HIGH it ignores it ("I was home, you're lying"); between, in a straight line.
+	## The judge's own reasoning about the case always allows the face (Lantern's face_share).
+	const LIE_FACE_CONFIDENCE_LOW = 0.3
+	const LIE_FACE_CONFIDENCE_HIGH = 0.8
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2
