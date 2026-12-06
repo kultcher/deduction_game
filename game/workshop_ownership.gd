@@ -397,7 +397,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	var card: Dictionary = {}
 	for c in plan.prepared.view.get("cards", []):
 		if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == teller_id and str(c.get("role", "")) == role \
-				and not c.has("relay_source") and not bool(c.get("quoted", false)) and int(c.get("observed_at", {}).get("day", -1)) == day and c.get("data") == data:
+				and not c.has("relay_source") and not bool(c.get("quoted", false)) and int(c.get("observed_at", {}).get("day", -1)) == day and SourceDoubt.same_content(c.get("data", {}), data):
 			card = c
 			break
 	if card.is_empty():
