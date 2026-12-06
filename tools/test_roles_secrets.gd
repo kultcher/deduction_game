@@ -352,7 +352,7 @@ func _test_omen_window() -> void:
 
 
 ## A counting reading (Dowser, Surveyor, Hearthwitch, Magistrate) that a Marked person sways
-## is weighed by the chance of the registration that fits (Tuning.Setup.MARKED_EVIL_CHANCE),
+## is weighed by the chance of the registration that fits (Tuning.Setup.MARKED_CHECK_CHANCE),
 ## as the Seer's is, not taken either way in full (Quill's Dowser check, Nov 21).
 func _test_marked_count_weight() -> void:
 	var people: Array = []
@@ -367,7 +367,7 @@ func _test_marked_count_weight() -> void:
 		return {"id": "mcr%d" % count, "fact_id": "mcr%d" % count, "kind": "report", "role": "dowser", "source": D,
 			"observed_at": {"day": 1, "phase": "afternoon"}, "reported_at": {"day": 1, "phase": "afternoon"}, "night": -1,
 			"data": {"group": grp, "count": count, "block": "market"}, "text": "dowser"}
-	var p: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	var p: float = Tuning.Setup.MARKED_CHECK_CHANCE
 	# One world: nobody in the group evil, the first member Marked.
 	var world: Dictionary = {"evil": (1 << 7) | (1 << 8) | (1 << 9), "demon": 9, "marked": 1, "modifier": "marked", "holders": 0}
 	var w1: float = Solver.marked_count_weight(view, world, rep.call(1))

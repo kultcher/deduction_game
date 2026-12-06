@@ -805,15 +805,31 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 	var universe: Array = Solver.universe(view)
 	if w1.size() != universe.size():
 		return {}
+	var honest: float = _good_share(view, universe, w1, source)
+	if honest < 0.0:
+		return {}
+	# face_share: the part of the honest share only a Changeling's stolen face explains, the
+	# honest share less the same judgement with the face taken away (every other honest way,
+	# the summons, the listener's own error, stays). 0 with no Changeling on the script.
+	var face: float = 0.0
+	if preload("res://workshop/live_activity_base.gd").changeling_share(view) > 0.0:
+		var off: Dictionary = view.duplicate()
+		off["face_off"] = true
+		var w0: PackedFloat64Array = _world_posterior(load("res://workshop/case_eval.gd"), off, listener, source)
+		var honest_off: float = _good_share(off, universe, w0, source) if w0.size() == universe.size() else -1.0
+		if honest_off >= 0.0:
+			face = clampf(honest - honest_off, 0.0, honest)
+	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": clampf(honest, 0.0, 1.0), "face_share": face}
+
+## The share of a world posterior in which `source` is good, or -1 with no weight.
+static func _good_share(view: Dictionary, universe: Array, w: PackedFloat64Array, source: String) -> float:
 	var total: float = 0.0
 	var honest: float = 0.0
-	for i in range(w1.size()):
-		total += w1[i]
+	for i in range(w.size()):
+		total += w[i]
 		if not Solver.position_holds(view, universe[i], source, "evil"):
-			honest += w1[i]
-	if total <= 0.0:
-		return {}
-	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": clampf(honest / total, 0.0, 1.0)}
+			honest += w[i]
+	return honest / total if total > 0.0 else -1.0
 
 ## The listener's posterior over every world (CaseEval's capture), on a case citing every card
 ## in the view: cited, they're in the judge's cache keys, so the views with and without the

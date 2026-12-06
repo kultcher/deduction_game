@@ -89,7 +89,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if known.any(func(c): return _is_forgot_place(c)):
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if "changeling" in view.get("script_minions", []):
-		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2)])  # stolen faces in the movement model
+		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false))])  # stolen faces in the movement model
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
@@ -1630,7 +1630,7 @@ static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_c
 		return PackedFloat64Array()
 	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
 	return SolverBackend._bridge().RoleConfessorForgotWeightsByHandle(
-		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_EVIL_CHANCE
+		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_CHECK_CHANCE
 	)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
@@ -1733,7 +1733,7 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.marked_count_weights", pack_u)
-	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, card_specs, block_masks, float(Tuning.Setup.MARKED_EVIL_CHANCE))
+	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, card_specs, block_masks, float(Tuning.Setup.MARKED_CHECK_CHANCE))
 	if st >= 0:
 		SolverBackend.end_stage(st)
 	return out

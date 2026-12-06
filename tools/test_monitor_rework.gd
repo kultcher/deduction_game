@@ -2,7 +2,7 @@
 ##   1. Sum-to-1 invariant over all script roles + "nobody walked" (GD & C#).
 ##   2. C# kernel vs GDScript mirror parity (exact < 1e-12) across alignments, Marked, Hexer.
 ##   3. Crowded-night dilution (E[1/(1+K)] vs naive 1 - prod(1 - P)).
-##   4. Marked matching: MARKED_EVIL_CHANCE / E for evil roles, (1 - MARKED_EVIL_CHANCE) * g for good.
+##   4. Marked matching: MARKED_CHECK_CHANCE / E for evil roles, (1 - MARKED_CHECK_CHANCE) * g for good.
 ##   5. End-to-end CaseEval: honest Monitor points at evil/Marked crosser; impossible claim catches liar.
 ##   6. Smarter evil Monitor bluffs: no sg.role leak, no dead/non-walking/teammate-bluff roles, seen-walker handling.
 extends SceneTree
@@ -155,7 +155,7 @@ func _test_broken_monitor_closed_form() -> void:
 		"source_idx": 0, "night": 1, "role_kind": 0, "target_good_idx": 1, "monitor_good_idx": 0,
 		"town_count": 7, "minion_count": 2, "demon_count": 1, "omen_mask": 0,
 		"told_cursed": false, "night_cursed": false, "broken_chance": 0.1,
-		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,
 		"claimed_good_idx": [-1, 1, -1, -1, -1, -1, -1],
 		"cross_good": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 		"cross_minion": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -232,7 +232,7 @@ func _test_crowded_dilution_and_marked() -> void:
 		"source_idx": 0, "role_kind": 0, "target_good_idx": 1, "monitor_good_idx": 0,
 		"town_count": 7, "minion_count": 2, "demon_count": 1, "omen_mask": 0,
 		"told_cursed": false, "night_cursed": false, "broken_chance": 0.05,
-		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,
 		"claimed_good_idx": [-1, 1, 2, -1, -1, -1, -1],
 		"cross_good": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 		"cross_minion": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -258,10 +258,10 @@ func _test_crowded_dilution_and_marked() -> void:
 	mt_demon["role_kind"] = 2  # demon role
 	mt_demon["target_good_idx"] = -1
 	var p_demon_m: float = LiveActivity.monitor_walked_prob_gd(mt_demon, w_marked, false)
-	var exp_evil: float = Tuning.Setup.MARKED_EVIL_CHANCE / 3.0  # 2 minions + 1 demon
-	var exp_good: float = 1.0 - Tuning.Setup.MARKED_EVIL_CHANCE
+	var exp_evil: float = Tuning.Setup.MARKED_CHECK_CHANCE / 3.0  # 2 minions + 1 demon
+	var exp_good: float = 1.0 - Tuning.Setup.MARKED_CHECK_CHANCE
 	_check(absf(p_good_m - exp_good) < 1e-12 and absf(p_minion_m - exp_evil) < 1e-12 and absf(p_demon_m - exp_evil) < 1e-12,
-		"Marked crosser matches evil roles at MARKED_EVIL_CHANCE/E (%.4f) and own good role at 1-MARKED_EVIL_CHANCE (%.4f)" % [p_minion_m, p_good_m])
+		"Marked crosser matches evil roles at MARKED_CHECK_CHANCE/E (%.4f) and own good role at 1-MARKED_CHECK_CHANCE (%.4f)" % [p_minion_m, p_good_m])
 
 
 func _test_case_eval_end_to_end() -> void:
