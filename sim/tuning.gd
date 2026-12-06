@@ -28,6 +28,7 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
+	const SEER_MARKED_DEMON_CHANCE = 0.65  # the judge's Seer: a Marked soul checked by the Seer registers as the Demon "more often than not, but by no means a guarantee" (Michael, Dec 6); the Augur reads MARKED_DEMON_CHANCE
 	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads the rules' even chance, MARKED_EVIL_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation

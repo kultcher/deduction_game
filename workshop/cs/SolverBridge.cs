@@ -384,12 +384,14 @@ public partial class SolverBridge : RefCounted
     /// </summary>
     public static void ConfigureTuning(
         double markedDemonChance,
+        double seerMarkedDemonChance,
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
         double walkerClaimSecret)
     {
         RoleConstraintsKernel.MarkedDemonChance = markedDemonChance;
+        RoleConstraintsKernel.SeerMarkedDemonChance = seerMarkedDemonChance;
         LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret);
     }
 
@@ -399,6 +401,7 @@ public partial class SolverBridge : RefCounted
     public static Godot.Collections.Dictionary GetConfiguredTuning() => new()
     {
         ["marked_demon_chance"] = RoleConstraintsKernel.MarkedDemonChance,
+        ["seer_marked_demon_chance"] = RoleConstraintsKernel.SeerMarkedDemonChance,
         ["vigil_miss"] = LiveActivityKernel.VigilMiss,
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
@@ -421,6 +424,7 @@ public partial class SolverBridge : RefCounted
     public static bool VerifyTuningFailLoud()
     {
         double savedMarked = RoleConstraintsKernel.MarkedDemonChance;
+        double savedSeerMarked = RoleConstraintsKernel.SeerMarkedDemonChance;
         double savedVigil = LiveActivityKernel.VigilMiss;
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
@@ -435,6 +439,10 @@ public partial class SolverBridge : RefCounted
             try { _ = RoleConstraintsKernel.MarkedDemonChance; }
             catch (InvalidOperationException) { threwMarked = true; }
 
+            bool threwSeerMarked = false;
+            try { _ = RoleConstraintsKernel.SeerMarkedDemonChance; }
+            catch (InvalidOperationException) { threwSeerMarked = true; }
+
             bool threwVigil = false;
             try { _ = LiveActivityKernel.VigilMiss; }
             catch (InvalidOperationException) { threwVigil = true; }
@@ -444,18 +452,18 @@ public partial class SolverBridge : RefCounted
             catch (InvalidOperationException) { threwGift = true; }
 
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(savedMarked, double.NaN, savedVigil, savedGift, savedHome, savedSecret); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarked, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(savedMarked, savedSeerMarked, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
-            return threwMarked && threwVigil && threwGift && threwNan && threwInf;
+            return threwMarked && threwSeerMarked && threwVigil && threwGift && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarked, savedVigil, savedGift, savedHome, savedSecret);
+            ConfigureTuning(savedMarked, savedSeerMarked, savedVigil, savedGift, savedHome, savedSecret);
         }
     }
 

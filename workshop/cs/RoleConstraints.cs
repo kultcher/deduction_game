@@ -204,11 +204,32 @@ internal static class RoleConstraintsKernel
     /// reasonCode: 0 = "", 1 = "demon", 2 = "red_herring", 3 = "marked".
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
-    /// The chance a Marked person registers as the Demon to the Seer (Tuning.Setup.MARKED_DEMON_CHANCE,
-    /// injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the bridge loads).
+    /// The rules' chance a Marked person registers as the Demon (Tuning.Setup.MARKED_DEMON_CHANCE),
+    /// read by the Augur's Hot. Injected from sim/tuning.gd via SolverBridge.ConfigureTuning().
     private static double _markedDemonChance = double.NaN;
 
-    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance);
+    /// The judge's chance a Marked person checked by the Seer registers as the Demon
+    /// (Tuning.Setup.SEER_MARKED_DEMON_CHANCE; Michael, Dec 6). Injected the same way.
+    private static double _seerMarkedDemonChance = double.NaN;
+
+    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance) && !double.IsNaN(_seerMarkedDemonChance);
+
+    public static double SeerMarkedDemonChance
+    {
+        get
+        {
+            if (double.IsNaN(_seerMarkedDemonChance))
+                throw new InvalidOperationException(
+                    "RoleConstraintsKernel.SeerMarkedDemonChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
+            return _seerMarkedDemonChance;
+        }
+        set
+        {
+            if (double.IsNaN(value) || double.IsInfinity(value))
+                throw new ArgumentOutOfRangeException(nameof(value), "SeerMarkedDemonChance must be finite.");
+            _seerMarkedDemonChance = value;
+        }
+    }
 
     public static double MarkedDemonChance
     {
@@ -227,7 +248,11 @@ internal static class RoleConstraintsKernel
         }
     }
 
-    internal static void ClearTuningForTest() => _markedDemonChance = double.NaN;
+    internal static void ClearTuningForTest()
+    {
+        _markedDemonChance = double.NaN;
+        _seerMarkedDemonChance = double.NaN;
+    }
 
     public static double SeerRhWeight(int candidatesMask, int demon, int marked, ReadOnlySpan<int> readingInts) =>
         SeerRhWeight(candidatesMask, demon, marked, readingInts, ReadOnlySpan<int>.Empty);
@@ -271,7 +296,7 @@ internal static class RoleConstraintsKernel
                     }
                     if ((pair & markedBit) != 0)
                     {
-                        w *= 1.0 - MarkedDemonChance;
+                        w *= 1.0 - SeerMarkedDemonChance;
                     }
                 }
                 else
@@ -307,7 +332,7 @@ internal static class RoleConstraintsKernel
                         }
                         if (!demonIn && !rhIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= SeerMarkedDemonChance;
                         }
                     }
                     else
@@ -318,7 +343,7 @@ internal static class RoleConstraintsKernel
                         }
                         else if (markedIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= SeerMarkedDemonChance;
                         }
                         else
                         {
