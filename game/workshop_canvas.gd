@@ -1344,7 +1344,7 @@ static func trace_summary(g, value: Dictionary) -> Dictionary:
 		var t0: Dictionary = group[0]
 		var total_at_scene: int = int(t0.data.get("scene_trace_count", group.size()))
 		if group.size() == 1 and total_at_scene >= 2:
-			pairing_lines.append("• Two-trace scene note: only 1 of 2 traces from this cottage is linked (50% passer chance until paired).")
+			pairing_lines.append("• Two-trace scene note: only one of this cottage's two traces is linked. Until both are, either could be a passer-by's.")
 		elif group.size() >= 2:
 			var t1: Dictionary = group[1]
 			var night: int = int(t0.get("night", 1))
