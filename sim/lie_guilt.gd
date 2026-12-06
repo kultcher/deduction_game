@@ -38,19 +38,24 @@ static func view_for(w, n) -> Dictionary:
 static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	var night: int = int(claim.get("night", -1))
 	var card: Dictionary
-	if str(claim.get("kind", "")) == "nightwatch":
+	var nightwatch: bool = str(claim.get("kind", "")) == "nightwatch"
+	if nightwatch:
 		card = {"kind": "report", "role": "nightwatch", "source": teller_id, "night": night,
 			"data": {"seen": claim.get("seen", []).duplicate()}}
 	else:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
-		# With a Changeling on the script, the face it may have worn is in the listener's own judge
-		# (Lantern, Dec 6: one rules-only estimate, no tuned share): its honest share for the teller.
-		var sc = w.case_script
-		if sc != null and "changeling" in sc.minions:
-			var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
-			if not rf.is_empty():
-				return clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
 	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
+	# With a Changeling on the script, the face it may have worn is in the listener's own judge
+	# (Lantern, Dec 6: one rules-only estimate, no tuned share): its honest share for the teller.
+	# A Night Watch naming me saw a face as a glimpse does (Codex on #780), so it's judged as one;
+	# the list's own honest mistakes (a broken or poisoned watch) stay in the claim's share, and
+	# either explanation clears the teller.
+	var sc = w.case_script
+	if sc != null and "changeling" in sc.minions and (not nightwatch or n.id in claim.get("seen", [])):
+		var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
+		if not rf.is_empty():
+			var judged: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+			return judged if not nightwatch or share < 0.0 else judged * (1.0 - clampf(share, 0.0, 1.0))
 	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)
 
 
