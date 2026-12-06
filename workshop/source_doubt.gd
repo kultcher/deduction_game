@@ -718,6 +718,9 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 ## standing for the Demon is an honest explanation for honest_share, not a true reading.
 static func _content_table(view: Dictionary, card: Dictionary, listener: Dictionary) -> PackedByteArray:
 	if str(card.get("role", "")) == "seer":
+		# Worlds without identities have no Demon to find: unscored, not false (Beadle on #782).
+		if not view.get("world_options", {}).get("identities", false):
+			return PackedByteArray()
 		return Solver.reading_holds_table(view, card)
 	var universe: Array = Solver.universe(view)
 	var content: Dictionary = card.duplicate()
