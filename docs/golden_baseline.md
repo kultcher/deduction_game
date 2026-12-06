@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
+### Current baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
+
+`tools/golden/baseline_0980f4b/` is a Linux capture of `claude/lie-full-weight` at `0980f4b` (on main `585cff28`): `baseline_26135ee` plus
+Lantern's full-weight lie (Michael, Dec 6). A sighting an NPC heard firsthand and knows is false (it was home that night) is weighed in full, not by the trust it was taken in with, and a later doubt about the teller doesn't fade it.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_26135ee`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh): Fenwick, lied about by Agnes, is surer she is evil. Fenwick now nominates Agnes on day 3 (Dorian did before). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh): Merrin is surer Hollis, who lied about it, is evil. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
 
 `tools/golden/baseline_26135ee/` is a Linux capture of `claude/beadle-lied-rebut` at `26135ee` (main `bfe60e3` merged in): `baseline_3a91dac` plus
 lie-about-me part 3 (§3a). When a sighting or Night Watch report told at the meeting puts someone out on a night it spent at home, that person gets a turn to say the teller lied, and its home alibi for that night goes public.
