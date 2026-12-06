@@ -121,22 +121,19 @@ func _run() -> void:
 	}
 	var card_hill := {"id": "c0", "kind": "sighting", "source": "bob", "subject": "alice", "subjects": ["alice"], "night": 0, "block": "hill"}
 	var cards: Array = [card_hill]
+	# (The GDScript parity half of this check retired with the GDScript movement mirrors, #776:
+	# C# is the only movement model.)
 	var cs_dem: float = LiveActivity._likelihood(view, cards, people[0], "demon")
-	var gd_dem: float = LiveActivity._likelihood_gd(view, cards, people[0], "demon")
 	var cs_good: float = LiveActivity._likelihood(view, cards, people[0], "good")
-	var gd_good: float = LiveActivity._likelihood_gd(view, cards, people[0], "good")
-	check(absf(cs_dem - gd_dem) < 1e-12 and absf(cs_good - gd_good) < 1e-12,
-		"C#/GDScript LiveActivity parity on Night 0 Breathstealer view (diff %.12f)" % maxf(absf(cs_dem - gd_dem), absf(cs_good - gd_good)))
 	check(cs_dem > cs_good and cs_dem > 0.0,
 		"Night 0 sighting on Day-1-silenced victim's route favours Demon (demon %.5f > good %.5f)" % [cs_dem, cs_good])
 
-	# 5. Warden Night 0 parity under delayed Demon
+	# 5. A Warden's night 0 under a delayed Demon
 	var claim_w := {"id": "cw", "kind": "claim", "source": "alice", "subject": "alice", "role": "warden", "data": {"role": "warden"}}
 	var w_cards: Array = [card_hill, claim_w]
 	var cs_w: float = LiveActivity._likelihood(view, w_cards, people[0], "good")
-	var gd_w: float = LiveActivity._likelihood_gd(view, w_cards, people[0], "good")
-	check(absf(cs_w - gd_w) < 1e-12 and cs_w > cs_good,
-		"Warden Night 0 sighting matches C#/GDScript parity under Breathstealer (warden %.5f > ordinary %.5f, diff %.12f)" % [cs_w, cs_good, absf(cs_w - gd_w)])
+	check(cs_w > cs_good,
+		"a Warden's night-0 sighting under a Breathstealer is likelier for a good claimant (warden %.5f > ordinary %.5f)" % [cs_w, cs_good])
 
 	# 6. Evil's frames name the visit night at the mark's home, from night 0 (Michael, Dec 4)
 	var g6 = _bs_case()
@@ -202,3 +199,12 @@ func _check_visits_from_events() -> void:
 	check(visits == [[0, "a"], [1, "b"], [3, "c"]], "visits from events on a mixed script (%s)" % str(visits))
 	check(is_equal_approx(LiveActivity.delayed_demon_share(view), 0.5), "night 0's Demon walk is the delayed share of the script's Demons")
 	check(LiveActivity.delayed_demon_share({"script_demons": ["demon"]}) == 0.0 and LiveActivity.delayed_demon_share({}) == 0.0, "no delayed Demon on the script (or an unknown one): no night-0 walk")
+	# The judge's gift time follows the script (Beadle's gap on the landing branch): a Warden guards
+	# from night 0 against a delayed Demon, so its night-0 report is a gift, not an impossible claim.
+	var LiveAssessment = load("res://workshop/live_assessment.gd")
+	var Domain = load("res://workshop/world_domain.gd")
+	var night0: Dictionary = {"day": 0, "phase": "night"}
+	check(LiveAssessment.warden_guards_night0({"rules": {"demons": ["breathstealer"]}}) and not LiveAssessment.warden_guards_night0({"rules": {"demons": ["demon"]}}),
+		"a Warden guards from night 0 only on a script with a delayed Demon")
+	check(not Domain.gift_time({"role": "warden", "observed_at": night0}) and Domain.gift_time({"role": "warden", "observed_at": night0, "gift_from": 0}),
+		"the judge reads a night-0 Warden report as a gift time only where the script opens it")

@@ -115,6 +115,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	for card in cards:
 		if card.kind == "report" and card.get("role") == "warden":
 			card["block"] = snapshot.people.filter(func(p): return p.id == card.data.target)[0].home
+			if warden_guards_night0(snapshot):
+				card["gift_from"] = 0
 		if card.has("relay_source"):
 			card.accuracy_origin = "health:" + card.logical_origin
 		elif card.kind == "report" and card.id in relayed_origins:
@@ -328,6 +330,12 @@ static func anonymous_sighting_card(e: Dictionary, snapshot: Dictionary) -> Dict
 	else:
 		card["hearing_weight"] = C.RELAY_WEIGHT
 	return card
+
+## Whether a Warden stands guard from night 0 on this case's script: with a Demon that visits by
+## night and kills the night after (the experimental Breathstealer), as the sim's
+## Warden.first_guard_night has it. Otherwise from night 1, as on every ordinary script.
+static func warden_guards_night0(snapshot: Dictionary) -> bool:
+	return snapshot.get("rules", {}).get("demons", []).any(func(d): return C.is_delayed_demon(str(d)))
 
 static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	var ids: Array = snapshot.people.map(func(p): return p.id)
@@ -637,7 +645,7 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		return {}
 	var card: Dictionary
 	if raw.kind == "info":
-		if not reading_valid(original, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options) or not Domain.gift_time({"role": raw.role, "observed_at": original.observed_at}):
+		if not reading_valid(original, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options) or not Domain.gift_time({"role": raw.role, "observed_at": original.observed_at, "gift_from": 0 if raw.role == "warden" and warden_guards_night0(snapshot) else -1}):
 			return {}
 		if raw.role == "psychologist" and raw.data.has("subject"):
 			var context = activity_card(original, snapshot)
@@ -754,7 +762,7 @@ static func canvas_issues(value: Dictionary, snapshot: Dictionary) -> Array:
 				issues.append("This reasoning-line relationship/factor has no live adapter.")
 	for receipt in snapshot.evidence:
 		if receipt.id in snapshot.selected and receipt.kind == "info" and receipt.content.get("role") in ROLES:
-			if not Domain.gift_time({"role": receipt.content.role, "observed_at": receipt.observed_at}):
+			if not Domain.gift_time({"role": receipt.content.role, "observed_at": receipt.observed_at, "gift_from": 0 if receipt.content.role == "warden" and warden_guards_night0(snapshot) else -1}):
 				issues.append("Reading time is outside the live adapter's supported gift interval: " + receipt.content.role + ".")
 	return issues
 
