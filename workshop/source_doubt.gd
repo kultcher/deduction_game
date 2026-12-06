@@ -620,7 +620,9 @@ static func innocent_share_of_claim(view: Dictionary, card: Dictionary, self_id:
 		var poison: float = ReadingChallenges.poison_chance(view, lst, night, src)
 		var delusional: float = _deal_delusion(view, src) if could_hold_secret("nightwatch", "delusional") else 0.0
 		broken = 1.0 - (1.0 - poison) * (1.0 - delusional)
-	return clampf(1.0 - (1.0 - summon) * (1.0 - broken), 0.0, 1.0)
+	# With a Changeling on the script, it may have been its stolen face the teller saw.
+	var face: float = Tuning.Workshop.CHANGELING_HONEST_SHARE * preload("res://workshop/live_activity_base.gd").changeling_share(view)
+	return clampf(1.0 - (1.0 - summon) * (1.0 - broken) * (1.0 - face), 0.0, 1.0)
 
 static func could_hold_secret(role: String, secret: String) -> bool:
 	if role == "" or not C.has_role_def(role):

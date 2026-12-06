@@ -239,6 +239,8 @@ func _quiet_night() -> void:
 func _night_movement(poison_t: String, kill_t: String, watch, watch_block: String, warden = null, warden_t: String = "",
 		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", brute = null, brute_active: bool = false) -> void:
 	night_walkers = []
+	changeling_id = ""
+	changeling_face = ""
 	for n in living():
 		n.out_last_night = false
 		n.night_block = n.home_block
@@ -284,6 +286,7 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		var visit: String = load("res://sim/burdens.gd").unrequited_visit(self, n)
 		if visit != "":
 			_walk(n, visit, "secret: unrequited (%s)" % ("the beloved's grave" if visit == "hill" and not by_id[n.beloved].alive else "the beloved's door"))
+	_changeling_tour()
 	# The summons joins the summoned's walk once every walk of its own is known (Codex on #642:
 	# a Sexton's toll or an Unrequited's visit comes after the Confessor's own walk).
 	if summoned != null:
@@ -337,13 +340,33 @@ func _walk(n, block: String, why: String, path: Array = []) -> void:
 	n.loc = "night:" + block
 	night_walkers.append({"id": n.id, "block": block, "path": n.night_path, "why": why})
 
+## The Changeling walks every block in one stolen face (sim/roles/changeling.gd). Not while the
+## Sexton's bell suppresses minions.
+func _changeling_tour() -> void:
+	var cl = living_with_role("changeling")
+	if cl == null or is_minion_suppressed():
+		return
+	var face: String = C.role_def("changeling").pick_face(self, cl)
+	if face == "":
+		return
+	changeling_id = cl.id
+	changeling_face = face
+	night_walkers = night_walkers.filter(func(wk): return wk["id"] != cl.id)
+	_walk(cl, cl.home_block, "walking every block in %s's face" % by_id[face].name, C.BLOCKS.keys())
+	dlog.add("changeling_tour", cl.id, face, {}, "%s walked every block wearing %s's face." % [cl.name, by_id[face].name])
+
+## Who a walker looks like tonight: itself, or the Changeling's stolen face.
+func night_face_of(id: String) -> String:
+	return changeling_face if id == changeling_id and changeling_face != "" else id
+
 func _night_sightings() -> void:
 	player_vigil_seen = []
 	for wk in night_walkers:
 		var wn = by_id[wk["id"]]
+		var shown = by_id[night_face_of(wn.id)]
 		var path: Array = wk.get("path", [wk["block"]])
 		for o in living():
-			if o == wn:
+			if o == wn or o == shown:
 				continue
 			# In a trance on the Confessor's summons, it remembers nothing of the night.
 			if o.summoned_nights.has(day) and not _walked_on_own(o):
@@ -361,9 +384,12 @@ func _night_sightings() -> void:
 			if saw:
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"
-				var detail = "leaving_home" if (how == "window" and where == wn.home_block) else "street"
-				o.beliefs.append({"kind": "saw", "who": wn.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail})
-				dlog.add("night_sighting", o.id, wn.id, {"block": where}, "%s glimpsed %s on %s at night." % [o.name, wn.name, C.block_name(where)])
+				var detail = "leaving_home" if (how == "window" and where == wn.home_block and shown == wn) else "street"
+				o.beliefs.append({"kind": "saw", "who": shown.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail})
+				var seen_data: Dictionary = {"block": where}
+				if shown != wn:
+					seen_data["really"] = wn.id  # the grimoire's truth: a stolen face
+				dlog.add("night_sighting", o.id, shown.id, seen_data, "%s glimpsed %s on %s at night." % [o.name, shown.name, C.block_name(where)])
 		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block) and wn.alive:
 			player_vigil_seen.append(wn.id)
 	# Neighbours at home sometimes notice each other going in for the night and not coming

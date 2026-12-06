@@ -132,6 +132,11 @@ internal static class LiveActivityKernel
     /// The listener's own night out (live_activity_profiles.gd own_home_cards): the blocks it
     /// walked, as a mask in slot 17 (reading-note gap 2).
     public const int FlagKnownRoute = 1 << 16;
+    /// A glimpse a Changeling's stolen face could explain (live_activity_pack.gd); slot 2 of its
+    /// doubles is the chance that person's face was the one worn that night. One face a night
+    /// explains every glimpse of it that night, so it applies once per path (_faceUsed).
+    public const int FlagMayBeFace = 1 << 17;
+    [System.ThreadStatic] private static bool _faceUsed;
 
     /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
     /// with the flavour secrets (Michael, Nov 21); the switch is for measuring it.
@@ -660,7 +665,7 @@ internal static class LiveActivityKernel
                             }
 
                             int kind = cardInts[off];
-                            if (kind == KindSighting && (cardDoubles[c * 2] < 1.0 || (flags & FlagAdmitted) != 0))
+                            if (kind == KindSighting && (cardDoubles[c * 2] < 1.0 || (flags & (FlagAdmitted | FlagMayBeFace)) != 0))
                             {
                                 if (!pathOk) break;
                                 continue;
@@ -1270,6 +1275,12 @@ internal static class LiveActivityKernel
                         double told = !isOut ? 0.0 : (matchesBlock ? 1.0 : 1.0 / BlockCount);
                         return hw * told + (1.0 - hw);
                     }
+                    if (!(isOut && matchesBlock) && (flags & FlagMayBeFace) != 0)
+                    {
+                        if (_faceUsed) return 1.0;
+                        _faceUsed = true;
+                        return 1.0 - cardDoubles[cardIdx * 2] * (1.0 - cardDoubles[cardIdx * 2 + 1]);
+                    }
                     return (isOut && matchesBlock) ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
@@ -1650,6 +1661,7 @@ internal static class LiveActivityKernel
                     for (int pi = 0; pi < paths.Count; pi++)
                     {
                         double pv = paths[pi].Weight;
+                        _faceUsed = false;
                         for (int ci = 0; ci < nightCards.Length; ci++)
                             pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, paths[pi], AlignGood, AlignGood);
                         sum += pv;
@@ -1669,6 +1681,7 @@ internal static class LiveActivityKernel
                     for (int e = 0; e < BlockCount; e++)
                     {
                         double pv = 1.0;
+                        _faceUsed = false;
                         for (int ci = 0; ci < nightCards.Length; ci++)
                             pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, AlignGood, AlignGood);
                         vis[n][bi][e] = pv;
@@ -1837,6 +1850,7 @@ internal static class LiveActivityKernel
                     {
                         PathSpec path = paths[pi];
                         double p = path.Weight;
+                        _faceUsed = false;
                         for (int ci = 0; ci < nightCards.Length; ci++)
                         {
                             p *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
@@ -2113,6 +2127,7 @@ internal static class LiveActivityKernel
                 {
                     PathSpec path = paths[pi];
                     double wP = profW * evP * path.Weight;
+                    _faceUsed = false;
                     for (int oi = 0; oi < obsArr.Length; oi++)
                     {
                         wP *= Observed(obsArr[oi], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);

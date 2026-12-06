@@ -122,6 +122,7 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
 var m4 = true
 var _demon_key = ""
@@ -150,6 +151,7 @@ func _init() -> void:
 	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
+	force_minion = str(args.get("force-minion", ""))
 	m4 = not args.has("pre-m4")
 	no_present = args.has("no-present")
 	present_and_vote = args.has("present-and-vote")
@@ -280,6 +282,12 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_demon in case_script.demons:
 			case_script.demons.append(force_demon)
 		case_script.forced = case_script.forced.filter(func(r): return not r in case_script.demons) + [force_demon]
+	if force_minion != "":
+		if case_script == null:
+			case_script = ScriptDef.default_script()
+		if not force_minion in case_script.minions:
+			case_script.minions.append(force_minion)
+		case_script.forced = case_script.forced + [force_minion]
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if echo:
 		g.w.dlog.echo = true

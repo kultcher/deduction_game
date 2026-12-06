@@ -1164,6 +1164,11 @@ class Workshop:
 	const EVIL_SIGHTER_TRUTH = 0.15
 	## The most sighters per person whose word is weighed this way (2^k profiles each).
 	const SIGHTER_CONTEST_MAX = 2
+	## With a Changeling dealt, the share of false sightings of someone that it was its stolen
+	## face, not a lie (a first estimate from 7 passive games: about 1.5 false faces a night
+	## against 0.1 to 0.2 invented sightings). Scaled by the chance it is dealt. Softens "a lie
+	## about me" (SourceDoubt.innocent_share_of_claim; Michael, Nov 30, docs/design/changeling.md).
+	const CHANGELING_HONEST_SHARE = 0.8
 	## With the Sleepwalker secret on the script, a good NPC's own "I was home" is this unsure:
 	## they might be the Sleepwalker and not know it (CaseEval._class_fits). So a sighting of
 	## them on a night they spent at home counts against the sighter, but not as certain proof

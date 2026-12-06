@@ -192,6 +192,7 @@ static func _likelihood_gd(view: Dictionary, cards: Array, person: Dictionary, a
 				var products = PackedFloat64Array()
 				for path in paths:
 					var p: float = path.weight
+					_face_used = false
 					for card in reports_by_night[n]:
 						p *= _observed(card, person.id, evening, path.path, current, view, night, cards, alignment, bool(path.get("summoned", false)))
 					products.append(p)
@@ -285,6 +286,7 @@ static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Di
 				var sum: float = 0.0
 				for path in paths:
 					var pv: float = path.weight
+					_face_used = false
 					for card in reports_by_night[n]:
 						pv *= _observed(card, person.id, evening, path.path, "good", view, night, cards, "good", bool(path.get("summoned", false)))
 					sum += pv
@@ -306,6 +308,7 @@ static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Di
 				var by_e_v: Array = []
 				for evening in C.BLOCKS:
 					var pv: float = 1.0
+					_face_used = false
 					for card in reports_by_night[n]:
 						pv *= _observed(card, person.id, evening, path, "good", view, night, cards, "good")
 					by_e_v.append(pv)
@@ -606,6 +609,7 @@ static func _crossing_probability_gd(view: Dictionary, cards: Array, person: Dic
 			var ev_p: float = 0.25
 			for path_entry in paths:
 				var w_p: float = float(prof.weight) * ev_p * float(path_entry.weight)
+				_face_used = false
 				for obs in night_obs:
 					w_p *= _observed(obs, person.id, evening, path_entry.path, current, view, night, cards, alignment, bool(path_entry.get("summoned", false)))
 				den_all += w_p
@@ -782,6 +786,8 @@ static func _home_of(view: Dictionary, person: String) -> String:
 			return str(p.get("home", ""))
 	return ""
 
+static var _face_used: bool = false
+
 static func _observed(card: Dictionary, person: String, evening: String, path: Array, alignment: String, view: Dictionary, night: int, all_cards: Array = [], base_alignment: String = "", summoned: bool = false) -> float:
 	if card.get("quoted", false) and card.kind != "alibi":
 		return 1.0
@@ -809,6 +815,15 @@ static func _observed(card: Dictionary, person: String, evening: String, path: A
 					if out:
 						told = 1.0 if matches_block else 1.0 / float(C.BLOCKS.size())
 					return hw * told + (1.0 - hw)
+				if not (out and matches_block) and changeling_share(view) > 0.0 and face_eligible(card, view.get("people", []).map(func(p): return str(p.get("id", "")))):
+					# One stolen face a night explains every glimpse of it that night, once.
+					if _face_used:
+						return 1.0
+					_face_used = true
+					var deaths := PackedInt32Array()
+					for p in view.get("people", []):
+						deaths.append(int(view.get("timeline", {}).get("deaths", {}).get(str(p.get("id", "")), 2147483647)))
+					return 1.0 - hw * (1.0 - face_chance(changeling_share(view), deaths, night))
 				return 1.0 if out and matches_block else 1.0 - hw
 			if card.get("complete", false) and person not in card.get("excluded", []):
 				return 1.0 if not C.vigil_sees_path(card.block, path, _home_of(view, person)) else VIGIL_MISS
