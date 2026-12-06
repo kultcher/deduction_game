@@ -615,6 +615,10 @@ class Social:
 	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
 	## stays the floor, so a likely honest slip still costs that much.
 	const TRUST_LIED_ABOUT_ME_SHARE = 0.95
+	## A reading about it that its own judge finds this likely false (the reading left out;
+	## LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the
+	## teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong.
+	const LIE_PROVEN_MIN = 0.9
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2

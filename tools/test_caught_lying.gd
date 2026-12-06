@@ -77,7 +77,9 @@ func _init() -> void:
 	me.npc_trust[reader.id] = 0.6
 	var e: Dictionary = {"role": "martyr", "day": 1, "data": {"target": me.id, "evil": true}, "text": "x", "shared": true}
 	_check(Social.caught_lying(w, me, reader.id, "reading", {"entry": e}), "a reading naming it alone as evil, when it's good, is a lie it knows")
-	_check(is_equal_approx(me.npc_trust[reader.id], 0.6 - loss), "and costs the reader its trust")
+	# Told it firsthand, its judge proves it false (a Martyr's "evil" needs its target hanged), so the
+	# loss scales by guilt (the reading-lie build, Michael Dec 6), never less than the old flat loss.
+	_check(float(me.npc_trust[reader.id]) <= 0.6 - loss + 0.0001, "and costs the reader at least the flat loss (%.3f)" % float(me.npc_trust[reader.id]))
 	# A reading that names it among others proves nothing to it.
 	var pair: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [me.id, goods[5].id], "yes": true}, "text": "x"}
 	_check(not Social.caught_lying(w, me, goods[5].id, "reading", {"entry": pair}), "one naming it among others proves nothing")
@@ -94,9 +96,10 @@ func _init() -> void:
 	me.dialogue_memory.erase("caught:%s:sighting:1" % watcher2.id)
 	var route_many: Dictionary = {"role": "nightwatch", "day": 1, "data": {"seen": [other2.id, me.id], "block": "market"}, "text": "x"}
 	_check(Social.caught_lying(w, me, watcher2.id, "reading", {"entry": route_many}), "a route naming several still catches the one it puts out wrongly")
-	# A Registrar's yes says it holds a listed role, good ones included: no evil asserted.
-	var reg: Dictionary = {"role": "registrar", "day": 1, "data": {"target": me.id, "yes": true, "roles": ["clerk", "poisoner"]}, "text": "x"}
-	_check(not Social.caught_lying(w, me, goods[6].id, "reading", {"entry": reg}), "a Registrar's yes isn't an evil reading")
+	# A reading contradicting what it knows of its own role is one its judge finds false (Michael,
+	# Dec 6): here a Registrar's yes (no Registrar on this deal's script) listing roles it doesn't hold.
+	var reg_wrong: Dictionary = {"role": "registrar", "day": 1, "data": {"target": me.id, "yes": true, "roles": ["poisoner"] + (["clerk"] if me.role != "clerk" else ["seer"])}, "text": "x"}
+	_check(Social.caught_lying(w, me, goods[6].id, "reading", {"entry": reg_wrong}), "a Registrar's yes listing only roles it doesn't hold is a lie it knows")
 	# A Medium's relay passes on what it heard: it asserts nothing itself (Codex on #506).
 	var med: Dictionary = {"role": "medium", "day": 1, "data": {"item": {"type": "reading", "entry": e}}, "text": "x"}
 	_check(not Social.caught_lying(w, me, goods[6].id, "reading", {"entry": med}), "a Medium's relayed reading never counts against the Medium")

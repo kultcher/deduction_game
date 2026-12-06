@@ -172,10 +172,12 @@ static func _pick_item(w, s, l):
 				continue
 			var lw: float = gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
 			var akey_r: String = "alibi:%s:%d" % [s.id, nd_r]
-			if not _told(s, l, akey_r):
+			var of_reading: bool = str(r.get("kind", "night")) == "reading"
+			if not of_reading and not _told(s, l, akey_r):
 				cands.append([lw, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_r, "from": s.id, "key": akey_r, "lied_about_me": liar_id}])
 			if not _told(s, l, "opinion:" + liar_id):
-				cands.append([lw, {"kind": "opinion", "about": liar_id, "why": "said I was out on night %d, and I was home" % nd_r, "from": s.id,
+				var why_r: String = "claimed a reading about me that I know is false" if of_reading else "said I was out on night %d, and I was home" % nd_r
+				cands.append([lw, {"kind": "opinion", "about": liar_id, "why": why_r, "from": s.id,
 					"key": "opinion:" + liar_id, "lied_about_me": liar_id}])
 	# Things anyone might pass on: what they saw at night, what they've heard, others' secrets.
 	var has_recent_night_sighting: bool = false
@@ -663,6 +665,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		return false
 	var key: String = ""
 	var what: String = ""
+	var reading_guilt: float = -1.0
 	if kind == "sighting":
 		var nd: int = int(data.get("day", -1))
 		if nd < 0 or not str(target.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("home:"):
@@ -682,12 +685,22 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
 		# listed roles, good ones included; any new gift stays out until it's added here.
-		if not _asserts_evil(e):
+		if target.is_evil() or not (target.id in Gifts.subjects(e)):
 			return false
-		if target.is_evil() or Gifts.implicated(e) != [target.id]:
+		# Heard firsthand, it asks its own judge (Michael, Dec 6; LieGuilt.reading_false, Lantern's
+		# #771): how likely the reading is false in the worlds it still believes, the reading left
+		# out, and how likely the teller is good all the same (a broken gift, a Marked name). It
+		# reacts only when the reading is all but proven false (LIE_PROVEN_MIN). With no judge to
+		# ask (hearsay, a sim-only world), the old rule: an evil-asserting reading naming it alone.
+		var rf: Dictionary = load("res://sim/lie_guilt.gd").reading_false(w, target, teller_id, e) if firsthand else {}
+		if not rf.is_empty():
+			if float(rf.get("p_false", 0.0)) < Tuning.Social.LIE_PROVEN_MIN:
+				return false
+			reading_guilt = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+		elif not _asserts_evil(e) or Gifts.implicated(e) != [target.id]:
 			return false
 		key = "caught:%s:reading:%d:%s" % [teller_id, int(e.get("day", -1)), str(e.get("role", ""))]
-		what = "claimed a reading that names me evil, and I'm not"
+		what = "claimed a reading about me that I know is false"
 	else:
 		return false
 	# Once per teller and claim, at the strength it came: heard as hearsay first, the same lie
@@ -705,6 +718,8 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if data.has("nightwatch_seen"):
 			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "seen": data["nightwatch_seen"]}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
+	elif kind == "reading":
+		guilt = reading_guilt
 	if upgrade and guilt <= 0.0:
 		return false  # nothing firsthand adds: the hearsay loss stands
 	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
@@ -714,9 +729,10 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 	if guilt > 0.0:
 		# Remembered, to tell those it trusts (lied_about_me.md §4).
 		var lied: Array = target.dialogue_memory.get("lied_about_me", [])
-		var nd_l: int = int(data.get("day", -1))
-		if not lied.any(func(r): return str(r.get("liar", "")) == teller_id and int(r.get("night", -1)) == nd_l):
-			lied.append({"liar": teller_id, "night": nd_l, "day": int(w.day)})
+		var lie_kind: String = "reading" if kind == "reading" else "night"
+		var nd_l: int = int(data.get("entry", {}).get("day", -1)) if kind == "reading" else int(data.get("day", -1))
+		if not lied.any(func(r): return str(r.get("liar", "")) == teller_id and int(r.get("night", -1)) == nd_l and str(r.get("kind", "night")) == lie_kind):
+			lied.append({"liar": teller_id, "night": nd_l, "day": int(w.day), "kind": lie_kind})
 		target.dialogue_memory["lied_about_me"] = lied
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])

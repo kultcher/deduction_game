@@ -59,6 +59,24 @@ Verified in both the sim and the judge (no fix needed):
 
 ---
 
+## 2b. Readings Proven False (Beadle, with Lantern's helper; Michael, Dec 6)
+
+- **When:** a good NPC is told a reading firsthand that names it (`Gifts.subjects`), and its own
+  judge, with the reading left out, finds the reading false with probability `p_false ≥
+  LIE_PROVEN_MIN` (0.9). `LieGuilt.reading_false` asks the listener's own plan
+  (`SourceDoubt.reading_false_share`, Lantern's #771); it returns nothing for a Night Watch list
+  (the sighting path), an evil listener, or a world with no judge.
+- **How much:** `guilt = p_false × (1 − honest_share)`, where `honest_share` is the judge's chance
+  the teller is good all the same (a broken gift, a Marked name). Trust reacts as in part 2:
+  `× (1 − TRUST_LIED_ABOUT_ME_SHARE × guilt)`, the old flat loss as the floor.
+- **Memory:** a `lied_about_me` entry of kind `reading`. Gossip (part 4) offers only the opinion
+  ("claimed a reading about me that I know is false"), never an alibi. The nomination gate (part
+  5) applies unchanged.
+- **Hearsay, or no judge:** the old rule stands: an evil-asserting reading that names it alone
+  costs the flat loss.
+- **Not in scope** (BACKLOG, `[open]`): lies about other people, and a public rebuttal of a false
+  reading (needs Herald's lines). Suspicion of the teller is Lantern's, proposed separately.
+
 ## 3. Rebuttals (Beadle, using Lantern's model)
 
 ### (a) In public, at once
