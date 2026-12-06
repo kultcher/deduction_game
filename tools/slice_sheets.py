@@ -25,8 +25,6 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FRINGE = 110      # alpha below this is background-removal fringe
 MIN_AREA = 1500   # specks smaller than this (pixels) are noise
 
-CAST = ["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "hollis", "isolde", "jory"]
-
 SHEETS = {
     "ui/source/ui_bits.png": {"out": "ui", "dilate": 6, "names": [
         "plaque_cream", "plaque_gold", "plaque_red", "plaque_grey", "plaque_navy",
@@ -41,9 +39,6 @@ SHEETS = {
         "gravedigger", "hearthwitch", "seer", "nightwatch",
         "archivist", "clerk", "warden", "veteran",
         "demon", "poisoner", "unknown", "none"]},
-    "art/source/portraits.png": {"out": "art/portraits", "dilate": 3, "names": CAST},
-    "art/source/standees_a.png": {"out": "art/standees", "dilate": 3, "names": CAST[:5]},
-    "art/source/standees_b.png": {"out": "art/standees", "dilate": 3, "names": CAST[5:]},
     "art/source/buildings.png": {"out": "art/buildings", "dilate": 6, "names": [
         "bakery", "smithy", "tavern", "well", "chapel",
         "graveyard", "mill", "wharf", "cottage_red", "cottage_blue"]},
