@@ -56,7 +56,8 @@ batches of 3–5, each measured before the next.
   - `sweep_report.py` labels these cells and pairs each with its passive twin.
   - Sweep records carry a `storyteller` summary: the mode, each night's lean, and choices by kind.
 - **`tools/measure_storyteller_choices.gd` (new):** counts setup choices per dealt case.
-- **`tools/test_storyteller_lean.gd` (new, 41 checks, on the fast list):** covers the thresholds
+- **`tools/test_storyteller_lean.gd` (new, 42 checks, on the fast list):** finds its deals with
+  `fixture_seeds.search_deal` (two Minions, six good townsfolk). It covers the thresholds
   (Demon first, two evil in the top three, none in the top half, mixed), a hanged evil, the
   last leaning night, the forced modes, `choose` / `choose_chance` in each mode, the world's
   stream untouched while active, ties, auto's two shares, determinism by seed, scripted cases off,
@@ -126,9 +127,9 @@ the dead (the Gravedigger), so the evil-lean batches can go ahead.
 
 ## Measured
 
-- **Golden:** identical to `baseline_5b73813` at `--tol 0` on all five seeds (one Linux capture;
-  no role asks yet).
-- **Suites:** these pass locally: `test_storyteller_lean` (41/41), `test_storyteller_deal`,
+- **Golden:** two Linux captures are identical to each other and to `baseline_5b73813` at
+  `--tol 0` on all five seeds (no role asks yet).
+- **Suites:** these pass locally: `test_storyteller_lean` (42/42), `test_storyteller_deal`,
   `test_bare_compile`, `test_evidence_stats`, `test_tutorial_controller`, `test_tuning_hoist`,
   `test_trace_solver` and `test_changeling`.
 - **Autoplay smoke:** `--storyteller evil` writes mode `passive_st_evil` and leans evil on every

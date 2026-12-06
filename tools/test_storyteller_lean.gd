@@ -7,6 +7,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -19,11 +20,23 @@ func _check(ok: bool, msg: String) -> void:
 		push_error("FAIL: " + msg)
 
 
-func _case(sd: int = 4242):
+## A dealt 10-NPC case at `sd`.
+func _case(sd: int):
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(sd, 10)
 	return g.w
+
+
+## The first seed from `from` whose 10-NPC deal fits the thresholds checks: two Minions besides
+## the Demon and at least six good townsfolk (tools/fixture_seeds.gd).
+func _find_seed(from: int) -> int:
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var mins: int = w.npcs.filter(func(n): return n.id in w.minion_ids).size()
+		var goods: int = w.npcs.filter(func(n): return not n.is_evil()).size()
+		return {"ok": true} if mins >= 2 and goods >= 6 and w.demon() != null else {}, 10, from)
+	return int(found.get("seed", -1))
 
 
 ## Every living good NPC holds the same suspicion of each person: `level[id]`, 0 otherwise.
@@ -54,7 +67,14 @@ func _init() -> void:
 	Storyteller.mode_override = ""
 
 	# ---- 1. Made at setup; night 0 leans evil; the read draws nothing from the world's stream.
-	var w = _case()
+	var seed_a: int = _find_seed(FixtureSeeds.SEEDS_FROM)
+	var seed_b: int = _find_seed(seed_a + 1)
+	_check(seed_a >= 0 and seed_b >= 0, "found two 10-NPC deals with two Minions and six good townsfolk (%d, %d)" % [seed_a, seed_b])
+	if seed_a < 0 or seed_b < 0:
+		printerr("test_storyteller_lean: no fixture deal found")
+		quit(1)
+		return
+	var w = _case(seed_a)
 	var st = w.storyteller
 	_check(st != null and st.mode == "auto", "a dealt case has a Storyteller in auto mode (got %s)" % (st.mode if st != null else "none"))
 	_check(not st.reads.is_empty() and st.reads[0].night == 0 and st.reads[0].lean == "evil", "night 0 leans evil: %s" % str(st.reads.slice(0, 1)))
@@ -82,7 +102,7 @@ func _init() -> void:
 	_check(_read(w, Tuning.Storyteller.LEAN_LAST_NIGHT + 1) == "neutral", "past the last leaning night, auto is neutral")
 
 	# ---- 3. A hanged evil counts as one of the top three.
-	var w2 = _case(4343)
+	var w2 = _case(seed_b)
 	var mins2: Array = _minions(w2)
 	var goods2: Array = _goods(w2)
 	mins2[0].alive = false
@@ -161,27 +181,27 @@ func _init() -> void:
 	_check(absf(setup_share - Tuning.Storyteller.SETUP_LEAN_SHARE) < 0.04, "auto leans about SETUP_LEAN_SHARE of setup choices (%.3f)" % setup_share)
 
 	# ---- 7. Same seed, same Storyteller.
-	var wa = _case(777)
-	var wb = _case(777)
+	var wa = _case(seed_a)
+	var wb = _case(seed_a)
 	var pa: Array = []
 	var pb: Array = []
 	for i in 30:
 		pa.append(wa.storyteller.choose(wa, "det", ["a", "b", "c"], score))
 		pb.append(wb.storyteller.choose(wb, "det", ["a", "b", "c"], score))
 	_check(pa == pb, "the same seed gives the same Storyteller choices")
-	_check(str(wa.storyteller.rng.state) != str(_case(778).storyteller.rng.state), "another seed gives another stream")
+	_check(str(wa.storyteller.rng.state) != str(_case(seed_b).storyteller.rng.state), "another seed gives another stream")
 
 	# ---- 8. Scripted cases keep the Storyteller out; the mode override reaches new cases.
 	var gs = Game.new()
 	gs.detailed_logging = false
-	gs.new_case(4242, 10, null, {"no_burdens": true})
+	gs.new_case(seed_a, 10, null, {"no_burdens": true})
 	_check(gs.w.storyteller.mode == "off", "a scripted case has the Storyteller off")
 	Storyteller.mode_override = "neutral"
-	_check(_case(4242).storyteller.mode == "neutral", "autoplay's --storyteller reaches new cases")
+	_check(_case(seed_a).storyteller.mode == "neutral", "autoplay's --storyteller reaches new cases")
 	Storyteller.mode_override = ""
 
 	# ---- 9. Setup choices: one per good holder of a listed role.
-	var w9 = _case(4242)
+	var w9 = _case(seed_a)
 	var expect: int = 0
 	var marked: bool = w9.npcs.any(func(n): return n.secret_mod == "marked")
 	for n in w9.npcs:
