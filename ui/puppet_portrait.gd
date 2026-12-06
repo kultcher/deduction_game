@@ -6,6 +6,7 @@
 ##   host.set_talking(on)                   # while a line is being revealed
 ##   host.on_line()                         # a new line: sometimes a nod, a tilt or a shrug
 ##   host.set_active(on)                    # off while the view is hidden: no rendering
+##   host.set_reduced_motion(on)            # the setting changed mid-conversation
 ## Characters without a rig keep their flat portraits and expressions. A puppet has no
 ## expressions yet, so expression cues are ignored while one shows.
 ## Presentation only: the gestures draw from the host's own RNG, seeded by the character id,
@@ -53,6 +54,12 @@ func _build(person_id: String, reduced: bool) -> void:
 	viewport.add_child(puppet)
 	puppet.set_reduced_motion(reduced)
 
+
+func set_reduced_motion(on: bool) -> void:
+	if puppet != null:
+		puppet.set_reduced_motion(on)
+		if on:
+			puppet.gesture = ""   # one already playing stops
 
 func texture() -> Texture2D:
 	return viewport.get_texture()

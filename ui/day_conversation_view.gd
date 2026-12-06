@@ -42,6 +42,8 @@ var previous_portrait: TextureRect
 var portrait_tween: Tween
 ## A paper puppet in the portrait's place, for a character with a rig (ui/puppet_portrait.gd).
 var puppet_host: Node
+## Reduced motion, once main has told the view (null until then: the saved setting decides).
+var reduced_motion = null
 var speaker: Label
 var speech: FormattedLabel
 var reveal_hint: Label
@@ -236,8 +238,14 @@ func _set_puppet(id: String) -> void:
 		puppet_host.queue_free()
 		puppet_host = null
 	if id != "" and PuppetPortrait.has(id):
-		puppet_host = PuppetPortrait.make(id)
+		puppet_host = PuppetPortrait.make(id, reduced_motion)
 		add_child(puppet_host)
+
+## Reduced motion changed (More or Settings): the puppet showing now, and any made later.
+func set_reduced_motion(on: bool) -> void:
+	reduced_motion = on
+	if puppet_host != null:
+		puppet_host.set_reduced_motion(on)
 
 func _expression_texture(id: String, expression: String) -> Texture2D:
 	return VNPortraits.texture(id, expression)
