@@ -124,7 +124,13 @@ func run_morning_gift(w, n) -> bool:
 	true_role = ex.role
 	var role: String = true_role
 	var entry: Dictionary = {}
-	if ex.secret_mod == "marked" and w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance):
+	var st = w.storyteller
+	# Whether a Marked soul registers is the Storyteller's call (Phase 2), at the judge's rate
+	# under a neutral lean, as for the Gravedigger. The rest of the Executor joins in a later batch.
+	var reg: bool = false
+	if ex.secret_mod == "marked":
+		reg = st.marked_check(w, n, ex, "evil") if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+	if reg:
 		role = w.pick(w.case_script.demons + w.case_script.minions)
 		entry["why"] = "a Marked soul reads as evil"
 	if broken:
