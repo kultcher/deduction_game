@@ -38,6 +38,32 @@ func _bs_case():
 			return g
 	return null
 
+## Case 3's setup: a solo-Breathstealer game stepped to its second night, its Night-1 mark
+## silenced and alive to be warded. The first fixture seed that gets there.
+func _doomed_ward_case() -> Dictionary:
+	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var g3 := Game.new()
+		g3.new_case(seed_v, 7, _solo_bs_script())
+		var v0s: Array = g3.w.living().filter(func(n): return n.breath_doom_night == 0)
+		if v0s.size() != 1:
+			continue
+		var v0_c = v0s[0]
+		_step_to_night(g3)
+		if g3.state != "night":
+			continue
+		var goods: Array = g3.w.living_good().filter(func(n): return n.id != v0_c.id and n.role != "veteran")
+		if goods.size() < 2:
+			continue
+		var next_t = goods[0]
+		g3.w.scripted = {"kills": {1: next_t.id, 2: goods[1].id}, "guard": {1: "none", 2: "none"}}
+		g3.command("sleep")
+		if not (next_t.silenced and next_t.breath_doom_night == 1):
+			continue
+		_step_to_night(g3)
+		if g3.state == "night" and next_t.alive:
+			return {"g": g3, "mark": next_t}
+	return {}
+
 func _initialize() -> void:
 	call_deferred("_run")
 
@@ -87,20 +113,17 @@ func _run() -> void:
 		"ward_saves records that ward blocked Night 1 Breathstealer visit")
 	check(not v0_b.alive and v0_b.death_day == 1, "already-doomed Day 1 victim still dies on Night 1")
 
-	# 3. Protect doomed victim on Night 2 (death night) -> does NOT save them
-	var g3 := Game.new()
-	g3.new_case(42, 7, _solo_bs_script())
-	var v0_c = g3.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
-	_step_to_night(g3)
-	var next_t = g3.w.living_good().filter(func(n): return n.id != v0_c.id and n.role != "veteran")[0]
-	var other_t = g3.w.living_good().filter(func(n): return n.id != next_t.id and n.id != v0_c.id and n.role != "veteran")[0]
-	g3.w.scripted = {"kills": {1: next_t.id, 2: other_t.id}, "guard": {1: "none", 2: "none"}}
-	g3.command("sleep")
-	check(next_t.silenced and next_t.breath_doom_night == 1, "%s silenced Day 2 and doomed for Night 2" % next_t.name)
-	_step_to_night(g3)
-	g3.command("ward " + next_t.id)
-	check(not next_t.alive and next_t.death_cause == "demon" and next_t.death_day == 2,
-		"warding already-doomed %s on Night 2 death night does NOT prevent death (state=%s day=%d alive=%s cause=%s dday=%d demon_alive=%s)" % [next_t.name, str(g3.state), g3.w.day, str(next_t.alive), str(next_t.death_cause), next_t.death_day, str(g3.w.demon().alive)])
+	# 3. Protect doomed victim on Night 2 (death night) -> does NOT save them. The first fixture
+	# seed whose day-2 meeting leaves the mark alive to be warded (the town may hang it first).
+	var c3: Dictionary = _doomed_ward_case()
+	check(not c3.is_empty(), "found a game whose Night-1 mark lives to its death night")
+	if not c3.is_empty():
+		var g3 = c3.g
+		var next_t = c3.mark
+		check(next_t.silenced and next_t.breath_doom_night == 1, "%s silenced Day 2 and doomed for Night 2" % next_t.name)
+		g3.command("ward " + next_t.id)
+		check(not next_t.alive and next_t.death_cause == "demon" and next_t.death_day == 2,
+			"warding already-doomed %s on Night 2 death night does NOT prevent death (state=%s day=%d alive=%s cause=%s dday=%d demon_alive=%s)" % [next_t.name, str(g3.state), g3.w.day, str(next_t.alive), str(next_t.death_cause), next_t.death_day, str(g3.w.demon().alive)])
 
 	# 4. LiveActivity C#/GDScript parity on solo Breathstealer view (Night 0 visit vs Day 1 silence)
 	var people: Array = [
