@@ -119,7 +119,8 @@ One JSON object per game. Flat fields:
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
-  `n_neg_good`, `sum_neg_good`, `n_neg_evil`, `sum_neg_evil`, `n_dead`, `sum_chance_pos`).
+  `n_neg_good`, `sum_neg_good`, `n_neg_evil`, `sum_neg_evil`, `n_dead`, `sum_chance_pos`,
+  `n_self_pos`, `sum_self_pos`, `n_self_neg`, `sum_self_neg`).
   - **Two counts:** those sections are card-days (a card held for five days counts five times);
     the `_once` sections (`evidence_kinds_once`, `evidence_combos_once`, `evidence_cases_once`)
     count each listener, card set and target once, at its last lean.
@@ -128,9 +129,17 @@ One JSON object per game. Flat fields:
     teller's gift may still have been poisoned on a night.
   - **Reading them:** leans about the dead are in `n_dead`, out of the precision tallies.
     `n_neg_evil` is evidence that cleared someone evil. The report prints a chance line beside
-    each precision: the evil share among each listener's living others when the push was held
+    each precision: the evil share among each listener's living others, leaving out the card's
+    own tellers (Dec 6), when the push was held
     (about a third in a 10-NPC town), since precision near it means the kind doesn't point at
     evil better than random.
+  - **A card's own teller** (Dec 6, Michael): a card's lean on whoever told it goes to the
+    `n_self_*` counts, out of every tally above, which then describe only the people the card
+    names. A plausible reading clears its teller a little, whoever the teller is, so counting
+    that as a clear made gifts that name nobody living (the Executor, the Psychologist) look like
+    evil clearing a teammate. The report shows it as "on itself". Records from before Dec 6 count
+    the teller among the named: their precision and clears aren't comparable to newer ones, and
+    "on itself" shows a dash.
 - **Bot:** `player_commands`, `player_nominations`, `player_nominations_executed_evil`,
   `player_nominations_executed_good`.
 - **Health:** `wall_s`, `guard` (commands issued), `stuck` (the 600-command guard ran

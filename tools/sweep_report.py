@@ -224,6 +224,10 @@ def _agg_evidence(games, field):
                     t[f] += float(v)
             # Records from before the Dec 4 fields (clears evil, the dead, chance) lack them:
             # those columns come only from records that have them (Codex on #736).
+            # Records from before the Dec 6 teller split count leans on a card's own teller among
+            # its clears and pushes; newer ones count them apart (n_self_*).
+            if "n_self_neg" in b:
+                t["_self_new"] += 1
             if "sum_chance_pos" in b:
                 t["_new"] += 1
                 t["_npos_new"] += float(b.get("n_pos_evil", 0)) + float(b.get("n_pos_good", 0))
@@ -258,6 +262,11 @@ def _agg_evidence(games, field):
             "chance": (b["sum_chance_pos"] / npos_new) if npos_new else None,
             # Of the clearing leans, the share that cleared someone evil (a bluff that worked).
             "clears_evil_share": (nne / nneg_new) if has_new and nneg_new else None,
+            # Leans on the evidence's own teller (Dec 6 records on): clears and pushes, or None.
+            "n_self_neg": int(b["n_self_neg"]) if b["_self_new"] > 0 else None,
+            "n_self_pos": int(b["n_self_pos"]) if b["_self_new"] > 0 else None,
+            "mean_self_neg": (b["sum_self_neg"] / b["n_self_neg"]) if b["n_self_neg"] else None,
+            "mean_self_pos": (b["sum_self_pos"] / b["n_self_pos"]) if b["n_self_pos"] else None,
         })
     rows.sort(key=lambda x: (-x["mean_abs"], -x["n"], x["key"]))
     return used, rows
@@ -308,9 +317,9 @@ def _teller_table(rows, out, min_n=1):
     if not shown:
         return
     out.append("### Single-evidence kinds by teller (once per card)\n")
-    out.append("Precision is the share of a kind's pushes toward evil that landed on someone evil; chance is what random pushes would give. \"Clears evil\" is the share of its clearing leans that cleared someone evil. Teller classes: a good teller (its gift may still have been poisoned on a night), a Delusional one, an evil one, and public cards with no teller.\n")
-    out.append("| Evidence | Good teller: precision / chance (n) | Delusional | Evil teller | Public | Good teller: clears evil | Evil teller: clears evil |")
-    out.append("|---|---|---|---|---|---|---|")
+    out.append("Precision is the share of a kind's pushes toward evil that landed on someone evil; chance is what random pushes would give. \"Clears evil\" is the share of its clearing leans that cleared someone evil. Both count only the people a card names: its lean on its own teller is shown apart (\"on itself\": how many listeners it cleared or pushed its teller with, and the mean lean), since a plausible reading clears whoever tells it. Teller classes: a good teller (its gift may still have been poisoned on a night), a Delusional one, an evil one, and public cards with no teller. Records from before Dec 6 count the teller among the named, and show \"on itself\" as a dash.\n")
+    out.append("| Evidence | Good teller: precision / chance (n) | Delusional | Evil teller | Public | Good teller: clears evil | Evil teller: clears evil | Good teller on itself: clears / pushes | Evil teller on itself: clears / pushes |")
+    out.append("|---|---|---|---|---|---|---|---|---|")
     def cell(r):
         if r is None or r["evil_precision"] is None:
             return "–"
@@ -319,11 +328,17 @@ def _teller_table(rows, out, min_n=1):
         if r is None or r["clears_evil_share"] is None:
             return "–"
         return "%s of %d" % (pct(r["clears_evil_share"]), r["n_neg_evil"] + r["n_neg_good"])
+    def on_self(r):
+        if r is None or r["n_self_neg"] is None:
+            return "–"
+        neg = ("%d (−%.2f)" % (r["n_self_neg"], r["mean_self_neg"])) if r["mean_self_neg"] is not None else "0"
+        pos = ("%d (+%.2f)" % (r["n_self_pos"], r["mean_self_pos"])) if r["mean_self_pos"] is not None else "0"
+        return "%s / %s" % (neg, pos)
     for k in shown:
         d = by_kind[k]
         if sum(x["n"] for x in d.values()) < min_n:
             continue
-        out.append("| %s | %s | %s | %s | %s | %s | %s |" % (k, cell(d.get("good")), cell(d.get("delusional")), cell(d.get("evil")), cell(d.get("public")), clears(d.get("good")), clears(d.get("evil"))))
+        out.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (k, cell(d.get("good")), cell(d.get("delusional")), cell(d.get("evil")), cell(d.get("public")), clears(d.get("good")), clears(d.get("evil")), on_self(d.get("good")), on_self(d.get("evil"))))
     out.append("")
 
 def main():
