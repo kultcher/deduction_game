@@ -133,7 +133,7 @@ internal static class CaseEvalKernel
     {
         double noHot = 1.0;
         double cold = 1.0;
-        double reg = RoleConstraintsKernel.MarkedDemonChance;
+        double reg = RoleConstraintsKernel.MarkedCheckChance;
         for (int j = 0; j < nPeople; j++)
         {
             if (j == srcIdx)

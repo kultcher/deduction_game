@@ -28,7 +28,7 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const MARKED_CHECK_CHANCE = 0.65  # the judge: a Marked soul checked by the Seer registers as the Demon, and one read by the Gravedigger or Executor as evil, "more often than not, but by no means a guarantee" (Michael, Dec 6); other gifts, the Archivist and Augur among them, read the even chances above
+	const MARKED_CHECK_CHANCE = 0.65  # the judge: a Marked soul registers as the Demon to the Seer and the Augur, and as evil to the Gravedigger and Executor, "more often than not, but by no means a guarantee" (Michael, Dec 6); the Archivist and counting gifts read MARKED_EVIL_CHANCE; the sim draws MARKED_EVIL_CHANCE and MARKED_DEMON_CHANCE (Quill, Storyteller batch 1)
 	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation

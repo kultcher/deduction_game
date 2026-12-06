@@ -28,7 +28,6 @@ func _init() -> void:
 	_check(bool(bridge.IsTuningConfigured()), "C# kernels report tuning configured at bridge init")
 	var cs_tuning: Dictionary = bridge.GetConfiguredTuning()
 	var expected := {
-		"marked_demon_chance": float(Tuning.Setup.MARKED_DEMON_CHANCE),
 		"marked_check_chance": float(Tuning.Setup.MARKED_CHECK_CHANCE),
 		"vigil_miss": float(Tuning.Workshop.VIGIL_MISS),
 		"walker_claim_gift": float(Tuning.Workshop.WALKER_CLAIM_GIFT),

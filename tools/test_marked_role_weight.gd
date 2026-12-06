@@ -48,13 +48,12 @@ func _init() -> void:
 			"%s naming a good Marked soul as the Poisoner: weighed at the judge's Marked check chance (%s; %.2f)" % [role, marked_good, even])
 		check(evil_fit, "%s naming the real Poisoner: fits in full" % role)
 	# The Seer (Michael, Dec 6): a Marked soul checked by the Seer registers as the Demon at the
-	# same chance, not the rules' even odds the Augur keeps. Demon 0, Marked 1, the one Red Herring candidate 3; the pair is 1 and 2.
+	# same chance (test_augur_rework checks the Augur's). Demon 0, Marked 1, the one Red Herring candidate 3; the pair is 1 and 2.
 	var seer_p: float = float(Tuning.Setup.MARKED_CHECK_CHANCE)
 	var w_yes: float = Roles._seer_rh_weight(1 << 3, 0, 1, [{"yes": true, "pair": 6, "ping": 2, "reason": ""}])
 	var w_no: float = Roles._seer_rh_weight(1 << 3, 0, 1, [{"yes": false, "pair": 6, "ping": 0, "reason": ""}])
 	check(is_equal_approx(w_yes, seer_p), "Seer \"Demon\" on a good Marked soul: weighed at the Seer's chance (%.3f; %.2f)" % [w_yes, seer_p])
 	check(is_equal_approx(w_no, 1.0 - seer_p), "Seer \"not the Demon\" on a good Marked soul: weighed at 1 - the Seer's chance (%.3f)" % w_no)
-	check(not is_equal_approx(seer_p, float(Tuning.Setup.MARKED_DEMON_CHANCE)), "the Seer's chance differs from the rules' even odds the Augur reads")
 	check(not is_equal_approx(even, float(Tuning.Setup.MARKED_EVIL_CHANCE)), "the Gravedigger's and Executor's chance differs from the even odds the Archivist reads")
 	print("Marked role weight: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

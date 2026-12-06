@@ -204,16 +204,13 @@ internal static class RoleConstraintsKernel
     /// reasonCode: 0 = "", 1 = "demon", 2 = "red_herring", 3 = "marked".
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
-    /// The rules' chance a Marked person registers as the Demon (Tuning.Setup.MARKED_DEMON_CHANCE),
-    /// read by the Augur's Hot. Injected from sim/tuning.gd via SolverBridge.ConfigureTuning().
-    private static double _markedDemonChance = double.NaN;
-
-    /// The judge's chance a Marked person registers to a gift that checks them by name: as the
-    /// Demon to the Seer, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
-    /// Michael, Dec 6). Injected the same way.
+    /// The judge's chance a Marked person registers to a gift that checks them: as the Demon to the
+    /// Seer and the Augur, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Michael, Dec 6). Injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the
+    /// bridge loads.
     private static double _markedCheckChance = double.NaN;
 
-    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance) && !double.IsNaN(_markedCheckChance);
+    public static bool IsTuningConfigured => !double.IsNaN(_markedCheckChance);
 
     public static double MarkedCheckChance
     {
@@ -232,28 +229,7 @@ internal static class RoleConstraintsKernel
         }
     }
 
-    public static double MarkedDemonChance
-    {
-        get
-        {
-            if (double.IsNaN(_markedDemonChance))
-                throw new InvalidOperationException(
-                    "RoleConstraintsKernel.MarkedDemonChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
-            return _markedDemonChance;
-        }
-        set
-        {
-            if (double.IsNaN(value) || double.IsInfinity(value))
-                throw new ArgumentOutOfRangeException(nameof(value), "MarkedDemonChance must be finite.");
-            _markedDemonChance = value;
-        }
-    }
-
-    internal static void ClearTuningForTest()
-    {
-        _markedDemonChance = double.NaN;
-        _markedCheckChance = double.NaN;
-    }
+    internal static void ClearTuningForTest() => _markedCheckChance = double.NaN;
 
     public static double SeerRhWeight(int candidatesMask, int demon, int marked, ReadOnlySpan<int> readingInts) =>
         SeerRhWeight(candidatesMask, demon, marked, readingInts, ReadOnlySpan<int>.Empty);

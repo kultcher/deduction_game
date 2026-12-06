@@ -1288,7 +1288,7 @@ static func _magistrate_nomination_ok(view: Dictionary, card: Dictionary, check_
 ## one town place in one part of a day. Each person's chance of being at that place, and of
 ## being elsewhere on its block, then, comes from DayPresence (schedules, haunts and what the
 ## listener holds). Per world: Hot if the Demon of that day was at the place, or a good Marked
-## soul registering as the Demon (Setup.MARKED_DEMON_CHANCE) was; Warm if the Demon (or such a
+## soul registering as the Demon (Setup.MARKED_CHECK_CHANCE) was; Warm if the Demon (or such a
 ## Marked soul) was elsewhere on the block, or a Minion was at the place; else Cold. People
 ## are independent of each other (the sim draws each part of the day afresh).
 const AUGUR_LEVELS: Array = ["cold", "warm", "hot"]
@@ -1372,7 +1372,7 @@ static func augur_later_hanged_mask(view: Dictionary, day_num: int) -> int:
 static func augur_level_probs(pres: PackedFloat64Array, src_idx: int, demon_then: int, evil_mask: int, marked: int) -> Array:
 	var no_hot: float = 1.0
 	var cold: float = 1.0
-	var reg: float = Tuning.Setup.MARKED_DEMON_CHANCE
+	var reg: float = Tuning.Setup.MARKED_CHECK_CHANCE
 	for j in range(pres.size() / 2):
 		if j == src_idx:
 			continue

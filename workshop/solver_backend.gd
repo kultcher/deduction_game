@@ -67,7 +67,6 @@ static func sync_tuning() -> void:
 		return
 	var T = preload("res://sim/tuning.gd")
 	_cs_bridge.ConfigureTuning(
-		float(T.Setup.MARKED_DEMON_CHANCE),
 		float(T.Setup.MARKED_CHECK_CHANCE),
 		float(T.Workshop.VIGIL_MISS),
 		float(T.Workshop.WALKER_CLAIM_GIFT),
