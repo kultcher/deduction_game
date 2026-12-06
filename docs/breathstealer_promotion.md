@@ -5,6 +5,12 @@ Dec 1, 2026 - Michael
 ## The Problem
 - The Breathstealer has long been a weak point for evil and a boon for good. Silence just doesn't do much by itself, even when it's not tied to the Breathstealer's day movement, which was leading town to ID and execute the Breathstealer quickly every time it appeared. The Breathstealer was also loud, which closed off other minion worlds.
 
+## Decided (Michael, Dec 6)
+
+- **The Breathstealer becomes an experimental Demon.** It leaves the Minion list, through
+  Beadle's Breathstealer Demon PR. The Changeling takes the fourth Default Minion slot in its
+  place.
+
 ## Decisions so far (Michael, Dec 4)
 
 - **Hanging the Breathstealer doesn't save its marked victim:** the victim still dies the next night.

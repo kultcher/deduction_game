@@ -1,8 +1,10 @@
 # The Changeling: a Minion who walks in other people's faces (design note)
 
-**Status: an exploration with Michael (Nov 30, 2026). On the backlog as "The Changeling
-(Minion)" `[open]` (Michael, Nov 30). A playable mock exists (#769, `mock/changeling`, Dec 6),
-not for merging.** Written by Claude-Vicar.
+**Status: promoted to ready (Michael, Dec 6, 2026).** The Changeling takes the fourth
+Default Minion slot, so it's dealt in normal games; the Dec 6 sweep showed it plays like an
+ordinary Minion. The player declaration ([changeling_declaration.md](changeling_declaration.md))
+stays on hold. It began as an exploration with Michael (Nov 30), on the backlog as "The
+Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Written by Claude-Vicar.
 
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
 - **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
