@@ -7,7 +7,7 @@
 
 ## What changed and why
 
-Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.9`.
+Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.95`.
 
 - `Social.caught_lying(kind = "reading")`: a good NPC told a reading firsthand that names it (`Gifts.subjects`) asks its own judge, `LieGuilt.reading_false` (Lantern's helper, the reading left out).
   - When the judge finds the reading false with probability ≥ `Tuning.Social.LIE_PROVEN_MIN`, it counts as a lie told about the NPC.
@@ -18,7 +18,7 @@ Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.9`
 - **Memory:** `lied_about_me` entries now carry `kind` ("reading" or "night"; a reading's entry stores the reading's day as `night`).
   - Gossip offers only the opinion for a reading lie, never an alibi.
   - The part-5 nomination gate applies unchanged.
-- **New constant:** `Tuning.Social.LIE_PROVEN_MIN = 0.9` (approved). The catalogue is regenerated.
+- **New constant:** `Tuning.Social.LIE_PROVEN_MIN = 0.95` (approved). The catalogue is regenerated.
 - **Design note:** `docs/design/lied_about_me.md` gains part 2b.
 - **Not built:** Lantern's suspicion half, which Lantern measured as no change and recommended dropping. Lies about other people and a public rebuttal of a false reading are on BACKLOG (#770).
 

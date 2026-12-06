@@ -342,7 +342,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `TRUST_VOTED_FOR` | `0.03` |  | `sim/world_meeting.gd` |
 | `TRUST_ACCUSED_ME` | `0.1` |  | `sim/mind_meeting.gd`, `sim/social.gd` |
 | `TRUST_LIED_ABOUT_ME_SHARE` | `0.95` | Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME stays the floor, so a likely honest slip still costs that much. | `sim/social.gd` |
-| `LIE_PROVEN_MIN` | `0.9` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. | `sim/social.gd` |
+| `LIE_PROVEN_MIN` | `0.95` | A reading about it that its own judge finds this likely false (the reading left out; LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong. 0.95, not the first 0.9: a Seer's "yes" on it and any one other soul is false about 8 times in 9 on the base rate alone (1 in 9 others is the Demon), so 0.9 caught readings nothing had disproved; real proofs (a Martyr naming it alive, a pair with the Demon's victim) are 0.99 or more (Lantern, #778). | `sim/social.gd` |
 | `APPROACH_PHASE_CHANCE` | `0.4` |  | `sim/social_approaches.gd` |
 | `APPROACH_SCORE_THRESHOLD` | `0.35` |  | `sim/social_approaches.gd` |
 | `APPROACH_NOISE` | `0.2` |  | `sim/social_approaches.gd` |

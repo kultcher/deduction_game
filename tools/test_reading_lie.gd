@@ -72,18 +72,8 @@ func _main() -> void:
 	var a = w.by_id[found.a]
 	var entry: Dictionary = {"day": 0, "phase": 3, "role": "archivist", "data": {"pair": [x.id, found.y], "role": found.role}, "text": "test"}
 	var open: Dictionary = {"day": 0, "phase": 3, "role": "archivist", "data": {"pair": [x.id, found.z], "role": found.role}, "text": "test"}
-	Mind.flush_beliefs(w)
-	# A reading that may be right (naming it and the one it suspects most): nothing.
-	x.npc_trust[a.id] = 0.7
-	Social._deliver(w, a, x, _item(a, open, "open"))
-	check(is_equal_approx(float(x.npc_trust[a.id]), 0.7) or float(x.npc_trust[a.id]) >= 0.7, "a reading that may be right costs no trust (%.3f)" % float(x.npc_trust[a.id]))
-	check(not x.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == a.id), "nor is it remembered as a lie")
-	# Hearsay of the proven-false reading: the old rule (an evil-asserting reading naming it alone), so nothing.
-	var b = w.npcs.filter(func(m): return m.alive and m != x and m != a)[0]
-	x.npc_trust[a.id] = 0.7
-	Social._deliver(w, b, x, {"kind": "reading", "entry": entry, "about": "", "from": a.id, "key": "reading:0:archivist:hear", "relay": true, "src": a.id})
-	check(not x.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == a.id), "hearsay of it isn't a lie told to it")
-	# Firsthand, all but proven false: trust falls by the judge's guilt.
+	# Firsthand, all but proven false: trust falls by the judge's guilt. Checked first, before the
+	# other readings below are heard: they give the listener its own reasons to doubt (Lantern).
 	Mind.flush_beliefs(w)
 	var rf: Dictionary = LieGuilt.reading_false(w, x, a.id, entry)
 	check(not rf.is_empty() and float(rf.p_false) >= Tuning.Social.LIE_PROVEN_MIN, "the judge finds it all but proven false (%s)" % [rf])
@@ -98,6 +88,19 @@ func _main() -> void:
 	check(absf(to_v - expect) < 0.011 and str(logged[-1]["data"].get("claim", "")) == "reading", "told it firsthand, its trust in the teller falls to %.2f (expected %.3f, guilt %.2f)" % [to_v, expect, guilt])
 	var recs: Array = x.dialogue_memory.get("lied_about_me", []).filter(func(r): return r.liar == a.id)
 	check(recs.size() == 1 and str(recs[0].get("kind", "")) == "reading", "remembered once, as a reading's lie (%s)" % [recs])
+	# A reading that may be right (naming it and the one it suspects most), from another teller: nothing.
+	var c2 = w.npcs.filter(func(m): return m.alive and m != x and m != a and m.id != found.y and m.id != found.z)[0]
+	x.npc_trust[c2.id] = 0.7
+	Social._deliver(w, c2, x, _item(c2, open, "open"))
+	check(float(x.npc_trust[c2.id]) >= 0.7 - 0.0001, "a reading that may be right costs no trust (%.3f)" % float(x.npc_trust[c2.id]))
+	check(not x.dialogue_memory.get("lied_about_me", []).any(func(r): return r.liar == c2.id), "nor is it remembered as a lie")
+	# Hearsay of a proven-false reading: the old rule (an evil-asserting reading naming it alone), so nothing new.
+	var b = w.npcs.filter(func(m): return m.alive and m != x and m != a and m != c2)[0]
+	var held: int = x.dialogue_memory.get("lied_about_me", []).size()
+	var hear_entry: Dictionary = entry.duplicate(true)
+	hear_entry["day"] = 1
+	Social._deliver(w, b, x, {"kind": "reading", "entry": hear_entry, "about": "", "from": a.id, "key": "reading:1:archivist:hear", "relay": true, "src": a.id})
+	check(x.dialogue_memory.get("lied_about_me", []).size() == held, "hearsay of it isn't a lie told to it")
 	# It tells a friend its distrust, never an alibi.
 	var friend = w.npcs.filter(func(m): return m.alive and m != x and m != a and not m.is_evil())[0]
 	x.npc_trust[friend.id] = 0.95

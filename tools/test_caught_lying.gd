@@ -81,8 +81,9 @@ func _init() -> void:
 	# loss scales by guilt (the reading-lie build, Michael Dec 6), never less than the old flat loss.
 	_check(float(me.npc_trust[reader.id]) <= 0.6 - loss + 0.0001, "and costs the reader at least the flat loss (%.3f)" % float(me.npc_trust[reader.id]))
 	# A reading that names it among others proves nothing to it.
-	var pair: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [me.id, goods[5].id], "yes": true}, "text": "x"}
-	_check(not Social.caught_lying(w, me, goods[5].id, "reading", {"entry": pair}), "one naming it among others proves nothing")
+	# (A soul the suite hasn't killed and revived: goods[5] was dead when this listener last refreshed.)
+	var pair: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [me.id, goods[6].id], "yes": true}, "text": "x"}
+	_check(not Social.caught_lying(w, me, goods[6].id, "reading", {"entry": pair}), "one naming it among others proves nothing (only the base rate says it's false)")
 	# A Night Watch's route names who was out, not who's evil (Codex on #506).
 	var watcher = goods[6]
 	me.npc_trust[watcher.id] = 0.6
