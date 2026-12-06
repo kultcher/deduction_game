@@ -335,6 +335,10 @@ func note_reading(w, kind: String, reader, subjects: Array, reported, truth) -> 
 
 func _log_choice(w, kind: String, favour: String, n_options: int, picked, ctx: Dictionary) -> void:
 	var data: Dictionary = ctx.duplicate(true)
+	# A person is logged by id: an object would print differently in every run (Codex on #799's
+	# CI, test_connections_cache).
+	if picked is Object and "id" in picked:
+		picked = picked.id
 	data.merge({"kind": kind, "lean": lean, "favour": favour, "options": n_options, "picked": picked}, true)
 	var who: String = str(ctx.get("for", ""))
 	var why: String = ("the Storyteller, leaning %s, chose for %s" % [favour, favour]) if favour != "" \
