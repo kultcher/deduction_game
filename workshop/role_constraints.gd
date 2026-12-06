@@ -314,10 +314,10 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		view.get("script_minions", []).size(),  # the Seer's Scion odds (0: unknown script)
 		non_curse_exec,
 		non_curse_rev_milli,
-		# A Marked soul's chance of registering evil, for every gift that names a role (the
-		# Archivist, Gravedigger and Executor), and the Archivist's chance of then naming a real
-		# Minion's role (sim/roles/archivist.gd), in thousandths.
-		int(round(Tuning.Setup.MARKED_EVIL_CHANCE * 1000.0)),
+		# A Marked soul's chance of registering evil to the Archivist (the judge's Marked check
+		# chance; the Gravedigger and Executor read it in C#), and the Archivist's chance of then
+		# naming a real Minion's role (sim/roles/archivist.gd), in thousandths.
+		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
 		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
 	])
 

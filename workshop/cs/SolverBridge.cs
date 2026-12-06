@@ -376,20 +376,18 @@ public partial class SolverBridge : RefCounted
 
     public static void ActivitySetSecretErrand(bool on) => LiveActivityKernel.SecretErrand = on;
 
-    public static void RoleSetMarkedDemonChance(double chance) => RoleConstraintsKernel.MarkedDemonChance = chance;
-
     /// <summary>
     /// Injects every sim/tuning.gd constant used by C# kernels (single source of truth).
     /// Fails loudly on NaN/Infinity; kernels throw InvalidOperationException if read unconfigured.
     /// </summary>
     public static void ConfigureTuning(
-        double markedDemonChance,
+        double markedCheckChance,
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
         double walkerClaimSecret)
     {
-        RoleConstraintsKernel.MarkedDemonChance = markedDemonChance;
+        RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
         LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret);
     }
 
@@ -398,7 +396,7 @@ public partial class SolverBridge : RefCounted
 
     public static Godot.Collections.Dictionary GetConfiguredTuning() => new()
     {
-        ["marked_demon_chance"] = RoleConstraintsKernel.MarkedDemonChance,
+        ["marked_check_chance"] = RoleConstraintsKernel.MarkedCheckChance,
         ["vigil_miss"] = LiveActivityKernel.VigilMiss,
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
@@ -420,7 +418,7 @@ public partial class SolverBridge : RefCounted
     /// </summary>
     public static bool VerifyTuningFailLoud()
     {
-        double savedMarked = RoleConstraintsKernel.MarkedDemonChance;
+        double savedMarkedCheck = RoleConstraintsKernel.MarkedCheckChance;
         double savedVigil = LiveActivityKernel.VigilMiss;
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
@@ -431,9 +429,9 @@ public partial class SolverBridge : RefCounted
             LiveActivityKernel.ClearTuningForTest();
             if (IsTuningConfigured()) return false;
 
-            bool threwMarked = false;
-            try { _ = RoleConstraintsKernel.MarkedDemonChance; }
-            catch (InvalidOperationException) { threwMarked = true; }
+            bool threwMarkedCheck = false;
+            try { _ = RoleConstraintsKernel.MarkedCheckChance; }
+            catch (InvalidOperationException) { threwMarkedCheck = true; }
 
             bool threwVigil = false;
             try { _ = LiveActivityKernel.VigilMiss; }
@@ -448,14 +446,14 @@ public partial class SolverBridge : RefCounted
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarked, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
-            return threwMarked && threwVigil && threwGift && threwNan && threwInf;
+            return threwMarkedCheck && threwVigil && threwGift && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarked, savedVigil, savedGift, savedHome, savedSecret);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedSecret);
         }
     }
 
