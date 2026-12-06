@@ -943,9 +943,25 @@ public partial class SolverBridge : RefCounted
         double[] routeCredits,
         double[] testLog2Ratios,
         double biasFactor,
-        double[] ownStateWeights) =>
+        double[] ownStateWeights,
+        int[] brokenPartIndices,
+        double[] brokenPartShares,
+        double[] postFitsMult) =>
         CaseEvalKernel.EvaluatePosterior(
             ccHandle, universeHandle, fallbackWorlds, evalInts, tuningDoubles,
             teamPrior, fits, fitsBefore, caseErrs, ownErrs, ownQs,
-            counts, ownOf, flatOwnCodes, routeCredits, testLog2Ratios, biasFactor, ownStateWeights);
+            counts, ownOf, flatOwnCodes, routeCredits, testLog2Ratios, biasFactor, ownStateWeights,
+            brokenPartIndices, brokenPartShares, postFitsMult);
+
+    public static double[] CaseEvalBlendDoubtedFits(
+        int ccHandle,
+        double[] fits,
+        double allSound,
+        double[] aloneBrokens,
+        double[] contentPs,
+        int[] rIndices,
+        double[] flatAlts,
+        double total) =>
+        CaseEvalKernel.BlendDoubtedFits(
+            ccHandle, fits, allSound, aloneBrokens, contentPs, rIndices, flatAlts, total);
 }

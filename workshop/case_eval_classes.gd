@@ -929,19 +929,29 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	var drf_ref: Array = []
 	if cache_enabled:
 		var live: bool = Domain.live(view)
+		var own_forgot_sig: Array = []
+		for oid in knowledge.get("own_reports", []):
+			var oc: Dictionary = Solver.card_by_id(view, str(oid))
+			if not oc.is_empty() and _is_forgot_place(oc):
+				own_forgot_sig.append(oc)
 		var personal_sig: Array = [
 			knowledge.get("self", ""),
 			knowledge.get("own_role", ""),
 			knowledge.get("own_outings", {}),
 			knowledge.get("public_roles", {}),
-			knowledge.get("own_reports", []).map(func(oid): return Solver.card_by_id(view, str(oid))),
+			own_forgot_sig,
 		]
+		var drf_tl: Dictionary = view.get("timeline", {})
+		if drf_tl.has("events") and not cards.any(func(c): return str(c.get("role", "")) == "magistrate"):
+			drf_tl = drf_tl.duplicate(false)
+			drf_tl["events"] = drf_tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
+		var needs_haunts: bool = not own_forgot_sig.is_empty() or cards.any(func(c): return _is_forgot_place(c))
 		var doubted_sig: Array = doubted.map(func(e): return [e[0].id, e[1]])
 		drf_ref = [
 			cc.key, cc.rep, cc.k,
-			Solver._universe_key(view), view.people, view.get("timeline", {}),
+			Solver._universe_key(view), view.people, drf_tl,
 			view.get("live_activity", false), live, view.get("world_options", {}),
-			view.get("regular_haunts", {}), view.get("chronology", {}),
+			view.get("regular_haunts", {}) if needs_haunts else {}, view.get("chronology", {}),
 			Solver.Roles.burden_claim_factors(view, cards) if live else [],
 			Solver.Roles.missed_triggers(view, cards) if live else [],
 			cards, personal_sig, doubted_sig, fits,
@@ -955,12 +965,63 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	var all_sound: float = 1.0
 	for e in doubted:
 		all_sound *= 1.0 - float(e[1])
-	var out := PackedFloat64Array()
-	out.resize(fits.size())
-	for c in range(fits.size()):
-		out[c] = all_sound * fits[c]
 	var total: float = all_sound
 	var own_parts: Array = []
+	_ensure_cc_epoch()
+	var cc_h: int = _handle_for(cc)
+	var nc: int = fits.size()
+	if cc_h >= 0:
+		var alone_brokens := PackedFloat64Array()
+		var content_ps := PackedFloat64Array()
+		var r_indices := PackedInt32Array()
+		var flat_alts := PackedFloat64Array()
+		var card_ids: Array = []
+		for e in doubted:
+			var card: Dictionary = e[0]
+			var doubt: float = e[1]
+			var alone_broken: float = doubt
+			for o in doubted:
+				if o[0].id != card.id:
+					alone_broken *= 1.0 - float(o[1])
+			total += alone_broken
+			var claimed: Dictionary = card.duplicate()
+			claimed.kind = "claim"
+			claimed.data = {}
+			var swapped: Array = cards.map(func(c): return claimed if c.id == card.id else c)
+			var alt: PackedFloat64Array = _class_fits(view, cc, swapped, knowledge)
+			# A broken reading says these words only by chance (CaseEval.chance_content).
+			var content_p: float = chance_content(view, card)
+			# If this reading's content is also checked by the report table (st == 1), case_like
+			# already applies err * q on failing classes; avoid double-counting err * q here.
+			var r_idx: int = -1
+			if uses_table_chance_content(card):
+				var cid: String = str(card.get("id", ""))
+				for ri in range(cc.reports.size()):
+					if str(cc.reports[ri].get("id", "")) == cid:
+						r_idx = ri
+						break
+			card_ids.append(card.id)
+			alone_brokens.append(alone_broken)
+			content_ps.append(content_p)
+			r_indices.append(r_idx)
+			flat_alts.append_array(alt)
+		var blended: PackedFloat64Array = SolverBackend._bridge().CaseEvalBlendDoubtedFits(
+			cc_h, fits, all_sound, alone_brokens, content_ps, r_indices, flat_alts, total
+		)
+		var out: PackedFloat64Array = blended.slice(0, nc)
+		for d in range(card_ids.size()):
+			own_parts.append([card_ids[d], blended.slice((1 + d) * nc, (2 + d) * nc)])
+		parts.append_array(own_parts)
+		if cache_enabled:
+			if _doubted_fits_cache.size() >= 4096:
+				SolverBackend.evict_half(_doubted_fits_cache)
+			_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts}
+		return out
+
+	var out := PackedFloat64Array()
+	out.resize(nc)
+	for c in range(nc):
+		out[c] = all_sound * fits[c]
 	for e in doubted:
 		var card: Dictionary = e[0]
 		var doubt: float = e[1]
@@ -978,7 +1039,13 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		var content_p: float = chance_content(view, card)
 		# If this reading's content is also checked by the report table (st == 1), case_like
 		# already applies err * q on failing classes; avoid double-counting err * q here.
-		var r_idx: int = cc.reports.find(card) if uses_table_chance_content(card) else -1
+		var r_idx: int = -1
+		if uses_table_chance_content(card):
+			var cid: String = str(card.get("id", ""))
+			for ri in range(cc.reports.size()):
+				if str(cc.reports[ri].get("id", "")) == cid:
+					r_idx = ri
+					break
 		var cc_states: PackedByteArray = cc.states
 		var cc_k: int = cc.k
 		var share := PackedFloat64Array()
@@ -1002,7 +1069,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 	if cache_enabled:
 		if _doubted_fits_cache.size() >= 4096:
 			SolverBackend.evict_half(_doubted_fits_cache)
-		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts.duplicate(true)}
+		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts}
 	return out
 
 ## A Warden's guard on a quiet night sets the Demon's route only as far as the listener
@@ -1174,7 +1241,7 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 		base_fit_ref = [u_key, view.people, route_tl, view.get("live_activity", false), live, cc.rep, "bare"]
 	else:
 		var tl: Dictionary = view.get("timeline", {})
-		if tl.has("events") and not role_cards.any(_is_movement_role_card):
+		if tl.has("events") and not role_cards.any(func(c): return str(c.get("role", "")) == "magistrate"):
 			tl = tl.duplicate(false)
 			tl["events"] = tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 		# A claimed burden's weight reads the listener's other cards (its timing), so it keys too.
@@ -1195,6 +1262,7 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 		u_neutral = _bare_world_fits(view, {})
 	if cache_enabled and _fits_cache.has(neutral_key) and _fits_cache[neutral_key].ref == neutral_ref:
 		neutral = _fits_cache[neutral_key].out
+		w_all = _fits_cache[neutral_key].get("w_all", PackedFloat64Array())
 	else:
 		if bare:
 			neutral = _slice_by_rep(u_neutral, cc.rep)
@@ -1211,7 +1279,7 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 		if cache_enabled:
 			if _fits_cache.size() >= 8192:
 				SolverBackend.evict_half(_fits_cache)
-			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral, "w_all": w_all}
 	if personal.own_role == "" and personal.own_outings.is_empty() and personal.get("public_roles", {}).is_empty():
 		return neutral
 	var fits: PackedFloat64Array = _personal_fits(view, cc, role_cards, personal, neutral, neutral_key, neutral_ref, bare, base_fit_key, base_fit_ref, u_neutral, w_all)
@@ -1255,7 +1323,7 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 		if _fits_cache.size() >= 8192:
 			SolverBackend.evict_half(_fits_cache)
 			if not _fits_cache.has(neutral_key):
-				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral, "w_all": w_all}
 		_fits_cache[key] = {"ref": ref.duplicate(true), "out": out}
 	return out
 
@@ -1519,7 +1587,7 @@ static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_c
 		var testimony_only: bool = bool(card.get("testimony_only", false))
 		var obs_at: Dictionary = card.get("observed_at", {}) if card.get("observed_at") is Dictionary else {}
 		if live and not testimony_only:
-			if src_idx < 0 or not Domain.gift_time(card) or not Solver.History.observer_alive(view, src_str, obs_at):
+			if src_idx < 0 or not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src_str, obs_at):
 				continue
 		var shares: PackedFloat64Array = Solver.confessor_place_shares(view, card)
 		if shares.is_empty():
@@ -1583,7 +1651,7 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 		var testimony_only: bool = bool(card.get("testimony_only", false))
 		var obs_at: Dictionary = card.get("observed_at", {}) if card.get("observed_at") is Dictionary else {}
 		if live and not testimony_only:
-			if src_idx < 0 or not Domain.gift_time(card) or not Solver.History.observer_alive(view, src_str, obs_at):
+			if src_idx < 0 or not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src_str, obs_at):
 				continue
 
 		var d: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}

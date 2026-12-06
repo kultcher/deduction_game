@@ -67,7 +67,9 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
-	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2)]
+	var tl: Dictionary = view.get("timeline", {})
+	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in ["demon_death", "demon_attack"])
+	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2)]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -359,21 +361,71 @@ static func _has_route_night(cards: Array) -> bool:
 			return true
 	return false
 
+## Normalizes cards + relevant Lamplighter answers to only what LiveEvaluateRoutes reads,
+## keeping route_cache shared across listeners that differ on irrelevant cards/answers/floats.
+static func _route_cache_cards(cards: Array, answers: Dictionary, strict_reports: bool, has_changeling: bool = false, ids: Array = []) -> Array:
+	var out: Array = []
+	for c in cards:
+		if bool(c.get("quoted", false)):
+			continue
+		if c.has("relay_source"):
+			out.append(["relay", str(c.relay_source), int(c.relay_observed_at.day), str(c.get("source", "")) if strict_reports else ""])
+		var kind_s: String = str(c.get("kind", ""))
+		if kind_s == "trace":
+			continue
+		var night: int = int(c.get("night", -1))
+		var role_s: String = str(c.get("role", ""))
+		if kind_s == "report" and role_s == "sexton":
+			out.append(["sexton", night, str(c.get("source", "")), int(c.get("data", {}).get("night", night))])
+			continue
+		if night < 0:
+			continue
+		if kind_s == "sighting":
+			out.append(["sighting", night, float(c.get("hearing_weight", 1.0)) < 1.0, bool(c.get("admitted", false)), c.get("subjects", [c.get("subject", "")]), str(c.get("block", "")), bool(c.get("complete", false)), c.has("guard_claim"), c.get("excluded", []), bool(has_changeling and face_eligible(c, ids))])
+		elif kind_s == "alibi":
+			out.append(["alibi", night, str(c.get("subject", "")), bool(c.get("known_self", false))])
+		elif kind_s == "coverage":
+			out.append(["coverage", night, str(c.get("block", "")), c.get("excluded", [])])
+		elif is_night_refusal(c):
+			out.append(["refusal", night])
+		elif kind_s == "report":
+			if role_s == "lamplighter":
+				var pos: Array = answers.get(c.get("id", ""), {}).get("positive", []) if not answers.is_empty() else []
+				out.append(["lamplighter", night, str(c.get("source", "")), bool(c.get("duty_only", false)), int(c.get("data", {}).get("count", 0)), pos])
+			elif role_s in ["nightwatch", "warden", "medium", "monitor", "veteran", "confessor"]:
+				if not strict_reports:
+					out.append(["r_night", night])
+				elif role_s == "nightwatch":
+					var nw_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
+					out.append(["nw", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(nw_d.get("block", "")), nw_d.get("seen", [])])
+				elif role_s == "monitor":
+					var m_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
+					out.append(["mon", night, str(c.get("source", "")), bool(c.get("duty_only", false)), str(m_d.get("block", "")), bool(m_d.get("walked", false))])
+				elif role_s == "warden":
+					out.append(["war", night, str(c.get("source", "")), str(c.get("block", ""))])
+				elif role_s == "medium":
+					var med_d: Dictionary = c.get("data", {}) if c.get("data") is Dictionary else {}
+					out.append(["med", night, str(c.get("source", "")), str(med_d.get("block", c.get("block", "")))])
+				else:
+					out.append(["r_night", night])
+	return out
+
 static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
 	if not _has_route_night(cards):
 		return {"okay": true, "nights": {}, "forced_lamp": []}
 	# Checked list of fields read by _routes_cs / LiveEvaluateRoutes (note: re-check if
 	# future lie-about-me work adds knowledge.evil to LiveEvaluateRoutes).
+	var ids: Array = view.people.map(func(p): return p.id)
+	var has_changeling: bool = changeling_share(view) > 0.0
 	var people_homes: Array = view.people.map(func(p): return [p.id, p.get("home", "")])
 	var deaths: Dictionary = view.get("timeline", {}).get("deaths", {})
-	var curse: Dictionary = view.get("chronology", {}).get("curse", {})
 	var route_knowledge: Array = [
 		str(knowledge.get("self", "")) if knowledge.get("self") is String else "",
 		str(knowledge.get("own_role", "")),
 		knowledge.get("own_outings", {}),
 	]
-	var mv_in: Array = movement_inputs(view, cards, knowledge)
-	var input = [people_homes, deaths, curse, mv_in[0], mv_in[1], answers, route_knowledge, strict_reports]
+	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
+	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result
