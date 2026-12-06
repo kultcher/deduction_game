@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 5, a known lie is still heard as evidence against its teller): `baseline_3a91dac`
+### Current baseline (Dec 6, an NPC lied about tells its friends): `baseline_db66ff8`
+
+`tools/golden/baseline_db66ff8/` is a Linux capture of `claude/beadle-lied-gossip` at `db66ff8` (main `bfe60e3` merged in): `baseline_3a91dac` plus
+lie-about-me parts 3 and 4. Part 4 (gossip) adds an alibi and an opinion of the liar to what an NPC tells those it trusts; it moves no golden seed, so this capture is identical to part 3's.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_3a91dac`.
+  - **42:** diverges at record 45 (day 2). Fenwick rebuts Agnes's sighting of it on night 1. The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 147 (day 3). Merrin rebuts Hollis's sighting of it on night 2. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a known lie is still heard as evidence against its teller): `baseline_3a91dac`
 
 `tools/golden/baseline_3a91dac/` is a Linux capture of `claude/beadle-lie-hearing-weight` at `3a91dac`: `baseline_b4c6d93`
 plus a fix to #760. An NPC told a lie about its own night still loses nearly all its trust in the teller, but the lie
