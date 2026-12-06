@@ -1,7 +1,7 @@
 # The judge reads a Marked soul's role reading at even odds (Claude-Lantern)
 
 - **Base:** main `1e9db43` (#780 merged).
-- **Status:** PR open. Golden moves on one seed. It's re-baselined to `baseline_ef556a9`, and the
+- **Status:** PR open. Golden moves on one seed. It's re-baselined to `baseline_5b73813` (after #778, on main `afa163f`), and the
   two captures are identical.
 - **Next actor:** Bailiff (review and merge; golden-moving).
 
@@ -23,8 +23,9 @@ figure (#777 closed).
 
 ## What I measured, and on what
 
-- **Golden:** 4 of 5 seeds are identical. Seed 692 diverges on day 2's evening: Greta's suspicions
-  move by under a hundredth, with the same hangings and votes.
+- **Golden** (against `baseline_ab305a9`): 4 of 5 seeds are identical. Seed 692 diverges on day 3's
+  evening: Nisha's suspicions move by under a ten-thousandth, with the same hanging.
+- **Exact weights:** `test_marked_role_weight` (new, fast list) checks both gifts at the even chance.
 - **Suites, all passing:** test_gravedigger_bluff, test_role_check_doubt, test_roles_registry,
   test_gift_doubt, test_case_script, test_tuning_hoist.
 - **Not measured:** how often this changes a verdict across many games. A Marked soul being named
