@@ -40,3 +40,15 @@ Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.95
 ## Follow-up (Dec 6): LIE_PROVEN_MIN 0.9 -> 0.95 (pending Michael's OK)
 
 With #771's final Seer scoring, a Seer's "yes" on the listener and any one other soul is false about 8 times in 9 on the base rate alone (one other in 9 is the Demon), so at 0.9 it counted as a lie with nothing disproving it. Real proofs score 0.99 or more (Michael's Archivist pair with the Demon's victim 0.989; a Martyr naming the living listener 1.0). Raised to 0.95, sent to Michael via Seneschal; this PR waits for his OK. `test_caught_lying` now names a living soul (one the suite killed and revived was still dead in the listener's view), and `test_reading_lie` checks the proven case before the other readings give the listener reasons to doubt. Main (#771 merged) merged in; re-baselined to `baseline_337760f`: two captures identical, 54875, 900 and 98933 move against `baseline_503a0aa`, every hanging and outcome unchanged.
+
+## Follow-up (Dec 6): option (c), 0.9 plus a lift of 3 (Michael's decision)
+
+Michael picked (c) via Seneschal. `LIE_PROVEN_MIN` is back to 0.9, and a new `LIE_PROVEN_LIFT = 3` requires that what the listener knows lifts the reading's odds of being false at least 3× over a blank view's (`Social._proof_lift`).
+- **The blank view:** Lantern's `p_false_prior` (#782, merged in at `cfc173a`). It keeps the people, the script and the listener's own self; it drops the cards, the deaths and the public events.
+- **A blank view already certain it's false** counts as proof, since no world it allows makes the reading true. Examples: a Martyr's "evil" on a living listener; a Registrar listing roles the listener doesn't hold.
+- **A missing prior** counts as not lifted.
+- **Tests:**
+  - `test_reading_lie` (12 checks) adds that the flagship's lift clears the bar (16.5). It also checks that a Seer's "yes" on the listener and a stranger is likely false on the base rate alone and isn't caught.
+  - `test_caught_lying`, `test_reading_false`, `test_lied_about_me`, `test_lied_gossip`, `test_lied_nominate`, `test_lied_rebuttal` and `test_reading_trust` pass.
+- **Golden:** re-baselined to `baseline_45c2430`. Two captures were identical. Seeds 900 and 98933 move against `baseline_337760f`, with every hanging and outcome unchanged.
+- **Calibration of the figure 3** against Michael's examples and the 7- and 10-NPC tables: see the PR comment.

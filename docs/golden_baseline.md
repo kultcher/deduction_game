@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a reading proven false is a lie told about me): `baseline_337760f`
+### Current baseline (Dec 6, a reading proven false by what I know): `baseline_45c2430`
+
+`tools/golden/baseline_45c2430/` is a Linux capture of `claude/beadle-reading-lie` at `45c2430` (main `7d6883d`, with Lantern's #782 at `cfc173a` merged in): `baseline_337760f` with the cut-off for a reading lie changed (Michael, Dec 6, option (c)).
+A reading naming the listener counts as a lie it can see when its judge finds it at least 90% likely false (`LIE_PROVEN_MIN` 0.9, was 0.95) and what it knows makes it at least 3 times likelier to be false, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new).
+- **What diverged:**
+  - **42, 54875, 692:** identical to `baseline_337760f`.
+  - **900:** diverges at record 11 (day 1, Jory's refresh). The same hanging (Odette, day 3, now nominated by Jory rather than Lian) and a good win on day 3.
+  - **98933:** diverges at record 49 (day 2, Hollis's refresh). The same hangings (Dorian day 2, Bart day 3); still running on day 4.
+  - **Either way:** trust and suspicion move a little; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a reading proven false is a lie told about me): `baseline_337760f`
 
 `tools/golden/baseline_337760f/` is a Linux capture of `claude/beadle-reading-lie` at `89eec6f` (main `7d6883d`, with #771, merged in): `baseline_503a0aa` plus
 caught lying about me, by a reading (Michael, Dec 6). A good NPC told firsthand a reading that names it, which its own judge finds
