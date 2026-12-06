@@ -25,9 +25,13 @@ func _init() -> void:
 ## Ill-Omened, a first-night gift; the Martyr almost never. Otherwise drawn evenly.
 func setup_world(w, holder) -> void:
 	# With the Storyteller active, it chooses once the deal is done (the Burden placed):
-	# Storyteller.after_deal -> choose_red_herring (Codex on #799).
+	# Storyteller.after_deal -> choose_red_herring (Codex on #799). A Seer made after the deal
+	# (a role handed out later) gets its Red Herring at once.
 	if w.storyteller != null and w.storyteller.is_active():
-		holder.red_herring = ""
+		if w.storyteller.dealt:
+			choose_red_herring(w, holder)
+		else:
+			holder.red_herring = ""
 		return
 	var cands = w.npcs.filter(func(m): return m != holder and not m.is_evil())
 	holder.red_herring = w.pick(cands).id

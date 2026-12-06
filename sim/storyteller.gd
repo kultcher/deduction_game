@@ -73,6 +73,7 @@ var lean_night: int = -1
 var reads: Array = []      # {night, lean, top3, top3_evil, demon_first, evil_in_top_half, why}
 var drama: Array = []      # {day, phase, kind, ...} for the reveal
 var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, even}
+var dealt: bool = false       # the deal is done (after_deal ran): setup choices are made at once
 
 
 static func resolve_mode(w) -> String:
@@ -101,6 +102,7 @@ func _init(w = null) -> void:
 ## Setup choices that need the whole deal (the Burden placed, the seats taken), made once the
 ## deal is done (World.setup, after StorytellerDeal.curate_setup): the Seer's Red Herring.
 func after_deal(w) -> void:
+	dealt = true
 	if not is_active():
 		return
 	var seer_def = load("res://sim/content.gd").role_def("seer")
