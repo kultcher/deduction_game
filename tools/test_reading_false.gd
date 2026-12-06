@@ -123,6 +123,11 @@ func _main() -> void:
 	xplan.reading_false.clear()
 	check(not stale.is_empty() and absf(float(stale.honest_share) - float(pre.honest_share)) < 1e-6 and absf(float(stale.p_false) - float(pre.p_false)) < 1e-6,
 		"a stale doubt about the teller, since lifted, leaves a built reading as it was (%s against %s)" % [stale, pre])
+	# A Seer's "yes" on me and the Demon's victim: the Demon is in neither, so it's false,
+	# whoever might be the Red Herring; that stays an honest explanation (Codex on #771).
+	var seer: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.y], "yes": true}}
+	var s_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer)
+	check(not s_res.is_empty() and float(s_res.p_false) >= 0.9, "a Seer's yes on me and the Demon's victim: all but proven false, a Red Herring or no (%s)" % [s_res])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
