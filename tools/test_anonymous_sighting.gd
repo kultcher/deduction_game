@@ -36,7 +36,9 @@ func _init() -> void:
 	g.log_dir = "user://test_logs"
 	g.new_case(1, 10)
 	g.w.day = 2
-	var goods: Array = g.w.living_good()
+	# The cast by what the checks need, not by seat: good townsfolk without a burden, and no
+	# Night Watch (a sighting a watcher passes on reads as its own watch).
+	var goods: Array = g.w.living_good().filter(func(n): return n.secret_mod == "" and n.role != "nightwatch")
 	var subject = goods[0]
 	var teller = goods[1]
 	var witness = goods[2]
@@ -166,7 +168,10 @@ func _init() -> void:
 		"a Night Watch account passed on in private and heard at 0.4 moves whereabouts at most that much (%s)" % str({"kind": nw_got.get("kind", ""), "hearing_weight": nw_got.get("hearing_weight", "none")}))
 	# Doubt about the relayer's own gift that night says nothing of someone else's sighting
 	# (Lantern, Nov 28): the doubt pass leaves both forms' hearing weight alone.
-	var told_n: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [subject.id], "block": "market" if block != "market" else "hill", "source": "", "via": teller.id, "anonymous": true,
+	# A block none of the subject's other night-1 sightings used (the same person, place and
+	# night would merge into one observation) and not their home.
+	var free_block: String = ["market", "hill", "square", "docks"].filter(func(b): return b != block and b != block2 and b != subject.home_block)[0]
+	var told_n: int = GameBoard.add_card(g, {"kind": "sighting", "subject": [subject.id], "block": free_block, "source": "", "via": teller.id, "anonymous": true,
 		"day": 1, "phase": C.NIGHT, "text": "NWMEETING"})
 	Mind.ledger_hear(g.w, listener, "heard:" + Evidence.normalize_card(g.board[told_n - 1]).id, [], 1.0, [teller.id, 1, "report"],
 		{"kind": "tell", "workshop_card": Evidence.normalize_card(g.board[told_n - 1]), "workshop_teller": teller.id, "workshop_origin": teller.id, "workshop_public": true})

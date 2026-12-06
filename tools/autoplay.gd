@@ -4,7 +4,7 @@
 ##   godot --headless --path . --script res://tools/autoplay.gd -- [--seed N] [--games G]
 ##         [--npcs 7] [--log-dir DIR] [--transcript] [--echo-log] [--passive] [--results FILE] [--no-trace]
 ##         [--insight 1.0] [--dynamic] [--results-jsonl FILE] [--sha SHA]
-##         [--no-crosscheck] [--no-declare] [--curate-deal] [--no-curate-deal]
+##         [--no-crosscheck] [--no-declare]
 ##
 ## The connections belief model (workshop/connections.gd) is the only one since purge phase
 ## 3 (Nov 18). --connections is accepted and ignored; --legacy-model stops with a note (the
@@ -71,7 +71,6 @@ const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
-const StorytellerDeal = preload("res://sim/storyteller_deal.gd")
 
 ## Analyst decision thresholds on the juror's posterior P(evil) (bot policy, not game tuning).
 const TELL_P = 0.55
@@ -157,10 +156,8 @@ func _init() -> void:
 	present_and_vote = args.has("present-and-vote")
 	no_crosscheck = args.has("no-crosscheck")
 	no_declare = args.has("no-declare")
-	if args.has("curate-deal"):
-		StorytellerDeal.enabled_override = 1
-	elif args.has("no-curate-deal"):
-		StorytellerDeal.enabled_override = 0
+	if args.has("curate-deal") or args.has("no-curate-deal"):
+		push_warning("autoplay: --curate-deal / --no-curate-deal are gone (Dec 6): every deal is the Storyteller's")
 	if args.has("legacy-model"):
 		push_error("autoplay: --legacy-model is gone (purge phase 3, Nov 18); the earlier belief model is on the branch archive/legacy-belief-final")
 		quit(1)

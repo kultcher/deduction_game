@@ -459,6 +459,12 @@ func _test_final_roles_hooks() -> void:
 	var vet = goods[2]
 	var martyr = goods[3]
 	var sexton = goods[4]
+	# A constructed cast: it holds no burden (the deal's Unrequited or Delusional would change
+	# what these hooks do), as the roles below are given rather than dealt.
+	for n in goods:
+		n.secret_mod = ""
+		n.beloved = ""
+	w.burden_holder_id = ""
 	_give(w, rumor, "rumormonger")
 	_give(w, psych, "psychologist")
 	_give(w, vet, "veteran")
@@ -552,7 +558,13 @@ func _test_final_roles_hooks() -> void:
 	martyr.gift_used = false
 	martyr.alive = true
 	martyr.silenced = false
+	# The Martyr trusts the condemned and believes them good, so it means to declare whatever
+	# the deal left it thinking; the check is the registration draw.
+	martyr.npc_trust[vet.id] = 0.95
+	martyr.suspicion[vet.id] = 0.0
 	w.open_meeting()
+	# Opening the meeting applies any silence the deal's Breathstealer laid; this Martyr speaks.
+	martyr.silenced = false
 	var probe_rng = RandomNumberGenerator.new()
 	probe_rng.seed = 3
 	w.rng.state = probe_rng.state
