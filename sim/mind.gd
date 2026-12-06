@@ -116,7 +116,16 @@ static func sigmoid(x: float) -> float:
 
 ## Weighted roll. parts: named score contributions; a total of 0 means 50/50.
 ## Logged with the breakdown so every decision is traceable.
+## Test-only: topic -> bool answers that `decide` returns without drawing (Beadle, Dec 6; like
+## Connections.force_row). Play never sets it, so golden is unchanged; a forced answer skips the
+## draw, so the random stream differs from an unforced run.
+static var forced_decisions: Dictionary = {}
+
 static func decide(w, n, topic: String, parts: Dictionary, why: String) -> bool:
+	if forced_decisions.has(topic):
+		var forced: bool = bool(forced_decisions[topic])
+		w.dlog.think(n.id, topic, "%s -> %s (forced by a test)" % [why, "yes" if forced else "no"], {"forced": forced})
+		return forced
 	var total = 0.0
 	for k in parts:
 		total += parts[k]
