@@ -11,4 +11,4 @@
 - **Measured:**
   - `test_trace_solver` has 2 new checks on a hand-built timeline with the deaths listed first: a day-2 hanging with six alive shows the divider; a day-3 hanging with four alive doesn't;
   - the first check fails without the fix and passes with it;
-  - golden: see the PR.
+  - golden is identical to baseline_5b73813 at `--tol 0` on all five seeds.
