@@ -469,14 +469,9 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 ## listener heard firsthand from its teller that its own knowledge proves false
 ## (SourceDoubt.innocent_share_of_claim >= 0), as knowledge.evil:
 ## [{person, innocent_share, night, card}], the smallest share kept per teller and night so a
-## claim heard twice counts once. The judge counts the lie once, through the movement model's
-## sighting contest (Michael, Dec 5); the jury reads knowledge.evil only for hard proof.
-## Every sighting of such a lie is marked "known_lie" and heard at full weight (a Night Watch
-## list keeps its reading reliability for now): it was certainly said, and whether its teller
-## is honest is the question the contest weighs, so neither the trust it was taken in with nor
-## a later doubt about its teller fades it (Michael, Dec 6; before, a lie from a half-trusted
-## teller was half read as saying nothing, in every world). Firsthand: told at the meeting, or
-## by the teller itself in private, or a reading or claim of its own, or the teller's card the player shows (it fires on the
+## claim heard twice counts once. Knowledge, like knowledge.good: the team prior weighs it
+## (CaseEval._team_prior). Firsthand: told at the meeting, or by the teller itself in private,
+## or a reading or claim of its own, or the teller's card the player shows (it fires on the
 ## card's witness at full strength, Michael, Nov 30); never hearsay through someone else. Only a
 ## good listener's own nights count (an evil mind passes no own_burden, and its home is its
 ## cover's). A lie told while the Revenant's curse held is left out: the teller may have been
@@ -504,10 +499,6 @@ static func lied_about_me(prepared: Dictionary, facts: Dictionary, owners: Dicti
 		var who: String = str(card.get("source", ""))
 		var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 		var k: String = "%s:%d" % [who, night]
-		if str(card.get("kind", "")) == "sighting":
-			card["known_lie"] = true
-			card["hearing_weight"] = 1.0
-			card["base_hearing_weight"] = 1.0
 		if not best.has(k) or share < float(best[k].innocent_share) or (is_equal_approx(share, float(best[k].innocent_share)) and id < str(best[k].card)):
 			best[k] = {"person": who, "innocent_share": share, "night": night, "card": id}
 	var keys: Array = best.keys()
@@ -811,8 +802,6 @@ static func _doubt_adjusted(plan: Dictionary, suspicion: Dictionary, source_doub
 	prepared.listener["reading_route"] = route_of
 	prepared.listener["reading_source_doubt"] = source_of
 	for card in prepared.view.cards:
-		if card.get("known_lie", false):
-			continue # heard at full weight whatever its teller's doubt (lied_about_me)
 		if card.get("testimony_only", false):
 			# The teller's account is not a gift that poison can break, so a night's gift doubt
 			# doesn't touch it (#599). A teller discredited outright (":*": caught lying, proved
