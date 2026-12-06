@@ -223,11 +223,11 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 		var named: Array = []
 		var nd0: int = int(f.get("day", -1))
 		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
-			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0}])
+			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0, "block": str(f.get("block", ""))}])
 		elif str(f.get("kind", "")) == "info" and str(f.get("role", "")) == "nightwatch" and not f.has("phase") and f.get("data") is Dictionary:
 			var seen: Array = f.data.get("seen", [])
 			for x in seen:
-				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "seen": seen.duplicate()}])
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
 		for nm in named:
 			if not w.by_id.has(nm[0]):
 				continue

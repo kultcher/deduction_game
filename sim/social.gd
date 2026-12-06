@@ -629,7 +629,7 @@ static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
 		return
 	var firsthand: bool = not item.get("relay", false)
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
-		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))}, firsthand)
+		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1)), "block": str(item.get("block", ""))}, firsthand)
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:
 		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]}, firsthand)
 
@@ -698,7 +698,7 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if rdef != null and str(rdef.get("shape")) == "NIGHT_ROUTE":
 			if not target.id in e.get("data", {}).get("seen", []):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "nightwatch_seen": e.get("data", {}).get("seen", []).duplicate()}, firsthand)
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "nightwatch_seen": e.get("data", {}).get("seen", []).duplicate()}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
@@ -735,9 +735,11 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 	var before: float = float(target.npc_trust.get(teller_id, 0.5))
 	var guilt: float = -1.0
 	if firsthand and kind == "sighting":
-		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1))}
+		# The block it named (a glimpse's, or the block the watch kept) places the teller there, so
+		# the judge weighs where an honest teller would have had to be (Codex on #780).
+		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
 		if data.has("nightwatch_seen"):
-			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "seen": data["nightwatch_seen"]}
+			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
 		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
 	elif kind == "reading":
 		guilt = reading_guilt

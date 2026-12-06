@@ -67,7 +67,7 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
-	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", [])]
+	var env_in: Array = [ids, view.people, view.get("timeline", {}), view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2)]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -115,6 +115,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
+		"face": {"share": changeling_share(view), "deaths": deaths},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -127,8 +128,17 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	_env_cache[env_k] = {"input": env_in.duplicate(true), "env": env_out}
 	return env_out
 
-static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = []) -> Dictionary:
+static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Array, answers: Dictionary, role_tok_map: Dictionary, curse: Dictionary = {}, summon: Array = [], face: Dictionary = {}) -> Dictionary:
 	var c_count: int = cards.size()
+	# A night someone says the Sexton's bell tolled: the bell stops the minions, and the
+	# Changeling walks in its own face (Michael, Dec 6), so no glimpse that night is a stolen
+	# face. A toll claimed by an evil Sexton is a bluff, but a per-person row can't weigh the
+	# Sexton's alignment, so any toll claim counts (a real toll is far likelier than a bluff).
+	var tolled_nights: Dictionary = {}
+	if float(face.get("share", 0.0)) > 0.0:
+		for tc in cards:
+			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
+				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
@@ -312,6 +322,16 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		card_doubles[c_i * 2] = (1.0 - float(card.get("self_doubt", 0.0))) if card.get("known_self", false) else (float(card.answer_weight) if kind_code == 11 else float(card.get("hearing_weight", 1.0)))
 		# The second slot: a report's error, or an alibi's or refusal's good out-rate (out_rate, an excused lie).
 		card_doubles[c_i * 2 + 1] = float(card.get("out_rate", GOOD_OWN_ALIBI_OUT)) if kind_code == 5 or kind_code == 11 else clampf(float(card.get("report_error", default_nw_err)), 0.02, 0.45)
+		# A Changeling on the script (FlagMayBeFace): this glimpse may be its stolen face, and a
+		# Night Watch list may name a face. Off the script, nothing here changes.
+		var face_share: float = float(face.get("share", 0.0))
+		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
+			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
+			if kind_code == 1 and face_eligible(card, ids):
+				card_ints[off + 1] |= (1 << 17)
+				card_doubles[c_i * 2 + 1] = fc
+			elif kind_code == 7 and role_str == "nightwatch":
+				card_doubles[c_i * 2 + 1] = clampf(maxf(card_doubles[c_i * 2 + 1], fc), 0.02, 0.45)
 
 	return {"ints": card_ints, "doubles": card_doubles}
 
@@ -368,7 +388,7 @@ static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, know
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
-	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, answers, role_tok_map, view.get("chronology", {}).get("curse", {}))
+	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, answers, role_tok_map, view.get("chronology", {}).get("curse", {}), [], env.get("face", {}))
 	var self_id: String = str(knowledge.get("self", "")) if knowledge.get("self") is String else ""
 	var self_idx: int = ids.find(self_id) if self_id != "" else -1
 	var own_role_str: String = str(knowledge.get("own_role", ""))
