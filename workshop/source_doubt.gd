@@ -658,8 +658,16 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	var content: Dictionary = card.duplicate()
 	content["content_only"] = true
 	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	# And the report table's own content check, for gifts the role check doesn't read (a
+	# Rumormonger's named burden; Codex on #771): false if either says so.
+	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
 	if w0.size() != table.size() or w1.size() != table.size():
 		return {}
+	if reported.size() == table.size():
+		table = table.duplicate()
+		for i in range(table.size()):
+			if reported[i] == 0:
+				table[i] = 0
 	var total0: float = 0.0
 	var false0: float = 0.0
 	var total1: float = 0.0
