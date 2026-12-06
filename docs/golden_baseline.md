@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
+### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_ef556a9`
+
+`tools/golden/baseline_ef556a9/` is a Linux capture of `claude/gravedigger-marked-even` at `ef556a9` (main `1e9db43`, after #780): `baseline_503a0aa` plus
+Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
+the rules' even chance (`MARKED_EVIL_CHANCE`, as every other gift), not the sim's own 30%. The sim is unchanged.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_503a0aa`.
+  - **692:** diverges at record 128 (day 2 evening, Greta's refresh). Her suspicion moves by under a hundredth for everyone; the largest is Merrin, from 0.005 to 0.010. The same hangings (Constance day 2, Merrin day 3) with the same votes; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
 
 `tools/golden/baseline_503a0aa/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `503a0aa` (main `8cc457c` merged in): `baseline_0980f4b` plus
 the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
