@@ -410,7 +410,10 @@ func _wrong_sighting() -> void:
 		Connections.seed_wrong_sightings = true
 		var holder: String = "movement" if row == "walker" else "night:%d" % int(st.by_id[wrong[0]].night)
 		check(wrong[0] in on.core.firsthand and holder in on.core.seed, "%s reading: the sighting is firsthand knowledge, and %s seeds her core" % [row, holder])
-		check(wrong[0] not in off.core.firsthand and holder not in off.core.seed, "%s reading, option off: it doesn't" % row)
+		# Off, the wrong sighting adds nothing to her seed: the same as not holding it at all (her
+		# own firsthand cards may seed the same holder; seed 100002's Edda saw Jory out on night 0).
+		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return id != wrong[0]), {})
+		check(wrong[0] not in off.core.firsthand and (holder in without_wrong.core.seed) == (holder in off.core.seed), "%s reading, option off: it doesn't" % row)
 		print("NOTE: the framed subject on its sighter, %s reading: %.2f with the wrong sighting in her core's seed, %.2f without (core members %d and %d)" % [row,
 			float(on.posterior.get(found.sighter, -1.0)), float(off.posterior.get(found.sighter, -1.0)), on.core.members.size(), off.core.members.size()])
 	Connections.force_row = ""
