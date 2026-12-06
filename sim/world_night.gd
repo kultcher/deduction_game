@@ -9,6 +9,9 @@ func resolve_night() -> void:
 	phase = C.NIGHT
 	set_log_time()
 	var first = day == 0
+	# The Storyteller reads the town once, before any choice tonight (sim/storyteller.gd).
+	if storyteller != null:
+		storyteller.read_town(self)
 	for n in npcs:
 		if n.poisoned:
 			dlog.add("poison_wears_off", "world", n.id)

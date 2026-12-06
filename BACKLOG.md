@@ -29,6 +29,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. Argon's audit: cleanup `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. Psychologist `pair` inference for NPCs `[open]`
+    4. Trace solver: let a scene hold two killer traces (Brute) `[open]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -43,11 +44,10 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     11. Public rebuttal of a false reading `[open]`
     12. The Changeling wears the Demon's face on purpose `[open]`
   - [Numbers](#numbers)
+    1. Window sightings rise as the town grows watchful `[tentative]`
+    2. Revisit the Storyteller's good-lean trigger `[tentative]`
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
-    1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
-    2. Vectorize relayed Seer (`testimony_only`) weights in C# (Audit Item 7) `[decided]`
-    3. Decouple 1-trace murder scenes from the joint movement factor (Audit Item 10) `[open]`
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The Changeling (Minion) `[open]`
@@ -157,6 +157,15 @@ Lantern). Nothing is open here.
   cached `Connections` unit so each listener weighs both statements' truth and both speakers'
   trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
   cache/performance impact.
+
+  [open]
+
+- **Trace solver: let a scene hold two killer traces (Brute)** (Michael, Dec 6, via Seneschal).
+  Today the player can pick only one trace a night. A Brute kill that leaves two killer traces at
+  one scene can't be represented, and the tooltip calls the second trace a passer's. Low priority
+  while the Brute is experimental.
+
+  Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
   [open]
 
@@ -289,6 +298,35 @@ Lantern). Nothing is open here.
 
 ### Numbers
 
+- **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
+  Storyteller Phase 2 discussion). The chance of a window sighting rises night by night, for
+  example 5% on night 0, 10% on night 1 and 15% from night 2. Street sightings don't change.
+  - **A fixed rule of the world, not a Storyteller lean.** It applies the same way whoever is
+    ahead, so the judge needs no work.
+  - **First, a probe:** what share of glimpses come from windows today. That tells us how much
+    the change can move.
+  - **Size:** about half a day, plus a sweep.
+  - **Expected effect:** fewer early sightings, which likely lowers good's passive win rate (43.8%
+    on the latest sweep).
+  - **Watch:** that days 1 and 2 don't feel empty, since early sightings also feed the player's
+    vigils and legwork.
+
+  Owner: **Beadle**.
+
+  [tentative]
+
+- **Revisit the Storyteller's good-lean trigger** (Michael, Dec 6, via Seneschal). As set
+  (lean good when no evil is in the top half of the town's suspects), a good lean almost never
+  fires: none of about 140 early nights in Quill's test games. So the Storyteller leans evil or
+  stays neutral, and there's no self-balancing.
+  - **Left as is for now,** since good's win rates are high enough that it needs no help.
+  - **Quill's proposed alternative:** lean good when no evil is among the town's top three.
+  - Recorded in [docs/design/storyteller.md](docs/design/storyteller.md).
+
+  Owner: **Quill**.
+
+  [tentative]
+
 ### Tentative social tuning (Oct 20–21 discussion)
 
 Candidates for a unified retuning proposal, not approved changes.
@@ -298,25 +336,9 @@ Candidates for a unified retuning proposal, not approved changes.
 "Late-game meeting and presenting cost" is tracked in [BACKLOG_WATCH.md](BACKLOG_WATCH.md)
 (Michael, Nov 18); performance work is Argon's. Audit Items 1–5, 8, and 9's memoization from
 [docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md) landed in #711,
-#714, and #717; still open from the audit:
+#714, and #717. Item 6 landed in #798 (Dec 6).
 
-- **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
-  `game/workshop_presentation.gd` can trigger 2 to 4 back-to-back full belief refreshes on the
-  same listener per presentation for trust tweaks that do not change the cards on the table;
-  defer post-initial trust adjustments into one refresh (verify exact trust-order parity).
-  Owners: **Argon** / **Beadle**. `[decided: direction]`
-
-- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
-  per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
-  `workshop/cs/RoleConstraints.cs` alongside the other vectorized weights (zero-drift).
-  Owner: **Argon**. `[decided]`
-
-- **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
-  1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
-  trust discounting, yet still spin up the full movement-factor pipeline; split them into a
-  lightweight factor (respecting Scion succession when on script) and bundle trace items
-  uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
-  `Connections` item grouping). `[open]`
+Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, Dec 6).
 
 ## 3. Medium features (several days; touch a few systems)
 
@@ -343,6 +365,9 @@ Candidates for a unified retuning proposal, not approved changes.
   night it walks every block, appearing as a different person on each, which sows distrust and
   puts decoys at murder scenes. Exploration in
   [docs/design/changeling.md](docs/design/changeling.md).
+  - **Promoted to ready** (Michael, Dec 6): it takes the fourth Default Minion slot, so it's
+    dealt in normal games. The Dec 6 sweep showed it plays like an ordinary Minion. The
+    sub-points below are still open, and the declaration stays on hold.
   - **The weakness is open.** Michael leans towards "the faces it wears are people it met that
     day", so the false sightings trace back to it.
   - **The solver risk** (Michael): think very carefully about how it affects the judge when
@@ -353,7 +378,7 @@ Candidates for a unified retuning proposal, not approved changes.
     lie about itself that it knows is false, such as "I saw you out" when it was home. With a
     Changeling on the script, that reaction has to soften, since a good soul could genuinely
     be mistaken about another good soul's night.
-  - **A player declaration** (Michael, Dec 6): the player can declare the Changeling present
+  - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the Changeling present
     or absent, and NPCs take that as true. It merges with the demon-type declaration into one
     "working assumptions" mechanic. Decisions in
     [docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10. It's
@@ -449,7 +474,9 @@ Candidates for a unified retuning proposal, not approved changes.
   [deferred]
 
 - **The Breathstealer overhaul** (Michael, Nov 17: needs a thorough rework before any
-  more tuning; the items below feed it). **The Breathstealer confirms the good.** It only
+  more tuning; the items below feed it). **Dec 6 (Michael):** the Breathstealer becomes an
+  experimental Demon and leaves the Minion list, through Beadle's Breathstealer Demon PR.
+  Notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md). **The Breathstealer confirms the good.** It only
   silences the good, so a silenced person is proven good. Options: (a) it may silence a suspected teammate as cover; (b)
   silence goes quiet: not announced, the victim stonewalls with a small private tell, and
   evil can feign it; (c) both. Two more routes: a good secret that inflicts the same

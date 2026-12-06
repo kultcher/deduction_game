@@ -135,36 +135,62 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards, knowledge)
 	var broken_parts: Array = []
 	fits = _doubted_role_fits(view, cc, cards, knowledge, fits, listener, broken_parts)
-	if not broken_parts.is_empty():
-		# The content's chance as the posterior weighs it for this listener (_listener_q_gd,
-		# as CaseEvalKernel.EvaluatePosterior), so the rescoring cancels the factor the
-		# posterior applies (Codex on #756).
-		var own_like_q = _state_like(view, own, own.map(func(c): return err_for.call(c)), oc.codes)
-		var own_w_q: PackedFloat64Array = oc.get("weights", PackedFloat64Array())
-		if own_w_q.size() == int(oc.states):
-			for o in range(int(oc.states)):
-				own_like_q[o] *= own_w_q[o]
-		var eff_q: PackedFloat64Array = _listener_q_gd(cc, team_prior, fits_before, oc.counts, own_like_q, _test_like(view, cc, listener, own_ids), int(oc.states))
-		fits = _said_nothing_at_chance(cc, fits, broken_parts, err_for, eff_q)
-	fits = delusion_odds_fits(view, cc, case_data, fits)
-	if view.get("chronology", {}).has("curse"):
-		fits = fits.duplicate() # Never modify a cached role table.
-		var worlds: Array = Solver.universe(view)
-		for c in range(fits.size()):
-			var world: Dictionary = worlds[cc.rep[c]]
-			for person in knowledge.get("good", []):
-				if TimeModel.evil_at(view, world, person, knowledge.get("good_epoch", view.alignment_epoch)):
-					fits[c] = 0.0
-			for fact in knowledge.get("timed_good", []):
-				if TimeModel.evil_at(view, world, fact.person, fact.at):
-					fits[c] = 0.0
+	_ensure_cc_epoch()
+	var cc_h: int = _handle_for(cc)
+	var has_delusion_odds: bool = not case_data.get("delusion_odds", {}).is_empty() and Domain.live(view)
+	var has_curse: bool = view.get("chronology", {}).has("curse")
+	var post_fits_mult := PackedFloat64Array()
+	# An argued Delusion premise multiplies its factors into the fits one at a time; a
+	# precomputed product (fits * (f1 * f2)) can differ in the last bit from that, so those
+	# cases keep the GDScript path (Lantern, on #790).
+	if cc_h >= 0 and not broken_parts.is_empty() and not has_delusion_odds:
+		# Move _said_nothing_at_chance (and its _listener_q_gd dependency) into
+		# CaseEvalEvaluatePosterior so eff_q is computed once in C#.
+		if has_delusion_odds or has_curse:
+			post_fits_mult.resize(fits.size())
+			post_fits_mult.fill(1.0)
+			if has_delusion_odds:
+				post_fits_mult = delusion_odds_fits(view, cc, case_data, post_fits_mult)
+			if has_curse:
+				var worlds_c: Array = Solver.universe(view)
+				for c in range(post_fits_mult.size()):
+					var world_c: Dictionary = worlds_c[cc.rep[c]]
+					for person in knowledge.get("good", []):
+						if TimeModel.evil_at(view, world_c, person, knowledge.get("good_epoch", view.alignment_epoch)):
+							post_fits_mult[c] = 0.0
+					for fact in knowledge.get("timed_good", []):
+						if TimeModel.evil_at(view, world_c, fact.person, fact.at):
+							post_fits_mult[c] = 0.0
+	else:
+		if not broken_parts.is_empty():
+			# The content's chance as the posterior weighs it for this listener (_listener_q_gd,
+			# as CaseEvalKernel.EvaluatePosterior), so the rescoring cancels the factor the
+			# posterior applies (Codex on #756).
+			var own_like_q = _state_like(view, own, own.map(func(c): return err_for.call(c)), oc.codes)
+			var own_w_q: PackedFloat64Array = oc.get("weights", PackedFloat64Array())
+			if own_w_q.size() == int(oc.states):
+				for o in range(int(oc.states)):
+					own_like_q[o] *= own_w_q[o]
+			var eff_q: PackedFloat64Array = _listener_q_gd(cc, team_prior, fits_before, oc.counts, own_like_q, _test_like(view, cc, listener, own_ids), int(oc.states))
+			fits = _said_nothing_at_chance(cc, fits, broken_parts, err_for, eff_q)
+			broken_parts = []
+		fits = delusion_odds_fits(view, cc, case_data, fits)
+		if has_curse:
+			fits = fits.duplicate() # Never modify a cached role table.
+			var worlds: Array = Solver.universe(view)
+			for c in range(fits.size()):
+				var world: Dictionary = worlds[cc.rep[c]]
+				for person in knowledge.get("good", []):
+					if TimeModel.evil_at(view, world, person, knowledge.get("good_epoch", view.alignment_epoch)):
+						fits[c] = 0.0
+				for fact in knowledge.get("timed_good", []):
+					if TimeModel.evil_at(view, world, fact.person, fact.at):
+						fits[c] = 0.0
 
 	var nc_check: int = cc.team.size()
 	assert(fits.size() == nc_check and fits_before.size() == nc_check, "CaseEval.evaluate: per-class fits size mismatch (nc=%d, fits=%d, fits_before=%d)" % [nc_check, fits.size(), fits_before.size()])
-	_ensure_cc_epoch()
-	var cc_h: int = _handle_for(cc)
 	if cc_h >= 0:
-		return _evaluate_posterior_cs(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, cc_h, oc, team_prior, fits, fits_before)
+		return _evaluate_posterior_cs(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, cc_h, oc, team_prior, fits, fits_before, broken_parts, post_fits_mult)
 	# No compiled C# class table for this case (not registered): the GDScript posterior.
 	return _evaluate_posterior_gd(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, oc, team_prior, fits, fits_before)
 
@@ -324,7 +350,7 @@ static func _evaluate_posterior_gd(view: Dictionary, case_data: Dictionary, card
 		result["pivotal"] = _pivotal(cc, base, ns, err_for, p0, result.category, eff_q)
 	return result
 
-static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, cc_h: int, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array) -> Dictionary:
+static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, cards: Array, conclusion: Dictionary, listener: Dictionary, own_ids: Array, own: Array, err_for: Callable, cc: Dictionary, cc_h: int, oc: Dictionary, team_prior: PackedFloat64Array, fits: PackedFloat64Array, fits_before: PackedFloat64Array, broken_parts: Array = [], post_fits_mult: PackedFloat64Array = PackedFloat64Array()) -> Dictionary:
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var u_key: String = Solver._universe_key(view)
 	var universe: Array = Solver.universe(view)
@@ -399,6 +425,21 @@ static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, card
 		cc.team.size(),
 	])
 	var tuning_doubles := PackedFloat64Array([DEFAULT_ERR, LR_WEAK, LR_MODERATE, LR_STRONG, Tuning.Workshop.CHANCE_CONTENT_FLOOR])
+	var broken_part_indices := PackedInt32Array()
+	var broken_part_shares := PackedFloat64Array()
+	if not broken_parts.is_empty():
+		var reports_k: Array = cc.reports
+		for pt in broken_parts:
+			var pt_id: String = str(pt[0])
+			var j: int = -1
+			for r in range(k):
+				if str(reports_k[r].get("id", "")) == pt_id:
+					j = r
+					break
+			if j < 0:
+				continue
+			broken_part_indices.append(j)
+			broken_part_shares.append_array(pt[1])
 
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("CaseEval.evaluate_posterior", pack_u)
@@ -406,7 +447,8 @@ static func _evaluate_posterior_cs(view: Dictionary, case_data: Dictionary, card
 		cc_h, u_handle, fallback, eval_ints, tuning_doubles,
 		team_prior, fits, fits_before, case_errs, own_errs, own_qs,
 		oc.counts, oc.of, flat_own_codes, route_credits, test_lrs, bias_factor,
-		oc.get("weights", PackedFloat64Array())
+		oc.get("weights", PackedFloat64Array()),
+		broken_part_indices, broken_part_shares, post_fits_mult
 	)
 
 	var p: int = 0

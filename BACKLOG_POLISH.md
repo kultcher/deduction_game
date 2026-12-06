@@ -16,3 +16,20 @@ knows, believes or decides. Moved out of BACKLOG.md on Oct 26; same tags.
 
 - **"Stayed home" vs "none of your business"** on the sightings/claims boards. [watch]
 
+## Performance polish (zero drift)
+
+Moved here from BACKLOG.md's Performance section (Michael, Dec 6). These are the last two items
+from [docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md), kept with
+their owners and tags. Performance work is Argon's and must leave golden identical.
+
+- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
+  per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
+  `workshop/cs/RoleConstraints.cs` alongside the other vectorized weights (zero-drift).
+  Owner: **Argon**. `[decided]`
+
+- **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
+  1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
+  trust discounting, yet still spin up the full movement-factor pipeline; split them into a
+  lightweight factor (respecting Scion succession when on script) and bundle trace items
+  uniformly across scripts. Owners: **Lantern** + **Argon** (needs Lantern sign-off on
+  `Connections` item grouping). `[open]`

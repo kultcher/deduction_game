@@ -96,6 +96,7 @@ var burden_told: Dictionary = {}    # "owner|listener" -> {day, phase} of the ow
 var town_hall_uses_left: int = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 var town_hall_shown_roles: Array = []
 var _town_hall_rng: RandomNumberGenerator = null
+var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)

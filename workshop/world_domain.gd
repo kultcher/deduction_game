@@ -193,7 +193,10 @@ static func _rumor_dispatch(view: Dictionary, world: Dictionary, card: Dictionar
 static func _gift_time_gd(card: Dictionary) -> bool:
 	var rdef = C.role_def(card.get("role", ""))
 	if rdef != null:
-		return rdef.is_valid_gift_time(card.observed_at)
+		var obs = card.get("observed_at", {})
+		if not (obs is Dictionary) or not obs.has("day") or not obs.has("phase"):
+			return false
+		return rdef.is_valid_gift_time(obs)
 	return false
 
 static func _count(value: int) -> int:

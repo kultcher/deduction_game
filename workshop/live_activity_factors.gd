@@ -88,7 +88,7 @@ static func _list_mix(view: Dictionary, cards: Array, observations: Array, lists
 		var night_key: String = str(int(list.get("night", list.get("observed_at", {}).get("day", -1))))
 		var me: String = str(view.get("own_home", {}).get("self", ""))
 		var certain: Array = cards.filter(func(c): return certain_for_count(c, str(list.id), me, changeling_share(view) > 0.0))
-		var routes: Dictionary = _routes_cs(view, certain, {}, {}, false)
+		var routes: Dictionary = _routes_dispatch(view, certain, {}, {}, false)
 		sound_zero = routes.get("nights", {}).has(night_key) and int(routes.nights[night_key].get("compatible", 1)) == 0
 	var top: Dictionary = sound.duplicate(false)
 	# Under a fallen omen, in a world where its claimant truly held Ill-Omened, a good teller's
@@ -123,7 +123,7 @@ static func certain_for_count(c: Dictionary, count_id: String, me: String, faces
 ## touch the good column), with the outings it forces.
 static func _log_good_of(view: Dictionary, cards: Array) -> float:
 	var checked: Array = cards.duplicate()
-	var movement: Dictionary = _routes_cs(view, cards, {}, {}, false)
+	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
 		for person in movement.nights[night].forced_out:
 			checked.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
@@ -140,7 +140,7 @@ static func _log_good_of(view: Dictionary, cards: Array) -> float:
 
 static func _factors_core(view: Dictionary, cards: Array, observations: Array) -> Array:
 	var checked: Array = cards.duplicate()
-	var movement: Dictionary = _routes_cs(view, cards, {}, {}, false)
+	var movement: Dictionary = _routes_dispatch(view, cards, {}, {}, false)
 	for night in movement.nights:
 		for person in movement.nights[night].forced_out:
 			checked.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
@@ -394,7 +394,7 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
 			# Forced outings re-inferred from what's left.
-			var mv: Dictionary = _routes_cs(view, minus, {}, {}, false)
+			var mv: Dictionary = _routes_dispatch(view, minus, {}, {}, false)
 			for night in mv.nights:
 				for person in mv.nights[night].forced_out:
 					minus.append({"id": "inferred-out:%s:%s" % [person, night], "kind": "sighting", "source": "evidence", "subject": person, "subjects": [person], "block": "", "night": int(night)})
