@@ -16,7 +16,7 @@ const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const C = preload("res://sim/content.gd")
-const LiveProfiles = preload("res://workshop/live_activity_profiles.gd")
+const Activity = preload("res://workshop/live_activity.gd")
 const Mind = preload("res://sim/mind.gd")
 const Bridge = preload("res://game/workshop_bridge.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
@@ -108,8 +108,11 @@ func _init() -> void:
 		if str(e.get("text", "")) == g.board[eve_n - 1].text:
 			e_card = e
 	check(str(e_card.get("kind", "")) == "evening" and is_equal_approx(float(e_card.get("hearing_weight", 1.0)), C.RELAY_WEIGHT), "an unnamed evening meeting is an evening card heard at relay weight (%s)" % str({"kind": e_card.get("kind", ""), "hearing_weight": e_card.get("hearing_weight", "none")}))
-	var off_block: String = "hill" if block != "hill" else "square"
-	var lk: float = LiveProfiles._observed(e_card, subject.id, off_block, [], "good", {}, 1)
+	# Through the movement kernel: the subject's column with the evening card alone is its
+	# column with nothing at all.
+	var mv: Dictionary = Live.view(g)
+	var sp: Dictionary = mv.people.filter(func(p): return str(p.id) == subject.id)[0]
+	var lk: float = Activity._likelihood(mv, [e_card], sp, "good") / maxf(Activity._likelihood(mv, [], sp, "good"), 1e-300)
 	check(is_equal_approx(lk, 1.0), "evening cards are retired from night movement (x%.2f)" % lk)
 	var eve_share_at = func(card: Dictionary) -> float:
 		var uniform := PackedFloat64Array()

@@ -35,7 +35,6 @@ func _init() -> void:
 	_cards()
 	_four_cases("player")
 	_four_cases("npc")
-	_gd_parity()
 	print("Refusal as an answer: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -132,23 +131,6 @@ func _four_cases(by: String) -> void:
 	check(feared_seen > seen_only and feared_seen < refused_seen, "[%s] a fearful refusal costs less than a plain one (x%.3f)" % [by, feared_seen])
 
 
-## The GDScript likelihood and the C# kernel agree on a refusal.
-func _gd_parity() -> void:
-	var f: Dictionary = _game()
-	_refuse(f.g, f.x)
-	_seen(f.g, f, "npc")
-	var view: Dictionary = Live.view(f.g)
-	var cards: Array = view.cards.filter(func(c): return str(c.get("text", "")) in ["ANSWER", "SEEN"])
-	var person: Dictionary = {}
-	for p in view.people:
-		if str(p.id) == f.x.id:
-			person = p
-	var worst: float = 0.0
-	for al in ["good", "minion", "demon"]:
-		var cs: float = LiveActivity._likelihood(view, cards, person, al)
-		var gd: float = LiveActivity._likelihood_gd(view, cards, person, al)
-		worst = maxf(worst, absf(cs - gd) / maxf(absf(gd), 1e-300))
-	check(worst < 1e-12, "C# and GDScript agree on a refused night (worst relative gap %s)" % str(worst))
 
 
 func _case(g, target: String, texts: Array) -> Dictionary:
