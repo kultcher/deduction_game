@@ -44,15 +44,15 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, lied about today, an NPC nominates the liar only if the town leans against them): `baseline_67b8796`
+### Current baseline (Dec 6, lied about today, an NPC nominates the liar only if the town leans against them): `baseline_1cd97d3`
 
-`tools/golden/baseline_67b8796/` is a Linux capture of `claude/beadle-lied-nominate` at `67b8796` (main `bfe60e3` merged in): `baseline_3a91dac` plus
-lie-about-me parts 3–5. Part 5: lied about today, a victim nominates the liar the same day only if the town already leans against them; from the next meeting on, as usual.
+`tools/golden/baseline_1cd97d3/` is a Linux capture of `claude/beadle-lied-nominate` at `1cd97d3` (main `bfe60e3` merged in): `baseline_3a91dac` plus
+lie-about-me parts 3–5. Part 5: lied about today, a victim nominates the liar the same day only if the town already leans against them; from the next meeting on, as usual. It moves no golden seed beyond parts 3 and 4.
 - **What diverged:**
   - **54875, 900:** identical to `baseline_3a91dac`.
   - **42:** diverges at record 45 (day 2). Fenwick rebuts Agnes's sighting of it on night 1. The same hanging (Agnes, day 3) and a good win on day 3.
   - **692:** diverges at record 147 (day 3). Merrin rebuts Hollis's sighting of it on night 2. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
-  - **98933:** diverges at record 225 (day 3, Hollis's refresh). The same hangings (Bart day 2, Dorian day 3), still running on day 4.
+  - **98933:** diverges at record 225 (day 3, Hollis's refresh): a Night Watch report naming someone out on a night it spent home is rebutted too. The same hangings (Bart day 2, Dorian day 3), still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 5, a known lie is still heard as evidence against its teller): `baseline_3a91dac`
