@@ -11,15 +11,17 @@
 Michael (Dec 6, via Seneschal, in three steps): a Marked soul "fires more often than not, but by
 no means a guarantee", as Blood on the Clocktower players think of it. He first named the Seer,
 then the Gravedigger and Executor (undoing #783's even odds), then the Augur ("mirror the
-Seer"), then the Archivist and the counting gifts. So every gift whose reading of a Marked soul
-the judge weighs now reads one new constant:
+Seer"), then the Archivist and the counting gifts, then the Martyr and Registrar. So every gift
+whose reading of a Marked soul the judge weighs now reads one new constant:
 
 - **`Tuning.Setup.MARKED_CHECK_CHANCE = 0.65`** (new; Michael's). It's read by:
   - the Seer's "Demon";
   - the Augur's false Hot or Warm;
   - the Gravedigger's, Executor's and Archivist's "evil role";
   - the Monitor's Marked match;
-  - the counting gifts: Dowser, Hearthwitch, Surveyor and Magistrate.
+  - the counting gifts: Dowser, Hearthwitch, Surveyor and Magistrate;
+  - the Martyr's and Registrar's evil registration, which the judge took at full weight before
+    (`RegistrarWeight` and a Martyr weight in `RoleConstraints.cs`).
 - **`MARKED_EVIL_CHANCE` and `MARKED_DEMON_CHANCE`** (0.5) are now the sim's draws only. Quill's
   Storyteller batches set each gift's neutral draw to `MARKED_CHECK_CHANCE`. An evil lean raises
   it to about 80% and a good lean lowers it to about 50% (his proposal).
@@ -31,9 +33,9 @@ the judge weighs now reads one new constant:
 ## Small calls made on Michael's behalf
 
 - **One constant, not one per gift.** He named a single figure for all of them.
-- **The Martyr and Registrar are unchanged.** The judge accepts a Marked explanation for their
-  readings at full weight, as it always has. Weighing it at 65% would be a new behaviour, not a
-  value change, so it's offered as a follow-up.
+- **The Registrar's Marked "yes" weighs once per such yes, and only where no real holder of a
+  slate role fits.** A "no" on a Marked soul isn't discounted, as for the Gravedigger and Executor.
+  The Martyr's declaration weighs once however many cards carry it.
 
 ## Correction to an earlier entry
 
@@ -43,7 +45,7 @@ percentage shipped. `docs/belief_model.md` now says so.
 
 ## What I measured, and on what
 
-- **Suites, all passing:** test_marked_role_weight (new Seer checks), test_cs_tuning_parity,
+- **Suites, all passing:** test_marked_role_weight (new Seer, Martyr and Registrar checks), test_martyr_declare, test_martyr_failed_save, test_cs_tuning_parity,
   test_augur_rework, test_role_content_fixed, test_roles_secrets, test_roles_official,
   test_roles_dead, test_monitor_rework, test_workshop_why, test_tuning_hoist, test_reading_false
   and test_beliefs.
