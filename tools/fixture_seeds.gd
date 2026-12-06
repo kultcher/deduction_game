@@ -16,11 +16,12 @@ const SEEDS_FROM: int = 100000
 const SEEDS_COUNT: int = 60
 
 
-## A passive game at its day-`day` meeting, or null if it ended first.
-static func play_to_meeting(seed_v: int, day: int, npcs: int = 7):
+## A passive game at its day-`day` meeting, or null if it ended first. `case_script`, when given,
+## is the script it's dealt from (a forced role, an experimental one).
+static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null):
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_v, npcs)
+	g.new_case(seed_v, npcs, case_script)
 	var guard := 0
 	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= day):
 		guard += 1
@@ -36,11 +37,12 @@ static func play_to_meeting(seed_v: int, day: int, npcs: int = 7):
 
 
 ## The first seed whose game, at the day-`day` meeting, `pick.call(g)` finds the scenario
-## in: {"seed", "g", ...what pick returned}, or {}.
-static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT) -> Dictionary:
+## in: {"seed", "g", ...what pick returned}, or {}. `case_script`, when given, is a Callable
+## that makes the script each seed is dealt from (a fresh one per game).
+static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null) -> Dictionary:
 	var found: Dictionary = {}
 	for seed_v in range(from, from + count):
-		var g = play_to_meeting(seed_v, day, npcs)
+		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script)
 		if g == null:
 			continue
 		found = pick.call(g)

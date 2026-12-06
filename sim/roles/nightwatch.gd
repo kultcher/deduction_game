@@ -63,7 +63,9 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var seen: Array = []
 	for wk in w.night_walkers:
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
-			seen.append(wk["id"])
+			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
+			var shown: String = w.night_face_of(wk["id"])
+			seen.append(shown if shown != n.id else wk["id"])
 	var real: Array = seen.duplicate()
 	if broken:
 		seen = []

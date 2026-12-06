@@ -1,0 +1,350 @@
+## The Changeling (docs/design/changeling.md; Michael, Dec 6): one stolen face a night on every
+## block. The sim shows the face to whoever glimpses it and the real walker to a Vigil and the
+## Monitor; the judge treats a glimpse as possibly the face, once a night, only on its scripts.
+##   godot --headless --path . --script res://tools/test_changeling.gd
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Activity = preload("res://workshop/live_activity.gd")
+const History = preload("res://workshop/live_history.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Caches = preload("res://workshop/caches.gd")
+const SolverBackend = preload("res://workshop/solver_backend.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
+
+var checks = 0
+var fails = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	call_deferred("_main")
+
+func _main() -> void:
+	_sim()
+	_rules()
+	_judge()
+	_face_estimate()
+	print("Changeling: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)
+
+## The Default script with a Changeling forced in.
+static func _script():
+	var sc = ScriptDef.default_script()
+	sc.minions.append("changeling")
+	sc.forced = sc.forced + ["changeling"]
+	return sc
+
+func _case(seed_v: int) -> Game:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(seed_v, 10, _script())
+	return g
+
+## A fresh 10-person deal with a living Changeling, found by fixture_seeds' range rather than
+## one named seed (Codex on #780).
+func _dealt() -> Game:
+	for seed_v in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT):
+		var g: Game = _case(seed_v)
+		if g.w.living_with_role("changeling") != null:
+			return g
+	return _case(Seeds.SEEDS_FROM)
+
+func _sim() -> void:
+	var g = _dealt()
+	var w = g.w
+	var cl = w.living_with_role("changeling")
+	check(cl != null, "a forced Changeling is dealt")
+	if cl == null:
+		return
+	check(ScriptDef.status_of("changeling") == "experimental" and not "changeling" in ScriptDef.default_minions(), "it stays off the Default script")
+	var faces: Dictionary = {}
+	var named_self: int = 0
+	var face_seen: int = 0
+	var off_face: int = 0
+	var vigil_block: String = cl.home_block
+	for night in range(40):
+		for n in w.npcs:
+			n.beliefs = []
+		w.player_vigil = vigil_block
+		w._night_movement("", "", null, "")
+		var tour: Array = w.night_walkers.filter(func(x): return x["id"] == cl.id)
+		if night == 0:
+			check(tour.size() == 1 and tour[0]["path"].size() == C.BLOCKS.size(), "it walks every block, once")
+			check(w.changeling_face != "" and w.changeling_face != cl.id, "it wears someone else's face")
+		w._night_sightings()
+		faces[w.changeling_face] = true
+		check(cl.id in w.player_vigil_seen, "a Vigil on its door sees the real walker") if night == 0 else null
+		var others_out: bool = w.night_walkers.size() > 1
+		for n in w.npcs:
+			for b in n.beliefs:
+				if str(b.get("kind", "")) != "saw":
+					continue
+				if b.who == cl.id:
+					named_self += 1
+				if b.who == w.changeling_face:
+					face_seen += 1
+				elif not others_out:
+					off_face += 1
+	check(named_self == 0, "nobody ever glimpses it as itself")
+	check(face_seen > 0, "people glimpse the stolen face (%d in 40 nights)" % face_seen)
+	check(off_face == 0, "alone on the streets, only the stolen face is seen")
+	var sg: String = str(w.evil_plan.get("scapegoat", ""))
+	check(sg == "" or not w.by_id[sg].alive or faces.has(sg), "it wears the scapegoat")
+	var nw = C.role_def("nightwatch")
+	check(w.night_face_of(cl.id) == w.changeling_face, "a Night Watch reads the face")
+	check(w.night_face_of("nobody") == "nobody" and nw != null, "anyone else looks like themselves")
+
+
+## Michael's Dec 6 rules for the night and evil's play: the face is chosen with a reason (the
+## scapegoat, else the good soul the town suspects most, never a teammate); the bell keeps it in
+## its own face; an errand it already had is kept; a summons adds no second walk; a Night Watch
+## reading names the face; its bluff is a gift that walks, never the Demon's.
+func _rules() -> void:
+	var g = _dealt()
+	var w = g.w
+	var cl = w.living_with_role("changeling")
+	if cl == null:
+		check(false, "a forced Changeling is dealt (rules)")
+		return
+	var cdef = C.role_def("changeling")
+	# The fallback face: no scapegoat, so the good soul the town suspects most.
+	var goods: Array = w.living().filter(func(m): return not m.is_evil())
+	var target = goods[goods.size() - 1]
+	for m in w.living():
+		if m != target:
+			m.suspicion[target.id] = 0.9
+	w.evil_plan["scapegoat"] = ""
+	var pick: Dictionary = cdef.pick_face(w, cl)
+	check(str(pick.face) == target.id and str(pick.why) != "", "with no scapegoat, it wears the good soul the town suspects most, and says why (%s)" % [pick])
+	# A teammate is never worn, even as the scapegoat or the most suspected.
+	var mate = w.evil_team().filter(func(m): return m != cl)[0]
+	w.evil_plan["scapegoat"] = mate.id
+	for m in w.living():
+		if m != mate:
+			m.suspicion[mate.id] = 1.0
+	var pick2: Dictionary = cdef.pick_face(w, cl)
+	check(str(pick2.face) != "" and not w.by_id[str(pick2.face)].is_evil(), "never a teammate's face (%s)" % [pick2])
+	# The tour logs its reason.
+	w._night_movement("", "", null, "")
+	var tours: Array = w.dlog.entries.filter(func(e): return e.get("type", "") == "changeling_tour")
+	check(not tours.is_empty() and str(tours[-1].get("data", {}).get("why", "")) != "", "the night's tour is logged with why that face")
+	# A Night Watch's full reading names the face, never the Changeling.
+	var watcher = goods[0] if goods[0] != w.by_id.get(w.changeling_face) else goods[1]
+	var nw = C.role_def("nightwatch")
+	var rd: Dictionary = nw.generate_reading(w, watcher, {"watch_block": C.BLOCKS.keys()[0]}, null)
+	var seen: Array = rd.get("data", rd.get("entry", {}).get("data", {})).get("seen", [])
+	check(not seen.is_empty() and w.changeling_face in seen and not cl.id in seen or watcher.gift_broken(), "a Night Watch's reading names the face it saw, not the Changeling (%s)" % [seen])
+	# The bell: it still walks every block, in its own face.
+	w.sexton_suppression_night = w.day
+	w._night_movement("", "", null, "")
+	var tour_b: Array = w.night_walkers.filter(func(x): return x["id"] == cl.id)
+	check(tour_b.size() == 1 and tour_b[0]["path"].size() == C.BLOCKS.size() and w.changeling_face == "" and w.night_face_of(cl.id) == cl.id, "on a bell night it walks every block in its own face")
+	w.sexton_suppression_night = -1
+	# An errand it already had that night is kept: the tour joins it.
+	w.night_walkers = w.night_walkers.filter(func(x): return x["id"] != cl.id)
+	w.changeling_id = ""
+	w.changeling_face = ""
+	var errand_block: String = C.BLOCKS.keys()[1] if C.BLOCKS.keys()[0] == cl.home_block else C.BLOCKS.keys()[0]
+	w._walk(cl, errand_block, "secret: an errand")
+	w._changeling_tour()
+	var mine: Array = w.night_walkers.filter(func(x): return x["id"] == cl.id)
+	check(mine.size() == 1 and str(mine[0]["block"]) == errand_block and str(mine[0]["why"]).begins_with("secret: an errand") and mine[0]["path"].size() == C.BLOCKS.size(), "an errand it already had is kept, the tour joined to it (%s)" % [mine])
+	# A summons merges into that walk: still one.
+	w._summon(cl, cl.home_block)
+	check(w.night_walkers.filter(func(x): return x["id"] == cl.id).size() == 1, "a Confessor's summons adds no second walk")
+	# Its bluff: a gift that walks, when one is left after the Demon's.
+	var bl: String = str(w.evil_plan["bluffs"].get(cl.id, ""))
+	var demon_bl: String = str(w.evil_plan["bluffs"].get(w.demon_id, ""))
+	var walking_left: bool = w.bluffs.any(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false)) and str(r) != demon_bl)
+	check(bl != demon_bl and (not walking_left or bool(C.ROLES.get(bl, {}).get("night_walk", false))), "its bluff walks at night when one is free, never the Demon's (%s; Demon %s)" % [bl, demon_bl])
+
+
+func _view(minions: Array) -> Dictionary:
+	var homes: Dictionary = {"a": "docks", "b": "docks", "c": "market", "d": "market", "e": "hill", "f": "hill", "g": "square", "h": "square", "i": "square", "j": "docks"}
+	var people: Array = []
+	for id in homes:
+		people.append({"id": id, "name": id, "home": homes[id]})
+	return {"people": people, "cards": [], "evil_count": 3, "script_minions": minions, "timeline": History.from_events([])}
+
+func _seen(who: String, by: String, block: String, night: int = 1) -> Dictionary:
+	return {"id": "s-%s-%s-%s" % [who, by, block], "kind": "sighting", "source": by, "subject": who, "subjects": [who], "block": block, "night": night, "observed_at": {"day": night}}
+
+## [good, minion, demon] for person `who` on these cards.
+func _prof(view: Dictionary, cards: Array, who: String) -> Array:
+	var ids: Array = view.people.map(func(p): return p.id)
+	var env: Dictionary = Activity._pack_view_env(view, ids)
+	var packed: Dictionary = Activity._pack_activity_cards(ids, env.homes, cards, {}, {}, {}, env.get("summon", []), env.get("face", {}))
+	var raw: PackedFloat64Array = SolverBackend._bridge().LiveAllProfiles(false, env.homes, env.deaths, env.demon_events, false, 0, 0, packed.ints, packed.doubles)
+	var b: int = ids.find(who) * 3
+	return [raw[b], raw[b + 1], raw[b + 2]]
+
+func _judge() -> void:
+	var off: Dictionary = _view(["poisoner", "scion"])
+	var on: Dictionary = _view(["poisoner", "changeling"])
+	var card: Dictionary = _seen("a", "c", "hill")
+	check(is_zero_approx(Activity.changeling_share(off)), "no Changeling on the script: no stolen faces")
+	check(is_equal_approx(Activity.changeling_share(on), 1.0), "two minions from a list of two: certainly dealt")
+
+	var p_off: Array = _prof(off, [card], "a")
+	var p_on: Array = _prof(on, [card], "a")
+	check(p_on[0] > p_off[0] * 1.5, "a good soul's glimpse may be the face (%.3f against %.3f)" % [p_on[0], p_off[0]])
+	check(p_on[2] > p_off[2], "anyone's face may be stolen, the Demon's too (%.3f against %.3f)" % [p_on[2], p_off[2]])
+
+	var one: Array = _prof(on, [card], "a")
+	var two: Array = _prof(on, [card, _seen("a", "d", "hill")], "a")
+	check(is_equal_approx(one[0], two[0]), "two witnesses to one face count once (%.4f, %.4f)" % [one[0], two[0]])
+	# A weak account and a firsthand glimpse of one face weigh the same in either order (Codex on
+	# #780): the face is one explanation for both, each glimpse's doubt still counts.
+	var weak: Dictionary = _seen("a", "e", "hill")
+	weak["hearing_weight"] = 0.2
+	var strong: Dictionary = _seen("a", "d", "hill")
+	var ws: Array = _prof(on, [weak, strong], "a")
+	var sw: Array = _prof(on, [strong, weak], "a")
+	check(is_equal_approx(ws[0], sw[0]) and is_equal_approx(ws[1], sw[1]), "a weak and a sure glimpse of one face: the order doesn't matter (%.4f, %.4f)" % [ws[0], sw[0]])
+	check(_prof(on, [weak], "a")[0] > ws[0] * 1.01, "a sure glimpse adds to a weak one of the same face")
+	var other_night: Array = _prof(on, [card, _seen("a", "d", "hill", 2)], "a")
+	check(other_night[0] < one[0] * 0.6, "seen again on another night still adds up (%.4f, %.4f)" % [other_night[0], one[0]])
+
+	var vigil: Dictionary = {"id": "v", "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "block": "docks", "night": 1, "complete": true, "excluded": ["a"], "observed_at": {"day": 1}}
+	check(is_equal_approx(_prof(on, [vigil], "a")[0], _prof(off, [vigil], "a")[0]), "a Vigil isn't fooled")
+
+	# On a night a Sexton's toll is claimed the Changeling walks in its own face (Michael, Dec 6):
+	# that night's glimpse is read as it would be off the script; another night's is not.
+	var toll: Dictionary = {"id": "toll", "kind": "report", "source": "j", "role": "sexton", "night": 1, "data": {"night": 1}, "observed_at": {"day": 1}}
+	var tolled_on: Array = _prof(on, [card, toll], "a")
+	var tolled_off: Array = _prof(off, [card, toll], "a")
+	check(is_equal_approx(tolled_on[0], tolled_off[0]), "a bell night: no stolen face, the glimpse is read as off the script (%.4f, %.4f)" % [tolled_on[0], tolled_off[0]])
+	var toll2: Dictionary = toll.duplicate(true)
+	toll2["night"] = 2
+	toll2.data.night = 2
+	check(_prof(on, [card, toll2], "a")[0] > _prof(off, [card, toll2], "a")[0] * 1.5, "a toll on another night leaves this night's face open")
+	# A Night Watch list may name a face: one naming a good soul out on the hill weighs less
+	# against it with a Changeling on the script.
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
+	var w_on: Array = _prof(on, [watch], "a")
+	var w_off: Array = _prof(off, [watch], "a")
+	check(w_on[0] > w_off[0], "a Night Watch list may name the stolen face (%.4f against %.4f)" % [w_on[0], w_off[0]])
+	check(is_equal_approx(_prof(on, [watch, toll], "a")[0], _prof(off, [watch, toll], "a")[0]), "but not on a bell night")
+
+	var firsthand: Array = [_seen("a", "c", "hill")]
+	check(Activity._routes_cs(off, firsthand, {}, {}, false).nights["1"].forced_out.has("a"), "without one, a believed glimpse forces a night out")
+	check(not Activity._routes_cs(on, firsthand, {}, {}, false).nights.get("1", {"forced_out": []}).forced_out.has("a"), "with one, it doesn't")
+
+	var nights: Dictionary = {"1": Tuning.Workshop.OWN_ERR}
+	var lied_off: Dictionary = off.duplicate()
+	lied_off["own_home"] = {"self": "a", "block": "docks", "nights": nights}
+	var lied_on: Dictionary = on.duplicate()
+	lied_on["own_home"] = {"self": "a", "block": "docks", "nights": nights}
+	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_off, card, "a")), "a lie about me stays a lie off the script")
+	# The face isn't a tuned share any more: the judge prices it (Michael, Dec 6), so the claim's
+	# own innocent share is the summons and a broken list only, on the script or off it.
+	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_on, card, "a")), "the face isn't a constant in the claim's innocent share")
+
+
+## One estimate of "this false sighting of me was the face, not a lie" (Michael, Dec 6): the
+## listener's own judge's chance the teller is good, with the face priced by the rules alone.
+## The same false sighting, on the same plan, with the Changeling on the script and without it.
+func _face_estimate() -> void:
+	# The day-1 meeting of a Changeling game: a good listener home on the first night, with a
+	# plan, and someone to tell it a lie (fixture_seeds, Codex on #780).
+	var found: Dictionary = Seeds.search(1, func(g):
+		for n in g.w.living_good():
+			if not str(n.history.get("0:3", "")).begins_with("home") or not g._workshop_plans.has(n.id + ":good"):
+				continue
+			var others: Array = g.w.npcs.filter(func(m): return m != n and m.alive)
+			others.sort_custom(func(a, b): return a.id < b.id)
+			if not others.is_empty():
+				return {"listener": n.id, "teller": others[0].id}
+		return {}, 10, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, _script)
+	var g = found.get("g")
+	var w = g.w if g != null else null
+	var listener = w.by_id[found.listener] if w != null else null
+	var teller = w.by_id[found.teller] if w != null else null
+	check(listener != null, "a good listener home on the first night, with a plan")
+	if listener == null:
+		return
+	var plan: Dictionary = g._workshop_plans[listener.id + ":good"]
+	var card: Dictionary = {"id": "face-test", "fact_id": "face-test", "kind": "sighting", "source": teller.id, "subject": listener.id, "subjects": [listener.id],
+		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
+	var on: Dictionary = plan.prepared.view.duplicate()
+	on["cards"] = on.get("cards", []) + [card]
+	var off: Dictionary = on.duplicate()
+	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
+	Caches.clear_all()
+	var with_face: Dictionary = SourceDoubt.reading_false_share(on, card, plan.prepared.listener)
+	Caches.clear_all()
+	var no_face: Dictionary = SourceDoubt.reading_false_share(off, card, plan.prepared.listener)
+	check(not with_face.is_empty() and float(with_face.p_false) > 0.99, "a sighting of me on a night I spent home is false (%s)" % [with_face])
+	check(float(with_face.get("honest_share", 0.0)) > float(no_face.get("honest_share", 1.0)), "with a Changeling on the script, the judge leaves more room for an honest glimpse (%s against %s)" % [with_face, no_face])
+	# A Night Watch naming me on a night I spent home saw a face as a glimpse does (Codex on
+	# #780): its guilt takes the judge's face allowance too, not only a broken or poisoned watch.
+	var LieGuilt = load("res://sim/lie_guilt.gd")
+	var g_sight: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0, "block": "square"})
+	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
+	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
+	var g_watch_alone: float = 1.0 - SourceDoubt.innocent_share_of_claim(LieGuilt.view_for(w, listener), nw_card, listener.id)
+	check(g_watch >= 0.0 and g_watch < g_watch_alone - 0.01, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
+	check(g_sight >= 0.0 and g_sight < 1.0 and g_watch <= g_sight + 1e-9, "and it's no surer a lie than a glimpse of me (%.3f, %.3f)" % [g_watch, g_sight])
+	# Told firsthand, the glimpse's block reaches the judge, which places the teller there
+	# (Codex on #780): the trust it costs is the guilt judged with that block.
+	var Social = load("res://sim/social.gd")
+	listener.npc_trust[teller.id] = 0.6
+	Social._deliver(w, teller, listener, {"kind": "sighting", "about": listener.id, "block": "square", "day": 0, "from": teller.id, "key": "sighting:%s:0" % listener.id})
+	var told: Array = w.dlog.entries.filter(func(x): return x["type"] == "npc_trust" and x["actor"] == listener.id and x["target"] == teller.id and x.get("data", {}).get("why", "") == "caught_lying")
+	var g_blockless: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0})
+	check(not told.is_empty() and absf(float(told[0].data.guilt) - snappedf(g_sight, 0.001)) < 0.0015, "told it firsthand, the guilt is judged with the glimpse's block (%s; with the block %.3f, without %.3f)" % [told[0].data.guilt if not told.is_empty() else "none", g_sight, g_blockless])
+	_derive_face(plan, listener, teller)
+	print("face estimate: %s tells %s it saw them out on the first night: honest share %.3f with a Changeling on the script, %.3f without" % [teller.id, listener.id, float(with_face.get("honest_share", -1.0)), float(no_face.get("honest_share", -1.0))])
+
+
+
+## Source doubt, as the belief refresh derives it (SourceDoubt.derive, before the judge): a
+## glimpse that may be the stolen face isn't a caught lie in full (Codex on #780), neither my
+## own glimpse against someone's home alibi nor a Night Watch naming me on a night I spent home.
+func _derive_face(plan: Dictionary, listener, teller) -> void:
+	var sighting: Dictionary = {"id": "own-glimpse", "fact_id": "own-glimpse", "kind": "sighting", "source": listener.id, "subject": teller.id, "subjects": [teller.id],
+		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}}
+	var alibi: Dictionary = {"id": "their-alibi", "fact_id": "their-alibi", "kind": "alibi", "source": teller.id, "subject": teller.id, "subjects": [teller.id],
+		"night": 0, "observed_at": {"day": 0, "phase": "night"}}
+	var watch: Dictionary = {"id": "their-watch", "fact_id": "their-watch", "kind": "report", "role": "nightwatch", "source": teller.id, "subject": "", "subjects": [listener.id],
+		"night": 0, "block": "square", "data": {"block": "square", "seen": [listener.id]}, "observed_at": {"day": 0, "phase": "night"}}
+	var sd_on: Dictionary = _derive_with(plan, [sighting, alibi], ["changeling", "scion"])
+	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "brute"])
+	var nw_on: Dictionary = _derive_with(plan, [watch], ["changeling", "scion"])
+	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "brute"])
+	var nk: String = "%s:0" % teller.id
+	var fc: float = Activity.view_face_chance(_view_with(plan, [], ["changeling", "scion"]), 0)
+	check(fc > 0.0, "a face chance on the first night (%.3f)" % fc)
+	var a_off: float = float(sd_off.pre_eval.get(nk, 0.0))
+	var a_on: float = float(sd_on.pre_eval.get(nk, 0.0))
+	check(a_off > 0.0 and a_on < a_off and absf(a_on - a_off * (1.0 - fc)) < 0.02, "my glimpse against their home alibi: a caught lie only where it wasn't the face (%.3f with, %.3f without)" % [a_on, a_off])
+	var h_off: float = float(nw_off.get("honest", {}).get(nk, 0.0))
+	var h_on: float = float(nw_on.get("honest", {}).get(nk, 0.0))
+	print("derive: alibi night doubt %.3f with a Changeling, %.3f without; watch night honest %.3f with, %.3f without" % [a_on, a_off, h_on, h_off])
+	check(h_off > 0.0 and h_on < h_off and absf(h_on - h_off * (1.0 - fc)) < 0.02, "a Night Watch naming me: its night voided only where it wasn't the face (%.3f with, %.3f without)" % [h_on, h_off])
+
+func _view_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
+	var v: Dictionary = plan.prepared.view.duplicate()
+	v["cards"] = v.get("cards", []) + extra
+	v["script_minions"] = minions
+	return v
+
+func _derive_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
+	var judged: Dictionary = plan.duplicate()
+	judged["prepared"] = plan.prepared.duplicate()
+	judged.prepared["view"] = _view_with(plan, extra, minions)
+	# A list that can't be weighed as broken (no Poisoner or Delusional to mix): the void rule's
+	# case (SourceDoubt.list_broken_chance 0).
+	judged.prepared.view["live_activity"] = false
+	judged.prepared["listener"] = plan.prepared.listener.duplicate(true)
+	judged.prepared.listener.knowledge["own_outings"] = {"0": false}
+	Caches.clear_all()
+	return SourceDoubt.derive(judged, {}, {})
