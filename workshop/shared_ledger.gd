@@ -10,6 +10,7 @@ const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 const Reasoner = preload("res://workshop/reasoner.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
 ## `hearing` "private": an anonymous account passed on in private, not told at the meeting
 ## (live_assessment counts it in full; the ledger's trust in the teller is its discount).
@@ -516,7 +517,8 @@ static func lied_about_me(prepared: Dictionary, facts: Dictionary, owners: Dicti
 	return keys.map(func(k): return best[k])
 
 ## Readings about me that I may know are false (docs/design/lied_about_me.md, part 2b; Michael,
-## Dec 6): every role reading the listener heard firsthand from its teller that names it (a
+## Dec 6): every role reading the listener heard firsthand from its teller that points toward
+## evil at it (Gifts.implicated: a pair, a group, a ping, a Martyr's target; a
 ## Night Watch list stays with lied_about_me, as a sighting), marked "reading_about_me" for
 ## _doubt_adjusted, which judges them with the refresh's own view (reading_lies). A good
 ## listener's only; a reading told while the Revenant's curse held is left out, as above.
@@ -528,7 +530,7 @@ static func mark_readings_about_me(prepared: Dictionary, facts: Dictionary, owne
 	for card in view.get("cards", []):
 		var id: String = str(card.get("id", ""))
 		if str(card.get("kind", "")) != "report" or str(card.get("role", "")) in ["", "nightwatch"] or bool(card.get("quoted", false)) \
-				or card.has("relay_source") or not listener_id in card.get("subjects", []):
+				or card.has("relay_source") or not listener_id in Gifts.implicated(card):
 			continue
 		if not facts.has(id) or not _firsthand(facts[id], card, owners.get(id, []), ledger, listener_id):
 			continue
