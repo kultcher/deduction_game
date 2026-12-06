@@ -40,6 +40,46 @@ The Storyteller decides how far to lean before it makes each choice, rather than
   - **Curated seating is left as it is.** In the 7-NPC town the judge over-rates "two neighbours could be the evil pair" by about 2×, and that's accepted for now.
 - **Default leans are modest.** Leaning evil doesn't mean choosing for evil every time. It takes the form "while leaning evil, Y of every X choices favour evil". The values come later, once it's clear how many choices a setup actually makes.
 
+**Settled (Michael, Dec 6): Phase 2, the per-role choices.** Quill builds it.
+1. **Phase 2 goes ahead.** A framework PR comes first, then the roles in batches of three to
+   five, each with its planned tuning. Roles where the Storyteller chooses nothing are left out
+   of the batches (see "Minions" below).
+2. **Guiding principle:** a good gift helps good or, at worst, is neutral. An evil ability
+   helps evil or, at worst, is neutral. So even under a good lean, with evil winning, poison
+   still helps evil or does nothing. (Michael's sentence was cut off; Seneschal is confirming
+   the exact wording with him.)
+3. **Under an evil lean:**
+   - steer hangings toward good people;
+   - help evil keep its cover: poisoned and Delusional readings feed the world evil is building,
+     fitting its bluffed roles and claimed readings;
+   - create confusion only through plausible readings, since plainly wrong information is easily
+     ignored.
+4. **Under a good lean,** the main effect is that a mistaken reading comes out obviously
+   mistaken. It doesn't mean a broken gift works normally. Michael's example: a poisoned
+   Gravedigger reads a hanged Minion who had claimed Clerk.
+   - **Evil lean:** it sees "Clerk".
+   - **Good lean:** it sees something plainly wrong, such as the role a trusted good NPC
+     has claimed.
+5. **The lean reads the town's suspicion only.** The player's cases count only through what
+   they do to the town's suspicion (this restates the Dec 4 rule, with no separate input for
+   the player).
+6. **The feedback loop is accepted.** When the town is right, the lean turns evil; when it's
+   wrong, good. Michael takes that as self-balancing.
+7. **Setup choices lean by a threshold or a percentage,** not on every choice. The size depends
+   on how many setup choices a deal actually makes.
+8. **The grim reveal shows curated Marked registrations and broken readings,** along the lines
+   of "On day X, the Seer saw Y as the Demon... but Y was Marked" or "...which was false, due
+   to poison". The final wording is Michael's. This shows what happened, not why the
+   Storyteller chose it, so the Nov 29 rule 5 (the reveal doesn't explain the Storyteller's
+   choices) still stands.
+9. **Under an evil lean, the "obviously poisoned" tell is lost on purpose.** Keep an eye on it in
+   playtests.
+10. **Night sightings: on hold.** Michael's clarified idea is to lower the chance of a window
+    sighting under an evil lean (15% to 5%), so that no sighting is hidden, only made less
+    likely. His alternative is a fixed rule: window sightings grow more likely each night as fear
+    grows (5% on night 0, 10% on night 1, 15% from night 2). Beadle and Lantern are looking at
+    the mechanics.
+
 ## Testing it
 
 Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
@@ -295,6 +335,8 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 ## Minions
 
 The Revenant's possession target is a Storyteller choice. The role entries above cover how Poisoner-induced mistakes can affect each gift.
+
+The Poisoner, Brute, Scion and Breathstealer have no Storyteller choice: whom they target is the evil NPC's own decision (Beadle's). They have no entries and no Phase 2 batch (Michael, Dec 6).
 
 ### Revenant
 

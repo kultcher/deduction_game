@@ -353,7 +353,7 @@ Candidates for a unified retuning proposal, not approved changes.
     lie about itself that it knows is false, such as "I saw you out" when it was home. With a
     Changeling on the script, that reaction has to soften, since a good soul could genuinely
     be mistaken about another good soul's night.
-  - **A player declaration** (Michael, Dec 6): the player can declare the Changeling present
+  - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the Changeling present
     or absent, and NPCs take that as true. It merges with the demon-type declaration into one
     "working assumptions" mechanic. Decisions in
     [docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10. It's

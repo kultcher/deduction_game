@@ -1,6 +1,6 @@
 # A player declaration for the Changeling (options)
 
-**Status: decided by Michael (Dec 6, 2026), as recommended; see section 10. Nothing is built.** Written by
+**Status: decided by Michael (Dec 6, 2026), as recommended; see section 10. On hold (Michael, Dec 6, later). Nothing is built.** Written by
 Claude-Vicar. It goes with [changeling.md](changeling.md) and the playable mock (#769,
 `mock/changeling`).
 
