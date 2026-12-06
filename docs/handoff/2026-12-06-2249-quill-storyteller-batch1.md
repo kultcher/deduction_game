@@ -17,8 +17,16 @@ Michael's Dec 6 specifics (through Seneschal), on the framework from #789.
 
     The Martyr comes almost never. Otherwise the choice is drawn evenly.
   - **A Marked soul** registers through `Storyteller.marked_check`.
-  - **A broken answer** is wrong 75% of the time under neutral and always when leaning evil. Poison
-    is evil's ability, so a good lean leaves it at 75% rather than letting the gift work.
+  - **The choice is made once the deal is done** (`Storyteller.after_deal`), after the Burden is
+    placed, at the setup lean (Codex on #799).
+  - **A broken answer** is wrong 75% of the time under neutral. Poison is evil's ability, so a good
+    lean leaves it at 75% rather than letting the gift work.
+  - **Leaning evil,** Michael's rule (Dec 6):
+    - the Demon in the pair reads No;
+    - otherwise the Red Herring or a Marked soul reads Yes;
+    - anyone else is wrong at the same 75%, so the answer can't simply be inverted.
+
+    When both are in the pair, the Demon's rule comes first (a small call).
 - **Marked checks** for the Seer, Gravedigger, Executor and Archivist run at the judge's
   `Setup.MARKED_CHECK_CHANCE` (0.65) under neutral, 0.80 leaning evil and 0.50 leaning good, with
   the rate set per lean (Michael, Dec 6). With the Storyteller off (tests, tutorials), the world's
@@ -43,17 +51,19 @@ Michael's Dec 6 specifics (through Seneschal), on the framework from #789.
 - **Executor:** only its Marked check joins now; the rest comes in a later batch.
 - **`sim/storyteller.gd`:**
   - `choose_chance` takes per-lean rates;
-  - `marked_check` and `choose_mistaken` helpers are new;
+  - `marked_check`, `choose_mistaken` and `after_deal` are new, and the Storyteller starts at the
+    setup lean;
   - `note_reading` and `broken_cause` feed the drama tracker. Marked registrations, Red Herring
     pings and broken readings are kept for the reveal.
 - **`sim/tuning.gd`:**
   - `Setup.MARKED_CHECK_CHANCE` (Lantern's #797 line, copied exactly).
   - `Storyteller.MARKED_CHECK_EVIL` 0.8 and `MARKED_CHECK_GOOD` 0.5, both Michael's.
   - `SEER_BROKEN_WRONG` 0.75, Michael's.
-  - `MISTAKEN_PLAUSIBLE_SHARE` 0.5, proposed from his "about half".
-  - `CHANGELING_IMPLAUSIBLE_FROM_DAY` 3, proposed.
+  - `MISTAKEN_PLAUSIBLE_SHARE` 0.5 and `CHANGELING_IMPLAUSIBLE_FROM_DAY` 3, Michael's ("those proposed
+    values are fine", Dec 6).
 - **Tests:**
-  - new `test_storyteller_batch1`, 30 checks, on the fast list;
+  - new `test_storyteller_batch1`, 36 checks, on the fast list, with the Red Herring checked on
+    a real deal;
   - fixtures moved by the shifted world draws: `test_sighting_followup` (the player had already
     seen the target there), `test_wording_89077` (a private soul refused) and
     `test_sexton_fake_toll` (no living good soul was left by night 4);
