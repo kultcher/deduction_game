@@ -44,11 +44,11 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a reading proven false is a lie told about me): `baseline_89eec6f`
+### Current baseline (Dec 6, a reading proven false is a lie told about me): `baseline_337760f`
 
-`tools/golden/baseline_89eec6f/` is a Linux capture of `claude/beadle-reading-lie` at `89eec6f` (Lantern's #771 at `ca26ec4` merged in): `baseline_503a0aa` plus
+`tools/golden/baseline_337760f/` is a Linux capture of `claude/beadle-reading-lie` at `89eec6f` (main `7d6883d`, with #771, merged in): `baseline_503a0aa` plus
 caught lying about me, by a reading (Michael, Dec 6). A good NPC told firsthand a reading that names it, which its own judge finds
-at least 90% likely false (`LIE_PROVEN_MIN`), trusts the teller less, by how likely the teller is evil all the same.
+at least 95% likely false (`LIE_PROVEN_MIN`), trusts the teller less, by how likely the teller is evil all the same.
 - **What diverged:**
   - **42, 692:** identical to `baseline_503a0aa`.
   - **54875:** diverges at record 14 (day 1, Dorian's refresh). The same hanging (Edda, day 3); still running on day 4.

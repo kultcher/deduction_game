@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Beadle
 - **Base:** Lantern's #771 (`claude/reading-false-share`), on main `4d0510f`
-- **Status:** PR open, stacked on #771. Golden re-baselined to `baseline_89eec6f` (see the follow-up).
+- **Status:** PR open, stacked on #771. Golden re-baselined to `baseline_337760f` (see the follow-up).
 - **Next actor:** Bailiff (after #771 merges; then retarget to main)
 
 ## What changed and why
@@ -36,3 +36,7 @@ Michael approved the scope on Dec 6 (via Seneschal), with `LIE_PROVEN_MIN = 0.95
 ## Follow-up (Dec 6): with #771's later fixes, golden moves
 
 #771 moved on after this branched: a Warden report guards its target's block, an Ill-Omened window carries its claimants, and a built reading starts with the plan's doubt about its teller (`ca26ec4`). With those fixes the helper scores some early readings in seeds 54875, 900 and 98933 as proven false, so this PR moves golden there. #771 alone stays zero drift, since nothing calls the helper without this PR. Merged `ca26ec4` in and re-baselined: two captures identical, every hanging and outcome unchanged on all five seeds. `test_reading_lie`, `test_reading_false`, `test_caught_lying` and `test_lied_about_me` pass on the merge.
+
+## Follow-up (Dec 6): LIE_PROVEN_MIN 0.9 -> 0.95 (pending Michael's OK)
+
+With #771's final Seer scoring, a Seer's "yes" on the listener and any one other soul is false about 8 times in 9 on the base rate alone (one other in 9 is the Demon), so at 0.9 it counted as a lie with nothing disproving it. Real proofs score 0.99 or more (Michael's Archivist pair with the Demon's victim 0.989; a Martyr naming the living listener 1.0). Raised to 0.95, sent to Michael via Seneschal; this PR waits for his OK. `test_caught_lying` now names a living soul (one the suite killed and revived was still dead in the listener's view), and `test_reading_lie` checks the proven case before the other readings give the listener reasons to doubt. Main (#771 merged) merged in; re-baselined to `baseline_337760f`: two captures identical, 54875, 900 and 98933 move against `baseline_503a0aa`, every hanging and outcome unchanged.
