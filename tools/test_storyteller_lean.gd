@@ -200,6 +200,39 @@ func _init() -> void:
 	_check(_case(seed_a).storyteller.mode == "neutral", "autoplay's --storyteller reaches new cases")
 	Storyteller.mode_override = ""
 
+	# ---- 8b. The player's Storyteller setting (Michael, Dec 6): fixed for the case, balanced
+	# by default; tools' override wins; a scripted case stays off whatever the setting.
+	var expect_modes: Dictionary = {"favours_good": "good", "neutral": "neutral", "balanced": "auto", "favours_evil": "evil"}
+	for setting in expect_modes:
+		var gx = Game.new()
+		gx.detailed_logging = false
+		gx.storyteller_setting = setting
+		gx.new_case(seed_a, 10)
+		_check(gx.w.storyteller.mode == expect_modes[setting] and gx.w.storyteller_setting == setting,
+			"the %s setting gives the %s mode (got %s)" % [setting, expect_modes[setting], gx.w.storyteller.mode])
+		_check(gx.w.dlog.entries.any(func(e): return e["type"] == "storyteller_setting") == (setting != "balanced"),
+			"the %s setting is logged for replay only when it isn't the default" % setting)
+	_check(Game.new().storyteller_setting == "balanced", "a new game's setting is balanced")
+	var gev = Game.new()
+	gev.detailed_logging = false
+	gev.storyteller_setting = "favours_evil"
+	gev.new_case(seed_a, 10)
+	_check(gev.w.storyteller.reads.all(func(r): return r.lean == "evil"), "favours evil leans evil from night 0")
+	var gr = load("res://tools/log_replay.gd").new_game(gev.w.dlog.entries.duplicate(true))
+	_check(gr != null and gr.storyteller_setting == "favours_evil" and gr.w.storyteller.mode == "evil", "a replayed log keeps its Storyteller setting")
+	var gsc = Game.new()
+	gsc.detailed_logging = false
+	gsc.storyteller_setting = "favours_evil"
+	gsc.new_case(seed_a, 10, null, {"no_burdens": true})
+	_check(gsc.w.storyteller.mode == "off", "a scripted case stays off whatever the setting")
+	Storyteller.mode_override = "neutral"
+	var gov = Game.new()
+	gov.detailed_logging = false
+	gov.storyteller_setting = "favours_evil"
+	gov.new_case(seed_a, 10)
+	_check(gov.w.storyteller.mode == "neutral", "a tool's --storyteller override wins over the setting")
+	Storyteller.mode_override = ""
+
 	# ---- 9. Setup choices: one per good holder of a listed role.
 	var w9 = _case(seed_a)
 	var expect: int = 0
