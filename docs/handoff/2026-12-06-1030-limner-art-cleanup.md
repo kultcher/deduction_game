@@ -27,7 +27,9 @@ interiors).
   entry are gone. A character with no papercraft portrait would now fall back to their small
   portrait. All 15 have one.
 - **`tools/slice_sheets.py`:** the three sheet entries above are removed, along with the
-  `CAST` list that only they used.
+  `CAST` list that only they used. The slicer still runs for the sheets that remain.
+- **`assets/slices.json`:** the slicer's record. Its 20 entries for the small portraits and
+  standees, cut from the deleted sheets, are removed (Bailiff's check). No game code reads it.
 - **`assets/art/cast_expressions/README.md`:** says the neutral faces are gone, and why.
 
 ## Kept, though named "poc"
@@ -45,6 +47,10 @@ tidy-up I didn't make.
 - **Golden:** not captured. No game logic changed.
 
 ## Worth knowing
+
+- **`.import` sidecars:** they're git-ignored, and none is tracked. A working copy that had the
+  deleted PNGs keeps their `*.png.import` files as untracked leftovers. Godot ignores them, and
+  `git clean -X` on those folders clears them.
 
 - **Size of a clone:** git keeps every deleted file in history, so a fresh clone doesn't get
   smaller. The working copy, imports and exports do. Shrinking history would mean rewriting
