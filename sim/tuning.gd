@@ -132,6 +132,21 @@ class Storyteller:
 	const UNREQUITED_CROSS_BLOCK = 2.5
 	const UNREQUITED_SAME_BLOCK = -2.5
 
+	# Phase 2: the Storyteller's hand during play (sim/storyteller.gd; Michael, Dec 6).
+	## The last night the Storyteller leans: night 0 (setup and the first night) leans evil,
+	## nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29).
+	const LEAN_LAST_NIGHT = 2
+	## Lean evil when at least this many of the town's top three suspects are evil (or the
+	## Demon leads). A hanged evil counts as one of the three (Michael, Nov 29).
+	const LEAN_EVIL_TOP3 = 2
+	## While leaning, the share of choices made the lean's way; the rest are drawn evenly.
+	## "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6).
+	const LEAN_SHARE = 0.65
+	## The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6).
+	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
+	## so about one per case leans (Michael, Dec 6).
+	const SETUP_LEAN_SHARE = 0.36
+
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
 class Roles:

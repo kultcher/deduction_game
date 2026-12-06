@@ -8,7 +8,9 @@ Copy the Trace file to start a new article. The first line `DRAFT` makes the art
 
 Use plain paragraphs, `# Heading`, `- A bullet`, a line that is just `---` for a divider, `**bold**`, `*italic*`, `__underline__`, and `[the link text](mechanic:trace)`. The linked ID must belong to a manual page. Single underscores are never emphasis, so snake_case IDs stay literal. A marker only counts when a matching closer follows it on the same line. A marker may open before a link and close after it, e.g. `**[Delusional](secret:delusional)**`. Add an unregistered mechanic in `ui/term_defs.gd` so its tooltip and page share the same term.
 
-Write about how to use what the player learns. Leave rule text and numbers in their existing definitions. CI checks that registered terms have pages and article links resolve.
+Write about how to use what the player learns. Leave rule text and numbers in their existing definitions.
+
+**No percentages for what the Storyteller adjudicates** (Michael, Dec 6): Marked registrations, mistaken readings, the Red Herring and the like. For other chances, such as sightings, use vague words like "a small chance". This replaces the Dec 5 option of stating the Marked odds. See `docs/design/storyteller.md`. CI checks that registered terms have pages and article links resolve.
 
 The tutorial can call `main.open_field_manual("mechanic:trace")`. The call returns whether the page opened.
 

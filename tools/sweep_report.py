@@ -55,9 +55,19 @@ def cell_key(r):
     return (r["npcs"], r["mode"], float(r.get("insight", 1.0)) if not r["mode"].startswith("passive") else 1.0)
 
 
+def cell_suffix(mode):
+    """A cell's setting suffix: a forced demon type ("_force_daykiller") and/or a Storyteller
+    mode ("_st_evil", the three-way test), from the first one on; "" for a plain cell."""
+    cuts = [i for i in (mode.find("_force_"), mode.find("_st_")) if i >= 0]
+    return mode[min(cuts):] if cuts else ""
+
+
 def cell_label(k):
     npcs, mode, ins = k
     forced = ""
+    if "_st_" in mode:
+        mode, st = mode.split("_st_", 1)
+        forced = ", Storyteller %s" % st
     # Only records from before Nov 18 carry a "_connections" mode; play is always on it now.
     if mode.endswith("_connections"):
         mode = mode[: -len("_connections")]
@@ -518,8 +528,9 @@ def main():
         for k in cells:
             if k[0] != npcs or k[1].startswith("passive"):
                 continue
-            # A forced cell's twin is the passive cell with the same forced demon type.
-            forced = ("_force_" + k[1].split("_force_", 1)[1]) if "_force_" in k[1] else ""
+            # A forced cell's twin is the passive cell with the same forced demon type and
+            # Storyteller mode.
+            forced = cell_suffix(k[1])
             passive = {r["seed"]: r for r in by_cell.get((npcs, "passive" + forced, 1.0), [])}
             flips = [0, 0, 0, 0]
             for r in by_cell[k]:

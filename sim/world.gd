@@ -23,6 +23,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	town_hall_uses_left = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 	town_hall_shown_roles = []
 	_town_hall_rng = null
+	storyteller = load("res://sim/storyteller.gd").new(self)
 	# The commit first (git in a checkout, the stamp in an export), so a log can be replayed on
 	# its code; the version alone ("0.1") names no commit (Coroner, playtest 94541).
 	var BuildInfo = preload("res://sim/build_info.gd")

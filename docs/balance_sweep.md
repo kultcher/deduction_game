@@ -14,7 +14,7 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 |---|---|---|
 | `seed_start` | 100000 | First case seed. Every cell uses the same seeds, so a seed pairs across modes. |
 | `games_per_cell` | 2000 | Games per cell. |
-| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. |
+| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. |
 | `costs` | measured | Seconds per game per core, by `<npcs>_<mode>`. Only sizes the shards. |
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
@@ -97,6 +97,9 @@ One JSON object per game. Flat fields:
   or the Sexton's bell lifted it), and `breath_rank_after` / `breath_rank_living`: after each
   silencing that held, the Breathstealer's rank (1 = most suspected) by the good townsfolk's
   mean suspicion at the next snapshot, and how many were living.
+- **Storyteller** (`sim/storyteller.gd`, Phase 2): `storyteller` holds `mode`, `leans` (each
+  night's lean, night 0 first), `nights_by_lean`, `choices` (by kind: `made`, `favoured_evil`,
+  `favoured_good`, `even`) and `drama` (moments kept for the reveal). Missing before Dec 6.
 - **Night-walkers:** `good_gift_walkers_executed` (a good night-walking gift hanged),
   `good_secret_walkers_executed` (Lovers or Sleepwalker hanged).
 - **Information:** `impaired_readings` (good readings that were false: poison,
