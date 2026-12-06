@@ -28,7 +28,7 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3
+	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads the rules' even chance, MARKED_EVIL_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation
 	const EXTRA_WORK_SHIFT_CHANCE = 0.0  # Nov 10: everyone works a single shift (was 0.3)

@@ -44,7 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a reading proven false by what I know): `baseline_ab305a9`
+### Current baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+
+`tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
+Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
+the rules' even chance (`MARKED_EVIL_CHANCE`, as every other gift), not the sim's own 30%. The sim is unchanged.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_ab305a9`.
+  - **692:** diverges at record 330 (day 3 evening, Nisha's refresh). Her suspicions move by under a ten-thousandth. The same hanging (Fenwick, day 3, 6 yes); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a reading proven false by what I know): `baseline_ab305a9`
 
 `tools/golden/baseline_ab305a9/` is a Linux capture of `claude/beadle-reading-lie` at `ab305a9` (main `cc8e68c`, with #781 and #784, merged in): `baseline_6c7d913` plus caught lying about me, by a reading (#778; Michael, Dec 6). A good NPC told firsthand a reading that names it trusts the teller less when its judge finds the reading at least 90% likely false (`LIE_PROVEN_MIN`) and what it knows makes that at least 3 times likelier, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new; Lantern's `p_false_prior`, #782).
 - **What diverged:**
