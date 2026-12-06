@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
+### Current baseline (Dec 6, the Storyteller deals every case): `baseline_2ff5aec`
+
+`tools/golden/baseline_2ff5aec/` is a Linux capture of `claude/storyteller-only-deal` at `2ff5aec` (main `0338204` merged in): `baseline_0980f4b` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
+- **What diverged:** every seed, from its first record (a different deal):
+  - **42 (7 NPCs):** Merrin, the Demon, hanged on day 3: good wins on day 3, as before (on the old deal it was Agnes).
+  - **54875:** Constance (good, the Rumormonger) hanged on day 2. On day 3, Lian, the Martyr, takes Dorian's place on the gallows. Still running on day 4.
+  - **692:** no hanging; still running on day 4.
+  - **900 (7 NPCs):** Jory, the Breathstealer, hanged on day 2, and Kiran, the Demon, on day 3: good wins on day 3.
+  - **98933:** Isolde (good, the Gravedigger) hanged on day 2; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
 
 `tools/golden/baseline_0980f4b/` is a Linux capture of `claude/lie-full-weight` at `0980f4b` (on main `585cff28`): `baseline_26135ee` plus
 Lantern's full-weight lie (Michael, Dec 6). A sighting an NPC heard firsthand and knows is false (it was home that night) is weighed in full, not by the trust it was taken in with, and a later doubt about the teller doesn't fade it.

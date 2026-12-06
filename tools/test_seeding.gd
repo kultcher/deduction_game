@@ -135,11 +135,6 @@ func _pass_on() -> void:
 		m.npc_trust[l.id] = 0.6
 		tries += 1
 		var e: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0]["entry"]
-		# A receiver the reading names hears it about themselves, which is kept another way
-		# (flagged to Beadle, Dec 6); these checks are about ordinary pass-ons.
-		if m.id in load("res://sim/gifts.gd").subjects(e):
-			tries -= 1  # not an attempt at an ordinary pass-on
-			continue
 		var before_claim: bool = m.known_claims.has(s.id)
 		var before_named: bool = m.ledger.has(Mind.info_eid(s.id, e))
 		# An ordinary relay of the seeded reading carries no seed mark either (Codex on #622).
@@ -158,8 +153,12 @@ func _pass_on() -> void:
 			second_hand_plain = second_hand_plain and seeds_in.call(m) == m0
 			# One who already held the reading by name merges it there (as #613 intends); the rest
 			# hear it unnamed.
+			# The listener may hold more than one seeded reading, and passes on one of them: the
+			# check is on whichever that was (Dec 6).
 			if not before_named:
-				hidden = hidden and (before_claim or not m.known_claims.has(s.id)) and m.ledger.has(Mind.anon_reading_eid(e)) and not m.ledger.has(Mind.info_eid(s.id, e))
+				var seeded: Array = l.hearsay.filter(func(h): return h.get("seed", false)).map(func(h): return h["entry"])
+				var kept_unnamed: bool = seeded.any(func(x): return m.ledger.has(Mind.anon_reading_eid(x)) and not m.ledger.has(Mind.info_eid(s.id, x)))
+				hidden = hidden and (before_claim or not m.known_claims.has(s.id)) and kept_unnamed
 	var p: float = float(passed) / maxf(1.0, float(tries))
 	print("passed on: %d of %d (%.2f)" % [passed, tries, p])
 	_check(marked, "the one seeded remembers the reading as seeded")
