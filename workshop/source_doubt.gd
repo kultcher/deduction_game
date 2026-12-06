@@ -666,6 +666,12 @@ static func reading_false_share(view: Dictionary, card: Dictionary, listener: Di
 	# And the report table's own content check, for gifts the role check doesn't read (a
 	# Rumormonger's named burden; Codex on #771): false if either says so.
 	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
+	# A Seer's content is whether the Demon is in the pair, as the graded test reads it
+	# (Solver.reading_holds_table): the role check would let a Red Herring stand for the
+	# Demon, which is an honest explanation for honest_share, not a true reading (Codex on #771).
+	if str(card.get("role", "")) == "seer":
+		table = Solver.reading_holds_table(view, card)
+		reported = PackedByteArray()
 	if w0.size() != table.size() or w1.size() != table.size():
 		return {}
 	if reported.size() == table.size():
