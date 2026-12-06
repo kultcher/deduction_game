@@ -8,7 +8,8 @@
 ##   - Z Index sets the stacking (higher is in front), across the Body and Head groups;
 ##   - metadata (Inspector, bottom): `depth` (how far it stands off what's beneath: its
 ##     shadow's offset and softness, 0 for none), `sway` (degrees it sways, 0 for none),
-##     `phase` (where in the sway it starts), and for eyes `shut` (the closed-eye texture),
+##     `phase` (where in the sway it starts), `period` (seconds a sway takes, 2.9 if unset;
+##     Constance, Dec 6: her earrings swing quicker than her hair), and for eyes `shut` (the closed-eye texture),
 ##     for the mouth `frames` (its shapes while talking, the first at rest).
 ## Pieces under Head turn with the head around Head's position; everything under Body
 ## breathes with the body around Body's position.
@@ -134,7 +135,7 @@ func _pose(ts: float) -> void:
 		_head.rotation = _rest[_head][1] + deg_to_rad(head_sway * sin(TAU * ts / 5.1 + 1.0) + nod)
 	for p in pieces:
 		var s: Sprite2D = p.sprite
-		var rot = float(s.get_meta("sway", 0.0)) * sin(TAU * ts / 2.9 + float(s.get_meta("phase", 0.0)))
+		var rot = float(s.get_meta("sway", 0.0)) * sin(TAU * ts / float(s.get_meta("period", 2.9)) + float(s.get_meta("phase", 0.0)))
 		var nudge = Vector2.ZERO
 		if stepped and _depth(s) >= 2.0:
 			var k = step_n * 13.0 + p.index * 7.0

@@ -1,6 +1,7 @@
 ## Records the paper-puppet test (ui/paper_puppet.gd) in the conversation view, as PNG frames.
 ##   xvfb-run -a godot --path . --rendering-driver opengl3 --script res://tools/paper_puppet_capture.gd -- \
-##       <out_dir> [stepped|smooth|still] [seconds] [scene]
+##       <out_dir> [stepped|smooth|still] [seconds] [scene] [speaker id] [quiet]
+## "quiet" leaves her silent throughout (a puppet with no mouth shapes yet).
 ## She talks from 1 s to 4 s and from 5.5 s to 7.5 s. Deterministic: 1/30 s a frame. No simulation.
 extends SceneTree
 
@@ -21,14 +22,16 @@ func _run() -> void:
 	var mode: String = args[1] if args.size() > 1 else "stepped"
 	var seconds: float = float(args[2]) if args.size() > 2 else 9.0
 	var scene: String = args[3] if args.size() > 3 else DEFAULT_SCENE
+	var speaker: String = args[4] if args.size() > 4 else "edda"
+	var quiet: bool = args.size() > 5 and args[5] == "quiet"
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	root.size = SIZE
 	var view = ConversationView.new()
 	root.add_child(view)
 	view.set_process(false)
 	view.set_location("mill")
-	view.begin("edda", "Edda")
-	view.consume([{"k": "speech", "speaker": "edda", "text": LINE}])
+	view.begin(speaker, speaker.capitalize())
+	view.consume([{"k": "speech", "speaker": speaker, "text": LINE}])
 	# The puppet draws into its own transparent viewport, shown where the portrait goes.
 	var vp = SubViewport.new()
 	vp.size = Vector2i(Vector2(1024, 1536) * RENDER_SCALE)
@@ -52,7 +55,7 @@ func _run() -> void:
 	var frames = int(seconds * FPS)
 	for f in range(frames):
 		var t = f / FPS
-		puppet.talking = TALK.any(func(w): return t >= w[0] and t < w[1])
+		puppet.talking = not quiet and TALK.any(func(w): return t >= w[0] and t < w[1])
 		if mode != "still":
 			puppet.advance(1.0 / FPS)
 		view._process(1.0 / FPS)
