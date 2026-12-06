@@ -136,6 +136,18 @@ func _run() -> void:
 	t3.queue_free()
 	scene.g.set_meta("tutorial", t)
 
+	# A reset while a meeting is still streaming: the case is dealt again all the same, not
+	# replayed onto the old one (Quill, Dec 6: the Storyteller deal put the checkpoint there).
+	var live = scene.g
+	live.stream_meeting = true
+	for _i in range(8):
+		if live.meeting_streaming():
+			break
+		live.command("decline" if live.state == "approach" else "wait")
+	var mid_stream: bool = live.meeting_streaming()
+	var ok_stream = await t.reset_to_checkpoint()
+	check(mid_stream and ok_stream and scene.g != live and _fingerprint(scene.g) == at_checkpoint, "a reset mid-meeting deals the case again and comes back to the checkpoint (streaming %s)" % str(mid_stream))
+
 	# Skip lifts everything.
 	t.skip()
 	check(not t.active() and t.refuse("go market") == "", "skipping ends the tutorial")
