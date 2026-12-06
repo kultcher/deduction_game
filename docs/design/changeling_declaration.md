@@ -1,6 +1,6 @@
 # A player declaration for the Changeling (options)
 
-**Status: options for Michael (Dec 6, 2026). Nothing is decided or built.** Written by
+**Status: decided by Michael (Dec 6, 2026), as recommended; see section 10. Nothing is built.** Written by
 Claude-Vicar. It goes with [changeling.md](changeling.md) and the playable mock (#769,
 `mock/changeling`).
 
@@ -135,10 +135,17 @@ would fit the principle better. For example, it could come from one face a night
 living, as the deal chance already does. This is Lantern's to weigh, and the exception would
 be Michael's.
 
-## 10. Open for Michael
+## 10. Decided (Michael, Dec 6)
 
-1. Option A to start, with B after the weakness?
-2. Taken as true (a), or weighed by credibility (b)?
-3. The "shown wrong" rule (5.3): now, later, or never?
-4. Merge with the demon-type declaration into one "working assumptions" mechanic?
-5. The 0.8 figure (section 9).
+1. **Option A to start:** present or absent. Naming the Changeling (B) comes after the "faces it
+   met that day" weakness.
+2. **NPCs take the declaration as true,** as with the demon type.
+3. **No "shown wrong" rule for now.** Add it only if playtests show players declaring at no
+   risk.
+4. **One mechanic, "working assumptions":** merged with the demon-type declaration.
+5. **`CHANGELING_HONEST_SHARE` (0.8) is replaced by a rules-based figure.** Lantern is
+   reworking it.
+
+**Who builds it** (section 8): Lantern leads (the judge and the lie-about-me share), with Herald
+for the merged meeting action, panel and wording, and Quill for grading cases under the
+assumptions. Beadle's "it must have been the Changeling" excuse comes later.
