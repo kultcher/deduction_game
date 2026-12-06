@@ -48,6 +48,8 @@ func _init() -> void:
 	check(alibis.size() == 1 and bool(alibis[0].get("public", false)), "its home alibi for that night goes public")
 	var heard: bool = goods[2].ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % v.id))
 	check(heard, "and the town hears it as testimony")
+	var rec: Array = goods[2].heard_statements.filter(func(r): return str(r.get("public_stmt", {}).get("source", "")) == v.id)
+	check(not rec.is_empty() and not rec.any(func(r): return bool(r.get("is_false", false))), "and each listener records it as a true statement, for a Psychologist (%s)" % str(rec))
 	# Already spoken and already interjected once: a new lie about it still gets it a turn (Codex on #761).
 	var v2 = goods[5]
 	v2.history[w.time_key(1, C.NIGHT)] = "home:" + v2.home_block

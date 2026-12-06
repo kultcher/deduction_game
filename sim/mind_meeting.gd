@@ -293,6 +293,13 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		n.dialogue_memory["night_accounts"] = accts
 		facts.append(alibi)
 		load("res://sim/mind_podium.gd")._town_hears(w, n, [alibi])
+		# A statement every listener heard, for the Psychologist's ledger (Codex on #762): false
+		# when it was out that night, as the private alibi is (Social._record_direct_statement...).
+		var a_false: bool = str(n.history.get(w.time_key(nd, C.NIGHT), "home:" + n.home_block)).begins_with("night:")
+		var PsychRole = preload("res://sim/roles/psychologist.gd")
+		for l in w.living():
+			if l != n:
+				PsychRole.record_heard(w, l, n.id, alibi, a_false, "lying" if a_false else "")
 		w.dlog.add("rebut_lie", n.id, liar.id, {"night": nd, "guilt": snappedf(guilt, 0.001), "sure": sure}, "%s rebuts %s before the town: home on night %d." % [n.name, liar.name, nd])
 
 
