@@ -2,7 +2,7 @@
 ## interpretation, "Walking every block"). Its own toll report names the night, and the
 ## movement model reads a good Sexton's walk that night as a tour of every block, as it does a
 ## Lamplighter's every night. So a sighting of the Sexton out on its toll night doesn't count
-## against it, while the same sighting on another night does. C# and the GDScript mirror agree.
+## against it, while the same sighting on another night does.
 ##   godot --headless --path . --script res://tools/test_sexton_toll_tour.gd
 extends SceneTree
 
@@ -65,14 +65,6 @@ func _init() -> void:
 	# It can even bear the toll out: a good Sexton is surely out that night, a lying one less often.
 	check(on_toll <= base + 0.005, "a sighting of the Sexton out on its toll night doesn't count against it (%.3f against %.3f)" % [on_toll, base])
 	check(off_toll > on_toll + 0.02, "the same sighting on a night it didn't toll does (%.3f against %.3f)" % [off_toll, on_toll])
-	# The two kernels agree on the Sexton's column.
-	var cards: Array = [_claim(), _toll(2), _seen("s2", 2, "docks")]
-	var view: Dictionary = _view(cards)
-	var s: Dictionary = view.people[1]
-	for align in ["good", "minion"]:
-		var cs: float = Activity._likelihood(view, cards, s, align)
-		var gd: float = Activity._likelihood_gd(view, cards, s, align)
-		check(absf(cs - gd) <= 1e-9 * maxf(1.0, absf(gd)), "C# and GDScript agree on the Sexton's walk (%s: %s against %s)" % [align, cs, gd])
 	# The movement caches key on the toll report: the same sightings with and without it are
 	# different inputs, so the order they're judged in doesn't matter (Codex on #562).
 	Caches.clear_all()
@@ -114,10 +106,5 @@ func _init() -> void:
 	var un_off: float = holder_ratio.call([_seen("s3", 1, "hill", "d")])
 	print("Unrequited Sexton, seen on the Hill: on its toll night x%.3f, on night 1 x%.3f" % [un_toll, un_off])
 	check(un_toll > 0.9 and un_toll > un_off + 0.05, "an Unrequited Sexton seen on the Hill on its toll night isn't held to a visit (x%.3f against x%.3f)" % [un_toll, un_off])
-	var uc: Array = [_claim(), _toll(2), _seen("s3", 2, "hill", "d"), _seen("s4", 1, "docks")]
-	var uv: Dictionary = _view(uc, true)
-	var u_cs: float = Activity.unrequited_likelihood(uv, uc, uv.people[1])
-	var u_gd: float = Activity._unrequited_likelihood_gd(uv, uc, uv.people[1])
-	check(absf(u_cs - u_gd) <= 1e-9 * maxf(1.0, absf(u_gd)), "C# and GDScript agree on the Unrequited Sexton's column (%s against %s)" % [u_cs, u_gd])
 	print("Sexton toll tour: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

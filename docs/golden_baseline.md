@@ -55,6 +55,19 @@ only by two intended 2c fixes:
   - **98933:** Isolde (good, the Gravedigger) hanged on day 2; still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
+### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
+
+`tools/golden/baseline_503a0aa/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `503a0aa` (main `8cc457c` merged in): `baseline_0980f4b` plus
+the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
+with the usual lie-or-stonewall weights, whether to call the sighting a lie; if it does, it rebuts publicly and says it
+was home.
+- **What diverged:**
+  - **42, 54875:** identical to `baseline_0980f4b`.
+  - **98933:** diverges at record 8 (day 1). The same two good people are hanged, in the other order: Dorian on day 2, then Bart on day 3 (before: Bart, then Dorian). Still running on day 4.
+  - **692:** diverges at record 53 (day 2). The same hangings (Constance day 2, Merrin day 3), one fewer yes for Merrin; still running on day 4.
+  - **900:** diverges at record 139 (day 3). The same hanging (Odette, day 3) and a good win on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
 ### Earlier baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
 
 `tools/golden/baseline_0980f4b/` is a Linux capture of `claude/lie-full-weight` at `0980f4b` (on main `585cff28`): `baseline_26135ee` plus

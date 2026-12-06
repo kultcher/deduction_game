@@ -1,7 +1,8 @@
 ## Lie-about-me part 3 (docs/design/lied_about_me.md 3a): a sighting told the town that puts
 ## someone out on a night it spent at home is answered on the spot. The victim moves up to speak
 ## next, rebuts in Herald's words, and its home alibi for that night is heard by the town. Once per
-## liar and night; nothing when it really was out; evil answers only where its account says home.
+## liar and night; nothing when it really was out; evil answers where its account says home, or,
+## truly seen out with no account yet, when it chooses to lie (Michael, Dec 6).
 ##   godot --headless --path . --script res://tools/test_lied_rebuttal.gd
 extends SceneTree
 
@@ -95,8 +96,36 @@ func _init() -> void:
 	ev.claim_public = false
 	ev.history[w.time_key(1, C.NIGHT)] = "night:docks"
 	ev.dialogue_memory["night_accounts"] = {}
-	var st4: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
-	MM._queue_reactions(w, st4, liar, [_sighting(liar, ev, 1)])
-	check(not st4.get("rebut", {}).has(ev.id), "evil with no home account of that night doesn't")
+	# Truly seen out, with no account of that night yet (Michael, Dec 6): it decides on the spot,
+	# lie or stonewall with the usual weights. Bold, it mostly calls it a lie; guarded, mostly not.
+	var rebut_rate = func(conf: float, priv: float) -> int:
+		ev.traits["confidence"] = conf
+		ev.traits["privacy"] = priv
+		var hits: int = 0
+		for i in 200:
+			ev.dialogue_memory.erase("fresh_cover:1")
+			var st4: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+			MM._queue_reactions(w, st4, liar, [_sighting(liar, ev, 1)])
+			if st4.get("rebut", {}).has(ev.id):
+				hits += 1
+		return hits
+	var bold_n: int = rebut_rate.call(1.0, 0.0)
+	var shy_n: int = rebut_rate.call(0.0, 1.0)
+	check(bold_n > 120, "evil truly seen out, bold, mostly calls the sighting a lie (%d/200)" % bold_n)
+	check(shy_n < 80 and shy_n < bold_n, "and guarded, mostly leaves it to its defences (%d/200)" % shy_n)
+	# The choice stands for that night: decided against, a later sighting of the same night isn't rebutted.
+	ev.dialogue_memory["fresh_cover:1"] = false
+	var st8: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st8, liar, [_sighting(liar, ev, 1)])
+	check(not st8.get("rebut", {}).has(ev.id), "once it chose not to, it doesn't for that night later")
+	# Decided for: it rebuts, the lie is logged with its reason, and the night is one it lied about.
+	ev.dialogue_memory["fresh_cover:1"] = true
+	var st9: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st9, liar, [_sighting(liar, ev, 1)])
+	var l9: Array = []
+	var f9: Array = []
+	MM._rebut_lies(w, st9, ev, l9, f9)
+	check(l9.size() == 1 and 1 in ev.lied_nights, "decided for, it rebuts and counts the night as one it lied about")
+	check(str(ev.dialogue_memory.get("night_accounts", {}).get("1", {}).get("kind", "")) == "alibi", "and its home alibi becomes its account of that night")
 	print("Lie rebuttal (public): %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

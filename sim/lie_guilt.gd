@@ -45,3 +45,14 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 		card = {"kind": "sighting", "source": teller_id, "subjects": [n.id], "night": night}
 	var share: float = SourceDoubt.innocent_share_of_claim(view_for(w, n), card, n.id)
 	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)
+
+
+## How sure `n` can be that `teller_id`'s reading `entry` (an info_log entry: day, phase, role,
+## data) is false, from its own judge (SourceDoubt.reading_false_share, Lantern): {p_false,
+## honest_share}, or {} when it can't be scored (a Night Watch route list, no judge attached to
+## this world, no plan for `n` yet). Guilt for the teller is p_false x (1 - honest_share).
+static func reading_false(w, n, teller_id: String, entry: Dictionary) -> Dictionary:
+	if not w.workshop_reading_false.is_valid():
+		return {}
+	var out = w.workshop_reading_false.call(n, teller_id, entry)
+	return out if out is Dictionary else {}
