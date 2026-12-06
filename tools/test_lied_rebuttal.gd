@@ -48,6 +48,8 @@ func _init() -> void:
 	check(alibis.size() == 1 and bool(alibis[0].get("public", false)), "its home alibi for that night goes public")
 	var heard: bool = goods[2].ledger.keys().any(func(k): return str(k).begins_with("podium:%s:" % v.id))
 	check(heard, "and the town hears it as testimony")
+	var rec: Array = goods[2].heard_statements.filter(func(r): return str(r.get("public_stmt", {}).get("source", "")) == v.id)
+	check(not rec.is_empty() and not rec.any(func(r): return bool(r.get("is_false", false))), "and each listener records it as a true statement, for a Psychologist (%s)" % str(rec))
 	# Already spoken and already interjected once: a new lie about it still gets it a turn (Codex on #761).
 	var v2 = goods[5]
 	v2.history[w.time_key(1, C.NIGHT)] = "home:" + v2.home_block
@@ -56,6 +58,14 @@ func _init() -> void:
 	st5["speakers"].insert(0, v2)
 	MM._queue_reactions(w, st5, liar, [_sighting(liar, v2, 1)])
 	check(st5["speakers"].find(v2, 1) == 3, "having spoken and interjected already, it still gets a turn to answer a new lie")
+	# A Night Watch's report told the town, naming it out on a night it was home (Codex on #763).
+	var v3 = goods[6]
+	v3.history[w.time_key(1, C.NIGHT)] = "home:" + v3.home_block
+	var nw: Dictionary = {"kind": "info", "role": "nightwatch", "source": liar.id, "day": 1, "subject": [v3.id], "data": {"block": "docks", "seen": [v3.id]}, "text": "x"}
+	var st7: Dictionary = {"i": 0, "speakers": w.living(), "reactive": {}, "interjected": {}, "spoke_ids": {}, "substantive_turns": 0}
+	MM._queue_reactions(w, st7, liar, [nw])
+	check(st7.get("rebut", {}).has(v3.id), "a Night Watch report naming it out on a night it was home is answered too")
+	check(str(st7.get("rebut", {}).get(v3.id, [{}])[0].get("claim", {}).get("kind", "")) == "nightwatch", "and weighed as a report, not a sighting")
 	# Once per liar and night.
 	MM._queue_reactions(w, st, liar, [_sighting(liar, v, 1)])
 	var l2: Array = []

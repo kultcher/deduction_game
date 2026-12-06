@@ -215,20 +215,31 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 ## Evil answers only where its own account says home, as its good self would (3c).
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 	for f in facts:
-		if str(f.get("kind", "")) != "sighting" or str(f.get("source", "")) != s.id or int(f.get("phase", -1)) != C.NIGHT:
+		if str(f.get("source", "")) != s.id:
 			continue
-		var subj: Array = f.get("subject", [])
-		if subj.size() != 1 or not w.by_id.has(str(subj[0])):
-			continue
-		var v = w.by_id[str(subj[0])]
-		var nd: int = int(f.get("day", -1))
-		if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
-			continue
-		if not st.has("rebut"):
-			st["rebut"] = {}
-		var mine: Array = st["rebut"].get(v.id, [])
-		mine.append({"liar": s.id, "night": nd, "block": str(f.get("block", ""))})
-		st["rebut"][v.id] = mine
+		# [victim id, night, block, claim]: a sighting of one person, or each person a Night
+		# Watch's report names (a reading, told as `info`; Codex on #763). The claim is weighed as
+		# what it was (LieGuilt.guilt: a report's poison and Delusion are honest mistakes too).
+		var named: Array = []
+		var nd0: int = int(f.get("day", -1))
+		if str(f.get("kind", "")) == "sighting" and int(f.get("phase", -1)) == C.NIGHT and f.get("subject", []).size() == 1:
+			named.append([str(f.subject[0]), nd0, str(f.get("block", "")), {"kind": "sighting", "night": nd0}])
+		elif str(f.get("kind", "")) == "info" and str(f.get("role", "")) == "nightwatch" and not f.has("phase") and f.get("data") is Dictionary:
+			var seen: Array = f.data.get("seen", [])
+			for x in seen:
+				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "seen": seen.duplicate()}])
+		for nm in named:
+			if not w.by_id.has(nm[0]):
+				continue
+			var v = w.by_id[nm[0]]
+			var nd: int = int(nm[1])
+			if v == s or not v.alive or v.silenced or nd < 0 or not says_home(w, v, nd):
+				continue
+			if not st.has("rebut"):
+				st["rebut"] = {}
+			var mine: Array = st["rebut"].get(v.id, [])
+			mine.append({"liar": s.id, "night": nd, "block": nm[2], "claim": nm[3]})
+			st["rebut"][v.id] = mine
 
 
 ## Whether `v` says it was home on night `nd`. Good: it was. Evil goes by its cover first (Codex
@@ -262,7 +273,7 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		n.dialogue_memory[key] = true
 		var liar = w.by_id[str(r.liar)]
 		var nd: int = int(r.night)
-		var guilt: float = LieGuilt.guilt(w, n, liar.id, {"kind": "sighting", "night": nd})
+		var guilt: float = LieGuilt.guilt(w, n, liar.id, r.get("claim", {"kind": "sighting", "night": nd}))
 		var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
 		var blk: String = str(r.block)
 		var slots: Dictionary = {"liar": liar.name, "night": C.ordinal_night(nd),
@@ -282,6 +293,13 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 		n.dialogue_memory["night_accounts"] = accts
 		facts.append(alibi)
 		load("res://sim/mind_podium.gd")._town_hears(w, n, [alibi])
+		# A statement every listener heard, for the Psychologist's ledger (Codex on #762): false
+		# when it was out that night, as the private alibi is (Social._record_direct_statement...).
+		var a_false: bool = str(n.history.get(w.time_key(nd, C.NIGHT), "home:" + n.home_block)).begins_with("night:")
+		var PsychRole = preload("res://sim/roles/psychologist.gd")
+		for l in w.living():
+			if l != n:
+				PsychRole.record_heard(w, l, n.id, alibi, a_false, "lying" if a_false else "")
 		w.dlog.add("rebut_lie", n.id, liar.id, {"night": nd, "guilt": snappedf(guilt, 0.001), "sure": sure}, "%s rebuts %s before the town: home on night %d." % [n.name, liar.name, nd])
 
 
