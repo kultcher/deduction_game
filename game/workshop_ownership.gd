@@ -391,7 +391,10 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
 	# honest doubt about a reading (poison, Delusion argued) reaches the role check (Codex on #771).
 	var bundle: Dictionary = SourceDoubt.derive(plan, n.ledger, n.workshop_state.get("manual_source_doubt", {}))
-	var adjusted: Dictionary = Shared._doubt_adjusted(plan, n.suspicion, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
+	# The suspicion the refresh judges from: the independent baseline, without the refresh's own
+	# effects, which would otherwise come back through the prior (Codex on #771).
+	var baseline: Dictionary = _candidate_outside(n, n.workshop_state)
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan, baseline, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
 	var view: Dictionary = adjusted.view
 	var card: Dictionary = {}
 	for c in view.get("cards", []):

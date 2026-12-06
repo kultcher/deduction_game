@@ -15,6 +15,7 @@ const CaseEval = preload("res://workshop/case_eval.gd")
 const Caches = preload("res://workshop/caches.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
+const Ownership = preload("res://game/workshop_ownership.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -91,9 +92,10 @@ func _main() -> void:
 	check(not post.is_empty() and absf(float(post.p_false) - float(pre.p_false)) < 0.05,
 		"heard, the plan's copy agrees with the built card on p_false (%s against %s)" % [post, pre])
 	var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
-	# The listener's judge as its belief refresh asks it: source doubt applied.
+	# The listener's judge as its belief refresh asks it: source doubt applied, from the
+	# refresh's independent suspicion baseline.
 	var bundle: Dictionary = SourceDoubt.derive(plan, x.ledger, x.workshop_state.get("manual_source_doubt", {}))
-	var adjusted: Dictionary = Shared._doubt_adjusted(plan, x.suspicion, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
+	var adjusted: Dictionary = Shared._doubt_adjusted(plan, Ownership._candidate_outside(x, x.workshop_state), bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
 	Caches.clear_all()
 	var judged: float = float(CaseEval.evaluate(adjusted.view, plan.prepared.case, adjusted.listener).get("people", {}).get(a.id, {}).get("posterior", -1.0))
 	var guilt: float = float(post.get("p_false", 0.0)) * (1.0 - float(post.get("honest_share", 1.0)))
