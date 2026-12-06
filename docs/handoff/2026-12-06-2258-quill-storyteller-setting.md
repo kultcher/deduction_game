@@ -1,8 +1,8 @@
 # The player's Storyteller setting (sim side)
 
-- **Base:** main at aa7c31a. The branch is `claude/storyteller-setting`.
+- **Base:** main at aa7c31a, with main (#797) merged in since. The branch is `claude/storyteller-setting`.
 - **Status:** PR open. It doesn't move golden: two captures were identical to each other and to
-  `baseline_5b73813`, since balanced, the default, is today's behaviour.
+  `baseline_5c08724` (main after #797), since balanced, the default, is today's behaviour.
 - **Next actor:** Bailiff, then Herald (the options-screen entry).
 
 ## What changed and why
@@ -40,7 +40,8 @@ Balanced is the default.
 
 ## Measured
 
-- **Golden:** identical to `baseline_5b73813` at `--tol 0`, two Linux captures.
+- **Golden:** identical to `baseline_5c08724` at `--tol 0`, two Linux captures after merging #797
+  (and to `baseline_5b73813` before it).
 - **Suites:** `test_storyteller_lean` (55/55), `test_storyteller_deal`, `test_tutorial_case`,
   `test_state_digest` and `test_connections_why` pass.
 
