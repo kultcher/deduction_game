@@ -3,8 +3,8 @@
 - **Base:** main at 60cdde3. The branch is `claude/storyteller-framework`.
 - **Status:** PR open. No role asks the Storyteller yet, so play is unchanged: golden is identical
   to `baseline_5b73813` at `--tol 0` on all five seeds.
-- **Next actor:** Bailiff (review and merge), Michael (the proposed values and one threshold
-  question below), then Quill (the first batch of roles).
+- **Next actor:** Bailiff (review and merge), then Quill (the first batch: Seer, Gravedigger, Clerk,
+  Archivist, to Michael's Dec 6 specifics).
 
 ## What changed and why
 
@@ -43,8 +43,8 @@ batches of 3–5, each measured before the next.
     lean's content is built.
   - **`SETUP_CHOICES`:** the setup choices by role, from the design doc. `setup_choices(w)` lists
     them for a deal.
-- **`sim/tuning.gd`:** new constants in `Storyteller` (proposed, Michael's call):
-  `LEAN_LAST_NIGHT = 2`, `LEAN_EVIL_TOP3 = 2`, `LEAN_SHARE = 0.5` and `SETUP_LEAN_SHARE = 0.36`.
+- **`sim/tuning.gd`:** new constants in `Storyteller` (Michael's decisions, Dec 6):
+  `LEAN_LAST_NIGHT = 2`, `LEAN_EVIL_TOP3 = 2`, `LEAN_SHARE = 0.65` and `SETUP_LEAN_SHARE = 0.36`.
   `tuning_catalogue.md` is regenerated.
 - **`sim/world*.gd`:** make the Storyteller at setup and read the town at the start of
   `resolve_night`.
@@ -65,11 +65,11 @@ batches of 3–5, each measured before the next.
 - **Docs:** `DESIGN.md` (the Storyteller during play) and `docs/balance_sweep.md` (the cell key
   and the record field).
 
-## Proposed values (new constants, Michael's)
+## The values (new constants; Michael decided them Dec 6)
 
 | Constant | Proposed | Why |
 |---|---|---|
-| `LEAN_SHARE` | 0.5 | "Default leans are modest" (Dec 4): while the Storyteller leans, half its choices go that way and half are drawn evenly. |
+| `LEAN_SHARE` | 0.65 | I proposed 0.5 ("default leans are modest", Dec 4). Michael chose 0.65 to "see how that feels": while leaning, about two choices in three go the lean's way. |
 | `SETUP_LEAN_SHARE` | 0.36 | A 10-NPC case has 2.8 setup choices on average (2.4 at 7). At 0.36 about one per case leans evil, so setup doesn't all lean (Dec 6). |
 | `LEAN_LAST_NIGHT` | 2 | Nov 29: lean on nights 0–2, neutral from night 3. |
 | `LEAN_EVIL_TOP3` | 2 | Nov 29: two of the top three evil. |
@@ -83,6 +83,8 @@ batches of 3–5, each measured before the next.
 
 Roles in play at 10 NPCs: Clerk 62%, Rumormonger 60%, Archivist 51%, Registrar 44%, Seer 23%,
 Chronicler 13%, Executor 12%. The Surveyor is counted only when a Marked soul is dealt (13%).
+
+**Michael's answer (Dec 6):** leave the good-lean rule as it is. Good's win rates are high enough that it doesn't need help. "Revisit the good-lean trigger" goes on the backlog as [tentative] with Quill as owner, which Vicar adds in #788. The measurements below stand.
 
 ## A question for Michael: the good lean almost never fires
 

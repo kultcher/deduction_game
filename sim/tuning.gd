@@ -139,11 +139,11 @@ class Storyteller:
 	## Demon leads). A hanged evil counts as one of the three (Michael, Nov 29).
 	const LEAN_EVIL_TOP3 = 2
 	## While leaning, the share of choices made the lean's way; the rest are drawn evenly.
-	## "Default leans are modest" (Michael, Dec 4). Proposed, awaiting Michael.
-	const LEAN_SHARE = 0.5
+	## "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6).
+	const LEAN_SHARE = 0.65
 	## The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6).
 	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
-	## so about one per case leans. Proposed, awaiting Michael.
+	## so about one per case leans (Michael, Dec 6).
 	const SETUP_LEAN_SHARE = 0.36
 
 
