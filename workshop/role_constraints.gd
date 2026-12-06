@@ -9,6 +9,7 @@ const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const SextonRole = preload("res://sim/roles/sexton.gd")
 static var cache: Dictionary = {}
+static var _bluff_weights_cache: Dictionary = {}
 static var cache_epoch: int = -1
 static var reuse = true
 
@@ -42,15 +43,51 @@ static func _non_curse_executed_mask(view: Dictionary, ids: Array) -> int:
 				mask |= 1 << idx
 	return mask
 
+const _LISTENER_ONLY_CARD_KEYS: Array = [
+	"hearing_weight", "base_hearing_weight", "route_trust",
+	"broken_chance", "count_mix", "accuracy_origin", "route_origin",
+	"self_doubt", "report_error", "out_rate", "answer_weight",
+]
+
+## Normalizes cards for RoleConstraints._get_cache_entry by stripping listener-specific
+## floats/metadata not read by fits_weights / LiveActivity.routes so listeners share memos.
+static func _role_cache_cards(cards: Array) -> Array:
+	var out: Array = []
+	for c in cards:
+		var strip: bool = false
+		for k in _LISTENER_ONLY_CARD_KEYS:
+			if c.has(k):
+				strip = true
+				break
+		if not strip:
+			out.append(c)
+			continue
+		var copy: Dictionary = c.duplicate()
+		var kind_s: String = str(c.get("kind", ""))
+		for k in _LISTENER_ONLY_CARD_KEYS:
+			if k == "hearing_weight" and kind_s == "sighting":
+				continue
+			if k == "answer_weight" and kind_s == "refusal":
+				continue
+			copy.erase(k)
+		if kind_s == "sighting" and copy.has("hearing_weight"):
+			copy["hearing_weight"] = 0.0 if float(copy["hearing_weight"]) < 1.0 else 1.0
+		if kind_s == "refusal" and copy.has("answer_weight"):
+			copy["answer_weight"] = 1.0
+		out.append(copy)
+	return out
+
 static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool) -> Dictionary:
 	var bridge = SolverBackend._bridge()
 	var ep: int = int(bridge.GetContextEpoch())
 	if cache_epoch != ep:
 		cache.clear()
+		_bluff_weights_cache.clear()
 		cache_epoch = ep
-	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs]
+	var key_cards: Array = _role_cache_cards(cards)
+	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), key_cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs, view.get("script_minions", []).size(), Activity.changeling_share(view) > 0.0]
 	# A missed forced trigger reads nominations, which the hard timeline leaves out.
-	input.append(missed_triggers(view, cards))
+	input.append(missed_triggers(view, key_cards))
 	input.append(_non_curse_executed_mask(view, ids))
 	var key = hash(input)
 	if not cache.has(key) or cache[key].input != input:
@@ -62,8 +99,8 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 			"input": input.duplicate(true),
 			"slot": slot,
 			"populated": false,
-			"marked_mask": marked_mask(ids, cards),
-			"mediums": relay_mediums(ids, cards),
+			"marked_mask": marked_mask(ids, key_cards),
+			"mediums": relay_mediums(ids, key_cards),
 		}
 	return cache[key]
 
@@ -1095,6 +1132,14 @@ static func _bluff_weights_dispatch(view: Dictionary, universe: Array, cards: Ar
 	return _bluff_weights_cs(view, universe, cards, u_handle, sub_indices)
 
 static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+	var use_bw_cache: bool = reuse and u_handle >= 0
+	if use_bw_cache:
+		var bridge = SolverBackend._bridge()
+		var ep: int = int(bridge.GetContextEpoch())
+		if cache_epoch != ep:
+			cache.clear()
+			_bluff_weights_cache.clear()
+			cache_epoch = ep
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var fallback_worlds: PackedInt64Array = SolverBackend.pack_worlds(universe) if u_handle < 0 else PackedInt64Array()
 	var ids: Array = view.people.map(func(p): return p.id)
@@ -1113,6 +1158,18 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 				continue
 			seen[key] = true
 			declared.append(1 << i)
+		if use_bw_cache:
+			var bw_ref: Array = ["simple", u_handle, sub_indices, declared]
+			var bw_key: int = hash(bw_ref)
+			if _bluff_weights_cache.has(bw_key) and _bluff_weights_cache[bw_key].ref == bw_ref:
+				return _bluff_weights_cache[bw_key].out
+			var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+			SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
+			var bw_res: PackedFloat64Array = SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
+			if _bluff_weights_cache.size() >= 4096:
+				SolverBackend.evict_half(_bluff_weights_cache)
+			_bluff_weights_cache[bw_key] = {"ref": bw_ref, "out": bw_res}
+			return bw_res
 		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
 		return SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
@@ -1142,6 +1199,32 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		var curse: Dictionary = view.chronology.curse
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
+	if use_bw_cache:
+		var temp_ref: Array = ["temp", u_handle, sub_indices, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, burdens]
+		var temp_key: int = hash(temp_ref)
+		if _bluff_weights_cache.has(temp_key) and _bluff_weights_cache[temp_key].ref == temp_ref:
+			return _bluff_weights_cache[temp_key].out
+		var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
+		var t_res: PackedFloat64Array
+		if not burdens.is_empty():
+			var factors := PackedFloat64Array()
+			for d in range(d_count):
+				factors.append(lerpf(1.0, BLUFF_WEIGHT, h_weights[d]))
+			for b in burdens:
+				who.append(int(b[0]))
+				factors.append(float(b[1]))
+				stmt_ticks.append(int(b[2]))
+			t_res = SolverBackend._bridge().RoleBluffWeightsFactorsByHandle(
+				u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, has_curse, curse_from, curse_until)
+		else:
+			t_res = SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
+				u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
+			)
+		if _bluff_weights_cache.size() >= 4096:
+			SolverBackend.evict_half(_bluff_weights_cache)
+		_bluff_weights_cache[temp_key] = {"ref": temp_ref.duplicate(true), "out": t_res}
+		return t_res
 	var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
 	if not burdens.is_empty():
