@@ -106,6 +106,23 @@ func _main() -> void:
 	else:
 		xplan.prepared.view.erase("omen_windows")
 	xplan.reading_false.clear()
+	# The plan's earlier source doubt about the teller is already folded into a built reading's
+	# weight, as into the plan's own (Codex on #771): a stale doubt the refresh has since lifted
+	# leaves the reading as it would be without one, not inflated past whole.
+	var in_l: Dictionary = xplan.input.listener
+	var had_sd: bool = in_l.has("source_doubt")
+	var saved_sd = in_l.get("source_doubt")
+	in_l["source_doubt"] = (in_l.get("source_doubt", {}) as Dictionary).duplicate()
+	in_l.source_doubt[a.id + ":*"] = 0.8
+	xplan.reading_false.clear()
+	var stale: Dictionary = LieGuilt.reading_false(w, x, a.id, entry)
+	if had_sd:
+		in_l["source_doubt"] = saved_sd
+	else:
+		in_l.erase("source_doubt")
+	xplan.reading_false.clear()
+	check(not stale.is_empty() and absf(float(stale.honest_share) - float(pre.honest_share)) < 1e-6 and absf(float(stale.p_false) - float(pre.p_false)) < 1e-6,
+		"a stale doubt about the teller, since lifted, leaves a built reading as it was (%s against %s)" % [stale, pre])
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
