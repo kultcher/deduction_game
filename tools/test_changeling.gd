@@ -301,5 +301,50 @@ func _face_estimate() -> void:
 	var told: Array = w.dlog.entries.filter(func(x): return x["type"] == "npc_trust" and x["actor"] == listener.id and x["target"] == teller.id and x.get("data", {}).get("why", "") == "caught_lying")
 	var g_blockless: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0})
 	check(not told.is_empty() and absf(float(told[0].data.guilt) - snappedf(g_sight, 0.001)) < 0.0015, "told it firsthand, the guilt is judged with the glimpse's block (%s; with the block %.3f, without %.3f)" % [told[0].data.guilt if not told.is_empty() else "none", g_sight, g_blockless])
+	_derive_face(plan, listener, teller)
 	print("face estimate: %s tells %s it saw them out on the first night: honest share %.3f with a Changeling on the script, %.3f without" % [teller.id, listener.id, float(with_face.get("honest_share", -1.0)), float(no_face.get("honest_share", -1.0))])
 
+
+
+## Source doubt, as the belief refresh derives it (SourceDoubt.derive, before the judge): a
+## glimpse that may be the stolen face isn't a caught lie in full (Codex on #780), neither my
+## own glimpse against someone's home alibi nor a Night Watch naming me on a night I spent home.
+func _derive_face(plan: Dictionary, listener, teller) -> void:
+	var sighting: Dictionary = {"id": "own-glimpse", "fact_id": "own-glimpse", "kind": "sighting", "source": listener.id, "subject": teller.id, "subjects": [teller.id],
+		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}}
+	var alibi: Dictionary = {"id": "their-alibi", "fact_id": "their-alibi", "kind": "alibi", "source": teller.id, "subject": teller.id, "subjects": [teller.id],
+		"night": 0, "observed_at": {"day": 0, "phase": "night"}}
+	var watch: Dictionary = {"id": "their-watch", "fact_id": "their-watch", "kind": "report", "role": "nightwatch", "source": teller.id, "subject": "", "subjects": [listener.id],
+		"night": 0, "block": "square", "data": {"block": "square", "seen": [listener.id]}, "observed_at": {"day": 0, "phase": "night"}}
+	var sd_on: Dictionary = _derive_with(plan, [sighting, alibi], ["changeling", "scion"])
+	var sd_off: Dictionary = _derive_with(plan, [sighting, alibi], ["scion", "brute"])
+	var nw_on: Dictionary = _derive_with(plan, [watch], ["changeling", "scion"])
+	var nw_off: Dictionary = _derive_with(plan, [watch], ["scion", "brute"])
+	var nk: String = "%s:0" % teller.id
+	var fc: float = Activity.view_face_chance(_view_with(plan, [], ["changeling", "scion"]), 0)
+	check(fc > 0.0, "a face chance on the first night (%.3f)" % fc)
+	var a_off: float = float(sd_off.pre_eval.get(nk, 0.0))
+	var a_on: float = float(sd_on.pre_eval.get(nk, 0.0))
+	check(a_off > 0.0 and a_on < a_off and absf(a_on - a_off * (1.0 - fc)) < 0.02, "my glimpse against their home alibi: a caught lie only where it wasn't the face (%.3f with, %.3f without)" % [a_on, a_off])
+	var h_off: float = float(nw_off.get("honest", {}).get(nk, 0.0))
+	var h_on: float = float(nw_on.get("honest", {}).get(nk, 0.0))
+	print("derive: alibi night doubt %.3f with a Changeling, %.3f without; watch night honest %.3f with, %.3f without" % [a_on, a_off, h_on, h_off])
+	check(h_off > 0.0 and h_on < h_off and absf(h_on - h_off * (1.0 - fc)) < 0.02, "a Night Watch naming me: its night voided only where it wasn't the face (%.3f with, %.3f without)" % [h_on, h_off])
+
+func _view_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
+	var v: Dictionary = plan.prepared.view.duplicate()
+	v["cards"] = v.get("cards", []) + extra
+	v["script_minions"] = minions
+	return v
+
+func _derive_with(plan: Dictionary, extra: Array, minions: Array) -> Dictionary:
+	var judged: Dictionary = plan.duplicate()
+	judged["prepared"] = plan.prepared.duplicate()
+	judged.prepared["view"] = _view_with(plan, extra, minions)
+	# A list that can't be weighed as broken (no Poisoner or Delusional to mix): the void rule's
+	# case (SourceDoubt.list_broken_chance 0).
+	judged.prepared.view["live_activity"] = false
+	judged.prepared["listener"] = plan.prepared.listener.duplicate(true)
+	judged.prepared.listener.knowledge["own_outings"] = {"0": false}
+	Caches.clear_all()
+	return SourceDoubt.derive(judged, {}, {})

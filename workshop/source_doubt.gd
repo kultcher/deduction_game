@@ -176,11 +176,14 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				# where the list can't be weighed as sound or broken as a whole (a script with
 				# neither Poisoner nor Delusional): otherwise the movement model mixes the two
 				# (LiveActivity._list_mix) and the kept list counts against its watcher by fit.
+				# With a Changeling on the script the watch may have seen the face it wore (Codex on
+				# #780): the void and the doubt hold only in the share of worlds where it didn't.
+				var nw_real: float = 1.0 - preload("res://workshop/live_activity_base.gd").view_face_chance(view, cnight)
 				var nw_key: String = "%s:%d" % [csrc, cnight]
-				pre_eval[nw_key] = 1.0
-				honest[nw_key] = 1.0
-				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL)
-				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL)
+				pre_eval[nw_key] = maxf(float(pre_eval.get(nw_key, 0.0)), nw_real)
+				honest[nw_key] = maxf(float(honest.get(nw_key, 0.0)), nw_real)
+				pre_eval[csrc + ":*"] = maxf(float(pre_eval.get(csrc + ":*", 0.0)), Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
+				flag_dishonest.call(csrc + ":*", Tuning.Workshop.DOUBT_FALSE_NW_GENERAL * nw_real)
 		if ckind == "report" and crole in ["gravedigger", "executor"] and card.get("data", {}).has("role"):
 			var ex_id: String = str(card.get("data", {}).get("executed" if crole == "gravedigger" else "target", ""))
 			var ex_role: String = str(card.get("data", {}).get("role", ""))
@@ -203,6 +206,11 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 						var w2: float = Tuning.Workshop.CONTRADICTED_EXCUSE_WEIGHT
 						d_night = 1.0 - (1.0 - d_night) * (1.0 - w2 * Tuning.Workshop.DOUBT_CAUGHT_ALIBI_NIGHT)
 						d_general = 1.0 - (1.0 - d_general) * (1.0 - w2 * Tuning.Workshop.DOUBT_CAUGHT_ALIBI_GENERAL)
+					# My own glimpse may have been the Changeling in their face (Codex on #780): the
+					# caught lie holds only in the share of worlds where it wasn't.
+					var a_real: float = 1.0 - preload("res://workshop/live_activity_base.gd").view_face_chance(view, cnight)
+					d_night *= a_real
+					d_general *= a_real
 					var nk_a: String = "%s:%d" % [s_id, cnight]
 					pre_eval[nk_a] = maxf(float(pre_eval.get(nk_a, 0.0)), d_night)
 					pre_eval[s_id + ":*"] = maxf(float(pre_eval.get(s_id + ":*", 0.0)), d_general)
