@@ -89,7 +89,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if known.any(func(c): return _is_forgot_place(c)):
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if "changeling" in view.get("script_minions", []):
-		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2)])  # stolen faces in the movement model
+		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false))])  # stolen faces in the movement model
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
