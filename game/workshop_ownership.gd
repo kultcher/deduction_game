@@ -415,6 +415,12 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
 			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,
 			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
+		# A Warden's guard walks to its target's home block, as LiveAssessment gives its reports
+		# (Codex on #771): the movement model reads the guard route from it.
+		if role == "warden":
+			for p in plan.prepared.view.get("people", []):
+				if str(p.get("id", "")) == str(data.get("target", "")):
+					card["block"] = str(p.get("home", ""))
 		judged = plan.duplicate()
 		judged["prepared"] = plan.prepared.duplicate()
 		judged.prepared["view"] = plan.prepared.view.duplicate()
