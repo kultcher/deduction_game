@@ -43,6 +43,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     11. Public rebuttal of a false reading `[open]`
     12. The Changeling wears the Demon's face on purpose `[open]`
   - [Numbers](#numbers)
+    1. Window sightings rise as the town grows watchful `[tentative]`
   - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
   - [Performance](#performance)
     1. Coalesce stacked `Mind.refresh_beliefs()` during presentations (Audit Item 6) `[decided: direction]`
@@ -288,6 +289,23 @@ Lantern). Nothing is open here.
   [open]
 
 ### Numbers
+
+- **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
+  Storyteller Phase 2 discussion). The chance of a window sighting rises night by night, for
+  example 5% on night 0, 10% on night 1 and 15% from night 2. Street sightings don't change.
+  - **A fixed rule of the world, not a Storyteller lean.** It applies the same way whoever is
+    ahead, so the judge needs no work.
+  - **First, a probe:** what share of glimpses come from windows today. That tells us how much
+    the change can move.
+  - **Size:** about half a day, plus a sweep.
+  - **Expected effect:** fewer early sightings, which likely lowers good's passive win rate (43.8%
+    on the latest sweep).
+  - **Watch:** that days 1 and 2 don't feel empty, since early sightings also feed the player's
+    vigils and legwork.
+
+  Owner: **Beadle**.
+
+  [tentative]
 
 ### Tentative social tuning (Oct 20–21 discussion)
 

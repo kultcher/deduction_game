@@ -26,8 +26,11 @@
 
 ## Notes
 
-- Decision 2 was cut off in Michael's message. The text says Seneschal is confirming it. Update it
-  when the wording comes back.
+- Decision 2 now has Michael's final wording (second commit): "neutral" means generically wrong,
+  a mistaken reading aimed nowhere. It doesn't mean the gift works normally.
+- **`BACKLOG.md`, second commit:** a new item under "Numbers", "Window sightings rise as the town
+  grows watchful", tagged [tentative] and owned by Beadle. Michael accepted it on Dec 6, via
+  Seneschal.
 - Decision 8 (the reveal shows Marked registrations and broken readings) sits beside the Nov 29
   rule 5. I've recorded it as showing *what* happened, not *why* the Storyteller chose it, so
   rule 5 stands.

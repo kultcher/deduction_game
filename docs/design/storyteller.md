@@ -46,8 +46,10 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    of the batches (see "Minions" below).
 2. **Guiding principle:** a good gift helps good or, at worst, is neutral. An evil ability
    helps evil or, at worst, is neutral. So even under a good lean, with evil winning, poison
-   still helps evil or does nothing. (Michael's sentence was cut off; Seneschal is confirming
-   the exact wording with him.)
+   still helps evil or is neutral. Poison can show a true reading, so letting a poisoned gift
+   simply work normally would make the Poisoner's ability do nothing. **"Neutral" therefore
+   means generically wrong:** a mistaken reading that isn't aimed anywhere. It doesn't mean the
+   gift works, and it doesn't mean a reading aimed at evil's preferred world (Michael, Dec 6).
 3. **Under an evil lean:**
    - steer hangings toward good people;
    - help evil keep its cover: poisoned and Delusional readings feed the world evil is building,
