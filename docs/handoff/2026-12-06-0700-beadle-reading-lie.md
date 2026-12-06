@@ -53,3 +53,7 @@ Michael picked (c) via Seneschal. `LIE_PROVEN_MIN` is back to 0.9, and a new `LI
 - **Golden:** re-baselined to `baseline_45c2430`. Two captures were identical. Seeds 900 and 98933 move against `baseline_337760f`, with every hanging and outcome unchanged.
 - **Merged main (#780, the Changeling)** and #782 at `e302747`, which fixes a deal where the judge called a true Seer "yes" certainly false (found by this calibration). The suites above and `test_changeling` pass; two captures are identical to `baseline_45c2430`.
 - **Calibration of the figure 3** against Michael's examples and the 7- and 10-NPC tables: see the PR comment.
+
+## Follow-up (Dec 6): merged main after #781 (the deal purge) and #784
+
+Main moved golden with the Storyteller-only deal, so this PR's earlier baselines (`baseline_337760f`, `baseline_45c2430`) no longer apply. Merged main `cc8e68c` and re-baselined to `baseline_ab305a9`: two captures identical; against main's `baseline_6c7d913` only seed 692 moves (day 2), with its hanging unchanged. The reading-lie suites, `test_reading_false` and `test_changeling` pass on the merge (8/8).
