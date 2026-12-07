@@ -11,6 +11,8 @@ extends Control
 
 signal clicked(kind, id)
 
+## The Town Hall refusal (Michael, Dec 6; approved Dec 7), on the greyed marker.
+const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const UITheme = preload("res://ui/theme.gd")
@@ -650,7 +652,7 @@ func _draw_ui_overlay() -> void:
 			"action_marker":
 				var r: Rect2 = cmd["rect"]
 				canvas.draw_circle(Vector2(r.get_center().x, r.end.y - 2), r.size.x * 0.22, Color(0, 0, 0, 0.25))
-				canvas.draw_texture_rect(cmd["tex"], r, false)
+				canvas.draw_texture_rect(cmd["tex"], r, false, Color(0.55, 0.55, 0.55, 0.6) if cmd.get("grey", false) else Color.WHITE)
 				if cmd.has("pill"):
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
@@ -695,6 +697,10 @@ func _queue_action_marker(font, mk: Dictionary) -> void:
 	var r := Rect2(mk.at - Vector2(wdt / 2.0, h), Vector2(wdt, h))
 	var cmd := {"kind": "action_marker", "tex": t, "rect": r}
 	var tip: String = "Tavern gossip: listen to the town's talk this evening" if mk.loc == "tavern" else "Town Hall records: %d of %d reads left" % [g.w.town_hall_uses_left, Tuning.Setup.TOWN_HALL_USES_PER_CASE]
+	# Read today: still shown, greyed, with Michael's refusal line as its tooltip (Dec 7).
+	if mk.loc == "town_hall" and not g.w.town_hall_open_today():
+		tip = TOWN_HALL_READ_TODAY
+		cmd["grey"] = true
 	if zoom_block != "":
 		_hits.push_front({"rect": r, "kind": "location", "id": mk.loc, "label": tip, "hint": "click to go there" if not g.moved else ""})
 	if mk.loc == "town_hall":

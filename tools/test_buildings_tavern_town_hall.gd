@@ -231,10 +231,26 @@ func _test_tavern_gossip_rework() -> void:
 		"Quiet day with 0 spoken shares backfills 3 to 5 profile haunts/bonds without adding board cards (got %d)" % learned_profile_count)
 
 
+## Plays on (passively) to the next day's morning.
+func _next_morning(g) -> void:
+	var start: int = g.w.day
+	var guard := 0
+	while guard < 200 and not (g.state == "day" and g.w.day > start and g.w.phase == C.MORNING):
+		guard += 1
+		match g.state:
+			"approach": g.command("decline")
+			"day": g.command("wait")
+			"meeting": g.command("done" if g.town_quiet else "wait")
+			"talk": g.command("bye")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+			"night": g.command("sleep")
+			_: break
+
+
 func _test_town_hall_building_and_limits() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(692, 7)
+	g.new_case(692, 10)   # 10 NPCs: one consultation a day needs the case to last three days (Michael, Dec 6)
 	if g.state == "approach":
 		g.command("decline")
 
@@ -249,6 +265,17 @@ func _test_town_hall_building_and_limits() -> void:
 	for visit in range(3):
 		if g.state == "approach":
 			g.command("decline")
+		# Once a day (Michael, Dec 6): a second consultation the same day is refused without
+		# spending the phase or a use; then on to the next morning.
+		if g.w.town_hall_day == g.w.day:
+			if visit == 1 and g.w.phase != C.EVENING:
+				var uses_before: int = g.w.town_hall_uses_left
+				var phase_before: int = g.w.phase
+				g.command("go town_hall")
+				var again: String = g.command("records")
+				_check("today" in again.to_lower() and g.w.town_hall_uses_left == uses_before and g.w.phase == phase_before and g.state == "day",
+					"a second consultation the same day is refused without spending the phase or a use (%s)" % again)
+			_next_morning(g)
 		if g.w.phase == C.EVENING:
 			# Verify Evening rejection on Town Hall before advancing to next Morning!
 			g.command("go town_hall")
@@ -264,7 +291,7 @@ func _test_town_hall_building_and_limits() -> void:
 				g.command("decline")
 		g.command("go town_hall")
 		var out: String = g.command("records")
-		_check("Town Hall" in out, "Town Hall consultation #%d succeeds in Morning/Afternoon" % (visit + 1))
+		_check("Town Hall" in out, "Town Hall consultation #%d succeeds in Morning/Afternoon (%s; state %s, day %d)" % [visit + 1, out.left(120), g.state, g.w.day])
 
 	var th_cards: Array = g.board.filter(func(c): return c.get("kind", "") == "town_hall")
 	_check(th_cards.size() == 3 and g.w.town_hall_uses_left == 0,
@@ -284,9 +311,11 @@ func _test_town_hall_building_and_limits() -> void:
 	_check(exact_one_each and seen_roles.size() == 6,
 		"All 3 Town Hall pairs contain 6 unique good roles with exactly 1 case-start in-play role per pair")
 
-	# 4th attempt in Afternoon must fail without spending phase:
+	# 4th attempt must fail on the case's cap without spending the phase. The day's own limit is
+	# set aside (as if the next day) so the cap is what refuses it.
 	if g.state == "approach":
 		g.command("decline")
+	g.w.town_hall_day = -1
 	if g.w.phase == C.EVENING:
 		g.command("wait")
 		while g.state in ["meeting", "nomination"]:
@@ -298,7 +327,7 @@ func _test_town_hall_building_and_limits() -> void:
 	g.command("go town_hall")
 	var fourth: String = g.command("records")
 	_check("already consulted" in fourth.to_lower() and g.state == "day",
-		"4th Town Hall consultation is refused without spending the phase")
+		"4th Town Hall consultation is refused without spending the phase (%s; state %s)" % [fourth.left(100), g.state])
 
 
 func _test_town_hall_workshop_and_csharp_parity() -> void:

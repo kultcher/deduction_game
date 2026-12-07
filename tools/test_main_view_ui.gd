@@ -177,7 +177,18 @@ func _run() -> void:
 	g.state = "day"
 	g.moved = true
 	g.loc = "town_hall"
+	# Read today (Michael, Dec 7): the button greys out with his refusal line, the map marker
+	# greys, and the travel summary says so; the budget still shows.
+	scene.conversation_view.hide()   # the records reading is read through
 	scene._sync_travel_button()
+	check(scene.town_hall_button.visible and scene.town_hall_button.disabled and scene.town_hall_button.text == "Check the Town Hall Records (2/3)"
+		and scene.town_hall_button.tooltip_text == scene.TOWN_HALL_READ_TODAY, "read today: the button greys out with the refusal line, budget shown (%s)" % scene.town_hall_button.text)
+	var tsum: Dictionary = preload("res://ui/travel_confirm.gd").summary(g, "square")
+	check(tsum.lines.any(func(l): return "already been through the Town Hall's records today" in str(l)), "the travel summary says the records were read today")
+	check(scene.map._action_marker("town_hall") != "", "the map marker stays on a day already read (greyed when drawn)")
+	g.w.town_hall_day = -1   # once a day (Michael, Dec 6): as if the next day
+	scene._sync_travel_button()
+	check(not scene.town_hall_button.disabled and scene.town_hall_button.tooltip_text == "", "the next day it's open again")
 	scene.town_hall_button.pressed.emit()
 	await _frames(8)
 	check(g.w.town_hall_uses_left == 1, "pressing it at the Town Hall consults without walking (uses left %d)" % g.w.town_hall_uses_left)

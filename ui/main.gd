@@ -4,6 +4,8 @@
 ## uses, so the typed prompt still works as a fallback.
 extends Control
 
+## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
+const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -321,6 +323,10 @@ func _new_case() -> void:
 		# The tutorial's fixed case (sim/tutorial_case.gd): its seed, town, script and beats.
 		_print(g.new_case(int(_case_override["seed"]), int(_case_override["size"]), _case_override["script"], _case_override["scripted"]))
 	else:
+		# The player's Storyteller setting from the New Case screen (Michael, Dec 7). The
+		# tutorial's fixed case keeps the game's own.
+		if new_case_screen != null:
+			g.storyteller_setting = new_case_screen.storyteller
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
 	_consume_headlines()
@@ -1128,7 +1134,10 @@ func _sync_travel_button() -> void:
 			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
 			if town_hall_button.text != th_label:
 				town_hall_button.text = th_label
-		town_hall_button.disabled = g == null or g.w.town_hall_uses_left <= 0
+		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
+		# read the same day, and the tooltip says so in his approved words.
+		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
+		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else ""
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:

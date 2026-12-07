@@ -180,13 +180,14 @@ func resolve_night() -> void:
 	snapshot("night_end")
 	_check_parity()
 
-## What happens when the demon attacks someone: the Veteran survives their first attack;
-## a guarded door holds.
+## What happens when the demon attacks someone: a guarded door holds; else the Veteran survives
+## their first attack. The guard comes first (Michael, Dec 6), so a guarded Veteran keeps its one
+## survival for a later night and the guard gets the save.
 func attack_outcome(v, protected: Dictionary) -> String:
-	if C.role_def(v.role).survives_demon_attack(v):
-		return v.role
 	if protected.has(v.id):
 		return "protected_" + protected[v.id]
+	if C.role_def(v.role).survives_demon_attack(v):
+		return v.role
 	return "killed"
 
 
