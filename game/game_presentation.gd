@@ -588,7 +588,10 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
-			"delta": float(mind.suspicion.get(target, 0.0)) - before, "trust": float(n.trust), "seat": seat})
+			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
+			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
+			"delta": preload("res://game/workshop_presentation.gd").belief_toward(str(ded.get("conclusion", {}).get("type", "evil")), before, float(mind.suspicion.get(target, 0.0))),
+			"trust": float(n.trust), "seat": seat})
 		seat += 1
 	for said in ResponseBundles.arrange(answers, target):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):

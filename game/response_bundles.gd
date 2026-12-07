@@ -24,7 +24,8 @@ const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
 const TAG_DOUBTS = "but I still have some doubts"
 const TAG_OTHER = "except I think it's {name}"
 
-## How far the case moved a listener on its target, in points out of 100 (Michael, Nov 19).
+## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
+## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
 static func movement_band(delta: float) -> String:
 	var pts: float = delta * 100.0
 	if pts >= 15.0:
