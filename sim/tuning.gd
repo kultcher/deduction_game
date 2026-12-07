@@ -146,6 +146,23 @@ class Storyteller:
 	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
 	## so about one per case leans (Michael, Dec 6).
 	const SETUP_LEAN_SHARE = 0.36
+	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
+	## Archivist): neutral draws at the
+	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
+	## (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision).
+	const MARKED_CHECK_EVIL = 0.8
+	const MARKED_CHECK_GOOD = 0.5
+	## A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's
+	## bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6:
+	## "about half"). Proposed, awaiting Michael.
+	const MISTAKEN_PLAUSIBLE_SHARE = 0.5
+	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
+	## usually does something without making the answer simply invertible; leaning evil, it's
+	## always wrong (Michael, Dec 6).
+	const SEER_BROKEN_WRONG = 0.75
+	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
+	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
+	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
 
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
