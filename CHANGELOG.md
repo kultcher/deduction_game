@@ -77,13 +77,22 @@ Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); 
 within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
 
 ### Decided, not yet built
-- **The Storyteller setting's names:**
-  - **Friendly:** always leans good.
-  - **Impartial:** off, with the old random draws; replaces "Neutral".
-  - **Balanced:** reactive, the default.
-  - **Spiteful:** always leans evil.
-
-  Quill, #843. Clearer for players.
+- **The Storyteller setting's names:** the player picks **Friendly** (always leans good),
+  **Balanced** (reactive, the default: "a curated but fair challenge, ensuring evil isn't too
+  easily defeated but helping good if they are struggling") or **Spiteful** (always leans evil).
+  **Impartial** (off, the old random draws) is internal only, for tests, tutorials and sweeps;
+  the Storyteller stays always on in play. Quill, #843.
+- **Approved:**
+  - Beadle's settings, with KILL_BETTER_HANGED at −3.0 run but watched ("seems a bit strong");
+  - the Town Hall line;
+  - Beadle's small calls.
+- **Steward report #695 closes** once A7 and A14 are done.
+- **Storyteller batch 3:** the Registrar's slate doesn't lean, and broken yes/no gifts are
+  wrong three times in four. Quill.
+- **Tests build situations the game could produce** (a new CLAUDE.md rule). Quill adds a check
+  in the fixture helpers.
+- **Golden re-baselines delete the baseline folder they replace** (a new CLAUDE.md rule). A
+  one-time prune of old folders is being prepared separately.
 - **Steward #833 fixes approved** (#841):
   - "off" is the old draw again, so a broken Seer is a coin flip;
   - the ordinary Demon counts as a walker for cover;
