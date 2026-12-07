@@ -116,6 +116,43 @@ static func delayed_demon_share(view: Dictionary) -> float:
 static func is_delayed_demon(view: Dictionary) -> bool:
 	return delayed_demon_share(view) > 0.0
 
+## The nights a Warden's guard is judged against: {"landed": {"night:id": true}, the doors the
+## Demon reached on a night; "busy": {night: true}, the nights it walked}. With no delayed Demon
+## possible, a Demon death or attack on that night, as before. With one, the visit night as
+## demon_visits reads it: a silencing on day d is a visit on night d-1 that landed, and a mark
+## dying of an earlier visit isn't a visit at all. A guard on the night of that death can't save
+## them (World.resolve_night kills the mark directly, past any guard; Beadle, Dec 7), so it
+## isn't a failed guard, and a guard on the night of the visit is.
+static func guard_nights(view: Dictionary) -> Dictionary:
+	var landed: Dictionary = {}
+	var busy: Dictionary = {}
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var delayed: bool = is_delayed_demon(view)
+	var silenced_on: Dictionary = {}
+	if delayed:
+		for e in events:
+			if str(e.get("kind", "")) == "silenced":
+				for v in e.get("subjects", []):
+					silenced_on["%d:%s" % [int(e.get("at", {}).get("day", -1)), str(v)]] = true
+	for e in events:
+		var ek: String = str(e.get("kind", ""))
+		var d: int = int(e.get("at", {}).get("day", -1))
+		if ek == "demon_attack":
+			busy[d] = true
+		elif ek == "demon_death":
+			if not delayed:
+				busy[d] = true
+			for v in e.get("subjects", []):
+				if delayed and silenced_on.has("%d:%s" % [d, str(v)]):
+					continue
+				landed["%d:%s" % [d, str(v)]] = true
+				busy[d] = true
+		elif ek == "silenced" and delayed and d >= 1:
+			for v in e.get("subjects", []):
+				landed["%d:%s" % [d - 1, str(v)]] = true
+			busy[d - 1] = true
+	return {"landed": landed, "busy": busy}
+
 ## With a delayed Demon possible, the Demon's visits read from the events, whatever the
 ## script's mix: a silencing on day d is a visit on night d-1; an attack on day d is a visit
 ## that night; a death on day d is a visit that night unless its victim was silenced that day

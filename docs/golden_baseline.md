@@ -44,6 +44,10 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
+**Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
+`tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
+delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+
 ### Current baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
 
 `tools/golden/baseline_1b60fa1/` is a Linux capture of `claude/beadle-silence-breaking` at `1b60fa1` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions still come (a rebuttal owed, a rival claim to answer), including those to the turn that reached the quota.

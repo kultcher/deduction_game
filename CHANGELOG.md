@@ -44,6 +44,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   are unchanged. Less player busywork. #814
 
 ### Evidence and the Storyteller (Quill)
+- **The Storyteller's setup choices now lean as often as its night choices:** 65%, was 36%.
+  About two setup choices per case lean instead of one. Michael's Dec 6 "don't all lean" was
+  miscommunicated. #837
 - **One card per nomination:** nominee, nominator, yes and no votes by name, and the player's
   own vote. A no vote can now be found by person. #818
 - **Fix: Marked rates when the Storyteller is off** (tests, tutorials). Two main-only suites
@@ -60,6 +63,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A sound-effects catalog:** about 150 sounds with priorities, plus five open questions for
   Michael. #823
 - **Tests fixed after #804's new deals** (no game change): #830, #834, #835.
+- **Backlog:** A8 (the Monitor's "no one walked" credit, now 0.29 to 0.22 chance of evil) and
+  Sexton bluffs are closed as built. #838
 
 ### Sweep (Dec 7, 600 games a cell, main 6605946)
 | Good wins | Storyteller off | Neutral | Balanced |
@@ -72,9 +77,31 @@ Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); 
 within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
 
 ### Decided, not yet built
-- **The Storyteller's setup choices lean at 65%, not 36%,** matching its night choices, so
-  about two setup choices per case lean instead of one. Michael's Dec 6 "don't all lean" was
-  miscommunicated. Quill.
+- **The Storyteller setting's names:** the player picks **Friendly** (always leans good),
+  **Balanced** (reactive, the default: "a curated but fair challenge, ensuring evil isn't too
+  easily defeated but helping good if they are struggling") or **Spiteful** (always leans evil).
+  **Impartial** (off, the old random draws) is internal only, for tests, tutorials and sweeps;
+  the Storyteller stays always on in play. Quill, #843.
+- **Approved:**
+  - Beadle's settings, with KILL_BETTER_HANGED at −3.0 run but watched ("seems a bit strong");
+  - the Town Hall line;
+  - Beadle's small calls.
+- **Steward report #695 closes** once A7 and A14 are done.
+- **Storyteller batch 3:** the Registrar's slate doesn't lean, and broken yes/no gifts are
+  wrong three times in four. Quill.
+- **Tests build situations the game could produce** (a new CLAUDE.md rule). Quill adds a check
+  in the fixture helpers.
+- **Golden re-baselines delete the baseline folder they replace** (a new CLAUDE.md rule). A
+  one-time prune of old folders is being prepared separately.
+- **Steward #833 fixes approved** (#841):
+  - "off" is the old draw again, so a broken Seer is a coin flip;
+  - the ordinary Demon counts as a walker for cover;
+  - the bell's tag includes the Changeling;
+  - a hanged Augur keeps its day's reading.
+- **A Breathstealer's silence also stops its mark talking to other NPCs** (#833 A4). Beadle.
+- **The release build loses its remaining command-line text** (#695 A14). Herald.
+- **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug (Lantern traced
+  it). Beadle sharpens the test.
 - **The hanging vote stays at half the voters, the player counted.** Michael looked at a
   strict majority and dropped it: it would raise the bar for about two hangings in three
   (Tally's analysis). No change.
