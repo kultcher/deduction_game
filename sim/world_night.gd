@@ -633,7 +633,10 @@ func _kill(v, by = null, trace_night: int = -1) -> void:
 		case_traces.append(brute_second_trace.duplicate(true))
 		traces.append(brute_second_trace)
 	else:
-		passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
+		# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
+		# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
+		if tn == day:
+			passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
 		if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
 			var wk: Dictionary = pick(passers)
 			var passer = by_id[wk["id"]]

@@ -99,6 +99,8 @@ func _run() -> void:
 	var sc1: Dictionary = g.w.scenes.get("scene_" + v0.id, {})
 	check(int(sc1.get("trace_day", -1)) == 0 and sc1.get("traces", []).all(func(t): return t.get("trace_slot", 0) != 0 or int(t.get("trace_day", -1)) == 0),
 		"its trace speaks of the visit day (0), not the death night (Codex on #804)")
+	check(sc1.get("traces", []).all(func(t): return int(t.get("trace_day", -1)) == 0 and str(t.get("actor", sc1.get("trace", {}).get("actor", ""))) == str(sc1.get("trace", {}).get("actor", ""))),
+		"and no passer's trace from the death night joins it: one crossing night per scene (Codex on #804)")
 
 	# 2. Protect visit target on Night 1 -> blocks Day 2 silence and Night 2 death
 	var g2 := Game.new()
