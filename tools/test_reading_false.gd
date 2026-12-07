@@ -35,6 +35,9 @@ func _init() -> void:
 
 
 func _main() -> void:
+	# These towns were found before public claims were public record (Michael, Dec 7), and their
+	# premises (a suspect a reading may be right about) are about the reading, not the claims.
+	preload("res://workshop/public_evidence.gd").claims_public = false
 	# The second day's meeting: a good listener X, a Demon victim Y, a living teller A with no
 	# gift claimed (so the reading claims no second gift), and a living stranger Z.
 	var found: Dictionary = Seeds.search(2, func(g):

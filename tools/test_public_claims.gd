@@ -1,0 +1,69 @@
+## Public role claims are public record (Michael, Dec 7, option (a)): every juror heard them, so
+## each person's latest public claim is read by the role check on both sides of every case, as
+## background, never as the case's own evidence, and never twice when the case cites it too.
+## Built by hand on a 7-person town.
+##   godot --headless --path . --script res://tools/test_public_claims.gd
+extends SceneTree
+
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Solver = preload("res://workshop/solver.gd")
+const History = preload("res://workshop/live_history.gd")
+const PublicEvidence = preload("res://workshop/public_evidence.gd")
+
+var checks: int = 0
+var fails: int = 0
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _view(events: Array, cards: Array = []) -> Dictionary:
+	var people: Array = []
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		people.append({"id": id, "name": id.to_upper(), "home": "square", "alive": true})
+	return {"people": people, "cards": cards, "evil_count": 2, "alignment_epoch": "Original alignment",
+		"timeline": History.from_events(events), "world_options": {"roles": true, "identities": true, "modifiers": []}}
+
+func _case(cards: Array, target: String) -> Dictionary:
+	var c: Dictionary = Solver.empty_case()
+	c.cards = cards.map(func(x): return x.id)
+	c.conclusion = {"type": "evil", "target": target, "at": "Original alignment"}
+	return c
+
+func _init() -> void:
+	# Only the latest public claim per person is public record; an earlier one stays card-only.
+	var evs: Array = PublicEvidence.claim_events([{"day": 1, "who": "b", "role": "seer"}, {"day": 1, "who": "c", "role": "seer"}, {"day": 2, "who": "b", "role": "dowser"}])
+	check(evs.size() == 2 and evs[0].data.role == "dowser" and evs[1].data.role == "seer", "each person's latest public claim (%s)" % str(evs.map(func(e): return [e.subjects[0], e.data.role])))
+
+	# Two public Seer claims, b and c: one of them must be lying, and every case knows it.
+	var double: Array = PublicEvidence.claim_events([{"day": 1, "who": "b", "role": "seer"}, {"day": 1, "who": "c", "role": "seer"}])
+	var plain: Dictionary = CaseEval.evaluate(_view([]), _case([], "b"))
+	var known: Dictionary = CaseEval.evaluate(_view(double), _case([], "b"))
+	var pb_plain: float = float(plain.people.get("b", {}).get("prior", -1.0))
+	var pb_known: float = float(known.people.get("b", {}).get("prior", -1.0))
+	check(pb_known > pb_plain + 0.1, "a public double claim raises each claimant's chance of evil with no card cited (%.3f from %.3f)" % [pb_known, pb_plain])
+	check(is_equal_approx(float(known.lr), 1.0), "a case citing nothing still proves nothing: the claims are background on both sides (LR %.3f)" % float(known.lr))
+
+	# Citing the same claim adds nothing: it replaces the public one.
+	var claim_b: Dictionary = {"id": "cl_b", "fact_id": "cl_b", "kind": "claim", "source": "b", "subject": "b", "role": "seer", "data": {}, "observed_at": {"day": 1, "phase": "evening"}}
+	var cited: Dictionary = CaseEval.evaluate(_view(double, [claim_b]), _case([claim_b], "b"))
+	check(absf(float(cited.people.b.posterior) - float(known.people.b.posterior)) < 1e-9,
+		"citing a public claim doesn't count it twice (%.4f against %.4f)" % [float(cited.people.b.posterior), float(known.people.b.posterior)])
+
+	# A reading only lines up with a claim when the claim is known (Michael's example): c's
+	# Seer reading "one of d, e is the Demon: no" from a public Seer claimant needs no claim card.
+	var reading: Dictionary = {"id": "r_c", "fact_id": "r_c", "kind": "report", "source": "c", "role": "seer", "night": 1,
+		"data": {"pair": ["d", "e"], "yes": false}, "observed_at": {"day": 1, "phase": "night"}, "subject": "", "subjects": ["d", "e"]}
+	var with_public: Dictionary = CaseEval.evaluate(_view(double, [reading]), _case([reading], "b"))
+	var with_card: Dictionary = CaseEval.evaluate(_view([], [reading, claim_b, {"id": "cl_c", "fact_id": "cl_c", "kind": "claim", "source": "c", "subject": "c", "role": "seer", "data": {}, "observed_at": {"day": 1, "phase": "evening"}}]),
+		_case([reading, claim_b, {"id": "cl_c", "fact_id": "cl_c", "kind": "claim", "source": "c", "subject": "c", "role": "seer", "data": {}, "observed_at": {"day": 1, "phase": "evening"}}], "b"))
+	check(absf(float(with_public.people.b.posterior) - float(with_card.people.b.posterior)) < 1e-6,
+		"the public claims read as if their cards were cited (%.4f against %.4f)" % [float(with_public.people.b.posterior), float(with_card.people.b.posterior)])
+
+	# A claim is only a claim: never a known role.
+	check(not known.has("public_roles") and PublicEvidence.claim_cards(_view(double), []).all(func(c): return c.get("public_claim", false) and c.kind == "claim"),
+		"public claims enter as marked claim cards, not known roles")
+	print("Public claims: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails > 0 else 0)

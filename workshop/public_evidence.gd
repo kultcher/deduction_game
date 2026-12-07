@@ -2,10 +2,58 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const C = preload("res://sim/content.gd")
 
 const DEMON_VICTIM_GOOD = Tuning.Workshop.DEMON_VICTIM_GOOD
 ## A warded soul's public "the Demon came for me" (sim: w.public_event, data.night the attack's).
 const WARD_ANNOUNCED = "ward_announced"
+
+## Public role claims as public record (Michael, Dec 7: option (a)). Every juror heard the
+## claims made in public, so each person's latest one is known to all, the way the Martyr's
+## role is, but as a claim, never a known role. Events from the world's public claims: one
+## "public_claim" per person, its latest (an earlier one it replaced, an honest correction or
+## a changed bluff, stays card-only).
+const PUBLIC_CLAIM = "public_claim"
+## Off only in suites whose fixtures were built before public claims counted (set before play).
+static var claims_public: bool = true
+
+static func claim_events(public_claims: Array) -> Array:
+	var latest: Dictionary = {}
+	var order: Array = []
+	for pc in public_claims:
+		var who: String = str(pc.get("who", ""))
+		if who == "":
+			continue
+		if not latest.has(who):
+			order.append(who)
+		latest[who] = pc
+	var out: Array = []
+	for who in order:
+		var pc: Dictionary = latest[who]
+		out.append({"kind": PUBLIC_CLAIM, "subjects": [who], "by": who,
+			"at": {"day": int(pc.get("day", 0)), "phase": "evening"}, "data": {"role": str(pc.get("role", ""))}})
+	return out
+
+## The claim cards the public record adds to a judgement: one per public claim of a good role
+## by someone in the town, unless `cited` already holds that person's claim of that role (no
+## double count). Marked "public_claim": background on both sides of a case, never the player's
+## evidence.
+static func claim_cards(view: Dictionary, cited: Array) -> Array:
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	var out: Array = []
+	for e in view.get("timeline", {}).get("events", []):
+		if str(e.get("kind", "")) != PUBLIC_CLAIM or e.get("subjects", []).is_empty():
+			continue
+		var who: String = str(e.subjects[0])
+		var role: String = str(e.get("data", {}).get("role", ""))
+		if who not in ids or not C.GOOD_ROLES.has(role):
+			continue
+		if cited.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role):
+			continue
+		out.append({"id": "public_claim:" + who, "fact_id": "public_claim:" + who, "kind": "claim", "source": who, "subject": who,
+			"subjects": [who], "role": role, "data": {}, "observed_at": e.get("at", {}), "public_claim": true,
+			"text": "%s publicly claims the %s." % [who, role]})
+	return out
 
 static func martyr_receipts(events: Array, ids: Array) -> Array:
 	var receipts = {}

@@ -86,6 +86,8 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				if event.get("data", {}).has(field):
 					var value = event.data[field]
 					input.public_events[-1].data[field] = value.duplicate(true) if value is Array else value
+	# Public role claims are public record (Michael, Dec 7): each person's latest, for every juror.
+	input.public_events.append_array(preload("res://workshop/public_evidence.gd").claim_events(g.w.public_claims))
 	# Native death announcements are player-observed process cards, not a query of
 	# the referee's death_cause field. A public death is strong, finite evidence.
 	for card in g.board:
