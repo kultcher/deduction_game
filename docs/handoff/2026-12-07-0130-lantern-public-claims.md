@@ -35,7 +35,7 @@ on main. NPCs already hear every public claim through their ledgers.
 
 ## What I measured, and on what
 
-- **`test_public_claims` (new, fast list), 12 checks, all passing:**
+- **`test_public_claims` (new, fast list), 16 checks, all passing:**
   - only the latest claim per person counts;
   - a public double Seer claim raises each claimant's chance of evil from 0.29 to 0.54 with no
     card cited, and the case's LR stays 1;
@@ -51,6 +51,21 @@ on main. NPCs already hear every public claim through their ledgers.
   test_reading_false (unchanged from main), test_workshop_public_evidence and test_workshop_why.
 - **Golden:** identical to `baseline_fb9179f` at `--tol 0`. Golden plays a passive player, who
   presents nothing, so this is expected.
+- **The scoped build, paired against main `0aa091b`** (passive player, seeds 1–20):
+  - **Town play:** all 40 games (20 on each town size) are identical to main, record for record.
+    So hangings, wins and disclosures don't change.
+  - **A case put to a juror:** on the evening of day 3, each good listener judged each other
+    person on a case citing nothing, with and without the public claims. 7 NPCs: 189
+    judgements, none moved by 0.10 (average change -0.002). 10 NPCs: 474, none moved by 0.10
+    (largest 0.04). A lone public claim only nudges its claimant a little toward good. The big
+    swings come from a double-claimed gift (0.29 to 0.54 in test_public_claims), and only 1 game
+    in 20 had one by day 3.
+  - **Not measured:** the active bot (it presents cases). Too slow for 20 games per town (a
+    10-NPC game took over 25 minutes).
+- **Codex's later findings, fixed:** a presented view turns the role check on; the Test juror's
+  scoring and the meeting's Why readout read the claims (Quill); a quoted claim card leaves the
+  public claim in place; classes split on the baseline's and the case's burden rules separately
+  (`CaseEvalKernel`, behind a marker that appears only with public claims).
 - **The first, unscoped build** (paired passive runs, seeds 1–20, against the old main): on the
   10-NPC town good won 9 against 11 and 23 good people were hanged against 19. On the 7-NPC town
   there was no difference worth naming. That's why Michael scoped it.
