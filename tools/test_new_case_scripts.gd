@@ -1,6 +1,6 @@
-## The New Case screen's script choice as buttons, with a Preview (Michael, Dec 7): The Usual
-## Sinners and Dynamic, each with Preview; Custom and Load from File...; the preview is the
-## script sheet with its name on top, Back and Play (and Reroll for Dynamic).
+## The New Case screen's script choice as buttons (Michael, Dec 7): The Usual Sinners and Dynamic
+## open their preview, the script sheet with its name on top, whose Play starts the case (Back,
+## and Reroll for Dynamic); Custom and Load from File... as before.
 ##   godot --headless --path . --script res://tools/test_new_case_scripts.gd
 extends SceneTree
 
@@ -36,13 +36,13 @@ func _run() -> void:
 	await _frames()
 	check(ncs.usual_btn.text == "The Usual Sinners" and ncs.dynamic_btn.text == "Dynamic" and ncs.custom_btn.text == "Custom" and ncs.load_btn.text == "Load from File...",
 		"four script buttons, named as Michael set them")
-	check(ncs.usual_btn.get_parent().find_child("PreviewUsual", false, false) != null and ncs.dynamic_btn.get_parent().find_child("PreviewDynamic", false, false) != null
-		and ncs.custom_btn.get_parent() == ncs.load_btn.get_parent(), "Preview beside the first two; Custom and Load share the third row")
+	check(ncs.find_children("*", "Button", true, false).all(func(b): return b.text != "Preview") and ncs.custom_btn.get_parent() == ncs.load_btn.get_parent(),
+		"no separate Preview buttons; Custom and Load share the third row")
 	check(ncs.find_children("*", "Button", true, false).all(func(b): return b.text != "Edit…"), "no Edit button on the screen")
 	check(ncs.usual_btn.button_pressed and not ncs.dynamic_btn.button_pressed, "The Usual Sinners is chosen at first")
 
-	# Preview The Usual Sinners: the sheet with its name on top, Back and Play, no Reroll.
-	ncs.open_preview(false)
+	# Clicking The Usual Sinners opens its preview: the sheet with its name on top, Back and Play.
+	ncs.usual_btn.pressed.emit()
 	await _frames()
 	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners", "Preview shows the sheet under the script's name (%s)" % _header(ncs.preview_box))
 	check(ncs.preview_box.find_child("ScriptSections", true, false) != null and not ncs.reroll_btn.visible, "the sheet's sections, and no Reroll for a fixed script")
@@ -54,8 +54,8 @@ func _run() -> void:
 	back.pressed.emit()
 	check(not ncs.preview.visible and ncs.visible and ncs.sheet.visible, "Back closes the preview and shows the setup again")
 
-	# Preview Dynamic: its draw for the case number, and Reroll deals another.
-	ncs.open_preview(true)
+	# Clicking Dynamic: its draw for the case number, and Reroll deals another.
+	ncs.dynamic_btn.pressed.emit()
 	await _frames()
 	var first: String = _header(ncs.preview_box)
 	check(first == "Dynamic #4242" and ncs.reroll_btn.visible and ncs.dynamic_btn.button_pressed, "Dynamic's preview shows this number's draw, with Reroll (%s)" % first)

@@ -1,5 +1,6 @@
 ## The New Case screen, at launch and from More ▸ New case: Town Population (7 / 10) →
-## Script (The Usual Sinners / Dynamic, each with a Preview; Custom; Load from File…) → Start. Remembers the last town size and
+## Script (The Usual Sinners / Dynamic open their preview, whose Play starts the case; Custom;
+## Load from File…) → Start. Remembers the last town size and
 ## script between runs (user://settings.cfg, [new_case]): Default, Dynamic (the mode: each
 ## case number deals its own), or the custom or loaded script itself.
 extends Control
@@ -105,11 +106,13 @@ func _init() -> void:
 
 	v.add_child(_label("Script", 18, UITheme.color("ink")))
 	var picks := ButtonGroup.new()
-	usual_btn = _pick_button(ScriptDef.DEFAULT_NAME, picks, func(): _on_script_pick(Pick.DEFAULT))
-	v.add_child(_pick_row([usual_btn, _preview_button(false)]))
-	dynamic_btn = _pick_button("Dynamic", picks, func(): _on_script_pick(Pick.DYNAMIC))
+	# The name opens its preview, and the preview is the way into the case (Michael, Dec 7).
+	usual_btn = _pick_button(ScriptDef.DEFAULT_NAME, picks, func(): open_preview(false))
+	usual_btn.tooltip_text = PREVIEW_TIP
+	v.add_child(_pick_row([usual_btn]))
+	dynamic_btn = _pick_button("Dynamic", picks, func(): open_preview(true))
 	dynamic_btn.tooltip_text = DYNAMIC_TIP
-	v.add_child(_pick_row([dynamic_btn, _preview_button(true)]))
+	v.add_child(_pick_row([dynamic_btn]))
 	custom_btn = _pick_button("Custom", picks, func(): _on_script_pick(Pick.CUSTOM))
 	custom_btn.tooltip_text = CUSTOM_TIP
 	load_btn = Button.new()
@@ -351,7 +354,7 @@ func _label(t: String, size: int, col: Color) -> Label:
 	return l
 
 
-## DRAFT tooltips (Michael's wording).
+## Tooltips (approved, Michael, Dec 7).
 const DYNAMIC_TIP = "A fresh script each case, built from every gift, minion and demon."
 const CUSTOM_TIP = "Choose the roles yourself."
 const LOAD_TIP = "Play a script saved from the editor."
@@ -366,15 +369,6 @@ func _pick_button(text: String, group: ButtonGroup, on_press: Callable) -> Butto
 	b.button_group = group
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(on_press)
-	return b
-
-
-func _preview_button(dynamic: bool) -> Button:
-	var b := Button.new()
-	b.text = "Preview"
-	b.name = "PreviewDynamic" if dynamic else "PreviewUsual"
-	b.tooltip_text = PREVIEW_TIP
-	b.pressed.connect(func(): open_preview(dynamic))
 	return b
 
 
