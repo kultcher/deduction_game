@@ -117,6 +117,22 @@ func _test_layout_rows() -> void:
 			marks[it["row"]] = it["mark"]
 	print("vote marks: %s" % marks)
 	_check(marks.get(ids[1], "") == "nominated" and marks.get(ids[3], "") == "voted_yes" and marks.get(ids[4], "") == "voted_yes", "a vote marks the nominee and each yes voter")
+	# The no votes and the nominator have their rows too (Michael, Dec 7).
+	_check(marks.get(ids[5], "") == "voted_no" and marks.get(ids[2], "") == "nominator", "a no voter and the nominator each have the card on their row (%s)" % marks)
+	var names := {}
+	for n in w.npcs:
+		names[n.id] = n.name
+	var face: String = CardModel.short_text(g.board[vote - 1], names)
+	_check(face == "%s nominated %s: 2 for, 2 against (on the block)" % [names[ids[2]], names[ids[1]]], "the card's face: who nominated whom, for and against (your no counted), and how it stands (%s)" % face)
+	g.board[vote - 1]["outcome"] = "hanged"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with("(hanged)"), "once the meeting closes, how it ended (%s)" % face)
+	g.board[vote - 1]["outcome"] = "spared"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with("(on the block; a Martyr died instead)"), "the Martyr case says what happened, not \"spared\" (%s)" % face)
+	g.board[vote - 1]["vote_outcome"] = "struck"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with(": granted Clemency"), "a Clemency card, though settled as spared, says Clemency, not the Martyr (Codex on #825) (%s)" % face)
 	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2E", "columns run from night 0 to now")
 
 ## Places by place: a "+n" for the people a sighting saw at a block but couldn't make out
