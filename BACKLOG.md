@@ -24,7 +24,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md; `*` = in progress: a lead is building it or its PR is open)
 
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
-  1. A8: restore an honest Monitor's credit for "nobody walked" `[decided]` *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
     1. Argon's audit: cleanup `[decided]`
@@ -38,14 +37,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     3. A gift-holder seeks protection before revealing `[decided: direction]`
     4. Good NPCs lie tactically `[open]`
     5. Pointing the player to who knows more `[decided]`
-    6. Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt `[decided]`
-    7. Augur bluff tuning `[open]`
-    8. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
-    9. Augur chime-ins `[open]`
-    10. Caught lying: lies about other people `[open]`
-    11. Public rebuttal of a false reading `[open]`
-    12. The Changeling wears the Demon's face on purpose `[open]`
-    13. Night Watch sees the same face twice: a possible Changeling tell `[tentative]`
+    6. Augur bluff tuning `[open]`
+    7. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
+    8. Augur chime-ins `[open]`
+    9. Caught lying: lies about other people `[open]`
+    10. Public rebuttal of a false reading `[open]`
+    11. The Changeling wears the Demon's face on purpose `[open]`
+    12. Night Watch sees the same face twice: a possible Changeling tell `[tentative]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -116,16 +114,7 @@ No known bug that moves golden is waiting. Fixed since Nov 17: a case with no ca
 from an older compile (#192); an evil Medium's relay about the first victim naming night 0
 (Beadle); a relayer cut from the sighter contest (#265) and a Night Watch list naming the
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
-Lantern).
-
-- **A8: restore an honest Monitor's credit for "nobody walked"** (Michael, Dec 7, via Seneschal;
-  the Steward's maintenance report of Nov 30, item A8). A regression from #663: an honest
-  Monitor's uncontested "no one walked by my house" moved its chance of being evil only from
-  0.29 to 0.28, where before #663 it counted about 2 to 1 toward honest. The fix is a "nobody
-  walked" movement term weighted by the Monitor's alignment, mirroring #663's "someone walked"
-  term. Owner: Lantern. *
-
-  [decided]
+Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829, Lantern).
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -275,15 +264,6 @@ Lantern).
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
-
-- **Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt** (Michael, Nov 30; playtest
-  90470, Coroner #665). An evil Sexton bluffer never claimed a toll, and nobody noticed a
-  Sexton who never rang. Michael says yes to both:
-  - **evil Sexton bluffers fake tolls;**
-  - **the town grows doubtful of a Sexton that never tolls.**
-
-  Not yet assigned (Michael). Likely Beadle for the bluff, with Lantern for the belief side.
-  [decided]
 
 - **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
   executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`

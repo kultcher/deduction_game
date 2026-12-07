@@ -10,6 +10,29 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 7, 2026 (closed by Claude-Lantern)
+
+- **A8: restore an honest Monitor's credit for "nobody walked"** (Michael, Dec 7, via Seneschal;
+  the Steward's maintenance report of Nov 30, item A8). A regression from #663: an honest
+  Monitor's uncontested "no one walked by my house" moved its chance of being evil only from
+  0.29 to 0.28, where before #663 it counted about 2 to 1 toward honest. The fix is a "nobody
+  walked" movement term weighted by the Monitor's alignment, mirroring #663's "someone walked"
+  term. Owner: Lantern.
+
+  `[decided]` **Built in #829** (Dec 7). An honest, uncontested report now takes the Monitor's
+  chance of evil from 0.29 to 0.22. The chance no one walked is reckoned without the report
+  itself (Codex on #829).
+
+- **Sexton bluffs: fake tolls, and a toll-less Sexton draws doubt** (Michael, Nov 30; playtest
+  90470, Coroner #665). An evil Sexton bluffer never claimed a toll, and nobody noticed a
+  Sexton who never rang. Michael says yes to both:
+  - **evil Sexton bluffers fake tolls;**
+  - **the town grows doubtful of a Sexton that never tolls.**
+
+  Not yet assigned (Michael). Likely Beadle for the bluff, with Lantern for the belief side.
+  `[decided]` **Built:** the fake tolls in #741 (Beadle, Dec 5) and the doubt of a Sexton that
+  never tolls in #755 (Lantern, Dec 5).
+
 ## Built, Dec 6, 2026 (closed by Claude-Vicar)
 
 - **Coalesce stacked `Mind.refresh_beliefs()` during presentations** (Audit Item 6).
