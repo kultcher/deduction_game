@@ -19,6 +19,7 @@ const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -118,7 +119,13 @@ func _evil_condemned() -> void:
 ## When nothing comes of a declaration, the hanging says so (Michael, Dec 7): the narration, the
 ## day's headline and the cutscene caption name the declarer, the same for a bluff or a failed gift.
 func _failed_wording() -> void:
-	var s: Dictionary = _setup(7004)
+	# Any 10-person deal with an evil and two good will do; _setup arranges the rest.
+	var found: Dictionary = FixtureSeeds.search_deal(func(g): return {"ok": true} if g.w.living().any(func(x): return x.is_evil()) and g.w.living_good().size() >= 2 else {}, 10)
+	_check(not found.is_empty(), "a deal for the failed-declaration wording")
+	if found.is_empty():
+		return
+	var sd: int = int(found.seed)
+	var s: Dictionary = _setup(sd)
 	var g = s.g
 	var w = s.w
 	var ev = w.living().filter(func(x): return x.is_evil())[0]
@@ -128,6 +135,7 @@ func _failed_wording() -> void:
 	w.meeting["results"] = [{"nominee": ev.id, "by": "", "yes": [], "no": [s.m.id]}]
 	g.events.clear()
 	GameMeeting._close_meeting(g)
+	_check(str(w.meeting.get("martyr_failed", {}).get("by", "")) == s.m.id, "the Martyr declared for the evil condemned, and nothing came of it")
 	var narr: Array = g.events.filter(func(e): return e.k == "narration").map(func(e): return e.text)
 	var heads: Array = g.events.filter(func(e): return e.k == "headline").map(func(e): return e.text)
 	_check(("The meeting closes. %s steps forward to take the rope, but nothing comes of it: %s is hanged at dusk." % [s.m.name, ev.name]) in narr, "a failed declaration's hanging is narrated with the declarer (%s)" % str(narr))
@@ -142,7 +150,7 @@ func _failed_wording() -> void:
 	_check((PacingPlans.MARTYR_FAILED_ABOVE % [PacingPlans._named(w, s.m.id), PacingPlans._named(w, ev.id), PacingPlans._named(w, ev.id)]) in texts
 		and plan.filter(func(b): return b.type == "portrait")[0].id == ev.id, "the cutscene shows the condemned under the failed-Martyr caption")
 	# A plain hanging keeps the plain words.
-	var p: Dictionary = _setup(7004)
+	var p: Dictionary = _setup(sd)
 	var ev2 = p.w.living().filter(func(x): return x.is_evil())[0]
 	p.w.meeting["block"] = ev2.id
 	p.w.meeting["results"] = [{"nominee": ev2.id, "by": "", "yes": [], "no": []}]
