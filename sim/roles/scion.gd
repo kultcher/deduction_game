@@ -7,7 +7,7 @@ func _init() -> void:
 	display_name = "Scion"
 	align = "evil"
 	kind = "evil"
-	tags = ["execution"]
+	tags = ["execution", "bell_stopped"]
 	minion = true
 	desc = "If the Demon is executed while five or more are alive, the Scion becomes the Demon."
 	shape = "NONE"
