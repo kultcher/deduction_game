@@ -70,6 +70,9 @@ func _run() -> void:
 	await _frames()
 	check(not title.visible and scene.tutorial != null and scene.tutorial.active(), "Tutorial on the title starts the tutorial")
 	# Main Menu in More: mid-case it asks first, then shows the title and ends the tutorial.
+	scene._open_notes()
+	await _frames()
+	var notes_open: bool = scene.notes_win != null and scene.notes_win.visible
 	scene._on_more(scene.MoreItem.MAIN_MENU)
 	await _frames()
 	var ask = scene.get_node_or_null("QuitConfirm")
@@ -79,6 +82,7 @@ func _run() -> void:
 		yes.pressed.emit()
 		await _frames()
 	check(title.visible and (scene.tutorial == null or not scene.tutorial.active()), "and then shows the title, the tutorial ended")
+	check(notes_open and not scene.notes_win.visible, "the case's windows (here Case notes) close on the way to the title")
 	# New case from that title offers a fresh seed, not the case just played (Codex on #809).
 	var played_seed: int = scene._case_seed
 	title.new_case_requested.emit()

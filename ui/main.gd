@@ -442,6 +442,11 @@ func _request_main_menu() -> void:
 
 func show_main_menu() -> void:
 	_end_tutorial()
+	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
+	# over the title or its New Case screen (Codex on #809).
+	for win in find_children("*", "Window", true, false):
+		if win.visible:
+			win.hide()
 	title_screen.open()
 
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
