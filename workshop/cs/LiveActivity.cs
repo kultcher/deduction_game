@@ -971,13 +971,25 @@ internal static class LiveActivityKernel
         int cardCount,
         bool skipClaimBump = false)
     {
+        // The leading pairs (live_activity_pack.gd): (-3, the minion night-walk rate in
+        // thousandths), then, with a delayed Demon possible, (-2, its share in thousandths); its
+        // visits follow as (-(night + 10), victim).
+        double minionRate = 0.25;
+        double delayedShare = 0.0;
+        for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
+        {
+            if (demonAttackEvents[h] == -3) minionRate = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -2) delayedShare = demonAttackEvents[h + 1] / 1000.0;
+        }
+        bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
-            ProfDemon => night > 0 ? 1.0 : 0.0,
+            ProfDemon => night > 0 ? 1.0 : delayedShare,
             // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
-            ProfMinion => demonAttackEvents.Length >= 2 && demonAttackEvents[0] == -3 ? demonAttackEvents[1] / 1000.0 : 0.25,
-            // The Warden and Confessor have no gift on night 0 (min_gift_day = 1), so a night-0 outing isn't their gift.
-            ProfGift => (roleCode == MoveRoleWarden || roleCode == MoveRoleConfessor) && night < 1 ? 0.0 : 1.0,
+            ProfMinion => minionRate,
+            // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
+            // (min_gift_day = 1), so a night-0 outing isn't their gift.
+            ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
             ProfSecret => 0.55,
             _ => 0.05
         };
@@ -1065,10 +1077,11 @@ internal static class LiveActivityKernel
         }
         else if (profKind == ProfDemon)
         {
+            int matchKey = delayedDemon ? -(night + 10) : night;
             bool foundScene = false;
             for (int e = 0; e + 1 < demonAttackEvents.Length; e += 2)
             {
-                if (demonAttackEvents[e] == night)
+                if (demonAttackEvents[e] == matchKey)
                 {
                     foundScene = true;
                     int victimIdx = demonAttackEvents[e + 1];

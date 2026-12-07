@@ -92,7 +92,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			cards.append(activity)
 			continue
 		if e.kind != "info" or e.content.get("role", "") not in ROLES:
-			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "vote"]:
+			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination"]:
 				result.issues.append("Incomplete or invalid %s card (%s)." % [e.kind, e.id])
 			else:
 				result.issues.append("The %s card%s isn't supported yet (%s)." % [e.kind, " (" + str(e.content.get("role")) + ")" if e.content.has("role") else "", e.id])
@@ -115,6 +115,8 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	for card in cards:
 		if card.kind == "report" and card.get("role") == "warden":
 			card["block"] = snapshot.people.filter(func(p): return p.id == card.data.target)[0].home
+			if warden_guards_night0(snapshot):
+				card["gift_from"] = 0
 		if card.has("relay_source"):
 			card.accuracy_origin = "health:" + card.logical_origin
 		elif card.kind == "report" and card.id in relayed_origins:
@@ -335,6 +337,12 @@ static func anonymous_sighting_card(e: Dictionary, snapshot: Dictionary) -> Dict
 		card["hearing_weight"] = C.RELAY_WEIGHT
 	return card
 
+## Whether a Warden stands guard from night 0 on this case's script: with a Demon that visits by
+## night and kills the night after (the experimental Breathstealer), as the sim's
+## Warden.first_guard_night has it. Otherwise from night 1, as on every ordinary script.
+static func warden_guards_night0(snapshot: Dictionary) -> bool:
+	return snapshot.get("rules", {}).get("demons", []).any(func(d): return C.is_delayed_demon(str(d)))
+
 static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	var ids: Array = snapshot.people.map(func(p): return p.id)
 	var block: String = e.content.get("block", "")
@@ -437,26 +445,46 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		card["kind"] = "context"
 		card["context_kind"] = e.kind
 		return card # The public boundary is applied once to the domain, not as a report.
-	if e.kind == "vote" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1:
+	# A nomination card (Michael, Dec 7): who nominated whom and every voter for and against by
+	# name, matched against the public vote it records. Its subjects are the nominee, the
+	# nominator and every voter. The player's own vote is carried, and counted in the tally
+	# only. A nomination struck by Clemency had no vote: nothing to weigh.
+	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1 and e.content.get("vote_outcome", "") == "struck":
+		# Struck by Clemency before any vote (Codex on #818): the player's own act, with no
+		# public tally to match and nothing to weigh. Neutral context, so a case citing it
+		# isn't blocked.
+		var sc: Dictionary = e.content
+		if sc.get("nominee", "") not in ids or sc.get("nominator", "") not in ids or not sc.get("yes", []).is_empty() or not sc.get("no", []).is_empty() or sc.get("player_vote", "") != "none":
+			return {}
+		if not e.subjects.all(func(person): return person in [sc.nominee, sc.nominator]):
+			return {}
+		card["kind"] = "context"
+		card["context_kind"] = "nomination_struck"
+		card["data"] = {"nominee": sc.nominee, "nominator": sc.nominator}
+		return card
+	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1:
 		var content: Dictionary = e.content
-		if content.get("nominee", "") not in ids or content.get("by", "") not in ids + ["player"] or not content.get("yes") is Array or not content.get("no") is Array or not content.get("player_yes") is bool:
+		if content.get("nominee", "") not in ids or content.get("nominator", "") not in ids + ["player"] or not content.get("yes") is Array or not content.get("no") is Array or content.get("player_vote", "") not in ["yes", "no"]:
 			return {}
+		var player_yes: bool = content.player_vote == "yes"
 		var voters: Array = content.yes + content.no
-		if voters.is_empty() or not _group_valid(voters, ids) or content.get("count") != content.yes.size() + (1 if content.player_yes else 0) or not _count_valid(content.get("threshold"), ids.size() + 1) or content.threshold < 1 or content.get("outcome", "") not in ["fails", "on_block", "tie", "short_of_block"]:
+		if voters.is_empty() or not _group_valid(voters, ids) or content.get("count") != content.yes.size() + (1 if player_yes else 0) or not _count_valid(content.get("threshold"), ids.size() + 1) or content.threshold < 1 or content.get("vote_outcome", "") not in ["fails", "on_block", "tie", "short_of_block"]:
 			return {}
-		var subjects: Array = []
-		for person in content.yes + [content.nominee]:
+		var subjects: Array = [content.nominee]
+		for person in ([content.nominator] if content.nominator != "player" else []) + content.yes + content.no:
 			if person not in subjects:
 				subjects.append(person)
 		if not e.subjects.all(func(person): return person in subjects) or not subjects.all(func(person): return person in e.subjects):
 			return {}
-		if not snapshot.public_events.any(func(event): return event.kind == "vote" and event.at.day == night and event.get("data", {}).get("nominee") == content.nominee and event.get("data", {}).get("nominator") == content.by and event.get("data", {}).get("yes") == content.yes and event.get("data", {}).get("no") == content.no and event.get("data", {}).get("player_yes") == content.player_yes and event.get("data", {}).get("count") == content.count and event.get("data", {}).get("threshold") == content.threshold and event.get("data", {}).get("outcome") == content.outcome):
+		if not snapshot.public_events.any(func(event): return event.kind == "vote" and event.at.day == night and event.get("data", {}).get("nominee") == content.nominee and event.get("data", {}).get("nominator") == content.nominator and event.get("data", {}).get("yes") == content.yes and event.get("data", {}).get("no") == content.no and event.get("data", {}).get("player_yes") == player_yes and event.get("data", {}).get("count") == content.count and event.get("data", {}).get("threshold") == content.threshold and event.get("data", {}).get("outcome") == content.vote_outcome):
 			return {}
 		card["kind"] = "context"
 		card["context_kind"] = "vote"
-		card["data"] = {"nominee": content.nominee, "nominator": content.by, "yes": content.yes.duplicate(), "no": content.no.duplicate(), "player_yes": content.player_yes, "count": content.count, "threshold": content.threshold, "outcome": content.outcome}
+		card["data"] = {"nominee": content.nominee, "nominator": content.nominator, "yes": content.yes.duplicate(), "no": content.no.duplicate(), "player_yes": player_yes, "count": content.count, "threshold": content.threshold, "outcome": content.vote_outcome}
 		return card # Public procedure, not guilt by association or majority vote.
-	if e.kind == "silenced" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1 and e.subjects.size() == 1 and e.subjects[0] in ids:
+	# The receipt is told at dawn (the Breathstealer Demon's mark wakes silenced) or, the older
+	# one, at the evening meeting; either matches the day's public silencing (Codex on #804).
+	if e.kind == "silenced" and e.source == "player" and e.observed_at.phase in ["morning", "evening"] and night >= 1 and e.subjects.size() == 1 and e.subjects[0] in ids:
 		if not snapshot.public_events.any(func(event): return event.kind == "silenced" and event.at.day == night and e.subjects[0] in event.subjects):
 			return {}
 		card["kind"] = "context"
@@ -502,12 +530,16 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 					if event.kind == "demon_death" and event.at.day == night:
 						card.excluded.append_array(event.subjects)
 			if e.content.has("guard_claim"):
-				if e.content.guard_claim not in ids or e.content.guard_claim == e.source or e.subjects != [e.source] or night < 1 or snapshot.people.filter(func(p): return p.id == e.content.guard_claim)[0].home != block:
+				# A Warden guards from night 0 where the script deals a delayed Demon (Codex on #804).
+				var first_guard: int = 0 if warden_guards_night0(snapshot) else 1
+				if e.content.guard_claim not in ids or e.content.guard_claim == e.source or e.subjects != [e.source] or night < first_guard or snapshot.people.filter(func(p): return p.id == e.content.guard_claim)[0].home != block:
 					return {}
 				card["guard_claim"] = e.content.guard_claim
 				card["kind"] = "report"
 				card["role"] = "warden"
 				card["data"] = {"target": e.content.guard_claim}
+				if first_guard == 0:
+					card["gift_from"] = 0
 				if e.content.get("save_claim", false):
 					card.data["saved"] = true  # the Warden takes the quiet night as their save
 			elif e.content.get("watch_claim", false):
@@ -579,8 +611,12 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 			if event.kind == "demon_death" and event.at.day == night:
 				card.excluded.append_array(event.subjects)
 		return card
-	if e.kind == "trace" and e.source == "evidence" and e.content.get("crime_night") == night and e.content.get("scene_block") in C.BLOCKS and e.content.get("victim") in ids and e.content.get("scene", "") != "":
-		if snapshot.public_events.any(func(event): return event.kind == "demon_death" and event.at.day == night and e.content.victim in event.subjects) and snapshot.people.filter(func(p): return p.id == e.content.victim)[0].home == e.content.scene_block:
+	# A trace is dated by the evening it speaks of (the card's night). For a delayed death that's
+	# the visit, the night before the death (crime_night); otherwise the two are the same (#804).
+	var crime_night: int = int(e.content.get("crime_night", -1)) if e.kind == "trace" else -1
+	var trace_dated: bool = crime_night == night or (crime_night == night + 1 and warden_guards_night0(snapshot))
+	if e.kind == "trace" and e.source == "evidence" and trace_dated and e.content.get("scene_block") in C.BLOCKS and e.content.get("victim") in ids and e.content.get("scene", "") != "":
+		if snapshot.public_events.any(func(event): return event.kind == "demon_death" and event.at.day == crime_night and e.content.victim in event.subjects) and snapshot.people.filter(func(p): return p.id == e.content.victim)[0].home == e.content.scene_block:
 			var fam: String = e.content.get("trace_family", "")
 			if fam in ["locations", "connection"]:
 				if fam == "locations":
@@ -643,7 +679,7 @@ static func medium_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		return {}
 	var card: Dictionary
 	if raw.kind == "info":
-		if not reading_valid(original, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options) or not Domain.gift_time({"role": raw.role, "observed_at": original.observed_at}):
+		if not reading_valid(original, snapshot.people.map(func(p): return p.id), snapshot.rules.modifier_options) or not Domain.gift_time({"role": raw.role, "observed_at": original.observed_at, "gift_from": 0 if raw.role == "warden" and warden_guards_night0(snapshot) else -1}):
 			return {}
 		if raw.role == "psychologist" and raw.data.has("subject"):
 			var context = activity_card(original, snapshot)
@@ -760,7 +796,7 @@ static func canvas_issues(value: Dictionary, snapshot: Dictionary) -> Array:
 				issues.append("This reasoning-line relationship/factor has no live adapter.")
 	for receipt in snapshot.evidence:
 		if receipt.id in snapshot.selected and receipt.kind == "info" and receipt.content.get("role") in ROLES:
-			if not Domain.gift_time({"role": receipt.content.role, "observed_at": receipt.observed_at}):
+			if not Domain.gift_time({"role": receipt.content.role, "observed_at": receipt.observed_at, "gift_from": 0 if receipt.content.role == "warden" and warden_guards_night0(snapshot) else -1}):
 				issues.append("Reading time is outside the live adapter's supported gift interval: " + receipt.content.role + ".")
 	return issues
 

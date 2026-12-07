@@ -151,7 +151,8 @@ func _run() -> void:
 	# Each push's chance leaves out the card's own teller as well as the listener (Codex on #765):
 	# s1's push (told by `teller`) and s2's (told by `evil_t`).
 	var share = func(skip: String) -> float:
-		var others: Array = g.w.living().filter(func(n): return n.id != listener.id and n.id != skip)
+		# dead_t was dead while sampling (restored since), so it isn't among the living others.
+		var others: Array = g.w.living().filter(func(n): return n.id != listener.id and n.id != skip and n.id != dead_t.id)
 		return float(others.filter(func(n): return n.is_evil()).size()) / float(others.size())
 	# The living as sampled: dead_t was dead then (it's restored only after this).
 	var expect: float = share.call(teller.id) + share.call(evil_t.id)

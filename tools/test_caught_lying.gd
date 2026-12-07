@@ -51,8 +51,11 @@ func _init() -> void:
 	Social._deliver(w, teller, me, {"kind": "sighting", "about": me.id, "block": "market", "day": 1, "from": teller.id, "key": "sighting:%s:1" % me.id})
 	_check(_caught(w, me, teller) == 1, "told it was out on a night it spent at home, it trusts the teller less")
 	# Lied about to its face (Michael, Nov 30): trust *= 1 - 0.95 * guilt, never less than the old loss.
-	var g1: float = LieGuilt.guilt(w, me, teller.id, {"kind": "sighting", "night": 1})
+	# The guilt as judged when the lie was told (logged); asked again afterwards it can read a
+	# shade lower, the told sighting now in the listener's view (a stolen face, Changeling on
+	# the script, explains a glimpse in a few worlds).
 	var ent: Dictionary = _caught_entries(w, me, teller)[0]["data"]
+	var g1: float = float(ent.get("guilt", LieGuilt.guilt(w, me, teller.id, {"kind": "sighting", "night": 1, "block": "market"})))
 	var from1: float = float(ent["from"])
 	var want1: float = clampf(minf(from1 - loss, from1 * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * g1)), 0.0, 1.0)
 	_check(g1 > 0.9 and absf(float(ent["to"]) - want1) < 0.011, "a firsthand lie costs nearly all its trust in the teller (guilt %.3f; %.2f -> %.2f)" % [g1, from1, float(ent["to"])])
@@ -139,7 +142,9 @@ func _init() -> void:
 	var before_rel: float = me.npc_trust[rel.id]
 	me.traits["confidence"] = 0.2
 	var r: Dictionary = Press.press(w, me, relayed_card)
-	_check(me.npc_trust[wit.id] < 0.6 - loss and is_equal_approx(me.npc_trust[rel.id], before_rel), "a relayed sighting the player shows lands on the original witness, not the relayer (%.3f, %.3f)" % [me.npc_trust[wit.id], me.npc_trust[rel.id]])
+	# At least the flat loss: with several glimpses of it that night on record, a stolen face
+	# (the Changeling on the script) may explain most of them, so the floor can be all it costs.
+	_check(me.npc_trust[wit.id] <= 0.6 - loss + 0.0001 and is_equal_approx(me.npc_trust[rel.id], before_rel), "a relayed sighting the player shows lands on the original witness, not the relayer (%.3f, %.3f)" % [me.npc_trust[wit.id], me.npc_trust[rel.id]])
 	var said: String = " ".join(PackedStringArray(r.get("lines", []).map(func(x): return str(x.get("text", x)) if x is Dictionary else str(x))))
 	var rebutted: bool = r.get("lines", []).any(func(x): return x is Dictionary and wit.name in str(x.get("statement", "")) and "home" in str(x.get("statement", "")))
 	_check(rebutted and not ("on last night" in said), "even an unconfident NPC rebuts it: %s" % said)

@@ -100,14 +100,10 @@ func _test_vote_shielding() -> void:
 		"ambient refresh does NOT auto-compute vote shielding without a player-presented Circumstantial hub")
 
 	# Add the vote card and present a Circumstantial hub targeting `shielder`!
-	var vote_card_num: int = GameBoard.add_card(g, {
-		"kind": "vote", "source": "player", "subject": tally["yes"] + [nom_evil.id],
-		"day": 2, "phase": C.EVENING, "nominee": nom_evil.id, "by": nominator.id,
-		"yes": tally["yes"].duplicate(), "no": tally["no"].duplicate(),
-		"player_yes": tally["player_yes"], "count": tally["count"],
-		"threshold": tally["threshold"], "outcome": tally["outcome"],
-		"text": "Day 2 vote on %s" % nom_evil.name,
-	})
+	# The nomination card the meeting files (game/game_meeting.gd nomination_card).
+	var vote_card_num: int = GameBoard.add_card(g, preload("res://game/game_meeting.gd").nomination_card(g,
+		nom_evil.id, nominator.id, tally["yes"], tally["no"], "yes" if tally["player_yes"] else "no",
+		tally["count"], tally["threshold"], tally["outcome"]))
 	var dowser_card_num: int = GameBoard.add_card(g, {
 		"kind": "info", "source": nominator.id, "subject": [shielder.id, nominator.id],
 		"day": 1, "phase": C.MORNING, "role": "dowser",
