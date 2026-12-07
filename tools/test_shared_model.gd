@@ -396,7 +396,11 @@ func _test_multi_day_smoke() -> void:
 	# Seeds that reach Day 4 (a finished game has no refresh after its last event, so the
 	# idempotence check needs a live one); the list moves with balance changes.
 	var reached: int = 0
-	for sd in [37291, 42, 54875, 900, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1011]:
+	var seeds: Array = [37291, 42, 54875, 900, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009, 1011]
+	# Then the fixture range, when deal changes leave fewer than four of those alive to Day 4.
+	var FS = load("res://tools/fixture_seeds.gd")
+	seeds.append_array(range(FS.SEEDS_FROM, FS.SEEDS_FROM + FS.SEEDS_COUNT))
+	for sd in seeds:
 		if reached >= 4:
 			break
 		var g = Game.new()

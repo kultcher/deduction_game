@@ -32,8 +32,9 @@ static func _start_meeting(g) -> void:
 	for sid in g.w.meeting.get("silenced", []):
 		var sn = g.w.by_id[sid]
 		g._narr("%s rises to speak, but no sound comes. Their voice has been stolen; they can still vote." % sn.name)
-		GameBoard._facts(g, [{"kind": "silenced", "subject": [sid], "source": "player", "day": g.w.day, "phase": C.EVENING,
-			"text": "Day %d: %s could not speak at the meeting (silenced; can still vote)." % [g.w.day, sn.name]}])
+		if not g.board.any(func(c): return not c.get("deleted", false) and c.get("kind", "") == "silenced" and int(c.get("day", -1)) == g.w.day and sid in c.get("subject", [])):
+			GameBoard._facts(g, [{"kind": "silenced", "subject": [sid], "source": "player", "day": g.w.day, "phase": C.EVENING,
+				"text": "Day %d: %s could not speak at the meeting (silenced; can still vote)." % [g.w.day, sn.name]}])
 	_ward_thanks(g)
 	g._testimony = Mind.testimony_start(g.w)
 	g._testimony["spoken"] = 0

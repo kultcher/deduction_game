@@ -5,6 +5,8 @@
 ## Gathered from the Legacy Purge phase 2b suite on 2026-11-04.
 extends SceneTree
 
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -84,7 +86,7 @@ func _test_gravedigger_rapport() -> void:
 	listener.friends = [ex_friend.id]
 	listener.npc_trust[gd_npc.id] = 0.75
 	var t0: float = listener.trust
-	var gd_good_entry: Dictionary = {"day": 1, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_friend.id, "role": "surveyor"}, "true": true, "shared": true, "text": "Was Surveyor"}
+	var gd_good_entry: Dictionary = {"day": 1, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_friend.id, "role": ex_friend.role}, "true": true, "shared": true, "text": "Was " + C.role_name(ex_friend.role)}
 
 	# 2. Hearing the reading via Mind.apply_info updates shared beliefs first, then docks -0.06 rapport once.
 	Mind.apply_info(w, listener, gd_npc, gd_good_entry, 0.8)
@@ -137,8 +139,20 @@ func _test_revenant_curse() -> void:
 		"shared chronology pins executed Revenant as evil and sets source_doubt[rv:*] = 1.0")
 
 
+## A 10-NPC deal with no Martyr (who could take the hanged one's place on the gallows) and
+## enough plain townsfolk for the cast: the first fixture seed that has both.
+func _grief_seed() -> int:
+	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(seed_v, 10)
+		if not g.w.npcs.any(func(n): return n.role == "martyr") and _plain(g.w).size() >= 6:
+			return seed_v
+	return 61204
+
+
 func _test_grief_resentments() -> void:
-	var g = _clean_game(61204, 10)
+	var g = _clean_game(_grief_seed(), 10)
 	var w = g.w
 	w.detailed_logging = true
 	w.dlog.configure_trace(true)

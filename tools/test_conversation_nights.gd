@@ -425,4 +425,7 @@ func _consistent_night_account_on_press() -> void:
 	evil_npc.traits["confidence"] = 1.0
 	evil_npc.traits["privacy"] = 0.0
 	var p2 = Mind.press(w, evil_npc, card)
-	_check(r2["facts"][0]["kind"] == "refusal" and p2["facts"][0]["kind"] == "refusal", "an NPC who refused whereabouts on ask night stands by the refusal when pressed instead of claiming a prior home account")
+	# Pressed after a refusal it may keep refusing or admit it was out (the caught-out ladder;
+	# which one depends on the deal), but never invent a home account it never gave.
+	var p2f: Dictionary = p2["facts"][0]
+	_check(r2["facts"][0]["kind"] == "refusal" and not (p2f["kind"] == "alibi" and bool(p2f.get("home", false))), "an NPC who refused whereabouts on ask night doesn't claim a prior home account when pressed (%s)" % p2f["kind"])

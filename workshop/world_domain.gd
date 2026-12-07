@@ -146,8 +146,12 @@ static func gift_time(card: Dictionary) -> bool:
 	if rdef != null:
 		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("WorldDomain.gift_time", pack_u)
+		# A card may open its gift earlier than the role's own first day, where the script says so
+		# (a Warden from night 0 against a delayed Demon: LiveAssessment.warden_guards_night0).
+		var from: int = int(card.get("gift_from", -1))
+		var min_day: int = mini(rdef.min_gift_day, from) if from >= 0 else rdef.min_gift_day
 		cs_val = bool(SolverBackend._bridge().DomainGiftTime(
-			rdef.id, rdef.align, rdef.evening_or_night, rdef.day, rdef.first_night, rdef.min_gift_day, obs_day, obs_phase
+			rdef.id, rdef.align, rdef.evening_or_night, rdef.day, rdef.first_night, min_day, obs_day, obs_phase
 		))
 	else:
 		var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
@@ -192,6 +196,12 @@ static func _gift_time_gd(card: Dictionary) -> bool:
 		var obs = card.get("observed_at", {})
 		if not (obs is Dictionary) or not obs.has("day") or not obs.has("phase"):
 			return false
+		# The card's own opening (gift_from, a Warden from night 0 against a delayed Demon), as
+		# gift_time reads it: before the role's first day, it reads as that first day (Codex on #804).
+		var from: int = int(card.get("gift_from", -1))
+		if from >= 0 and int(obs.day) >= from and int(obs.day) < int(rdef.min_gift_day):
+			obs = obs.duplicate()
+			obs["day"] = int(rdef.min_gift_day)
 		return rdef.is_valid_gift_time(obs)
 	return false
 

@@ -94,6 +94,15 @@ func _table() -> void:
 	check(SourceDoubt.innocent_share_of_claim(v, _sighting(1, {"subjects": ["c"], "subject": "c"}), "me") < 0.0, "a sighting of someone else: -1")
 
 
+## The judge's single count with no honest way out: a Changeling's stolen face is one (the
+## judge prices it from the script), so this deals from the Default script without the
+## Changeling, as test_nightwatch_whole_list does.
+static func _no_changeling_script():
+	var sc = load("res://sim/script_def.gd").default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	return sc
+
 ## The judge, in a real game: a good listener home on the first night hears a neighbour say it
 ## saw the listener out that night.
 func _judge() -> void:
@@ -109,7 +118,7 @@ func _judge() -> void:
 			others.sort_custom(func(a, b): return a.id < b.id)
 			if others.size() >= 2 and Mind.susp(n, others[0].id) < 0.3:
 				return {"listener": n.id, "liar": others[0].id, "relayer": others[1].id}
-		return {})
+		return {}, 7, Seeds.SEEDS_FROM, Seeds.SEEDS_COUNT, _no_changeling_script)
 	check(not found.is_empty(), "found a listener home on the first night, with a teller it doesn't yet suspect")
 	if found.is_empty():
 		return
