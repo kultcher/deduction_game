@@ -30,7 +30,7 @@ func _setup(sd: int, with_n: int):
 	g.new_case(sd, 10)
 	var w = g.w
 	w.day = 2
-	w.phase = C.EVENING
+	w.phase = C.NIGHT  # the Augur learns at the start of the night (Michael, Dec 7)
 	var goods: Array = w.living_good()
 	var ag = goods[0]
 	ag.role = "augur"
@@ -59,7 +59,7 @@ func _threat_on(d, id: String) -> float:
 	return Evil.intel_threat(d, id)
 
 func _run(s: Dictionary) -> Dictionary:
-	C.role_def("augur").run_day_gift(s.w, s.ag, Mind, Evil)
+	C.role_def("augur").run_night_start(s.w, s.ag, Mind)
 	var e: Array = s.ag.info_log.filter(func(x): return x.get("role", "") == "augur")
 	return e[0] if not e.is_empty() else {}
 

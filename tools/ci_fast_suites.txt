@@ -202,6 +202,7 @@ test_social_trust
 test_soundtrack
 test_state_digest
 test_storyteller_batch1
+test_storyteller_batch2
 test_storyteller_lean
 test_street_sighting_claimed
 test_symmetric_vote

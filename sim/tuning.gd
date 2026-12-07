@@ -160,6 +160,12 @@ class Storyteller:
 	## usually does something without making the answer simply invertible; leaning evil, it's
 	## always wrong (Michael, Dec 6).
 	const SEER_BROKEN_WRONG = 0.75
+	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	const AUGUR_BROKEN_WRONG = 0.75
+	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
+	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
+	## Dec 7).
+	const ARCHIVIST_REVENANT_WEIGHT = 0.25
 	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
 	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
 	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3

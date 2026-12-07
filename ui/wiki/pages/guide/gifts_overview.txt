@@ -8,7 +8,7 @@ A gift is what a person's role lets them do. Most gifts give readings: pieces of
 
 Most gifts speak at night. A holder uses the gift during the night and learns something by morning: a pair of names, a count of people out, a block watched. They can then share what they learned, or hold it back.
 
-A few gifts work by day instead. The [Dowser](role:dowser) learns from a crowd it stands in during the day, and the [Augur](role:augur) learns in the evening how close it came to evil that day — Hot if the Demon was at the same building, Warm if evil was near, Cold if nothing came close.
+A few gifts work by day instead. The [Dowser](role:dowser) learns from a crowd it stands in during the day, and the [Augur](role:augur) learns at the start of the night how close it came to evil that day — Hot if the Demon was at the same building, Warm if evil was near, Cold if nothing came close.
 
 Some gifts do not give readings at all. The [Warden](role:warden) guards a door, the [Sexton](role:sexton) tolls a bell, the [Martyr](role:martyr) offers their own life, and the [Veteran](role:veteran) simply refuses to die the first time the Demon comes for them. See [Roles](guide:roles_overview) for the whole picture.
 
