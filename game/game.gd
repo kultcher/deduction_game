@@ -114,8 +114,9 @@ var decision_feed = DecisionFeed.new()
 var debug_overlay = false   # show NPCs' hidden credence (spoils identification credit)
 var last_error = ""         # why the last file_deduction was refused
 var log_dir = "user://logs"
-## The player's Storyteller setting for the next case (sim/storyteller.gd SETTINGS: favours_good,
-## neutral, balanced, favours_evil). Set before new_case; the case keeps it.
+## The player's Storyteller setting for the next case (sim/storyteller.gd SETTINGS: friendly,
+## impartial, balanced, spiteful; older keys load through LEGACY_SETTINGS). Set before new_case;
+## the case keeps it.
 var storyteller_setting: String = "balanced"
 var log_paths: Array = []
 var debug = false
