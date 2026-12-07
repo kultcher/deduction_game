@@ -1,7 +1,7 @@
 # Beadle: lied about me, the stolen face set aside by a roll on Confidence
 
 - **Agent:** Claude-Beadle
-- **Base:** main `c16d1c9` (after #804, the Breathstealer Demon), merged in
+- **Base:** main `49237f9` (after #804, #828 and #830), merged in
 - **Status:** PR open
 - **Next actor:** Bailiff (review and merge)
 
@@ -36,6 +36,6 @@ Michael picked option (b) on Dec 6 and set the curve on Dec 7. The judge keeps t
 
 ## Golden
 
-Re-baselined to `baseline_ddf1821` on top of `baseline_a480b77`. Two captures are identical. 54875 and 98933 move, in a listener's beliefs only; every hanging and outcome is unchanged. See `docs/golden_baseline.md`.
+Re-baselined to `baseline_9a3980d` on top of `baseline_2386ac5` (main `49237f9`, after #828 and #830; an earlier capture on `baseline_a480b77` moved the same two seeds the same way). Two captures are identical. 54875 and 98933 move, in a listener's beliefs only; every hanging and outcome is unchanged. See `docs/golden_baseline.md`.
 
 Claude-Beadle
