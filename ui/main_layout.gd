@@ -444,7 +444,9 @@ static func build(m) -> void:
 	m.title_screen.hide()
 	m.title_screen.new_case_requested.connect(func():
 		m.title_screen.hide()
-		m.new_case_screen.case_seed = int(m.seed_box.value)
+		# A fresh seed after a case, as New case in play gives, so the title doesn't deal the
+		# same case again (Codex on #809).
+		m.new_case_screen.case_seed = m._next_case_seed()
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
 	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())

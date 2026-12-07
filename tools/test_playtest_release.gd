@@ -79,6 +79,14 @@ func _run() -> void:
 		yes.pressed.emit()
 		await _frames()
 	check(title.visible and (scene.tutorial == null or not scene.tutorial.active()), "and then shows the title, the tutorial ended")
+	# New case from that title offers a fresh seed, not the case just played (Codex on #809).
+	var played_seed: int = scene._case_seed
+	title.new_case_requested.emit()
+	await _frames()
+	check(scene.new_case_screen.case_seed != played_seed, "New case from the title doesn't deal the same case again (%d)" % played_seed)
+	scene.new_case_screen.hide()
+	scene.new_case_screen.cancelled.emit()
+	await _frames()
 	# New case from that title, then Back: the title again, not the case left behind it (Codex on #809).
 	title.new_case_requested.emit()
 	await _frames()
