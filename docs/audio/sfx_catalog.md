@@ -121,8 +121,10 @@ and a **signature one-shot** that plays when they arrive. The loop is busier whe
 on shift. Shifts are public on the town board, so this leaks nothing, and it makes the town feel
 lived in.
 
-One rule to settle with Michael: when a worker is dead, should their building go quiet? It would
-be public (the death is announced), and quite affecting, but it is a design choice.
+**When a worker dies, their work goes quiet** (Michael, Dec 7). The shift layer stops for good
+during the shifts that person worked, and the place keeps only its bare loop. Where two people
+work one place (the tavern, the wharf), only the dead one's shift goes quiet. It's public, since
+the death is announced, and it lets the town's losses be heard.
 
 | Pri | Building | Loop (ambience) | Arrival one-shot | Worker-on-shift layer |
 |---|---|---|---|---|
@@ -181,7 +183,7 @@ The day has a sound, and its changes are heard as much as seen. **Bells** are th
 | 1 | Crowd gathered (loop) | loop | A murmur that drops when someone speaks and rises between speakers |
 | 1 | **Meeting opens / closes** | one each | A gavel, or a staff struck on boards. A staff suits a town meeting better than a courtroom gavel |
 | 1 | **A nomination** | one | The staff struck once, then the crowd's sharp intake of breath |
-| 1 | **A vote for** | var 3 | Rather than "aye"s, each yes vote is a **token dropped in a pot**, so the count is heard. The tally builds as the votes come in |
+| 1 | **A vote for** | var 3 | Rather than "aye"s, each yes vote is a **token dropped in a pot**, so the count is heard. The tally builds as the votes come in (approved, Michael, Dec 7) |
 | 2 | A vote against | none, or very soft | Silence for a no makes the yes tokens count |
 | 1 | **On the block** | one | A heavy wooden thud, and the crowd goes quiet |
 | 2 | Tie (the block clears) | one | Two short thuds and a confused murmur |
@@ -202,7 +204,7 @@ picture holds back, and the sound tells you what happened.
 
 | Pri | Moment | Sound sequence | Notes |
 |---|---|---|---|
-| 1 | **The hanging** | 1. A slow drum or the chapel bell, a few strokes, as the condemned is led out. 2. A rope creaks under tension. 3. A trapdoor bangs. 4. The crowd gasps, then silence (two full seconds of nothing). 5. The bell, one stroke | Silence is the most important part. Duck the music to zero |
+| 1 | **The hanging** | 1. A slow drum or the chapel bell, a few strokes, as the condemned is led out. 2. A rope creaks under tension. 3. A trapdoor bangs. 4. The crowd gasps, then silence (two full seconds of nothing). 5. The bell, one stroke | Silence is the most important part. The music ducks to nothing for it (approved, Michael, Dec 7) |
 | 1 | **The spinning wheel** (the morning reveal over the portraits) | A wooden ratchet clicking, fast and then slowing, each click a peg passing. Each tick gets slightly lower as it slows, and the last click lands hard | The suspense is in the slowing. Clicks should match the wheel's actual pegs if it has them |
 | 1 | **The Demon's kill** | The wheel's last click, then a low whoosh and a dull, final thud (the dagger), and a drone that fades | Not gory: the thud is the whole statement |
 | 1 | **The kill fails** (a ward held, a Veteran survived) | The wheel's last click, the whoosh, then a bright glassy rebuff and a short rising chime | The same start as the kill, so the turn is a surprise |
@@ -247,10 +249,8 @@ directly.
 So: **5 core sounds × 2 variants × 15 characters = 150 short clips** for priority 1. Priority 2
 adds 3 × 15 = 45 more. Each clip is under a second.
 
-**A cheaper start:** record or source **six voice types** (an older woman, an older man, a young
-man, a young woman, a deep-voiced man, a lighter-voiced woman) with the five core sounds each, and
-give each character a type plus a small pitch offset. That's 60 clips that cover the whole town,
-and per-character clips can replace them one at a time later.
+**Decided (Michael, Dec 7): a set per character**, generated, so all 15 sound like themselves
+from the start. The shared-type shortcut isn't needed.
 
 ### Who sounds like what (a starting point, from the art guide)
 
@@ -295,12 +295,14 @@ same rule: when the face hides it, so does the voice.
 
 ---
 
-## 10. Open questions for Michael
+## 10. Michael's decisions (Dec 7)
 
-1. **Silent buildings for the dead:** should a worker's building go quiet after they die? It's
-   public, and it's affecting.
-2. **Voices:** six shared voice types first, or straight to a set per character?
-3. **Votes as tokens in a pot**, rather than spoken "aye"s: the count becomes something you hear.
-4. **The hanging's two seconds of silence:** ducking the music to nothing for that moment.
-5. **Sourcing:** recorded, bought from a library, or generated? It decides how much variety is
-   affordable, and whether per-character voices are realistic.
+1. **Silent buildings for the dead:** yes. When a worker dies, their shift's work sounds stop for
+   good (section 4).
+2. **Voices:** a set per character, from the start (section 8).
+3. **Votes as tokens in a pot:** yes (section 6).
+4. **The hanging's two seconds of silence:** yes, with the music ducked to nothing (section 7).
+5. **Sourcing:** voices are **generated**. Effects come mostly from **open-licence libraries**.
+   Check each library's licence before files go into the repo: some allow use in a game but not
+   redistributing the raw files, and the repo may count as redistribution. Keep a
+   `assets/audio/CREDITS.md` with each file's source and licence.
