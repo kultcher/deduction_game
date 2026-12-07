@@ -309,6 +309,9 @@ static func note_already_public(g, is_case: bool, with_voice: bool) -> void:
 static func _next_npc_nomination(g) -> bool:
 	var nm = Mind.next_nomination(g.w)
 	if nm == null:
+		var settled: Dictionary = Mind.settled_remark(g.w)
+		if not settled.is_empty():
+			g._line(settled)
 		return false
 	g.w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
 	g.w.meeting["pending"]["case_facts"] = nm.get("case_facts", []).duplicate(true)

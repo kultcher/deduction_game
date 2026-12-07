@@ -852,6 +852,12 @@ class Meeting:
 	const NOMINATION_BASE = 0.65
 	const NOMINATION_DAY_SLOPE = 0.05
 	const NOMINATION_FLOOR = 0.40
+	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
+	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
+	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
+	## pass. Evil rescuing its Demon isn't affected. Proposed values, for Michael.
+	const NOMINATION_SETTLED_SHARE = 0.8
+	const NOMINATION_SETTLED_DAMP = 0.3
 	const NOMINATION_CONFIDENCE_SCALE = 0.20
 	const NOMINATION_PARANOIA_SCALE = 0.5
 	const NOMINATION_OWN_CLEAR_RELIEF = 0.2
@@ -1153,6 +1159,13 @@ class Evil:
 	const KILL_CUNNING_BONUS = 1.5
 	const KILL_HUNGRY_MAX = 2.0
 	const KILL_KEEP_SCAPEGOAT = -4.0
+	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
+	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
+	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at
+	## heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it,
+	## no change: a trusted gift-holder stays a target. Proposed values, for Michael.
+	const KILL_BETTER_HANGED = -3.0
+	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6
 	const KILL_VETERAN_UNPOISONED = -2.0

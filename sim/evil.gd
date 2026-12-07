@@ -715,6 +715,23 @@ static func _public_threat(w, n) -> Dictionary:
 			parts["implicates_us"] = Tuning.Evil.KILL_IMPLICATES_US
 	return parts
 
+## Whether the town has a public lead on n that could see it hanged rather than killed (Michael,
+## Dec 6): it has claimed a burden before the town (each one helps evil while its holder lives:
+## a Marked soul reads evil, a Delusional one's readings mislead, an Ill-Omened one courts the
+## noose, an Unrequited one shields its beloved), or a Rumormonger's reading shared at the meeting
+## names it.
+static func _hangable_lead(w, n) -> bool:
+	for k in w.burden_claims:
+		if str(k).ends_with(":public") and n.id in w.burden_claims[k]:
+			return true
+	for m in w.npcs:
+		if m == n or not (m.claim_public and m.claimed_role == "rumormonger"):
+			continue
+		for e in m.info_log:
+			if e.get("role", "") == "rumormonger" and bool(e.get("shared", false)) and n.id in e.get("data", {}).get("pair", []):
+				return true
+	return false
+
 ## What a public claim is worth to the Demon, before the first-night drop: KILL_INFO_CLAIM
 ## for an info gift, or its KILL_CLAIM_BY_ROLE entry; nothing once a one-shot is spent, or
 ## for a Sexton whose bell evil has heard of (Michael, Nov 20).
@@ -780,6 +797,12 @@ static func choose_kill_target(w) -> String:
 			parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
 		if n.id == str(plan.get("omen_holder", "")):
 			parts["omen_holder_better_hanged"] = Tuning.Evil.OMEN_KNOWN_KILL_PENALTY  # better hanged than killed (Michael, Nov 22)
+		elif _hangable_lead(w, n):
+			# A claimed burden or a Rumormonger's naming has the town's eye on them: if the town
+			# suspects them enough, a hanging may take them instead (Michael, Dec 6).
+			var heat: float = room_heat(w, n)
+			if heat >= Tuning.Evil.KILL_BETTER_HANGED_MIN_HEAT:
+				parts["better_hanged"] = snappedf(Tuning.Evil.KILL_BETTER_HANGED * heat, 0.01)
 		var fails: int = plan["failed"].filter(func(x): return x == n.id).size()
 		var vet = believed_veteran(w, n)
 		var poisoner_up = w.living_with_role("poisoner") != null
