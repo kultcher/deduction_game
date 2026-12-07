@@ -123,6 +123,19 @@ within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1
   - **Sexton, Warden:** no lean (the Warden still reports its door correctly).
   - **Veteran:** a failed ability means death; its information gains "if you survive".
   - **Medium:** reports what the dead would say as an evil bluffer.
+- **Storyteller batch 5, under the evil lean** (Quill, after batch 4):
+  - **Chronicler:** names three unburdened good NPCs, favouring suspected ones; it may instead
+    name an evil bluffing a burden, or the Demon if the Demon is trusted.
+  - **Confessor:** inverted. Evils read as good; good souls get "I don't remember".
+  - **Psychologist:** two true statements, high-impact preferred.
+  - **Executor:** as the Gravedigger, but never shows a Demon-killed person as evil.
+  - **Revenant:** possesses the town's most powerful info role among the yes voters, unless
+    strongly distrusted.
+  - **Unrequited:** a high-population block, with an evil Beloved.
+  - **Ill-Omened:** roles that draw suspicion or get hanged anyway, especially night-walkers.
+  - **Delusional:** a high-impact ongoing role (first-night roles, Martyrs and Wardens possible;
+    never a Veteran).
+  - **Marked:** unchanged.
 - **A bluffing Registrar** calls good claimants liars selectively: when they threaten evil or
   the town already doubts them, weighed against trust, its own heat and whether someone could
   check. A new constant, set after measurement. Beadle.

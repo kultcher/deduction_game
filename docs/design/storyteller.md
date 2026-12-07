@@ -192,6 +192,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **How can a mistaken reading help evil?** Choose a trio that fills only one or two of the three true categories. For example, two ordinary townsfolk and one Burden holder give the town a genuine Burden claim to corroborate while inviting it to look for a Minion among three good people.
 - **Additional considerations.** The solver could help evaluate a mistaken trio or an evil Chronicler bluff. A useful check is whether someone working from the available evidence can still plausibly assign all three slots. One timing detail remains open: if the Chronicler can become poisoned by night three, should setup fix both a healthy trio and a mistaken alternative, with the gift's condition at delivery deciding which is heard?
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -213,6 +215,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a true reading favor evil?** A good villager is seen out and truthfully says they were home, which looks like a lie until the Confessor speaks. If the Confessor stays hidden or dies, the sighting stays unexplained. When a Confessor is on the script, any evil NPC seen out can say "perhaps the Confessor called me", and only the real Confessor can confirm or deny it. On "I forgot", suspicion can also fall on an unrelated good villager seen near the meeting place.
 - **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover, and a real Confessor's word then backs them. Forgetting a good visitor leaves their unexplained sighting looking worse.
 - **Additional considerations.** If the Storyteller chooses the meeting place, a place the visitor is known to use makes "I forgot" point at them; a less-known haunt spreads the doubt. In playtests, weigh the value of a good clear against two people walking and the unexplained sightings it leaves.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
 
 ## Dowser
 
@@ -237,6 +241,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **Additional considerations.** This is a one-shot reading on one preassigned person, whose death can come from any cause. Prefer assignments that have a reasonable chance of producing useful information while the case is still live.
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
 
 ## Gravedigger
 
@@ -329,6 +335,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** Pair two statements that each seem credible and fit many plausible worlds, with at least one actually false. It will be hard for the town to tell which lead to set aside.
 - **How can a mistaken reading help evil?** Pair two accurate statements and report that at least one was false, undermining reliable leads. Alternatively, report that everything the Psychologist heard checked out when they heard a lie or misreading the town is inclined to trust.
 - **Additional considerations.** The solver could compare how much each eligible pair changes the worlds the town has reason to believe. A healthy reading can help distinguish leading theories, while a mistaken one can preserve a plausible theory that favors evil.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** pairs two true statements, preferring high-impact ones.
 
 ## Registrar
 
@@ -429,12 +437,16 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 - **How can it help evil?** The holder's gift can give misleading results without the holder knowing. The role entries describe what a mistaken result can do.
 - **Additional considerations.** Prefer ongoing information roles first, then limited-use or first-night information roles, then roles without an information gift.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a high-impact ongoing role, though first-night roles, Martyrs and Wardens are open too. Never a Veteran.
+
 ### Ill-Omened
 
 - **What does the Storyteller choose?** Who carries the Burden.
 - **When is it fixed?** At game start.
 - **How can it help evil?** The claim can deter an execution. If the real holder claims Ill-Omened at their nomination and is hanged, the town's good gifts are poisoned that night and through the following day.
 - **Additional considerations.** Prefer a night-walker or a role that tends to keep its gift private. Either can attract enough suspicion for the town to consider wrongly executing them.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** roles that draw suspicion or get hanged anyway, especially night-walkers.
 
 ### Marked
 
@@ -446,12 +458,16 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
   - Prefer powerful gifts whose loss would make the town think twice about an execution. Hanging a Warden or Gravedigger has a higher cost than hanging a Clerk whose gift is spent.
   - Give night-walkers a slight preference.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** unchanged: the Dec 6 per-lean rates.
+
 ### Unrequited
 
 - **What does the Storyteller choose?** Who carries the Burden and who their Beloved is.
 - **When is it fixed?** Both are fixed at game start.
 - **How can it help evil?** The Burden adds a night-walker and gives evil a plausible bluff to explain an unexplained outing.
 - **Additional considerations.** Use an eligible carrier whose gift does not already take them out at night, as required by the current placement rules. Prefer a Beloved on another block so the visit can create an unexplained sighting away from the carrier's home.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a carrier on a high-population block, with an evil soul as the Beloved.
 
 ## Minions
 
@@ -465,3 +481,5 @@ The Poisoner, Brute and Scion have no Storyteller choice: whom they target is th
 - **When is it fixed?** Immediately, when the curse resolves at the hanging.
 - **How can it help evil?** The curse creates a hidden new evil who can keep their existing role claim until the totem is found. The town knows someone turned and has to work out which voter it was.
 - **Additional considerations.** Weigh how much the remaining townsfolk currently trust each eligible voter and whether their gift can still plausibly produce new information. Someone whose past readings earned the town's trust and who is expected to have more to share can keep that trust while feeding the town fabricated results.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** the curse takes the town's most powerful information role among the yes voters, unless that person is strongly distrusted (the Demon's hunting priorities).
