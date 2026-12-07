@@ -626,12 +626,9 @@ static func _slim(ev: Dictionary) -> Dictionary:
 
 static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 	var was: bool = LiveActivity.hex_factor_enabled
-	var bare: bool = DayPresence.bare_reads_view
 	LiveActivity.hex_factor_enabled = hex
-	DayPresence.bare_reads_view = false  # the baseline is no cards at all (day_presence.gd)
 	var ev: Dictionary = CaseEval.evaluate(view, case_for(template_case, ids), listener)
 	LiveActivity.hex_factor_enabled = was
-	DayPresence.bare_reads_view = bare
 	return ev
 
 

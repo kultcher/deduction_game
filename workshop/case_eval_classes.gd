@@ -94,18 +94,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
-	if reads_watch and not has_silenced:
+	if reads_watch:
 		key_input.append(view.get("watched", []))
-	if has_silenced:
-		key_input.append(view.get("watched", []))  # Breathstealer by presence reads the watch record
-		if cards.is_empty() and not DayPresence.bare_reads_view:
-			# The connections model's no-card baseline reads no cards for presence.
-			key_input.append("bare_presence")
-		elif cards.is_empty():
-			# Elsewhere a no-card case reads every card on the view for presence
-			# (DayPresence.breath_factor), so they belong in the key: without them a later view
-			# with different day cards reused an older answer (BACKLOG section 6, Nov 17).
-			key_input.append(view.get("cards", []))
 	if share > 0.0 or view.has("declared_demon_type"):
 		key_input.append(share)
 	if share > 0.0 and not Movement.Live.hex_factor_enabled:
@@ -176,9 +166,6 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
-	var breath: Dictionary = DayPresence.breath_factor(view, cards) if live else {}
-	if not breath.is_empty():
-		movement.append(breath)
 
 	var semantic = {}
 	for card in cards + known:
@@ -310,13 +297,6 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			move_specs[m_off + 3] = 0
 			move_doubles[fi * 2] = 0.0
 			move_doubles[fi * 2 + 1] = 1.0
-		elif f.get("breath_presence", false):
-			move_specs[m_off] = 3
-			move_specs[m_off + 1] = int(SolverBackend._bridge().CaseEvalRegisterPresenceWeights(f.weights))
-			move_specs[m_off + 2] = 0
-			move_specs[m_off + 3] = 0
-			move_doubles[fi * 2] = DEFAULT_ERR
-			move_doubles[fi * 2 + 1] = 0.0
 		elif f.get("augur_crossing", false):
 			# The level in bits 16-17; the spec's numbers go over as one registered array:
 			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].

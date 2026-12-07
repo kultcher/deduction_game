@@ -658,9 +658,6 @@ public partial class SolverBridge : RefCounted
     public static double CaseEvalAugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level) =>
         CaseEvalKernel.AugurWorldProb(blob, srcIdx, demon, evil, marked, level);
 
-    public static double CaseEvalPresenceScore(long packedWorld, int handle, double err) =>
-        CaseEvalKernel.PresenceScore(packedWorld, SolverContext.GetPresenceWeights(handle), err);
-
     public static double[] LiveUnrequitedProfiles(double visitChance, int[] personHomes, int[] personDeathBeforeNight,
         int[] demonAttackEvents, int[] cardInts, double[] cardDoubles) =>
         LiveActivityKernel.ComputeUnrequitedProfiles(visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles);
