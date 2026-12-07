@@ -786,6 +786,33 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
   - Measured (Lantern's figures, as relayed): Lian 82% → 92% on seed 100100, and 62% → 99% on 100027.
 - **Being measured:** whether an NPC's own sightings and vigils, which are firsthand, should seed its core. Lantern is measuring it, and Michael decides after.
 
+## Public role claims (Michael, Dec 7)
+
+A role claimed in public, at a meeting or in last words, is public record for **a case put to a
+juror**: the player's Workshop and Test juror, and `Jury.evaluate` (a case presented to an NPC).
+Michael: "the intent was just to lower player busywork". An NPC's own refresh (the connections
+model), reason attribution and the sim's public view are as before: NPCs already hear every
+public claim in their ledgers.
+- **What counts:** each person's latest public claim enters the judgement as a background claim
+  card, on both sides of the case (`PublicEvidence.claim_cards`, read by `CaseEval`'s role check
+  and the movement model). A case never shows it as its own evidence.
+- **What stays card-only:** an earlier claim the person replaced (an honest correction, or a
+  changed bluff), and every private claim. A player can still cite them.
+- **No double count:** a case that cites a person's claim of the same role, or their reading of
+  that gift, reads its own cards instead.
+- **A claim, not a role:** it's a claim card, never `knowledge.public_roles`, so an evil bluffer's
+  claim stays a bluff.
+- **Where it comes in:** `WorkshopBridge.capture` puts one `public_claim` event per person beside
+  the public events (`public_claim_events`), and `LiveAssessment.prepare` carries them beside the
+  view's timeline. They join the timeline only for a presented case: a snapshot the canvas marks
+  `presented`, or `PublicEvidence.presented(view)` in `Jury.evaluate`. Every cache keys on the
+  timeline, so the two never share an answer.
+- **Movement:** on a presented case, the movement model reads the public claims as it reads cited
+  claims, so a public claimant of a gift that stays home is weighed as such when seen out.
+- **Why not every judgement:** built for every judgement first (Dec 7), it moved the NPCs' own
+  beliefs and so what they choose to reveal. In the tutorial, Greta kept her Gravedigger reading,
+  and the town no longer backed the case on Dorian.
+
 ## Known issues
 
 ### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)

@@ -162,6 +162,7 @@ test_press_contradiction
 test_press_night_case
 test_prior_mapping
 test_private_share_boost
+test_public_claims
 test_public_nights
 test_public_revisions
 test_reading_confirm
