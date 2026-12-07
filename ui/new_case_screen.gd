@@ -245,8 +245,12 @@ func save_last() -> void:
 ## can_cancel: false when there is nothing to go back to. debug_on shows the playtest marks and
 ## applies them to dynamic scripts. from_title: opened from the title screen, so Back returns
 ## there and no case is abandoned (playtest release, Nov 29).
+## Opened from the title screen: Back returns there, even with a case behind it (Codex on #809).
+var opened_from_title: bool = false
+
 func open(can_cancel: bool, debug_on: bool = false, from_title: bool = false) -> void:
 	debug = debug_on
+	opened_from_title = from_title
 	cancel_btn.visible = can_cancel or from_title
 	cancel_btn.text = "Back" if from_title else "Back to the case"
 	warn_label.visible = can_cancel and not from_title
