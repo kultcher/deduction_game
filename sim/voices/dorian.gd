@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I said I wasn't ready to explain, sorry, and I'm really still not! Ask me later.",
 	"fear_gift_refusal": "If I say what I am right now, I'm painting a target on my own back—sorry, I'll tell you once I'm sure it'll actually help!",
 	"request_ward": "If you put your ward on my door tonight, I'll tell you what I am—I'm too scared to say it otherwise!",
-	"request_vigil": "Watch over {block} tonight, please, and I'll tell you what I am!",
+	"request_vigil": "I can't stop thinking about {name}. Watch {block} tonight, please, and I'll tell you what I am!",
 	"request_confidence": "Okay, I'll tell you—but only if you promise not to bring it up at the meeting yet!",
 	"request_declined": "Oh—then I really have to keep it to myself, sorry!",
 	"protect_wait_tomorrow": "Keep your word tonight, please, and I'll find you first thing tomorrow and tell you everything!",

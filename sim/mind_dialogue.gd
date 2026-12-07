@@ -265,6 +265,8 @@ static func protection_line(n, kind: String, w = null) -> Dictionary:
 	var who: String = t.name if t != null else ""
 	var why: String = VigilSuspect.why_for(w, n, t) if t != null else ""
 	var fb: String = "I don't trust %s. Keep watch over %s tonight and see if they go out, and I'll tell you what I am." % [who, blk_name] if t != null else "Watch over %s tonight, and I'll tell you what I am. I daren't otherwise." % blk_name
+	if t == null:
+		return say_voiced(n, "request_vigil_fallback", fb, {"block": blk_name})
 	return say_voiced(n, "request_vigil", fb, {"block": blk_name, "name": who, "why": why})
 
 ## Where the fear refusal would come, a frightened NPC who trusts the player enough may ask

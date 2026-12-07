@@ -516,7 +516,7 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
-	if tutorial != null and tutorial.after_command(cmd, true):
+	if tutorial != null and await tutorial.after_command(cmd, true):
 		return   # a failure sent the tutorial back to its checkpoint
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
@@ -633,14 +633,14 @@ func _run(cmd: String) -> void:
 	var out: String = g.command(cmd)
 	if _is_deliberation_cmd(cmd):
 		_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
-	_after_run(cmd, previous_state, phase_before, out)
+	await _after_run(cmd, previous_state, phase_before, out)
 
 func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
 	var game = g
 	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, 0.0, true)
 	if game != g or not is_inside_tree() or raw == null:
 		return
-	_after_run(cmd, previous_state, phase_before, str(raw))
+	await _after_run(cmd, previous_state, phase_before, str(raw))
 
 ## Shows the overlay (waiting one frame so it draws) and blocks input while running `work`
 ## synchronously on the main thread.
@@ -673,7 +673,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, t
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
-	if tutorial != null and tutorial.after_command(cmd):
+	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
@@ -945,7 +945,7 @@ func _run_seq_deferred(cmds: Array) -> void:
 			var res: String = g.command(c)
 			if _is_deliberation_cmd(c):
 				_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
-			_after_run(c, before, phase_before, res)
+			await _after_run(c, before, phase_before, res)
 		if g.meeting_streaming() or g.state == "approach" or _presenting():
 			break
 		if g.state == "over" or (before == g.state and g.last_events.any(func(e): return e.get("k", "") == "error")):

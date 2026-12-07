@@ -90,7 +90,7 @@ const LINES = {
 	"hint_stall_wait": "I told you I wasn't ready to share that, and I'm still not. Ask me another time.",
 	"fear_gift_refusal": "If I breathe a word of what I am right now, the fiend will come for my door tonight. I'll share it when it can do the most good.",
 	"request_ward": "Put your ward on my door tonight, love, and I'll tell you what I am.",
-	"request_vigil": "Keep watch over {block} tonight, dear, and I'll tell you what I am. I daren't otherwise.",
+	"request_vigil": "Keep watch over {name} on {block} tonight, dear, and I'll tell you what I am. I daren't speak with them walking free.",
 	"request_confidence": "I'll tell you, but only if you promise to keep it between us for now.",
 	"request_declined": "Then I'd best keep it to myself for now. I'm sorry.",
 	"protect_wait_tomorrow": "Keep your word tonight, and I'll find you in the morning and tell you the whole of it.",

@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I told you the premise isn't ready for disclosure. Ask me again when I have more to go on.",
 	"fear_gift_refusal": "Disclosing my role right now paints a target on my door tonight. I'll share it once the board makes the trade worthwhile.",
 	"request_ward": "Place your ward on my door tonight to offset the risk, and I'll disclose my role.",
-	"request_vigil": "Commit your lookout to {block} tonight, and I'll tell you what I am.",
+	"request_vigil": "I don't trust {name}. Commit your lookout to {block} tonight, and I'll tell you what I am.",
 	"request_confidence": "I'll share it with you now if you agree to keep it off the public board.",
 	"request_declined": "Without that assurance, I'm keeping it private.",
 	"protect_wait_tomorrow": "Execute your end of the agreement tonight, and I'll find you tomorrow with the full disclosure.",

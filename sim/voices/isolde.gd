@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "Please, I said I wasn't ready to speak of it, and I'm still too afraid.",
 	"fear_gift_refusal": "Please don't make me say what I am yet—if the fiend hears of it, I won't survive the night! Let me hold it until it can truly help us.",
 	"request_ward": "Please put your ward on my door tonight, and I'll tell you what I am—I'm too frightened otherwise!",
-	"request_vigil": "If you watch over {block} tonight, I'll tell you what I am—please, I daren't say it unprotected!",
+	"request_vigil": "Forgive me, I don't trust {name}—if you watch {block} tonight, I'll tell you what I am. I daren't speak otherwise!",
 	"request_confidence": "I'll tell you, if only you'll promise not to repeat it in front of the town yet.",
 	"request_declined": "Then please forgive me—I must keep it to myself.",
 	"protect_wait_tomorrow": "Please keep your promise tonight, and if I see the dawn, I'll find you and tell you everything.",

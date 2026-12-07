@@ -10,6 +10,7 @@ const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
 
 var fails = 0
 var checks = 0
@@ -292,12 +293,16 @@ func _trade_names_suspect_block() -> void:
 	n.claim_public = false
 	n.max_tier = 0
 	var line: Dictionary = Mind.protection_line(n, "vigil", w)
-	_check(str(line.get("statement", line.get("text", ""))).contains(t.name), "the trade's ask names the suspect")
+	_check(str(line.get("statement", line.get("text", ""))).contains(t.name) and str(line.get("text", "")).contains(t.name), "the trade's ask names the suspect in both text and statement")
+	for cid in Dialogue.Voices.VOICES:
+		var tmpl: String = str(Dialogue.Voices.VOICES[cid].get("request_vigil", ""))
+		_check("{name}" in tmpl and "{block}" in tmpl, "%s request_vigil names both {name} and {block}" % cid)
 	_talk_to(g, n)
 	g.pending_request = {"kind": "protect", "npc": n.id, "what": "vigil", "decline": {"lines": [], "facts": []}}
 	g.command("yes")
 	_check(g.offer.get("vigil", {}).get(n.id, "") == t.home_block, "and the promise is a vigil on the suspect's block, not their own")
 	_check(g.offer.get("vigil_kind", {}).get(n.id, "") == "trade", "kept as a trade")
+	_check(g.events.any(func(e): return t.name in str(e.get("text", ""))), "granting the fear-trade Lookout names the suspect in the narration")
 	var before: float = n.trust
 	_settle(g, "")
 	_check(absf((before - n.trust) - Tuning.Trust.PROMISE_BROKEN_DROP) < 0.001, "broken, it costs the full broken-promise drop")

@@ -66,6 +66,14 @@ static func _maybe_approach(g, skip_id: String = "") -> void:
 	var n = c["npc"]
 	if c["agenda"] == "protect" and _promised_to(g, n):
 		return
+	if c["agenda"] == "protect":
+		var pk: String = Mind.protection_kind(g.w, n)
+		c["what"] = pk
+		if pk == "vigil":
+			var pt = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+			if pt != null:
+				c["suspect"] = pt.id
+				c["block"] = pt.home_block
 	g.approach = c
 	g.approached_id = n.id
 	g.approached_loc = n.loc
@@ -203,18 +211,21 @@ static func _grant_protection(g, n, what: String) -> void:
 	if what == "ward" and (g.w.tools["ward"] <= 0 or g.offer.has("ward")):
 		what = "vigil" if Mind.protection_kind(g.w, n) == "vigil" else ""
 	var block: String = ""
+	var suspect_id: String = ""
 	if what == "vigil":
 		# The trade's Lookout is on the suspect they name (Michael, Nov 29), not their own block.
-		var t = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var pre_sid: String = str(g.approach.get("suspect", "")) if g.approach.get("npc", null) == n else ""
+		var t = g.w.by_id[pre_sid] if pre_sid != "" and g.w.by_id.has(pre_sid) else VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 		if t == null:
 			what = ""
 		else:
+			suspect_id = t.id
 			block = t.home_block
 	if what == "":
 		g._narr("You've nothing left to promise %s tonight." % n.name)
 		return
 	if not _promised_to(g, n):
-		_offer_command(g, n, what, true, block, "trade")
+		_offer_command(g, n, what, true, block, "trade", suspect_id)
 	var p: float = clampf(n.trust * n.traits.get("composure", 0.5) * Tuning.Dialogue.PROTECTION_DISCLOSE_MULT, Tuning.Dialogue.PROTECTION_DISCLOSE_MIN, Tuning.Dialogue.PROTECTION_DISCLOSE_MAX)
 	var now: bool = g.w.decision_roll(n, "protection_disclosure", p, {"trust": n.trust, "composure": n.traits.get("composure", 0.5)})
 	g.w.dlog.decision(n.id, "protection_disclosure", "outcome", now, {"trust": n.trust,

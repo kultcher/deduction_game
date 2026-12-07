@@ -115,7 +115,8 @@ func _run() -> void:
 	scene.g.w.npcs[0].death_day = scene.g.w.day
 	check(t._failed(), "a hanging the step didn't want counts as a failure")
 	var reset_before: int = t.resets
-	check(t.after_command("wait") and t.resets == reset_before + 1 and _fingerprint(scene.g) == at_checkpoint, "a failed command resets the case")
+	var failed_reset: bool = await t.after_command("wait")
+	check(failed_reset and t.resets == reset_before + 1 and _fingerprint(scene.g) == at_checkpoint, "a failed command resets the case")
 	g = scene.g
 
 	# A first step that's already done ends as the tutorial starts (Codex P2 on #671).

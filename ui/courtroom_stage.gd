@@ -374,6 +374,7 @@ func _next() -> void:
 	if status_for.is_valid():
 		set_status(status_for.call(id))
 	speaker_label.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(id)))
+	speech.reset_hover()
 	speech.clear()
 	renderer.append_to(speech, formatter.format_text(current.text, {"surface": "paper", "speaker_id": id, "font_size": 20, "icon_size": 20}))
 	_reveal_total = speech.get_total_character_count()

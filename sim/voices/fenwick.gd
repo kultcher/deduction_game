@@ -108,7 +108,7 @@ const LINES = {
 	"hint_stall_wait": "A storyteller cannot be rushed before the cue! Ask me again another time.",
 	"fear_gift_refusal": "Were I to name my role in the first act, my friend, I wouldn't survive to the finale! I'll save the reveal for when it matters most.",
 	"request_ward": "Grace my door with your ward tonight, and the curtain rises on my gift!",
-	"request_vigil": "Stand watch over {block} tonight, my friend, and I shall tell you what I am!",
+	"request_vigil": "I mistrust {name}! Stand watch over {block} tonight, my friend, and I shall tell you what I am!",
 	"request_confidence": "I shall share the secret, my friend, if you swear not to spoil it to the crowd just yet!",
 	"request_declined": "Alas, then the secret stays behind the curtain!",
 	"protect_wait_tomorrow": "Guard the stage tonight, my friend, and tomorrow morning you shall have the whole tale!",

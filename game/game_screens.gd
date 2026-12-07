@@ -54,7 +54,7 @@ static func _help(g) -> String:
   Meeting : present <deduction#> (once) | nominate <name> | wait | done (close, once the town is quiet)
   Voting  : case <card#> (your one statement) | press | hear | clemency (once per case) | vote yes | vote no
   Approach: someone may ask for a word at the start of a phase: accept (uses the phase) | decline
-  Night   : ward <name> (once per case) | vigil <block> | sleep
+  Night   : ward <name> (once per case) | lookout <block> | sleep
 Each day phase (morning, afternoon, evening) allows one action. A conversation allows 3 questions.
 Your vote counts too: with ten living townsfolk there are 11 voters, including you.
 Workers can always be found at work during their shift. Others may be busy talking with each other.

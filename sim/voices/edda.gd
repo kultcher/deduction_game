@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I told you I wasn't ready to dish that out, dear, and I'm still not.",
 	"fear_gift_refusal": "A body who blabs her gift too soon won't live to boil tomorrow's kettle, dear. I'll speak up when it can do some good.",
 	"request_ward": "Chalk your ward on my door tonight, dear, and I'll tell you what I am.",
-	"request_vigil": "Keep an eye on {block} tonight, love, and I'll tell you what I am. Not before.",
+	"request_vigil": "Can't say I trust {name}. Keep an eye on {block} tonight, love, and I'll tell you what I am. Not before.",
 	"request_confidence": "I'll tell you, dear, so long as you promise to keep a lid on it for now.",
 	"request_declined": "Then it stays in my apron pocket, love. No hard feelings.",
 	"protect_wait_tomorrow": "See me through tonight, dear, and I'll find you in the morning with the whole story.",

@@ -296,6 +296,7 @@ func consume(events: Array) -> void:
 			puppet_host.on_line()
 
 func _render() -> void:
+	speech.reset_hover()
 	speech.clear()
 	var text = "\n\n".join(PackedStringArray(lines))
 	renderer.append_to(speech, formatter.format_text(text, {
