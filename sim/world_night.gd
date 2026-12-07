@@ -58,7 +58,9 @@ func resolve_night() -> void:
 			warden_t = s_guard
 		# No guard on night 0: there's no kill to stop yet (Michael, Nov 13; triage 7.1).
 		# The pick still runs so the random stream doesn't shift.
-		if first and not delayed_demon:
+		# Night 0 opens with the script, not the hidden deal (Warden.first_guard_night), so the
+		# gift matches what the Warden may claim and the judge accepts (Codex on #804).
+		if first and C.role_def("warden").first_guard_night(self) > 0:
 			warden_t = ""
 	var watch = living_with_role("nightwatch")
 	var watch_block = ""
