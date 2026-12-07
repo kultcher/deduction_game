@@ -132,6 +132,19 @@ Lantern). Nothing is open here.
 
   [decided]
 
+- **Show the no votes on the vote card** (Michael, Dec 7, via Seneschal; found by Herald in #812).
+  The simulation records every voter's yes or no by name, and the vote card carries both lists,
+  but the card's title and text name only those for, and its subjects are the yes voters and
+  the nominee, so a board filter by person misses their no votes. Michael's note: "consider
+  merging each nomination into its own card with: nominator, yes votes, no votes collectively."
+  Quill has proposed a shape (one `nomination` card per nomination: day, nominator, nominee, yes
+  and no lists, outcome). Likely moves golden, so Quill and Herald agree the shape before
+  anyone builds it.
+  - **Owners:** Quill (the evidence: what the card carries and how the judge reads it), Herald
+    (how the card reads on the board and in the Workshop; wording is Michael's).
+
+  [decided]
+
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
   claims or on people taken as good, the Workshop says which ones, and what kind of evidence

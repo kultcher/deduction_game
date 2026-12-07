@@ -39,6 +39,17 @@ func _run() -> void:
 	scene._refresh_all()
 	await _frames()
 
+	# At night, a heading says Ward and Lookout exclude each other (Michael, Dec 7).
+	var was_state: String = g.state
+	g.state = "night"
+	scene.inspect_pages.clear()
+	scene._phase_held = false
+	preload("res://ui/main_actions.gd").refresh(scene)
+	var head = scene.actions.get_node_or_null("NightActionHeading")
+	check(head != null and head.text == "Choose one night action" and scene.actions.get_child(0) == head, "the night's buttons sit under \"Choose one night action\" (%s)" % str(scene.actions.get_children().map(func(c): return str(c.get("text"))).slice(0, 3)))
+	g.state = was_state
+	preload("res://ui/main_actions.gd").refresh(scene)
+
 	# --- 4. Profile panel: full-size from the first paint, dropdown-only while empty.
 	var prof = scene.profile
 	check(prof.current() == "", "nobody is chosen at game start")

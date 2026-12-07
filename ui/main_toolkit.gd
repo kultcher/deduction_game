@@ -6,8 +6,8 @@ extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
 
-## DRAFT (Michael's): the button and window name.
-const TITLE := "Satchel"
+## The button and window name (Michael, Dec 7: Apparatus for now, Sacramentals the backup).
+const TITLE := "Apparatus"
 ## Each ability: id (icon in assets/ui/abilities), name, what it does (the Field Manual's words),
 ## and the world's tool count it spends.
 const ABILITIES := [
@@ -15,9 +15,9 @@ const ABILITIES := [
 		"text": "Once per case, at night, chalk a warding sigil at someone's door. If the Demon tries to kill them that night, the kill fails, and you learn the Demon came to that door."},
 	{"id": "clemency", "name": "Clemency", "tool": "clemency",
 		"text": "Once per case, cancel a nomination as it's made. The one you spare trusts you more; the rest judge you by what they think of them."},
-	## DRAFT text (Michael's), from the Field Manual's Vigil.
+	## Approved (Michael, Dec 7). The night panel says Ward and Lookout exclude each other.
 	{"id": "lookout", "name": "Lookout", "tool": "",
-		"text": "Each night you don't ward a door, keep a lookout on one block: you learn whether the people who live there left home. You don't see anyone arriving from elsewhere."},
+		"text": "Keep a lookout on one block: you learn whether the people who live there left home. You don't see anyone arriving from elsewhere."},
 ]
 const ICON := 64
 

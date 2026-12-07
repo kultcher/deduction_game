@@ -16,11 +16,11 @@ Use it on the person the town cannot afford to lose, or the person evil most wan
 
 ---
 
-# Vigil
+# Lookout
 
-Each night you may keep a vigil on one block: you watch it, and you learn whether its residents left home. You do **not** see people arriving on the block from elsewhere — only whether the people who live there went out. A vigil that sees nobody leave is still information: it clears the block's residents of walking that night, as far as your own eyes go. See [Vigil](mechanic:vigil).
+Each night you may keep a lookout on one block: you watch it, and you learn whether its residents left home. You do **not** see people arriving on the block from elsewhere — only whether the people who live there went out. A lookout that sees nobody leave is still information: it clears the block's residents of walking that night, as far as your own eyes go. See [Lookout](mechanic:vigil).
 
-Each night you choose: ward a door, keep a vigil, or sleep. You cannot do all three.
+Each night you choose: ward a door, keep a lookout, or sleep. You cannot do all three.
 
 # The rest of your tools
 
@@ -29,4 +29,4 @@ Each night you choose: ward a door, keep a vigil, or sleep. You cannot do all th
 - **The Town Hall.** Check the town's records at [the Town Hall](guide:town_hall). A record can settle whether a role is in play, which is sometimes all you need to break a claim.
 - **Your guess.** You can record who you believe the Demon is — see [Guessing the Demon](guide:guessing_the_demon). It is private bookkeeping: it hangs no one, the town never sees it, and it changes nothing about the case. It is there to keep your own thinking honest, for the reveal when the case ends.
 
-Your tools are strongest in combination: a vigil that puts someone out, a search that finds a trace, a record that breaks their alibi. One tool rarely closes a case. Three, pointed at the same person, often do.
+Your tools are strongest in combination: a lookout that puts someone out, a search that finds a trace, a record that breaks their alibi. One tool rarely closes a case. Three, pointed at the same person, often do.
