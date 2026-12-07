@@ -866,7 +866,7 @@ func _test_autoplay_workshop_and_hub_builder() -> void:
 
 	# Also add a public failed vote where suspect voted yes to hang cleared_other so adapted vote cards are tested too
 	g.w.public_event("vote", [cleared_other.id], "town", {"nominee": cleared_other.id, "nominator": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_yes": false, "count": 1, "threshold": 4, "outcome": "fails"})
-	GameBoard.add_card(g, {"kind": "vote", "source": "player", "subject": [suspect.id, cleared_other.id], "day": 2, "phase": C.EVENING, "nominee": cleared_other.id, "by": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_yes": false, "count": 1, "threshold": 4, "outcome": "fails", "text": "Vote tally"})
+	GameBoard.add_card(g, {"kind": "nomination", "source": "player", "subject": [cleared_other.id, suspect.id, silenced_p.id], "day": 2, "phase": C.EVENING, "nominee": cleared_other.id, "nominator": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_vote": "no", "count": 1, "threshold": 4, "vote_outcome": "fails", "text": "Vote tally"})
 
 	# Full mode (with Hub): files valid Workshop case attaching adapted silenced + conversation + vote cards in hub
 	var sigs_full: Dictionary = {}

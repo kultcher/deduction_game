@@ -453,8 +453,12 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 				g._err("You can't spare someone from your own nomination.")
 				return
 			_run_supporters(g)
+			var by_c: String = str(nm["by"])
 			g.w.clemency()
 			g._narr("You raise your hand and invoke Clemency. %s is spared; the nomination is struck." % t.name)
+			var struck: Dictionary = nomination_card(g, t.id, by_c, [], [], "none", 0, 0, "struck")
+			struck["outcome"] = "spared"
+			GameBoard._facts(g, [struck])
 			_after_vote(g)
 		"vote", "yes", "no", "y", "n":
 			var yes = verb in ["yes", "y"] or (verb == "vote" and r in ["yes", "y", "aye"])
@@ -485,13 +489,8 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 				yes_names.append("you")
 			g._narr("Votes to execute %s: %d of %d (%s)." % [t.name, res["count"], g.w.voter_count(),
 				", ".join(PackedStringArray(yes_names)) if not yes_names.is_empty() else "nobody"])
-			var subj: Array = res["yes"].duplicate()
-			subj.append(t.id)
-			GameBoard._facts(g, [{"kind": "vote", "subject": subj, "source": "player", "day": g.w.day, "phase": C.EVENING,
-				"nominee": t.id, "by": res["by"], "yes": res["yes"].duplicate(), "no": res["no"].duplicate(), "player_yes": res["player_yes"],
-				"outcome": res["outcome"], "count": res["count"], "threshold": res["threshold"],
-				"text": "Day %d vote on %s (nominated by %s): for = %s." % [g.w.day, t.name,
-					"you" if res["by"] == "player" else g.w.by_id[res["by"]].name, ", ".join(PackedStringArray(yes_names)) if not yes_names.is_empty() else "nobody"]}])
+			GameBoard._facts(g, [nomination_card(g, t.id, res["by"], res["yes"], res["no"], "yes" if res["player_yes"] else "no",
+				res["count"], res["threshold"], res["outcome"])])
 			match res["outcome"]:
 				"on_block":
 					g._narr("%s is now on the block." % t.name)
@@ -668,6 +667,50 @@ static func _press_night_default(g, nm: Dictionary) -> int:
 	return best if best >= 0 and best < g.w.day else g.w.day - 1
 
 
+## One card per nomination (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"; shape
+## agreed by Quill and Herald): who nominated whom, who voted for and against by name, and the
+## player's own vote (carried, not counted by the judge). Its subjects are the nominee, the
+## nominator and every voter, so a search by person finds a no vote too. `vote_outcome` is the
+## count at the vote (on_block, tie, short_of_block, fails; "struck" for Clemency); `outcome`
+## (hanged, failed, spared) is filled when the meeting closes and is left out of the card's
+## evidence identity, so a case citing the card still finds it. `order`: the nomination's place
+## in the day. The text is a DRAFT (wording is Michael's).
+static func nomination_card(g, nominee: String, by: String, yes: Array, no: Array, player_vote: String,
+		count: int, threshold: int, vote_outcome: String) -> Dictionary:
+	var nm := func(id: String) -> String: return "you" if id == "player" else str(g.w.by_id[id].name)
+	var subj: Array = [nominee]
+	for p in ([by] if by != "player" else []) + yes + no:
+		if p not in subj:
+			subj.append(p)
+	var order: int = 1 + g.board.filter(func(c): return str(c.get("kind", "")) == "nomination" and int(c.get("day", -1)) == g.w.day).size()
+	var for_names: Array = yes.map(nm)
+	var against: Array = no.map(nm)
+	if player_vote == "yes":
+		for_names.append("you")
+	elif player_vote == "no":
+		against.append("you")
+	var text: String = "Day %d: %s nominated %s." % [g.w.day, nm.call(by), nm.call(nominee)]
+	if vote_outcome == "struck":
+		text += " Clemency was invoked and the nomination struck."
+	else:
+		text += " For: %s. Against: %s." % [", ".join(PackedStringArray(for_names)) if not for_names.is_empty() else "nobody",
+			", ".join(PackedStringArray(against)) if not against.is_empty() else "nobody"]
+	return {"kind": "nomination", "subject": subj, "source": "player", "day": g.w.day, "phase": C.EVENING,
+		"nominee": nominee, "nominator": by, "yes": yes.duplicate(), "no": no.duplicate(), "player_vote": player_vote,
+		"count": count, "threshold": threshold, "vote_outcome": vote_outcome, "outcome": "", "order": order, "text": text}
+
+
+## When the meeting closes, each of the day's nomination cards says how it ended: hanged (the
+## nominee was hanged), spared (struck by Clemency, or a Martyr died in the nominee's place) or
+## failed.
+static func _settle_nominations(g, hanged: String, saved: String) -> void:
+	for c in g.board:
+		if str(c.get("kind", "")) != "nomination" or int(c.get("day", -1)) != g.w.day or str(c.get("outcome", "")) != "":
+			continue
+		var who: String = str(c.get("nominee", ""))
+		c["outcome"] = "hanged" if who == hanged and hanged != "" else ("spared" if who == saved and saved != "" else "failed")
+
+
 static func _after_vote(g) -> void:
 	g.state = "meeting"
 	var pres = "" if g.presented_today else "'present <deduction#>', "
@@ -716,6 +759,8 @@ static func _close_meeting(g) -> void:
 			"Evidence and private theory available before execution; no automatic judgement of whether a mistake was reasonable.")
 	var ex = g.w.end_meeting(func(n): _show_martyr_declaration(g); _last_words(g, n))
 	_show_martyr_declaration(g)
+	var martyred: bool = ex != "" and g.w.meeting.has("martyr")
+	_settle_nominations(g, "" if martyred else str(ex), str(g.w.meeting["martyr"]["saved"]) if martyred else "")
 	if ex != "" and g.w.meeting.has("martyr"):
 		var mt = g.w.by_id[g.w.meeting["martyr"]["martyr"]]
 		var sv = g.w.by_id[g.w.meeting["martyr"]["saved"]]
