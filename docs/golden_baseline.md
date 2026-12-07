@@ -44,7 +44,24 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
+### Current baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
+
+`tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
+- **What diverged:** on every seed, only the board, from the first vote on.
+  - **42 (7 NPCs):** from day 1's vote.
+  - **54875 (10):** from day 1's vote.
+  - **692 (10):** from day 1's vote.
+  - **900 (7):** from day 1's vote.
+  - **98933 (10):** from day 2's vote.
+- **Unchanged:** every NPC's state, the public log, every hanging and every outcome.
+  - 42: Nisha hanged on day 3.
+  - 54875: Agnes on day 2.
+  - 692: Fenwick on day 3.
+  - 900: Kiran on day 3; good wins.
+  - 98933: Nisha on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
 
 `tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
 - **What diverged:** only the two seeds that deal an Archivist.
