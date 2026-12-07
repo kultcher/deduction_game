@@ -44,7 +44,24 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
+### Current baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
+
+`tools/golden/baseline_2386ac5/` is a Linux capture of `claude/pr824-landing` at `2386ac5`: Argon's
+`argon/pr695-lantern-judge-fixes` (#824) with main `fac061a` merged in. It is `baseline_a480b77`
+plus #824: the Monitor's broken-walked chance named once (A10, no change), a person with no haunts
+summoned at their workplace or home (A11, no golden seed has one), and the script's town, Minions
+and Demons in the NPC-side public view (A12), which moves the drift below.
+- **What diverged:**
+  - **42 and 98933:** identical.
+  - **54875 (10 NPCs) and 692 (10):** from day 1's meeting, in a public vote's weights (0.5120 to
+    0.5115). The NPC-side public view now knows the script's roles.
+  - **900 (7):** from day 3's dawn, in Constance's Veteran reading's lift (0.001 to 0.023).
+- **Unchanged:** every hanging and outcome. 42: Kiran on day 3. 54875: Edda on day 2 and Isolde
+  on day 3. 692: Hollis on day 3; good wins. 900: Greta on day 2 and Isolde on day 3; evil wins.
+  98933: Agnes on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
 
 `tools/golden/baseline_a480b77/` is a Linux capture of `claude/breathstealer-demon` at `a480b77` (main at `b9fe7ee`, with #814, #818 and #819, merged in). It is `baseline_d1a4bf4` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once: a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected.
 - **What diverged:** every seed, from its first records (a different deal).

@@ -523,13 +523,16 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var xp: PackedStringArray = str(x.get("eid", "")).split(":")
 			if xp.size() < 5 or xp[0] != "sighting":
 				continue
-			var xloc: String = ConfessorExcuse.excuse_place(w, d, int(xp[3]), xp[4])
-			if xloc == "" or ConfessorExcuse.told_other_account(d, int(xp[3])):
+			var xnd: int = int(xp[3])
+			if not str(d.history.get(w.time_key(xnd, C.NIGHT), "")).begins_with("night:"):
 				continue
-			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, int(xp[3]), xloc)
+			var xloc: String = ConfessorExcuse.excuse_place(w, d, xnd, xp[4])
+			if xloc == "" or ConfessorExcuse.told_other_account(d, xnd):
+				continue
+			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, xnd, xloc)
 			lines.append_array(ev_ex["lines"])
 			facts.append_array(ev_ex["facts"])
-			excuse_night = int(xp[3])
+			excuse_night = xnd
 			excuse_block = xp[4]
 			moves.append("summons_excuse")
 			move_strengths["summons_excuse"] = 1.0
@@ -540,8 +543,18 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	# or they were framed with one: they give their account of that night, before the town
 	# (the podium press's answer).
 	var hinge_night: bool = str(hinge.get("channel", "")) == "movement_out" and str(hinge.get("eid", "")).begins_with("sighting:")
-	if not day_first and moves.is_empty() and (hinge_night or framed_night >= 0):
-		var hnd: int = framed_night
+	var summoned_evil_night: int = -1
+	if not day_first and moves.is_empty() and not hinge_night and framed_night < 0 and d.is_evil():
+		for x in out_items:
+			var sp2: PackedStringArray = str(x.get("eid", "")).split(":")
+			if sp2.size() < 5 or sp2[0] != "sighting":
+				continue
+			var xnd2: int = int(sp2[3])
+			if not str(d.history.get(w.time_key(xnd2, C.NIGHT), "home:")).begins_with("night:"):
+				summoned_evil_night = xnd2
+				break
+	if not day_first and moves.is_empty() and (hinge_night or framed_night >= 0 or summoned_evil_night >= 0):
+		var hnd: int = framed_night if framed_night >= 0 else summoned_evil_night
 		if hinge_night:
 			var hp: PackedStringArray = str(hinge.eid).split(":")
 			hnd = int(hp[3]) if hp.size() >= 4 else -1
@@ -552,7 +565,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			facts.append_array(acct.get("facts", []))
 			# Sure it was home yet seen out: perhaps the Confessor called it (an honest guess; no
 			# one remembers a summons).
-			if not d.is_evil() and str(acct.get("outcome", "")) == "home":
+			if str(acct.get("outcome", "")) == "home" and not str(d.history.get(w.time_key(hnd, C.NIGHT), "")).begins_with("night:"):
 				var sblk: String = _sighting_block(out_items, hinge, hnd)
 				var gloc: String = ConfessorExcuse.excuse_place(w, d, hnd, sblk)
 				if gloc != "":

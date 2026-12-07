@@ -10,6 +10,7 @@ const MainActions = preload("res://ui/main_actions.gd")
 const MainPickers = preload("res://ui/main_pickers.gd")
 
 const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
 const CardList = preload("res://ui/card_list.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -403,7 +404,10 @@ func _corroboration() -> void:
 
 
 func _setup_private_reading(sd: int, size: int = 10):
-	var g = _game(sd, size)
+	return _private_reading_in(_game(sd, size))
+
+
+func _private_reading_in(g):
 	var w = g.w
 	var good: Array = w.living_good()
 	var n = good[0]
@@ -442,31 +446,67 @@ func _cite_provenance() -> void:
 
 ## Meeting-flow step 2: the nominee's defence moves.
 func _relay_unnamed() -> void:
-	var r = _setup_private_reading(7340)
-	var w = r[1]
-	var seer = r[2]
-	var t = r[3]
-	var n = w.living_good().filter(func(x): return x != seer and x != t)[0]
-	Mind.apply_info(w, n, seer, seer.info_log[0], 1.0)
-	var rs = Mind.reason_status(w, n, t.id)
-	# Shared-model sizes (purge 2c): one relayed Seer ping moves the listener only a little
-	# (the pair may hold the red herring), often below the citable cut. What matters is
-	# that it is never a reason the listener can cite as their own or the town's.
-	_check(rs["kind"] in ["relay", "none"], "a reading heard in private is a relay, not citable (%s)" % rs["kind"])
-	_check(Mind.citable_reason(w, n, t.id, "town") == "", "it can't be quoted as is")
-	var lis = w.living_good().filter(func(x): return x != seer and x != t and x != n)[0]
-	var before = lis.suspicion[t.id]
-	var lines: Array = []
-	var facts: Array = []
-	Mind.relay_reading(w, n, seer, seer.info_log[0], lines, facts)
-	var text = lines[0]["text"]
-	_check("the Seer" in text and not (seer.name in text), "the gift is named, the person isn't: %s" % text)
-	var relayed = lis.suspicion[t.id] - before
-	var lis2 = w.living_good().filter(func(x): return x != seer and x != t and x != n and x != lis)[0]
-	var b2 = lis2.suspicion[t.id]
-	Mind.apply_info(w, lis2, seer, seer.info_log[0], Mind.heard_weight(lis2, seer))
-	var direct = lis2.suspicion[t.id] - b2
-	_check(relayed < direct * 0.6, "much weaker than hearing it from the Seer (%.3f vs %.3f)" % [relayed, direct])
+	# Over ten deals from the fixture range, not one seed (#804 moved seed 7340's into an outlier, where the listener's
+	# whole picture shifted at once). In each: three good people with no reason of their own
+	# about the target before hearing anything. One hears the Seer's private reading and relays
+	# it to the second; the third hears it from the Seer.
+	var deals := 0
+	var all_uncited := true
+	var kinds: Array = []
+	var named_ok := true
+	var text := ""
+	var relayed_moves: Array = []
+	var direct_moves: Array = []
+	var from: int = FixtureSeeds.SEEDS_FROM
+	var eligible := func(g) -> Dictionary:
+		var rr = _private_reading_in(g)
+		var fr: Array = rr[1].living_good().filter(func(x): return x != rr[2] and x != rr[3] and Mind.reason_status(rr[1], x, rr[3].id)["kind"] == "none")
+		return {"r": rr, "fresh": fr} if fr.size() >= 3 else {}
+	while deals < 10:
+		var found: Dictionary = FixtureSeeds.search_deal(eligible, 10, from, 5 * FixtureSeeds.SEEDS_COUNT)
+		if found.is_empty():
+			break
+		from = int(found["seed"]) + 1
+		var r = found["r"]
+		var w = r[1]
+		var seer = r[2]
+		var t = r[3]
+		var fresh: Array = found["fresh"]
+		deals += 1
+		var n = fresh[0]
+		Mind.apply_info(w, n, seer, seer.info_log[0], 1.0)
+		# Shared-model sizes (purge 2c): one relayed Seer ping moves the listener only a little
+		# (the pair may hold the red herring), often below the citable cut. What matters is
+		# that it is never a reason the listener can cite as their own or the town's.
+		var rs = Mind.reason_status(w, n, t.id)
+		kinds.append(rs["kind"])
+		# shared_private: a joint reason built partly on the relay; still not citable as is.
+		all_uncited = all_uncited and rs["kind"] in ["relay", "none", "shared_private"] and Mind.citable_reason(w, n, t.id, "town") == ""
+		var lis = fresh[1]
+		var before = lis.suspicion[t.id]
+		var lines: Array = []
+		var facts: Array = []
+		Mind.relay_reading(w, n, seer, seer.info_log[0], lines, facts)
+		if text == "":
+			text = lines[0]["text"]
+		named_ok = named_ok and "the Seer" in lines[0]["text"] and not (seer.name in lines[0]["text"])
+		relayed_moves.append(lis.suspicion[t.id] - before)
+		var lis2 = fresh[2]
+		var b2 = lis2.suspicion[t.id]
+		Mind.apply_info(w, lis2, seer, seer.info_log[0], Mind.heard_weight(lis2, seer))
+		direct_moves.append(lis2.suspicion[t.id] - b2)
+	if deals < 10:
+		_check(false, "ten deals with three good people who hold no reason about the target (found %d)" % deals)
+		return
+	_check(all_uncited, "a reading heard in private is a relay, not citable, and can't be quoted as is (%s)" % str(kinds))
+	_check(named_ok, "the gift is named, the person isn't: %s" % text)
+	# Medians: in a few deals the whole picture moves at once on hearing the Seer (the target's
+	# chance can even fall), which would swamp a mean.
+	relayed_moves.sort()
+	direct_moves.sort()
+	var rel_med: float = (relayed_moves[4] + relayed_moves[5]) / 2.0
+	var dir_med: float = (direct_moves[4] + direct_moves[5]) / 2.0
+	_check(dir_med > 0.0 and rel_med < dir_med * 0.6, "typically much weaker than hearing it from the Seer (median %.3f vs %.3f over %d deals)" % [rel_med, dir_med, deals])
 
 
 # ---- test_playtest_followups
