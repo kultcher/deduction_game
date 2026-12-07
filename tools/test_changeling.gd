@@ -276,6 +276,9 @@ func _face_estimate() -> void:
 		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
 	var on: Dictionary = plan.prepared.view.duplicate()
 	on["cards"] = on.get("cards", []) + [card]
+	# A sighting turns the movement model on (LiveAssessment.prepare does for any listener holding
+	# one); a listener dealt none (#799's deals) would otherwise judge it without the model.
+	on["live_activity"] = true
 	var off: Dictionary = on.duplicate()
 	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
 	Caches.clear_all()

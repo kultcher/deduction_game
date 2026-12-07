@@ -31,6 +31,11 @@ explanations keep today's weights: the summons, the listener's own error, a brok
 - **test_changeling:** 47 checks, all passing. On its fixture, the honest share is 0.0544, of which
   `face_share` is 0.0540; with the face off it's 0.0003. That's the same as the view without a
   Changeling on the script (0.0004). With no Changeling, or the face off, `face_share` is 0.
+- **After main took #799 (Storyteller batch 1):** its deals give the fixture a new listener (a
+  Psychologist holding no sighting), so its prepared view had the movement model off and the face
+  counted for nothing. The test now turns the model on for the sighting it adds, as preparing a
+  listener holding a sighting does. Re-measured on main `45f6fc2` merged in: the honest share is
+  0.0153, of which `face_share` is 0.0153; with the face off it's 0.0001. 47 checks, all passing.
 - **Also passing:** test_reading_false, test_anonymous_sighting, test_lied_about_me,
   test_caught_lying, test_relay_bluff and test_connections_cache (`cache_verify`).
 - **Golden:** two captures run in parallel at `ed7cef5` are identical to each other and to
