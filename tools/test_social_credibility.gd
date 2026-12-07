@@ -194,8 +194,18 @@ func fresh():
 func _neutral_opinion() -> void:
 	var g = fresh()
 	var w = g.w
-	var n = w.living_good()[0]
-	var t = w.living_good()[1]
+	# A speaker and a subject with no bond between them (#804 reshuffled the deal so the first two
+	# good people are friends, and a friend gets the friend line, not the neutral one).
+	var n = null
+	var t = null
+	for a in w.living_good():
+		for b in w.living_good():
+			if a != b and n == null and not (b.id in a.friends) and not (b.id in a.rivals) and not (a.id in b.friends):
+				n = a
+				t = b
+	if n == null:
+		check(false, "a good speaker and subject with no bond")
+		return
 	n.traits.gossip = 1.0
 	n.traits.insight = 1.0
 	n.npc_trust[t.id] = 0.5
