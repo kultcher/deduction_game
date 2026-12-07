@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I told you the cards stay face-down for now. Ask me again when the stakes are higher.",
 	"fear_gift_refusal": "Much as I enjoy living dangerously, naming my gift today puts a target on my back for nothing. I'll play that card when the stakes are worth it.",
 	"request_ward": "Chalk your ward on my door tonight, Demonologist, and I'll show you my hand.",
-	"request_vigil": "I don't trust {name}'s hand. Keep watch over {block} tonight, and I'll tell you what I am. A man likes a little insurance.",
+	"request_vigil": "I get the feeling that {name} has something up their sleeve. Do me a favor, watch their house on {block} tonight. Bet you they slip off into the night. Do that, and I'll show you my hand.",
 	"request_confidence": "I'll let you in on the secret, provided you promise to keep it out of the town square for now.",
 	"request_declined": "No insurance, no confession. It stays with me.",
 	"protect_wait_tomorrow": "Deliver on tonight's insurance, my friend, and I'll find you in the morning to pay my half.",

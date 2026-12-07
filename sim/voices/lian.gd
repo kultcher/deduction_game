@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I said I'm not ready to put that on the board, and I'm not. Move on.",
 	"fear_gift_refusal": "If I show my hand today, the Demon kills me tonight. I'll share my role when it actually helps us close the case.",
 	"request_ward": "Put your ward on my door tonight and I'll give you my role. I need the coverage first.",
-	"request_vigil": "I don't trust {name}. Cover {block} with a lookout tonight, and I'll tell you what I am.",
+	"request_vigil": "{name} doesn't add up. Watch their house on {block} tonight; if they go out, we'll know. Do that, and I'll tell you what I am.",
 	"request_confidence": "I'll tell you so you can work the board, on one condition: it stays private for now.",
 	"request_declined": "Then it stays off the record.",
 	"protect_wait_tomorrow": "Hold up your end tonight, and I'll find you tomorrow morning with the full report.",

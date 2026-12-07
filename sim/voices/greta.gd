@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I said I'm not ready to show my hand, and I'm not. Stop pushing.",
 	"fear_gift_refusal": "You want the Demon at my door tonight? Because that's what naming my gift gets me. I'll say what I am when it's worth the risk.",
 	"request_ward": "Put your ward on my door tonight if you want to hear what I am. Otherwise, forget it.",
-	"request_vigil": "I don't trust {name}. Watch {block} tonight, and I'll tell you what I am. I'm not sticking my neck out for free.",
+	"request_vigil": "I don't trust {name}, and I don't trust easy. Watch their house on {block} tonight. Bet they don't stay in. You do that, and I'll tell you what I am.",
 	"request_confidence": "I'll tell you, but only if you swear to keep your mouth shut about it at the meeting.",
 	"request_declined": "No deal, then. It stays with me.",
 	"protect_wait_tomorrow": "Do your part tonight, and I'll find you tomorrow and tell you the rest.",

@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I told you I daren't breathe my reason yet! Ask me again if we both survive the night!",
 	"fear_gift_refusal": "Breathe my gift aloud while the fiend listens at the keyhole?! I should be cold in my shroud by dawn! I'll speak it only when the hour requires it!",
 	"request_ward": "Set your ward upon my door tonight to bar the fiend, and I shall tell you what I am!",
-	"request_vigil": "I don't trust {name}, I just don't! Keep a lookout over {block} tonight, and I shall name my gift!",
+	"request_vigil": "{name} chills me to the marrow, I swear it! Watch their house on {block} tonight, I beg you; I'd wager my soul they creep out under the moon! Do this, and I shall tell you what I am!",
 	"request_confidence": "I shall whisper it to you, if you swear by all that's holy not to speak it at the meeting yet!",
 	"request_declined": "Then I seal my lips, and pray the night spares me!",
 	"protect_wait_tomorrow": "Keep your sacred word tonight, and if I survive till cockcrow, I shall find you and tell all!",
