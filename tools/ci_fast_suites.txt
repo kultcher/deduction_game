@@ -95,6 +95,7 @@ test_juror_own_reading
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_count_mix
+test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
 test_lied_about_me

@@ -32,6 +32,34 @@ static func view_for(w, n) -> Dictionary:
 	return view
 
 
+## Whether `n`, told by `teller_id` that it was out on night `night` when it was home, sets the
+## Changeling's stolen face aside ("I was home, you're lying"): a roll on its Confidence and its
+## trust in the teller (Michael, Dec 7). The chance is Confidence x 2 x (1 - trust): its
+## Confidence for a teller it holds at the neutral 0.5, less for one it trusts (none at full
+## trust), more for one it distrusts (twice its Confidence, capped at certain). No new number.
+## Decided once per lie, at the first weighing, and remembered, so gossip and a later press
+## read the same answer; drawn from a hash of the case seed and the three, not the world's
+## stream, so no other roll shifts.
+static func sets_face_aside(w, n, teller_id: String, night: int) -> bool:
+	var key: String = "face_aside:%s:%d" % [teller_id, night]
+	if n.dialogue_memory.has(key):
+		return bool(n.dialogue_memory[key])
+	n.dialogue_memory[key] = face_aside_chance(n, teller_id) > _face_roll(w, n, teller_id, night)
+	return bool(n.dialogue_memory[key])
+
+
+static func face_aside_chance(n, teller_id: String) -> float:
+	var c: float = clampf(float(n.traits.get("confidence", 0.5)), 0.0, 1.0)
+	var t: float = clampf(float(n.npc_trust.get(teller_id, 0.5)), 0.0, 1.0)
+	return clampf(c * 2.0 * (1.0 - t), 0.0, 1.0)
+
+
+static func _face_roll(w, n, teller_id: String, night: int) -> float:
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, n.id, teller_id, night, "face_aside"])
+	return r.randf()
+
+
 ## How sure `n` is that `teller_id`'s claim about it was a lie: 1 - the honest-mistake share,
 ## or -1 when the claim isn't provably false to it. `claim`: {"kind": "sighting", "night"} (a
 ## sighting of it out) or {"kind": "nightwatch", "night", "seen"} (a Night Watch list).
@@ -54,7 +82,11 @@ static func guilt(w, n, teller_id: String, claim: Dictionary) -> float:
 	if sc != null and "changeling" in sc.minions and (not nightwatch or n.id in claim.get("seen", [])):
 		var rf: Dictionary = reading_false(w, n, teller_id, {"kind": "sighting", "day": night, "block": str(claim.get("block", ""))})
 		if not rf.is_empty():
-			var judged: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+			# The stolen face is the judge's doubt; whether the listener lets it excuse this lie about
+			# itself is a roll on its Confidence (Michael, Dec 6-7): set aside, "I was home, you're
+			# lying"; kept, the teller gets the benefit of the doubt.
+			var honest: float = float(rf.get("honest_share", 1.0)) - (float(rf.get("face_share", 0.0)) if sets_face_aside(w, n, teller_id, night) else 0.0)
+			var judged: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - clampf(honest, 0.0, 1.0)), 0.0, 1.0)
 			return judged if not nightwatch or share < 0.0 else judged * (1.0 - clampf(share, 0.0, 1.0))
 	return -1.0 if share < 0.0 else clampf(1.0 - share, 0.0, 1.0)
 

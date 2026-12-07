@@ -44,7 +44,16 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
+### Current baseline (Dec 7, lied about me scaled by Confidence): `baseline_9a3980d`
+
+`tools/golden/baseline_9a3980d/` is a Linux capture of `claude/beadle-face-confidence` at `9a3980d` (main at `49237f9`, with #828 and #830, merged in): `baseline_2386ac5` plus the lied-about-me Confidence roll (Michael, Dec 6–7). A listener told it was out on a night it spent at home now sets the Changeling's stolen face aside by a roll on its Confidence and its trust in the teller. Set aside, the lie weighs on the teller almost as it did before the Changeling; kept, the teller keeps the benefit of the doubt. The roll is drawn from its own hash, not the world's stream.
+- **What diverged:** two seeds, in a listener's beliefs only. Every hanging and every outcome is the same as `baseline_2386ac5`.
+  - **54875 (10 NPCs):** from day 2 (Edda's refresh). Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **98933 (10):** from day 3 (Isolde's refresh). Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Identical to `baseline_2386ac5`:** 42, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
 
 `tools/golden/baseline_2386ac5/` is a Linux capture of `claude/pr824-landing` at `2386ac5`: Argon's
 `argon/pr695-lantern-judge-fixes` (#824) with main `fac061a` merged in. It is `baseline_a480b77`

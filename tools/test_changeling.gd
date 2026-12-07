@@ -302,6 +302,9 @@ func _face_estimate() -> void:
 	# A Night Watch naming me on a night I spent home saw a face as a glimpse does (Codex on
 	# #780): its guilt takes the judge's face allowance too, not only a broken or poisoned watch.
 	var LieGuilt = load("res://sim/lie_guilt.gd")
+	# A listener that keeps the judge's face doubt (Confidence 0 never sets it aside: the
+	# lied-about-me roll, Michael, Dec 7), so the face's part shows.
+	listener.traits["confidence"] = 0.0
 	var g_sight: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0, "block": "square"})
 	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
 	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
