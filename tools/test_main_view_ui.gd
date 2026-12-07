@@ -177,6 +177,7 @@ func _run() -> void:
 	g.state = "day"
 	g.moved = true
 	g.loc = "town_hall"
+	g.w.town_hall_day = -1   # once a day (Michael, Dec 6): as if the next day
 	scene._sync_travel_button()
 	scene.town_hall_button.pressed.emit()
 	await _frames(8)

@@ -312,9 +312,15 @@ rather than particular gifts. Every role and secret has an icon
     Leaning evil, a healthy Monitor reads a good passer rather than an evil one. The Registrar's
     slate doesn't lean. "Trusted" is the town's less suspected half and "highly suspected" its
     top three, by the same ranking as the nightly read.
-  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
-    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
-    nightly read; the default) or favours evil (a full evil lean all case).
+  - **The player's setting** (Michael, Dec 6; renamed Dec 7), chosen before the case on the
+    options screen and fixed for it:
+    - **Friendly:** a full good lean all case.
+    - **Balanced:** the nightly read; the default.
+    - **Spiteful:** a full evil lean all case.
+
+    **Impartial** (no Storyteller, the old random draws) is internal, for tests, tutorials and
+    sweeps; the player doesn't see it. Settings saved before the rename still load
+    (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which
