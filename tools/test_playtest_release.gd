@@ -79,6 +79,20 @@ func _run() -> void:
 		yes.pressed.emit()
 		await _frames()
 	check(title.visible and (scene.tutorial == null or not scene.tutorial.active()), "and then shows the title, the tutorial ended")
+	# New case from that title, then Back: the title again, not the case left behind it (Codex on #809).
+	title.new_case_requested.emit()
+	await _frames()
+	scene.new_case_screen.hide()
+	scene.new_case_screen.cancelled.emit()
+	await _frames()
+	check(title.visible, "Back from a New case opened on the title returns to the title, with a case behind it")
+	title.hide()
+	# Not while the town is busy (testimony streaming, a case being put): nothing opens (Codex on #809).
+	scene._cmd_busy = true
+	scene._request_main_menu()
+	await _frames()
+	check(scene.get_node_or_null("QuitConfirm") == null or not scene.get_node("QuitConfirm").visible, "Main Menu waits while the town is busy")
+	scene._cmd_busy = false
 	scene._new_case()
 	await _frames()
 	title.hide()

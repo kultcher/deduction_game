@@ -438,7 +438,7 @@ static func build(m) -> void:
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():
-		if m.g == null:
+		if m.g == null or m.new_case_screen.opened_from_title:
 			m.title_screen.open())
 	m.title_screen = preload("res://ui/title_screen.gd").new()
 	m.title_screen.hide()

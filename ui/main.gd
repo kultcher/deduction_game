@@ -431,7 +431,9 @@ Demon's host by the end of Day %s, or if the Demon's host is one of two people l
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
 func _request_main_menu() -> void:
-	if title_screen == null:
+	# Not while testimony streams or a case is being put: the title's own actions couldn't
+	# replace the case then (Codex on #809), as with New case.
+	if title_screen == null or _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
 	if g != null and not g.w.game_over:
 		QuitConfirm.request(self, true, "main_menu", show_main_menu)
