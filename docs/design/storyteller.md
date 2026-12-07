@@ -151,6 +151,8 @@ When Marked registers as a specific Minion, favor a Minion role in play. Occasio
 
 **Batch 1 lean (Michael, Dec 6):** under an evil lean, an Archivist reading generally names no evils at all. If the deal has a night-walking Minion, at least one of the pair is a night-walking townsfolk.
 
+**Dec 7 (Michael):** the Archivist names the Revenant a quarter as often (approved).
+
 ## Augur
 
 The [Augur rework](augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
@@ -163,6 +165,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **Additional considerations.** Consecutive mistaken readings should support a consistent possible Demon. If a false Hot points to Agnes or Bart, prefer another Hot only when at least one of them is present. If only Bart fits both Hots, he is the candidate a third mistaken reading should preserve. Choose a plausible Warm or Cold when the candidate is elsewhere. An empty building apart from the Augur offers no one for a false Hot to implicate.
 
 **Dec 6 (Michael):** the Augur mirrors the Seer. The judge reads a Marked registration at 65%; the Storyteller uses 65%, 80% or 50% by lean. A broken Augur under a neutral lean is wrong 75% of the time.
+
+**Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
 
 ## Chronicler
 

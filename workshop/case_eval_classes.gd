@@ -130,6 +130,11 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		own_tellers |= delusion_odds_mask(view, case_data)
 	if own_tellers != 0:
 		key_input.append(["own_tellers", own_tellers])
+	# The listener's own burden rules worlds out (_own_burden_dead, and the compile's own counts),
+	# so it splits the classes: without it in the key, one listener reused another's compile
+	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
+	if not view.get("own_burden", {}).is_empty():
+		key_input.append(["own_burden", view.own_burden])
 	var key = hash(key_input)
 	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
 		return _compiled[key]

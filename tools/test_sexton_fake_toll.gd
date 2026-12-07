@@ -98,7 +98,10 @@ func _run() -> void:
 	check(not sdef.may_share_reading(w, d, e), "the day after the 'toll' it keeps quiet, as a real Sexton does while the bell holds")
 	# Nor in private gossip: the NPC-to-NPC share offers it only on that timing (Codex on #741).
 	var Social = load("res://sim/social.gd")
-	var listener = w.npcs.filter(func(m): return m.alive and not m.is_evil())[0]
+	# A good listener, living if any is left (the extra nights can leave the town with none).
+	var goods: Array = w.npcs.filter(func(m): return not m.is_evil())
+	goods.sort_custom(func(a, b): return a.alive and not b.alive)
+	var listener = goods[0]
 	var offers: Callable = func() -> bool:
 		for i in 40:
 			var it = Social._pick_item(w, d, listener)

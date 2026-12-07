@@ -44,17 +44,17 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, public role claims are public record): `baseline_ad5bc12`
+### Current baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
 
-`tools/golden/baseline_ad5bc12/` is a Linux capture of `claude/public-claims` at `ad5bc12` (main `3f3a731`): `baseline_5c08724` plus
-Michael's Dec 7 option (a). Each person's latest public role claim is background in every judgement, on both sides of a case, without a card.
-- **What diverged:** every seed, from the first evening's refreshes (day 1, phase 2), once the first public claims are made.
-  - **42 (7 NPCs):** Merrin, the Demon, hanged on day 3 (nominated by Agnes, not Fenwick): good wins on day 3, as before.
-  - **54875:** Constance (good, the Rumormonger) hanged on day 2, as before. On day 3 Isolde, the Breathstealer, is hanged, where before Lian, the Martyr, took Dorian's place. Still running on day 4.
-  - **692:** on day 3 Hollis, the Demon, is hanged (nominated by Nisha), where before it was Fenwick, the Scion. Still running on day 4.
-  - **900 (7 NPCs):** Jory, the Breathstealer, hanged on day 2, as before. No hanging on day 3, where before Kiran, the Demon, was hanged and good won. Still running on day 4.
-  - **98933:** no hanging by day 4. Before, Isolde (good, the Gravedigger) on day 2 and Bart, the Poisoner, on day 3. On day 3 four souls were nominated, the Demon and the Poisoner among them, and every vote failed.
-- **Stability:** two Linux captures at `ad5bc12` were identical at `--tol 0`, and identical to a pair captured before the commit.
+`tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Agnes, the Revenant, hanged on day 2, and Isolde, the Breathstealer, on day 3; still running on day 4.
+    - **900 (7):** Jory, the Breathstealer, hanged on day 3; still running on day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5c08724` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
 
