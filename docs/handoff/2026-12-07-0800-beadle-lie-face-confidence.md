@@ -32,10 +32,10 @@ Michael picked option (b) on Dec 6 and set the curve on Dec 7. The judge keeps t
 
 - New: `tools/test_lie_face_confidence.gd` (8 checks), in the fast list.
 - `test_changeling`'s Night Watch face check pins a listener with Confidence 0, which always keeps the face, since a confident one may now set it aside.
-- The fast list plus `test_lied_about_me`, `test_caught_lying`, `test_changeling`, `test_relay_bluff`, `test_self_doubt_poisoner` and `test_breathstealer_demon`: see the PR for the run.
+- The fast list plus `test_lied_about_me`, `test_caught_lying`, `test_changeling`, `test_relay_bluff`, `test_self_doubt_poisoner` and `test_breathstealer_demon`: 281 of 281 passed on main `c16d1c9` merged in.
 
 ## Golden
 
-See `docs/golden_baseline.md` (and the PR).
+Re-baselined to `baseline_ddf1821` on top of `baseline_a480b77`. Two captures are identical. 54875 and 98933 move, in a listener's beliefs only; every hanging and outcome is unchanged. See `docs/golden_baseline.md`.
 
 Claude-Beadle
