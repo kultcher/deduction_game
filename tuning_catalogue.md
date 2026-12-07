@@ -687,7 +687,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_FAILED_PENALTY` | `-10.0` |  | `sim/evil.gd` |
 | `KILL_SPARED_KEEP` | `-1.5` |  | `sim/evil.gd` |
 | `KILL_LIKELY_WARDED` | `-0.8` |  | `sim/evil.gd` |
-| `KILL_PROMISED_VIGIL_PENALTY` | `-6.0` |  | `sim/evil.gd` |
 | `KILL_PROMISED_WARD_PENALTY` | `-4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_PROFILE_CAP` | `4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_SCALE` | `0.7` |  | `sim/evil.gd` |
@@ -699,7 +698,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `POISON_GIFT_SPENT` | `-3.5` | Poisoner target scoring | `sim/evil.gd` |
 | `POISON_HOSTILITY_SCALE` | `0.6` |  | `sim/evil.gd` |
 | `POISON_WARDEN_INFO` | `2.5` |  | `sim/evil.gd` |
-| `POISON_PROMISED_VIGIL_PENALTY` | `-4.5` |  | `sim/evil.gd` |
 | `POISON_WARDEN_OTHER` | `1.2` |  | `sim/evil.gd` |
 | `POISON_NOISE` | `1.5` |  | `sim/evil.gd` |
 
