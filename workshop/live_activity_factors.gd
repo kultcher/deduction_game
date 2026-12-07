@@ -230,10 +230,8 @@ const QUIET_GUARD_MAX = 3
 static func quiet_guard_cards(view: Dictionary, cards: Array) -> Array:
 	var ids: Array = view.people.map(func(p): return p.id)
 	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
-	var busy: Dictionary = {}
-	for ev in view.get("timeline", {}).get("events", []):
-		if ev.get("kind", "") in ["demon_death", "demon_attack"]:
-			busy[int(ev.get("at", {}).get("day", -1))] = true
+	# The nights the Demon walked; with a delayed Demon, its visit nights (guard_nights).
+	var busy: Dictionary = guard_nights(view).busy
 	var vets: Array = []
 	for card in cards:
 		if card.get("kind", "") in ["claim", "report"] and str(card.get("role", "")) == "veteran" and not card.get("quoted", false) and str(card.get("source", "")) in ids and str(card.source) not in vets:
