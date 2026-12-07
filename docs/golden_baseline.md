@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
+### Current baseline (Dec 7, Storyteller batch 3): `baseline_f06e4e8`
+
+`tools/golden/baseline_f06e4e8/` is a Linux capture of `claude/storyteller-batch3` at `f06e4e8` (main at `f0e8b91` merged in): `baseline_5ac0af2` plus Storyteller batch 3 (Michael, Dec 6–7). For the Dowser, Surveyor, Magistrate, Monitor and Registrar, Marked registrations and broken readings are now the Storyteller's.
+- **What diverged:** seed 900 only (7 NPCs, whose deal has a Dowser and a Surveyor), from day 2. Kiran, the Changeling, was hanged on day 3, and the game is still running on day 4. It was Greta, the Dowser (good), on day 3.
+- **Identical to `baseline_5ac0af2`:** 42, 54875, 692 and 98933.
+- **Stability:** two Linux captures identical at `--tol 0`, and a third after merging main.
+
+### Earlier baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
 
 `tools/golden/baseline_5ac0af2/` is a Linux capture of `claude/setup-lean-share` at `5ac0af2` (main at `442cc7c`): `baseline_9a3980d` with `Tuning.Storyteller.SETUP_LEAN_SHARE` raised from 0.36 to 0.65, the same as `LEAN_SHARE` (Michael, Dec 7). The Storyteller's setup and first-night choices now lean its way as often as its choices in play. Golden plays the default Balanced setting, which leans evil at the start, so seeds whose deal has a setup choice that now leans take a different branch from day 1.
 - **What diverged:**
