@@ -138,8 +138,10 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 - **Tests:** a suite that needs a particular deal finds a seed with `tools/fixture_seeds.gd`
   rather than hard-coding one. A test builds its situation the way the game could produce it
   (Michael, Dec 7): a real deal found with `tools/fixture_seeds.gd`, and claims and readings
-  from someone who could really make them (the real holder, or an evil bluffer). A test that
-  must inject something the game can't produce says so in a comment, with the reason. New suites are `tools/test_*.gd`; add any that runs in
+  from someone who could really make them (the real holder, or an evil bluffer). Set claims
+  with `FixtureSeeds.inject_claim`, and give its `deliberate` argument a reason when a good
+  soul's claim is meant to be wrong. A test that must inject something the game can't produce
+  says so in a comment, with the reason. New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
   is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
   and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
