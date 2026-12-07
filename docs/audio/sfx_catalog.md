@@ -222,6 +222,8 @@ picture holds back, and the sound tells you what happened.
 
 ## 8. Character voices
 
+**The concrete list is in `docs/audio/voice_vocalisations.md`.** It covers the eleven sounds each character needs, every line key mapped to one, and the event triggers. This section is the first outline.
+
 **The recommendation:** no babble, meaning no per-letter blips. Each line of dialogue starts
 with **one short non-verbal sound**, chosen from the expression the portrait is already showing.
 This keeps the town's 15 voices distinct with a small library. It also leaks nothing, since the

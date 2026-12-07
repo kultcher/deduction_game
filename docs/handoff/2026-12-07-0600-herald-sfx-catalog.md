@@ -30,3 +30,22 @@
 - Nothing to measure: no code. Checked against the game as it is: the eight workplaces and the
   Town Hall (`sim/content.gd`), the banners (`ui/headline_overlay.gd`), the five portrait
   expressions (`docs/cast_expression_guide.md`), and the existing music (`ui/soundtrack.gd`).
+
+## Follow-up: character voices made concrete (Michael, Dec 7)
+
+- Michael's decisions are recorded in the catalog's section 10:
+  - silent buildings for the dead;
+  - a voice set per character, generated;
+  - votes as tokens in a pot;
+  - the hanging's silence;
+  - open-licence effects.
+- New `docs/audio/voice_vocalisations.md`, the concrete voice list:
+  - **Eleven sounds per character:** acknowledge, agree, doubt, indignant, sorrow, fear, warm,
+    refuse, confide, confused, plus a gasp for events. Each has a soft and a strong variant,
+    so 330 clips in all, 210 of them priority 1.
+  - **All 330 line keys mapped to a sound.** A script sorted them, then I checked the doubtful
+    ones against their wording.
+  - **The rules for when a sound plays:** one per speech turn; the line's portrait expression
+    overrides the key; soft or strong comes from expression strength and composure.
+  - **The event triggers.**
+  - **A generation direction for each character.**
