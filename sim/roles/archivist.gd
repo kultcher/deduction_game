@@ -157,8 +157,9 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 		var pick = st.choose_mistaken(w, "archivist_mistaken", [{"plausible": true}], [{"arbitrary": true}], {"for": n.id})
 		if pick.has("plausible") and not in_play.is_empty():
 			mrole = str(st.choose(w, "archivist_mistaken_role", in_play, Callable(), {"for": n.id}))
-			var first = st.choose(w, "archivist_mistaken_named", goods, func(m): return decoy_value(w, m), {"for": n.id})
-			var second = st.choose(w, "archivist_mistaken_partner", goods.filter(func(m): return m != first), func(m): return decoy_value(w, m), {"for": n.id})
+			# Poison and Delusion are evil's ability: never steered good's way (Codex on #799).
+			var first = st.choose(w, "archivist_mistaken_named", goods, func(m): return decoy_value(w, m), {"for": n.id}, false, true)
+			var second = st.choose(w, "archivist_mistaken_partner", goods.filter(func(m): return m != first), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
 			pair = [first.id, second.id]
 		else:
 			var first = st.choose(w, "archivist_mistaken_named", goods, Callable(), {"for": n.id})

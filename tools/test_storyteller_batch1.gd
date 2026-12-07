@@ -222,6 +222,16 @@ func _init() -> void:
 	_check(not am["true"] and am.data.pair.all(func(id): return not w.by_id[id].is_evil()), "leaning evil, a broken Archivist names no evil soul: %s" % str(am.data.pair))
 	_check(str(am.data.role) in in_play, "leaning evil, it names a Minion really in play (%s)" % am.data.role)
 	_check(am.data.pair.any(func(id): return _walks(w.by_id[id])), "with the Poisoner dealt, the pair holds a night-walking townsfolk")
+	# Leaning good, a broken Archivist's plausible pair isn't steered toward good (Codex on #799):
+	# the decoys are drawn evenly, so over many readings more than the lowest-valued appear.
+	_lean(w, "good")
+	var good_pairs: Dictionary = {}
+	for i in 120:
+		var ag: Dictionary = arch_rd.generate_reading(w, arch, {}, Mind)
+		for id in ag.data.pair:
+			good_pairs[id] = true
+	_check(st.choices.get("archivist_mistaken_named", {}).get("favoured_good", 0) == 0 and st.choices.get("archivist_mistaken_partner", {}).get("favoured_good", 0) == 0, "leaning good, a broken Archivist's pair never leans good (%s)" % str(st.choices.get("archivist_mistaken_named", {})))
+	_lean(w, "evil")
 	arch.poisoned = false
 	var ah: Dictionary = arch_rd.generate_reading(w, arch, {}, Mind)
 	var partner_ids: Array = ah.data.pair.filter(func(id): return not (id in w.initial_minion_ids) and w.by_id[id].secret_mod != "marked")
