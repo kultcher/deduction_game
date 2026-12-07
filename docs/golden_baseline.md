@@ -44,6 +44,10 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
+**Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
+`tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
+delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+
 ### Current baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
 
 `tools/golden/baseline_5ac0af2/` is a Linux capture of `claude/setup-lean-share` at `5ac0af2` (main at `442cc7c`): `baseline_9a3980d` with `Tuning.Storyteller.SETUP_LEAN_SHARE` raised from 0.36 to 0.65, the same as `LEAN_SHARE` (Michael, Dec 7). The Storyteller's setup and first-night choices now lean its way as often as its choices in play. Golden plays the default Balanced setting, which leans evil at the start, so seeds whose deal has a setup choice that now leans take a different branch from day 1.
