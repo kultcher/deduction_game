@@ -211,7 +211,15 @@ static func _receipt_names_revenant(r, id: String) -> bool:
 	return _names_revenant(str(content.get("role", "")), content.get("data", {}), id)
 
 
-static func _names_revenant(role: String, data: Dictionary, id: String) -> bool:
+static func _names_revenant(role: String, data: Dictionary, id: String, depth: int = 0) -> bool:
+	# A Medium passes on a dead soul's reading wrapped in its own (data.item.entry), as
+	# LiveEvidence.social_reading reads it: the reading inside counts (Codex on #855).
+	if role == "medium" and depth < 8:
+		var item = data.get("item", {})
+		if item is Dictionary and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
+			var inner: Dictionary = item.entry
+			return _names_revenant(str(inner.get("role", "")), inner.get("data", {}) if inner.get("data", {}) is Dictionary else {}, id, depth + 1)
+		return false
 	if role == "" or not C.has_role_def(role):
 		return false
 	var rdef = C.role_def(role)

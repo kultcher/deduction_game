@@ -67,6 +67,11 @@ func _init() -> void:
 	v3.ledger["test:share"]["meta"]["workshop_complete"] = true
 	check(MindVote.takes_for_revenant(v3, t.id, w), "one that arrived whole does")
 	v3.ledger.erase("test:share")
+	# ...or passed on by a Medium from a dead soul, wrapped in the Medium's own reading.
+	var v4 = w.living_good().filter(func(m): return m != v and m != v2 and m != v3 and m != t and m != x)[0]
+	v4.info_log.append({"day": 2, "phase": 3, "role": "medium", "text": "test", "shared": false,
+		"data": {"item": {"type": "reading", "entry": {"day": 1, "phase": 3, "role": "archivist", "data": {"pair": [t.id, x.id], "role": "revenant"}}, "lie": false}}})
+	check(MindVote.takes_for_revenant(v4, t.id, w) and not MindVote.takes_for_revenant(v4, goods[3].id, w), "a dead Archivist's reading, passed on by a Medium, counts too")
 	# ...or in a case the Demonologist presented to them, through the game's own presentation
 	# (its snapshot keeps normalized fact ids, not board numbers: Codex on #855), until withdrawn.
 	var num: int = GameBoard.add_card(g, rec)
