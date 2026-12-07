@@ -14,7 +14,10 @@ Every part scales by **`guilt = 1 - innocent_share`**, using one shared helper.
 
 ## Decision (Michael, Dec 7)
 - **The listener's response becomes a roll based on its Confidence and its trust in the
-  teller,** not hard cut-offs. Beadle proposes the curve and how the two combine.
+  teller,** not hard cut-offs.
+- **The curve (approved, Dec 7):** chance = Confidence × 2 × (1 − trust in the teller), rolled
+  once per lie, with no new constants. At neutral trust it equals the listener's Confidence; a
+  fully trusted teller is never called a liar.
 
 ## 1. When It Fires, and the Honest-Mistake Share (Lantern)
 
