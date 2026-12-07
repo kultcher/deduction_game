@@ -52,7 +52,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var marked_reg: bool = false
 	if ex.secret_mod == "marked":
 		# The Storyteller's call (Phase 2): the judge's rate under a neutral lean.
-		var reg: bool = st.marked_check(w, n, ex, "evil") if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+		var reg: bool = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
 		if reg:
 			marked_reg = true
 			var evil_roles: Array = w.case_script.demons + w.case_script.minions

@@ -285,7 +285,7 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 		elif m.secret_mod == "marked":
 			# The Storyteller's call (Phase 2): the judge's rate under a neutral lean.
 			if st != null:
-				if st.marked_check(w, n, m, "the Demon"):
+				if st.marked_check(w, n, m, "the Demon", Tuning.Setup.MARKED_DEMON_CHANCE):
 					yes = true
 					marked_hit.append(pid)
 			elif w.registers_demon(m):
