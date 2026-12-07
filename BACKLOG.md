@@ -44,6 +44,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     10. Caught lying: lies about other people `[open]`
     11. Public rebuttal of a false reading `[open]`
     12. The Changeling wears the Demon's face on purpose `[open]`
+    13. Night Watch sees the same face twice: a possible Changeling tell `[tentative]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -337,6 +338,17 @@ Lantern). Nothing is open here.
   Owner: **Beadle**.
 
   [open]
+
+- **Night Watch sees the same face twice: a possible Changeling tell** (Michael, Dec 7, via
+  Seneschal; from #804). When the Changeling wears the face of someone also out on the watched
+  block, the Night Watch sees that face twice. Since #804 it names each face once ("I saw Isolde
+  out"): a repeated name made the judge reject the reading. Reporting both sightings ("I saw
+  Isolde out, twice, in two places at once") would give the town a direct Changeling tell, and
+  the judge would need to read it. Michael's caveat: it may be too strong a tell.
+
+  Owner: **Beadle**, with Lantern for the judge's reading.
+
+  [tentative]
 
 ### Numbers
 

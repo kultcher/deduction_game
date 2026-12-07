@@ -137,37 +137,24 @@ func _test_evidence() -> void:
 
 
 func _test_breath_factor() -> void:
-	# v1, v2, v3 silenced on days 1-3. The player watched the victims' block in the evening
-	# each day and saw the victim with m; x was never there.
+	# The daytime hunt was the Minion Breathstealer's. As a Demon (Michael, Dec 6) its silencing
+	# comes from a night visit, which the movement model reads (LiveActivity.demon_visits), so
+	# a silencing builds no presence factor. breath_score's arithmetic is checked against C#
+	# in _test_case_eval_kernel.
 	var ids: Array = ["m", "x", "y", "v1", "v2", "v3"]
 	var events: Array = []
 	var watched: Array = []
-	var cards: Array = []
 	for d in range(1, 4):
 		var v: String = "v%d" % d
 		events.append({"kind": "silenced", "subjects": [v], "at": {"day": d, "phase": "evening"}, "by": "town"})
 		watched.append({"day": d, "phase": "evening", "block": "docks", "at": {"wharf": [v, "m"], "mill": []}})
-	var f: Dictionary = DayPresence.breath_factor(_view(ids, 3, events, watched), cards)
-	_check(not f.is_empty() and f.silencings.size() == 3, "three silencings make a factor")
-	var w: PackedFloat64Array = f.get("weights", PackedFloat64Array())
-	_check(w.size() == 6 and w[0] > w[1] and w[0] > w[2], "the one person near every silencing weighs most (m %.3f, x %.3f, y %.3f)" % [w[0], w[1], w[2]])
-	_check(w[3] == 0.0 and w[4] == 0.0 and w[5] == 0.0, "a victim can't be the silencer of their own silencing")
-	var f1: Dictionary = DayPresence.breath_factor(_view(ids, 3, events.slice(0, 1), watched), cards)
-	var one: float = f1.weights[0] / maxf(f1.weights[1], 1e-12)
-	var three: float = w[0] / maxf(w[1], 1e-12)
-	_check(three > one * 1.5, "the evidence builds up across silencings (m:x %.2f after one, %.2f after three)" % [one, three])
-	# Per world: the mean over the world's minions, mixed with err.
+	_check(not C.is_minion("breathstealer"), "the Breathstealer is a Demon, not a Minion")
+	_check(DayPresence.breath_factor(_view(ids, 3, events, watched), []).is_empty(), "a Breathstealer Demon's silencings build no daytime presence factor")
 	var err: float = Tuning.Workshop.DEFAULT_ERR
-	var with_m: float = DayPresence.breath_score({"evil": 0b011, "demon": 1}, f, err)  # m the minion, x the Demon
-	var with_x: float = DayPresence.breath_score({"evil": 0b011, "demon": 0}, f, err)  # x the minion, m the Demon
-	_check(absf(with_m - ((1.0 - err) * w[0] + err)) < 1e-12 and with_m > with_x, "a world where m is the minion scores higher")
-	var two: float = DayPresence.breath_score({"evil": 0b111, "demon": 2}, f, err)
-	_check(absf(two - ((1.0 - err) * 0.5 * (w[0] + w[1]) + err)) < 1e-12, "two minions: either could be the Breathstealer")
-	var off: Dictionary = _view(ids, 3, events, watched)
-	off["script_minions"] = ["poisoner"]
-	_check(DayPresence.breath_factor(off, cards).is_empty(), "no factor when the script has no Breathstealer")
-	_check(DayPresence.breath_factor(_view(ids, 3, [], watched), cards).is_empty(), "no factor without a silencing")
-
+	var w := PackedFloat64Array([2.0, 0.5, 1.0, 0.0, 0.0, 0.0])
+	var with_m: float = DayPresence.breath_score({"evil": 0b011, "demon": 1}, {"weights": w}, err)
+	var two: float = DayPresence.breath_score({"evil": 0b111, "demon": 2}, {"weights": w}, err)
+	_check(absf(with_m - ((1.0 - err) * w[0] + err)) < 1e-12 and absf(two - ((1.0 - err) * 0.5 * (w[0] + w[1]) + err)) < 1e-12, "breath_score: the mean over the world's minions, mixed with err")
 
 ## The Breathstealer's whereabouts: tied to a place, it is there; free, it is wherever its
 ## ordinary day put it, against where the victim was (no hunting prior; Michael, Nov 30).
@@ -251,7 +238,7 @@ func _test_case_eval_kernel() -> void:
 	var view: Dictionary = Assess.prepare(snap).get("view", {})
 	_check(view.get("watched", []) == g.watched, "the solver's view carries the watch record")
 	if not view.is_empty():
-		_check(not DayPresence.breath_factor(view, view.get("cards", [])).is_empty(), "a dealt case with a silencing builds the factor")
+		_check(DayPresence.breath_factor(view, view.get("cards", [])).is_empty(), "a dealt case with a silencing builds no presence factor (the Breathstealer is a Demon)")
 
 
 ## Regulars know regulars: an NPC's reasoning holds its own haunts and anyone's haunt that is

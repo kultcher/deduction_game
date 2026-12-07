@@ -518,7 +518,12 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	Social._deliver(w, m1, gossip_good, plant_item)
 	Social._deliver(w, m1, goods[3], plant_item)
 	_check(int(w.evil_plan.get("plants_today", 0)) == 2, "plants_today increments on direct planter whispers to Good villagers")
-	_check(is_zero_approx(Social.news_bonus(w, m1, goods[4])), "daily_planter whisper bonus stops once MAX_DIRECT_PLANTS (2) is reached")
+	# A third villager the planter could otherwise whisper to: no planter bonus now (an ordinary
+	# good-news bonus from the villager's own side may remain; the deal decides that).
+	goods[4].traits["gossip"] = 0.80
+	goods[4].npc_trust[m1.id] = 0.65
+	var nb_after: float = Social.news_bonus(w, m1, goods[4])
+	_check(nb_after < Tuning.Social.PLANTER_WHISPER_BONUS - 1e-5, "daily_planter whisper bonus stops once MAX_DIRECT_PLANTS (2) is reached (%.2f)" % nb_after)
 
 	# Rule 4 (Meeting Patience): non-planter Evil does not echo meeting_agree_accuse before any Good villager speaks.
 	w.meeting = {"block": "", "block_count": 0, "nominated": [], "nominators": [], "results": [], "pending": {}, "accusations": [{"by": m1.id, "target": sg.id}]}
@@ -526,9 +531,14 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	var premature_echo = Mind.MindMeeting._public_accusation(w, m2)
 	_check(premature_echo == null, "Rule 4: non-planter Evil teammate holds back from echoing scapegoat accusation before any Good voice")
 	w.meeting["accusations"].append({"by": gossip_good.id, "target": sg.id})
+	# The patience gate lifts; whether it then speaks is its ordinary accusation roll (the deal's
+	# traits decide that), so the check is that it's no longer held back by patience.
+	var patience := func() -> int:
+		return w.dlog.entries.filter(func(e): return e.get("actor", "") == m2.id and "Evil patience" in str(e.get("reason", ""))).size()
+	var held_before: int = patience.call()
 	var backed_echo = Mind.MindMeeting._public_accusation(w, m2)
-	_check(backed_echo != null and backed_echo.get("fact", {}).get("subject", []) == [sg.id],
-		"Rule 4: once a Good villager accuses scapegoat, Evil teammate can join in")
+	_check(patience.call() == held_before and (backed_echo == null or backed_echo.get("fact", {}).get("subject", []) == [sg.id]),
+		"Rule 4: once a Good villager accuses scapegoat, Evil teammate can join in (patience no longer holds it back)")
 
 
 # ---- test_playtest_nov4_fixes

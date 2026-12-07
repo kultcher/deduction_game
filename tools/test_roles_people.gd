@@ -549,9 +549,15 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	_check(not ans_try.has("false_reason"), "CanvasModel.apply_answer blocks 'misled' on a raw night sighting")
 
 	# "none_false" bolstering & right-click challenge when Day-1 statements contradict each other
+	# Dealt without the Changeling (Dec 6): with it on the script, a sighting against a home alibi
+	# may be its stolen face, so the two needn't contradict each other, and that isn't what this
+	# check is about (as test_relay_bluff).
 	var g2 = Game.new()
 	g2.log_dir = "user://test_logs"
-	g2.new_case(9403, 7)
+	var sc_nf = load("res://sim/script_def.gd").default_script()
+	sc_nf.minions.erase("changeling")
+	sc_nf.forced = sc_nf.forced.filter(func(r): return r != "changeling")
+	g2.new_case(9403, 7, sc_nf)
 	var w2 = g2.w
 	var g2_goods: Array = w2.living_good()
 	var psych2 = g2_goods[0]

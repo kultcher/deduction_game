@@ -338,6 +338,9 @@ func _key() -> void:
 			"observed_at": {"day": 1, "phase": "night"}, "data": {"count": 1}, "text": "1 folk out."}
 		var view_m: Dictionary = view.duplicate(true)
 		view_m.cards.append_array([s1, s2, lamp_card])
+		# Off the Changeling (#804's deals put one on the script): two places in one night can be
+		# a stolen face, so the sightings wouldn't force a Lamplighter.
+		view_m["script_minions"] = view_m.get("script_minions", []).filter(func(m): return m != "changeling")
 		var test_listener: Dictionary = listener.duplicate(true)
 		if str(test_listener.get("knowledge", {}).get("own_role", "")) == "lamplighter":
 			test_listener.knowledge["own_role"] = ""
@@ -531,13 +534,29 @@ func _drop_card_posterior_parity() -> void:
 	Connections.cache_enabled = true
 	CaseEval.cache_enabled = true
 	Connections.cache_verify = true
-	var played: Dictionary = _play(900, 7, 3)
-	var g = played.g
 	var ReasonAttr := preload("res://workshop/reason_attribution.gd")
 	var checked_drops: int = 0
-	var max_diff: float = 0.0
-	var play_wrong: int = int(played.stats.wrong)
-	Connections.cache_stats = {"hits": 0, "misses": 0, "wrong": 0}
+	var diffs: Array = [0.0]  # a holder: a lambda captures a float by value
+	var play_wrong: int = 0
+	# The first game from seed 900 with a listener holding two cards or more by day 3 (900's own
+	# deal moved under #804 and left none).
+	for game_seed in range(900, 906):
+		if checked_drops > 0:
+			break
+		Connections.cache_verify = true
+		var played: Dictionary = _play(game_seed, 7, 3)
+		var g = played.g
+		play_wrong += int(played.stats.wrong)
+		Connections.cache_stats = {"hits": 0, "misses": 0, "wrong": 0}
+		checked_drops += _drop_checks(g, ReasonAttr, func(d): diffs[0] = maxf(float(diffs[0]), d))
+	var max_diff: float = float(diffs[0])
+	check(checked_drops > 0 and play_wrong == 0 and Connections.cache_stats.wrong == 0 and max_diff < 1e-12,
+		"Connections.drop_card_posterior matches uncached fixed-core reference across %d card drops (max diff %.12f, wrong=%d)" % [checked_drops, max_diff, Connections.cache_stats.wrong])
+	Connections.cache_verify = false
+
+
+func _drop_checks(g, ReasonAttr, note_diff: Callable) -> int:
+	var checked_drops: int = 0
 	for n in g.w.living():
 		var plan_key: String = n.id + (":cover" if n.is_shadow else ":good")
 		var plan: Dictionary = g._workshop_plans.get(plan_key, {})
@@ -568,9 +587,7 @@ func _drop_card_posterior_parity() -> void:
 			var post_ref: Dictionary = Connections._drop_card_fixed_core(view, base_case, listener, held_ids, state, full_res, cid, {}, true)
 			Connections.cache_enabled = prev_en
 			for p in post_ref:
-				max_diff = maxf(max_diff, absf(float(post_fast.get(p, -1.0)) - float(post_ref[p])))
+				note_diff.call(absf(float(post_fast.get(p, -1.0)) - float(post_ref[p])))
 			var _d = ReasonAttr._connections_drop(ctx, cid, pid, pr0)
 			checked_drops += 1
-	check(checked_drops > 0 and play_wrong == 0 and Connections.cache_stats.wrong == 0 and max_diff < 1e-12,
-		"Connections.drop_card_posterior matches uncached fixed-core reference across %d card drops (max diff %.12f, wrong=%d)" % [checked_drops, max_diff, Connections.cache_stats.wrong])
-	Connections.cache_verify = false
+	return checked_drops

@@ -67,9 +67,14 @@ static func _intern_tok(map: Dictionary, s: String) -> int:
 	return nxt
 
 static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
+	var delayed_share: float = delayed_demon_share(view)
 	var tl: Dictionary = view.get("timeline", {})
-	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in ["demon_death", "demon_attack"])
-	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), bool(view.get("face_off", false))]
+	# With a delayed Demon possible its visits are read from silencings too (demon_visits), so
+	# they join the key; otherwise only the deaths and Demon events matter (Argon's narrower key).
+	# The face switch (#805's face_off view) is keyed too.
+	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
+	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
+	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -83,9 +88,17 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		var p: Dictionary = view.people[i]
 		homes[i] = _block_code(str(p.get("home", "")))
 		deaths[i] = int(d_map.get(ids[i], 2147483647))
-	# A leading (-3, the minion night-walk rate in thousandths): LiveActivityKernel reads it; every
-	# reader of the pairs keys on a death night (>= 0) and skips it.
+	# Leading pairs LiveActivityKernel reads; every reader of the pairs keys on a death night
+	# (>= 0) or a visit (<= -10) and skips them: (-3, the minion night-walk rate in thousandths),
+	# then, with a delayed Demon possible, (-2, its share in thousandths) and each visit night n as
+	# (-(n + 10), victim), from demon_visits.
 	var demon_events := PackedInt32Array([-3, int(round(minion_walk_rate(view) * 1000.0))])
+	if delayed_share > 0.0:
+		demon_events.append(-2)
+		demon_events.append(int(round(delayed_share * 1000.0)))
+		for v in demon_visits(view):
+			demon_events.append(-(int(v[0]) + 10))
+			demon_events.append(ids.find(str(v[1])))
 	for ev in view.get("timeline", {}).get("events", []):
 		if ev.get("kind", "") in ["demon_death", "demon_attack"]:
 			var ev_day: int = int(ev.get("at", {}).get("day", -1))

@@ -94,7 +94,7 @@ func _test_views_and_markers() -> void:
 	var mw: Array = CardModel.place_markers(watch)
 	_check(mw.size() == 2 and mw[0]["mark"] == "ability" and mw[0]["block"] == "docks", "a Night Watch report also places who passed (ability markers)")
 	_check(CardModel.place_markers(saw)[0]["mark"] == "solid" and CardModel.place_markers(heard)[0]["mark"] == "hollow", "your sightings are solid, reported ones hollow")
-	_check(CardModel.view_of({"kind": "vote"}) == "process" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are process; deductions are theories")
+	_check(CardModel.view_of({"kind": "nomination"}) == "process" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are process; deductions are theories")
 
 ## Statements rows are the people a card is about; Process puts a vote on the nominee and
 ## each yes voter.
@@ -105,7 +105,7 @@ func _test_layout_rows() -> void:
 	w.phase = C.EVENING
 	var ids: Array = w.npcs.map(func(n): return n.id)
 	var seer = GameBoard.add_card(g, {"kind": "info", "role": "seer", "day": 1, "source": ids[0], "data": {"pair": [ids[1], ids[2]], "yes": true}, "text": "seer"})
-	var vote = GameBoard.add_card(g, {"kind": "vote", "subject": [ids[3], ids[4], ids[1]], "nominee": ids[1], "by": ids[2], "yes": [ids[3], ids[4]], "day": 2, "phase": C.EVENING, "outcome": "on_block", "source": "player", "text": "vote"})
+	var vote = GameBoard.add_card(g, {"kind": "nomination", "subject": [ids[1], ids[2], ids[3], ids[4], ids[5]], "nominee": ids[1], "nominator": ids[2], "yes": [ids[3], ids[4]], "no": [ids[5]], "player_vote": "no", "day": 2, "phase": C.EVENING, "vote_outcome": "on_block", "source": "player", "text": "vote"})
 	var st: Dictionary = BoardModel.layout(g.board, "statements", _ctx(g))
 	var rows_seer: Array = st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["row"])
 	print("Seer reading rows: %s at %s" % [rows_seer, st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["col"])])

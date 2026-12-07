@@ -24,9 +24,9 @@ const VIEW_NAMES = {"places": "Places & sightings", "statements": "Statements", 
 const VIEW_KINDS = {
 	"places": ["sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil"],
 	"statements": ["home", "haunt", "info", "claim", "town_hall", "hint", "refusal", "opinion", "accusation", "secret", "case"],
-	"process": ["vote", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"],
+	"process": ["nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell"],
 	"all": ["home", "haunt", "sighting", "conversation", "vigil", "alibi", "trace", "totem", "ward", "scorched_sigil", "info", "claim", "town_hall", "hint", "refusal",
-		"opinion", "accusation", "secret", "vote", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
+		"opinion", "accusation", "secret", "nomination", "execution", "death", "quiet", "martyr", "curse", "curse_lifted", "omen", "silenced", "knell", "deduction"],
 }
 
 ## Facts that can reach you more than once (told privately, then publicly; relayed by
@@ -172,7 +172,9 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 			var ab: Array = about(card)
 			return ab if not ab.is_empty() else ["town"]
 		"process":
-			var out2: Array = about(card)
+			# A nomination card's rows stay the nominee and those for, as the vote card's were;
+			# its no voters and nominator are Herald's to place (BACKLOG, Dec 7).
+			var out2: Array = [card.get("nominee", "")] if card.get("kind", "") == "nomination" and card.get("nominee", "") != "" else about(card)
 			for x in card.get("yes", []):
 				if not (x in out2):
 					out2.append(x)
@@ -195,8 +197,9 @@ static func short_text(card: Dictionary, names: Dictionary) -> String:
 			var th_rs: Array = card.get("roles", [])
 			if th_rs.size() == 2:
 				return "Town Hall: %s or %s" % [C.role_name(th_rs[0]), C.role_name(th_rs[1])]
-		"vote":
-			return "Vote on %s: %d for (%s)" % [nm.call(card.get("nominee", "")), card.get("yes", []).size(), card.get("outcome", "")]
+		"nomination":
+			# DRAFT wording (Herald's and Michael's): the board face of a nomination card.
+			return "Vote on %s: %d for, %d against (%s)" % [nm.call(card.get("nominee", "")), card.get("yes", []).size(), card.get("no", []).size(), card.get("vote_outcome", "")]
 		# Board-card wording (Michael, Nov 18): the fewest words that carry the fact. The
 		# card's column already says when, so these leave the time out.
 		"accusation":
