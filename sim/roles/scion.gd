@@ -25,6 +25,8 @@ func promote_to_demon(w, sc) -> void:
 	sc.role = w.by_id[old].role if w.by_id.has(old) and content().is_demon(w.by_id[old].role) else "demon"
 	w.demon_id = sc.id
 	w.scion_rose = sc.id
+	w.scion_rose_day = w.day
+	w.scion_rose_from = old
 	w.minion_ids.erase(sc.id)
 	if w.minion_id == sc.id and not w.minion_ids.is_empty():
 		w.minion_id = w.minion_ids[0]

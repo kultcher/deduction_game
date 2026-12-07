@@ -97,8 +97,9 @@ it means the game must teach its own way of thinking and make evidence very read
 - End of Evening: **town meeting**.
 - Night: evil acts, gifts fire, the player takes one night action.
 - **Day gifts** fire during the day: the Dowser on its first public block with company,
-  the Augur at the start of the Evening (before the player's Evening action and the
-  meeting), the Executor's reading in the morning after its charge dies.
+  the Augur at the start of the night, after the meeting (stamped as of that day's evening,
+  so the night before's poison breaks it; Michael, Dec 7), the Executor's reading in the
+  morning after its charge dies.
 - **Night order:** walkers are placed, then readings, then the demon's kill
   (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't speak,
   so a victim's last reading only reaches the town through a Medium. A night is one
@@ -286,6 +287,12 @@ rather than particular gifts. Every role and secret has an icon
     the time and otherwise wrong but not wildly so. A broken yes-or-no is wrong three times in four.
   - **Batch 1 (Dec 6):** the Seer (Red Herring, Marked, a broken answer), the Gravedigger, the
     Clerk and the Archivist, and the Executor's Marked check.
+  - **Batch 2 (Dec 7):** the Augur mirrors the Seer. It now learns at the start of the night,
+    after that night's lean is read, and a broken Augur is wrong three times in four
+    (`AUGUR_BROKEN_WRONG`). Leaning evil, a level the Demon made reads Cold and a Marked soul's
+    Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
+    under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
+    names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
   - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
     fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
     nightly read; the default) or favours evil (a full evil lean all case).
@@ -299,7 +306,7 @@ rather than particular gifts. Every role and secret has an icon
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | Each evening from day 1, learns whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
+| Augur | Each day from day 1, learns at the start of that night whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
