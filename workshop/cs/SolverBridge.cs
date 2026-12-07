@@ -698,10 +698,11 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles) =>
+        double[] cardDoubles,
+        int excludeNobodySrc) =>
         LiveActivityKernel.ComputeMonitorCrossings(
             night, blockCode, includeConverted, personHomes, personDeathBeforeNight,
-            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, excludeNobodySrc);
 
     public static void LiveAttachMonitorTables(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachMonitorTables(factorHandle, ints, doubles);
