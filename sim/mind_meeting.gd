@@ -1428,11 +1428,6 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			"threshold_parts": {"day_base": day_base, "confidence": conf_term, "paranoia": para_term}}, t.id, trace_id)
 		if s < thr:
 			continue
-		if s < settled_thr:
-			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "town_set_on_block", "block": block,
-				"block_count": int(m.get("block_count", 0)), "score": s, "threshold": settled_thr}, t.id, trace_id)
-			_note_settled_wish(m, n.id, t.id, block, s)
-			continue
 		# Lied about only today (lied_about_me.md §5): it rebuts now and nominates the liar today
 		# only if the town already leans against them; otherwise from the next meeting on, once its
 		# rebuttal and gossip have had time to work. The normal threshold still applies.
@@ -1451,6 +1446,14 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block
+		# Held back only by the settled block, after every other gate: one who'd rather hang whoever
+		# is on the block, or who waits on a same-day lie, wouldn't have nominated anyway, so it
+		# mustn't say it wants someone else hanged (Codex on #854).
+		if s < settled_thr:
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "town_set_on_block", "block": block,
+				"block_count": int(m.get("block_count", 0)), "score": s, "threshold": settled_thr}, t.id, trace_id)
+			_note_settled_wish(m, n.id, t.id, block, s)
+			continue
 		return {"nominee": t.id, "by": n.id, "score": s,
 			"reason": "suspicion of %s %.2f >= threshold %.2f" % [t.id, s, thr]}
 	return null

@@ -130,3 +130,11 @@ func _settled_block() -> void:
 	check(not line.is_empty() and want.name in str(line.get("statement", "")) and block_t.name in str(line.get("statement", "")),
 		"it says the town is set: %s" % str(line.get("statement", "")))
 	check(Mind.settled_remark(w).is_empty(), "once a meeting")
+	# One who'd rather hang whoever is on the block records no wish, so it can't claim to want
+	# someone else hanged (Codex on #854).
+	var m2: Dictionary = {"block": block_t.id, "block_count": voters, "nominated": [block_t.id], "nominators": ["player"], "results": [], "pending": {}}
+	n.suspicion[block_t.id] = 0.99
+	w.meeting = m2
+	var pick2 = MindMeeting._good_nomination(w, n, m2, block_t.id)
+	check(pick2 == null and m2.get("settled_wishes", []).is_empty() and Mind.settled_remark(w).is_empty(),
+		"one who prefers whoever is on the block records no wish and says nothing (%s)" % str(m2.get("settled_wishes", [])))
