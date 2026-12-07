@@ -11,19 +11,33 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ## Dec 7, 2026
 
 ### Decided, not yet built
-- **"You lied about me": the response becomes a roll on Confidence and trust in the teller,**
-  not hard cut-offs. Beadle proposes the curve and how they combine. Less mechanical, more human.
+- **"You lied about me": the response becomes a roll, not hard cut-offs.** The chance is
+  Confidence × 2 × (1 − trust in the teller), rolled once per lie. At neutral trust it equals
+  Confidence; a fully trusted teller is never called a liar. No new constants. Beadle.
+  Less mechanical, more human.
+- **The Archivist names the Revenant a quarter as often.** Approved.
 - **Public role claims count automatically as public record for every juror,** not as cards
   (option a). Lantern checks what it could break, then builds it; Quill reviews.
 - **Votes stay circumstantial evidence.** Herald adds a right-click "Add <person>'s voting
   and nomination record", and checks that "no" votes are recorded explicitly.
 - **The Augur: last night's poison breaks the reading** (option a), noted in its Field
   Manual entry. Quill, Storyteller batch 2.
-- **Field Manual: a light mention that each NPC counts its own knowledge.** Herald drafts it.
+- **Votes on the vote card:** a `[decided]` backlog item for Quill and Herald (Herald adds
+  it). Michael's note: consider one card per nomination, listing the nominator, the yes votes
+  and the no votes.
+- **Field Manual:**
+  - "Each listener weighs their own knowledge" goes on the Case Workshop's wiki entry, not its
+    main page.
+  - "The Demon's victims" ends at "strongly suggests the victim was good".
+  - Vigil is renamed Lookout.
 - **The Lookout redesign is treated as settled,** shown in the player's abilities window.
   Ward-promise credit stays on the backlog.
-- **The abilities window's name is pending.** Michael's shortlist: Viaticum, Rites & Relics,
-  Sacramentals, Apparatus.
+- **The Lookout's text:** "Keep a lookout on one block: you learn whether the people who live
+  there left home. You don't see anyone arriving from elsewhere." A "Choose one night action"
+  heading above the buttons replaces the mention of the ward.
+- **The abilities window is named Apparatus** for now, with Sacramentals as the backup.
+- **Herald's wordings approved:** the disagreement tags, "Tutorial (recommended)", the Main
+  Menu confirmation, the 70%/30% cut-offs for "This case", and the voting-record shortcut.
 - **No change:**
   - a privately shared role passes on through the existing "Have you heard of…" relay tiers,
     unchanged;
