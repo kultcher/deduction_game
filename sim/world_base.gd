@@ -97,6 +97,8 @@ var omen_nights: Array = []        # the Ill-Omened's fallen omens: {executed, d
 var burden_told: Dictionary = {}    # "owner|listener" -> {day, phase} of the owner's first private telling (burdens prototype)
 var town_hall_uses_left: int = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 var town_hall_shown_roles: Array = []
+## The day the records were last consulted: once a day (Michael, Dec 6), -1 before the first.
+var town_hall_day: int = -1
 var _town_hall_rng: RandomNumberGenerator = null
 var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
 var storyteller_setting: String = "balanced"  # the player's Storyteller setting (Storyteller.SETTINGS), fixed for the case
@@ -293,10 +295,15 @@ func locations_on(block: String) -> Array:
 func player_locations_on(block: String) -> Array:
 	return player_locations().filter(func(l): return loc_block(l) == block)
 
+## Whether the records can be consulted today: uses left this case, and not yet today.
+func town_hall_open_today() -> bool:
+	return town_hall_uses_left > 0 and town_hall_day != day
+
+
 ## Consult Town Hall census records: returns {roles: [r0, r1], in_play: r_in, uses_left: int}
 ## using a dedicated deterministic RNG stream so passive simulation RNG is never perturbed.
 func consult_town_hall() -> Dictionary:
-	if town_hall_uses_left <= 0:
+	if not town_hall_open_today():
 		return {}
 	if _town_hall_rng == null:
 		_town_hall_rng = RandomNumberGenerator.new()
@@ -318,6 +325,7 @@ func consult_town_hall() -> Dictionary:
 	town_hall_shown_roles.append(r_in)
 	town_hall_shown_roles.append(r_out)
 	town_hall_uses_left -= 1
+	town_hall_day = day
 	dlog.add("town_hall", "player", "", {"roles": pair.duplicate(), "in_play": r_in, "uses_left": town_hall_uses_left},
 		"Town Hall records: %s vs %s (in play: %s; %d left)." % [r_in, r_out, r_in, town_hall_uses_left])
 	return {"roles": pair, "in_play": r_in, "uses_left": town_hall_uses_left}

@@ -208,6 +208,10 @@ static func _day_command(g, verb: String, rest: String) -> void:
 			if g.w.town_hall_uses_left <= 0:
 				g._err("You have already consulted the Town Hall records %d times this case." % Tuning.Setup.TOWN_HALL_USES_PER_CASE)
 				return
+			if not g.w.town_hall_open_today():
+				# Once a day (Michael, Dec 6). Wording is a draft, for Michael.
+				g._err("You have already been through the Town Hall's records today. Come back tomorrow.")
+				return
 			var th: Dictionary = g.w.consult_town_hall()
 			if th.is_empty():
 				g._err("Nothing further can be gleaned from the Town Hall ledgers.")
@@ -292,7 +296,7 @@ static func _observe(g) -> void:
 		g._narr("This is where %s was killed. ('search' to examine it.)" % g.w.by_id[g.w.scenes[l]["victim"]].name)
 	var acts = "Actions: talk <name> | search%s | wait" % (" | gossip" if (l == "tavern" and g.w.phase == C.EVENING) else "")
 	if l == "town_hall":
-		var rec_opt: String = ("records (%d left) | " % g.w.town_hall_uses_left) if (g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_uses_left > 0) else ""
+		var rec_opt: String = ("records (%d left) | " % g.w.town_hall_uses_left) if (g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_open_today()) else ""
 		acts = "Actions: %swait" % rec_opt
 	elif l.begins_with("home_"):
 		acts = "Actions: talk <name> | wait"
