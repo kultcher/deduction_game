@@ -697,12 +697,12 @@ static func _hidden_thing(w, n) -> String:
 ## apart from the usual question fatigue. An evil speaker answers as its good self would
 ## (the shadow mind), never names a teammate as its worst suspect, and points at the
 ## scapegoat when there is one, logged as a lie.
-## DRAFT cut-offs (new numbers, Michael's): a hanging counts as right when they put the
-## hanged one's chance of being evil at CASE_RIGHT_AT or more, wrong at CASE_WRONG_AT or less.
-const CASE_RIGHT_AT := 0.7
-const CASE_WRONG_AT := 0.3
-const CASE_SUSPECT_AT := 0.45   # the line where an opinion turns to "I have my doubts"
-const CASE_TRUST_AT := 0.6
+## The cut-offs are in sim/tuning.gd (Dialogue.CASE_*). An Unrequited under the spell keeps
+## its doubts of the beloved to itself here too (Michael, Nov 29; Codex on #810).
+const CASE_RIGHT_AT = Tuning.Dialogue.CASE_RIGHT_AT
+const CASE_WRONG_AT = Tuning.Dialogue.CASE_WRONG_AT
+const CASE_SUSPECT_AT = Tuning.Dialogue.CASE_SUSPECT_AT
+const CASE_TRUST_AT = Tuning.Dialogue.CASE_TRUST_AT
 
 static func answer_case(w, n) -> Dictionary:
 	on_question(w, n)
@@ -760,6 +760,8 @@ static func answer_case(w, n) -> Dictionary:
 			continue
 		var sv: float = susp(mind, o.id)
 		if evil and Evil.is_teammate(w, n, o.id):
+			sv = 0.0
+		elif sv >= top_sv and Burdens.withholds_info_on_beloved(w, n, [o.id], "its doubts"):
 			sv = 0.0
 		if sv >= top_sv and (top_s == null or sv > top_sv):
 			top_s = o

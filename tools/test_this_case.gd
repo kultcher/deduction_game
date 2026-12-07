@@ -9,6 +9,7 @@ const C = preload("res://sim/content.gd")
 const Speech = preload("res://tools/speech.gd")
 const Game = preload("res://game/game.gd")
 const Evil = preload("res://sim/evil.gd")
+const Fixtures = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -35,9 +36,17 @@ func _said(r: Dictionary) -> Array:
 	return r["lines"].map(func(l): return Speech.said(l))
 
 func _run() -> void:
-	var g = Game.new()
+	# A ten-person deal with two evil and four good who can speak (Codex on #810: found, not named).
+	var found: Dictionary = Fixtures.search_deal(func(cand):
+		var lv: Array = cand.w.living()
+		var ok: bool = lv.filter(func(x): return x.is_evil()).size() >= 2 and lv.filter(func(x): return not x.is_evil() and not x.silenced).size() >= 4
+		return {"ok": true} if ok else {}, 10)
+	if found.is_empty():
+		check(false, "a deal with two evil and four speaking good")
+		quit(1)
+		return
+	var g = found["g"]
 	g.log_dir = "user://test_logs"
-	g.new_case(4242, 10)
 	var w = g.w
 	var good: Array = w.living().filter(func(x): return not x.is_evil() and not x.silenced)
 	var n = good[0]
@@ -77,7 +86,9 @@ func _run() -> void:
 	check(_case(w, n)[0].begins_with("No one's gone to the gallows yet"), "a Martyr's death isn't a hanging the town chose")
 	w.executions.clear()
 
-	# Whom they suspect and trust, of the living.
+	# Whom they suspect and trust, of the living, from beliefs set here.
+	for o in w.living():
+		n.suspicion[o.id] = 0.1
 	var target = w.living().filter(func(x): return x != n)[1]
 	n.suspicion[target.id] = 0.95
 	var friend = w.living().filter(func(x): return x != n and x != target)[2]
@@ -97,6 +108,17 @@ func _run() -> void:
 		n.npc_trust[o.id] = 0.5
 	lines = _said(MD.answer_case(w, n))
 	check(lines[1] == "No one stands out to me yet." and lines[2] == "I can't say I'd vouch for anyone yet.", "no strong feeling either way says so")
+
+	# An Unrequited under the spell keeps its doubts of the beloved to itself (Michael, Nov 29;
+	# Codex on #810).
+	n.suspicion[target.id] = 0.95
+	n.secret_mod = "unrequited"
+	n.beloved = target.id
+	lines = _case(w, n)
+	check(not lines[1].contains(target.name), "an Unrequited won't name its beloved as its suspect (%s)" % lines[1])
+	n.secret_mod = ""
+	n.beloved = ""
+	n.suspicion[target.id] = 0.1
 
 	# How they feel about you.
 	var bands := {0.1: "As for you, I'd keep my distance.", 0.4: "As for you, I haven't made up my mind.",
