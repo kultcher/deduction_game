@@ -14,7 +14,7 @@ const WARD_ANNOUNCED = "ward_announced"
 ## "public_claim" per person, its latest (an earlier one it replaced, an honest correction or
 ## a changed bluff, stays card-only).
 const PUBLIC_CLAIM = "public_claim"
-## Off only in suites whose fixtures were built before public claims counted (set before play).
+## A switch for measuring (set before play); on in play.
 static var claims_public: bool = true
 
 ## A view for judging a presented case (Michael, Dec 7: "the intent was just to lower player
