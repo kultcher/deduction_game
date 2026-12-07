@@ -11,6 +11,8 @@ const Game = preload("res://game/game.gd")
 const WorkshopBridge = preload("res://game/workshop_bridge.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
+const Solver = preload("res://workshop/solver.gd")
+const Caches = preload("res://workshop/caches.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -47,6 +49,7 @@ func _run() -> void:
 	_test_case_eval_kernel()
 	_test_game_records_watch()
 	_test_known_haunts()
+	_test_hex_watch_key()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -267,3 +270,40 @@ func _test_game_records_watch() -> void:
 		listed.sort()
 		truth.sort()
 		_check(e.block == "market" and listed == truth, "the watch lists everyone at the block's public places")
+
+
+## The Hexer factor reads the watch record (LiveActivity.hex_kills through DayPresence), so a
+## compiled case must not be reused for a view whose watches differ (Codex on #832: the key
+## lost the watches when the Breathstealer's silencing branch went).
+func _test_hex_watch_key() -> void:
+	var LA = load("res://workshop/live_activity.gd")
+	var people: Array = []
+	for id in ["v", "s", "x", "y", "z"]:
+		people.append({"id": id, "name": id.to_upper(), "home": "hill", "alive": id != "v"})
+	people[0]["work"] = "smithy"
+	people[0]["work_phases"] = [0]
+	var base: Dictionary = {"people": people, "day": 2, "cards": [], "evil_count": 2, "alignment_epoch": "Original alignment",
+		"live": true, "live_activity": true, "watched": [], "script_demons": ["demon", "daykiller"],
+		"timeline": History.from_events([{"kind": "demon_death", "subjects": ["v"], "at": {"day": 1, "phase": "night"}, "by": ""}]),
+		"world_options": {"roles": false, "identities": true, "modifiers": []}}
+	var seen: Dictionary = {"id": "h1", "fact_id": "h1", "kind": "location", "source": "player", "subject": "x", "subjects": ["x"], "day": 1,
+		"block": "hill", "at_home": true, "observed_at": {"day": 1, "phase": "morning"}}
+	base.cards = [seen]
+	var watched: Dictionary = base.duplicate(true)
+	watched["watched"] = [{"day": 1, "phase": "morning", "block": C.loc_block("smithy"), "at": {"smithy": ["v"]}}]
+	var c: Dictionary = Solver.empty_case()
+	c.cards = ["h1"]
+	c.conclusion = {"type": "evil", "target": "s", "at": "Original alignment"}
+	if LA.day_demon_share(base) <= 0.0 or not LA.hex_factor_enabled:
+		_check(false, "the Hexer key check needs a view that allows a Hexer (share %.3f)" % LA.day_demon_share(base))
+		return
+	Caches.clear_all()
+	LA.cache.clear()
+	var fresh: float = float(CaseEval.evaluate(watched, c).people.s.posterior)
+	var unwatched: float = float(CaseEval.evaluate(base, c).people.s.posterior)
+	Caches.clear_all()
+	LA.cache.clear()
+	CaseEval.evaluate(base, c)
+	var after: float = float(CaseEval.evaluate(watched, c).people.s.posterior)
+	_check(absf(fresh - unwatched) > 1e-9, "a watch ruling s off the victim's work block moves the Hexer case (%.4f unwatched, %.4f watched)" % [unwatched, fresh])
+	_check(absf(after - fresh) < 1e-12, "a view whose watches differ gets its own answer, not a cached one (%.4f, fresh %.4f)" % [after, fresh])

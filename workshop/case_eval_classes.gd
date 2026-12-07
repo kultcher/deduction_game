@@ -94,7 +94,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
-	if reads_watch:
+	# Augur levels and the Hexer factor's day presence (LiveActivity.hex_kills) both read the
+	# watch record (Codex on #609 and #832).
+	if reads_watch or (share > 0.0 and Movement.Live.hex_factor_enabled):
 		key_input.append(view.get("watched", []))
 	if share > 0.0 or view.has("declared_demon_type"):
 		key_input.append(share)

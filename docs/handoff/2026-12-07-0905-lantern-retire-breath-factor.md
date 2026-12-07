@@ -25,10 +25,17 @@ day, so the judge's "who was near each silencing" factor never fires. This remov
 
 The `silenced` public event and its alignment factor in `public_evidence.gd` are untouched.
 
+**Follow-up (Codex on #832):** the class key had keyed the watch record whenever there was a
+silencing, and that also covered the Hexer factor, which reads the watches through
+`DayPresence.build` in `LiveActivity.hex_kills`. The key now holds the watches whenever the Hexer
+factor can run (a day-demon share above zero), as well as for an Augur card. New check in
+`test_day_presence` (`_test_hex_watch_key`): two views that differ only in their watches no longer
+share a compiled answer. It fails without the fix (0.4985 reused against a fresh 0.4864).
+
 ## Measured
 
 - Golden at `--tol 0` against `baseline_a480b77`: all five seeds identical.
-- Suites: test_day_presence, test_connections_core, test_augur_rework, test_case_eval,
+- Suites (again after the follow-up): test_day_presence, test_connections_core, test_augur_rework, test_case_eval,
   test_connections_cache, test_workshop_live_activity: all pass.
 - `dotnet build`: 0 errors. No remaining references to the removed names.
 
