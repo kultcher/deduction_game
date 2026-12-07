@@ -129,14 +129,18 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    Quill builds the simulation side and Herald the UI. **The default is Balanced** (Michael,
    Dec 6). This settles the open "strength setting" question below.
 
-**Settled (Michael, Dec 7): the setting's names.** Quill built the mapping in #843.
+**Settled (Michael, Dec 7): the setting's names.** The player chooses from three. Quill built
+the mapping in #843.
 - **Friendly:** always leans good.
-- **Impartial:** off. The old pre-Storyteller random draws, so a broken Seer is a coin flip
-  again. This replaces the player-facing "Neutral", and makes "off" a player choice (so item 2's
-  "off only for tests" no longer holds). The internal neutral lean stays, for Balanced's quiet
-  nights.
-- **Balanced:** reactive, the default.
+- **Balanced:** reactive, the default. Michael's description: "The Storyteller presents a
+  curated but fair challenge, ensuring evil isn't too easily defeated but helping good if they
+  are struggling."
 - **Spiteful:** always leans evil.
+
+**Impartial** (off, the old pre-Storyteller random draws, so a broken Seer is a coin flip) is
+internal only, for tests, tutorials and sweeps, not a player option. Item 2 above stands: the
+Storyteller is always on in play. The player-facing "Neutral" is gone; the internal neutral lean
+stays, for Balanced's quiet nights.
 
 ## Testing it
 
@@ -144,7 +148,7 @@ Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one
 
 ## Open questions
 
-- **Strength setting:** settled (Michael, Dec 6; names Dec 7). There are four choices before the case: Friendly, Impartial (off), Balanced and Spiteful. See the lists above. The default is Balanced.
+- **Strength setting:** settled (Michael, Dec 6; names Dec 7). There are three choices before the case: Friendly, Balanced and Spiteful (Impartial, off, is internal only). See the lists above. The default is Balanced.
 - **Player knowledge:** the tutorial tells the player that a Storyteller exists.
 - **Cost:** game logic first, with the solver in limited cases (above).
 - **Golden:** to settle when it's built.

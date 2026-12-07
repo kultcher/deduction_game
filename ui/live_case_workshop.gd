@@ -7,6 +7,7 @@ signal contents_changed
 signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
 signal fullscreen_toggled
+const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -885,7 +886,8 @@ func _refresh_filed() -> void:
 		var b = _button(filed_row, "#%d %s" % [files[id], board.title(id)], func():
 			_select_card(key)
 			canvas.fit_case())
-		b.tooltip_text = "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
+		# The release build has no command line (Steward #833 A12, Michael Dec 7).
+		b.tooltip_text = ("Case #%d." % files[id]) if GameSettings.release_ui() else "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
 		if id == board.selected:
 			b.add_theme_color_override("font_color", WorkshopSkin.color("accent"))
 

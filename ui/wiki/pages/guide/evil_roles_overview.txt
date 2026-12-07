@@ -8,7 +8,7 @@ Evil is a team, not a single monster. One of them is the Demon, and the rest are
 
 There is always one Demon, and it kills one person each night — never the night before you arrived. There are two kinds, and telling them apart matters, because they leave different evidence behind. You can say which kind you believe it is at a meeting: **declare walker** or **declare hexer**, once a day.
 
-- **The Walker.** The night-walking Demon. It walks to its victim's block to kill, and it leaves a [trace](mechanic:trace) at the scene. Night sightings, vigils, and traces can catch it — see [Night-walking](guide:night_walking) and [Traces and crime scenes](guide:traces).
+- **The Walker.** The night-walking Demon. It walks to its victim's block to kill, and it leaves a [trace](mechanic:trace) at the scene. Night sightings, lookouts, and traces can catch it — see [Night-walking](guide:night_walking) and [Traces and crime scenes](guide:traces).
 - **The Hexer.** The day-killing Demon. It never walks at night. Once a day it hexes a public place it stands in, and that night one good soul who works or idles there dies at home. A Hexer leaves no streets to watch and no night sightings to find — only the pattern of where its victims spent their days.
 
 # The minions
