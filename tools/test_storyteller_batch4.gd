@@ -12,6 +12,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
+const NWDef = preload("res://sim/roles/nightwatch.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -44,7 +45,7 @@ func _shares(w, label: String, runs: int, draw: Callable, truth, want: Callable)
 		var hits: int = 0
 		for i in runs:
 			var r = draw.call()
-			if r == truth:
+			if r == truth or (r is Array and truth is Array and NWDef._same_souls(r, truth)):
 				bad += 1
 			if want.call(r):
 				hits += 1
@@ -90,6 +91,19 @@ func _init() -> void:
 	var real: Array = [g1.id]
 	_shares(w, "watch away from the kill", 600, func(): return NW._broken_seen(w, nw, other_b, real, st), real,
 		func(r): return r == [g1.id, dm.id])
+
+	# ---- 1b. The Demon passed through the watched block on its way to the kill, with a good soul
+	# there too (Codex on #858): the true list in another order is still the truth, never shown.
+	w.night_walkers = [_walker(dm, kill_b, [other_b, kill_b]), _walker(g1, other_b)]
+	real = [dm.id, g1.id]
+	var ordered: int = 0
+	for mode in ["neutral", "evil"]:
+		_lean(w, mode)
+		for i in 400:
+			var r: Array = NW._broken_seen(w, nw, other_b, real, st)
+			if NWDef._same_souls(r, real):
+				ordered += 1
+	_check(ordered == 0, "the Demon passing the watch en route: never the true souls in another order (%d)" % ordered)
 
 	# ---- 2. The watch is on the kill block: evil's scapegoat, with the good really there.
 	var saved_sg = w.evil_plan.get("scapegoat", "")
@@ -176,10 +190,10 @@ func _init() -> void:
 		var it: Dictionary = MD._broken_item(w, med, dead, st)
 		if not it.is_empty():
 			bluffer += 1
-			if it.get("lie", false):
+			if it.get("lie", false) and not (str(it.get("type", "")) in ["nothing", "home"]):
 				lies += 1
-	_check(float(bluffer) / 400.0 > Tuning.Storyteller.LEAN_SHARE - 0.08, "leaning evil, a broken Medium hears an evil bluffer's message (%d of 400)" % bluffer)
-	_check(lies == bluffer, "every such message is kept as a falsehood")
+	_check(float(bluffer) / 400.0 > 0.3, "leaning evil, a broken Medium often hears an evil bluffer's message (%d of 400)" % bluffer)
+	_check(lies == bluffer, "every such message is a falsehood: never \"nothing new\" or a night at home (Codex on #858)")
 	_check(w.evil_plan.get("medium_frames", 0) == frames_before, "evil's Medium frame tally untouched")
 	dead.alive = true
 	dead.death_cause = ""

@@ -126,7 +126,8 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 ## A broken Medium's message under an active Storyteller (batch 4; Michael, Dec 7): plausible is
 ## what the dead would say were they an evil bluffer, by an evil Medium bluff's own rules
 ## (Evil._fake_medium_item, about evil's scapegoat, or the town's most suspected good soul when
-## evil has none); arbitrary is a random soul's sighting, as before. {} for the arbitrary one.
+## evil has none), when that is a falsehood; arbitrary is a random soul's sighting, as before.
+## {} for the arbitrary one.
 ## Evil's own tally of its Medium frames is left as it was: this frame isn't evil's doing.
 func _broken_item(w, n, dead, st) -> Dictionary:
 	var pick = st.choose_mistaken(w, "medium_broken", ["bluffer"], ["arbitrary"], {"for": n.id, "dead": dead.id})
@@ -144,10 +145,12 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	var frames = w.evil_plan.get("medium_frames", 0)
 	var fk: Dictionary = _evil()._fake_medium_item(w, n, dead, sg)
 	w.evil_plan["medium_frames"] = frames
-	if fk.is_empty():
+	# Only a falsehood: the bluff's rules also offer true messages (nothing new to tell, the dead's
+	# open distrust, a night at home), which a broken gift must never give (Codex on #858). Those
+	# fall back to the arbitrary message.
+	if fk.is_empty() or not bool(fk["item"].get("lie", false)):
 		return {}
 	var item: Dictionary = fk["item"].duplicate(true)
-	item["lie"] = true
 	st.note_reading(w, st.broken_cause(n), n, [dead.id], item.get("type", ""), "")
 	return item
 

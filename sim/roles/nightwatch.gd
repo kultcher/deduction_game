@@ -74,7 +74,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var st = w.storyteller
 	if broken and st != null and st.is_active():
 		seen = _broken_seen(w, n, watch_block, real, st)
-		if seen != real:
+		if not _same_souls(seen, real):
 			st.note_reading(w, st.broken_cause(n), n, seen, seen, real)
 	elif broken:
 		seen = []
@@ -135,9 +135,17 @@ static func _with_goods(goods_there: Array, shown: Array, real: Array) -> Array:
 		var opt: Array = goods_there.duplicate()
 		if not (id in opt):
 			opt.append(id)
-		if opt != real and not (opt in out):
+		if not _same_souls(opt, real) and not (opt in out):
 			out.append(opt)
 	return out
+
+
+## Whether two sighting lists name the same souls, in any order (Codex on #858: the hunter is
+## listed before the good who passed, so order alone can't tell a list from the truth).
+static func _same_souls(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	return a.all(func(x): return x in b)
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:
