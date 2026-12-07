@@ -73,14 +73,17 @@ func _run() -> void:
 	scene._on_more(scene.MoreItem.MAIN_MENU)
 	await _frames()
 	var ask = scene.get_node_or_null("QuitConfirm")
-	check(ask != null and ask.get_node("VBoxContainer/HBoxContainer/Quit").text == "Main Menu", "Main Menu asks first mid-case")
-	if ask != null:
-		ask.get_node("VBoxContainer/HBoxContainer/Quit").pressed.emit()
+	var yes: Button = ask.find_child("Quit", true, false) if ask != null else null
+	check(yes != null and yes.text == "Main Menu", "Main Menu asks first mid-case")
+	if yes != null:
+		yes.pressed.emit()
 		await _frames()
 	check(title.visible and (scene.tutorial == null or not scene.tutorial.active()), "and then shows the title, the tutorial ended")
 	scene._new_case()
 	await _frames()
 	title.hide()
+	g = scene.g   # a fresh case after the trip to the title
+	g.log_dir = "user://test_logs"
 
 	# The More menu.
 	var mp: PopupMenu = scene.more_popup
