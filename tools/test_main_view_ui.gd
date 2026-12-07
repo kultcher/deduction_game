@@ -194,9 +194,9 @@ func _run() -> void:
 	Toolkit.open(scene)
 	await _frames()
 	var rows: Array = scene.toolkit_box.get_children().map(func(r): return str(r.name))
-	check(scene.toolkit_win.visible and rows == ["Ability_ward", "Ability_clemency"], "it lists the Ward and Clemency (%s)" % str(rows))
+	check(scene.toolkit_win.visible and rows == ["Ability_ward", "Ability_clemency", "Ability_lookout"], "it lists the Ward, Clemency and Lookout (%s)" % str(rows))
 	var heads: Array = scene.toolkit_box.find_children("*", "Label", true, false).map(func(l): return l.text).filter(func(t): return "  ·  " in t)
-	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used"], "and says which is spent (%s)" % str(heads))
+	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used", "Lookout  ·  Each night"], "and says which is spent (%s)" % str(heads))
 	scene.toolkit_win.hide()
 
 	scene.queue_free()

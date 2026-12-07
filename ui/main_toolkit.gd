@@ -1,7 +1,7 @@
 ## The player's own abilities, in a window of their own (Michael, Dec 6): for now the Ward and
-## Clemency, with what's left of each this case. Its own button sits between Case board and
-## Notes. The window's name is a working title, drafts below for Michael. The Lookout's icon is
-## in assets/ui/abilities but waits for the Vigil/Lookout redesign.
+## Clemency, with what's left of each this case, and the nightly Lookout (Michael, Dec 7). Its
+## own button sits between Case board and Notes. The window's name is a working title, drafts
+## below for Michael.
 extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
@@ -15,6 +15,9 @@ const ABILITIES := [
 		"text": "Once per case, at night, chalk a warding sigil at someone's door. If the Demon tries to kill them that night, the kill fails, and you learn the Demon came to that door."},
 	{"id": "clemency", "name": "Clemency", "tool": "clemency",
 		"text": "Once per case, cancel a nomination as it's made. The one you spare trusts you more; the rest judge you by what they think of them."},
+	## DRAFT text (Michael's), from the Field Manual's Vigil.
+	{"id": "lookout", "name": "Lookout", "tool": "",
+		"text": "Each night you don't ward a door, keep a lookout on one block: you learn whether the people who live there left home. You don't see anyone arriving from elsewhere."},
 ]
 const ICON := 64
 
@@ -62,8 +65,10 @@ static func fill(m) -> void:
 		body.add_theme_color_override("font_color", UITheme.color("ink"))
 		col.add_child(body)
 
-## "Ready" or "Used" (DRAFT), from what's left this case.
+## "Ready" or "Used" (DRAFT), from what's left this case; "Each night" for one with no limit.
 static func status(m, a: Dictionary) -> String:
+	if str(a.tool) == "":
+		return "Each night"
 	if m.g == null:
 		return "Ready"
 	return "Ready" if int(m.g.w.tools.get(str(a.tool), 0)) > 0 else "Used"
