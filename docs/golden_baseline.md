@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
+### Current baseline (Dec 7, the Breathstealer becomes a Demon; the Changeling is dealt): `baseline_b968033`
+
+`tools/golden/baseline_b968033/` is a Linux capture of `claude/breathstealer-demon` at `15501de` (main `c8ddde5`, with #799 and #805, merged in; later commits change tests only): `baseline_236c3a8` with the Breathstealer Demon on main (#804; Michael, Dec 6). The Breathstealer leaves the Minions (it's now an experimental Demon, not dealt), and the Changeling is promoted to ready to fill the Default script's fourth Minion. So every deal draws from a different Minion pool, and every good NPC's judge allows a stolen face on a night glimpse.
+- **What diverged:** every seed, from its first records (a different deal):
+  - **42 (7 NPCs):** Kiran hanged on day 3; still running on day 4 (before: Nisha on day 3).
+  - **54875:** Edda hanged on day 2; still running on day 4 (before: Agnes on day 2, Isolde on day 3).
+  - **692:** Hollis, the Demon, hanged on day 3: good wins on day 3 (before: still running on day 4).
+  - **900 (7 NPCs):** Greta hanged on day 2 and Isolde on day 3: evil wins on day 3 (before: still running on day 4).
+  - **98933:** Agnes hanged on day 2 and Isolde on day 3; still running on day 4 (before: Nisha, then Isolde).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
 
 `tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
 - **What diverged:**

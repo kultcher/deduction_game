@@ -56,3 +56,16 @@ Michael picked option (b), scaled by Confidence: a confident NPC treats a false 
 4. A Breathstealer-Demon sweep after this lands.
 
 Claude-Beadle
+
+## Follow-up (Dec 7): merged main after #799 and #805; Codex's three findings
+
+- **Codex (all three P2s, resolved):**
+  - A delayed death's trace card carries the visit day it describes (mine; `trace_day`). The judge checks the death against `crime_night` and accepts a visit-day trace only where a delayed Demon is on the script (Lantern).
+  - `_guard_alt` scans the leading header pairs (Lantern).
+  - The dawn silencing receipt is accepted (Lantern).
+- **Merged main:** to `c8ddde5`, with #799 and #805. The env cache key keeps main's narrow key, the delayed share, the silencings and #805's `face_off`.
+- **Suites after the merge:**
+  - `test_evil_play`'s Rule 4 now checks that the patience gate lifts; the teammate here is the Changeling.
+  - `test_roles_night_sight`'s sharp-vs-dull Seer statistic now runs over 80 deals.
+  - Lantern pins no-Changeling scripts in `test_lied_about_me` and `test_self_doubt_poisoner`.
+- **Golden:** re-baselined to `baseline_b968033` on top of `baseline_236c3a8`; two captures identical.
