@@ -305,7 +305,7 @@ static func _talk_options(g, n) -> String:
 	# Michael, Nov 27: approved wording (playtest 52102).
 	var gift: String = "ask gift (their readings)" if n.claim_public or n.max_tier >= 3 else "ask gift"
 	var seen: String = "ask seen today" if g.w.day <= 1 else "ask seen today | ask seen yesterday [morning|afternoon|evening]"
-	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift>%s | present <card#> [for|against <name>] | offer ward|lookout (free) | bye)" % [gift, seen, why]
+	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift> | ask case%s | present <card#> [for|against <name>] | offer ward|lookout (free) | bye)" % [gift, seen, why]
 
 
 ## A repeated refusal only saves a player question slot. Keep the original NPC
@@ -467,8 +467,11 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 					var already_told = (n.max_tier >= 3 or n.claim_public) and n.claimed_role == grole
 					r = Social.answer_is_role(g.w, n, grole)
 					r["refusal_ask"] = "gift" if already_told else "are:" + grole
+				"case":
+					# "This case" (Michael, Dec 6): how they think it's going.
+					r = Mind.answer_case(g.w, n)
 				_:
-					g._err("Ask: gift | night | today | are <gift> | about <name or gift>")
+					g._err("Ask: gift | night | today | are <gift> | about <name or gift> | case")
 					return
 		"present", "show", "case":
 			var pr = GamePresentation._route_present(g, n, rest)
@@ -582,7 +585,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 			_close_conversation(g)
 			return
 		_:
-			g._err("In conversation: ask gift | ask night | ask today | ask seen <morning|afternoon|evening|yesterday [phase]> | ask are <gift> | ask about <name or gift> | present <card#> [for|against <name>] | bye")
+			g._err("In conversation: ask gift | ask night | ask today | ask seen <morning|afternoon|evening|yesterday [phase]> | ask are <gift> | ask about <name or gift> | ask case | present <card#> [for|against <name>] | bye")
 			return
 	if n.silenced and verb in ["tell", "accuse", "convince", "argue", "defend", "vouch", "trace_ask", "ward_context"]:
 		# They take it in (their beliefs move as usual) but can't say a word about it, so no
