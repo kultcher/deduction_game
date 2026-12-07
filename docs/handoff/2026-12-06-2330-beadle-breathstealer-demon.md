@@ -77,3 +77,10 @@ Claude-Beadle
   - **`test_connections_pairings` (a real bug, in main too, latent):** when the Changeling wore the face of someone also out on the watched block, the Night Watch reported that name twice. The judge rejects a reading with a repeated name, so that listener got no evaluation at all. On main the Changeling is only in scripts that ask for it; with the Changeling dealt in normal games here, it showed up. The Night Watch now names each face once ("I saw Isolde out"). **Small call, for Michael:** two Isoldes out at once could later be a deliberate Changeling tell; for now it reads as one.
   - **`test_storyteller_deal`:** the curated deal clusters all of evil on one block in 5 of seeds 1000..1199 against the old dealer's frozen 3 (measured on the old Minion pool). Over seeds 1000..1999 it's 9 in 1000 here and 4 in 1000 on main, both below the old dealer's 3 in 200. The check now allows a margin of 2, with the reason written beside it.
 - **Golden:** re-baselined to `baseline_66f5ef7` on top of `baseline_fb9179f`; two captures identical. Every seed moves (the new Minion pool).
+
+## Follow-up (Dec 7, after #818): merged main again; re-baselined on top of `baseline_d1a4bf4`
+
+- **Merged main** to `b9fe7ee` (#814, #818 and #819). `ci.yml` and `docs/golden_baseline.md` took main's side first.
+- **Suites:** before #818, with #814 and #819 merged, 279 of 279 passed (the fast list plus the Breathstealer, Storyteller, pairings, Changeling and public-claims suites). After #818, the board and vote suites it touched passed, along with the Breathstealer, pairings and Storyteller suites (11 of 11).
+- **Golden:** re-baselined to `baseline_a480b77`; two captures identical. Against the interim `baseline_66f5ef7` it is identical on every seed with the board ignored, so #819 doesn't interact with the Breathstealer or Changeling deals. The interim directory is removed.
+- **BACKLOG:** added NPC behaviour item 13, "Night Watch sees the same face twice: a possible Changeling tell" `[tentative]` (Michael, Dec 7, via Seneschal), with his caveat that it may be too strong a tell.

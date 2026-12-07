@@ -44,7 +44,19 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
+### Current baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
+
+`tools/golden/baseline_a480b77/` is a Linux capture of `claude/breathstealer-demon` at `a480b77` (main at `b9fe7ee`, with #814, #818 and #819, merged in). It is `baseline_d1a4bf4` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once: a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected.
+- **What diverged:** every seed, from its first records (a different deal).
+  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
+  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
+  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
+  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Against #804's own pre-#818 capture (`baseline_66f5ef7`, an interim capture on this branch, now removed):** identical on every seed when the board is ignored. #814 and #819 move nothing here, and #818 moves only the board, from the first vote.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
 
 `tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
 - **What diverged:** on every seed, only the board, from the first vote on.
