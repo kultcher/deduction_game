@@ -3,12 +3,16 @@
 ## card with the nominator, those for and those against by name, and the player's own vote; its
 ## subjects are the nominee, the nominator and every voter; the day's outcome is filled when the
 ## meeting closes without changing the card's evidence identity; and Clemency files a struck,
-## spared card. Plays passive 7-NPC games, voting yes on each day's first nomination and invoking
-## Clemency once.
+## spared card that the judge passes over and the Workshop leaves out. Plays passive 7-NPC games,
+## searched from FixtureSeeds.SEEDS_FROM until they hold enough votes (not pinned), voting yes on
+## each day's first nomination and invoking Clemency once a game.
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -30,7 +34,12 @@ func _init() -> void:
 	var id_kept: bool = true
 	var shape_ok: bool = true
 	var shape_msg: String = ""
-	for sd in [41, 52, 63, 74]:
+	var games: int = 0
+	var struck_checked: bool = false
+	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		if games >= 4 and votes_seen >= 8 and yes_seen >= 4 and spared_seen >= 1:
+			break
+		games += 1
 		var g = Game.new()
 		g.detailed_logging = false
 		g.new_case(sd, 7)
@@ -87,6 +96,12 @@ func _init() -> void:
 			if c.vote_outcome == "struck":
 				spared_seen += 1
 				_check(c.outcome == "spared" and c.yes.is_empty() and c.no.is_empty() and c.player_vote == "none", "seed %d: Clemency files a struck, spared card" % sd)
+				_check(not c.get("workshop_usable", true), "seed %d: a struck card isn't Workshop evidence (Codex on #818)" % sd)
+				if not struck_checked:
+					struck_checked = true
+					var input: Dictionary = GamePresentation.workshop_snapshot(g, [])
+					var act: Dictionary = Assess.activity_card(Evidence.normalize_card(c), input)
+					_check(act.get("kind", "") == "context" and act.get("context_kind", "") == "nomination_struck", "the judge passes over a struck card as neutral context, rather than invalidating a case (%s)" % str(act.get("context_kind", act)))
 			if ids_at_vote.has(int(c.n)) and ids_at_vote[int(c.n)] != Evidence.normalize_card(c).id:
 				id_kept = false
 		# Each day's cards are numbered in order.
@@ -94,7 +109,8 @@ func _init() -> void:
 			var orders: Array = cards.filter(func(c): return int(c.day) == day).map(func(c): return int(c.order))
 			_check(orders == range(1, orders.size() + 1), "seed %d day %d: the nominations are numbered in order (%s)" % [sd, day, str(orders)])
 	_check(shape_ok, "every public vote has one nomination card with its nominator, those for and against, and the player's vote; its subjects are the nominee, nominator and every voter%s" % ("" if shape_ok else " (" + shape_msg + ")"))
-	_check(votes_seen >= 8 and settled_seen >= 8, "the games hold enough votes (%d) and settled cards (%d)" % [votes_seen, settled_seen])
+	_check(votes_seen >= 8 and settled_seen >= 8, "the games hold enough votes (%d) and settled cards (%d), over %d searched games" % [votes_seen, settled_seen, games])
+	_check(struck_checked, "a struck card reached the judge")
 	_check(yes_seen >= 4, "the player's yes is carried (%d)" % yes_seen)
 	_check(spared_seen >= 1, "a Clemency card was filed (%d)" % spared_seen)
 	_check(id_kept, "filling the day's outcome keeps each card's evidence identity")

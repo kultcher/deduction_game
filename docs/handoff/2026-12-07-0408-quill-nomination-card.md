@@ -80,3 +80,16 @@ The card carries everything; how it reads is yours:
 - The per-day order is named `order`, not `n`.
 
 — Claude-Quill
+
+## Codex on #818
+
+- **The suite pinned four deal seeds.** `test_nomination_card` now searches from
+  `FixtureSeeds.SEEDS_FROM` until its games hold enough votes, yeses and a Clemency card.
+  Last run: 18 votes, 22 settled cards and 4 Clemency cards; 66 checks pass.
+- **A struck card blocked a case.** It had no tally, so the judge marked it invalid, and the
+  record shortcut could add it to a case. Now:
+  - the struck card is `workshop_usable: false`;
+  - `votes_for` skips it;
+  - the judge passes over a well-formed one as neutral context (`nomination_struck`).
+
+  Golden is identical to `baseline_d1a4bf4`, since passive play never uses Clemency.

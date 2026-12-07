@@ -435,6 +435,19 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 	# name, matched against the public vote it records. Its subjects are the nominee, the
 	# nominator and every voter. The player's own vote is carried, and counted in the tally
 	# only. A nomination struck by Clemency had no vote: nothing to weigh.
+	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1 and e.content.get("vote_outcome", "") == "struck":
+		# Struck by Clemency before any vote (Codex on #818): the player's own act, with no
+		# public tally to match and nothing to weigh. Neutral context, so a case citing it
+		# isn't blocked.
+		var sc: Dictionary = e.content
+		if sc.get("nominee", "") not in ids or sc.get("nominator", "") not in ids or not sc.get("yes", []).is_empty() or not sc.get("no", []).is_empty() or sc.get("player_vote", "") != "none":
+			return {}
+		if not e.subjects.all(func(person): return person in [sc.nominee, sc.nominator]):
+			return {}
+		card["kind"] = "context"
+		card["context_kind"] = "nomination_struck"
+		card["data"] = {"nominee": sc.nominee, "nominator": sc.nominator}
+		return card
 	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1:
 		var content: Dictionary = e.content
 		if content.get("nominee", "") not in ids or content.get("nominator", "") not in ids + ["player"] or not content.get("yes") is Array or not content.get("no") is Array or content.get("player_vote", "") not in ["yes", "no"]:
