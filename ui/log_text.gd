@@ -15,8 +15,13 @@ var _cards = RegEx.new()
 var _numbers = RegEx.new()
 var _lead = RegEx.new()
 ## A quoted command, like 'vote yes' or 'go <place>': a quote not inside a word (so not the
-## one in "Kiran's") opening a lower-case word.
+## one in "Kiran's") opening one of the game's command verbs. Other quoted words, like the
+## 'secret_mod' in a presentation's refusal, are not commands and stay (Codex on #847).
 var _command = RegEx.new()
+const COMMAND_VERBS = ["accept", "accuse", "apologise", "ask", "board", "bye", "call", "case", "clemency",
+	"decline", "declare", "defend", "done", "go", "gossip", "grimoire", "guess", "hear", "help", "listen",
+	"lookout", "nominate", "no", "offer", "present", "press", "promise", "records", "roles", "search",
+	"sleep", "talk", "tell", "vigil", "vote", "vouch", "wait", "ward", "watch", "withdraw", "yes"]
 ## The release build has no command line, so the log drops what tells the player to type
 ## (Steward A14, Michael Dec 4). Tests set it; debug builds keep the hints.
 var release: bool = GameSettings.release_ui()
@@ -26,7 +31,7 @@ func _init() -> void:
 	_speech.compile("^(\\s*)(" + "|".join(names) + "): (\".*)$")
 	_cards.compile("\\s*\\[case board: (#[0-9]+(?:, #[0-9]+)*)\\]$")
 	_numbers.compile("#([0-9]+)")
-	_command.compile("(?<![A-Za-z])'[a-z][^']*'")
+	_command.compile("(?<![A-Za-z])'(?:" + "|".join(PackedStringArray(COMMAND_VERBS)) + ")(?:[ <][^']*)?'")
 	_lead.compile("^(\\s*)(Present:|Nearby[^:]{0,40}:|Actions:|Around town [a-z ]+:|You (?:spend|keep|search|draw|overhear|step|leave|promise|chalk|sleep|stand|take|lay|excuse|break|go over|think|find)\\b|Dawn breaks|Near the body|Votes to execute [^:]*:|The meeting closes)")
 
 func append_to(label: RichTextLabel, text: String) -> void:
