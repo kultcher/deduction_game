@@ -44,15 +44,21 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, the Breathstealer Demon, #804): `baseline_66f5ef7`
+### Current baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
 
-`tools/golden/baseline_66f5ef7/` is a Linux capture of `claude/breathstealer-demon` at `66f5ef7` (main at `0aa091b`, #817, merged in): `baseline_fb9179f` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once (a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected).
-- **What diverged:** every seed, from its first records (a different deal).
-  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
-  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
-  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
-  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
-  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+`tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
+- **What diverged:** on every seed, only the board, from the first vote on.
+  - **42 (7 NPCs):** from day 1's vote.
+  - **54875 (10):** from day 1's vote.
+  - **692 (10):** from day 1's vote.
+  - **900 (7):** from day 1's vote.
+  - **98933 (10):** from day 2's vote.
+- **Unchanged:** every NPC's state, the public log, every hanging and every outcome.
+  - 42: Nisha hanged on day 3.
+  - 54875: Agnes on day 2.
+  - 692: Fenwick on day 3.
+  - 900: Kiran on day 3; good wins.
+  - 98933: Nisha on day 2 and Isolde on day 3.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`

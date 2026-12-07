@@ -92,7 +92,7 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 			cards.append(activity)
 			continue
 		if e.kind != "info" or e.content.get("role", "") not in ROLES:
-			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "vote"]:
+			if e.kind in ["home", "work", "haunt", "trait", "bond", "conversation", "sighting", "alibi", "totem", "trace", "vigil", "quiet", "death", "execution", "martyr", "knell", "secret", "silenced", "refusal", "hint", "nomination"]:
 				result.issues.append("Incomplete or invalid %s card (%s)." % [e.kind, e.id])
 			else:
 				result.issues.append("The %s card%s isn't supported yet (%s)." % [e.kind, " (" + str(e.content.get("role")) + ")" if e.content.has("role") else "", e.id])
@@ -445,24 +445,42 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 		card["kind"] = "context"
 		card["context_kind"] = e.kind
 		return card # The public boundary is applied once to the domain, not as a report.
-	if e.kind == "vote" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1:
+	# A nomination card (Michael, Dec 7): who nominated whom and every voter for and against by
+	# name, matched against the public vote it records. Its subjects are the nominee, the
+	# nominator and every voter. The player's own vote is carried, and counted in the tally
+	# only. A nomination struck by Clemency had no vote: nothing to weigh.
+	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1 and e.content.get("vote_outcome", "") == "struck":
+		# Struck by Clemency before any vote (Codex on #818): the player's own act, with no
+		# public tally to match and nothing to weigh. Neutral context, so a case citing it
+		# isn't blocked.
+		var sc: Dictionary = e.content
+		if sc.get("nominee", "") not in ids or sc.get("nominator", "") not in ids or not sc.get("yes", []).is_empty() or not sc.get("no", []).is_empty() or sc.get("player_vote", "") != "none":
+			return {}
+		if not e.subjects.all(func(person): return person in [sc.nominee, sc.nominator]):
+			return {}
+		card["kind"] = "context"
+		card["context_kind"] = "nomination_struck"
+		card["data"] = {"nominee": sc.nominee, "nominator": sc.nominator}
+		return card
+	if e.kind == "nomination" and e.source == "player" and e.observed_at.phase == "evening" and night >= 1:
 		var content: Dictionary = e.content
-		if content.get("nominee", "") not in ids or content.get("by", "") not in ids + ["player"] or not content.get("yes") is Array or not content.get("no") is Array or not content.get("player_yes") is bool:
+		if content.get("nominee", "") not in ids or content.get("nominator", "") not in ids + ["player"] or not content.get("yes") is Array or not content.get("no") is Array or content.get("player_vote", "") not in ["yes", "no"]:
 			return {}
+		var player_yes: bool = content.player_vote == "yes"
 		var voters: Array = content.yes + content.no
-		if voters.is_empty() or not _group_valid(voters, ids) or content.get("count") != content.yes.size() + (1 if content.player_yes else 0) or not _count_valid(content.get("threshold"), ids.size() + 1) or content.threshold < 1 or content.get("outcome", "") not in ["fails", "on_block", "tie", "short_of_block"]:
+		if voters.is_empty() or not _group_valid(voters, ids) or content.get("count") != content.yes.size() + (1 if player_yes else 0) or not _count_valid(content.get("threshold"), ids.size() + 1) or content.threshold < 1 or content.get("vote_outcome", "") not in ["fails", "on_block", "tie", "short_of_block"]:
 			return {}
-		var subjects: Array = []
-		for person in content.yes + [content.nominee]:
+		var subjects: Array = [content.nominee]
+		for person in ([content.nominator] if content.nominator != "player" else []) + content.yes + content.no:
 			if person not in subjects:
 				subjects.append(person)
 		if not e.subjects.all(func(person): return person in subjects) or not subjects.all(func(person): return person in e.subjects):
 			return {}
-		if not snapshot.public_events.any(func(event): return event.kind == "vote" and event.at.day == night and event.get("data", {}).get("nominee") == content.nominee and event.get("data", {}).get("nominator") == content.by and event.get("data", {}).get("yes") == content.yes and event.get("data", {}).get("no") == content.no and event.get("data", {}).get("player_yes") == content.player_yes and event.get("data", {}).get("count") == content.count and event.get("data", {}).get("threshold") == content.threshold and event.get("data", {}).get("outcome") == content.outcome):
+		if not snapshot.public_events.any(func(event): return event.kind == "vote" and event.at.day == night and event.get("data", {}).get("nominee") == content.nominee and event.get("data", {}).get("nominator") == content.nominator and event.get("data", {}).get("yes") == content.yes and event.get("data", {}).get("no") == content.no and event.get("data", {}).get("player_yes") == player_yes and event.get("data", {}).get("count") == content.count and event.get("data", {}).get("threshold") == content.threshold and event.get("data", {}).get("outcome") == content.vote_outcome):
 			return {}
 		card["kind"] = "context"
 		card["context_kind"] = "vote"
-		card["data"] = {"nominee": content.nominee, "nominator": content.by, "yes": content.yes.duplicate(), "no": content.no.duplicate(), "player_yes": content.player_yes, "count": content.count, "threshold": content.threshold, "outcome": content.outcome}
+		card["data"] = {"nominee": content.nominee, "nominator": content.nominator, "yes": content.yes.duplicate(), "no": content.no.duplicate(), "player_yes": player_yes, "count": content.count, "threshold": content.threshold, "outcome": content.vote_outcome}
 		return card # Public procedure, not guilt by association or majority vote.
 	# The receipt is told at dawn (the Breathstealer Demon's mark wakes silenced) or, the older
 	# one, at the evening meeting; either matches the day's public silencing (Codex on #804).

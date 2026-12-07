@@ -110,9 +110,9 @@ func _run() -> void:
 	# voted for, voted against, or nominated.
 	var ppl: Array = g.w.living()
 	var GB = preload("res://game/game_board.gd")
-	GB._facts(g, [{"kind": "vote", "subject": [ppl[1].id, ppl[0].id], "source": "player", "day": g.w.day, "phase": 3,
-		"nominee": ppl[0].id, "by": ppl[2].id, "yes": [ppl[1].id], "no": [ppl[3].id], "player_yes": false,
-		"outcome": "fails", "count": 1, "threshold": 4, "text": "Day %d vote on %s." % [g.w.day, ppl[0].name]}])
+	GB._facts(g, [{"kind": "nomination", "subject": [ppl[0].id, ppl[2].id, ppl[1].id, ppl[3].id], "source": "player", "day": g.w.day, "phase": 3,
+		"nominee": ppl[0].id, "nominator": ppl[2].id, "yes": [ppl[1].id], "no": [ppl[3].id], "player_vote": "no",
+		"vote_outcome": "fails", "count": 1, "threshold": 4, "text": "Day %d vote on %s." % [g.w.day, ppl[0].name]}])
 	var vote_n: int = int(g.board.back().n)
 	check(vote_n in ed.votes_for(ppl[1].id) and vote_n in ed.votes_for(ppl[3].id) and vote_n in ed.votes_for(ppl[2].id),
 		"a vote is on the record of those for, those against, and the nominator")

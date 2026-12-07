@@ -105,7 +105,7 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 			continue
 		for r2 in CardModel.rows_for(card, view, rows_by):
 			var mark = "process" if view == "process" else "statement"
-			if view == "process" and card.get("kind", "") == "vote":
+			if view == "process" and card.get("kind", "") == "nomination":
 				mark = "nominated" if r2 == card.get("nominee", "") else "voted_yes"
 			_add(items, cells, card["n"], r2, CardModel.time_key(t), mark, r2)
 			need_town = need_town or r2 == "town"
