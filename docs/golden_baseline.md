@@ -44,13 +44,21 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, lied about me scaled by Confidence): `baseline_ddf1821`
+### Current baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
 
-`tools/golden/baseline_ddf1821/` is a Linux capture of `claude/beadle-face-confidence` at `ddf1821` (main at `c16d1c9`, with #804, merged in): `baseline_a480b77` plus the lied-about-me Confidence roll (Michael, Dec 6–7). A listener told it was out on a night it spent at home now sets the Changeling's stolen face aside by a roll on its Confidence and its trust in the teller. Set aside, the lie weighs on the teller almost as it did before the Changeling; kept, the teller keeps the benefit of the doubt. The roll is drawn from its own hash, not the world's stream.
-- **What diverged:** two seeds, in a listener's beliefs only. Every hanging and every outcome is unchanged.
-  - **54875 (10 NPCs):** from day 2 (Edda's refresh). Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
-  - **98933 (10):** from day 3 (Isolde's refresh). Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
-- **Identical to `baseline_a480b77`:** 42, 692 and 900.
+`tools/golden/baseline_2386ac5/` is a Linux capture of `claude/pr824-landing` at `2386ac5`: Argon's
+`argon/pr695-lantern-judge-fixes` (#824) with main `fac061a` merged in. It is `baseline_a480b77`
+plus #824: the Monitor's broken-walked chance named once (A10, no change), a person with no haunts
+summoned at their workplace or home (A11, no golden seed has one), and the script's town, Minions
+and Demons in the NPC-side public view (A12), which moves the drift below.
+- **What diverged:**
+  - **42 and 98933:** identical.
+  - **54875 (10 NPCs) and 692 (10):** from day 1's meeting, in a public vote's weights (0.5120 to
+    0.5115). The NPC-side public view now knows the script's roles.
+  - **900 (7):** from day 3's dawn, in Constance's Veteran reading's lift (0.001 to 0.023).
+- **Unchanged:** every hanging and outcome. 42: Kiran on day 3. 54875: Edda on day 2 and Isolde
+  on day 3. 692: Hollis on day 3; good wins. 900: Greta on day 2 and Isolde on day 3; evil wins.
+  98933: Agnes on day 2 and Isolde on day 3.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`

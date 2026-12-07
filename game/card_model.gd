@@ -172,10 +172,13 @@ static func rows_for(card: Dictionary, view: String, rows_by: String = "place") 
 			var ab: Array = about(card)
 			return ab if not ab.is_empty() else ["town"]
 		"process":
-			# A nomination card's rows stay the nominee and those for, as the vote card's were;
-			# its no voters and nominator are Herald's to place (BACKLOG, Dec 7).
-			var out2: Array = [card.get("nominee", "")] if card.get("kind", "") == "nomination" and card.get("nominee", "") != "" else about(card)
-			for x in card.get("yes", []):
+			# A nomination card sits on the nominee's row, the nominator's, and every voter's,
+			# for or against (Michael, Dec 7: the no votes shown).
+			var nom: bool = card.get("kind", "") == "nomination" and card.get("nominee", "") != ""
+			var out2: Array = [card.get("nominee", "")] if nom else about(card)
+			var by: String = str(card.get("nominator", ""))
+			var also: Array = ([by] if nom and by != "" and by != "player" else []) + card.get("yes", []) + (card.get("no", []) if nom else [])
+			for x in also:
 				if not (x in out2):
 					out2.append(x)
 			return out2 if not out2.is_empty() else ["town"]
@@ -198,8 +201,7 @@ static func short_text(card: Dictionary, names: Dictionary) -> String:
 			if th_rs.size() == 2:
 				return "Town Hall: %s or %s" % [C.role_name(th_rs[0]), C.role_name(th_rs[1])]
 		"nomination":
-			# DRAFT wording (Herald's and Michael's): the board face of a nomination card.
-			return "Vote on %s: %d for, %d against (%s)" % [nm.call(card.get("nominee", "")), card.get("yes", []).size(), card.get("no", []).size(), card.get("vote_outcome", "")]
+			return nomination_text(card, nm)
 		# Board-card wording (Michael, Nov 18): the fewest words that carry the fact. The
 		# card's column already says when, so these leave the time out.
 		"accusation":
@@ -269,3 +271,25 @@ static func _subjects(card: Dictionary, nm: Callable) -> String:
 	if named.size() == 2:
 		return "%s and %s" % named
 	return ", ".join(PackedStringArray(named))
+
+
+## A nomination card's face (wording approved, Michael, Dec 7). Who nominated whom, the count for and
+## against (the player's own vote counted in, as the town saw it), and how it ended: the day's
+## outcome once the meeting closes, the vote's until then.
+const NOMINATION_OUTCOME = {"hanged": "hanged", "failed": "not hanged", "spared": "on the block; a Martyr died instead",
+	"on_block": "on the block", "tie": "tied", "short_of_block": "short of the block", "fails": "too few votes",
+	"struck": "granted Clemency"}
+
+static func nomination_text(card: Dictionary, nm: Callable) -> String:
+	var by: String = str(card.get("nominator", ""))
+	var who: String = "You" if by == "player" else str(nm.call(by))
+	var pv: String = str(card.get("player_vote", ""))
+	var yes: int = card.get("yes", []).size() + (1 if pv == "yes" else 0)
+	var no: int = card.get("no", []).size() + (1 if pv == "no" else 0)
+	# Clemency first: its card is also settled as "spared", which otherwise reads as the Martyr
+	# case (Codex on #825).
+	if str(card.get("vote_outcome", "")) == "struck":
+		return "%s nominated %s: %s" % [who, nm.call(card.get("nominee", "")), NOMINATION_OUTCOME["struck"]]
+	var out: String = str(card.get("outcome", ""))
+	var end: String = NOMINATION_OUTCOME.get(out if out != "" else str(card.get("vote_outcome", "")), "")
+	return "%s nominated %s: %d for, %d against%s" % [who, nm.call(card.get("nominee", "")), yes, no, (" (%s)" % end) if end != "" else ""]

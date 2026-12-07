@@ -106,7 +106,7 @@ static func layout(cards: Array, view: String, ctx: Dictionary) -> Dictionary:
 		for r2 in CardModel.rows_for(card, view, rows_by):
 			var mark = "process" if view == "process" else "statement"
 			if view == "process" and card.get("kind", "") == "nomination":
-				mark = "nominated" if r2 == card.get("nominee", "") else "voted_yes"
+				mark = nomination_mark(card, r2)
 			_add(items, cells, card["n"], r2, CardModel.time_key(t), mark, r2)
 			need_town = need_town or r2 == "town"
 	if need_town and not hide_rows and not row_ids.has("town"):
@@ -167,3 +167,16 @@ static func shown_cards(lay: Dictionary) -> Array:
 		if not (it["card"] in out):
 			out.append(it["card"])
 	return out
+
+
+
+## A nomination card's mark on a person's row: the nominee, the one who nominated, or how
+## they voted (Michael, Dec 7: the no votes shown).
+static func nomination_mark(card: Dictionary, who: String) -> String:
+	if who == card.get("nominee", ""):
+		return "nominated"
+	if who == str(card.get("nominator", "")):
+		return "nominator"
+	if who in card.get("no", []):
+		return "voted_no"
+	return "voted_yes"
