@@ -51,6 +51,8 @@ func _init() -> void:
 	var cited: Dictionary = CaseEval.evaluate(_view(double, [claim_b]), _case([claim_b], "b"))
 	check(absf(float(cited.people.b.posterior) - float(known.people.b.posterior)) < 1e-9,
 		"citing a public claim doesn't count it twice (%.4f against %.4f)" % [float(cited.people.b.posterior), float(known.people.b.posterior)])
+	check(is_equal_approx(float(cited.lr), 1.0) and absf(float(cited.people.b.prior) - float(known.people.b.prior)) < 1e-9,
+		"citing a public claim is no evidence: the case's prior and LR are as uncited (LR %.3f; prior %.4f against %.4f; Codex on #814)" % [float(cited.lr), float(cited.people.b.prior), float(known.people.b.prior)])
 
 	# A reading only lines up with a claim when the claim is known (Michael's example): c's
 	# Seer reading "one of d, e is the Demon: no" from a public Seer claimant needs no claim card.

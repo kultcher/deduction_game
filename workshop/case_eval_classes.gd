@@ -254,7 +254,10 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 				else:
 					marked_m |= (1 << n_people) - 1
 	var mediums: int = Solver.Roles.relay_mediums(ids, cards) | own_tellers
-	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, cards) if (live and roles_on) else PackedInt32Array()
+	# Public claims bind their claimants' burdens too (the role check reads them on both sides),
+	# so the classes split on them as on a cited claim (Codex on #814).
+	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
+	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
 	var curr_conv: bool = Solver._curse_active_at(view, "Current alignment")
 	var concl_at = conclusion.get("at", view.get("alignment_epoch", ""))
 	var concl_conv: bool = Solver._curse_active_at(view, concl_at)
