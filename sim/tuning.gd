@@ -160,6 +160,7 @@ class Storyteller:
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible; leaning evil, it's
 	## always wrong (Michael, Dec 6).
+	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
 	const SEER_BROKEN_WRONG = 0.75
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75

@@ -180,6 +180,24 @@ func _slate_has_in_play(w, roles: Array) -> bool:
 	return false
 
 
+## A broken Registrar's answer leaning evil (Michael, Dec 7): incriminate a good claimant whenever
+## a reading can. A good soul whose public claim is on the register reads "no" (the claim looks
+## false); one whose claim isn't on it reads "yes" (a listed role, so not the one claimed, or a
+## Minion when one is listed); a good soul with no public claim reads "yes" only when a Minion is
+## listed. An evil soul whose bluff is on the register reads "yes" (its cover holds), even beside
+## its true Minion role; anyone else "no".
+func evil_answer(w, tgt, roles: Array, has_minion: bool) -> bool:
+	if not tgt.is_evil():
+		var claim: String = str(tgt.claimed_role) if tgt.claim_public else ""
+		if claim in ["", "none"]:
+			return has_minion
+		return not (claim in roles)
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(tgt.id, ""))
+	if bluff == "" and tgt.claim_public:
+		bluff = str(tgt.claimed_role)
+	return bluff in roles
+
+
 func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
 	if w.day == 0:
@@ -208,10 +226,29 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var has_minion: bool = roles_n.any(func(r): return C.is_minion(str(r)))
 	var yes: bool = true_yes
 	var swhy: String = ""
-	if not yes and has_minion and tgt.secret_mod == "marked" and w.chance(0.5):
-		yes = true
+	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate (0.5,
+	# MARKED_EVIL_CHANCE, with it off, as before).
+	var st = w.storyteller
+	var marked_yes: bool = false
+	if not yes and has_minion and tgt.secret_mod == "marked":
+		var reg: bool = st.marked_check(w, n, tgt, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
+		if reg:
+			yes = true
+			marked_yes = true
+	var reported_yes: bool = yes
+	if broken and st != null and st.is_active():
+		# Wrong three times in four (Michael, Dec 7), and leaning evil, evil_answer: incriminate a
+		# good claimant whenever a reading can. Off: the old coin.
+		var ev_ans: bool = evil_answer(w, tgt, roles_n, has_minion)
+		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid})
+	elif broken:
+		reported_yes = w.chance(0.5)
+	elif marked_yes:
+		# Only a reading heard as the Marked one is the Mark's: a broken gift's answer replaces it,
+		# and its note is the broken one (Codex on #849).
 		swhy = "a Marked soul reads as a Minion on the register"
-	var reported_yes: bool = w.chance(0.5) if broken else yes
+		if st != null:
+			st.note_reading(w, "marked", n, [tid], true, true_yes)
 	return {
 		"data": {"roles": roles_n.duplicate(), "target": tid, "yes": reported_yes},
 		"true": (reported_yes == true_yes) and _slate_has_in_play(w, roles_n),

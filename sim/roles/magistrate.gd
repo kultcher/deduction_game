@@ -73,10 +73,37 @@ func _evil_at_nomination(w, m) -> bool:
 	return true
 
 
-func _registers_evil_at_nomination(w, m) -> bool:
+## Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate
+## (MARKED_EVIL_CHANCE with it off, as before).
+func _registers_evil_at_nomination(w, m, reader = null) -> bool:
 	if _evil_at_nomination(w, m):
 		return true
-	return m.secret_mod == "marked" and w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
+	if m.secret_mod != "marked":
+		return false
+	if reader != null and w.storyteller != null:
+		return w.storyteller.marked_check(w, reader, m, "evil", Tuning.Setup.MARKED_EVIL_CHANCE)
+	return w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
+
+
+## A broken Magistrate's answer leaning evil (Michael, Dec 7), by the town's view of the pair
+## (Storyteller.town_rank): a trusted good soul and an evil one, either way round, "share an
+## alignment"; a trusted good soul nominating another good soul, "do not"; a highly suspected good
+## soul nominating a trusted good soul or an evil one, "do not". Otherwise null (wrong as under
+## neutral).
+func _evil_answer(w, a, b):
+	var ST = load("res://sim/storyteller.gd")
+	var rank: Array = ST.town_rank(w)
+	var a_ev: bool = _evil_at_nomination(w, a)
+	var b_ev: bool = _evil_at_nomination(w, b)
+	var a_trusted_good: bool = not a_ev and ST.is_trusted(rank, a.id)
+	var b_trusted_good: bool = not b_ev and ST.is_trusted(rank, b.id)
+	if (a_trusted_good and b_ev) or (a_ev and b_trusted_good):
+		return true
+	if a_trusted_good and not b_ev:
+		return false
+	if not a_ev and ST.is_suspected(rank, a.id) and (b_trusted_good or b_ev):
+		return false
+	return null
 
 
 func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
@@ -87,15 +114,20 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		return {}
 	var a = w.by_id[nom["nominator"]]
 	var b = w.by_id[nom["nominee"]]
-	var reg_a: bool = _registers_evil_at_nomination(w, a)
-	var reg_b: bool = _registers_evil_at_nomination(w, b)
+	var reg_a: bool = _registers_evil_at_nomination(w, a, n)
+	var reg_b: bool = _registers_evil_at_nomination(w, b, n)
 	var same: bool = (reg_a == reg_b)
 	var truth_same: bool = (_evil_at_nomination(w, a) == _evil_at_nomination(w, b))
 	var mwhy: String = ""
-	if n.gift_broken():
+	var st = w.storyteller
+	if n.gift_broken() and st != null and st.is_active():
+		same = st.broken_yes_no(w, "magistrate_broken", n, truth_same, _evil_answer(w, a, b), [a.id, b.id])
+	elif n.gift_broken():
 		same = not truth_same
 	elif same != truth_same:
 		mwhy = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", n, [a.id, b.id], same, truth_same)
 	return {
 		"data": {"nominator": a.id, "nominee": b.id, "same": same},
 		"true": same == truth_same,
