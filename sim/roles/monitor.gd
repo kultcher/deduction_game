@@ -63,12 +63,20 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var true_role: String = ""      # what the gift reads (a Marked soul may read as evil)
 	var real_role: String = ""      # who actually walked by
 	var marked_triggered: bool = false
+	var st = w.storyteller
+	var chosen = null
 	if true_walked:
-		var chosen = w.pick(walkers)
+		# Batch 3 (Michael, Dec 6): which walker is read is the Storyteller's. Leaning evil, a good
+		# walker (an evil one's real role would expose it); leaning good, an evil one.
+		chosen = st.choose(w, "monitor_walker", walkers, func(m): return -1.0 if m.is_evil() else 1.0, {"for": n.id}) if st != null else w.pick(walkers)
 		true_role = chosen.role
 		real_role = chosen.role
-		# One roll, as everywhere else (World.registers_evil already rolls the Marked chance).
-		if chosen.secret_mod == "marked" and not chosen.is_evil() and w.registers_evil(chosen):
+		# One roll, as everywhere else: a Marked soul registers at the Storyteller's per-lean rate
+		# (MARKED_EVIL_CHANCE with it off, World.registers_evil's).
+		var reg: bool = false
+		if chosen.secret_mod == "marked" and not chosen.is_evil():
+			reg = st.marked_check(w, n, chosen, "evil", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.registers_evil(chosen)
+		if reg:
 			var evil_script: Array = (w.case_script.demons + w.case_script.minions) if (w.case_script != null and not w.case_script.minions.is_empty()) else C.EVIL_ROLES
 			true_role = str(w.pick(evil_script))
 			marked_triggered = true
@@ -77,7 +85,13 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var role: String = true_role
 	var why: String = ""
 
-	if broken:
+	if broken and st != null and st.is_active():
+		why = "poisoned" if n.poisoned else "delusional"
+		var got: Array = _broken_reading(w, n, chosen, true_walked, true_role, active_script_roles, st)
+		walked = bool(got[0])
+		role = str(got[1])
+		st.note_reading(w, st.broken_cause(n), n, [chosen.id] if chosen != null else [], role if walked else "nobody", real_role if true_walked else "nobody")
+	elif broken:
 		var b_why: String = "poisoned" if n.poisoned else "delusional"
 		why = b_why
 		if not true_walked:
@@ -93,6 +107,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 				role = str(w.pick(other_roles)) if not other_roles.is_empty() else str(w.pick(active_script_roles))
 	elif marked_triggered:
 		why = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", n, [chosen.id], true_role, real_role)
 
 	var data: Dictionary = {"block": blk, "walked": walked}
 	if walked and role != "":
@@ -323,3 +339,33 @@ func override_night_sightings(_w, n, nd: int, reported: Array = []) -> Dictionar
 	# of anything seen from where they say they weren't; and never a window sighting.
 	var filtered: Array = reported.filter(func(b): return b.get("kind") == "saw" and int(b.get("day", -1)) == nd and str(b.get("how", "")) != "window")
 	return {"handled": true, "reported": filtered}
+
+
+## A broken Monitor's reading under the Storyteller (batch 3): never what really passed.
+## Plausible readings are Michael's evil-lean ones (Dec 7): a real passer framed as a Minion; with
+## nobody out, a made-up Poisoner or Changeling, to confuse the town's read of its Minion. The
+## rest are the old draw's: nobody, or another role in play. [walked, role].
+func _broken_reading(w, n, chosen, true_walked: bool, true_role: String, roles: Array, st) -> Array:
+	var C = content()
+	var NONE: String = "~nobody"
+	var minions: Array = roles.filter(func(r): return C.is_minion(str(r)))
+	var plausible: Array = []
+	if true_walked:
+		plausible = minions.filter(func(r): return r != true_role)
+	else:
+		plausible = minions.filter(func(r): return r in ["poisoner", "changeling"])
+		if plausible.is_empty():
+			plausible = minions.duplicate()
+	var arbitrary: Array = []
+	if true_walked:
+		arbitrary.append(NONE)
+	for r in roles:
+		if r != true_role and r not in plausible and r not in arbitrary:
+			arbitrary.append(r)
+	arbitrary = arbitrary.filter(func(x): return x not in plausible)
+	var picked = st.choose_mistaken(w, "monitor_broken", plausible, arbitrary, {"for": n.id, "truth": true_role if true_walked else "nobody"})
+	if picked == null or str(picked) == NONE:
+		if not true_walked:
+			return [true, str(roles[0]) if not roles.is_empty() else ""]  # nothing else to say: a role it never saw
+		return [false, ""]
+	return [true, str(picked)]

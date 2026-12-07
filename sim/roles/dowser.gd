@@ -44,13 +44,21 @@ func generate_reading(w, dw, ctx: Dictionary, _mind) -> Dictionary:
 		return {}
 	dw.dowsed_day = w.day
 	var ids: Array = others.map(func(m): return m.id)
-	var count: int = others.filter(func(m): return w.registers_evil(m)).size()
+	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate, and a
+	# broken count is a mistaken reading (sim/storyteller.gd registers_evil, mistaken_count).
+	var st = w.storyteller
+	var count: int = others.filter(func(m): return st.registers_evil(w, dw, m) if st != null else w.registers_evil(m)).size()
 	var truth: int = others.filter(func(m): return m.is_evil()).size()
 	var dwhy: String = ""
 	if dw.gift_broken():
-		count = w._other_than(truth, 0, others.size())
+		var size: int = others.size()
+		count = int(st.mistaken_count(w, "dowser_broken", dw, truth, size, w.evil_team().size(), func(): return w._other_than(truth, 0, size))) if st != null else w._other_than(truth, 0, size)
+		if st != null:
+			st.note_reading(w, st.broken_cause(dw), dw, ids, count, truth)
 	elif count != truth:
 		dwhy = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", dw, ids, count, truth)
 	return {
 		"data": {"group": ids, "count": count, "block": b},
 		"true": count == truth,
