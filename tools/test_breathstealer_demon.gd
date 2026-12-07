@@ -261,6 +261,22 @@ func _check_visits_from_events() -> void:
 	var shut: int = tv.call(w0)
 	var opened: int = tv.call(w0_open)
 	check(shut == 0 and opened > 0, "the validity table takes the opening too: a night-0 Warden report is valid in %d worlds with it, %d without" % [opened, shut])
+	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
+	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
+	var g_ward = Game.new()
+	g_ward.new_case(FixtureSeeds.SEEDS_FROM, 7, _solo_bs_script())
+	var ww = g_ward.w
+	var warden = ww.living_good()[0]
+	var guarded = ww.living_good()[1]
+	var fact: Dictionary = C.role_def("warden").guard_fact(ww, warden, 0, guarded.id, func(b): return b)
+	fact["learned"] = [{"day": 1, "phase": 0, "via": warden.id}]
+	var receipt: Dictionary = preload("res://workshop/live_evidence.gd").normalize_card(fact)
+	var snap_people: Array = ww.npcs.map(func(n): return {"id": n.id, "home": n.home_block})
+	var ward_card: Dictionary = LiveAssessment.activity_card(receipt, {"people": snap_people, "rules": {"demons": ["breathstealer"]}, "public_events": []})
+	var plain_card: Dictionary = LiveAssessment.activity_card(receipt, {"people": snap_people, "rules": {"demons": ["demon"]}, "public_events": []})
+	check(str(ward_card.get("role", "")) == "warden" and int(ward_card.get("gift_from", -1)) == 0 and Domain.gift_time(ward_card),
+		"a Warden's night-0 guard claim reaches the judge as a guard report on a delayed-Demon script (%s)" % [ward_card.get("data", {})])
+	check(plain_card.is_empty(), "and is no gift on a script without one")
 	# Codex on #804. The receipts for a delayed Demon's work reach the judge: the dawn silencing
 	# receipt, and a delayed death's trace, dated by the visit evening it speaks of.
 	var people: Array = [{"id": "a", "home": "square"}, {"id": "b", "home": "market"}]

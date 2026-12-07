@@ -506,12 +506,16 @@ static func activity_card(e: Dictionary, snapshot: Dictionary) -> Dictionary:
 					if event.kind == "demon_death" and event.at.day == night:
 						card.excluded.append_array(event.subjects)
 			if e.content.has("guard_claim"):
-				if e.content.guard_claim not in ids or e.content.guard_claim == e.source or e.subjects != [e.source] or night < 1 or snapshot.people.filter(func(p): return p.id == e.content.guard_claim)[0].home != block:
+				# A Warden guards from night 0 where the script deals a delayed Demon (Codex on #804).
+				var first_guard: int = 0 if warden_guards_night0(snapshot) else 1
+				if e.content.guard_claim not in ids or e.content.guard_claim == e.source or e.subjects != [e.source] or night < first_guard or snapshot.people.filter(func(p): return p.id == e.content.guard_claim)[0].home != block:
 					return {}
 				card["guard_claim"] = e.content.guard_claim
 				card["kind"] = "report"
 				card["role"] = "warden"
 				card["data"] = {"target": e.content.guard_claim}
+				if first_guard == 0:
+					card["gift_from"] = 0
 				if e.content.get("save_claim", false):
 					card.data["saved"] = true  # the Warden takes the quiet night as their save
 			elif e.content.get("watch_claim", false):
