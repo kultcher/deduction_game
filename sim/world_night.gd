@@ -858,6 +858,7 @@ func find_totem(l: String) -> Dictionary:
 	var t = totem.duplicate()
 	totem = {}
 	dlog.add("totem_found", "player", t["owner"], t, "The Demonologist finds and burns the totem at %s." % C.loc_name(l))
+	totem_burned_day = day
 	var freed = free_turned()
 	t["freed"] = freed
 	return t
