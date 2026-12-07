@@ -39,6 +39,17 @@ func _run() -> void:
 	scene._refresh_all()
 	await _frames()
 
+	# At night, a heading says Ward and Lookout exclude each other (Michael, Dec 7).
+	var was_state: String = g.state
+	g.state = "night"
+	scene.inspect_pages.clear()
+	scene._phase_held = false
+	preload("res://ui/main_actions.gd").refresh(scene)
+	var head = scene.actions.get_node_or_null("NightActionHeading")
+	check(head != null and head.text == "Choose one night action" and scene.actions.get_child(0) == head, "the night's buttons sit under \"Choose one night action\" (%s)" % str(scene.actions.get_children().map(func(c): return str(c.get("text"))).slice(0, 3)))
+	g.state = was_state
+	preload("res://ui/main_actions.gd").refresh(scene)
+
 	# --- 4. Profile panel: full-size from the first paint, dropdown-only while empty.
 	var prof = scene.profile
 	check(prof.current() == "", "nobody is chosen at game start")
@@ -180,6 +191,24 @@ func _run() -> void:
 	await _frames(8)
 	var errs: Array = g.last_events.filter(func(e): return str(e.get("k", "")) == "error")
 	check(errs.is_empty() and not scene.inspect_pages.is_empty(), "gossip at the tavern runs without walking (%s)" % str(errs))
+
+	# The player's own abilities have a window of their own, between Case board and Notes
+	# (Michael, Dec 6).
+	var Toolkit = preload("res://ui/main_toolkit.gd")
+	var top_names: Array = []
+	for b in scene.find_children("*", "Button", true, false):
+		if b.text in ["Case board", Toolkit.TITLE, "Notes"] and b.get_parent() is HBoxContainer:
+			top_names.append(b.text)
+	check(top_names.slice(0, 3) == ["Case board", Toolkit.TITLE, "Notes"], "the %s button sits between Case board and Notes (%s)" % [Toolkit.TITLE, str(top_names)])
+	g.w.tools["ward"] = 1
+	g.w.tools["clemency"] = 0
+	Toolkit.open(scene)
+	await _frames()
+	var rows: Array = scene.toolkit_box.get_children().map(func(r): return str(r.name))
+	check(scene.toolkit_win.visible and rows == ["Ability_ward", "Ability_clemency", "Ability_lookout"], "it lists the Ward, Clemency and Lookout (%s)" % str(rows))
+	var heads: Array = scene.toolkit_box.find_children("*", "Label", true, false).map(func(l): return l.text).filter(func(t): return "  ·  " in t)
+	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used", "Lookout  ·  Each night"], "and says which is spent (%s)" % str(heads))
+	scene.toolkit_win.hide()
 
 	# Presenting to one person (Michael, Dec 6): every case, and only the cards about them that
 	# get a set reaction (Beadle, Dec 6).

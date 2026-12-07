@@ -12,7 +12,7 @@ By day, townsfolk go about their business: work at their workplaces, errands, th
 
 # What the night brings
 
-At night you choose one thing: [ward](mechanic:ward) someone's door, keep a [vigil](mechanic:vigil) on a block, or sleep. The Demon kills from the first night after your arrival, and its minions do their work in the dark too. Most townsfolk stay home — which is why anyone found out at night is worth asking about.
+At night you choose one thing: [ward](mechanic:ward) someone's door, keep a [lookout](mechanic:vigil) on a block, or sleep. The Demon kills from the first night after your arrival, and its minions do their work in the dark too. Most townsfolk stay home — which is why anyone found out at night is worth asking about.
 
 When morning comes, you learn what the night brought. A death means a new crime scene to search, and a new set of questions for the town.
 

@@ -19,6 +19,8 @@ Then **file it**. Filing records the case with the town; you can file a case aga
 
 A filed case can be put to the town two ways: presented to someone in conversation, or put to the whole town at the meeting — usually by nominating the person the case is about. The town will answer it, each in their own way, and their replies will tell you whether it moved them.
 
+Each listener also weighs what they know for themselves: their own readings, what they saw, whom they trust. The same case can convince one and leave another unmoved.
+
 ---
 
 # What makes a good case

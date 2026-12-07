@@ -112,6 +112,8 @@ var _ward_target = ""       # choosing a night action does not own map highlight
 var notes_win: Window
 var notes_edit: TextEdit
 var roles_win: Window
+var toolkit_win: Window   # ui/main_toolkit.gd
+var toolkit_box: VBoxContainer
 var roles_box: VBoxContainer
 var roles_scroll_cue: Control   # the script window's more-above/below cues
 var roles_pinned = false # Session preference; never saved with game/settings.
