@@ -10,7 +10,8 @@
 This records Michael's Dec 7 decisions, relayed by Seneschal.
 
 - **`docs/design/lied_about_me.md`:** the listener's response becomes a roll based on its
-  Confidence, not hard cut-offs. Beadle proposes the curve.
+  Confidence and its trust in the teller, not hard cut-offs. Beadle proposes the curve and how the
+  two combine.
 - **`docs/design/storyteller.md`, Augur entry:** poison from the previous night breaks the reading
   (option a). Quill builds it in batch 2.
 - **`BACKLOG.md`, Lookout item:** the redesign is treated as settled and shown in the abilities

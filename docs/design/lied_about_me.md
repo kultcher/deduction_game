@@ -13,8 +13,8 @@ Every part scales by **`guilt = 1 - innocent_share`**, using one shared helper.
 ---
 
 ## Decision (Michael, Dec 7)
-- **The listener's response becomes a roll based on its Confidence,** not hard cut-offs. Beadle
-  proposes the curve.
+- **The listener's response becomes a roll based on its Confidence and its trust in the
+  teller,** not hard cut-offs. Beadle proposes the curve and how the two combine.
 
 ## 1. When It Fires, and the Honest-Mistake Share (Lantern)
 

@@ -11,8 +11,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ## Dec 7, 2026
 
 ### Decided, not yet built
-- **"You lied about me": the response becomes a roll on Confidence,** not hard cut-offs.
-  Beadle proposes the curve. Less mechanical, more human.
+- **"You lied about me": the response becomes a roll on Confidence and trust in the teller,**
+  not hard cut-offs. Beadle proposes the curve and how they combine. Less mechanical, more human.
 - **Public role claims count automatically as public record for every juror,** not as cards
   (option a). Lantern checks what it could break, then builds it; Quill reviews.
 - **Votes stay circumstantial evidence.** Herald adds a right-click "Add <person>'s voting
