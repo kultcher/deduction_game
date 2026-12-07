@@ -786,6 +786,22 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
   - Measured (Lantern's figures, as relayed): Lian 82% → 92% on seed 100100, and 62% → 99% on 100027.
 - **Being measured:** whether an NPC's own sightings and vigils, which are firsthand, should seed its core. Lantern is measuring it, and Michael decides after.
 
+## Public role claims (Michael, Dec 7)
+
+A role claimed in public, at a meeting or in last words, is public record: every juror heard it.
+- **What counts:** each person's latest public claim enters every judgement as a background claim
+  card, on both sides of a case (`PublicEvidence.claim_cards`, read by `CaseEval`'s role check).
+  A case never shows it as its own evidence.
+- **What stays card-only:** an earlier claim the person replaced (an honest correction, or a
+  changed bluff), and every private claim. A player can still cite them.
+- **No double count:** a case that cites a person's claim of the same role reads that card instead.
+- **A claim, not a role:** it's a claim card, never `knowledge.public_roles`, so an evil bluffer's
+  claim stays a bluff.
+- **Where it comes in:** the public record (`WorkshopBridge.capture`,
+  `ReasonAttribution.public_view_from_world`) carries one `public_claim` event per person, and the
+  judge reads them from the timeline, so every cache keys on them already.
+- **Not yet:** the movement model still reads only cited claims (a publicly claimed walking gift).
+
 ## Known issues
 
 ### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)
