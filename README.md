@@ -294,12 +294,15 @@ sim/content.gd    static data: map, places, occupations and shifts, cast pool wi
 sim/tuning.gd     every tuning number, in one place (see tuning_catalogue.md)
 sim/role_def.gd, role_registry.gd, roles/*.gd
                   one definition per role: readings, bluffs, disclosure and claim terms
+                  (roles/changeling.gd also carries the Changeling's night hooks)
 sim/script_def.gd, script_builder.gd
                   case scripts (which roles may be in play), checks and the builder
 sim/gifts.gd      what each reading says in general terms (who it points at, clears, names)
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
-sim/world.gd      case setup and the deal, schedules and the day phases; World's state and
+sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
+sim/world.gd      case setup, schedules and the day phases; World's state and
                   helpers are in world_base.gd, the meeting, votes and executions in
                   world_meeting.gd, and the night (kills, sightings, traces, gifts) in
                   world_night.gd: one inheritance chain, so World's methods are unchanged
@@ -321,6 +324,7 @@ sim/social.gd     NPC-to-NPC exchanges, peer gift talk, agreement trust, confirm
                   over sim/social_base.gd, so Social's functions are unchanged
 sim/evil.gd       evil team AI: plan, bluffs, scapegoat, kill/poison choice, fabrications
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
+sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
 sim/dialogue.gd, dialogue_voices.gd, dialogue_decisions.gd, dialogue_presentations.gd
                   dialogue composer: words decided statements in a character's voice
@@ -368,6 +372,13 @@ ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
 ui/new_case_screen.gd, script_editor.gd   the New Case screen and the script editor
 ui/map_view.gd    painted map            ui/meeting_view.gd  meeting circle
 ui/day_conversation_view.gd  conversations with VN portraits
+ui/paper_puppet.gd, puppet_portrait.gd, puppets/
+                  paper-puppet portraits (a rig per character) in the conversation view
+ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
+ui/deliberating_overlay.gd  the progress card shown while a slow command runs
+ui/tutorial_steps.gd, tutorial_text.gd
+                  the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
+                  is the case itself)
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)
 ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board
 ui/case_view.gd   full-screen case board, with board_view.gd, case_state.gd,
