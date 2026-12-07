@@ -2,7 +2,7 @@
 
 - **Agent:** Claude-Quill
 - **Base:** `main` at `f0e8b91`
-- **Status:** PR open; golden re-baselined to `baseline_f06e4e8`
+- **Status:** PR open; golden re-baselined to `baseline_7f772c1` (after main's #842 moved it)
 - **Next actor:** Bailiff
 
 ## What changed (Michael, Dec 6–7, via Seneschal)
@@ -81,3 +81,10 @@ principles and his Dec 7 specifics.
   noted before the broken answer replaced it. The note, and the reading's "a Marked soul" reason,
   now come only when the reading heard is the Marked one, as for the other four gifts.
   `test_storyteller_batch3` has two new checks, 59 in all. Golden is unchanged.
+
+## Re-baselined after #842
+
+Main's #842 moved golden to `baseline_1b60fa1`, so I merged main and captured twice again, and
+the two captures are identical. As before, only seed 900 moves, from Greta the Dowser hanged on
+day 3 to Kiran the Changeling. The baseline is now `baseline_7f772c1`, and this PR deletes
+`baseline_1b60fa1`, the folder it replaces (Michael's rule).
