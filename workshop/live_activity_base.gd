@@ -77,19 +77,28 @@ static func summon_blocks(view: Dictionary, person: Dictionary) -> Array:
 	var out: Dictionary = {}
 	var work: String = str(person.get("work", ""))
 	var known: Array = view.get("regular_haunts", {}).get(str(person.get("id", "")), [])
+	var h_cnt: int = int(person.get("haunt_count", 2))
+	var active_haunts: int = mini(2, maxi(0, h_cnt))
 	if not C.LOCATIONS.has(work):
 		p_work = 0.0
+	elif active_haunts == 0:
+		p_work = 1.0
 	if p_work > 0.0:
 		var wb: String = C.loc_block(work)
 		out[wb] = float(out.get(wb, 0.0)) + p_work
-	for h_i in range(2):
-		var hw: float = (1.0 - p_work) / 2.0
-		if h_i < known.size() and C.LOCATIONS.has(str(known[h_i])):
-			var hb: String = C.loc_block(str(known[h_i]))
-			out[hb] = float(out.get(hb, 0.0)) + hw
-		else:
-			for b in C.BLOCKS:
-				out[b] = float(out.get(b, 0.0)) + hw / float(C.BLOCKS.size())
+	if active_haunts == 0 and p_work <= 0.0:
+		var hb_home: String = str(person.get("home", ""))
+		if hb_home != "":
+			out[hb_home] = float(out.get(hb_home, 0.0)) + 1.0
+	elif active_haunts > 0:
+		var hw: float = (1.0 - p_work) / float(active_haunts)
+		for h_i in range(active_haunts):
+			if h_i < known.size() and C.LOCATIONS.has(str(known[h_i])):
+				var hb: String = C.loc_block(str(known[h_i]))
+				out[hb] = float(out.get(hb, 0.0)) + hw
+			else:
+				for b in C.BLOCKS:
+					out[b] = float(out.get(b, 0.0)) + hw / float(C.BLOCKS.size())
 	var result: Array = []
 	for b in C.BLOCKS:
 		if float(out.get(b, 0.0)) > 0.0:
