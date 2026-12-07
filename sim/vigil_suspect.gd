@@ -74,11 +74,9 @@ static func _level(w, n, t) -> float:
 	return _mind().susp(n, t.id)
 
 
-## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
-## Evil asks only when its good self would (its shadow suspects a safe someone this much), so
-## asking isn't a tell; it then names the scapegoat if that's safe, else that suspect. (Five bot
-## games before this: 6 of 8 askers were evil, since the scapegoat was always to hand.)
-static func suspect_for(w, n, min_susp: float):
+## The one n suspects most (its cover mind's suspicion, for evil) among those it could name,
+## at least min_susp, or null: suspect_for's pick before evil swaps in the scapegoat.
+static func top_suspect(w, n, min_susp: float):
 	var best = null
 	var best_s: float = min_susp
 	for t in w.living():
@@ -92,6 +90,15 @@ static func suspect_for(w, n, min_susp: float):
 		if s >= best_s and (best == null or s > _level(w, n, best)):
 			best = t
 			best_s = s
+	return best
+
+
+## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
+## Evil asks only when its good self would (its shadow suspects a safe someone this much), so
+## asking isn't a tell; it then names the scapegoat if that's safe, else that suspect. (Five bot
+## games before this: 6 of 8 askers were evil, since the scapegoat was always to hand.)
+static func suspect_for(w, n, min_susp: float):
+	var best = top_suspect(w, n, min_susp)
 	# A teammate its good self suspects most is given up as it stands, not swapped for the scapegoat.
 	if best != null and n.is_evil() and not best.is_evil():
 		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
@@ -135,27 +142,11 @@ static func scripted_suspect(w, n) -> String:
 	return ""
 
 
-static func _shadow_top_suspect(w, n, min_susp: float):
-	var best = null
-	var best_s: float = min_susp
-	for cand in w.living():
-		if cand == n:
-			continue
-		if not may_give_up(w, n, cand) and (cand.is_evil() or not block_safe_for_evil(w, cand.home_block)):
-			continue
-		if Burdens.shields_beloved(n, cand.id):
-			continue
-		var s: float = _level(w, n, cand)
-		if s >= best_s and (best == null or s > _level(w, n, best)):
-			best = cand
-			best_s = s
-	return best
-
 static func _request(w, n, t, source: String) -> Dictionary:
 	var why: String = why_for(w, n, t)
 	var is_lie: bool = false
 	if n.is_evil() and not t.is_evil():
-		var shadow_top = _shadow_top_suspect(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var shadow_top = top_suspect(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 		var swapped: bool = shadow_top != null and shadow_top != t
 		is_lie = swapped or why != ""
 		if is_lie:

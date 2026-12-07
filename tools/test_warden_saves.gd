@@ -61,6 +61,10 @@ func _evil_fakes_quiet_night() -> void:
 	var duty: Dictionary = wd.night_duty_alibi(g.w, e, 2, false, "", load("res://sim/mind.gd"), C.block_name)
 	var podium_lied: bool = g.w.dlog.entries.slice(podium_before).any(func(x): return x["type"] == "think" and x["actor"] == e.id and bool(x["data"].get("lie", false)))
 	_check(bool(duty.get("fact", {}).get("save_claim", false)) and podium_lied, "an evil Warden podium/duty save claim also logs its lie")
+	var again_before: int = g.w.dlog.entries.size()
+	var duty_again: Dictionary = wd.night_duty_alibi(g.w, e, 2, false, "", load("res://sim/mind.gd"), C.block_name)
+	var lied_again: bool = g.w.dlog.entries.slice(again_before).any(func(x): return x["type"] == "think" and x["actor"] == e.id and bool(x["data"].get("lie", false)))
+	_check(bool(duty_again.get("fact", {}).get("save_claim", false)) and not lied_again, "asked about the same night again, it tells the same save without logging the lie twice")
 	# A living Veteran claim halves the belief, below the bar: no save told.
 	var vet = g.w.living_good()[2]
 	g.w.public_claims.append({"who": vet.id, "role": "veteran"})

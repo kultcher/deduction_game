@@ -10,6 +10,8 @@ const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const Burdens = preload("res://sim/burdens.gd")
 
 var fails = 0
 var checks = 0
@@ -356,13 +358,33 @@ func _bus() -> void:
 ## Steward A3: evil's Lookout ask why_for never draws from w.rng, and _request logs a lie when
 ## swapping in the scapegoat or citing a fabricated reason.
 func _evil_ask_deterministic_and_logged() -> void:
-	var g = _game(9290)
+	# The deal is found, not named (Codex on #826): a Minion with a cover mind, and two good
+	# people on blocks no walking teammate lives on (suspect_for names only those), neither one
+	# the Minion would shield, plus a third good person for the fabricated reading.
+	var g = null
+	var e = null
+	var safe: Array = []
+	var goods: Array = []
+	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		g = _game(sd)
+		g.w.day = 2
+		e = g.w.minion()
+		if e == null or e.shadow == null:
+			continue
+		goods = g.w.living_good()
+		safe = goods.filter(func(m): return VigilSuspect.block_safe_for_evil(g.w, m.home_block) and not Burdens.shields_beloved(e, m.id))
+		if safe.size() >= 2 and goods.size() >= 3:
+			break
+		safe = []
+	if safe.size() < 2:
+		_check(false, "a deal with a Minion and two safe good Lookout targets")
+		return
 	var w = g.w
-	w.day = 2
-	var e = w.minion()
-	var goods: Array = w.living_good()
-	var real_susp = goods[0]
-	var sg = goods[1]
+	var real_susp = safe[0]
+	var sg = safe[1]
+	goods = goods.filter(func(m): return m != real_susp and m != sg)
+	goods.push_front(sg)
+	goods.push_front(real_susp)
 	if e.shadow != null:
 		for x in w.living():
 			e.shadow.suspicion[x.id] = 0.0

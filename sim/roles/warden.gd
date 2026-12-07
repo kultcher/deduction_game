@@ -217,7 +217,9 @@ func night_duty_alibi(w, n, nd: int, was_out: bool, _block: String, mind, block_
 	if guarded != "" and w.by_id.has(guarded):
 		var gb: String = w.by_id[guarded].home_block
 		var fact: Dictionary = guard_fact(w, n, nd, guarded, block_name_fn)
-		if n.is_evil() and bool(fact.get("save_claim", false)):
+		# Logged once per night: the podium and every private answer about that night tell the same save.
+		if n.is_evil() and bool(fact.get("save_claim", false)) and not n.dialogue_memory.has("save_lie:%d" % nd):
+			n.dialogue_memory["save_lie:%d" % nd] = true
 			w.dlog.think(n.id, "lie", "Claimed a save of %s on night %d, as the Warden: a quiet night they had nothing to do with." % [w.by_id[guarded].name, nd],
 				{"lie": true, "why": "a Warden with saves to its name is believed, and draws the town's trust"})
 		return {

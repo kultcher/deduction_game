@@ -504,27 +504,17 @@ static func note_augur_hot(w, day_num: int) -> void:
 	w.dlog.think(d.id, "augur_hot", "Learns an Augur read it Hot today: suspects %s." % ", ".join(PackedStringArray(suspects.map(func(m): return m.name))),
 		{"suspects": suspects.map(func(m): return m.id), "share": share, "claimed": not claimed.is_empty()})
 
-## Record a player ward or lookout promise made directly to an evil NPC so they
-## (and any teammates they later confer with via share_intel) avoid a promised ward.
-## A promised lookout only sees people leaving home (Nov 19), so it no longer steers kills/poisons.
+## Record a player ward promise made directly to an evil NPC so they (and any teammates they
+## later confer with via share_intel) avoid the promised ward. A promised Lookout isn't recorded:
+## it only sees people leaving home (Nov 19), so it no longer steers a kill or a poisoning
+## (Steward #695, A2).
 static func note_player_offer(w, n, what: String, target_or_block: String) -> void:
 	if n == null or not n.is_evil():
 		return
-	if what == "vigil":
-		add_intel(w, n, "player_vigil", target_or_block, 1.0,
-			"Demonologist promised %s a vigil on %s for night %d" % [n.name, C.block_name(target_or_block), w.day],
-			{"block": target_or_block, "night": w.day})
-	elif what == "ward":
+	if what == "ward":
 		add_intel(w, n, "player_ward", target_or_block, 1.0,
 			"Demonologist promised %s a ward for night %d" % [n.name, w.day],
 			{"who": target_or_block, "night": w.day})
-
-static func _knows_promised_vigil_tonight(m, block: String, night: int) -> bool:
-	for k in m.intel:
-		var it: Dictionary = m.intel[k]
-		if it.get("kind", "") == "player_vigil" and int(it.get("night", -1)) == night and str(it.get("block", "")) == block:
-			return true
-	return false
 
 static func _knows_promised_ward_tonight(m, who_id: String, night: int) -> bool:
 	for k in m.intel:
