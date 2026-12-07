@@ -276,7 +276,7 @@ static func _subjects(card: Dictionary, nm: Callable) -> String:
 ## A nomination card's face (wording approved, Michael, Dec 7). Who nominated whom, the count for and
 ## against (the player's own vote counted in, as the town saw it), and how it ended: the day's
 ## outcome once the meeting closes, the vote's until then.
-const NOMINATION_OUTCOME = {"hanged": "hanged", "failed": "not hanged", "spared": "spared",
+const NOMINATION_OUTCOME = {"hanged": "hanged", "failed": "not hanged", "spared": "on the block; a Martyr died instead",
 	"on_block": "on the block", "tie": "tied", "short_of_block": "short of the block", "fails": "too few votes",
 	"struck": "granted Clemency"}
 

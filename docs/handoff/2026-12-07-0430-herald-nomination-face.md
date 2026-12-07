@@ -21,7 +21,7 @@ player's vote, the count, and how it ended). This is the board side, which #818 
 - **The card's face** (`CardModel.nomination_text`, also its short text in lists): who
   nominated whom, how many for and against (the player's own vote counted in, as the town saw
   it), and how it stands or ended: "Bartholomew nominated Nisha: 3 for, 4 against (on the
-  block)", then "(hanged)", "(not hanged)" or "(spared)" once the meeting closes. Clemency:
+  block)", then "(hanged)", "(not hanged)" or "(on the block; a Martyr died instead)" once the meeting closes. Clemency:
   "You nominated Nisha: granted Clemency".
 
 ## Wording (approved, Michael, Dec 7; "struck by Clemency" became "granted Clemency")
@@ -29,7 +29,7 @@ player's vote, the count, and how it ended). This is the board side, which #818 
 - The face: "{Nominator} nominated {Nominee}: {n} for, {m} against ({how it ended})", with
   "You nominated …" for the player.
 - How it ended: on the block / tied / short of the block / too few votes at the vote; hanged /
-  not hanged / spared once the meeting closes; "granted Clemency". "Spared" stays apart from "not hanged": it is the Martyr case, where the town had the nominee on the block and a Martyr died in their place.
+  not hanged / "on the block; a Martyr died instead" once the meeting closes (Michael, Dec 7: "spare" already belongs to voting no, so the Martyr case says what happened); "granted Clemency".
 - A voter's copy: "Voted to hang X" (unchanged), "Voted against hanging X", "Nominated X".
 - The card's full text is Quill's draft ("Day 2: Bartholomew nominated Nisha. For: … Against: …").
 
