@@ -772,11 +772,22 @@ static func _close_meeting(g) -> void:
 			"text": "Day %d: %s died in %s's place at the gallows. Both are proven good." % [g.w.day, mt.name, sv.name]}])
 	elif ex != "":
 		var n = g.w.by_id[ex]
-		g._narr("The meeting closes. %s is hanged at dusk." % n.name)
-		g._headline("execution", "%s is hanged at dusk" % n.name)
+		# A Martyr declared for them and nothing came of it (Michael, Dec 7): said the same
+		# whether the condemned was evil, the declaration a bluff, or the gift failed.
+		var failed: Dictionary = g.w.meeting.get("martyr_failed", {})
+		var failed_by: String = str(failed.get("by", "")) if str(failed.get("condemned", "")) == ex and g.w.by_id.has(str(failed.get("by", ""))) else ""
+		var exec_card: Dictionary = {"kind": "execution", "subject": [ex], "source": "player", "day": g.w.day, "phase": C.EVENING, "alive_before": g.w.living().size() + 1,
+			"text": "%s was executed on day %d." % [n.name, g.w.day]}
+		if failed_by != "":
+			var fb = g.w.by_id[failed_by]
+			g._narr("The meeting closes. %s steps forward to take the rope, but nothing comes of it: %s is hanged at dusk." % [fb.name, n.name])
+			g._headline("execution", "%s is hanged; %s's sacrifice is refused" % [n.name, fb.name])
+			exec_card["martyr_failed"] = failed_by
+		else:
+			g._narr("The meeting closes. %s is hanged at dusk." % n.name)
+			g._headline("execution", "%s is hanged at dusk" % n.name)
 		# How many were alive at the hanging: with five or more, a Scion could have taken over.
-		GameBoard._facts(g, [{"kind": "execution", "subject": [ex], "source": "player", "day": g.w.day, "phase": C.EVENING, "alive_before": g.w.living().size() + 1,
-			"text": "%s was executed on day %d." % [n.name, g.w.day]}])
+		GameBoard._facts(g, [exec_card])
 		if g.w.meeting.get("curse", false):
 			g._narr("As %s swings, a cold wind moans through Hollowmere. A curse has taken one of those who voted to hang them: someone among you has turned." % n.name)
 			g._headline("curse", "A Revenant's curse takes hold", "One of the voters has turned.")

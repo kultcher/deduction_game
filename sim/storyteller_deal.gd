@@ -181,8 +181,10 @@ static func _score_town_bag(w, good: Array, mins: Array, burden_kind: String) ->
 	if passive_cnt >= passive_lim:
 		s += float(T.PASSIVE_EXCESS) * float(passive_cnt - passive_lim + 1)
 
+	# The Minions the Sexton's bell stops, by their tag (Steward A20, Michael Dec 7: it stops the
+	# Changeling's tour too, which the old hard-coded list missed).
 	if "sexton" in good:
-		if not mins.any(func(m): return m in ["poisoner", "scion", "revenant", "brute"]):
+		if not mins.any(func(m): return "bell_stopped" in ScriptDef.tags_of(m)):
 			s += float(T.SEXTON_NO_TARGET)
 
 	if "medium" in good:
@@ -260,7 +262,9 @@ static func _score_bluffs(pool: Array, mins: Array, demon_role: String) -> float
 	else:
 		s += float(T.BLUFF_NO_INFO)
 
-	var evil_walks: bool = ("night_walker" in ScriptDef.tags_of(demon_role)) or mins.any(func(m): return "night_walker" in ScriptDef.tags_of(m))
+	# The ordinary Demon walks to kill, untagged (the deal rules count it by plus_demon): it needs
+	# walker cover too (Steward A19, Michael Dec 7).
+	var evil_walks: bool = demon_role == "demon" or ("night_walker" in ScriptDef.tags_of(demon_role)) or mins.any(func(m): return "night_walker" in ScriptDef.tags_of(m))
 	if evil_walks:
 		if pool.any(func(b): return "night_walker" in ScriptDef.tags_of(b)):
 			s += float(T.BLUFF_WALKER_COVER)

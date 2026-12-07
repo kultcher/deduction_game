@@ -64,7 +64,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
 		if pool.is_empty():
 			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
-		if st != null:
+		# Off: the old draw among every other role (Steward A18, Michael Dec 7).
+		if st != null and st.is_active():
 			var opts: Dictionary = mistaken_options(w, ex)
 			var pick = st.choose_mistaken(w, "gravedigger_mistaken", opts.plausible, opts.arbitrary, {"for": n.id, "subject": ex.id})
 			role = str(pick) if pick != null else w.pick(pool)
