@@ -164,6 +164,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 **Dec 6 (Michael):** the Augur mirrors the Seer. The judge reads a Marked registration at 65%; the Storyteller uses 65%, 80% or 50% by lean. A broken Augur under a neutral lean is wrong 75% of the time.
 
+**Dec 7 (Michael):** poison from the previous night breaks the Augur's reading (option a). The Augur's Field Manual entry says so. Quill builds it in batch 2.
+
 ## Chronicler
 
 - **What does the Storyteller choose?** Three other people, presented together without identifying which person fills which slot. A healthy trio contains an ordinary townsfolk, a Burden holder, and a Minion, judged by who they were at case start. A named person can have died by the time the reading arrives.

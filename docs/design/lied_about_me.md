@@ -12,6 +12,10 @@ Every part scales by **`guilt = 1 - innocent_share`**, using one shared helper.
 
 ---
 
+## Decision (Michael, Dec 7)
+- **The listener's response becomes a roll based on its Confidence and its trust in the
+  teller,** not hard cut-offs. Beadle proposes the curve and how the two combine.
+
 ## 1. When It Fires, and the Honest-Mistake Share (Lantern)
 
 Verified in both the sim and the judge (no fix needed):
