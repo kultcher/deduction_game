@@ -142,10 +142,11 @@ class Storyteller:
 	## While leaning, the share of choices made the lean's way; the rest are drawn evenly.
 	## "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6).
 	const LEAN_SHARE = 0.65
-	## The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6).
-	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
-	## so about one per case leans (Michael, Dec 6).
-	const SETUP_LEAN_SHARE = 0.36
+	## The same for setup and first-night choices. They lean as often as choices in play (Michael,
+	## Dec 7: his Dec 6 "don't all lean" was miscommunicated; it was 0.36, about one per case). A
+	## 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
+	## so about two per case lean.
+	const SETUP_LEAN_SHARE = 0.65
 	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
 	## Archivist): neutral draws at the
 	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
