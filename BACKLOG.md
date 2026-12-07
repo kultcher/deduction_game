@@ -24,6 +24,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md; `*` = in progress: a lead is building it or its PR is open)
 
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. A8: restore an honest Monitor's credit for "nobody walked" `[decided]` *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
     1. Argon's audit: cleanup `[decided]`
@@ -115,7 +116,16 @@ No known bug that moves golden is waiting. Fixed since Nov 17: a case with no ca
 from an older compile (#192); an evil Medium's relay about the first victim naming night 0
 (Beadle); a relayer cut from the sighter contest (#265) and a Night Watch list naming the
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
-Lantern). Nothing is open here.
+Lantern).
+
+- **A8: restore an honest Monitor's credit for "nobody walked"** (Michael, Dec 7, via Seneschal;
+  the Steward's maintenance report of Nov 30, item A8). A regression from #663: an honest
+  Monitor's uncontested "no one walked by my house" moved its chance of being evil only from
+  0.29 to 0.28, where before #663 it counted about 2 to 1 toward honest. The fix is a "nobody
+  walked" movement term weighted by the Monitor's alignment, mirroring #663's "someone walked"
+  term. Owner: Lantern. *
+
+  [decided]
 
 ## 2. Small features and tuning (a day or so each)
 

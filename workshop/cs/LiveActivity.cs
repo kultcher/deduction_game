@@ -364,6 +364,7 @@ internal static class LiveActivityKernel
         public bool ToldCursed;
         public bool NightCursed;
         public bool DemonRoleMatchesActual;
+        public bool Nobody;              // "no one walked by my house" (A8): scored by pNobody
         public double BrokenChance;
         public double HearingWeight;
         public double MarkedEvilChance;
@@ -2446,6 +2447,7 @@ internal static class LiveActivityKernel
             bool nightCursed = (flags & 2) != 0;
             bool hasConv = (flags & 4) != 0;
             bool demonRoleMatchesActual = (flags & 8) != 0;
+            bool nobody = (flags & 16) != 0;
 
             var claimed = new int[n];
             for (int p = 0; p < n; p++)
@@ -2474,6 +2476,7 @@ internal static class LiveActivityKernel
                 ToldCursed = toldCursed,
                 NightCursed = nightCursed,
                 DemonRoleMatchesActual = demonRoleMatchesActual,
+                Nobody = nobody,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
                 MarkedEvilChance = markedEvilChance,
@@ -2660,11 +2663,19 @@ internal static class LiveActivityKernel
             if (scriptRoles <= 0)
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
-            var (pWalk, _) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
+            var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
             // Evil baseline for naming a specific role: q = 0.6 / S.
             // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
             // not the sim's exact pattern of mistakes), so its branch is neutral.
             double q = 0.6 / scriptRoles;
+            // "No one walked" (A8, Michael, Dec 7): an evil or broken Monitor says it the other
+            // 0.4 of the time, so an honest one's is weighed by pNobody / 0.4.
+            double pSaid = pWalk;
+            if (mt.Nobody)
+            {
+                pSaid = pNobody;
+                q = 1.0 - 0.6;
+            }
             double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src
@@ -2682,7 +2693,7 @@ internal static class LiveActivityKernel
             else
             {
                 double b = mt.BrokenChance;
-                rawRatio = (1.0 - b) * (pWalk / q) + b * brokenRatio;
+                rawRatio = (1.0 - b) * (pSaid / q) + b * brokenRatio;
             }
             double ratio = mt.HearingWeight * rawRatio + (1.0 - mt.HearingWeight);
             prod *= Math.Max(ratio, GdFloor1e30);

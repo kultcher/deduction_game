@@ -824,7 +824,7 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 			m_ints.append(int(mt.demon_count))
 			m_ints.append(int(mt.get("declared_demon_count", mt.demon_count)))
 			m_ints.append(int(mt.omen_mask))
-			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0))
+			m_ints.append((1 if bool(mt.told_cursed) else 0) | (2 if bool(mt.night_cursed) else 0) | (4 if has_mc else 0) | (8 if bool(mt.get("demon_role_matches_actual", true)) else 0) | (16 if bool(mt.get("nobody", false)) else 0))
 			for cg in mt.claimed_good_idx:
 				m_ints.append(int(cg))
 			m_doubles.append(float(mt.broken_chance))
@@ -1073,13 +1073,14 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		if str(c.get("kind", "")) != "report" or str(c.get("role", "")) != "monitor":
 			continue
 		var data: Dictionary = c.get("data", {})
-		if not bool(data.get("walked", false)):
-			continue
+		# "No one walked" too (A8, Michael, Dec 7): its honest branch is weighed against what an
+		# evil or broken Monitor says, as "someone walked" is (#663).
+		var walked: bool = bool(data.get("walked", false))
 		var blk: String = str(data.get("block", ""))
 		var named_role: String = str(data.get("role", ""))
 		var night: int = int(c.get("night", -1))
 		var src_idx: int = ids.find(str(c.get("source", "")))
-		if blk == "" or named_role == "" or night < 0 or src_idx < 0 or _block_code(blk) < 0:
+		if blk == "" or (walked and named_role == "") or night < 0 or src_idx < 0 or _block_code(blk) < 0:
 			continue
 		mon_cards.append(c)
 	if mon_cards.is_empty():
@@ -1183,6 +1184,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"omen_mask": rc_script.omen_mask(ids, c),
 			"told_cursed": _told_cursed(curse, c),
 			"night_cursed": night_cursed,
+			"nobody": not bool(data.get("walked", false)),
 			"broken_chance": b_chance,
 			"hearing_weight": hw,
 			"marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,

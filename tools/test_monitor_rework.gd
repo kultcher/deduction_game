@@ -146,6 +146,22 @@ func _test_sum_to_one_and_parity() -> void:
 			var s_cs: float = float(bridge.LiveMonitorWalkedScore(pw, fh_s, dt))
 			max_score_err = maxf(max_score_err, absf(s_gd - s_cs))
 	_check(max_score_err < 1e-12, "C# MonitorScoreWorld matches GDScript mirror across sound/Delusional/evil worlds (max err=%s)" % str(max_score_err))
+	# A8 (Michael, Dec 7): a "no one walked" table, scored by pNobody / 0.4, matches too.
+	var mon_n: Dictionary = mon_p.duplicate(true)
+	mon_n["id"] = "mon_nob"
+	mon_n["fact_id"] = "mon_nob"
+	mon_n["data"] = {"block": "square", "walked": false}
+	var cards_n: Array = [claim_p1, mon_n]
+	var view_n: Dictionary = _make_view(cards_n, town, minions, demons)
+	var f_n: Dictionary = LiveActivity.factors(view_n, cards_n, {})[0]
+	var fh_n: int = LiveActivity._ensure_factor_handle(f_n)
+	var mt_n: Dictionary = f_n.monitor_tables[0]
+	var max_nob_err: float = 0.0
+	for sw in score_worlds:
+		var pw: int = SolverBackend.pack_world(sw)
+		for dt in [false, true]:
+			max_nob_err = maxf(max_nob_err, absf(LiveActivity.monitor_walked_score_gd(mt_n, sw, dt) - float(bridge.LiveMonitorWalkedScore(pw, fh_n, dt))))
+	_check(bool(mt_n.get("nobody", false)) and max_nob_err < 1e-12, "a 'no one walked' table: C# matches the GDScript mirror (max err=%s)" % str(max_nob_err))
 
 
 func _test_broken_monitor_closed_form() -> void:
