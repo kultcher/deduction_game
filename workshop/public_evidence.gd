@@ -17,6 +17,9 @@ const PUBLIC_CLAIM = "public_claim"
 ## Off only in suites whose fixtures were built before public claims counted (set before play).
 static var claims_public: bool = true
 
+## Stamped the evening of the claim's day: claims go public at the meeting, whose facts (and so
+## the claim's own card) are evening-stamped (GameMeeting), and the role check's statement times
+## (claims before or after a reading, a Scion's rise or a curse) read the same tick either way.
 static func claim_events(public_claims: Array) -> Array:
 	var latest: Dictionary = {}
 	var order: Array = []

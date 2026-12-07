@@ -64,6 +64,19 @@ func _init() -> void:
 	check(absf(float(with_public.people.b.posterior) - float(with_card.people.b.posterior)) < 1e-6,
 		"the public claims read as if their cards were cited (%.4f against %.4f)" % [float(with_public.people.b.posterior), float(with_card.people.b.posterior)])
 
+	# A cited reading already says its teller holds the gift (Quill on #814): with the same
+	# teller's public claim of that gift beside it, the two are one assertion, never a double
+	# claim. c alone claims the Seer and the case cites c's Seer reading: c reads as it does with
+	# the reading and c's claim card cited, far from a double claimant.
+	var lone: Array = PublicEvidence.claim_events([{"day": 1, "who": "c", "role": "seer"}])
+	var claim_c: Dictionary = {"id": "cl_c", "fact_id": "cl_c", "kind": "claim", "source": "c", "subject": "c", "role": "seer", "data": {}, "observed_at": {"day": 1, "phase": "evening"}}
+	var own_public: Dictionary = CaseEval.evaluate(_view(lone, [reading]), _case([reading], "c"))
+	var own_cited: Dictionary = CaseEval.evaluate(_view([], [reading, claim_c]), _case([reading, claim_c], "c"))
+	var pc_public: float = float(own_public.people.c.posterior)
+	var pc_cited: float = float(own_cited.people.c.posterior)
+	check(absf(pc_public - pc_cited) < 1e-6 and pc_public < pb_known - 0.1,
+		"a cited reading and its teller's public claim are one assertion (%.4f against %.4f cited; a double claimant %.4f)" % [pc_public, pc_cited, pb_known])
+
 	# A claim is only a claim: never a known role.
 	check(not known.has("public_roles") and PublicEvidence.claim_cards(_view(double), []).all(func(c): return c.get("public_claim", false) and c.kind == "claim"),
 		"public claims enter as marked claim cards, not known roles")
