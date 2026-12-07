@@ -628,6 +628,12 @@ The meeting's `present` is the same act in public.
   deaths, quiet nights, curses, silences). A card may show in two views (a
   Night Watch report is a statement and a set of "ability" markers); it counts once in a
   case.
+- **One card per nomination** (Michael, Dec 7). It gives who nominated whom, those for and
+  those against by name, and the player's own vote. It's about the nominee, the nominator
+  and every voter, so a filter by person finds a no vote too. It says how the vote went, and,
+  once the meeting closes, how the nomination ended: hanged, failed, or spared (by Clemency
+  or a Martyr). The judge weighs a yes against someone the listener trusts, and a no for
+  someone they suspect, only when the player presents the card.
 - Drawn board with pan, zoom, three levels of detail, paper cards with role icons and the
   speaker's colour; solid/hollow/dotted/ability-ring dots in Places; red strings on hover
   or selection (to speakers, relayers, other appearances, a case's supports); day
