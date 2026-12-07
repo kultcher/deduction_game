@@ -25,8 +25,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The abilities window's name is pending.** Michael's shortlist: Viaticum, Rites & Relics,
   Sacramentals, Apparatus.
 - **No change:**
-  - private secrets keep their relay tiers;
-  - "dead regular" is dropped;
+  - a privately shared role passes on through the existing "Have you heard of…" relay tiers,
+    unchanged;
+  - searching already skips the dead, so Beadle's small "dead regular" tweak is dropped;
   - silencing versus traces stays as is (traces are the player's, not public).
 
 ## Dec 6, 2026
