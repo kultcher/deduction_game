@@ -17,6 +17,8 @@ const Tuning = preload("res://sim/tuning.gd")
 const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
 const Mind = preload("res://sim/mind.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
+const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 
 var checks = 0
 var fails = 0
@@ -61,6 +63,7 @@ func _init() -> void:
 	_voted_yes()
 	_poisoned_fails()
 	_evil_condemned()
+	_failed_wording()
 	_evil_bluff()
 	_good_holds_vote()
 	_bluffer_drops_old_cover()
@@ -111,6 +114,43 @@ func _evil_condemned() -> void:
 	w.meeting["results"] = [{"nominee": ev.id, "by": "", "yes": [], "no": [s.m.id]}]
 	w.end_meeting()
 	_check(not ev.alive and s.m.alive and w.meeting.has("martyr_failed"), "declaring for an evil condemned does nothing: they hang")
+
+## When nothing comes of a declaration, the hanging says so (Michael, Dec 7): the narration, the
+## day's headline and the cutscene caption name the declarer, the same for a bluff or a failed gift.
+func _failed_wording() -> void:
+	var s: Dictionary = _setup(7004)
+	var g = s.g
+	var w = s.w
+	var ev = w.living().filter(func(x): return x.is_evil())[0]
+	s.m.npc_trust[ev.id] = 0.9
+	s.m.suspicion[ev.id] = 0.05
+	w.meeting["block"] = ev.id
+	w.meeting["results"] = [{"nominee": ev.id, "by": "", "yes": [], "no": [s.m.id]}]
+	g.events.clear()
+	GameMeeting._close_meeting(g)
+	var narr: Array = g.events.filter(func(e): return e.k == "narration").map(func(e): return e.text)
+	var heads: Array = g.events.filter(func(e): return e.k == "headline").map(func(e): return e.text)
+	_check(("The meeting closes. %s steps forward to take the rope, but nothing comes of it: %s is hanged at dusk." % [s.m.name, ev.name]) in narr, "a failed declaration's hanging is narrated with the declarer (%s)" % str(narr))
+	_check(("%s is hanged; %s's sacrifice is refused" % [ev.name, s.m.name]) in heads, "and its headline says the sacrifice was refused (%s)" % str(heads))
+	var card: Dictionary = {}
+	for c in g.board:
+		if c.get("kind", "") == "execution" and int(c.get("day", -1)) == w.day:
+			card = c
+	_check(str(card.get("martyr_failed", "")) == s.m.id, "the execution card records who declared")
+	var plan: Array = PacingPlans.execution(w, ev.id, {}, str(card.get("martyr_failed", "")))
+	var texts: Array = plan.filter(func(b): return b.type == "headline").map(func(b): return b.text)
+	_check((PacingPlans.MARTYR_FAILED_ABOVE % [PacingPlans._named(w, s.m.id), PacingPlans._named(w, ev.id), PacingPlans._named(w, ev.id)]) in texts
+		and plan.filter(func(b): return b.type == "portrait")[0].id == ev.id, "the cutscene shows the condemned under the failed-Martyr caption")
+	# A plain hanging keeps the plain words.
+	var p: Dictionary = _setup(7004)
+	var ev2 = p.w.living().filter(func(x): return x.is_evil())[0]
+	p.w.meeting["block"] = ev2.id
+	p.w.meeting["results"] = [{"nominee": ev2.id, "by": "", "yes": [], "no": []}]
+	p.m.npc_trust[ev2.id] = 0.0
+	p.g.events.clear()
+	GameMeeting._close_meeting(p.g)
+	var narr2: Array = p.g.events.filter(func(e): return e.k == "narration").map(func(e): return e.text)
+	_check(("The meeting closes. %s is hanged at dusk." % ev2.name) in narr2, "a hanging with no declaration keeps the plain line (%s)" % str(narr2))
 
 func _evil_bluff() -> void:
 	# One given the Martyr as its bluff plans it at the vote (bluff_chance), votes no so it can,
