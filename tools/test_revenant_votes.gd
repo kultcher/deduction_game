@@ -7,6 +7,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const GameBoard = preload("res://game/game_board.gd")
 
 var checks := 0
 var fails := 0
@@ -57,6 +58,21 @@ func _init() -> void:
 		v2.suspicion[m.id] = 0.1
 	v2.ledger["test:reading"] = {"weight": 1.0, "meta": {"kind": "reading", "workshop_receipts": {"r1": {"content": {"role": "archivist", "data": {"pair": [x.id, t.id], "role": "revenant"}}}}}}
 	check(MindVote.takes_for_revenant(v2, t.id), "a heard reading naming the Revenant counts too")
+	# Held however it came (Codex on #855): inside a case another NPC relayed in full...
+	var g = found["g"]
+	var v3 = w.living_good().filter(func(m): return m != v and m != v2 and m != t and m != x)[0]
+	var rec: Dictionary = {"kind": "info", "role": "archivist", "source": v2.id, "day": 1, "data": {"pair": [t.id, x.id], "role": "revenant"}}
+	v3.ledger["test:share"] = {"weight": 1.0, "meta": {"kind": "shared_case", "workshop_complete": false, "workshop_receipts": {"r1": rec}}}
+	check(not MindVote.takes_for_revenant(v3, t.id, w), "a relayed case that arrived incomplete doesn't count")
+	v3.ledger["test:share"]["meta"]["workshop_complete"] = true
+	check(MindVote.takes_for_revenant(v3, t.id, w), "one that arrived whole does")
+	v3.ledger.erase("test:share")
+	# ...or in a case the Demonologist presented to them, until it is withdrawn.
+	var num: int = GameBoard.add_card(g, rec)
+	v3.workshop_state["presentations"] = {"p1": {"selected": [num], "venue": "private", "arguments": [], "root": 0}}
+	check(MindVote.takes_for_revenant(v3, t.id, w), "a reading the Demonologist presented counts")
+	v3.workshop_state["withdrawn"] = {"p1": true}
+	check(not MindVote.takes_for_revenant(v3, t.id, w), "but not once the case is withdrawn")
 	_done()
 
 

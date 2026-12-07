@@ -165,12 +165,15 @@ static func revenant_curse_feared(w, v, nominee: String) -> bool:
 		return false
 	if int(w.totem_burned_day) == int(w.day):
 		return false
-	return takes_for_revenant(v, nominee)
+	return takes_for_revenant(v, nominee, w)
 
 
-## Whether `v` takes `id` for the Revenant: it believes so (after a curse), or a reading it holds,
-## its own or one it heard, names the Revenant among a group that includes them.
-static func takes_for_revenant(v, id: String) -> bool:
+## Whether `v` takes `id` for the Revenant: it believes so (after a curse), or a reading it holds
+## names the Revenant among a group that includes them. A reading is held however it came:
+## its own, one told to it, one inside a case another NPC relayed in full, or one in a case the
+## Demonologist presented to it and hasn't withdrawn (Codex on #855). `w` may be null (no
+## presented cases are then looked at).
+static func takes_for_revenant(v, id: String, w = null) -> bool:
 	if str(v.believed_roles.get(id, "")) == "revenant":
 		return true
 	for e in v.info_log:
@@ -178,13 +181,25 @@ static func takes_for_revenant(v, id: String) -> bool:
 			return true
 	for le in v.ledger.values():
 		var meta: Dictionary = le.get("meta", {})
-		if str(meta.get("kind", "")) != "reading":
+		var kind: String = str(meta.get("kind", ""))
+		# A relayed case counts only when it arrived whole, as the shared ledger reads it.
+		if kind != "reading" and not (kind == "shared_case" and meta.get("workshop_complete", false)):
 			continue
 		for r in meta.get("workshop_receipts", {}).values():
-			var content: Dictionary = r.get("content", r)
-			if _names_revenant(str(content.get("role", "")), content.get("data", {}), id):
+			if _receipt_names_revenant(r, id):
+				return true
+	if w != null and w.workshop_presented_receipts.is_valid():
+		for r in w.workshop_presented_receipts.call(v):
+			if _receipt_names_revenant(r, id):
 				return true
 	return false
+
+
+static func _receipt_names_revenant(r, id: String) -> bool:
+	if not (r is Dictionary):
+		return false
+	var content: Dictionary = r.get("content", r) if r.get("content", r) is Dictionary else r
+	return _names_revenant(str(content.get("role", "")), content.get("data", {}), id)
 
 
 static func _names_revenant(role: String, data: Dictionary, id: String) -> bool:

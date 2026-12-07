@@ -21,6 +21,12 @@ them for the Revenant, votes no instead, so long as:
   for example);
 - it heard such a reading from someone else.
 
+A reading is held however it came (Codex on #855):
+- its own, or one told to it;
+- inside a case another NPC relayed, if the case arrived whole (as the shared ledger reads it);
+- in a case the Demonologist presented to it and hasn't withdrawn. The last is read through a new
+  read-only world hook, `w.workshop_presented_receipts` (`game/game.gd`), beside `workshop_roots`.
+
 The reasoning is the Revenant's curse: hanging it while its totem stands curses one of the town.
 It's imperfect on purpose. A reading that names the wrong pair, or one from a poisoned or lying
 reader, still sways them.
@@ -33,12 +39,14 @@ the Demonologist burned a totem (`find_totem`). That day the town votes as it ot
 
 > "I'd hang X if I could, but if they're the Revenant the rope curses one of us. Not while their totem may still be out there."
 
-**Test.** `tools/test_revenant_votes.gd` (6 checks), added to the fast list.
+**Test.** `tools/test_revenant_votes.gd` (10 checks), added to the fast list.
 
 ## Measured
 
 - **Fast suites:** all 278 pass on main before #849/#854 (Linux). After merging those, these
-  pass: `test_revenant_votes`, `test_better_hanged_settled` and `test_meeting_reasons`.
+  pass: `test_revenant_votes`, `test_better_hanged_settled` and `test_meeting_reasons`. After the
+  Codex fix: `test_revenant_votes` (10 checks), `test_meeting_reasons`, `test_lie_severity_votes`
+  and `test_presentation_contracts` pass, and golden is still identical to `baseline_7f772c1`.
 - **Golden:** captures are identical to each other and to `baseline_1b60fa1` (five seeds,
   `--tol 0`). After the merge, a capture is identical to `baseline_7f772c1` on all five. No golden
   game has a voter holding a reading that names the Revenant on a nominee.
