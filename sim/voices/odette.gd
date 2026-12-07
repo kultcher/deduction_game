@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I said I wasn't ready to share it, and miraculously, that is still true.",
 	"fear_gift_refusal": "I am rather attached to breathing, and naming my gift today would put a target on my back before it's even useful.",
 	"request_ward": "Put your ward on my door tonight, and I'll tell you what I am. Call it basic self-preservation.",
-	"request_vigil": "Keep watch over {block} tonight, and I'll tell you what I am. I'm not keen on dying for free.",
+	"request_vigil": "I find {name} rather too composed for my liking. Watch their house on {block} tonight; I suspect they keep later hours than they admit. Do that, and I'll tell you what I am.",
 	"request_confidence": "I'll tell you, provided you promise not to turn it into a public spectacle yet.",
 	"request_declined": "Then I shall keep my own counsel. How tragic.",
 	"protect_wait_tomorrow": "Do keep your word tonight, and assuming I'm still alive by breakfast, I'll find you and tell you the rest.",

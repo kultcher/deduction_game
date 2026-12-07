@@ -133,7 +133,6 @@ func _run() -> void:
 	EvidenceStats.sample(acc2, fake2)
 	EvidenceStats.sample(acc2, fake2)
 	var out2: Dictionary = EvidenceStats.finalize(acc2)
-	dead_t.alive = dead_was_alive
 	var seer: Dictionary = out2.evidence_kinds.get("seer", {})
 	var seer_once: Dictionary = out2.evidence_kinds_once.get("seer", {})
 	check(int(seer.get("n_neg_evil", 0)) == 2 and is_equal_approx(float(seer.get("sum_neg_evil", 0.0)), 0.8),
@@ -152,9 +151,12 @@ func _run() -> void:
 	# Each push's chance leaves out the card's own teller as well as the listener (Codex on #765):
 	# s1's push (told by `teller`) and s2's (told by `evil_t`).
 	var share = func(skip: String) -> float:
-		var others: Array = g.w.living().filter(func(n): return n.id != listener.id and n.id != skip)
+		# dead_t was dead while sampling (restored since), so it isn't among the living others.
+		var others: Array = g.w.living().filter(func(n): return n.id != listener.id and n.id != skip and n.id != dead_t.id)
 		return float(others.filter(func(n): return n.is_evil()).size()) / float(others.size())
+	# The living as sampled: dead_t was dead then (it's restored only after this).
 	var expect: float = share.call(teller.id) + share.call(evil_t.id)
+	dead_t.alive = dead_was_alive
 	check(is_equal_approx(float(seer_once.get("sum_chance_pos", -1.0)), snappedf(expect, 0.0001)),
 		"the chance line is the evil share among the listener's living others, leaving out the teller (%.3f)" % expect)
 

@@ -20,13 +20,18 @@ func _init() -> void:
 	kind = "info"
 	tags = ["ongoing_info", "demon_id"]
 	day = true
+	# Its reading is of the day, learned at the start of that night (Michael, Dec 7).
+	learns_at_night = true
 	# Michael's card text (Nov 22).
-	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."
+	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."
 	shape = "AUGUR_CROSSING"
 	marked_registers = true
 	min_gift_day = 1
 
 
+## A reading of the day, stamped the evening of that day (day >= 1). It's learned at the start
+## of the night (Michael, Dec 7) but stamped as of the day it reads, so the judge's rule for a
+## by-day reading holds unchanged: the poison that broke it is the night before's.
 func is_valid_gift_time(observed_at: Dictionary) -> bool:
 	return int(observed_at.get("day", -1)) >= 1 and str(observed_at.get("phase", "")) == "evening"
 
@@ -66,18 +71,29 @@ func _spoken_text(level: String, day: int, phase: int, loc: String) -> String:
 	return reading_text({"level": level, "phase": phase, "loc": loc}, day)
 
 
-func run_day_gift(w, ag, mind, _evil) -> void:
-	if w.day < min_gift_day or w.phase != content().EVENING:
+## At the very start of the night (World.resolve_night, before the poison of the night before
+## wears off and before the Demon chooses its kill; Michael, Dec 7): the Augur learns how close it
+## came to evil that day. Last night's poison, which covered the day it saw, breaks the reading.
+## On a real Hot the Demon learns of it before it chooses whom to kill.
+func run_night_start(w, ag, mind) -> void:
+	if w.day < min_gift_day or w.phase != content().NIGHT:
 		return
-	if not ag.is_evil() and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
-		var entry: Dictionary = generate_reading(w, ag, {"day_phase": true}, mind)
+	# Good during the day it reads: a soul the Revenant's curse turned at this evening's hanging
+	# still learned its day, as when the reading came before the meeting (Codex on #817).
+	var good_that_day: bool = not ag.is_evil() or (bool(ag.turned) and int(ag.turned_day) == w.day)
+	if good_that_day and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
+		var entry: Dictionary = generate_reading(w, ag, {"night_start": true}, mind)
 		if not entry.is_empty():
+			entry["phase"] = content().EVENING  # stamped as of the day it reads (is_valid_gift_time)
 			w._add_info(ag, entry)
+			if not broken_on_day(ag, w.day) and ag.gift_broken() and bool(entry.get("true", true)):
+				entry["why"] = ""  # only the omen of this evening's hanging, after the day it read
 			mind.update_from_own_info(w)
-			# The Demon learns of a Hot on it that night (Michael, Nov 22): only when it was
-			# really there, not a Marked soul's or a broken gift's.
+			# The Demon learns of a Hot on it (Michael, Nov 22): only when it was really there,
+			# not a Marked soul's or a broken gift's.
 			var dd: Dictionary = entry.get("data", {})
-			if str(dd.get("level", "")) == "hot" and w.demon() != null and _place_at(w, w.demon(), w.day, int(dd.get("phase", 0))) == str(dd.get("loc", "")):
+			# The day's Demon, and only while it's still the Demon (not one hanged that evening).
+			if str(dd.get("level", "")) == "hot" and w.demon() != null and w.demon().id == demon_on_day(w, w.day) and _place_at(w, w.demon(), w.day, int(dd.get("phase", 0))) == str(dd.get("loc", "")):
 				load("res://sim/evil.gd").note_augur_hot(w, w.day)
 
 
@@ -103,14 +119,18 @@ func _place_at(w, npc, day_num: int, phase_num: int) -> String:
 ## {level, marked: a Marked soul made it, demon_at, crowd: everyone else at the place}.
 ## With `with_marked` false, a Marked soul doesn't register (the level the reading would have
 ## had without it: whether a Marked registration changed it).
-func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool = true) -> Dictionary:
+## `reader`: the Augur whose reading this is. Its Marked check is the Storyteller's call
+## (marked_check, at the judge's rate under neutral); without one (evil's bluffs) the world draws.
+func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool = true, reader = null) -> Dictionary:
 	var C = content()
 	var blk: String = C.loc_block(loc)
 	var hot: bool = false
 	var warm: bool = false
 	var marked: bool = false
 	var demon_at: bool = false
+	var demon_near: bool = false
 	var crowd: Array = []
+	var demon_then: String = demon_on_day(w, day_num)
 	for m in w.npcs:
 		if m == me:
 			continue
@@ -119,24 +139,49 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 		var near: bool = not same and C.LOCATIONS.has(at) and C.loc_block(at) == blk
 		if same:
 			crowd.append(m.id)
-		if m.id == w.demon_id:
+		if m.id == demon_then:
 			if same:
 				hot = true
 				demon_at = true
 			elif near:
 				warm = true
+				demon_near = true
 		elif str(C.ROLES.get(m.role, {}).get("align", "")) == "evil":
 			# A Minion by role, as the judge's evil team: a soul the curse turned keeps its
 			# good role and doesn't warm the reading (Codex on #609).
 			if same:
 				warm = true
-		elif with_marked and m.secret_mod == "marked" and (same or near) and w.registers_demon(m):
+		elif with_marked and m.secret_mod == "marked" and (same or near) and _marked_registers(w, reader, m):
 			marked = true
 			if same:
 				hot = true
 			else:
 				warm = true
-	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "crowd": crowd}
+	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "demon_near": demon_near, "crowd": crowd}
+
+
+## Whether the Augur's gift was broken for a day it reads: last night's poison (still on at the
+## start of the night, before it wears off) or Delusion, or an omen that fell on an earlier
+## evening. Not an omen that fell at this day's meeting, after the day it reads (Codex on #817):
+## the judge's omen window starts at that night.
+static func broken_on_day(ag, day_num: int) -> bool:
+	return ag.poisoned or ag.secret_mod == "delusional" or (int(ag.omen_poisoned_day) >= 0 and int(ag.omen_poisoned_day) < day_num)
+
+
+## The Demon as of a day's morning and afternoon. The reading is learned at the start of the
+## night, after the meeting, so a Scion that rose at that day's hanging wasn't the Demon yet:
+## the hanged Demon was, and the Scion was a Minion (Codex on #817; the judge reads it the
+## same way, Solver.augur_later_hangings).
+static func demon_on_day(w, day_num: int) -> String:
+	if str(w.scion_rose) != "" and day_num <= int(w.scion_rose_day) and str(w.scion_rose_from) != "":
+		return str(w.scion_rose_from)
+	return str(w.demon_id)
+
+
+func _marked_registers(w, reader, m) -> bool:
+	if reader != null and w.storyteller != null and w.storyteller.is_active():
+		return w.storyteller.marked_check(w, reader, m, "the Demon")
+	return w.registers_demon(m)
 
 
 ## For evil's bluffs (Beadle's): the level a healthy Augur at `loc` in `phase` today would have
@@ -147,17 +192,25 @@ func plausible_level(w, n, phase: int, loc: String) -> String:
 
 func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var C = content()
-	if not ctx.get("day_phase", false) or w.day < min_gift_day or w.phase != C.EVENING:
+	if not ctx.get("night_start", false) or w.day < min_gift_day or w.phase != C.NIGHT:
 		return {}
 	var free: Dictionary = first_free(w, ag, w.day)
 	if free.is_empty():
 		return {}
-	var seen: Dictionary = true_level(w, ag, w.day, int(free.phase), str(free.loc))
+	var seen: Dictionary = true_level(w, ag, w.day, int(free.phase), str(free.loc), true, ag)
 	var level: String = str(seen.level)
 	var why: String = "a Marked soul reads as the Demon" if seen.marked else ""
-	if ag.gift_broken():
-		var others: Array = LEVELS.filter(func(l): return l != level)
-		level = others[w.rng.randi() % others.size()]
+	var st = w.storyteller
+	if broken_on_day(ag, w.day):
+		if st != null and st.is_active():
+			level = _broken_level(w, ag, seen, st)
+		else:
+			var others: Array = LEVELS.filter(func(l): return l != level)
+			level = others[w.rng.randi() % others.size()]
+		if level != str(seen.level) and st != null:
+			st.note_reading(w, st.broken_cause(ag), ag, seen.crowd, level, str(seen.level))
+	elif seen.marked and st != null:
+		st.note_reading(w, "marked", ag, seen.crowd, level, str(true_level(w, ag, w.day, int(free.phase), str(free.loc), false).level))
 	# True when the level said is the one with no Marked soul registering (Codex on #609): a
 	# Hot the Demon at the place makes anyway is accurate, a Hot only a Marked soul made isn't,
 	# and a broken gift that lands on the unregistered level by chance tells the truth.
@@ -171,14 +224,44 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	}
 
 
+## A broken Augur's level (Michael, Dec 6-7: it mirrors the Seer). Wrong AUGUR_BROKEN_WRONG of the
+## time; never simply the gift working, whatever the lean (poison is evil's). Leaning evil: when
+## the Demon made the level, it reads Cold (hidden); when a Marked soul made it, the misleading
+## level stands; otherwise wrong at the same rate. The wrong level, leaning evil, is a Hot on
+## the people present (a false lead on whoever shared the building) where there are any; under
+## neutral that's plausible about half the time, any other wrong level the rest.
+func _broken_level(w, ag, seen: Dictionary, st) -> String:
+	var healthy: String = str(seen.level)
+	var demon_made: bool = bool(seen.demon_at) or (bool(seen.demon_near) and healthy == "warm")
+	var p_evil: float = Tuning.Storyteller.AUGUR_BROKEN_WRONG
+	if demon_made:
+		p_evil = 1.0
+	elif bool(seen.marked):
+		p_evil = 0.0
+	var wrong: bool = st.choose_chance(w, "augur_broken", Tuning.Storyteller.AUGUR_BROKEN_WRONG, true,
+		{"for": ag.id, "level": healthy}, false, true, p_evil)
+	if not wrong:
+		return healthy
+	if demon_made and st.lean == "evil":
+		return "cold"
+	var others: Array = LEVELS.filter(func(l): return l != healthy)
+	var plausible: Array = ["hot"] if healthy != "hot" and not seen.crowd.is_empty() else []
+	if demon_made:
+		plausible = ["cold"]
+	var arbitrary: Array = others.filter(func(l): return not l in plausible)
+	return str(st.choose_mistaken(w, "augur_mistaken", plausible, arbitrary, {"for": ag.id, "level": healthy}))
+
+
 ## An evil Augur claimant's made-up reading for today, close to what a real Augur where it was
 ## would have learned (the Dowser's guideline, #160: stay close to the truth). It shields the
 ## Demon when it was at the place in a small crowd, and may frame the scapegoat if it was there.
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
 	var C = content()
-	if w.day < min_gift_day or w.phase != C.EVENING:
+	if w.day < min_gift_day or w.phase != C.NIGHT:
 		return {}
-	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
+	# Any Augur reading of the day, made up or real: a soul the curse turned at this evening's
+	# hanging already learned its day (run_night_start), so it makes nothing up on top of it.
+	if n.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		return {}
 	var free: Dictionary = first_free(w, n, w.day)
 	if free.is_empty():
@@ -196,7 +279,7 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 		level = "hot"
 		why = "claimed the Demon was at %s, where %s, evil's scapegoat, had been" % [C.loc_name(loc), s]
 	return {
-		"entry": {"data": {"level": level, "phase": ph, "loc": loc}, "text": _spoken_text(level, w.day, ph, loc)},
+		"entry": {"data": {"level": level, "phase": ph, "loc": loc}, "text": _spoken_text(level, w.day, ph, loc), "phase": C.EVENING},
 		"why": why,
 	}
 

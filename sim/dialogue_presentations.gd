@@ -255,6 +255,9 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	# Whom the reply names as evil besides the target: answers alike in words but naming
 	# different people don't agree (response bundles; Codex, #373).
 	var named: Array = []
+	# The suspects alone, by role (Demon, then accomplice; or the one they point to), so a
+	# bundled answer can tell a different suspect from a Marked mention (Codex on #806).
+	var suspects: Array = []
 	var used_circumstantial: bool = false
 	var allow_lean: bool = true
 
@@ -309,9 +312,11 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		elif demon_id != "" and w.by_id.has(demon_id):
 			var d_name: String = w.by_id[demon_id].name
 			named.append(demon_id)
+			suspects.append(demon_id)
 			if acc_id != "" and w.by_id.has(acc_id):
 				var a_name: String = w.by_id[acc_id].name
 				named.append(acc_id)
+				suspects.append(acc_id)
 				match believed_stance:
 					"accept":
 						primary_key = "present_alt_accept"
@@ -359,6 +364,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if rival_id != "":
 			primary_key = "present_points_elsewhere"
 			named.append(rival_id)
+			suspects.append(rival_id)
 			parts.append(Dialogue.voice_line(listener.id, primary_key, canonical, {"target": target_label, "rival": w.by_id[rival_id].name}))
 		elif believed_stance == "accept":
 			primary_key = "present_accept_open"
@@ -407,7 +413,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 	if joined == "":
 		joined = canonical
 	joined = Dialogue.apply_tics(listener.id, joined, tic_memory)
-	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named}
+	var line: Dictionary = {"speaker": listener.id, "name": listener.name, "text": joined, "statement": canonical, "reply_key": primary_key, "reply_named": named, "reply_suspects": suspects}
 	return _attach_expression(listener.id, line, primary_key)
 
 

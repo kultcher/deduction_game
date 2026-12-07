@@ -385,10 +385,11 @@ public partial class SolverBridge : RefCounted
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
-        double walkerClaimSecret)
+        double walkerClaimSecret,
+        double monitorBrokenWalkedChance)
     {
         RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
-        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret);
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret, monitorBrokenWalkedChance);
     }
 
     public static bool IsTuningConfigured() =>
@@ -401,6 +402,7 @@ public partial class SolverBridge : RefCounted
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
         ["walker_claim_secret"] = LiveActivityKernel.WalkerClaimSecret,
+        ["monitor_broken_walked_chance"] = LiveActivityKernel.MonitorBrokenWalkedChance,
     };
 
     public static Godot.Collections.Dictionary GetModifierCodes() => new()
@@ -423,6 +425,7 @@ public partial class SolverBridge : RefCounted
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
         double savedSecret = LiveActivityKernel.WalkerClaimSecret;
+        double savedMonitorBroken = LiveActivityKernel.MonitorBrokenWalkedChance;
         try
         {
             RoleConstraintsKernel.ClearTuningForTest();
@@ -441,19 +444,23 @@ public partial class SolverBridge : RefCounted
             try { _ = LiveActivityKernel.WalkerClaimGift; }
             catch (InvalidOperationException) { threwGift = true; }
 
+            bool threwMonitor = false;
+            try { _ = LiveActivityKernel.MonitorBrokenWalkedChance; }
+            catch (InvalidOperationException) { threwMonitor = true; }
+
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedSecret, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
-            return threwMarkedCheck && threwVigil && threwGift && threwNan && threwInf;
+            return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedSecret);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken);
         }
     }
 
@@ -658,9 +665,6 @@ public partial class SolverBridge : RefCounted
     public static double CaseEvalAugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level) =>
         CaseEvalKernel.AugurWorldProb(blob, srcIdx, demon, evil, marked, level);
 
-    public static double CaseEvalPresenceScore(long packedWorld, int handle, double err) =>
-        CaseEvalKernel.PresenceScore(packedWorld, SolverContext.GetPresenceWeights(handle), err);
-
     public static double[] LiveUnrequitedProfiles(double visitChance, int[] personHomes, int[] personDeathBeforeNight,
         int[] demonAttackEvents, int[] cardInts, double[] cardDoubles) =>
         LiveActivityKernel.ComputeUnrequitedProfiles(visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles);
@@ -691,10 +695,11 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles) =>
+        double[] cardDoubles,
+        int excludeNobodySrc) =>
         LiveActivityKernel.ComputeMonitorCrossings(
             night, blockCode, includeConverted, personHomes, personDeathBeforeNight,
-            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, excludeNobodySrc);
 
     public static void LiveAttachMonitorTables(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachMonitorTables(factorHandle, ints, doubles);

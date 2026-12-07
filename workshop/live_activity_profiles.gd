@@ -103,6 +103,50 @@ static func has_day_evidence(cards: Array) -> bool:
 ## (tools/measure_evidence.gd --declare), where it overrides the view's. Empty in play.
 static var declared_demon_type: String = ""
 
+## The share of the script's Demon types that visit by night and kill the night after (the
+## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
+## none on the script or an unknown script.
+static func delayed_demon_share(view: Dictionary) -> float:
+	var demons: Array = view.get("script_demons", [])
+	if demons.is_empty():
+		return 0.0
+	# In thousandths, as the C# kernel receives it, so both models read the same rate.
+	return roundf(1000.0 * float(demons.filter(func(d): return C.is_delayed_demon(str(d))).size()) / float(demons.size())) / 1000.0
+
+static func is_delayed_demon(view: Dictionary) -> bool:
+	return delayed_demon_share(view) > 0.0
+
+## With a delayed Demon possible, the Demon's visits read from the events, whatever the
+## script's mix: a silencing on day d is a visit on night d-1; an attack on day d is a visit
+## that night; a death on day d is a visit that night unless its victim was silenced that day
+## (a mark dying of an earlier visit, with no walk). [[night, victim id], ...], the first of
+## each night, in event order.
+static func demon_visits(view: Dictionary) -> Array:
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var silenced_on: Dictionary = {}
+	for e in events:
+		if str(e.get("kind", "")) == "silenced":
+			for v in e.get("subjects", []):
+				silenced_on["%d:%s" % [int(e.get("at", {}).get("day", -1)), str(v)]] = true
+	var out: Array = []
+	var seen: Dictionary = {}
+	for e in events:
+		var ek: String = str(e.get("kind", ""))
+		var d: int = int(e.get("at", {}).get("day", -1))
+		var subs: Array = e.get("subjects", [])
+		var victim: String = str(subs[0]) if not subs.is_empty() else ""
+		var visit: int = -1
+		if ek == "silenced" and d >= 1:
+			visit = d - 1
+		elif ek == "demon_attack" and d >= 0:
+			visit = d
+		elif ek == "demon_death" and d >= 0 and not silenced_on.has("%d:%s" % [d, victim]):
+			visit = d
+		if visit >= 0 and not seen.has(visit):
+			seen[visit] = true
+			out.append([visit, victim])
+	return out
+
 static func day_demon_share(view: Dictionary) -> float:
 	var declared: String = declared_demon_type
 	if declared == "":
@@ -534,7 +578,13 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	if script_roles <= 0:
 		return 1.0
 	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var q: float = 0.6 / float(script_roles)
+	var q: float = float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE) / float(script_roles)
+	# "No one walked" (A8, Michael, Dec 7): an evil or broken Monitor says it the rest of the
+	# time (1 - MONITOR_BROKEN_WALKED_CHANCE), so an honest one's is weighed by pNobody over that
+	# (LiveActivityKernel).
+	if bool(mt.get("nobody", false)):
+		p_walk = monitor_nobody_prob_gd(mt, world, day_type)
+		q = 1.0 - float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE)
 	# A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30: not
 	# the sim's exact pattern of mistakes), so its branch is neutral.
 	var broken_ratio: float = 1.0

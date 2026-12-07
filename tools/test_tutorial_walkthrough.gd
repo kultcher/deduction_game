@@ -184,7 +184,7 @@ func _run() -> void:
 	greta.alive = false
 	greta.death_cause = "executed"
 	greta.death_day = 3
-	t.after_command("done")
+	await t.after_command("done")
 	await process_frame
 	check(id() == "d3" and scene.g.w.day == 3 and scene.g.w.by_id["greta"].alive and t.resets == 1 and t.history.size() == at_checkpoint, "hanging Greta deals day 3 again")
 	check(t.panel.visible and t.panel_text.text == Text.COACH["d3_reset"], "the reset says why")

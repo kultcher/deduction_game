@@ -238,7 +238,7 @@ func _test_augur_sim_and_workshop() -> void:
 	mk.secret_mod = "marked"
 
 	w.day = 1
-	w.phase = C.EVENING
+	w.phase = C.NIGHT  # the Augur learns at the start of the night (Michael, Dec 7)
 	aug.work_phases = [C.MORNING]  # its first free part of the day is the afternoon
 	mk.secret_mod = "marked"
 	for m in w.npcs:
@@ -246,17 +246,17 @@ func _test_augur_sim_and_workshop() -> void:
 		m.history[w.time_key(1, C.AFTERNOON)] = "home:" + m.home_block
 		m.history[w.time_key(1, C.EVENING)] = "tavern"
 	# Case A: the first free part spent at home: no reading (the evening doesn't count).
-	var r_no: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
+	var r_no: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
 	_check(r_no.is_empty(), "Augur gives no reading when its first free part of the day is spent at home")
 
 	# Case B: the Augur at the tavern, the Demon at the well on the same block: Warm.
 	aug.history[w.time_key(1, C.AFTERNOON)] = "tavern"
 	dem.history[w.time_key(1, C.AFTERNOON)] = "well"
-	var r_warm: Dictionary = C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind)
+	var r_warm: Dictionary = C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind)
 	_check(r_warm.get("data", {}) == {"level": "warm", "phase": C.AFTERNOON, "loc": "tavern"} and r_warm.get("true") == true,
 		"Augur reads Warm with the Demon elsewhere on its block (%s)" % [r_warm.get("data", {})])
 	dem.history[w.time_key(1, C.AFTERNOON)] = "tavern"
-	_check(str(C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind).get("data", {}).get("level", "")) == "hot",
+	_check(str(C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind).get("data", {}).get("level", "")) == "hot",
 		"Augur reads Hot with the Demon at the same place")
 
 	# Case C: a Marked soul at the same place, the Demon far away: a false Hot about half the time.
@@ -265,7 +265,7 @@ func _test_augur_sim_and_workshop() -> void:
 	var saw_hot: bool = false
 	var saw_cold: bool = false
 	for trial in range(60):
-		var lv: String = str(C.role_def("augur").generate_reading(w, aug, {"day_phase": true}, Mind).get("data", {}).get("level", ""))
+		var lv: String = str(C.role_def("augur").generate_reading(w, aug, {"night_start": true}, Mind).get("data", {}).get("level", ""))
 		saw_hot = saw_hot or lv == "hot"
 		saw_cold = saw_cold or lv == "cold"
 	_check(saw_hot and saw_cold, "a Marked soul at the Augur's place gives a false Hot some of the time")
@@ -549,9 +549,15 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	_check(not ans_try.has("false_reason"), "CanvasModel.apply_answer blocks 'misled' on a raw night sighting")
 
 	# "none_false" bolstering & right-click challenge when Day-1 statements contradict each other
+	# Dealt without the Changeling (Dec 6): with it on the script, a sighting against a home alibi
+	# may be its stolen face, so the two needn't contradict each other, and that isn't what this
+	# check is about (as test_relay_bluff).
 	var g2 = Game.new()
 	g2.log_dir = "user://test_logs"
-	g2.new_case(9403, 7)
+	var sc_nf = load("res://sim/script_def.gd").default_script()
+	sc_nf.minions.erase("changeling")
+	sc_nf.forced = sc_nf.forced.filter(func(r): return r != "changeling")
+	g2.new_case(9403, 7, sc_nf)
 	var w2 = g2.w
 	var g2_goods: Array = w2.living_good()
 	var psych2 = g2_goods[0]

@@ -12,7 +12,7 @@ func _init() -> void:
 	tags = ["night_walker"]
 	minion = true
 	night_walk = true
-	status = "experimental"
+	status = "ready"
 	desc = "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."
 	shape = "NONE"
 

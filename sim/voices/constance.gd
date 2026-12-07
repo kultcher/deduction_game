@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "I stated that I was not prepared to disclose my grounds, and that remains so.",
 	"fear_gift_refusal": "To name my office prematurely would invite attack before dawn. I shall disclose it when it best serves the parish.",
 	"request_ward": "Place your ward upon my door tonight, and I shall disclose my office.",
-	"request_vigil": "Keep watch over {block} tonight, and I shall tell you what I am; without that safeguard, I cannot.",
+	"request_vigil": "I have grave reservations about {name}. Watch their house on {block} tonight; I suspect they will not keep to it. Do so, and I shall disclose my office.",
 	"request_confidence": "I shall disclose it, provided you give your solemn word not to make it public yet.",
 	"request_declined": "Without that assurance, the matter remains with me.",
 	"protect_wait_tomorrow": "Honor your undertaking tonight, and I shall seek you out tomorrow with a full account.",

@@ -44,7 +44,83 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
+### Current baseline (Dec 7, lied about me scaled by Confidence): `baseline_9a3980d`
+
+`tools/golden/baseline_9a3980d/` is a Linux capture of `claude/beadle-face-confidence` at `9a3980d` (main at `49237f9`, with #828 and #830, merged in): `baseline_2386ac5` plus the lied-about-me Confidence roll (Michael, Dec 6–7). A listener told it was out on a night it spent at home now sets the Changeling's stolen face aside by a roll on its Confidence and its trust in the teller. Set aside, the lie weighs on the teller almost as it did before the Changeling; kept, the teller keeps the benefit of the doubt. The roll is drawn from its own hash, not the world's stream.
+- **What diverged:** two seeds, in a listener's beliefs only. Every hanging and every outcome is the same as `baseline_2386ac5`.
+  - **54875 (10 NPCs):** from day 2 (Edda's refresh). Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **98933 (10):** from day 3 (Isolde's refresh). Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Identical to `baseline_2386ac5`:** 42, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
+
+`tools/golden/baseline_2386ac5/` is a Linux capture of `claude/pr824-landing` at `2386ac5`: Argon's
+`argon/pr695-lantern-judge-fixes` (#824) with main `fac061a` merged in. It is `baseline_a480b77`
+plus #824: the Monitor's broken-walked chance named once (A10, no change), a person with no haunts
+summoned at their workplace or home (A11, no golden seed has one), and the script's town, Minions
+and Demons in the NPC-side public view (A12), which moves the drift below.
+- **What diverged:**
+  - **42 and 98933:** identical.
+  - **54875 (10 NPCs) and 692 (10):** from day 1's meeting, in a public vote's weights (0.5120 to
+    0.5115). The NPC-side public view now knows the script's roles.
+  - **900 (7):** from day 3's dawn, in Constance's Veteran reading's lift (0.001 to 0.023).
+- **Unchanged:** every hanging and outcome. 42: Kiran on day 3. 54875: Edda on day 2 and Isolde
+  on day 3. 692: Hollis on day 3; good wins. 900: Greta on day 2 and Isolde on day 3; evil wins.
+  98933: Agnes on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
+
+`tools/golden/baseline_a480b77/` is a Linux capture of `claude/breathstealer-demon` at `a480b77` (main at `b9fe7ee`, with #814, #818 and #819, merged in). It is `baseline_d1a4bf4` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once: a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected.
+- **What diverged:** every seed, from its first records (a different deal).
+  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
+  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
+  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
+  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Against #804's own pre-#818 capture (`baseline_66f5ef7`, an interim capture on this branch, now removed):** identical on every seed when the board is ignored. #814 and #819 move nothing here, and #818 moves only the board, from the first vote.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
+
+`tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
+- **What diverged:** on every seed, only the board, from the first vote on.
+  - **42 (7 NPCs):** from day 1's vote.
+  - **54875 (10):** from day 1's vote.
+  - **692 (10):** from day 1's vote.
+  - **900 (7):** from day 1's vote.
+  - **98933 (10):** from day 2's vote.
+- **Unchanged:** every NPC's state, the public log, every hanging and every outcome.
+  - 42: Nisha hanged on day 3.
+  - 54875: Agnes on day 2.
+  - 692: Fenwick on day 3.
+  - 900: Kiran on day 3; good wins.
+  - 98933: Nisha on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
+
+`tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
+- **What diverged:** only the two seeds that deal an Archivist.
+  - **54875 (10 NPCs):** from day 1. Agnes, the Revenant, hanged on day 2; still running on day 4.
+  - **900 (7):** from its first record (the world's random state after setup). Kiran, the Demon, hanged on day 3; good wins on day 3.
+- **Identical to `baseline_236c3a8`:** 42, 692 and 98933 (no Archivist or Augur in their deals).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
+
+`tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Agnes, the Revenant, hanged on day 2, and Isolde, the Breathstealer, on day 3; still running on day 4.
+    - **900 (7):** Jory, the Breathstealer, hanged on day 3; still running on day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5c08724` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
 
 `tools/golden/baseline_5c08724/` is a Linux capture of `claude/seer-marked-demon` at `5c08724` (main `6952ff6` merged in): `baseline_5b73813` plus
 Michael's Dec 6 decision. Every gift whose reading of a Marked soul the judge weighs reads it at `MARKED_CHECK_CHANCE` (0.65): the Seer, Augur,

@@ -169,9 +169,9 @@ static func extract_hub_incidents(
 			var day_num: int = int(c.get("day", c.get("observed_at", {}).get("day", -1)))
 			var phase_str: String = str(c.get("observed_at", {}).get("phase", ""))
 			var blk: String = str(c.get("block", ""))
-			# Being near a silencing is no longer an incident here: Breathstealer by presence
-			# (workshop/day_presence.gd breath_factor) weighs it jointly across every
-			# silencing in CaseEval, so the card only stays relevant to the target.
+			# Being near a silencing is no longer an incident here (the Breathstealer is a Demon,
+			# its silencing read from the night visit), so the card only stays relevant to the
+			# target.
 			for sv in silenced_map.get(day_num, []):
 				if sv == target:
 					continue

@@ -24,12 +24,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md; `*` = in progress: a lead is building it or its PR is open)
 
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
+  1. A8: restore an honest Monitor's credit for "nobody walked" `[decided]` *
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
     1. Argon's audit: cleanup `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. Psychologist `pair` inference for NPCs `[open]`
     4. Trace solver: let a scene hold two killer traces (Brute) `[open]`
+    5. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -43,6 +45,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     10. Caught lying: lies about other people `[open]`
     11. Public rebuttal of a false reading `[open]`
     12. The Changeling wears the Demon's face on purpose `[open]`
+    13. Night Watch sees the same face twice: a possible Changeling tell `[tentative]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -113,7 +116,16 @@ No known bug that moves golden is waiting. Fixed since Nov 17: a case with no ca
 from an older compile (#192); an evil Medium's relay about the first victim naming night 0
 (Beadle); a relayer cut from the sighter contest (#265) and a Night Watch list naming the
 listener (#273), both Lantern's; defenders weighing secrets the game can't deal (#432,
-Lantern). Nothing is open here.
+Lantern).
+
+- **A8: restore an honest Monitor's credit for "nobody walked"** (Michael, Dec 7, via Seneschal;
+  the Steward's maintenance report of Nov 30, item A8). A regression from #663: an honest
+  Monitor's uncontested "no one walked by my house" moved its chance of being evil only from
+  0.29 to 0.28, where before #663 it counted about 2 to 1 toward honest. The fix is a "nobody
+  walked" movement term weighted by the Monitor's alignment, mirroring #663's "someone walked"
+  term. Owner: Lantern. *
+
+  [decided]
 
 ## 2. Small features and tuning (a day or so each)
 
@@ -129,6 +141,19 @@ Lantern). Nothing is open here.
   - **Tier 3 file splits** (`workshop/jury.gd`, `reason_attribution.gd`, `live_assessment.gd`,
     `shared_ledger.gd`, `reasoner.gd`, `ui/case_workshop.gd`) — held until the Connections purge
     removes the remaining legacy code in those files.
+
+  [decided]
+
+- **Show the no votes on the vote card** (Michael, Dec 7, via Seneschal; found by Herald in #812).
+  The simulation records every voter's yes or no by name, and the vote card carries both lists,
+  but the card's title and text name only those for, and its subjects are the yes voters and
+  the nominee, so a board filter by person misses their no votes. Michael's note: "consider
+  merging each nomination into its own card with: nominator, yes votes, no votes collectively."
+  Quill has proposed a shape (one `nomination` card per nomination: day, nominator, nominee, yes
+  and no lists, outcome). Likely moves golden, so Quill and Herald agree the shape before
+  anyone builds it.
+  - **Owners:** Quill (the evidence: what the card carries and how the judge reads it), Herald
+    (how the card reads on the board and in the Workshop; wording is Michael's).
 
   [decided]
 
@@ -168,6 +193,34 @@ Lantern). Nothing is open here.
   Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
   [open]
+
+- **"Spam all the evidence": does a kitchen-sink case solve the game for the player?**
+  (Michael, Dec 7, via Seneschal.)
+  - **The worry (Michael):** a player throws every card into one case and lets the town solve
+    it, without knowing what they're proving.
+  - **Defences already built:**
+    - premise centring B (#246): a case brings full weight to its subject and a third to
+      everyone else;
+    - the trust cost when evidence argues against the premise;
+    - listener attention.
+  - **The bigger leak:** with every card in one case, the player can swap the premise from
+    person to person until the Test juror reads "strongly".
+  - **Step 1, measure first:**
+    - compare how far a kitchen-sink case moves the town with a tight case on the same premise;
+    - check whether swapping premises against the Test juror finds the Demon reliably.
+
+    Nothing is built until this shows the strategy actually achieves something.
+  - **Two fixes flagged, if it does:**
+    1. unrelated or barely-moving cards make a case read as padded: lower agreement, or a small
+       trust cost;
+    2. coarser or limited Test juror feedback, such as reacting only to the card just added, or
+       showing exact strength only after filing.
+  - **Considered, not flagged:** a cap on cards per case, and a time cost for testing.
+  - Michael is holding it until there's time to measure properly.
+
+  Owner: **Quill** (cases, the Test juror), with **Lantern** measuring.
+
+  [tentative]
 
 ### NPC behaviour
 
@@ -295,6 +348,17 @@ Lantern). Nothing is open here.
   Owner: **Beadle**.
 
   [open]
+
+- **Night Watch sees the same face twice: a possible Changeling tell** (Michael, Dec 7, via
+  Seneschal; from #804). When the Changeling wears the face of someone also out on the watched
+  block, the Night Watch sees that face twice. Since #804 it names each face once ("I saw Isolde
+  out"): a repeated name made the judge reject the reading. Reporting both sightings ("I saw
+  Isolde out, twice, in two places at once") would give the town a direct Changeling tell, and
+  the judge would need to read it. Michael's caveat: it may be too strong a tell.
+
+  Owner: **Beadle**, with Lantern for the judge's reading.
+
+  [tentative]
 
 ### Numbers
 

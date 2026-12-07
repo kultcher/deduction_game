@@ -154,7 +154,7 @@ func after_command(cmd: String, workshop: bool = false) -> bool:
 	last_cmd = cmd.strip_edges().to_lower()
 	history.append({"kind": "workshop" if workshop else "cmd", "cmd": cmd})
 	if _failed():
-		reset_to_checkpoint()
+		await reset_to_checkpoint()
 		return true
 	check()
 	return false

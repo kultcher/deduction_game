@@ -30,6 +30,9 @@ var status: String = "ready"
 var first_night: bool = false
 var night_walk: bool = false
 var day: bool = false
+## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
+## evil's made-up one come with the night, not the evening.
+var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata

@@ -93,8 +93,10 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   about roles (the role constraints) and night sightings (the movement model: a Night
 ##   Watch's list, a Warden's door, a Veteran's road), and the Seer (its red herring is a
 ##   weight in the role constraints, so the table holds wherever any good soul is in the
-##   pair), so the table can't say how often a bluff fits. The Lamplighter's count isn't
-##   checked anywhere, so it takes the share.
+##   pair), so the table can't say how often a bluff fits. Monitor sits outside
+##   ROLE_CONTENT_FIXED so "nobody walked" keeps q = 1.0 (scored via alignment-contested
+##   movement) while MonitorScoreWorld scores "walked" tables in LiveActivity. The
+##   Lamplighter's count isn't checked anywhere, so it takes the share.
 ## - cards with no report table.
 const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
 

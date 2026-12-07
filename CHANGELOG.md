@@ -10,20 +10,98 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 7, 2026
 
+### NPC behaviour (Beadle)
+- **The Breathstealer is now an experimental Demon** (not dealt in normal games; script editor
+  only). Each night it walks to someone's home; that person is silenced from the next dawn and
+  dies the night after. Hanging it doesn't save the mark. **The Changeling is now ready** and
+  takes the fourth Default Minion slot, so it's dealt in normal games. Every golden seed deals
+  differently. #804
+- **"You lied about me" with the Changeling on the script:** a listener sets the stolen face
+  aside by a roll of Confidence × 2 × (1 − trust in the teller). At middling Confidence that's
+  20% for a trusted teller, 50% at neutral trust and 80% for a distrusted one. Decided once
+  per lie. Without it, false sightings cost the teller almost nothing once the Changeling was
+  dealt. #831
+- **Maintenance fixes from the Steward's Nov 30 report** (Argon):
+  - stale promised-Lookout kill and poison penalties are removed;
+  - Lookout, Warden and Confessor lies are tidied;
+  - "talked with" tracking is fixed.
+
+  #826
+
+### Belief (Lantern)
+- **Judge fixes from the Steward's report** (Argon):
+  - the Monitor's broken reading is one named constant;
+  - someone with no haunts is summoned at their workplace;
+  - NPCs' public view now knows which roles the script can deal.
+
+  Day-1 votes shift by about a thousandth; no hanging changes. #828
+- **An honest Monitor's "no one walked" counts toward its honesty again** (a regression from
+  #663). #829
+- **The dead Breathstealer daytime factor is retired,** since it silences no one at the meeting
+  now. #832
+- **Public role claims count automatically in a presented case:** the Workshop, the Test juror,
+  and a case put to an NPC. The player no longer adds claim cards by hand. NPCs' own beliefs
+  are unchanged. Less player busywork. #814
+
+### Evidence and the Storyteller (Quill)
+- **One card per nomination:** nominee, nominator, yes and no votes by name, and the player's
+  own vote. A no vote can now be found by person. #818
+- **Fix: Marked rates when the Storyteller is off** (tests, tutorials). Two main-only suites
+  were red after batch 1; one caught a real bug. Golden unchanged. #819
+
+### UI, dialogue and art (Herald)
+- **The nomination card shows on every voter's row,** for and against, with its own face.
+  #825
+- **The fear-trade lines rewritten** to Michael's template, in all 15 voices: what a
+  frightened NPC says when offering its gift for a Lookout on someone it suspects. Also the
+  stale "vigil" text now reads "lookout", and a stuck hover is fixed. #827
+
+### Docs and process
+- **A sound-effects catalog:** about 150 sounds with priorities, plus five open questions for
+  Michael. #823
+- **Tests fixed after #804's new deals** (no game change): #830, #834, #835.
+
+### Sweep (Dec 7, 600 games a cell, main 6605946)
+| Good wins | Storyteller off | Neutral | Balanced |
+|---|---|---|---|
+| 10 NPCs, passive | 48.0% | 46.3% | 43.7% |
+| 7 NPCs, passive | 37.7% | 40.5% | 37.2% |
+| 10 NPCs, bot | 66.8% | — | 65.4% |
+
+Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); everything else
+within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
+
 ### Decided, not yet built
-- **"You lied about me": the response becomes a roll on Confidence and trust in the teller,**
-  not hard cut-offs. Beadle proposes the curve and how they combine. Less mechanical, more human.
-- **Public role claims count automatically as public record for every juror,** not as cards
-  (option a). Lantern checks what it could break, then builds it; Quill reviews.
-- **Votes stay circumstantial evidence.** Herald adds a right-click "Add <person>'s voting
-  and nomination record", and checks that "no" votes are recorded explicitly.
-- **The Augur: last night's poison breaks the reading** (option a), noted in its Field
-  Manual entry. Quill, Storyteller batch 2.
-- **Field Manual: a light mention that each NPC counts its own knowledge.** Herald drafts it.
+- **The Storyteller's setup choices lean at 65%, not 36%,** matching its night choices, so
+  about two setup choices per case lean instead of one. Michael's Dec 6 "don't all lean" was
+  miscommunicated. Quill.
+- **The hanging vote stays at half the voters, the player counted.** Michael looked at a
+  strict majority and dropped it: it would raise the bar for about two hangings in three
+  (Tally's analysis). No change.
+- **Nomination card wording approved as Herald drafted,** except "struck by Clemency", which
+  becomes "granted Clemency". The Martyr case reads "(on the block; a Martyr died instead)",
+  not "spared", since "spare" already means voting no.
+- **The Night Watch names each stolen face once** (Beadle's fix, built in #804). A "two of the same
+  face" Changeling tell goes on the backlog as tentative (Beadle adds it); Michael's caveat: it
+  may be too big a tell.
+- **Votes on the vote card:** a `[decided]` backlog item for Quill and Herald (Herald adds
+  it). Michael's note: consider one card per nomination, listing the nominator, the yes votes
+  and the no votes.
+- **Field Manual:**
+  - "Each listener weighs their own knowledge" goes on the Case Workshop's wiki entry, not its
+    main page.
+  - "The Demon's victims" ends at "strongly suggests the victim was good".
+  - Vigil is renamed Lookout.
 - **The Lookout redesign is treated as settled,** shown in the player's abilities window.
   Ward-promise credit stays on the backlog.
-- **The abilities window's name is pending.** Michael's shortlist: Viaticum, Rites & Relics,
-  Sacramentals, Apparatus.
+- **The Lookout's text:** "Keep a lookout on one block: you learn whether the people who live
+  there left home. You don't see anyone arriving from elsewhere." A "Choose one night action"
+  heading above the buttons replaces the mention of the ward.
+- **The abilities window is named Apparatus** for now, with Sacramentals as the backup. The
+  window itself is built (#808).
+- **Herald's wordings approved:** the disagreement tags, "Tutorial (recommended)", the Main
+  Menu confirmation, the 70%/30% cut-offs for "This case", and the voting-record shortcut.
+  The features themselves are built (Dec 6 below).
 - **No change:**
   - a privately shared role passes on through the existing "Have you heard of…" relay tiers,
     unchanged;
@@ -59,6 +137,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   the Gravedigger and Executor before #783, and full weight for the Martyr and Registrar. "More
   often than not, but no guarantee"; closer to how players think of it. The simulation's own
   draws are unchanged. #797
+- **A judge helper for the Changeling's face** (`face_share`): how much of an honest
+  sighting only the stolen face explains. Groundwork for confident listeners discounting the
+  face less. Zero drift. #805
 - **New judge helpers for readings proven false:** how likely a reading is false, its base
   rate, and the teller's chance of being honest. Groundwork for #778. Zero drift. #771, #782
 
@@ -73,7 +154,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - **Otherwise neutral.**
   - **By night:** night 0 leans evil, nights 1–2 read the town, neutral from night 3.
   - **Strength:** while leaning, 65% of choices go the lean's way; about one setup choice per
-    case leans (36%).
+    case leans (36%; raised to 65% on Dec 7).
   - **The drama tracker** keeps moments for the reveal.
 
   No role uses it yet, so play is unchanged. Groundwork for per-role leans. #789
@@ -81,6 +162,23 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   default, today's behaviour) and favours evil, chosen before the case and kept for it.
   Tutorials stay off. The options-screen entry is Herald's, still to come. Golden unchanged.
   #802
+- **Storyteller batch 1: the Seer, Gravedigger, Clerk and Archivist ask the Storyteller.**
+  - **Seer:** the Red Herring is picked after the deal. Leaning evil, it prefers a
+    night-walker, then an ongoing gift or the Ill-Omened, then a first-night gift; almost never
+    the Martyr. A broken Seer is wrong 75% of the time under neutral. Leaning evil, the Demon in
+    the pair reads No.
+  - **Marked checks:** register 65% under neutral, 80% leaning evil, 50% leaning good.
+  - **Gravedigger, mistaken:** a good soul shows as a plausible Minion (rarely the Revenant,
+    no Changeling from day 3); a hanged evil shows as its bluff.
+  - **Clerk:** leaning evil, it names a role slow to claim, paired with someone with reason to
+    hide.
+  - **Archivist:** leaning evil, no evil in the pair, plus a night-walking townsfolk when a
+    night-walking Minion is dealt.
+
+  Every case moves (re-baselined). Plausible, curated readings; BotC feel. #799
+- **Storyteller batch 2: the Augur learns at night,** so the night before's poison breaks it,
+  and it mirrors the Seer. The town hears it the next day. The Archivist names the Revenant a
+  quarter as often. Two golden seeds moved. #817
 
 ### UI, dialogue and art (Herald, Limner)
 - **Constance's paper puppet is live in conversations.** She breathes, sways, blinks, glances,
@@ -92,6 +190,21 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Consistent art style. #795
 - **About 84 MB of unused portraits and art experiments deleted** (36 files). Smaller repo,
   faster startup. #785
+- **A window for the player's own abilities** (Ward, Clemency; Lookout to come), on the top
+  bar between Case board and Notes, showing whether each is Ready or Used. Later named
+  Apparatus. #808
+- **Tutorial on the title screen,** marked "(recommended)" until played or skipped; **Main
+  Menu** in More, with a confirmation mid-case. Easier start. #809
+- **"This case": ask an NPC for its vibe check.** Four short lines: how the hangings have
+  gone, whom they most suspect, whom they most trust, and how they feel about you. #810
+- **Add a person's voting and nomination record to a case** in one right-click. "No" votes
+  are recorded explicitly. Less busywork. #812
+- **Presented cases: at most three answers in full;** the rest chime in with one point of
+  difference ("…, but I still have some doubts"). Was 3 to 6 on day 1. Shorter meetings. #806
+- **Meeting status line moved below the breadcrumbs;** presenting a card to one person now
+  lists only what they'd react to. #807
+- **New Case: the script choice is buttons,** with a Preview for each. The default script is
+  renamed "The Usual Sinners". #815
 
 - **Trace solver: the Scion divider no longer goes missing.** A hanging with five or more
   alive now always shows where a Scion could have taken over; before, deaths from later
@@ -142,12 +255,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Test bound updated** after #783's change; the main build is green again. #786
 
 ### Decided, not yet built
-- **Changeling promoted:** it becomes the fourth Default Minion, dealt in normal games. The code
-  still marks it experimental. (#788)
-- **Breathstealer becomes an experimental Demon,** leaving the Minion list. Beadle's PR. (#788)
-- **The Storyteller's Marked registrations: 65% neutral, 80% evil lean, 50% good lean.** A broken
-  Seer or Augur is wrong 75% of the time under a neutral lean. Quill. (#794)
-- **Batch 1 role leans** (Seer Red Herring order, Gravedigger, Clerk, Archivist). Quill. (#791)
+- ~~Changeling promoted; Breathstealer becomes an experimental Demon~~: built Dec 7, #804.
 - **The Storyteller is always on in play.** The pre-case setting's options-screen entry is
   Herald's (the simulation side is built, #802). (#794, #796)
 - **Window sightings rise by night (5%, 10%, 15%)** is tentative, on the backlog. Beadle. (#787)

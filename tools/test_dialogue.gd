@@ -382,7 +382,7 @@ func _batch3_voices() -> void:
 	var slot_specs = {
 		"fear_gift_refusal": {},
 		"request_ward": {},
-		"request_vigil": {"block": "the Square"},
+		"request_vigil": {"block": "the Square", "name": "Hollis"},
 		"request_confidence": {},
 		"request_declined": {},
 		"protect_wait_tomorrow": {},

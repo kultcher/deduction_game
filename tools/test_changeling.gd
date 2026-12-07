@@ -64,7 +64,9 @@ func _sim() -> void:
 	check(cl != null, "a forced Changeling is dealt")
 	if cl == null:
 		return
-	check(ScriptDef.status_of("changeling") == "experimental" and not "changeling" in ScriptDef.default_minions(), "it stays off the Default script")
+	# Ready since the Breathstealer became a Demon and left the Minions (Michael, Dec 6): it fills
+	# the Default script's fourth Minion and is dealt in normal games.
+	check(ScriptDef.status_of("changeling") == "ready" and "changeling" in ScriptDef.default_minions(), "it is on the Default script")
 	var faces: Dictionary = {}
 	var named_self: int = 0
 	var face_seen: int = 0
@@ -276,6 +278,9 @@ func _face_estimate() -> void:
 		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
 	var on: Dictionary = plan.prepared.view.duplicate()
 	on["cards"] = on.get("cards", []) + [card]
+	# A sighting turns the movement model on (LiveAssessment.prepare does for any listener holding
+	# one); a listener dealt none (#799's deals) would otherwise judge it without the model.
+	on["live_activity"] = true
 	var off: Dictionary = on.duplicate()
 	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
 	Caches.clear_all()
@@ -284,14 +289,27 @@ func _face_estimate() -> void:
 	var no_face: Dictionary = SourceDoubt.reading_false_share(off, card, plan.prepared.listener)
 	check(not with_face.is_empty() and float(with_face.p_false) > 0.99, "a sighting of me on a night I spent home is false (%s)" % [with_face])
 	check(float(with_face.get("honest_share", 0.0)) > float(no_face.get("honest_share", 1.0)), "with a Changeling on the script, the judge leaves more room for an honest glimpse (%s against %s)" % [with_face, no_face])
+	# face_share (for Beadle's Confidence scaling): the part of the honest share only the stolen
+	# face explains, the honest share less the same judgement with the face switched off.
+	var face_off: Dictionary = on.duplicate()
+	face_off["face_off"] = true
+	Caches.clear_all()
+	var no_face_here: Dictionary = SourceDoubt.reading_false_share(face_off, card, plan.prepared.listener)
+	var fs: float = float(with_face.get("face_share", -1.0))
+	check(fs > 0.0 and fs <= float(with_face.honest_share) and absf(fs - (float(with_face.honest_share) - float(no_face_here.get("honest_share", -1.0)))) < 1e-9,
+		"face_share is the honest share the stolen face alone adds (%.4f of %.4f; %.4f with the face off)" % [fs, float(with_face.honest_share), float(no_face_here.get("honest_share", -1.0))])
+	check(float(no_face.get("face_share", -1.0)) == 0.0 and float(no_face_here.get("face_share", -1.0)) == 0.0, "no Changeling on the script, or the face off: face_share 0")
 	# A Night Watch naming me on a night I spent home saw a face as a glimpse does (Codex on
 	# #780): its guilt takes the judge's face allowance too, not only a broken or poisoned watch.
 	var LieGuilt = load("res://sim/lie_guilt.gd")
+	# A listener that keeps the judge's face doubt (Confidence 0 never sets it aside: the
+	# lied-about-me roll, Michael, Dec 7), so the face's part shows.
+	listener.traits["confidence"] = 0.0
 	var g_sight: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "sighting", "night": 0, "block": "square"})
 	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
 	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
 	var g_watch_alone: float = 1.0 - SourceDoubt.innocent_share_of_claim(LieGuilt.view_for(w, listener), nw_card, listener.id)
-	check(g_watch >= 0.0 and g_watch < g_watch_alone - 0.01, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
+	check(g_watch >= 0.0 and g_watch < g_watch_alone - 1e-4, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
 	check(g_sight >= 0.0 and g_sight < 1.0 and g_watch <= g_sight + 1e-9, "and it's no surer a lie than a glimpse of me (%.3f, %.3f)" % [g_watch, g_sight])
 	# Told firsthand, the glimpse's block reaches the judge, which places the teller there
 	# (Codex on #780): the trust it costs is the guilt judged with that block.

@@ -68,7 +68,9 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 6. **The feedback loop is accepted.** When the town is right, the lean turns evil; when it's
    wrong, good. Michael takes that as self-balancing.
 7. **Setup choices lean by a threshold or a percentage,** not on every choice. The size depends
-   on how many setup choices a deal actually makes.
+   on how many setup choices a deal actually makes. *(Dec 7: superseded. Setup choices lean at
+   the same 65% as the rest, about two per case. Michael's "don't all lean" was
+   miscommunicated.)*
 8. **The grim reveal shows curated Marked registrations and broken readings,** along the lines
    of "On day X, the Seer saw Y as the Demon... but Y was Marked" or "...which was false, due
    to poison". The final wording is Michael's. This shows what happened, not why the
@@ -150,6 +152,8 @@ Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one
 When Marked registers as a specific Minion, favor a Minion role in play. Occasionally draw at random from the case script's Minion roles, including absent ones. A healthy Archivist therefore gives the town evidence that the named role is in play, with room for doubt. This extends the current Marked wording to cover registration as a specific Minion.
 
 **Batch 1 lean (Michael, Dec 6):** under an evil lean, an Archivist reading generally names no evils at all. If the deal has a night-walking Minion, at least one of the pair is a night-walking townsfolk.
+
+**Dec 7 (Michael):** the Archivist names the Revenant a quarter as often (approved).
 
 ## Augur
 

@@ -112,6 +112,7 @@ static func judge(g, value: Dictionary, profile: Dictionary = {}) -> Dictionary:
 			with_case[key] = earlier[key]
 	with_case[same_key if same_key != "" else "draft"] = draft
 	var current: Dictionary = Bridge.capture(g, [], "", "meeting")
+	current["presented"] = true  # the Test juror judges a presented case: the town's public claims count (Codex on #814)
 	current.listener = listener.duplicate(true)
 	current["watched"] = []  # the player's own watch record: never heard by the town (Codex on #326)
 	var ledger: Dictionary = _public_hearing(g, value)

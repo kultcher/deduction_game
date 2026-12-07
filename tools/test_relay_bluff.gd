@@ -10,6 +10,11 @@
 ## times on Nov 18). Each measures the relays alone: the relayer's chance with every held card
 ## against the same refresh with its relays left out (Seeds.relay_effect). The played-game
 ## regression guard for #265's bug, which these towns don't reach, is test_relay_bluff_games.
+##
+## The towns deal from the Default script without the Changeling (Dec 6). With it on the script,
+## any sighting, relayed ones too, may be its stolen face, so an invented relay of the listener
+## counts against its relayer less: 0.69 to 0.79 on these three towns, not 0.8 or more. That is
+## the model working, and it isn't what these checks are about.
 ##   godot --headless --path . --script res://tools/test_relay_bluff.gd
 extends SceneTree
 
@@ -21,6 +26,7 @@ const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 
 const DEALS: Array = [692, 900, 42]
+const ScriptDef = preload("res://sim/script_def.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -90,7 +96,10 @@ func _init() -> void:
 func _built_relay(seed: int, evil_teller: bool, subject: String) -> Dictionary:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(seed, 7)
+	var sc = ScriptDef.default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	g.new_case(seed, 7, sc)
 	var w = g.w
 	var goods: Array = w.living_good()
 	var medium

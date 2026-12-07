@@ -18,9 +18,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
-| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/magistrate.gd`, `sim/world_base.gd` |
-| `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/world_base.gd` |
-| `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
+| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/archivist.gd`, `sim/roles/magistrate.gd`, `sim/world_base.gd` |
+| `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/roles/seer.gd`, `sim/world_base.gd` |
+| `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `sim/storyteller.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
 | `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6) | (only inside `sim/tuning.gd`) |
 | `EXTRA_WORK_SHIFT_CHANCE` | `0.0` | Nov 10: everyone works a single shift (was 0.3) | `sim/world.gd` |
 | `LEGACY_EXTRA_SHIFT_DRAW` | `0.3` | the old roll, kept only so setup draws stay aligned | `sim/world.gd` |
@@ -105,12 +105,20 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `LEAN_EVIL_TOP3` | `2` | Lean evil when at least this many of the town's top three suspects are evil (or the Demon leads). A hanged evil counts as one of the three (Michael, Nov 29). | `sim/storyteller.gd` |
 | `LEAN_SHARE` | `0.65` | While leaning, the share of choices made the lean's way; the rest are drawn evenly. "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6). | `sim/storyteller.gd` |
 | `SETUP_LEAN_SHARE` | `0.36` | The same for setup and first-night choices, which "don't all lean" (Michael, Dec 6). A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd), so about one per case leans (Michael, Dec 6). | `sim/storyteller.gd` |
+| `MARKED_CHECK_EVIL` | `0.8` | A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor, Archivist): neutral draws at the judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision). | `sim/storyteller.gd` |
+| `MARKED_CHECK_GOOD` | `0.5` |  | `sim/storyteller.gd` |
+| `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"). Proposed, awaiting Michael. | `sim/storyteller.gd` |
+| `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). | `sim/roles/seer.gd` |
+| `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
+| `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
+| `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/roles/gravedigger.gd` |
 
 ## Roles
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
 | `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd`, `workshop/solver.gd` |
+| `MONITOR_BROKEN_WALKED_CHANCE` | `0.6` | A broken Monitor reports "someone walked" this often when someone non-evil walked past (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`. Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `sim/roles/monitor.gd`, `workshop/live_activity_profiles.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
@@ -136,7 +144,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `REGISTRAR` | `{ "public_threat_bonus": 0.75, # the Demon's extra interest in a claimed Regi...` |  | `sim/roles/registrar.gd` |
 | `PSYCHOLOGIST` | `{ "conversation_nudge": 0.5, }` |  | `sim/roles/psychologist.gd` |
 | `HEXER` | `{"phase_probs": [0.25, 0.4, 0.6], "threat_slope": 0.3, "busy_slope": 0.08, "o...` | The Hexer, a day-killing demon (sim/roles/daykiller.gd): its chance to hex where it stands, by phase, before threat and crowd; the evening floor so it isn't trapped by its own schedule. | `sim/roles/daykiller.gd`, `workshop/live_activity_factors.gd` |
-| `BREATHSTEALER` | `{ # Nov 14 (Michael: silence on about 90% of days): it hunts in free phases (...` |  | `sim/roles/breathstealer.gd`, `workshop/day_presence.gd` |
+| `BREATHSTEALER` | `{ # Nov 14 (Michael: silence on about 90% of days): it hunts in free phases (...` |  | `sim/roles/breathstealer.gd` |
 | `REVENANT` | `{ "place_totem_probs": [0.45, 0.6, 1.0], "curse_voter_eff": 0.15, "evil_vote_...` |  | `sim/roles/revenant.gd` |
 | `WARDEN_SAVE_BELIEF_MIN` | `0.5` | Warden credit for quiet nights (Oct 30): belief = 1 / (1 + known alternatives). | `sim/roles/warden.gd`, `sim/world_night.gd` |
 | `WARDEN_SAVE_TRUST` | `0.1` | trust gained (x belief) by the Warden in the protectee, and back if believed | `sim/mind.gd`, `sim/world_night.gd` |
@@ -583,6 +591,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `SHARE_TRAIT_TRUST_SCALE` | `0.3` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_FRIEND_BONUS` | `0.15` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_CAP` | `0.6` |  | `game/game_conversation.gd` |
+| `CASE_RIGHT_AT` | `0.7` | "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
+| `CASE_WRONG_AT` | `0.3` |  | `sim/mind_dialogue.gd` |
+| `CASE_SUSPECT_AT` | `0.45` |  | `sim/mind_dialogue.gd` |
+| `CASE_TRUST_AT` | `0.6` |  | `sim/mind_dialogue.gd` |
 
 ## Evil
 
@@ -675,7 +687,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_FAILED_PENALTY` | `-10.0` |  | `sim/evil.gd` |
 | `KILL_SPARED_KEEP` | `-1.5` |  | `sim/evil.gd` |
 | `KILL_LIKELY_WARDED` | `-0.8` |  | `sim/evil.gd` |
-| `KILL_PROMISED_VIGIL_PENALTY` | `-6.0` |  | `sim/evil.gd` |
 | `KILL_PROMISED_WARD_PENALTY` | `-4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_PROFILE_CAP` | `4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_SCALE` | `0.7` |  | `sim/evil.gd` |
@@ -687,7 +698,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `POISON_GIFT_SPENT` | `-3.5` | Poisoner target scoring | `sim/evil.gd` |
 | `POISON_HOSTILITY_SCALE` | `0.6` |  | `sim/evil.gd` |
 | `POISON_WARDEN_INFO` | `2.5` |  | `sim/evil.gd` |
-| `POISON_PROMISED_VIGIL_PENALTY` | `-4.5` |  | `sim/evil.gd` |
 | `POISON_WARDEN_OTHER` | `1.2` |  | `sim/evil.gd` |
 | `POISON_NOISE` | `1.5` |  | `sim/evil.gd` |
 

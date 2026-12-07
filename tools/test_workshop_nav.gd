@@ -106,6 +106,22 @@ func _run() -> void:
 	var have: int = want.filter(func(n): return ed.board.nodes.has("e:" + ed.Live.Evidence.normalize_card(g.board[n - 1]).id)).size()
 	check(have == want.size() and ed.board.nodes.size() >= before, "\"Add all readings about\" puts each of them on the canvas (%d of %d)" % [have, want.size()])
 	ed.bg_menu.hide()
+	# A person's voting and nomination record (Michael, Dec 7): a vote card counts when they
+	# voted for, voted against, or nominated.
+	var ppl: Array = g.w.living()
+	var GB = preload("res://game/game_board.gd")
+	GB._facts(g, [{"kind": "nomination", "subject": [ppl[0].id, ppl[2].id, ppl[1].id, ppl[3].id], "source": "player", "day": g.w.day, "phase": 3,
+		"nominee": ppl[0].id, "nominator": ppl[2].id, "yes": [ppl[1].id], "no": [ppl[3].id], "player_vote": "no",
+		"vote_outcome": "fails", "count": 1, "threshold": 4, "text": "Day %d vote on %s." % [g.w.day, ppl[0].name]}])
+	var vote_n: int = int(g.board.back().n)
+	check(vote_n in ed.votes_for(ppl[1].id) and vote_n in ed.votes_for(ppl[3].id) and vote_n in ed.votes_for(ppl[2].id),
+		"a vote is on the record of those for, those against, and the nominator")
+	check(not (vote_n in ed.votes_for(ppl[0].id)), "but not the nominee's own")
+	ed._background_menu(Vector2.ZERO)
+	check(ed.bg_votes.item_count == g.w.npcs.size() and ed.bg_menu.get_item_text(2) == ed.BG_VOTES_LABEL, "the menu offers everyone's record")
+	ed._bg_add_votes(ed._bg_people.find(ppl[3].id))
+	check(ed.board.nodes.has("e:" + ed.Live.Evidence.normalize_card(g.board[vote_n - 1]).id), "adding a record puts its votes on the canvas")
+	ed.bg_menu.hide()
 	# Several cards dropped at once come into view together (Codex, #323).
 	var several: Array = g.board.filter(func(c): return ed._usable(int(c.n))).map(func(c): return int(c.n)).slice(0, 4)
 	canvas.pan = Vector2(-9000, -9000)

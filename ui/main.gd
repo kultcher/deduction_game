@@ -112,6 +112,8 @@ var _ward_target = ""       # choosing a night action does not own map highlight
 var notes_win: Window
 var notes_edit: TextEdit
 var roles_win: Window
+var toolkit_win: Window   # ui/main_toolkit.gd
+var toolkit_box: VBoxContainer
 var roles_box: VBoxContainer
 var roles_scroll_cue: Control   # the script window's more-above/below cues
 var roles_pinned = false # Session preference; never saved with game/settings.
@@ -352,9 +354,10 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
+const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
 
 func _on_more(i: int) -> void:
 	match i:
@@ -385,6 +388,8 @@ func _on_more(i: int) -> void:
 			_save_tester_log()
 		MoreItem.EXIT:
 			_request_quit()
+		MoreItem.MAIN_MENU:
+			_request_main_menu()
 
 ## Reduced motion, from More or Settings: the map follows at once, the overlays when they open.
 func _set_reduced_motion(on: bool) -> void:
@@ -424,6 +429,27 @@ func release_help() -> String:
   Night: ward someone's door, keep a lookout on a block, or sleep.
 Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
 Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
+
+## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
+## stays behind the title until a new one is dealt, and any tutorial ends.
+func _request_main_menu() -> void:
+	# Not while testimony streams or a case is being put: the title's own actions couldn't
+	# replace the case then (Codex on #809), as with New case.
+	if title_screen == null or _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return
+	if g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "main_menu", show_main_menu)
+	else:
+		show_main_menu()
+
+func show_main_menu() -> void:
+	_end_tutorial()
+	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
+	# over the title or its New Case screen (Codex on #809).
+	for win in find_children("*", "Window", true, false):
+		if win.visible:
+			win.hide()
+	title_screen.open()
 
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:
@@ -490,7 +516,7 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
-	if tutorial != null and tutorial.after_command(cmd, true):
+	if tutorial != null and await tutorial.after_command(cmd, true):
 		return   # a failure sent the tutorial back to its checkpoint
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
@@ -607,14 +633,14 @@ func _run(cmd: String) -> void:
 	var out: String = g.command(cmd)
 	if _is_deliberation_cmd(cmd):
 		_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
-	_after_run(cmd, previous_state, phase_before, out)
+	await _after_run(cmd, previous_state, phase_before, out)
 
 func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
 	var game = g
 	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, 0.0, true)
 	if game != g or not is_inside_tree() or raw == null:
 		return
-	_after_run(cmd, previous_state, phase_before, str(raw))
+	await _after_run(cmd, previous_state, phase_before, str(raw))
 
 ## Shows the overlay (waiting one frame so it draws) and blocks input while running `work`
 ## synchronously on the main thread.
@@ -647,7 +673,7 @@ func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, t
 	return result
 
 func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
-	if tutorial != null and tutorial.after_command(cmd):
+	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
@@ -919,7 +945,7 @@ func _run_seq_deferred(cmds: Array) -> void:
 			var res: String = g.command(c)
 			if _is_deliberation_cmd(c):
 				_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
-			_after_run(c, before, phase_before, res)
+			await _after_run(c, before, phase_before, res)
 		if g.meeting_streaming() or g.state == "approach" or _presenting():
 			break
 		if g.state == "over" or (before == g.state and g.last_events.any(func(e): return e.get("k", "") == "error")):

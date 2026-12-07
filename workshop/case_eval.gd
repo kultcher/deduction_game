@@ -131,10 +131,18 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 	# The "before" side of the case: role knowledge without the case's own cards. Role-
 	# based readings (Seer, Archivist, Clerk...) act through the role check; applied to
 	# both sides they cancel, and the reading never moved anyone (playtest 37291).
-	var fits_before = _class_fits(view, cc, [], knowledge)
-	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards, knowledge)
+	# Public role claims are public record (Michael, Dec 7): every juror heard them, so the role
+	# check reads each person's latest public claim on both sides of the case, as background,
+	# unless the case cites that claim itself. They're never the case's own evidence.
+	# The "before" side reads every public claim, cited or not: citing public knowledge adds no
+	# evidence (Codex on #814). The case side reads the ones it doesn't cite itself.
+	var claims_on: bool = PublicEvidence.claims_public and view.get("world_options", {}).get("roles", false)
+	var public_all: Array = PublicEvidence.claim_cards(view, []) if claims_on else []
+	var public_claims: Array = PublicEvidence.claim_cards(view, cards) if claims_on else []
+	var fits_before = _class_fits(view, cc, public_all, knowledge)
+	var fits = fits_before if (cache_enabled and Domain.live(view) and not _has_role_card(cards)) else _class_fits(view, cc, cards + public_claims, knowledge)
 	var broken_parts: Array = []
-	fits = _doubted_role_fits(view, cc, cards, knowledge, fits, listener, broken_parts)
+	fits = _doubted_role_fits(view, cc, cards + public_claims, knowledge, fits, listener, broken_parts)
 	_ensure_cc_epoch()
 	var cc_h: int = _handle_for(cc)
 	var has_delusion_odds: bool = not case_data.get("delusion_odds", {}).is_empty() and Domain.live(view)

@@ -146,6 +146,29 @@ class Storyteller:
 	## A 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
 	## so about one per case leans (Michael, Dec 6).
 	const SETUP_LEAN_SHARE = 0.36
+	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
+	## Archivist): neutral draws at the
+	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
+	## (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision).
+	const MARKED_CHECK_EVIL = 0.8
+	const MARKED_CHECK_GOOD = 0.5
+	## A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's
+	## bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6:
+	## "about half"). Proposed, awaiting Michael.
+	const MISTAKEN_PLAUSIBLE_SHARE = 0.5
+	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
+	## usually does something without making the answer simply invertible; leaning evil, it's
+	## always wrong (Michael, Dec 6).
+	const SEER_BROKEN_WRONG = 0.75
+	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	const AUGUR_BROKEN_WRONG = 0.75
+	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
+	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
+	## Dec 7).
+	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
+	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
+	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
 
 
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
@@ -155,6 +178,11 @@ class Roles:
 	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
 	## half"). The sim and the judge read it.
 	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
+	## A broken Monitor reports "someone walked" this often when someone non-evil walked past
+	## (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken
+	## baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`.
+	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const MONITOR_BROKEN_WALKED_CHANCE = 0.6
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3
@@ -196,7 +224,7 @@ class Roles:
 		"req_trust_scale": 1.0,
 		"req_susp_scale": 1.0,
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
-		# proposed value, for him to confirm). It offsets most of the Warden's hiding floor.
+		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 	}
 
@@ -981,6 +1009,16 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
+	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging
+	## counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or
+	## more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from
+	## CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust
+	## most from CASE_TRUST_AT.
+	const CASE_RIGHT_AT = 0.7
+	const CASE_WRONG_AT = 0.3
+	const CASE_SUSPECT_AT = 0.45
+	const CASE_TRUST_AT = 0.6
+
 
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison
 class Evil:
@@ -1121,7 +1159,6 @@ class Evil:
 	const KILL_FAILED_PENALTY = -10.0
 	const KILL_SPARED_KEEP = -1.5
 	const KILL_LIKELY_WARDED = -0.8
-	const KILL_PROMISED_VIGIL_PENALTY = -6.0
 	const KILL_PROMISED_WARD_PENALTY = -4.0
 	const KILL_CAUTION_PROFILE_CAP = 4.0
 	const KILL_CAUTION_SCALE = 0.7
@@ -1135,7 +1172,6 @@ class Evil:
 	const POISON_GIFT_SPENT = -3.5
 	const POISON_HOSTILITY_SCALE = 0.6
 	const POISON_WARDEN_INFO = 2.5
-	const POISON_PROMISED_VIGIL_PENALTY = -4.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 

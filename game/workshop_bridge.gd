@@ -64,7 +64,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		input.issues.append({"code": "invalid_venue", "fact": "", "detail": venue})
 	for n in g.w.npcs:
 		# Occupations are public (the town board), so day presence knows who works where.
-		input.people.append({"id": n.id, "name": n.name, "home": n.home_block, "alive": n.alive, "work": n.work, "work_phases": n.work_phases.duplicate()})
+		input.people.append({"id": n.id, "name": n.name, "home": n.home_block, "alive": n.alive, "work": n.work, "work_phases": n.work_phases.duplicate(), "haunt_count": n.haunts.size()})
 	for event in g.w.public_log:
 		input.public_events.append({"kind": event.kind, "subjects": event.get("subjects", []).duplicate(),
 			"by": event.get("by", ""), "at": {"day": event.day, "phase": "night" if event.kind == "demon_death" else ("evening" if event.kind in ["silenced", "vote", "nomination", "meeting"] else "unknown")}})
@@ -86,6 +86,10 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				if event.get("data", {}).has(field):
 					var value = event.data[field]
 					input.public_events[-1].data[field] = value.duplicate(true) if value is Array else value
+	# Public role claims are public record for a presented case (Michael, Dec 7): each person's
+	# latest. Kept beside the public events, not among them: only a case put to a juror reads
+	# them (PublicEvidence.presented), never an NPC's own refresh.
+	input["public_claim_events"] = preload("res://workshop/public_evidence.gd").claim_events(g.w.public_claims)
 	# Native death announcements are player-observed process cards, not a query of
 	# the referee's death_cause field. A public death is strong, finite evidence.
 	for card in g.board:

@@ -10,6 +10,9 @@ const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const Burdens = preload("res://sim/burdens.gd")
 
 var fails = 0
 var checks = 0
@@ -24,6 +27,7 @@ func _init() -> void:
 	_offer_declined_when_no_suspect()
 	_scripted_ask()
 	_trade_names_suspect_block()
+	_evil_ask_deterministic_and_logged()
 	print("Vigil suspect: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -292,12 +296,16 @@ func _trade_names_suspect_block() -> void:
 	n.claim_public = false
 	n.max_tier = 0
 	var line: Dictionary = Mind.protection_line(n, "vigil", w)
-	_check(str(line.get("statement", line.get("text", ""))).contains(t.name), "the trade's ask names the suspect")
+	_check(str(line.get("statement", line.get("text", ""))).contains(t.name) and str(line.get("text", "")).contains(t.name), "the trade's ask names the suspect in both text and statement")
+	for cid in Dialogue.Voices.VOICES:
+		var tmpl: String = str(Dialogue.Voices.VOICES[cid].get("request_vigil", ""))
+		_check("{name}" in tmpl and "{block}" in tmpl, "%s request_vigil names both {name} and {block}" % cid)
 	_talk_to(g, n)
 	g.pending_request = {"kind": "protect", "npc": n.id, "what": "vigil", "decline": {"lines": [], "facts": []}}
 	g.command("yes")
 	_check(g.offer.get("vigil", {}).get(n.id, "") == t.home_block, "and the promise is a vigil on the suspect's block, not their own")
 	_check(g.offer.get("vigil_kind", {}).get(n.id, "") == "trade", "kept as a trade")
+	_check(g.events.any(func(e): return t.name in str(e.get("text", ""))), "granting the fear-trade Lookout names the suspect in the narration")
 	var before: float = n.trust
 	_settle(g, "")
 	_check(absf((before - n.trust) - Tuning.Trust.PROMISE_BROKEN_DROP) < 0.001, "broken, it costs the full broken-promise drop")
@@ -350,3 +358,55 @@ func _bus() -> void:
 		if found.size() == 2:
 			break
 	_check(found.size() == 2, "found deals with a walking teammate to give up, in both town sizes")
+
+
+## Steward A3: evil's Lookout ask why_for never draws from w.rng, and _request logs a lie when
+## swapping in the scapegoat or citing a fabricated reason.
+func _evil_ask_deterministic_and_logged() -> void:
+	# The deal is found, not named (Codex on #826): a Minion with a cover mind, and two good
+	# people on blocks no walking teammate lives on (suspect_for names only those), neither one
+	# the Minion would shield, plus a third good person for the fabricated reading.
+	var g = null
+	var e = null
+	var safe: Array = []
+	var goods: Array = []
+	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		g = _game(sd)
+		g.w.day = 2
+		e = g.w.minion()
+		if e == null or e.shadow == null:
+			continue
+		goods = g.w.living_good()
+		safe = goods.filter(func(m): return VigilSuspect.block_safe_for_evil(g.w, m.home_block) and not Burdens.shields_beloved(e, m.id))
+		if safe.size() >= 2 and goods.size() >= 3:
+			break
+		safe = []
+	if safe.size() < 2:
+		_check(false, "a deal with a Minion and two safe good Lookout targets")
+		return
+	var w = g.w
+	var real_susp = safe[0]
+	var sg = safe[1]
+	goods = goods.filter(func(m): return m != real_susp and m != sg)
+	goods.push_front(sg)
+	goods.push_front(real_susp)
+	if e.shadow != null:
+		for x in w.living():
+			e.shadow.suspicion[x.id] = 0.0
+		e.shadow.suspicion[real_susp.id] = 0.85
+		e.shadow.suspicion[sg.id] = 0.5
+	w.evil_plan["scapegoat"] = sg.id
+	w.evil_plan["fake_sightings"][e.id + ":1"] = {"who": sg.id, "day": 1, "block": sg.home_block, "how": "window"}
+	e.info_log.append({"role": "seer", "day": 1, "fake": true, "shared": true, "data": {"a": sg.id, "b": goods[2].id, "yes": true}})
+	var picked = VigilSuspect.suspect_for(w, e, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+	_check(picked == sg, "evil swaps its top shadow suspect for safe scapegoat in suspect_for")
+	var rng_before: int = w.rng.state
+	var r1: String = VigilSuspect.why_for(w, e, sg)
+	var r2: String = VigilSuspect.why_for(w, e, sg)
+	var dlog_before: int = w.dlog.entries.size()
+	var req: Dictionary = VigilSuspect._request(w, e, sg, "hunch")
+	_check(w.rng.state == rng_before and r1 != "" and r1 == r2, "evil why_for does not draw world RNG and is stable across repeated calls")
+	var added: Array = w.dlog.entries.slice(dlog_before)
+	var has_lie: bool = added.any(func(x): return x["type"] == "think" and x["actor"] == e.id and bool(x["data"].get("lie", false)) and "Lookout ask" in x["reason"])
+	var ask_lie: bool = added.any(func(x): return x["type"] == "think" and x["data"].get("topic", "") == "lookout_ask" and x["actor"] == e.id and bool(x["data"].get("lie", false)))
+	_check(has_lie and ask_lie and req.get("suspect", "") == sg.id, "evil Lookout scapegoat/bluff-reason ask logs a lie with its reason")

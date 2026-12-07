@@ -9,7 +9,7 @@ extends "res://sim/mind_shadow.gd"
 static func evidence_class(card: Dictionary) -> String:
 	var src: String = card.get("source", "")
 	var kind: String = card.get("kind", "")
-	if src == "player" and kind in ["sighting", "vigil", "death", "vote", "execution", "conversation", "quiet"]:
+	if src == "player" and kind in ["sighting", "vigil", "death", "nomination", "execution", "conversation", "quiet"]:
 		return "concrete"
 	if kind == "deduction":
 		return card.get("class", "circumstantial")

@@ -14,7 +14,8 @@ const TOWN_SIZE = 15
 const MINION_SIZE = 4
 const SECRET_SIZE = 4
 const MAX_DEMONS = 4
-const DEFAULT_NAME = "Default"
+## The default script's name (Michael, Dec 7: was "Default").
+const DEFAULT_NAME = "The Usual Sinners"
 const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighter", "martyr", "medium", "nightwatch",
 	"psychologist", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,

@@ -40,6 +40,7 @@ test_caught_out_ladder
 test_changeling
 test_codex_fixes
 test_confessed_night
+test_confessor_rework
 test_connections_cases
 test_connections_why
 test_control_flow
@@ -94,6 +95,7 @@ test_juror_own_reading
 test_kill_score_roles
 test_kill_wheel
 test_lamplighter_count_mix
+test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
 test_lied_about_me
@@ -121,12 +123,15 @@ test_meeting_m2d
 test_meeting_stage
 test_mistake_signpost
 test_monitor_nobody_contest
+test_movement_cache_order
 test_nav_crumbs
 test_new_case_memory
+test_new_case_scripts
 test_night0_fake_sightings
 test_nightwatch_whole_list
 test_no_secret_worlds
 test_nomination_and_evil_tuning
+test_nomination_card
 test_nomination_case
 test_npc_chatter
 test_npc_fixes_shifts_dead_haunt
@@ -161,12 +166,16 @@ test_press_contradiction
 test_press_night_case
 test_prior_mapping
 test_private_share_boost
+test_public_claims
 test_public_nights
 test_public_revisions
+test_public_view_hangings
 test_reading_confirm
 test_reading_false
 test_reading_lie
 test_readings_agree
+test_refusal_answer
+test_refusal_juror
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu
@@ -200,6 +209,8 @@ test_social_evidence_boundary
 test_social_trust
 test_soundtrack
 test_state_digest
+test_storyteller_batch1
+test_storyteller_batch2
 test_storyteller_lean
 test_street_sighting_claimed
 test_symmetric_vote
@@ -208,6 +219,7 @@ test_text_formatter
 test_text_terms
 test_text_ui
 test_theme_checkbox
+test_this_case
 test_totem_evidence
 test_town_note
 test_town_ui
@@ -271,8 +283,3 @@ test_workshop_votes
 test_workshop_why
 test_withheld_cost
 test_would_vote
-test_confessor_rework
-test_public_view_hangings
-test_movement_cache_order
-test_refusal_answer
-test_refusal_juror

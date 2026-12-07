@@ -143,6 +143,15 @@ func _run() -> void:
 	await _settle()
 	await _click_text(scene, stage.speech, C.ROLES.seer.desc, "role:seer", "meeting dialogue")
 	_check(stage.current.get("text") == LINE, "following a meeting link keeps the current speech")
+	# Steward A16: replacing/hiding speech clears manual_under_pointer even without meta_hover_ended.
+	stage.speech.manual_under_pointer = true
+	stage.push([{"k": "speech", "speaker": person.id, "name": person.name, "text": "Another line."}])
+	stage.advance()
+	_check(not stage.speech.manual_under_pointer, "advancing courtroom speech clears stuck manual_under_pointer hover")
+	conversation.show()
+	conversation.speech.manual_under_pointer = true
+	conversation.hide()
+	_check(not conversation.speech.manual_under_pointer, "hiding a FormattedTextLabel clears stuck manual_under_pointer hover")
 	meeting.hide()
 
 	scene.more_popup.id_pressed.emit(scene.MoreItem.MANUAL)

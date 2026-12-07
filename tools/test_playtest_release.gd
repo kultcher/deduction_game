@@ -44,7 +44,7 @@ func _run() -> void:
 	var title = scene.title_screen
 	check(title != null and not title.visible, "the title screen is built and stays hidden headless")
 	var names: Array = title.buttons.get_children().map(func(b): return b.text)
-	check(names == ["New case", "How to play", "Settings", "Quit"], "it offers New case / How to play / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
+	check(names == ["New case", "How to play", "Tutorial", "Settings", "Quit"], "it offers New case / How to play / Tutorial / Settings / Quit (%s)" % ", ".join(PackedStringArray(names)))
 	check(title.logo.texture != null, "the logo is loaded")
 	var vig = title.get_node_or_null("Vignette")
 	check(vig != null and vig.texture != null and title.BG_EDGE.get_luminance() < 0.05 and title.BG_EDGE.r > title.BG_EDGE.b,
@@ -63,7 +63,53 @@ func _run() -> void:
 	if manual != null:
 		manual.queue_free()
 		await _frames()
+	# The tutorial is a title option (Michael, Dec 6), recommended until played or skipped.
+	title.open()
+	check(title.tutorial_button.text == title.TUTORIAL_LABEL, "the Tutorial button (headless counts it as played, so not marked recommended)")
+	title.tutorial_requested.emit()
+	await _frames()
+	check(not title.visible and scene.tutorial != null and scene.tutorial.active(), "Tutorial on the title starts the tutorial")
+	# Main Menu in More: mid-case it asks first, then shows the title and ends the tutorial.
+	scene._open_notes()
+	await _frames()
+	var notes_open: bool = scene.notes_win != null and scene.notes_win.visible
+	scene._on_more(scene.MoreItem.MAIN_MENU)
+	await _frames()
+	var ask = scene.get_node_or_null("QuitConfirm")
+	var yes: Button = ask.find_child("Quit", true, false) if ask != null else null
+	check(yes != null and yes.text == "Main Menu", "Main Menu asks first mid-case")
+	if yes != null:
+		yes.pressed.emit()
+		await _frames()
+	check(title.visible and (scene.tutorial == null or not scene.tutorial.active()), "and then shows the title, the tutorial ended")
+	check(notes_open and not scene.notes_win.visible, "the case's windows (here Case notes) close on the way to the title")
+	# New case from that title offers a fresh seed, not the case just played (Codex on #809).
+	var played_seed: int = scene._case_seed
+	title.new_case_requested.emit()
+	await _frames()
+	check(scene.new_case_screen.case_seed != played_seed, "New case from the title doesn't deal the same case again (%d)" % played_seed)
+	scene.new_case_screen.hide()
+	scene.new_case_screen.cancelled.emit()
+	await _frames()
+	# New case from that title, then Back: the title again, not the case left behind it (Codex on #809).
+	title.new_case_requested.emit()
+	await _frames()
+	scene.new_case_screen.hide()
+	scene.new_case_screen.cancelled.emit()
+	await _frames()
+	check(title.visible, "Back from a New case opened on the title returns to the title, with a case behind it")
 	title.hide()
+	# Not while the town is busy (testimony streaming, a case being put): nothing opens (Codex on #809).
+	scene._cmd_busy = true
+	scene._request_main_menu()
+	await _frames()
+	check(scene.get_node_or_null("QuitConfirm") == null or not scene.get_node("QuitConfirm").visible, "Main Menu waits while the town is busy")
+	scene._cmd_busy = false
+	scene._new_case()
+	await _frames()
+	title.hide()
+	g = scene.g   # a fresh case after the trip to the title
+	g.log_dir = "user://test_logs"
 
 	# The More menu.
 	var mp: PopupMenu = scene.more_popup

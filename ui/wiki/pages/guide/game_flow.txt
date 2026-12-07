@@ -10,7 +10,7 @@ A case lasts at most six days in a town of seven, or eight in a town of ten. Mos
 
 Your day has three parts — morning, afternoon, evening — and each part gives you one action. Mornings and afternoons are for legwork: talk to people, search places, check [the Town Hall](guide:town_hall) records. Evenings are for [the Tavern](guide:tavern), and then the meeting.
 
-At the meeting you present what you have learned, nominate someone you suspect, and vote. Then night falls, and you choose whether to [ward](mechanic:ward) a door, keep a [vigil](mechanic:vigil) on a block, or sleep.
+At the meeting you present what you have learned, nominate someone you suspect, and vote. Then night falls, and you choose whether to [ward](mechanic:ward) a door, keep a [lookout](mechanic:vigil) on a block, or sleep.
 
 # How cases turn
 

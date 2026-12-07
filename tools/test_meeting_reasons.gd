@@ -125,8 +125,25 @@ func _test_hollis_gravedigger_vs_odette_archivist() -> void:
 		"sharing Hollis's reading upgrades the contradiction reason to public")
 
 
+## The Default script without the Changeling. Since #804 the Changeling is dealt in normal games,
+## and it walks every night, so being seen out at night is a little suspicious wherever one may be
+## on the script; the sighting checks below are about the murder block, so they deal without it.
+func _no_changeling_script():
+	var sc = load("res://sim/script_def.gd").default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	return sc
+
+
 func _test_kiran_firsthand_night_sightings_and_visibility() -> void:
-	var g = _fresh_game(4201, 10)
+	_firsthand_sightings(false)
+	_firsthand_sightings(true)
+
+
+func _firsthand_sightings(changeling: bool) -> void:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(4201, 10, null if changeling else _no_changeling_script())
 	var w = g.w
 	var goods: Array = w.living_good()
 	var kiran = goods[0]
@@ -166,6 +183,12 @@ func _test_kiran_firsthand_night_sightings_and_visibility() -> void:
 
 	var sus_items: Array = MindNomination.case_against(w, kiran, suspect.id)
 	var off_items: Array = MindNomination.case_against(w, kiran, off_walker.id)
+	if changeling:
+		# With a Changeling possible (#804), being out at night is at most a weak, private reason:
+		# never one to cite to the town.
+		_check("changeling" in w.case_script.minions and off_items.all(func(it): return it["kind"] in ["private", "shared_private"] and float(it.get("strength", 0.0)) <= 0.25),
+			"with a Changeling possible, a sighting away from the murder block is at most a weak private reason (%s)" % str(off_items))
+		return
 	_check(not sus_items.is_empty() and sus_items[0]["kind"] == "public" and sus_items[0]["why"].begins_with("I saw"),
 		"firsthand window sighting on murder block becomes a publicly citable reason (%s)" % str(sus_items))
 	_check(off_items.is_empty(),

@@ -13,7 +13,6 @@ test_augur_demon 4.6
 test_augur_rework 3.5
 test_augur_wording 3.6
 test_badge_text 6.4
-test_bare_compile 24.6
 test_beliefs 4.7
 test_block_reading_subjects 3.7
 test_bluff_blend 62.2

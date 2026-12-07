@@ -89,23 +89,15 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if known.any(func(c): return _is_forgot_place(c)):
 		key_input.append("own_forgot_place")  # an own forgotten reading splits classes by Marked holder
 	if "changeling" in view.get("script_minions", []):
-		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2)])  # stolen faces in the movement model
+		key_input.append(["changeling", view.script_minions, view.get("evil_count", 2), bool(view.get("face_off", false))])  # stolen faces in the movement model
 	if float(view.get("confessor_share", 0.0)) > 0.0:
 		key_input.append(["confessor_share", view.confessor_share])  # the summons in the movement model
 	if (not view.get("own_home", {}).get("nights", {}).is_empty() or not view.get("own_home", {}).get("out_nights", {}).is_empty()) and (has_rel_move or not is_live_view):
 		key_input.append(view.own_home)  # the movement model reads the listener's known home nights
-	if reads_watch and not has_silenced:
+	# Augur levels and the Hexer factor's day presence (LiveActivity.hex_kills) both read the
+	# watch record (Codex on #609 and #832).
+	if reads_watch or (share > 0.0 and Movement.Live.hex_factor_enabled):
 		key_input.append(view.get("watched", []))
-	if has_silenced:
-		key_input.append(view.get("watched", []))  # Breathstealer by presence reads the watch record
-		if cards.is_empty() and not DayPresence.bare_reads_view:
-			# The connections model's no-card baseline reads no cards for presence.
-			key_input.append("bare_presence")
-		elif cards.is_empty():
-			# Elsewhere a no-card case reads every card on the view for presence
-			# (DayPresence.breath_factor), so they belong in the key: without them a later view
-			# with different day cards reused an older answer (BACKLOG section 6, Nov 17).
-			key_input.append(view.get("cards", []))
 	if share > 0.0 or view.has("declared_demon_type"):
 		key_input.append(share)
 	if share > 0.0 and not Movement.Live.hex_factor_enabled:
@@ -130,6 +122,11 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		own_tellers |= delusion_odds_mask(view, case_data)
 	if own_tellers != 0:
 		key_input.append(["own_tellers", own_tellers])
+	# The listener's own burden rules worlds out (_own_burden_dead, and the compile's own counts),
+	# so it splits the classes: without it in the key, one listener reused another's compile
+	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
+	if not view.get("own_burden", {}).is_empty():
+		key_input.append(["own_burden", view.own_burden])
 	var key = hash(key_input)
 	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
 		return _compiled[key]
@@ -164,13 +161,13 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		valids.append(_valid_table(view, card))
 	var premise = _premise_mask(view, conclusion)
 	var live: bool = Domain.live(view)
-	var movement: Array = Movement.factors(view, cards, case_data).duplicate()
+	# A presented case's movement model reads the town's public claims too (Michael, Dec 7): a
+	# public claimant's gift says whether they walk, as a cited claim's does.
+	var move_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
+	var movement: Array = Movement.factors(view, move_cards, case_data).duplicate()
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
-	var breath: Dictionary = DayPresence.breath_factor(view, cards) if live else {}
-	if not breath.is_empty():
-		movement.append(breath)
 
 	var semantic = {}
 	for card in cards + known:
@@ -249,7 +246,19 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 				else:
 					marked_m |= (1 << n_people) - 1
 	var mediums: int = Solver.Roles.relay_mediums(ids, cards) | own_tellers
-	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, cards) if (live and roles_on) else PackedInt32Array()
+	# Public claims bind their claimants' burdens too (the role check reads them on both sides),
+	# so the classes split on them as on a cited claim (Codex on #814): separately on the
+	# baseline's (every public claim) and the case's (its cards plus the public claims it doesn't
+	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
+	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
+	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
+	if live and roles_on and PublicEvidence.claims_public:
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, []))
+		if not bg_specs.is_empty():
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, 0])
+			marked.append_array(bg_specs)
+			marked.append_array(forbidden_specs)
+			forbidden_specs = marked
 	var curr_conv: bool = Solver._curse_active_at(view, "Current alignment")
 	var concl_at = conclusion.get("at", view.get("alignment_epoch", ""))
 	var concl_conv: bool = Solver._curse_active_at(view, concl_at)
@@ -290,13 +299,6 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			move_specs[m_off + 3] = 0
 			move_doubles[fi * 2] = 0.0
 			move_doubles[fi * 2 + 1] = 1.0
-		elif f.get("breath_presence", false):
-			move_specs[m_off] = 3
-			move_specs[m_off + 1] = int(SolverBackend._bridge().CaseEvalRegisterPresenceWeights(f.weights))
-			move_specs[m_off + 2] = 0
-			move_specs[m_off + 3] = 0
-			move_doubles[fi * 2] = DEFAULT_ERR
-			move_doubles[fi * 2 + 1] = 0.0
 		elif f.get("augur_crossing", false):
 			# The level in bits 16-17; the spec's numbers go over as one registered array:
 			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].

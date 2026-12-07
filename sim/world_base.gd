@@ -70,6 +70,8 @@ var curse = {}                      # the Revenant's curse: {victim, day} while 
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed
 var scion_rose = ""                 # the Scion who became the demon, if any
+var scion_rose_day: int = -1        # the day it rose (at that evening's hanging)
+var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
 
@@ -89,6 +91,8 @@ var burden_holder_id: String = ""       # the burden's holder ("" if none); secr
 var burden_claims: Dictionary = {}  # burden kind -> who has claimed it, in order (burdens prototype)
 var omen_restated: Dictionary = {} # id -> day it restated Ill-Omened as the nominee (burdens prototype)
 var omen_unclaimed: Dictionary = {} # id -> day it was first nominated, able to speak, without claiming Ill-Omened
+var breath_marks: Dictionary = {}   # night -> id a delayed Demon (Breathstealer) marked that night
+var breath_visitors: Dictionary = {}  # marked id -> {by, night}: who visited them and when (their death scene is that walk's)
 var omen_nights: Array = []        # the Ill-Omened's fallen omens: {executed, day, night} (burdens prototype)
 var burden_told: Dictionary = {}    # "owner|listener" -> {day, phase} of the owner's first private telling (burdens prototype)
 var town_hall_uses_left: int = Tuning.Setup.TOWN_HALL_USES_PER_CASE

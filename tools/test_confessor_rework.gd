@@ -145,6 +145,32 @@ func _summons() -> void:
 		if int(ct.person) == 0 and 3 in ct.get("sighters", []):
 			contested = true
 	check(contested, "the soul a Confessor names is contested by the Confessor, as a sighting by its sighter")
+	# Steward A11: 0 haunts with workplace goes strictly to workplace; 0 haunts with no workplace
+	# summons at home (not spread across all 4 blocks); 1 haunt splits remainder on that haunt/unknown.
+	var Base = load("res://workshop/live_activity_base.gd")
+	var v_no_haunt: Dictionary = {"people": [
+		{"id": "w", "name": "w", "home": "hill", "alive": true, "work": "smithy", "haunt_count": 0},
+		{"id": "z", "name": "z", "home": "docks", "alive": true, "work": "", "haunt_count": 0},
+		{"id": "o", "name": "o", "home": "square", "alive": true, "work": "smithy", "haunt_count": 1},
+	], "confessor_share": 0.5, "regular_haunts": {"o": ["wharf"]}, "timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}, "cards": []}
+	check(Base.summon_blocks(v_no_haunt, v_no_haunt.people[0]) == [["market", 1.0]], "0-haunt worker summon puts 100% weight at workplace block")
+	check(Base.summon_blocks(v_no_haunt, v_no_haunt.people[1]) == [["docks", 1.0]], "0-haunt jobless summon stays on home block")
+	var one_b: Array = Base.summon_blocks(v_no_haunt, v_no_haunt.people[2])
+	check(one_b.size() == 2 and is_equal_approx(one_b.filter(func(x): return x[0] == "market")[0][1], 1.0 / 3.0) and is_equal_approx(one_b.filter(func(x): return x[0] == "docks")[0][1], 2.0 / 3.0), "1-haunt worker with known haunt concentrates on workplace+haunt block without unknown-slot leakage")
+	# Verify C# KindSummon matches Base.summon_blocks: 0-haunt jobless person 'z' at docks, seen on
+	# hill with alibi at docks -> C# does not invent a hill detour when regular_haunts lacks 'z'.
+	var s_z: Dictionary = {"id": "sz", "fact_id": "sz", "kind": "sighting", "source": "w", "subject": "z", "subjects": ["z"], "night": 2,
+		"block": "hill", "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}}
+	var h_z: Dictionary = {"id": "hz", "fact_id": "hz", "kind": "alibi", "source": "z", "subject": "z", "subjects": ["z"], "night": 2,
+		"block": "docks", "data": {}, "observed_at": {"day": 3, "phase": "morning"}}
+	var v_cs0: Dictionary = v_no_haunt.duplicate(true)
+	v_cs0.merge({"evil_count": 1, "day": 3, "alignment_epoch": "Original alignment", "live_activity": true,
+		"world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": [s_z, h_z]}, true)
+	var v_cs2: Dictionary = v_cs0.duplicate(true)
+	v_cs2.people[1]["haunt_count"] = 2
+	var ratio0: float = Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "good") / maxf(Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "minion"), 1e-12)
+	var ratio2: float = Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "good") / maxf(Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "minion"), 1e-12)
+	check(ratio0 < ratio2, "C# KindSummon gives 0-haunt jobless z no off-home hill summons path (ratio %.4f < %.4f)" % [ratio0, ratio2])
 
 
 ## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A

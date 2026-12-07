@@ -73,6 +73,10 @@ func _opinions() -> void:
 	var source = others[0]
 	var target = others[1]
 	var subject = others[2]
+	# The bond path: a teller the listener believes, speaking against someone it doesn't trust
+	# much (Social.gossip_bond; against a trusted soul, the teller loses a little instead).
+	listener.npc_trust[target.id] = 0.0
+	listener.suspicion[source.id] = 0.0
 	var before = JSON.stringify([listener.suspicion, listener.ledger, listener.honesty, listener.discounted])
 	var trust: float = listener.npc_trust.get(source.id, 0.5)
 	var count: int = listener.hearsay.size()
