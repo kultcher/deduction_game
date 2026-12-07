@@ -766,6 +766,9 @@ static func _evil_nomination(w, n, m: Dictionary, block: String):
 static func next_nomination(w):
 	return MindMeeting.next_nomination(w)
 
+static func settled_remark(w) -> Dictionary:
+	return MindMeeting.settled_remark(w)
+
 static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 	return MindNomination.case_against(w, n, t_id, limit)
 
