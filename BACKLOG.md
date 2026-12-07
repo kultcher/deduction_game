@@ -427,6 +427,8 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
 
 - **Lookout (Vigil) redesign: what's left** (Michael, Nov 29, via Herald's tutorial
   session; it replaces the Nov 20 deferred "Vigil request and reward rework").
+  **Dec 7 (Michael):** the redesign is treated as settled, and the Lookout is shown in the
+  player's abilities window. The ward-promise credit below stays open.
   - **Built (checked Dec 1):** the requests to watch a suspect (Beadle, #662) and the rename to
     "Lookout" with its offer, request and voices (Herald, #692). What's left is the two
     carried-over notes below, and watching Michael's concern in play. Owners Beadle (the

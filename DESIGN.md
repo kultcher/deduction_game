@@ -278,6 +278,9 @@ rather than particular gifts. Every role and secret has an icon
   case doesn't shift, and keeps each leaned choice and each reading gone wrong for the reveal
   (the drama tracker). The judge knows nothing of it. Roles join in small batches; until a role
   asks the Storyteller, its choices are the world's own draw, as before.
+  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
+    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
+    nightly read; the default) or favours evil (a full evil lean all case).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which
