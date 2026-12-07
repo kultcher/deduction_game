@@ -286,6 +286,9 @@ rather than particular gifts. Every role and secret has an icon
     the time and otherwise wrong but not wildly so. A broken yes-or-no is wrong three times in four.
   - **Batch 1 (Dec 6):** the Seer (Red Herring, Marked, a broken answer), the Gravedigger, the
     Clerk and the Archivist, and the Executor's Marked check.
+  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
+    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
+    nightly read; the default) or favours evil (a full evil lean all case).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which
