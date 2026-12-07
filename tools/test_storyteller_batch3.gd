@@ -10,6 +10,7 @@ extends SceneTree
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 
@@ -189,6 +190,32 @@ func _init() -> void:
 	else:
 		print("NOTE: no all-good block eligible for the Surveyor in this deal")
 	sv.poisoned = false
+
+	# ---- 7. A broken Registrar keeps no Marked note for the reveal (Codex on #849): its answer
+	# replaces the Marked one; a healthy one's Marked "yes" is kept.
+	var Reg = C.role_def("registrar")
+	var rg = goods[3]
+	var rtarget = goods[1]  # Marked, above
+	var saved_role: String = rg.role
+	rg.role = "registrar"
+	var non_match: Array = w.case_script.town.filter(func(r): return r != str(rtarget.role) and r != "registrar").slice(0, 2)
+	rg.registrar_roles = non_match + [w.case_script.minions[0]]
+	w.day = 2
+	_lean(w, "evil")
+	rg.poisoned = true
+	var before: int = st.drama.size()
+	for i in 60:
+		rg.gift_request = {"night": w.day, "role": "registrar", "targets": [rtarget.id]}
+		Reg.generate_reading(w, rg, {}, Mind)
+	var marked_notes: int = st.drama.slice(before).filter(func(d): return d.kind == "marked" and d.get("reader", "") == rg.id).size()
+	_check(marked_notes == 0, "a broken Registrar keeps no Marked note (%d)" % marked_notes)
+	rg.poisoned = false
+	before = st.drama.size()
+	for i in 60:
+		rg.gift_request = {"night": w.day, "role": "registrar", "targets": [rtarget.id]}
+		Reg.generate_reading(w, rg, {}, Mind)
+	_check(st.drama.slice(before).any(func(d): return d.kind == "marked" and d.get("reader", "") == rg.id), "a healthy Registrar's Marked yes is kept for the reveal")
+	rg.role = saved_role
 
 	mk.secret_mod = saved_mod
 	if fails == 0:

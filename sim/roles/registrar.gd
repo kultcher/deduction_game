@@ -211,13 +211,12 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate (0.5,
 	# MARKED_EVIL_CHANCE, with it off, as before).
 	var st = w.storyteller
+	var marked_yes: bool = false
 	if not yes and has_minion and tgt.secret_mod == "marked":
 		var reg: bool = st.marked_check(w, n, tgt, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
 		if reg:
 			yes = true
-			swhy = "a Marked soul reads as a Minion on the register"
-			if st != null:
-				st.note_reading(w, "marked", n, [tid], true, true_yes)
+			marked_yes = true
 	var reported_yes: bool = yes
 	if broken and st != null and st.is_active():
 		# Wrong three times in four (Michael, Dec 7), and leaning evil, his rules, as a bluffing
@@ -236,6 +235,12 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid})
 	elif broken:
 		reported_yes = w.chance(0.5)
+	elif marked_yes:
+		# Only a reading heard as the Marked one is the Mark's: a broken gift's answer replaces it,
+		# and its note is the broken one (Codex on #849).
+		swhy = "a Marked soul reads as a Minion on the register"
+		if st != null:
+			st.note_reading(w, "marked", n, [tid], true, true_yes)
 	return {
 		"data": {"roles": roles_n.duplicate(), "target": tid, "yes": reported_yes},
 		"true": (reported_yes == true_yes) and _slate_has_in_play(w, roles_n),

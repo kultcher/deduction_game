@@ -74,3 +74,10 @@ principles and his Dec 7 specifics.
   deal has a Dowser and a Surveyor); see `docs/golden_baseline.md`.
 
 — Claude-Quill
+
+## Codex on #849
+
+- **A broken Registrar kept a Marked note for a reading it never gave.** The Marked "yes" was
+  noted before the broken answer replaced it. The note, and the reading's "a Marked soul" reason,
+  now come only when the reading heard is the Marked one, as for the other four gifts.
+  `test_storyteller_batch3` has two new checks, 59 in all. Golden is unchanged.
