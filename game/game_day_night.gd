@@ -209,7 +209,7 @@ static func _day_command(g, verb: String, rest: String) -> void:
 				g._err("You have already consulted the Town Hall records %d times this case." % Tuning.Setup.TOWN_HALL_USES_PER_CASE)
 				return
 			if not g.w.town_hall_open_today():
-				# Once a day (Michael, Dec 6). Wording is a draft, for Michael.
+				# Once a day (Michael, Dec 6; his wording, approved Dec 7).
 				g._err("You have already been through the Town Hall's records today. Come back tomorrow.")
 				return
 			var th: Dictionary = g.w.consult_town_hall()
