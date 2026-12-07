@@ -11,6 +11,8 @@ const Game = preload("res://game/game.gd")
 const WorkshopBridge = preload("res://game/workshop_bridge.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
+const Solver = preload("res://workshop/solver.gd")
+const Caches = preload("res://workshop/caches.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -43,11 +45,11 @@ func _view(ids: Array, day: int, events: Array = [], watched: Array = []) -> Dic
 func _run() -> void:
 	_test_prior_matches_sim()
 	_test_evidence()
-	_test_breath_factor()
 	_test_hunt_block()
 	_test_case_eval_kernel()
 	_test_game_records_watch()
 	_test_known_haunts()
+	_test_hex_watch_key()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -136,26 +138,6 @@ func _test_evidence() -> void:
 	_check(DayPresence.on_block(DayPresence.build(dead_view, cards), "c", 2, 0, "square") == 0.0, "someone killed in the night is nowhere the next day")
 
 
-func _test_breath_factor() -> void:
-	# The daytime hunt was the Minion Breathstealer's. As a Demon (Michael, Dec 6) its silencing
-	# comes from a night visit, which the movement model reads (LiveActivity.demon_visits), so
-	# a silencing builds no presence factor. breath_score's arithmetic is checked against C#
-	# in _test_case_eval_kernel.
-	var ids: Array = ["m", "x", "y", "v1", "v2", "v3"]
-	var events: Array = []
-	var watched: Array = []
-	for d in range(1, 4):
-		var v: String = "v%d" % d
-		events.append({"kind": "silenced", "subjects": [v], "at": {"day": d, "phase": "evening"}, "by": "town"})
-		watched.append({"day": d, "phase": "evening", "block": "docks", "at": {"wharf": [v, "m"], "mill": []}})
-	_check(not C.is_minion("breathstealer"), "the Breathstealer is a Demon, not a Minion")
-	_check(DayPresence.breath_factor(_view(ids, 3, events, watched), []).is_empty(), "a Breathstealer Demon's silencings build no daytime presence factor")
-	var err: float = Tuning.Workshop.DEFAULT_ERR
-	var w := PackedFloat64Array([2.0, 0.5, 1.0, 0.0, 0.0, 0.0])
-	var with_m: float = DayPresence.breath_score({"evil": 0b011, "demon": 1}, {"weights": w}, err)
-	var two: float = DayPresence.breath_score({"evil": 0b111, "demon": 2}, {"weights": w}, err)
-	_check(absf(with_m - ((1.0 - err) * w[0] + err)) < 1e-12 and absf(two - ((1.0 - err) * 0.5 * (w[0] + w[1]) + err)) < 1e-12, "breath_score: the mean over the world's minions, mixed with err")
-
 ## The Breathstealer's whereabouts: tied to a place, it is there; free, it is wherever its
 ## ordinary day put it, against where the victim was (no hunting prior; Michael, Nov 30).
 func _test_hunt_block() -> void:
@@ -212,21 +194,9 @@ func _test_hunt_block() -> void:
 	_check(r_near > r_free and r_far < r_free, "a reported sighting near the victim raises a free person's chance, one elsewhere lowers it (%.2f / %.2f / %.2f)" % [r_near, r_free, r_far])
 
 
-## The C# kernel (CaseEval move kind 3) agrees with the GDScript reference, and the solver
-## carries the watch record and builds the factor.
+## The solver carries the watch record. (The daytime presence factor it fed was the Minion
+## Breathstealer's; as a Demon its silencing is read from the night visit, and the factor is gone.)
 func _test_case_eval_kernel() -> void:
-	var SolverBackend = load("res://workshop/solver_backend.gd")
-	var b = SolverBackend._bridge()
-	var weights := PackedFloat64Array([2.5, 0.25, 1.0, 0.0, 0.75])
-	var err: float = Tuning.Workshop.DEFAULT_ERR
-	var h: int = int(b.CaseEvalRegisterPresenceWeights(weights))
-	var ok: bool = true
-	for world in [{"evil": 0b00011, "demon": 1}, {"evil": 0b00011, "demon": 0}, {"evil": 0b10101, "demon": 2}, {"evil": 0b01000, "demon": 3}, {"evil": 0b00110}]:
-		var gd: float = DayPresence.breath_score(world, {"weights": weights}, err)
-		var cs: float = float(b.CaseEvalPresenceScore(SolverBackend.pack_world(world), h, err))
-		ok = ok and absf(gd - cs) < 1e-12
-	_check(ok, "the C# presence score matches the GDScript reference")
-
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(54875, 7)
@@ -237,8 +207,6 @@ func _test_case_eval_kernel() -> void:
 	_check(snap.get("watched", []) == g.watched, "the snapshot carries the watch record")
 	var view: Dictionary = Assess.prepare(snap).get("view", {})
 	_check(view.get("watched", []) == g.watched, "the solver's view carries the watch record")
-	if not view.is_empty():
-		_check(DayPresence.breath_factor(view, view.get("cards", [])).is_empty(), "a dealt case with a silencing builds no presence factor (the Breathstealer is a Demon)")
 
 
 ## Regulars know regulars: an NPC's reasoning holds its own haunts and anyone's haunt that is
@@ -302,3 +270,40 @@ func _test_game_records_watch() -> void:
 		listed.sort()
 		truth.sort()
 		_check(e.block == "market" and listed == truth, "the watch lists everyone at the block's public places")
+
+
+## The Hexer factor reads the watch record (LiveActivity.hex_kills through DayPresence), so a
+## compiled case must not be reused for a view whose watches differ (Codex on #832: the key
+## lost the watches when the Breathstealer's silencing branch went).
+func _test_hex_watch_key() -> void:
+	var LA = load("res://workshop/live_activity.gd")
+	var people: Array = []
+	for id in ["v", "s", "x", "y", "z"]:
+		people.append({"id": id, "name": id.to_upper(), "home": "hill", "alive": id != "v"})
+	people[0]["work"] = "smithy"
+	people[0]["work_phases"] = [0]
+	var base: Dictionary = {"people": people, "day": 2, "cards": [], "evil_count": 2, "alignment_epoch": "Original alignment",
+		"live": true, "live_activity": true, "watched": [], "script_demons": ["demon", "daykiller"],
+		"timeline": History.from_events([{"kind": "demon_death", "subjects": ["v"], "at": {"day": 1, "phase": "night"}, "by": ""}]),
+		"world_options": {"roles": false, "identities": true, "modifiers": []}}
+	var seen: Dictionary = {"id": "h1", "fact_id": "h1", "kind": "location", "source": "player", "subject": "x", "subjects": ["x"], "day": 1,
+		"block": "hill", "at_home": true, "observed_at": {"day": 1, "phase": "morning"}}
+	base.cards = [seen]
+	var watched: Dictionary = base.duplicate(true)
+	watched["watched"] = [{"day": 1, "phase": "morning", "block": C.loc_block("smithy"), "at": {"smithy": ["v"]}}]
+	var c: Dictionary = Solver.empty_case()
+	c.cards = ["h1"]
+	c.conclusion = {"type": "evil", "target": "s", "at": "Original alignment"}
+	if LA.day_demon_share(base) <= 0.0 or not LA.hex_factor_enabled:
+		_check(false, "the Hexer key check needs a view that allows a Hexer (share %.3f)" % LA.day_demon_share(base))
+		return
+	Caches.clear_all()
+	LA.cache.clear()
+	var fresh: float = float(CaseEval.evaluate(watched, c).people.s.posterior)
+	var unwatched: float = float(CaseEval.evaluate(base, c).people.s.posterior)
+	Caches.clear_all()
+	LA.cache.clear()
+	CaseEval.evaluate(base, c)
+	var after: float = float(CaseEval.evaluate(watched, c).people.s.posterior)
+	_check(absf(fresh - unwatched) > 1e-9, "a watch ruling s off the victim's work block moves the Hexer case (%.4f unwatched, %.4f watched)" % [unwatched, fresh])
+	_check(absf(after - fresh) < 1e-12, "a view whose watches differ gets its own answer, not a cached one (%.4f, fresh %.4f)" % [after, fresh])

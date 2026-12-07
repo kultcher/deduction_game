@@ -421,9 +421,10 @@ func _wrong_sighting() -> void:
 
 # ------------------------------------------------------------ in the game
 
-## The model's baseline is a judgement on no cards at all. In play a case with no cards reads
-## every day card on the view for "who was near each silencing" (DayPresence.bare_reads_view);
-## if the model's baseline did too, each item's value would carry the day cards' pull.
+## The model's baseline is a judgement on no cards at all, and so is a no-card case in play: no
+## factor reads the view's day cards for one. (The Minion Breathstealer's daytime presence factor
+## did, behind a switch the model turned off; as a Demon its silencing is read from the night
+## visit, and the factor and switch are gone.)
 func _baseline_has_no_cards() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
@@ -441,10 +442,6 @@ func _baseline_has_no_cards() -> void:
 	var seen: Dictionary = view.duplicate(true)
 	seen.cards.append({"id": "seen-near", "kind": "location", "source": "player", "subjects": [victim.id, near.id], "day": 1,
 		"loc": "tavern", "block": "square", "observed_at": {"day": 1, "phase": "evening"}})
-	# The daytime hunt was the Minion Breathstealer's, and it was the only factor that read the
-	# view's day cards for a case with no cards. As a Demon (Michael, Dec 6) its silencing comes
-	# from a night visit, so neither side reads a day card now (as test_day_presence).
-	check(DayPresence.breath_factor(view, []).is_empty(), "baseline: a silencing builds no presence factor now the Breathstealer is a Demon")
 	var chance := func(ev: Dictionary) -> Dictionary:
 		var out: Dictionary = {}
 		for p in ev.people:
@@ -459,7 +456,6 @@ func _baseline_has_no_cards() -> void:
 	check(_same(play_plain, play_seen), "baseline: in play, a case with no cards reads no day card either (%s %.4f to %.4f)" % [near.id, play_plain[near.id], play_seen[near.id]])
 	Caches.clear_all()
 	var model_seen: Dictionary = chance.call(Connections.judge(seen, template, st.listener, []))
-	check(DayPresence.bare_reads_view, "baseline: the switch is left on after the model's judgement")
 	Caches.clear_all()
 	var model_plain: Dictionary = chance.call(Connections.judge(view, template, st.listener, []))
 	check(_same(model_seen, model_plain), "baseline: the model's no-card judgement reads no day card (%s %.4f either way)" % [near.id, model_seen[near.id]])
