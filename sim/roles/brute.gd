@@ -12,7 +12,7 @@ func _init() -> void:
 	display_name = "Brute"
 	align = "evil"
 	kind = "evil"
-	tags = ["minion", "night_walker"]
+	tags = ["minion", "night_walker", "bell_stopped"]
 	minion = true
 	night_walk = true
 	desc = "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."

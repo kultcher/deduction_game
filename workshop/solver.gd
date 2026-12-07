@@ -492,9 +492,9 @@ static func _report_table_cs(view: Dictionary, universe_key: String, u_worlds: A
 		if not pre_fail and role_str == "warden":
 			var obs_day: int = int(obs_at.get("day", -1))
 			var w_tgt: String = str(data.get("target", ""))
-			if view.get("timeline", {}).get("events", []).any(func(ev): return ev.kind == "demon_death" and ev.at.day == obs_day and w_tgt in ev.subjects):
+			if Activity.guard_nights(view).landed.has("%d:%s" % [obs_day, w_tgt]):
 				pre_fail = true
-				content_mode = 1  # the guarded door was killed that night: never a healthy reading
+				content_mode = 1  # the Demon reached the guarded door that night: never a healthy reading
 			elif bool(data.get("saved", false)):
 				content_mode = 2
 				target_or_secret = person_index(view, w_tgt)
@@ -1725,7 +1725,9 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		if not _magistrate_nomination_ok(view, card, not from_testimony):
 			return false
 	if card.role == "warden":
-		if view.get("timeline", {}).get("events", []).any(func(event): return event.kind == "demon_death" and event.at.day == card.observed_at.day and card.data.target in event.subjects):
+		# The Demon reached the guarded door that night (with a delayed Demon, the night of its
+		# visit, not of the death: LiveActivity.guard_nights).
+		if Activity.guard_nights(view).landed.has("%d:%s" % [int(card.observed_at.day), str(card.data.target)]):
 			return false
 		# A claimed save (the quiet night was the Demon turned away from this door) holds
 		# only where the target is good: the Demon goes for the good (Oct 30).
