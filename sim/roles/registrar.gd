@@ -208,10 +208,34 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var has_minion: bool = roles_n.any(func(r): return C.is_minion(str(r)))
 	var yes: bool = true_yes
 	var swhy: String = ""
-	if not yes and has_minion and tgt.secret_mod == "marked" and w.chance(0.5):
-		yes = true
-		swhy = "a Marked soul reads as a Minion on the register"
-	var reported_yes: bool = w.chance(0.5) if broken else yes
+	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate (0.5,
+	# MARKED_EVIL_CHANCE, with it off, as before).
+	var st = w.storyteller
+	if not yes and has_minion and tgt.secret_mod == "marked":
+		var reg: bool = st.marked_check(w, n, tgt, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
+		if reg:
+			yes = true
+			swhy = "a Marked soul reads as a Minion on the register"
+			if st != null:
+				st.note_reading(w, "marked", n, [tid], true, true_yes)
+	var reported_yes: bool = yes
+	if broken and st != null and st.is_active():
+		# Wrong three times in four (Michael, Dec 7), and leaning evil, his rules, as a bluffing
+		# Registrar decides: a good soul's claim on the register reads "no"; a good soul whose claim
+		# isn't on it reads "yes" when a Minion is; an evil soul whose bluff is on it reads "yes"
+		# (even beside its true Minion role); anyone else "no". Off: the old coin.
+		var ev_ans: bool = false
+		if not tgt.is_evil():
+			var claim: String = str(tgt.claimed_role) if tgt.claim_public else ""
+			ev_ans = false if claim in roles_n else has_minion
+		else:
+			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(tid, ""))
+			if bluff == "" and tgt.claim_public:
+				bluff = str(tgt.claimed_role)
+			ev_ans = bluff in roles_n
+		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid})
+	elif broken:
+		reported_yes = w.chance(0.5)
 	return {
 		"data": {"roles": roles_n.duplicate(), "target": tid, "yes": reported_yes},
 		"true": (reported_yes == true_yes) and _slate_has_in_play(w, roles_n),

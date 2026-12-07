@@ -358,6 +358,89 @@ func choose_mistaken(w, kind: String, plausible: Array, arbitrary: Array, ctx: D
 	return picked
 
 
+## Whether `subject` reads as evil to `reader` (batch 3, the counting gifts): evil reads evil; a
+## Marked soul registers by `marked_check`, at the per-lean rate, or MARKED_EVIL_CHANCE with the
+## Storyteller off (the world's own earlier rate).
+func registers_evil(w, reader, subject) -> bool:
+	if subject.is_evil():
+		return true
+	return subject.secret_mod == "marked" and marked_check(w, reader, subject, "evil", Tuning.Setup.MARKED_EVIL_CHANCE)
+
+
+## A broken count of evil among `size` people whose true count is `truth` (batch 3, the Dowser
+## and the other counting gifts). Never the truth. Plausible counts are a bluffing Dowser's
+## (Michael, Dec 7): one off the truth, and in a crowd of four or more only one over (it doesn't
+## try hard to hide a real evil in a big crowd). Arbitrary ones are the other counts up to the
+## town's evil (`cap`); beyond it only if nothing else is left. Off: `off_pick` (the reader's own
+## earlier draw), so the world's stream is as before.
+func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable):
+	if mode == "off":
+		return off_pick.call()
+	var plausible: Array = []
+	if truth + 1 <= mini(size, cap):
+		plausible.append(truth + 1)
+	if truth > 0 and (size <= 3 or plausible.is_empty()):
+		plausible.append(truth - 1)
+	var arbitrary: Array = []
+	var wild: Array = []
+	for c in range(0, size + 1):
+		if c == truth or c in plausible:
+			continue
+		if c > cap:
+			wild.append(c)
+		else:
+			arbitrary.append(c)
+	if plausible.is_empty() and arbitrary.is_empty():
+		arbitrary = wild
+	return choose_mistaken(w, kind, plausible, arbitrary, {"for": reader.id, "truth": truth})
+
+
+## A broken yes-or-no (batch 3: the Surveyor, Magistrate and Registrar; Michael, Dec 7: "the
+## Seer's wrong three times in four"). Under neutral, wrong at SEER_BROKEN_WRONG; leaning evil,
+## `evil_answer` when the gift gives one (it may be the truth: Michael's rule), else wrong at the
+## same rate; never leaning good (an evil ability). Returns the answer heard, and keeps a wrong
+## one for the reveal. Callers keep their own draw with the Storyteller off.
+func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: Array, ctx: Dictionary = {}) -> bool:
+	var p_evil: float = Tuning.Storyteller.SEER_BROKEN_WRONG  # no answer of its own: as under neutral
+	if evil_answer != null:
+		p_evil = 1.0 if bool(evil_answer) != truth else 0.0
+	var c: Dictionary = ctx.duplicate()
+	c["for"] = reader.id
+	var wrong: bool = choose_chance(w, kind, Tuning.Storyteller.SEER_BROKEN_WRONG, true, c, false, true, p_evil)
+	var heard: bool = (not truth) if wrong else truth
+	if wrong:
+		note_reading(w, broken_cause(reader), reader, subjects, heard, truth)
+	return heard
+
+
+## The town's living, most suspected first (town_view's ranking: the mean suspicion of the living
+## good). Batch 3's evil-lean rules read it: "highly suspected" is the town's top three, "trusted"
+## its less suspected half (no new constants).
+static func town_rank(w) -> Array:
+	var goods: Array = w.npcs.filter(func(n): return n.alive and not n.is_evil())
+	var scored: Array = []
+	for c in w.npcs.filter(func(n): return n.alive):
+		var tot: float = 0.0
+		var cnt: int = 0
+		for g in goods:
+			if g != c:
+				tot += Mind.susp(g, c.id)
+				cnt += 1
+		scored.append([c.id, tot / maxf(1.0, float(cnt))])
+	scored.sort_custom(func(a, b): return a[1] > b[1] if a[1] != b[1] else a[0] < b[0])
+	return scored.map(func(s): return s[0])
+
+
+static func is_trusted(rank: Array, id: String) -> bool:
+	var i: int = rank.find(id)
+	return i >= 0 and i >= int(ceil(rank.size() / 2.0))
+
+
+static func is_suspected(rank: Array, id: String) -> bool:
+	var i: int = rank.find(id)
+	return i >= 0 and i < 3
+
+
 ## Why a reader's gift is broken tonight, for the reveal: "poisoned" or "delusional".
 static func broken_cause(n) -> String:
 	return "delusional" if n.secret_mod == "delusional" and not n.poisoned else "poisoned"

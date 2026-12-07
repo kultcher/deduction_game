@@ -293,6 +293,25 @@ rather than particular gifts. Every role and secret has an icon
     Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
     under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
     names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
+  - **Batch 3 (Michael, Dec 6–7): the Marked and counting gifts.** For the Dowser, Surveyor,
+    Magistrate, Monitor and Registrar, a Marked soul reads as evil at the lean's Marked rate. A
+    broken yes-or-no (Surveyor, Magistrate, Registrar) is wrong three times in four, as the
+    Seer's is. Leaning evil, each broken gift gives Michael's answer:
+    - **Dowser:** a bluffing Dowser's count, one off the truth (only one over in a crowd of four
+      or more).
+    - **Surveyor:** an all-good block, read as not sharing an alignment.
+    - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
+      soul nominating another good soul, or a highly suspected good soul nominating a trusted
+      one or an evil one, "do not".
+    - **Registrar:** a good soul's claim on the register reads "no", and one whose claim isn't
+      on it reads "yes" when a Minion is. An evil soul whose bluff is on it reads "yes". Anyone
+      else reads "no".
+    - **Monitor:** a real passer framed as a Minion; with nobody out, a made-up Poisoner or
+      Changeling.
+
+    Leaning evil, a healthy Monitor reads a good passer rather than an evil one. The Registrar's
+    slate doesn't lean. "Trusted" is the town's less suspected half and "highly suspected" its
+    top three, by the same ranking as the nightly read.
   - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
     fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
     nightly read; the default) or favours evil (a full evil lean all case).
