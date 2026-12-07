@@ -17,6 +17,21 @@ const PUBLIC_CLAIM = "public_claim"
 ## Off only in suites whose fixtures were built before public claims counted (set before play).
 static var claims_public: bool = true
 
+## A view for judging a presented case (Michael, Dec 7: "the intent was just to lower player
+## busywork"): the view's public claims (view.public_claim_events, from WorkshopBridge.capture)
+## join its timeline, so every cache keyed on the timeline tells the two apart. An NPC's own
+## refresh never reads them. Returns the view itself when there are none or they're in already.
+static func presented(view: Dictionary) -> Dictionary:
+	var evs: Array = view.get("public_claim_events", [])
+	var tl: Dictionary = view.get("timeline", {})
+	if evs.is_empty() or tl.get("events", []).any(func(e): return str(e.get("kind", "")) == PUBLIC_CLAIM):
+		return view
+	var out: Dictionary = view.duplicate(false)
+	var tl2: Dictionary = tl.duplicate(false)
+	tl2["events"] = tl.get("events", []) + evs
+	out["timeline"] = tl2
+	return out
+
 ## Stamped the evening of the claim's day: claims go public at the meeting, whose facts (and so
 ## the claim's own card) are evening-stamped (GameMeeting), and the role check's statement times
 ## (claims before or after a reading, a Scion's rise or a curse) read the same tick either way.

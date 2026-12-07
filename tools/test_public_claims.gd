@@ -80,5 +80,36 @@ func _init() -> void:
 	# A claim is only a claim: never a known role.
 	check(not known.has("public_roles") and PublicEvidence.claim_cards(_view(double), []).all(func(c): return c.get("public_claim", false) and c.kind == "claim"),
 		"public claims enter as marked claim cards, not known roles")
+	_scoped()
 	print("Public claims: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Scoped to presented cases (Michael, Dec 7: "the intent was just to lower player busywork"):
+## a listener's own view carries the town's public claims beside its timeline, never in it, so
+## an NPC's own refresh is as before; a presented snapshot and Jury.evaluate's view read them.
+func _scoped() -> void:
+	var Seeds = load("res://tools/fixture_seeds.gd")
+	var Bridge = load("res://game/workshop_bridge.gd")
+	var Assess = load("res://workshop/live_assessment.gd")
+	var g = null
+	for s in range(Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + 10):
+		g = Seeds.play_to_meeting(s, 2, 7)
+		if g != null and not g.w.public_claims.is_empty():
+			break
+	check(g != null and not g.w.public_claims.is_empty(), "a game with public claims by the second meeting")
+	if g == null or g.w.public_claims.is_empty():
+		return
+	var in_timeline := func(view: Dictionary) -> int:
+		return view.get("timeline", {}).get("events", []).filter(func(e): return str(e.get("kind", "")) == PublicEvidence.PUBLIC_CLAIM).size()
+	var n = g.w.living_good()[0]
+	var own: Dictionary = Assess.prepare(Bridge.capture(g, [], n.id, "private", n))
+	check(in_timeline.call(own.view) == 0 and not own.view.get("public_claim_events", []).is_empty(),
+		"a listener's own view carries the public claims beside its timeline, not in it (%d beside)" % own.view.get("public_claim_events", []).size())
+	var snap: Dictionary = Bridge.capture(g, [], n.id, "private", n)
+	snap["presented"] = true
+	var shown: Dictionary = Assess.prepare(snap)
+	check(in_timeline.call(shown.view) == own.view.public_claim_events.size(), "a presented snapshot reads them into its timeline")
+	var put: Dictionary = PublicEvidence.presented(own.view)
+	check(in_timeline.call(put) == own.view.public_claim_events.size() and in_timeline.call(own.view) == 0 and PublicEvidence.presented(put) == put,
+		"PublicEvidence.presented reads them for a case put to a juror, leaves the listener's own view alone, and is idempotent")

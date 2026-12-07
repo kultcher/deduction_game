@@ -465,8 +465,6 @@ static func public_view_from_world(w) -> Dictionary:
 	# A warded soul's "the Demon came for me" places the Demon at its home that night, as in
 	# the Workshop's view (Codex on #636).
 	pub_events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(pub_events))
-	# Public role claims are public record (Michael, Dec 7), as in the Workshop's view.
-	pub_events.append_array(preload("res://workshop/public_evidence.gd").claim_events(w.public_claims))
 	var view: Dictionary = {
 		"people": people,
 		"cards": [],

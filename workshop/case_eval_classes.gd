@@ -169,7 +169,10 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		valids.append(_valid_table(view, card))
 	var premise = _premise_mask(view, conclusion)
 	var live: bool = Domain.live(view)
-	var movement: Array = Movement.factors(view, cards, case_data).duplicate()
+	# A presented case's movement model reads the town's public claims too (Michael, Dec 7): a
+	# public claimant's gift says whether they walk, as a cited claim's does.
+	var move_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
+	var movement: Array = Movement.factors(view, move_cards, case_data).duplicate()
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
