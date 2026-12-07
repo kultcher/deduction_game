@@ -21,6 +21,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   20% for a trusted teller, 50% at neutral trust and 80% for a distrusted one. Decided once
   per lie. Without it, false sightings cost the teller almost nothing once the Changeling was
   dealt. #831
+- **Better hanged than killed:** the Demon is less keen to kill someone the town is already on
+  the way to hanging (a claimed burden, or one a shared Rumormonger reading names), more so
+  the more the town suspects them. Measured: it changes the Demon's kill about once in 7–8
+  games; Michael keeps it at that strength. **A near-unanimous vote settles the block:** once
+  about four in five voters back the nominee, a townsperson needs much more conviction to put
+  up a rival, and says once "I think we should be hanging X, but looks like the town is set on
+  Y." #854
+- **A Warden's guard holds before a Veteran's own survival,** so the Warden is credited and
+  the Veteran keeps its life. **The Town Hall's records can be read once a day.** #846
+- **Meetings:** the "someone ought to say something" opener comes once, and the second pass
+  stops when there's enough to discuss. #842
 - **Maintenance fixes from the Steward's Nov 30 report** (Argon):
   - stale promised-Lookout kill and poison penalties are removed;
   - Lookout, Warden and Confessor lies are tidied;
@@ -42,6 +53,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Public role claims count automatically in a presented case:** the Workshop, the Test juror,
   and a case put to an NPC. The player no longer adds claim cards by hand. NPCs' own beliefs
   are unchanged. Less player busywork. #814
+- **The judge weighs a Warden's guard against a delayed Demon's visit night** (the
+  Breathstealer kills the night after; only the visit-night guard matters). #840
 
 ### Evidence and the Storyteller (Quill)
 - **The Storyteller's setup choices now lean as often as its night choices:** 65%, was 36%.
@@ -49,6 +62,20 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   miscommunicated. #837
 - **One card per nomination:** nominee, nominator, yes and no votes by name, and the player's
   own vote. A no vote can now be found by person. #818
+- **Storyteller batch 3: the Dowser, Surveyor, Magistrate, Monitor and Registrar.** Marked reads
+  at 65/80/50 by lean; broken yes/no readings are wrong three times in four; under an evil
+  lean, broken readings frame good souls (an all-good block "mixed", a trusted pair "opposite",
+  a good claimant's listed gift "no"). One golden seed moved: the Changeling is hanged instead
+  of the Dowser. Plausible confusion, BotC feel. #849
+- **The Storyteller setting's names, simulation side:** Friendly, Balanced (default) and
+  Spiteful for the player; Impartial (off) internal only. #843
+- **Steward fixes:**
+  - with the Storyteller off, a broken Seer is a coin flip again;
+  - the ordinary Demon counts as a walker for cover;
+  - the bell's tag includes the Changeling;
+  - a hanged Augur keeps its day's reading.
+
+  #841
 - **Fix: Marked rates when the Storyteller is off** (tests, tutorials). Two main-only suites
   were red after batch 1; one caught a real bug. Golden unchanged. #819
 
@@ -58,11 +85,21 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The fear-trade lines rewritten** to Michael's template, in all 15 voices: what a
   frightened NPC says when offering its gift for a Lookout on someone it suspects. Also the
   stale "vigil" text now reads "lookout", and a stuck hover is fixed. #827
+- **The New Case screen's Storyteller picker:** Friendly / Balanced / Spiteful, with Michael's
+  tooltips. #853
+- **The Town Hall greys out once read today** (button, map marker, travel summary). #852
+- **A failed Martyr's declaration says so:** "...but nothing comes of it: X is hanged at
+  dusk." #839
+- **The release build drops the remaining typed-command text** (log, Workshop tooltip, Field
+  Manual). #847
 
 ### Docs and process
 - **A sound-effects catalog:** about 150 sounds with priorities, plus five open questions for
   Michael. #823
-- **Tests fixed after #804's new deals** (no game change): #830, #834, #835.
+- **Tests fixed after #804's new deals** (no game change): #830, #834, #835, #851.
+- **Two new CLAUDE.md rules:** tests build situations the game could produce (with a check in
+  `FixtureSeeds.inject_claim`), and a golden re-baseline deletes the folder it replaces. #845,
+  #848, #850
 - **Backlog:** A8 (the Monitor's "no one walked" credit, now 0.29 to 0.22 chance of evil) and
   Sexton bluffs are closed as built. #838
 
@@ -77,63 +114,46 @@ Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); 
 within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
 
 ### Decided, not yet built
-- **The Storyteller setting's names:** the player picks **Friendly** (always leans good),
-  **Balanced** (reactive, the default: "a curated but fair challenge, ensuring evil isn't too
-  easily defeated but helping good if they are struggling") or **Spiteful** (always leans evil).
-  **Impartial** (off, the old random draws) is internal only, for tests, tutorials and sweeps;
-  the Storyteller stays always on in play. Quill, #843.
-- **Approved:**
-  - Beadle's settings, with KILL_BETTER_HANGED at −3.0 run but watched ("seems a bit strong");
-  - the Town Hall line;
-  - Beadle's small calls.
-- **Steward report #695 closes** once A7 and A14 are done.
-- **Storyteller batch 3:** the Registrar's slate doesn't lean, and broken yes/no gifts are
-  wrong three times in four. Quill.
-- **Tests build situations the game could produce** (a new CLAUDE.md rule). Quill adds a check
-  in the fixture helpers.
-- **Golden re-baselines delete the baseline folder they replace** (a new CLAUDE.md rule). A
-  one-time prune of old folders is being prepared separately.
-- **Steward #833 fixes approved** (#841):
-  - "off" is the old draw again, so a broken Seer is a coin flip;
-  - the ordinary Demon counts as a walker for cover;
-  - the bell's tag includes the Changeling;
-  - a hanged Augur keeps its day's reading.
+- **Storyteller batch 4, broken night watchers under the evil lean** (Quill):
+  - **Night Watch:** shows the Demon away from the kill block when not watching it, the
+    scapegoat when watching it, and elsewhere a non-walking good soul, plus any good soul
+    really there.
+  - **Lamplighter:** backs evil's walking bluffs when there are several; undershoots by one to
+    implicate town walkers when evil has one.
+  - **Sexton, Warden:** no lean (the Warden still reports its door correctly).
+  - **Veteran:** a failed ability means death; its information gains "if you survive".
+  - **Medium:** reports what the dead would say as an evil bluffer.
+- **A bluffing Registrar** calls good claimants liars selectively: when they threaten evil or
+  the town already doubts them, weighed against trust, its own heat and whether someone could
+  check. A new constant, set after measurement. Beadle.
+- **The Revenant vote line (#855)** is approved as written, with no abstain variant.
 - **A Breathstealer's silence also stops its mark talking to other NPCs** (#833 A4). Beadle.
-- **The release build loses its remaining command-line text** (#695 A14). Herald.
-- **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug (Lantern traced
-  it). Beadle sharpens the test.
-- **The hanging vote stays at half the voters, the player counted.** Michael looked at a
-  strict majority and dropped it: it would raise the bar for about two hangings in three
-  (Tally's analysis). No change.
-- **Nomination card wording approved as Herald drafted,** except "struck by Clemency", which
-  becomes "granted Clemency". The Martyr case reads "(on the block; a Martyr died instead)",
-  not "spared", since "spare" already means voting no.
-- **The Night Watch names each stolen face once** (Beadle's fix, built in #804). A "two of the same
-  face" Changeling tell goes on the backlog as tentative (Beadle adds it); Michael's caveat: it
-  may be too big a tell.
-- **Votes on the vote card:** a `[decided]` backlog item for Quill and Herald (Herald adds
-  it). Michael's note: consider one card per nomination, listing the nominator, the yes votes
-  and the no votes.
+- **Steward report #695 closes** once A7 is done (A14 built in #847).
+- **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug. Beadle sharpens
+  the test.
+- **The Night Watch names each stolen face once** (built in #804). A "two of the same face"
+  Changeling tell goes on the backlog as tentative; Michael's caveat: it may be too big a tell.
+- **Nomination card wording:** "granted Clemency" (not "struck by"); the Martyr case reads "(on
+  the block; a Martyr died instead)".
 - **Field Manual:**
-  - "Each listener weighs their own knowledge" goes on the Case Workshop's wiki entry, not its
-    main page.
-  - "The Demon's victims" ends at "strongly suggests the victim was good".
+  - "Each listener weighs their own knowledge" goes on the Case Workshop's wiki entry;
+  - "The Demon's victims" ends at "strongly suggests the victim was good";
   - Vigil is renamed Lookout.
-- **The Lookout redesign is treated as settled,** shown in the player's abilities window.
-  Ward-promise credit stays on the backlog.
-- **The Lookout's text:** "Keep a lookout on one block: you learn whether the people who live
-  there left home. You don't see anyone arriving from elsewhere." A "Choose one night action"
-  heading above the buttons replaces the mention of the ward.
-- **The abilities window is named Apparatus** for now, with Sacramentals as the backup. The
-  window itself is built (#808).
-- **Herald's wordings approved:** the disagreement tags, "Tutorial (recommended)", the Main
-  Menu confirmation, the 70%/30% cut-offs for "This case", and the voting-record shortcut.
-  The features themselves are built (Dec 6 below).
+- **The Lookout:** the redesign is settled and it's shown in the abilities window (named
+  Apparatus for now, Sacramentals as backup). Its text: "Keep a lookout on one block: you learn
+  whether the people who live there left home. You don't see anyone arriving from elsewhere."
+  A "Choose one night action" heading replaces the mention of the ward. Ward-promise credit
+  stays on the backlog.
+- **Approved:**
+  - Herald's wordings (the disagreement tags, "Tutorial (recommended)", the Main Menu
+    confirmation, the "This case" cut-offs, the voting-record shortcut);
+  - Beadle's small calls;
+  - the Town Hall line.
 - **No change:**
-  - a privately shared role passes on through the existing "Have you heard of…" relay tiers,
-    unchanged;
-  - searching already skips the dead, so Beadle's small "dead regular" tweak is dropped;
-  - silencing versus traces stays as is (traces are the player's, not public).
+  - the hanging vote stays at half the voters, the player counted;
+  - privately shared roles pass on through the existing relay tiers;
+  - searching already skips the dead;
+  - silencing versus traces stays as is.
 
 ## Dec 6, 2026
 
