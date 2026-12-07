@@ -377,7 +377,9 @@ static func reacts_to(n, c: Dictionary) -> bool:
 	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
 		return false
 	var kind: String = str(c.get("kind", ""))
-	if kind == "deduction":
+	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# (GamePresentation._show_ward_context; Codex on #807).
+	if kind in ["deduction", "ward", "scorched_sigil"]:
 		return true
 	var subj: Array = c.get("subject", [])
 	match kind:

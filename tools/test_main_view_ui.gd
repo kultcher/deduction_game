@@ -194,6 +194,7 @@ func _run() -> void:
 	var gossip := {"kind": "sighting", "subject": [who.id], "phase": C.NIGHT, "tavern_gossip": true}
 	check(Pickers.reacts_to(who, night_seen) and Pickers.reacts_to(who, reading) and Pickers.reacts_to(who, case_card), "the picker offers a night sighting of them, a reading pairing them, and any case")
 	check(not Pickers.reacts_to(who, day_seen) and not Pickers.reacts_to(who, unrelated) and not Pickers.reacts_to(who, gossip), "but not a day sighting, a card about someone else, or tavern gossip")
+	check(Pickers.reacts_to(who, {"n": 90, "kind": "ward", "subject": [], "text": "ward"}) and Pickers.reacts_to(who, {"n": 91, "kind": "scorched_sigil", "subject": [], "text": "sigil"}), "and a ward or scorched-sigil receipt, which has its own effect when shown (Codex on #807)")
 
 	scene.queue_free()
 	print("Main-view UI: %d checks, %d failures" % [checks, fails])
