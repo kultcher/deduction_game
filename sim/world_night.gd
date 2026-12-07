@@ -12,6 +12,12 @@ func resolve_night() -> void:
 	# The Storyteller reads the town once, before any choice tonight (sim/storyteller.gd).
 	if storyteller != null:
 		storyteller.read_town(self)
+	# The Augur learns of the day just past now, while the poison that covered that day still
+	# holds, and the Demon hears of a Hot before it chooses its kill (Michael, Dec 7).
+	if not first:
+		var augur = living_with_role("augur")
+		if augur != null:
+			C.role_def("augur").run_night_start(self, augur, Mind)
 	for n in npcs:
 		if n.poisoned:
 			dlog.add("poison_wears_off", "world", n.id)
@@ -827,7 +833,7 @@ func _morning_executor_gifts() -> void:
 		Mind.update_from_own_info(self)
 
 func _day_gifts() -> void:
-	for role_id in ["dowser", "augur", "breathstealer", "revenant"] + C.DAY_DEMONS:
+	for role_id in ["dowser", "breathstealer", "revenant"] + C.DAY_DEMONS:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)

@@ -70,6 +70,8 @@ var curse = {}                      # the Revenant's curse: {victim, day} while 
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed
 var scion_rose = ""                 # the Scion who became the demon, if any
+var scion_rose_day: int = -1        # the day it rose (at that evening's hanging)
+var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
 

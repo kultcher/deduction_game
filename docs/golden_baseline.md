@@ -44,15 +44,13 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, the Breathstealer becomes a Demon; the Changeling is dealt): `baseline_b968033`
+### Current baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
 
-`tools/golden/baseline_b968033/` is a Linux capture of `claude/breathstealer-demon` at `15501de` (main `c8ddde5`, with #799 and #805, merged in; later commits change tests only): `baseline_236c3a8` with the Breathstealer Demon on main (#804; Michael, Dec 6). The Breathstealer leaves the Minions (it's now an experimental Demon, not dealt), and the Changeling is promoted to ready to fill the Default script's fourth Minion. So every deal draws from a different Minion pool, and every good NPC's judge allows a stolen face on a night glimpse.
-- **What diverged:** every seed, from its first records (a different deal):
-  - **42 (7 NPCs):** Kiran hanged on day 3; still running on day 4 (before: Nisha on day 3).
-  - **54875:** Edda hanged on day 2; still running on day 4 (before: Agnes on day 2, Isolde on day 3).
-  - **692:** Hollis, the Demon, hanged on day 3: good wins on day 3 (before: still running on day 4).
-  - **900 (7 NPCs):** Greta hanged on day 2 and Isolde on day 3: evil wins on day 3 (before: still running on day 4).
-  - **98933:** Agnes hanged on day 2 and Isolde on day 3; still running on day 4 (before: Nisha, then Isolde).
+`tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
+- **What diverged:** only the two seeds that deal an Archivist.
+  - **54875 (10 NPCs):** from day 1. Agnes, the Revenant, hanged on day 2; still running on day 4.
+  - **900 (7):** from its first record (the world's random state after setup). Kiran, the Demon, hanged on day 3; good wins on day 3.
+- **Identical to `baseline_236c3a8`:** 42, 692 and 98933 (no Archivist or Augur in their deals).
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
