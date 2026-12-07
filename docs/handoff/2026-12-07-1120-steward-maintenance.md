@@ -10,7 +10,8 @@
   the deal.
 - **Top findings, by owner:**
   - Beadle, with Bailiff: `main` is red since #804 (`test_meeting_reasons`,
-    `test_social_credibility`; both fail locally on `e70c508`). Neither is on a CI list, so the
+    `test_social_credibility`, `test_bare_compile`, and `test_poison_self_doubt` timing out; all
+    four fail locally on `e70c508`). None is on a CI list, so the
     PR's run was green.
   - Beadle: the Breathstealer Demon breaks three "the Demon kills the night it walks"
     assumptions: a false "had I been the Demon" rebuttal (A1), the Warden's credit a night off
