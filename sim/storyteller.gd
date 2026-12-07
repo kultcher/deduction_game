@@ -61,7 +61,17 @@ const SETUP_MARKED_CHOICES = {
 	"surveyor": "whether a Marked resident registers as evil",
 }
 
-## The mode in play.
+## The player's Storyteller setting (Michael, Dec 6): chosen before the case on the options
+## screen and fixed for it (Game.storyteller_setting -> World.storyteller_setting), by key:
+## - favours_good: lean good on every night and choice;
+## - neutral: never lean;
+## - balanced: read the town each night (the dynamic lean; the default);
+## - favours_evil: lean evil on every night and choice.
+## The display names are the UI's (Herald, Michael).
+const SETTINGS = {"favours_good": "good", "neutral": "neutral", "balanced": "auto", "favours_evil": "evil"}
+const DEFAULT_SETTING = "balanced"
+
+## The mode with no case to read a setting from.
 const PLAY_MODE = "auto"
 ## Tools and sweeps set this (autoplay --storyteller MODE). "" = PLAY_MODE.
 static var mode_override: String = ""
@@ -76,7 +86,15 @@ var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, eve
 
 
 static func resolve_mode(w) -> String:
-	var m: String = mode_override if mode_override != "" else PLAY_MODE
+	var m: String = PLAY_MODE
+	if mode_override != "":
+		m = mode_override  # tools and sweeps (autoplay --storyteller)
+	elif w != null:
+		var setting: String = str(w.storyteller_setting)
+		if not SETTINGS.has(setting):
+			push_warning("Storyteller: unknown setting %s, using %s" % [setting, DEFAULT_SETTING])
+			setting = DEFAULT_SETTING
+		m = SETTINGS[setting]
 	if not m in MODES:
 		push_warning("Storyteller: unknown mode %s, using auto" % m)
 		m = "auto"
