@@ -129,13 +129,22 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    Quill builds the simulation side and Herald the UI. **The default is Balanced** (Michael,
    Dec 6). This settles the open "strength setting" question below.
 
+**Settled (Michael, Dec 7): the setting's names.** Quill built the mapping in #843.
+- **Friendly:** always leans good.
+- **Impartial:** off. The old pre-Storyteller random draws, so a broken Seer is a coin flip
+  again. This replaces the player-facing "Neutral", and makes "off" a player choice (so item 2's
+  "off only for tests" no longer holds). The internal neutral lean stays, for Balanced's quiet
+  nights.
+- **Balanced:** reactive, the default.
+- **Spiteful:** always leans evil.
+
 ## Testing it
 
 Michael's plan (Nov 29): run bot games three ways, with no Storyteller, with one that always leans fully evil whatever the case looks like, and with one that always leans fully good, and see how each plays out. That also gives the bounds for any later strength setting.
 
 ## Open questions
 
-- **Strength setting:** settled (Michael, Dec 6). There are four choices before the case: favours good, Neutral, Balanced and favours evil. See the Dec 6 latest list above. The default is Balanced.
+- **Strength setting:** settled (Michael, Dec 6; names Dec 7). There are four choices before the case: Friendly, Impartial (off), Balanced and Spiteful. See the lists above. The default is Balanced.
 - **Player knowledge:** the tutorial tells the player that a Storyteller exists.
 - **Cost:** game logic first, with the solver in limited cases (above).
 - **Golden:** to settle when it's built.
