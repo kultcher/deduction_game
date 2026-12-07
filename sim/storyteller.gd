@@ -61,15 +61,25 @@ const SETUP_MARKED_CHOICES = {
 	"surveyor": "whether a Marked resident registers as evil",
 }
 
-## The player's Storyteller setting (Michael, Dec 6): chosen before the case on the options
-## screen and fixed for it (Game.storyteller_setting -> World.storyteller_setting), by key:
-## - favours_good: lean good on every night and choice;
-## - neutral: never lean;
+## The player's Storyteller setting (Michael, Dec 6; renamed Dec 7): chosen before the case on
+## the options screen and fixed for it (Game.storyteller_setting -> World.storyteller_setting), by key:
+## - friendly: lean good on every night and choice;
+## - impartial: no Storyteller, the old random draws ("off");
 ## - balanced: read the town each night (the dynamic lean; the default);
-## - favours_evil: lean evil on every night and choice.
-## The display names are the UI's (Herald, Michael).
-const SETTINGS = {"favours_good": "good", "neutral": "neutral", "balanced": "auto", "favours_evil": "evil"}
+## - spiteful: lean evil on every night and choice.
+## The display names are the UI's (Herald, Michael). The internal "neutral" mode (never lean)
+## stays for tools and sweeps (autoplay --storyteller neutral), but no setting chooses it.
+const SETTINGS = {"friendly": "good", "impartial": "off", "balanced": "auto", "spiteful": "evil"}
+## Keys saved before the Dec 7 rename, read as their new ones so older settings still load. The
+## old player-facing "neutral" is replaced by Impartial (Michael, Dec 7).
+const LEGACY_SETTINGS = {"favours_good": "friendly", "favours_evil": "spiteful", "neutral": "impartial"}
 const DEFAULT_SETTING = "balanced"
+
+
+## A setting key as it's read now: a pre-rename key maps to its new one; an unknown key is
+## left for resolve_mode to warn about.
+static func setting_key(setting: String) -> String:
+	return str(LEGACY_SETTINGS.get(setting, setting))
 
 ## The mode with no case to read a setting from.
 const PLAY_MODE = "auto"
@@ -91,7 +101,7 @@ static func resolve_mode(w) -> String:
 	if mode_override != "":
 		m = mode_override  # tools and sweeps (autoplay --storyteller)
 	elif w != null:
-		var setting: String = str(w.storyteller_setting)
+		var setting: String = setting_key(str(w.storyteller_setting))
 		if not SETTINGS.has(setting):
 			push_warning("Storyteller: unknown setting %s, using %s" % [setting, DEFAULT_SETTING])
 			setting = DEFAULT_SETTING

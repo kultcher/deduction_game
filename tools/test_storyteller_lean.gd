@@ -200,9 +200,12 @@ func _init() -> void:
 	_check(_case(seed_a).storyteller.mode == "neutral", "autoplay's --storyteller reaches new cases")
 	Storyteller.mode_override = ""
 
-	# ---- 8b. The player's Storyteller setting (Michael, Dec 6): fixed for the case, balanced
-	# by default; tools' override wins; a scripted case stays off whatever the setting.
-	var expect_modes: Dictionary = {"favours_good": "good", "neutral": "neutral", "balanced": "auto", "favours_evil": "evil"}
+	# ---- 8b. The player's Storyteller setting (Michael, Dec 6; renamed Dec 7: Friendly, Impartial
+	# (off: the old draws), Balanced, Spiteful): fixed for the case, balanced by default; tools'
+	# override wins; a scripted case stays off whatever the setting. Keys saved before the rename
+	# still load, the old "neutral" as Impartial.
+	var expect_modes: Dictionary = {"friendly": "good", "impartial": "off", "balanced": "auto", "spiteful": "evil",
+		"favours_good": "good", "neutral": "off", "favours_evil": "evil"}
 	for setting in expect_modes:
 		var gx = Game.new()
 		gx.detailed_logging = false
@@ -215,20 +218,20 @@ func _init() -> void:
 	_check(Game.new().storyteller_setting == "balanced", "a new game's setting is balanced")
 	var gev = Game.new()
 	gev.detailed_logging = false
-	gev.storyteller_setting = "favours_evil"
+	gev.storyteller_setting = "spiteful"
 	gev.new_case(seed_a, 10)
-	_check(gev.w.storyteller.reads.all(func(r): return r.lean == "evil"), "favours evil leans evil from night 0")
+	_check(gev.w.storyteller.reads.all(func(r): return r.lean == "evil"), "spiteful leans evil from night 0")
 	var gr = load("res://tools/log_replay.gd").new_game(gev.w.dlog.entries.duplicate(true))
-	_check(gr != null and gr.storyteller_setting == "favours_evil" and gr.w.storyteller.mode == "evil", "a replayed log keeps its Storyteller setting")
+	_check(gr != null and gr.storyteller_setting == "spiteful" and gr.w.storyteller.mode == "evil", "a replayed log keeps its Storyteller setting")
 	var gsc = Game.new()
 	gsc.detailed_logging = false
-	gsc.storyteller_setting = "favours_evil"
+	gsc.storyteller_setting = "spiteful"
 	gsc.new_case(seed_a, 10, null, {"no_burdens": true})
 	_check(gsc.w.storyteller.mode == "off", "a scripted case stays off whatever the setting")
 	Storyteller.mode_override = "neutral"
 	var gov = Game.new()
 	gov.detailed_logging = false
-	gov.storyteller_setting = "favours_evil"
+	gov.storyteller_setting = "spiteful"
 	gov.new_case(seed_a, 10)
 	_check(gov.w.storyteller.mode == "neutral", "a tool's --storyteller override wins over the setting")
 	Storyteller.mode_override = ""
