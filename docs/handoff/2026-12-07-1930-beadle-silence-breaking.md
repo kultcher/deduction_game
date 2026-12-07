@@ -10,7 +10,7 @@
 These are Michael's fixes 1 and 2 from Herald's analysis of the meeting's second pass, approved Dec 6, plus the relayed-reason capital Herald found.
 
 - **The opener once:** "Well, someone ought to say something." now opens only the first speaker's turn in the second pass. Herald counted seven openers in a row on seed 17.
-- **The second pass stops at the quota:** once the meeting's useful items reach `SILENCE_USEFUL_MIN`, counting both passes, those not yet asked aren't. Reactions already queued still come. The town stops filling the silence once it has enough to go on.
+- **The second pass stops at the quota:** once the meeting's useful items reach `SILENCE_USEFUL_MIN`, counting both passes, those not yet asked aren't. Reactions already queued still come: only the ordinary turns still to come are dropped (Codex on #842). The town stops filling the silence once it has enough to go on.
 - **A relayed reason keeps its first letter:** "As Agnes said, Bartholomew's reading…", not "bartholomew's". The echoed reason is used as written; before, its first letter was always lower-cased.
 
 ## Measured

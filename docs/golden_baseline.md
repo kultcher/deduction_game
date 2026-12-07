@@ -44,10 +44,10 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, meeting silence-breaking): `baseline_ec98270`
+### Current baseline (Dec 7, meeting silence-breaking): `baseline_06dc6e3`
 
-`tools/golden/baseline_ec98270/` is a Linux capture of `claude/beadle-silence-breaking` at `ec98270` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes.
-- **What diverged:** only 98933 (10 NPCs), from day 1 (Hollis's first refresh). Isolde, the Surveyor (good), hanged on day 2, and Edda, the Demon, on day 3: good wins on day 3. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.
+`tools/golden/baseline_06dc6e3/` is a Linux capture of `claude/beadle-silence-breaking` at `ec98270` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions already queued (a rebuttal owed, a rival claim to answer) still come.
+- **What diverged:** only 98933 (10 NPCs), from day 1 (Hollis's first refresh). Isolde, the Surveyor (good), hanged on day 2, and Dorian, the Changeling, on day 3; still running on day 4. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.
 - **Identical to `baseline_5ac0af2`:** 42, 54875, 692 and 900.
 - **Stability:** two Linux captures were identical at `--tol 0`.
 
