@@ -297,7 +297,9 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 		# Red Herring or a Marked soul in it reads "Yes"; anyone else, wrong as under neutral, so
 		# the answer can't simply be inverted. The Demon's rule comes first (a small call).
 		var wrong: bool
-		if st != null:
+		# Off (tests, tutorials, Impartial): the old coin, as before the Storyteller (Steward A18,
+		# Michael Dec 7; the #819 pattern).
+		if st != null and st.is_active():
 			var p_evil: float = Tuning.Storyteller.SEER_BROKEN_WRONG
 			if true_yes:
 				p_evil = 1.0 if yes else 0.0

@@ -212,6 +212,7 @@ test_state_digest
 test_storyteller_batch1
 test_storyteller_batch2
 test_storyteller_lean
+test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
 test_term_defs

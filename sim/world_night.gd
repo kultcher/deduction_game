@@ -16,6 +16,14 @@ func resolve_night() -> void:
 	# holds, and the Demon hears of a Hot before it chooses its kill (Michael, Dec 7).
 	if not first:
 		var augur = living_with_role("augur")
+		if augur == null:
+			# Hanged at this evening's meeting (or dead earlier today): it lived the day, so it
+			# still learns it, as it did when the reading came in the evening, and a Medium can
+			# relay it (Steward A21, Michael Dec 7).
+			for m in npcs:
+				if m.role == "augur" and not m.alive and int(m.death_day) == day:
+					augur = m
+					break
 		if augur != null:
 			C.role_def("augur").run_night_start(self, augur, Mind)
 	for n in npcs:
