@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
+### Current baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
+
+`tools/golden/baseline_1b60fa1/` is a Linux capture of `claude/beadle-silence-breaking` at `1b60fa1` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions still come (a rebuttal owed, a rival claim to answer), including those to the turn that reached the quota.
+- **What diverged:** only 98933 (10 NPCs), from day 1. Isolde, the Surveyor (good), hanged on day 2, and Bartholomew, the Rumormonger (good), on day 3; still running on day 4. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.
+- **Identical to `baseline_5ac0af2`:** 42, 54875, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
 
 `tools/golden/baseline_5ac0af2/` is a Linux capture of `claude/setup-lean-share` at `5ac0af2` (main at `442cc7c`): `baseline_9a3980d` with `Tuning.Storyteller.SETUP_LEAN_SHARE` raised from 0.36 to 0.65, the same as `LEAN_SHARE` (Michael, Dec 7). The Storyteller's setup and first-night choices now lean its way as often as its choices in play. Golden plays the default Balanced setting, which leans evil at the start, so seeds whose deal has a setup choice that now leans take a different branch from day 1.
 - **What diverged:**
