@@ -973,7 +973,8 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		if not plan["bluffs"].has(n.id):
 			continue
 		var bluff: String = plan["bluffs"][n.id]
-		var is_day_role: bool = C.ROLES.get(bluff, {}).get("day", false)
+		var bdef0 = C.role_def(bluff)
+		var is_day_role: bool = C.ROLES.get(bluff, {}).get("day", false) and not (bdef0 != null and bdef0.learns_at_night)
 		if is_day_role != day_only:
 			continue
 		var mate = mate(w, n)

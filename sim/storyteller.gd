@@ -237,7 +237,9 @@ func _count(kind: String, favour: String) -> void:
 ## drawn from the Storyteller's stream. With the Storyteller off this is exactly `w.pick`.
 ## `ctx` goes into the log: who it's for (`for`) and anything the reveal would want.
 ## `evil_ability`: the choice is an evil ability's (a mistaken reading); see the header.
-func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false):
+## `weight`: an option's weight in the draw among the pool, whatever the lean (default: even).
+## Used where Michael wants an option rarer by design (the Archivist's Revenant).
+func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false, weight: Callable = Callable()):
 	if options.is_empty():
 		return null
 	if mode == "off":
@@ -253,10 +255,25 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 				pool.append(options[i])
 		if pool.size() == options.size():
 			favour = ""  # every option scores alike: nothing to lean on
-	var picked = pool[rng.randi_range(0, pool.size() - 1)]
+	var picked = _weighted(pool, weight) if weight.is_valid() else pool[rng.randi_range(0, pool.size() - 1)]
 	_count(kind, favour)
 	_log_choice(w, kind, favour, options.size(), picked, ctx)
 	return picked
+
+
+func _weighted(pool: Array, weight: Callable):
+	var ws: Array = pool.map(func(o): return maxf(0.0, float(weight.call(o))))
+	var total: float = 0.0
+	for x in ws:
+		total += x
+	if total <= 0.0:
+		return pool[rng.randi_range(0, pool.size() - 1)]
+	var r: float = rng.randf() * total
+	for i in pool.size():
+		r -= ws[i]
+		if r < 0.0:
+			return pool[i]
+	return pool[-1]
 
 
 ## A yes-or-no choice with a set chance (a Marked soul registering, a broken gift's answer).
