@@ -578,7 +578,13 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	if script_roles <= 0:
 		return 1.0
 	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var q: float = 0.6 / float(script_roles)
+	var q: float = float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE) / float(script_roles)
+	# "No one walked" (A8, Michael, Dec 7): an evil or broken Monitor says it the rest of the
+	# time (1 - MONITOR_BROKEN_WALKED_CHANCE), so an honest one's is weighed by pNobody over that
+	# (LiveActivityKernel).
+	if bool(mt.get("nobody", false)):
+		p_walk = monitor_nobody_prob_gd(mt, world, day_type)
+		q = 1.0 - float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE)
 	# A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30: not
 	# the sim's exact pattern of mistakes), so its branch is neutral.
 	var broken_ratio: float = 1.0

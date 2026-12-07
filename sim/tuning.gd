@@ -178,6 +178,11 @@ class Roles:
 	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
 	## half"). The sim and the judge read it.
 	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
+	## A broken Monitor reports "someone walked" this often when someone non-evil walked past
+	## (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken
+	## baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`.
+	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const MONITOR_BROKEN_WALKED_CHANCE = 0.6
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3
@@ -219,7 +224,7 @@ class Roles:
 		"req_trust_scale": 1.0,
 		"req_susp_scale": 1.0,
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
-		# proposed value, for him to confirm). It offsets most of the Warden's hiding floor.
+		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 	}
 
@@ -1154,7 +1159,6 @@ class Evil:
 	const KILL_FAILED_PENALTY = -10.0
 	const KILL_SPARED_KEEP = -1.5
 	const KILL_LIKELY_WARDED = -0.8
-	const KILL_PROMISED_VIGIL_PENALTY = -6.0
 	const KILL_PROMISED_WARD_PENALTY = -4.0
 	const KILL_CAUTION_PROFILE_CAP = 4.0
 	const KILL_CAUTION_SCALE = 0.7
@@ -1168,7 +1172,6 @@ class Evil:
 	const POISON_GIFT_SPENT = -3.5
 	const POISON_HOSTILITY_SCALE = 0.6
 	const POISON_WARDEN_INFO = 2.5
-	const POISON_PROMISED_VIGIL_PENALTY = -4.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 

@@ -118,6 +118,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
 | `CONFESSOR_SUMMON_WORKPLACE` | `1.0 / 3.0` | The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the summoned at their workplace; otherwise at one of their two haunts, each equally likely. An even third each (Michael, Nov 28, after the measured table on #617; first "about half"). The sim and the judge read it. | `sim/roles/confessor.gd`, `workshop/live_activity_base.gd`, `workshop/live_activity_pack.gd`, `workshop/solver.gd` |
+| `MONITOR_BROKEN_WALKED_CHANCE` | `0.6` | A broken Monitor reports "someone walked" this often when someone non-evil walked past (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`. Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `sim/roles/monitor.gd`, `workshop/live_activity_profiles.gd` |
 | `HIDE_FROM_DEMON_CLAIM` | `-0.5` | Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`) | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
@@ -686,7 +687,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_FAILED_PENALTY` | `-10.0` |  | `sim/evil.gd` |
 | `KILL_SPARED_KEEP` | `-1.5` |  | `sim/evil.gd` |
 | `KILL_LIKELY_WARDED` | `-0.8` |  | `sim/evil.gd` |
-| `KILL_PROMISED_VIGIL_PENALTY` | `-6.0` |  | `sim/evil.gd` |
 | `KILL_PROMISED_WARD_PENALTY` | `-4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_PROFILE_CAP` | `4.0` |  | `sim/evil.gd` |
 | `KILL_CAUTION_SCALE` | `0.7` |  | `sim/evil.gd` |
@@ -698,7 +698,6 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `POISON_GIFT_SPENT` | `-3.5` | Poisoner target scoring | `sim/evil.gd` |
 | `POISON_HOSTILITY_SCALE` | `0.6` |  | `sim/evil.gd` |
 | `POISON_WARDEN_INFO` | `2.5` |  | `sim/evil.gd` |
-| `POISON_PROMISED_VIGIL_PENALTY` | `-4.5` |  | `sim/evil.gd` |
 | `POISON_WARDEN_OTHER` | `1.2` |  | `sim/evil.gd` |
 | `POISON_NOISE` | `1.5` |  | `sim/evil.gd` |
 
