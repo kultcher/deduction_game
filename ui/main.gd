@@ -205,7 +205,7 @@ func _pacing_plan(events: Array) -> Array:
 			return []
 		if card.kind == "martyr":
 			return PacingPlans.execution(g.w, str(card.get("saved", "")), {"martyr": card.get("martyr", ""), "saved": card.get("saved", "")})
-		return PacingPlans.execution(g.w, str(card.subject[0]))
+		return PacingPlans.execution(g.w, str(card.subject[0]), {}, str(card.get("martyr_failed", "")))
 	# A night: the next dawn, or a night whose kill ended the game (no dawn comes then: the
 	# night returns before the morning report; Codex on #537).
 	var dawned: bool = "dawn" in kinds and g.w.day >= 2
