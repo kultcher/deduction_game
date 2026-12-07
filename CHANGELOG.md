@@ -8,6 +8,27 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 7, 2026
+
+### Decided, not yet built
+- **"You lied about me": the response becomes a roll on Confidence,** not hard cut-offs.
+  Beadle proposes the curve. Less mechanical, more human.
+- **Public role claims count automatically as public record for every juror,** not as cards
+  (option a). Lantern checks what it could break, then builds it; Quill reviews.
+- **Votes stay circumstantial evidence.** Herald adds a right-click "Add <person>'s voting
+  and nomination record", and checks that "no" votes are recorded explicitly.
+- **The Augur: last night's poison breaks the reading** (option a), noted in its Field
+  Manual entry. Quill, Storyteller batch 2.
+- **Field Manual: a light mention that each NPC counts its own knowledge.** Herald drafts it.
+- **The Lookout redesign is treated as settled,** shown in the player's abilities window.
+  Ward-promise credit stays on the backlog.
+- **The abilities window's name is pending.** Michael's shortlist: Viaticum, Rites & Relics,
+  Sacramentals, Apparatus.
+- **No change:**
+  - private secrets keep their relay tiers;
+  - "dead regular" is dropped;
+  - silencing versus traces stays as is (traces are the player's, not public).
+
 ## Dec 6, 2026
 
 ### NPC behaviour (Beadle)
@@ -31,7 +52,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Night Watch can be fooled; two witnesses to one face count once. #780
 - **Gravedigger and Executor readings of a Marked soul: the judge reads an even chance (50%),
   not 30%.** Matches the rules a player can know. The simulation keeps its 30%. One golden seed
-  moved slightly; no hangings changed. #783 (superseded the same day; see "Decided" below)
+  moved slightly; no hangings changed. #783 (superseded the same day by #797)
+- **Marked: the judge reads 65% for every reader** (Seer, Augur, Gravedigger, Executor,
+  Archivist, Monitor, the counting gifts, Martyr and Registrar). It was 50% for most, 30% for
+  the Gravedigger and Executor before #783, and full weight for the Martyr and Registrar. "More
+  often than not, but no guarantee"; closer to how players think of it. The simulation's own
+  draws are unchanged. #797
 - **New judge helpers for readings proven false:** how likely a reading is false, its base
   rate, and the teller's chance of being honest. Groundwork for #778. Zero drift. #771, #782
 
@@ -50,6 +76,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - **The drama tracker** keeps moments for the reveal.
 
   No role uses it yet, so play is unchanged. Groundwork for per-role leans. #789
+- **The Storyteller setting, simulation side:** favours good, Neutral, Balanced (the
+  default, today's behaviour) and favours evil, chosen before the case and kept for it.
+  Tutorials stay off. The options-screen entry is Herald's, still to come. Golden unchanged.
+  #802
 
 ### UI, dialogue and art (Herald, Limner)
 - **Constance's paper puppet is live in conversations.** She breathes, sways, blinks, glances,
@@ -61,6 +91,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Consistent art style. #795
 - **About 84 MB of unused portraits and art experiments deleted** (36 files). Smaller repo,
   faster startup. #785
+
+- **Trace solver: the Scion divider no longer goes missing.** A hanging with five or more
+  alive now always shows where a Scion could have taken over; before, deaths from later
+  nights were miscounted. Bug fix. #803
 
 ### Performance (Argon)
 - **Faster presentations and judge work.**
@@ -110,11 +144,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Changeling promoted:** it becomes the fourth Default Minion, dealt in normal games. The code
   still marks it experimental. (#788)
 - **Breathstealer becomes an experimental Demon,** leaving the Minion list. Beadle's PR. (#788)
-- **Marked: the judge reads 65% for every reader,** was 30–50%. "More often than not, but no
-  guarantee." Lantern, #797. (#794, #796)
 - **The Storyteller's Marked registrations: 65% neutral, 80% evil lean, 50% good lean.** A broken
   Seer or Augur is wrong 75% of the time under a neutral lean. Quill. (#794)
 - **Batch 1 role leans** (Seer Red Herring order, Gravedigger, Clerk, Archivist). Quill. (#791)
-- **The Storyteller is always on in play,** plus a pre-case setting: favours good, Neutral,
-  Balanced (default), favours evil. Quill and Herald. (#794, #796)
+- **The Storyteller is always on in play.** The pre-case setting's options-screen entry is
+  Herald's (the simulation side is built, #802). (#794, #796)
 - **Window sightings rise by night (5%, 10%, 15%)** is tentative, on the backlog. Beadle. (#787)
