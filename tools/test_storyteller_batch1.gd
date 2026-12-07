@@ -96,7 +96,32 @@ func _init() -> void:
 	_check(absf(r_neu - Tuning.Setup.MARKED_CHECK_CHANCE) < 0.03, "neutral, a Marked soul registers at the judge's rate (%.3f)" % r_neu)
 	_check(absf(r_evil - Tuning.Storyteller.MARKED_CHECK_EVIL) < 0.03, "leaning evil, at MARKED_CHECK_EVIL (%.3f)" % r_evil)
 	_check(absf(r_good - Tuning.Storyteller.MARKED_CHECK_GOOD) < 0.03, "leaning good, at MARKED_CHECK_GOOD (%.3f)" % r_good)
-	_check(st.drama.any(func(d): return d.kind == "marked" and d.get("reader", "") == holder.id), "a Marked registration is kept for the reveal")
+	_check(not st.drama.any(func(d): return d.kind == "marked" and d.get("reader", "") == holder.id), "a bare Marked roll isn't kept for the reveal: the role keeps it once its reading uses it (Codex on #799)")
+	# A healthy Gravedigger reading a hanged Marked soul that registers: kept once, as heard.
+	var gd0 = C.role_def("gravedigger")
+	var mk = goods.filter(func(m): return m != holder and m != subj and m.secret_mod == "")[0]
+	var mk_mod: String = mk.secret_mod
+	mk.secret_mod = "marked"
+	_lean(w, "evil")
+	w.executed_today = mk.id
+	var gd_reader = goods.filter(func(m): return m != mk and not m.gift_broken())[0]
+	var before_n: int = st.drama.filter(func(d): return d.kind == "marked").size()
+	var reg_reads: int = 0
+	for i in 60:
+		var e0: Dictionary = gd0.generate_reading(w, gd_reader, {}, Mind)
+		if e0.data.role != mk.role:
+			reg_reads += 1
+	var notes: Array = st.drama.filter(func(d): return d.kind == "marked")
+	_check(reg_reads > 0 and notes.size() - before_n == reg_reads and notes.all(func(d): return d.get("reported", "") != d.get("truth", "")),
+		"each Marked reading heard is kept for the reveal once, with what was reported (%d readings, %d notes)" % [reg_reads, notes.size() - before_n])
+	gd_reader.poisoned = true
+	var before_p: int = st.drama.filter(func(d): return d.kind == "marked").size()
+	for i in 20:
+		gd0.generate_reading(w, gd_reader, {}, Mind)
+	_check(st.drama.filter(func(d): return d.kind == "marked").size() == before_p, "a poisoned reading of a Marked soul is kept as poison, not Marked")
+	gd_reader.poisoned = false
+	w.executed_today = ""
+	mk.secret_mod = mk_mod
 
 	# ---- 3. A broken Seer (Michael, Dec 6): under neutral and leaning good, wrong at
 	# SEER_BROKEN_WRONG (poison is evil's: never simply working). Leaning evil, his rule: the

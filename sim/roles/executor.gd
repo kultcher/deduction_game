@@ -133,6 +133,8 @@ func run_morning_gift(w, n) -> bool:
 	if reg:
 		role = w.pick(w.case_script.demons + w.case_script.minions)
 		entry["why"] = "a Marked soul reads as evil"
+		if not broken and st != null:
+			st.note_reading(w, "marked", n, [ex.id], role, true_role)  # the reading heard is the Marked one
 	if broken:
 		var pool: Array = (w.case_script.town + w.case_script.demons + w.case_script.minions).filter(
 			func(x): return x != true_role and x != "executor" and x != "hearthwitch"

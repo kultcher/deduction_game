@@ -273,6 +273,7 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var true_yes = false
 	var st = w.storyteller
 	var herring_hit: bool = false
+	var marked_hit: Array = []
 	for pid in pair:
 		var m = w.by_id[pid]
 		if pid == w.demon_id:
@@ -286,6 +287,7 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 			if st != null:
 				if st.marked_check(w, n, m, "the Demon"):
 					yes = true
+					marked_hit.append(pid)
 			elif w.registers_demon(m):
 				yes = true
 	var reported_yes: bool = yes
@@ -310,6 +312,8 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 			st.note_reading(w, st.broken_cause(n), n, pair, "yes" if reported_yes else "no", "yes" if yes else "no")
 	elif herring_hit and not true_yes and st != null:
 		st.note_reading(w, "red_herring", n, pair, "yes", "no Demon")
+	elif not marked_hit.is_empty() and not true_yes and st != null:
+		st.note_reading(w, "marked", n, pair, "yes", "no Demon")
 	var entry: Dictionary = {
 		"data": {"pair": pair, "yes": reported_yes},
 		"true": reported_yes == true_yes,

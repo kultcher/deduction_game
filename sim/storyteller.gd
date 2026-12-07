@@ -299,16 +299,12 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 ## Whether a Marked soul registers for a reader's check: as the Demon to a Seer, as evil to a
 ## Gravedigger or Executor. Neutral draws at the judge's rate (Setup.MARKED_CHECK_CHANCE);
 ## leaning evil at MARKED_CHECK_EVIL, leaning good at MARKED_CHECK_GOOD. Marked is a Burden on
-## a good soul, not an evil ability, so a good lean may lower it. Kept for the reveal when it
-## registers.
-func marked_check(w, reader, subject, as_what: String) -> bool:
-	var yes: bool = choose_chance(w, "marked_" + str(reader.role), Tuning.Setup.MARKED_CHECK_CHANCE, true,
+## a good soul, not an evil ability, so a good lean may lower it. The role keeps it for the
+## reveal (note_reading "marked") once its final reading actually uses it (Codex on #799).
+func marked_check(w, reader, subject, _as_what: String) -> bool:
+	return choose_chance(w, "marked_" + str(reader.role), Tuning.Setup.MARKED_CHECK_CHANCE, true,
 		{"for": reader.id, "subject": subject.id}, false, false,
 		Tuning.Storyteller.MARKED_CHECK_EVIL, Tuning.Storyteller.MARKED_CHECK_GOOD)
-	if yes and is_active():
-		note(w, "marked", {"reader": reader.id, "role": str(reader.role), "subjects": [subject.id],
-			"reported": as_what, "truth": str(subject.role)})
-	return yes
 
 
 ## A mistaken reading's content (poison, Delusion: an evil ability). `plausible` options feed a

@@ -49,10 +49,12 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var role: String = ex.role
 	var entry: Dictionary = {}
 	var st = w.storyteller
+	var marked_reg: bool = false
 	if ex.secret_mod == "marked":
 		# The Storyteller's call (Phase 2): the judge's rate under a neutral lean.
 		var reg: bool = st.marked_check(w, n, ex, "evil") if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
 		if reg:
+			marked_reg = true
 			var evil_roles: Array = w.case_script.demons + w.case_script.minions
 			# Leaning evil, a Minion role that's really in play fits what the town may know.
 			role = st.choose(w, "gravedigger_marked_role", evil_roles, func(r): return 1.0 if r in minion_roles_in_play(w) else 0.0,
@@ -69,6 +71,9 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, ex.role)
 		else:
 			role = w.pick(pool)
+	elif marked_reg and st != null:
+		# Kept for the reveal only when the reading heard is the Marked one (Codex on #799).
+		st.note_reading(w, "marked", n, [ex.id], role, ex.role)
 	entry["data"] = {"executed": ex.id, "role": role}
 	entry["true"] = role == ex.role
 	entry["text"] = "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(role)]
