@@ -87,7 +87,8 @@ func run_night_start(w, ag, mind) -> void:
 			# The Demon learns of a Hot on it (Michael, Nov 22): only when it was really there,
 			# not a Marked soul's or a broken gift's.
 			var dd: Dictionary = entry.get("data", {})
-			if str(dd.get("level", "")) == "hot" and w.demon() != null and _place_at(w, w.demon(), w.day, int(dd.get("phase", 0))) == str(dd.get("loc", "")):
+			# The day's Demon, and only while it's still the Demon (not one hanged that evening).
+			if str(dd.get("level", "")) == "hot" and w.demon() != null and w.demon().id == demon_on_day(w, w.day) and _place_at(w, w.demon(), w.day, int(dd.get("phase", 0))) == str(dd.get("loc", "")):
 				load("res://sim/evil.gd").note_augur_hot(w, w.day)
 
 
@@ -124,6 +125,7 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 	var demon_at: bool = false
 	var demon_near: bool = false
 	var crowd: Array = []
+	var demon_then: String = demon_on_day(w, day_num)
 	for m in w.npcs:
 		if m == me:
 			continue
@@ -132,7 +134,7 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 		var near: bool = not same and C.LOCATIONS.has(at) and C.loc_block(at) == blk
 		if same:
 			crowd.append(m.id)
-		if m.id == w.demon_id:
+		if m.id == demon_then:
 			if same:
 				hot = true
 				demon_at = true
@@ -151,6 +153,16 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 			else:
 				warm = true
 	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "demon_near": demon_near, "crowd": crowd}
+
+
+## The Demon as of a day's morning and afternoon. The reading is learned at the start of the
+## night, after the meeting, so a Scion that rose at that day's hanging wasn't the Demon yet:
+## the hanged Demon was, and the Scion was a Minion (Codex on #817; the judge reads it the
+## same way, Solver.augur_later_hangings).
+static func demon_on_day(w, day_num: int) -> String:
+	if str(w.scion_rose) != "" and day_num <= int(w.scion_rose_day) and str(w.scion_rose_from) != "":
+		return str(w.scion_rose_from)
+	return str(w.demon_id)
 
 
 func _marked_registers(w, reader, m) -> bool:

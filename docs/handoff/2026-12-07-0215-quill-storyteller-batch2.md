@@ -87,3 +87,14 @@ Michael's decisions of Dec 6-7, relayed by Seneschal and Vicar:
   pass.
 - The gifts overview line ("learns in the evening") waits for Michael's approval of Herald's
   draft. Herald lands it.
+
+## Codex on #817: a Scion that rose at the day's hanging
+
+The reading is now learned after the meeting. So when the Demon was hanged that evening and a
+Scion rose, the reading used the new Demon against the day's positions: the Scion read Hot and
+the hanged Demon only Warm. `Augur.demon_on_day` now gives the Demon as of the reading's day,
+which is the hanged one. The judge already reads it that way (`Solver.augur_later_hangings`).
+The Scion's rise records `scion_rose_day` and `scion_rose_from` on the world. The Demon learns
+of a Hot only while it's still the Demon. Three new checks in `test_storyteller_batch2`, which
+would fail without the fix. Golden is identical to `baseline_fb9179f` (one capture). The Augur,
+Scion and roles suites pass.

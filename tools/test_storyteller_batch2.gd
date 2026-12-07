@@ -130,6 +130,29 @@ func _init() -> void:
 	mk.secret_mod = ""
 	mk.history[w.time_key(2, C.AFTERNOON)] = other
 
+	# ---- 3b. A Scion that rose at the day's hanging (Codex on #817): the reading, learned after
+	# the meeting, still reads the day's Demon (the hanged one), and the Scion as a Minion.
+	var minions: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != w.demon_id)
+	if not minions.is_empty():
+		var sc = minions[0]
+		var old_id: String = w.demon_id
+		var saved: Array = [w.demon_id, w.scion_rose, w.scion_rose_day, w.scion_rose_from, sc.role]
+		w.scion_rose = sc.id
+		w.scion_rose_day = 2
+		w.scion_rose_from = old_id
+		w.demon_id = sc.id
+		sc.role = demon.role
+		sc.history[w.time_key(2, C.AFTERNOON)] = loc
+		demon.history[w.time_key(2, C.AFTERNOON)] = other
+		_check(Augur.true_level(w, a, 2, C.AFTERNOON, loc, false).level == "warm", "the risen Scion at the place that day reads Warm (a Minion then), not Hot")
+		sc.history[w.time_key(2, C.AFTERNOON)] = other
+		demon.history[w.time_key(2, C.AFTERNOON)] = loc
+		_check(Augur.true_level(w, a, 2, C.AFTERNOON, loc, false).level == "hot", "the Demon hanged that evening, at the place that day, reads Hot")
+		_check(Augur.demon_on_day(w, 3) == sc.id, "from the next day the Scion is the Demon")
+		w.demon_id = saved[0]; w.scion_rose = saved[1]; w.scion_rose_day = saved[2]; w.scion_rose_from = saved[3]; sc.role = saved[4]
+		demon.history[w.time_key(2, C.AFTERNOON)] = other
+		sc.history[w.time_key(2, C.AFTERNOON)] = other
+
 	# ---- 4. The Archivist's Revenant (Michael, Dec 7): a quarter as often as any other Minion.
 	var Arch = C.role_def("archivist")
 	_check(is_equal_approx(Arch.role_weight("revenant"), Tuning.Storyteller.ARCHIVIST_REVENANT_WEIGHT) and Arch.role_weight("poisoner") == 1.0, "the Revenant's weight is ARCHIVIST_REVENANT_WEIGHT, the others 1")
