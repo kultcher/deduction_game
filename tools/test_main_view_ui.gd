@@ -199,6 +199,21 @@ func _run() -> void:
 	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used", "Lookout  ·  Each night"], "and says which is spent (%s)" % str(heads))
 	scene.toolkit_win.hide()
 
+	# Presenting to one person (Michael, Dec 6): every case, and only the cards about them that
+	# get a set reaction (Beadle, Dec 6).
+	var Pickers = preload("res://ui/main_pickers.gd")
+	var who = g.w.living()[0]
+	var other = g.w.living()[1]
+	var night_seen := {"kind": "sighting", "subject": [who.id], "phase": C.NIGHT, "source": other.id}
+	var day_seen := {"kind": "sighting", "subject": [who.id], "phase": C.MORNING, "source": "player"}
+	var reading := {"kind": "info", "subject": [other.id], "data": {"pair": [who.id, other.id]}, "role": "seer"}
+	var case_card := {"kind": "deduction", "conclusion": {"type": "evil", "a": other.id}}
+	var unrelated := {"kind": "sighting", "subject": [other.id], "phase": C.NIGHT, "source": "player"}
+	var gossip := {"kind": "sighting", "subject": [who.id], "phase": C.NIGHT, "tavern_gossip": true}
+	check(Pickers.reacts_to(who, night_seen) and Pickers.reacts_to(who, reading) and Pickers.reacts_to(who, case_card), "the picker offers a night sighting of them, a reading pairing them, and any case")
+	check(not Pickers.reacts_to(who, day_seen) and not Pickers.reacts_to(who, unrelated) and not Pickers.reacts_to(who, gossip), "but not a day sighting, a card about someone else, or tavern gossip")
+	check(Pickers.reacts_to(who, {"n": 90, "kind": "ward", "subject": [], "text": "ward"}) and Pickers.reacts_to(who, {"n": 91, "kind": "scorched_sigil", "subject": [], "text": "sigil"}), "and a ward or scorched-sigil receipt, which has its own effect when shown (Codex on #807)")
+
 	scene.queue_free()
 	print("Main-view UI: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
