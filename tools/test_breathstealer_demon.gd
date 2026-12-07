@@ -261,6 +261,28 @@ func _check_visits_from_events() -> void:
 	var shut: int = tv.call(w0)
 	var opened: int = tv.call(w0_open)
 	check(shut == 0 and opened > 0, "the validity table takes the opening too: a night-0 Warden report is valid in %d worlds with it, %d without" % [opened, shut])
+	# A guard is judged against the Demon's visit night, not the night its mark dies (A2; Beadle,
+	# Dec 7: World.resolve_night kills a mark directly, past any guard, so a guard that night
+	# can't save them and hasn't failed).
+	var gn: Dictionary = LiveActivity.guard_nights(view)
+	check(gn.landed.has("0:a") and not gn.landed.has("1:a") and gn.landed.has("1:b") and gn.landed.has("3:c") and gn.busy.keys().size() == 3 and gn.busy.has(0) and gn.busy.has(1) and gn.busy.has(3),
+		"guard nights on a mixed script: the visits landed on nights 0, 1 and 3, and a mark dying of an earlier visit isn't one (%s)" % str(gn))
+	var plain_gn: Dictionary = LiveActivity.guard_nights({"script_demons": ["demon"], "timeline": {"events": [ev.call("silenced", 1, "a"), ev.call("demon_death", 2, "b")]}})
+	check(plain_gn.landed.keys() == ["2:b"] and plain_gn.busy.keys() == [2], "with no delayed Demon, a guard's night is the death's night, as before (%s)" % str(plain_gn))
+	var doom_events: Array = [{"kind": "silenced", "at": {"day": 1}, "subjects": ["b"]}, {"kind": "demon_death", "at": {"day": 1}, "subjects": ["b"]}]
+	var guard_tv := func(night: int) -> int:
+		var card: Dictionary = {"id": "g%d" % night, "kind": "report", "role": "warden", "source": "a", "subject": "b", "subjects": ["b"], "night": night,
+			"observed_at": {"day": night, "phase": "night"}, "data": {"target": "b"}, "gift_from": 0}
+		var v: Dictionary = {"people": tv_people, "cards": [card], "evil_count": 2, "live": true, "alignment_epoch": "Original alignment",
+			"script_demons": ["breathstealer"], "timeline": {"events": doom_events}, "world_options": {"roles": true, "identities": true, "modifiers": []}}
+		var t: PackedByteArray = Solver.report_table(v, card)
+		var n: int = 0
+		for x in t:
+			n += 1 if x == 1 else 0
+		return n
+	var on_visit: int = guard_tv.call(0)
+	var on_death: int = guard_tv.call(1)
+	check(on_visit == 0 and on_death > 0, "an honest guard on the visit night is ruled out (fits %d worlds); one on the night the mark died couldn't have saved them, so it fits (%d)" % [on_visit, on_death])
 	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
 	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
 	var g_ward = Game.new()

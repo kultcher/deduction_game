@@ -274,8 +274,8 @@ rather than particular gifts. Every role and secret has an icon
   lean: evil when two of the town's top three suspects are evil or the Demon leads (a hanged evil
   counts as one of the three), good when no evil is in the top half, otherwise neutral. Night 0
   leans evil; nights 1 and 2 read the town; from night 3 it's neutral. While leaning, only a
-  share of choices go the lean's way (`Tuning.Storyteller.LEAN_SHARE`, and a smaller
-  `SETUP_LEAN_SHARE` for setup choices). It draws from its own random stream, so the rest of the
+  share of choices go the lean's way (`Tuning.Storyteller.LEAN_SHARE`; setup choices use
+  `SETUP_LEAN_SHARE`, the same since Michael's Dec 7 call). It draws from its own random stream, so the rest of the
   case doesn't shift, and keeps each leaned choice and each reading gone wrong for the reveal
   (the drama tracker). The judge knows nothing of it. Roles join in small batches; until a role
   asks the Storyteller, its choices are the world's own draw, as before.
@@ -293,9 +293,15 @@ rather than particular gifts. Every role and secret has an icon
     Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
     under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
     names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
-  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
-    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
-    nightly read; the default) or favours evil (a full evil lean all case).
+  - **The player's setting** (Michael, Dec 6; renamed Dec 7), chosen before the case on the
+    options screen and fixed for it:
+    - **Friendly:** a full good lean all case.
+    - **Balanced:** the nightly read; the default.
+    - **Spiteful:** a full evil lean all case.
+
+    **Impartial** (no Storyteller, the old random draws) is internal, for tests, tutorials and
+    sweeps; the player doesn't see it. Settings saved before the rename still load
+    (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which

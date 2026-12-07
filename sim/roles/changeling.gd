@@ -9,7 +9,7 @@ func _init() -> void:
 	display_name = "Changeling"
 	align = "evil"
 	kind = "evil"
-	tags = ["night_walker"]
+	tags = ["night_walker", "bell_stopped"]
 	minion = true
 	night_walk = true
 	status = "ready"

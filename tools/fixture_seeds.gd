@@ -327,3 +327,45 @@ static func search_deal(pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, c
 			found["g"] = g
 			break
 	return found
+
+
+# ---------------------------------------------------------------- injected claims
+
+## A light check on hand-made claims (Michael, Dec 7; CLAUDE.md's fixture rule, Vicar's wording).
+## A good soul claims the gift it holds; only evil lies about its gift. A fixture that hands a
+## good soul another gift's claim builds a town the game never makes, so its result may say
+## nothing about play. inject_claim sets a claim and flags that case, unless the test says why
+## it's deliberate (`deliberate`: a reason, kept in the flag log). claim_issues finds the same in
+## a world whose claims were set by hand. Flags print; a suite asserts on them if it wants to.
+static var claim_flags: Array = []
+
+
+## Set `n`'s claim of `role` (public by default). Returns the flag ("" if none).
+static func inject_claim(n, role: String, public: bool = true, deliberate: String = "") -> String:
+	n.claimed_role = role
+	n.claim_public = public
+	var flag: String = _claim_flag(n, role)
+	if flag != "" and deliberate == "":
+		claim_flags.append(flag)
+		printerr("FIXTURE CLAIM: " + flag + " (pass `deliberate` with a reason if the test means it)")
+		return flag
+	return ""
+
+
+## Every good soul in `w` claiming a gift it doesn't hold, except those `deliberate` names
+## ({id: reason}). Each entry is a sentence for a test's failure message.
+static func claim_issues(w, deliberate: Dictionary = {}) -> Array:
+	var out: Array = []
+	for n in w.npcs:
+		if deliberate.has(n.id):
+			continue
+		var flag: String = _claim_flag(n, str(n.claimed_role))
+		if flag != "":
+			out.append(flag)
+	return out
+
+
+static func _claim_flag(n, role: String) -> String:
+	if n.is_evil() or role in ["", "none"] or role == str(n.role):
+		return ""
+	return "%s, good, claims the %s but holds the %s" % [n.id, role, n.role]

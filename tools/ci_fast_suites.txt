@@ -73,6 +73,7 @@ test_execution_aftermath
 test_factor_norm_handles
 test_field_manual
 test_fixes_crowd_augur_lovers_pan
+test_fixture_claims
 test_forced_bluffs
 test_framed_defence
 test_gift_doubt
@@ -213,6 +214,7 @@ test_state_digest
 test_storyteller_batch1
 test_storyteller_batch2
 test_storyteller_lean
+test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
 test_term_defs

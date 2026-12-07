@@ -22,6 +22,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	initial_good_roles = []
 	town_hall_uses_left = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 	town_hall_shown_roles = []
+	town_hall_day = -1
 	_town_hall_rng = null
 	storyteller = load("res://sim/storyteller.gd").new(self)
 	# The commit first (git in a checkout, the stamp in an export), so a log can be replayed on

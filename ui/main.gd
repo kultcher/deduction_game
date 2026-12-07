@@ -4,6 +4,8 @@
 ## uses, so the typed prompt still works as a fallback.
 extends Control
 
+## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
+const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -205,7 +207,7 @@ func _pacing_plan(events: Array) -> Array:
 			return []
 		if card.kind == "martyr":
 			return PacingPlans.execution(g.w, str(card.get("saved", "")), {"martyr": card.get("martyr", ""), "saved": card.get("saved", "")})
-		return PacingPlans.execution(g.w, str(card.subject[0]))
+		return PacingPlans.execution(g.w, str(card.subject[0]), {}, str(card.get("martyr_failed", "")))
 	# A night: the next dawn, or a night whose kill ended the game (no dawn comes then: the
 	# night returns before the morning report; Codex on #537).
 	var dawned: bool = "dawn" in kinds and g.w.day >= 2
@@ -1128,7 +1130,10 @@ func _sync_travel_button() -> void:
 			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
 			if town_hall_button.text != th_label:
 				town_hall_button.text = th_label
-		town_hall_button.disabled = g == null or g.w.town_hall_uses_left <= 0
+		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
+		# read the same day, and the tooltip says so in his approved words.
+		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
+		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else ""
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:

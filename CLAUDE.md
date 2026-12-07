@@ -107,7 +107,8 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 - **A change that moves golden re-baselines in the same PR:** capture twice (the two must
   be identical), commit the capture as `tools/golden/baseline_<sha7>/`, set `BASELINE` in
   `ci.yml`, and update "Current baseline" in `docs/golden_baseline.md` (what diverged and
-  each seed's outcome). Golden-moving PRs merge one at a time. If a change shouldn't move
+  each seed's outcome). Delete the baseline folder the new one replaces, in the same PR
+  (Michael, Dec 7). Golden-moving PRs merge one at a time. If a change shouldn't move
   golden and does, that's a bug to explain before merging.
 - **Codex reviews every PR when it opens.** Answer each finding on its thread, fix or
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
@@ -135,7 +136,12 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   on what. Never edit another PR's entry and never append to `docs/handoff_log.md`; a
   follow-up gets its own file. One file per entry is what keeps PRs from conflicting.
 - **Tests:** a suite that needs a particular deal finds a seed with `tools/fixture_seeds.gd`
-  rather than hard-coding one. New suites are `tools/test_*.gd`; add any that runs in
+  rather than hard-coding one. A test builds its situation the way the game could produce it
+  (Michael, Dec 7): a real deal found with `tools/fixture_seeds.gd`, and claims and readings
+  from someone who could really make them (the real holder, or an evil bluffer). Set claims
+  with `FixtureSeeds.inject_claim`, and give its `deliberate` argument a reason when a good
+  soul's claim is meant to be wrong. A test that must inject something the game can't produce
+  says so in a comment, with the reason. New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
   is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
   and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it

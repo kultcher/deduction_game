@@ -44,7 +44,27 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, lied about me scaled by Confidence): `baseline_9a3980d`
+**Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
+`tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
+delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+
+### Current baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
+
+`tools/golden/baseline_1b60fa1/` is a Linux capture of `claude/beadle-silence-breaking` at `1b60fa1` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions still come (a rebuttal owed, a rival claim to answer), including those to the turn that reached the quota.
+- **What diverged:** only 98933 (10 NPCs), from day 1. Isolde, the Surveyor (good), hanged on day 2, and Bartholomew, the Rumormonger (good), on day 3; still running on day 4. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.
+- **Identical to `baseline_5ac0af2`:** 42, 54875, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
+
+`tools/golden/baseline_5ac0af2/` is a Linux capture of `claude/setup-lean-share` at `5ac0af2` (main at `442cc7c`): `baseline_9a3980d` with `Tuning.Storyteller.SETUP_LEAN_SHARE` raised from 0.36 to 0.65, the same as `LEAN_SHARE` (Michael, Dec 7). The Storyteller's setup and first-night choices now lean its way as often as its choices in play. Golden plays the default Balanced setting, which leans evil at the start, so seeds whose deal has a setup choice that now leans take a different branch from day 1.
+- **What diverged:**
+  - **900 (7 NPCs):** from day 1. Greta, the Dowser (good), hanged on day 3; still running on day 4. It was: Greta hanged on day 2 and Isolde (Surveyor) on day 3, and evil won on day 3.
+  - **98933 (10):** from day 1. Agnes, the Poisoner, hanged on day 2; still running on day 4. It was: Agnes on day 2 and Isolde (Surveyor) on day 3.
+- **Identical to `baseline_9a3980d`:** 42, 54875 and 692.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, lied about me scaled by Confidence): `baseline_9a3980d`
 
 `tools/golden/baseline_9a3980d/` is a Linux capture of `claude/beadle-face-confidence` at `9a3980d` (main at `49237f9`, with #828 and #830, merged in): `baseline_2386ac5` plus the lied-about-me Confidence roll (Michael, Dec 6–7). A listener told it was out on a night it spent at home now sets the Changeling's stolen face aside by a roll on its Confidence and its trust in the teller. Set aside, the lie weighs on the teller almost as it did before the Changeling; kept, the teller keeps the benefit of the doubt. The roll is drawn from its own hash, not the world's stream.
 - **What diverged:** two seeds, in a listener's beliefs only. Every hanging and every outcome is the same as `baseline_2386ac5`.

@@ -157,6 +157,10 @@ func _init() -> void:
 		var tn: Dictionary = tally.call(mode)
 		_check(tn.plain > 30 and absf(float(tn.plain_wrong) / tn.plain - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.12, "%s, a broken Seer is wrong at SEER_BROKEN_WRONG (%d of %d)" % [mode, tn.plain_wrong, tn.plain])
 		_check(tn.demon > 0 and absf(float(tn.demon_no) / tn.demon - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.15, "%s, the Demon's pair isn't always hidden (%d of %d read No)" % [mode, tn.demon_no, tn.demon])
+	# Off (tests, tutorials, Impartial): the old coin (Steward A18, Michael Dec 7).
+	var toff: Dictionary = tally.call("off")
+	_check(toff.plain > 30 and absf(float(toff.plain_wrong) / toff.plain - 0.5) < 0.1, "Storyteller off: a broken Seer is the old coin (%d of %d wrong)" % [toff.plain_wrong, toff.plain])
+	_lean(w, "neutral")
 	_check(st.drama.any(func(d): return d.kind == "poisoned" and d.get("reader", "") == seer_holder.id), "a poisoned Seer's wrong answer is kept for the reveal")
 	seer_holder.poisoned = false
 

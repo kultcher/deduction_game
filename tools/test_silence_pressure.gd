@@ -23,6 +23,7 @@ func _init() -> void:
 	_bonus()
 	_floor()
 	_second_pass()
+	_end_keeps_reactions()
 	print("Pressure of silence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -90,6 +91,18 @@ func _floor() -> void:
 	_focus(w, n, t, 0.15)
 	_check(_accusations(w, n, 40) > 0, "in the second pass the floor is waived: a nervous NPC may fill the silence")
 
+## Ending the second pass at its quota drops the ordinary turns still to come, never a reaction
+## already queued (Codex on #842).
+func _end_keeps_reactions() -> void:
+	var w = _case().w
+	var ppl: Array = w.living()
+	var st: Dictionary = {"speakers": ppl.slice(0, 6), "i": 2, "reactive": {ppl[2].id: {"trigger": 1}, ppl[4].id: {"trigger": 2}}}
+	MindMeeting._end_second_pass(st)
+	var rest: Array = st["speakers"].slice(2).map(func(m): return m.id)
+	_check(st["speakers"].size() == 4 and rest == [ppl[2].id, ppl[4].id] and st["speakers"][0] == ppl[0] and st["speakers"][1] == ppl[1],
+		"ending the second pass keeps the queued reactions and drops the other turns still to come (%s)" % str(rest))
+
+
 func _second_pass() -> void:
 	var g = _case()
 	var w = g.w
@@ -116,6 +129,27 @@ func _second_pass() -> void:
 		step = MindMeeting.testimony_step(w, st)
 	if expected != "":
 		_check(expected == "Well, someone ought to say something." and opener != "", "whoever speaks first in the second pass opens by breaking the silence, in their own voice (\"%s\")" % opener)
+	# The rest of the pass: nobody else opens with it (Michael, Dec 6; seven in a row on seed 17).
+	var openers: int = 1 if expected != "" else 0
+	guard = 0
+	while not st.get("done", false) and guard < 80:
+		guard += 1
+		step = MindMeeting.testimony_step(w, st)
+		if step.has("lines") and not step["lines"].is_empty() and str(step["lines"][0].get("statement", "")) == "Well, someone ought to say something.":
+			openers += 1
+		if not step.has("who"):
+			break
+	_check(openers <= 1, "the silence is broken once, not by every speaker (%d openers)" % openers)
+	# Once the quota is met (both passes counted), nobody further down the order is asked.
+	var wq = _case().w
+	var sq: Dictionary = MindMeeting.testimony_start(wq)
+	sq["i"] = sq["speakers"].size()
+	sq["useful"] = 0
+	var sstep: Dictionary = MindMeeting.testimony_step(wq, sq)
+	sq["useful"] = Tuning.Meeting.SILENCE_USEFUL_MIN
+	var left_before: int = sq["speakers"].size() - int(sq["i"])
+	sstep = MindMeeting.testimony_step(wq, sq)
+	_check(left_before > 0 and sstep.has("who") and int(sq["i"]) >= sq["speakers"].size(), "once the quota is met the second pass stops asking (%d left unasked)" % (left_before - 1))
 	var w2 = _case().w
 	var st3: Dictionary = MindMeeting.testimony_start(w2)
 	st3["i"] = st3["speakers"].size()
