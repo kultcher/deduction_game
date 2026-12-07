@@ -18,23 +18,23 @@ Michael (Dec 7) accepted the Steward's A8 (Nov 30) as a regression from #663, to
   where the Monitor is good, the chance no one crossed its block (`pNobody`), over the chance an
   evil or broken Monitor says "no one walked" (`1 - MONITOR_BROKEN_WALKED_CHANCE` = 0.4, the sim's
   own split). A broken branch stays neutral; an evil Monitor's world is as before. The same example
-  now goes from 0.286 to 0.147.
+  now goes from 0.286 to 0.224. (The chance that no one walked is reckoned without the report itself, so it can't vouch for itself; Codex on #829. Before that fix it was 0.147.)
 - **The Dec 4 contest is unchanged.** A clash with what the listener knows is still explained by
   the Monitor being evil.
 
 ## What I measured, and on what
 
-- **test_monitor_nobody_contest:** new check, an honest uncontested "no one walked" has LR 0.43
-  (it fails on main at 0.97).
+- **test_monitor_nobody_contest:** new checks, an honest uncontested "no one walked" has LR 0.72:
+  below 0.85 (main is 0.97), and above 0.6 (counting the report as its own evidence gave 0.43).
 - **test_monitor_rework:** a "no one walked" table's C# score matches the GDScript mirror exactly.
 - **Also passing:** test_cs_tuning_parity, test_workshop_live_activity, test_beliefs, and every
   suite mentioning the Monitor (15).
 - **Paired passive games with a Monitor forced into the town** (7 NPCs, seeds 1–30, against main
   `c16d1c9`):
-  - 11 of 30 games play out differently, but the hangings change in only 2.
-  - Good won 6 against 7, and 29 good people were hanged against 28 (evil: 19 against 21). These
+  - 11 of 30 games play out differently, and the hangings change in 5.
+  - Good won 7 against 7, and 29 good people were hanged against 28 (evil: 20 against 21). These
     are within noise.
-  - The town's average suspicion of the Monitor is unchanged (-0.13 both). The credit lowers it in
+  - The town's average suspicion of the Monitor is about the same (-0.13 on both). The credit lowers it in
     some games and, through the people it implicates instead, raises it in others.
 - **Not measured:** the 10-NPC town, or a player who presents cases.
 

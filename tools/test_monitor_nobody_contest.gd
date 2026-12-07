@@ -81,7 +81,9 @@ func _init() -> void:
 ## A8 (Michael, Dec 7): an honest Monitor's "no one walked by my house", with nothing against it,
 ## counts toward the Monitor being honest again, weighed by the chance no one did over the 0.4
 ## an evil or broken Monitor says it (#663's term for "someone walked", mirrored). Before, the
-## contest priced the invented report at the honest rate and the report earned nearly nothing.
+## contest priced the invented report at the honest rate and the report earned nearly nothing
+## (LR about 0.98). The chance no one walked leaves the report itself out (Codex on #829): conditioned
+## on itself it vouched for itself (LR about 0.43). Between the two, about 0.72.
 func _honest_credit() -> void:
 	var CaseEval = load("res://workshop/case_eval.gd")
 	var Solver = load("res://workshop/solver.gd")
@@ -98,4 +100,5 @@ func _honest_credit() -> void:
 	Caches.clear_all()
 	Activity.cache.clear()
 	var r: Dictionary = CaseEval.evaluate(view, c)
-	check(float(r.lr) < 0.6, "an honest Monitor's uncontested 'no one walked' counts toward its honesty (its chance of evil %.3f from %.3f, LR %.3f)" % [float(r.people.d.posterior), float(r.people.d.prior), float(r.lr)])
+	check(float(r.lr) < 0.85, "an honest Monitor's uncontested 'no one walked' counts toward its honesty (its chance of evil %.3f from %.3f, LR %.3f)" % [float(r.people.d.posterior), float(r.people.d.prior), float(r.lr)])
+	check(float(r.lr) > 0.6, "the report doesn't vouch for itself: the chance no one walked is reckoned without it (LR %.3f)" % float(r.lr))

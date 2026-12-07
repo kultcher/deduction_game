@@ -2051,6 +2051,8 @@ internal static class LiveActivityKernel
     /// Computes Monitor crossing probabilities for ALL N people on (night, blockCode) in one call.
     /// Stride is 4 doubles per person (good, minion, demon, converted) if includeConverted is true,
     /// else 3 (good, minion, demon).
+    /// <paramref name="excludeNobodySrc"/> (>= 0): leave out that teller's own "no one walked" report
+    /// on this block, so a report weighed by these crossings isn't conditioned on itself (Codex on #829).
     /// </summary>
     public static double[] ComputeMonitorCrossings(
         int night,
@@ -2063,7 +2065,8 @@ internal static class LiveActivityKernel
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles)
+        double[] cardDoubles,
+        int excludeNobodySrc = -1)
     {
         int nPeople = personHomes.Length;
         int stride = includeConverted ? 4 : 3;
@@ -2086,6 +2089,11 @@ internal static class LiveActivityKernel
             }
             int flags = cardInts[off + 1];
             if (cardInts[off + 9] != night || kind == KindTrace || ((flags & FlagQuoted) != 0 && kind != KindAlibi))
+            {
+                continue;
+            }
+            if (excludeNobodySrc >= 0 && kind == KindReport && roleCode == MoveRoleMonitor
+                && cardInts[off + 2] == excludeNobodySrc && cardInts[off + 17] == 0 && cardInts[off + 11] == blockCode)
             {
                 continue;
             }

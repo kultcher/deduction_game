@@ -1128,12 +1128,15 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 		var night: int = int(c.get("night", -1))
 		var src_idx: int = ids.find(str(c.get("source", "")))
 
-		var ckey: String = "%d:%s" % [night, blk]
+		# A "no one walked" report is weighed by crossings that leave it out, or it would vouch for
+		# itself (Codex on #829); "someone walked" never constrains the crossings, so it shares.
+		var excl: int = -1 if bool(data.get("walked", false)) else src_idx
+		var ckey: String = "%d:%s:%d" % [night, blk, excl]
 		if not crossing_cache.has(ckey):
 			SolverBackend.record_boundary_call("LiveActivity.monitor_crossings", 0)
 			var raw_m: PackedFloat64Array = bridge.LiveMonitorCrossings(
 				night, _block_code(blk), has_curse, env.homes, env.deaths, env.demon_events,
-				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles
+				has_curse, env.curse_from, env.curse_until, packed_cards.ints, packed_cards.doubles, excl
 			)
 			var cg_arr: Array = []
 			var cm_arr: Array = []
