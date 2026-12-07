@@ -66,6 +66,7 @@ var meeting_arguments = []          # recency: [{day, target}] the player argued
 var suspicious_pressure = {}        # premises step 2: "target|cards" -> {sum, count, applied, venue, heard}
 var totem = {}                      # the Revenant's hidden totem: {loc, day, owner} or {}
 var totem_at_dawn = false           # a totem was in play when the day began (no new one today)
+var totem_burned_day: int = -1      # the day the Demonologist last burned a totem: the town hears of it (Michael, Dec 6)
 var curse = {}                      # the Revenant's curse: {victim, day} while someone is turned
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed

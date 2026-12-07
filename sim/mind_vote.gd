@@ -130,6 +130,12 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		parts["self_nomination"] = commit_gap
 		s += commit_gap
 	var yes = s >= need
+	# They'd hang them, but take them for the Revenant while its totem may stand (Michael, Dec 6):
+	# the rope would curse one of the town, so they hold back, and say why.
+	if yes and revenant_curse_feared(w, v, nominee):
+		parts["revenant_curse"] = -(s - need) - 0.01
+		s = need - 0.01
+		yes = false
 	var exact_parts: Dictionary = parts.duplicate()
 	exact_parts["suspicion"] = susp(v, nominee) # pressure is reported separately
 	w.dlog.decision(v.id, "vote", "evaluation", yes, {"parts": exact_parts,
@@ -149,6 +155,47 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if w.meeting.has("vote_parts"):
 		w.meeting["vote_parts"][v.id] = {"parts": exact_parts, "margin": s - need, "yes": yes}
 	return yes
+
+## Whether `v` holds back from hanging `nominee` for fear of the Revenant's curse (Michael, Dec 6):
+## the Revenant is on the script, `v` takes the nominee for it, and no totem has been burned today
+## (the town hears when the Demonologist burns one). Imperfect on purpose: a reading naming the
+## wrong pair, or a totem hidden again after the burning, still sways them.
+static func revenant_curse_feared(w, v, nominee: String) -> bool:
+	if w.case_script == null or not ("revenant" in w.case_script.minions):
+		return false
+	if int(w.totem_burned_day) == int(w.day):
+		return false
+	return takes_for_revenant(v, nominee)
+
+
+## Whether `v` takes `id` for the Revenant: it believes so (after a curse), or a reading it holds,
+## its own or one it heard, names the Revenant among a group that includes them.
+static func takes_for_revenant(v, id: String) -> bool:
+	if str(v.believed_roles.get(id, "")) == "revenant":
+		return true
+	for e in v.info_log:
+		if _names_revenant(str(e.get("role", "")), e.get("data", {}), id):
+			return true
+	for le in v.ledger.values():
+		var meta: Dictionary = le.get("meta", {})
+		if str(meta.get("kind", "")) != "reading":
+			continue
+		for r in meta.get("workshop_receipts", {}).values():
+			var content: Dictionary = r.get("content", r)
+			if _names_revenant(str(content.get("role", "")), content.get("data", {}), id):
+				return true
+	return false
+
+
+static func _names_revenant(role: String, data: Dictionary, id: String) -> bool:
+	if role == "" or not C.has_role_def(role):
+		return false
+	var rdef = C.role_def(role)
+	if rdef.shape != "ROLE_IN_GROUP" or str(data.get("role", "")) != "revenant":
+		return false
+	var grp = data.get(rdef.role_group_key, [])
+	return (grp is Array and id in grp) or str(grp) == id
+
 
 ## Measurement only (Michael, Nov 19: how a case moves votes; Quill's case slate): how the
 ## good townsfolk would vote on `nominee` if it were nominated now, by `nominator` ("" for a
@@ -275,6 +322,11 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		var grant: Dictionary = v.dialogue_memory.get("granted_lies", {}).get(nominee, {})
 		var lie: bool = int(grant.get("day", -1)) == w.day and not mind.workshop_state.get("withdrawn", {}).has(str(grant.get("key", "")))
 		var agree: Dictionary = load("res://sim/social.gd").readings_agree_record(v, nominee)
+		var curse: bool = parts_map.get(vid, {}).get("parts", {}).has("revenant_curse")
+		if curse:
+			out.append(_resistance_line(w, v, t, "vote_no_revenant_curse", res))
+			picked.append(vid)
+			continue
 		if not accepted and not lie and agree.is_empty():
 			continue
 		var key: String = _resistance_key(w, v, parts_map.get(vid, {}), res, lie) if (accepted or lie) else ""
@@ -362,6 +414,9 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 	var nom_id: String = str(res.get("by", ""))
 	var nom_name: String = "the Demonologist" if nom_id == "player" else (w.by_id[nom_id].name if w.by_id.has(nom_id) else "")
 	match key:
+		"vote_no_revenant_curse":
+			# A draft line, for Michael (Dec 6).
+			return say_voiced(v, key, "I'd hang %s if I could, but if they're the Revenant the rope curses one of us. Not while their totem may still be out there." % t.name, {"nominee": t.name})
 		"vote_resist_readings_agree":
 			return say_voiced(v, key, "I won't hang %s: their readings agree with what I know." % t.name, {"nominee": t.name})
 		"vote_no_prefers_block":

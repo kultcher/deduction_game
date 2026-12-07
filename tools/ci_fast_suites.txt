@@ -184,6 +184,7 @@ test_relayed_alibi
 test_response_bundles
 test_reveal_card
 test_revenant_non_curse
+test_revenant_votes
 test_review_fixes
 test_role_check_doubt
 test_role_content_fixed
