@@ -102,14 +102,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 			# good or evil (Michael, Dec 6; Herald: seven openers in a row on seed 17).
 			st["broke_silence"] = {n.id: true}
 			lines.insert(0, say_voiced(n, "silence_breaker", "Well, someone ought to say something."))
-		if st.get("second_pass", false) and int(st["useful"]) >= Tuning.Meeting.SILENCE_USEFUL_MIN:
-			# The silence is broken: the town has its quota, counting both passes, so those who
-			# haven't spoken again aren't asked (Michael, Dec 6). Reactions already queued still come.
-			_end_second_pass(st)
 		if facts.any(func(f): return str(f.get("kind", "")) in ["claim", "info", "accusation"]):
 			st["substantive_turns"] += 1
 		if not facts.is_empty():
 			_queue_reactions(w, st, n, facts)
+		if st.get("second_pass", false) and int(st["useful"]) >= Tuning.Meeting.SILENCE_USEFUL_MIN:
+			# The silence is broken: the town has its quota, counting both passes, so those who
+			# haven't spoken again aren't asked (Michael, Dec 6). Reactions still come, including
+			# those to this very turn, queued first (Codex on #842).
+			_end_second_pass(st)
 		_sync_testimony_ctx(w, st)
 		if reacting and not lines.is_empty():
 			w.dlog.think(n.id, "testimony", "Speaks up in reaction to what was just said.", {"reactive": true})
