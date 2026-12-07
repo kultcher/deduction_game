@@ -77,6 +77,13 @@ func _init() -> void:
 	check(absf(pc_public - pc_cited) < 1e-6 and pc_public < pb_known - 0.1,
 		"a cited reading and its teller's public claim are one assertion (%.4f against %.4f cited; a double claimant %.4f)" % [pc_public, pc_cited, pb_known])
 
+	# A quoted claim (a Psychologist's false statement) asserts nothing: the public claim stays.
+	var quoted_b: Dictionary = claim_b.duplicate()
+	quoted_b["quoted"] = true
+	var kept: Array = PublicEvidence.claim_cards(_view(double, [quoted_b]), [quoted_b])
+	check(kept.size() == 2 and PublicEvidence.claim_cards(_view(double, [claim_b]), [claim_b]).size() == 1,
+		"a quoted claim leaves the public claim in place; an asserting one replaces it (%d kept)" % kept.size())
+
 	# A claim is only a claim: never a known role.
 	check(not known.has("public_roles") and PublicEvidence.claim_cards(_view(double), []).all(func(c): return c.get("public_claim", false) and c.kind == "claim"),
 		"public claims enter as marked claim cards, not known roles")

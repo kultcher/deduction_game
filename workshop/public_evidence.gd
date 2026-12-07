@@ -70,7 +70,9 @@ static func claim_cards(view: Dictionary, cited: Array) -> Array:
 		var role: String = str(e.get("data", {}).get("role", ""))
 		if who not in ids or not C.GOOD_ROLES.has(role):
 			continue
-		if cited.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role):
+		# Only a cited card that asserts the claim replaces it: a quoted one (a Psychologist's false
+		# statement) asserts nothing, so the public record stays (Codex on #814).
+		if cited.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role and not bool(c.get("quoted", false))):
 			continue
 		out.append({"id": "public_claim:" + who, "fact_id": "public_claim:" + who, "kind": "claim", "source": who, "subject": who,
 			"subjects": [who], "role": role, "data": {}, "observed_at": e.get("at", {}), "public_claim": true,
