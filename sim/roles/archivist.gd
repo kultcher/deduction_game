@@ -181,7 +181,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 				break
 		var pool: Array = w.minion_ids.map(func(id): return w.by_id[id])
 		# Every reader's Marked check is the judge's rate under a neutral lean (Michael, Dec 6).
-		if marked_npc != null and st.marked_check(w, n, marked_npc, "a Minion"):
+		if marked_npc != null and st.marked_check(w, n, marked_npc, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE):
 			pool.append(marked_npc)
 		if pool.is_empty():
 			return {}

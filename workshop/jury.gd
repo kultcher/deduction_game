@@ -40,6 +40,8 @@ static func _case_eval(view: Dictionary, scoped: Dictionary, listener: Dictionar
 	return result
 
 static func evaluate(view: Dictionary, case_data: Dictionary, listener: Dictionary, context: Dictionary = {}) -> Dictionary:
+	# A case put to a juror reads the town's public claims (Michael, Dec 7); a refresh doesn't.
+	view = preload("res://workshop/public_evidence.gd").presented(view)
 	case_data = Solver.with_hanged_refuters(view, case_data)  # "was the Demon when hanged" refuted alike (Lantern)
 	_eval_memo = {}
 	var span = Profiler.open("jury")

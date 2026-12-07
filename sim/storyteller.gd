@@ -318,7 +318,13 @@ func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionar
 ## leaning evil at MARKED_CHECK_EVIL, leaning good at MARKED_CHECK_GOOD. Marked is a Burden on
 ## a good soul, not an evil ability, so a good lean may lower it. The role keeps it for the
 ## reveal (note_reading "marked") once its final reading actually uses it (Codex on #799).
-func marked_check(w, reader, subject, _as_what: String) -> bool:
+## `off_rate`: the reader's own rate from before Phase 2, drawn when the Storyteller is off
+## (tests, tutorials, sweeps: "each choice is the world's own draw, as before Phase 2"). Without
+## one, off draws at the judge's rate. (Bailiff, Dec 7: since #799 an off Storyteller drew the
+## Gravedigger's and Executor's Marked charge at 65%, not their 30%.)
+func marked_check(w, reader, subject, _as_what: String, off_rate: float = -1.0) -> bool:
+	if mode == "off" and off_rate >= 0.0:
+		return w.chance(off_rate)
 	return choose_chance(w, "marked_" + str(reader.role), Tuning.Setup.MARKED_CHECK_CHANCE, true,
 		{"for": reader.id, "subject": subject.id}, false, false,
 		Tuning.Storyteller.MARKED_CHECK_EVIL, Tuning.Storyteller.MARKED_CHECK_GOOD)
