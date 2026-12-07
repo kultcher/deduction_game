@@ -292,6 +292,14 @@ func _evil_excuse() -> void:
 	n.w.case_script.town.erase("confessor")
 	var res3: Dictionary = Mind.defend_self(n.w, n.d, n.accuser.id, n.spoken)
 	check(not ("summons_excuse" in res3.moves), "with no Confessor on the script, it doesn't")
+	# Steward A5: a non-walking evil NPC genuinely summoned (history says "home:") offers the honest
+	# Confessor guess instead of evil_excuse, without logging a lie or appending lied_nights.
+	var h_ev: Dictionary = _setup_evil(7350, true)
+	h_ev.d.history[h_ev.w.time_key(1, C.NIGHT)] = "home:" + h_ev.d.home_block
+	var h_log_before: int = h_ev.w.dlog.entries.size()
+	var h_res: Dictionary = Mind.defend_self(h_ev.w, h_ev.d, h_ev.accuser.id, h_ev.spoken)
+	var h_summons_lied: bool = h_ev.w.dlog.entries.slice(h_log_before).any(func(x): return x["type"] == "think" and x["actor"] == h_ev.d.id and bool(x["data"].get("lie", false)) and "blames the Confessor" in str(x.get("reason", "")))
+	check(not ("summons_excuse" in h_res.moves) and "dispute_night" in h_res.moves and "perhaps the Confessor called me" in _text(h_res) and not (1 in h_ev.d.lied_nights) and not h_summons_lied, "summoned non-walking evil takes honest Confessor guess without logging a summons lie")
 
 func _bluffer_answers() -> void:
 	# A teammate claiming the Confessor confirms the evil defender's excuse.

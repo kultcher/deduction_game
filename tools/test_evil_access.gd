@@ -209,4 +209,32 @@ func _converted() -> void:
 		ok = ok and _surfaces(w, c, role, src, e)
 	print("converted: %d cases" % cases)
 	_check(cases >= 5 and ok, "heard while good, then turned evil: it may still pass the reading on")
+	# Steward A6: night-1 evil conference and tavern whispers populate talked_with for both participants.
+	var w6 = _world(9950)
+	var team6: Array = w6.evil_team()
+	w6.day = 0
+	for p in team6:
+		p.talked_with.clear()
+	Evil.gather_night_intel(w6)
+	var conf_ok: bool = team6.size() < 2 or (int(team6[0].talked_with.get(team6[1].id, -1)) == 0 and int(team6[1].talked_with.get(team6[0].id, -1)) == 0)
+	_check(conf_ok, "first-night evil conference sets talked_with for teammates")
+	w6.day = 2
+	for p in w6.living():
+		p.loc = "tavern"
+		p.busy_with = ""
+		p.silenced = false
+	for p in team6:
+		p.talked_with.clear()
+		p.intel.clear()
+	if team6.size() >= 2:
+		for k in range(2, team6.size()):
+			team6[k].silenced = true
+		Evil.add_intel(w6, team6[0], "walker", w6.living_good()[0].id, 0.5, "test whisper")
+		var whispered: bool = false
+		for _try in range(25):
+			Social.tavern_whispers(w6)
+			if int(team6[0].talked_with.get(team6[1].id, -1)) == 2 and int(team6[1].talked_with.get(team6[0].id, -1)) == 2:
+				whispered = true
+				break
+		_check(whispered, "tavern_whispers updates talked_with for both evil speakers when they whisper")
 

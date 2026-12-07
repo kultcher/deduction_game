@@ -826,6 +826,8 @@ static func tavern_whispers(w) -> void:
 			var d = here[i]
 			var m = here[j]
 			if Evil.unshared_intel(d, m) + Evil.unshared_intel(m, d) > 0 and w.decision_roll(d, "whisper_intelligence", Tuning.Social.TAVERN_WHISPER_CHANCE, {}, m.id):
+				d.talked_with[m.id] = w.day
+				m.talked_with[d.id] = w.day
 				Evil.share_intel(w, d, m, "whisper in the crowded tavern")
 
 # ---------------------------------------------------------------- agreement

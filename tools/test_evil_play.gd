@@ -550,25 +550,29 @@ func _test_evil_promised_vigil_and_ward_avoidance() -> void:
 	same_block_good.claim_public = true
 	same_block_good.claimed_role = "seer"
 	w.public_claims.append({"day": 1, "who": same_block_good.id, "role": "seer"})
-	# Demon receives a vigil promise on their own home block (like Jory in 95955).
+	# Steward A2: promised Lookout (vigil) sees only leavers, so it no longer steers Demon kills.
 	GameConversation._offer_command(g, d, "vigil", true, d.home_block)
-	_check(Evil._knows_promised_vigil_tonight(d, d.home_block, w.day),
-		"GameConversation._offer_command records promised vigil block in evil recipient's intel")
-	var kt: String = Evil.choose_kill_target(w)
-	_check(kt != "" and w.by_id[kt].home_block != d.home_block,
-		"Demon avoids killing on a block where it asked for / received a player vigil (%s on %s vs vigil %s)" % [kt, w.by_id[kt].home_block if kt != "" else "?", d.home_block])
+	var kt_vigil: String = Evil.choose_kill_target(w)
+	_check(kt_vigil == same_block_good.id,
+		"Demon no longer avoids a block just for a promised Lookout (%s on %s)" % [kt_vigil, w.by_id[kt_vigil].home_block if kt_vigil != "" else "?"])
 
-	# Minion receives vigil promise and passes it to Demon via share_intel (no telepathy before meeting).
+	# Promised ward still steers Demon away and is pooled via share_intel (no telepathy).
 	var m = w.minion()
 	w.day = 2
 	m.home_block = alt_blk
 	g.offer = {}
-	GameConversation._offer_command(g, m, "vigil", false, alt_blk)
-	_check(Evil._knows_promised_vigil_tonight(m, alt_blk, 2) and not Evil._knows_promised_vigil_tonight(d, alt_blk, 2),
-		"Minion vigil promise is not telepathically known to Demon before conversing")
+	GameConversation._offer_command(g, m, "ward", false, "")
+	_check(Evil._knows_promised_ward_tonight(m, m.id, 2) and not Evil._knows_promised_ward_tonight(d, m.id, 2),
+		"Minion ward promise is not telepathically known to Demon before conversing")
 	Social.converse(w, d, m, "afternoon")
-	_check(Evil._knows_promised_vigil_tonight(d, alt_blk, 2),
-		"Demon learns Minion's promised vigil block once teammates pool intel via Social.converse")
+	_check(Evil._knows_promised_ward_tonight(d, m.id, 2),
+		"Demon learns Minion's promised ward once teammates pool intel via Social.converse")
+	g.offer = {}
+	GameConversation._offer_command(g, same_block_good, "ward", false, "")
+	Evil.note_player_offer(w, d, "ward", same_block_good.id)
+	var kt_ward: String = Evil.choose_kill_target(w)
+	_check(kt_ward != "" and kt_ward != same_block_good.id,
+		"Demon still avoids killing a ward-promised target (%s != %s)" % [kt_ward, same_block_good.id])
 
 
 func _test_scion_cover_and_doomed_demon_votes() -> void:

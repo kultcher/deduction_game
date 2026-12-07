@@ -106,7 +106,7 @@ static func suspect_for(w, n, min_susp: float):
 ## only what its bluff grounds.
 static func why_for(w, n, t) -> String:
 	if n.is_evil():
-		return _evil().bluff_reason(w, n, t)
+		return _evil().bluff_reason_deterministic(w, n, t)
 	var why: String = _mind().citable_reason(w, n, t.id, "player")
 	if why.begins_with("my own") and not n.claim_public:
 		return ""  # citing it would give away a gift they haven't claimed
@@ -135,10 +135,37 @@ static func scripted_suspect(w, n) -> String:
 	return ""
 
 
+static func _shadow_top_suspect(w, n, min_susp: float):
+	var best = null
+	var best_s: float = min_susp
+	for cand in w.living():
+		if cand == n:
+			continue
+		if not may_give_up(w, n, cand) and (cand.is_evil() or not block_safe_for_evil(w, cand.home_block)):
+			continue
+		if Burdens.shields_beloved(n, cand.id):
+			continue
+		var s: float = _level(w, n, cand)
+		if s >= best_s and (best == null or s > _level(w, n, best)):
+			best = cand
+			best_s = s
+	return best
+
 static func _request(w, n, t, source: String) -> Dictionary:
 	var why: String = why_for(w, n, t)
-	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source],
-		{"suspect": t.id, "block": t.home_block, "source": source, "why": why})
+	var is_lie: bool = false
+	if n.is_evil() and not t.is_evil():
+		var shadow_top = _shadow_top_suspect(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var swapped: bool = shadow_top != null and shadow_top != t
+		is_lie = swapped or why != ""
+		if is_lie:
+			var lie_why: String = "swapped its real suspect (%s) for scapegoat %s%s" % [shadow_top.name, t.name, ("; cited fabricated reason: %s" % why) if why != "" else ""] if swapped else "cited fabricated reason (%s) to frame %s" % [why, t.name]
+			w.dlog.think(n.id, "lie", "Lookout ask on %s (%s): %s." % [t.name, source, lie_why],
+				{"lie": true, "why": lie_why, "suspect": t.id, "source": source})
+	var ask_data: Dictionary = {"suspect": t.id, "block": t.home_block, "source": source, "why": why}
+	if is_lie:
+		ask_data["lie"] = true
+	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source], ask_data)
 	return {"kind": "lookout", "npc": n.id, "what": "vigil", "suspect": t.id, "block": t.home_block,
 		"line": ask_line(w, n, t, why, source == "offered"),
 		"decline": {"lines": [_mind().say_voiced(n, "lookout_declined", "As you like. Keep an eye on them all the same.")], "facts": []}}

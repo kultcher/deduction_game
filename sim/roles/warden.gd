@@ -206,10 +206,14 @@ func night_duty_alibi(w, n, nd: int, was_out: bool, _block: String, mind, block_
 	var guarded: String = warden_door(w, n, nd)
 	if guarded != "" and w.by_id.has(guarded):
 		var gb: String = w.by_id[guarded].home_block
+		var fact: Dictionary = guard_fact(w, n, nd, guarded, block_name_fn)
+		if n.is_evil() and bool(fact.get("save_claim", false)):
+			w.dlog.think(n.id, "lie", "Claimed a save of %s on night %d, as the Warden: a quiet night they had nothing to do with." % [w.by_id[guarded].name, nd],
+				{"lie": true, "why": "a Warden with saves to its name is believed, and draws the town's trust"})
 		return {
 			"handled": true,
 			"line": mind.say_voiced(n, "duty_warden", "Standing guard at %s's door, as my gift asks." % w.by_id[guarded].name, {"target": w.by_id[guarded].name}),
-			"fact": guard_fact(w, n, nd, guarded, block_name_fn),
+			"fact": fact,
 			"vantage": gb,
 			"how": "street",
 		}

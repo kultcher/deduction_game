@@ -56,6 +56,11 @@ func _evil_fakes_quiet_night() -> void:
 	_check(g.w.by_id[e.warden_log["2"]].name in said and lied, "it tells of the save in the Warden's words, and the lie is logged")
 	var fact_save: bool = res.get("facts", []).any(func(f): return f.get("save_claim", false))
 	_check(fact_save, "its card for that night carries the save claim, as a real Warden's does")
+	# Steward A4: podium/night-duty alibi claiming that quiet-night save also logs a lie.
+	var podium_before: int = g.w.dlog.entries.size()
+	var duty: Dictionary = wd.night_duty_alibi(g.w, e, 2, false, "", load("res://sim/mind.gd"), C.block_name)
+	var podium_lied: bool = g.w.dlog.entries.slice(podium_before).any(func(x): return x["type"] == "think" and x["actor"] == e.id and bool(x["data"].get("lie", false)))
+	_check(bool(duty.get("fact", {}).get("save_claim", false)) and podium_lied, "an evil Warden podium/duty save claim also logs its lie")
 	# A living Veteran claim halves the belief, below the bar: no save told.
 	var vet = g.w.living_good()[2]
 	g.w.public_claims.append({"who": vet.id, "role": "veteran"})

@@ -481,8 +481,9 @@ static func note_augur_hot(w, day_num: int) -> void:
 	w.dlog.think(d.id, "augur_hot", "Learns an Augur read it Hot today: suspects %s." % ", ".join(PackedStringArray(suspects.map(func(m): return m.name))),
 		{"suspects": suspects.map(func(m): return m.id), "share": share, "claimed": not claimed.is_empty()})
 
-## Record a player ward or vigil promise made directly to an evil NPC so they
-## (and any teammates they later confer with via share_intel) avoid walking into it.
+## Record a player ward or lookout promise made directly to an evil NPC so they
+## (and any teammates they later confer with via share_intel) avoid a promised ward.
+## A promised lookout only sees people leaving home (Nov 19), so it no longer steers kills/poisons.
 static func note_player_offer(w, n, what: String, target_or_block: String) -> void:
 	if n == null or not n.is_evil():
 		return
@@ -522,6 +523,8 @@ static func gather_night_intel(w) -> void:
 		var team: Array = w.evil_team()
 		for i in range(team.size()):
 			for j in range(i + 1, team.size()):
+				team[i].talked_with[team[j].id] = w.day
+				team[j].talked_with[team[i].id] = w.day
 				share_intel(w, team[i], team[j], "first-night conference")
 
 ## How hot the public mood is against someone, from public events only (0..1). Evil
@@ -779,8 +782,6 @@ static func choose_kill_target(w) -> String:
 			parts["spared_keep_to_frame"] = Tuning.Evil.KILL_SPARED_KEEP
 		if warden_claimed and n.claim_public and n.claimed_role in C.INFO_ROLES:
 			parts["likely_warded"] = Tuning.Evil.KILL_LIKELY_WARDED
-		if _knows_promised_vigil_tonight(d, n.home_block, w.day):
-			parts["promised_vigil_block"] = Tuning.Evil.KILL_PROMISED_VIGIL_PENALTY
 		if _knows_promised_ward_tonight(d, n.id, w.day):
 			parts["promised_ward"] = Tuning.Evil.KILL_PROMISED_WARD_PENALTY
 		var caution: float = plan.get("caution", 0.0)
@@ -881,8 +882,6 @@ static func choose_poison_target(w, exclude: String = "") -> String:
 			parts["known_threat"] = known
 		if n.id in wardens and kt != null:
 			parts["disable_warden"] = Tuning.Evil.POISON_WARDEN_INFO if (kt.claim_public and kt.claimed_role in C.INFO_ROLES) else Tuning.Evil.POISON_WARDEN_OTHER
-		if _knows_promised_vigil_tonight(m, n.home_block, w.day):
-			parts["promised_vigil_block"] = Tuning.Evil.POISON_PROMISED_VIGIL_PENALTY
 		var noise_draw = w.rng.randf()
 		parts["noise"] = snappedf(noise_draw * Tuning.Evil.POISON_NOISE, 0.01)
 		var total = 0.0
@@ -1374,7 +1373,7 @@ static func cite(w, n, why: String) -> String:
 ## A reason evil can give for distrusting someone, grounded only in an active bluff:
 ## a fabricated reading (own or teammate's) already shared that names them, or a fake
 ## sighting of them this NPC has told the player. "" if none (then they stay vague).
-static func bluff_reason(w, n, t) -> String:
+static func _bluff_reason_options(w, n, t) -> Array:
 	var opts: Array = []
 	for e in n.info_log:
 		var d: Dictionary = e["data"]
@@ -1394,9 +1393,21 @@ static func bluff_reason(w, n, t) -> String:
 				opts.append("I saw them out on %s %s, while I was out on my duty" % [C.block_name(fs["block"]), when_s])
 			else:
 				opts.append("I saw them out in the street from my window %s" % when_s if fs.get("how", "window") == "window" else "I saw them out on %s %s" % [C.block_name(fs["block"]), when_s])
+	return opts
+
+static func bluff_reason(w, n, t) -> String:
+	var opts: Array = _bluff_reason_options(w, n, t)
 	if opts.is_empty():
 		return ""
 	return w.pick(opts)
+
+## Deterministic variant of bluff_reason for paths that must not draw from world RNG (e.g. VigilSuspect.ask).
+static func bluff_reason_deterministic(w, n, t) -> String:
+	var opts: Array = _bluff_reason_options(w, n, t)
+	if opts.is_empty():
+		return ""
+	var draw: float = load("res://sim/mind_dialogue.gd")._day_roll(n.id + ":" + t.id, w.day, 0x100D)
+	return str(opts[int(draw * opts.size()) % opts.size()])
 
 ## Total public heat in the meeting room, including Evil's own shared readings and accusations
 ## (the good town cannot distinguish Evil's public setup from genuine town talk).
