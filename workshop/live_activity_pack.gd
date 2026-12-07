@@ -102,7 +102,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
 	# The Confessor's summons, by person (LiveActivityBase.summon_share / summon_blocks): the
-	# workplace's block and the known haunts' blocks (-1: none, or not known).
+	# workplace's block and the known haunts' blocks (-1: unknown haunt; -2: no haunt in slot).
 	var summon: Array = []
 	var c_share: float = float(view.get("confessor_share", 0.0))
 	if c_share > 0.0:
@@ -111,9 +111,10 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 			var sp: Dictionary = view.people[i]
 			var work: String = str(sp.get("work", ""))
 			var hs: Array = known.get(ids[i], []) if known.get(ids[i]) is Array else []
+			var h_cnt: int = int(sp.get("haunt_count", 2))
 			summon.append({"person": i, "work": _block_code(C.loc_block(work)) if C.LOCATIONS.has(work) else -1,
-				"h0": _block_code(C.loc_block(str(hs[0]))) if hs.size() > 0 and C.LOCATIONS.has(str(hs[0])) else -1,
-				"h1": _block_code(C.loc_block(str(hs[1]))) if hs.size() > 1 and C.LOCATIONS.has(str(hs[1])) else -1,
+				"h0": -2 if 0 >= h_cnt else (_block_code(C.loc_block(str(hs[0]))) if hs.size() > 0 and C.LOCATIONS.has(str(hs[0])) else -1),
+				"h1": -2 if 1 >= h_cnt else (_block_code(C.loc_block(str(hs[1]))) if hs.size() > 1 and C.LOCATIONS.has(str(hs[1])) else -1),
 				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,

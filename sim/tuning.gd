@@ -178,6 +178,11 @@ class Roles:
 	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
 	## half"). The sim and the judge read it.
 	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
+	## A broken Monitor reports "someone walked" this often when someone non-evil walked past
+	## (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken
+	## baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`.
+	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const MONITOR_BROKEN_WALKED_CHANCE = 0.6
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3

@@ -45,6 +45,7 @@ internal static class LiveActivityKernel
     private static double _walkerClaimGift = double.NaN;
     private static double _walkerClaimHome = double.NaN;
     private static double _walkerClaimSecret = double.NaN;
+    private static double _monitorBrokenWalkedChance = double.NaN;
 
     private static double RequireTuning(double value, string name)
     {
@@ -58,12 +59,14 @@ internal static class LiveActivityKernel
     public static double WalkerClaimGift => RequireTuning(_walkerClaimGift, nameof(WalkerClaimGift));
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
     public static double WalkerClaimSecret => RequireTuning(_walkerClaimSecret, nameof(WalkerClaimSecret));
+    public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
-        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret);
+        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret)
+        && !double.IsNaN(_monitorBrokenWalkedChance);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret, double monitorBrokenWalkedChance)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -73,10 +76,13 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(walkerClaimHome), "WalkerClaimHome must be finite.");
         if (double.IsNaN(walkerClaimSecret) || double.IsInfinity(walkerClaimSecret))
             throw new ArgumentOutOfRangeException(nameof(walkerClaimSecret), "WalkerClaimSecret must be finite.");
+        if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
+            throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
         _walkerClaimSecret = walkerClaimSecret;
+        _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
     }
 
     internal static void ClearTuningForTest()
@@ -85,6 +91,7 @@ internal static class LiveActivityKernel
         _walkerClaimGift = double.NaN;
         _walkerClaimHome = double.NaN;
         _walkerClaimSecret = double.NaN;
+        _monitorBrokenWalkedChance = double.NaN;
     }
     public const int KindAlibi = 5;
     // 6 was KindDropped (drops removed, Nov 19).
@@ -92,7 +99,7 @@ internal static class LiveActivityKernel
     public const int KindClaim = 8;
     public const int KindSecretClaim = 9;
     /// <summary>The Confessor's summons, one per person after the real cards (night -1):
-    /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: none or unknown);
+    /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: unknown haunt, -2: no haunt in slot);
     /// doubles: the chance a Confessor is dealt, the workplace chance. The path builder only.</summary>
     public const int KindSummon = 10;
     /// <summary>A refusal to say where one was on a night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
@@ -1191,27 +1198,41 @@ internal static class LiveActivityKernel
                 Span<double> bw = stackalloc double[BlockCount];
                 double pWork = cardDoubles[c * 2 + 1];
                 int workBlk = cardInts[off + 10];
-                if (workBlk < 0)
-                {
-                    pWork = 0.0;
-                }
-                if (pWork > 0.0)
-                {
-                    bw[workBlk] += pWork;
-                }
+                int activeHaunts = 0;
                 for (int h = 0; h < 2; h++)
                 {
-                    double hw = (1.0 - pWork) / 2.0;
-                    int hb = cardInts[off + 11 + h];
-                    if (hb >= 0)
+                    if (cardInts[off + 11 + h] != -2)
+                        activeHaunts++;
+                }
+                if (workBlk < 0)
+                    pWork = 0.0;
+                else if (activeHaunts == 0)
+                    pWork = 1.0;
+                if (pWork > 0.0)
+                    bw[workBlk] += pWork;
+                if (activeHaunts == 0 && workBlk < 0)
+                {
+                    // Neither workplace nor haunts: sim summons at the summoned's own home block.
+                    bw[home] += 1.0;
+                }
+                else if (activeHaunts > 0)
+                {
+                    double hw = (1.0 - pWork) / activeHaunts;
+                    for (int h = 0; h < 2; h++)
                     {
-                        bw[hb] += hw;
-                    }
-                    else
-                    {
-                        for (int b = 0; b < BlockCount; b++)
+                        int hb = cardInts[off + 11 + h];
+                        if (hb == -2)
+                            continue;
+                        if (hb >= 0)
                         {
-                            bw[b] += hw / BlockCount;
+                            bw[hb] += hw;
+                        }
+                        else
+                        {
+                            for (int b = 0; b < BlockCount; b++)
+                            {
+                                bw[b] += hw / BlockCount;
+                            }
                         }
                     }
                 }
@@ -2648,10 +2669,10 @@ internal static class LiveActivityKernel
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
             var (pWalk, _) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
-            // Evil baseline for naming a specific role: q = 0.6 / S.
+            // Evil/broken baseline for naming a specific role: q = MonitorBrokenWalkedChance / S.
             // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
             // not the sim's exact pattern of mistakes), so its branch is neutral.
-            double q = 0.6 / scriptRoles;
+            double q = MonitorBrokenWalkedChance / scriptRoles;
             double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src

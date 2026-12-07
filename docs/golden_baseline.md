@@ -44,6 +44,16 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
+### Pending re-baseline (Dec 7, Argon PR #695 Lantern fixes): `argon/pr695-lantern-judge-fixes`
+
+`argon/pr695-lantern-judge-fixes` adds `script_town`, `script_minions`, and `script_demons` to `ReasonAttribution.public_view_from_world` (Steward A12), alongside single-sourcing `Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE` (A10) and distinguishing `haunt_count` in `KindSummon` (A11). Because `public_view_from_world` previously omitted the script role lists, public case-weight evaluation mixed over the entire roster rather than the case script's roles. Captures taken locally on **Windows** (two parallel runs identical at `--tol 0`); Bailiff to capture the Linux `--tol 0` baseline and point `BASELINE` in `.github/workflows/ci.yml` on merge.
+- **What diverged vs `baseline_fb9179f`:**
+  - **42 (7 NPCs):** identical (`203` records, `159` refreshes; Nisha hanged day 3, still running day 4).
+  - **54875 (10):** diverges at record `23`, step `2 'wait'` (`public_log/5/data/weights`: `0.5120092807267007` → `0.511497756375645`); same `300` records and `258` refreshes.
+  - **692 (10):** diverges at record `18`, step `2 'wait'` (`public_log/0/data/weights`: `0.5120092807267002` → `0.5114977563756458`); same `343` records and `293` refreshes.
+  - **900 (7):** diverges at record `21`, step `2 'wait'` (`public_log/1/data/weights`: `0.501093140977282` → `0.5004453980900033`); same `185` records and `143` refreshes.
+  - **98933 (10):** diverges at record `22`, step `2 'wait'` (`public_log/1/data/weights`: `0.5120092807267017` → `0.5114977563756433`); same `271` records and `235` refreshes.
+
 ### Current baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
 
 `tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
