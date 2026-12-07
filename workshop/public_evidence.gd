@@ -30,6 +30,10 @@ static func presented(view: Dictionary) -> Dictionary:
 	var tl2: Dictionary = tl.duplicate(false)
 	tl2["events"] = tl.get("events", []) + evs
 	out["timeline"] = tl2
+	# The claims are role evidence, so the role check runs whatever the case cites (Codex on #814).
+	var wo: Dictionary = view.get("world_options", {}).duplicate(true)
+	wo["roles"] = true
+	out["world_options"] = wo
 	return out
 
 ## Stamped the evening of the claim's day: claims go public at the meeting, whose facts (and so

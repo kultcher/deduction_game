@@ -81,9 +81,24 @@ func _init() -> void:
 	check(not known.has("public_roles") and PublicEvidence.claim_cards(_view(double), []).all(func(c): return c.get("public_claim", false) and c.kind == "claim"),
 		"public claims enter as marked claim cards, not known roles")
 	_scoped()
+	_roles_on()
 	print("Public claims: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
+
+## A presented view turns the role check on (Codex on #814): a case citing no role card (a
+## Dowser count, say) still reads a public double claim.
+func _roles_on() -> void:
+	var double: Array = PublicEvidence.claim_events([{"day": 1, "who": "b", "role": "seer"}, {"day": 1, "who": "c", "role": "seer"}])
+	var bare: Dictionary = _view([])
+	bare.world_options["roles"] = false
+	var plain: Dictionary = CaseEval.evaluate(bare, _case([], "b"))
+	var beside: Dictionary = bare.duplicate(true)
+	beside["public_claim_events"] = double
+	var shown: Dictionary = PublicEvidence.presented(beside)
+	var pb: float = float(CaseEval.evaluate(shown, _case([], "b")).people.b.prior)
+	check(bool(shown.world_options.roles) and not bool(beside.world_options.roles) and pb > float(plain.people.b.prior) + 0.1,
+		"a presented view turns the role check on for its public claims (%.3f from %.3f), leaving the listener's view as it was" % [pb, float(plain.people.b.prior)])
 
 ## Scoped to presented cases (Michael, Dec 7: "the intent was just to lower player busywork"):
 ## a listener's own view carries the town's public claims beside its timeline, never in it, so
