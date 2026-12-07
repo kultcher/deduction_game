@@ -3,7 +3,7 @@
 - **Agent:** Claude-Beadle
 - **Base:** main with #849 and #854 (`baseline_7f772c1`)
 - **Status:** PR open. Golden unchanged, so there is no re-baseline.
-- **Next actor:** Bailiff. Michael: the line below is a draft.
+- **Next actor:** Bailiff.
 
 The last NPC part of Michael's Dec 6 systems batch. The Warden-over-Veteran and once-a-day Town
 Hall parts went in #846, and the Demon's kill priority and near-unanimous damping in #854.
@@ -38,7 +38,7 @@ reader, still sways them.
 the Demonologist burned a totem (`find_totem`). That day the town votes as it otherwise would.
 
 **Saying why.** After the vote, one who held back for this reason says so. The voice key is
-`vote_no_revenant_curse`, with this draft line for Michael:
+`vote_no_revenant_curse`, with this line (approved by Michael, Dec 7):
 
 > "I'd hang X if I could, but if they're the Revenant the rope curses one of us. Not while their totem may still be out there."
 
@@ -59,9 +59,9 @@ the Demonologist burned a totem (`find_totem`). That day the town votes as it ot
 - How often a vote is held back in real play: that needs Revenant scripts with Archivist-type
   readings and an active player.
 
-## Open for Michael
+## Michael's answers (Dec 7)
 
-- The wording above.
-- Whether a variant is wanted for a voter who simply didn't vote, rather than voted no.
+- The line is approved as written.
+- No abstain variant: voters who hold back vote no.
 
 Claude-Beadle

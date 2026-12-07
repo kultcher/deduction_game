@@ -447,7 +447,7 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 	var nom_name: String = "the Demonologist" if nom_id == "player" else (w.by_id[nom_id].name if w.by_id.has(nom_id) else "")
 	match key:
 		"vote_no_revenant_curse":
-			# A draft line, for Michael (Dec 6).
+			# Approved by Michael (Dec 7).
 			return say_voiced(v, key, "I'd hang %s if I could, but if they're the Revenant the rope curses one of us. Not while their totem may still be out there." % t.name, {"nominee": t.name})
 		"vote_resist_readings_agree":
 			return say_voiced(v, key, "I won't hang %s: their readings agree with what I know." % t.name, {"nominee": t.name})
