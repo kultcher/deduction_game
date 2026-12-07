@@ -23,6 +23,7 @@ func _init() -> void:
 	_bonus()
 	_floor()
 	_second_pass()
+	_end_keeps_reactions()
 	print("Pressure of silence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -89,6 +90,18 @@ func _floor() -> void:
 	_set_testimony(w, true)
 	_focus(w, n, t, 0.15)
 	_check(_accusations(w, n, 40) > 0, "in the second pass the floor is waived: a nervous NPC may fill the silence")
+
+## Ending the second pass at its quota drops the ordinary turns still to come, never a reaction
+## already queued (Codex on #842).
+func _end_keeps_reactions() -> void:
+	var w = _case().w
+	var ppl: Array = w.living()
+	var st: Dictionary = {"speakers": ppl.slice(0, 6), "i": 2, "reactive": {ppl[2].id: {"trigger": 1}, ppl[4].id: {"trigger": 2}}}
+	MindMeeting._end_second_pass(st)
+	var rest: Array = st["speakers"].slice(2).map(func(m): return m.id)
+	_check(st["speakers"].size() == 4 and rest == [ppl[2].id, ppl[4].id] and st["speakers"][0] == ppl[0] and st["speakers"][1] == ppl[1],
+		"ending the second pass keeps the queued reactions and drops the other turns still to come (%s)" % str(rest))
+
 
 func _second_pass() -> void:
 	var g = _case()

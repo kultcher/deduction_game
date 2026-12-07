@@ -105,7 +105,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		if st.get("second_pass", false) and int(st["useful"]) >= Tuning.Meeting.SILENCE_USEFUL_MIN:
 			# The silence is broken: the town has its quota, counting both passes, so those who
 			# haven't spoken again aren't asked (Michael, Dec 6). Reactions already queued still come.
-			st["i"] = st["speakers"].size()
+			_end_second_pass(st)
 		if facts.any(func(f): return str(f.get("kind", "")) in ["claim", "info", "accusation"]):
 			st["substantive_turns"] += 1
 		if not facts.is_empty():
@@ -147,6 +147,14 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 ## 1 a rival claim on their gift, 2 being named, 3 holding something that clears the
 ## person just accused. Those yet to speak move up (by priority); someone who already spoke
 ## may interject once per meeting, for 1 or 2 only.
+## The second pass has its quota: the ordinary turns still to come are dropped; anyone queued to
+## react (a rebuttal owed, a rival claim to answer) keeps its turn (Codex on #842).
+static func _end_second_pass(st: Dictionary) -> void:
+	var i: int = int(st["i"])
+	var kept: Array = st["speakers"].slice(i).filter(func(m): return st["reactive"].has(m.id))
+	st["speakers"] = st["speakers"].slice(0, i) + kept
+
+
 static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 	_queue_rebuttals(w, st, s, facts)
 	var claimed: Array = []
