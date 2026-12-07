@@ -181,6 +181,24 @@ func _run() -> void:
 	var errs: Array = g.last_events.filter(func(e): return str(e.get("k", "")) == "error")
 	check(errs.is_empty() and not scene.inspect_pages.is_empty(), "gossip at the tavern runs without walking (%s)" % str(errs))
 
+	# The player's own abilities have a window of their own, between Case board and Notes
+	# (Michael, Dec 6).
+	var Toolkit = preload("res://ui/main_toolkit.gd")
+	var top_names: Array = []
+	for b in scene.find_children("*", "Button", true, false):
+		if b.text in ["Case board", Toolkit.TITLE, "Notes"] and b.get_parent() is HBoxContainer:
+			top_names.append(b.text)
+	check(top_names.slice(0, 3) == ["Case board", Toolkit.TITLE, "Notes"], "the %s button sits between Case board and Notes (%s)" % [Toolkit.TITLE, str(top_names)])
+	g.w.tools["ward"] = 1
+	g.w.tools["clemency"] = 0
+	Toolkit.open(scene)
+	await _frames()
+	var rows: Array = scene.toolkit_box.get_children().map(func(r): return str(r.name))
+	check(scene.toolkit_win.visible and rows == ["Ability_ward", "Ability_clemency"], "it lists the Ward and Clemency (%s)" % str(rows))
+	var heads: Array = scene.toolkit_box.find_children("*", "Label", true, false).map(func(l): return l.text).filter(func(t): return "  ·  " in t)
+	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used"], "and says which is spent (%s)" % str(heads))
+	scene.toolkit_win.hide()
+
 	scene.queue_free()
 	print("Main-view UI: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

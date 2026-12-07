@@ -13,6 +13,7 @@ const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
+const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 
@@ -47,6 +48,7 @@ static func build(m) -> void:
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
 	m._button(top, "Case board", m._open_case_view)
+	m._button(top, Toolkit.TITLE, func(): Toolkit.open(m))   # the player's own abilities (Michael, Dec 6)
 	m._button(top, "Notes", m._open_notes)
 	m._button(top, "Roles", func(): Roles.open(m))
 	m._button(top, "Help", m._show_help)
