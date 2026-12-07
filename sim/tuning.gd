@@ -856,7 +856,7 @@ class Meeting:
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
-	## pass. Evil rescuing its Demon isn't affected. Proposed values, for Michael.
+	## pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7).
 	const NOMINATION_SETTLED_SHARE = 0.8
 	const NOMINATION_SETTLED_DAMP = 0.3
 	const NOMINATION_CONFIDENCE_SCALE = 0.20
@@ -1164,7 +1164,8 @@ class Evil:
 	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
 	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at
 	## heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it,
-	## no change: a trusted gift-holder stays a target. Proposed values, for Michael.
+	## no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he
+	## finds -3.0 a bit strong, so it is one to watch.
 	const KILL_BETTER_HANGED = -3.0
 	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
