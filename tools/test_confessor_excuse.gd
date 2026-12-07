@@ -16,6 +16,7 @@ const Mind = preload("res://sim/mind.gd")
 const MindDefence = preload("res://sim/mind_defence.gd")
 const ConfessorExcuse = preload("res://sim/confessor_excuse.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -294,7 +295,17 @@ func _evil_excuse() -> void:
 	check(not ("summons_excuse" in res3.moves), "with no Confessor on the script, it doesn't")
 	# Steward A5: a non-walking evil NPC genuinely summoned (history says "home:") offers the honest
 	# Confessor guess instead of evil_excuse, without logging a lie or appending lied_nights.
-	var h_ev: Dictionary = _setup_evil(7350, true)
+	# The deal is found, not named (Codex on #826): any with a Confessor on the script and an evil
+	# defender with a place of its own that night.
+	var h_ev: Dictionary = {}
+	for sd in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var cand: Dictionary = _setup_evil(sd, true)
+		if "confessor" in cand.w.case_script.town and cand.blk != "":
+			h_ev = cand
+			break
+	if h_ev.is_empty():
+		check(false, "a deal with a Confessor on the script")
+		return
 	h_ev.d.history[h_ev.w.time_key(1, C.NIGHT)] = "home:" + h_ev.d.home_block
 	var h_log_before: int = h_ev.w.dlog.entries.size()
 	var h_res: Dictionary = Mind.defend_self(h_ev.w, h_ev.d, h_ev.accuser.id, h_ev.spoken)
