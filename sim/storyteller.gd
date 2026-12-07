@@ -64,15 +64,19 @@ const SETUP_MARKED_CHOICES = {
 ## The player's Storyteller setting (Michael, Dec 6; renamed Dec 7): chosen before the case on
 ## the options screen and fixed for it (Game.storyteller_setting -> World.storyteller_setting), by key:
 ## - friendly: lean good on every night and choice;
-## - impartial: no Storyteller, the old random draws ("off");
 ## - balanced: read the town each night (the dynamic lean; the default);
-## - spiteful: lean evil on every night and choice.
+## - spiteful: lean evil on every night and choice;
+## - impartial: no Storyteller, the old random draws ("off"). Internal only, for tests, tutorials
+##   and sweeps: the player's picker shows the other three (Michael, Dec 7; PLAYER_SETTINGS).
 ## The display names are the UI's (Herald, Michael). The internal "neutral" mode (never lean)
 ## stays for tools and sweeps (autoplay --storyteller neutral), but no setting chooses it.
 const SETTINGS = {"friendly": "good", "impartial": "off", "balanced": "auto", "spiteful": "evil"}
-## Keys saved before the Dec 7 rename, read as their new ones so older settings still load. The
-## old player-facing "neutral" is replaced by Impartial (Michael, Dec 7).
-const LEGACY_SETTINGS = {"favours_good": "friendly", "favours_evil": "spiteful", "neutral": "impartial"}
+## The settings the player may pick, in the picker's order.
+const PLAYER_SETTINGS = ["friendly", "balanced", "spiteful"]
+## Keys saved before the Dec 7 rename, read as their new ones so older settings still load. An old
+## "neutral" loads as Balanced, the default, since players can no longer pick a never-leaning
+## Storyteller (Michael, Dec 7).
+const LEGACY_SETTINGS = {"favours_good": "friendly", "favours_evil": "spiteful", "neutral": "balanced"}
 const DEFAULT_SETTING = "balanced"
 
 

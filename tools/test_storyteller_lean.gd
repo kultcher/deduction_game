@@ -203,9 +203,9 @@ func _init() -> void:
 	# ---- 8b. The player's Storyteller setting (Michael, Dec 6; renamed Dec 7: Friendly, Impartial
 	# (off: the old draws), Balanced, Spiteful): fixed for the case, balanced by default; tools'
 	# override wins; a scripted case stays off whatever the setting. Keys saved before the rename
-	# still load, the old "neutral" as Impartial.
+	# still load, the old "neutral" as Balanced (Michael, Dec 7: players can't pick it now).
 	var expect_modes: Dictionary = {"friendly": "good", "impartial": "off", "balanced": "auto", "spiteful": "evil",
-		"favours_good": "good", "neutral": "off", "favours_evil": "evil"}
+		"favours_good": "good", "neutral": "auto", "favours_evil": "evil"}
 	for setting in expect_modes:
 		var gx = Game.new()
 		gx.detailed_logging = false
@@ -216,6 +216,7 @@ func _init() -> void:
 		_check(gx.w.dlog.entries.any(func(e): return e["type"] == "storyteller_setting") == (setting != "balanced"),
 			"the %s setting is logged for replay only when it isn't the default" % setting)
 	_check(Game.new().storyteller_setting == "balanced", "a new game's setting is balanced")
+	_check(Storyteller.PLAYER_SETTINGS == ["friendly", "balanced", "spiteful"] and Storyteller.PLAYER_SETTINGS.all(func(k): return Storyteller.SETTINGS.has(k)), "the player picks Friendly, Balanced or Spiteful; Impartial stays internal")
 	var gev = Game.new()
 	gev.detailed_logging = false
 	gev.storyteller_setting = "spiteful"

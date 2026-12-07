@@ -13,9 +13,11 @@
   - `balanced` → auto (the nightly read, still the default);
   - `spiteful` → evil.
 
-  The player-facing Neutral is replaced by Impartial.
+  Impartial is internal: the picker shows Friendly, Balanced and Spiteful
+  (`PLAYER_SETTINGS`; Michael, Dec 7, later).
 - **Older keys still load.** `LEGACY_SETTINGS` maps `favours_good` → friendly,
-  `favours_evil` → spiteful and `neutral` → impartial, and `Storyteller.setting_key` reads any
+  `favours_evil` → spiteful and `neutral` → balanced (players can no longer pick a never-leaning
+  Storyteller), and `Storyteller.setting_key` reads any
   saved key as its current one.
 - **The internal neutral mode and lean are kept.** Balanced uses the neutral lean on nights it
   doesn't lean, and tools can still ask for `--storyteller neutral`. No setting selects that
@@ -27,7 +29,8 @@
 ## Measured
 
 - **`test_storyteller_lean`:** each new key gives its mode (friendly good, impartial off,
-  balanced auto, spiteful evil), and each old key loads as its new one. A replayed log keeps its
+  balanced auto, spiteful evil), each old key loads as its new one (neutral as balanced), and the
+  player's picker lists only Friendly, Balanced and Spiteful. A replayed log keeps its
   setting.
 - **Suites:** the Storyteller batch1, batch2 and deal suites pass.
 - **Golden:** identical to `baseline_5ac0af2`; golden plays the default, Balanced.

@@ -296,12 +296,12 @@ rather than particular gifts. Every role and secret has an icon
   - **The player's setting** (Michael, Dec 6; renamed Dec 7), chosen before the case on the
     options screen and fixed for it:
     - **Friendly:** a full good lean all case.
-    - **Impartial:** no Storyteller, the old random draws.
     - **Balanced:** the nightly read; the default.
     - **Spiteful:** a full evil lean all case.
 
-    Settings saved before the rename still load (Storyteller.LEGACY_SETTINGS), the old
-    "neutral" as Impartial.
+    **Impartial** (no Storyteller, the old random draws) is internal, for tests, tutorials and
+    sweeps; the player doesn't see it. Settings saved before the rename still load
+    (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which
