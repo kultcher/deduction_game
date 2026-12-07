@@ -123,6 +123,35 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 	return {"type": "nothing", "lie": false}
 
 
+## A broken Medium's message under an active Storyteller (batch 4; Michael, Dec 7): plausible is
+## what the dead would say were they an evil bluffer, by an evil Medium bluff's own rules
+## (Evil._fake_medium_item, about evil's scapegoat, or the town's most suspected good soul when
+## evil has none); arbitrary is a random soul's sighting, as before. {} for the arbitrary one.
+## Evil's own tally of its Medium frames is left as it was: this frame isn't evil's doing.
+func _broken_item(w, n, dead, st) -> Dictionary:
+	var pick = st.choose_mistaken(w, "medium_broken", ["bluffer"], ["arbitrary"], {"for": n.id, "dead": dead.id})
+	if str(pick) != "bluffer":
+		return {}
+	var sg: String = str(w.evil_plan.get("scapegoat", ""))
+	if sg == "" or not w.by_id.has(sg) or not w.by_id[sg].alive or w.by_id[sg].is_evil():
+		sg = ""
+		for id in st.town_rank(w):
+			if id != n.id and not w.by_id[id].is_evil():
+				sg = id
+				break
+	if sg == "":
+		return {}
+	var frames = w.evil_plan.get("medium_frames", 0)
+	var fk: Dictionary = _evil()._fake_medium_item(w, n, dead, sg)
+	w.evil_plan["medium_frames"] = frames
+	if fk.is_empty():
+		return {}
+	var item: Dictionary = fk["item"].duplicate(true)
+	item["lie"] = true
+	st.note_reading(w, st.broken_cause(n), n, [dead.id], item.get("type", ""), "")
+	return item
+
+
 func medium_text(w, dead, it: Dictionary) -> String:
 	var C = content()
 	match it["type"]:
@@ -147,7 +176,12 @@ func generate_reading(w, n, ctx: Dictionary, mind) -> Dictionary:
 		return {}
 	var broken: bool = n.gift_broken()
 	var dead = w.by_id[medium_t]
-	var item: Dictionary = medium_item(w, n, dead, broken, mind)
+	var st = w.storyteller
+	var item: Dictionary = {}
+	if broken and st != null and st.is_active():
+		item = _broken_item(w, n, dead, st)
+	if item.is_empty():
+		item = medium_item(w, n, dead, broken, mind)
 	return {
 		"data": {"dead": medium_t, "item": item},
 		"true": not broken and not item.get("lie", false),

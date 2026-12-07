@@ -309,6 +309,20 @@ rather than particular gifts. Every role and secret has an icon
       soul whose bluff is on it reads "yes". Anyone else reads "no".
     - **Monitor:** a real passer framed as a Minion; with nobody out, a made-up Poisoner or
       Changeling.
+  - **Batch 4 (Michael, Dec 7): the night watchers.** A broken reading is never the truth.
+    Leaning evil, each broken gift gives Michael's reading; otherwise that reading about half
+    the time and a wrong one at random the rest:
+    - **Night Watch:** always with any good soul who really passed. If the Demon walked and the
+      watch is elsewhere, the Demon, seen away from the kill. On the kill block, evil's
+      scapegoat. Otherwise a good soul who stayed in.
+    - **Lamplighter:** with two or more walking bluffs, a count backing every walking claim.
+      With one walking bluff and two or more good walking claims, one under, so a claimant's
+      outing doesn't add up.
+    - **Medium:** what the dead would have said were they an evil bluffer (an evil Medium
+      bluff's own rules).
+    - **Sexton, Warden, Veteran:** no lean. The bell or the guard just fails, the Warden still
+      knows whose door it kept, and a Veteran whose gift has failed dies of its first attack.
+      Each is kept for the reveal.
 
     Leaning evil, a healthy Monitor reads a good passer rather than an evil one. The Registrar's
     slate doesn't lean. "Trusted" is the town's less suspected half and "highly suspected" its
