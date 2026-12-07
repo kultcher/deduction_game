@@ -97,12 +97,15 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		# relayed anonymously with an accusation among them), volunteered sightings and
 		# accusations that give a reason.
 		st["useful"] = int(st.get("useful", 0)) + reasoned_acc + facts.filter(func(f): return str(f.get("kind", "")) in ["claim", "info", "sighting"] or bool(f.get("relay", false))).size()
-		if st.get("second_pass", false) and not lines.is_empty() and not st.get("broke_silence", {}).has(n.id):
-			# Filling the silence: a short opener, for anyone speaking in this pass, good or evil.
-			if not st.has("broke_silence"):
-				st["broke_silence"] = {}
-			st["broke_silence"][n.id] = true
+		if st.get("second_pass", false) and not lines.is_empty() and st.get("broke_silence", {}).is_empty():
+			# Filling the silence: a short opener, said once, by the first to speak in this pass,
+			# good or evil (Michael, Dec 6; Herald: seven openers in a row on seed 17).
+			st["broke_silence"] = {n.id: true}
 			lines.insert(0, say_voiced(n, "silence_breaker", "Well, someone ought to say something."))
+		if st.get("second_pass", false) and int(st["useful"]) >= Tuning.Meeting.SILENCE_USEFUL_MIN:
+			# The silence is broken: the town has its quota, counting both passes, so those who
+			# haven't spoken again aren't asked (Michael, Dec 6). Reactions already queued still come.
+			st["i"] = st["speakers"].size()
 		if facts.any(func(f): return str(f.get("kind", "")) in ["claim", "info", "accusation"]):
 			st["substantive_turns"] += 1
 		if not facts.is_empty():
@@ -1226,7 +1229,9 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 			var echo_of: String = _said_by_other(w, n, "reason:" + reason_s)
 			if echo_of != "":
 				# The same grounds, already given at this meeting: point back rather than recite.
-				var lc: String = reason_s[0].to_lower() + reason_s.substr(1)
+				# Mid-sentence, the reason keeps its own first letter: lower-case as written, or a
+				# name's capital (Herald: "As Agnes said, bartholomew's reading").
+				var lc: String = why.trim_suffix(".")
 				line = say_voiced(n, "meeting_accuse_reason_echo", "I don't trust %s either. As %s said, %s." % [t.name, w.by_id[echo_of].name, lc],
 					{"target": t.name, "speaker": w.by_id[echo_of].name, "reason": lc})
 			else:
