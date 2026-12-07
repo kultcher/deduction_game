@@ -375,7 +375,19 @@ internal static class CaseEvalKernel
                 }
             }
         }
-        bool hasForbidden = isLive && rolesOn && forbiddenSpecs.Length > 0;
+        // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
+        // (a presented case's public claims, read by the baseline fit) and the rest the case's
+        // (its cited cards plus the background). Classes then split on each, so worlds the two
+        // fits read differently never share a representative (Codex on #814). Without the
+        // marker the array is the case's alone, as before.
+        int[] bgSpecs = null;
+        if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
+        {
+            int bgLen = forbiddenSpecs[2] * 4;
+            bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
+            forbiddenSpecs = forbiddenSpecs[(4 + bgLen)..];
+        }
+        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || (bgSpecs != null && bgSpecs.Length > 0));
 
         long[] worlds = SolverContext.ResolveWorlds(universeHandle, Array.Empty<int>(), fallbackWorlds);
         int n = worlds.Length;
@@ -498,7 +510,16 @@ internal static class CaseEvalKernel
             {
                 long hit = RoleConstraintsKernel.HasForbiddenPair(
                     new WorldEntry(worlds[i]), forbiddenSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
-                rms[i] = rms[i] * 2L + hit;
+                if (bgSpecs != null)
+                {
+                    long bgHit = RoleConstraintsKernel.HasForbiddenPair(
+                        new WorldEntry(worlds[i]), bgSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
+                    rms[i] = rms[i] * 4L + bgHit * 2L + hit;
+                }
+                else
+                {
+                    rms[i] = rms[i] * 2L + hit;
+                }
             }
         }
 

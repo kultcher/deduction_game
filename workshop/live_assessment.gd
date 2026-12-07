@@ -172,6 +172,12 @@ static func prepare(snapshot: Dictionary) -> Dictionary:
 	# A warded soul's "the Demon came for me" places the Demon at its home that night, as a
 	# scorched sigil does (Michael, Nov 29).
 	view.timeline.events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(snapshot.public_events))
+	# Public role claims (Michael, Dec 7): carried beside the timeline, and read into it only for
+	# a case put to a juror (a presented snapshot here, or Jury.evaluate's PublicEvidence.presented).
+	view["public_claim_events"] = snapshot.get("public_claim_events", []).duplicate(true)
+	if bool(snapshot.get("presented", false)) and not view.public_claim_events.is_empty():
+		view.timeline.events.append_array(view.public_claim_events)
+		view.world_options["roles"] = true  # the claims are role evidence, cited or not (Codex on #814)
 	if cards.any(func(c): return c.has("relay_source") or c.kind in ["sighting", "alibi", "coverage", "evening", "trace", "quiet", "event", "secret_claim", "attack"] or c.get("role") in ["nightwatch", "warden", "veteran", "lamplighter", "medium", "sexton", "martyr"]) \
 			or (LiveActivity.day_demon_share(view) > 0.0 and LiveActivity.has_day_evidence(cards)):
 		view["live_activity"] = true
