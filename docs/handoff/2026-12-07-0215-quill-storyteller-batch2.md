@@ -85,8 +85,8 @@ Michael's decisions of Dec 6-7, relayed by Seneschal and Vicar:
   `sim/roles/augur.gd`: "Its reading of the day is broken if it was poisoned the night before."
   The desc is not in golden. `test_field_manual`, `test_roles_registry` and `test_augur_wording`
   pass.
-- The gifts overview line ("learns in the evening") waits for Michael's approval of Herald's
-  draft. Herald lands it.
+- The gifts overview line (`ui/wiki/pages/guide/gifts_overview.txt` line 11) now says the Augur
+  "learns at the start of the night". Michael approved it on Dec 7, via Seneschal and Herald.
 
 ## Codex on #817: a Scion that rose at the day's hanging
 
