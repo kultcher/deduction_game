@@ -27,7 +27,7 @@ func _init() -> void:
 	_numbers.compile("#([0-9]+)")
 	_typed_hint.compile("\\s*\\('[a-z]+ <[^)]*\\)|\\s*\\('[a-z]+'\\)")
 	_type_sentence.compile("\\s*Type '[^.]*\\.")
-	_lead.compile("^(\\s*)(Present:|Nearby[^:]{0,40}:|Actions:|Around town [a-z ]+:|You (?:spend|keep|search|draw|overhear|step|leave|promise|chalk|sleep|stand|take|lay|excuse|break|go over|think|find)\\b|Dawn breaks|During your vigil|Near the body|Votes to execute [^:]*:|The meeting closes)")
+	_lead.compile("^(\\s*)(Present:|Nearby[^:]{0,40}:|Actions:|Around town [a-z ]+:|You (?:spend|keep|search|draw|overhear|step|leave|promise|chalk|sleep|stand|take|lay|excuse|break|go over|think|find)\\b|Dawn breaks|Near the body|Votes to execute [^:]*:|The meeting closes)")
 
 func append_to(label: RichTextLabel, text: String) -> void:
 	for line in text.split("\n"):

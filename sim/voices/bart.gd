@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "Said I'm not ready, and I'm not. Ask another time.",
 	"fear_gift_refusal": "Say what I am now, and I'm dead by morning. I'll speak when it counts.",
 	"request_ward": "Put your ward on my door tonight, and I'll tell you what I am.",
-	"request_vigil": "Watch over {block} tonight, and I'll tell you what I am. Not otherwise.",
+	"request_vigil": "Don't like {name}. Watch their house on {block} tonight. They'll go out, mark me. Do that, and I'll tell you what I am.",
 	"request_confidence": "I'll tell you, if you give your word not to repeat it yet.",
 	"request_declined": "Then it stays with me.",
 	"protect_wait_tomorrow": "Keep your word tonight. I'll find you tomorrow and tell you.",

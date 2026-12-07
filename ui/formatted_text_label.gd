@@ -9,10 +9,17 @@ var card_links_require_modifier := false
 func _init() -> void:
 	meta_hover_started.connect(func(meta): manual_under_pointer = not manual_id(meta).is_empty())
 	meta_hover_ended.connect(func(_meta): manual_under_pointer = false)
+	mouse_exited.connect(reset_hover)
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			reset_hover())
 	meta_clicked.connect(func(meta):
 		var id := manual_id(meta)
 		if opens_manual(meta):
 			manual_requested.emit(id))
+
+func reset_hover() -> void:
+	manual_under_pointer = false
 
 func opens_manual(meta) -> bool:
 	return not manual_id(meta).is_empty() and (

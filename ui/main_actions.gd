@@ -20,8 +20,16 @@ const NIGHT_HEADING = "Choose one night action"
 static func approach(m, w) -> void:
 	match m.g.approach.get("agenda", ""):
 		"protect":
-			var pk: String = Mind.protection_kind(w, m.g.approach["npc"])
-			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else "a lookout tonight"), func(): m._run("yes"))
+			var pk: String = str(m.g.approach.get("what", ""))
+			if pk == "":
+				pk = Mind.protection_kind(w, m.g.approach["npc"])
+			var lookout_lbl: String = "a lookout tonight"
+			if pk == "vigil":
+				var psid: String = str(m.g.approach.get("suspect", ""))
+				if psid != "" and w.by_id.has(psid):
+					var psus = w.by_id[psid]
+					lookout_lbl = "a lookout on %s (%s) tonight" % [psus.name, C.block_name(psus.home_block)]
+			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes"))
 			m._button(m.actions, "Say no", func(): m._run("no"))
 		"divulge":
 			m._button(m.actions, "Keep talking (uses this phase)", func(): m._run("accept"))
@@ -326,8 +334,10 @@ static func talk(m, w) -> void:
 			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))
 			m._button(m.actions, LOOKOUT_DECLINE, func(): m._run("no"))
 		else:
+			var blk_lbl: String = C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block)
+			var vigil_ask: String = "Promise a lookout on %s (%s) tonight" % [m.g.w.by_id[sid].name, blk_lbl] if sid != "" and m.g.w.by_id.has(sid) else "Promise a lookout on %s tonight" % blk_lbl
 			var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
-				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a lookout on %s tonight" % C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block))
+				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
 			m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
 			m._button(m.actions, "Say no (free)", func(): m._run("no"))
 		hint(m, "Anything else you do counts as no.")

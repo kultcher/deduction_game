@@ -668,7 +668,7 @@ func _refresh_case() -> void:
 	elif node.kind == "trace_chain":
 		_clear(case_box)
 		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Bundles your selected physical trace chain together with discovered workplaces, haunts, and any sister scene traces (so linking a vigil or Night Watch sighting automatically separates a passing walker on 2-trace nights).", 16)
+		_label(case_box, "Bundles your selected physical trace chain together with discovered workplaces, haunts, and any sister scene traces (so linking a lookout or Night Watch sighting automatically separates a passing walker on 2-trace nights).", 16)
 		var TraceSolver = preload("res://workshop/trace_solver.gd")
 		var ev_tc: Dictionary = TraceSolver.evaluate_selection(board.view, node.get("selected_by_night", {}))
 		for tr in ev_tc.get("selected_traces", []):

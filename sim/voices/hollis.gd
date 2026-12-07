@@ -89,7 +89,7 @@ const LINES = {
 	"hint_stall_wait": "As I indicated, the evidentiary basis is not yet ready for disclosure. Inquire later.",
 	"fear_gift_refusal": "Premature disclosure of my office carries a prohibitive mortality risk tonight. I shall disclose it when its utility outweighs the hazard.",
 	"request_ward": "Affix your ward to my threshold tonight, and I shall disclose my office.",
-	"request_vigil": "Maintain a lookout over {block} tonight, and I shall state my office; prudence forbids it otherwise.",
+	"request_vigil": "My doubts about {name} have only grown. Observe their house on {block} tonight; I expect it will stand empty for a time. Do so, and I shall disclose my office.",
 	"request_confidence": "I am prepared to disclose the matter, contingent upon your pledge of temporary confidentiality.",
 	"request_declined": "In the absence of that stipulation, I must decline to elaborate.",
 	"protect_wait_tomorrow": "Fulfill your undertaking tonight, and I shall seek you out tomorrow to complete the disclosure.",

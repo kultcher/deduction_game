@@ -66,6 +66,14 @@ static func _maybe_approach(g, skip_id: String = "") -> void:
 	var n = c["npc"]
 	if c["agenda"] == "protect" and _promised_to(g, n):
 		return
+	if c["agenda"] == "protect":
+		var pk: String = Mind.protection_kind(g.w, n)
+		c["what"] = pk
+		if pk == "vigil":
+			var pt = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+			if pt != null:
+				c["suspect"] = pt.id
+				c["block"] = pt.home_block
 	g.approach = c
 	g.approached_id = n.id
 	g.approached_loc = n.loc
@@ -186,7 +194,8 @@ static func _protect_approach_answer(g, n, verb: String, rest: String) -> void:
 		"yes", "y", "accept", "promise", "agree":
 			n.pressed_today = 0  # Includes protection requests and their free disclosure.
 			g.state = "day"
-			_grant_protection(g, n, g.approach["what"] if g.approach.has("what") else Mind.protection_kind(g.w, n))
+			# The suspect this approach named, if any; a later request recomputes its own (Codex on #822).
+			_grant_protection(g, n, g.approach["what"] if g.approach.has("what") else Mind.protection_kind(g.w, n), str(g.approach.get("suspect", "")))
 			g._prompt("Where will you spend the %s? ('go <place | block | person>', e.g. 'go town hall', or a crime scene by the victim's name)" % g.w.phase_name().to_lower())
 		"no", "n", "decline", "refuse":
 			g.state = "day"
@@ -199,22 +208,26 @@ static func _protect_approach_answer(g, n, verb: String, rest: String) -> void:
 
 ## Yes to a request for protection: the usual promise, then either they tell you now (a
 ## trust x Composure roll) or once you've kept your word.
-static func _grant_protection(g, n, what: String) -> void:
+## `named_suspect`: the suspect the asking line named (the approach caches it); empty means
+## work it out now, as an in-conversation request does.
+static func _grant_protection(g, n, what: String, named_suspect: String = "") -> void:
 	if what == "ward" and (g.w.tools["ward"] <= 0 or g.offer.has("ward")):
 		what = "vigil" if Mind.protection_kind(g.w, n) == "vigil" else ""
 	var block: String = ""
+	var suspect_id: String = ""
 	if what == "vigil":
 		# The trade's Lookout is on the suspect they name (Michael, Nov 29), not their own block.
-		var t = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var t = g.w.by_id[named_suspect] if named_suspect != "" and g.w.by_id.has(named_suspect) else VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 		if t == null:
 			what = ""
 		else:
+			suspect_id = t.id
 			block = t.home_block
 	if what == "":
 		g._narr("You've nothing left to promise %s tonight." % n.name)
 		return
 	if not _promised_to(g, n):
-		_offer_command(g, n, what, true, block, "trade")
+		_offer_command(g, n, what, true, block, "trade", suspect_id)
 	var p: float = clampf(n.trust * n.traits.get("composure", 0.5) * Tuning.Dialogue.PROTECTION_DISCLOSE_MULT, Tuning.Dialogue.PROTECTION_DISCLOSE_MIN, Tuning.Dialogue.PROTECTION_DISCLOSE_MAX)
 	var now: bool = g.w.decision_roll(n, "protection_disclosure", p, {"trust": n.trust, "composure": n.traits.get("composure", 0.5)})
 	g.w.dlog.decision(n.id, "protection_disclosure", "outcome", now, {"trust": n.trust,
