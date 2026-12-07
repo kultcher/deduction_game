@@ -63,14 +63,43 @@ func _run() -> void:
 		_e("bart", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 1),
 		_e("constance", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 2),
 	]
-	alt[0].lines[0]["reply_named"] = ["dorian"]
-	alt[1].lines[0]["reply_named"] = ["edda"]
-	alt[2].lines[0]["reply_named"] = ["dorian"]
+	alt[0].lines[0]["reply_suspects"] = ["dorian"]
+	alt[1].lines[0]["reply_suspects"] = ["edda"]
+	alt[2].lines[0]["reply_suspects"] = ["dorian"]
 	var alt_out: Array = Bundles.arrange(alt, "hollis")
 	var alt_chimes: Dictionary = {}
 	for c in alt_out.filter(func(s): return s is Dictionary and s.get("bundled", false)):
 		alt_chimes[c.speaker] = c.text
 	check(alt_chimes.get("bart", "").ends_with("except I think it's Edda.") and not ("," in alt_chimes.get("constance", "x,")), "a different suspect is the point of difference; the same one adds nothing (%s)" % str(alt_chimes))
+
+	# Only suspects count, role by role (Codex on #806): a different Marked person isn't a
+	# different suspect, and the same two people with the roles swapped are.
+	var roles: Array = [
+		_e("agnes", 0.3, "reject", "present_alt_reject", 0.0, 0.5, 0),
+		_e("bart", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 1),
+		_e("constance", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 2),
+	]
+	roles[0].lines[0]["reply_suspects"] = ["dorian", "edda"]
+	roles[0].lines[0]["reply_named"] = ["dorian", "edda", "fenwick"]
+	roles[1].lines[0]["reply_suspects"] = ["dorian", "edda"]
+	roles[1].lines[0]["reply_named"] = ["dorian", "edda", "greta"]
+	roles[2].lines[0]["reply_suspects"] = ["edda", "dorian"]
+	var role_chimes: Dictionary = {}
+	for c in Bundles.arrange(roles, "hollis").filter(func(s): return s is Dictionary and s.get("bundled", false)):
+		role_chimes[c.speaker] = c.text
+	check(not ("," in role_chimes.get("bart", "x,")) and role_chimes.get("constance", "").ends_with("except I think it's Edda."),
+		"a different Marked person adds nothing; swapped roles name the other Demon (%s)" % str(role_chimes))
+
+	# With all three stances, accepting and partial answers share a speaker: an accepting one,
+	# even when its agreement score is lower (an evil listener's reads 0; Codex on #806).
+	var mixed: Array = [
+		_e("agnes", 0.9, "partial", "present_partial", 0.1, 0.5, 0),
+		_e("bart", 0.0, "accept", "present_accept_open", 0.1, 0.5, 1),
+		_e("constance", 0.1, "reject", "present_unmoved", 0.0, 0.5, 2),
+		_e("dorian", 0.0, "reject", "present_false_self", 0.0, 0.5, 3),
+	]
+	var mixed_rows: Array = Bundles.arrange(mixed, "dorian").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
+	check(mixed_rows[0].speaker == "bart", "the accepting answer speaks for the shared group (%s)" % mixed_rows[0].speaker)
 
 	# At most five small portraits, the rest counted.
 	var many: Array = []

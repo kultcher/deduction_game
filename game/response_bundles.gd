@@ -111,11 +111,13 @@ static func chime(o: Dictionary, rep: Dictionary, i: int) -> String:
 	if int(BAND_RANK.get(movement_band(float(o.delta)), 1)) < int(BAND_RANK.get(movement_band(float(rep.delta)), 1)) or _rank(o) < _rank(rep):
 		tag = TAG_DOUBTS
 	else:
-		var mine: Array = _named(o)
-		var theirs: Array = _named(rep)
-		for n in mine:
-			if not theirs.has(n):
-				tag = TAG_OTHER.replace("{name}", _cast_name(str(n)))
+		# Compared role by role (Demon, then accomplice), so a Marked mention isn't taken for
+		# a suspect and swapped roles still count as a difference (Codex on #806).
+		var mine: Array = _suspects(o)
+		var theirs: Array = _suspects(rep)
+		for k in range(mine.size()):
+			if k >= theirs.size() or str(mine[k]) != str(theirs[k]):
+				tag = TAG_OTHER.replace("{name}", _cast_name(str(mine[k])))
 				break
 	if tag == "":
 		return base
@@ -127,9 +129,9 @@ static func _cast_name(id: String) -> String:
 			return str(p["name"])
 	return id.capitalize()
 
-static func _named(e: Dictionary) -> Array:
+static func _suspects(e: Dictionary) -> Array:
 	var line = e.lines[0] if not e.lines.is_empty() else {}
-	return Array(line.get("reply_named", [])) if line is Dictionary else []
+	return Array(line.get("reply_suspects", [])) if line is Dictionary else []
 
 static func _spoken(e: Dictionary) -> Array:
 	var out: Array = e.lines.duplicate()
@@ -137,11 +139,18 @@ static func _spoken(e: Dictionary) -> Array:
 		out.append({"facts": e.facts})
 	return out
 
-## The group's strongest agreer (Michael, Dec 6); ties go to the higher trust in the player,
-## then seat order.
+## The group's strongest agreer (Michael, Dec 6): the highest voiced stance first (a shared
+## group mixes accepting and partial answers, and an evil listener's agreement score needn't
+## match its stance; Codex on #806), then agreement, then trust in the player, then seat order.
 static func _representative(b: Array) -> Dictionary:
 	var best: Dictionary = b[0]
 	for e in b:
+		var sr: int = _rank(e) - _rank(best)
+		if sr > 0:
+			best = e
+			continue
+		if sr < 0:
+			continue
 		var d: float = float(e.agreement) - float(best.agreement)
 		if d > 0.0001 or (absf(d) <= 0.0001 and (float(e.trust) > float(best.trust) + 0.0001 or (absf(float(e.trust) - float(best.trust)) <= 0.0001 and int(e.seat) < int(best.seat)))):
 			best = e
