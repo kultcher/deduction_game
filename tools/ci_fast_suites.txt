@@ -210,6 +210,7 @@ test_text_formatter
 test_text_terms
 test_text_ui
 test_theme_checkbox
+test_this_case
 test_totem_evidence
 test_town_note
 test_town_ui

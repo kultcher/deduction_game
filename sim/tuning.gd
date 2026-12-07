@@ -1004,6 +1004,16 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
+	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging
+	## counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or
+	## more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from
+	## CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust
+	## most from CASE_TRUST_AT.
+	const CASE_RIGHT_AT = 0.7
+	const CASE_WRONG_AT = 0.3
+	const CASE_SUSPECT_AT = 0.45
+	const CASE_TRUST_AT = 0.6
+
 
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison
 class Evil:

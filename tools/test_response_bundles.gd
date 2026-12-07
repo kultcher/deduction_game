@@ -1,7 +1,7 @@
-## Summarised meeting answers (Michael, Nov 19): listeners who answered a presented case alike
-## (stance, kind of reply, movement band on its target) are shown as one: a representative in
-## full, the rest as small portraits with an agreement line, at most five and "+N more". The
-## target and anyone with more to say speak alone; the log keeps every answer.
+## Summarised meeting answers (Michael, Nov 19; capped Dec 6): at most three answers in full, the
+## target's included. Everyone else chimes in under one of them, with a small portrait and a
+## short agreement line (one point of difference when there is one), at most five and "+N more".
+## A full speaker is its group's strongest agreer, and the text log shows the chime-ins as said.
 ##   godot --headless --path . --script res://tools/test_response_bundles.gd
 extends SceneTree
 
@@ -43,35 +43,70 @@ func _run() -> void:
 		_e("hollis", 0.0, "reject", "present_false_self", 0.0, 0.5, 7),     # the target: last
 	]
 	var out: Array = Bundles.arrange(entries, "hollis")
-	var speakers: Array = out.filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false)).map(func(s): return s.speaker)
-	var first: Dictionary = out[0]
-	check(first.speaker == "constance" and first.agree.map(func(a): return a.speaker) == ["agnes", "bart"], "the accept bundle comes first, its representative nearest its middle (%s with %s)" % [first.speaker, str(first.agree.map(func(a): return a.speaker))])
-	check(out.filter(func(s): return s is Dictionary and s.get("bundled", false)).map(func(s): return s.speaker) .has("agnes"), "the others' own words go to the log, marked bundled")
-	check(first.agree[0].own == "Agnes says their piece.", "hovering a small portrait shows their own words")
-	check(speakers.has("edda") and speakers.has("dorian") and speakers.has("greta"), "a different movement band, the reject bundle and a speaker with a fact all speak (%s)" % str(speakers))
-	check(speakers.find("dorian") < speakers.find("greta") and speakers.back() == "hollis", "bundles by agreement, then those alone, the target last (%s)" % str(speakers))
-	var reject: Array = out.filter(func(s): return s is Dictionary and s.get("speaker", "") in ["dorian", "fenwick"] and not s.get("bundled", false))
-	check(reject.size() == 1 and reject[0].agree.size() == 1, "two who rejected alike are one bundle")
-	check(out.any(func(s): return s is Dictionary and s.has("facts") and not s.has("speaker")), "a solo speaker's fact still goes on the board")
+	var rows: Array = out.filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
+	var speakers: Array = rows.map(func(s): return s.speaker)
+	check(speakers.size() == 3 and speakers.back() == "hollis", "three answers in full, the target's last (%s)" % str(speakers))
+	check(speakers[0] == "agnes" and rows[0].agree.map(func(a): return a.speaker) == ["bart", "constance", "edda", "greta"], "the accepting and partial answers share one speaker, their strongest agreer (%s with %s)" % [speakers[0], str(rows[0].agree.map(func(a): return a.speaker))])
+	check(speakers[1] == "dorian" and rows[1].agree.map(func(a): return a.speaker) == ["fenwick"], "the rejecting answers have their own, the strongest agreer among them")
+	var chimes: Array = out.filter(func(s): return s is Dictionary and s.get("bundled", false))
+	check(chimes.size() == 5 and chimes.all(func(c): return not ("says their piece" in c.text)), "the log keeps each chime-in as said, not the full answer it stands in for")
+	var by: Dictionary = {}
+	for c in chimes:
+		by[c.speaker] = c.text
+	check(by["greta"].ends_with(Bundles.TAG_DOUBTS + ".") and not ("," in by["constance"]), "a lower stance adds a doubt; an answer like the speaker's adds nothing (%s / %s)" % [by["greta"], by["constance"]])
+	check(rows[0].agree[0].own == by["bart"], "hovering a small portrait shows what they said")
+	check(out.any(func(s): return s is Dictionary and s.has("facts") and not s.has("speaker")), "a chime-in's fact still goes on the board")
 
-	# Alike in words but naming different suspects: not agreement (Codex, #373).
+	# Naming a different suspect: one point of difference, the name.
 	var alt: Array = [
-		_e("agnes", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 0),
+		_e("agnes", 0.3, "reject", "present_alt_reject_solo", 0.0, 0.5, 0),
 		_e("bart", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 1),
 		_e("constance", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 2),
 	]
-	alt[0].lines[0]["reply_named"] = ["dorian"]
-	alt[1].lines[0]["reply_named"] = ["edda"]
-	alt[2].lines[0]["reply_named"] = ["dorian"]
+	alt[0].lines[0]["reply_suspects"] = ["dorian"]
+	alt[1].lines[0]["reply_suspects"] = ["edda"]
+	alt[2].lines[0]["reply_suspects"] = ["dorian"]
 	var alt_out: Array = Bundles.arrange(alt, "hollis")
-	var alt_rows: Array = alt_out.filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
-	check(alt_rows.size() == 2 and alt_rows.any(func(s): return s.speaker == "bart" and s.get("agree", []).is_empty()), "answers naming different suspects don't bundle; the two naming the same one do (%s)" % str(alt_rows.map(func(s): return s.speaker)))
+	var alt_chimes: Dictionary = {}
+	for c in alt_out.filter(func(s): return s is Dictionary and s.get("bundled", false)):
+		alt_chimes[c.speaker] = c.text
+	check(alt_chimes.get("bart", "").ends_with("except I think it's Edda.") and not ("," in alt_chimes.get("constance", "x,")), "a different suspect is the point of difference; the same one adds nothing (%s)" % str(alt_chimes))
+
+	# Only suspects count, role by role (Codex on #806): a different Marked person isn't a
+	# different suspect, and the same two people with the roles swapped are.
+	var roles: Array = [
+		_e("agnes", 0.3, "reject", "present_alt_reject", 0.0, 0.5, 0),
+		_e("bart", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 1),
+		_e("constance", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 2),
+	]
+	roles[0].lines[0]["reply_suspects"] = ["dorian", "edda"]
+	roles[0].lines[0]["reply_named"] = ["dorian", "edda", "fenwick"]
+	roles[1].lines[0]["reply_suspects"] = ["dorian", "edda"]
+	roles[1].lines[0]["reply_named"] = ["dorian", "edda", "greta"]
+	roles[2].lines[0]["reply_suspects"] = ["edda", "dorian"]
+	var role_chimes: Dictionary = {}
+	for c in Bundles.arrange(roles, "hollis").filter(func(s): return s is Dictionary and s.get("bundled", false)):
+		role_chimes[c.speaker] = c.text
+	check(not ("," in role_chimes.get("bart", "x,")) and role_chimes.get("constance", "").ends_with("except I think it's Edda."),
+		"a different Marked person adds nothing; swapped roles name the other Demon (%s)" % str(role_chimes))
+
+	# With all three stances, accepting and partial answers share a speaker: an accepting one,
+	# even when its agreement score is lower (an evil listener's reads 0; Codex on #806).
+	var mixed: Array = [
+		_e("agnes", 0.9, "partial", "present_partial", 0.1, 0.5, 0),
+		_e("bart", 0.0, "accept", "present_accept_open", 0.1, 0.5, 1),
+		_e("constance", 0.1, "reject", "present_unmoved", 0.0, 0.5, 2),
+		_e("dorian", 0.0, "reject", "present_false_self", 0.0, 0.5, 3),
+	]
+	var mixed_rows: Array = Bundles.arrange(mixed, "dorian").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
+	check(mixed_rows[0].speaker == "bart", "the accepting answer speaks for the shared group (%s)" % mixed_rows[0].speaker)
 
 	# At most five small portraits, the rest counted.
 	var many: Array = []
 	for i in range(8):
 		many.append(_e(["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "isolde"][i], 0.8, "accept", "present_accept_open", 0.1, 0.5, i))
 	var big: Dictionary = Bundles.arrange(many, "nobody")[0]
+	check(Bundles.arrange(many, "nobody").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false)).size() == 1, "one stance, one full answer")
 	check(big.agree.size() == 5 and int(big.agree_more) == 2, "five portraits and \"+2 more\" (%d, %d)" % [big.agree.size(), int(big.get("agree_more", 0))])
 	check(Bundles.agreement_line("bart", 0) == "Aye." and Bundles.agreement_line("bart", 1) == "Same.", "agreement lines alternate in the speaker's voice")
 
@@ -107,6 +142,12 @@ func _run() -> void:
 	for r in reps:
 		more += int(r.get("agree_more", 0))
 	check(agreed.all(func(id): return bundled.has(id)) and agreed.size() + more == bundled.size(), "those shown agreeing, plus the \"+N more\", are exactly the bundled log lines (%s, +%d)" % [str(agreed), more])
+	var full_ids: Array = said.filter(func(e): return not e.get("bundled", false)).map(func(e): return e.speaker)
+	var distinct: Array = []
+	for id in full_ids:
+		if not distinct.has(id):
+			distinct.append(id)
+	check(distinct.size() <= 3, "at most three answer in full in a real meeting (%s)" % str(distinct))
 	check(not bundled.has(t.id), "the target never agrees in a row")
 	# An evil listener giving its good self's answer bundles like anyone: speaking alone would
 	# single it out (Codex, #373).
@@ -117,10 +158,10 @@ func _run() -> void:
 	# The stage: a bundled line isn't brought forward; the row is drawn under the speaker.
 	var stage = Stage.new()
 	root.add_child(stage)
-	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "agree": [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Bart's own words."}]},
-		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Bart's own words.", "bundled": true}])
+	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "agree": [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Aye."}]},
+		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Aye.", "bundled": true}])
 	check(stage.current.get("speaker", "") == "agnes" and stage.waiting() == 0, "the stage brings forward the representative only")
-	check(stage.agree_row.visible and stage.agree_row.get_child_count() == 1 and stage.agree_row.get_child(0).tooltip_text == "Bart: Bart's own words.", "and draws who agreed, their own words on hover")
+	check(stage.agree_row.visible and stage.agree_row.get_child_count() == 1 and stage.agree_row.get_child(0).tooltip_text == "Bart: Aye.", "and draws who agreed, with what they said on hover")
 	stage.queue_free()
 	print("Response bundles: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
