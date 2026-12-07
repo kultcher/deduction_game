@@ -27,6 +27,10 @@ You can settle parts of the script yourself at the [Town Hall](guide:town_hall).
 
 ---
 
+# The Demon's victims
+
+The Demon kills to thin the town, so a death in the night strongly suggests the victim was good.
+
 # The clock
 
 You lose if the Demon's host is still alive at the end of the last day: the end of Day 6 in a seven-person case, or the end of Day 8 in a ten-person case. Every day you spend without an execution is a day the Demon spends killing.

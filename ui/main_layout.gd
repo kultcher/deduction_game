@@ -13,6 +13,7 @@ const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
+const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 
@@ -47,6 +48,7 @@ static func build(m) -> void:
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
 	m._button(top, "Case board", m._open_case_view)
+	m._button(top, Toolkit.TITLE, func(): Toolkit.open(m))   # the player's own abilities (Michael, Dec 6)
 	m._button(top, "Notes", m._open_notes)
 	m._button(top, "Roles", func(): Roles.open(m))
 	m._button(top, "Help", m._show_help)
@@ -94,6 +96,7 @@ static func build(m) -> void:
 		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
 		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
+	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
@@ -437,20 +440,21 @@ static func build(m) -> void:
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():
-		if m.g == null:
+		if m.g == null or m.new_case_screen.opened_from_title:
 			m.title_screen.open())
 	m.title_screen = preload("res://ui/title_screen.gd").new()
 	m.title_screen.hide()
 	m.title_screen.new_case_requested.connect(func():
 		m.title_screen.hide()
-		# The first case is the tutorial, with Skip tutorial on its first panel (tutorial_beats §1).
-		if not m.GameSettings.tutorial_seen():
-			m.start_tutorial()
-			return
-		m.new_case_screen.case_seed = int(m.seed_box.value)
+		# A fresh seed after a case, as New case in play gives, so the title doesn't deal the
+		# same case again (Codex on #809).
+		m.new_case_screen.case_seed = m._next_case_seed()
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
 	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
+	m.title_screen.tutorial_requested.connect(func():
+		m.title_screen.hide()
+		m.start_tutorial())
 	m.title_screen.quit_requested.connect(m._request_quit)
 	m.add_child(m.title_screen)
 	# Headless runs (tests, tools) and --quick-start skip the title and deal a Default case.

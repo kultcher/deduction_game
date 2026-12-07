@@ -8,7 +8,7 @@ The board is everything you know, laid out where you can see it. Every conversat
 
 Three views, across the top:
 
-- **Places & sightings** — what happened where: sightings, conversations, vigils, alibis, traces, and what was found at a scene.
+- **Places & sightings** — what happened where: sightings, conversations, lookouts, alibis, traces, and what was found at a scene.
 - **Statements** — what people said: their homes and haunts, their readings, their claims, the Town Hall's records, hints, refusals, opinions, accusations, and secrets.
 - **Process** — how the case has gone: votes, executions, deaths, and the rest of the town's business.
 

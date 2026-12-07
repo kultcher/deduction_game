@@ -278,6 +278,9 @@ func _face_estimate() -> void:
 		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
 	var on: Dictionary = plan.prepared.view.duplicate()
 	on["cards"] = on.get("cards", []) + [card]
+	# A sighting turns the movement model on (LiveAssessment.prepare does for any listener holding
+	# one); a listener dealt none (#799's deals) would otherwise judge it without the model.
+	on["live_activity"] = true
 	var off: Dictionary = on.duplicate()
 	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
 	Caches.clear_all()
@@ -286,6 +289,16 @@ func _face_estimate() -> void:
 	var no_face: Dictionary = SourceDoubt.reading_false_share(off, card, plan.prepared.listener)
 	check(not with_face.is_empty() and float(with_face.p_false) > 0.99, "a sighting of me on a night I spent home is false (%s)" % [with_face])
 	check(float(with_face.get("honest_share", 0.0)) > float(no_face.get("honest_share", 1.0)), "with a Changeling on the script, the judge leaves more room for an honest glimpse (%s against %s)" % [with_face, no_face])
+	# face_share (for Beadle's Confidence scaling): the part of the honest share only the stolen
+	# face explains, the honest share less the same judgement with the face switched off.
+	var face_off: Dictionary = on.duplicate()
+	face_off["face_off"] = true
+	Caches.clear_all()
+	var no_face_here: Dictionary = SourceDoubt.reading_false_share(face_off, card, plan.prepared.listener)
+	var fs: float = float(with_face.get("face_share", -1.0))
+	check(fs > 0.0 and fs <= float(with_face.honest_share) and absf(fs - (float(with_face.honest_share) - float(no_face_here.get("honest_share", -1.0)))) < 1e-9,
+		"face_share is the honest share the stolen face alone adds (%.4f of %.4f; %.4f with the face off)" % [fs, float(with_face.honest_share), float(no_face_here.get("honest_share", -1.0))])
+	check(float(no_face.get("face_share", -1.0)) == 0.0 and float(no_face_here.get("face_share", -1.0)) == 0.0, "no Changeling on the script, or the face off: face_share 0")
 	# A Night Watch naming me on a night I spent home saw a face as a glimpse does (Codex on
 	# #780): its guilt takes the judge's face allowance too, not only a broken or poisoned watch.
 	var LieGuilt = load("res://sim/lie_guilt.gd")
