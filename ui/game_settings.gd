@@ -59,7 +59,7 @@ static func apply_window_mode() -> void:
 static func release_ui() -> bool:
 	return not OS.is_debug_build() or "--release-ui" in OS.get_cmdline_user_args()
 
-## Whether the player has finished or skipped the tutorial: the title's first New case starts it.
+## Whether the player has finished or skipped the tutorial: until then the title recommends it.
 ## Headless runs (tests, tools) keep no settings, so they count it as seen.
 static func tutorial_seen() -> bool:
 	return not _active() or bool(_read("tutorial", "seen", false))

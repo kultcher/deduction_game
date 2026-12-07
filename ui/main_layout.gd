@@ -94,6 +94,7 @@ static func build(m) -> void:
 		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
 		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
+	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
@@ -443,14 +444,13 @@ static func build(m) -> void:
 	m.title_screen.hide()
 	m.title_screen.new_case_requested.connect(func():
 		m.title_screen.hide()
-		# The first case is the tutorial, with Skip tutorial on its first panel (tutorial_beats §1).
-		if not m.GameSettings.tutorial_seen():
-			m.start_tutorial()
-			return
 		m.new_case_screen.case_seed = int(m.seed_box.value)
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
 	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
+	m.title_screen.tutorial_requested.connect(func():
+		m.title_screen.hide()
+		m.start_tutorial())
 	m.title_screen.quit_requested.connect(m._request_quit)
 	m.add_child(m.title_screen)
 	# Headless runs (tests, tools) and --quick-start skip the title and deal a Default case.

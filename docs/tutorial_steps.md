@@ -10,9 +10,8 @@ The guided first case runs a list of steps, in order. The steps live in
 - The beats it follows are in `docs/design/tutorial_beats.md`.
 
 **To try it:** More ▸ Replay tutorial, or `main.start_tutorial()` from code. Edit the file,
-then start it again. A player's first New case from the title starts it too; finishing or
-skipping it marks it seen (`[tutorial] seen` in `user://settings.cfg`; delete it to see the
-first run again).
+then start it again. The title screen offers it too, below How to play (Michael, Dec 6), marked recommended until it has been
+finished or skipped (`[tutorial] seen` in `user://settings.cfg`; delete it to see that again).
 
 ## A step's fields
 

@@ -352,9 +352,10 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL }
+enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
+const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
 
 func _on_more(i: int) -> void:
 	match i:
@@ -385,6 +386,8 @@ func _on_more(i: int) -> void:
 			_save_tester_log()
 		MoreItem.EXIT:
 			_request_quit()
+		MoreItem.MAIN_MENU:
+			_request_main_menu()
 
 ## Reduced motion, from More or Settings: the map follows at once, the overlays when they open.
 func _set_reduced_motion(on: bool) -> void:
@@ -424,6 +427,20 @@ func release_help() -> String:
   Night: ward someone's door, keep a lookout on a block, or sleep.
 Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
 Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
+
+## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
+## stays behind the title until a new one is dealt, and any tutorial ends.
+func _request_main_menu() -> void:
+	if title_screen == null:
+		return
+	if g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "main_menu", show_main_menu)
+	else:
+		show_main_menu()
+
+func show_main_menu() -> void:
+	_end_tutorial()
+	title_screen.open()
 
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:
