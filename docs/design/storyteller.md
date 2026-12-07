@@ -68,7 +68,9 @@ The Storyteller decides how far to lean before it makes each choice, rather than
 6. **The feedback loop is accepted.** When the town is right, the lean turns evil; when it's
    wrong, good. Michael takes that as self-balancing.
 7. **Setup choices lean by a threshold or a percentage,** not on every choice. The size depends
-   on how many setup choices a deal actually makes.
+   on how many setup choices a deal actually makes. *(Dec 7: superseded. Setup choices lean at
+   the same 65% as the rest, about two per case. Michael's "don't all lean" was
+   miscommunicated.)*
 8. **The grim reveal shows curated Marked registrations and broken readings,** along the lines
    of "On day X, the Seer saw Y as the Demon... but Y was Marked" or "...which was false, due
    to poison". The final wording is Michael's. This shows what happened, not why the
