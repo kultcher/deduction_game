@@ -56,20 +56,32 @@ static func build(m, embedded: bool) -> void:
 	for ch in m.roles_box.get_children():
 		m.roles_box.remove_child(ch)
 		ch.queue_free()
+	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded)
+
+## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
+## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
+static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool) -> void:
+	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
+	var title = Label.new()
+	title.name = "ScriptName"
+	title.text = str(sc.name)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UITheme.set_headline(title, 26)
+	title.add_theme_color_override("font_color", UITheme.color("red"))
+	box.add_child(title)
 	# Four stacked sections, as on a Clocktower script sheet: gifts, secrets, minions, demons.
 	# Each lays its roles out in two columns in the window, one when pinned beside the profile.
 	var sections = VBoxContainer.new()
 	sections.name = "ScriptSections"
 	sections.add_theme_constant_override("separation", 14)
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.roles_box.add_child(sections)
-	var sc = m.g.w.case_script
-	var minions: int = m.g.w.minion_ids.size()
-	group(m, sections, "Gifts of the town", sc.town, "good", embedded)
+	box.add_child(sections)
+	group(w, sections, "Gifts of the town", sc.town, "good", embedded)
 	if not sc.secrets.is_empty():
-		group(m, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
-	group(m, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
-	var demon_box = group(m, sections, "Demon" if sc.demons.size() == 1 else "Demons: one in play", sc.demons, "evil", embedded)
+		group(w, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
+	group(w, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
+	var demon_box = group(w, sections, "Demon" if sc.demons.size() == 1 else "Demons: one in play", sc.demons, "evil", embedded)
 	var night_rule = Label.new()
 	night_rule.name = "DemonNightRule"
 	night_rule.text = C.DEMON_NIGHT_RULE
@@ -78,13 +90,13 @@ static func build(m, embedded: bool) -> void:
 	demon_box.add_child(night_rule)
 	var summary = Label.new()
 	summary.name = "SetupSummary"
-	summary.text = setup_summary(m.g.w.n_npcs, sc.secrets.is_empty())
+	summary.text = setup_summary(n_npcs, sc.secrets.is_empty())
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.add_theme_color_override("font_color", UITheme.color("ink"))
-	m.roles_box.add_child(summary)
+	box.add_child(summary)
 	var bottom_pad = Control.new()
 	bottom_pad.custom_minimum_size = Vector2(0, 12)
-	m.roles_box.add_child(bottom_pad)
+	box.add_child(bottom_pad)
 
 ## The burdens section's heading (Michael, Nov 21: "secret" becomes "burden" on the sheet).
 const BURDEN_TIP = "Burden: something that weighs on a townsperson, on top of their gift. The script lists the possible burdens and how many are in play. A hidden burden's holder doesn't know they carry it."
@@ -121,7 +133,7 @@ void fragment() {
 	return mat
 
 ## One section: its heading, then its roles in a grid. Returns the section box.
-static func group(m, parent: Container, title: String, roles: Array, team: String, embedded: bool) -> VBoxContainer:
+static func group(w, parent: Container, title: String, roles: Array, team: String, embedded: bool) -> VBoxContainer:
 	var team_color: Color = UITheme.color(ROLE_TEAM_COLOR[team])
 	var box = VBoxContainer.new()
 	box.name = "Section_" + team
@@ -181,10 +193,12 @@ static func group(m, parent: Container, title: String, roles: Array, team: Strin
 		d.add_theme_color_override("font_color", UITheme.color("ink_soft"))
 		col.add_child(d)
 		var who: Array = []
-		if team == "secret":
-			who = burden_claimers(m.g.w, r)
+		if w == null:
+			pass   # no case yet: nobody has claimed anything
+		elif team == "secret":
+			who = burden_claimers(w, r)
 		else:
-			for n in m.g.w.npcs:
+			for n in w.npcs:
 				if n.claimed_role == r and (n.claim_public or n.max_tier >= 3):
 					who.append("%s (%s)" % [n.name, "to the town" if n.claim_public else "told you"])
 		if not who.is_empty():

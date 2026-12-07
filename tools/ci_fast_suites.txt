@@ -123,6 +123,7 @@ test_mistake_signpost
 test_monitor_nobody_contest
 test_nav_crumbs
 test_new_case_memory
+test_new_case_scripts
 test_night0_fake_sightings
 test_nightwatch_whole_list
 test_no_secret_worlds
