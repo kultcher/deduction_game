@@ -236,6 +236,27 @@ func _check_visits_from_events() -> void:
 		"a Warden guards from night 0 only on a script with a delayed Demon")
 	check(not Domain.gift_time({"role": "warden", "observed_at": night0}) and Domain.gift_time({"role": "warden", "observed_at": night0, "gift_from": 0}),
 		"the judge reads a night-0 Warden report as a gift time only where the script opens it")
+	# And the tables the role check reads (Codex on #804): the report and validity tables take the
+	# same opening, so a real night-0 Warden report has a healthy source in some world.
+	var Solver = load("res://workshop/solver.gd")
+	var tv_people: Array = []
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		tv_people.append({"id": id, "name": id.to_upper(), "home": "square", "alive": true})
+	var w0: Dictionary = {"id": "w0", "kind": "report", "role": "warden", "source": "a", "subject": "b", "subjects": ["b"], "night": 0,
+		"observed_at": night0, "data": {"target": "b", "attacked": false}}
+	var w0_open: Dictionary = w0.duplicate(true)
+	w0_open["gift_from"] = 0
+	var tv := func(card: Dictionary) -> int:
+		var v: Dictionary = {"people": tv_people, "cards": [card], "evil_count": 2, "live": true, "alignment_epoch": "Original alignment",
+			"script_demons": ["breathstealer"], "timeline": {"events": []}, "world_options": {"roles": true, "identities": true, "modifiers": []}}
+		var t: PackedByteArray = Solver.valid_table(v, card)
+		var n: int = 0
+		for x in t:
+			n += 1 if x != 0 else 0
+		return n
+	var shut: int = tv.call(w0)
+	var opened: int = tv.call(w0_open)
+	check(shut == 0 and opened > 0, "the validity table takes the opening too: a night-0 Warden report is valid in %d worlds with it, %d without" % [opened, shut])
 	# Codex on #804. The receipts for a delayed Demon's work reach the judge: the dawn silencing
 	# receipt, and a delayed death's trace, dated by the visit evening it speaks of.
 	var people: Array = [{"id": "a", "home": "square"}, {"id": "b", "home": "market"}]

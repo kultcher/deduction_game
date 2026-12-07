@@ -196,6 +196,12 @@ static func _gift_time_gd(card: Dictionary) -> bool:
 		var obs = card.get("observed_at", {})
 		if not (obs is Dictionary) or not obs.has("day") or not obs.has("phase"):
 			return false
+		# The card's own opening (gift_from, a Warden from night 0 against a delayed Demon), as
+		# gift_time reads it: before the role's first day, it reads as that first day (Codex on #804).
+		var from: int = int(card.get("gift_from", -1))
+		if from >= 0 and int(obs.day) >= from and int(obs.day) < int(rdef.min_gift_day):
+			obs = obs.duplicate()
+			obs["day"] = int(rdef.min_gift_day)
 		return rdef.is_valid_gift_time(obs)
 	return false
 
