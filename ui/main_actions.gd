@@ -348,7 +348,7 @@ static func talk(m, w) -> void:
 			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
-		func(c): return not c.get("tavern_gossip", false) and c.get("pressable", true) and c.get("workshop_usable", true),
+		func(c): return Pickers.reacts_to(n, c),
 		func(num, extra): m._run(("present %d" % num) + extra), false, true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 

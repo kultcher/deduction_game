@@ -44,16 +44,30 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the Breathstealer becomes a Demon; the Changeling is dealt): `baseline_031e572`
+### Current baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
 
-`tools/golden/baseline_031e572/` is a Linux capture of `claude/breathstealer-demon` at `031e572` (main `144004a` merged in): `baseline_5b73813` with the Breathstealer Demon prototype on main (Michael, Dec 6). The Breathstealer leaves the Minions (it's now an experimental Demon, not dealt), and the Changeling is promoted to ready to fill the Default script's fourth Minion, so every deal draws from a different Minion pool. Every good NPC's judge also allows a stolen face on any night glimpse.
-- **What diverged:** every seed, from its first records (a different deal):
-  - **42 (7 NPCs):** Nisha hanged on day 2; still running on day 4 (before: Merrin, the Demon, hanged on day 3, a good win).
-  - **54875:** Isolde hanged on day 2 and Constance on day 3; still running on day 4.
-  - **692:** Hollis, the Demon, hanged on day 3: good wins on day 3 (before: still running on day 4).
-  - **900 (7 NPCs):** Isolde hanged on day 3; still running on day 4 (before: a good win on day 3).
-  - **98933:** Dorian hanged on day 3; still running on day 4.
+`tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Agnes, the Revenant, hanged on day 2, and Isolde, the Breathstealer, on day 3; still running on day 4.
+    - **900 (7):** Jory, the Breathstealer, hanged on day 3; still running on day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5c08724` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
 - **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
+
+`tools/golden/baseline_5c08724/` is a Linux capture of `claude/seer-marked-demon` at `5c08724` (main `6952ff6` merged in): `baseline_5b73813` plus
+Michael's Dec 6 decision. Every gift whose reading of a Marked soul the judge weighs reads it at `MARKED_CHECK_CHANCE` (0.65): the Seer, Augur,
+Gravedigger, Executor, Archivist, Monitor and the counting gifts. Before, it was the even chance. The sim's draws are unchanged.
+- **What diverged:** every seed, from its first record. The first refreshes weigh Marked explanations differently, so suspicions move by up to a
+  few hundredths.
+  - **42, 54875, 692:** the same hangings and the same outcome as `baseline_5b73813`.
+  - **900 (7 NPCs):** the same hangings (Jory on day 2, Kiran on day 3), and good wins on day 3. The game ends 7 records sooner (155, not 162).
+  - **98933:** the same hangings (Isolde on day 2, Bart on day 3). Bart is nominated by Hollis, not Dorian. Still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+- **The Martyr and Registrar** (added later in the same PR, at the same 65%): two captures at `04af67d` (main `ead045c` merged in) are identical to `baseline_5c08724`. No golden seed weighs a Martyr's or Registrar's Marked registration.
 
 ### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 

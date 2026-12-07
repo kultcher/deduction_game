@@ -130,6 +130,11 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		own_tellers |= delusion_odds_mask(view, case_data)
 	if own_tellers != 0:
 		key_input.append(["own_tellers", own_tellers])
+	# The listener's own burden rules worlds out (_own_burden_dead, and the compile's own counts),
+	# so it splits the classes: without it in the key, one listener reused another's compile
+	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
+	if not view.get("own_burden", {}).is_empty():
+		key_input.append(["own_burden", view.own_burden])
 	var key = hash(key_input)
 	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
 		return _compiled[key]
@@ -1630,7 +1635,7 @@ static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_c
 		return PackedFloat64Array()
 	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
 	return SolverBackend._bridge().RoleConfessorForgotWeightsByHandle(
-		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_EVIL_CHANCE
+		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_CHECK_CHANCE
 	)
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
@@ -1733,7 +1738,7 @@ static func _marked_count_weights_cs(view: Dictionary, reps: Array, counting: Ar
 	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.marked_count_weights", pack_u)
-	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, card_specs, block_masks, float(Tuning.Setup.MARKED_EVIL_CHANCE))
+	var out: PackedFloat64Array = SolverBackend._bridge().RoleMarkedCountWeightsByHandle(u_handle, sub_indices, fallback, card_specs, block_masks, float(Tuning.Setup.MARKED_CHECK_CHANCE))
 	if st >= 0:
 		SolverBackend.end_stage(st)
 	return out

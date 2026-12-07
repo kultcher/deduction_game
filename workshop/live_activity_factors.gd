@@ -1185,7 +1185,7 @@ static func _build_monitor_tables_cs(view: Dictionary, ids: Array, env: Dictiona
 			"night_cursed": night_cursed,
 			"broken_chance": b_chance,
 			"hearing_weight": hw,
-			"marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+			"marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,
 			"claimed_good_idx": claimed_good.duplicate(),
 			"cross_good": cross.good,
 			"cross_minion": cross.minion,

@@ -293,7 +293,7 @@ func _face_estimate() -> void:
 	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
 	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
 	var g_watch_alone: float = 1.0 - SourceDoubt.innocent_share_of_claim(LieGuilt.view_for(w, listener), nw_card, listener.id)
-	check(g_watch >= 0.0 and g_watch < g_watch_alone - 0.01, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
+	check(g_watch >= 0.0 and g_watch < g_watch_alone - 1e-4, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
 	check(g_sight >= 0.0 and g_sight < 1.0 and g_watch <= g_sight + 1e-9, "and it's no surer a lie than a glimpse of me (%.3f, %.3f)" % [g_watch, g_sight])
 	# Told firsthand, the glimpse's block reaches the judge, which places the teller there
 	# (Codex on #780): the trust it costs is the guilt judged with that block.

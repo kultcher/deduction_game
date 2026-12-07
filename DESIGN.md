@@ -278,6 +278,17 @@ rather than particular gifts. Every role and secret has an icon
   case doesn't shift, and keeps each leaned choice and each reading gone wrong for the reveal
   (the drama tracker). The judge knows nothing of it. Roles join in small batches; until a role
   asks the Storyteller, its choices are the world's own draw, as before.
+  - **Rates:** a yes-or-no choice with a judge rate is set by the lean directly. A Marked soul
+    registers at the judge's 65% under neutral, 80% leaning evil and 50% leaning good (Michael,
+    Dec 6).
+  - **Mistaken readings** (poison, Delusion) are evil's ability, so they never lean good and never
+    simply work. Leaning evil, they feed evil's world. Under neutral they are plausible about half
+    the time and otherwise wrong but not wildly so. A broken yes-or-no is wrong three times in four.
+  - **Batch 1 (Dec 6):** the Seer (Red Herring, Marked, a broken answer), the Gravedigger, the
+    Clerk and the Archivist, and the Executor's Marked check.
+  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
+    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
+    nightly read; the default) or favours evil (a full evil lean all case).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which

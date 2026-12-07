@@ -48,18 +48,80 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var ex = w.by_id[w.executed_today]
 	var role: String = ex.role
 	var entry: Dictionary = {}
-	if ex.secret_mod == "marked" and w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance):
-		role = w.pick(w.case_script.demons + w.case_script.minions)
-		entry["why"] = "a Marked soul reads as evil"
+	var st = w.storyteller
+	var marked_reg: bool = false
+	if ex.secret_mod == "marked":
+		# The Storyteller's call (Phase 2): the judge's rate under a neutral lean.
+		var reg: bool = st.marked_check(w, n, ex, "evil") if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+		if reg:
+			marked_reg = true
+			var evil_roles: Array = w.case_script.demons + w.case_script.minions
+			# Leaning evil, a Minion role that's really in play fits what the town may know.
+			role = st.choose(w, "gravedigger_marked_role", evil_roles, func(r): return 1.0 if r in minion_roles_in_play(w) else 0.0,
+				{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
+			entry["why"] = "a Marked soul reads as evil"
 	if broken:
 		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
 		if pool.is_empty():
 			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
-		role = w.pick(pool)
+		if st != null:
+			var opts: Dictionary = mistaken_options(w, ex)
+			var pick = st.choose_mistaken(w, "gravedigger_mistaken", opts.plausible, opts.arbitrary, {"for": n.id, "subject": ex.id})
+			role = str(pick) if pick != null else w.pick(pool)
+			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, ex.role)
+		else:
+			role = w.pick(pool)
+	elif marked_reg and st != null:
+		# Kept for the reveal only when the reading heard is the Marked one (Codex on #799).
+		st.note_reading(w, "marked", n, [ex.id], role, ex.role)
 	entry["data"] = {"executed": ex.id, "role": role}
 	entry["true"] = role == ex.role
 	entry["text"] = "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(role)]
 	return entry
+
+
+## The Minion roles dealt this case.
+static func minion_roles_in_play(w) -> Array:
+	return w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
+
+
+## A mistaken reading of the hanged `ex` (Michael, Dec 6). Plausible: for a hanged evil soul,
+## the good role it claimed or was to bluff (what evil's world says); for a good soul, a
+## plausible Minion: on the script, rarely the Revenant, never the Changeling once the lack of
+## odd night sightings has likely ruled it out, never a Breathstealer that isn't in play (its
+## silences would be missing). Arbitrary, wrong but not wildly so: another evil role for an
+## evil soul (the wrong Minion, or the Demon, as if a Scion had risen); another good role, or
+## the Revenant, for a good one. Never the true role.
+static func mistaken_options(w, ex) -> Dictionary:
+	var sc = w.case_script
+	var truth: String = str(ex.role)
+	var in_play: Array = minion_roles_in_play(w)
+	var ok := func(r): return r != truth and r != "hearthwitch" and (r != "breathstealer" or "breathstealer" in in_play)
+	var plausible: Array = []
+	var arbitrary: Array = []
+	if ex.id in w.initial_evil_ids:
+		var claim: String = str(ex.claimed_role)
+		if claim == "" or claim == "none":
+			claim = str(w.evil_plan.get("bluffs", {}).get(ex.id, ""))
+		if claim != "" and claim in sc.town and ok.call(claim):
+			plausible.append(claim)
+		for r in sc.minions + sc.demons:
+			if ok.call(r) and not r in arbitrary:
+				arbitrary.append(r)
+	else:
+		for r in sc.minions:
+			if not ok.call(r):
+				continue
+			if r == "changeling" and w.day >= Tuning.Storyteller.CHANGELING_IMPLAUSIBLE_FROM_DAY:
+				continue
+			if r == "revenant":
+				arbitrary.append(r)
+			else:
+				plausible.append(r)
+		for r in sc.town:
+			if ok.call(r) and not r in arbitrary:
+				arbitrary.append(r)
+	return {"plausible": plausible, "arbitrary": arbitrary}
 
 
 ## How sure the town was that `id` was evil, from the vote that hanged them: 0 at a bare

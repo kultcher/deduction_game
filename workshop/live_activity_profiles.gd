@@ -472,7 +472,7 @@ static func monitor_walked_prob_gd(mt: Dictionary, world: Dictionary, day_type: 
 	var role_kind: int = int(mt.get("role_kind", -1))
 	var target_good_idx: int = int(mt.get("target_good_idx", -1))
 	var night_cursed: bool = bool(mt.get("night_cursed", false))
-	var marked_evil_chance: float = float(mt.get("marked_evil_chance", Tuning.Setup.MARKED_EVIL_CHANCE))
+	var marked_evil_chance: float = float(mt.get("marked_evil_chance", Tuning.Setup.MARKED_CHECK_CHANCE))
 
 	var dp: Array = []
 	dp.resize(n)

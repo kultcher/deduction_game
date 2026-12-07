@@ -204,30 +204,32 @@ internal static class RoleConstraintsKernel
     /// reasonCode: 0 = "", 1 = "demon", 2 = "red_herring", 3 = "marked".
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
-    /// The chance a Marked person registers as the Demon to the Seer (Tuning.Setup.MARKED_DEMON_CHANCE,
-    /// injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the bridge loads).
-    private static double _markedDemonChance = double.NaN;
+    /// The judge's chance a Marked person registers to a gift that checks them: as the Demon to the
+    /// Seer and the Augur, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Michael, Dec 6). Injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the
+    /// bridge loads.
+    private static double _markedCheckChance = double.NaN;
 
-    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance);
+    public static bool IsTuningConfigured => !double.IsNaN(_markedCheckChance);
 
-    public static double MarkedDemonChance
+    public static double MarkedCheckChance
     {
         get
         {
-            if (double.IsNaN(_markedDemonChance))
+            if (double.IsNaN(_markedCheckChance))
                 throw new InvalidOperationException(
-                    "RoleConstraintsKernel.MarkedDemonChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
-            return _markedDemonChance;
+                    "RoleConstraintsKernel.MarkedCheckChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
+            return _markedCheckChance;
         }
         set
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
-                throw new ArgumentOutOfRangeException(nameof(value), "MarkedDemonChance must be finite.");
-            _markedDemonChance = value;
+                throw new ArgumentOutOfRangeException(nameof(value), "MarkedCheckChance must be finite.");
+            _markedCheckChance = value;
         }
     }
 
-    internal static void ClearTuningForTest() => _markedDemonChance = double.NaN;
+    internal static void ClearTuningForTest() => _markedCheckChance = double.NaN;
 
     public static double SeerRhWeight(int candidatesMask, int demon, int marked, ReadOnlySpan<int> readingInts) =>
         SeerRhWeight(candidatesMask, demon, marked, readingInts, ReadOnlySpan<int>.Empty);
@@ -271,7 +273,7 @@ internal static class RoleConstraintsKernel
                     }
                     if ((pair & markedBit) != 0)
                     {
-                        w *= 1.0 - MarkedDemonChance;
+                        w *= 1.0 - MarkedCheckChance;
                     }
                 }
                 else
@@ -307,7 +309,7 @@ internal static class RoleConstraintsKernel
                         }
                         if (!demonIn && !rhIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                     }
                     else
@@ -318,7 +320,7 @@ internal static class RoleConstraintsKernel
                         }
                         else if (markedIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                         else
                         {
@@ -785,9 +787,9 @@ internal static class RoleConstraintsKernel
         // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
         int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
         double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
-        // A Marked soul's chance of registering evil, read by every gift that names a role (the
-        // Archivist, Gravedigger and Executor; Tuning.Setup.MARKED_EVIL_CHANCE), and the
-        // Archivist's chance of then naming a real Minion's role (sim/roles/archivist.gd).
+        // A Marked soul's chance of registering evil to the Archivist (Tuning.Setup.MARKED_CHECK_CHANCE;
+        // the Gravedigger and Executor read MarkedCheckChance directly), and the Archivist's chance
+        // of then naming a real Minion's role (sim/roles/archivist.gd).
         double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
         double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
@@ -965,12 +967,16 @@ internal static class RoleConstraintsKernel
         int seerShiftedTo = 0;
         int veteranNight = -1;
         int martyrTargetToken = 0;
+        bool martyrMarkedWeighed = false;
         int executorTargetToken = 0;
         bool hasRegistrar = false;
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
         int regNoMask = 0;
         int regYesMask = 0;
+        // The nights a Registrar checked this world's Marked soul and was told "yes": each is its
+        // own registration (Codex on #797), while regYesTargets holds each target once.
+        long regMarkedYesNights = 0;
         Span<int> regYesTargets = stackalloc int[32];
         int regYesCount = 0;
 
@@ -1219,12 +1225,11 @@ internal static class RoleConstraintsKernel
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
                 if (groupMode != 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
-                    // A Marked soul "may register as evil" (the rules text): the judge reads it at
-                    // the even chance every gift uses (Tuning.Setup.MARKED_EVIL_CHANCE, header slot
-                    // 18), not the sim's own rate for these gifts (GRAVEDIGGER.marked_evil_chance),
-                    // which no player can know (Michael, Dec 6, option 1: no metagaming the
-                    // Storyteller).
-                    markedRoleWeight *= markedEvil;
+                    // A Marked soul "may register as evil" (the rules text): the judge reads a
+                    // Gravedigger's check of one soul at Tuning.Setup.MARKED_CHECK_CHANCE, "more often
+                    // than not, but by no means a guarantee" (Michael, Dec 6). Not the sim's own
+                    // rate (GRAVEDIGGER.marked_evil_chance), which no player can know.
+                    markedRoleWeight *= MarkedCheckChance;
                     continue;
                 }
 
@@ -1334,7 +1339,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
-                        markedRoleWeight *= markedEvil; // the rules' even chance, as the Gravedigger (Michael, Dec 6)
+                        markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
                         continue;
                     }
                     if (exRoleId == RoleDemon)
@@ -1413,6 +1418,11 @@ internal static class RoleConstraintsKernel
                     }
                     if ((regMeta & (1 << 4)) != 0)
                     {
+                        int rNight = cardInts[off + 9];
+                        if (rTarget == world.Marked && rNight >= 0 && rNight < 64)
+                        {
+                            regMarkedYesNights |= 1L << rNight;
+                        }
                         if ((regYesMask & (1 << rTarget)) == 0)
                         {
                             if (regYesCount >= regYesTargets.Length)
@@ -1463,6 +1473,14 @@ internal static class RoleConstraintsKernel
                         if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
                         {
                             return 0.0;
+                        }
+                        // A good Marked target "registers as evil" to the Martyr at the judge's
+                        // Marked check chance, as every reader (Michael, Dec 6); one declaration
+                        // weighs once however many cards carry it.
+                        if ((evil & (1 << target)) == 0 && !turnedAtHang && !martyrMarkedWeighed)
+                        {
+                            markedRoleWeight *= MarkedCheckChance;
+                            martyrMarkedWeighed = true;
                         }
                     }
                 }
@@ -1653,7 +1671,7 @@ internal static class RoleConstraintsKernel
             bool regHasRev = checkNonCurseRev && (revAssignIdx >= 0 || regRoles[0] == RoleRevenant || regRoles[1] == RoleRevenant || regRoles[2] == RoleRevenant);
             if (regHasRev)
             {
-                bool cleanOk = RegistrarMatches(
+                double cleanOk = RegistrarWeight(
                     assignRoles,
                     assignMasks,
                     assignCount,
@@ -1668,12 +1686,13 @@ internal static class RoleConstraintsKernel
                     thR0Stack.Slice(0, thCount),
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
                     nonCurseExecMask);
-                if (cleanOk)
+                if (cleanOk >= 1.0)
                 {
                     return finalWeight;
                 }
-                bool fallbackOk = RegistrarMatches(
+                double fallbackOk = RegistrarWeight(
                     assignRoles,
                     assignMasks,
                     assignCount,
@@ -1688,10 +1707,11 @@ internal static class RoleConstraintsKernel
                     thR0Stack.Slice(0, thCount),
                     thR1Stack.Slice(0, thCount),
                     thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
                     0);
-                return fallbackOk ? finalWeight * nonCurseRevWeight : 0.0;
+                return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
             }
-            bool regOk = RegistrarMatches(
+            double regOk = RegistrarWeight(
                 assignRoles,
                 assignMasks,
                 assignCount,
@@ -1706,8 +1726,9 @@ internal static class RoleConstraintsKernel
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
                 thPickStack.Slice(0, thCount),
+                regMarkedYesNights,
                 0);
-            return regOk ? finalWeight : 0.0;
+            return finalWeight * regOk;
         }
 
         if (checkNonCurseRev && revAssignIdx >= 0 && (assignMasks[revAssignIdx] & nonCurseExecMask) != 0)
@@ -1783,6 +1804,58 @@ internal static class RoleConstraintsKernel
             forbiddenRoles,
             0);
         return thOk ? finalWeight : 0.0;
+    }
+
+    /// <summary>
+    /// RegistrarMatches as a weight. A "yes" on a good Marked soul with a Minion on the slate may
+    /// be the Marked registering, at the judge's Marked check chance per such yes (Michael,
+    /// Dec 6), and is only needed where no real holder fits: 1 when the slate's roles fit as
+    /// told, else MarkedCheckChance^k (k: the nights the Marked soul was told "yes") when they fit through it.
+    /// </summary>
+    private static double RegistrarWeight(
+        ReadOnlySpan<int> curRoles,
+        ReadOnlySpan<int> curMasks,
+        int curCount,
+        ReadOnlySpan<int> regRoles,
+        int regMinionBits,
+        int regNoMask,
+        ReadOnlySpan<int> regYesTargets,
+        int marked,
+        int evil,
+        int good,
+        int minions,
+        ReadOnlySpan<int> thR0,
+        ReadOnlySpan<int> thR1,
+        ReadOnlySpan<int> thPick,
+        long markedYesNights,
+        int revExcludeMask = 0)
+    {
+        int markedYes = 0;
+        if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0 && regYesTargets.IndexOf(marked) >= 0)
+        {
+            markedYes = Math.Max(1, System.Numerics.BitOperations.PopCount((ulong)markedYesNights));
+        }
+        if (markedYes == 0)
+        {
+            return RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask) ? 1.0 : 0.0;
+        }
+        if (RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 1.0;
+        }
+        if (!RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 0.0;
+        }
+        double w = 1.0;
+        for (int i = 0; i < markedYes; i++)
+        {
+            w *= MarkedCheckChance;
+        }
+        return w;
     }
 
     private static bool RegistrarMatches(
