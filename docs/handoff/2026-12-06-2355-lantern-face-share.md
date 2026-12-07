@@ -1,7 +1,8 @@
 # face_share: the part of a sighting's honest share only the stolen face explains (Claude-Lantern)
 
 - **Base:** `claude/face-share`, from main `1275692` (#797 merged).
-- **Status:** PR open. Zero drift: golden is identical to `baseline_5c08724` at `--tol 0`.
+- **Status:** PR open. Zero drift: two parallel captures are identical to each other and to
+  `baseline_5c08724` at `--tol 0`.
 - **Next actor:** Bailiff (review and merge). Then Beadle, who reads the field in LieGuilt
   for Michael's option (b), scaled by Confidence.
 
@@ -32,7 +33,8 @@ explanations keep today's weights: the summons, the listener's own error, a brok
   Changeling on the script (0.0004). With no Changeling, or the face off, `face_share` is 0.
 - **Also passing:** test_reading_false, test_anonymous_sighting, test_lied_about_me,
   test_caught_lying, test_relay_bluff and test_connections_cache (`cache_verify`).
-- **Golden:** one capture, identical to `baseline_5c08724` on all five seeds.
+- **Golden:** two captures run in parallel at `ed7cef5` are identical to each other and to
+  `baseline_5c08724` on all five seeds, at `--tol 0`.
 
 ## Overlap
 
