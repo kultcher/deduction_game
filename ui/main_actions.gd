@@ -319,7 +319,9 @@ static func day(m, w) -> void:
 		if th_left <= 0:
 			th_lbl = "Check the Town Hall records (0 left)"
 		var th_btn = m._button(m.actions, th_lbl, func(): m._run("records"))
-		th_btn.disabled = (not th_open) or th_left <= 0
+		th_btn.disabled = (not th_open) or not w.town_hall_open_today()
+		if th_left > 0 and not w.town_hall_open_today():
+			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
 
