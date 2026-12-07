@@ -258,9 +258,18 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 					marked_m |= (1 << n_people) - 1
 	var mediums: int = Solver.Roles.relay_mediums(ids, cards) | own_tellers
 	# Public claims bind their claimants' burdens too (the role check reads them on both sides),
-	# so the classes split on them as on a cited claim (Codex on #814).
+	# so the classes split on them as on a cited claim (Codex on #814): separately on the
+	# baseline's (every public claim) and the case's (its cards plus the public claims it doesn't
+	# cite), behind a marker quad CaseEvalKernel reads. With none, the case's alone, as before.
 	var spec_cards: Array = cards + (PublicEvidence.claim_cards(view, cards) if PublicEvidence.claims_public else [])
 	var forbidden_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, spec_cards) if (live and roles_on) else PackedInt32Array()
+	if live and roles_on and PublicEvidence.claims_public:
+		var bg_specs: PackedInt32Array = Solver.Roles.forbidden_specs(ids, PublicEvidence.claim_cards(view, []))
+		if not bg_specs.is_empty():
+			var marked := PackedInt32Array([-2, -2, bg_specs.size() / 4, 0])
+			marked.append_array(bg_specs)
+			marked.append_array(forbidden_specs)
+			forbidden_specs = marked
 	var curr_conv: bool = Solver._curse_active_at(view, "Current alignment")
 	var concl_at = conclusion.get("at", view.get("alignment_epoch", ""))
 	var concl_conv: bool = Solver._curse_active_at(view, concl_at)

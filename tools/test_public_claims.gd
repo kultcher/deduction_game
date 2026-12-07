@@ -89,6 +89,7 @@ func _init() -> void:
 		"public claims enter as marked claim cards, not known roles")
 	_scoped()
 	_roles_on()
+	_partition()
 	print("Public claims: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
@@ -135,3 +136,35 @@ func _scoped() -> void:
 	var put: Dictionary = PublicEvidence.presented(own.view)
 	check(in_timeline.call(put) == own.view.public_claim_events.size() and in_timeline.call(own.view) == 0 and PublicEvidence.presented(put) == put,
 		"PublicEvidence.presented reads them for a case put to a juror, leaves the listener's own view alone, and is idempotent")
+
+
+## The classes split on the baseline's burden rules and the case's separately (Codex on #814):
+## a public claim's rule binds the baseline, a cited private claim's only the case. With A's
+## claim public and the case citing B's, the case's prior is P(evil | A's claim): exactly the
+## posterior of a case citing A's claim card alone.
+func _partition() -> void:
+	var SD = load("res://sim/script_def.gd")
+	var RCons = load("res://workshop/role_constraints.gd")
+	var kind: String = ""
+	var roles: Array = []
+	for k in RCons.BURDEN_CODES:
+		roles = load("res://sim/content.gd").GOOD_ROLES.filter(func(r): return not SD.placement_allows(k, r))
+		if roles.size() >= 2:
+			kind = k
+			break
+	check(kind != "", "two good roles the deal never gives one burden (%s: %s)" % [kind, roles])
+	if kind == "":
+		return
+	var live := func(events: Array, cards: Array) -> Dictionary:
+		var v: Dictionary = _view(events, cards)
+		v["live"] = true
+		v.world_options["modifiers"] = [kind]
+		return v
+	var a_pub: Array = PublicEvidence.claim_events([{"day": 1, "who": "a", "role": roles[0]}])
+	var cl_a: Dictionary = {"id": "cl_a", "fact_id": "cl_a", "kind": "claim", "source": "a", "subject": "a", "role": roles[0], "data": {}, "observed_at": {"day": 1, "phase": "evening"}}
+	var cl_b: Dictionary = {"id": "cl_b2", "fact_id": "cl_b2", "kind": "claim", "source": "b", "subject": "b", "role": roles[1], "data": {}, "observed_at": {"day": 1, "phase": "evening"}}
+	var with_public: Dictionary = CaseEval.evaluate(live.call(a_pub, [cl_b]), _case([cl_b], "a"))
+	var cited_a: Dictionary = CaseEval.evaluate(live.call([], [cl_a]), _case([cl_a], "a"))
+	var pa: float = float(with_public.people.a.prior)
+	var qa: float = float(cited_a.people.a.posterior)
+	check(absf(pa - qa) < 1e-9, "the baseline reads the public claim's burden rule alone, whatever the case cites (prior %.6f against %.6f)" % [pa, qa])
