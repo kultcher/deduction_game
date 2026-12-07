@@ -27,7 +27,9 @@ rescuing its Demon isn't affected.
 
 This hold is the last of the nomination gates. An NPC that would rather hang whoever is on
 the block, or that waits a day on a lie told about it, wouldn't have nominated the rival anyway,
-so it records no wish (Codex on #854).
+so it records no wish (Codex on #854). An evil member's wish comes from its good self (the
+shadow nomination), so it never says it wants its Demon or a teammate hanged; a wish against a
+good soul it may voice, as cover (Codex on #854).
 
 An NPC that wanted someone else hanged but held back says so, once a meeting, when the
 nominations run out. It uses Michael's line, under voice key `settled_on_block`:
@@ -49,7 +51,7 @@ nominations run out. It uses Michael's line, under voice key `settled_on_block`:
 
 - **Fast suites:** all 280 pass on main with #842 and #851 merged (Linux), including the new
   `tools/test_better_hanged_settled.gd` (10 checks, in the fast list).
-- **After the Codex fix, with #849 merged in:** the new test (now 11 checks),
+- **After the Codex fix, with #849 merged in:** the new test (now 13 checks),
   `test_silence_pressure` and `test_meeting_reasons` all pass.
 - **Golden:** two captures were identical to each other, and to `baseline_1b60fa1` on all five
   seeds, at `--tol 0`. After the Codex fix and #849, a capture is identical to `baseline_7f772c1`

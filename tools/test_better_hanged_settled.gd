@@ -36,7 +36,7 @@ func _init() -> void:
 ## A deal with a living Demon and at least four living good souls.
 func _deal():
 	var found: Dictionary = FixtureSeeds.search_deal(func(g):
-		return {"ok": true} if g.w.demon() != null and g.w.living_good().size() >= 4 else {}, 10)
+		return {"ok": true} if g.w.demon() != null and g.w.living_good().size() >= 4 and g.w.living().any(func(x): return x.is_evil() and x != g.w.demon()) else {}, 10)
 	return found.get("g", null)
 
 
@@ -138,3 +138,20 @@ func _settled_block() -> void:
 	var pick2 = MindMeeting._good_nomination(w, n, m2, block_t.id)
 	check(pick2 == null and m2.get("settled_wishes", []).is_empty() and Mind.settled_remark(w).is_empty(),
 		"one who prefers whoever is on the block records no wish and says nothing (%s)" % str(m2.get("settled_wishes", [])))
+	# An evil member's good self (the shadow nomination) can want its own Demon hanged; it never
+	# says so (Codex on #854). The wish is what _good_nomination records for the shadow.
+	var d = w.demon()
+	var minion = null
+	for x in w.living():
+		if x.is_evil() and x != d:
+			minion = x
+	if minion != null:
+		var m3: Dictionary = {"block": block_t.id, "block_count": voters, "nominated": [block_t.id], "nominators": ["player"], "results": [], "pending": {},
+			"settled_wishes": [{"by": minion.id, "want": d.id, "block": block_t.id, "score": 0.9}]}
+		w.meeting = m3
+		check(Mind.settled_remark(w).is_empty(), "an evil member never says it wants its Demon hanged")
+		m3["settled_wishes"].append({"by": minion.id, "want": want.id, "block": block_t.id, "score": 0.8})
+		var l3: Dictionary = Mind.settled_remark(w)
+		check(want.name in str(l3.get("statement", "")), "but may want a good soul hanged, as cover (%s)" % str(l3.get("statement", "")))
+	else:
+		check(false, "a deal with a living Minion beside the Demon")

@@ -1489,6 +1489,11 @@ static func settled_remark(w) -> Dictionary:
 		var by = w.by_id.get(x["by"], null)
 		var wt = w.by_id.get(x["want"], null)
 		if by != null and by.alive and not by.silenced and wt != null and wt.alive and x["block"] == m.get("block", ""):
+			# An evil member's wish comes from its good self (the shadow nomination), which never
+			# passed evil's own checks: it never says it wants its Demon or a teammate hanged
+			# (Codex on #854).
+			if by.is_evil() and Evil.is_teammate(w, by, wt.id):
+				continue
 			wishes.append(x)
 	if wishes.is_empty():
 		return {}
