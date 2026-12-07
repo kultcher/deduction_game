@@ -395,6 +395,10 @@ func _watch_disclosure() -> void:
 		{"day": 2, "role": "nightwatch", "data": {"block": "hill", "seen": [target.id]}, "fake": true, "shared": false, "text": "I watched Chapel Hill"}]
 	n.told_readings = 1
 	w.evil_plan["fake_watch"]["2"] = "hill"
+	# Out on Chapel Hill that night, as its watch says: at home, the home-refusal roll comes first
+	# and can stonewall every answer about the night (it did once Storyteller batch 3 moved this
+	# pinned deal's draws and left the teller home).
+	n.history[w.time_key(2, C.NIGHT)] = "night:hill"
 	Mind.answer_gift(w, n, 3)
 	var r = Mind.answer_night(w, n, 2)
 	_check(not r["facts"].any(func(c): return target.id in c.get("subject", [])), "asking whereabouts cannot bypass a withheld Night Watch reading")

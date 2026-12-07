@@ -556,8 +556,15 @@ func _test_registrar_sim() -> void:
 		var rd_wm: Dictionary = C.role_def("registrar").generate_reading(w_req, rg_req, {}, Mind)
 		if bool(rd_wm.get("data", {}).get("yes", false)):
 			false_yes_with_minion += 1
-	_check(false_yes_with_minion >= 8 and false_yes_with_minion <= 32,
-		"Marked target triggers ~50%% false Yes when a Minion role is on the Registrar slate (%d/40)" % false_yes_with_minion)
+	# Batch 3 (Michael, Dec 6): the Storyteller's per-lean Marked rate (65% neutral, 80% leaning
+	# evil, 50% leaning good); the world's own 50% with it off. Within 9 of 40 (about three
+	# standard deviations).
+	var st_req = w_req.storyteller
+	var m_rate: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	if st_req != null and st_req.is_active():
+		m_rate = {"evil": Tuning.Storyteller.MARKED_CHECK_EVIL, "good": Tuning.Storyteller.MARKED_CHECK_GOOD}.get(str(st_req.lean), Tuning.Setup.MARKED_CHECK_CHANCE)
+	_check(absf(false_yes_with_minion - 40.0 * m_rate) <= 9.0,
+		"Marked target triggers a false Yes at the Marked rate when a Minion role is on the Registrar slate (%d/40, expect %.0f)" % [false_yes_with_minion, 40.0 * m_rate])
 
 
 func _test_registrar_workshop_and_parity() -> void:

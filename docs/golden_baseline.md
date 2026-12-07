@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
+### Current baseline (Dec 7, Storyteller batch 3): `baseline_7f772c1`
+
+`tools/golden/baseline_7f772c1/` is a Linux capture of `claude/storyteller-batch3` at `7f772c1` (main at `6bcb054`, with #851 and #842, merged in). It is `baseline_1b60fa1` plus Storyteller batch 3 (Michael, Dec 6–7): for the Dowser, Surveyor, Magistrate, Monitor and Registrar, Marked registrations and broken readings are now the Storyteller's.
+- **What diverged:** seed 900 only (7 NPCs; its deal has a Dowser and a Surveyor), from day 2. Kiran, the Changeling, hanged on day 3; still running on day 4. It was Greta, the Dowser (good), on day 3.
+- **Identical to `baseline_1b60fa1`:** 42, 54875, 692 and 98933.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
 
 `tools/golden/baseline_1b60fa1/` is a Linux capture of `claude/beadle-silence-breaking` at `1b60fa1` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions still come (a rebuttal owed, a rival claim to answer), including those to the turn that reached the quota.
 - **What diverged:** only 98933 (10 NPCs), from day 1. Isolde, the Surveyor (good), hanged on day 2, and Bartholomew, the Rumormonger (good), on day 3; still running on day 4. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.

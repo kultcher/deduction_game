@@ -1,6 +1,7 @@
 ## The New Case screen, at launch and from More ▸ New case: Town Population (7 / 10) →
 ## Script (The Usual Sinners / Dynamic open their preview, whose Play starts the case; Custom;
-## Load from File…) → Start. Remembers the last town size and
+## Load from File…) → The Storyteller (Friendly / Balanced / Spiteful) → Start. Remembers the
+## last town size, Storyteller and
 ## script between runs (user://settings.cfg, [new_case]): Default, Dynamic (the mode: each
 ## case number deals its own), or the custom or loaded script itself.
 extends Control
@@ -15,6 +16,7 @@ const ScriptBuilder = preload("res://sim/script_builder.gd")
 const PlaytestMarks = preload("res://ui/playtest_marks.gd")
 const CaseScriptEditor = preload("res://ui/script_editor.gd")
 const Roles = preload("res://ui/main_roles.gd")
+const Storyteller = preload("res://sim/storyteller.gd")
 
 enum Pick { DEFAULT, LOAD, CUSTOM, DYNAMIC }
 
@@ -40,6 +42,10 @@ var usual_btn: Button
 var dynamic_btn: Button
 var custom_btn: Button
 var load_btn: Button
+## The Storyteller setting for the next case (Michael, Dec 7): one of
+## Storyteller.PLAYER_SETTINGS. Impartial is internal and never offered here.
+var storyteller: String = Storyteller.DEFAULT_SETTING
+var storyteller_btns: Dictionary = {}
 ## Preview: the script sheet as a popup, with Back and Play (and Reroll for Dynamic).
 var preview: Control
 var preview_box: VBoxContainer
@@ -121,6 +127,20 @@ func _init() -> void:
 	load_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	load_btn.pressed.connect(func(): _on_script_pick(Pick.LOAD))
 	v.add_child(_pick_row([custom_btn, load_btn]))
+	# The Storyteller (Michael, Dec 7): a row under the script, Balanced pressed by default.
+	v.add_child(_label("The Storyteller", 18, UITheme.color("ink")))
+	var st_group := ButtonGroup.new()
+	var st_row: Array = []
+	for key in Storyteller.PLAYER_SETTINGS:
+		var k: String = key
+		var b := _pick_button(STORYTELLER_NAMES[k], st_group, func():
+			storyteller = k
+			_refresh())
+		b.name = "Storyteller_" + k
+		b.tooltip_text = STORYTELLER_TIPS[k]
+		storyteller_btns[k] = b
+		st_row.append(b)
+	v.add_child(_pick_row(st_row))
 	# Reroll lives on Dynamic's preview now (Michael, Dec 7).
 	reroll_btn = Button.new()
 	reroll_btn.text = "Reroll"
@@ -225,6 +245,9 @@ func load_last() -> void:
 	if cfg.load(settings_path) != OK:
 		return
 	var n: int = int(cfg.get_value("new_case", "town_size", count))
+	var st: String = Storyteller.setting_key(str(cfg.get_value("new_case", "storyteller", storyteller)))
+	if st in Storyteller.PLAYER_SETTINGS:
+		storyteller = st
 	if C.SETUPS.has(n):
 		count = n
 	match str(cfg.get_value("new_case", "script", "default")):
@@ -245,6 +268,7 @@ func save_last() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(settings_path)
 	cfg.set_value("new_case", "town_size", count)
+	cfg.set_value("new_case", "storyteller", storyteller)
 	var kind: String = "dynamic" if dynamic_mode else ("default" if chosen.is_default() else "custom")
 	cfg.set_value("new_case", "script", kind)
 	if kind == "custom":
@@ -328,6 +352,8 @@ func _refresh() -> void:
 	dynamic_btn.set_pressed_no_signal(pick == Pick.DYNAMIC)
 	custom_btn.set_pressed_no_signal(pick == Pick.CUSTOM)
 	seed_spin.set_value_no_signal(case_seed)
+	for k in storyteller_btns:
+		storyteller_btns[k].set_pressed_no_signal(k == storyteller)
 	marks_btn.get_parent().visible = debug
 	var ms: String = marks_panel.summary()
 	marks_label.text = ("Marks apply to dynamic scripts. " + ms) if ms != "" else "No playtest marks."
@@ -360,6 +386,13 @@ const CUSTOM_TIP = "Choose the roles yourself."
 const LOAD_TIP = "Play a script saved from the editor."
 const REROLL_TIP = "Deal another case: a new case number, and the dynamic script built from it."
 const PREVIEW_TIP = "See this script's roles before you play."
+## The Storyteller's names and tooltips (Michael, Dec 7: approved; Balanced in his words).
+const STORYTELLER_NAMES = {"friendly": "Friendly", "balanced": "Balanced", "spiteful": "Spiteful"}
+const STORYTELLER_TIPS = {
+	"friendly": "The Storyteller is on the town's side: its close calls go good's way, all case long.",
+	"balanced": "The Storyteller presents a curated but fair challenge, ensuring evil isn't too easily defeated but helping good if they are struggling.",
+	"spiteful": "The Storyteller is against the town: its close calls go evil's way, all case long.",
+}
 
 
 func _pick_button(text: String, group: ButtonGroup, on_press: Callable) -> Button:

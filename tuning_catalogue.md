@@ -18,7 +18,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
 | `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
-| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/archivist.gd`, `sim/roles/magistrate.gd`, `sim/world_base.gd` |
+| `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/archivist.gd`, `sim/roles/magistrate.gd`, `sim/roles/monitor.gd`, `sim/roles/registrar.gd`, `sim/storyteller.gd`, `sim/world_base.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/roles/seer.gd`, `sim/world_base.gd` |
 | `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `sim/storyteller.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
 | `GRAVEDIGGER_MARKED_EVIL_CHANCE` | `0.3` | the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6) | (only inside `sim/tuning.gd`) |
@@ -108,7 +108,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `MARKED_CHECK_EVIL` | `0.8` | A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor, Archivist): neutral draws at the judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision). | `sim/storyteller.gd` |
 | `MARKED_CHECK_GOOD` | `0.5` |  | `sim/storyteller.gd` |
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"). Proposed, awaiting Michael. | `sim/storyteller.gd` |
-| `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). | `sim/roles/seer.gd` |
+| `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). | `sim/roles/seer.gd`, `sim/storyteller.gd` |
 | `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
 | `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
 | `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/roles/gravedigger.gd` |
@@ -481,6 +481,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `NOMINATION_BASE` | `0.65` | Nomination threshold, evil counter-nominations & failed-vote cooloff | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_DAY_SLOPE` | `0.05` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_FLOOR` | `0.40` |  | `game/workshop_why.gd`, `sim/mind_defence.gd`, `sim/mind_meeting.gd`, `sim/social.gd`, `tools/autoplay.gd` |
+| `NOMINATION_SETTLED_SHARE` | `0.8` | After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7). | `sim/mind_meeting.gd` |
+| `NOMINATION_SETTLED_DAMP` | `0.3` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_PARANOIA_SCALE` | `0.5` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_OWN_CLEAR_RELIEF` | `0.2` |  | `sim/mind_meeting.gd`, `tools/autoplay.gd` |
@@ -681,6 +683,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_CUNNING_BONUS` | `1.5` |  | `sim/evil.gd` |
 | `KILL_HUNGRY_MAX` | `2.0` |  | `sim/evil.gd` |
 | `KILL_KEEP_SCAPEGOAT` | `-4.0` |  | `sim/evil.gd` |
+| `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
+| `KILL_BETTER_HANGED_MIN_HEAT` | `0.35` |  | `sim/evil.gd` |
 | `KILL_VETERAN_SPENT` | `0.3` |  | `sim/evil.gd` |
 | `KILL_VETERAN_WITH_POISON` | `0.6` |  | `sim/evil.gd` |
 | `KILL_VETERAN_UNPOISONED` | `-2.0` |  | `sim/evil.gd` |

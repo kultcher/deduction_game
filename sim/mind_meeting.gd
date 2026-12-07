@@ -1395,6 +1395,11 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 	var conf_term: float = -Tuning.Meeting.NOMINATION_CONFIDENCE_SCALE * (trait_of(n, "confidence") - 0.5) * 2.0
 	var para_term: float = -Tuning.Meeting.NOMINATION_PARANOIA_SCALE * paranoia(w, n)
 	var thr: float = day_base + conf_term + para_term
+	# A near-unanimous vote already has someone on the block (Michael, Dec 6): a rival nomination
+	# would never pass, so only a much stronger conviction still makes one. (Evil rescuing its
+	# Demon goes through its own path, untouched.)
+	var settled: bool = _settled_block(w, m, block)
+	var settled_thr: float = thr + (Tuning.Meeting.NOMINATION_SETTLED_DAMP if settled else 0.0)
 	var candidates: Array = ranked_suspects(w, n, true)
 	candidates.sort_custom(func(a, b):
 		var sa: float = _nomination_action_score(w, n, a.id)
@@ -1441,9 +1446,68 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block
+		# Held back only by the settled block, after every other gate: one who'd rather hang whoever
+		# is on the block, or who waits on a same-day lie, wouldn't have nominated anyway, so it
+		# mustn't say it wants someone else hanged (Codex on #854).
+		if s < settled_thr:
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "town_set_on_block", "block": block,
+				"block_count": int(m.get("block_count", 0)), "score": s, "threshold": settled_thr}, t.id, trace_id)
+			_note_settled_wish(m, n.id, t.id, block, s)
+			continue
 		return {"nominee": t.id, "by": n.id, "score": s,
 			"reason": "suspicion of %s %.2f >= threshold %.2f" % [t.id, s, thr]}
 	return null
+
+## Whether the block's vote was near-unanimous: at least NOMINATION_SETTLED_SHARE of the voters
+## (the living and the Demonologist) behind whoever is on it.
+static func _settled_block(w, m: Dictionary, block: String) -> bool:
+	if block == "":
+		return false
+	var voters: int = w.living().size() + 1
+	return float(int(m.get("block_count", 0))) >= Tuning.Meeting.NOMINATION_SETTLED_SHARE * float(voters)
+
+
+## Someone who would have nominated `want` but for the settled block: kept so one of them can say
+## so (settled_remark), the strongest first.
+static func _note_settled_wish(m: Dictionary, by: String, want: String, block: String, score: float) -> void:
+	if not m.has("settled_wishes"):
+		m["settled_wishes"] = []
+	if m["settled_wishes"].any(func(x): return x["by"] == by):
+		return
+	m["settled_wishes"].append({"by": by, "want": want, "block": block, "score": score})
+
+
+## Once a meeting, when nobody else nominates: one who wanted someone else hanged says so
+## ("I think we should be hanging X, but looks like the town is set on Y"). A draft line, for
+## Michael. {} if none.
+static func settled_remark(w) -> Dictionary:
+	var m: Dictionary = w.meeting
+	if m.get("settled_said", false) or m.get("settled_wishes", []).is_empty():
+		return {}
+	var wishes: Array = []
+	for x in m["settled_wishes"]:
+		var by = w.by_id.get(x["by"], null)
+		var wt = w.by_id.get(x["want"], null)
+		if by != null and by.alive and not by.silenced and wt != null and wt.alive and x["block"] == m.get("block", ""):
+			# An evil member's wish comes from its good self (the shadow nomination), which never
+			# passed evil's own checks: it never says it wants its Demon or a teammate hanged
+			# (Codex on #854).
+			if by.is_evil() and Evil.is_teammate(w, by, wt.id):
+				continue
+			wishes.append(x)
+	if wishes.is_empty():
+		return {}
+	wishes.sort_custom(func(a, b): return a["score"] > b["score"] if not is_equal_approx(a["score"], b["score"]) else a["by"] < b["by"])
+	var x: Dictionary = wishes[0]
+	m["settled_said"] = true
+	var n = w.by_id[x["by"]]
+	var want_name: String = w.by_id[x["want"]].name
+	var block_name: String = w.by_id[x["block"]].name
+	w.dlog.think(n.id, "settled_remark", "Would nominate %s, but the town is set on %s." % [want_name, block_name],
+		{"want": x["want"], "block": x["block"]})
+	return say_voiced(n, "settled_on_block", "I think we should be hanging %s, but looks like the town is set on %s." % [want_name, block_name],
+		{"want": want_name, "block": block_name})
+
 
 ## The town's mean view of `id`: the average suspicion of it across the living, less `id` and
 ## `skip` (the one weighing it).

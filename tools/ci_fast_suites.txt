@@ -19,6 +19,7 @@ test_augur_rework
 test_augur_wording
 test_badge_text
 test_beliefs
+test_better_hanged_settled
 test_block_reading_subjects
 test_board
 test_bot_m4
@@ -213,6 +214,7 @@ test_soundtrack
 test_state_digest
 test_storyteller_batch1
 test_storyteller_batch2
+test_storyteller_batch3
 test_storyteller_lean
 test_storyteller_steward_dec7
 test_street_sighting_claimed
