@@ -84,7 +84,7 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 			walked = true
 			role = str(w.pick(active_script_roles))
 		else:
-			if w.chance(0.4):
+			if w.chance(1.0 - Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE):
 				walked = false
 				role = ""
 			else:

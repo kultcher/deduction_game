@@ -71,7 +71,8 @@ static func sync_tuning() -> void:
 		float(T.Workshop.VIGIL_MISS),
 		float(T.Workshop.WALKER_CLAIM_GIFT),
 		float(T.Workshop.WALKER_CLAIM_HOME),
-		float(T.Workshop.WALKER_CLAIM_SECRET)
+		float(T.Workshop.WALKER_CLAIM_SECRET),
+		float(T.Roles.MONITOR_BROKEN_WALKED_CHANCE)
 	)
 
 static func is_csharp_available() -> bool:

@@ -8,6 +8,7 @@ extends RefCounted
 
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
@@ -435,7 +436,7 @@ static func append_elimination_fallbacks(
 static func public_view_from_world(w) -> Dictionary:
 	var people: Array = []
 	for p in w.npcs:
-		people.append({"id": p.id, "name": p.name, "home": p.home_block, "alive": p.alive})
+		people.append({"id": p.id, "name": p.name, "home": p.home_block, "alive": p.alive, "haunt_count": p.haunts.size()})
 	var pub_events: Array = []
 	for ev in w.public_log:
 		var item: Dictionary = {
@@ -465,12 +466,16 @@ static func public_view_from_world(w) -> Dictionary:
 	# A warded soul's "the Demon came for me" places the Demon at its home that night, as in
 	# the Workshop's view (Codex on #636).
 	pub_events.append_array(preload("res://workshop/public_evidence.gd").ward_attacks(pub_events))
+	var sc = w.case_script
 	var view: Dictionary = {
 		"people": people,
 		"cards": [],
 		"evil_count": 1 + int(C.SETUPS.get(w.n_npcs, {"minions": 1}).minions),
 		"alignment_epoch": "Current alignment" if hist.value.has("curse") else "Original alignment",
 		"live_activity": true,
+		"script_town": (sc.town if sc != null and not sc.town.is_empty() else ScriptDef.DEFAULT_TOWN).duplicate(),
+		"script_minions": (sc.minions if sc != null else ScriptDef.default_minions()).duplicate(),
+		"script_demons": (sc.demons if sc != null and not sc.demons.is_empty() else ["demon"]).duplicate(),
 		"timeline": History.from_events(pub_events),
 		"chronology": hist.value,
 		"world_options": {

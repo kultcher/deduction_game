@@ -72,5 +72,8 @@ func _init() -> void:
 	var mview: Dictionary = ReasonAttribution.public_view_from_world(g.w)
 	g.w.executions.erase(entry)
 	check(not History.executed(mview, m.id, g.w.day), "a Martyr's death in someone's place isn't taken as a hanging")
+	# Steward A12: public_view_from_world includes script role lists so Monitor tables match the script.
+	check(not view.get("script_town", []).is_empty() and view.script_town == (g.w.case_script.town if g.w.case_script != null else load("res://sim/script_def.gd").DEFAULT_TOWN), "public_view_from_world populates script_town")
+	check(view.has("script_minions") and view.has("script_demons") and not view.script_demons.is_empty(), "public_view_from_world populates script_minions and script_demons")
 	print("Public view hangings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
