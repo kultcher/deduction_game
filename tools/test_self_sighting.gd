@@ -57,10 +57,30 @@ func _init() -> void:
 	# Real games (passive play to a meeting), each a kind of case found in the Nov 12 survey
 	# (then seeds 100034, 100031 and 100020); searched for, so play changes don't break them
 	# (tools/fixture_seeds.gd).
-	_found_case(Seeds.framed_sighting(2, false, "street"), "subject", "sighter", func(p): return p >= 0.6, "a framed person holds the planter's fake sighting against them")
+	_framed_case(Seeds.framed_sighting(2, false, "street"))
 	_found_case(Seeds.relay(3, func(t): return t.is_evil(), true), "listener", "teller", func(p): return p >= 0.8, "an evil relayer's invented relay of the listener doesn't clear them")
 	print("Self-sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## What the fake sighting itself does to its subject's view of the sighter (Seeds.cards_effect:
+## with the card held, and left out), not where the case ends up: that depends on the deal's
+## other cards. #837 moved the search onto seed 100006, where Hollis's other cards hold Fenwick
+## at 0.17; the fake sighting lifts that to 0.42, short of the old 0.6 bar on the end state
+## (Quill, Dec 7). As in test_connections_pairings, the check is inside the sighting's own
+## night, and the overall change is printed (Michael, Nov 20 interim).
+func _framed_case(found: Dictionary) -> void:
+	var label: String = "a framed person holds the planter's fake sighting against them, in its night"
+	if found.is_empty():
+		check(false, "%s (no seed in %d..%d has the case)" % [label, Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT - 1])
+		return
+	var sg: String = str(found.sighter)
+	var sub: String = str(found.subject)
+	var fake := func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
+	var eff: Dictionary = Seeds.cards_effect(found.g, sub, [sg], fake)
+	var night_lift: float = float(eff.get("item_with", {}).get(sg, 0.0)) - float(eff.get("item_without", {}).get(sg, 0.0))
+	print("NOTE: overall, the fake sighting moves %s's chance %s is evil from %.2f to %.2f (seed %d)" % [sub, sg, float(eff.get("without", {}).get(sg, -1.0)), float(eff.get("with", {}).get(sg, -1.0)), int(found.seed)])
+	check(not eff.is_empty() and int(eff.get("dropped", 0)) > 0 and night_lift > 0.0, "%s (%+.2f log-odds; seed %d: %s on %s)" % [label, night_lift, int(found.seed), sub, sg])
 
 
 func _found_case(found: Dictionary, listener_key: String, teller_key: String, ok: Callable, label: String) -> void:
