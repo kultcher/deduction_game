@@ -419,7 +419,7 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var residents: String = residents_line(card, g.w)
 	if residents != "" and not text.contains("\n"):
 		text += "\n" + residents
-	# DRAFT wording (Michael's): a voter's or nominator's own copy of a nomination card.
+	# A voter's or nominator's own copy of a nomination card (wording approved, Michael, Dec 7).
 	match it["mark"]:
 		"voted_yes":
 			text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")

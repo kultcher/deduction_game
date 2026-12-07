@@ -273,12 +273,12 @@ static func _subjects(card: Dictionary, nm: Callable) -> String:
 	return ", ".join(PackedStringArray(named))
 
 
-## DRAFT wording (Michael's): a nomination card's face. Who nominated whom, the count for and
+## A nomination card's face (wording approved, Michael, Dec 7). Who nominated whom, the count for and
 ## against (the player's own vote counted in, as the town saw it), and how it ended: the day's
 ## outcome once the meeting closes, the vote's until then.
 const NOMINATION_OUTCOME = {"hanged": "hanged", "failed": "not hanged", "spared": "spared",
 	"on_block": "on the block", "tie": "tied", "short_of_block": "short of the block", "fails": "too few votes",
-	"struck": "struck by Clemency"}
+	"struck": "granted Clemency"}
 
 static func nomination_text(card: Dictionary, nm: Callable) -> String:
 	var by: String = str(card.get("nominator", ""))
