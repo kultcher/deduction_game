@@ -69,3 +69,11 @@ Claude-Beadle
   - `test_roles_night_sight`'s sharp-vs-dull Seer statistic now runs over 80 deals.
   - Lantern pins no-Changeling scripts in `test_lied_about_me` and `test_self_doubt_poisoner`.
 - **Golden:** re-baselined to `baseline_b968033` on top of `baseline_236c3a8`; two captures identical.
+
+## Follow-up (Dec 7, later): merged main after #817; re-baselined
+
+- **Merged main** to `0aa091b` (#817, the Storyteller's second batch). `ci.yml` and `docs/golden_baseline.md` took main's side before the re-baseline.
+- **Suites:** the fast list, the Warden and Breathstealer suites, `test_connections_pairings` and the `test_storyteller_*` suites (Bailiff asked for these two families after #817). 287 of 289 passed at first; both failures are fixed:
+  - **`test_connections_pairings` (a real bug, in main too, latent):** when the Changeling wore the face of someone also out on the watched block, the Night Watch reported that name twice. The judge rejects a reading with a repeated name, so that listener got no evaluation at all. On main the Changeling is only in scripts that ask for it; with the Changeling dealt in normal games here, it showed up. The Night Watch now names each face once ("I saw Isolde out"). **Small call, for Michael:** two Isoldes out at once could later be a deliberate Changeling tell; for now it reads as one.
+  - **`test_storyteller_deal`:** the curated deal clusters all of evil on one block in 5 of seeds 1000..1199 against the old dealer's frozen 3 (measured on the old Minion pool). Over seeds 1000..1999 it's 9 in 1000 here and 4 in 1000 on main, both below the old dealer's 3 in 200. The check now allows a margin of 2, with the reason written beside it.
+- **Golden:** re-baselined to `baseline_66f5ef7` on top of `baseline_fb9179f`; two captures identical. Every seed moves (the new Minion pool).

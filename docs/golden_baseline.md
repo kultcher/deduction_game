@@ -44,7 +44,18 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
+### Current baseline (Dec 7, the Breathstealer Demon, #804): `baseline_66f5ef7`
+
+`tools/golden/baseline_66f5ef7/` is a Linux capture of `claude/breathstealer-demon` at `66f5ef7` (main at `0aa091b`, #817, merged in): `baseline_fb9179f` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once (a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected).
+- **What diverged:** every seed, from its first records (a different deal).
+  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
+  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
+  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
+  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
 
 `tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
 - **What diverged:** only the two seeds that deal an Archivist.
