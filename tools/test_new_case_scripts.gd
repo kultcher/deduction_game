@@ -71,6 +71,36 @@ func _run() -> void:
 	check(got.size() == 1 and got[0][1].name == "Dynamic #%d" % ncs.case_seed and got[0][2] == ncs.case_seed and not ncs.visible, "Play starts that very script")
 	ncs.queue_free()
 
+	# The Storyteller (Michael, Dec 7): Friendly, Balanced, Spiteful, Balanced by default; no
+	# Impartial; remembered between runs, older keys read as their new names.
+	var st = NewCaseScreen.new()
+	root.add_child(st)
+	st.open(false, false, true)
+	await _frames()
+	var names: Array = st.storyteller_btns.keys().map(func(k): return st.storyteller_btns[k].text)
+	check(names == ["Friendly", "Balanced", "Spiteful"] and st.storyteller == "balanced" and st.storyteller_btns["balanced"].button_pressed,
+		"three Storyteller options, Balanced pressed by default (%s)" % str(names))
+	check(not st.storyteller_btns.has("impartial") and st.find_children("*", "Button", true, false).all(func(b): return b.text != "Impartial"), "Impartial isn't offered")
+	check(st.storyteller_btns["balanced"].tooltip_text.begins_with("The Storyteller presents a curated but fair challenge"), "Balanced carries Michael's tooltip")
+	st.storyteller_btns["spiteful"].pressed.emit()
+	await _frames()
+	check(st.storyteller == "spiteful" and st.storyteller_btns["spiteful"].button_pressed and not st.storyteller_btns["balanced"].button_pressed, "pressing Spiteful chooses it")
+	var cfg_path := "user://test_storyteller_settings.cfg"
+	st.settings_path = cfg_path
+	st.remember = true
+	st.save_last()
+	var cfg := ConfigFile.new()
+	cfg.load(cfg_path)
+	check(str(cfg.get_value("new_case", "storyteller", "")) == "spiteful", "the choice is saved under its new key")
+	for pair in [["favours_good", "friendly"], ["neutral", "balanced"], ["impartial", "balanced"]]:
+		cfg.set_value("new_case", "storyteller", pair[0])
+		cfg.save(cfg_path)
+		st.storyteller = "balanced"
+		st.load_last()
+		check(st.storyteller == pair[1], "a saved %s loads as %s (%s)" % [pair[0], pair[1], st.storyteller])
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
+	st.queue_free()
+
 	# In play, the Roles sheet carries the script's name too.
 	var scene = load("res://ui/main.tscn").instantiate()
 	scene.show_script_at_start = false
@@ -79,6 +109,11 @@ func _run() -> void:
 	preload("res://ui/main_roles.gd").open(scene)
 	await _frames()
 	check(_header(scene.roles_box) == scene.g.w.case_script.name, "the in-game script sheet opens with the script's name (%s)" % _header(scene.roles_box))
+	# Start a case with Friendly chosen: the game carries it.
+	scene.new_case_screen.storyteller = "friendly"
+	scene._new_case()
+	await _frames(4)
+	check(scene.g.storyteller_setting == "friendly" and scene.g.w.storyteller_setting == "friendly", "a case started from the screen takes its Storyteller setting (%s)" % scene.g.storyteller_setting)
 	scene.queue_free()
 	print("New case scripts: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

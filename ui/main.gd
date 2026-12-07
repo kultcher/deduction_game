@@ -321,6 +321,10 @@ func _new_case() -> void:
 		# The tutorial's fixed case (sim/tutorial_case.gd): its seed, town, script and beats.
 		_print(g.new_case(int(_case_override["seed"]), int(_case_override["size"]), _case_override["script"], _case_override["scripted"]))
 	else:
+		# The player's Storyteller setting from the New Case screen (Michael, Dec 7). The
+		# tutorial's fixed case keeps the game's own.
+		if new_case_screen != null:
+			g.storyteller_setting = new_case_screen.storyteller
 		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
 			current_script.duplicate_script() if current_script != null else null))
 	_consume_headlines()
