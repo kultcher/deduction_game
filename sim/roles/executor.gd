@@ -129,7 +129,7 @@ func run_morning_gift(w, n) -> bool:
 	# under a neutral lean, as for the Gravedigger. The rest of the Executor joins in a later batch.
 	var reg: bool = false
 	if ex.secret_mod == "marked":
-		reg = st.marked_check(w, n, ex, "evil") if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+		reg = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
 	if reg:
 		role = w.pick(w.case_script.demons + w.case_script.minions)
 		entry["why"] = "a Marked soul reads as evil"

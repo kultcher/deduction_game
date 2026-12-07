@@ -413,7 +413,7 @@ count as one). The Default script uses the first four:
 | Secret | Effect |
 |---|---|
 | Delusional | Their gift doesn't work and gives arbitrary information (they don't know). Protective gifts fail too. |
-| Marked | Gifts that read them may see them as evil or the demon: Dowser, Surveyor, Martyr and the Seer 50%, the Augur 50%, the Registrar 50% when a minion is on its slate; a Gravedigger or Executor sees a random evil role 30% of the time. |
+| Marked | Gifts that read them may see them as evil or the demon. For the Seer, Augur, Archivist, Gravedigger and Executor, the Storyteller decides: 65% of the time under a neutral lean, 80% leaning evil and 50% leaning good (Michael, Dec 6), and a Gravedigger or Executor then sees a random evil role. With the Storyteller off (tests, tutorials), each draws its own earlier rate: the Seer, Augur and Archivist 50%, the Gravedigger and Executor 30%. The Dowser, Surveyor, Martyr and the Registrar (when a minion is on its slate) see them 50% of the time. |
 | Secret Lovers | Meet at a random block each night (both out), trust each other, know each other's secret, hide it like any secret (may confess). When one dies, the other withdraws: Privacy to the maximum, Gossip to the minimum, Composure up. |
 | Sleepwalker | Leaves home on about half of nights to a random block without knowing it: honestly says they were home, sees nothing while out. |
 
