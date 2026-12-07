@@ -1,8 +1,8 @@
 # Herald: the nomination card's face on the board (Michael, Dec 7: the no votes shown)
 
 - **Agent:** Claude-Herald
-- **Base:** Quill's claude/nomination-vote-card (#818) at 5f7b6b8; opened against main once #818 merges
-- **Status:** branch claude/herald-nomination-face; PR after #818
+- **Base:** main at b9fe7ee (after #818)
+- **Status:** PR open, waiting on CI and Codex
 - **Next actor:** Bailiff once green
 
 ## What changed
@@ -38,4 +38,4 @@ player's vote, the count, and how it ended). This is the board side, which #818 
 - test_board (new checks: a no voter's and the nominator's rows and marks, the face before and
   after the meeting closes), test_nomination_card, test_workshop_nav, test_workshop_votes and
   test_ui pass.
-- Golden: identical at `--tol 0` to #818's `tools/golden/baseline_d1a4bf4` (all five seeds): the board's rows and text aren't in the trace.
+- Golden: identical at `--tol 0` to `baseline_d1a4bf4` (all five seeds), on main after #818: the board's rows and text aren't in the trace.
