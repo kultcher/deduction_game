@@ -88,3 +88,12 @@ Main's #842 moved golden to `baseline_1b60fa1`, so I merged main and captured tw
 the two captures are identical. As before, only seed 900 moves, from Greta the Dowser hanged on
 day 3 to Kiran the Changeling. The baseline is now `baseline_7f772c1`, and this PR deletes
 `baseline_1b60fa1`, the folder it replaces (Michael's rule).
+
+## Michael on the Registrar gap (Dec 7)
+
+"On an evil lean, a false reading shown to a good Registrar should aim for incrimination whenever
+possible." The "no" for a good soul whose claim is on the register stands. One case was a
+confirming "no" where an incriminating reading existed: a good soul whose public claim isn't on
+the register, with no Minion listed. It now reads "yes": they'd hold a listed role, not the one
+they claimed. The rule is `Registrar.evil_answer`, and `test_storyteller_batch3` checks each case
+(63 checks). Golden is unchanged.

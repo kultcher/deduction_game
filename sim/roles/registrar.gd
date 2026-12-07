@@ -180,6 +180,24 @@ func _slate_has_in_play(w, roles: Array) -> bool:
 	return false
 
 
+## A broken Registrar's answer leaning evil (Michael, Dec 7): incriminate a good claimant whenever
+## a reading can. A good soul whose public claim is on the register reads "no" (the claim looks
+## false); one whose claim isn't on it reads "yes" (a listed role, so not the one claimed, or a
+## Minion when one is listed); a good soul with no public claim reads "yes" only when a Minion is
+## listed. An evil soul whose bluff is on the register reads "yes" (its cover holds), even beside
+## its true Minion role; anyone else "no".
+func evil_answer(w, tgt, roles: Array, has_minion: bool) -> bool:
+	if not tgt.is_evil():
+		var claim: String = str(tgt.claimed_role) if tgt.claim_public else ""
+		if claim in ["", "none"]:
+			return has_minion
+		return not (claim in roles)
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(tgt.id, ""))
+	if bluff == "" and tgt.claim_public:
+		bluff = str(tgt.claimed_role)
+	return bluff in roles
+
+
 func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
 	if w.day == 0:
@@ -219,19 +237,9 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 			marked_yes = true
 	var reported_yes: bool = yes
 	if broken and st != null and st.is_active():
-		# Wrong three times in four (Michael, Dec 7), and leaning evil, his rules, as a bluffing
-		# Registrar decides: a good soul's claim on the register reads "no"; a good soul whose claim
-		# isn't on it reads "yes" when a Minion is; an evil soul whose bluff is on it reads "yes"
-		# (even beside its true Minion role); anyone else "no". Off: the old coin.
-		var ev_ans: bool = false
-		if not tgt.is_evil():
-			var claim: String = str(tgt.claimed_role) if tgt.claim_public else ""
-			ev_ans = false if claim in roles_n else has_minion
-		else:
-			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(tid, ""))
-			if bluff == "" and tgt.claim_public:
-				bluff = str(tgt.claimed_role)
-			ev_ans = bluff in roles_n
+		# Wrong three times in four (Michael, Dec 7), and leaning evil, evil_answer: incriminate a
+		# good claimant whenever a reading can. Off: the old coin.
+		var ev_ans: bool = evil_answer(w, tgt, roles_n, has_minion)
 		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid})
 	elif broken:
 		reported_yes = w.chance(0.5)

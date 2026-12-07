@@ -303,9 +303,10 @@ rather than particular gifts. Every role and secret has an icon
     - **Magistrate:** a trusted good soul and an evil one "share an alignment"; a trusted good
       soul nominating another good soul, or a highly suspected good soul nominating a trusted
       one or an evil one, "do not".
-    - **Registrar:** a good soul's claim on the register reads "no", and one whose claim isn't
-      on it reads "yes" when a Minion is. An evil soul whose bluff is on it reads "yes". Anyone
-      else reads "no".
+    - **Registrar:** incriminate a good claimant whenever a reading can (Michael, Dec 7). A good
+      soul's claim on the register reads "no"; a claim not on it reads "yes" (a listed role, not
+      the one claimed); a good soul with no claim reads "yes" when a Minion is listed. An evil
+      soul whose bluff is on it reads "yes". Anyone else reads "no".
     - **Monitor:** a real passer framed as a Minion; with nobody out, a made-up Poisoner or
       Changeling.
 

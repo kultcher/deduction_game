@@ -215,6 +215,27 @@ func _init() -> void:
 		rg.gift_request = {"night": w.day, "role": "registrar", "targets": [rtarget.id]}
 		Reg.generate_reading(w, rg, {}, Mind)
 	_check(st.drama.slice(before).any(func(d): return d.kind == "marked" and d.get("reader", "") == rg.id), "a healthy Registrar's Marked yes is kept for the reveal")
+	# Leaning evil, a broken Registrar incriminates a good claimant whenever it can (Michael, Dec 7).
+	var g_claim = goods[2]
+	var saved_claim: Array = [g_claim.claimed_role, g_claim.claim_public]
+	var listed: Array = rg.registrar_roles
+	var good_listed: String = str(listed[0])
+	var good_unlisted: String = w.case_script.town.filter(func(r): return not (r in listed))[0]
+	var town_only: Array = listed.filter(func(r): return not C.is_minion(str(r)))
+	g_claim.claim_public = true
+	g_claim.claimed_role = good_listed
+	_check(Reg.evil_answer(w, g_claim, listed, true) == false and Reg.evil_answer(w, g_claim, town_only, false) == false, "a good soul's listed claim reads \"no\": it looks false")
+	g_claim.claimed_role = good_unlisted
+	_check(Reg.evil_answer(w, g_claim, listed, true) == true and Reg.evil_answer(w, g_claim, town_only, false) == true, "an unlisted claim reads \"yes\", with or without a Minion listed: not the role claimed")
+	g_claim.claim_public = false
+	g_claim.claimed_role = ""
+	_check(Reg.evil_answer(w, g_claim, listed, true) == true and Reg.evil_answer(w, g_claim, town_only, false) == false, "no claim: \"yes\" only when a Minion is listed")
+	g_claim.claimed_role = saved_claim[0]
+	g_claim.claim_public = saved_claim[1]
+	var ev_t = evils[0]
+	var ev_bluff: String = str(w.evil_plan.get("bluffs", {}).get(ev_t.id, ""))
+	if ev_bluff != "":
+		_check(Reg.evil_answer(w, ev_t, [ev_bluff, str(ev_t.role), good_unlisted], true) == true, "an evil soul's listed bluff reads \"yes\", even beside its true role")
 	rg.role = saved_role
 
 	mk.secret_mod = saved_mod
