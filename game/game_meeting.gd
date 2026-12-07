@@ -458,6 +458,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			g._narr("You raise your hand and invoke Clemency. %s is spared; the nomination is struck." % t.name)
 			var struck: Dictionary = nomination_card(g, t.id, by_c, [], [], "none", 0, 0, "struck")
 			struck["outcome"] = "spared"
+			struck["workshop_usable"] = false  # no vote to weigh (Codex on #818): off the canvas and the record
 			GameBoard._facts(g, [struck])
 			_after_vote(g)
 		"vote", "yes", "no", "y", "n":

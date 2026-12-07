@@ -510,7 +510,7 @@ func votes_for(person: String) -> Array:
 	if g == null:
 		return out
 	for c in g.board:
-		if c.get("kind", "") != "nomination" or not _usable(int(c.n)):
+		if c.get("kind", "") != "nomination" or not _usable(int(c.n)) or str(c.get("vote_outcome", "")) == "struck":
 			continue
 		if person in c.get("yes", []) or person in c.get("no", []) or str(c.get("nominator", "")) == person:
 			out.append(int(c.n))

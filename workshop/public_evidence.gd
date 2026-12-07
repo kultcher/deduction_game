@@ -2,10 +2,82 @@
 extends RefCounted
 const Tuning = preload("res://sim/tuning.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const C = preload("res://sim/content.gd")
 
 const DEMON_VICTIM_GOOD = Tuning.Workshop.DEMON_VICTIM_GOOD
 ## A warded soul's public "the Demon came for me" (sim: w.public_event, data.night the attack's).
 const WARD_ANNOUNCED = "ward_announced"
+
+## Public role claims as public record (Michael, Dec 7: option (a)). Every juror heard the
+## claims made in public, so each person's latest one is known to all, the way the Martyr's
+## role is, but as a claim, never a known role. Events from the world's public claims: one
+## "public_claim" per person, its latest (an earlier one it replaced, an honest correction or
+## a changed bluff, stays card-only).
+const PUBLIC_CLAIM = "public_claim"
+## A switch for measuring (set before play); on in play.
+static var claims_public: bool = true
+
+## A view for judging a presented case (Michael, Dec 7: "the intent was just to lower player
+## busywork"): the view's public claims (view.public_claim_events, from WorkshopBridge.capture)
+## join its timeline, so every cache keyed on the timeline tells the two apart. An NPC's own
+## refresh never reads them. Returns the view itself when there are none or they're in already.
+static func presented(view: Dictionary) -> Dictionary:
+	var evs: Array = view.get("public_claim_events", [])
+	var tl: Dictionary = view.get("timeline", {})
+	if evs.is_empty() or tl.get("events", []).any(func(e): return str(e.get("kind", "")) == PUBLIC_CLAIM):
+		return view
+	var out: Dictionary = view.duplicate(false)
+	var tl2: Dictionary = tl.duplicate(false)
+	tl2["events"] = tl.get("events", []) + evs
+	out["timeline"] = tl2
+	# The claims are role evidence, so the role check runs whatever the case cites (Codex on #814).
+	var wo: Dictionary = view.get("world_options", {}).duplicate(true)
+	wo["roles"] = true
+	out["world_options"] = wo
+	return out
+
+## Stamped the evening of the claim's day: claims go public at the meeting, whose facts (and so
+## the claim's own card) are evening-stamped (GameMeeting), and the role check's statement times
+## (claims before or after a reading, a Scion's rise or a curse) read the same tick either way.
+static func claim_events(public_claims: Array) -> Array:
+	var latest: Dictionary = {}
+	var order: Array = []
+	for pc in public_claims:
+		var who: String = str(pc.get("who", ""))
+		if who == "":
+			continue
+		if not latest.has(who):
+			order.append(who)
+		latest[who] = pc
+	var out: Array = []
+	for who in order:
+		var pc: Dictionary = latest[who]
+		out.append({"kind": PUBLIC_CLAIM, "subjects": [who], "by": who,
+			"at": {"day": int(pc.get("day", 0)), "phase": "evening"}, "data": {"role": str(pc.get("role", ""))}})
+	return out
+
+## The claim cards the public record adds to a judgement: one per public claim of a good role
+## by someone in the town, unless `cited` already holds that person's claim of that role (no
+## double count). Marked "public_claim": background on both sides of a case, never the player's
+## evidence.
+static func claim_cards(view: Dictionary, cited: Array) -> Array:
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	var out: Array = []
+	for e in view.get("timeline", {}).get("events", []):
+		if str(e.get("kind", "")) != PUBLIC_CLAIM or e.get("subjects", []).is_empty():
+			continue
+		var who: String = str(e.subjects[0])
+		var role: String = str(e.get("data", {}).get("role", ""))
+		if who not in ids or not C.GOOD_ROLES.has(role):
+			continue
+		# Only a cited card that asserts the claim replaces it: a quoted one (a Psychologist's false
+		# statement) asserts nothing, so the public record stays (Codex on #814).
+		if cited.any(func(c): return str(c.get("kind", "")) == "claim" and str(c.get("source", "")) == who and str(c.get("role", "")) == role and not bool(c.get("quoted", false))):
+			continue
+		out.append({"id": "public_claim:" + who, "fact_id": "public_claim:" + who, "kind": "claim", "source": who, "subject": who,
+			"subjects": [who], "role": role, "data": {}, "observed_at": e.get("at", {}), "public_claim": true,
+			"text": "%s publicly claims the %s." % [who, role]})
+	return out
 
 static func martyr_receipts(events: Array, ids: Array) -> Array:
 	var receipts = {}
