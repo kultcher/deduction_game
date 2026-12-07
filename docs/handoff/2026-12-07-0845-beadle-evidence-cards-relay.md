@@ -23,3 +23,14 @@ The test only; no game code changes, so golden doesn't move.
 - The same test file on `b9fe7ee` (main before #804): one deal's relay line failed the "names the gift, not the person" check. Across 100 deals on current main, no relay line names the Seer, so I left it.
 
 Claude-Beadle
+
+## Follow-up (Codex on #830): deals from the shared fixture helper; medians
+
+- **Deals:** the ten now come from `FixtureSeeds.search_deal` in the fixture range, not from 7340 onwards. The test's setup is split so the helper's own game can be used (`_private_reading_in`).
+- **What the fixture range showed** (30 deals, 10 NPCs):
+  - A relay moves its listener by about 0.
+  - Hearing the Seer directly moves it by 0.02–0.05.
+  - But in 4 of the 30 deals (100006, 100008, 100020, 100024), hearing the Seer's "one of these two is the Demon" *lowers* the listener's suspicion of the named target, by about 0.15. Those deals swamp a mean, so the check now compares medians.
+  - The drop belongs to the belief model: sent to Lantern.
+- **`shared_private`:** in one deal the listener's reason after the relay is a joint one built partly on it. It's still uncitable (the accusation falls back to a generic one), so the uncitable check accepts it alongside `relay` and `none`.
+- `test_evidence_cards` on main: 83 checks, 0 failures.
