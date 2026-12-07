@@ -130,6 +130,9 @@ func _test_layout_rows() -> void:
 	g.board[vote - 1]["outcome"] = "spared"
 	face = CardModel.short_text(g.board[vote - 1], names)
 	_check(face.ends_with("(on the block; a Martyr died instead)"), "the Martyr case says what happened, not \"spared\" (%s)" % face)
+	g.board[vote - 1]["vote_outcome"] = "struck"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with(": granted Clemency"), "a Clemency card, though settled as spared, says Clemency, not the Martyr (Codex on #825) (%s)" % face)
 	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2E", "columns run from night 0 to now")
 
 ## Places by place: a "+n" for the people a sighting saw at a block but couldn't make out

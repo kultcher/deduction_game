@@ -286,8 +286,10 @@ static func nomination_text(card: Dictionary, nm: Callable) -> String:
 	var pv: String = str(card.get("player_vote", ""))
 	var yes: int = card.get("yes", []).size() + (1 if pv == "yes" else 0)
 	var no: int = card.get("no", []).size() + (1 if pv == "no" else 0)
+	# Clemency first: its card is also settled as "spared", which otherwise reads as the Martyr
+	# case (Codex on #825).
+	if str(card.get("vote_outcome", "")) == "struck":
+		return "%s nominated %s: %s" % [who, nm.call(card.get("nominee", "")), NOMINATION_OUTCOME["struck"]]
 	var out: String = str(card.get("outcome", ""))
 	var end: String = NOMINATION_OUTCOME.get(out if out != "" else str(card.get("vote_outcome", "")), "")
-	if str(card.get("vote_outcome", "")) == "struck":
-		return "%s nominated %s: %s" % [who, nm.call(card.get("nominee", "")), end]
 	return "%s nominated %s: %d for, %d against%s" % [who, nm.call(card.get("nominee", "")), yes, no, (" (%s)" % end) if end != "" else ""]
