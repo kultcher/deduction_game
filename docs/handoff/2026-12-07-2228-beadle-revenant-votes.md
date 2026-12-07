@@ -24,8 +24,9 @@ them for the Revenant, votes no instead, so long as:
 A reading is held however it came (Codex on #855):
 - its own, or one told to it;
 - inside a case another NPC relayed, if the case arrived whole (as the shared ledger reads it);
-- in a case the Demonologist presented to it and hasn't withdrawn. The last is read through a new
-  read-only world hook, `w.workshop_presented_receipts` (`game/game.gd`), beside `workshop_roots`.
+- in a case the Demonologist presented to it and hasn't withdrawn. It is read from the
+  presentation's own snapshot: its normalized cards (`evidence`), the selected fact ids and,
+  for a deduction, the facts its root endorses (Codex on #855, twice).
 
 The reasoning is the Revenant's curse: hanging it while its totem stands curses one of the town.
 It's imperfect on purpose. A reading that names the wrong pair, or one from a poisoned or lying

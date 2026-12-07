@@ -171,9 +171,8 @@ static func revenant_curse_feared(w, v, nominee: String) -> bool:
 ## Whether `v` takes `id` for the Revenant: it believes so (after a curse), or a reading it holds
 ## names the Revenant among a group that includes them. A reading is held however it came:
 ## its own, one told to it, one inside a case another NPC relayed in full, or one in a case the
-## Demonologist presented to it and hasn't withdrawn (Codex on #855). `w` may be null (no
-## presented cases are then looked at).
-static func takes_for_revenant(v, id: String, w = null) -> bool:
+## Demonologist presented to it and hasn't withdrawn (Codex on #855).
+static func takes_for_revenant(v, id: String, _w = null) -> bool:
 	if str(v.believed_roles.get(id, "")) == "revenant":
 		return true
 	for e in v.info_log:
@@ -188,9 +187,19 @@ static func takes_for_revenant(v, id: String, w = null) -> bool:
 		for r in meta.get("workshop_receipts", {}).values():
 			if _receipt_names_revenant(r, id):
 				return true
-	if w != null and w.workshop_presented_receipts.is_valid():
-		for r in w.workshop_presented_receipts.call(v):
-			if _receipt_names_revenant(r, id):
+	# A presentation stores its own normalized cards (`evidence`), keyed by fact id; the cards it
+	# puts before the listener are those selected and, for a deduction, those its root endorses.
+	var st: Dictionary = v.workshop_state
+	var withdrawn: Dictionary = st.get("withdrawn", {})
+	for key in st.get("presentations", {}):
+		if withdrawn.has(key) or withdrawn.has(str(key)):
+			continue
+		var snap: Dictionary = st.presentations[key]
+		var ids: Array = snap.get("selected", []).duplicate()
+		if snap.has("board_map") and int(snap.get("root", 0)) != 0:
+			ids.append_array(WorkshopLedger.endorsed_facts(snap, int(snap.root)))
+		for card in snap.get("evidence", []):
+			if card is Dictionary and str(card.get("id", "")) in ids and _receipt_names_revenant(card, id):
 				return true
 	return false
 

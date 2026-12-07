@@ -339,26 +339,6 @@ func _attach_workshop_world() -> void:
 				if id not in endorsed:
 					proof.receipts.erase(id) # Quoting a case is not endorsing its accounts.
 		return proof
-	# The receipts behind what the player has presented to `n` and not withdrawn, resolved to
-	# their roots as a relayed case is: what `n` holds from the player's cases (Revenant votes,
-	# Codex on #855).
-	w.workshop_presented_receipts = func(n):
-		var game = weak_game.get_ref()
-		if game == null or game.w != weak_world.get_ref():
-			return []
-		var out: Array = []
-		var st: Dictionary = n.workshop_state
-		var withdrawn: Dictionary = st.get("withdrawn", {})
-		for key in st.get("presentations", {}):
-			if withdrawn.has(key) or withdrawn.has(str(key)):
-				continue
-			var cards: Array = []
-			for num in st.presentations[key].get("selected", []):
-				var card: Dictionary = GameBoard.receipt_by_number(game, int(num))
-				if not card.is_empty():
-					cards.append(card)
-			out.append_array(WorkshopOwnership.Shared.roots(cards, GameBoard.all_receipts(game)).receipts.values())
-		return out
 	w.workshop_reading_false = func(n, teller_id, entry):
 		var game = weak_game.get_ref()
 		if game == null or game.w != weak_world.get_ref():

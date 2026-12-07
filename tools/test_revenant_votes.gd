@@ -67,11 +67,16 @@ func _init() -> void:
 	v3.ledger["test:share"]["meta"]["workshop_complete"] = true
 	check(MindVote.takes_for_revenant(v3, t.id, w), "one that arrived whole does")
 	v3.ledger.erase("test:share")
-	# ...or in a case the Demonologist presented to them, until it is withdrawn.
+	# ...or in a case the Demonologist presented to them, through the game's own presentation
+	# (its snapshot keeps normalized fact ids, not board numbers: Codex on #855), until withdrawn.
 	var num: int = GameBoard.add_card(g, rec)
-	v3.workshop_state["presentations"] = {"p1": {"selected": [num], "venue": "private", "arguments": [], "root": 0}}
-	check(MindVote.takes_for_revenant(v3, t.id, w), "a reading the Demonologist presented counts")
-	v3.workshop_state["withdrawn"] = {"p1": true}
+	w.workshop_present.call(v3, GameBoard.receipt_by_number(g, num), [t.id], "accuse", "private", false)
+	var keys: Array = v3.workshop_state.get("presentations", {}).keys()
+	check(not keys.is_empty() and MindVote.takes_for_revenant(v3, t.id, w), "a reading the Demonologist presented counts (%s)" % str(keys))
+	if not v3.workshop_state.has("withdrawn"):
+		v3.workshop_state["withdrawn"] = {}
+	for k in keys:
+		v3.workshop_state["withdrawn"][k] = true
 	check(not MindVote.takes_for_revenant(v3, t.id, w), "but not once the case is withdrawn")
 	_done()
 

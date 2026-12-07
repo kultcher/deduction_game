@@ -26,7 +26,6 @@ var defer_beliefs = false
 var pending_beliefs: Array = []
 var workshop_present: Callable
 var workshop_roots: Callable # Read-only resolution of a relayed board case.
-var workshop_presented_receipts: Callable # Read-only: the receipts behind a mind's standing (not withdrawn) presentations.
 var workshop_reading_false: Callable # a heard reading the listener may know is false (LieGuilt.reading_false)
 var detailed_logging = false    # opt-in in-memory trace for tests/tools; off in normal play
 var trace_build = ""            # optional caller-supplied git/build identifier
