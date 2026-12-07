@@ -10,28 +10,78 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 7, 2026
 
+### NPC behaviour (Beadle)
+- **The Breathstealer is now an experimental Demon** (not dealt in normal games; script editor
+  only). Each night it walks to someone's home; that person is silenced from the next dawn and
+  dies the night after. Hanging it doesn't save the mark. **The Changeling is now ready** and
+  takes the fourth Default Minion slot, so it's dealt in normal games. Every golden seed deals
+  differently. #804
+- **"You lied about me" with the Changeling on the script:** a listener sets the stolen face
+  aside by a roll of Confidence × 2 × (1 − trust in the teller). At middling Confidence that's
+  20% for a trusted teller, 50% at neutral trust and 80% for a distrusted one. Decided once
+  per lie. Without it, false sightings cost the teller almost nothing once the Changeling was
+  dealt. #831
+- **Maintenance fixes from the Steward's Nov 30 report** (Argon):
+  - stale promised-Lookout kill and poison penalties are removed;
+  - Lookout, Warden and Confessor lies are tidied;
+  - "talked with" tracking is fixed.
+
+  #826
+
 ### Belief (Lantern)
+- **Judge fixes from the Steward's report** (Argon):
+  - the Monitor's broken reading is one named constant;
+  - someone with no haunts is summoned at their workplace;
+  - NPCs' public view now knows which roles the script can deal.
+
+  Day-1 votes shift by about a thousandth; no hanging changes. #828
+- **An honest Monitor's "no one walked" counts toward its honesty again** (a regression from
+  #663). #829
+- **The dead Breathstealer daytime factor is retired,** since it silences no one at the meeting
+  now. #832
 - **Public role claims count automatically in a presented case:** the Workshop, the Test juror,
   and a case put to an NPC. The player no longer adds claim cards by hand. NPCs' own beliefs
   are unchanged. Less player busywork. #814
 
 ### Evidence and the Storyteller (Quill)
+- **One card per nomination:** nominee, nominator, yes and no votes by name, and the player's
+  own vote. A no vote can now be found by person. #818
 - **Fix: Marked rates when the Storyteller is off** (tests, tutorials). Two main-only suites
   were red after batch 1; one caught a real bug. Golden unchanged. #819
 
+### UI, dialogue and art (Herald)
+- **The nomination card shows on every voter's row,** for and against, with its own face.
+  #825
+- **The fear-trade lines rewritten** to Michael's template, in all 15 voices: what a
+  frightened NPC says when offering its gift for a Lookout on someone it suspects. Also the
+  stale "vigil" text now reads "lookout", and a stuck hover is fixed. #827
+
+### Docs and process
+- **A sound-effects catalog:** about 150 sounds with priorities, plus five open questions for
+  Michael. #823
+- **Tests fixed after #804's new deals** (no game change): #830, #834, #835.
+
+### Sweep (Dec 7, 600 games a cell, main 6605946)
+| Good wins | Storyteller off | Neutral | Balanced |
+|---|---|---|---|
+| 10 NPCs, passive | 48.0% | 46.3% | 43.7% |
+| 7 NPCs, passive | 37.7% | 40.5% | 37.2% |
+| 10 NPCs, bot | 66.8% | — | 65.4% |
+
+Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); everything else
+within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
+
 ### Decided, not yet built
-- **"You lied about me": the response becomes a roll, not hard cut-offs.** The chance is
-  Confidence × 2 × (1 − trust in the teller), rolled once per lie. At neutral trust it equals
-  Confidence; a fully trusted teller is never called a liar. No new constants. Beadle.
-  Less mechanical, more human.
+- **The Storyteller's setup choices lean at 65%, not 36%,** matching its night choices, so
+  about two setup choices per case lean instead of one. Michael's Dec 6 "don't all lean" was
+  miscommunicated. Quill.
 - **The hanging vote stays at half the voters, the player counted.** Michael looked at a
   strict majority and dropped it: it would raise the bar for about two hangings in three
   (Tally's analysis). No change.
 - **Nomination card wording approved as Herald drafted,** except "struck by Clemency", which
   becomes "granted Clemency". The Martyr case reads "(on the block; a Martyr died instead)",
-  not "spared", since "spare" already means voting no. One card per nomination, with the yes
-  and no votes by name, is in #818.
-- **The Night Watch names each stolen face once** (Beadle's fix, in #804). A "two of the same
+  not "spared", since "spare" already means voting no.
+- **The Night Watch names each stolen face once** (Beadle's fix, built in #804). A "two of the same
   face" Changeling tell goes on the backlog as tentative (Beadle adds it); Michael's caveat: it
   may be too big a tell.
 - **Votes on the vote card:** a `[decided]` backlog item for Quill and Herald (Herald adds
@@ -104,7 +154,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - **Otherwise neutral.**
   - **By night:** night 0 leans evil, nights 1–2 read the town, neutral from night 3.
   - **Strength:** while leaning, 65% of choices go the lean's way; about one setup choice per
-    case leans (36%).
+    case leans (36%; raised to 65% on Dec 7).
   - **The drama tracker** keeps moments for the reveal.
 
   No role uses it yet, so play is unchanged. Groundwork for per-role leans. #789
@@ -205,9 +255,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Test bound updated** after #783's change; the main build is green again. #786
 
 ### Decided, not yet built
-- **Changeling promoted:** it becomes the fourth Default Minion, dealt in normal games. The code
-  still marks it experimental. (#788)
-- **Breathstealer becomes an experimental Demon,** leaving the Minion list. Beadle's PR. (#788)
+- ~~Changeling promoted; Breathstealer becomes an experimental Demon~~: built Dec 7, #804.
 - **The Storyteller is always on in play.** The pre-case setting's options-screen entry is
   Herald's (the simulation side is built, #802). (#794, #796)
 - **Window sightings rise by night (5%, 10%, 15%)** is tentative, on the backlog. Beadle. (#787)
