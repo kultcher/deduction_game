@@ -1,8 +1,8 @@
 # Better hanged than killed, and a near-unanimous vote settles the block (Michael, Dec 6)
 
 - **Agent:** Claude-Beadle
-- **Base:** main `c666ff9` (with #842, #846 and #851)
-- **Status:** PR open. Golden unchanged (identical to `baseline_1b60fa1`), so there is no re-baseline.
+- **Base:** main with #842, #846, #849 and #851
+- **Status:** PR open. Golden unchanged (identical to `baseline_7f772c1`), so there is no re-baseline.
 - **Next actor:** Bailiff. Michael: watch `KILL_BETTER_HANGED`.
 
 Part of Michael's Dec 6 systems batch. The Warden-over-Veteran and once-a-day Town Hall parts
@@ -25,6 +25,10 @@ block had `NOMINATION_SETTLED_SHARE` (0.8) of the voters (the living and the Dem
 good NPC needs `NOMINATION_SETTLED_DAMP` (0.3) more conviction than usual to put up a rival. Evil
 rescuing its Demon isn't affected.
 
+This hold is the last of the nomination gates. An NPC that would rather hang whoever is on
+the block, or that waits a day on a lie told about it, wouldn't have nominated the rival anyway,
+so it records no wish (Codex on #854).
+
 An NPC that wanted someone else hanged but held back says so, once a meeting, when the
 nominations run out. It uses Michael's line, under voice key `settled_on_block`:
 
@@ -45,9 +49,11 @@ nominations run out. It uses Michael's line, under voice key `settled_on_block`:
 
 - **Fast suites:** all 280 pass on main with #842 and #851 merged (Linux), including the new
   `tools/test_better_hanged_settled.gd` (10 checks, in the fast list).
-- **That test after #846 merged in:** 10/10.
-- **Golden:** two captures are identical to each other, and to `baseline_1b60fa1` on all five
-  seeds, at `--tol 0`. Neither rule changes a golden game:
+- **After the Codex fix, with #849 merged in:** the new test (now 11 checks),
+  `test_silence_pressure` and `test_meeting_reasons` all pass.
+- **Golden:** two captures were identical to each other, and to `baseline_1b60fa1` on all five
+  seeds, at `--tol 0`. After the Codex fix and #849, a capture is identical to `baseline_7f772c1`
+  on all five. Neither rule changes a golden game:
   - no golden Demon faces a heated burden claimant at a kill;
   - no golden meeting has a rival nomination held back by a settled block.
 - **How often the Demon passes someone over:** an 80-game passive run (seeds 100000–100079, 10
