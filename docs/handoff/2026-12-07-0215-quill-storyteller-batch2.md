@@ -98,3 +98,21 @@ The Scion's rise records `scion_rose_day` and `scion_rose_from` on the world. Th
 of a Hot only while it's still the Demon. Three new checks in `test_storyteller_batch2`, which
 would fail without the fix. Golden is identical to `baseline_fb9179f` (one capture). The Augur,
 Scion and roles suites pass.
+
+## Codex on #817: what else the meeting changes before the reading
+
+The second finding was the Ill-Omened. An omen that fell at that evening's hanging broke the
+Augur's reading of the day, which came before it. The judge's omen window starts that night,
+so the judge would take the broken reading as healthy. I checked everything else a hanging
+changes (`World.execute`, `Burdens.on_executed`, each role's `on_executed`). The Revenant's
+curse was the third case: a good voter turned evil at the hanging.
+
+- **Health:** `Augur.broken_on_day` is last night's poison (still on at the start of the night),
+  Delusion, or an omen that fell on an earlier evening. It doesn't count an omen that fell at
+  this day's hanging. In that case the entry's `why` isn't labelled poisoned either.
+- **Turned at the hanging:** the soul was good the day it reads, so it still learns it, as when
+  the reading came before the meeting. Its bluff path makes up no second reading of a day that
+  already has one. A soul turned on an earlier day learns nothing real, as before.
+- **Checks:** seven more in `test_storyteller_batch2`, 30 in all. The omen checks would fail
+  without the fix, since a broken reading is wrong three times in four.
+- **Suites:** 20 more pass, covering the omen, the Revenant, turned souls, bluffs and the Augur.

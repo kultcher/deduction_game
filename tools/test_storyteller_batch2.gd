@@ -130,6 +130,40 @@ func _init() -> void:
 	mk.secret_mod = ""
 	mk.history[w.time_key(2, C.AFTERNOON)] = other
 
+	# ---- 3a. The omen (Codex on #817): one that fell at this day's meeting, after the day it
+	# reads, leaves the reading healthy; one that fell the evening before breaks it.
+	_check(not Augur.broken_on_day(a, 2), "a healthy Augur reads its day healthy")
+	a.omen_poisoned_day = 2
+	_check(not Augur.broken_on_day(a, 2) and a.gift_broken(), "an omen that fell at this day's hanging doesn't break the day's reading")
+	_lean(w, "neutral")
+	var om: Dictionary = _levels(w, Augur, a, 100)
+	var om_truth: String = str(Augur.true_level(w, a, 2, C.AFTERNOON, loc, true, null).level)
+	_check(int(om.get(om_truth, 0)) == 100, "and the reading works (%s; healthy %s)" % [str(om), om_truth])
+	a.omen_poisoned_day = 1
+	_check(Augur.broken_on_day(a, 2), "an omen that fell the evening before breaks it")
+	a.omen_poisoned_day = -1
+
+	# ---- 3a'. Turned by the Revenant's curse at this day's hanging (Codex on #817): it was good
+	# the day it reads, so it still learns it, and makes up no second reading of that day.
+	var saved_role: String = a.role
+	a.role = "augur"
+	a.alignment = "evil"
+	a.turned = true
+	a.turned_day = 2
+	a.info_log = a.info_log.filter(func(e): return not (e.get("role", "") == "augur" and int(e.get("day", -1)) == 2))
+	var n0: int = a.info_log.size()
+	Augur.run_night_start(w, a, Mind)
+	_check(a.info_log.size() == n0 + 1 and not a.info_log[-1].get("fake", false), "a soul turned at this day's hanging still learns the day it was good")
+	_check(Augur.generate_bluff_reading(w, a, w.evil_plan, "", null, []).is_empty(), "and makes up no second reading of that day")
+	a.info_log = a.info_log.slice(0, n0)
+	a.turned_day = 1
+	Augur.run_night_start(w, a, Mind)
+	_check(a.info_log.size() == n0, "one turned on an earlier day learns nothing real")
+	a.role = saved_role
+	a.alignment = "good"
+	a.turned = false
+	a.turned_day = -1
+
 	# ---- 3b. A Scion that rose at the day's hanging (Codex on #817): the reading, learned after
 	# the meeting, still reads the day's Demon (the hanged one), and the Scion as a Minion.
 	var minions: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != w.demon_id)

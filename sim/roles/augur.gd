@@ -78,11 +78,16 @@ func _spoken_text(level: String, day: int, phase: int, loc: String) -> String:
 func run_night_start(w, ag, mind) -> void:
 	if w.day < min_gift_day or w.phase != content().NIGHT:
 		return
-	if not ag.is_evil() and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
+	# Good during the day it reads: a soul the Revenant's curse turned at this evening's hanging
+	# still learned its day, as when the reading came before the meeting (Codex on #817).
+	var good_that_day: bool = not ag.is_evil() or (bool(ag.turned) and int(ag.turned_day) == w.day)
+	if good_that_day and not ag.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		var entry: Dictionary = generate_reading(w, ag, {"night_start": true}, mind)
 		if not entry.is_empty():
 			entry["phase"] = content().EVENING  # stamped as of the day it reads (is_valid_gift_time)
 			w._add_info(ag, entry)
+			if not broken_on_day(ag, w.day) and ag.gift_broken() and bool(entry.get("true", true)):
+				entry["why"] = ""  # only the omen of this evening's hanging, after the day it read
 			mind.update_from_own_info(w)
 			# The Demon learns of a Hot on it (Michael, Nov 22): only when it was really there,
 			# not a Marked soul's or a broken gift's.
@@ -155,6 +160,14 @@ func true_level(w, me, day_num: int, phase: int, loc: String, with_marked: bool 
 	return {"level": "hot" if hot else ("warm" if warm else "cold"), "marked": marked, "demon_at": demon_at, "demon_near": demon_near, "crowd": crowd}
 
 
+## Whether the Augur's gift was broken for a day it reads: last night's poison (still on at the
+## start of the night, before it wears off) or Delusion, or an omen that fell on an earlier
+## evening. Not an omen that fell at this day's meeting, after the day it reads (Codex on #817):
+## the judge's omen window starts at that night.
+static func broken_on_day(ag, day_num: int) -> bool:
+	return ag.poisoned or ag.secret_mod == "delusional" or (int(ag.omen_poisoned_day) >= 0 and int(ag.omen_poisoned_day) < day_num)
+
+
 ## The Demon as of a day's morning and afternoon. The reading is learned at the start of the
 ## night, after the meeting, so a Scion that rose at that day's hanging wasn't the Demon yet:
 ## the hanged Demon was, and the Scion was a Minion (Codex on #817; the judge reads it the
@@ -188,7 +201,7 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	var level: String = str(seen.level)
 	var why: String = "a Marked soul reads as the Demon" if seen.marked else ""
 	var st = w.storyteller
-	if ag.gift_broken():
+	if broken_on_day(ag, w.day):
 		if st != null and st.is_active():
 			level = _broken_level(w, ag, seen, st)
 		else:
@@ -246,7 +259,9 @@ func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: A
 	var C = content()
 	if w.day < min_gift_day or w.phase != C.NIGHT:
 		return {}
-	if n.info_log.any(func(e): return e.get("fake", false) and e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
+	# Any Augur reading of the day, made up or real: a soul the curse turned at this evening's
+	# hanging already learned its day (run_night_start), so it makes nothing up on top of it.
+	if n.info_log.any(func(e): return e.get("role", "") == "augur" and int(e.get("day", -1)) == w.day):
 		return {}
 	var free: Dictionary = first_free(w, n, w.day)
 	if free.is_empty():
