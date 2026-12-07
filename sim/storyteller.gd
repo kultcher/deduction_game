@@ -61,7 +61,17 @@ const SETUP_MARKED_CHOICES = {
 	"surveyor": "whether a Marked resident registers as evil",
 }
 
-## The mode in play.
+## The player's Storyteller setting (Michael, Dec 6): chosen before the case on the options
+## screen and fixed for it (Game.storyteller_setting -> World.storyteller_setting), by key:
+## - favours_good: lean good on every night and choice;
+## - neutral: never lean;
+## - balanced: read the town each night (the dynamic lean; the default);
+## - favours_evil: lean evil on every night and choice.
+## The display names are the UI's (Herald, Michael).
+const SETTINGS = {"favours_good": "good", "neutral": "neutral", "balanced": "auto", "favours_evil": "evil"}
+const DEFAULT_SETTING = "balanced"
+
+## The mode with no case to read a setting from.
 const PLAY_MODE = "auto"
 ## Tools and sweeps set this (autoplay --storyteller MODE). "" = PLAY_MODE.
 static var mode_override: String = ""
@@ -73,10 +83,19 @@ var lean_night: int = -1
 var reads: Array = []      # {night, lean, top3, top3_evil, demon_first, evil_in_top_half, why}
 var drama: Array = []      # {day, phase, kind, ...} for the reveal
 var choices: Dictionary = {}  # kind -> {made, favoured_evil, favoured_good, even}
+var dealt: bool = false       # the deal is done (after_deal ran): setup choices are made at once
 
 
 static func resolve_mode(w) -> String:
-	var m: String = mode_override if mode_override != "" else PLAY_MODE
+	var m: String = PLAY_MODE
+	if mode_override != "":
+		m = mode_override  # tools and sweeps (autoplay --storyteller)
+	elif w != null:
+		var setting: String = str(w.storyteller_setting)
+		if not SETTINGS.has(setting):
+			push_warning("Storyteller: unknown setting %s, using %s" % [setting, DEFAULT_SETTING])
+			setting = DEFAULT_SETTING
+		m = SETTINGS[setting]
 	if not m in MODES:
 		push_warning("Storyteller: unknown mode %s, using auto" % m)
 		m = "auto"
@@ -88,8 +107,26 @@ static func resolve_mode(w) -> String:
 
 func _init(w = null) -> void:
 	mode = resolve_mode(w)
+	# The deal's setup choices come before night 0's read: setup leans as night 0 will (evil in
+	# play; the forced arms their own way; Codex on #799).
+	match mode:
+		"auto", "evil": lean = EVIL
+		"good": lean = GOOD
+		_: lean = NEUTRAL
 	if w != null:
 		rng.seed = hash([w.seed_value, w.n_npcs, "storyteller"])
+
+
+## Setup choices that need the whole deal (the Burden placed, the seats taken), made once the
+## deal is done (World.setup, after StorytellerDeal.curate_setup): the Seer's Red Herring.
+func after_deal(w) -> void:
+	dealt = true
+	if not is_active():
+		return
+	var seer_def = load("res://sim/content.gd").role_def("seer")
+	for n in w.npcs:
+		if str(n.role) == "seer" and n.red_herring == "":
+			seer_def.choose_red_herring(w, n)
 
 
 func is_active() -> bool:
@@ -223,28 +260,101 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 
 
 ## A yes-or-no choice with a set chance (a Marked soul registering, a broken gift's answer).
-## `evil_if_true`: whether a true result helps evil. Leaning that way makes the result the
-## lean's; otherwise it's drawn at chance `p`. With the Storyteller off this is `w.chance(p)`.
-## The odds needn't come out exact: NPCs and the judge read the situation as a person would,
-## not by the true rate (Michael, Nov 29).
-func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionary = {}, setup: bool = false, evil_ability: bool = false) -> bool:
+## `p` is the neutral rate: matched to the judge's where the judge has one (Michael, Dec 6).
+## `evil_if_true`: whether a true result helps evil.
+## - Given `p_evil` / `p_good` (>= 0), the lean sets the rate directly: leaning evil draws at
+##   `p_evil`, leaning good at `p_good`, neutral at `p` (Michael, Dec 6: "an evil lean pushes
+##   above" the judge's rate). No share on top.
+## - Without them, a leaned choice comes out the lean's way (at the lean's share), otherwise
+##   drawn at `p`.
+## With the Storyteller off this is `w.chance(p)`: the neutral rate on the world's own stream.
+func choose_chance(w, kind: String, p: float, evil_if_true: bool, ctx: Dictionary = {}, setup: bool = false,
+		evil_ability: bool = false, p_evil: float = -1.0, p_good: float = -1.0) -> bool:
 	if mode == "off":
 		return w.chance(p)
-	var favour: String = _favour(setup, evil_ability)
 	var result: bool
-	if favour == EVIL:
-		result = evil_if_true
-	elif favour == GOOD:
-		result = not evil_if_true
+	var favour: String = ""
+	if p_evil >= 0.0 or p_good >= 0.0:
+		var rate: float = p
+		if lean == EVIL and p_evil >= 0.0:
+			rate = p_evil
+		elif lean == GOOD and p_good >= 0.0 and not evil_ability:
+			rate = p_good
+		if rate != p:
+			favour = lean
+		result = rng.randf() < rate
 	else:
-		result = rng.randf() < p
+		favour = _favour(setup, evil_ability)
+		if favour == EVIL:
+			result = evil_if_true
+		elif favour == GOOD:
+			result = not evil_if_true
+		else:
+			result = rng.randf() < p
 	_count(kind, favour)
 	_log_choice(w, kind, favour, 2, result, ctx)
 	return result
 
 
+## Whether a Marked soul registers for a reader's check: as the Demon to a Seer, as evil to a
+## Gravedigger or Executor. Neutral draws at the judge's rate (Setup.MARKED_CHECK_CHANCE);
+## leaning evil at MARKED_CHECK_EVIL, leaning good at MARKED_CHECK_GOOD. Marked is a Burden on
+## a good soul, not an evil ability, so a good lean may lower it. The role keeps it for the
+## reveal (note_reading "marked") once its final reading actually uses it (Codex on #799).
+func marked_check(w, reader, subject, _as_what: String) -> bool:
+	return choose_chance(w, "marked_" + str(reader.role), Tuning.Setup.MARKED_CHECK_CHANCE, true,
+		{"for": reader.id, "subject": subject.id}, false, false,
+		Tuning.Storyteller.MARKED_CHECK_EVIL, Tuning.Storyteller.MARKED_CHECK_GOOD)
+
+
+## A mistaken reading's content (poison, Delusion: an evil ability). `plausible` options feed a
+## world evil could be building (a plausible Minion, a real evil's bluff); `arbitrary` ones are
+## wrong but not wildly so. Leaning evil (at the lean's share) takes a plausible one; otherwise
+## it's plausible about MISTAKEN_PLAUSIBLE_SHARE of the time and arbitrary the rest (Michael,
+## Dec 6: a neutral lean "doesn't rule out a plausible result"). Never the gift working: callers
+## pass only wrong answers. Off: the world's own pick among all of them.
+func choose_mistaken(w, kind: String, plausible: Array, arbitrary: Array, ctx: Dictionary = {}):
+	var all: Array = plausible + arbitrary
+	if all.is_empty():
+		return null
+	if mode == "off":
+		return w.pick(all)
+	var favour: String = _favour(false, true)
+	var pool: Array
+	if favour == EVIL and not plausible.is_empty():
+		pool = plausible
+	else:
+		favour = ""
+		var want_plausible: bool = rng.randf() < Tuning.Storyteller.MISTAKEN_PLAUSIBLE_SHARE
+		pool = plausible if (want_plausible and not plausible.is_empty()) or arbitrary.is_empty() else arbitrary
+	var picked = pool[rng.randi_range(0, pool.size() - 1)]
+	_count(kind, favour)
+	var c: Dictionary = ctx.duplicate(true)
+	c["plausible"] = pool == plausible
+	_log_choice(w, kind, favour, all.size(), picked, c)
+	return picked
+
+
+## Why a reader's gift is broken tonight, for the reveal: "poisoned" or "delusional".
+static func broken_cause(n) -> String:
+	return "delusional" if n.secret_mod == "delusional" and not n.poisoned else "poisoned"
+
+
+## Keep a reading gone wrong for the reveal (`kind`: poisoned, delusional, marked, red_herring).
+## Only while the Storyteller is active, like every other drama note.
+func note_reading(w, kind: String, reader, subjects: Array, reported, truth) -> void:
+	if not is_active():
+		return
+	note(w, kind, {"reader": reader.id, "role": str(reader.role), "subjects": subjects,
+		"reported": reported, "truth": truth})
+
+
 func _log_choice(w, kind: String, favour: String, n_options: int, picked, ctx: Dictionary) -> void:
 	var data: Dictionary = ctx.duplicate(true)
+	# A person is logged by id: an object would print differently in every run (Codex on #799's
+	# CI, test_connections_cache).
+	if picked is Object and "id" in picked:
+		picked = picked.id
 	data.merge({"kind": kind, "lean": lean, "favour": favour, "options": n_options, "picked": picked}, true)
 	var who: String = str(ctx.get("for", ""))
 	var why: String = ("the Storyteller, leaning %s, chose for %s" % [favour, favour]) if favour != "" \

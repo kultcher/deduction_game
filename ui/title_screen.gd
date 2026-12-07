@@ -8,6 +8,8 @@ signal settings_requested
 signal quit_requested
 ## How to play opens the Field Manual (ui/wiki) when the main scene listens; else the note below.
 signal how_to_play_requested
+## The guided first case (Michael, Dec 6: a main-menu option, no longer the first New case).
+signal tutorial_requested
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
@@ -18,6 +20,10 @@ const BG_CENTRE := Color(0.13, 0.065, 0.05)
 ## The note How to play shows when nothing opens the Field Manual (the title screen alone).
 const HOW_TO_PLAY_STUB := "A guided first case is on its way. Until then, Help in the top bar lists what you can do, and the script shows which gifts may be in play."
 
+## DRAFT labels for Michael: the tutorial is recommended until it's been played or skipped.
+const TUTORIAL_LABEL := "Tutorial"
+const TUTORIAL_RECOMMENDED := "Tutorial (recommended)"
+var tutorial_button: Button
 var logo: TextureRect
 var buttons: VBoxContainer
 var version_label: Label
@@ -63,6 +69,7 @@ func _init() -> void:
 	center.add_child(buttons)
 	_button("New case", func(): new_case_requested.emit())
 	_button("How to play", _how_to_play)
+	tutorial_button = _button(TUTORIAL_LABEL, func(): tutorial_requested.emit())
 	_button("Settings", func(): settings_requested.emit())
 	_button("Quit", func(): quit_requested.emit())
 
@@ -128,6 +135,8 @@ func _fit() -> void:
 
 
 func open() -> void:
+	if tutorial_button != null:
+		tutorial_button.text = TUTORIAL_LABEL if GameSettings.tutorial_seen() else TUTORIAL_RECOMMENDED
 	show()
 	_fit()
 	_wrap_focus()

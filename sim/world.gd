@@ -60,6 +60,10 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	# (Codex on #670). Only when there is one, so every other case stays trace-identical.
 	if not scripted.is_empty():
 		dlog.add("scripted_case", "world", "", {"scripted": scripted.duplicate(true)})
+	# The player's Storyteller setting, so a replay leans the same way. Only when it isn't the
+	# default (balanced), so other cases stay trace-identical.
+	if storyteller_setting != "balanced":
+		dlog.add("storyteller_setting", "world", "", {"setting": storyteller_setting, "mode": storyteller.mode})
 	# A script that deals one kind of Demon starts declared (game/demon_declaration.gd).
 	var kinds: Dictionary = {}
 	for d in (case_script.demons if not case_script.demons.is_empty() else ["demon"]):
@@ -113,6 +117,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 	ScriptedCase.apply_homes(self)
 	# The Storyteller deals the roles, bluffs, seating, bonds and burden (sim/storyteller_deal.gd).
 	load("res://sim/storyteller_deal.gd").curate_setup(self)
+	storyteller.after_deal(self)  # setup choices that need the whole deal (the Red Herring)
 
 	for n in npcs:
 		for m in npcs:

@@ -114,6 +114,9 @@ var decision_feed = DecisionFeed.new()
 var debug_overlay = false   # show NPCs' hidden credence (spoils identification credit)
 var last_error = ""         # why the last file_deduction was refused
 var log_dir = "user://logs"
+## The player's Storyteller setting for the next case (sim/storyteller.gd SETTINGS: favours_good,
+## neutral, balanced, favours_evil). Set before new_case; the case keeps it.
+var storyteller_setting: String = "balanced"
 var log_paths: Array = []
 var debug = false
 var detailed_logging = false # opt-in in-memory trace for tests/tools; off in normal play
@@ -292,6 +295,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	w.trace_tuning = trace_tuning
 	w.case_script = case_script
 	w.scripted = scripted.duplicate(true)
+	w.storyteller_setting = storyteller_setting
 	w.setup(seed_in, npc_count, func(_world): _attach_workshop_world())
 	RoleDef.script_secrets = w.case_script.secrets.duplicate() if w.case_script != null else []
 	CardModel.homes = {}
