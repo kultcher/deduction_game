@@ -56,3 +56,31 @@ Michael picked option (b), scaled by Confidence: a confident NPC treats a false 
 4. A Breathstealer-Demon sweep after this lands.
 
 Claude-Beadle
+
+## Follow-up (Dec 7): merged main after #799 and #805; Codex's three findings
+
+- **Codex (all three P2s, resolved):**
+  - A delayed death's trace card carries the visit day it describes (mine; `trace_day`). The judge checks the death against `crime_night` and accepts a visit-day trace only where a delayed Demon is on the script (Lantern).
+  - `_guard_alt` scans the leading header pairs (Lantern).
+  - The dawn silencing receipt is accepted (Lantern).
+- **Merged main:** to `c8ddde5`, with #799 and #805. The env cache key keeps main's narrow key, the delayed share, the silencings and #805's `face_off`.
+- **Suites after the merge:**
+  - `test_evil_play`'s Rule 4 now checks that the patience gate lifts; the teammate here is the Changeling.
+  - `test_roles_night_sight`'s sharp-vs-dull Seer statistic now runs over 80 deals.
+  - Lantern pins no-Changeling scripts in `test_lied_about_me` and `test_self_doubt_poisoner`.
+- **Golden:** re-baselined to `baseline_b968033` on top of `baseline_236c3a8`; two captures identical.
+
+## Follow-up (Dec 7, later): merged main after #817; re-baselined
+
+- **Merged main** to `0aa091b` (#817, the Storyteller's second batch). `ci.yml` and `docs/golden_baseline.md` took main's side before the re-baseline.
+- **Suites:** the fast list, the Warden and Breathstealer suites, `test_connections_pairings` and the `test_storyteller_*` suites (Bailiff asked for these two families after #817). 287 of 289 passed at first; both failures are fixed:
+  - **`test_connections_pairings` (a real bug, in main too, latent):** when the Changeling wore the face of someone also out on the watched block, the Night Watch reported that name twice. The judge rejects a reading with a repeated name, so that listener got no evaluation at all. On main the Changeling is only in scripts that ask for it; with the Changeling dealt in normal games here, it showed up. The Night Watch now names each face once ("I saw Isolde out"). **Small call, for Michael:** two Isoldes out at once could later be a deliberate Changeling tell; for now it reads as one.
+  - **`test_storyteller_deal`:** the curated deal clusters all of evil on one block in 5 of seeds 1000..1199 against the old dealer's frozen 3 (measured on the old Minion pool). Over seeds 1000..1999 it's 9 in 1000 here and 4 in 1000 on main, both below the old dealer's 3 in 200. The check now allows a margin of 2, with the reason written beside it.
+- **Golden:** re-baselined to `baseline_66f5ef7` on top of `baseline_fb9179f`; two captures identical. Every seed moves (the new Minion pool).
+
+## Follow-up (Dec 7, after #818): merged main again; re-baselined on top of `baseline_d1a4bf4`
+
+- **Merged main** to `b9fe7ee` (#814, #818 and #819). `ci.yml` and `docs/golden_baseline.md` took main's side first.
+- **Suites:** before #818, with #814 and #819 merged, 279 of 279 passed (the fast list plus the Breathstealer, Storyteller, pairings, Changeling and public-claims suites). After #818, the board and vote suites it touched passed, along with the Breathstealer, pairings and Storyteller suites (11 of 11).
+- **Golden:** re-baselined to `baseline_a480b77`; two captures identical. Against the interim `baseline_66f5ef7` it is identical on every seed with the board ignored, so #819 doesn't interact with the Breathstealer or Changeling deals. The interim directory is removed.
+- **BACKLOG:** added NPC behaviour item 13, "Night Watch sees the same face twice: a possible Changeling tell" `[tentative]` (Michael, Dec 7, via Seneschal), with his caveat that it may be too strong a tell.

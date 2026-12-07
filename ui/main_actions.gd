@@ -13,6 +13,8 @@ const Pickers = preload("res://ui/main_pickers.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
+## Above the night buttons: Ward and Lookout exclude each other (Michael, Dec 7).
+const NIGHT_HEADING = "Choose one night action"
 
 ## The approach's choices: in the VN's controls once the approacher is speaking.
 static func approach(m, w) -> void:
@@ -198,6 +200,11 @@ static func _build(m) -> void:
 				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
+			# Ward and Lookout exclude each other (Michael, Dec 7).
+			var one := Label.new()
+			one.name = "NightActionHeading"
+			one.text = NIGHT_HEADING
+			m.actions.add_child(one)
 			# Tonight's promises first, so keeping your word is one click.
 			if m.g.offer.has("ward") and w.tools["ward"] > 0:
 				var wid: String = m.g.offer["ward"]
@@ -348,7 +355,7 @@ static func talk(m, w) -> void:
 			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
-		func(c): return not c.get("tavern_gossip", false) and c.get("pressable", true) and c.get("workshop_usable", true),
+		func(c): return Pickers.reacts_to(n, c),
 		func(num, extra): m._run(("present %d" % num) + extra), false, true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 

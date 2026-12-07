@@ -70,6 +70,8 @@ var curse = {}                      # the Revenant's curse: {victim, day} while 
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed
 var scion_rose = ""                 # the Scion who became the demon, if any
+var scion_rose_day: int = -1        # the day it rose (at that evening's hanging)
+var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
 
@@ -97,6 +99,7 @@ var town_hall_uses_left: int = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 var town_hall_shown_roles: Array = []
 var _town_hall_rng: RandomNumberGenerator = null
 var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
+var storyteller_setting: String = "balanced"  # the player's Storyteller setting (Storyteller.SETTINGS), fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)

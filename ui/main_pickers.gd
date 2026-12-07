@@ -247,11 +247,18 @@ static func hint_into(box: Control, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	box.add_child(l)
 
+## DRAFT (Michael's): the vibe-check button.
+const THIS_CASE := "This case"
+
 ## "Ask about others…": opinion on a person, or whether they've heard of anyone holding a gift.
 static func ask_about(m, anchor: Control) -> void:
 	var h = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	var people = column("Opinion on…")
+	# "This case" (Michael, Dec 6): how they think it's going, at the top of the column.
+	m._button(people, THIS_CASE, func():
+		m.popup.hide()
+		m._run("ask case"))
 	for n in m.g.w.npcs:
 		if n == m.g.talk_with:
 			continue
@@ -364,3 +371,39 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 ## How much of the ward is left, for the buttons that promise or spend it.
 static func ward_remaining(m) -> String:
 	return "%d left, once per case" % m.g.w.tools["ward"]
+
+## Presenting to one person (Michael, Dec 6): every case, and otherwise only the cards that are
+## about them and get a set reaction (Beadle, Dec 6, sim/mind_press.gd). Those are:
+## - a night sighting or secret of them from someone else (they account for the night);
+## - a reading that names them, pairs them, or reads their home block (about their gift);
+## - someone else's claim to the gift they've publicly claimed (a counter-claim);
+## - a crime-scene trace (whether it fits them is the sim's to say, so all are offered).
+## Day sightings, alibis, votes, rumours and deaths naming them get only the generic answer, so
+## they're left out; tavern gossip and unpressable cards were already.
+static func reacts_to(n, c: Dictionary) -> bool:
+	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
+		return false
+	var kind: String = str(c.get("kind", ""))
+	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# (GamePresentation._show_ward_context; Codex on #807).
+	if kind in ["deduction", "ward", "scorched_sigil"]:
+		return true
+	var subj: Array = c.get("subject", [])
+	match kind:
+		"sighting", "secret":
+			return n.id in subj and int(c.get("phase", -1)) == C.NIGHT and str(c.get("source", "")) != n.id
+		"info", "report":
+			var d: Dictionary = c.get("data", {})
+			if n.id in subj or n.id in Array(d.get("pair", [])):
+				return true
+			var role: String = str(c.get("role", ""))
+			if C.has_role_def(role):
+				var blk: String = C.role_def(role).residents_block(d)
+				return blk != "" and blk == n.home_block
+			return false
+		"claim":
+			return str(c.get("source", "")) != n.id and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
+		"trace":
+			return str(c.get("trace_family", "")) != ""
+	return false
+

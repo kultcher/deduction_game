@@ -91,7 +91,8 @@ static func view(g) -> Dictionary:
 		# The script's minions, as a listener's view carries them, so the canvas knows when a
 		# Mistaken call has a Poisoner to blame (ReadingChallenges.honest_allowed; Nov 18).
 		"script_minions": snapshot.rules.get("minions", []).duplicate(),
-		"timeline": Assess.History.from_events(snapshot.public_events)}
+		# The player's Workshop reads the town's public claims (Michael, Dec 7).
+		"timeline": Assess.History.from_events(snapshot.public_events + snapshot.get("public_claim_events", []))}
 	if not history.value.is_empty():
 		result["chronology"] = history.value
 		result.alignment_epoch = "Current alignment"
@@ -164,6 +165,7 @@ static func supports(g, value: Dictionary) -> Dictionary:
 static func snapshot(g, value: Dictionary, listener: String = "", venue: String = "private", extra_numbers: Array = []) -> Dictionary:
 	var roots = supports(g, value)
 	var input = Bridge.capture(g, roots.numbers + extra_numbers.filter(func(x): return x not in roots.numbers), listener, venue)
+	input["presented"] = true  # the player's case: the town's public claims are read (Michael, Dec 7)
 	input.root = -1
 	input.arguments = [{"board_number": -1, "supports": roots.numbers,
 		"conclusion": native_conclusion(g, value.conclusion), "workshop_case": value.duplicate(true)}]

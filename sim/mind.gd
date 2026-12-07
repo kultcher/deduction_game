@@ -909,3 +909,6 @@ static func answer_today(w, n, when: String = "", near_loc: String = "", seen_pa
 
 static func answer_opinion(w, n, t) -> Dictionary:
 	return MindDialogue.answer_opinion(w, n, t)
+
+static func answer_case(w, n) -> Dictionary:
+	return MindDialogue.answer_case(w, n)

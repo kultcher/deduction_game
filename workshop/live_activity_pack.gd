@@ -71,6 +71,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var tl: Dictionary = view.get("timeline", {})
 	# With a delayed Demon possible its visits are read from silencings too (demon_visits), so
 	# they join the key; otherwise only the deaths and Demon events matter (Argon's narrower key).
+	# The face switch (#805's face_off view) is keyed too.
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]

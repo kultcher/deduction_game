@@ -29,6 +29,7 @@ var juror_timer: Timer
 var bg_menu: PopupMenu
 var bg_from: PopupMenu
 var bg_about: PopupMenu
+var bg_votes: PopupMenu
 var _bg_people: Array = []
 var _last_juror: Dictionary = {}   # premise id -> {cards, lr}: to say why adding a card weakened it
 enum DebugItem { PREVIEW, SUPPORT, WITHDRAW, WHY, WHY_RECORD, WHY_SHOW }
@@ -202,7 +203,10 @@ func _ready() -> void:
 	bg_about = PopupMenu.new()
 	_add_subwindow(bg_from)
 	_add_subwindow(bg_about)
-	bg_menu.id_pressed.connect(func(i): _open_bg_list(bg_from if i == BG_FROM else bg_about))
+	bg_votes = PopupMenu.new()
+	_add_subwindow(bg_votes)
+	bg_menu.id_pressed.connect(func(i): _open_bg_list(bg_from if i == BG_FROM else (bg_about if i == BG_ABOUT else bg_votes)))
+	bg_votes.id_pressed.connect(func(i): _bg_add_votes(i))
 	bg_from.id_pressed.connect(func(i): _bg_add(i, true))
 	bg_about.id_pressed.connect(func(i): _bg_add(i, false))
 	canvas.background_context_requested.connect(_background_menu)
@@ -451,7 +455,7 @@ func _background_menu(_at: Vector2) -> void:
 	if g == null:
 		return
 	bg_menu.clear()
-	for sub in [bg_from, bg_about]:
+	for sub in [bg_from, bg_about, bg_votes]:
 		sub.clear()
 	var people: Array = g.w.npcs.duplicate()
 	people.sort_custom(func(a, b): return a.name < b.name)
@@ -464,14 +468,21 @@ func _background_menu(_at: Vector2) -> void:
 		bg_from.set_item_disabled(bg_from.get_item_index(i), given == 0)
 		bg_about.add_item("%s (%d)" % [n.name, named], i)
 		bg_about.set_item_disabled(bg_about.get_item_index(i), named == 0)
+		var voted: int = votes_for(n.id).size()
+		bg_votes.add_item("%s (%d)" % [n.name, voted], i)
+		bg_votes.set_item_disabled(bg_votes.get_item_index(i), voted == 0)
 	bg_menu.add_item("Add readings from", BG_FROM)
 	bg_menu.add_item("Add all readings about", BG_ABOUT)
+	bg_menu.add_item(BG_VOTES_LABEL, BG_VOTES)
 	_bg_at = Vector2i(get_viewport().get_mouse_position())
 	bg_menu.position = _bg_at
 	bg_menu.popup()
 
 const BG_FROM = 0
 const BG_ABOUT = 1
+const BG_VOTES = 2
+## DRAFT (Michael's): the voting-record entry; the names follow it.
+const BG_VOTES_LABEL = "Add voting and nomination record of"
 var _bg_at := Vector2i.ZERO
 
 ## One name list, sized to fit every name, scrolling if taller than the workshop.
@@ -491,6 +502,26 @@ func _bg_add(index: int, from: bool) -> void:
 	var person: String = _bg_people[index]
 	var ids: Array = add_evidence_many(readings_for(person, from))
 	status.text = "Added %d reading%s %s %s." % [ids.size(), "" if ids.size() == 1 else "s", "from" if from else "about", g.w.by_id[person].name]
+
+## A person's voting and nomination record (Michael, Dec 7): every vote card where they voted
+## for or against, or made the nomination, in board order.
+func votes_for(person: String) -> Array:
+	var out: Array = []
+	if g == null:
+		return out
+	for c in g.board:
+		if c.get("kind", "") != "nomination" or not _usable(int(c.n)) or str(c.get("vote_outcome", "")) == "struck":
+			continue
+		if person in c.get("yes", []) or person in c.get("no", []) or str(c.get("nominator", "")) == person:
+			out.append(int(c.n))
+	return out
+
+func _bg_add_votes(index: int) -> void:
+	if index < 0 or index >= _bg_people.size():
+		return
+	var person: String = _bg_people[index]
+	var ids: Array = add_evidence_many(votes_for(person))
+	status.text = "Added %d vote%s from %s's record." % [ids.size(), "" if ids.size() == 1 else "s", g.w.by_id[person].name]
 
 func _fit_after_layout() -> void:
 	await get_tree().process_frame

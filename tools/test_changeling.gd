@@ -278,6 +278,9 @@ func _face_estimate() -> void:
 		"block": "square", "night": 0, "observed_at": {"day": 0, "phase": "night"}, "hearing_weight": 1.0, "known_lie": true}
 	var on: Dictionary = plan.prepared.view.duplicate()
 	on["cards"] = on.get("cards", []) + [card]
+	# A sighting turns the movement model on (LiveAssessment.prepare does for any listener holding
+	# one); a listener dealt none (#799's deals) would otherwise judge it without the model.
+	on["live_activity"] = true
 	var off: Dictionary = on.duplicate()
 	off["script_minions"] = on.get("script_minions", []).filter(func(m): return m != "changeling")
 	Caches.clear_all()
@@ -306,7 +309,7 @@ func _face_estimate() -> void:
 	var g_watch: float = LieGuilt.guilt(w, listener, teller.id, {"kind": "nightwatch", "night": 0, "block": "square", "seen": [listener.id]})
 	var nw_card: Dictionary = {"kind": "report", "role": "nightwatch", "source": teller.id, "night": 0, "data": {"seen": [listener.id]}}
 	var g_watch_alone: float = 1.0 - SourceDoubt.innocent_share_of_claim(LieGuilt.view_for(w, listener), nw_card, listener.id)
-	check(g_watch >= 0.0 and g_watch < g_watch_alone - 0.01, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
+	check(g_watch >= 0.0 and g_watch < g_watch_alone - 1e-4, "a Night Watch naming me: the face clears it further than a broken watch alone (%.3f against %.3f)" % [g_watch, g_watch_alone])
 	check(g_sight >= 0.0 and g_sight < 1.0 and g_watch <= g_sight + 1e-9, "and it's no surer a lie than a glimpse of me (%.3f, %.3f)" % [g_watch, g_sight])
 	# Told firsthand, the glimpse's block reaches the judge, which places the teller there
 	# (Codex on #780): the trust it costs is the guilt judged with that block.

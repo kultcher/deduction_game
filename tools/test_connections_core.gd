@@ -441,7 +441,10 @@ func _baseline_has_no_cards() -> void:
 	var seen: Dictionary = view.duplicate(true)
 	seen.cards.append({"id": "seen-near", "kind": "location", "source": "player", "subjects": [victim.id, near.id], "day": 1,
 		"loc": "tavern", "block": "square", "observed_at": {"day": 1, "phase": "evening"}})
-	check(not DayPresence.breath_factor(view, []).is_empty(), "baseline: the silencing builds its presence factor")
+	# The daytime hunt was the Minion Breathstealer's, and it was the only factor that read the
+	# view's day cards for a case with no cards. As a Demon (Michael, Dec 6) its silencing comes
+	# from a night visit, so neither side reads a day card now (as test_day_presence).
+	check(DayPresence.breath_factor(view, []).is_empty(), "baseline: a silencing builds no presence factor now the Breathstealer is a Demon")
 	var chance := func(ev: Dictionary) -> Dictionary:
 		var out: Dictionary = {}
 		for p in ev.people:
@@ -453,7 +456,7 @@ func _baseline_has_no_cards() -> void:
 	var play_plain: Dictionary = chance.call(CaseEval.evaluate(view, bare, st.listener))
 	Caches.clear_all()
 	var play_seen: Dictionary = chance.call(CaseEval.evaluate(seen, bare, st.listener))
-	check(not _same(play_plain, play_seen), "baseline: in play, a case with no cards still reads the view's day cards (%s %.4f to %.4f)" % [near.id, play_plain[near.id], play_seen[near.id]])
+	check(_same(play_plain, play_seen), "baseline: in play, a case with no cards reads no day card either (%s %.4f to %.4f)" % [near.id, play_plain[near.id], play_seen[near.id]])
 	Caches.clear_all()
 	var model_seen: Dictionary = chance.call(Connections.judge(seen, template, st.listener, []))
 	check(DayPresence.bare_reads_view, "baseline: the switch is left on after the model's judgement")

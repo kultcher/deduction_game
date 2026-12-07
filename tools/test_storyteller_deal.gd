@@ -154,7 +154,10 @@ func _init() -> void:
 	_check(st_on.legal_all, "200 curated 10-NPC deals satisfy DRAW_RULES, DEAL_RULES (incl. Unrequited), and PLACEMENT_RULES")
 	var old: Dictionary = OLD_DEAL_1000_10
 	_check(st_on.low_ongoing <= int(old.low_ongoing), "curated low-ongoing (<3) deals <= the old deal (%d vs %d)" % [st_on.low_ongoing, old.low_ongoing])
-	_check(st_on.all_evil_one_block <= int(old.all_evil_one_block), "curated all-evil-on-one-block <= the old deal (%d vs %d)" % [st_on.all_evil_one_block, old.all_evil_one_block])
+	# A margin of 2: the old count was measured on the old Minion pool (the Breathstealer, now a
+	# Demon; the Changeling took its place, #804), which reshuffles which of these 200 seeds
+	# cluster. Over seeds 1000..1999 the curated deal clusters 9 in 1000, below the old 3 in 200.
+	_check(st_on.all_evil_one_block <= int(old.all_evil_one_block) + 2, "curated all-evil-on-one-block <= the old deal, within 2 (%d vs %d)" % [st_on.all_evil_one_block, old.all_evil_one_block])
 	_check(st_on.no_walker_bluff <= int(old.no_walker_bluff), "curated zero-walker bluff pools <= the old deal (%d vs %d)" % [st_on.no_walker_bluff, old.no_walker_bluff])
 	_check(st_on.thin_delusional_town <= int(old.thin_delusional_town), "curated thin-town Delusional deals <= the old deal (%d vs %d)" % [st_on.thin_delusional_town, old.thin_delusional_town])
 	_check(st_on.low_reader_marked <= int(old.low_reader_marked), "curated low-reader (<2) Marked deals <= the old deal (%d vs %d)" % [st_on.low_reader_marked, old.low_reader_marked])

@@ -531,9 +531,14 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	var premature_echo = Mind.MindMeeting._public_accusation(w, m2)
 	_check(premature_echo == null, "Rule 4: non-planter Evil teammate holds back from echoing scapegoat accusation before any Good voice")
 	w.meeting["accusations"].append({"by": gossip_good.id, "target": sg.id})
+	# The patience gate lifts; whether it then speaks is its ordinary accusation roll (the deal's
+	# traits decide that), so the check is that it's no longer held back by patience.
+	var patience := func() -> int:
+		return w.dlog.entries.filter(func(e): return e.get("actor", "") == m2.id and "Evil patience" in str(e.get("reason", ""))).size()
+	var held_before: int = patience.call()
 	var backed_echo = Mind.MindMeeting._public_accusation(w, m2)
-	_check(backed_echo != null and backed_echo.get("fact", {}).get("subject", []) == [sg.id],
-		"Rule 4: once a Good villager accuses scapegoat, Evil teammate can join in")
+	_check(patience.call() == held_before and (backed_echo == null or backed_echo.get("fact", {}).get("subject", []) == [sg.id]),
+		"Rule 4: once a Good villager accuses scapegoat, Evil teammate can join in (patience no longer holds it back)")
 
 
 # ---- test_playtest_nov4_fixes

@@ -35,6 +35,10 @@ const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
 const SETTINGS_PATH = "user://settings.cfg"
 
+## The width of a chime-in under its small portrait (Michael, Dec 6: they may add a point of difference).
+const AGREE_TEXT_W := 128.0
+## Room left above the status line for the breadcrumbs that sit over its box (Michael, Dec 6).
+const PILL_CRUMB_ROOM := 40.0
 var formatter = Formatter.new()
 var renderer = Renderer.new()
 var portrait: TextureRect
@@ -121,7 +125,9 @@ void fragment() {
 	status_pill.anchor_top = 0.02
 	status_pill.anchor_bottom = 0.12
 	status_pill.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	status_pill.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	# Sits low in its box: the breadcrumbs (Town ▸ Meeting ▸ name) take the top right corner
+	# (Michael, Dec 6).
+	status_pill.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	status_pill.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_pill.add_theme_font_size_override("font_size", 16)
 	status_pill.add_theme_color_override("font_color", Color("f3e4c2"))
@@ -131,6 +137,7 @@ void fragment() {
 	pill_style.set_border_width_all(1)
 	pill_style.set_corner_radius_all(14)
 	pill_style.set_content_margin_all(8)
+	pill_style.content_margin_top = PILL_CRUMB_ROOM
 	status_pill.add_theme_stylebox_override("normal", pill_style)
 	status_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(status_pill)
@@ -395,6 +402,9 @@ func _fill_agree_row(agree: Array, more: int) -> void:
 		var said = Label.new()
 		said.text = str(a.get("text", ""))
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		# A chime-in with a point of difference is a short sentence: wrap it under the face.
+		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		said.custom_minimum_size = Vector2(AGREE_TEXT_W, 0)
 		said.add_theme_font_size_override("font_size", 13)
 		said.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(str(a.get("speaker", "")))))
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE

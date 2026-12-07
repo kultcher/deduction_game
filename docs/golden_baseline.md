@@ -44,16 +44,68 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Dec 6, the Breathstealer becomes a Demon; the Changeling is dealt): `baseline_031e572`
+### Current baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
 
-`tools/golden/baseline_031e572/` is a Linux capture of `claude/breathstealer-demon` at `031e572` (main `144004a` merged in): `baseline_5b73813` with the Breathstealer Demon prototype on main (Michael, Dec 6). The Breathstealer leaves the Minions (it's now an experimental Demon, not dealt), and the Changeling is promoted to ready to fill the Default script's fourth Minion, so every deal draws from a different Minion pool. Every good NPC's judge also allows a stolen face on any night glimpse.
-- **What diverged:** every seed, from its first records (a different deal):
-  - **42 (7 NPCs):** Nisha hanged on day 2; still running on day 4 (before: Merrin, the Demon, hanged on day 3, a good win).
-  - **54875:** Isolde hanged on day 2 and Constance on day 3; still running on day 4.
-  - **692:** Hollis, the Demon, hanged on day 3: good wins on day 3 (before: still running on day 4).
-  - **900 (7 NPCs):** Isolde hanged on day 3; still running on day 4 (before: a good win on day 3).
-  - **98933:** Dorian hanged on day 3; still running on day 4.
+`tools/golden/baseline_a480b77/` is a Linux capture of `claude/breathstealer-demon` at `a480b77` (main at `b9fe7ee`, with #814, #818 and #819, merged in). It is `baseline_d1a4bf4` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once: a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected.
+- **What diverged:** every seed, from its first records (a different deal).
+  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
+  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
+  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
+  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Against #804's own pre-#818 capture (`baseline_66f5ef7`, an interim capture on this branch, now removed):** identical on every seed when the board is ignored. #814 and #819 move nothing here, and #818 moves only the board, from the first vote.
 - **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
+
+`tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
+- **What diverged:** on every seed, only the board, from the first vote on.
+  - **42 (7 NPCs):** from day 1's vote.
+  - **54875 (10):** from day 1's vote.
+  - **692 (10):** from day 1's vote.
+  - **900 (7):** from day 1's vote.
+  - **98933 (10):** from day 2's vote.
+- **Unchanged:** every NPC's state, the public log, every hanging and every outcome.
+  - 42: Nisha hanged on day 3.
+  - 54875: Agnes on day 2.
+  - 692: Fenwick on day 3.
+  - 900: Kiran on day 3; good wins.
+  - 98933: Nisha on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
+
+`tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
+- **What diverged:** only the two seeds that deal an Archivist.
+  - **54875 (10 NPCs):** from day 1. Agnes, the Revenant, hanged on day 2; still running on day 4.
+  - **900 (7):** from its first record (the world's random state after setup). Kiran, the Demon, hanged on day 3; good wins on day 3.
+- **Identical to `baseline_236c3a8`:** 42, 692 and 98933 (no Archivist or Augur in their deals).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
+
+`tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Agnes, the Revenant, hanged on day 2, and Isolde, the Breathstealer, on day 3; still running on day 4.
+    - **900 (7):** Jory, the Breathstealer, hanged on day 3; still running on day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5c08724` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
+
+`tools/golden/baseline_5c08724/` is a Linux capture of `claude/seer-marked-demon` at `5c08724` (main `6952ff6` merged in): `baseline_5b73813` plus
+Michael's Dec 6 decision. Every gift whose reading of a Marked soul the judge weighs reads it at `MARKED_CHECK_CHANCE` (0.65): the Seer, Augur,
+Gravedigger, Executor, Archivist, Monitor and the counting gifts. Before, it was the even chance. The sim's draws are unchanged.
+- **What diverged:** every seed, from its first record. The first refreshes weigh Marked explanations differently, so suspicions move by up to a
+  few hundredths.
+  - **42, 54875, 692:** the same hangings and the same outcome as `baseline_5b73813`.
+  - **900 (7 NPCs):** the same hangings (Jory on day 2, Kiran on day 3), and good wins on day 3. The game ends 7 records sooner (155, not 162).
+  - **98933:** the same hangings (Isolde on day 2, Bart on day 3). Bart is nominated by Hollis, not Dorian. Still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+- **The Martyr and Registrar** (added later in the same PR, at the same 65%): two captures at `04af67d` (main `ead045c` merged in) are identical to `baseline_5c08724`. No golden seed weighs a Martyr's or Registrar's Marked registration.
 
 ### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
 

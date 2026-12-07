@@ -97,8 +97,9 @@ it means the game must teach its own way of thinking and make evidence very read
 - End of Evening: **town meeting**.
 - Night: evil acts, gifts fire, the player takes one night action.
 - **Day gifts** fire during the day: the Dowser on its first public block with company,
-  the Augur at the start of the Evening (before the player's Evening action and the
-  meeting), the Executor's reading in the morning after its charge dies.
+  the Augur at the start of the night, after the meeting (stamped as of that day's evening,
+  so the night before's poison breaks it; Michael, Dec 7), the Executor's reading in the
+  morning after its charge dies.
 - **Night order:** walkers are placed, then readings, then the demon's kill
   (`C.INFO_BEFORE_KILL`, true; false gives BotC's kill-first order). Our dead can't speak,
   so a victim's last reading only reaches the town through a Medium. A night is one
@@ -278,6 +279,23 @@ rather than particular gifts. Every role and secret has an icon
   case doesn't shift, and keeps each leaned choice and each reading gone wrong for the reveal
   (the drama tracker). The judge knows nothing of it. Roles join in small batches; until a role
   asks the Storyteller, its choices are the world's own draw, as before.
+  - **Rates:** a yes-or-no choice with a judge rate is set by the lean directly. A Marked soul
+    registers at the judge's 65% under neutral, 80% leaning evil and 50% leaning good (Michael,
+    Dec 6).
+  - **Mistaken readings** (poison, Delusion) are evil's ability, so they never lean good and never
+    simply work. Leaning evil, they feed evil's world. Under neutral they are plausible about half
+    the time and otherwise wrong but not wildly so. A broken yes-or-no is wrong three times in four.
+  - **Batch 1 (Dec 6):** the Seer (Red Herring, Marked, a broken answer), the Gravedigger, the
+    Clerk and the Archivist, and the Executor's Marked check.
+  - **Batch 2 (Dec 7):** the Augur mirrors the Seer. It now learns at the start of the night,
+    after that night's lean is read, and a broken Augur is wrong three times in four
+    (`AUGUR_BROKEN_WRONG`). Leaning evil, a level the Demon made reads Cold and a Marked soul's
+    Hot stands. Otherwise the wrong level is a Hot on the crowd when there is one, half the time
+    under neutral. A Marked soul at its place reads Hot at the lean's Marked rate. The Archivist
+    names the Revenant a quarter as often as any other Minion (`ARCHIVIST_REVENANT_WEIGHT`).
+  - **The player's setting** (Michael, Dec 6), chosen before the case on the options screen and
+    fixed for it: the Storyteller favours good (a full good lean all case), neutral, balanced (the
+    nightly read; the default) or favours evil (a full evil lean all case).
 - One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
   at night to kill) and the experimental **Hexer** (`daykiller`, kills by day). A script
   with more than one is "Advanced" (`ScriptDef.mode`), and the player may declare which
@@ -288,7 +306,7 @@ rather than particular gifts. Every role and secret has an icon
 | Gift | Ability |
 |---|---|
 | Archivist | Starts knowing that one of two people is a particular minion. |
-| Augur | Each evening from day 1, learns whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
+| Augur | Each day from day 1, learns at the start of that night whether they crossed paths with the Demon in public on the same block that morning or afternoon. Marked may register as the Demon (50%). The reading names nobody; its card adds who your own sightings put on the Augur's block that phase ("Sightings: A, B +at least N unknowns"; #162). |
 | Chronicler | On night 2, learns three other people (living or dead): at case start, one was an ordinary townsperson, one carried a secret, one was a minion. Never holds a solo secret. |
 | Clerk | Starts knowing that one of two people holds a particular gift. |
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
@@ -395,7 +413,7 @@ count as one). The Default script uses the first four:
 | Secret | Effect |
 |---|---|
 | Delusional | Their gift doesn't work and gives arbitrary information (they don't know). Protective gifts fail too. |
-| Marked | Gifts that read them may see them as evil or the demon: Dowser, Surveyor, Martyr and the Seer 50%, the Augur 50%, the Registrar 50% when a minion is on its slate; a Gravedigger or Executor sees a random evil role 30% of the time. |
+| Marked | Gifts that read them may see them as evil or the demon. For the Seer, Augur, Archivist, Gravedigger and Executor, the Storyteller decides: 65% of the time under a neutral lean, 80% leaning evil and 50% leaning good (Michael, Dec 6), and a Gravedigger or Executor then sees a random evil role. With the Storyteller off (tests, tutorials), each draws its own earlier rate: the Seer, Augur and Archivist 50%, the Gravedigger and Executor 30%. The Dowser, Surveyor, Martyr and the Registrar (when a minion is on its slate) see them 50% of the time. |
 | Secret Lovers | Meet at a random block each night (both out), trust each other, know each other's secret, hide it like any secret (may confess). When one dies, the other withdraws: Privacy to the maximum, Gossip to the minimum, Composure up. |
 | Sleepwalker | Leaves home on about half of nights to a random block without knowing it: honestly says they were home, sees nothing while out. |
 
@@ -610,6 +628,12 @@ The meeting's `present` is the same act in public.
   deaths, quiet nights, curses, silences). A card may show in two views (a
   Night Watch report is a statement and a set of "ability" markers); it counts once in a
   case.
+- **One card per nomination** (Michael, Dec 7). It gives who nominated whom, those for and
+  those against by name, and the player's own vote. It's about the nominee, the nominator
+  and every voter, so a filter by person finds a no vote too. It says how the vote went, and,
+  once the meeting closes, how the nomination ended: hanged, failed, or spared (by Clemency
+  or a Martyr). The judge weighs a yes against someone the listener trusts, and a no for
+  someone they suspect, only when the player presents the card.
 - Drawn board with pan, zoom, three levels of detail, paper cards with role icons and the
   speaker's colour; solid/hollow/dotted/ability-ring dots in Places; red strings on hover
   or selection (to speakers, relayers, other appearances, a case's supports); day

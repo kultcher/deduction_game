@@ -96,9 +96,15 @@ func _run() -> void:
 	check(not v0.alive and v0.death_cause == "demon" and v0.death_day == 1,
 		"%s dies on Night 1 (cause=demon, day=1)" % v0.name)
 	check(g.w.scenes.has("scene_" + v0.id), "delayed Night 1 death still creates Demon scene trace")
+	var LS = load("res://workshop/location_solver.gd")
+	var qs: Array = LS.questions({"timeline": {"events": [{"kind": "silenced", "at": {"day": 1}, "subjects": [v0.id]}, {"kind": "demon_death", "at": {"day": 2}, "subjects": [v0.id]}]}})
+	check(not qs.any(func(q): return q.kind == "silence") and qs.any(func(q): return q.kind == "kill"),
+		"the Whereabouts panel asks no daytime question of a silencing: it came of the night before (Codex on #804)")
 	var sc1: Dictionary = g.w.scenes.get("scene_" + v0.id, {})
 	check(int(sc1.get("trace_day", -1)) == 0 and sc1.get("traces", []).all(func(t): return t.get("trace_slot", 0) != 0 or int(t.get("trace_day", -1)) == 0),
 		"its trace speaks of the visit day (0), not the death night (Codex on #804)")
+	check(sc1.get("traces", []).all(func(t): return int(t.get("trace_day", -1)) == 0 and str(t.get("actor", sc1.get("trace", {}).get("actor", ""))) == str(sc1.get("trace", {}).get("actor", ""))),
+		"and no passer's trace from the death night joins it: one crossing night per scene (Codex on #804)")
 
 	# 2. Protect visit target on Night 1 -> blocks Day 2 silence and Night 2 death
 	var g2 := Game.new()
@@ -234,3 +240,54 @@ func _check_visits_from_events() -> void:
 		"a Warden guards from night 0 only on a script with a delayed Demon")
 	check(not Domain.gift_time({"role": "warden", "observed_at": night0}) and Domain.gift_time({"role": "warden", "observed_at": night0, "gift_from": 0}),
 		"the judge reads a night-0 Warden report as a gift time only where the script opens it")
+	# And the tables the role check reads (Codex on #804): the report and validity tables take the
+	# same opening, so a real night-0 Warden report has a healthy source in some world.
+	var Solver = load("res://workshop/solver.gd")
+	var tv_people: Array = []
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		tv_people.append({"id": id, "name": id.to_upper(), "home": "square", "alive": true})
+	var w0: Dictionary = {"id": "w0", "kind": "report", "role": "warden", "source": "a", "subject": "b", "subjects": ["b"], "night": 0,
+		"observed_at": night0, "data": {"target": "b", "attacked": false}}
+	var w0_open: Dictionary = w0.duplicate(true)
+	w0_open["gift_from"] = 0
+	var tv := func(card: Dictionary) -> int:
+		var v: Dictionary = {"people": tv_people, "cards": [card], "evil_count": 2, "live": true, "alignment_epoch": "Original alignment",
+			"script_demons": ["breathstealer"], "timeline": {"events": []}, "world_options": {"roles": true, "identities": true, "modifiers": []}}
+		var t: PackedByteArray = Solver.valid_table(v, card)
+		var n: int = 0
+		for x in t:
+			n += 1 if x != 0 else 0
+		return n
+	var shut: int = tv.call(w0)
+	var opened: int = tv.call(w0_open)
+	check(shut == 0 and opened > 0, "the validity table takes the opening too: a night-0 Warden report is valid in %d worlds with it, %d without" % [opened, shut])
+	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
+	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
+	var g_ward = Game.new()
+	g_ward.new_case(FixtureSeeds.SEEDS_FROM, 7, _solo_bs_script())
+	var ww = g_ward.w
+	var warden = ww.living_good()[0]
+	var guarded = ww.living_good()[1]
+	var fact: Dictionary = C.role_def("warden").guard_fact(ww, warden, 0, guarded.id, func(b): return b)
+	fact["learned"] = [{"day": 1, "phase": 0, "via": warden.id}]
+	var receipt: Dictionary = preload("res://workshop/live_evidence.gd").normalize_card(fact)
+	var snap_people: Array = ww.npcs.map(func(n): return {"id": n.id, "home": n.home_block})
+	var ward_card: Dictionary = LiveAssessment.activity_card(receipt, {"people": snap_people, "rules": {"demons": ["breathstealer"]}, "public_events": []})
+	var plain_card: Dictionary = LiveAssessment.activity_card(receipt, {"people": snap_people, "rules": {"demons": ["demon"]}, "public_events": []})
+	check(str(ward_card.get("role", "")) == "warden" and int(ward_card.get("gift_from", -1)) == 0 and Domain.gift_time(ward_card),
+		"a Warden's night-0 guard claim reaches the judge as a guard report on a delayed-Demon script (%s)" % [ward_card.get("data", {})])
+	check(plain_card.is_empty(), "and is no gift on a script without one")
+	# Codex on #804. The receipts for a delayed Demon's work reach the judge: the dawn silencing
+	# receipt, and a delayed death's trace, dated by the visit evening it speaks of.
+	var people: Array = [{"id": "a", "home": "square"}, {"id": "b", "home": "market"}]
+	var snap_bs: Dictionary = {"people": people, "rules": {"demons": ["breathstealer"]}, "public_events": [
+		{"kind": "silenced", "at": {"day": 2, "phase": "evening"}, "subjects": ["b"]},
+		{"kind": "demon_death", "at": {"day": 2, "phase": "night"}, "subjects": ["b"]}]}
+	var snap_plain: Dictionary = snap_bs.duplicate(true)
+	snap_plain.rules = {"demons": ["demon"]}
+	var sil: Dictionary = {"id": "s", "fact_id": "s", "kind": "silenced", "source": "player", "text": "", "subjects": ["b"], "observed_at": {"day": 2, "phase": "morning"}, "content": {}}
+	check(str(LiveAssessment.activity_card(sil, snap_bs).get("context_kind", "")) == "silenced", "the dawn silencing receipt is read as the day's silencing")
+	var tr: Dictionary = {"id": "t", "fact_id": "t", "kind": "trace", "source": "evidence", "text": "", "subjects": [], "observed_at": {"day": 1, "phase": "evening"},
+		"content": {"block": "square", "crime_night": 2, "scene_block": "market", "victim": "b", "scene": "home_b", "trace_family": "connection", "victim_block": "market"}}
+	check(str(LiveAssessment.activity_card(tr, snap_bs).get("kind", "")) == "trace", "a delayed death's trace, dated the visit evening before the death, is read as a trace")
+	check(LiveAssessment.activity_card(tr, snap_plain).is_empty(), "with no delayed Demon on the script, a trace a day before its death isn't one")
