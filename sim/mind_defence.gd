@@ -650,6 +650,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				if fits and w.by_id.has(other) and w.by_id[other].alive:
 					var other_name: String = w.by_id[other].name
 					lines.append(say_voiced(d, "defence_pair_other", "One of the two, %s said. It isn't me, so look at %s." % [src.name, other_name], {"source": src.name, "other": other_name}))
+					if d.is_evil():
+						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
+						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and %s is not." % [src.name, other_name, other_name],
+							{"lie": true, "move": "pair_other", "source": src_id, "pointed": [other]})
 					moves.append("pair_other")
 					move_strengths["pair_other"] = 1.0
 					move_scales["pair_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
@@ -668,6 +672,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						lines.append(say_voiced(d, "defence_group_named", "%s's reading points at one of us. It isn't me, so look at %s." % [src.name, named_s], {"source": src.name, "others": named_s}))
 					else:
 						lines.append(say_voiced(d, "defence_group_others", "%s's reading points at one of several of us. It isn't me, so look among the rest." % src.name, {"source": src.name}))
+					if d.is_evil():
+						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
+						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and those named are not." % [src.name, w._names(pointed)],
+							{"lie": true, "move": "group_other", "source": src_id, "pointed": pointed})
 					moves.append("group_other")
 					move_strengths["group_other"] = 1.0
 					move_scales["group_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
