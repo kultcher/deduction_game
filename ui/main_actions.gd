@@ -13,6 +13,8 @@ const Pickers = preload("res://ui/main_pickers.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
 const LOOKOUT_DECLINE = "Not tonight"
+## Above the night buttons: Ward and Lookout exclude each other (Michael, Dec 7).
+const NIGHT_HEADING = "Choose one night action"
 
 ## The approach's choices: in the VN's controls once the approacher is speaking.
 static func approach(m, w) -> void:
@@ -198,6 +200,11 @@ static func _build(m) -> void:
 				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
+			# Ward and Lookout exclude each other (Michael, Dec 7).
+			var one := Label.new()
+			one.name = "NightActionHeading"
+			one.text = NIGHT_HEADING
+			m.actions.add_child(one)
 			# Tonight's promises first, so keeping your word is one click.
 			if m.g.offer.has("ward") and w.tools["ward"] > 0:
 				var wid: String = m.g.offer["ward"]

@@ -334,11 +334,29 @@ func _framed_case() -> Dictionary:
 		Connections.force_row = "none"
 		var sg: String = fc.sighter
 		var sub: String = fc.subject
-		var eff: Dictionary = Seeds.cards_effect(fc.g, sub, [sg], func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source"))
+		var fake := func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
+		var eff: Dictionary = Seeds.cards_effect(fc.g, sub, [sg], fake)
+		if eff.is_empty() or float(eff.without[sg]) >= 0.9:
+			Connections.force_row = ""
+			print("NOTE: seed %d skipped for the framed-sighting checks: %s already holds %s at %.2f without the fake card" % [int(fc.seed), sub, sg, float(eff.get("without", {}).get(sg, -1.0))])
+			from = int(fc.seed) + 1
+			continue
+		# The bystander's check needs the sighter contest engaged for them (Lantern, Dec 7): on
+		# seed 100017 with Storyteller batch 2, the contest moved the bystander's lift on the
+		# sighter by 0.001, so the night was settled for them either way and its direction
+		# couldn't show. Skipped like a seed near the ceiling; if every seed is skipped, the
+		# fixture check fails, so the contest can't quietly stop working everywhere.
+		var by: String = fc.bystander
+		var lift := func(e: Dictionary) -> float: return float(e.get("with", {}).get(sg, 0.0)) - float(e.get("without", {}).get(sg, 0.0))
+		var w_on: Dictionary = Seeds.cards_effect(fc.g, by, [sg, sub], fake)
+		LiveActivity.sighter_contests_enabled = false
+		var w_off: Dictionary = Seeds.cards_effect(fc.g, by, [sg, sub], fake)
+		LiveActivity.sighter_contests_enabled = true
 		Connections.force_row = ""
-		if not eff.is_empty() and float(eff.without[sg]) < 0.9:
+		var moved: float = lift.call(w_on) - lift.call(w_off)
+		if not w_on.is_empty() and absf(moved) >= 0.005:
 			return fc
-		print("NOTE: seed %d skipped for the framed-sighting checks: %s already holds %s at %.2f without the fake card" % [int(fc.seed), sub, sg, float(eff.get("without", {}).get(sg, -1.0))])
+		print("NOTE: seed %d skipped for the framed-sighting checks: the sighter contest moves bystander %s's lift on %s by only %+.4f" % [int(fc.seed), by, sg, moved])
 		from = int(fc.seed) + 1
 	return {}
 

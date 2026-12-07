@@ -12,9 +12,11 @@ const GOOD_OWN_ALIBI_OUT = Tuning.Workshop.GOOD_OWN_ALIBI_OUT
 
 ## The chance this case dealt a Changeling (docs/design/changeling.md): the minions a town
 ## deals over the script's minion list; 0 when it isn't on the list. Public: the script.
+## A view with "face_off" (SourceDoubt's face_share) reads no stolen face at all; every cache that
+## reads this keys on that flag too.
 static func changeling_share(view: Dictionary) -> float:
 	var minions: Array = view.get("script_minions", [])
-	if not "changeling" in minions:
+	if not "changeling" in minions or bool(view.get("face_off", false)):
 		return 0.0
 	return clampf(float(maxi(0, int(view.get("evil_count", 2)) - 1)) / float(minions.size()), 0.0, 1.0)
 

@@ -109,6 +109,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `MARKED_CHECK_GOOD` | `0.5` |  | `sim/storyteller.gd` |
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"). Proposed, awaiting Michael. | `sim/storyteller.gd` |
 | `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). | `sim/roles/seer.gd` |
+| `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
+| `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
 | `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/roles/gravedigger.gd` |
 
 ## Roles
@@ -588,6 +590,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `SHARE_TRAIT_TRUST_SCALE` | `0.3` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_FRIEND_BONUS` | `0.15` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_CAP` | `0.6` |  | `game/game_conversation.gd` |
+| `CASE_RIGHT_AT` | `0.7` | "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
+| `CASE_WRONG_AT` | `0.3` |  | `sim/mind_dialogue.gd` |
+| `CASE_SUSPECT_AT` | `0.45` |  | `sim/mind_dialogue.gd` |
+| `CASE_TRUST_AT` | `0.6` |  | `sim/mind_dialogue.gd` |
 
 ## Evil
 

@@ -137,7 +137,7 @@ func _sim() -> void:
 	var a = w.living_good()[0]
 	var others: Array = w.npcs.filter(func(m): return m != a)
 	w.day = 2
-	w.phase = C.EVENING
+	w.phase = C.NIGHT  # the Augur learns at the start of the night (Michael, Dec 7)
 	a.work_phases = [C.MORNING]
 	var loc: String = "tavern"
 	var other_loc: String = "wharf"
@@ -173,7 +173,7 @@ func _sim() -> void:
 	var acc_ok: bool = true
 	var reg_seen: bool = false
 	for _t in range(40):
-		var r_acc: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_acc: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if a.gift_broken() or r_acc.is_empty():
 			continue
 		reg_seen = reg_seen or str(r_acc.get("why", "")) != ""
@@ -182,7 +182,7 @@ func _sim() -> void:
 	demon.history[w.time_key(2, C.AFTERNOON)] = other_loc
 	var false_ok: bool = true
 	for _t2 in range(40):
-		var r_mk: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_mk: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if a.gift_broken() or r_mk.is_empty():
 			continue
 		false_ok = false_ok and (bool(r_mk.get("true", true)) == (str(r_mk.data.level) == "cold"))
@@ -192,7 +192,7 @@ func _sim() -> void:
 	var broken_ok: bool = true
 	var landed: bool = false
 	for _t3 in range(40):
-		var r_b: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_b: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if r_b.is_empty():
 			continue
 		var lv: String = str(r_b.data.level)
@@ -202,11 +202,11 @@ func _sim() -> void:
 	check(broken_ok and landed, "a broken gift's Cold beside a registering Marked soul is accurate; any other level isn't")
 	mk_soul.secret_mod = mk_old
 	mk_soul.history[w.time_key(2, C.AFTERNOON)] = other_loc
-	var e: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+	var e: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 	check(e.get("data", {}) == {"level": "cold", "phase": C.AFTERNOON, "loc": loc} or a.gift_broken(), "the reading names the level, the part of the day and the place (%s)" % [e.get("data", {})])
 	a.work_phases = []
 	a.history[w.time_key(2, C.MORNING)] = "home:" + a.home_block
-	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"day_phase": true}, null).is_empty(), "a first free part spent at home gives no reading")
+	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"night_start": true}, null).is_empty(), "a first free part spent at home gives no reading")
 
 
 ## The GDScript content check (the live reasoner's _report_holds) takes a Hot's explanation

@@ -247,11 +247,18 @@ static func hint_into(box: Control, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	box.add_child(l)
 
+## DRAFT (Michael's): the vibe-check button.
+const THIS_CASE := "This case"
+
 ## "Ask about others…": opinion on a person, or whether they've heard of anyone holding a gift.
 static func ask_about(m, anchor: Control) -> void:
 	var h = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	var people = column("Opinion on…")
+	# "This case" (Michael, Dec 6): how they think it's going, at the top of the column.
+	m._button(people, THIS_CASE, func():
+		m.popup.hide()
+		m._run("ask case"))
 	for n in m.g.w.npcs:
 		if n == m.g.talk_with:
 			continue
