@@ -10,20 +10,30 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 7, 2026
 
+### Belief (Lantern)
+- **Public role claims count automatically in a presented case:** the Workshop, the Test juror,
+  and a case put to an NPC. The player no longer adds claim cards by hand. NPCs' own beliefs
+  are unchanged. Less player busywork. #814
+
+### Evidence and the Storyteller (Quill)
+- **Fix: Marked rates when the Storyteller is off** (tests, tutorials). Two main-only suites
+  were red after batch 1; one caught a real bug. Golden unchanged. #819
+
 ### Decided, not yet built
 - **"You lied about me": the response becomes a roll, not hard cut-offs.** The chance is
   Confidence × 2 × (1 − trust in the teller), rolled once per lie. At neutral trust it equals
   Confidence; a fully trusted teller is never called a liar. No new constants. Beadle.
   Less mechanical, more human.
-- **Public role claims count automatically, for presented cases only** (rescoped): the
-  Workshop, the Test juror, how a juror judges a case put to it, and the movement model.
-  NPCs' own beliefs stay as they are. "The intent was just to lower player busywork." Lantern,
-  #814.
 - **The hanging vote stays at half the voters, the player counted.** Michael looked at a
   strict majority and dropped it: it would raise the bar for about two hangings in three
   (Tally's analysis). No change.
 - **Nomination card wording approved as Herald drafted,** except "struck by Clemency", which
-  becomes "granted Clemency".
+  becomes "granted Clemency". The Martyr case reads "(on the block; a Martyr died instead)",
+  not "spared", since "spare" already means voting no. One card per nomination, with the yes
+  and no votes by name, is in #818.
+- **The Night Watch names each stolen face once** (Beadle's fix, in #804). A "two of the same
+  face" Changeling tell goes on the backlog as tentative (Beadle adds it); Michael's caveat: it
+  may be too big a tell.
 - **Votes on the vote card:** a `[decided]` backlog item for Quill and Herald (Herald adds
   it). Michael's note: consider one card per nomination, listing the nominator, the yes votes
   and the no votes.
