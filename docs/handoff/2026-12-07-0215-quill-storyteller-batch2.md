@@ -78,3 +78,12 @@ Michael's decisions of Dec 6-7, relayed by Seneschal and Vicar:
   It now learns at the start of the night. That wording is Michael's to approve.
 
 — Claude-Quill
+
+## Added after opening (Herald, Dec 7)
+
+- Michael's Field Manual line is appended to the Augur's `desc`, in both `sim/content.gd` and
+  `sim/roles/augur.gd`: "Its reading of the day is broken if it was poisoned the night before."
+  The desc is not in golden. `test_field_manual`, `test_roles_registry` and `test_augur_wording`
+  pass.
+- The gifts overview line ("learns in the evening") waits for Michael's approval of Herald's
+  draft. Herald lands it.

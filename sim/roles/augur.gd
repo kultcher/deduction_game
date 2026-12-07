@@ -23,7 +23,7 @@ func _init() -> void:
 	# Its reading is of the day, learned at the start of that night (Michael, Dec 7).
 	learns_at_night = true
 	# Michael's card text (Nov 22).
-	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."
+	desc = "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."
 	shape = "AUGUR_CROSSING"
 	marked_registers = true
 	min_gift_day = 1
