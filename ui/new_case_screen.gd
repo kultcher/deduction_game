@@ -424,7 +424,7 @@ func _build_preview() -> void:
 	v.add_child(foot)
 	var back := Button.new()
 	back.text = "Back"
-	back.pressed.connect(func(): preview.hide())
+	back.pressed.connect(close_preview)
 	foot.add_child(back)
 	foot.add_child(reroll_btn)
 	preview_play = Button.new()
@@ -445,7 +445,17 @@ func open_preview(dynamic: bool) -> void:
 		chosen = ScriptDef.default_script()
 	_refresh()
 	_fill_preview()
+	# The setup underneath hides while the preview is up, so neither the mouse nor the keyboard
+	# can change the choice behind the sheet (Codex on #815).
+	sheet.hide()
 	preview.show()
+	if not preview_play.disabled:
+		preview_play.grab_focus()
+
+
+func close_preview() -> void:
+	preview.hide()
+	sheet.show()
 
 
 func _fill_preview() -> void:
@@ -461,5 +471,5 @@ func _fill_preview() -> void:
 func _play_preview() -> void:
 	if start_btn.disabled:
 		return
-	preview.hide()
+	close_preview()
 	start_btn.pressed.emit()

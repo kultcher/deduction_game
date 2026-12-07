@@ -46,12 +46,13 @@ func _run() -> void:
 	await _frames()
 	check(ncs.preview.visible and _header(ncs.preview_box) == "The Usual Sinners", "Preview shows the sheet under the script's name (%s)" % _header(ncs.preview_box))
 	check(ncs.preview_box.find_child("ScriptSections", true, false) != null and not ncs.reroll_btn.visible, "the sheet's sections, and no Reroll for a fixed script")
+	check(not ncs.sheet.visible, "the setup behind hides while the preview is up, so nothing behind it can be reached (Codex on #815)")
 	var back: Button = null
 	for b in ncs.preview.find_children("*", "Button", true, false):
 		if b.text == "Back":
 			back = b
 	back.pressed.emit()
-	check(not ncs.preview.visible and ncs.visible, "Back closes the preview")
+	check(not ncs.preview.visible and ncs.visible and ncs.sheet.visible, "Back closes the preview and shows the setup again")
 
 	# Preview Dynamic: its draw for the case number, and Reroll deals another.
 	ncs.open_preview(true)
