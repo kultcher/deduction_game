@@ -66,6 +66,7 @@ var meeting_arguments = []          # recency: [{day, target}] the player argued
 var suspicious_pressure = {}        # premises step 2: "target|cards" -> {sum, count, applied, venue, heard}
 var totem = {}                      # the Revenant's hidden totem: {loc, day, owner} or {}
 var totem_at_dawn = false           # a totem was in play when the day began (no new one today)
+var totem_burned_day: int = -1      # the day the Demonologist last burned a totem: the town hears of it (Michael, Dec 6)
 var curse = {}                      # the Revenant's curse: {victim, day} while someone is turned
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed
@@ -320,6 +321,13 @@ func consult_town_hall() -> Dictionary:
 		r_out = pair[1] if r_in == pair[0] else pair[0]
 	else:
 		r_in = in_pool[_town_hall_rng.randi_range(0, in_pool.size() - 1)]
+		# Leaning evil, the record never clears a role evil is bluffing (Michael, Dec 8), when there's
+		# another to show. The draw stays the Town Hall's own, one roll as before.
+		var bluffed: Array = town_hall_bluff_roles()
+		var safe_out: Array = out_pool.filter(func(r): return not (r in bluffed))
+		if not safe_out.is_empty() and safe_out.size() < out_pool.size() and storyteller != null \
+				and storyteller.leans_evil(self, "town_hall_out", {"bluffs": bluffed.filter(func(r): return r in out_pool)}):
+			out_pool = safe_out
 		r_out = out_pool[_town_hall_rng.randi_range(0, out_pool.size() - 1)]
 		pair = [r_in, r_out] if _town_hall_rng.randi_range(0, 1) == 0 else [r_out, r_in]
 	town_hall_shown_roles.append(r_in)
@@ -329,6 +337,21 @@ func consult_town_hall() -> Dictionary:
 	dlog.add("town_hall", "player", "", {"roles": pair.duplicate(), "in_play": r_in, "uses_left": town_hall_uses_left},
 		"Town Hall records: %s vs %s (in play: %s; %d left)." % [r_in, r_out, r_in, town_hall_uses_left])
 	return {"roles": pair, "in_play": r_in, "uses_left": town_hall_uses_left}
+
+## The roles evil is bluffing or holds in reserve to bluff: the Demon's bluffs and the roles its
+## living team was given to bluff or has claimed in public. The Town Hall's evil lean keeps these
+## out of its "not in play" side.
+func town_hall_bluff_roles() -> Array:
+	var out: Array = bluffs.duplicate()
+	for e in evil_team():
+		if not e.alive:
+			continue
+		var b: String = str(evil_plan.get("bluffs", {}).get(e.id, ""))
+		if b != "" and not (b in out):
+			out.append(b)
+		if e.claim_public and str(e.claimed_role) != "" and not (str(e.claimed_role) in out):
+			out.append(str(e.claimed_role))
+	return out
 
 func npcs_at(l: String) -> Array:
 	return npcs.filter(func(n): return n.alive and n.loc == l)

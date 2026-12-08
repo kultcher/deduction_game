@@ -518,14 +518,8 @@ func _dispatch(text: String) -> void:
 		"map", "m", "town":
 			_screen(GameScreens._map(self))
 			return
-		"cast", "people", "who":
-			_screen(GameScreens._cast(self))
-			return
 		"board", "b":
 			_screen(GameScreens._board(self, rest))
-			return
-		"timeline", "tl":
-			_screen(GameBoard._timeline(self, rest))
 			return
 		"hide", "unhide":
 			_narr(hide_card(rest.strip_edges().trim_prefix("#").to_int(), verb == "hide"))
@@ -710,10 +704,6 @@ func delete_deduction(num: int) -> String:
 
 func protection_label(card: Dictionary) -> String:
 	return GamePresentation.protection_label(self, card)
-
-
-func _abbr(b: String) -> String:
-	return GameBoard._abbr(b)
 
 
 # ---------------------------------------------------------------- screens & theory forwarders

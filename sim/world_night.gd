@@ -108,6 +108,9 @@ func resolve_night() -> void:
 	if warden_t != "":
 		if warden.gift_broken():
 			dlog.add("protect_failed", warden.id, warden_t, {}, "Warden's gift is broken (%s); protection does nothing." % ("poisoned" if warden.poisoned else "delusional"))
+			# No lean (Michael, Dec 7): the guard just fails; the Warden still knows whose door it kept.
+			if storyteller != null and storyteller.is_active():
+				storyteller.note(self, "warden_broken", {"reader": warden.id, "role": "warden", "cause": storyteller.broken_cause(warden), "subjects": [warden_t], "night": day})
 		else:
 			protected[warden_t] = "warden"
 			dlog.add("protect", warden.id, warden_t)
@@ -141,6 +144,10 @@ func resolve_night() -> void:
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
 		kill_outcome = outcome
+		# A Veteran whose gift has failed dies of its first attack (Michael, Dec 7); kept for the reveal.
+		if outcome == "killed" and v.role == "veteran" and not v.is_evil() and not v.vet_used and v.gift_broken() \
+				and storyteller != null and storyteller.is_active():
+			storyteller.note(self, "veteran_broken", {"reader": v.id, "role": "veteran", "cause": storyteller.broken_cause(v), "night": day})
 		if outcome == "killed":
 			if delayed_demon:
 				v.breath_doom_night = day
@@ -195,7 +202,7 @@ func _sexton_knell() -> bool:
 	var sx = living_with_role("sexton")
 	return C.role_def("sexton").try_knell(self, sx, Mind)
 
-## The Veteran survives their one attack and learns the last block the attacker came through.
+## The Veteran survives their one attack and learns the block the attacker came from (its home).
 func _veteran_survives(v) -> void:
 	C.role_def("veteran").on_survive_attack(self, v)
 
@@ -858,6 +865,7 @@ func find_totem(l: String) -> Dictionary:
 	var t = totem.duplicate()
 	totem = {}
 	dlog.add("totem_found", "player", t["owner"], t, "The Demonologist finds and burns the totem at %s." % C.loc_name(l))
+	totem_burned_day = day
 	var freed = free_turned()
 	t["freed"] = freed
 	return t

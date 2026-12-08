@@ -109,7 +109,7 @@ Off the active list until Michael brings them back:
 
 ### Current State of `game/game.gd` (2,718 Lines)
 Two extractions have already succeeded using the **Static Domain Helper + Thin Forwarder** pattern:
-- `game/game_board.gd` (573 LOC): Owns card creation, corroboration, board filtering, timeline data, and deduction filing.
+- `game/game_board.gd` (573 LOC): Owns card creation, corroboration, board filtering, and deduction filing.
 - `game/game_presentation.gd` (452 LOC): Owns Workshop snapshots, previews, readiness gates, deduction evaluation, and private/meeting presentation routing.
 
 Because `game/game.gd` keeps 1-line forwarding methods (such as `func add_card(fact: Dictionary) -> int: return GameBoard.add_card(self, fact)`), **all 86 test suites and every UI script continue calling `g.<method>(...)` without breaking**. We will use this exact pattern to extract the remaining ~2,100 lines of domain logic in four sequential, independently testable slices.
@@ -149,7 +149,7 @@ Because `game/game.gd` keeps 1-line forwarding methods (such as `func add_card(f
 *Scope: Lines 2070 to 2386 (`# --- info screens`) and Lines 2472 to 2718 (Theory, Guesses, Debug Overlay, and Profile Data).*
 
 - **Functions to Move**:
-  - **Text & CLI Info Screens (Lines 2070 to 2386)**: `_intro`, `_help`, `_look`, `_card_workers`, `_card_conversations`, `_map`, `_cast`, `_profile`, `_script`, `_tools`, `_board`, `_ending`, `_grimoire`, `_exchanges`, `_lies`, `_write_logs`.
+  - **Text & CLI Info Screens (Lines 2070 to 2386)**: `_intro`, `_help`, `_look`, `_card_workers`, `_card_conversations`, `_map`, `_profile`, `_script`, `_tools`, `_board`, `_ending`, `_grimoire`, `_exchanges`, `_lies`, `_write_logs`.
   - **Player Theory, Predictions & Debug/Profile Data (Lines 2472 to 2718)**: `set_note`, `set_guess`, `set_secret_guess`, `capture_prediction`, `theory_status`, `_outcome_text`, `set_debug_overlay`, `_spread`, `debug_card_text`, `debug_npc_text`, `named_in`, `_death_text`, `_claim_text`, `profile_data`.
 - **Forwarders Retained on `Game`**: Keep thin forwarders on `game/game.gd` (`profile_data`, `set_guess`, `set_secret_guess`, `set_note`, `capture_prediction`, `theory_status`, `set_debug_overlay`, `debug_card_text`, `debug_npc_text`, `named_in`, `_card_workers`, `_help`).
 - **Verification**: `test_text_ui`, `test_ui`, `test_profile_panel` / `test_evidence_cards`, `test_outcomes`, `test_trace` (since retired).

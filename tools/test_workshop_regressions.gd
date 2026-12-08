@@ -358,7 +358,13 @@ func _test_warden_credit_leak_free_and_sigil_reweigh() -> void:
 func _test_case_against_skips_non_incriminating_sightings() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
+	# The Storyteller off for this deal: leaning evil it places the Burden elsewhere (batch 5), and
+	# these checks need the cast they were written for, not the Storyteller's choices.
+	var ST = load("res://sim/storyteller.gd")
+	var st_override: String = ST.mode_override
+	ST.mode_override = "off"
 	g.new_case(92974, 7)
+	ST.mode_override = st_override
 	var w = g.w
 	# By what the checks need, not by seat (the deal moves with the Storyteller, Dec 6): good
 	# townsfolk without a burden, and a walker whose own gift doesn't take it out at night (so it

@@ -71,7 +71,12 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			if not (face in seen):
 				seen.append(face)
 	var real: Array = seen.duplicate()
-	if broken:
+	var st = w.storyteller
+	if broken and st != null and st.is_active():
+		seen = _broken_seen(w, n, watch_block, real, st)
+		if not _same_souls(seen, real):
+			st.note_reading(w, st.broken_cause(n), n, seen, seen, real)
+	elif broken:
 		seen = []
 		var innocent = w.pick(w.living().filter(func(m): return m != n and not (m.id in real)))
 		if innocent:
@@ -82,6 +87,68 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		"text": "I watched %s: %s" % [content().block_name(watch_block),
 			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "nobody stirred"],
 	}
+
+
+## A broken watch's sightings (Storyteller batch 4; Michael, Dec 7). Never the true list.
+## Plausible, what an evil Storyteller would show, keeping any good who really passed (it's
+## more credible):
+## - the Demon walked tonight and the watch is elsewhere than the kill: the Demon, seen away
+##   from the kill block (an alibi);
+## - the watch is on the kill block: evil's scapegoat;
+## - otherwise: a good soul who stayed in.
+## Arbitrary: any other soul who wasn't there, with the good who really passed.
+func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
+	var goods_there: Array = real.filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil())
+	var kill_block: String = ""
+	var demon_walked: bool = false
+	var hunter = w.night_killer()
+	for wk in w.night_walkers:
+		if hunter != null and wk["id"] == hunter.id:
+			kill_block = str(wk["block"])
+		if wk["id"] == w.demon_id:
+			demon_walked = true
+	var walker_ids: Array = w.night_walkers.map(func(wk): return wk["id"])
+	var shown: Array = []  # who to add to the good really there, one option each
+	if demon_walked and kill_block != "" and watch_block != kill_block:
+		shown = [w.demon_id]
+	elif kill_block != "" and watch_block == kill_block:
+		var sg: String = str(w.evil_plan.get("scapegoat", ""))
+		if sg != "" and sg != n.id and w.by_id.has(sg) and w.by_id[sg].alive and not w.by_id[sg].is_evil():
+			shown = [sg]
+	var plausible: Array = _with_goods(goods_there, shown, real)
+	if plausible.is_empty():
+		var home_goods: Array = w.living_good().filter(func(m): return m != n and not (m.id in walker_ids)).map(func(m): return m.id)
+		plausible = _with_goods(goods_there, home_goods, real)
+	# Arbitrary: any other soul who wasn't there, still with the good who really passed (Codex on
+	# #858: they're kept whichever way the Storyteller draws).
+	var others: Array = w.living().filter(func(m): return m != n and not (m.id in real)).map(func(m): return m.id)
+	var arbitrary: Array = _with_goods(goods_there, others, real).filter(func(o): return not (o in plausible))
+	var picked = st.choose_mistaken(w, "nightwatch_broken", plausible, arbitrary, {"for": n.id, "block": watch_block, "truth": real})
+	if picked != null:
+		return picked
+	# Nothing else to say (everyone else alive passed, and nobody stayed in): the good who passed,
+	# alone, when that isn't the truth (Codex on #858); else nobody.
+	return goods_there if not _same_souls(goods_there, real) else []
+
+
+## One sighting list per soul in `shown`: the good really there, and that soul. Never the truth.
+static func _with_goods(goods_there: Array, shown: Array, real: Array) -> Array:
+	var out: Array = []
+	for id in shown:
+		var opt: Array = goods_there.duplicate()
+		if not (id in opt):
+			opt.append(id)
+		if not _same_souls(opt, real) and not (opt in out):
+			out.append(opt)
+	return out
+
+
+## Whether two sighting lists name the same souls, in any order (Codex on #858: the hunter is
+## listed before the good who passed, so order alone can't tell a list from the truth).
+static func _same_souls(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	return a.all(func(x): return x in b)
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:

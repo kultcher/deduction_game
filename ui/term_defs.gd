@@ -80,7 +80,7 @@ const CONTROLS = [
 	["Keep a lookout on", "Watch one block tonight: you see its residents leave home."],
 	["Ward", "Sign a door tonight so the Demon cannot kill there. Once per case."],
 	["Sleep", "Spend the night at home."],
-	["Present a deduction", "Put a filed case to the whole town. Once per meeting."],
+	["Present a case…", "Put a filed case to the whole town. Once per meeting."],
 	["Call on", "Ask someone to share anything they haven't told the town: a reading, a night sighting, or something they've heard. It isn't an accusation. Once per meeting."],
 	["Take back a case", "Withdraw a filed case in public. If the town still thinks it wrong at dawn, it may cost you some of their trust."],
 	["Show the grimoire", "See who everyone truly was."],

@@ -565,6 +565,11 @@ func _test_final_roles_hooks() -> void:
 	w.open_meeting()
 	# Opening the meeting applies any silence the deal's Breathstealer laid; this Martyr speaks.
 	martyr.silenced = false
+	# The world's own roll (the Storyteller off): with it on, the draw is the Storyteller's, at the
+	# lean's Marked rate (Storyteller batch 5).
+	var st_mode_m: String = w.storyteller.mode if w.storyteller != null else ""
+	if w.storyteller != null:
+		w.storyteller.mode = "off"
 	var probe_rng = RandomNumberGenerator.new()
 	probe_rng.seed = 3
 	w.rng.state = probe_rng.state
@@ -574,6 +579,8 @@ func _test_final_roles_hooks() -> void:
 	var decl: Dictionary = load("res://sim/martyr_declare.gd").decide(w, vet, {"yes": [], "no": [martyr.id]})
 	_check(w.rng.state == expected_one_draw.state, "a Martyr's declaration on a Marked condemned consumes exactly one RNG draw")
 	_check(str(decl.get("by", "")) == martyr.id and bool(decl.get("saved", false)) == (not first_draw_evil), "and works exactly when that draw doesn't register them as evil")
+	if w.storyteller != null:
+		w.storyteller.mode = st_mode_m
 
 	# 9. Centralized Tuning (sim/tuning.gd) checks
 	var Tuning = C.Tuning

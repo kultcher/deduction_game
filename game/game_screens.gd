@@ -24,14 +24,12 @@ static func _intro(g) -> void:
 	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
-	g._screen(_cast(g))
-	g._narr("")
 	g._narr("Type 'roles' for the gifts that may be in play, 'help' for commands.")
 
 
 static func _help(g) -> String:
 	return """Commands
-  Anytime : look | map | cast | profile <name> | board [filter] | timeline [filter] | roles | tools | help | log | fallbacks
+  Anytime : look | map | profile <name> | board [filter] | roles | tools | help | log | fallbacks
             filters: person, block, location, kind, class, d2 / n1, or any text
   Case    : build cases in the Case Workshop; present them at the meeting
             hide <#> | unhide <#> | showhidden | delete <#> (your own deductions only)
@@ -178,25 +176,6 @@ static func _map(g) -> String:
 		out.append("  At home nearby (you can call on them): " + ", ".join(PackedStringArray(at_home)))
 	if unseen > 0:
 		out.append("  Total out of sight: %d (includes the anonymous counts above and anyone at home)." % unseen)
-	return "\n".join(out)
-
-
-static func _cast(g) -> String:
-	var out = PackedStringArray()
-	out.append("The townsfolk:")
-	for n in g.w.npcs:
-		var status = "" if n.alive else "  [%s]" % _death_text(n)
-		var claim = ""
-		if n.claim_public:
-			claim = "  claims: %s" % C.role_name(n.claimed_role)
-		elif n.max_tier >= 3:
-			claim = "  told you: %s" % C.role_name(n.claimed_role)
-		elif n.max_tier == 2 and _hinted(g, n) != "":
-			claim = "  hinted: %s" % _hinted(g, n)
-		elif n.claimed_role == "none":
-			claim = "  told you: no gift"
-		out.append("  %-12s %-13s works %s at %s; lives on %s.%s%s" % [n.name, n.occupation, C.phase_list(n.work_phases),
-			g.w.loc_name(n.work), C.block_name(n.home_block), status, claim])
 	return "\n".join(out)
 
 

@@ -141,6 +141,17 @@ func _evil_shields_no_teammate() -> void:
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "an evil nominee also says another of us (%s)" % str(said))
 	_check(not said.any(func(s): return mate.name in s), "but never names its teammate (%s)" % str(said))
+	# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041): the deflection is logged as one.
+	var lies: Array = w.dlog.entries.filter(func(e): return e.get("type", "") == "think" and str(e.get("actor", "")) == d.id and e.get("data", {}).get("lie", false) and e.get("data", {}).get("move", "") == "group_other")
+	_check(not lies.is_empty() and str(lies[-1].get("reason", "")).contains(src.name), "and logs it as a lie, with its reason (%s)" % str(lies.map(func(e): return e.get("reason", ""))))
+	# A good defender's "another of us" is no lie, and isn't logged as one.
+	var g2 = _game()
+	var w2 = g2.w
+	var goods2: Array = w2.living_good()
+	var gd = goods2[1]
+	_reside(g2, [gd, goods2[2], goods2[3]], "chapel", goods2[0])
+	_defend(g2, goods2[0], gd, "dowser", {"group": [gd.id, goods2[2].id, goods2[3].id], "count": 1, "block": "chapel"})
+	_check(not w2.dlog.entries.any(func(e): return str(e.get("actor", "")) == gd.id and e.get("data", {}).get("lie", false) and e.get("data", {}).get("move", "") == "group_other"), "a good defender's 'another of us' isn't logged as a lie")
 
 func _trusts_the_others() -> void:
 	var g = _game()

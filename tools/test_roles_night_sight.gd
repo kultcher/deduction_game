@@ -632,12 +632,19 @@ func _test_maintenance_2026_11_05() -> void:
 	w.day = 2
 	var forgot: int = 0
 	var false_ok: bool = true
+	# The world's own roll (the Storyteller off): with it on, the rate is the lean's Marked rate
+	# (Storyteller batch 5; tools/test_storyteller_batch5.gd checks those).
+	var st_mode: String = w.storyteller.mode if w.storyteller != null else ""
+	if w.storyteller != null:
+		w.storyteller.mode = "off"
 	for i in range(400):
 		w.rng.seed = 90000 + i
 		var r: Dictionary = cdef.generate_reading(w, conf, {"confessor_t": tgt.id}, Mind)
 		if bool(r.data.get("forgot", false)):
 			forgot += 1
 			false_ok = false_ok and not bool(r["true"])
+	if w.storyteller != null:
+		w.storyteller.mode = st_mode
 	var rate: float = forgot / 400.0
 	_check(absf(rate - Tuning.Setup.MARKED_EVIL_CHANCE) < 0.08, "Confessor reads a Marked soul as evil at the Marked chance (%.2f vs %.2f)" % [rate, Tuning.Setup.MARKED_EVIL_CHANCE])
 	_check(false_ok, "a Marked misread is recorded as a false reading")

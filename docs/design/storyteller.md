@@ -96,7 +96,10 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    reading shows something plausible: a plausible Minion, or a real evil's bluff. The other half
    it shows something arbitrary but not wildly out of place. Michael's example, a mistaken
    reading of a dead Minion: the wrong Minion role, or the Demon. The Demon would suggest the
-   person was still evil but a Scion took over.
+   person was still evil but a Scion took over. *Confirmed Dec 8 (Michael):* under no lean, a
+   broken reading gives the evil-style, plausible answer about half the time
+   (`MISTAKEN_PLAUSIBLE_SHARE` 0.5, no longer "proposed"). The per-role evil-lean rules apply
+   only on evil-lean nights.
 4. **The batch 1 role leans** are recorded under the Archivist, Clerk, Gravedigger and Seer
    entries below.
 5. **The Field Manual gives no percentages for anything the Storyteller adjudicates** (Marked
@@ -218,6 +221,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 
 **Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
 
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
+
 ## Dowser
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
@@ -291,6 +296,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** A successful save gives evil no direct benefit. If Marked registers as evil, a healthy Martyr's save can fail and leave the town wrongly suspecting the hanged person was evil.
 - **How can a mistaken reading help evil?** Poison or Delusion can make a real Martyr's declaration fail on a good person. The town then has reason to question both the deceased and the declarer. The condemned may have registered as evil, the declarer may be bluffing, or the real Martyr's gift may have failed.
 - **Additional considerations.** None for now.
+
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
 
 ## Medium
 
@@ -406,14 +413,18 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 ## Veteran
 
-- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the last block the attacker came through.
+- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the block the attacker came from (its home).
 - **When is it fixed?** N/A. The defense resolves when the Veteran is attacked.
-- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a route clue it can compare with sightings and alibis. The reported block can be somewhere the attacker passed through on the way.
+- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a clue to where the attacker lives, to compare with what the town knows of homes.
 - **How can a true reading favor evil?** No direct benefit.
-- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the route reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
+- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
 - **Additional considerations.** None for now.
 
 **Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
+
+**Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
+
+**Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
 ## Warden
 
@@ -425,6 +436,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Additional considerations.** None for now.
 
 **Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean. The Warden still reports its door correctly.
+
+## Town Hall
+
+**Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Decided; Quill builds it.
 
 ## Burdens
 

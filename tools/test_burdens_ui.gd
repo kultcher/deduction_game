@@ -40,7 +40,7 @@ func _init() -> void:
 	quit(1 if fails else 0)
 
 func _rules_text() -> void:
-	_check(MainRoles.burden_heading(1) == "Burdens: one in play, on top of a gift", "the sheet's heading says burdens, and how many are in play")
+	_check(MainRoles.burden_heading(1) == "Burdens: 1 in play, on top of a gift", "the sheet's heading says burdens, and how many are in play")
 	_check(MainRoles.burden_heading(2) == "Burdens: 2 in play, on top of a gift", "more than one in play is counted")
 	_check(" burden " in MainRoles.setup_summary(10) and not "secret" in MainRoles.setup_summary(10), "the setup summary counts burdens")
 	_check(C.SECRET_MODS["unrequited"]["desc"] == "Loves one townsperson, who doesn't know. Visits their home at night, and is slow to suspect them.", "Unrequited's rules text is Michael's")

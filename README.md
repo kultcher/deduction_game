@@ -33,8 +33,7 @@ the script editor), then Start. **More ▸ New case** brings it back. Everything
 with the mouse; the typed prompt still works as a fallback.
 
 - **Title bar:** day and phase, **Town** / **Case board** / **Notes** / **Roles** /
-  **Help**, the case seed, **New case**, **More ▾** (text cast and timeline, card sidebar,
-  dev log), **Debug** and **Rolls** (the live decision inspector, see
+  **Help**, the case seed, **New case**, **More ▾** (card sidebar, dev log), **Debug** and **Rolls** (the live decision inspector, see
   [docs/DECISION_INSPECTOR.md](docs/DECISION_INSPECTOR.md)).
 - **The town screen:** the painted map (top left), the townsfolk list (portrait, colour,
   claim icon, your pencilled guess, where they are when you can see them; the dead greyed),
@@ -155,7 +154,7 @@ You get one action per phase. `help` lists every command in the current build.
 
 | When | Commands |
 |---|---|
-| Any time | `look`, `map`, `cast`, `profile <name>`, `board [filter]`, `timeline [filter]`, `theory`, `roles` (or `script`), `tools`, `help`, `log`, `fallbacks` (dev: anything the shared model couldn't read) |
+| Any time | `look`, `map`, `profile <name>`, `board [filter]`, `theory`, `roles` (or `script`), `tools`, `help`, `log`, `fallbacks` (dev: anything the shared model couldn't read) |
 | Day phase | `go <place / block / person>`, optionally one more `go` within the same block, then one action: `talk <name>`, `search`, `gossip` (the tavern, evening only), `records` (the Town Hall, morning or afternoon, 3 a case), `wait` |
 | Talking (3 questions) | `ask gift`, `ask are <gift>`, `ask night`, `ask seen <today / morning / afternoon / evening / yesterday [phase]>` (not the phase you're in: you can see that yourself), `ask about <name or gift>`, `ask why`, `ask check / guard / watch / register <name or block>` (ask a gift-holder who told you their gift to use it tonight), `present <card#> [for/against <name>]`, `offer ward` / `offer vigil` (free), `apologise`, `bye` |
 | Approached | `accept` (talk now; uses the phase) or `decline`; for a protection request, `yes` or `no`. Nothing else moves on until you answer |

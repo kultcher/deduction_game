@@ -10,6 +10,7 @@ const BoardView = preload("res://ui/board_view.gd")
 const MainActions = preload("res://ui/main_actions.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
+const TermDefs = preload("res://ui/term_defs.gd")
 
 var checks = 0
 var fails = 0
@@ -58,6 +59,13 @@ func _run() -> void:
 	# presented from the floor today (two separate budgets).
 	var put: Button = _button(scene, "Present a case about them…")
 	check(put != null and not put.disabled, "Present starts live on a fresh nomination")
+	# Tooltip lookup is by prefix match on the label (Dec 7 rename): the floor
+	# key "Present a case…" must not steal the nomination button's tooltip, and
+	# vice versa. (The live nomination button's tooltip is overridden in
+	# main_actions.gd — "You have no filed case about them…" when no case is
+	# filed — so the prefix table itself is pinned here, not the button.)
+	check(TermDefs.control_tip("Present a case…") == "Put a filed case to the whole town. Once per meeting.", "control_tip gives the floor button its tooltip")
+	check(TermDefs.control_tip("Present a case about them…") == "Put one filed case about the nominee to the town before the vote. It doesn't use your Present.", "control_tip still gives the nomination button its own tooltip")
 	g.statement_used = true
 	MainActions.refresh(scene)
 	await process_frame
@@ -97,6 +105,15 @@ func _run() -> void:
 	check(labels.has("Vote to execute") and labels.has("Vote to spare") and not labels.has("Present a case about them…") and not labels.has("Proceed"), "pressing with a case on the nomination auto-Proceeds to the vote-only step")
 	g.command("vote no")
 	check(g.state == "meeting", "and the vote resolves the nomination")
+
+	# Open-floor button (Dec 7): renamed "Present a case…" and its tooltip must
+	# survive the rename — the tooltip is looked up by prefix match on the label,
+	# so a missing key would silently empty it.
+	MainActions.refresh(scene)
+	await process_frame
+	var floor: Button = _button(scene, "Present a case…")
+	check(floor != null and floor.tooltip_text == "Put a filed case to the whole town. Once per meeting.", "the floor button is 'Present a case…' with its tooltip (%s)" % (floor.tooltip_text if floor != null else "<missing>"))
+	check(not _labels(scene).has("Present a deduction to everyone…"), "the old 'Present a deduction' label is gone")
 
 	# File / update case: greyed out, with a reason, until a case is selected.
 	scene._open_live_workshop()
