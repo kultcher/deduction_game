@@ -14,6 +14,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Veteran's description:** "The first time the Demon attacks the Veteran, they survive.
   If they still live, they learn which block the attacker came from." In batch 4 (#858);
   Herald updates the wiki.
+- **The Veteran's information changes:** a surviving Veteran learns the attacker's home block,
+  not the last block on its route. It matches the new wording. Quill.
 - **Every Marked check follows the Storyteller's per-lean rates** (65% neutral, 80% evil, 50%
   good), including the Martyr's declaration and the Confessor's forgetting, which was a flat
   50%. Consistency. In batch 5 (#860).
