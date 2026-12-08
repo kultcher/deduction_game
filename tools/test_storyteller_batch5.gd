@@ -132,6 +132,18 @@ func _init() -> void:
 	_check(st.is_trusted(rank, dm.id) and dm.id in trio, "a trusted Demon is named")
 	_check(bluffer.id in trio, "an evil soul bluffing a Burden is named")
 	_check(trio.size() == 3 and not CH._fits(trio, pools), "still three, and still not a true trio")
+	# A true Burden holder turned evil isn't a bluffer (Codex on #860), and no trio is ever true.
+	var holder = pools["secrets"][0] if not pools["secrets"].is_empty() else null
+	if holder != null and holder != chr:
+		var saved_align: String = holder.alignment
+		holder.alignment = "evil"
+		w.burden_claims["marked:public"] = [bluffer.id, holder.id]
+		trio = CH.evil_reading(w, chr, pools, st)
+		_check(not (holder.id in trio), "a turned Burden holder isn't named as a bluffer")
+		_check(trio.is_empty() or not CH._fits(trio, pools), "still never a true trio")
+		holder.alignment = saved_align
+	else:
+		print("NOTE: no case-start secret holder in this deal for the turned-holder case")
 	w.burden_claims = saved_claims
 
 	# ---- 4. Confessor, broken: leaning evil, an evil soul is remembered as good; a good one always

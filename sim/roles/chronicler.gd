@@ -182,7 +182,8 @@ func evil_reading(w, n, pools: Dictionary, st) -> Array:
 	if dm != null and dm != n and dm.alive and st.is_trusted(rank, dm.id):
 		audibles.append(dm.id)
 	for e in w.evil_team():
-		if e == n or e.id in audibles:
+		# A true Burden holder the Revenant turned isn't bluffing it (Codex on #860).
+		if e == n or e.id in audibles or pools["secrets"].any(func(x): return x.id == e.id):
 			continue
 		for k in w.burden_claims:
 			if e.id in w.burden_claims[k]:
@@ -199,7 +200,8 @@ func evil_reading(w, n, pools: Dictionary, st) -> Array:
 					break
 		else:
 			picks.append(a)
-	if picks.size() < 3:
+	# Never a true trio, whatever the audibles brought in: then the old reading instead.
+	if picks.size() < 3 or _fits(picks, pools):
 		return []
 	return st_shuffle(picks, st)
 
