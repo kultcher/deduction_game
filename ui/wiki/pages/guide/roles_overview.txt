@@ -22,7 +22,7 @@ Three gifts protect the town rather than informing it. The [Warden](role:warden)
 
 # The passive gift
 
-The [Veteran](role:veteran) has no reading to share and no door to guard. What the Veteran has is toughness: the first time the Demon attacks them, they survive, and they learn the last block the attacker came through.
+The [Veteran](role:veteran) has no reading to share and no door to guard. What the Veteran has is toughness: the first time the Demon attacks them, they survive. If they still live, they learn which block the attacker came from.
 
 ---
 
