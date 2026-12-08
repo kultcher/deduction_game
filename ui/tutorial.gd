@@ -44,7 +44,7 @@ const UITheme = preload("res://ui/theme.gd")
 ## "Wave them off" declines an approach, which would otherwise stand in a forced step's way.
 const ALWAYS_BUTTONS := ["Continue", "Leave conversation", "Next trace", "Done", "Finish the count", "Back to town view", "Wave them off"]
 ## Commands that only look at things.
-const ALWAYS_COMMANDS := ["help", "log", "cast", "timeline", "board", "roles", "done", "bye", "leave", "decline"]
+const ALWAYS_COMMANDS := ["help", "log", "board", "roles", "done", "bye", "leave", "decline"]
 const SKIP_LABEL := Text.SKIP_LABEL
 const DEFAULT_REASON := Text.DEFAULT_REASON
 

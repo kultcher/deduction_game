@@ -58,6 +58,22 @@ func _run() -> void:
 	await process_frame
 	var ed = scene.case_view.workshop.editor
 	var canvas = ed.canvas
+	# The tools column floats over the canvas (Dec 7): it reserves no layout width,
+	# the canvas spans the page, and clicks pass through except on the buttons.
+	check(ed.tools != null and ed.tools.get_parent() == ed, "the tools column floats over the editor, not beside the canvas")
+	check(ed.tools.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the tools column itself is click-through")
+	var tools_buttons: Array = ed.tools.get_children().filter(func(c): return c is Button)
+	check(not tools_buttons.is_empty() and tools_buttons.all(func(b): return b.mouse_filter == Control.MOUSE_FILTER_STOP), "its buttons still take clicks (%d)" % tools_buttons.size())
+	check(absf(canvas.size.x - (ed.size.x - 32.0)) < 2.0, "the canvas spans the page (%s of %s)" % [str(canvas.size.x), str(ed.size.x)])
+	check(absf(canvas.overlay_width - (8.0 + ed.tools.size.x)) < 2.0, "the canvas knows where the floating column ends (%.1f)" % canvas.overlay_width)
+	# The fresh-case first open fits the premise at up to 1.25x (Dec 7): readable,
+	# not the old ~0.73 fit on the half-width sheet — and centred clear of the
+	# floating tools column, not parked underneath it.
+	var fit: float = minf((canvas.size.x - canvas.overlay_width - 100.0) / 300.0, (canvas.size.y - 60.0) / 236.0)
+	check(absf(canvas.zoom - clampf(minf(fit, 1.25), 0.35, 1.5)) < 0.01, "the first open zooms to %.2f (fit %.2f)" % [canvas.zoom, fit])
+	var premise_at: Vector2 = canvas._screen(canvas.world_rect(ed.board.selected)).get_center()
+	var visible_centre := Vector2((canvas.size.x + canvas.overlay_width) / 2.0, canvas.size.y / 2.0)
+	check(premise_at.distance_to(visible_centre) < 2.0, "and the premise is centred clear of the tools column (%s vs %s)" % [str(premise_at), str(visible_centre)])
 	var reader: String = str(reading.source)
 	var named: String = str(reading.subject[0])
 	check(int(reading.n) in ed.readings_for(reader, true), "FROM the reader includes their reading")

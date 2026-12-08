@@ -23,6 +23,9 @@ const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
+## Screen px from the canvas's left edge to the end of the floating tools column
+## (Dec 7): the drag-out-to-remove label is drawn clear of it. 0 when no column floats.
+var overlay_width := 0.0
 var linking = ""
 var hit: Dictionary = {}
 var drag = ""
@@ -229,7 +232,7 @@ func _draw() -> void:
 		draw_rect(br, Color("7fc4ff"), false, 1.5)
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
-		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+		draw_string(font, Vector2(overlay_width + 18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -616,7 +619,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		queue_redraw()
 
-func fit_case(all_evidence: bool = false) -> void:
+func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = 0.0) -> void:
 	var ids: Array = model.nodes.keys() if all_evidence else model.ancestors(model.selected)
 	var bounds = Rect2()
 	var first = true
@@ -626,9 +629,20 @@ func fit_case(all_evidence: bool = false) -> void:
 		bounds = world_rect(id) if first else bounds.merge(world_rect(id))
 		first = false
 	if not first:
-		zoom = clampf(minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, 1.1)
-		pan = (size - bounds.size * zoom) / 2 - bounds.position * zoom
+		zoom = clampf(minf((size.x - left_offset - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
+		pan = Vector2((size.x + left_offset - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
 	queue_redraw()
+
+## First open of a fresh case (Michael, Dec 7): fit like fit_case, but allow zooming
+## in to INITIAL_ZOOM — the shared 1.1 cap left the premise card too small to read
+## on the half-width sheet (it landed ~0.73x). The shared cap is untouched, so the
+## "All cards" / "Fit case" buttons still fit at most 1.1x. The fit also centres on
+## the canvas clear of the floating tools column (left_offset), so the premise
+## doesn't park underneath the buttons with its title clipped.
+const INITIAL_ZOOM = 1.25
+
+func fit_case_initial() -> void:
+	fit_case(false, INITIAL_ZOOM, overlay_width)
 
 func _can_drop_data(_at: Vector2, data) -> bool:
 	return data is Dictionary and data.has("cards")

@@ -22,6 +22,9 @@ var filed_row: HFlowContainer
 var undo_button: Button
 var _undo: Dictionary = {}
 var fullscreen_btn: Button
+var tools: VBoxContainer   # the left buttons column, floating over the canvas (Dec 7)
+var _initial_fit_running := false   # a first-open fit is already waiting (Dec 7)
+const TOOLS_INSET := 8.0   # px between the canvas edge and the floating tools column
 var _numbers_key = []
 var _numbers: Array = []
 var field_menu: PopupMenu
@@ -126,15 +129,24 @@ func _ready() -> void:
 	dp.add_item("Show recorded listener breakdowns", DebugItem.WHY_SHOW)
 	dp.id_pressed.connect(_debug_action)
 	title_row.add_child(debug_menu)
-	# The toolbar is a left vertical column beside the canvas (Dec 1): the add-things
-	# buttons run down from the top, the view/undo buttons anchor to the bottom, and a
-	# flexible spacer between the sections pushes the second group down. The Debug menu
-	# (title row), the filed-cases row and the bottom actions row stay where they were.
+	# The toolbar floats over the canvas (Dec 7), it is not a column beside it:
+	# there is no solid background behind the buttons to remove — the "solid" was
+	# the screen navy plus the buttons' own opaque cream plaques. The column is a
+	# child of the editor (drawn over the canvas, which now spans the page), the
+	# container and its spacer are click-through so canvas drag-pan, box-select
+	# and card clicks still work underneath, and only the buttons take input.
+	# The add-things buttons run down from the top, the view/undo buttons anchor
+	# to the bottom, and a flexible spacer between the sections pushes the second
+	# group down. The Debug menu (title row), the filed-cases row and the bottom
+	# actions row stay where they were.
 	var body_row = HBoxContainer.new()
 	body_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	page.add_child(body_row)
-	var tools = VBoxContainer.new()
-	body_row.add_child(tools)
+	tools = VBoxContainer.new()
+	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tools)
+	_layout_tools.call_deferred()
+	resized.connect(_layout_tools)
 	# Kept off-screen for callers that still set a person/type before _add_premise.
 	premise_person = OptionButton.new()
 	premise_type = OptionButton.new()
@@ -161,6 +173,7 @@ func _ready() -> void:
 	loc_solver_btn.tooltip_text = "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."
 	var tools_spacer = Control.new()
 	tools_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tools_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tools.add_child(tools_spacer)
 	undo_button = _button(tools, "Undo remove", _undo_remove)
 	undo_button.disabled = true
@@ -193,6 +206,7 @@ func _ready() -> void:
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
 	canvas.detail_label = func(node): return Fields.detail_label(self, node)
 	canvas.tooltip_text = "Case Workshop"
+	canvas.resized.connect(_layout_tools)
 	field_menu = PopupMenu.new()
 	_add_subwindow(field_menu)
 	field_menu.id_pressed.connect(func(index): Fields.field_chosen(self, index))
@@ -321,7 +335,7 @@ func refresh() -> void:
 	premise_person.select(-1)
 	_session_changed()
 	if reset:
-		_fit_after_layout()
+		_fit_initial_view()
 
 func _open_add_profile_menu() -> void:
 	if board == null or board.view.people.is_empty():
@@ -524,10 +538,42 @@ func _bg_add_votes(index: int) -> void:
 	var ids: Array = add_evidence_many(votes_for(person))
 	status.text = "Added %d vote%s from %s's record." % [ids.size(), "" if ids.size() == 1 else "s", g.w.by_id[person].name]
 
-func _fit_after_layout() -> void:
-	await get_tree().process_frame
-	if is_instance_valid(canvas):
-		canvas.fit_case()
+## Keep the floating tools column over the canvas's top-left corner, sized to the
+## widest button and the canvas height, and tell the canvas where the column ends
+## (its drag-out-to-remove label is drawn clear of it). Runs on resize and after
+## layout; a no-op until the canvas has a size.
+func _layout_tools() -> void:
+	if tools == null or canvas == null or not is_inside_tree():
+		return
+	if canvas.size.x <= 0.0 or canvas.size.y <= 0.0:
+		return
+	var origin: Vector2 = canvas.get_global_position() - get_global_position()
+	tools.position = origin + Vector2(TOOLS_INSET, TOOLS_INSET)
+	tools.size = Vector2(tools.get_combined_minimum_size().x, canvas.size.y - TOOLS_INSET * 2.0)
+	canvas.overlay_width = TOOLS_INSET + tools.size.x
+
+## Fit the fresh case's first view. The fit needs the canvas laid out at its open
+## size, so it waits for the sheet to actually open: fitting one frame after refresh
+## used to land at the 0.35 minimum zoom, because the sheet was still collapsed and
+## the canvas 0x0 — and the fit ran once and never re-ran. The canvas can also pass
+## through a transient size while the sheet opens, so the fit happens on a frame
+## boundary, after the sheet is open and the canvas visible with a real size.
+func _fit_initial_view() -> void:
+	if canvas == null or _initial_fit_running:
+		return
+	_initial_fit_running = true
+	_wait_for_open_and_fit()
+
+func _wait_for_open_and_fit() -> void:
+	while is_instance_valid(canvas):
+		await get_tree().process_frame
+		if not is_instance_valid(canvas):
+			break
+		if canvas.visible and canvas.size.x > 0.0 and canvas.size.y > 0.0:
+			_layout_tools()
+			canvas.fit_case_initial()
+			break
+	_initial_fit_running = false
 
 func _store() -> void:
 	if board != null and case_world == g.w:

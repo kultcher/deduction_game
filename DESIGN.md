@@ -1390,7 +1390,7 @@ creating a final-day tie is left as is (social dynamics as intended). **[watch]*
   town population → script (Default / Load / Custom, with the script editor) → Start.
   Headless runs and `--quick-start` skip it.
 - **Title bar:** sun or moon, day and phase, Town / Case board / Notes / Roles / Help, case
-  seed, New case, More ▾ (text cast and timeline, card sidebar, dev log), Debug (and Rolls,
+  seed, New case, More ▾ (card sidebar, dev log), Debug (and Rolls,
   the live decision inspector).
 - **Town screen:** the painted map (top left), the townsfolk list (portrait, colour, claim
   icon, your pencilled guess, "at <location>" when visible; dead greyed), the compact

@@ -139,7 +139,7 @@ static func _build(m) -> void:
 			# meeting and the trust follows from that (Beadle, #639; Michael, Nov 29).
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
-				m._button(m.actions, "Present a deduction to everyone…", func(): Pickers.card(m, "Present a deduction to the meeting",
+				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
 					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)

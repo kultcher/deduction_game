@@ -77,11 +77,18 @@ static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedd
 	sections.add_theme_constant_override("separation", 14)
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(sections)
-	group(w, sections, "Gifts of the town", sc.town, "good", embedded)
+	# The gifted-townsfolk count comes from the same setup table as setup_summary
+	# (C.SETUPS): 5 in a 7-person town, 7 in a 10-person one. The fallback is the
+	# same count as n_npcs - minions - 1, so it holds at both call sites, in play
+	# and in the New Case preview (where w is null).
+	var gifts: int = int(C.SETUPS.get(n_npcs, {"town": n_npcs - minions - 1}).town)
+	group(w, sections, "Gifts of the town: %d in play" % gifts, sc.town, "good", embedded)
 	if not sc.secrets.is_empty():
 		group(w, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
 	group(w, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
-	var demon_box = group(w, sections, "Demon" if sc.demons.size() == 1 else "Demons: one in play", sc.demons, "evil", embedded)
+	# Exactly one Demon is in play in every game; sc.demons lists the possible
+	# demons on the script, not the count in play, so it is never counted here.
+	var demon_box = group(w, sections, "Demon: 1 in play", sc.demons, "evil", embedded)
 	var night_rule = Label.new()
 	night_rule.name = "DemonNightRule"
 	night_rule.text = C.DEMON_NIGHT_RULE
@@ -102,7 +109,9 @@ static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedd
 const BURDEN_TIP = "Burden: something that weighs on a townsperson, on top of their gift. The script lists the possible burdens and how many are in play. A hidden burden's holder doesn't know they carry it."
 
 static func burden_heading(in_play: int) -> String:
-	return "Burdens: %s in play, on top of a gift" % ("one" if in_play == 1 else str(in_play))
+	# Numeral, like the Minions heading ("Minions: %d in play"): the word form
+	# ("one") was the odd one out once every heading carries its count (Dec 7).
+	return "Burdens: %d in play, on top of a gift" % in_play
 
 ## Who the player knows has claimed burden `kind`: before the town, or to the player alone
 ## (as gifts are shown, so a double claim stands out; Michael, Q21).

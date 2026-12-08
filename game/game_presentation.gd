@@ -485,7 +485,7 @@ static func _secrets_used(g, ded: Dictionary, depth: int = 0) -> void:
 			_secrets_used(g, c, depth + 1)
 
 
-## Present a deduction to the whole meeting (once per meeting).
+## Present a case to the whole meeting (once per meeting).
 ## Context receipts are shown directly, without a shared-model adapter or numeric
 ## evidence effect. Claude owns that adapter; this only delivers the approved trust.
 static func _ward_context_card(g, rest: String) -> Dictionary:

@@ -100,5 +100,17 @@ func _run() -> void:
 	_check(canvas.pan == pan1, "...which doesn't move the view")
 	_button(canvas, to, false, true)
 	_check(canvas.group.size() >= 2 and canvas.box_from == null, "releasing selects the cards inside the box (%d)" % canvas.group.size())
+	# Dragging a card out past the left edge still removes it with the tools column
+	# floating over the canvas (Dec 7): the strip sits under the buttons, so its
+	# label is drawn clear of the column instead.
+	var removed: Array = []
+	canvas.removal_requested.connect(func(id): removed.append(id))
+	canvas.group = []
+	var victim: String = ev_ids[0]
+	canvas.drag = victim
+	_motion(canvas, Vector2(-5, canvas.size.y / 2.0))
+	_check(canvas.drag_out, "dragging a card past the left edge arms removal")
+	_button(canvas, Vector2(-5, canvas.size.y / 2.0), false, false)
+	_check(removed == [victim], "releasing past the edge removes the card")
 	print("Workshop pan: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails else 0)
