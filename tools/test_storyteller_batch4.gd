@@ -101,6 +101,23 @@ func _init() -> void:
 				kept = false
 	_check(kept, "every broken watch, plausible or arbitrary, keeps the good soul who really passed")
 
+	# Both pools empty (Codex on #858): every other living soul passed, the Demon among them; the
+	# good who passed are still told.
+	var others_alive: Array = w.living().filter(func(m): return m != nw)
+	var walk_all: Array = [_walker(dm, kill_b, [other_b, kill_b])]
+	for m in others_alive:
+		if m != dm:
+			walk_all.append(_walker(m, other_b))
+	w.night_walkers = walk_all
+	var real_all: Array = [dm.id] + others_alive.filter(func(m): return m != dm).map(func(m): return m.id)
+	_lean(w, "evil")
+	var r_empty: Array = NW._broken_seen(w, nw, other_b, real_all, st)
+	var goods_all: Array = others_alive.filter(func(m): return not m.is_evil()).map(func(m): return m.id)
+	_check(not NWDef._same_souls(r_empty, real_all) and goods_all.all(func(id): return id in r_empty),
+		"with nothing else to say, the good who passed are still told, never the truth (%s)" % str(r_empty))
+	w.night_walkers = [_walker(dm, kill_b), _walker(g1, other_b)]
+	real = [g1.id]
+
 	# ---- 1b. The Demon passed through the watched block on its way to the kill, with a good soul
 	# there too (Codex on #858): the true list in another order is still the truth, never shown.
 	w.night_walkers = [_walker(dm, kill_b, [other_b, kill_b]), _walker(g1, other_b)]

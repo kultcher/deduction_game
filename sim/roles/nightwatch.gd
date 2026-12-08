@@ -124,7 +124,11 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	var others: Array = w.living().filter(func(m): return m != n and not (m.id in real)).map(func(m): return m.id)
 	var arbitrary: Array = _with_goods(goods_there, others, real).filter(func(o): return not (o in plausible))
 	var picked = st.choose_mistaken(w, "nightwatch_broken", plausible, arbitrary, {"for": n.id, "block": watch_block, "truth": real})
-	return picked if picked != null else []
+	if picked != null:
+		return picked
+	# Nothing else to say (everyone else alive passed, and nobody stayed in): the good who passed,
+	# alone, when that isn't the truth (Codex on #858); else nobody.
+	return goods_there if not _same_souls(goods_there, real) else []
 
 
 ## One sighting list per soul in `shown`: the good really there, and that soul. Never the truth.
