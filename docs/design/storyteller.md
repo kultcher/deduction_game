@@ -421,6 +421,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
 
+**Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Decided; Quill builds it.
+
 ## Warden
 
 - **What does the Storyteller choose?** Nothing. The Warden chooses whose door to guard.
