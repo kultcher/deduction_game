@@ -283,6 +283,18 @@ func _check_visits_from_events() -> void:
 	var on_visit: int = guard_tv.call(0)
 	var on_death: int = guard_tv.call(1)
 	check(on_visit == 0 and on_death > 0, "an honest guard on the visit night is ruled out (fits %d worlds); one on the night the mark died couldn't have saved them, so it fits (%d)" % [on_visit, on_death])
+	# The quiet night's support for a protective claim (LiveProtection) takes the report of the
+	# night that could have caused it: with a delayed Demon, the visit night before (A2, #874).
+	var Protection = load("res://workshop/live_protection.gd")
+	var q_people: Array = [{"id": "a", "home": "square"}, {"id": "b", "home": "market"}, {"id": "c", "home": "docks"}]
+	var quiet: Dictionary = {"id": "q2", "kind": "quiet", "night": 2, "source": "player"}
+	var guard_at := func(night: int, demons: Array) -> bool:
+		var rep: Dictionary = {"id": "w%d" % night, "kind": "report", "role": "warden", "source": "a", "night": night, "data": {"target": "b"}}
+		var v: Dictionary = {"people": q_people, "live_activity": true, "script_demons": demons, "timeline": {"events": []}}
+		var res: Dictionary = Protection.assess(v, [quiet, rep], {"id": "c", "npc_trust": {}, "suspicion": {}})
+		return res.has("a") and 2 in res.a.nights
+	check(guard_at.call(1, ["breathstealer"]) and not guard_at.call(2, ["breathstealer"]) and guard_at.call(2, ["demon"]) and not guard_at.call(1, ["demon"]),
+		"a quiet night supports the guard of the night that could have caused it: the night before with the Breathstealer, that night otherwise")
 	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
 	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
 	var g_ward = Game.new()

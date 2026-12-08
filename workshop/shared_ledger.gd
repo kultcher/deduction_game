@@ -247,7 +247,7 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 		if kind in ["demon_death", "silenced"] and eid in public_keys:
 			owned[eid] = true
 			continue
-		if preload("res://workshop/live_protection.gd").owns(entry, prepared.view.get("cards", [])):
+		if preload("res://workshop/live_protection.gd").owns(entry, prepared.view.get("cards", []), prepared.view):
 			owned[eid] = true
 			continue
 		if kind == "tell" and meta.get("workshop_card", {}).get("kind") == "deduction" and not facts.is_empty():

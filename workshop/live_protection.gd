@@ -7,6 +7,18 @@ static func _causes_quiet(role: String) -> bool:
 	var rdef = C.role_def(role)
 	return rdef != null and rdef.can_cause_quiet_night
 
+## The nights a protective report could have caused quiet night q: that night with an ordinary
+## Demon; with a delayed Demon (the Breathstealer) the night before, since a quiet night means
+## the visit the night before was turned away (Beadle, #874; A2). Both on a mixed script.
+static func cause_nights(view: Dictionary, q: int) -> Array:
+	var demons: Array = view.get("script_demons", [])
+	var delayed: int = demons.filter(func(d): return C.is_delayed_demon(str(d))).size()
+	if delayed == 0:
+		return [q]
+	if delayed == demons.size():
+		return [q - 1]
+	return [q - 1, q]
+
 static func assess(view: Dictionary, cards: Array, listener: Dictionary) -> Dictionary:
 	var result = {}
 	if not view.get("live_activity", false):
@@ -17,7 +29,8 @@ static func assess(view: Dictionary, cards: Array, listener: Dictionary) -> Dict
 		if quiet.night in counted:
 			continue
 		counted.append(quiet.night)
-		var claims: Array = cards.filter(func(c): return not c.get("quoted", false) and ((c.kind == "claim" and _causes_quiet(c.get("role", ""))) or (c.kind == "report" and _causes_quiet(c.get("role", "")) and c.night == quiet.night)))
+		var q_nights: Array = cause_nights(view, int(quiet.night))
+		var claims: Array = cards.filter(func(c): return not c.get("quoted", false) and ((c.kind == "claim" and _causes_quiet(c.get("role", ""))) or (c.kind == "report" and _causes_quiet(c.get("role", "")) and int(c.night) in q_nights)))
 		var people: Array = []
 		for claim in claims:
 			if claim.source not in people:
@@ -43,13 +56,14 @@ static func assess(view: Dictionary, cards: Array, listener: Dictionary) -> Dict
 			result[person].cards.append_array(person_claims.map(func(c): return c.id))
 	return result
 
-static func owns(entry: Dictionary, cards: Array) -> bool:
+static func owns(entry: Dictionary, cards: Array, view: Dictionary = {}) -> bool:
 	# Exact legacy mechanism, night and claimant. Never absorb other proof effects.
 	var meta: Dictionary = entry.get("meta", {})
 	if meta.get("kind") not in ["proof", "quiet_night"]:
 		return false
 	for quiet in cards.filter(func(c): return c.kind == "quiet"):
-		for claim in cards.filter(func(c): return c.kind == "claim" and _causes_quiet(c.get("role", "")) or c.kind == "report" and _causes_quiet(c.get("role", "")) and c.night == quiet.night):
+		var q_nights: Array = cause_nights(view, int(quiet.night))
+		for claim in cards.filter(func(c): return c.kind == "claim" and _causes_quiet(c.get("role", "")) or c.kind == "report" and _causes_quiet(c.get("role", "")) and int(c.night) in q_nights):
 			if entry.get("eid") != "quiet:%d>%s" % [quiet.night, claim.source] or entry.get("rel", []) != [claim.source, -1, "report"]:
 				continue
 			var expected: float = C.role_def(claim.role).quiet_night_effect
