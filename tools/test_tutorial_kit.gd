@@ -1,6 +1,6 @@
-## The tutorial's authoring helpers (Michael, Nov 30): a spotlight that dims the screen round a
-## box, on_start / on_end hooks, forbidden commands, goto, the debug step list, Skip on the
-## narrator panel, and the real tutorial case started from the step list.
+## The tutorial's authoring helpers (Michael, Nov 30): a yellow-orange spotlight box, on_start /
+## on_end hooks, forbidden commands, goto, the debug step list, top-bar Skip with confirmation,
+## movable/scrollable narrator panel, and the real tutorial case started from the step list.
 ##   godot --headless --path . --script res://tools/test_tutorial_kit.gd
 extends SceneTree
 
@@ -36,12 +36,57 @@ func _run() -> void:
 	await process_frame
 	var t = scene.tutorial
 	check(scene.g.w.npcs.size() == 7 and scene.g.w.by_id.has("dorian") and scene.g.w.by_id["dorian"].role == "demon", "start_tutorial deals Beadle's case")
-	check(t.current().get("id", "") == "welcome" and t.panel.visible and t.panel_skip.visible, "it opens on the welcome text, with Skip on the narrator panel")
-	t._acknowledge()   # welcome
-	t._acknowledge()   # winning and losing
+	check(t.current().get("id", "") == "welcome" and t.panel.visible and t.panel_skip == scene.tutorial_skip_button and t.panel_skip.visible and not t.panel.is_ancestor_of(t.panel_skip), "it opens on the welcome text, with Skip in the top bar")
+	# Scrollable history & movable narrator panel.
+	var welcome_text: String = t.panel_text.text
+	var start_pos: Vector2 = t.panel.position
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.global_position = start_pos + Vector2(20, 12)
+	t._on_panel_gui_input(press)
+	var motion := InputEventMouseMotion.new()
+	motion.global_position = press.global_position + Vector2(80, 50)
+	t._on_panel_gui_input(motion)
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_LEFT
+	release.pressed = false
+	release.global_position = motion.global_position
+	t._on_panel_gui_input(release)
+	var dragged_pos: Vector2 = t.panel.position
+	check(t.panel.size.y < 400.0 and is_equal_approx(start_pos.y, t.PANEL_TOP_Y) and dragged_pos.is_equal_approx(start_pos + Vector2(80, 50)), "dragging moves the tutorial panel (%s -> %s)" % [str(start_pos), str(dragged_pos)])
+	t.move_panel(Vector2(-500, -500))
+	check(t.panel.position.x >= t.PANEL_MARGIN - 0.1 and t.panel.position.y >= t.PANEL_MARGIN - 0.1, "clamping keeps the moved panel inside the viewport")
+	t.move_panel(dragged_pos)
+
+	t._acknowledge()   # welcome -> win_lose
+	check(t.panel.position.is_equal_approx(dragged_pos), "moving to the next step keeps the panel where the player put it")
+	t._acknowledge()   # win_lose -> script
+	await process_frame
+	check(t.coach_log.size() == 3 and t.panel_counter.text == "3 / 3" and t.panel_button.visible, "history tracks all 3 visited coach notes")
+	t.panel_prev.pressed.emit()
+	check(t.view_index == 1 and t.panel_counter.text == "2 / 3" and not t.panel_button.visible, "◀ steps back and hides Continue")
+	t._acknowledge()
+	check(t.current().get("id", "") == "script", "Continue does not advance while reading an older note")
+	t.panel_prev.pressed.emit()
+	check(t.view_index == 0 and t.panel_text.text == welcome_text and t.panel_prev.disabled, "◀ reaches the first note and disables itself")
+	t.panel_next.pressed.emit()
+	check(t.view_index == 1 and not t.panel_next.disabled and not t.panel_latest.disabled, "▶ steps forward through history")
+	t.panel_latest.pressed.emit()
+	check(t.view_index == 2 and t.panel_button.visible and t.panel_latest.disabled, "▶▶ fast-forwards to the current note and restores Continue")
+	t.panel_prev.pressed.emit()
+	t.goto("d1_morning")
+	await process_frame
+	check(t.current().get("id", "") == "d1_morning" and t.at_latest() and t.view_index == 3, "advancing the tutorial while scrolled back auto-jumps to the new note")
+	t.goto("script")
 	await process_frame
 	var r: Rect2 = t.spotlight_rect()
 	check(t.current().get("id", "") == "script" and r.has_area() and r.encloses(t.target("button:Roles").get_global_rect()), "a spotlight on an element boxes that element")
+	scene.reduced_motion = true
+	var rm_pulse: float = t._spotlight_pulse()
+	t._process(0.4)
+	check(is_equal_approx(t._spotlight_pulse(), rm_pulse) and t.SPOTLIGHT_COLOR.r > t.SPOTLIGHT_COLOR.g and t.SPOTLIGHT_COLOR.g > t.SPOTLIGHT_COLOR.b, "reduced motion keeps the yellow-orange highlight box static")
+	scene.reduced_motion = false
 
 	# A fixture list: a box by screen fractions, hooks, forbid, goto.
 	var h := Hooks.new()
@@ -79,7 +124,28 @@ func _run() -> void:
 	await process_frame
 	check(t.current().get("id", "") == "a", "pressing a step in it jumps there")
 	t.panel_skip.pressed.emit()
-	check(not t.active() and not t.navigator.visible, "Skip tutorial ends it")
+	await process_frame
+	var dlg = t.skip_confirm
+	var dlg_lbl = dlg.find_children("*", "Label", true, false)[0] if dlg != null else null
+	check(t.active() and dlg != null and dlg.visible and dlg_lbl != null and dlg_lbl.text == "End tutorial? Your progress won't be saved.", "pressing Skip opens the confirmation prompt without ending yet")
+	var cancel_btn = dlg.find_child("Cancel", true, false) if dlg != null else null
+	if cancel_btn != null:
+		cancel_btn.pressed.emit()
+	await process_frame
+	check(t.active() and t.skip_confirm == null and t.panel_skip.visible, "Cancel keeps the tutorial running")
+	t.panel_skip.pressed.emit()
+	await process_frame
+	var ok_btn = t.skip_confirm.find_child("Ok", true, false) if t.skip_confirm != null else null
+	if ok_btn != null:
+		ok_btn.pressed.emit()
+	await process_frame
+	check(not t.active() and not t.navigator.visible and not scene.tutorial_skip_button.visible, "Ok confirms Skip, ends the tutorial, and hides the top-bar Skip button")
+	# Replaying right after a skip/replace keeps the top-bar Skip button visible after deferred cleanup.
+	scene.start_tutorial()
+	await process_frame
+	check(scene.tutorial != null and scene.tutorial.active() and scene.tutorial_skip_button.visible, "restarting keeps the top-bar Skip button visible after old node cleanup")
+	scene.tutorial.skip()
+	await process_frame
 	# The starter list's day 1 morning can't strand the player; night 1 takes the real buttons;
 	# a New case the player asks for ends the tutorial (Codex on #693).
 	scene.start_tutorial()

@@ -20,8 +20,8 @@ Every field is optional. A step with none just passes.
 | Field | What it does | Example |
 |---|---|---|
 | `id` | A name, so `goto()` and the debug step list can jump here. | `"d1_morning"` |
-| `coach` | Text in the narrator panel at the top. The panel also carries Skip tutorial. Absent: the step id's line in `tutorial_text.gd`. | `"Talk to Agnes or Hollis."` |
-| `spotlight` | Dims the whole screen except one box, to draw the eye (below). | `"map"` |
+| `coach` | Text in the movable, scrollable narrator panel (◀ / ▶ / ▶▶ for earlier notes). Skip tutorial sits in the top bar beside More ▾. Absent: the step id's line in `tutorial_text.gd`. | `"Talk to Agnes or Hollis."` |
+| `spotlight` | Draws a softly animated yellow-orange highlight box round one area (below). | `"map"` |
 | `highlight` | Outlines the action buttons whose labels start with these words. | `["Wait"]` |
 | `allow` | Only these commands may run (by how they start); others are refused, with `reason`. | `["go", "talk agnes"]` |
 | `forbid` | These commands are refused; everything else is allowed. | `["records"]` |
@@ -46,14 +46,13 @@ file). The daily guess is off too.
 
 ### The spotlight
 
-`spotlight` dims the screen round one box. Nothing is blocked: the player can still click
-anywhere. The box can be:
+`spotlight` draws a softly animated yellow-orange box round one area (static under Reduced
+motion). Nothing is blocked: the player can still click anywhere. The box can be:
 - **an element of the screen:** the names below, such as `"map"` or `"button:Roles"`;
 - **a box you define:** `{"rect": [x, y, w, h]}`, in fractions of the screen. For example,
   `{"rect": [0.0, 0.6, 0.2, 0.4]}` is the bottom-left fifth.
 
-If the element isn't on screen, nothing is dimmed. The darkness is `SPOTLIGHT_DIM` in
-`ui/tutorial.gd` (black at 0.6).
+If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tutorial.gd`).
 
 ### When a step ends (`until`)
 
@@ -83,7 +82,7 @@ Several keys must all hold. With no `until`, the step passes at once.
   `"button:Roles"` or `"button:Case board"`.
 - **Any other name:** a node by name in the main scene, such as `"TravelButton"`.
 
-A name that isn't on screen dims nothing, so it never breaks a step.
+A name that isn't on screen outlines nothing, so it never breaks a step.
 
 ## From code
 

@@ -6,6 +6,9 @@
 extends RefCounted
 
 const SKIP_LABEL := "Skip tutorial"
+const SKIP_CONFIRM_TEXT := "End tutorial? Your progress won't be saved."
+const SKIP_OK_LABEL := "Ok"
+const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a

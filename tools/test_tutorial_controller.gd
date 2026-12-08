@@ -149,8 +149,19 @@ func _run() -> void:
 	var ok_stream = await t.reset_to_checkpoint()
 	check(mid_stream and ok_stream and scene.g != live and _fingerprint(scene.g) == at_checkpoint, "a reset mid-meeting deals the case again and comes back to the checkpoint (streaming %s)" % str(mid_stream))
 
-	# Skip lifts everything.
+	# Scrollable log keeps prior coach notes and skips blank-coach steps.
+	t.nav_prev()
+	check(t.view_index == 1 and t.panel_text.text == "Fixture: let the morning pass.", "scrolling back recovers the previous coach note and skips blank steps")
+	t.nav_prev()
+	check(t.view_index == 0 and t.panel_text.text == "Fixture: read this first.", "scrolling back again reaches the first coach note")
+	t.nav_latest()
+	check(t.view_index == t.coach_log.size() - 1 and t.panel_text.text == "Fixture: from here on, it's yours.", "fast-forwarding returns to the live note")
+
+	# Programmatic skip() while the Skip confirmation popup is open clears it cleanly
+	# without dereferencing skip_confirm after popup_hide nulls it (Codex P2 on #870).
+	t._request_skip()
+	check(t.skip_confirm != null and t.skip_confirm.visible, "requesting skip opens the confirmation popup")
 	t.skip()
-	check(not t.active() and t.refuse("go market") == "", "skipping ends the tutorial")
+	check(not t.active() and t.skip_confirm == null and t.refuse("go market") == "" and not scene.tutorial_skip_button.visible, "skipping with confirmation open ends the tutorial cleanly and hides Skip")
 	print("Tutorial controller: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
