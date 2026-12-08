@@ -46,7 +46,7 @@ func _init() -> void:
 	g.state = old_state
 	g.w.meeting = original_meeting
 	scene.meeting_view.set_game(g)
-	for cmd in ["go tavern", "wait", "go well", "wait", "go tavern", "wait", "wait", "done", "vigil square", "board", "timeline"]:
+	for cmd in ["go tavern", "wait", "go well", "wait", "go tavern", "wait", "wait", "done", "vigil square", "board", "script"]:
 		scene._run(cmd)
 		scene.finish_streaming()
 	await process_frame
