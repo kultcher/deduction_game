@@ -51,6 +51,10 @@ func try_toll(w, sx, mind) -> bool:
 	# on any toll night, whether or not a broken gift makes the bell work.
 	if sx.gift_broken():
 		w.dlog.add("sexton_toll", sx.id, "", {"works": false}, "%s tolls the church bell, but their gift is broken: minions are not suppressed." % sx.name)
+		# No lean (Michael, Dec 7: the Sexton can't tell whether the bell worked either way); kept
+		# for the reveal.
+		if w.storyteller != null and w.storyteller.is_active():
+			w.storyteller.note(w, "sexton_broken", {"reader": sx.id, "role": "sexton", "cause": w.storyteller.broken_cause(sx), "night": w.day})
 		return false
 	w.sexton_suppression_night = w.day
 	w.dlog.add("sexton_toll", sx.id, "", {"works": true}, "%s tolls the church bell: all minion abilities are suppressed until next night." % sx.name)

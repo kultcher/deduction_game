@@ -409,12 +409,10 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 				var vet_mask: int = 0
 				var demon_ev_v: bool = events.any(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == c_night)
 				if not demon_ev_v and not view.people.is_empty():
-					var v_src_home: String = view.people[src_idx].home if src_idx >= 0 else view.people[-1].home
 					var blk: String = str(data.get("block", ""))
+					# The Veteran learns the block the attacker came from: the Demon's home (Michael, Dec 8).
 					for d_i in range(ids.size()):
-						var d_routes: Array = Activity.demon_routes(view.people[d_i].home, v_src_home)
-						var fits_app: bool = d_routes.any(func(rt): return (rt.path[rt.path.size() - 2] if rt.path.size() >= 2 else v_src_home) == blk)
-						if fits_app:
+						if view.people[d_i].home == blk:
 							vet_mask |= (1 << d_i)
 				card_ints[off + 11] = vet_mask
 

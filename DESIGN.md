@@ -309,6 +309,20 @@ rather than particular gifts. Every role and secret has an icon
       soul whose bluff is on it reads "yes". Anyone else reads "no".
     - **Monitor:** a real passer framed as a Minion; with nobody out, a made-up Poisoner or
       Changeling.
+  - **Batch 4 (Michael, Dec 7): the night watchers.** A broken reading is never the truth.
+    Leaning evil, each broken gift gives Michael's reading; otherwise that reading about half
+    the time and a wrong one at random the rest:
+    - **Night Watch:** always with any good soul who really passed. If the Demon walked and the
+      watch is elsewhere, the Demon, seen away from the kill. On the kill block, evil's
+      scapegoat. Otherwise a good soul who stayed in.
+    - **Lamplighter:** with two or more walking bluffs, a count backing every walking claim.
+      With one walking bluff and two or more good walking claims, one under, so a claimant's
+      outing doesn't add up.
+    - **Medium:** what the dead would have said were they an evil bluffer (an evil Medium
+      bluff's own rules).
+    - **Sexton, Warden, Veteran:** no lean. The bell or the guard just fails, the Warden still
+      knows whose door it kept, and a Veteran whose gift has failed dies of its first attack.
+      Each is kept for the reveal.
   - **Batch 5 (Michael, Dec 7): the rest of the gifts and the Burdens.** Leaning evil; the good
     lean stays neutral for now.
     - **Chronicler (broken):** three good souls who held no Burden, the town's most suspected
@@ -367,7 +381,7 @@ rather than particular gifts. Every role and secret has an icon
 | Seer | Each night picks two people; learns if either is the demon. One good soul reads falsely as the demon (the red herring), and a Marked soul may. Picks scale with Insight (sharp Seers re-check suspects and pair them with someone unchecked). |
 | Sexton | Once per case, from night 1, may toll the church bell at the start of night and walk through every block. For that night and the next day the bell suppresses minion abilities: the Poisoner's poison, the Breathstealer's silencing, the Brute's hunt, the Revenant's totem and curse, the Scion's rise. The toll is not public: the Sexton keeps it quiet while the bell holds (refusing, never lying, when asked where they were) unless pressed hard, and is open about it from the morning after it wears off. Evil plays the bell only once a Sexton has told the town of it (no Scion fallback; a Revenant isn't worth hanging). A poisoned Sexton walks and tolls for nothing. |
 | Surveyor | Starts knowing whether all the residents of one random block (not their own, with at least two residents) share the same alignment. Marked registers as evil 50% of the time. |
-| Veteran | The first attack fails; they learn the last block the attacker came through (their own if the demon lives there). A second attack kills. |
+| Veteran | The first attack fails; they learn the block the attacker came from, its home (Michael, Dec 8). A second attack kills. |
 | Warden | Each night from the first kill night (not night 0, when there is no kill to stop) guards one other person's door against the demon. Stands at the door, so can be seen, framed and hunted. After a quiet night they may believe they made a save (see below). |
 
 Players may ask a gift-holder who has told them their gift to use it a particular way

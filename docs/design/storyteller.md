@@ -192,6 +192,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **How can a mistaken reading help evil?** Choose a trio that fills only one or two of the three true categories. For example, two ordinary townsfolk and one Burden holder give the town a genuine Burden claim to corroborate while inviting it to look for a Minion among three good people.
 - **Additional considerations.** The solver could help evaluate a mistaken trio or an evil Chronicler bluff. A useful check is whether someone working from the available evidence can still plausibly assign all three slots. One timing detail remains open: if the Chronicler can become poisoned by night three, should setup fix both a healthy trio and a mistaken alternative, with the gift's condition at delivery deciding which is heard?
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -214,6 +216,10 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover, and a real Confessor's word then backs them. Forgetting a good visitor leaves their unexplained sighting looking worse.
 - **Additional considerations.** If the Storyteller chooses the meeting place, a place the visitor is known to use makes "I forgot" point at them; a less-known haunt spreads the doubt. In playtests, weigh the value of a good clear against two people walking and the unexplained sightings it leaves.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
+
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
+
 ## Dowser
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
@@ -222,6 +228,10 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a true reading favor evil?** Any positive count can spread suspicion to good people in the group. A Marked registration can create suspicion in an otherwise all-good group or leave suspicion on the rest of the group after the town has already accounted for a real evil.
 - **How can a mistaken reading help evil?** In a small group, undercount to hide real evils or report a positive count that casts suspicion on several good people. In a larger group, consider adding an apparent evil. Reporting two among five when only one is evil keeps suspicion on the others even after the town identifies the actual evil.
 - **Additional considerations.** A solver pass could compare candidate counts against overlapping readings and other available evidence. Prefer counts that leave a plausible wrong assignment. Check whether a new count accidentally singles out a real evil or creates an obvious contradiction.
+
+**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
+- **Broken, neutral:** never the true count. Half the time one off the truth, otherwise another count, never more evils than the town has.
+- **Broken, leaning evil:** like a bluffing Dowser: one off the truth, and only one over in a crowd of four or more.
 
 ## Executor
 
@@ -233,6 +243,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **Additional considerations.** This is a one-shot reading on one preassigned person, whose death can come from any cause. Prefer assignments that have a reasonable chance of producing useful information while the case is still live.
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
 
 ## Gravedigger
 
@@ -256,6 +268,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Inflate the count to make room for an evil NPC who claims a night-walking role but stayed home. Undercount to conceal an unexplained walker, or choose a plausible wrong count that makes it harder to reconcile claims and sightings.
 - **Additional considerations.** None for now.
 
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It supports evil's walking bluffs when there are several; when evil has one walker, it undershoots by one to implicate town walkers.
+
 ## Magistrate
 
 - **What does the Storyteller choose?** Whether a Marked nominator or nominee registers as evil. The role uses the day's first eligible nomination and each person's alignment at the time of that nomination.
@@ -264,6 +278,10 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a true reading favor evil?** On “opposite sides,” the town may suspect the wrong person. On “same side,” a trusted evil NPC can nominate a teammate and have the town take the reading as evidence that both are good. Marked can also make a good and an evil NPC register as being on the same side.
 - **How can a mistaken reading help evil?** Report “opposite sides” for two good people, giving the town a reason to suspect one of them.
 - **Additional considerations.** None for now.
+
+**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
+- **Broken, neutral:** wrong three times in four.
+- **Broken, leaning evil:** a trusted good soul and an evil one "share an alignment". A trusted good soul nominating another good soul "do not", and so does a highly suspected good soul nominating a trusted or evil one. Other pairs are as under neutral. "Trusted" and "highly suspected" come from the town's own ranking (its less-suspected half and its top three).
 
 ## Martyr
 
@@ -276,6 +294,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Poison or Delusion can make a real Martyr's declaration fail on a good person. The town then has reason to question both the deceased and the declarer. The condemned may have registered as evil, the declarer may be bluffing, or the real Martyr's gift may have failed.
 - **Additional considerations.** None for now.
 
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
+
 ## Medium
 
 - **What does the Storyteller choose?** Which single unshared piece of information from the visited Demon victim the Medium receives. Eligible material can include a reading, a sighting, a record of whom the victim guarded, or a suspicion. If nothing eligible remains, the visit yields no new information.
@@ -284,6 +304,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** A faithful relay carries forward the source's ambiguities and any errors the source already held. For example, a victim's healthy Seer Yes can still point to a Red Herring. A suspicion relayed from the victim remains their opinion.
 - **How can a mistaken reading help evil?** Use the source role's guidance when fabricating a reading the victim could plausibly have received. A fabricated sighting can also put a scapegoat somewhere incriminating. Keep the item credible for that victim and the relevant day or night.
 - **Additional considerations.** For a healthy Medium, favor the highest-impact information available for the current case. The Medium needs an eligible Demon victim with something left to share, so a successful visit should pay off. Consider what the town can act on now, since an unseen sighting may matter more than an unread gift result.
+
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It reports what the dead would say as an evil bluffer.
 
 ## Monitor
 
@@ -294,6 +316,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Show an evil walker's bluff role to corroborate their story. Alternatively, report a good NPC's real role on the wrong block. If the Night Watch says they watched the Docks and a Delusional Monitor reports a Night Watch on another block, the town may doubt either NPC.
 - **Additional considerations.** Given several actual walkers, favor a truthful reading of an unexpected non-walking role. It can give good a way to verify an unusual outing once the reason for it comes to light.
 
+**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
+- **Broken, neutral:** never what really passed. Half the time as under the evil lean, otherwise nobody or some other role.
+- **Broken, leaning evil:** a real passer reads as a Minion; with nobody out, a made-up Poisoner or Changeling. A healthy Monitor leaning evil reads a good passer rather than an evil one (Quill's small call).
+
 ## Night Watch
 
 - **What does the Storyteller choose?** For a healthy reading, the watch reports everyone else who moved through the watched block. For a mistaken reading, the Storyteller chooses whom the report names and whom it leaves out.
@@ -302,6 +328,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** The watch establishes presence. The town can draw the wrong conclusion about why a good person was there.
 - **How can a mistaken reading help evil?** Add a plausible false sighting of one of evil's scapegoats and omit real evil activity. An evil NPC whose claimed night duty already explains their presence can stay on the list.
 - **Additional considerations.** When multiple people really moved through the block, prefer to keep at least one real sighting in the mistaken report. That gives witnesses something they can corroborate. Other entries can be fabricated or omitted.
+
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It shows the Demon away from the kill block when not watching it; shows the scapegoat when watching it; elsewhere shows a non-walking good soul. Plus any good soul really there.
 
 ## Psychologist
 
@@ -312,6 +340,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Pair two accurate statements and report that at least one was false, undermining reliable leads. Alternatively, report that everything the Psychologist heard checked out when they heard a lie or misreading the town is inclined to trust.
 - **Additional considerations.** The solver could compare how much each eligible pair changes the worlds the town has reason to believe. A healthy reading can help distinguish leading theories, while a mistaken one can preserve a plausible theory that favors evil.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** pairs two true statements, preferring high-impact ones.
+
 ## Registrar
 
 - **What does the Storyteller choose?** The three roles on the Registrar's list. All three come from the case script, with at least one role in play, at most one Minion, and no Demon or Registrar.
@@ -320,6 +350,12 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** Include a Minion's actual role and their planned good bluff on the same list. When the Registrar checks them, a genuine Yes can appear to corroborate the bluff.
 - **How can a mistaken reading help evil?** Give a false Yes for someone whose actual role is outside the list. If the list includes a Minion and the target has no credible claim to a listed good role, the town may suspect them of being that Minion. A false No can undermine a genuine claim to a listed role.
 - **Additional considerations.** Poison and Delusion affect only the nightly check. The initial list always satisfies the setup rules. The current game can give a Delusional Registrar an entirely out-of-play list. This design removes that exception. A Marked target can still register as a listed Minion on a nightly check. Storyteller control over that registration is open.
+
+**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
+- **The three-role list doesn't lean** (Michael).
+- **Broken, neutral:** wrong three times in four.
+- **Broken, leaning evil:** incriminate a good claimant whenever a reading can. A good soul whose claimed gift is on the register reads "no"; one whose claim isn't on it reads "yes"; a good soul with no claim reads "yes" when a Minion is listed. An evil soul whose bluff is on it reads "yes". Everyone else reads "no".
+- **A bluffing Registrar (decided Dec 7, Beadle builds):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
 
 ## Rumormonger
 
@@ -357,6 +393,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Here the mistake is trusting that the toll worked. A broken Sexton still tolls and walks, so a credible claim can lead the town to trust readings that the Poisoner could have affected or proceed with an execution expecting Minion abilities to be suppressed. Evidence of poison or Scion succession can cast doubt on the Sexton's claim. A Revenant curse that triggers is public evidence that suppression failed.
 - **Additional considerations.** None for now.
 
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean.
+
 ## Surveyor
 
 - **What does the Storyteller choose?** Whether any Marked resident registers as evil for this reading. The role randomly selects an eligible block outside the Surveyor's own.
@@ -366,14 +404,24 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** A false “same alignment” on a mixed three-resident block can give evil cover. The town is likely to read it as three good because three evil neighbors is unlikely.
 - **Additional considerations.** None for now.
 
+**Batch 3 (built, #849; Michael, Dec 6–7):** a Marked soul reads as evil at the lean's Marked rate (65% neutral, 80% evil, 50% good; the old rate with the Storyteller off). Broken readings never lean good.
+- **Broken, neutral:** wrong three times in four.
+- **Broken, leaning evil:** picks a block where everyone is good, and says its folk don't share an alignment.
+
 ## Veteran
 
-- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the last block the attacker came through.
+- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the block the attacker came from (its home).
 - **When is it fixed?** N/A. The defense resolves when the Veteran is attacked.
-- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a route clue it can compare with sightings and alibis. The reported block can be somewhere the attacker passed through on the way.
+- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a clue to where the attacker lives, to compare with what the town knows of homes.
 - **How can a true reading favor evil?** No direct benefit.
-- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the route reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
+- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
 - **Additional considerations.** None for now.
+
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
+
+**Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
+
+**Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
 ## Warden
 
@@ -383,6 +431,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** No direct benefit.
 - **How can a mistaken reading help evil?** A poisoned or Delusional Warden can truthfully report standing guard at the door of someone the Demon killed that night. The apparent contradiction can cast suspicion on the Warden even though they are telling the truth about where they went.
 - **Additional considerations.** None for now.
+
+**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean. The Warden still reports its door correctly.
 
 ## Burdens
 
@@ -395,12 +445,16 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 - **How can it help evil?** The holder's gift can give misleading results without the holder knowing. The role entries describe what a mistaken result can do.
 - **Additional considerations.** Prefer ongoing information roles first, then limited-use or first-night information roles, then roles without an information gift.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a high-impact ongoing role, though first-night roles, Martyrs and Wardens are open too. Never a Veteran.
+
 ### Ill-Omened
 
 - **What does the Storyteller choose?** Who carries the Burden.
 - **When is it fixed?** At game start.
 - **How can it help evil?** The claim can deter an execution. If the real holder claims Ill-Omened at their nomination and is hanged, the town's good gifts are poisoned that night and through the following day.
 - **Additional considerations.** Prefer a night-walker or a role that tends to keep its gift private. Either can attract enough suspicion for the town to consider wrongly executing them.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** roles that draw suspicion or get hanged anyway, especially night-walkers.
 
 ### Marked
 
@@ -412,12 +466,16 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
   - Prefer powerful gifts whose loss would make the town think twice about an execution. Hanging a Warden or Gravedigger has a higher cost than hanging a Clerk whose gift is spent.
   - Give night-walkers a slight preference.
 
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** unchanged: the Dec 6 per-lean rates.
+
 ### Unrequited
 
 - **What does the Storyteller choose?** Who carries the Burden and who their Beloved is.
 - **When is it fixed?** Both are fixed at game start.
 - **How can it help evil?** The Burden adds a night-walker and gives evil a plausible bluff to explain an unexplained outing.
 - **Additional considerations.** Use an eligible carrier whose gift does not already take them out at night, as required by the current placement rules. Prefer a Beloved on another block so the visit can create an unexplained sighting away from the carrier's home.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a carrier on a high-population block, with an evil soul as the Beloved.
 
 ## Minions
 
@@ -431,3 +489,5 @@ The Poisoner, Brute and Scion have no Storyteller choice: whom they target is th
 - **When is it fixed?** Immediately, when the curse resolves at the hanging.
 - **How can it help evil?** The curse creates a hidden new evil who can keep their existing role claim until the totem is found. The town knows someone turned and has to work out which voter it was.
 - **Additional considerations.** Weigh how much the remaining townsfolk currently trust each eligible voter and whether their gift can still plausibly produce new information. Someone whose past readings earned the town's trust and who is expected to have more to share can keep that trust while feeding the town fabricated results.
+
+**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** the curse takes the town's most powerful information role among the yes voters, unless that person is strongly distrusted (the Demon's hunting priorities).
