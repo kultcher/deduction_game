@@ -738,7 +738,19 @@ static func _content_table(view: Dictionary, card: Dictionary, listener: Diction
 				var own: Dictionary = c.duplicate()
 				own["content_only"] = true
 				checked.append(own)
-	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, checked, listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	if checked.size() > 1:
+		# Only in worlds where the listener's own readings themselves fit: a broken gift of its own
+		# can read the impossible (a poisoned Gravedigger naming another as the Gravedigger), and
+		# that mustn't make every other teller's reading false (Codex on #883). Elsewhere the
+		# content is judged alone, as before.
+		var with_own: PackedByteArray = Solver.Roles.fits_table(view, universe, checked, listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+		var own_ok: PackedByteArray = Solver.Roles.fits_table(view, universe, checked.slice(1), listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+		if with_own.size() == table.size() and own_ok.size() == table.size():
+			table = table.duplicate()
+			for i in range(table.size()):
+				if own_ok[i] != 0:
+					table[i] = with_own[i]
 	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
 	if reported.size() == table.size():
 		table = table.duplicate()

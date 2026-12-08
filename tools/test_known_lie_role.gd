@@ -72,3 +72,12 @@ func _main() -> void:
 	var other = w.living().filter(func(m): return m != gd and m != teller and m.id != found.b)[0]
 	var open: Dictionary = LieGuilt.reading_false(w, gd, teller.id, {"day": 0, "phase": 3, "role": "clerk", "data": {"pair": [gd.id, other.id], "role": wrong}, "text": "test"})
 	check(not open.is_empty() and float(open.p_false) < 0.9, "naming me and someone I know nothing of, with a role not mine: points at them, not proven false (%s)" % [open])
+	# Own readings that can't all be true (a poisoned gift: here a second reading of B as the
+	# Gravedigger, which the listener itself is) don't make an unrelated reading false (Codex on #883).
+	var pair2: Array = w.living().filter(func(m): return m != gd and m != teller).slice(0, 2).map(func(m): return m.id)
+	var before_bad: Dictionary = LieGuilt.reading_false(w, gd, teller.id, {"day": 0, "phase": 3, "role": "clerk", "data": {"pair": pair2, "role": wrong}, "text": "test"})
+	gd.info_log.append({"day": w.day - 1, "phase": 3, "role": "gravedigger", "shared": false, "true": false, "data": {"executed": found.b, "role": "gravedigger"}, "text": "test: a broken reading"})
+	Mind.update_from_own_info(w)
+	Mind.flush_beliefs(w)
+	var after_bad: Dictionary = LieGuilt.reading_false(w, gd, teller.id, {"day": 0, "phase": 3, "role": "clerk", "data": {"pair": pair2, "role": wrong}, "text": "test"})
+	check(not after_bad.is_empty() and float(after_bad.p_false) < 0.99, "my own readings clash (one was broken): another's reading about others isn't thereby false (%s; %s before)" % [after_bad, before_bad])
