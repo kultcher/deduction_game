@@ -101,6 +101,11 @@ static func build(m) -> void:
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
 		m._on_more(i))
+	m.tutorial_skip_button = Button.new()
+	m.tutorial_skip_button.name = "TutorialSkip"
+	m.tutorial_skip_button.text = preload("res://ui/tutorial_text.gd").SKIP_LABEL
+	m.tutorial_skip_button.visible = false
+	top.add_child(m.tutorial_skip_button)
 	top.add_child(more)
 	m.debug_check = CheckBox.new()
 	m.debug_check.text = "Debug"

@@ -188,6 +188,10 @@ func _run() -> void:
 	await process_frame
 	check(id() == "d3" and scene.g.w.day == 3 and scene.g.w.by_id["greta"].alive and t.resets == 1 and t.history.size() == at_checkpoint, "hanging Greta deals day 3 again")
 	check(t.panel.visible and t.panel_text.text == Text.COACH["d3_reset"], "the reset says why")
+	t.nav_prev()
+	check(t.panel_text.text == Text.COACH["d3"], "the day 3 note stays in the scrollable history after reset")
+	t.nav_latest()
+	check(t.panel_text.text == Text.COACH["d3_reset"], "fast-forwarding returns to the reset note")
 	to_meeting()
 	file_case_on_dorian()
 	act("nominate dorian")
