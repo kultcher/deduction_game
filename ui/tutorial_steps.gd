@@ -20,13 +20,26 @@ const STEPS = [
 	{"id": "script", "spotlight": "button:Roles", "allow": [], "buttons": [], "until": {"ack": true}},
 
 	# ---- Day 1 ----------------------------------------------------------------------------
-	# Morning, forced: talk to Agnes (Michael, Dec 4). As the talk opens she asks for a lookout on
-	# Hollis (the scripted ask). She works at the chapel, on Chapel Hill: only that trip is open,
-	# so a wrong one can't strand the morning (Codex on #693).
+	# Morning, forced: talk to Agnes (Michael, Dec 4). Ask about her gift first, spend the rest
+	# of the 3 questions without leaving or offering early, then agree to her end-of-talk lookout
+	# ask on Hollis.
 	{"id": "d1_morning", "spotlight": "map",
 		"allow": ["go agnes", "go hill", "go chapel", "talk agnes"],
 		"buttons": ["Talk to Agnes"], "until": {"talk_with": "agnes"}},
-	{"id": "d1_talk", "spotlight": "conversation", "until": {"phase": C.AFTERNOON}},
+	{"id": "d1_talk",
+		"allow": ["ask gift"], "forbid": ["bye", "leave", "done"],
+		"buttons": ["Ask about Agnes's gift", "Ask about their readings"],
+		"popup_buttons": ["about their gift", "about their readings"],
+		"until": {"cmd": "ask gift"}},
+	{"id": "d1_talk_rest",
+		"forbid": ["bye", "leave", "done", "offer", "promise"],
+		"grey": ["Leave", "Offer"],
+		"until": {"pending_request": "lookout"}},
+	{"id": "d1_promise",
+		"allow": ["yes", "y", "accept", "promise", "agree"],
+		"forbid": ["no", "n", "refuse", "decline", "bye", "leave", "done"],
+		"buttons": ["Watch Hollis tonight"],
+		"until": {"phase": C.AFTERNOON}},
 	{"id": "d1_traits", "allow": [], "buttons": [], "until": {"ack": true}},
 	# Afternoon, free (Hollis can be talked to now), but the Town Hall waits for day 2.
 	{"id": "d1_afternoon", "forbid": ["records"], "grey": ["Check the Town Hall"], "until": {"phase": C.EVENING}},

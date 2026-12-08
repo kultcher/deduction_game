@@ -27,6 +27,7 @@ Every field is optional. A step with none just passes.
 | `forbid` | These commands are refused; everything else is allowed. | `["records"]` |
 | `buttons` | Only action buttons starting with these labels stay enabled; others grey out, with `reason` as the tooltip. | `["Wait", "Talk to Agnes"]` |
 | `grey` | Action buttons starting with these labels grey out; the rest stay as they are. | `["Check the Town Hall"]` |
+| `popup_buttons` | Only picker submenu buttons starting with these labels stay enabled; others grey out with `reason`. | `["about their gift"]` |
 | `reason` | The one line shown on a greyed-out button or a refused command. Absent: the step id's line in `tutorial_text.gd`'s `REASON`. | `"Talk to Agnes first."` |
 | `until` | When the step is done (below). | `{"phase": C.AFTERNOON}` |
 | `on_start` | A function in `ui/tutorial_steps.gd`, run as the step begins: `func name(main)`. | `"open_board"` |
@@ -65,6 +66,7 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `talk_with` | the player is talking to that person (`"agnes"`) |
 | `cmd` | the last command started with this (`"gossip"`) |
 | `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
+| `pending_request` | `pending_request.kind` matches (`"lookout"`), or `""` for none |
 
 Several keys must all hold. With no `until`, the step passes at once.
 

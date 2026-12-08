@@ -6,14 +6,15 @@
 ##   allow      command prefixes the player may run ("talk agnes", "wait"); absent = any
 ##   buttons    label prefixes of buttons left enabled; absent = follow `allow` only for
 ##              commands (every button stays enabled)
+##   popup_buttons  label prefixes of buttons left enabled inside a picker popup
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
 ##              absent = the step id's line in ui/tutorial_text.gd (REASON)
 ##   grey       label prefixes of buttons greyed out (with `reason`), the rest left alone
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
-##              command run), case_on (an id a filed case of yours names). Absent = done as
-##              soon as it begins.
+##              command run), case_on (an id a filed case of yours names), pending_request
+##              (pending_request.kind, or "" for none). Absent = done as soon as it begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
@@ -153,14 +154,14 @@ func current() -> Dictionary:
 func refuse(cmd: String) -> String:
 	var step: Dictionary = current()
 	var c: String = cmd.strip_edges().to_lower()
+	for p in step.get("forbid", []):
+		if c.begins_with(str(p).to_lower()):
+			return reason(step)
 	if c.get_slice(" ", 0) in ALWAYS_COMMANDS:
 		return ""
 	for p in off_commands:
 		if c.begins_with(str(p).to_lower()):
 			return Text.OFF_REASON
-	for p in step.get("forbid", []):
-		if c.begins_with(str(p).to_lower()):
-			return reason(step)
 	if not step.has("allow"):
 		return ""
 	for p in step["allow"]:
@@ -301,6 +302,19 @@ func decorate(main) -> void:
 				b.add_theme_stylebox_override("normal", _highlight_style())
 				b.set_meta("tutorial_highlight", true)
 
+## Greys out submenu buttons inside a picker popup when the step names `popup_buttons`.
+func decorate_popup(root: Node) -> void:
+	var step: Dictionary = current()
+	if step.is_empty() or not step.has("popup_buttons"):
+		return
+	var allowed: Array = step["popup_buttons"]
+	for b in root.find_children("*", "Button", true, false):
+		if b.text == "✕ Close" or _matches(b.text, ALWAYS_BUTTONS):
+			continue
+		if not _matches(b.text, allowed):
+			b.disabled = true
+			b.tooltip_text = reason(step)
+
 func _matches(label: String, prefixes: Array) -> bool:
 	for p in prefixes:
 		if label.begins_with(str(p)):
@@ -328,6 +342,13 @@ func _done(step: Dictionary) -> bool:
 		return false
 	if u.has("case_on") and g.on_deck_case(str(u["case_on"])).is_empty():
 		return false
+	if u.has("pending_request"):
+		var want: String = str(u["pending_request"])
+		if want == "":
+			if not g.pending_request.is_empty():
+				return false
+		elif str(g.pending_request.get("kind", "")) != want:
+			return false
 	return true
 
 func _advance() -> void:

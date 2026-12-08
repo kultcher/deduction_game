@@ -6,6 +6,7 @@
 ## Keys, all optional:
 ##   cast:        [npc id, ...]                 who is in the town, in this order
 ##   homes:       {npc id: block}
+##   haunts:      {npc id: [loc, ...]}          guaranteed haunts for that NPC (padded to 2)
 ##   roles:       {npc id: role}                the whole deal (one Demon, its Minions, the town)
 ##   bluff_list:  [role, ...]                   the roles evil may bluff (w.bluffs)
 ##   bluffs:      {evil npc id: role}           who bluffs what (evil_plan.bluffs)
@@ -35,6 +36,7 @@
 ##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then; with this key
 ##                set, no other NPC approaches the player
 ##   tavern_claims: {day: [npc id, ...]}        that evening's tavern talk names their claim
+##   tavern_haunts: {day: [{id, loc}, ...]}     that evening's tavern talk names their haunt
 ##   meeting_sightings: {day: {npc id: {who, block, night, how}}}  an evil NPC tells the town a
 ##                made-up sighting at that day's meeting
 ##   town_hall:   [[role, role], ...]           each Town Hall consultation's pair, in order and
@@ -68,6 +70,25 @@ static func apply_homes(w) -> void:
 	for id in homes:
 		if w.by_id.has(id):
 			w.by_id[id].home_block = str(homes[id])
+
+
+static func apply_haunts(w) -> void:
+	var haunts: Dictionary = _val(w, "haunts", {})
+	for id in haunts:
+		if not w.by_id.has(id):
+			continue
+		var n = w.by_id[id]
+		var out: Array = []
+		for loc in haunts[id]:
+			var l: String = str(loc)
+			if l != "" and l != n.work and not (l in out):
+				out.append(l)
+		for loc in n.haunts:
+			if out.size() >= 2:
+				break
+			if loc != n.work and not (loc in out):
+				out.append(loc)
+		n.haunts = out
 
 
 ## The deal: roles, alignments, the evil team's ids and the bluff list. True if it applied.
@@ -284,6 +305,17 @@ static func tavern_claims(w) -> Array:
 		var n = w.by_id.get(str(id))
 		if n != null:
 			out.append({"id": n.id, "role": w.evil_plan["bluffs"].get(n.id, n.role) if n.is_evil() else n.role})
+	return out
+
+
+## Tonight's tavern rumours of haunts: [{id, loc}].
+static func tavern_haunts(w) -> Array:
+	var out: Array = []
+	for entry in _val(w, "tavern_haunts", {}).get(str(w.day), []):
+		var id: String = str(entry.get("id", ""))
+		var loc: String = str(entry.get("loc", ""))
+		if w.by_id.has(id) and C.LOCATIONS.has(loc):
+			out.append({"id": id, "loc": loc})
 	return out
 
 

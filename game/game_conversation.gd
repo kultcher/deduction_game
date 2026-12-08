@@ -634,6 +634,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 		return
 	if g.questions_left <= 0:
+		if _maybe_lookout_ask(g, n, "end"):
+			return  # the answer closes the conversation
 		g._narr("%s has other things to do." % n.name)
 		_close_conversation(g)
 	else:
@@ -803,7 +805,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 	g.w.dlog.add("player_offer", "player", n.id, {"what": what, "block": watched, "requested": requested, "kind": kind, "suspect": suspect})
 	if n.is_evil():
 		Mind.Evil.note_player_offer(g.w, n, what, watched if what == "vigil" else n.id)
-	if g.state == "talk":
+	if g.state == "talk" and g.questions_left > 0:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 
 
@@ -820,7 +822,7 @@ static func _offer_lookout(g, n) -> void:
 		else:
 			_put_request(g, n, rq)
 			return
-	if g.state == "talk":
+	if g.state == "talk" and g.questions_left > 0:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 
 
@@ -830,17 +832,20 @@ static func _put_request(g, n, rq: Dictionary) -> void:
 	g.pending_request = rq
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": rq["kind"], "suspect": rq.get("suspect", "")})
 	var t = g.w.by_id[rq["suspect"]]
-	g._prompt("(They ask you to keep a lookout on %s, to see if %s goes out. 'yes' or 'no': answering is free. %d question%s left)" % [C.block_name(rq["block"]), t.name, g.questions_left, "" if g.questions_left == 1 else "s"])
+	var rem: String = (" %d question%s left" % [g.questions_left, "" if g.questions_left == 1 else "s"]) if g.questions_left > 0 else ""
+	g._prompt("(They ask you to keep a lookout on %s, to see if %s goes out. 'yes' or 'no': answering is free.%s)" % [C.block_name(rq["block"]), t.name, rem])
 
 
-## As a conversation opens, they may ask you to keep a Lookout on someone they suspect
-## (sim/vigil_suspect.gd), or a scripted case makes them.
-static func _maybe_lookout_ask(g, n) -> void:
+## As a conversation opens (or closes when scripted with `when = "end"`), they may ask you to
+## keep a Lookout on someone they suspect (sim/vigil_suspect.gd), or a scripted case makes them.
+static func _maybe_lookout_ask(g, n, timing: String = "start") -> bool:
 	if n.silenced or not g.pending_request.is_empty() or _promised_to(g, n):
-		return
-	var rq: Dictionary = VigilSuspect.ask(g.w, n)
+		return false
+	var rq: Dictionary = VigilSuspect.ask(g.w, n, timing)
 	if not rq.is_empty():
 		_put_request(g, n, rq)
+		return true
+	return false
 
 
 ## What you've promised tonight, for the menus.
