@@ -11,7 +11,7 @@ func _init() -> void:
 	align = "good"
 	kind = "passive"
 	tags = ["protection", "kill_protection"]
-	desc = "The first time the Demon attacks the Veteran, they survive and learn the last block the attacker came through."
+	desc = "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from."
 	shape = "NIGHT_EVENT"
 	produces_readings = true
 	can_cause_quiet_night = true
