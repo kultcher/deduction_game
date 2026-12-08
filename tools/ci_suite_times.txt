@@ -117,6 +117,7 @@ test_juror_claims 3.7
 test_juror_listener 8.6
 test_kill_score_roles 6.1
 test_kill_wheel 3.2
+test_known_lie_role 900.0
 test_lamplighter_count_mix 6.2
 test_lie_severity 3.3
 test_lie_severity_votes 4.0
