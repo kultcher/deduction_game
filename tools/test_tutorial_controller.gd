@@ -157,8 +157,11 @@ func _run() -> void:
 	t.nav_latest()
 	check(t.view_index == t.coach_log.size() - 1 and t.panel_text.text == "Fixture: from here on, it's yours.", "fast-forwarding returns to the live note")
 
-	# Skip lifts everything.
+	# Programmatic skip() while the Skip confirmation popup is open clears it cleanly
+	# without dereferencing skip_confirm after popup_hide nulls it (Codex P2 on #870).
+	t._request_skip()
+	check(t.skip_confirm != null and t.skip_confirm.visible, "requesting skip opens the confirmation popup")
 	t.skip()
-	check(not t.active() and t.refuse("go market") == "" and not scene.tutorial_skip_button.visible, "skipping ends the tutorial and hides Skip")
+	check(not t.active() and t.skip_confirm == null and t.refuse("go market") == "" and not scene.tutorial_skip_button.visible, "skipping with confirmation open ends the tutorial cleanly and hides Skip")
 	print("Tutorial controller: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

@@ -774,9 +774,11 @@ func _clear_extras() -> void:
 	_dragging = false
 	_unbind_skip()
 	if skip_confirm != null and is_instance_valid(skip_confirm):
-		skip_confirm.hide()
-		skip_confirm.queue_free()
+		var popup := skip_confirm
 		skip_confirm = null
+		popup.hide()
+		if is_instance_valid(popup) and not popup.is_queued_for_deletion():
+			popup.queue_free()
 	if overlay != null and is_instance_valid(overlay):
 		overlay.queue_redraw()
 	if navigator != null and is_instance_valid(navigator):
