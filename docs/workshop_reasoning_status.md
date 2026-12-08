@@ -1,0 +1,302 @@
+# Case Workshop and NPC reasoning: current status
+
+This is the running answer to “did we change this already?” for the Workshop and NPC
+reasoning systems that are easy to lose track of: premises, attention and memory, card
+answers, what the solver assumes, and interlinked premises.
+
+It records **current behaviour**, not proposals. Design intent and history live in
+`docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
+disagree with this file, check the code anchors named here and fix whichever is stale.
+
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`.
+
+## Keeping this current
+
+Any PR that changes one of the systems below updates this file in the same PR:
+
+- change the relevant status text, not just the change log;
+- add one dated line to the change log at the end, with the PR number and the old → new
+  behaviour in game terms;
+- update “Last verified” to the base the change was checked against;
+- if a slated change lands, move it out of “Slated / not built” and say what it does now.
+
+This applies to behaviour changes and to tuning changes that alter the answer a reader
+would give. A pure refactor with identical behaviour needs no entry.
+
+## Quick answers
+
+1. **Premises matter unevenly.** Alignment premises centre a case on their subject.
+   “Suspicious” also halves the stored case's joint weight and adds pressure. “Marked” and
+   “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
+   together” creates a group reading challenge. “Was turned” mainly changes the scoped
+   question the listener answers.
+2. **Attention is not belief.** Every held card counts in standing belief. Insight,
+   salience, and recency limit what a bounded listener attends to when explaining or
+   judging a presented case; they do not remove cards from belief.
+3. **Card answers are mostly the player's theory.** They affect theory fit and whether a
+   reply is conditional. They do not add evidence or condition standing suspicion. The
+   Psychologist false-statement answer and outing explanations are exceptions because they
+   compile into challenges or movement citations.
+4. **Public role claims are assumed only for a presented case.** The latest public claim
+   per person is background for the Test juror and a case put to an NPC. It is not a known
+   role, earns the case no evidence credit, and does not change an NPC's own refresh.
+5. **Interlinked premises are not conditional logic.** Their cards enter the root case,
+   and the link can affect grouping, attention, and the scoped claim assessment. It does
+   not discount the root case by how well the supporting premise itself is established.
+
+## 1. Premises: which ones matter?
+
+The player-facing premise menu is `LIVE_TYPES` in `ui/live_case_workshop.gd`: evil,
+suspicious, good, Demon, not Demon, hidden burden, inconsistent readings, turned, and
+Marked, plus supporting evidence with no claim. Other conclusion types still exist
+internally for direct claims, challenges, and saved cases; they are not all Workshop
+premises.
+
+A premise does not condition the solver's worlds on the conclusion being true. The cards
+are weighed, then the premise names the question, the person the case is centred on (where
+applicable), and the claim recorded against the player's track record.
+
+| Premise | Standing-belief effect | Other effect |
+| --- | --- | --- |
+| **Is evil** | Centres brought cards and the stored case's joint value on the subject: full weight there, one third on everyone else. | Evil-leaning track-record claim; scoped agreement can earn or cost rapport. |
+| **Is suspicious** | Centres like “evil”, but the stored case's joint value counts at half weight. Individual brought cards still count. | Adds pressure to explain, scaled by how far the cards lift the subject and by venue; evil-leaning track-record claim. |
+| **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
+| **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
+| **Is not the Demon** | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
+| **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
+| **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
+| **Readings don't fit together** | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
+| **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
+| **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
+
+Anchors: `Tuning.Workshop.PREMISE_ALIGNMENT_TYPES`,
+`Tuning.Workshop.PREMISE_BYSTANDER_SHARE`, and `Tuning.Workshop.SUSPICIOUS_HEARING` in
+`sim/tuning.gd`; `SharedLedger.premise_targets` and `SharedLedger._add_player_words` in
+`workshop/shared_ledger.gd`; `LiveAssessment.prepare` for the inconsistent-readings
+challenge; `Credibility.record` and `Credibility.record_case_secrets` in
+`game/credibility.gd`.
+
+### Redundancy, plainly
+
+- **Marked is not redundant with good.** “Good” centres the case and can protect the
+  subject. “Marked” tells the listener how to read evil-registering evidence about them.
+  A player can need either statement without the other.
+- **Demon is mostly a narrower question, not a stronger case.** Against the same cards,
+  its standing-belief mechanics match “evil” apart from the scoped assessment and wording.
+- **Not Demon is narrower than good**, and lacks good's protection and track-record
+  effects.
+- **Turned is the thinnest premise.** It is currently a scoped claim, not a separate belief
+  mechanism.
+- **A Marked or hidden-burden case can undo centring.** A brought card stays centred only
+  while every presented case owning it argues an alignment premise. Adding a secret-premise
+  case over the same cards can therefore make them count in full on bystanders again. This
+  is current behaviour, recorded here because it is surprising; it is not a recommendation
+  to keep it.
+
+Presentation rapport is separate from credibility. A non-repeated case with fresh facts
+and judged agreement at least 0.6 earns +0.02 rapport; agreement at or below −0.25 costs
+0.02. Credibility is the dawn track-record check in `game/credibility.gd`.
+
+## 2. NPC attention, memory, and salience
+
+### Belief: the connections model
+
+Standing suspicion comes from `workshop/connections.gd`:
+
+- Every held card counts at its single-card value. Nothing expires from the held set.
+- Built-in pairings are weighed together: a night's movement cards, an Augur day, a
+  Psychologist reading with its statements, a trace with profile context, one teller's
+  readings of one gift, and a double claim.
+- Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
+  more beside that seed than apart from it. Insight sets the joining bar, from 0.8
+  log-odds for the dullest NPC to 0.1 for the sharpest.
+- A presented case is stored as a connection. Its joint value is scaled by trust in the
+  presenter, or the player's credibility for the player's cases. It fades by 0.5 to 0.9
+  per day depending on buy-in, and stops counting below 0.05. Presenting it again restores
+  its day. Cards the case brought remain held after the joint value fades.
+- A presenter's reused cards do not stack. A later case citing every card of an earlier
+  one replaces it; otherwise the shared part adds nothing new.
+- Role claims, confessed secrets, and profile cards are **context**. They explain other
+  cards without joining sets together, and their own standalone lean is subtracted.
+- One normalising shift keeps total evil probability in line with the script's evil count.
+  A person settled by the public record or the listener's own knowledge stays settled.
+- Source doubt, hearing route, relay weight, and trust in a teller change a card's value
+  before connections combine it. Those are evidence weights, not attention.
+
+The Demon-type declaration changes movement grouping: Walker reads nights and traces
+together; Hexer reads nights separately and day evidence together; no declaration reads
+each night separately with the mixed Demon model.
+
+### Attention: what gets explained or judged in the scoped pass
+
+`workshop/reasoner.gd` bounds the scoped reasoning pass by Insight:
+
+| Profile | Insight | Cards | Lines | Support budget | Rival budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Low | under 0.34 | 4 | 2 | 12 | 3 |
+| Medium | 0.34 to under 0.67 | 8 | 3 | 24 | 9 |
+| High | 0.67 and over | 12 | 4 | 48 | 27 |
+
+Presented cards are read. In a focused presentation pass, the listener's own gift readings
+are pinned outside the card budget. Cards linked as challenge grounds, disputed alibis, or
+outing explanations are kept with the card they bear on.
+
+Remaining cards compete by salience (`Reasoner._salience`):
+
+- base 1.0;
+- +2.0 for a gift reading;
+- +4.0 if it names the premise target, otherwise +2.0 if it names someone in the presented
+  cards;
+- +1.0 for a counted-group reading that leaves the target out;
+- +0.1 × trust in the source;
+- plus recency, below.
+
+### Recency
+
+Recency is attention-only (`sim/recency.gd`):
+
+- A card loses salience by age since it was learned or last brought up: 0.5 per day at
+  Insight 0, falling to 0.1 per day at Insight 1, capped at 3.0.
+- Presenting or citing a card refreshes its age for that listener.
+- The town topic adds salience to cards naming or coming from that person. Nomination adds
+  1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
+  following day. The salience bonus is 1.5 × topic weight.
+- Recency can change what an NPC cites, explains, or says in the scoped reply. It does not
+  change the card's standing-belief weight.
+
+### Memory that persists
+
+- Held cards persist.
+- Stored-case joint weight fades; brought cards and the premise-centring lens persist
+  until the listener holds the card another way.
+- Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
+  change; newly held cards are tested when they arrive.
+- Card-refresh days and the town topic persist as attention memory.
+- Alignment and secret claims made by the player persist in the credibility record until
+  retired or revised.
+- Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
+  memories; none is a substitute for held evidence.
+
+## 3. Card answers and selected options
+
+Most on-card answers are the player's theory, not evidence:
+
+- who registers in a pair or group;
+- which blocks or residents a counting reading names;
+- who registered as Marked;
+- a Seer registration cause;
+- which Town Hall role the player believes is in play;
+- assumed alignments or Marked identity in `positions`.
+
+These affect `CaseEval._theory_fit`, validation, the case signature, and whether the
+scoped reply says the conclusion follows only if the player's choices are granted. They do
+not change the evidence posterior or standing suspicion. In particular, the Town Hall
+`in_play_role` answer does not condition the shared belief refresh.
+
+Exceptions, because they compile into another mechanism:
+
+- A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
+  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case. NPC
+  evaluations carry no answers, so Psychologist pair inference for NPCs remains the open
+  gap recorded in `BACKLOG.md`.
+- An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
+  mere answers. A valid citation can pull the cited claim into the case and change how the
+  movement model reads the outing.
+- A reading-challenge modifier is separate from an answer. It acts inside its stored case:
+  mistaken or impaired readings are discounted there, a lying challenge can put a floor
+  under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
+
+Answers are carried across case revisions for the player's convenience. That carry-over is
+not NPC memory of the answer as a fact.
+
+## 4. What the solver assumes, and what must be explicit
+
+### Assumed or background
+
+- The script and setup: town size, evil count, possible gifts and burdens, alignment
+  epochs, and whether role or identity worlds are needed for the judgement.
+- The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
+  announced ward attacks, and other public events in the timeline.
+- The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
+  substitution also gives a public known role.
+- **Latest public role claims, only when a case is put to a juror.** They are background on
+  both sides of the case, read by the role check and movement model. Citing the same claim
+  does not double-count it. An older superseded claim is not background. A public claim is
+  never treated as a known role. An NPC's own refresh does not read this background layer;
+  NPCs already receive public claims through their ledgers.
+- Held claims, confessed secrets, and profile cards as context for the pairings above.
+- A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
+  solver weighs those explanations; the player does not have to premise them one by one.
+- The current Demon-type declaration, or the mixed model before one is made.
+
+Anchors: `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
+`game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
+
+### Must be explicit
+
+- Private claims, readings, sightings, and profile facts: the listener must hold them, and
+  the case must cite them to make them part of its joint argument.
+- A superseded public claim, if the older statement itself matters.
+- A Town Hall record. Its either/or is evidence only when cited; the player's chosen role
+  remains an answer, as above.
+- An outing explanation citation. Public-claim background helps the movement model, but an
+  explicit “out on their gift” citation still needs the included walking-role or applicable
+  secret claim card.
+- Reading challenges and their grounds.
+- Card answers and assumed positions, if the player wants the conditional theory stated.
+- The Demon-type declaration. It is the player's call, not inferred from the cards.
+- Circumstantial-evidence hubs and interlinked premises, if the player wants that grouping
+  or label. Neither creates conditional logic by itself.
+
+Tavern gossip remains unattributed and cannot be used in the Workshop. A relay keeps its
+original source and transmission route; presenting a copy does not replace trust in the
+teller.
+
+## 5. Interlinked premises
+
+There are two link shapes that get called interlinking:
+
+- **Supporting premise → root premise.** The supporting branch's cards are endorsed and
+  enter the root case. The supporting conclusion is assessed as a scoped claim, and the
+  branch forms a reasoning line for attention. The root case is not weighted by the
+  supporting premise's agreement, and only the root alignment premise supplies centring
+  targets.
+- **Premise → card (“given <premise>”).** The premise's evidence and the card both enter
+  the root case, and the canvas labels the link. The card is not judged conditionally on
+  the premise, and the Test juror does not report “strong if the premise holds; the premise
+  is moderate” as separate quantities.
+
+So interlinking is not wholly inert: it changes which cards are in the case, how they are
+grouped for bounded attention, and which scoped claims are assessed. As conditional
+reasoning, it is cosmetic.
+
+Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
+`workshop/canvas_model.gd`; `Consequences._arguments` in `workshop/consequences.gd`;
+`Reasoner._prepare` for line budgets.
+
+## Adjacent distinctions worth keeping straight
+
+- **Voiced stance is not scoped stance.** Voiced stance measures how far suspicion moved
+  during presentation. Scoped stance judges agreement with the case's contents and supplies
+  spoken reasons. A case everyone already believed can therefore voice “reject” while its
+  scoped stance accepts.
+- **Rapport is not credibility.** Rapport is how the NPC feels about the player.
+  Credibility is the player's track record and scales the player's word and stored cases.
+- **A stored case is not the cards.** The joint connection fades and can be replaced; the
+  cards it brought remain held at their single-card values.
+- **Context is not evidence for the case.** Public claims and held claim/profile context can
+  change how cited evidence reads without earning the case evidence credit.
+
+## Slated / not built
+
+- **Helper text for interlinked premises:** slated as a clarity change only. As of the
+  verified base, the canvas has the “given <premise>” link label, but no extra helper text
+  on the cards explaining that the link is organisational rather than conditional.
+- **Full conditional Test-juror reporting** for a premise → card link remains later work in
+  `BACKLOG.md`. It would need new juror machinery.
+- **Psychologist pair inference for NPCs** remains open in `BACKLOG.md`; explicit player
+  answers can fire it in a presented case, but NPC evaluations do not supply those answers.
+
+## Change log
+
+- **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.

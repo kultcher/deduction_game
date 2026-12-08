@@ -17,6 +17,8 @@ developer; agents do the coding, testing and all of Git.
    leftovers from earlier purges.
 3. `BACKLOG.md` for what's next, `DESIGN.md` for how each system works and why,
    `docs/belief_model.md` for how NPCs form beliefs (the connections model),
+   `docs/workshop_reasoning_status.md` for the current status of premises, attention and
+   memory, card answers, solver assumptions, and interlinked premises,
    `TUNING_NARRATIVE.md` for how the systems push on each other. `README.md` has the code
    map and the dev-log format. The numbers all live in `sim/tuning.gd`.
 
@@ -99,6 +101,9 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 
 - **`main` moves only when green:** the build, the suites, Codex's review, and a golden
   capture identical at `--tol 0` to `BASELINE` in `.github/workflows/ci.yml`.
+- **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
+  card answers, solver assumptions, or interlinked premises updates
+  `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.
 - **Docs-only PRs** (only `.md` files, which the code doesn't read) skip CI; Bailiff still
   reviews and merges them, and they need no golden check. If you already have an open
   docs-only PR, add further docs changes to it (each with its own handoff file) rather than
