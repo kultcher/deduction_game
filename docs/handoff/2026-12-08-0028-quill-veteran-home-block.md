@@ -55,9 +55,14 @@ block before the Veteran's" was already the attacker's home. The answer differs 
     attacker's route…");
   - the wiki line in `ui/wiki/pages/guide/roles_overview.txt` ("the last block the attacker came
     through").
-- **The judge and a Brute's hunt:** the judge's mask only asks about the Demon, so a Veteran
-  attacked by a Brute is checked against the Demon's home. This was already true of the route
-  check before (pre-existing). Raised with Lantern.
+- **Known gap, the judge and a Brute's hunt:** the judge's mask only asks about the Demon. An
+  honest Veteran attacked by a hunting Brute (which reports the Brute's home) doesn't fit unless
+  the Demon also lives on that block. This was equally true of the old route check. Lantern's
+  review (Dec 8): leave it out of this PR. Judging it needs a new check in C# ("is the Brute this
+  person, and did it hunt that night?"), which is the open BACKLOG item "The Brute's hunts in
+  the movement model" (Lantern's, [open], waiting on Michael).
+- **Lantern's review (Dec 8):** the belief side is right. The mask is the whole judge change
+  (nothing else in the judge reads the Veteran's block), and the build and tests pass at the head.
 
 ## Measured
 
