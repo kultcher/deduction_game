@@ -410,7 +410,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 ## Veteran
 
-- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the last block the attacker came through.
+- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the block the attacker came from (its home).
 - **When is it fixed?** N/A. The defense resolves when the Veteran is attacked.
 - **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a route clue it can compare with sightings and alibis. The reported block can be somewhere the attacker passed through on the way.
 - **How can a true reading favor evil?** No direct benefit.

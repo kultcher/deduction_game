@@ -16,7 +16,7 @@
 ##   {dead, item}              Medium: something the dead knew (item: reading, sighting,
 ##                             suspicion, home)
 ##   {subject, trusts, suspects}  Psychologist
-##   {attacked, block}         Veteran: survived an attack; the attacker's last block
+##   {attacked, block}         Veteran: survived an attack; the attacker's home block
 ##   {target, evil}            Martyr: declared for target, who was hanged anyway (evil, or the gift failed)
 extends RefCounted
 

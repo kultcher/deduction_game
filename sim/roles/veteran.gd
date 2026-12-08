@@ -1,7 +1,7 @@
 ## Veteran role definition and simulation hooks.
 ##
 ## Shape: NIGHT_EVENT (the first time the demon attacks the Veteran, they survive and
-## learn the last block the attacker came through).
+## learn the block the attacker came from: its home block).
 extends "res://sim/role_def.gd"
 
 
@@ -26,7 +26,7 @@ func gift_live_tonight(_w, _n) -> bool:
 
 
 func short_text(d: Dictionary, _src: String, _nm: Callable) -> String:
-	return "Attacked; came by %s" % content().block_name(d.get("block", ""))
+	return "Attacked; came from %s" % content().block_name(d.get("block", ""))
 
 
 func survives_demon_attack(v) -> bool:
@@ -35,13 +35,12 @@ func survives_demon_attack(v) -> bool:
 
 func on_survive_attack(w, v) -> void:
 	v.vet_used = true
+	# Where the attacker came from: its home block, where it set out (Michael, Dec 8). The same for
+	# the Demon, a Brute hunting in its place, and a Hexer, which kills from where it sleeps.
 	var killer = w.night_killer()
-	var path: Array = killer.night_path  # the Brute's path when it hunts
-	var from: String = path[path.size() - 2] if path.size() >= 2 else v.home_block
-	if content().is_day_demon(killer.role) and path.is_empty():
-		from = killer.home_block  # a Hexer has no route: the hint points at where it sleeps
+	var from: String = killer.home_block if killer != null else v.home_block
 	w._add_info(v, {
 		"data": {"attacked": w.day, "block": from},
 		"true": true,
-		"text": "the Demon came for me on night %d and I lived; it came by way of %s" % [w.day, content().block_name(from)],
+		"text": "the Demon came for me on night %d and I lived; it came from %s" % [w.day, content().block_name(from)],
 	})

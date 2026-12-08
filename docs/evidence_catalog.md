@@ -401,7 +401,7 @@ Strengths assume a reference listener: Insight 0.5, trust 0.7 in the source, the
 - **Faking:** `q` fixed.
 
 ### A20. Veteran (survived; attacker's block)
-- **Source and timing:** Veteran: the first time the Demon attacks them, they survive and learn the last block the attacker came through.
+- **Source and timing:** Veteran: the first time the Demon attacks them, they survive and learn the block the attacker came from, its home block (Michael, Dec 8).
 - **System:** movement (the Demon's route) and the role table.
 - **Constrains:** the Demon's route that night.
 - **Strength:** moderate.
