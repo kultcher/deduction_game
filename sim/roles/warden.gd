@@ -176,7 +176,7 @@ func guard_fact(w, n, nd: int, guarded: String, block_name_fn: Callable) -> Dict
 	if saved:
 		fact["save_claim"] = true
 		# Under the delayed Demon the quiet night is the one after the guard (Codex on #874).
-		# Draft wording, for Michael.
+		# Wording approved by Michael (Dec 8).
 		var quiet_when: String = "the night after" if quiet_night_of(told_saves(w, n).get(str(nd), {}), nd) != nd else "that night"
 		fact["text"] += " Nobody died %s: they believe the Demon came for %s and their watch turned it away." % [quiet_when, w.by_id[guarded].name]
 	return fact
@@ -216,7 +216,7 @@ func answer_gift_custom(w, n, first_time: bool, tier: int, lines: Array, facts: 
 				var saves_str: String = " and ".join(PackedStringArray(saves))
 				lines.append(mind.say_voiced(n, "warden_saves_claim", "Nobody died the nights I kept %s safe. I believe the Demon came for them and my watch turned it away." % saves_str, {"saves": saves_str}))
 			if not saves_after.is_empty():
-				# Draft wording, for Michael.
+				# Wording approved by Michael (Dec 8).
 				var after_str: String = " and ".join(PackedStringArray(saves_after))
 				lines.append(mind.say_voiced(n, "warden_saves_claim_delayed", "Nobody died the night after I kept %s safe. I believe the Demon came for them and my watch turned it away." % after_str, {"saves": after_str}))
 		n.max_tier = maxi(n.max_tier, tier)
