@@ -410,18 +410,18 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 ## Veteran
 
-- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the last block the attacker came through.
+- **What does the Storyteller choose?** Nothing. On a successful defense, the role reports the block the attacker came from (its home).
 - **When is it fixed?** N/A. The defense resolves when the Veteran is attacked.
-- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a route clue it can compare with sightings and alibis. The reported block can be somewhere the attacker passed through on the way.
+- **How can a true reading help good?** A healthy Veteran survives the first attack and gives the town a clue to where the attacker lives, to compare with what the town knows of homes.
 - **How can a true reading favor evil?** No direct benefit.
-- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the route reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
+- **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
 - **Additional considerations.** None for now.
 
 **Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
 
 **Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
 
-**Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Decided; Quill builds it.
+**Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
 ## Warden
 

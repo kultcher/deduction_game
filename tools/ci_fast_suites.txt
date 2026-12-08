@@ -239,6 +239,7 @@ test_tutorial_kit
 test_tutorial_walkthrough
 test_ui_nov30
 test_unrequited_counterclaim
+test_veteran_home_block
 test_vote_shape
 test_walker_self_conviction
 test_ward_thanks

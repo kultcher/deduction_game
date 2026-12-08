@@ -195,7 +195,7 @@ func _sexton_knell() -> bool:
 	var sx = living_with_role("sexton")
 	return C.role_def("sexton").try_knell(self, sx, Mind)
 
-## The Veteran survives their one attack and learns the last block the attacker came through.
+## The Veteran survives their one attack and learns the block the attacker came from (its home).
 func _veteran_survives(v) -> void:
 	C.role_def("veteran").on_survive_attack(self, v)
 

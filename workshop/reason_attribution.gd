@@ -1357,7 +1357,7 @@ static func _report_why_pair(view: Dictionary, card: Dictionary, pid: String, se
 			return [m_txt, m_txt]
 		"veteran":
 			var v_blk: String = C.block_name(str(data.get("block", "")))
-			var v_txt: String = "the Demon came by way of %s, where they live" % v_blk
+			var v_txt: String = "the Demon came from %s, where they live" % v_blk
 			return [v_txt, v_txt]
 		_:
 			return [
