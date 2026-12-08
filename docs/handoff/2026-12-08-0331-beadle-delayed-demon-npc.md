@@ -3,7 +3,7 @@
 - **Agent:** Claude-Beadle
 - **Base:** main after #871
 - **Status:** PR open. Golden unchanged (identical to `baseline_edac8bf`).
-- **Next actor:** Bailiff. Lantern: see "For Lantern".
+- **Next actor:** Bailiff. Michael: two draft lines (testimony). Lantern: see "For Lantern" (done in #875).
 
 The Breathstealer (#804) is a delayed Demon. It walks on night N to the door of its mark, and the
 mark is silenced and dies on night N+1. The Steward's Dec 7 report found three places where NPC
@@ -31,6 +31,19 @@ guard, at last night's door:
 It used to go to tonight's guard. An evil Warden bluff's made-up saves (`told_saves`) shift the
 same way. With the ordinary Demon, nothing changes.
 
+Codex on #874 raised two follow-ups, both now in:
+- **Ward proof.** A save the player's ward has already disproved (a scorched sigil at another
+  door that night, seen or heard by the Warden) isn't believed in. Under the delayed Demon the
+  ward is announced before the quiet night that would credit the guard.
+- **Testimony.** Under the delayed Demon, the save card and the spoken claim say the quiet night
+  was the night after the guard. Both lines are **drafts for Michael**:
+  - card: "… Nobody died the night after: they believe the Demon came for X and their watch
+    turned it away.";
+  - claim, voice key `warden_saves_claim_delayed`: "Nobody died the night after I kept X safe. I
+    believe the Demon came for them and my watch turned it away."
+
+  The ordinary Demon keeps today's wording.
+
 **A3. Gossip near a murder** (`sim/social.gd`). The bonus for sharing or relaying a sighting near a
 scene now matches the night the killer walked to that door. That's the scene's `trace_day` from
 #804, read through a new `Social.scene_walk_night`. Before, it matched the death night, so under
@@ -51,15 +64,18 @@ the report.
 ## Measured
 
 On main after #871 (`baseline_edac8bf`), Linux:
-- **New suite** `tools/test_delayed_demon_credit.gd` (4 checks). It plays Breathstealer games
-  (custom script, Warden forced). Each of the good Warden's believed saves, 3 in 4 games, sits on
-  its own guard's night and door, with the following night quiet. `Social.scene_walk_night` reads
-  the visit night. The suite takes several minutes, so it's off the fast list; main's full run
+- **New suite** `tools/test_delayed_demon_credit.gd` (5 checks). It finds a Breathstealer game
+  with `tools/fixture_seeds.gd` (custom script, Warden forced; seed 100001) and checks that:
+  - the good Warden's believed save sits on its own guard's night and door, with the following
+    night quiet;
+  - its save card names the night after as the quiet one;
+  - a save the ward has disproved isn't believed in;
+  - `Social.scene_walk_night` reads the visit night. The suite takes several minutes, so it's off the fast list; main's full run
   covers it.
 - **`test_night_sighting_rebuttal`** gains a check: once the script may hold the Breathstealer,
   the off-route rebuttal it builds is no longer made. It passes.
 - **Also pass:** `test_breathstealer_demon`, `test_roles_shelter`, `test_social_credibility`,
-  `test_group_defence`.
+  `test_group_defence`, `test_dialogue_voices`.
 - **Golden:** identical to `baseline_edac8bf` on all five seeds, at `--tol 0`. The default script
   has only the ordinary Demon, so none of this reaches golden.
 - **Not shown:** I didn't run the new Warden check against the old code to watch it fail.

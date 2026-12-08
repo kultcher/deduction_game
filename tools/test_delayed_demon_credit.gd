@@ -7,6 +7,7 @@
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Social = preload("res://sim/social.gd")
 const C = preload("res://sim/content.gd")
@@ -22,20 +23,6 @@ func check(ok: bool, label: String) -> void:
 	print(("PASS: " if ok else "FAIL: ") + label)
 
 
-func _play(g, until_day: int) -> void:
-	var guard := 0
-	while g.state != "over" and g.w.day < until_day and guard < 400:
-		guard += 1
-		match g.state:
-			"approach": g.command("decline")
-			"day": g.command("wait")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"talk": g.command("bye")
-			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
-			"night": g.command("sleep")
-			_: break
-
-
 func _init() -> void:
 	_warden_credit()
 	_scene_walk_night()
@@ -43,42 +30,51 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 
-## Breathstealer games with a good Warden: every save it believes in sits on the night of its
-## guard, at its guard's door, and the morning after that night was quiet.
+## A Breathstealer script with the Warden on it (a custom script the editor can make).
+static func _breath_script():
+	var sc = ScriptDef.default_script()
+	sc.demons = ["breathstealer"]
+	if not ("warden" in sc.town):
+		sc.town.append("warden")
+	sc.forced = ["warden"]
+	return sc
+
+
+## A Breathstealer game whose good Warden believes in a save: each save sits on its own guard's
+## night, at that night's door, and the night after was quiet. Found with tools/fixture_seeds.gd.
 func _warden_credit() -> void:
-	var saves := 0
-	var right := 0
-	var games := 0
-	for sd in range(9700, 9760):
-		if saves >= 3:
-			break
-		var sc = ScriptDef.default_script()
-		sc.demons = ["breathstealer"]
-		if not ("warden" in sc.town):
-			sc.town.append("warden")
-		sc.forced = ["warden"]
-		var g = Game.new()
-		g.log_dir = "user://test_logs"
-		g.new_case(sd, 10, sc)
-		var wd = null
+	var found: Dictionary = FixtureSeeds.search(4, func(g):
 		for n in g.w.npcs:
-			if n.role == "warden" and not n.is_evil():
-				wd = n
-		if wd == null:
-			continue
-		games += 1
-		_play(g, 5)
-		var w = g.w
-		for k in wd.warden_saves:
-			saves += 1
-			var nd: int = int(k)
-			var quiet_after: bool = w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == nd + 1)
-			if str(wd.warden_log.get(k, "")) == str(wd.warden_saves[k]["target"]) and quiet_after:
-				right += 1
-			else:
-				print("  seed %d: save on night %s at %s; guard that night %s; quiet the night after %s" % [sd, k, wd.warden_saves[k]["target"], str(wd.warden_log.get(k, "")), quiet_after])
-	check(saves > 0, "Breathstealer games with a good Warden give some saves (%d in %d games)" % [saves, games])
-	check(right == saves, "each save is the guard's own night and door, with the next night quiet (%d of %d)" % [right, saves])
+			if n.role == "warden" and not n.is_evil() and not n.warden_saves.is_empty():
+				return {"warden": n.id}
+		return {}, 10, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, _breath_script)
+	if found.is_empty():
+		check(false, "a Breathstealer game where a good Warden believes in a save")
+		return
+	var w = found.g.w
+	var wd = w.by_id[found.warden]
+	var right := 0
+	for k in wd.warden_saves:
+		var nd: int = int(k)
+		var quiet_after: bool = w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == nd + 1)
+		if str(wd.warden_log.get(k, "")) == str(wd.warden_saves[k]["target"]) and quiet_after:
+			right += 1
+	check(right == wd.warden_saves.size(), "seed %d: each save is the guard's own night and door, with the next night quiet (%d of %d)" % [int(found.seed), right, wd.warden_saves.size()])
+	# What the Warden says of it names the night after as the quiet one (Codex on #874).
+	var k0: String = str(wd.warden_saves.keys()[0])
+	var fact: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
+	check(str(fact.get("text", "")).contains("Nobody died the night after"), "its save card says the quiet night was the night after the guard (%s)" % fact.get("text", ""))
+	# A save the ward has already disproved isn't believed in (Codex on #874): proof that the Demon
+	# came to another door on a guard night, then the quiet night that would credit it.
+	var other_door: String = ""
+	for m in w.living():
+		if m.id != str(wd.warden_saves[k0]["target"]):
+			other_door = m.id
+			break
+	wd.warden_saves.erase(k0)
+	w.dlog.add("player_ward_context", "player", other_door, {"card": -1, "night": int(k0), "kind": "scorched_sigil", "listeners": [wd.id], "public": true, "announced": true})
+	w._warden_credit(wd, str(wd.warden_log.get(k0, "")), int(k0))
+	check(not wd.warden_saves.has(k0), "a save the ward has disproved (another door attacked that night) isn't believed in")
 
 
 func _scene_walk_night() -> void:

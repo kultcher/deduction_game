@@ -268,6 +268,13 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 		night = day
 	if warden == null or warden.is_evil() or not by_id.has(target) or not by_id[target].alive:
 		return
+	# Proof already in hand that the Demon came to another door that night (a scorched sigil the
+	# Warden saw or heard of): no save to believe in. Under the delayed Demon the ward is announced
+	# before the quiet night that would credit the guard (Codex on #874).
+	if dlog.entries.any(func(e): return e["type"] == "player_ward_context" and int(e["data"].get("night", -1)) == night \
+			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
+			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
+		return
 	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
 	if warden_knows_ward(warden, night):
 		alternatives += 1
