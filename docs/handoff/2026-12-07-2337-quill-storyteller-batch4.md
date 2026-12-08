@@ -78,3 +78,13 @@ holds, and learn the last block the attacker came through." The wiki's line
 ## Proposed for the backlog
 
 None.
+
+## Codex follow-ups (Dec 8)
+
+- **Night Watch:** an option is compared with the truth by who's in it, not by order. A broken
+  Night Watch's random reading also keeps the good who really passed, so they're kept however
+  the Storyteller draws.
+- **Medium:** an evil bluffer's message is used only when it's a falsehood. Its true options
+  (nothing new to tell, the dead's open distrust, a night at home) fall back to the random
+  sighting.
+- `test_storyteller_batch4` now has 37 checks.

@@ -96,7 +96,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 ##   from the kill block (an alibi);
 ## - the watch is on the kill block: evil's scapegoat;
 ## - otherwise: a good soul who stayed in.
-## Arbitrary: one other soul alone, as before Phase 2.
+## Arbitrary: any other soul who wasn't there, with the good who really passed.
 func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	var goods_there: Array = real.filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil())
 	var kill_block: String = ""
@@ -119,11 +119,10 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	if plausible.is_empty():
 		var home_goods: Array = w.living_good().filter(func(m): return m != n and not (m.id in walker_ids)).map(func(m): return m.id)
 		plausible = _with_goods(goods_there, home_goods, real)
-	var arbitrary: Array = []
-	for m in w.living():
-		if m != n and not (m.id in real):
-			arbitrary.append([m.id])
-	arbitrary = arbitrary.filter(func(o): return not (o in plausible))
+	# Arbitrary: any other soul who wasn't there, still with the good who really passed (Codex on
+	# #858: they're kept whichever way the Storyteller draws).
+	var others: Array = w.living().filter(func(m): return m != n and not (m.id in real)).map(func(m): return m.id)
+	var arbitrary: Array = _with_goods(goods_there, others, real).filter(func(o): return not (o in plausible))
 	var picked = st.choose_mistaken(w, "nightwatch_broken", plausible, arbitrary, {"for": n.id, "block": watch_block, "truth": real})
 	return picked if picked != null else []
 

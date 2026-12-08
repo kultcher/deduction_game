@@ -92,6 +92,15 @@ func _init() -> void:
 	_shares(w, "watch away from the kill", 600, func(): return NW._broken_seen(w, nw, other_b, real, st), real,
 		func(r): return r == [g1.id, dm.id])
 
+	# Whichever way it's drawn, the good who really passed stay (Codex on #858).
+	var kept: bool = true
+	for mode in ["neutral", "good", "evil"]:
+		_lean(w, mode)
+		for i in 300:
+			if not (g1.id in NW._broken_seen(w, nw, other_b, real, st)):
+				kept = false
+	_check(kept, "every broken watch, plausible or arbitrary, keeps the good soul who really passed")
+
 	# ---- 1b. The Demon passed through the watched block on its way to the kill, with a good soul
 	# there too (Codex on #858): the true list in another order is still the truth, never shown.
 	w.night_walkers = [_walker(dm, kill_b, [other_b, kill_b]), _walker(g1, other_b)]
