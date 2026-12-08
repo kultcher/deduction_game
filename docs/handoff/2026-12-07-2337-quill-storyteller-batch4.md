@@ -88,3 +88,11 @@ None.
   (nothing new to tell, the dead's open distrust, a night at home) fall back to the random
   sighting.
 - `test_storyteller_batch4` now has 37 checks.
+
+## Veteran wording (Michael, Dec 8)
+
+Michael's wording, verbatim, is now in `sim/roles/veteran.gd` and `sim/content.gd`: "The first
+time the Demon attacks the Veteran, they survive. If they still live, they learn which block the
+attacker came from." The mechanic is unchanged: it gives the last block on the attacker's
+route before the Veteran's own. A route can cross several blocks, so that isn't always where
+the attacker set out. I flagged this to Seneschal rather than change anything.
