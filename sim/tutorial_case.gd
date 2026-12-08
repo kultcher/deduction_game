@@ -38,6 +38,7 @@ static func scripted() -> Dictionary:
 		"cast": ["agnes", "constance", "greta", "nisha", "bart", "hollis", "dorian"],
 		"homes": {"hollis": "market", "agnes": "market", "dorian": "docks", "bart": "docks",
 			"nisha": "square", "constance": "hill", "greta": "hill"},
+		"haunts": {"hollis": ["tavern"]},
 		"roles": {"agnes": "archivist", "constance": "seer", "greta": "gravedigger", "nisha": "nightwatch",
 			"bart": "warden", "hollis": "poisoner", "dorian": "demon"},
 		"bluff_list": ["clerk", "magistrate", "lamplighter"],
@@ -103,12 +104,14 @@ static func scripted() -> Dictionary:
 				"nisha": {"want": "fail", "voters": ["hollis"]},
 				"*": {"want": "fail", "voters": []}},
 		},
-		# Day 1 evening at the tavern: word that Bartholomew has claimed Warden.
+		# Day 1 evening at the tavern: word that Bartholomew has claimed Warden, and Hollis's
+		# tavern haunt so finding him there on day 2 afternoon makes sense.
 		"tavern_claims": {"1": ["bart"]},
+		"tavern_haunts": {"1": [{"id": "hollis", "loc": "tavern"}]},
 		# Day 3 meeting: Dorian says he saw Constance out on the Docks from his window on night 2;
 		# the player's own Vigil saw her stay home.
 		"meeting_sightings": {"3": {"dorian": {"who": "constance", "block": "docks", "night": 2, "how": "window"}}},
-		# Day 1: Agnes asks for a Lookout on Hollis (sim/vigil_suspect.gd, #662). Night 2's Lookout
-		# on Constance is the narrator's prompt, not an NPC's ask (Michael, Dec 4).
-		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis"}],
+		# Day 1: Agnes asks for a Lookout on Hollis as her talk ends (sim/vigil_suspect.gd, #662).
+		# Night 2's Lookout on Constance is the narrator's prompt, not an NPC's ask (Michael, Dec 4).
+		"lookouts": [{"day": 1, "asker": "agnes", "suspect": "hollis", "when": "end"}],
 	}

@@ -116,6 +116,7 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 		by_id[n.id] = n
 
 	ScriptedCase.apply_homes(self)
+	ScriptedCase.apply_haunts(self)
 	# The Storyteller deals the roles, bluffs, seating, bonds and burden (sim/storyteller_deal.gd).
 	load("res://sim/storyteller_deal.gd").curate_setup(self)
 	storyteller.after_deal(self)  # setup choices that need the whole deal (the Red Herring)
