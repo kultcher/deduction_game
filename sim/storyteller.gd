@@ -305,6 +305,19 @@ func evil_pick(w, kind: String, options: Array, score: Callable, default, ctx: D
 	return picked
 
 
+## Whether a choice only the evil lean steers, drawn by the caller on its own stream, leans evil
+## today (Michael, Dec 8: the Town Hall). Leaning evil at the lean's share (always on the evil
+## setting); a neutral or good lean, or the Storyteller off, never. Counted and logged like any
+## other choice.
+func leans_evil(w, kind: String, ctx: Dictionary = {}) -> bool:
+	if mode == "off":
+		return false
+	var yes: bool = _favour(false) == EVIL
+	_count(kind, EVIL if yes else "")
+	_log_choice(w, kind, EVIL if yes else "", 2, yes, ctx)
+	return yes
+
+
 func _weighted(pool: Array, weight: Callable):
 	var ws: Array = pool.map(func(o): return maxf(0.0, float(weight.call(o))))
 	var total: float = 0.0
