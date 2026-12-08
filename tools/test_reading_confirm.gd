@@ -125,7 +125,11 @@ func _init() -> void:
 	gr4.w.day = 2
 	var gr4_g: Array = gr4.w.living_good()
 	var reg_other: Dictionary = _assess(gr4, gr4_g[0], gr4_g[1], {"roles": ["seer", "warden", "lamplighter"], "target": gr4_g[2].id, "yes": true}, {}, "registrar")
-	check(reg_other.tier == "none", "a Registrar yes on someone else doesn't confirm on alignment alone (%s)" % str(reg_other))
+	check(reg_other.tier == "none", "a Registrar yes on someone the listener has no view of confirms nothing (%s)" % str(reg_other))
+	# About someone else it's a one-person reading, so it confirms by what the listener believes
+	# of them (Michael, Nov 19; Lantern on #877): a listener sure the target is good is confirmed.
+	var reg_believed: Dictionary = _assess(gr4, gr4_g[0], gr4_g[1], {"roles": ["seer", "warden", "lamplighter"], "target": gr4_g[2].id, "yes": true}, {gr4_g[2].id: 0.02}, "registrar")
+	check(reg_believed.tier == "moderate" and reg_believed.source == "belief", "a Registrar yes on someone the listener firmly believes good confirms it (%s)" % str(reg_believed))
 	var gr5 = make_role_game.call()
 	gr5.w.day = 2
 	var gr5_g: Array = gr5.w.living_good()

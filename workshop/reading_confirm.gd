@@ -26,9 +26,11 @@
 ## Lamplighter's, or one true however the town is dealt) says nothing a liar couldn't, so its
 ## content confirms nothing; only what it says about alignment can.
 ## Role-naming good-info readings (`clerk`, `registrar` yes) only check coarse alignment in
-## `reading_holds_table` (not specific good role identity), so they confirm only when the
-## listener directly knows the named role holds (its own role in the pair/target, or one of its
-## own role-identifying readings such as Gravedigger/Executor).
+## `reading_holds_table` (not specific good role identity). A Clerk's pair, so nearly always
+## "holds", confirms only when the listener directly knows the named role holds (its own role in
+## the pair, or one of its own role-identifying readings such as Gravedigger/Executor). A
+## Registrar "yes" about the listener confirms only on its own role; about anyone else it takes
+## the usual one-person path.
 ## Call it before the reading is applied. Reads only; changes nothing.
 extends RefCounted
 
@@ -160,9 +162,10 @@ static func _role_claim_confirm(view: Dictionary, card: Dictionary, listener: Di
 			if own_role != "" and own_role in roles:
 				return {"tier": "known", "agreement": 1.0, "source": "fact"}
 			return none
-		if _own_confirms_role_in(view, own, [target], roles):
-			return {"tier": "moderate", "agreement": Tuning.Trust.READING_CONFIRM_MODERATE, "source": "belief"}
-		return none
+		# About someone else, a Registrar "yes" speaks for one person's alignment (Gifts.clears or
+		# implicated), so it confirms as any one-person reading does: by what the listener believes
+		# of that person (Michael, Nov 19). The usual path judges it (Lantern on #877).
+		return {}
 	return {}
 
 static func _own_confirms_role_in(view: Dictionary, own: Array, targets: Array, roles: Array) -> bool:
