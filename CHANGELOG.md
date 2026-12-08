@@ -10,6 +10,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 8, 2026
 
+### NPC behaviour (Beadle)
+- **An evil defender's "it's one of us, but not me" is logged as a lie, with its reason.** An
+  evil soul who turns a real reading from themselves onto good souls ("Bartholomew's reading
+  points at one of us. It isn't me...") now has that logged like its other lies. What NPCs say
+  and do is unchanged. Every lie has a reason. This was A7, the last item before Steward report
+  #695 closes. #859
+
+### Docs and process
+- **Design records:** the Veteran's new description and information, and Marked per-lean
+  rates everywhere (below). #861, #863
+
 ### Decided, not yet built
 - **The Veteran's description:** "The first time the Demon attacks the Veteran, they survive.
   If they still live, they learn which block the attacker came from." In batch 4 (#858);
@@ -156,7 +167,7 @@ within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1
   the town already doubts them, weighed against trust, its own heat and whether someone could
   check. A new constant, set after measurement. Beadle.
 - **A Breathstealer's silence also stops its mark talking to other NPCs** (#833 A4). Beadle.
-- **Steward report #695 closes** once A7 is done (A14 built in #847).
+- **Steward report #695 can close:** A14 was built in #847 and A7 in #859 (Dec 8).
 - **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug. Beadle sharpens
   the test.
 - **The Night Watch names each stolen face once** (built in #804). A "two of the same face"
