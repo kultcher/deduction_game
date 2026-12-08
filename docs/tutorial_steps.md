@@ -25,6 +25,10 @@ Every field is optional. A step with none just passes.
 | `highlight` | Outlines the action buttons whose labels start with these words. | `["Wait"]` |
 | `allow` | Only these commands may run (by how they start); others are refused, with `reason`. | `["go", "talk agnes"]` |
 | `forbid` | These commands are refused; everything else is allowed. | `["records"]` |
+| `require_case` | For `nominate`, requires a filed case naming this npc id (`raw` is refused). | `"hollis"` |
+| `unlock_commands` | Re-enables matching `OFF_COMMANDS` prefixes for this step. | `["search"]` |
+| `unlock_buttons` | Re-enables matching `OFF_BUTTONS` prefixes for this step. | `["Search here"]` |
+| `dismiss` | Shows a button (`"End tutorial"` or `dismiss_label`) that clears the panel without ending the tutorial or its checkpoint. | `true` |
 | `buttons` | Only action buttons starting with these labels stay enabled; others grey out, with `reason` as the tooltip. | `["Wait", "Talk to Agnes"]` |
 | `grey` | Action buttons starting with these labels grey out; the rest stay as they are. | `["Check the Town Hall"]` |
 | `popup_buttons` | Only picker submenu buttons starting with these labels stay enabled; others grey out with `reason`. | `["about their gift"]` |
@@ -64,6 +68,7 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `day`, `phase` | it's that day or phase (`C.MORNING`, `C.AFTERNOON`, `C.EVENING`) |
 | `loc` | the player is at that place (`"tavern"`) |
 | `talk_with` | the player is talking to that person (`"agnes"`) |
+| `nominee` | the meeting's active nomination is on this person (`"nisha"`) |
 | `cmd` | the last command started with this (`"gossip"`) |
 | `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
 | `votes` | at least this many votes have finished in the current meeting (`2`) |

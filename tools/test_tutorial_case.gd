@@ -144,8 +144,15 @@ func _day_2(player_yes: bool) -> void:
 	_check(Mind.next_nomination(w) == null, "day 2: Hollis waits for the player's nomination")
 	w.open_nomination("player", "hollis")
 	var res: Dictionary = w.vote_pending(player_yes)
-	var pan: Dictionary = _npc_nominates(w, false)
+	var pan_nm = Mind.next_nomination(w)
+	var pan: Dictionary = {}
+	if pan_nm != null:
+		w.open_nomination(pan_nm["by"], pan_nm["nominee"], pan_nm["reason"])
+		load("res://sim/mind_support.gd").run(w, pan_nm["nominee"], pan_nm["by"])
+		pan = w.vote_pending(false)
+		pan["by"] = pan_nm["by"]
 	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
+	_check(not w.by_id["constance"].claim_public and w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "day 2: Constance keeps her Seer claim and readings held even during Nisha's nomination (%s)" % ("player yes" if player_yes else "player no"))
 	var hanged: String = w.end_meeting()
 	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
 	_check(w.by_id["dorian"].claim_public and w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 1 and e.get("shared", false)),
@@ -156,7 +163,7 @@ func _day_3_morning() -> void:
 	var w = _game().w
 	w.day = 2
 	var ans: Dictionary = Mind.answer_gift(w, w.by_id["constance"], 4)
-	_check(w.by_id["constance"].told_readings == 0, "before day 3, Constance shares no reading, even when she'd tell everything")
+	_check(ans.get("request", {}).is_empty() and w.by_id["constance"].claimed_role == "seer" and w.by_id["constance"].told_readings == 0, "before day 3, Constance may say she's the Seer privately, shares no reading, and asks no tier-4 promise")
 	# Codex on #673: nor through a public path (an accusation's reveal, the podium).
 	var pl: Array = []
 	var pf: Array = []

@@ -8,11 +8,16 @@
 ##              commands (every button stays enabled)
 ##   popup_buttons  label prefixes of buttons left enabled inside a picker popup
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
+##   require_case  an npc id whose filed case a `nominate` command must cite (cannot be `raw`)
+##   unlock_commands  `off_commands` prefixes re-enabled for this step (["search"])
+##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search here"])
+##   dismiss    true: show a button ("End tutorial", or `dismiss_label`) that closes the panel
+##              without ending the tutorial or clearing its checkpoint
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
 ##              absent = the step id's line in ui/tutorial_text.gd (REASON)
 ##   grey       label prefixes of buttons greyed out (with `reason`), the rest left alone
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
-##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
+##              to match: state, day, phase, loc, talk_with, nominee, cmd (a prefix of the last
 ##              command run), case_on (an id a filed case of yours names), votes (at least
 ##              this many votes finished in the current meeting), pending_request
 ##              (pending_request.kind, or "" for none), reading_closed (true once a reading
@@ -81,6 +86,7 @@ var _layer: CanvasLayer
 var coach_log: Array[Dictionary] = []
 var view_index: int = -1
 var _current_has_coach: bool = false
+var _panel_dismissed: bool = false
 var _panel_moved: bool = false
 var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
@@ -107,6 +113,7 @@ func start(main) -> void:
 	coach_log.clear()
 	view_index = -1
 	_current_has_coach = false
+	_panel_dismissed = false
 	_panel_moved = false
 	_dragging = false
 	_spotlight_time = 0.0
@@ -159,10 +166,19 @@ func refuse(cmd: String) -> String:
 	for p in step.get("forbid", []):
 		if c.begins_with(str(p).to_lower()):
 			return reason(step)
+	var req_case: String = str(step.get("require_case", ""))
+	if req_case != "" and c.begins_with("nominate ") and m != null and m.g != null:
+		var words: PackedStringArray = c.split(" ", false)
+		var tail: String = words[-1] if words.size() > 2 else ""
+		if tail == "raw":
+			return reason(step)
+		if not tail.trim_prefix("#").is_valid_int() and m.g.on_deck_case(req_case).is_empty():
+			return reason(step)
 	if c.get_slice(" ", 0) in ALWAYS_COMMANDS:
 		return ""
+	var unlocked_cmds: Array = step.get("unlock_commands", [])
 	for p in off_commands:
-		if c.begins_with(str(p).to_lower()):
+		if c.begins_with(str(p).to_lower()) and not _matches_ci(c, unlocked_cmds):
 			return Text.OFF_REASON
 	if not step.has("allow"):
 		return ""
@@ -246,6 +262,12 @@ func reset_to_checkpoint() -> bool:
 	_go_to(cp_step, again)   # the case was dealt again: no step is being left
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
+	if g.state == "talk" and g.talk_with != null and m.get("conversation_view") != null:
+		m.conversation_show_map = false
+		m.conversation_finished = false
+		m.conversation_view.begin(g.talk_with.id, g.talk_with.name)
+		m.conversation_view.set_location(g.loc)
+		m.conversation_view.consume(g.last_events)
 	if m.has_method("_refresh_all"):
 		m._refresh_all()
 	return true
@@ -286,18 +308,20 @@ func decorate(main) -> void:
 	var step: Dictionary = current()
 	if step.is_empty():
 		return
+	var unlocked_btns: Array = step.get("unlock_buttons", [])
 	for parent in [main.actions, main.conversation_view.controls]:
 		if parent == null:
 			continue
 		for b in parent.get_children():
 			if not (b is Button) or b.is_queued_for_deletion():
 				continue
-			if _matches(b.text, off_buttons):
+			if _matches(b.text, off_buttons) and not _matches(b.text, unlocked_btns):
 				b.disabled = true
 				b.tooltip_text = Text.OFF_REASON
 				continue
-			var greyed: bool = (step.has("buttons") and not _matches(b.text, step["buttons"])) or (step.has("grey") and _matches(b.text, step["grey"]))
-			if greyed and not _matches(b.text, ALWAYS_BUTTONS):
+			var explicitly_greyed: bool = step.has("grey") and _matches(b.text, step["grey"])
+			var implicitly_greyed: bool = step.has("buttons") and not _matches(b.text, step["buttons"]) and not _matches(b.text, ALWAYS_BUTTONS)
+			if explicitly_greyed or implicitly_greyed:
 				b.disabled = true
 				b.tooltip_text = reason(step)
 			if step.has("highlight") and _matches(b.text, step["highlight"]) and not b.disabled:
@@ -323,6 +347,13 @@ func _matches(label: String, prefixes: Array) -> bool:
 			return true
 	return false
 
+func _matches_ci(label: String, prefixes: Array) -> bool:
+	var low: String = label.to_lower()
+	for p in prefixes:
+		if low.begins_with(str(p).to_lower()):
+			return true
+	return false
+
 func _done(step: Dictionary) -> bool:
 	var u: Dictionary = step.get("until", {})
 	if u.get("ack", false):
@@ -340,6 +371,10 @@ func _done(step: Dictionary) -> bool:
 		return false
 	if u.has("talk_with") and (g.talk_with == null or str(g.talk_with.id) != str(u["talk_with"])):
 		return false
+	if u.has("nominee"):
+		var pending: Dictionary = g.w.meeting.get("pending", {})
+		if str(pending.get("nominee", "")) != str(u["nominee"]):
+			return false
 	if u.has("cmd") and not last_cmd.begins_with(str(u["cmd"]).to_lower()):
 		return false
 	if u.has("case_on") and g.on_deck_case(str(u["case_on"])).is_empty():
@@ -364,6 +399,7 @@ func _advance() -> void:
 func _go_to(i: int, coach_override: String = "") -> void:
 	index = i
 	last_cmd = ""
+	_panel_dismissed = false
 	if not active():
 		_dragging = false
 		_current_has_coach = false
@@ -386,11 +422,16 @@ func _go_to(i: int, coach_override: String = "") -> void:
 	step_started.emit(step)
 
 func _acknowledge() -> void:
-	if active() and at_latest() and current().get("until", {}).get("ack", false):
+	if not active() or not at_latest():
+		return
+	if current().get("until", {}).get("ack", false):
 		_advance()
 		check()
 		if m != null:
 			m.refresh_actions()
+	elif bool(current().get("dismiss", false)):
+		_panel_dismissed = true
+		_refresh_panel()
 
 func after_reading_closed() -> void:
 	if not active():
@@ -427,7 +468,7 @@ func nav_latest() -> void:
 func _refresh_panel() -> void:
 	if panel == null:
 		return
-	if not active() or not _current_has_coach or coach_log.is_empty() or (m != null and bool(m.get("pacing_open"))):
+	if not active() or not _current_has_coach or _panel_dismissed or coach_log.is_empty() or (m != null and bool(m.get("pacing_open"))):
 		_dragging = false
 		panel.hide()
 		return
@@ -443,7 +484,10 @@ func _refresh_panel() -> void:
 		panel_next.disabled = is_latest
 	if panel_latest != null:
 		panel_latest.disabled = is_latest
-	panel_button.visible = is_latest and current().get("until", {}).get("ack", false)
+	var can_ack: bool = current().get("until", {}).get("ack", false)
+	var can_dismiss: bool = bool(current().get("dismiss", false))
+	panel_button.visible = is_latest and (can_ack or can_dismiss)
+	panel_button.text = str(current().get("dismiss_label", Text.END_TUTORIAL_LABEL)) if (can_dismiss and not can_ack) else Text.CONTINUE_LABEL
 	panel.reset_size()
 	_reposition_panel()
 	call_deferred("_reposition_panel")
