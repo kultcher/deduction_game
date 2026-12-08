@@ -360,17 +360,13 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
+enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
 const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
 
 func _on_more(i: int) -> void:
 	match i:
-		MoreItem.CAST:
-			_run("cast")
-		MoreItem.TIMELINE:
-			_run("timeline")
 		MoreItem.SIDEBAR:
 			side.visible = not side.visible
 		MoreItem.LOG:

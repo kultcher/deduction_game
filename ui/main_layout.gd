@@ -77,7 +77,7 @@ static func build(m) -> void:
 	more.flat = false
 	var mp: PopupMenu = more.get_popup()
 	# Ids are fixed per entry so reordering the menu never changes what an id does.
-	for it in [["New case…", m.MoreItem.NEW_CASE], ["Cast (text)", m.MoreItem.CAST], ["Timeline (text)", m.MoreItem.TIMELINE],
+	for it in [["New case…", m.MoreItem.NEW_CASE],
 			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)

@@ -175,8 +175,8 @@ func _test_tavern_gossip_rework() -> void:
 		var markers: Array = CardModel.place_markers(rc)
 		_check(not markers.is_empty() and markers[0]["mark"] == "dotted",
 			"Tavern rumour sighting renders 'dotted' outline marker on Places & sightings timeline")
-		var tl_txt: String = GameBoard._timeline(g, "")
-		_check("?" in tl_txt, "CLI timeline marks tavern rumours with '?'")
+		# The text timeline is gone (UI batch 2, Dec 7): the dotted board marker above is
+		# the surviving pin that a tavern rumour stays visibly marked as unconfirmed.
 
 		# Now add an attributed witness sighting of the exact same event: must NOT merge into the rumour card!
 		var board_before: int = g.board.size()
