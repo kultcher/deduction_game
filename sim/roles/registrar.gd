@@ -318,8 +318,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 			yes = true
 			why = "backed the false claim of %s, a fellow evil, when asked to" % mate.id
 		elif not t_npc.is_evil() and t_npc.claim_public and t_npc.claimed_role in roles and tid != s:
-			yes = true
-			why = "confirmed %s's public claim to be the %s when asked" % [tid, content().role_name(t_npc.claimed_role)]
+			var inc: Dictionary = incriminate_case(w, n, t_npc)
+			yes = not inc["incriminate"]
+			why = ("called %s's claim to be the %s a lie when asked (%s)" if inc["incriminate"] else "confirmed %s's public claim to be the %s when asked (%s)") % [tid, content().role_name(t_npc.claimed_role), inc["why"]]
 		else:
 			yes = false
 			why = "cleared %s when asked to look at them" % tid
@@ -331,6 +332,12 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 		else:
 			yes = true
 			why = "named %s, evil's scapegoat, among the register's roles" % s
+	elif not _best_incrimination(w, n, roles, checked, s).is_empty():
+		# The aggressive option (Michael, Dec 7): a claimant on the register worth discrediting.
+		var best: Dictionary = _best_incrimination(w, n, roles, checked, s)
+		tid = best["id"]
+		yes = false
+		why = "called %s's claim to be the %s a lie (%s)" % [tid, content().role_name(w.by_id[tid].claimed_role), best["why"]]
 	elif mate != null and mate != n and mate.alive and not checked.has(mate.id) and str(plan.get("bluffs", {}).get(mate.id, "")) in roles and w.chance(0.45):
 		tid = mate.id
 		yes = true
@@ -345,6 +352,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 		tid = pick_m.id
 		yes = not pick_m.is_evil() and pick_m.claim_public and pick_m.claimed_role in roles and tid != s
 		why = "made up a reading that harmed nobody"
+		if yes and incriminate_case(w, n, pick_m)["incriminate"]:
+			yes = false
+			why = "called %s's claim a lie (%s)" % [tid, incriminate_case(w, n, pick_m)["why"]]
 	var tgt_name: String = w.by_id[tid].name
 	var entry: Dictionary = {
 		"data": {"roles": roles.duplicate(), "target": tid, "yes": yes},
@@ -389,3 +399,59 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: C
 		"they hold one of those roles" if yes else "they hold none of those roles",
 	]
 	return {"entry": e, "why": "made up a reading from the late Registrar %s that framed %s" % [dd.id, s], "frames": true}
+
+
+## Whether a bluffing Registrar, checking good `t` whose claimed gift is on its register, calls
+## the claim a lie rather than confirming it (Michael, Dec 7; Tuning.Roles.REGISTRAR
+## bluff_incriminate_min). {"incriminate": bool, "score": float, "why": String}.
+func incriminate_case(w, n, t) -> Dictionary:
+	var Evil = load("res://sim/evil.gd")
+	# Another claimed Registrar could check the claim and expose the lie.
+	for m in w.living():
+		if m != n and m.claim_public and m.claimed_role == "registrar":
+			return {"incriminate": false, "score": 0.0, "why": "another Registrar could check it"}
+	var known: float = Evil.intel_threat(n, t.id)
+	var names_us: float = 1.0 if _shared_reading_names(w, t, w.evil_team().map(func(x): return x.id)) else 0.0
+	var doubt: float = Evil.room_heat(w, t)
+	var bold: float = float(n.traits.get("confidence", 0.5)) - 0.5
+	var own: float = Evil.room_heat(w, n)
+	var score: float = known + names_us + doubt + bold - own
+	var parts: String = "score %.2f: threat %.2f, reading names us %.0f, town's doubt %.2f, boldness %+.2f, own heat %.2f" % [known + names_us + doubt + bold - own, known, names_us, doubt, bold, own]
+	return {"incriminate": score >= float(Tuning.Roles.REGISTRAR["bluff_incriminate_min"]), "score": score, "why": parts}
+
+
+## The good claimant on the register most worth calling a liar, if any clears the bar: {} or
+## {"id", "why"}. Skips the scapegoat (handled above) and anyone already checked.
+func _best_incrimination(w, n, roles: Array, checked: Dictionary, s: String) -> Dictionary:
+	var best: Dictionary = {}
+	var best_s: float = -INF
+	for m in w.living_good():
+		if m == n or m.id == s or checked.has(m.id) or not m.claim_public or not (m.claimed_role in roles):
+			continue
+		var c: Dictionary = incriminate_case(w, n, m)
+		if c["incriminate"] and (c["score"] > best_s or (is_equal_approx(c["score"], best_s) and m.id < str(best.get("id", "~")))):
+			best_s = c["score"]
+			best = {"id": m.id, "why": c["why"]}
+	return best
+
+
+## Whether `t` has shared a reading whose data names any of `ids`.
+static func _shared_reading_names(_w, t, ids: Array) -> bool:
+	for e in t.info_log:
+		if not e.get("shared", false):
+			continue
+		if _data_names(e.get("data", {}), ids, 0):
+			return true
+	return false
+
+
+static func _data_names(v, ids: Array, depth: int) -> bool:
+	if depth > 6:
+		return false
+	if v is String:
+		return v in ids
+	if v is Array:
+		return v.any(func(x): return _data_names(x, ids, depth + 1))
+	if v is Dictionary:
+		return v.values().any(func(x): return _data_names(x, ids, depth + 1))
+	return false

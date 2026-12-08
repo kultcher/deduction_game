@@ -319,6 +319,14 @@ class Roles:
 
 	const REGISTRAR = {
 		"public_threat_bonus": 0.75,  # the Demon's extra interest in a claimed Registrar (was the Seer's 1.0 x 0.75)
+		## A bluffing (evil) Registrar checking a good soul whose claimed gift is on its register
+		## calls the claim a lie ("they hold none of those roles") rather than confirming it when
+		## the case for it reaches this (Michael, Dec 7): how much the claimant threatens evil
+		## (what evil knows of them, and a shared reading of theirs naming one of evil), plus how
+		## much the town already doubts them (its heat), plus the Registrar's boldness (Confidence
+		## above even), less the Registrar's own heat. Never when another claimed Registrar could
+		## check the claim. Evil's scapegoat is always called a liar, as before.
+		"bluff_incriminate_min": 1.0,
 	}
 
 	const PSYCHOLOGIST = {
