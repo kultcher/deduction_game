@@ -33,8 +33,7 @@ the script editor), then Start. **More ▸ New case** brings it back. Everything
 with the mouse; the typed prompt still works as a fallback.
 
 - **Title bar:** day and phase, **Town** / **Case board** / **Notes** / **Roles** /
-  **Help**, the case seed, **New case**, **More ▾** (text cast and timeline, card sidebar,
-  dev log), **Debug** and **Rolls** (the live decision inspector, see
+  **Help**, the case seed, **New case**, **More ▾** (card sidebar, dev log), **Debug** and **Rolls** (the live decision inspector, see
   [docs/DECISION_INSPECTOR.md](docs/DECISION_INSPECTOR.md)).
 - **The town screen:** the painted map (top left), the townsfolk list (portrait, colour,
   claim icon, your pencilled guess, where they are when you can see them; the dead greyed),
