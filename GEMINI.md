@@ -18,6 +18,8 @@ them directly.
    in `docs/handoff_log.md` (frozen; over 3,000 lines — search it, don't load it whole).
 2. `BACKLOG.md` for what's next, `DESIGN.md` for how each system works and why,
    `docs/belief_model.md` for how NPCs form beliefs (the connections model),
+   `docs/workshop_reasoning_status.md` for the current status of premises, attention and
+   memory, card answers, solver assumptions, and interlinked premises,
    `TUNING_NARRATIVE.md` for how the systems push on each other. `README.md` has the code
    map and dev-log format. Tuning numbers live in `sim/tuning.gd`.
 
@@ -109,6 +111,9 @@ python tools/tuning_index.py                                      # after editin
   or explain, then comment `@codex review` (the one `@` mention allowed in GitHub text).
   Its findings have nearly always been real. A follow-up commit touching only strings,
   docs or tests needs no new review (Michael, Nov 19).
+- **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
+  card answers, solver assumptions, or interlinked premises updates
+  `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.
 - **Docs-only PRs** (only `.md` files) skip CI; Bailiff still reviews and merges them.
   Don't mix unrelated docs changes into a code PR waiting in the golden queue.
 - **Git hygiene:**
