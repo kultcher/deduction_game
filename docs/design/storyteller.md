@@ -96,7 +96,10 @@ The Storyteller decides how far to lean before it makes each choice, rather than
    reading shows something plausible: a plausible Minion, or a real evil's bluff. The other half
    it shows something arbitrary but not wildly out of place. Michael's example, a mistaken
    reading of a dead Minion: the wrong Minion role, or the Demon. The Demon would suggest the
-   person was still evil but a Scion took over.
+   person was still evil but a Scion took over. *Confirmed Dec 8 (Michael):* under no lean, a
+   broken reading gives the evil-style, plausible answer about half the time
+   (`MISTAKEN_PLAUSIBLE_SHARE` 0.5, no longer "proposed"). The per-role evil-lean rules apply
+   only on evil-lean nights.
 4. **The batch 1 role leans** are recorded under the Archivist, Clerk, Gravedigger and Seer
    entries below.
 5. **The Field Manual gives no percentages for anything the Storyteller adjudicates** (Marked
@@ -433,6 +436,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Additional considerations.** None for now.
 
 **Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean. The Warden still reports its door correctly.
+
+## Town Hall
+
+**Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Decided; Quill builds it.
 
 ## Burdens
 
