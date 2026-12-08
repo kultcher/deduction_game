@@ -172,11 +172,7 @@ func resolve_night() -> void:
 		# evil's made-up saves follow each night's own timing (Codex on #874).
 		_quiet_night(day - 1 if delayed_demon else day)
 		if delayed_demon:
-			# Under the delayed Demon a quiet night means last night's visit failed: the guard that
-			# earns the credit is last night's, at last night's door (#804; Steward Dec 7 A2).
-			var prev_t: String = str(warden.warden_log.get(str(day - 1), "")) if warden != null else ""
-			if prev_t != "" and demon() != null and demon().alive:
-				_warden_credit(warden, prev_t, day - 1)
+			credit_last_night_guard(warden)
 		elif warden_t != "" and demon() != null and demon().alive:
 			_warden_credit(warden, warden_t)
 	if not C.INFO_BEFORE_KILL:
@@ -264,6 +260,18 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 		warden.warden_saves.erase(str(night))
 	else:
 		warden.warden_saves[str(night)]["belief"] = new_belief
+
+## Under the delayed Demon a quiet night means last night's visit failed: the guard that earns the
+## credit is last night's, at last night's door (#804; Steward Dec 7 A2). Not a guard already
+## credited: a Brute's hunt that night credited it the same night, and its trust and telling
+## aren't repeated (Codex on #874).
+func credit_last_night_guard(warden) -> void:
+	if warden == null or demon() == null or not demon().alive:
+		return
+	var prev_t: String = str(warden.warden_log.get(str(day - 1), ""))
+	if prev_t != "" and not warden.warden_saves.has(str(day - 1)):
+		_warden_credit(warden, prev_t, day - 1)
+
 
 ## `night` is the night the guard stood (tonight, or last night under the delayed Demon).
 func _warden_credit(warden, target: String, night: int = -1) -> void:

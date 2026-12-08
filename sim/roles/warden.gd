@@ -138,8 +138,8 @@ func told_saves(w, n) -> Dictionary:
 			continue
 		var qn: int = int(e["data"].get("night", -1))
 		var nd: int = int(e["data"].get("credits", qn))
-		if nd < first_guard_night(w) or nd >= w.day:
-			continue
+		if nd < first_guard_night(w) or nd >= w.day or out.has(str(nd)):
+			continue  # a guard night is told of once, with its first quiet night (Codex on #874)
 		var door: String = warden_door(w, n, nd)
 		if door == "" or not w.by_id.has(door):
 			continue

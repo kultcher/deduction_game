@@ -71,6 +71,17 @@ func _warden_credit() -> void:
 	var fact_b: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
 	check(str(fact_b.get("text", "")).contains("Nobody died that night"), "a save whose quiet night is its own guard night (a Brute's hunt) keeps 'that night' (%s)" % fact_b.get("text", ""))
 	wd.warden_saves[k0] = sv0
+	# A guard already credited isn't credited again (a Brute's quiet night, then a delayed one that
+	# speaks to the same guard): no second trust bonus, the save unchanged (Codex on #874).
+	var prot: String = str(wd.warden_saves[k0]["target"])
+	var trust_before: float = float(wd.npc_trust.get(prot, 0.5))
+	var save_before: Dictionary = wd.warden_saves[k0].duplicate()
+	var real_day: int = w.day
+	w.day = int(k0) + 1
+	w.credit_last_night_guard(wd)
+	w.day = real_day
+	check(is_equal_approx(float(wd.npc_trust.get(prot, 0.5)), trust_before) and wd.warden_saves[k0] == save_before,
+		"a guard night already credited isn't credited again (trust %.3f -> %.3f)" % [trust_before, float(wd.npc_trust.get(prot, 0.5))])
 	# A save the ward has already disproved isn't believed in (Codex on #874): proof that the Demon
 	# came to another door on a guard night, then the quiet night that would credit it.
 	var other_door: String = ""
