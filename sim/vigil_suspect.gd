@@ -132,10 +132,13 @@ static func ask_line(w, n, t, why: String, offered: bool = false) -> Dictionary:
 	return _mind().say_voiced(n, "request_vigil_suspect", fb, {"name": t.name, "block": blk, "why": why})
 
 
-## A scripted ask for n today, or "" (the scripted case's "lookouts": [{day, asker, suspect}]).
-static func scripted_suspect(w, n) -> String:
+## A scripted ask for n today at `timing` ("start" or "end"), or "" (the scripted case's
+## "lookouts": [{day, asker, suspect, when?}]).
+static func scripted_suspect(w, n, timing: String = "") -> String:
 	for s in w.scripted.get("lookouts", []):
 		if int(s.get("day", -1)) == int(w.day) and str(s.get("asker", "")) == n.id:
+			if timing != "" and str(s.get("when", "start")) != timing:
+				continue
 			var sid: String = str(s.get("suspect", ""))
 			if w.by_id.has(sid) and w.by_id[sid].alive:
 				return sid
@@ -162,15 +165,20 @@ static func _request(w, n, t, source: String) -> Dictionary:
 		"decline": {"lines": [_mind().say_voiced(n, "lookout_declined", "As you like. Keep an eye on them all the same.")], "facts": []}}
 
 
-## The free ask as a conversation opens, or {}. One request a day per NPC; it needs the same
-## trust as the fear trade. A fixed daily sample (no game RNG), so it never moves the dice.
-static func ask(w, n) -> Dictionary:
+## The free ask as a conversation opens (or closes when scripted with `when = "end"`), or {}.
+## One request a day per NPC; it needs the same trust as the fear trade. A fixed daily sample
+## (no game RNG), so it never moves the dice.
+static func ask(w, n, timing: String = "start") -> Dictionary:
 	if n.silenced or not n.alive:
 		return {}
-	var sid: String = scripted_suspect(w, n)
+	var sid: String = scripted_suspect(w, n, timing)
 	if sid != "":
+		if int(n.dialogue_memory.get("lookout_day", -1)) == int(w.day):
+			return {}
 		n.dialogue_memory["lookout_day"] = w.day
 		return _request(w, n, w.by_id[sid], "scripted")
+	if timing != "start":
+		return {}
 	if w.scripted.has("lookouts"):
 		return {}  # a scripted case with lookout asks has only those (the tutorial)
 	# One request a day. A Lookout ask has its own record, not request_day: it offers no gift in

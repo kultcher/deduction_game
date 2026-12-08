@@ -252,7 +252,9 @@ func _tavern_and_day_3_meeting() -> void:
 	var w = g.w
 	w.phase = C.EVENING
 	var tav: Dictionary = load("res://sim/social_tavern.gd").tavern_evening_gossip(g)
-	_check(" ".join(PackedStringArray(tav["lines"])).contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	var tav_text: String = " ".join(PackedStringArray(tav["lines"]))
+	_check(tav_text.contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	_check("tavern" in w.by_id["hollis"].haunts and tav_text.contains("Hollis likes to hang out at the Drowned Lamb") and tav.get("haunts", []).any(func(h): return h.get("id", "") == "hollis" and h.get("loc", "") == "tavern"), "day 1 evening: tavern gossip names Hollis's tavern haunt")
 	# Play on to day 3: day 1's tie, night 1, day 2's hanging, night 2.
 	w.begin_meeting()
 	_npc_nominates(w, false)
@@ -283,7 +285,8 @@ func _tavern_and_day_3_meeting() -> void:
 func _lookout_asks() -> void:
 	var w = _game().w
 	var VS = load("res://sim/vigil_suspect.gd")
-	var a1: Dictionary = VS.ask(w, w.by_id["agnes"])
+	var a1_start: Dictionary = VS.ask(w, w.by_id["agnes"], "start")
+	var a1: Dictionary = VS.ask(w, w.by_id["agnes"], "end")
 	w.day = 2
 	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
-	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis on day 1; night 2's on Constance is the narrator's (Michael, Dec 4)")
+	_check(a1_start.is_empty() and a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis at the end of her day 1 talk; night 2's on Constance is the narrator's (Michael, Dec 4)")

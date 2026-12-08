@@ -327,7 +327,8 @@ static func day(m, w) -> void:
 
 static func talk(m, w) -> void:
 	var n = m.g.talk_with
-	m.action_title.text = "Talking with %s · %d question%s left" % [n.name, m.g.questions_left, "" if m.g.questions_left == 1 else "s"]
+	var end_request: bool = not m.g.pending_request.is_empty() and m.g.questions_left <= 0
+	m.action_title.text = ("Talking with %s" % n.name) if end_request else ("Talking with %s · %d question%s left" % [n.name, m.g.questions_left, "" if m.g.questions_left == 1 else "s"])
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
 		var sid: String = str(rq.get("suspect", ""))
@@ -342,7 +343,10 @@ static func talk(m, w) -> void:
 				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
 			m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
 			m._button(m.actions, "Say no (free)", func(): m._run("no"))
-		hint(m, "Anything else you do counts as no.")
+		if not end_request:
+			hint(m, "Anything else you do counts as no.")
+	if end_request:
+		return
 	# Silenced: they can't answer, so no questions are offered (playtest 52102, seq 747); they
 	# can still read a card, take an offer, and be left.
 	if n.silenced:

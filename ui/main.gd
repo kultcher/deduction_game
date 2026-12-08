@@ -44,6 +44,7 @@ var _cmd_busy: bool = false
 var _est_deliberation_sec: float = 0.0
 var input: LineEdit
 var seed_box: SpinBox
+var tutorial_skip_button: Button
 var size_opt: OptionButton       # hidden: the New Case screen sets it (tests still drive it)
 var new_case_screen
 ## The script for the next case (sim/script_def.gd); null deals the Default script.

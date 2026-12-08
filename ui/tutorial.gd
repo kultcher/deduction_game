@@ -6,6 +6,7 @@
 ##   allow      command prefixes the player may run ("talk agnes", "wait"); absent = any
 ##   buttons    label prefixes of buttons left enabled; absent = follow `allow` only for
 ##              commands (every button stays enabled)
+##   popup_buttons  label prefixes of buttons left enabled inside a picker popup
 ##   forbid     command prefixes refused even when nothing else is limited (["records"])
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
 ##              absent = the step id's line in ui/tutorial_text.gd (REASON)
@@ -13,14 +14,14 @@
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
 ##              command run), case_on (an id a filed case of yours names), votes (at least
-##              this many votes finished in the current meeting). Absent = done as soon as it
-##              begins.
+##              this many votes finished in the current meeting), pending_request
+##              (pending_request.kind, or "" for none). Absent = done as soon as it begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
 ##   id         a name for the step, so goto() and the debug step list can jump to it
-##   spotlight  a box the screen is dimmed around, to draw the eye: an element's name (see
-##              target()), or {"rect": [x, y, w, h]} in fractions of the screen
+##   spotlight  a box the yellow-orange highlight draws around, to draw the eye: an element's
+##              name (see target()), or {"rect": [x, y, w, h]} in fractions of the screen
 ##   on_start   the name of a function in ui/tutorial_steps.gd, run as the step begins: f(main)
 ##   on_end     the same, run as the step ends
 ## docs/tutorial_steps.md has the whole list, with examples; ui/tutorial_steps.gd holds the steps.
@@ -70,12 +71,30 @@ var panel: PanelContainer
 var panel_text: RichTextLabel
 var panel_button: Button
 var panel_skip: Button
-var overlay: Control          # the dimmed screen round a spotlight
+var panel_prev: Button
+var panel_next: Button
+var panel_latest: Button
+var panel_counter: Label
+var skip_confirm: PopupPanel
+var _layer: CanvasLayer
+var coach_log: Array[Dictionary] = []
+var view_index: int = -1
+var _current_has_coach: bool = false
+var _panel_moved: bool = false
+var _dragging: bool = false
+var _drag_offset: Vector2 = Vector2.ZERO
+var _spotlight_time: float = 0.0
+var _vp_connected: Viewport = null
+var overlay: Control          # the yellow-orange highlight round a spotlight
 var navigator: Window         # the debug step list (F9 in a debug build)
 ## Where on_start / on_end functions live (tests swap it).
 var hooks = preload("res://ui/tutorial_steps.gd").new()
-## How dark the screen is round a spotlight.
-const SPOTLIGHT_DIM := Color(0, 0, 0, 0.6)
+const SPOTLIGHT_COLOR := Color(1.0, 0.68, 0.16, 1.0)
+const SPOTLIGHT_GLOW := Color(1.0, 0.56, 0.08, 1.0)
+const SPOTLIGHT_PULSE_HZ := 0.65
+const PANEL_WIDTH := 560.0
+const PANEL_TOP_Y := 64.0
+const PANEL_MARGIN := 8.0
 
 func _init(steps_in: Array = []) -> void:
 	name = "Tutorial"
@@ -84,7 +103,22 @@ func _init(steps_in: Array = []) -> void:
 ## Starts at the first step. The main scene calls this once the tutorial case is dealt.
 func start(main) -> void:
 	m = main
+	coach_log.clear()
+	view_index = -1
+	_current_has_coach = false
+	_panel_moved = false
+	_dragging = false
+	_spotlight_time = 0.0
 	_build_panel()
+	_bind_skip()
+	if m != null and m.get_viewport() != null:
+		var vp: Viewport = m.get_viewport()
+		if _vp_connected != vp:
+			if _vp_connected != null and is_instance_valid(_vp_connected) and _vp_connected.size_changed.is_connected(_on_viewport_resized):
+				_vp_connected.size_changed.disconnect(_on_viewport_resized)
+			_vp_connected = vp
+			if not vp.size_changed.is_connected(_on_viewport_resized):
+				vp.size_changed.connect(_on_viewport_resized)
 	_watch(m.g)
 	index = -1
 	_advance()
@@ -121,14 +155,14 @@ func current() -> Dictionary:
 func refuse(cmd: String) -> String:
 	var step: Dictionary = current()
 	var c: String = cmd.strip_edges().to_lower()
+	for p in step.get("forbid", []):
+		if c.begins_with(str(p).to_lower()):
+			return reason(step)
 	if c.get_slice(" ", 0) in ALWAYS_COMMANDS:
 		return ""
 	for p in off_commands:
 		if c.begins_with(str(p).to_lower()):
 			return Text.OFF_REASON
-	for p in step.get("forbid", []):
-		if c.begins_with(str(p).to_lower()):
-			return reason(step)
 	if not step.has("allow"):
 		return ""
 	for p in step["allow"]:
@@ -204,12 +238,11 @@ func reset_to_checkpoint() -> bool:
 	_watch(g)
 	history = replay
 	resets += 1
-	_go_to(int(checkpoint["step"]))   # the case was dealt again: no step is being left
+	var cp_step: int = int(checkpoint["step"])
+	var cp_id: String = str(steps[cp_step].get("id", "")) if cp_step >= 0 and cp_step < steps.size() else ""
 	# The checkpoint's "<id>_reset" line, if tutorial_text.gd has one, says why it's begun again.
-	var again: String = str(Text.COACH.get(str(current().get("id", "")) + "_reset", ""))
-	if again != "" and panel != null:
-		panel.visible = true
-		panel_text.text = again
+	var again: String = str(Text.COACH.get(cp_id + "_reset", ""))
+	_go_to(cp_step, again)   # the case was dealt again: no step is being left
 	# The checkpoint step may already be done, as it was the first time (Codex P2 on #671).
 	check()
 	if m.has_method("_refresh_all"):
@@ -270,6 +303,19 @@ func decorate(main) -> void:
 				b.add_theme_stylebox_override("normal", _highlight_style())
 				b.set_meta("tutorial_highlight", true)
 
+## Greys out submenu buttons inside a picker popup when the step names `popup_buttons`.
+func decorate_popup(root: Node) -> void:
+	var step: Dictionary = current()
+	if step.is_empty() or not step.has("popup_buttons"):
+		return
+	var allowed: Array = step["popup_buttons"]
+	for b in root.find_children("*", "Button", true, false):
+		if b.text == "✕ Close" or _matches(b.text, ALWAYS_BUTTONS):
+			continue
+		if not _matches(b.text, allowed):
+			b.disabled = true
+			b.tooltip_text = reason(step)
+
 func _matches(label: String, prefixes: Array) -> bool:
 	for p in prefixes:
 		if label.begins_with(str(p)):
@@ -299,6 +345,13 @@ func _done(step: Dictionary) -> bool:
 		return false
 	if u.has("votes") and g.w.meeting.get("results", []).size() < int(u["votes"]):
 		return false
+	if u.has("pending_request"):
+		var want: String = str(u["pending_request"])
+		if want == "":
+			if not g.pending_request.is_empty():
+				return false
+		elif str(g.pending_request.get("kind", "")) != want:
+			return false
 	return true
 
 func _advance() -> void:
@@ -307,10 +360,12 @@ func _advance() -> void:
 	_go_to(index + 1)
 
 ## Enters step i (or finishes, past the end). The step being left has already had its on_end.
-func _go_to(i: int) -> void:
+func _go_to(i: int, coach_override: String = "") -> void:
 	index = i
 	last_cmd = ""
 	if not active():
+		_dragging = false
+		_current_has_coach = false
 		_clear_extras()
 		if panel != null:
 			panel.hide()
@@ -319,26 +374,70 @@ func _go_to(i: int) -> void:
 	var step: Dictionary = current()
 	if step.get("checkpoint", false) and m != null and m.g != null:
 		checkpoint = {"commands": history.size(), "step": index, "day": int(m.g.w.day)}
-	var coach: String = coach_text(step)
-	if panel != null:
-		panel.visible = coach != ""
-		panel_text.text = coach
-		panel_button.visible = step.get("until", {}).get("ack", false)
+	var coach: String = coach_override if coach_override != "" else coach_text(step)
+	_current_has_coach = coach != ""
+	if _current_has_coach:
+		if coach_log.is_empty() or int(coach_log[-1]["step"]) != index or str(coach_log[-1]["text"]) != coach:
+			coach_log.append({"step": index, "id": str(step.get("id", "")), "text": coach})
+		view_index = coach_log.size() - 1
+	_refresh_panel()
 	_enter(step)
 	step_started.emit(step)
 
 func _acknowledge() -> void:
-	if active() and current().get("until", {}).get("ack", false):
+	if active() and at_latest() and current().get("until", {}).get("ack", false):
 		_advance()
 		check()
 		if m != null:
 			m.refresh_actions()
 
+func at_latest() -> bool:
+	return coach_log.is_empty() or view_index >= coach_log.size() - 1
+
+func nav_prev() -> void:
+	if view_index > 0:
+		view_index -= 1
+		_refresh_panel()
+
+func nav_next() -> void:
+	if view_index < coach_log.size() - 1:
+		view_index += 1
+		_refresh_panel()
+
+func nav_latest() -> void:
+	if not coach_log.is_empty() and view_index != coach_log.size() - 1:
+		view_index = coach_log.size() - 1
+		_refresh_panel()
+
+func _refresh_panel() -> void:
+	if panel == null:
+		return
+	if not active() or not _current_has_coach or coach_log.is_empty():
+		_dragging = false
+		panel.hide()
+		return
+	view_index = clampi(view_index, 0, coach_log.size() - 1)
+	var is_latest: bool = at_latest()
+	panel.visible = true
+	panel_text.text = str(coach_log[view_index]["text"])
+	if panel_counter != null:
+		panel_counter.text = "%d / %d" % [view_index + 1, coach_log.size()]
+	if panel_prev != null:
+		panel_prev.disabled = view_index <= 0
+	if panel_next != null:
+		panel_next.disabled = is_latest
+	if panel_latest != null:
+		panel_latest.disabled = is_latest
+	panel_button.visible = is_latest and current().get("until", {}).get("ack", false)
+	panel.reset_size()
+	_reposition_panel()
+	call_deferred("_reposition_panel")
+
 func _highlight_style() -> StyleBox:
 	return UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 3, 4, 8)
 
-## The narrator: a plain panel at the top of the screen, in the cutscenes' voice
-## (tutorial_beats.md §1). It never blocks the screen under it.
+## The narrator: a movable panel in the cutscenes' voice (tutorial_beats.md §1). It never blocks
+## the screen under it.
 func _build_panel() -> void:
 	if panel != null or m == null:
 		return
@@ -346,45 +445,203 @@ func _build_panel() -> void:
 	layer.name = "TutorialLayer"
 	layer.layer = 31
 	m.add_child(layer)
+	_layer = layer
 	panel = PanelContainer.new()
 	panel.name = "TutorialPanel"
+	if m.theme != null:
+		panel.theme = m.theme
 	panel.add_theme_stylebox_override("panel", UITheme.panel("popup"))
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	panel.custom_minimum_size = Vector2(560, 0)
-	panel.offset_left = -280
-	panel.offset_right = 280
-	panel.offset_top = 64
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	panel.custom_minimum_size = Vector2(PANEL_WIDTH, 0)
 	panel.grow_vertical = Control.GROW_DIRECTION_END
+	panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	panel.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	panel.gui_input.connect(_on_panel_gui_input)
 	layer.add_child(panel)
 	_build_extras(layer)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	panel.add_child(col)
+	var bar := HBoxContainer.new()
+	bar.name = "TutorialDragBar"
+	bar.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	col.add_child(bar)
+	var tag := Label.new()
+	tag.text = "Tutorial"
+	tag.add_theme_font_size_override("font_size", 13)
+	tag.add_theme_color_override("font_color", UITheme.color("muted"))
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(tag)
+	var bar_spacer := Control.new()
+	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(bar_spacer)
+	var hint := Label.new()
+	hint.text = "Drag to move"
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", Color(UITheme.color("muted"), 0.75))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.add_child(hint)
 	panel_text = RichTextLabel.new()
 	panel_text.name = "TutorialText"
 	panel_text.bbcode_enabled = false
 	panel_text.fit_content = true
 	panel_text.scroll_active = false
 	panel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panel_text.custom_minimum_size.x = PANEL_WIDTH - 24.0
 	panel_text.add_theme_font_override("normal_font", UITheme.serif())
 	panel_text.add_theme_font_size_override("normal_font_size", 18)
+	panel_text.mouse_filter = Control.MOUSE_FILTER_PASS
+	panel_text.mouse_default_cursor_shape = Control.CURSOR_MOVE
 	col.add_child(panel_text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	col.add_child(row)
+	panel_prev = Button.new()
+	panel_prev.name = "TutorialPrev"
+	panel_prev.text = "◀"
+	panel_prev.tooltip_text = "Previous note"
+	panel_prev.pressed.connect(nav_prev)
+	row.add_child(panel_prev)
+	panel_counter = Label.new()
+	panel_counter.name = "TutorialCounter"
+	panel_counter.add_theme_color_override("font_color", UITheme.color("muted"))
+	panel_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(panel_counter)
+	panel_next = Button.new()
+	panel_next.name = "TutorialNext"
+	panel_next.text = "▶"
+	panel_next.tooltip_text = "Next note"
+	panel_next.pressed.connect(nav_next)
+	row.add_child(panel_next)
+	panel_latest = Button.new()
+	panel_latest.name = "TutorialLatest"
+	panel_latest.text = "▶▶"
+	panel_latest.tooltip_text = "Jump to current note"
+	panel_latest.pressed.connect(nav_latest)
+	row.add_child(panel_latest)
+	var row_spacer := Control.new()
+	row_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(row_spacer)
 	panel_button = Button.new()
 	panel_button.name = "TutorialContinue"
 	panel_button.text = Text.CONTINUE_LABEL
 	panel_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	panel_button.pressed.connect(_acknowledge)
+	row.add_child(panel_button)
+	_reposition_panel()
+	panel.hide()
+
+func _on_panel_gui_input(ev: InputEvent) -> void:
+	if panel == null:
+		return
+	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
+		if ev.pressed:
+			_dragging = true
+			_drag_offset = panel.position - ev.global_position
+			panel.accept_event()
+		elif _dragging:
+			_dragging = false
+			panel.accept_event()
+	elif ev is InputEventMouseMotion and _dragging:
+		move_panel(ev.global_position + _drag_offset)
+		panel.accept_event()
+
+func move_panel(pos: Vector2) -> void:
+	_panel_moved = true
+	if panel != null:
+		panel.position = _clamped_panel_pos(pos)
+
+func _clamped_panel_pos(pos: Vector2) -> Vector2:
+	if panel == null:
+		return pos
+	var vp: Vector2 = panel.get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return pos
+	var sz := Vector2(maxf(panel.size.x, PANEL_WIDTH), maxf(panel.size.y, 40.0))
+	var max_x := maxf(PANEL_MARGIN, vp.x - sz.x - PANEL_MARGIN)
+	var max_y := maxf(PANEL_MARGIN, vp.y - sz.y - PANEL_MARGIN)
+	return Vector2(clampf(pos.x, PANEL_MARGIN, max_x), clampf(pos.y, PANEL_MARGIN, max_y))
+
+func _reposition_panel() -> void:
+	if panel == null or not is_instance_valid(panel):
+		return
+	if _panel_moved:
+		panel.position = _clamped_panel_pos(panel.position)
+		return
+	var vp: Vector2 = panel.get_viewport_rect().size
+	var w: float = maxf(panel.size.x, PANEL_WIDTH)
+	panel.position = _clamped_panel_pos(Vector2((vp.x - w) * 0.5, PANEL_TOP_Y))
+
+func _on_viewport_resized() -> void:
+	_reposition_panel()
+
+func _bind_skip() -> void:
+	if m == null:
+		return
+	if m.get("tutorial_skip_button") != null:
+		panel_skip = m.tutorial_skip_button
+	if panel_skip != null:
+		panel_skip.text = SKIP_LABEL
+		if not panel_skip.pressed.is_connected(_request_skip):
+			panel_skip.pressed.connect(_request_skip)
+		panel_skip.show()
+
+func _unbind_skip() -> void:
+	if panel_skip != null and is_instance_valid(panel_skip):
+		if panel_skip.pressed.is_connected(_request_skip):
+			panel_skip.pressed.disconnect(_request_skip)
+		var owner = m.get("tutorial") if m != null else null
+		if owner == self or owner == null:
+			panel_skip.hide()
+
+func _request_skip() -> void:
+	if not active() or m == null:
+		return
+	if skip_confirm != null and is_instance_valid(skip_confirm) and skip_confirm.visible:
+		return
+	var popup := PopupPanel.new()
+	popup.name = "TutorialSkipConfirm"
+	if m.theme != null:
+		popup.theme = m.theme
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	box.custom_minimum_size.x = 380
+	popup.add_child(box)
+	var text := Label.new()
+	text.text = Text.SKIP_CONFIRM_TEXT
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 380
+	text.add_theme_font_size_override("font_size", 20)
+	box.add_child(text)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 10)
-	col.add_child(row)
-	panel_skip = Button.new()
-	panel_skip.name = "TutorialSkip"
-	panel_skip.text = SKIP_LABEL
-	panel_skip.pressed.connect(skip)
-	row.add_child(panel_skip)
-	row.add_child(panel_button)
-	panel.hide()
+	box.add_child(row)
+	var cancel := Button.new()
+	cancel.name = "Cancel"
+	cancel.text = Text.SKIP_CANCEL_LABEL
+	cancel.add_theme_font_size_override("font_size", 18)
+	row.add_child(cancel)
+	var ok := Button.new()
+	ok.name = "Ok"
+	ok.text = Text.SKIP_OK_LABEL
+	ok.add_theme_font_size_override("font_size", 18)
+	row.add_child(ok)
+	m.add_child(popup)
+	cancel.pressed.connect(func(): popup.hide())
+	ok.pressed.connect(func():
+		popup.hide()
+		skip())
+	popup.popup_hide.connect(func():
+		if skip_confirm == popup:
+			skip_confirm = null
+		popup.queue_free(), CONNECT_ONE_SHOT)
+	skip_confirm = popup
+	popup.popup_centered()
+	cancel.grab_focus()
 
 
 # ---------------------------------------------------------------- authoring helpers
@@ -444,7 +701,7 @@ func _find_button(node: Node, label: String):
 	return null
 
 ## The spotlight's box on screen now, or an empty Rect2 (no spotlight, or its element is
-## hidden: then nothing is dimmed).
+## hidden: then nothing is outlined).
 func spotlight_rect() -> Rect2:
 	var sp = current().get("spotlight", null)
 	if overlay == null or sp == null:
@@ -472,20 +729,29 @@ func _hook(fn) -> void:
 	else:
 		push_warning("Tutorial: no function '%s' in ui/tutorial_steps.gd" % name)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if overlay != null and active() and current().has("spotlight"):
+		var reduced: bool = m != null and bool(m.get("reduced_motion"))
+		if not reduced:
+			_spotlight_time += delta
 		overlay.queue_redraw()
 
-## The screen dimmed all round the spotlight's box. It doesn't block clicks.
+func _spotlight_pulse() -> float:
+	if m != null and bool(m.get("reduced_motion")):
+		return 0.65
+	return 0.5 + 0.5 * sin(_spotlight_time * TAU * SPOTLIGHT_PULSE_HZ)
+
+## A softly animated yellow-orange box round the spotlight's target. It doesn't block clicks.
 func _draw_overlay() -> void:
 	var r: Rect2 = spotlight_rect()
 	if not r.has_area():
 		return
-	var s: Vector2 = overlay.get_viewport_rect().size
-	overlay.draw_rect(Rect2(0, 0, s.x, r.position.y), SPOTLIGHT_DIM)
-	overlay.draw_rect(Rect2(0, r.end.y, s.x, s.y - r.end.y), SPOTLIGHT_DIM)
-	overlay.draw_rect(Rect2(0, r.position.y, r.position.x, r.size.y), SPOTLIGHT_DIM)
-	overlay.draw_rect(Rect2(r.end.x, r.position.y, s.x - r.end.x, r.size.y), SPOTLIGHT_DIM)
+	var reduced: bool = m != null and bool(m.get("reduced_motion"))
+	var pulse: float = _spotlight_pulse()
+	var pad: float = 0.0 if reduced else lerpf(0.0, 2.5, pulse)
+	overlay.draw_rect(r.grow(pad + 3.0), Color(SPOTLIGHT_GLOW.r, SPOTLIGHT_GLOW.g, SPOTLIGHT_GLOW.b, lerpf(0.16, 0.34, pulse)), false, 6.0, true)
+	overlay.draw_rect(r.grow(pad + 1.0), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.35, 0.62, pulse)), false, 3.5, true)
+	overlay.draw_rect(r.grow(pad), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.78, 1.0, pulse)), false, 2.5, true)
 
 ## Debug only: a list of the steps; pressing one jumps there (F9 in a debug build).
 func toggle_navigator() -> void:
@@ -529,10 +795,33 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		toggle_navigator()
 
 func _clear_extras() -> void:
-	if overlay != null:
+	_dragging = false
+	_unbind_skip()
+	if skip_confirm != null and is_instance_valid(skip_confirm):
+		var popup := skip_confirm
+		skip_confirm = null
+		popup.hide()
+		if is_instance_valid(popup) and not popup.is_queued_for_deletion():
+			popup.queue_free()
+	if overlay != null and is_instance_valid(overlay):
 		overlay.queue_redraw()
-	if navigator != null:
+	if navigator != null and is_instance_valid(navigator):
 		navigator.hide()
+
+func _exit_tree() -> void:
+	_unbind_skip()
+	if _vp_connected != null and is_instance_valid(_vp_connected) and _vp_connected.size_changed.is_connected(_on_viewport_resized):
+		_vp_connected.size_changed.disconnect(_on_viewport_resized)
+	_vp_connected = null
+	if skip_confirm != null and is_instance_valid(skip_confirm):
+		skip_confirm.queue_free()
+		skip_confirm = null
+	if _layer != null and is_instance_valid(_layer):
+		_layer.queue_free()
+		_layer = null
+	if navigator != null and is_instance_valid(navigator):
+		navigator.queue_free()
+		navigator = null
 
 func _build_extras(layer: CanvasLayer) -> void:
 	overlay = Control.new()

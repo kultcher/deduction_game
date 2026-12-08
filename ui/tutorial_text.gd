@@ -6,6 +6,9 @@
 extends RefCounted
 
 const SKIP_LABEL := "Skip tutorial"
+const SKIP_CONFIRM_TEXT := "End tutorial? Your progress won't be saved."
+const SKIP_OK_LABEL := "Ok"
+const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
@@ -21,6 +24,7 @@ const COACH := {
 	# ---- Day 1 ----------------------------------------------------------------------------
 	"d1_morning": "DRAFT: The town is split into blocks. Each phase you go somewhere and do one thing there. Agnes, the priest, has something to tell you: find her at the chapel and talk to her.",
 	"d1_talk": "DRAFT: Agnes wants your help: a promise is free, and keeping it earns trust. A talk is three questions. Ask about her gift, then about the others. Each person also has haunts, where they like to be.",
+	"d1_promise": "DRAFT: Agnes wants your help: a promise is free, and keeping it earns trust. Agree to watch Hollis tonight.",
 	"d1_traits": "DRAFT: You learned something of their nature: a trait. Traits shape how people judge what they hear.",
 	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like: Hollis, perhaps. Anyone can lie, and a reading can be wrong.",
 	"d1_evening": "DRAFT: Evenings, the tavern trades gossip, some of it second-hand. Go and listen.",
@@ -50,6 +54,9 @@ const COACH := {
 
 const REASON := {
 	"d1_morning": "DRAFT: Talk to Agnes this morning.",
+	"d1_talk": "DRAFT: Ask Agnes about her gift first.",
+	"d1_talk_rest": "DRAFT: Finish your questions with Agnes before leaving.",
+	"d1_promise": "DRAFT: Agree to keep a lookout on Hollis tonight.",
 	"d1_afternoon": "DRAFT: The Town Hall comes tomorrow.",
 	"d1_evening": "DRAFT: Listen to the gossip at the tavern tonight.",
 	"d1_meeting": "DRAFT: Let the town make its nominations first.",

@@ -46,6 +46,8 @@ static func show(m, content: Control, anchor: Control) -> void:
 		# Embedded popup positions are in logical viewport units, not screen pixels.
 		var origin = anchor.global_position if anchor.get_window().gui_embed_subwindows else anchor.get_screen_position()
 		pos = Vector2i(origin) + Vector2i(0, int(anchor.size.y))
+	if m.get("tutorial") != null and m.tutorial.active():
+		m.tutorial.decorate_popup(content)
 	preload("res://ui/column_menus.gd").fit_picker(m.popup, content, pos)
 
 ## Meeting plan M2a: nominate on the case on deck (your latest case naming them), update it
