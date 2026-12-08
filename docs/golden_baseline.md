@@ -48,17 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Pending Linux re-baseline (`argon/reading-confirm-role-facts`)
+### Current baseline (Dec 8, reading confirmation by role facts): `baseline_1861169`
 
-Windows captures of `argon/reading-confirm-role-facts` (two parallel runs identical at `--tol 0 --ignore engine`) diverge from `baseline_edac8bf` because `ReadingConfirm.assess` no longer gives coarse-alignment confirmation (`"known"` / `"moderate"`) on role-naming good-info readings (`clerk` and `registrar` yes) unless the listener directly knows the named role holds. `tools/golden/baseline_edac8bf/` is left intact here for Bailiff to capture the Linux `--tol 0` baseline:
-- **What diverged:**
-  - **42 (7 NPCs):** diverges on day 1 afternoon (`nisha`'s refresh: `npc_trust/kiran` `0.86 -> 0.74`). Outcome unchanged: Kiran hanged on day 3 (`merrin, isolde, fenwick` yes; `agnes, kiran` no); still running on day 4.
-  - **900 (7 NPCs):** diverges on day 1 evening (`isolde`'s refresh: `npc_trust/jory` `0.90 -> 0.78`). Outcome shifted: no executions through day 3; still running on day 4 (was: Kiran hanged on day 3).
-  - **98933 (10 NPCs):** diverges on day 1 evening (`bart`'s refresh: `npc_trust/odette` `0.55 -> 0.49`). Outcome unchanged: Isolde hanged on day 2 and Agnes on day 3; still running on day 4.
-- **Identical to `baseline_edac8bf` (within `1e-12` on Windows):** 54875 and 692.
-- **Stability:** two parallel Windows captures were identical at `--tol 0`.
+`tools/golden/baseline_1861169/` is a Linux capture of `claude/reading-confirm-role-facts` at `1861169` (main at `aa46659`). It is `baseline_edac8bf` plus Argon's #877, with Lantern's review change. A Clerk reading, whose pair nearly always "holds" on alignment alone, now confirms only when the listener knows the named role holds: its own role in the pair, or its own Gravedigger or unassigned Executor reading naming that role. A Registrar "yes" about the listener confirms only on its own role. A Registrar "yes" about someone else still confirms by what the listener believes of that person, as any one-person reading does (Michael, Nov 19).
+- **What diverged** (no NPC now gains trust in a Clerk teller from a pair that merely contains someone good):
+  - **42 (7 NPCs), from day 1:** Nisha's trust in Kiran falls from 0.86 to 0.74. Kiran, the Clerk (good), is still hanged on day 3; still running on day 4.
+  - **900 (7 NPCs), from day 1:** Odette's trust in Jory, the real Clerk, stays at 0.27; it was 0.39, from his reading on Constance and Lian, which held only because Lian is good. His case against Kiran, the Changeling (evil), so weighs less, and on day 3 Odette votes no: Kiran's nomination fails 2 to 3. No one is hanged through day 3; still running on day 4. It was Kiran on day 3.
+  - **98933 (10 NPCs), from day 1:** small trust drops; Isolde, the Surveyor (good), hanged on day 2 and Agnes, the Poisoner, on day 3, as before; still running on day 4.
+- **Identical to `baseline_edac8bf`:** 54875 and 692.
+- **Stability:** two Linux captures were identical at `--tol 0`.
 
-### Current baseline (Dec 8, Storyteller batch 5): `baseline_edac8bf`
+### Earlier baseline (Dec 8, Storyteller batch 5): `baseline_edac8bf`
 
 `tools/golden/baseline_edac8bf/` is a Linux capture of `claude/storyteller-batch5` at `edac8bf` (main at `98f73f8`). It is `baseline_7f772c1` plus Storyteller batch 5 (Michael, Dec 7). Leaning evil, the Burdens are placed where they help evil, and a broken Chronicler, Confessor, Psychologist or Executor gives Michael's reading. The Revenant's curse picks its victim. The Confessor's and Martyr's Marked checks use the per-lean rates.
 - **What diverged:**
