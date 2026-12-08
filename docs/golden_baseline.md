@@ -48,7 +48,16 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 7, Storyteller batch 3): `baseline_7f772c1`
+### Current baseline (Dec 8, Storyteller batch 5): `baseline_edac8bf`
+
+`tools/golden/baseline_edac8bf/` is a Linux capture of `claude/storyteller-batch5` at `edac8bf` (main at `98f73f8`). It is `baseline_7f772c1` plus Storyteller batch 5 (Michael, Dec 7). Leaning evil, the Burdens are placed where they help evil, and a broken Chronicler, Confessor, Psychologist or Executor gives Michael's reading. The Revenant's curse picks its victim. The Confessor's and Martyr's Marked checks use the per-lean rates.
+- **What diverged:**
+  - **54875 (10 NPCs), from the deal:** Dorian, the Unrequited Dowser, now loves Isolde, the Changeling (evil), not Greta, the Seer. Edda, the Archivist (good), hanged on day 3; still running on day 4. It was Edda on day 2 and Isolde on day 3.
+  - **98933 (10 NPCs), from the second night:** Merrin, the Psychologist, was broken by the Poisoner and now hears two true statements. Isolde, the Surveyor (good), hanged on day 2, and Agnes, the Poisoner, on day 3; still running on day 4. It was Isolde on day 2 and Bart, the Rumormonger (good), on day 3.
+- **Identical to `baseline_7f772c1`:** 42, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 3): `baseline_7f772c1`
 
 `tools/golden/baseline_7f772c1/` is a Linux capture of `claude/storyteller-batch3` at `7f772c1` (main at `6bcb054`, with #851 and #842, merged in). It is `baseline_1b60fa1` plus Storyteller batch 3 (Michael, Dec 6–7): for the Dowser, Surveyor, Magistrate, Monitor and Registrar, Marked registrations and broken readings are now the Storyteller's.
 - **What diverged:** seed 900 only (7 NPCs; its deal has a Dowser and a Surveyor), from day 2. Kiran, the Changeling, hanged on day 3; still running on day 4. It was Greta, the Dowser (good), on day 3.
