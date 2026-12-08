@@ -31,6 +31,11 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The tutorial's start is enforced** (Argon, carried by Beadle): Agnes asks about the Lookout
   at the end of her talk, the tutorial waits for the right clicks, and its tavern gossip names
   Hollis's haunt. Scripted cases only. #879
+- **A good reader who comes out without sharing readings now voices its doubt** (a last word,
+  a Martyr's declaration, a podium outing), but only when the town has already heard the
+  reading it doubts. Otherwise doubt was already voiced: 21 of 23 good readers whose doubt
+  reached the trigger said it aloud in 30 passive games. The trigger stays at 30%. Michael's
+  Dec 6 self-doubt timing item. #884
 
 ### Belief (Lantern)
 - **A Clerk or Registrar reading confirms only what the listener knows.** A Clerk's "one of
@@ -43,6 +48,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Argon's #877, landed with a re-baseline. #880
 - **Against the Breathstealer, a quiet night supports the guard of the night before,** the one
   that could have turned the Demon away. Other scripts unchanged. #875
+- **A Clerk reading the listener's own readings disprove is a known lie** (Michael's Dec 8
+  rulings): "one of you and Jory is the Seer", told to a Gravedigger who read Jory as the
+  Dowser, now draws the full proven-lie reaction (trust and rebuttals), not just suspicion.
+  A pair with someone the listener knows nothing about still points at that person. A
+  Registrar "yes" naming the listener with roles they don't hold was already a known lie, and
+  the Executor needs no change. #883
 
 ### Evidence and the Storyteller (Quill)
 - **Storyteller batch 4, the night watchers, leaning evil.** A broken reading is still never the
@@ -80,19 +91,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The tutorial panel can be moved**, Skip moves to the top bar with a confirmation ("End
   tutorial? Your progress won't be saved."), and a pulsing yellow-orange box replaces the dark
   spotlight. Argon. #870
+- **The tutorial's Day 1 meeting runs in three steps** (the meeting, the nomination, the
+  votes), each advancing on what happens, with draft lines for Michael. Argon's #878, merged
+  with main by Herald. #881
 
 ### Docs and process
 - **Design records:** the Veteran's new description and information, Marked per-lean
   rates everywhere, the plausible share and the Town Hall. #861, #863, #867
 - **Tests:** `test_evidence_cards` refreshes its hearers before picking them, turning main
   green again after #860. A test artefact, not a change in play. #873
-
-### Decided, not yet built
-- **A Registrar reading that names the listener with a role they don't hold is a known lie to
-  them.** Lantern.
-- **A Clerk reading that names the listener wrongly is a known lie** only if the listener also
-  knows the other person named isn't that role; otherwise it points at the other person.
-  Lantern. An Executor reading can't name a listener, so it needs no change.
+- **Steward's Dec 7 maintenance report** (#665–#830): main red since #804, Argon's
+  reach beyond speed, the Breathstealer's A1–A4 (A1–A3 built in #874), tutorial "DRAFT:" lines,
+  and the off Storyteller's broken Seer. #833
 
 ## Dec 7, 2026
 
