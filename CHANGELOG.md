@@ -8,6 +8,16 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 8, 2026
+
+### Decided, not yet built
+- **The Veteran's description:** "The first time the Demon attacks the Veteran, they survive.
+  If they still live, they learn which block the attacker came from." In batch 4 (#858);
+  Herald updates the wiki.
+- **Every Marked check follows the Storyteller's per-lean rates** (65% neutral, 80% evil, 50%
+  good), including the Martyr's declaration and the Confessor's forgetting, which was a flat
+  50%. Consistency. In batch 5 (#860).
+
 ## Dec 7, 2026
 
 ### NPC behaviour (Beadle)
@@ -32,6 +42,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   the Veteran keeps its life. **The Town Hall's records can be read once a day.** #846
 - **Meetings:** the "someone ought to say something" opener comes once, and the second pass
   stops when there's enough to discuss. #842
+- **A suspected Revenant isn't hanged while its totem may stand:** a townsperson who takes the
+  nominee for the Revenant votes no instead, until a totem is burned that day, and says why
+  afterwards ("I'd hang X if I could, but if they're the Revenant the rope curses one of
+  us..."). Imperfect on purpose: a wrong or poisoned reading still sways them. #855
 - **Maintenance fixes from the Steward's Nov 30 report** (Argon):
   - stale promised-Lookout kill and poison penalties are removed;
   - Lookout, Warden and Confessor lies are tidied;
@@ -139,7 +153,6 @@ within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1
 - **A bluffing Registrar** calls good claimants liars selectively: when they threaten evil or
   the town already doubts them, weighed against trust, its own heat and whether someone could
   check. A new constant, set after measurement. Beadle.
-- **The Revenant vote line (#855)** is approved as written, with no abstain variant.
 - **A Breathstealer's silence also stops its mark talking to other NPCs** (#833 A4). Beadle.
 - **Steward report #695 closes** once A7 is done (A14 built in #847).
 - **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug. Beadle sharpens
