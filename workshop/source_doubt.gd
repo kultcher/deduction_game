@@ -725,7 +725,32 @@ static func _content_table(view: Dictionary, card: Dictionary, listener: Diction
 	var universe: Array = Solver.universe(view)
 	var content: Dictionary = card.duplicate()
 	content["content_only"] = true
+	# Together with the listener's own readings, taken as true: what it knows by its own gift is
+	# part of what the content must fit (Michael, Dec 8: a Clerk's "one of you and B is the X" is
+	# a known lie when the listener's own reading says B isn't). Its own role and public roles
+	# come in through `knowledge` as before.
+	var checked: Array = [content]
+	var self_id: String = str(listener.get("id", listener.get("knowledge", {}).get("self", "")))
+	if self_id != "" and str(card.get("source", "")) != self_id:
+		for c in view.get("cards", []):
+			if str(c.get("kind", "")) == "report" and str(c.get("source", "")) == self_id and not bool(c.get("quoted", false)) \
+					and not c.has("relay_source") and str(c.get("role", "")) not in ["", "nightwatch"] and str(c.get("id", "")) != str(card.get("id", "")):
+				var own: Dictionary = c.duplicate()
+				own["content_only"] = true
+				checked.append(own)
 	var table: PackedByteArray = Solver.Roles.fits_table(view, universe, [content], listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+	if checked.size() > 1:
+		# Only in worlds where the listener's own readings themselves fit: a broken gift of its own
+		# can read the impossible (a poisoned Gravedigger naming another as the Gravedigger), and
+		# that mustn't make every other teller's reading false (Codex on #883). Elsewhere the
+		# content is judged alone, as before.
+		var with_own: PackedByteArray = Solver.Roles.fits_table(view, universe, checked, listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+		var own_ok: PackedByteArray = Solver.Roles.fits_table(view, universe, checked.slice(1), listener.get("knowledge", {}), {}, Solver.Domain.live(view))
+		if with_own.size() == table.size() and own_ok.size() == table.size():
+			table = table.duplicate()
+			for i in range(table.size()):
+				if own_ok[i] != 0:
+					table[i] = with_own[i]
 	var reported: PackedByteArray = Solver.report_table(view, card, [], [], [], true)
 	if reported.size() == table.size():
 		table = table.duplicate()
