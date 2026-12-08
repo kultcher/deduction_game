@@ -218,6 +218,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 
 **Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
 
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
+
 ## Dowser
 
 - **What does the Storyteller choose?** Whether each Marked person in the group registers as evil. The group comes from the Dowser's first qualifying daytime crowd on their block.
@@ -291,6 +293,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a true reading favor evil?** A successful save gives evil no direct benefit. If Marked registers as evil, a healthy Martyr's save can fail and leave the town wrongly suspecting the hanged person was evil.
 - **How can a mistaken reading help evil?** Poison or Delusion can make a real Martyr's declaration fail on a good person. The town then has reason to question both the deceased and the declarer. The condemned may have registered as evil, the declarer may be bluffing, or the real Martyr's gift may have failed.
 - **Additional considerations.** None for now.
+
+**Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
 
 ## Medium
 
@@ -414,6 +418,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Additional considerations.** None for now.
 
 **Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
+
+**Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
 
 ## Warden
 
