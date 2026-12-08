@@ -1003,6 +1003,11 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
 		_say_gift_doubt(w, n, lines, facts)
+	elif C.has_readings(n.claimed_role):
+		# Out without sharing (last words, a Martyr's declaration, a podium outing, readings held
+		# back): a good reader still voices its doubt, if the reading it doubts is one the town
+		# already heard (Michael approved, Dec 6: a hidden reader voices it on reveal).
+		_say_gift_doubt(w, n, lines, facts, true)
 	if say_held:
 		_say_readings_held(n, newly_claimed, lines)
 
@@ -1022,10 +1027,14 @@ static func _say_readings_held(n, newly_claimed: bool, lines: Array) -> void:
 ## public claimant who has it waiting (`n.gift_doubt`): for now only a boxed-in liar
 ## (Evil._boxed_in_gift_doubt). It is the teller's own word that its gift may have failed;
 ## listeners read it as honest doubt about all of that teller's readings.
-static func _say_gift_doubt(w, n, lines: Array, facts: Array) -> void:
+## `told_only`: said only by a good reader whose doubted reading the town has already heard
+## (a reveal that shares nothing new: the doubt must point at something said).
+static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = false) -> void:
 	_good_gift_doubt(w, n)
 	var gd: Dictionary = n.gift_doubt
 	if gd.is_empty() or gd.has("said") or not n.claim_public or n.claimed_role != str(gd.get("role", "")):
+		return
+	if told_only and (n.is_evil() or not _doubted_reading_told(n, int(gd.get("night", -1)))):
 		return
 	gd["said"] = w.day
 	var role: String = str(gd["role"])
@@ -1049,6 +1058,13 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array) -> void:
 		w.dlog.think(n.id, "lie", "Claimed its gift as the %s might have been turned, to explain away a made-up reading." % C.role_name(role), {"lie": true, "why": why})
 	else:
 		w.dlog.think(n.id, "self_doubt", "Tells the town its %s gift may have been turned (%s)." % [role, why])
+
+## Whether the reading `n` doubts (its night, or any night for -1) is one it already told the town.
+static func _doubted_reading_told(n, night: int) -> bool:
+	for e in n.info_log:
+		if e.get("shared", false) and not e.get("disowned", false) and (night == -1 or int(e.get("day", -2)) == night):
+			return true
+	return false
 
 ## The good side (BACKLOG "Saying 'my gift may have been turned'" (a), Michael, Nov 17-19): a
 ## good public claimant that doubts a night of its own readings (SourceDoubt.doubts_own_gift:
