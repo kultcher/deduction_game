@@ -275,7 +275,7 @@ func _question(card: Dictionary) -> void:
 		var explanation: String = {
 			"warden": "This claims a guard at the named door on that night. Movement, public deaths and quiet nights weigh it together; a quiet night alone does not prove a successful protection.",
 			"gravedigger": "This names the executed person's role at that execution. An evil-role result can also come from a good Marked person. No additional answer is required.",
-			"veteran": "This claims the first survived Demon attack and its approach block. It can constrain the attacker's route if the report is sound. No additional answer is required.",
+			"veteran": "This claims the first survived Demon attack and the block the attacker came from. If the report is sound, the attacker lives on that block. No additional answer is required.",
 			"martyr": "This records a claimed choice; choosing someone does not establish that they are good. Comparing an earlier promise with a later hanging still needs a dated outcome adapter." if card.data.get("chosen", false) else "This claims the chosen person was hanged without substitution. If the gift was healthy, they registered evil; Marked remains an explanation.",
 			"sexton": "A healthy toll suppresses all minion abilities until the next night. Townsfolk gifts continue. Hearing or claiming the bell alone does not establish that the gift worked.",
 			"executor": "Records the Executor's case-start charge; consistency requires any later death reading from this Executor to name the same person." if card.data.get("assigned", false) else "Names the deceased charge's role the morning after they died. An evil-role result can also come from a good Marked person. No additional answer is required.",
