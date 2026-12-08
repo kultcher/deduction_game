@@ -25,6 +25,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Veteran's description:** "The first time the Demon attacks the Veteran, they survive.
   If they still live, they learn which block the attacker came from." In batch 4 (#858);
   Herald updates the wiki.
+- **Broken readings under no lean:** the evil-style, plausible answer about half the time
+  (confirmed at 0.5). The per-role evil-lean rules apply only on evil-lean nights.
+- **Town Hall under an evil lean:** the records avoid showing any of the Demon's bluff roles as
+  "not in play". Keeps the Demon's bluff alive. Quill.
 - **The Veteran's information changes:** a surviving Veteran learns the attacker's home block,
   not the last block on its route. It matches the new wording. Quill.
 - **Every Marked check follows the Storyteller's per-lean rates** (65% neutral, 80% evil, 50%
