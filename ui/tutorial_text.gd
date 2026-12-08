@@ -28,9 +28,9 @@ const COACH := {
 	"d1_traits": "DRAFT: You learned something of their nature: a trait. Traits shape how people judge what they hear.",
 	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like: Hollis, perhaps. Anyone can lie, and a reading can be wrong.",
 	"d1_evening": "DRAFT: Evenings, the tavern trades gossip, some of it second-hand. Go and listen.",
-	"d1_meeting": "DRAFT: The town meets each evening. Hear the town's nominations and vote. A tie clears the block, and the first meeting often hangs no one.",
-	"d1_nomination": "NOMINATION PLACEHOLDER",
-	"d1_meeting_end": "END MEETING PLACEHOLDER",
+	"d1_meeting": "DRAFT: The town meets each evening. Let the town speak: someone will soon put a name forward.",
+	"d1_nomination": "DRAFT: A nomination puts someone on trial. Hear the case for and against, then cast your vote. The most votes puts them on the block.",
+	"d1_meeting_end": "DRAFT: The votes are in. A tie clears the block, and the first meeting often hangs no one. Close the meeting when you're ready.",
 	"d1_guesses": "DRAFT: On anyone's profile you can note your guess at their role. It costs nothing.",
 	"d1_night": "DRAFT: At night you keep a lookout on one block, and see who leaves home there. You promised Agnes: watch the Market, where Hollis lives.",
 
