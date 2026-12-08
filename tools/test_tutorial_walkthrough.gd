@@ -192,7 +192,8 @@ func _run() -> void:
 	file_case_on_dorian()
 	act("nominate dorian")
 	act("hear")
-	check(act("vote yes").contains("Agnes, Constance, Greta"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748)")
+	var dv_out: String = act("vote yes")
+	check(dv_out.contains("Constance, Greta, you"), "the town backs the case on Dorian (Lantern's #749, Beadle's #748): %s" % dv_out)
 	# Dorian may answer with a nomination of his own; the town lets it fail.
 	for _i in range(12):
 		if scene.g.state in ["night", "over"] or scene.g.w.game_over:

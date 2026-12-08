@@ -48,6 +48,16 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
+### Pending Linux re-baseline (`argon/reading-confirm-role-facts`)
+
+Windows captures of `argon/reading-confirm-role-facts` (two parallel runs identical at `--tol 0 --ignore engine`) diverge from `baseline_edac8bf` because `ReadingConfirm.assess` no longer gives coarse-alignment confirmation (`"known"` / `"moderate"`) on role-naming good-info readings (`clerk` and `registrar` yes) unless the listener directly knows the named role holds. `tools/golden/baseline_edac8bf/` is left intact here for Bailiff to capture the Linux `--tol 0` baseline:
+- **What diverged:**
+  - **42 (7 NPCs):** diverges on day 1 afternoon (`nisha`'s refresh: `npc_trust/kiran` `0.86 -> 0.74`). Outcome unchanged: Kiran hanged on day 3 (`merrin, isolde, fenwick` yes; `agnes, kiran` no); still running on day 4.
+  - **900 (7 NPCs):** diverges on day 1 evening (`isolde`'s refresh: `npc_trust/jory` `0.90 -> 0.78`). Outcome shifted: no executions through day 3; still running on day 4 (was: Kiran hanged on day 3).
+  - **98933 (10 NPCs):** diverges on day 1 evening (`bart`'s refresh: `npc_trust/odette` `0.55 -> 0.49`). Outcome unchanged: Isolde hanged on day 2 and Agnes on day 3; still running on day 4.
+- **Identical to `baseline_edac8bf` (within `1e-12` on Windows):** 54875 and 692.
+- **Stability:** two parallel Windows captures were identical at `--tol 0`.
+
 ### Current baseline (Dec 8, Storyteller batch 5): `baseline_edac8bf`
 
 `tools/golden/baseline_edac8bf/` is a Linux capture of `claude/storyteller-batch5` at `edac8bf` (main at `98f73f8`). It is `baseline_7f772c1` plus Storyteller batch 5 (Michael, Dec 7). Leaning evil, the Burdens are placed where they help evil, and a broken Chronicler, Confessor, Psychologist or Executor gives Michael's reading. The Revenant's curse picks its victim. The Confessor's and Martyr's Marked checks use the per-lean rates.

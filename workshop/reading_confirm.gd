@@ -25,6 +25,10 @@
 ## A reading whose content no world can fail (a count the table doesn't check, such as a
 ## Lamplighter's, or one true however the town is dealt) says nothing a liar couldn't, so its
 ## content confirms nothing; only what it says about alignment can.
+## Role-naming good-info readings (`clerk`, `registrar` yes) only check coarse alignment in
+## `reading_holds_table` (not specific good role identity), so they confirm only when the
+## listener directly knows the named role holds (its own role in the pair/target, or one of its
+## own role-identifying readings such as Gravedigger/Executor).
 ## Call it before the reading is applied. Reads only; changes nothing.
 extends RefCounted
 
@@ -56,6 +60,9 @@ static func assess(view: Dictionary, card: Dictionary, listener: Dictionary, cha
 	for id in knowledge.get("own_reports", []) + knowledge.get("attention_reports", []):
 		if str(id) != str(card.id) and not (str(id) in own) and view.cards.any(func(c): return str(c.get("id", "")) == str(id)):
 			own.append(str(id))
+	var rc: Dictionary = _role_claim_confirm(view, card, listener, own)
+	if not rc.is_empty():
+		return rc
 	var heard: Dictionary = listener.duplicate(true)
 	heard["knowledge"] = knowledge.duplicate(true)
 	heard.knowledge["own_reports"] = own.duplicate()  # CaseEval weighs these on both sides
@@ -122,4 +129,53 @@ static func _checked(view: Dictionary, card: Dictionary) -> bool:
 	for b in mask:
 		if b == 0:
 			return true
+	return false
+
+## Role-naming good-info readings (`clerk`, `registrar` yes) only check coarse alignment in
+## `reading_holds_table`; confirm them only when the listener actually knows the named role
+## sits in the pair/target. Returns {} for all other readings.
+static func _role_claim_confirm(view: Dictionary, card: Dictionary, listener: Dictionary, own: Array) -> Dictionary:
+	var role: String = str(card.get("role", ""))
+	var d: Dictionary = card.get("data", {})
+	var knowledge: Dictionary = listener.get("knowledge", {})
+	var self_id: String = str(listener.get("id", knowledge.get("self", "")))
+	var own_role: String = str(knowledge.get("own_role", ""))
+	var none: Dictionary = {"tier": "none", "agreement": 0.0, "source": ""}
+	if role == "clerk":
+		var named_role: String = str(d.get("role", ""))
+		var pair: Array = Array(d.get("pair", [])).map(func(p): return str(p))
+		if named_role == "" or pair.is_empty():
+			return none
+		if self_id in pair and own_role == named_role:
+			return {"tier": "known", "agreement": 1.0, "source": "fact"}
+		if _own_confirms_role_in(view, own, pair, [named_role]):
+			return {"tier": "moderate", "agreement": Tuning.Trust.READING_CONFIRM_MODERATE, "source": "belief"}
+		return none
+	if role == "registrar" and d.has("target") and bool(d.get("yes", false)):
+		var target: String = str(d.get("target", ""))
+		var roles: Array = Array(d.get("roles", [])).map(func(r): return str(r))
+		if target == "" or roles.is_empty():
+			return none
+		if target == self_id:
+			if own_role != "" and own_role in roles:
+				return {"tier": "known", "agreement": 1.0, "source": "fact"}
+			return none
+		if _own_confirms_role_in(view, own, [target], roles):
+			return {"tier": "moderate", "agreement": Tuning.Trust.READING_CONFIRM_MODERATE, "source": "belief"}
+		return none
+	return {}
+
+static func _own_confirms_role_in(view: Dictionary, own: Array, targets: Array, roles: Array) -> bool:
+	for oid in own:
+		var c: Dictionary = Solver.card_by_id(view, str(oid))
+		if c.is_empty():
+			continue
+		var cr: String = str(c.get("role", ""))
+		var cd: Dictionary = c.get("data", {})
+		if cr == "gravedigger":
+			if str(cd.get("executed", "")) in targets and str(cd.get("role", "")) in roles:
+				return true
+		elif cr == "executor" and cd.has("role") and not bool(cd.get("assigned", false)):
+			if str(cd.get("target", "")) in targets and str(cd.get("role", "")) in roles:
+				return true
 	return false
