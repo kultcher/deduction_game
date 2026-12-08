@@ -495,8 +495,8 @@ standing is restored.
 All of these are facts in the shared judge, weighed per world: a Demon victim is good in
 95% of worlds; a public curse proves the executed Revenant evil and makes good yes-voters a
 little suspect; a Martyr's sacrifice proves both good; a silenced person was someone evil
-wanted quiet; a quiet night supports a Warden or Veteran claim; a Veteran's "came by way
-of X" bears on X's residents; a Medium's report is a relay of the dead source's original
+wanted quiet; a quiet night supports a Warden or Veteran claim; a Veteran's "came from
+X" bears on X's residents; a Medium's report is a relay of the dead source's original
 evidence (below).
 
 ### Mediums: one menu for real and fake
