@@ -770,17 +770,19 @@ func playtest_followups__headlines():
 	overlay.enqueue({"kind": "phase", "text": "Afternoon"})
 	await settle()
 	check(not overlay.subtitle.visible and absf(overlay.title.get_global_rect().get_center().y - root.size.y / 2.0) <= 1.0, "a headline without a subtitle centers its visible text")
-	# Phase headlines centre on the map rect; other headlines stay screen-centred.
+	# Every headline kind centres on the map rect while the map is showing.
 	var map_rect := Rect2(40, 60, 400, 300)
 	overlay.center_rect_provider = func(): return map_rect
-	overlay.clear()
-	overlay.enqueue({"kind": "dawn", "text": "Day 1 Dawns"})
-	await settle()
-	check(overlay.title.get_global_rect().get_center().distance_to(map_rect.get_center()) <= 1.0, "a phase headline centres on the map")
+	for kind in ["dawn", "death", "execution", "ending"]:
+		overlay.clear()
+		overlay.enqueue({"kind": kind, "text": "Headline"})
+		await settle()
+		check(overlay.title.get_global_rect().get_center().distance_to(map_rect.get_center()) <= 1.0, "a %s headline centres on the map" % kind)
+	overlay.center_rect_provider = func(): return Rect2()
 	overlay.clear()
 	overlay.enqueue({"kind": "death", "text": "Someone died"})
 	await settle()
-	check(overlay.title.get_global_rect().get_center().distance_to(Vector2(root.size) / 2.0) <= 1.0, "a non-phase headline stays centred on the screen")
+	check(overlay.title.get_global_rect().get_center().distance_to(Vector2(root.size) / 2.0) <= 1.0, "with no map rect a headline stays centred on the screen")
 	overlay.free()
 
 

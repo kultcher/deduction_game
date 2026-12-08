@@ -22,10 +22,9 @@ var remaining = 0.0
 var title: Label
 var subtitle: Label
 var box: VBoxContainer
-## Phase headlines centre on this rect (the map) when the provider returns one; every
-## other headline stays centred on the screen.
+## Headlines centre on this rect (the map) when the provider returns one; with no rect
+## (the map is not showing) they stay centred on the screen.
 var center_rect_provider: Callable
-const PHASE_KINDS = ["dawn", "nightfall", "phase"]
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -74,7 +73,7 @@ func _layout_box() -> void:
 	if box == null:
 		return
 	var rect := Rect2(Vector2.ZERO, size)
-	if str(current.get("kind", "")) in PHASE_KINDS and center_rect_provider.is_valid():
+	if center_rect_provider.is_valid():
 		var provided = center_rect_provider.call()
 		if provided is Rect2 and provided.size.x > 0.0 and provided.size.y > 0.0:
 			rect = provided
