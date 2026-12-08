@@ -167,8 +167,13 @@ func resolve_night() -> void:
 				C.role_def(outcome).on_survive_attack(self, v)
 
 	if day >= 1 and deaths_last_night.is_empty():
-		_quiet_night()
-		if warden_t != "" and demon() != null and demon().alive:
+		# Which guard the quiet night speaks to: last night's under the delayed Demon, tonight's
+		# otherwise (a Brute hunting in its place included). Recorded per night, so testimony and
+		# evil's made-up saves follow each night's own timing (Codex on #874).
+		_quiet_night(day - 1 if delayed_demon else day)
+		if delayed_demon:
+			credit_last_night_guard(warden)
+		elif warden_t != "" and demon() != null and demon().alive:
 			_warden_credit(warden, warden_t)
 	if not C.INFO_BEFORE_KILL:
 		for n in living_good():
@@ -256,25 +261,47 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 	else:
 		warden.warden_saves[str(night)]["belief"] = new_belief
 
-func _warden_credit(warden, target: String) -> void:
+## Under the delayed Demon a quiet night means last night's visit failed: the guard that earns the
+## credit is last night's, at last night's door (#804; Steward Dec 7 A2). Not a guard already
+## credited: a Brute's hunt that night credited it the same night, and its trust and telling
+## aren't repeated (Codex on #874).
+func credit_last_night_guard(warden) -> void:
+	if warden == null or demon() == null or not demon().alive:
+		return
+	var prev_t: String = str(warden.warden_log.get(str(day - 1), ""))
+	if prev_t != "" and not warden.warden_saves.has(str(day - 1)):
+		_warden_credit(warden, prev_t, day - 1)
+
+
+## `night` is the night the guard stood (tonight, or last night under the delayed Demon).
+func _warden_credit(warden, target: String, night: int = -1) -> void:
+	if night < 0:
+		night = day
 	if warden == null or warden.is_evil() or not by_id.has(target) or not by_id[target].alive:
 		return
+	# Proof already in hand that the Demon came to another door that night (a scorched sigil the
+	# Warden saw or heard of): no save to believe in. Under the delayed Demon the ward is announced
+	# before the quiet night that would credit the guard (Codex on #874).
+	if dlog.entries.any(func(e): return e["type"] == "player_ward_context" and int(e["data"].get("night", -1)) == night \
+			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
+			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
+		return
 	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
-	if warden_knows_ward(warden, day):
+	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
 	if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 		return
 	var protectee = by_id[target]
-	warden.warden_saves[str(day)] = {"target": target, "belief": belief}
+	warden.warden_saves[str(night)] = {"target": target, "belief": belief, "quiet": day}
 	warden.npc_trust[target] = clampf(warden.npc_trust.get(target, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
-	dlog.add("warden_save_belief", warden.id, target, {"night": day, "belief": belief, "alternatives": alternatives},
+	dlog.add("warden_save_belief", warden.id, target, {"night": night, "belief": belief, "alternatives": alternatives},
 		"%s believes their watch turned the Demon from %s's door." % [warden.name, protectee.name])
 	if warden.npc_trust.get(target, 0.5) >= Tuning.Roles.WARDEN_TELL_TRUST:
-		Mind.tell_save(self, warden, protectee, day, belief)
+		Mind.tell_save(self, warden, protectee, night, belief)
 
-func _quiet_night() -> void:
-	dlog.add("quiet_night", "world", "", {"night": day}, "Nobody died on night %d." % day)
+func _quiet_night(credits_night: int = -1) -> void:
+	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
 	for pc in public_claims:
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:

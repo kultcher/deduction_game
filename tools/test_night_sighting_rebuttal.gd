@@ -80,6 +80,16 @@ func _run(g, size: int) -> void:
 	var r_off: Dictionary = MindDefence.night_route_rebuttal(w, d, 1, off_b)
 	check(str(r_off.get("variant", "")) == "other_block" and int(r_off.get("night", -1)) == 1, tag + " an off-route sighting on a death night gives other_block (%s)" % [r_off])
 	check(r_off.get("cites", {}).get("deaths", []) == [victim.id], tag + " other_block cites the public death")
+	# Where the script may hold a delayed Demon (the Breathstealer walks to its next mark's door, and a
+	# quiet night can follow a thwarted visit), the argument doesn't hold, so nobody makes it
+	# (Steward Dec 7 A1). A custom script with both Demons on it.
+	var plain_script = w.case_script
+	var with_breath = plain_script.duplicate_script()
+	if not ("breathstealer" in with_breath.demons):
+		with_breath.demons.append("breathstealer")
+	w.case_script = with_breath
+	check(MindDefence.night_route_rebuttal(w, d, 1, off_b).is_empty(), tag + " not where the script may hold the Breathstealer")
+	w.case_script = plain_script
 	check(MindDefence.night_route_rebuttal(w, d, 1, on_b).is_empty(), tag + " a sighting on the victim's home block gives nothing")
 	check(MindDefence.night_route_rebuttal(w, d, 1, d.home_block).is_empty(), tag + " a sighting on the defender's own block gives nothing")
 	# A neighbour of the victim, home all night on that block, was on it: never "I was never on".

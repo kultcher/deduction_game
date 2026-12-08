@@ -261,7 +261,8 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ##     judge's outing for that person).
 ##   no_death: nobody died on night nd (the morning's public "quiet night"), and the defender
 ##     knows of nothing that could have turned the Demon away that night.
-## Night 0 never (the Demon doesn't kill then, so a quiet night 0 argues nothing). Only public
+## Never where the script may hold a delayed Demon (see below). Night 0 never (the Demon doesn't
+## kill then, so a quiet night 0 argues nothing). Only public
 ## or held knowledge: deaths and quiet nights are announced; a thwart counts only when the
 ## defender could know of it (a public Warden or Veteran claim, a ward the player showed them or
 ## the town, a Warden telling them of a save, or their own protective gift). It never says what
@@ -269,6 +270,11 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ## so evil only ever says it when it's true as stated.
 static func night_route_rebuttal(w, d, nd: int, block: String) -> Dictionary:
 	if nd < 1 or nd >= w.day:
+		return {}
+	# Not where the script may hold a delayed Demon (the Breathstealer; #804, Steward Dec 7 A1):
+	# it walks on night N to the door of its next mark, who dies the night after, and a quiet
+	# night can follow a visit that was turned away. Neither argument holds, so nobody makes it.
+	if w.case_script != null and w.case_script.demons.any(func(dm): return C.is_delayed_demon(str(dm))):
 		return {}
 	var deaths: Array = w.public_log.filter(func(e): return str(e.get("kind", "")) == "demon_death" and int(e.get("day", -1)) == nd and not e.get("subjects", []).is_empty())
 	if not deaths.is_empty():

@@ -121,13 +121,25 @@ func warden_door(w, n, nd: int) -> String:
 ## it says it guarded, believed as a real Warden would believe it: discounted by the other
 ## public explanations (a living Veteran claim each) and dropped below WARDEN_SAVE_BELIEF_MIN
 ## (Michael, Nov 20: evil Wardens fake saves).
+## The night a save's quiet night fell: its own guard night, or the night after under the
+## delayed Demon (each quiet night records the guard it speaks to; Codex on #874).
+static func quiet_night_of(sv: Dictionary, nd: int) -> int:
+	return int(sv.get("quiet", nd))
+
+
 func told_saves(w, n) -> Dictionary:
 	if not n.is_evil():
 		return n.warden_saves
 	var out: Dictionary = {}
-	for nd in range(first_guard_night(w), w.day):
-		if not w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == nd):
+	# Each quiet night records the guard night it speaks to: the night before under the delayed
+	# Demon, its own otherwise (#804; Steward Dec 7 A2; Codex on #874). Evil's made-up saves follow it.
+	for e in w.dlog.entries:
+		if e["type"] != "quiet_night":
 			continue
+		var qn: int = int(e["data"].get("night", -1))
+		var nd: int = int(e["data"].get("credits", qn))
+		if nd < first_guard_night(w) or nd >= w.day or out.has(str(nd)):
+			continue  # a guard night is told of once, with its first quiet night (Codex on #874)
 		var door: String = warden_door(w, n, nd)
 		if door == "" or not w.by_id.has(door):
 			continue
@@ -135,7 +147,7 @@ func told_saves(w, n) -> Dictionary:
 		var belief: float = 1.0 / float(1 + alternatives)
 		if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 			continue
-		out[str(nd)] = {"target": door, "belief": belief, "fake": true}
+		out[str(nd)] = {"target": door, "belief": belief, "fake": true, "quiet": qn}
 	return out
 
 
@@ -163,7 +175,10 @@ func guard_fact(w, n, nd: int, guarded: String, block_name_fn: Callable) -> Dict
 	}
 	if saved:
 		fact["save_claim"] = true
-		fact["text"] += " Nobody died that night: they believe the Demon came for %s and their watch turned it away." % w.by_id[guarded].name
+		# Under the delayed Demon the quiet night is the one after the guard (Codex on #874).
+		# Draft wording, for Michael.
+		var quiet_when: String = "the night after" if quiet_night_of(told_saves(w, n).get(str(nd), {}), nd) != nd else "that night"
+		fact["text"] += " Nobody died %s: they believe the Demon came for %s and their watch turned it away." % [quiet_when, w.by_id[guarded].name]
 	return fact
 
 
@@ -183,16 +198,27 @@ func answer_gift_custom(w, n, first_time: bool, tier: int, lines: Array, facts: 
 		var doors_cap: String = said
 		lines.append(mind.say_voiced(n, "warden_doors_report", "I keep watch over one door each night: %s." % doors_cap, {"doors": doors_cap}))
 		var saves: Array = []
+		var saves_after: Array = []
 		for nd in range(0, w.day):
 			var sv: Dictionary = told_saves(w, n).get(str(nd), {})
 			if not sv.is_empty() and w.by_id.has(sv.target):
-				saves.append("%s %s" % [w.by_id[sv.target].name, content().spoken_when(nd, w.day)])
-		if not saves.is_empty():
+				var entry: String = "%s %s" % [w.by_id[sv.target].name, content().spoken_when(nd, w.day)]
+				# Under the delayed Demon the quiet night came after the guard (Codex on #874).
+				if quiet_night_of(sv, nd) != nd:
+					saves_after.append(entry)
+				else:
+					saves.append(entry)
+		if not (saves.is_empty() and saves_after.is_empty()):
 			if n.is_evil():
-				w.dlog.think(n.id, "lie", "Told of %s as their saves, as the Warden: quiet nights they had nothing to do with." % ", ".join(PackedStringArray(saves)),
+				w.dlog.think(n.id, "lie", "Told of %s as their saves, as the Warden: quiet nights they had nothing to do with." % ", ".join(PackedStringArray(saves + saves_after)),
 					{"lie": true, "why": "a Warden with saves to its name is believed, and draws the town's trust"})
-			var saves_str: String = " and ".join(PackedStringArray(saves))
-			lines.append(mind.say_voiced(n, "warden_saves_claim", "Nobody died the nights I kept %s safe. I believe the Demon came for them and my watch turned it away." % saves_str, {"saves": saves_str}))
+			if not saves.is_empty():
+				var saves_str: String = " and ".join(PackedStringArray(saves))
+				lines.append(mind.say_voiced(n, "warden_saves_claim", "Nobody died the nights I kept %s safe. I believe the Demon came for them and my watch turned it away." % saves_str, {"saves": saves_str}))
+			if not saves_after.is_empty():
+				# Draft wording, for Michael.
+				var after_str: String = " and ".join(PackedStringArray(saves_after))
+				lines.append(mind.say_voiced(n, "warden_saves_claim_delayed", "Nobody died the night after I kept %s safe. I believe the Demon came for them and my watch turned it away." % after_str, {"saves": after_str}))
 		n.max_tier = maxi(n.max_tier, tier)
 		return {"lines": lines, "facts": facts}
 	return {}
