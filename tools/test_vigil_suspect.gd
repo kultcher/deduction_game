@@ -285,19 +285,39 @@ func _scripted_ask() -> void:
 	_talk_to(g2, n2)
 	GameConversation._maybe_lookout_ask(g2, n2)
 	_check(g2.pending_request.is_empty(), "and only on its day")
-	var g3 = _game(9270)
-	var n3 = g3.w.living_good()[0]
-	var t3 = g3.w.living_good()[1]
-	g3.w.scripted = {"lookouts": [{"day": g3.w.day, "asker": n3.id, "suspect": t3.id, "when": "end"}]}
-	_talk_to(g3, n3)
-	GameConversation._maybe_lookout_ask(g3, n3, "start")
-	_check(g3.pending_request.is_empty(), "an end-of-talk scripted ask stays quiet as the talk opens")
-	g3.command("ask gift")
-	g3.command("ask night")
-	g3.command("ask case")
-	_check(g3.state == "talk" and g3.questions_left == 0 and g3.pending_request.get("kind", "") == "lookout" and g3.pending_request.get("suspect", "") == t3.id, "and comes up at 0 questions, holding the talk open")
-	g3.command("yes")
-	_check(g3.state in ["day", "approach"] and g3.talk_with == null and g3.offer.get("vigil", {}).get(n3.id, "") == t3.home_block, "answering it closes the talk and records the lookout")
+	var fx: Dictionary = FixtureSeeds.search_deal(func(cand):
+		var cg: Array = cand.w.living_good()
+		if cg.size() < 2:
+			return {}
+		for cand_n in cg:
+			var cand_t = cg.filter(func(m): return m != cand_n)[0]
+			var trial = _game(cand.w.seed_value, cand.w.npcs.size())
+			var tn = trial.w.by_id[cand_n.id]
+			_talk_to(trial, tn)
+			var ok: bool = true
+			for q in ["ask gift", "ask night", "ask case"]:
+				trial.command(q)
+				if not trial.pending_request.is_empty():
+					ok = false
+					break
+			if ok and trial.questions_left == 0 and trial.state != "talk":
+				return {"asker": cand_n.id, "suspect": cand_t.id}
+		return {}, 10)
+	_check(not fx.is_empty(), "fixture found for end-of-talk scripted ask")
+	if not fx.is_empty():
+		var g3 = fx.g
+		var n3 = g3.w.by_id[fx.asker]
+		var t3 = g3.w.by_id[fx.suspect]
+		g3.w.scripted = {"lookouts": [{"day": g3.w.day, "asker": n3.id, "suspect": t3.id, "when": "end"}]}
+		_talk_to(g3, n3)
+		GameConversation._maybe_lookout_ask(g3, n3, "start")
+		_check(g3.pending_request.is_empty(), "an end-of-talk scripted ask stays quiet as the talk opens")
+		g3.command("ask gift")
+		g3.command("ask night")
+		g3.command("ask case")
+		_check(g3.state == "talk" and g3.questions_left == 0 and g3.pending_request.get("kind", "") == "lookout" and g3.pending_request.get("suspect", "") == t3.id, "and comes up at 0 questions, holding the talk open")
+		g3.command("yes")
+		_check(g3.state in ["day", "approach"] and g3.talk_with == null and g3.offer.get("vigil", {}).get(n3.id, "") == t3.home_block, "answering it closes the talk and records the lookout")
 
 func _trade_names_suspect_block() -> void:
 	var g = _game(9280)
