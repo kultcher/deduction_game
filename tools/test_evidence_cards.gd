@@ -460,7 +460,13 @@ func _relay_unnamed() -> void:
 	var from: int = FixtureSeeds.SEEDS_FROM
 	var eligible := func(g) -> Dictionary:
 		var rr = _private_reading_in(g)
-		var fr: Array = rr[1].living_good().filter(func(x): return x != rr[2] and x != rr[3] and Mind.reason_status(rr[1], x, rr[3].id)["kind"] == "none")
+		# "No reason of their own" is read after a refresh: an NPC that hasn't had one yet holds
+		# none, and its first refresh (on hearing the Seer) would also count its own sightings, one
+		# of which may be citable (a window sighting; Lantern, Dec 8, deals 100004 and 100014).
+		var cands: Array = rr[1].living_good().filter(func(x): return x != rr[2] and x != rr[3])
+		for x in cands:
+			Mind.refresh_beliefs(rr[1], x, "test: before hearing the Seer")
+		var fr: Array = cands.filter(func(x): return Mind.reason_status(rr[1], x, rr[3].id)["kind"] == "none")
 		return {"r": rr, "fresh": fr} if fr.size() >= 3 else {}
 	while deals < 10:
 		var found: Dictionary = FixtureSeeds.search_deal(eligible, 10, from, 5 * FixtureSeeds.SEEDS_COUNT)
