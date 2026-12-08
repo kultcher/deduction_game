@@ -178,6 +178,7 @@ test_reading_lie
 test_readings_agree
 test_refusal_answer
 test_refusal_juror
+test_registrar_incriminate
 test_regular_clues
 test_relay_bluff
 test_relay_challenge_menu
