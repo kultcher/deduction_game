@@ -122,7 +122,11 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 			w.evil_plan["martyr_bluffed"] = true
 	if by == null:
 		return {}
-	var saved: bool = (not bluff) and not condemned.is_evil() and not w.registers_evil(condemned) and not by.gift_broken()
+	# A Marked condemned may read as evil: the Storyteller's per-lean rate (batch 5), or the world's
+	# own MARKED_EVIL_CHANCE with it off.
+	var st = w.storyteller
+	var saved: bool = (not bluff) and not condemned.is_evil() \
+		and not (st.registers_evil(w, by, condemned) if st != null else w.registers_evil(condemned)) and not by.gift_broken()
 	by.gift_used = true
 	var M = _mind()
 	var MM = load("res://sim/mind_meeting.gd")

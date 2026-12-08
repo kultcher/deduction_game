@@ -309,6 +309,22 @@ rather than particular gifts. Every role and secret has an icon
       soul whose bluff is on it reads "yes". Anyone else reads "no".
     - **Monitor:** a real passer framed as a Minion; with nobody out, a made-up Poisoner or
       Changeling.
+  - **Batch 5 (Michael, Dec 7): the rest of the gifts and the Burdens.** Leaning evil; the good
+    lean stays neutral for now.
+    - **Chronicler (broken):** three good souls who held no Burden, the town's most suspected
+      first. A trusted Demon, or an evil soul bluffing a Burden, takes a seat.
+    - **Confessor (broken):** inverted. An evil soul is remembered as good; a good one leaves no
+      memory.
+    - **Psychologist (broken):** two true statements, the weightiest: gift readings over
+      sightings over alibis, and words that point at evil first.
+    - **Executor (broken):** as the Gravedigger, but one the Demon killed never reads as evil.
+    - **Revenant's curse:** the yes-voter the Demon would most like gone (its hunting
+      priorities), unless the town strongly distrusts them.
+    - **Burdens, where dealt:** Unrequited on a crowded block, with an evil beloved;
+      Ill-Omened on a night walker first, then a gift with no readings; Delusional on any gift
+      whose readings matter (ongoing, first-night, the Martyr or the Warden), never the
+      Veteran. Setup choices, at the setup share.
+    - **Marked:** the Confessor's and the Martyr's checks join the per-lean rates.
 
     Leaning evil, a healthy Monitor reads a good passer rather than an evil one. The Registrar's
     slate doesn't lean. "Trusted" is the town's less suspected half and "highly suspected" its

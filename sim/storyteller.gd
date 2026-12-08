@@ -46,7 +46,8 @@ const NEUTRAL = "neutral"
 ## The choices the Storyteller makes while dealing out setup and first-night information, by the
 ## role whose gift needs it (docs/design/storyteller.md). Only roles held by a good soul count:
 ## an evil bluffer's "reading" is evil's choice. The deal's own choices (the town's roles, the
-## bluffs, seating, the Burden's holder and the beloved) are the deal's, not listed here.
+## bluffs, seating) are the deal's, not listed here. The Burden's holder and the Unrequited's
+## beloved are the deal's draw, which the evil lean may override (batch 5, evil_pick).
 const SETUP_CHOICES = {
 	"seer": "the Red Herring",
 	"clerk": "the pair named and the role heard",
@@ -270,6 +271,35 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 		if pool.size() == options.size():
 			favour = ""  # every option scores alike: nothing to lean on
 	var picked = _weighted(pool, weight) if weight.is_valid() else pool[rng.randi_range(0, pool.size() - 1)]
+	_count(kind, favour)
+	_log_choice(w, kind, favour, options.size(), picked, ctx)
+	return picked
+
+
+## A choice only the evil lean steers (batch 5: the Burdens' placement; Michael, Dec 7: "the
+## good lean stays neutral for now"). Leaning evil (at the lean's share, the setup share for a
+## setup choice), the best-scoring of `options`, ties drawn from the Storyteller's stream;
+## otherwise `default`, drawn the old way by the caller, so a neutral or good lean, or the
+## Storyteller off, changes nothing.
+func evil_pick(w, kind: String, options: Array, score: Callable, default, ctx: Dictionary = {}, setup: bool = false):
+	if mode == "off" or options.is_empty():
+		return default
+	# Every option alike (a Burden with no rule, a town all on one footing): nothing to lean on,
+	# and no draw, so the Storyteller's stream runs on as before.
+	var scores: Array = options.map(func(o): return float(score.call(o)))
+	var best: float = scores.max()
+	var pool: Array = []
+	for i in options.size():
+		if scores[i] == best:
+			pool.append(options[i])
+	if pool.size() == options.size():
+		return default
+	var favour: String = _favour(setup)
+	var picked = default
+	if favour == EVIL:
+		picked = pool[rng.randi_range(0, pool.size() - 1)]
+	else:
+		favour = ""
 	_count(kind, favour)
 	_log_choice(w, kind, favour, options.size(), picked, ctx)
 	return picked

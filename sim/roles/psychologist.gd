@@ -223,6 +223,15 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		return _pair_reading_dict(w.day, pair_arr[0], pair_arr[1], true)
 	# Broken (Poisoned or Delusional): can report two true statements, two lies, or a false "none_false".
 	var b_why: String = "poisoned" if n.poisoned else "delusional"
+	var st = w.storyteller
+	if st != null and st.is_active() and trues.size() >= 2:
+		# Leaning evil (batch 5; Michael, Dec 7): two true statements, the weightiest, so the doubt
+		# falls on honest words that matter. Otherwise this half the time, else as before.
+		var opt = st.choose_mistaken(w, "psychologist_broken", ["two_true"], ["as_before"], {"for": n.id})
+		if str(opt) == "two_true":
+			var pair: Array = weightiest(w, trues, st)
+			st.note_reading(w, st.broken_cause(n), n, pair.map(func(x): return str(x.get("public_stmt", {}).get("source", ""))), "pair", "both true")
+			return _pair_reading_dict(w.day, pair[0], pair[1], false, b_why)
 	if not falses.is_empty() and (todays.size() < 2 or w.chance(0.4)):
 		return _none_false_dict(w.day, false, b_why)
 	if trues.size() >= 2 and (falses.is_empty() or w.chance(0.65)):
@@ -233,6 +242,28 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var has_f: bool = bool(sh_all[0].get("is_false", false)) or bool(sh_all[1].get("is_false", false))
 		return _pair_reading_dict(w.day, sh_all[0], sh_all[1], has_f, "" if has_f else b_why)
 	return {}
+
+
+## The two weightiest of `stmts` (batch 5): a gift's reading outweighs a sighting, a sighting
+## an alibi, and words that point at an evil soul (a reading naming one, a sighting of one out)
+## outweigh the rest. Ties are the Storyteller's draw.
+static func weightiest(w, stmts: Array, st) -> Array:
+	var Gifts = load("res://sim/gifts.gd")
+	var scored: Array = []
+	for x in stmts:
+		var ps: Dictionary = x.get("public_stmt", {})
+		var k: String = str(ps.get("kind", ""))
+		var sc: float = 2.0 if k == "info" else (1.0 if k == "sighting" else 0.0)
+		var named: Array = []
+		if k == "info":
+			named = Gifts.implicated(x.get("card_fact", {}))
+		elif k == "sighting":
+			named = ps.get("subject", [])
+		if named.any(func(id): return w.by_id.has(str(id)) and w.by_id[str(id)].is_evil()):
+			sc += 2.0
+		scored.append([sc, st.rng.randf(), x])
+	scored.sort_custom(func(a, b): return a[0] > b[0] if a[0] != b[0] else a[1] < b[1])
+	return [scored[0][2], scored[1][2]]
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
