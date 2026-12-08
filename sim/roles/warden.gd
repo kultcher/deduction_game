@@ -125,9 +125,13 @@ func told_saves(w, n) -> Dictionary:
 	if not n.is_evil():
 		return n.warden_saves
 	var out: Dictionary = {}
-	for nd in range(first_guard_night(w), w.day):
-		if not w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == nd):
+	# Under the delayed Demon a quiet night credits the guard of the night before (#804; Steward
+	# Dec 7 A2): evil knows its own Demon, so its made-up saves shift the same way.
+	var shift: int = 1 if w.demon() != null and content().is_delayed_demon(w.demon().role) else 0
+	for qn in range(first_guard_night(w) + shift, w.day):
+		if not w.dlog.entries.any(func(e): return e["type"] == "quiet_night" and int(e["data"].get("night", -1)) == qn):
 			continue
+		var nd: int = qn - shift
 		var door: String = warden_door(w, n, nd)
 		if door == "" or not w.by_id.has(door):
 			continue

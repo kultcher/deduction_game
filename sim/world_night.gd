@@ -168,7 +168,13 @@ func resolve_night() -> void:
 
 	if day >= 1 and deaths_last_night.is_empty():
 		_quiet_night()
-		if warden_t != "" and demon() != null and demon().alive:
+		if delayed_demon:
+			# Under the delayed Demon a quiet night means last night's visit failed: the guard that
+			# earns the credit is last night's, at last night's door (#804; Steward Dec 7 A2).
+			var prev_t: String = str(warden.warden_log.get(str(day - 1), "")) if warden != null else ""
+			if prev_t != "" and demon() != null and demon().alive:
+				_warden_credit(warden, prev_t, day - 1)
+		elif warden_t != "" and demon() != null and demon().alive:
 			_warden_credit(warden, warden_t)
 	if not C.INFO_BEFORE_KILL:
 		for n in living_good():
@@ -256,22 +262,25 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 	else:
 		warden.warden_saves[str(night)]["belief"] = new_belief
 
-func _warden_credit(warden, target: String) -> void:
+## `night` is the night the guard stood (tonight, or last night under the delayed Demon).
+func _warden_credit(warden, target: String, night: int = -1) -> void:
+	if night < 0:
+		night = day
 	if warden == null or warden.is_evil() or not by_id.has(target) or not by_id[target].alive:
 		return
 	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
-	if warden_knows_ward(warden, day):
+	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
 	if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 		return
 	var protectee = by_id[target]
-	warden.warden_saves[str(day)] = {"target": target, "belief": belief}
+	warden.warden_saves[str(night)] = {"target": target, "belief": belief}
 	warden.npc_trust[target] = clampf(warden.npc_trust.get(target, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
-	dlog.add("warden_save_belief", warden.id, target, {"night": day, "belief": belief, "alternatives": alternatives},
+	dlog.add("warden_save_belief", warden.id, target, {"night": night, "belief": belief, "alternatives": alternatives},
 		"%s believes their watch turned the Demon from %s's door." % [warden.name, protectee.name])
 	if warden.npc_trust.get(target, 0.5) >= Tuning.Roles.WARDEN_TELL_TRUST:
-		Mind.tell_save(self, warden, protectee, day, belief)
+		Mind.tell_save(self, warden, protectee, night, belief)
 
 func _quiet_night() -> void:
 	dlog.add("quiet_night", "world", "", {"night": day}, "Nobody died on night %d." % day)

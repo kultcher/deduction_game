@@ -84,6 +84,13 @@ static func _reading_weight(s, priv: float, bond: float) -> float:
 		+ Tuning.Social.SHARE_READING_PRESSURE_SCALE * s.pressure \
 		+ Tuning.Social.SHARE_READING_TRUSTED_SLOPE * maxf(0.0, bond - Tuning.Social.SHARE_READING_TRUSTED_PIVOT)
 
+## The night the killer walked to a scene's door: under the delayed Demon (the Breathstealer) the
+## visit came the night before the death (#804's trace_day; Steward Dec 7 A3), so gossip weighs
+## the sightings of that night, not the death night's.
+static func scene_walk_night(scene: Dictionary) -> int:
+	return int(scene.get("trace_day", scene.get("day", -2)))
+
+
 static func _pick_item(w, s, l):
 	var cands: Array = []
 	var priv = trait_of(s, "privacy")
@@ -195,7 +202,7 @@ static func _pick_item(w, s, l):
 			has_recent_night_sighting = true
 			var scene = 0.0
 			for sid in w.scenes:
-				if w.scenes[sid]["day"] == b["day"] and w.scenes[sid]["block"] == b["block"]:
+				if scene_walk_night(w.scenes[sid]) == int(b["day"]) and w.scenes[sid]["block"] == b["block"]:
 					scene = Tuning.Social.SHARE_SIGHTING_SCENE_BONUS
 			cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + scene, {"kind": "sighting", "about": b["who"], "block": b["block"], "day": b["day"], "from": s.id, "key": key2}])
 	# Peer night-home alibis: townsfolk (and evil bluffers) occasionally mention
@@ -309,7 +316,7 @@ static func _pick_item(w, s, l):
 		var relay_scene: float = 0.0
 		if not s.is_evil() and str(h.get("kind", "")) == "sighting":
 			for sid in w.scenes:
-				if int(w.scenes[sid].get("day", -2)) == int(h.get("day", -1)) and str(w.scenes[sid].get("block", "")) == str(h.get("block", "")):
+				if scene_walk_night(w.scenes[sid]) == int(h.get("day", -1)) and str(w.scenes[sid].get("block", "")) == str(h.get("block", "")):
 					relay_scene = Tuning.Social.MURDER_RELAY_BONUS
 					break
 		cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + relay_scene, r])
