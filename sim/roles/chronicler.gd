@@ -124,7 +124,18 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		return {}
 	var trio: Array = []
 	var ok: bool = true
-	if broken or pools["minions"].is_empty() or pools["secrets"].is_empty() or pools["townsfolk"].is_empty():
+	var st = w.storyteller
+	var evil_trio: Array = []
+	if broken and st != null and st.is_active():
+		var opt = st.choose_mistaken(w, "chronicler_broken", ["evil"], ["as_before"], {"for": n.id})
+		if str(opt) == "evil":
+			evil_trio = evil_reading(w, n, pools, st)
+	if not evil_trio.is_empty():
+		trio = evil_trio
+		ok = _fits(trio, pools)
+		if not ok:
+			st.note_reading(w, st.broken_cause(n), n, trio, trio, "")
+	elif broken or pools["minions"].is_empty() or pools["secrets"].is_empty() or pools["townsfolk"].is_empty():
 		var non_minions: Array = others.filter(func(m): return not (m in pools["minions"]))
 		var pool_pick: Array = non_minions if non_minions.size() >= 3 else others
 		trio = w.shuffled(pool_pick).slice(0, 3).map(func(m): return m.id)
@@ -143,6 +154,66 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		"true": ok,
 		"text": _spoken_text(w, trio),
 	}
+
+
+## Whether a trio holds one of each: a case-start minion, a secret's holder and plain townsfolk.
+static func _fits(trio: Array, pools: Dictionary) -> bool:
+	var has := func(k: String): return trio.any(func(pid): return pools[k].any(func(x): return x.id == pid))
+	return has.call("minions") and has.call("secrets") and has.call("townsfolk")
+
+
+## A broken Chronicler's trio leaning evil (Storyteller batch 5; Michael, Dec 7): three good souls
+## who held no Burden, the town's most suspected first (the dead after the living), so the
+## "minion" among them is a good soul. Two audibles, each taking the last seat: a trusted Demon
+## (its name among innocents), and an evil soul bluffing a Burden (its "secret" seems borne out).
+## [] when fewer than three would do.
+func evil_reading(w, n, pools: Dictionary, st) -> Array:
+	var rank: Array = st.town_rank(w)
+	var plain: Array = pools["townsfolk"].filter(func(m): return m != n and not m.is_evil())
+	plain.sort_custom(func(a, b):
+		var ia: int = rank.find(a.id)
+		var ib: int = rank.find(b.id)
+		ia = ia if ia >= 0 else 999
+		ib = ib if ib >= 0 else 999
+		return ia < ib if ia != ib else a.id < b.id)
+	var picks: Array = plain.slice(0, 3).map(func(m): return m.id)
+	var audibles: Array = []
+	var dm = w.by_id.get(w.demon_id, null)
+	if dm != null and dm != n and dm.alive and st.is_trusted(rank, dm.id):
+		audibles.append(dm.id)
+	for e in w.evil_team():
+		# A true Burden holder the Revenant turned isn't bluffing it (Codex on #860).
+		if e == n or e.id in audibles or pools["secrets"].any(func(x): return x.id == e.id):
+			continue
+		for k in w.burden_claims:
+			if e.id in w.burden_claims[k]:
+				audibles.append(e.id)
+				break
+	for a in audibles:
+		if a in picks:
+			continue
+		if picks.size() >= 3:
+			# The audible takes the last seat not already taken by another audible.
+			for i in range(picks.size() - 1, -1, -1):
+				if not (picks[i] in audibles):
+					picks[i] = a
+					break
+		else:
+			picks.append(a)
+	# Never a true trio, whatever the audibles brought in: then the old reading instead.
+	if picks.size() < 3 or _fits(picks, pools):
+		return []
+	return st_shuffle(picks, st)
+
+
+static func st_shuffle(arr: Array, st) -> Array:
+	var out: Array = arr.duplicate()
+	for i in range(out.size() - 1, 0, -1):
+		var j: int = st.rng.randi_range(0, i)
+		var t = out[i]
+		out[i] = out[j]
+		out[j] = t
+	return out
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:

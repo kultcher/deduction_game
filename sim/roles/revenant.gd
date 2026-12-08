@@ -46,7 +46,7 @@ func trigger_curse(w, rv, res: Dictionary, mind) -> void:
 	if cands.is_empty():
 		w.dlog.add("curse_fizzles", rv.id, "", {}, "No good soul voted to hang the Revenant: the curse finds nobody.")
 		return
-	var v = w.pick(cands)
+	var v = curse_target(w, rv, cands)
 	w.turn_evil(v, "the Revenant's curse")
 	w.curse = {"victim": v.id, "day": w.day, "totem": w.totem.duplicate()}
 	# Someone who voted to hang it has turned: each good yes-voter is a little suspect to the rest.
@@ -84,3 +84,21 @@ func should_evil_vote_to_hang(w, nom_n, v) -> bool:
 			good_backing = true
 		plan_map[ballot_key] = good_backing and w.decision_roll(v, "vote_revenant_curse", Tuning.Roles.REVENANT.evil_vote_hang_prob, {"good_backing": good_backing}, nom_n.id)
 	return bool(plan_map[ballot_key])
+
+
+## Whom the curse takes, among the good who voted yes: the Storyteller's (batch 5; Michael, Dec 7,
+## an evil ability). Leaning evil, the voter the Demon would most like gone (its hunting
+## priorities: a public info claim, what it has learnt), unless the town strongly distrusts them
+## (its top three suspects), who'd only be hanged. Off: the world's own pick, as before.
+func curse_target(w, rv, cands: Array):
+	var st = w.storyteller
+	if st == null:
+		return w.pick(cands)
+	var Evil = load("res://sim/evil.gd")
+	var rank: Array = st.town_rank(w)
+	var dm = w.demon()
+	return st.choose(w, "revenant_curse", cands, func(m):
+		if st.is_suspected(rank, m.id):
+			return -1.0
+		return Evil.claim_threat(w, m) + (Evil.intel_threat(dm, m.id) if dm != null else 0.0),
+		{"for": rv.id}, false, true)

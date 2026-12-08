@@ -130,8 +130,12 @@ func run_morning_gift(w, n) -> bool:
 	var reg: bool = false
 	if ex.secret_mod == "marked":
 		reg = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+	var GD = C.role_def("gravedigger")
 	if reg:
-		role = w.pick(w.case_script.demons + w.case_script.minions)
+		var evil_roles: Array = w.case_script.demons + w.case_script.minions
+		# As the Gravedigger (batch 5): leaning evil, a Minion role really in play.
+		role = st.choose(w, "executor_marked_role", evil_roles, func(r): return 1.0 if r in GD.minion_roles_in_play(w) else 0.0,
+			{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
 		entry["why"] = "a Marked soul reads as evil"
 		if not broken and st != null:
 			st.note_reading(w, "marked", n, [ex.id], role, true_role)  # the reading heard is the Marked one
@@ -139,13 +143,34 @@ func run_morning_gift(w, n) -> bool:
 		var pool: Array = (w.case_script.town + w.case_script.demons + w.case_script.minions).filter(
 			func(x): return x != true_role and x != "executor" and x != "hearthwitch"
 		)
-		if not pool.is_empty():
+		var picked = null
+		if st != null and st.is_active():
+			# As the Gravedigger's mistaken reading (batch 5; Michael, Dec 7), but one the Demon
+			# killed never reads as evil: the Demon doesn't kill its own.
+			var opts: Dictionary = GD.mistaken_options(w, ex)
+			var keep := func(r): return r != "executor" and (ex.death_cause != "demon" or not (r in evil_roles_of(w)))
+			var plaus: Array = opts.plausible.filter(keep)
+			var arb: Array = opts.arbitrary.filter(keep)
+			if ex.death_cause == "demon":
+				for r in w.case_script.town:
+					if r != true_role and keep.call(r) and r != "hearthwitch" and not (r in plaus) and not (r in arb):
+						arb.append(r)
+			picked = st.choose_mistaken(w, "executor_mistaken", plaus, arb, {"for": n.id, "subject": ex.id})
+		if picked != null:
+			role = str(picked)
+			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, true_role)
+		elif not pool.is_empty():
 			role = w.pick(pool)
 	entry["data"] = {"target": ex.id, "role": role}
 	entry["true"] = (role == true_role)
 	entry["text"] = _role_text(ex.name, role)
 	w._add_info(n, entry)
 	return true
+
+
+## The script's evil roles: its Demons and Minions.
+static func evil_roles_of(w) -> Array:
+	return w.case_script.demons + w.case_script.minions
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:

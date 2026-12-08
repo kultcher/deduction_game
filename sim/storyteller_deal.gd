@@ -312,6 +312,32 @@ static func _score_seating(order: Array, evil_count: int) -> float:
 	return _clamp_score(s)
 
 
+## How well a good soul suits the Burden for evil (batch 5; Michael, Dec 7), for the evil lean:
+## - Unrequited: a crowded block (more souls under its eye on its nightly walk);
+## - Ill-Omened: a night walker most, then any gift with no readings to vouch for it (both draw
+##   suspicion, or the noose, anyway);
+## - Delusional: a gift whose readings matter, an ongoing one, a first-night one, the Martyr or
+##   the Warden alike; never the Veteran.
+## Every other Burden scores alike (no lean).
+static func burden_holder_score(w, kind: String, m) -> float:
+	var role: String = str(m.role)
+	var tags: Array = ScriptDef.tags_of(role)
+	match kind:
+		"unrequited":
+			return float(w.npcs.filter(func(o): return o.home_block == m.home_block).size())
+		"ill_omened":
+			if "night_walker" in tags:
+				return 2.0
+			return 1.0 if not (role in C.INFO_ROLES) else 0.0
+		"delusional":
+			if role == "veteran":
+				return -1.0
+			if "ongoing_info" in tags or C.ROLES.get(role, {}).get("first_night", false) or role in ["martyr", "warden"]:
+				return 1.0
+			return 0.0
+	return 0.0
+
+
 static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: Array, mins: Array, demon_role: String, bluffs_in: Array, burden_kind: String) -> String:
 	var evil_count: int = 1 + mins.size()
 	var n_cands: int = maxi(1, int(Tuning.Storyteller.SEATING_CANDIDATES))
@@ -361,6 +387,11 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 	if legal_goods.size() < 2:
 		return ""
 	var holder = legal_goods[r.randi_range(0, legal_goods.size() - 1)]
+	# Leaning evil, the Storyteller places the Burden where it helps evil (batch 5; Michael, Dec 7).
+	var st = w.storyteller
+	if st != null:
+		holder = st.evil_pick(w, "burden_holder", legal_goods, func(m): return burden_holder_score(w, burden_kind, m), holder,
+			{"burden": burden_kind}, true)
 
 	holder.secret_mod = burden_kind
 	holder.burden_self_known = burden_kind not in ScriptDef.HIDDEN_SECRETS
@@ -372,6 +403,10 @@ static func _curate_seating_and_place_burden(w, r: RandomNumberGenerator, good: 
 			bs += float(Tuning.Storyteller.UNREQUITED_CROSS_BLOCK) if m.home_block != holder.home_block else float(Tuning.Storyteller.UNREQUITED_SAME_BLOCK)
 			b_scores.append(_clamp_score(bs))
 		holder.beloved = others[_softmax_index(r, b_scores)].id
+		# Leaning evil, an evil soul as the beloved: the holder's devotion shields them.
+		if st != null:
+			holder.beloved = st.evil_pick(w, "unrequited_beloved", others.map(func(m): return m.id),
+				func(id): return 1.0 if w.by_id[id].is_evil() else 0.0, holder.beloved, {"for": holder.id}, true)
 	w.burden_holder_id = holder.id
 	w.initial_secret_holders = [holder.id]
 	w.dlog.add("secret_mod", holder.id, holder.beloved, {"mod": burden_kind, "beloved": holder.beloved},
