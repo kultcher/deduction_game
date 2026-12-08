@@ -480,8 +480,12 @@ func _relay_unnamed() -> void:
 		# that it is never a reason the listener can cite as their own or the town's.
 		var rs = Mind.reason_status(w, n, t.id)
 		kinds.append(rs["kind"])
-		# shared_private: a joint reason built partly on the relay; still not citable as is.
-		all_uncited = all_uncited and rs["kind"] in ["relay", "none", "shared_private"] and Mind.citable_reason(w, n, t.id, "town") == ""
+		# shared_private: a joint reason built partly on the relay; still not citable as is. The relay
+		# may also lift a reason of the listener's own over the cut (seed 100004: their own night
+		# sighting of the target): that one is theirs to cite, so long as it isn't the reading.
+		var own_reason: bool = rs["kind"] == "public" and not str(rs.get("eid", "")).begins_with("info:%s:" % seer.id)
+		var not_quoted: bool = (rs["kind"] in ["relay", "none", "shared_private"] and Mind.citable_reason(w, n, t.id, "town") == "") or own_reason
+		all_uncited = all_uncited and not_quoted
 		var lis = fresh[1]
 		var before = lis.suspicion[t.id]
 		var lines: Array = []
