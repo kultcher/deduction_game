@@ -82,8 +82,8 @@ static func scripted() -> Dictionary:
 		"lies_home": ["hollis"],
 		# Day 2 afternoon: Hollis is at the tavern, for the player to confront.
 		"places": {"2:1": {"hollis": "tavern"}},
-		# Day 2 morning: the Town Hall shows the Magistrate (Dorian's bluff, not in play) or the Warden.
-		"town_hall": [["magistrate", "warden"]],
+		# Day 2 morning: the Town Hall shows the Warden (Bartholomew) or the Lamplighter (not in play).
+		"town_hall": [["warden", "lamplighter"]],
 		# Day 2 morning: Hollis is deep in talk (not with Dorian), so the player goes to the Town Hall.
 		"busy": {"2:0": [["hollis", "greta"]]},
 		# Day 3 morning: Greta finds the player, says she's the Gravedigger and that Hollis was the Poisoner.

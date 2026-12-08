@@ -15,7 +15,8 @@
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
 ##              command run), case_on (an id a filed case of yours names), votes (at least
 ##              this many votes finished in the current meeting), pending_request
-##              (pending_request.kind, or "" for none). Absent = done as soon as it begins.
+##              (pending_request.kind, or "" for none), reading_closed (true once a reading
+##              page closes). Absent = done as soon as it begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
@@ -391,6 +392,20 @@ func _acknowledge() -> void:
 		if m != null:
 			m.refresh_actions()
 
+func after_reading_closed() -> void:
+	if not active():
+		return
+	if current().get("until", {}).get("reading_closed", false):
+		_advance()
+		check()
+		if m != null:
+			m.refresh_actions()
+
+func sync_visibility() -> void:
+	_refresh_panel()
+	if overlay != null and is_instance_valid(overlay):
+		overlay.queue_redraw()
+
 func at_latest() -> bool:
 	return coach_log.is_empty() or view_index >= coach_log.size() - 1
 
@@ -412,7 +427,7 @@ func nav_latest() -> void:
 func _refresh_panel() -> void:
 	if panel == null:
 		return
-	if not active() or not _current_has_coach or coach_log.is_empty():
+	if not active() or not _current_has_coach or coach_log.is_empty() or (m != null and bool(m.get("pacing_open"))):
 		_dragging = false
 		panel.hide()
 		return
@@ -704,7 +719,7 @@ func _find_button(node: Node, label: String):
 ## hidden: then nothing is outlined).
 func spotlight_rect() -> Rect2:
 	var sp = current().get("spotlight", null)
-	if overlay == null or sp == null:
+	if overlay == null or sp == null or (m != null and bool(m.get("pacing_open"))):
 		return Rect2()
 	if sp is Dictionary and sp.has("rect"):
 		var f: Array = sp["rect"]

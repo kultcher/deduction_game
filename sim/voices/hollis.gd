@@ -214,7 +214,7 @@ const LINES = {
 	"greet_friend_killed": "{victim}'s loss touches me personally, I confess. Let us direct every faculty toward identifying the perpetrator.",
 	"greet_after_murder": "The murder of {victim} narrows our time gravely, Demonologist. What requires verification first?",
 	"greet_after_execution": "The execution of {executed} is an irreversible step now. Let us ensure today's inquiry is rigorous.",
-	"greet_after_friction": "Given how you treated my word earlier, you will understand why I meet you with caution. Proceed.",
+	"greet_after_friction": "Given the friction between us earlier, you will understand why I meet you with caution. Proceed.",
 	"greet_after_protection": "Your protective foresight proved sound, Demonologist. You have my sincere thanks; how may I assist?",
 	"hint_why_empty_1": "I have nothing further to append to my previous remark.",
 	"hint_why_empty_2": "No additional grounds remain to be adduced on that point.",
