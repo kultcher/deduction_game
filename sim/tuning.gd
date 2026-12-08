@@ -155,7 +155,7 @@ class Storyteller:
 	const MARKED_CHECK_GOOD = 0.5
 	## A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's
 	## bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6:
-	## "about half"). Proposed, awaiting Michael.
+	## "about half"; confirmed Dec 8).
 	const MISTAKEN_PLAUSIBLE_SHARE = 0.5
 	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
 	## usually does something without making the answer simply invertible; leaning evil, it's
