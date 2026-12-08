@@ -202,11 +202,75 @@ func _run() -> void:
 	act("ask night")
 	check(id() == "d2_talk_rest" and t.panel.visible and t.panel_text.text == Text.COACH["d2_talk_rest"], "after asking his alibi, the narrator prompts using remaining questions and leaving")
 	act("bye")
-	check(id() == "d2_board" and not t.spotlight_rect().has_area() and act("wait").begins_with("REFUSED"), "the case board step waits for a case, with no highlight")
-	var filed: int = file_case_on_hollis()
+	var cv = scene.case_view
+	var cb_btn = t.target("button:Case board")
+	check(id() == "d2_board" and cb_btn != null and t.spotlight_rect().encloses(cb_btn.get_global_rect()) and act("wait").begins_with("REFUSED"), "d2_board highlights the Case board button and refuses day commands")
+	scene._open_case_view()
+	_note_step()
+	check(id() == "d2_board_sections" and cv.visible and t.spotlight_rect().has_area() and cv.back_button.disabled and t.panel.position.y > 200.0, "opening the case board enters d2_board_sections, highlights the 3 section tabs, locks Back, and places narrator at bottom")
+	ack()
 	await process_frame
 	_note_step()
-	check(filed > 0 and id() == "d2_evening", "filing a case against Hollis ends the case board step (#%d)" % filed)
+	check(id() == "d2_board_add" and t.spotlight_rect().has_area(), "d2_board_add highlights Hollis's Night 1 area on Places & sightings")
+	var hollis_pair: Array[int] = t.hollis_n1_cards(scene.g)
+	var other_card: int = 1
+	for c in scene.g.board:
+		if not (int(c.n) in hollis_pair) and c.kind != "deduction" and not c.get("tavern_gossip", false) and c.get("workshop_usable", true):
+			other_card = int(c.n)
+			break
+	cv.add_to_workshop(other_card)
+	check(not (other_card in cv.staged), "d2_board_add refuses adding unrelated cards to the Workshop")
+	for hn in hollis_pair:
+		cv.add_to_workshop(hn)
+	_note_step()
+	check(id() == "d2_board_drawer" and t.spotlight_rect().has_area(), "staging both Hollis Night 1 cards moves to d2_board_drawer and highlights the Workshop pullout")
+	cv.workshop.set_fraction(0.25)
+	check(id() == "d2_board_drawer", "dragging drawer less than halfway does not advance")
+	cv.workshop.set_fraction(0.5)
+	_note_step()
+	await process_frame
+	await process_frame
+	var ed = cv.workshop.editor
+	var sel_p: String = t.find_premise_id(ed, "hollis", "evil", true)
+	var p_before: Rect2 = t.spotlight_rect()
+	ed.board.nodes[sel_p].at = [ed.board.nodes[sel_p].at[0] + 80.0, ed.board.nodes[sel_p].at[1] + 40.0]
+	var p_after: Rect2 = t.spotlight_rect()
+	check(id() == "d2_workshop_premise" and ed.board.selected == sel_p and p_before.has_area() and p_after.position != p_before.position, "d2_workshop_premise highlights the premise dynamically as the card moves")
+	ed.remove_node(sel_p)
+	check(ed.board.nodes.has(sel_p) and ed.file_button.disabled, "d2_workshop_premise blocks removing cards and filing prematurely")
+	var LiveFields = preload("res://ui/live_workshop_fields.gd")
+	LiveFields.set_premise_field(ed, sel_p, "person", "hollis")
+	LiveFields.set_premise_field(ed, sel_p, "type", "evil")
+	_note_step()
+	var ev_rects_before: Array[Rect2] = t.spotlight_rects()
+	var unlinked: Array[String] = t.unlinked_hollis_n1_nodes(ed)
+	if not unlinked.is_empty():
+		ed.board.nodes[unlinked[0]].at = [ed.board.nodes[unlinked[0]].at[0] + 60.0, ed.board.nodes[unlinked[0]].at[1] + 30.0]
+	var ev_rects_after: Array[Rect2] = t.spotlight_rects()
+	check(id() == "d2_workshop_link" and ev_rects_before.size() == 2 and ev_rects_after.size() == 2 and ev_rects_after[0] != ev_rects_before[0], "d2_workshop_link dynamically highlights both unlinked Hollis evidence cards")
+	ed.board.connect_cards(unlinked[0], sel_p)
+	ed._edit()
+	_note_step()
+	check(id() == "d2_workshop_link" and t.spotlight_rects().size() == 1, "after linking the first card, only the second remains highlighted")
+	ed.board.connect_cards(unlinked[1], sel_p)
+	ed._edit()
+	_note_step()
+	check(id() == "d2_workshop_badge" and t.spotlight_rect().has_area() and ed.canvas.badges.has(sel_p) and ed.file_button.disabled, "linking both cards opens d2_workshop_badge with the juror badge shown and filing still locked")
+	ack()
+	_note_step()
+	check(id() == "d2_workshop_file" and t.spotlight_rect().encloses(ed.file_button.get_global_rect()) and not ed.file_button.disabled, "d2_workshop_file enables and highlights the file case button")
+	var filed: int = ed._file()
+	await process_frame
+	_note_step()
+	var st_tab = null
+	for b in cv.view_tabs:
+		if str(b.get_meta("view", "")) == "statements":
+			st_tab = b
+	check(filed > 0 and id() == "d2_board_statements" and cv.workshop.is_collapsed() and st_tab != null and t.spotlight_rect().encloses(st_tab.get_global_rect()) and not st_tab.disabled and cv.back_button.disabled, "filing the case collapses the workshop and highlights the Statements tab while keeping Back locked")
+	cv.state.set_view("statements")
+	_note_step()
+	check(id() == "d2_evening" and not cv.back_button.disabled and t.panel.visible and t.panel_text.text == Text.COACH["d2_evening"], "switching to Statements enters d2_evening and unlocks returning to the town map")
+	cv.visible = false
 	act("wait")
 	check(id() == "d2_meeting" and not t.spotlight_rect().has_area() and act("wait").begins_with("REFUSED"), "the day 2 meeting has no highlight and waits for the player's nomination")
 	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Hollis without a case")

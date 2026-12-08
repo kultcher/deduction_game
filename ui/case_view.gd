@@ -383,9 +383,15 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 	state.select_card(num)
 	var card: Dictionary = g.board[num - 1]
 	card_menu.clear()
+	var tut_m = g.get_meta("tutorial") if g.has_meta("tutorial") else null
+	var gate_m: String = tut_m.board_gate() if tut_m != null and is_instance_valid(tut_m) else ""
 	if card.kind != "deduction" and not card.get("tavern_gossip", false) and card.get("workshop_usable", true):
 		card_menu.add_item("Add to Case Workshop", CardAction.WORKSHOP)
+		if gate_m != "" and tut_m.allow_workshop_card(num) != "":
+			card_menu.set_item_disabled(card_menu.item_count - 1, true)
 	card_menu.add_item("Unhide" if card.get("hidden", false) else "Hide", CardAction.HIDE)
+	if gate_m != "":
+		card_menu.set_item_disabled(card_menu.item_count - 1, true)
 	if card.get("kind", "") == "deduction":
 		if card.get("pins", {}).has(board.board_view()):
 			card_menu.add_item("Unpin from board", CardAction.UNPIN)
@@ -419,6 +425,12 @@ func _on_card_action(action: int) -> void:
 		return
 	match action:
 		CardAction.WORKSHOP:
+			var tut_act = g.get_meta("tutorial") if g.has_meta("tutorial") else null
+			if tut_act != null and is_instance_valid(tut_act):
+				var why_act: String = tut_act.allow_workshop_card(num)
+				if why_act != "":
+					status_label.text = why_act
+					return
 			if not visible:
 				workshop_requested.emit(num)
 			else:
@@ -554,6 +566,10 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if workshop != null and workshop.fullscreen:
 		workshop.set_fullscreen(false)
 	else:
+		var tut = g.get_meta("tutorial") if g != null and g.has_meta("tutorial") else null
+		if tut != null and is_instance_valid(tut) and tut.board_gate() != "":
+			get_viewport().set_input_as_handled()
+			return
 		visible = false
 	get_viewport().set_input_as_handled()
 
@@ -685,6 +701,10 @@ func _refresh_board() -> void:
 	board.rebuild()
 	tray.queue_redraw()
 	_update_day_label()
+	if g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			tut.decorate_case_board()
 
 func _refresh_chips(shown: int) -> void:
 	status_label.text = state.status_text(g, shown)
@@ -720,6 +740,13 @@ func _sync_board_cover() -> void:
 func add_to_workshop(num: int) -> void:
 	if g == null or num < 1 or num > g.board.size() or g.board[num - 1].kind == "deduction":
 		return
+	if g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			var why: String = tut.allow_workshop_card(num)
+			if why != "":
+				status_label.text = why
+				return
 	if g.board[num - 1].get("tavern_gossip", false) or not g.board[num - 1].get("workshop_usable", true):
 		status_label.text = "Card #%d is an unattributed tavern rumour and cannot be used in the Case Workshop." % num
 		return

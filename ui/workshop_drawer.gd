@@ -224,7 +224,19 @@ func _layout() -> void:
 	collapsed_label.visible = collapsed
 	handle.queue_redraw()
 
+func _tutorial():
+	if g != null and g.has_meta("tutorial"):
+		var t = g.get_meta("tutorial")
+		if t != null and is_instance_valid(t):
+			return t
+	return null
+
 func _handle_input(ev: InputEvent) -> void:
+	var tut = _tutorial()
+	var gate: String = tut.board_gate() if tut != null else ""
+	if gate in ["read", "add_hollis_n1", "tab_statements"]:
+		handle.accept_event()
+		return
 	if ev is InputEventMouseButton and ev.button_index == MOUSE_BUTTON_LEFT:
 		if ev.pressed:
 			_dragging = true
@@ -232,9 +244,13 @@ func _handle_input(ev: InputEvent) -> void:
 		else:
 			_dragging = false
 			if _drag_moved:
-				set_fraction(fraction, true)
+				var f: float = maxf(fraction, 0.5) if gate.begins_with("workshop_") else fraction
+				set_fraction(f, true)
 			elif is_collapsed():
 				set_fraction(_restore_fraction)
+			elif gate.begins_with("workshop_"):
+				handle.accept_event()
+				return
 			else:
 				_restore_fraction = fraction
 				collapse()
@@ -242,7 +258,10 @@ func _handle_input(ev: InputEvent) -> void:
 	elif ev is InputEventMouseMotion and _dragging:
 		_drag_moved = true
 		var x: float = handle.position.x + ev.position.x
-		set_fraction(1.0 - x / size.x)
+		var f2: float = 1.0 - x / size.x
+		if gate.begins_with("workshop_"):
+			f2 = maxf(f2, 0.5)
+		set_fraction(f2)
 		handle.accept_event()
 
 func _draw_handle() -> void:
@@ -275,6 +294,11 @@ func _drop_cards(numbers: Array) -> void:
 	if g == null or editor == null:
 		return
 	var nums: Array = numbers.filter(func(n): return n is int)
+	var tut = _tutorial()
+	if tut != null and tut.board_gate() != "":
+		nums = nums.filter(func(n): return tut.allow_workshop_card(n) == "")
+		if nums.is_empty():
+			return
 	if nums.size() == 1:
 		add_card(nums[0])
 		return
