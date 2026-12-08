@@ -64,6 +64,13 @@ func _warden_credit() -> void:
 	var k0: String = str(wd.warden_saves.keys()[0])
 	var fact: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
 	check(str(fact.get("text", "")).contains("Nobody died the night after"), "its save card says the quiet night was the night after the guard (%s)" % fact.get("text", ""))
+	# A night a Brute hunted instead credits that night's own guard: its card keeps "that night",
+	# whatever the Demon's role (Codex on #874). The save records its quiet night.
+	var sv0: Dictionary = wd.warden_saves[k0].duplicate()
+	wd.warden_saves[k0]["quiet"] = int(k0)
+	var fact_b: Dictionary = C.role_def("warden").guard_fact(w, wd, int(k0), str(wd.warden_saves[k0]["target"]), func(b): return C.block_name(b))
+	check(str(fact_b.get("text", "")).contains("Nobody died that night"), "a save whose quiet night is its own guard night (a Brute's hunt) keeps 'that night' (%s)" % fact_b.get("text", ""))
+	wd.warden_saves[k0] = sv0
 	# A save the ward has already disproved isn't believed in (Codex on #874): proof that the Demon
 	# came to another door on a guard night, then the quiet night that would credit it.
 	var other_door: String = ""

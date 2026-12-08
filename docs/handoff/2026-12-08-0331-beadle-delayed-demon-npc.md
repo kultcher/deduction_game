@@ -43,6 +43,11 @@ Codex on #874 raised two follow-ups, both now in:
     believe the Demon came for them and my watch turned it away."
 
   The ordinary Demon keeps today's wording.
+- **Timing per night, not per Demon role** (Codex on #874). A Brute hunting in the Breathstealer's
+  place makes that night's quiet credit that night's own guard. So each quiet night records the
+  guard night it speaks to (`credits` on the `quiet_night` entry), and each save records its quiet
+  night. The wording and an evil Warden's made-up saves follow those records. A Warden with saves
+  of both kinds says each line for its own nights.
 
 **A3. Gossip near a murder** (`sim/social.gd`). The bonus for sharing or relaying a sighting near a
 scene now matches the night the killer walked to that door. That's the scene's `trace_day` from
@@ -64,12 +69,13 @@ the report.
 ## Measured
 
 On main after #871 (`baseline_edac8bf`), Linux:
-- **New suite** `tools/test_delayed_demon_credit.gd` (5 checks). It finds a Breathstealer game
+- **New suite** `tools/test_delayed_demon_credit.gd` (6 checks). It finds a Breathstealer game
   with `tools/fixture_seeds.gd` (custom script, Warden forced; seed 100001) and checks that:
   - the good Warden's believed save sits on its own guard's night and door, with the following
     night quiet;
   - its save card names the night after as the quiet one;
   - a save the ward has disproved isn't believed in;
+  - a save whose quiet night is its own guard night (a Brute's hunt) keeps "that night";
   - `Social.scene_walk_night` reads the visit night. The suite takes several minutes, so it's off the fast list; main's full run
   covers it.
 - **`test_night_sighting_rebuttal`** gains a check: once the script may hold the Breathstealer,
