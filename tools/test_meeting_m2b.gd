@@ -13,6 +13,7 @@ const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
 const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -254,9 +255,25 @@ func _test_cards() -> void:
 
 	# Night Watch sighting (stored as kind "info", role "nightwatch") routes to night-account
 	# press rather than press_readings, even when the nominee is already out with nothing left.
-	var g3 = _meeting_game(8462)
-	var nw_target = _unclaimed(g3)[0]
-	var other = g3.w.living().filter(func(n): return n != nw_target)[0]
+	var nw_fx: Dictionary = FixtureSeeds.search(2, func(game):
+		for tgt in _unclaimed(game):
+			if tgt.silenced or game.w.can_nominate("player", tgt.id) != "":
+				continue
+			if MindPodium.options(game.w, tgt).gift == "":
+				continue
+			var others: Array = game.w.living().filter(func(n): return n != tgt)
+			if others.is_empty():
+				continue
+			return {"target": tgt, "other": others[0]}
+		return {}
+	)
+	_check(not nw_fx.is_empty(), "fixture found a Day 2 meeting with an unclaimed nominable living NPC")
+	if nw_fx.is_empty():
+		return
+	var g3 = nw_fx.g
+	g3.stream_meeting = false
+	var nw_target = nw_fx.target
+	var other = nw_fx.other
 	var pair_reading: Dictionary = {"kind": "info", "role": "archivist", "source": other.id, "day": 0, "subject": [nw_target.id, other.id], "data": {"pair": [nw_target.id, other.id], "role": "poisoner"}, "text": "pair"}
 	var alibi_card: Dictionary = {"kind": "alibi", "source": nw_target.id, "subject": [nw_target.id], "day": 1, "phase": C.NIGHT, "home": true, "text": "home"}
 	var own_claim: Dictionary = {"kind": "claim", "source": nw_target.id, "subject": [nw_target.id], "role": "clerk", "text": "own claim"}
