@@ -16,24 +16,83 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   points at one of us. It isn't me...") now has that logged like its other lies. What NPCs say
   and do is unchanged. Every lie has a reason. This was A7, the last item before Steward report
   #695 closes. #859
+- **A bluffing Registrar sometimes calls a good claimant a liar** instead of always confirming
+  them: when the claimant threatens evil (evil knows they've seen something, or a reading of
+  theirs names one of evil) and the town already doubts them, less the Registrar's own heat.
+  At the bar Michael approved (1.0, a new constant), it happens about 1 claimant-day in 3 where
+  it could. Never while another claimed Registrar could check; the scapegoat is still always
+  called a liar. It mostly shows when the player asks; the Registrar isn't in the default deal.
+  #871
+- **Breathstealer cases: NPCs reason about the delayed Demon** (Steward Dec 7 A1–A3). Nobody
+  argues "had I been the Demon" where the script may hold a delayed Demon; a quiet morning
+  credits the Warden's guard of the night before, with Michael's draft line "Nobody died the
+  night after I kept X safe"; and gossip near a murder uses the night the killer actually
+  walked. The ordinary Demon is unchanged. #874
+- **The tutorial's start is enforced** (Argon, carried by Beadle): Agnes asks about the Lookout
+  at the end of her talk, the tutorial waits for the right clicks, and its tavern gossip names
+  Hollis's haunt. Scripted cases only. #879
+
+### Belief (Lantern)
+- **A Clerk or Registrar reading confirms only what the listener knows.** A Clerk's "one of
+  these two is the Seer" now earns its teller trust only when the listener knows the role is
+  in the pair (it's their own, or their own Gravedigger or Executor reading names it). Before,
+  nearly every Clerk pair "held" because someone in it was good, so a bluffing Clerk gained
+  trust cheaply; in the tutorial Agnes trusted Hollis's bluff. A Registrar "yes" about the
+  listener confirms only on their own role; one about someone else still confirms a listener
+  who firmly believes it. Golden moved: on seed 900 the day-3 hanging no longer happens.
+  Argon's #877, landed with a re-baseline. #880
+- **Against the Breathstealer, a quiet night supports the guard of the night before,** the one
+  that could have turned the Demon away. Other scripts unchanged. #875
+
+### Evidence and the Storyteller (Quill)
+- **Storyteller batch 4, the night watchers, leaning evil.** A broken reading is still never the
+  truth; leaning evil, each gives Michael's reading at least the lean's share of the time:
+  - **Night Watch:** the Demon seen away from the kill when the watch is elsewhere, evil's
+    scapegoat when it watches the kill, or a good soul who didn't walk;
+  - **Lamplighter:** backs evil's walking bluffs, or undershoots by one to implicate town
+    walkers;
+  - **Medium:** what the dead would say as an evil bluffer;
+  - **Veteran:** a failed gift means death; its text gains "if they still live";
+  - **Sexton, Warden:** no lean. #858
+- **Storyteller batch 5, the rest of the gifts and the Burdens, leaning evil:** the Chronicler
+  names unburdened good souls, the town's most suspected first; the Confessor inverts; the
+  Psychologist pairs true, high-impact statements; the Executor never shows a Demon-killed
+  soul as evil; the Revenant takes the strongest information role among the yes voters;
+  Unrequited, Ill-Omened and Delusional land where they hurt good most. Every Marked check now
+  uses the per-lean rates, the Martyr and the Confessor included. The good lean stays neutral.
+  #860
+- **The Veteran learns the attacker's home block,** where it came from, not the last block on
+  its walk. The two were nearly always the same. Matches the new wording. #864, with the Field
+  Manual and Workshop note in #862
+- **The Town Hall keeps evil's bluffs back when leaning evil:** its "not in play" side never
+  shows a role evil is bluffing while there's another to show. Showing it would clear the role
+  and catch the bluffer. The plausible share for broken readings is confirmed at a half. #868
+
+### UI and tutorial (Herald, Argon)
+- **UI batch 2** (Michael's Dec 7 list):
+  - the text Cast and Timeline are gone from the More menu, and with them the case-start
+    roster (#869 fixes the README);
+  - the Case Workshop's buttons float over the canvas, and a new case first opens at 1.25×,
+    readable, fixing a first open that could land fully zoomed out;
+  - "Present a deduction…" is now "Present a case…";
+  - each script page heading gives the number in play ("Gifts of the town: 7 in play").
+  #866, #869
+- **The tutorial panel can be moved**, Skip moves to the top bar with a confirmation ("End
+  tutorial? Your progress won't be saved."), and a pulsing yellow-orange box replaces the dark
+  spotlight. Argon. #870
 
 ### Docs and process
-- **Design records:** the Veteran's new description and information, and Marked per-lean
-  rates everywhere (below). #861, #863
+- **Design records:** the Veteran's new description and information, Marked per-lean
+  rates everywhere, the plausible share and the Town Hall. #861, #863, #867
+- **Tests:** `test_evidence_cards` refreshes its hearers before picking them, turning main
+  green again after #860. A test artefact, not a change in play. #873
 
 ### Decided, not yet built
-- **The Veteran's description:** "The first time the Demon attacks the Veteran, they survive.
-  If they still live, they learn which block the attacker came from." In batch 4 (#858);
-  Herald updates the wiki.
-- **Broken readings under no lean:** the evil-style, plausible answer about half the time
-  (confirmed at 0.5). The per-role evil-lean rules apply only on evil-lean nights.
-- **Town Hall under an evil lean:** the records avoid showing any of the Demon's bluff roles as
-  "not in play". Keeps the Demon's bluff alive. Quill.
-- **The Veteran's information changes:** a surviving Veteran learns the attacker's home block,
-  not the last block on its route. It matches the new wording. Quill.
-- **Every Marked check follows the Storyteller's per-lean rates** (65% neutral, 80% evil, 50%
-  good), including the Martyr's declaration and the Confessor's forgetting, which was a flat
-  50%. Consistency. In batch 5 (#860).
+- **A Registrar reading that names the listener with a role they don't hold is a known lie to
+  them.** Lantern.
+- **A Clerk reading that names the listener wrongly is a known lie** only if the listener also
+  knows the other person named isn't that role; otherwise it points at the other person.
+  Lantern. An Executor reading can't name a listener, so it needs no change.
 
 ## Dec 7, 2026
 
@@ -145,31 +204,7 @@ Balanced against off: 4.3 points fewer good wins at 10 NPCs passive (z −1.8); 
 within 3 points. Balanced leaned evil on about 45% of nights; good leans under 1%.
 
 ### Decided, not yet built
-- **Storyteller batch 4, broken night watchers under the evil lean** (Quill):
-  - **Night Watch:** shows the Demon away from the kill block when not watching it, the
-    scapegoat when watching it, and elsewhere a non-walking good soul, plus any good soul
-    really there.
-  - **Lamplighter:** backs evil's walking bluffs when there are several; undershoots by one to
-    implicate town walkers when evil has one.
-  - **Sexton, Warden:** no lean (the Warden still reports its door correctly).
-  - **Veteran:** a failed ability means death; its information gains "if you survive".
-  - **Medium:** reports what the dead would say as an evil bluffer.
-- **Storyteller batch 5, under the evil lean** (Quill, after batch 4):
-  - **Chronicler:** names three unburdened good NPCs, favouring suspected ones; it may instead
-    name an evil bluffing a burden, or the Demon if the Demon is trusted.
-  - **Confessor:** inverted. Evils read as good; good souls get "I don't remember".
-  - **Psychologist:** two true statements, high-impact preferred.
-  - **Executor:** as the Gravedigger, but never shows a Demon-killed person as evil.
-  - **Revenant:** possesses the town's most powerful info role among the yes voters, unless
-    strongly distrusted.
-  - **Unrequited:** a high-population block, with an evil Beloved.
-  - **Ill-Omened:** roles that draw suspicion or get hanged anyway, especially night-walkers.
-  - **Delusional:** a high-impact ongoing role (first-night roles, Martyrs and Wardens possible;
-    never a Veteran).
-  - **Marked:** unchanged.
-- **A bluffing Registrar** calls good claimants liars selectively: when they threaten evil or
-  the town already doubts them, weighed against trust, its own heat and whether someone could
-  check. A new constant, set after measurement. Beadle.
+- **Built since:** batches 4 and 5 (#858, #860) and the bluffing Registrar (#871), on Dec 8.
 - **A Breathstealer's silence also stops its mark talking to other NPCs** (#833 A4). Beadle.
 - **Steward report #695 can close:** A14 was built in #847 and A7 in #859 (Dec 8).
 - **The Seer's "one of t, x" oddity was a test-fixture artefact,** not a bug. Beadle sharpens

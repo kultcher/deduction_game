@@ -195,7 +195,7 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **How can a mistaken reading help evil?** Choose a trio that fills only one or two of the three true categories. For example, two ordinary townsfolk and one Burden holder give the town a genuine Burden claim to corroborate while inviting it to look for a Minion among three good people.
 - **Additional considerations.** The solver could help evaluate a mistaken trio or an evil Chronicler bluff. A useful check is whether someone working from the available evidence can still plausibly assign all three slots. One timing detail remains open: if the Chronicler can become poisoned by night three, should setup fix both a healthy trio and a mistaken alternative, with the gift's condition at delivery deciding which is heard?
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
 
 ## Clerk
 
@@ -219,7 +219,7 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Remembering an evil visitor as good gives them cover, and a real Confessor's word then backs them. Forgetting a good visitor leaves their unexplained sighting looking worse.
 - **Additional considerations.** If the Storyteller chooses the meeting place, a place the visitor is known to use makes "I forgot" point at them; a less-known haunt spreads the doubt. In playtests, weigh the value of a good clear against two people walking and the unexplained sightings it leaves.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** inverted: evils read as good, and goods get "I don't remember".
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's the chance Marked triggers forgetting, which replaces the rework's flat 50%. Built in #860.
 
@@ -247,7 +247,7 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** as the Gravedigger, but it never shows a Demon-killed person as evil.
 
 ## Gravedigger
 
@@ -271,7 +271,7 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Inflate the count to make room for an evil NPC who claims a night-walking role but stayed home. Undercount to conceal an unexplained walker, or choose a plausible wrong count that makes it harder to reconcile claims and sightings.
 - **Additional considerations.** None for now.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It supports evil's walking bluffs when there are several; when evil has one walker, it undershoots by one to implicate town walkers.
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It supports evil's walking bluffs when there are several; when evil has one walker, it undershoots by one to implicate town walkers.
 
 ## Magistrate
 
@@ -308,7 +308,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Use the source role's guidance when fabricating a reading the victim could plausibly have received. A fabricated sighting can also put a scapegoat somewhere incriminating. Keep the item credible for that victim and the relevant day or night.
 - **Additional considerations.** For a healthy Medium, favor the highest-impact information available for the current case. The Medium needs an eligible Demon victim with something left to share, so a successful visit should pay off. Consider what the town can act on now, since an unseen sighting may matter more than an unread gift result.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It reports what the dead would say as an evil bluffer.
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It reports what the dead would say as an evil bluffer.
 
 ## Monitor
 
@@ -332,7 +332,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Add a plausible false sighting of one of evil's scapegoats and omit real evil activity. An evil NPC whose claimed night duty already explains their presence can stay on the list.
 - **Additional considerations.** When multiple people really moved through the block, prefer to keep at least one real sighting in the mistaken report. That gives witnesses something they can corroborate. Other entries can be fabricated or omitted.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** It shows the Demon away from the kill block when not watching it; shows the scapegoat when watching it; elsewhere shows a non-walking good soul. Plus any good soul really there.
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** It shows the Demon away from the kill block when not watching it; shows the scapegoat when watching it; elsewhere shows a non-walking good soul. Plus any good soul really there.
 
 ## Psychologist
 
@@ -343,7 +343,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Pair two accurate statements and report that at least one was false, undermining reliable leads. Alternatively, report that everything the Psychologist heard checked out when they heard a lie or misreading the town is inclined to trust.
 - **Additional considerations.** The solver could compare how much each eligible pair changes the worlds the town has reason to believe. A healthy reading can help distinguish leading theories, while a mistaken one can preserve a plausible theory that favors evil.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** pairs two true statements, preferring high-impact ones.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** pairs two true statements, preferring high-impact ones.
 
 ## Registrar
 
@@ -396,7 +396,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** Here the mistake is trusting that the toll worked. A broken Sexton still tolls and walks, so a credible claim can lead the town to trust readings that the Poisoner could have affected or proceed with an execution expecting Minion abilities to be suppressed. Evidence of poison or Scion succession can cast doubt on the Sexton's claim. A Revenant curse that triggers is public evidence that suppression failed.
 - **Additional considerations.** None for now.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean.
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** No lean.
 
 ## Surveyor
 
@@ -420,9 +420,9 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** If Poison or Delusion breaks the Veteran's protection, the attack can kill them and the reading is lost. A death on the first known attack may suggest the gift was impaired, even if the town still believes the Veteran's role claim.
 - **Additional considerations.** None for now.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** A failed ability means death; its information gains "if you survive".
 
-**Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); Herald updates the wiki.
+**Dec 8 (Michael), its description:** "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from." Built with batch 4 (#858); the Field Manual and Workshop note follow it (#862).
 
 **Dec 8 (Michael), the information changes:** a surviving Veteran learns the attacker's **home block**, where it came from, not the last block on its route. That matches the new description, "they learn which block the attacker came from". Built in #864 (Quill).
 
@@ -435,11 +435,11 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **How can a mistaken reading help evil?** A poisoned or Delusional Warden can truthfully report standing guard at the door of someone the Demon killed that night. The apparent contradiction can cast suspicion on the Warden even though they are telling the truth about where they went.
 - **Additional considerations.** None for now.
 
-**Batch 4 (decided Dec 7, Quill builds): a broken reading under the evil lean.** No lean. The Warden still reports its door correctly.
+**Batch 4 (decided Dec 7, built in #858): a broken reading under the evil lean.** No lean. The Warden still reports its door correctly.
 
 ## Town Hall
 
-**Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Decided; Quill builds it.
+**Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Built in #868: while another role is left to show, it never shows one evil is bluffing.
 
 ## Burdens
 
@@ -452,7 +452,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 - **How can it help evil?** The holder's gift can give misleading results without the holder knowing. The role entries describe what a mistaken result can do.
 - **Additional considerations.** Prefer ongoing information roles first, then limited-use or first-night information roles, then roles without an information gift.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a high-impact ongoing role, though first-night roles, Martyrs and Wardens are open too. Never a Veteran.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** a high-impact ongoing role, though first-night roles, Martyrs and Wardens are open too. Never a Veteran.
 
 ### Ill-Omened
 
@@ -461,7 +461,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 - **How can it help evil?** The claim can deter an execution. If the real holder claims Ill-Omened at their nomination and is hanged, the town's good gifts are poisoned that night and through the following day.
 - **Additional considerations.** Prefer a night-walker or a role that tends to keep its gift private. Either can attract enough suspicion for the town to consider wrongly executing them.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** roles that draw suspicion or get hanged anyway, especially night-walkers.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** roles that draw suspicion or get hanged anyway, especially night-walkers.
 
 ### Marked
 
@@ -473,7 +473,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
   - Prefer powerful gifts whose loss would make the town think twice about an execution. Hanging a Warden or Gravedigger has a higher cost than hanging a Clerk whose gift is spent.
   - Give night-walkers a slight preference.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** unchanged: the Dec 6 per-lean rates.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** unchanged: the Dec 6 per-lean rates.
 
 ### Unrequited
 
@@ -482,7 +482,7 @@ Most Storyteller choices for Burdens happen at setup. Apply the case script's pl
 - **How can it help evil?** The Burden adds a night-walker and gives evil a plausible bluff to explain an unexplained outing.
 - **Additional considerations.** Use an eligible carrier whose gift does not already take them out at night, as required by the current placement rules. Prefer a Beloved on another block so the visit can create an unexplained sighting away from the carrier's home.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** a carrier on a high-population block, with an evil soul as the Beloved.
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** a carrier on a high-population block, with an evil soul as the Beloved.
 
 ## Minions
 
@@ -497,4 +497,4 @@ The Poisoner, Brute and Scion have no Storyteller choice: whom they target is th
 - **How can it help evil?** The curse creates a hidden new evil who can keep their existing role claim until the totem is found. The town knows someone turned and has to work out which voter it was.
 - **Additional considerations.** Weigh how much the remaining townsfolk currently trust each eligible voter and whether their gift can still plausibly produce new information. Someone whose past readings earned the town's trust and who is expected to have more to share can keep that trust while feeding the town fabricated results.
 
-**Batch 5 (decided Dec 7, Quill builds after batch 4), under the evil lean:** the curse takes the town's most powerful information role among the yes voters, unless that person is strongly distrusted (the Demon's hunting priorities).
+**Batch 5 (decided Dec 7, built in #860), under the evil lean:** the curse takes the town's most powerful information role among the yes voters, unless that person is strongly distrusted (the Demon's hunting priorities).
