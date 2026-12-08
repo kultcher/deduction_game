@@ -21,6 +21,13 @@ const ABILITIES := [
 ]
 const ICON := 64
 
+## The Apparatus button: a second click while the window is open puts it away again.
+static func toggle(m) -> void:
+	if m.toolkit_win != null and m.toolkit_win.visible:
+		m.toolkit_win.hide()
+	else:
+		open(m)
+
 static func open(m) -> void:
 	if m.toolkit_win == null:
 		var built: Array = load("res://ui/main_layout.gd").make_window(m, TITLE, Vector2i(560, 120 + ABILITIES.size() * 104), [22, 14, 22, 14])

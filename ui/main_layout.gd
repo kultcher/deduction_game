@@ -48,9 +48,9 @@ static func build(m) -> void:
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
 	m._button(top, "Case board", m._open_case_view)
-	m._button(top, Toolkit.TITLE, func(): Toolkit.open(m))   # the player's own abilities (Michael, Dec 6)
-	m._button(top, "Notes", m._open_notes)
-	m._button(top, "Roles", func(): Roles.open(m))
+	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m))   # the player's own abilities (Michael, Dec 6)
+	m._button(top, "Notes", m._toggle_notes)
+	m._button(top, "Roles", func(): Roles.toggle(m))
 	m._button(top, "Help", m._show_help)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -126,7 +126,9 @@ static func build(m) -> void:
 	m.roll_button.tooltip_text = "Live NPC decisions: stats, sampled draws, thresholds and chance estimates"
 	m.roll_button.visible = false
 	m.roll_button.pressed.connect(func():
-		if m.g.debug_overlay:
+		if m.roll_window.visible:
+			m.roll_window.hide()
+		elif m.g.debug_overlay:
 			m.roll_window._refresh()
 			m.roll_window.popup_centered())
 	top.add_child(m.roll_button)
@@ -428,8 +430,8 @@ static func build(m) -> void:
 	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
 	m.add_child(m.deliberating)
 	m.map.show_back_sign = false   # the Town crumb takes its place
-	m.case_view.notes_requested.connect(m._open_notes)
-	m.case_view.roles_requested.connect(func(): Roles.open(m))
+	m.case_view.notes_requested.connect(m._toggle_notes)
+	m.case_view.roles_requested.connect(func(): Roles.toggle(m))
 	m.case_view.visibility_changed.connect(func():
 		if not m.case_view.visible and m.roles_pinned and m.roles_showing:
 			Roles.open(m))
@@ -439,6 +441,8 @@ static func build(m) -> void:
 	headline_layer.layer = 30
 	m.add_child(headline_layer)
 	m.headlines = preload("res://ui/headline_overlay.gd").new()
+	m.headlines.center_rect_provider = func():
+		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
 	headline_layer.add_child(m.headlines)
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()

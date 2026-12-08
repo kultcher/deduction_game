@@ -128,6 +128,7 @@ func _build() -> void:
 	_built = true
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait = TextureRect.new()
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE

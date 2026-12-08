@@ -219,6 +219,10 @@ func _run() -> void:
 	check(scene.toolkit_win.visible and rows == ["Ability_ward", "Ability_clemency", "Ability_lookout"], "it lists the Ward, Clemency and Lookout (%s)" % str(rows))
 	var heads: Array = scene.toolkit_box.find_children("*", "Label", true, false).map(func(l): return l.text).filter(func(t): return "  ·  " in t)
 	check(heads == ["Ward  ·  Ready", "Clemency  ·  Used", "Lookout  ·  Each night"], "and says which is spent (%s)" % str(heads))
+	Toolkit.toggle(scene)
+	check(not scene.toolkit_win.visible, "clicking Apparatus again puts the window away")
+	Toolkit.toggle(scene)
+	check(scene.toolkit_win.visible, "clicking Apparatus once more brings it back")
 	scene.toolkit_win.hide()
 
 	# Presenting to one person (Michael, Dec 6): every case, and only the cards about them that

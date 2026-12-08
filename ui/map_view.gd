@@ -727,6 +727,35 @@ func _queue_selection_marks() -> void:
 		if C.LOCATIONS.has(l):
 			_ui_commands.append({"kind": "rect_outline", "rect": _r(_loc_rect(l)).grow(3), "color": Color(col.r, col.g, col.b, 0.45), "width": maxf(1.5, 2.0 * _scale)})
 
+## Rows of people at one spot, with each talking pair kept side by side in the same row.
+## Other people keep their existing order; a pair that would straddle a row break moves
+## together to the next row.
+static func people_rows(members: Array, per_row: int) -> Array:
+	var by_id: Dictionary = {}
+	for n in members:
+		by_id[n.id] = n
+	var units: Array = []
+	var placed: Dictionary = {}
+	for n in members:
+		if placed.has(n.id):
+			continue
+		var unit: Array = [n]
+		placed[n.id] = true
+		if n.busy_with != "" and by_id.has(n.busy_with) and not placed.has(n.busy_with):
+			unit.append(by_id[n.busy_with])
+			placed[n.busy_with] = true
+		units.append(unit)
+	var rows: Array = []
+	var row: Array = []
+	for unit in units:
+		if not row.is_empty() and row.size() + unit.size() > maxi(1, per_row):
+			rows.append(row)
+			row = []
+		row.append_array(unit)
+	if not row.is_empty():
+		rows.append(row)
+	return rows
+
 ## Where each living person is drawn, following what the player can actually see: a paper
 ## standee of them at their building, in the street, or at their home.
 func _draw_people(font) -> void:
@@ -763,15 +792,20 @@ func _draw_people(font) -> void:
 			hh = maxf(h * 0.55, avail / (members.size() * 0.78))
 		var step = hh * 0.78
 		var per_row = maxi(1, int(avail / step))
+		var placements: Array = []
+		var rows: Array = people_rows(members, per_row)
+		for row_index in range(rows.size()):
+			for col in range(rows[row_index].size()):
+				placements.append({"n": rows[row_index][col], "row": row_index, "col": col, "in_row": rows[row_index].size()})
 		# At a building, stand on top of its name plaque (centred 4 px above the building's
 		# foot, _fs(11) * 1.9 tall) rather than over it; at home, just below the cottage.
 		var base_y = sr.end.y - (4.0 + _fs(11) * 0.95 - 2.0 if C.LOCATIONS.has(_loc_of_rect(rect)) else -hh * 0.15)
-		for i in range(members.size()):
-			var n = members[i]
-			var row = i / per_row
-			var in_row = mini(per_row, members.size() - row * per_row)
+		for i in range(placements.size()):
+			var n = placements[i].n
+			var row: int = placements[i].row
+			var in_row: int = placements[i].in_row
 			var x0 = sr.get_center().x - (in_row - 1) * step / 2.0
-			var foot = Vector2(x0 + (i % per_row) * step, base_y - row * hh * 0.55)
+			var foot = Vector2(x0 + placements[i].col * step, base_y - row * hh * 0.55)
 			var t = _art("standees/" + n.id, 0.3)
 			var rr = Rect2(foot - Vector2(hh * 0.4, hh), Vector2(hh * 0.8, hh))
 			draw_circle(foot + Vector2(0, -2), hh * 0.3, Color(0, 0, 0, 0.35))

@@ -545,6 +545,14 @@ func presentation_options():
 	MainRoles.open(scene)
 	scene.roles_pin.button_pressed = false
 	check(not scene.roles_pinned and scene.roles_win.visible and content.get_parent() == scene.roles_window_box and _roles_columns(scene.roles_box) == [2], "unpin restores the two-column Roles window")
+	MainRoles.toggle(scene)
+	check(not scene.roles_showing and not scene.roles_win.visible, "clicking Roles again puts the window away")
+	MainRoles.toggle(scene)
+	check(scene.roles_showing and scene.roles_win.visible, "clicking Roles once more brings it back")
+	scene._toggle_notes()
+	check(scene.notes_win.visible, "Notes opens from its button")
+	scene._toggle_notes()
+	check(not scene.notes_win.visible, "clicking Notes again puts the window away")
 	check(g.w.rng.state == rng and g.w.phase == phase and JSON.stringify(g.board) == cards, "Roles layout, navigation and toggles change no game data or RNG")
 	var fresh_scene = load("res://ui/main.tscn").instantiate()
 	check(not fresh_scene.roles_pinned, "pin preference is session-only and defaults off in a new UI")
@@ -762,6 +770,17 @@ func playtest_followups__headlines():
 	overlay.enqueue({"kind": "phase", "text": "Afternoon"})
 	await settle()
 	check(not overlay.subtitle.visible and absf(overlay.title.get_global_rect().get_center().y - root.size.y / 2.0) <= 1.0, "a headline without a subtitle centers its visible text")
+	# Phase headlines centre on the map rect; other headlines stay screen-centred.
+	var map_rect := Rect2(40, 60, 400, 300)
+	overlay.center_rect_provider = func(): return map_rect
+	overlay.clear()
+	overlay.enqueue({"kind": "dawn", "text": "Day 1 Dawns"})
+	await settle()
+	check(overlay.title.get_global_rect().get_center().distance_to(map_rect.get_center()) <= 1.0, "a phase headline centres on the map")
+	overlay.clear()
+	overlay.enqueue({"kind": "death", "text": "Someone died"})
+	await settle()
+	check(overlay.title.get_global_rect().get_center().distance_to(Vector2(root.size) / 2.0) <= 1.0, "a non-phase headline stays centred on the screen")
 	overlay.free()
 
 

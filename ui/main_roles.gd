@@ -35,6 +35,13 @@ static func hide(m) -> void:
 		build(m, true)
 	m.roles_dock.hide()
 
+## The Roles button: a second click while Roles is showing puts it away again.
+static func toggle(m) -> void:
+	if m.roles_showing and (m.roles_win.visible or m.roles_dock.visible):
+		hide(m)
+	else:
+		open(m)
+
 static func open(m) -> void:
 	m.roles_showing = true
 	var embedded: bool = m.roles_pinned and not m.case_view.visible

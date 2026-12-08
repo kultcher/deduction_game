@@ -71,7 +71,7 @@ func _test_stage() -> void:
 	var n: int = stage.push([{"k": "narration", "text": "The town gathers."}, _speech("player", "You", "I have a case."),
 		_speech("isolde", "Isolde", "I was at the chapel all night.", "concerned"), _speech("bart", "Bart", "Hm.")])
 	_check(n == 2 and stage.busy() and stage.visible, "townsfolk speech comes forward; narration and your own lines stay in the log")
-	_check(stage.speaker_label.text == "Isolde" and stage.portrait.texture == VNPortraits.texture("isolde", "concerned"), "the speaker comes forward wearing the line's expression")
+	_check(stage.speaker_label.text == "Isolde" and stage.portrait.texture == VNPortraits.texture("isolde", "neutral"), "the speaker comes forward neutral while expression switching is disconnected")
 	_check(stage.speech.visible_characters == 0, "the line starts unrevealed")
 	stage.advance()
 	_check(stage.speech.visible_characters == -1 and stage.speaker_label.text == "Isolde", "a click finishes the line")
