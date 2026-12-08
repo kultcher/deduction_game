@@ -66,6 +66,7 @@ If the element isn't on screen, nothing is dimmed. The darkness is `SPOTLIGHT_DI
 | `talk_with` | the player is talking to that person (`"agnes"`) |
 | `cmd` | the last command started with this (`"gossip"`) |
 | `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
+| `votes` | at least this many votes have finished in the current meeting (`2`) |
 
 Several keys must all hold. With no `until`, the step passes at once.
 

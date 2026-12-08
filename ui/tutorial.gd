@@ -12,8 +12,9 @@
 ##   grey       label prefixes of buttons greyed out (with `reason`), the rest left alone
 ##   until      when the step is done: {"ack": true} (the panel's Continue), or game state
 ##              to match: state, day, phase, loc, talk_with, cmd (a prefix of the last
-##              command run), case_on (an id a filed case of yours names). Absent = done as
-##              soon as it begins.
+##              command run), case_on (an id a filed case of yours names), votes (at least
+##              this many votes finished in the current meeting). Absent = done as soon as it
+##              begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
@@ -295,6 +296,8 @@ func _done(step: Dictionary) -> bool:
 	if u.has("cmd") and not last_cmd.begins_with(str(u["cmd"]).to_lower()):
 		return false
 	if u.has("case_on") and g.on_deck_case(str(u["case_on"])).is_empty():
+		return false
+	if u.has("votes") and g.w.meeting.get("results", []).size() < int(u["votes"]):
 		return false
 	return true
 

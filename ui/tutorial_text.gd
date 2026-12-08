@@ -25,6 +25,8 @@ const COACH := {
 	"d1_afternoon": "DRAFT: The afternoon is yours. Talk to anyone you like: Hollis, perhaps. Anyone can lie, and a reading can be wrong.",
 	"d1_evening": "DRAFT: Evenings, the tavern trades gossip, some of it second-hand. Go and listen.",
 	"d1_meeting": "DRAFT: The town meets each evening. Hear the town's nominations and vote. A tie clears the block, and the first meeting often hangs no one.",
+	"d1_nomination": "NOMINATION PLACEHOLDER",
+	"d1_meeting_end": "END MEETING PLACEHOLDER",
 	"d1_guesses": "DRAFT: On anyone's profile you can note your guess at their role. It costs nothing.",
 	"d1_night": "DRAFT: At night you keep a lookout on one block, and see who leaves home there. You promised Agnes: watch the Market, where Hollis lives.",
 
@@ -51,6 +53,8 @@ const REASON := {
 	"d1_afternoon": "DRAFT: The Town Hall comes tomorrow.",
 	"d1_evening": "DRAFT: Listen to the gossip at the tavern tonight.",
 	"d1_meeting": "DRAFT: Let the town make its nominations first.",
+	"d1_nomination": "DRAFT: Hear the nominations and cast your vote first.",
+	"d1_meeting_end": "DRAFT: Close the meeting when the town has finished.",
 	"d1_night": "DRAFT: Keep your lookout on the Market tonight.",
 	"d2_morning": "DRAFT: Hollis is busy. Go to the Town Hall this morning.",
 	"d2_records": "DRAFT: Read the Town Hall's records.",
