@@ -9,13 +9,14 @@ static func _causes_quiet(role: String) -> bool:
 
 ## The nights a protective report could have caused quiet night q: that night with an ordinary
 ## Demon; with a delayed Demon (the Breathstealer) the night before, since a quiet night means
-## the visit the night before was turned away (Beadle, #874; A2). Both on a mixed script.
+## the visit the night before was turned away (Beadle, #874; A2). Both on a mixed script, or where
+## a Brute may hunt in the Demon's place: it kills that night (World.resolve_night; Codex on #875).
 static func cause_nights(view: Dictionary, q: int) -> Array:
 	var demons: Array = view.get("script_demons", [])
 	var delayed: int = demons.filter(func(d): return C.is_delayed_demon(str(d))).size()
 	if delayed == 0:
 		return [q]
-	if delayed == demons.size():
+	if delayed == demons.size() and not ("brute" in view.get("script_minions", [])):
 		return [q - 1]
 	return [q - 1, q]
 

@@ -295,6 +295,11 @@ func _check_visits_from_events() -> void:
 		return res.has("a") and 2 in res.a.nights
 	check(guard_at.call(1, ["breathstealer"]) and not guard_at.call(2, ["breathstealer"]) and guard_at.call(2, ["demon"]) and not guard_at.call(1, ["demon"]),
 		"a quiet night supports the guard of the night that could have caused it: the night before with the Breathstealer, that night otherwise")
+	# A Brute hunting in the Breathstealer's place kills that night, so that night's guard counts too (Codex on #875).
+	var brute_view: Dictionary = {"people": q_people, "live_activity": true, "script_demons": ["breathstealer"], "script_minions": ["brute", "poisoner"], "timeline": {"events": []}}
+	var b_rep: Dictionary = {"id": "w2", "kind": "report", "role": "warden", "source": "a", "night": 2, "data": {"target": "b"}}
+	var b_res: Dictionary = Protection.assess(brute_view, [quiet, b_rep], {"id": "c", "npc_trust": {}, "suspicion": {}})
+	check(b_res.has("a") and 2 in b_res.a.nights, "with a Brute on the script, the quiet night's own guard still counts (it may have turned the Brute)")
 	# Through the real receipt path (Codex on #804): a Warden's own word of its night-0 guard
 	# (Warden.guard_fact) becomes a guard report the judge holds, opened by the script.
 	var g_ward = Game.new()
