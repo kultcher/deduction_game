@@ -66,6 +66,7 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `talk_with` | the player is talking to that person (`"agnes"`) |
 | `cmd` | the last command started with this (`"gossip"`) |
 | `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
+| `votes` | at least this many votes have finished in the current meeting (`2`) |
 | `pending_request` | `pending_request.kind` matches (`"lookout"`), or `""` for none |
 
 Several keys must all hold. With no `until`, the step passes at once.

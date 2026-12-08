@@ -47,8 +47,12 @@ const STEPS = [
 	{"id": "d1_evening", "allow": ["go tavern", "go square", "gossip"],
 		"buttons": ["Listen to the gossip"], "until": {"cmd": "gossip"}},
 	# The meeting: the town's two nominations come first, then the votes (a tie, scripted).
-	{"id": "d1_meeting", "spotlight": "meeting", "allow": ["wait", "hear", "vote", "guess"],
-		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "night"}},
+	{"id": "d1_meeting", "allow": ["wait", "hear", "vote", "guess"],
+		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "nomination"}},
+	{"id": "d1_nomination", "allow": ["wait", "hear", "vote", "guess"],
+		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "meeting", "votes": 2}},
+	{"id": "d1_meeting_end", "allow": ["wait", "done", "guess"],
+		"buttons": ["Let the town speak", "Close the meeting"], "until": {"state": "night"}},
 	{"id": "d1_guesses", "spotlight": "cast", "allow": [], "buttons": [], "until": {"ack": true}},
 	# Night, forced: a lookout on the Market, as Agnes asked.
 	{"id": "d1_night", "spotlight": "actions", "allow": ["lookout market", "vigil market"],
