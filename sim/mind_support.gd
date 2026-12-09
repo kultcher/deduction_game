@@ -143,7 +143,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 	var sus: float = MindMeeting.susp(s, d.id)
 	var trust: float = float(s.npc_trust.get(d.id, 0.5))
 	# 1. Exonerate: a reading that clears them, or a window alibi on a night they're accused of.
-	var clearing: Array = clearing_readings(s, d)
+	var clearing: Array = clearing_readings(s, d, w)
 	if not clearing.is_empty():
 		var parts: Dictionary = exonerate_parts(w, s, d, true, dang)
 		var why: String = "Reveal what clears %s (danger %.2f)?" % [d.id, dang]
@@ -239,7 +239,9 @@ static func protect_value(w, s, d) -> Dictionary:
 
 
 ## Unshared readings of `s` that speak for `d`.
-static func clearing_readings(s, d) -> Array:
+static func clearing_readings(s, d, w = null) -> Array:
+	if w != null and load("res://sim/scripted_case.gd").holds_readings(w, s):
+		return []
 	var out: Array = []
 	for e in s.info_log:
 		if e.get("shared", false) or e.get("disowned", false):

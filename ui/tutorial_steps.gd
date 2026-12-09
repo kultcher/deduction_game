@@ -79,16 +79,28 @@ const STEPS = [
 	{"id": "d2_evening", "until": {"state": "meeting"}},
 	# The meeting, forced: nominate Hollis with the case. He panics and nominates Nisha; he hangs.
 	{"id": "d2_meeting", "allow": ["nominate hollis", "guess"],
-		"buttons": ["Nominate"], "until": {"state": "nomination"}},
+		"forbid": ["nominate hollis raw"],
+		"require_case": "hollis",
+		"buttons": ["Nominate"],
+		"popup_buttons": ["Hollis", "Nominate on case", "Update case", "Nominate on another case", "File a case", "Use this card", "Cancel"],
+		"until": {"state": "nomination"}},
 	{"id": "d2_vote", "allow": ["wait", "hear", "vote", "press", "guess"],
+		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "nomination", "nominee": "nisha"}},
+	{"id": "d2_counter_nom", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "night"}},
 	# Night, forced: a lookout on Chapel Hill, where Constance lives. The narrator prompts it
 	# because she's been quiet; no one asks (Michael, Dec 4).
 	{"id": "d2_night", "allow": ["lookout hill", "vigil hill"],
 		"buttons": ["Keep your word: lookout", "Keep a lookout on"], "until": {"day": 3}},
 
-	# ---- Day 3: open, and a wrong hanging (or an evil win) starts the day again ------------
+	# ---- Day 3: Greta first, then open with search unlocked; wrong hanging resets day 3 ---
+	{"id": "d3_greta", "allow": ["accept", "yes", "y", "talk"],
+		"forbid": ["decline", "no", "n"],
+		"buttons": ["Hear them out"],
+		"grey": ["Wave them off"],
+		"until": {"talk_with": "greta"}},
 	{"id": "d3", "checkpoint": true, "reset_when": {"hanged_other_than": ["dorian"], "winner": "evil"},
+		"unlock_commands": ["search"], "unlock_buttons": ["Search here"], "dismiss": true,
 		"until": {"state": "over"}},
 	{"id": "end", "until": {"ack": true}},
 ]

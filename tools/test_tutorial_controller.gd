@@ -163,5 +163,36 @@ func _run() -> void:
 	check(t.skip_confirm != null and t.skip_confirm.visible, "requesting skip opens the confirmation popup")
 	t.skip()
 	check(not t.active() and t.skip_confirm == null and t.refuse("go market") == "" and not scene.tutorial_skip_button.visible, "skipping with confirmation open ends the tutorial cleanly and hides Skip")
+
+	# Explicit `grey` overrides ALWAYS_BUTTONS; `dismiss` hides panel without ending; `unlock_*`
+	# re-enables an off-command/button while keeping others disabled.
+	var t4 = Tutorial.new([
+		{"id": "grey_always", "grey": ["Done"], "reason": "Blocked.", "until": {"ack": true}},
+		{"id": "open_search", "coach": "Free.", "dismiss": true, "unlock_commands": ["search"], "unlock_buttons": ["Search here"], "until": {"state": "over"}},
+	])
+	t4.off_commands = ["ward", "search"]
+	t4.off_buttons = ["Ward ", "Search here"]
+	add_child_to_root(t4)
+	t4.start(scene)
+	var b_done := Button.new()
+	b_done.text = "Done"
+	scene.actions.add_child(b_done)
+	t4.decorate(scene)
+	check(b_done.disabled and b_done.tooltip_text == "Blocked.", "explicit grey overrides ALWAYS_BUTTONS")
+	t4._acknowledge()
+	check(t4.current().get("id", "") == "open_search" and t4.refuse("search") == "" and t4.refuse("ward") == preload("res://ui/tutorial_text.gd").OFF_REASON, "unlock_commands re-enables search while ward remains off")
+	var b_search := Button.new()
+	b_search.text = "Search here"
+	var b_ward := Button.new()
+	b_ward.text = "Ward Doris"
+	scene.actions.add_child(b_search)
+	scene.actions.add_child(b_ward)
+	t4.decorate(scene)
+	check(not b_search.disabled and b_ward.disabled, "unlock_buttons re-enables matching off_buttons while others stay off")
+	check(t4.panel.visible and t4.panel_button.visible and t4.panel_button.text == preload("res://ui/tutorial_text.gd").END_TUTORIAL_LABEL, "dismiss step shows End tutorial button")
+	t4._acknowledge()
+	check(not t4.panel.visible and t4.active() and t4.current().get("id", "") == "open_search", "End tutorial dismisses the window without finishing the tutorial")
+	t4.skip()
+	t4.queue_free()
 	print("Tutorial controller: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

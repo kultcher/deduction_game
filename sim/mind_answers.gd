@@ -165,12 +165,15 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		facts.append_array(PsychRoleD.companion_facts(w, n, e))
 	var held = n.info_log.size() - readings.size()
 	if held > 0:
+		var scripted_hold: bool = load("res://sim/scripted_case.gd").holds_readings(w, n)
 		var afraid: bool = _dialogue()._afraid(w, n)
 		# One card per person and gift (the same refusal again adds nothing new).
 		var refusal = {"kind": "refusal", "subject": [n.id], "source": n.id, "private": true, "withheld": true, "role": role, "fear": afraid,
 			"text": "%s claims the %s but won't share what it has shown them." % [n.name, C.role_name(role)]}
 		var ask: Dictionary = {}
-		if withholding:
+		if scripted_hold:
+			lines.append(say_voiced(n, "withhold_readings_privacy", "What it's shown me, I'll keep to myself for now."))
+		elif withholding:
 			lines.append(say_voiced(n, "withhold_readings_trust", "I've told you what I knew before. The rest I'll keep, for now."))
 			w.dlog.think(n.id, "withhold", "Trust fell; withholding %d newer reading(s) from the player." % held)
 		elif afraid:
@@ -499,7 +502,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	# their readings (below tier 4) keeps them back, whatever today's mood would allow "ask
 	# gift" (Michael, Nov 17; test_social's false Night Watch).
 	var capped: bool = n.max_tier < 4
-	if capped or not gate["readings_open"]:
+	if capped or not gate["readings_open"] or load("res://sim/scripted_case.gd").holds_readings(w, n):
 		w.dlog.think(n.id, "withhold", "Tells of the night's %s work but keeps its result back (%s)." % [role,
 			"not yet sharing readings" if capped else ("disclosure tier %d%s" % [gate["tier"], ", trust fell" if gate["withholding"] else ""])])
 		if not in_sightings:

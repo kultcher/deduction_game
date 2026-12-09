@@ -85,12 +85,12 @@ func file_case_on_dorian() -> int:
 		var txt: String = str(c.get("text", ""))
 		return txt.begins_with("Night 2 lookout") or (txt.begins_with("Dorian says they saw Constance")) or (txt.begins_with("Constance (as Seer, night 2)")))
 
-## Waits out the day (waving off any approach) until the meeting opens.
+## Waits out the day (waving off any approach or leaving a talk) until the meeting opens.
 func to_meeting() -> void:
 	for _i in range(8):
 		if scene.g.state == "meeting":
 			return
-		act("decline" if scene.g.state == "approach" else "wait")
+		act("bye" if scene.g.state == "talk" else ("decline" if scene.g.state == "approach" else "wait"))
 
 func _run() -> void:
 	scene = load("res://ui/main.tscn").instantiate()
@@ -209,16 +209,41 @@ func _run() -> void:
 	check(filed > 0 and id() == "d2_evening", "filing a case against Hollis ends the case board step (#%d)" % filed)
 	act("wait")
 	check(id() == "d2_meeting" and not t.spotlight_rect().has_area() and act("wait").begins_with("REFUSED"), "the day 2 meeting has no highlight and waits for the player's nomination")
+	check(act("nominate hollis raw").begins_with("REFUSED"), "day 2 meeting refuses nominating Hollis without a case")
+	Pickers.nomination_menu(scene, null, "hollis")
+	var nom_btns: Array = scene.popup.find_children("*", "Button", true, false).filter(func(b): return b is Button)
+	var nom_case_ok: bool = nom_btns.any(func(b): return b.text.begins_with("Nominate on case") and not b.disabled)
+	var nom_raw_off: bool = nom_btns.any(func(b): return b.text == "Nominate without a case" and b.disabled)
+	scene.popup.hide()
+	check(nom_case_ok and nom_raw_off, "nomination picker allows nominating on case and greys out 'Nominate without a case'")
 	act("nominate hollis")
 	check(id() == "d2_vote", "nominating Hollis moves to the vote")
-	for c in ["hear", "vote no", "wait", "hear", "vote no", "wait", "done"]:
+	act("hear")
+	act("vote no")
+	act("wait")
+	check(id() == "d2_counter_nom" and t.panel.visible and t.panel_text.text == Text.COACH["d2_counter_nom"], "Hollis counter-nominating Nisha triggers the explanation beat")
+	for c in ["hear", "vote no", "wait", "done"]:
 		act(c)
 	check(not scene.g.w.by_id["hollis"].alive and scene.g.w.by_id["hollis"].death_cause == "executed", "Hollis hangs even though the player voted no")
+	check(not scene.g.w.by_id["constance"].claim_public and scene.g.w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "Constance kept her Seer claim and readings private through day 2 meeting")
 	check(id() == "d2_night" and not t.spotlight_rect().has_area() and act("lookout market").begins_with("REFUSED"), "night 2 has no highlight and allows only Chapel Hill's lookout")
 	act("lookout hill")
 
-	# ---- Day 3: the checkpoint, a wrong hanging, then the win ----
-	check(id() == "d3" and scene.g.w.day == 3 and not t.checkpoint.is_empty(), "day 3 sets the checkpoint")
+	# ---- Day 3: Greta's approach first, then open with search unlocked and End tutorial ----
+	check(id() == "d3_greta" and scene.g.w.day == 3 and scene.g.state == "approach" and scene.g.approach.get("npc") == scene.g.w.by_id["greta"], "day 3 opens on Greta's approach and holds before d3")
+	check(act("decline").begins_with("REFUSED"), "day 3 morning refuses waving Greta off")
+	var Actions = preload("res://ui/main_actions.gd")
+	scene._refresh_all()
+	Actions.approach_continue(scene)
+	var wave_btns: Array = scene.conversation_view.controls.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Wave them off"))
+	var hear_btns: Array = scene.conversation_view.controls.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text.begins_with("Hear them out"))
+	check(hear_btns.size() == 1 and not hear_btns[0].disabled and wave_btns.size() == 1 and wave_btns[0].disabled, "Greta approach keeps Hear them out enabled and greys out Wave them off")
+	act("accept")
+	check(id() == "d3" and scene.g.w.by_id["greta"].told_readings > 0 and not t.checkpoint.is_empty(), "hearing Greta out shares her Gravedigger info, enters d3, and sets the checkpoint")
+	check(t.panel.visible and t.panel_button.visible and t.panel_button.text == Text.END_TUTORIAL_LABEL, "d3 offers the 'End tutorial' button on the narrator panel")
+	ack()
+	check(not t.panel.visible and t.active() and id() == "d3", "'End tutorial' clears the tutorial window without ending the checkpoint")
+	check(t.refuse("search") == "" and t.refuse("ward") == Text.OFF_REASON and t.refuse("clemency") == Text.OFF_REASON, "day 3 unlocks searching while ward and Clemency stay off")
 	var at_checkpoint: int = t.history.size()
 	to_meeting()
 	check(scene.g.state == "meeting", "day 3's meeting (%s)" % scene.g.state)
@@ -236,6 +261,12 @@ func _run() -> void:
 	check(t.panel_text.text == Text.COACH["d3"], "the day 3 note stays in the scrollable history after reset")
 	t.nav_latest()
 	check(t.panel_text.text == Text.COACH["d3_reset"], "fast-forwarding returns to the reset note")
+	act("bye")
+	act("go nisha")
+	scene.refresh_actions()
+	var search_btns: Array = scene.actions.get_children().filter(func(b): return b is Button and not b.is_queued_for_deletion() and b.text == "Search here")
+	check(search_btns.size() == 1 and not search_btns[0].disabled, "Nisha's crime scene enables Search here on day 3")
+	check(act("search").contains("Nisha"), "searching Nisha's crime scene runs on day 3")
 	to_meeting()
 	file_case_on_dorian()
 	act("nominate dorian")

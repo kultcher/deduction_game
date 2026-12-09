@@ -921,6 +921,8 @@ static func _accuse_tier_impl(w, n, t, s2: float) -> Dictionary:
 		return {"tier": "generic", "why": ""} # A joint private reason is not necessarily their own gift to reveal.
 	if rs["kind"] == "relay":
 		return {"tier": "relay", "why": "", "src": rs["src"], "entry": rs["entry"], "cards": rs.get("cards", [])}
+	if load("res://sim/scripted_case.gd").holds_readings(w, n):
+		return {"tier": "hint", "why": "", "eid": rs.get("eid", "")}
 	var cost = reveal_cost(w, n)
 	var parts = {"strength": (rs["strength"] - Tuning.Meeting.REVEAL_STRENGTH_PIVOT) * Tuning.Meeting.REVEAL_STRENGTH_SLOPE,
 		"suspicion": (s2 - Tuning.Meeting.REVEAL_SUSPICION_PIVOT) * Tuning.Meeting.REVEAL_SUSPICION_SLOPE,

@@ -10,6 +10,7 @@ const SKIP_CONFIRM_TEXT := "End tutorial? Your progress won't be saved."
 const SKIP_OK_LABEL := "Ok"
 const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
+const END_TUTORIAL_LABEL := "End tutorial"
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
 ## place and the daily guess (tutorial_beats.md §1).
@@ -45,9 +46,11 @@ const COACH := {
 	"d2_evening": "DRAFT: The evening is yours.",
 	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",
 	"d2_vote": "DRAFT: Watch whom the town trusts. Even the evil may vote against their own.",
+	"d2_counter_nom": "DRAFT: Hollis has nominated Nisha in return, trying to shift suspicion onto her. Notice the difference: the Night Watch walks at night by duty, while the Clerk never leaves home. Nothing else on this script explains why Hollis was out, so he must be guilty.",
 	"d2_night": "DRAFT: Constance has been quiet. She's shared no readings, and claimed her gift only in private, if at all. Keep a lookout on Chapel Hill tonight and see if she goes out.",
 
 	# ---- Day 3 ----------------------------------------------------------------------------
+	"d3_greta": "DRAFT: Greta is waving you down with news from her gift. Hear her out before starting your day.",
 	"d3": "DRAFT: The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Field Manual explains how.",
 	"d3_reset": "DRAFT: That was the wrong person. The day begins again: think it over and try once more.",
 	"end": "DRAFT: The Demon is dead and the town is saved. That's your first case.",
@@ -70,5 +73,7 @@ const REASON := {
 	"d2_talk": "DRAFT: Ask Hollis about last night.",
 	"d2_board": "DRAFT: Build your case against Hollis first.",
 	"d2_meeting": "DRAFT: Nominate Hollis with your case.",
+	"d2_counter_nom": "DRAFT: Hear the vote on Nisha and close the meeting.",
 	"d2_night": "DRAFT: Keep your lookout on Chapel Hill tonight.",
+	"d3_greta": "DRAFT: Hear Greta out first — she has something important to share.",
 }
