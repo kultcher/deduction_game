@@ -11,6 +11,10 @@
 ##   require_case  an npc id whose filed case a `nominate` command must cite (cannot be `raw`)
 ##   unlock_commands  `off_commands` prefixes re-enabled for this step (["search"])
 ##   unlock_buttons   `off_buttons` prefixes re-enabled for this step (["Search here"])
+##   board_gate Case Board / Workshop gate during this step: "read", "add_hollis_n1",
+##              "open_drawer", "workshop_premise", "workshop_link", "workshop_badge",
+##              "workshop_file", or "tab_statements"
+##   panel_pos  "bottom" to place the un-dragged narrator panel at the bottom edge
 ##   dismiss    true: show a button ("End tutorial", or `dismiss_label`) that closes the panel
 ##              without ending the tutorial or clearing its checkpoint
 ##   reason     the one-line tooltip on a greyed-out button, and the refusal for a command;
@@ -21,7 +25,9 @@
 ##              command run), case_on (an id a filed case of yours names), votes (at least
 ##              this many votes finished in the current meeting), pending_request
 ##              (pending_request.kind, or "" for none), reading_closed (true once a reading
-##              page closes). Absent = done as soon as it begins.
+##              page closes), case_board (bool), case_board_view (string), workshop_staged
+##              ("hollis_n1"), workshop_fraction (float), workshop_premise ({target, type}),
+##              workshop_linked ("hollis_n1"). Absent = done as soon as it begins.
 ##   checkpoint true: a failure later returns here (the day 3 reset, tutorial_beats.md §1)
 ##   reset_when a failure that sends the case back to the checkpoint: hanged_other_than (ids;
 ##              anyone else hanged since the checkpoint), winner ("evil")
@@ -92,6 +98,7 @@ var _dragging: bool = false
 var _drag_offset: Vector2 = Vector2.ZERO
 var _spotlight_time: float = 0.0
 var _vp_connected: Viewport = null
+var _board_bound = null
 var overlay: Control          # the yellow-orange highlight round a spotlight
 var navigator: Window         # the debug step list (F9 in a debug build)
 ## Where on_start / on_end functions live (tests swap it).
@@ -119,6 +126,7 @@ func start(main) -> void:
 	_spotlight_time = 0.0
 	_build_panel()
 	_bind_skip()
+	_bind_board()
 	if m != null and m.get_viewport() != null:
 		var vp: Viewport = m.get_viewport()
 		if _vp_connected != vp:
@@ -299,12 +307,14 @@ func skip() -> void:
 		panel.hide()
 	finished.emit()
 	skipped.emit()
+	decorate_case_board()
 	if m != null:
 		m.refresh_actions()
 
 ## Greys out what this step doesn't teach and outlines what it does. MainActions.refresh
 ## calls this after it builds the buttons.
 func decorate(main) -> void:
+	decorate_case_board()
 	var step: Dictionary = current()
 	if step.is_empty():
 		return
@@ -388,6 +398,53 @@ func _done(step: Dictionary) -> bool:
 				return false
 		elif str(g.pending_request.get("kind", "")) != want:
 			return false
+	if u.has("case_board"):
+		var cv = m.get("case_view")
+		if cv == null or bool(cv.visible) != bool(u["case_board"]):
+			return false
+	if u.has("case_board_view"):
+		var cv2 = m.get("case_view")
+		if cv2 == null or not cv2.visible or cv2.state == null or str(cv2.state.view) != str(u["case_board_view"]):
+			return false
+	if u.has("workshop_staged") and str(u["workshop_staged"]) == "hollis_n1":
+		var cv3 = m.get("case_view")
+		if cv3 == null:
+			return false
+		var req: Array[int] = hollis_n1_cards(g)
+		if req.is_empty():
+			return false
+		var staged_nums: Array = cv3.staged
+		if cv3.workshop != null and cv3.workshop.editor != null:
+			staged_nums = cv3.workshop.editor.board_numbers()
+		for n in req:
+			if not (n in staged_nums):
+				return false
+	if u.has("workshop_fraction"):
+		var cv4 = m.get("case_view")
+		if cv4 == null or cv4.workshop == null:
+			return false
+		if not cv4.workshop.fullscreen and float(cv4.workshop.fraction) < float(u["workshop_fraction"]):
+			return false
+	if u.has("workshop_premise"):
+		var cv5 = m.get("case_view")
+		if cv5 == null or cv5.workshop == null or cv5.workshop.editor == null:
+			return false
+		var wp: Dictionary = u["workshop_premise"]
+		if find_premise_id(cv5.workshop.editor, str(wp.get("target", "")), str(wp.get("type", "")), false) == "":
+			return false
+	if u.has("workshop_linked") and str(u["workshop_linked"]) == "hollis_n1":
+		var cv6 = m.get("case_view")
+		if cv6 == null or cv6.workshop == null or cv6.workshop.editor == null:
+			return false
+		var ed = cv6.workshop.editor
+		var pid: String = find_premise_id(ed, "hollis", "evil", false)
+		var nids: Array[String] = hollis_n1_norm_ids(g)
+		if pid == "" or nids.is_empty():
+			return false
+		var compiled: Array = ed.board.compile(pid).cards
+		for nid in nids:
+			if not (nid in compiled):
+				return false
 	return true
 
 func _advance() -> void:
@@ -418,6 +475,7 @@ func _go_to(i: int, coach_override: String = "") -> void:
 			coach_log.append({"step": index, "id": str(step.get("id", "")), "text": coach})
 		view_index = coach_log.size() - 1
 	_refresh_panel()
+	decorate_case_board()
 	_enter(step)
 	step_started.emit(step)
 
@@ -632,7 +690,16 @@ func _reposition_panel() -> void:
 		return
 	var vp: Vector2 = panel.get_viewport_rect().size
 	var w: float = maxf(panel.size.x, PANEL_WIDTH)
-	panel.position = _clamped_panel_pos(Vector2((vp.x - w) * 0.5, PANEL_TOP_Y))
+	var h: float = maxf(panel.size.y, 40.0)
+	var pos := Vector2((vp.x - w) * 0.5, PANEL_TOP_Y)
+	var want_bottom: bool = str(current().get("panel_pos", "")) == "bottom"
+	if not want_bottom and vp.y > 0.0:
+		var sp_r: Rect2 = spotlight_rect()
+		if sp_r.has_area() and Rect2(pos, Vector2(w, h)).intersects(sp_r.grow(16.0)):
+			want_bottom = true
+	if want_bottom and vp.y > 0.0:
+		pos = Vector2((vp.x - w) * 0.5, vp.y - h - 72.0)
+	panel.position = _clamped_panel_pos(pos)
 
 func _on_viewport_resized() -> void:
 	_reposition_panel()
@@ -759,18 +826,116 @@ func _find_button(node: Node, label: String):
 			return found
 	return null
 
-## The spotlight's box on screen now, or an empty Rect2 (no spotlight, or its element is
-## hidden: then nothing is outlined).
-func spotlight_rect() -> Rect2:
+## All active spotlight boxes on screen now (empty if none or hidden).
+func spotlight_rects() -> Array[Rect2]:
+	var out: Array[Rect2] = []
 	var sp = current().get("spotlight", null)
 	if overlay == null or sp == null or (m != null and bool(m.get("pacing_open"))):
-		return Rect2()
+		return out
 	if sp is Dictionary and sp.has("rect"):
 		var f: Array = sp["rect"]
 		var screen: Vector2 = overlay.get_viewport_rect().size
-		return Rect2(float(f[0]) * screen.x, float(f[1]) * screen.y, float(f[2]) * screen.x, float(f[3]) * screen.y)
-	var c: Control = target(str(sp))
-	return c.get_global_rect().grow(6) if c != null else Rect2()
+		out.append(Rect2(float(f[0]) * screen.x, float(f[1]) * screen.y, float(f[2]) * screen.x, float(f[3]) * screen.y))
+		return out
+	var key: String = str(sp)
+	if key == "case_board_tabs":
+		var cv = m.get("case_view") if m != null else null
+		if cv != null and cv.is_visible_in_tree():
+			var merged := Rect2()
+			for b in cv.view_tabs:
+				if b is Control and b.is_visible_in_tree():
+					var gr: Rect2 = b.get_global_rect()
+					merged = gr if not merged.has_area() else merged.merge(gr)
+			if merged.has_area():
+				out.append(merged.grow(6))
+		return out
+	if key.begins_with("case_board_tab:"):
+		var want_view: String = key.substr(15)
+		var cv2 = m.get("case_view") if m != null else null
+		if cv2 != null and cv2.is_visible_in_tree():
+			for b in cv2.view_tabs:
+				if b is Control and b.is_visible_in_tree() and str(b.get_meta("view", "")) == want_view:
+					out.append(b.get_global_rect().grow(6))
+		return out
+	if key == "board_cards:hollis_n1":
+		var cv3 = m.get("case_view") if m != null else null
+		if cv3 != null and cv3.is_visible_in_tree() and cv3.board != null and cv3.board.is_visible_in_tree() and m.g != null:
+			var ids: Array[int] = hollis_n1_cards(m.g)
+			var merged := Rect2()
+			for it in cv3.board._items:
+				if int(it.get("n", 0)) in ids:
+					var ir: Rect2 = it.rect
+					merged = ir if not merged.has_area() else merged.merge(ir)
+			if merged.has_area():
+				var vr: Rect2 = cv3.board._visible_rect()
+				var clipped: Rect2 = merged.intersection(vr)
+				if clipped.has_area():
+					var g_rect: Rect2 = _clipped_global(cv3.board, clipped, 10.0)
+					if g_rect.has_area():
+						out.append(g_rect)
+		return out
+	if key == "workshop_pullout":
+		var cv4 = m.get("case_view") if m != null else null
+		if cv4 != null and cv4.is_visible_in_tree() and cv4.workshop != null and cv4.workshop.is_visible_in_tree():
+			var ws = cv4.workshop
+			var wr: Rect2 = ws.handle.get_global_rect()
+			if ws.is_collapsed() and ws.sheet != null:
+				wr = wr.merge(ws.sheet.get_global_rect())
+			if wr.has_area():
+				out.append(wr.grow(4))
+		return out
+	if key == "workshop_premise":
+		var cv5 = m.get("case_view") if m != null else null
+		if cv5 != null and cv5.is_visible_in_tree() and cv5.workshop != null and not cv5.workshop.is_collapsed() and cv5.workshop.editor != null:
+			var ed = cv5.workshop.editor
+			if ed.canvas != null and ed.canvas.is_visible_in_tree() and ed.board != null:
+				var pid: String = find_premise_id(ed, "hollis", "evil", true)
+				if pid != "" and ed.board.nodes.has(pid):
+					var local_r: Rect2 = ed.canvas._screen(ed.canvas.world_rect(pid))
+					var gr: Rect2 = _clipped_global(ed.canvas, local_r, 6.0)
+					if gr.has_area():
+						out.append(gr)
+		return out
+	if key == "workshop_evidence:hollis_n1":
+		var cv6 = m.get("case_view") if m != null else null
+		if cv6 != null and cv6.is_visible_in_tree() and cv6.workshop != null and not cv6.workshop.is_collapsed() and cv6.workshop.editor != null and m.g != null:
+			var ed2 = cv6.workshop.editor
+			if ed2.canvas != null and ed2.canvas.is_visible_in_tree() and ed2.board != null:
+				for nid in unlinked_hollis_n1_nodes(ed2):
+					if ed2.board.nodes.has(nid):
+						var local_r2: Rect2 = ed2.canvas._screen(ed2.canvas.world_rect(nid))
+						var gr2: Rect2 = _clipped_global(ed2.canvas, local_r2, 6.0)
+						if gr2.has_area():
+							out.append(gr2)
+		return out
+	if key == "workshop_file_button":
+		var cv7 = m.get("case_view") if m != null else null
+		if cv7 != null and cv7.is_visible_in_tree() and cv7.workshop != null and not cv7.workshop.is_collapsed() and cv7.workshop.editor != null:
+			var fb = cv7.workshop.editor.file_button
+			if fb is Control and fb.is_visible_in_tree():
+				out.append(fb.get_global_rect().grow(6))
+		return out
+	var c: Control = target(key)
+	if c != null:
+		out.append(c.get_global_rect().grow(6))
+	return out
+
+func _clipped_global(ctrl: Control, local_rect: Rect2, grow_px: float = 6.0) -> Rect2:
+	if ctrl == null or not ctrl.is_visible_in_tree():
+		return Rect2()
+	var g_ctrl: Rect2 = ctrl.get_global_rect()
+	var clipped: Rect2 = Rect2(g_ctrl.position + local_rect.position, local_rect.size).intersection(g_ctrl)
+	return clipped.grow(grow_px) if clipped.has_area() else Rect2()
+
+## The spotlight's box on screen now (union when multiple), or an empty Rect2.
+func spotlight_rect() -> Rect2:
+	var rs: Array[Rect2] = spotlight_rects()
+	if rs.is_empty():
+		return Rect2()
+	var merged: Rect2 = rs[0]
+	for i in range(1, rs.size()):
+		merged = merged.merge(rs[i])
+	return merged
 
 func _enter(step: Dictionary) -> void:
 	if overlay != null:
@@ -800,17 +965,20 @@ func _spotlight_pulse() -> float:
 		return 0.65
 	return 0.5 + 0.5 * sin(_spotlight_time * TAU * SPOTLIGHT_PULSE_HZ)
 
-## A softly animated yellow-orange box round the spotlight's target. It doesn't block clicks.
+## A softly animated yellow-orange box round each spotlight target. It doesn't block clicks.
 func _draw_overlay() -> void:
-	var r: Rect2 = spotlight_rect()
-	if not r.has_area():
+	var rs: Array[Rect2] = spotlight_rects()
+	if rs.is_empty():
 		return
 	var reduced: bool = m != null and bool(m.get("reduced_motion"))
 	var pulse: float = _spotlight_pulse()
 	var pad: float = 0.0 if reduced else lerpf(0.0, 2.5, pulse)
-	overlay.draw_rect(r.grow(pad + 3.0), Color(SPOTLIGHT_GLOW.r, SPOTLIGHT_GLOW.g, SPOTLIGHT_GLOW.b, lerpf(0.16, 0.34, pulse)), false, 6.0, true)
-	overlay.draw_rect(r.grow(pad + 1.0), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.35, 0.62, pulse)), false, 3.5, true)
-	overlay.draw_rect(r.grow(pad), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.78, 1.0, pulse)), false, 2.5, true)
+	for r in rs:
+		if not r.has_area():
+			continue
+		overlay.draw_rect(r.grow(pad + 3.0), Color(SPOTLIGHT_GLOW.r, SPOTLIGHT_GLOW.g, SPOTLIGHT_GLOW.b, lerpf(0.16, 0.34, pulse)), false, 6.0, true)
+		overlay.draw_rect(r.grow(pad + 1.0), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.35, 0.62, pulse)), false, 3.5, true)
+		overlay.draw_rect(r.grow(pad), Color(SPOTLIGHT_COLOR.r, SPOTLIGHT_COLOR.g, SPOTLIGHT_COLOR.b, lerpf(0.78, 1.0, pulse)), false, 2.5, true)
 
 ## Debug only: a list of the steps; pressing one jumps there (F9 in a debug build).
 func toggle_navigator() -> void:
@@ -856,6 +1024,7 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 func _clear_extras() -> void:
 	_dragging = false
 	_unbind_skip()
+	_unbind_board()
 	if skip_confirm != null and is_instance_valid(skip_confirm):
 		var popup := skip_confirm
 		skip_confirm = null
@@ -869,6 +1038,7 @@ func _clear_extras() -> void:
 
 func _exit_tree() -> void:
 	_unbind_skip()
+	_unbind_board()
 	if _vp_connected != null and is_instance_valid(_vp_connected) and _vp_connected.size_changed.is_connected(_on_viewport_resized):
 		_vp_connected.size_changed.disconnect(_on_viewport_resized)
 	_vp_connected = null
@@ -881,6 +1051,162 @@ func _exit_tree() -> void:
 	if navigator != null and is_instance_valid(navigator):
 		navigator.queue_free()
 		navigator = null
+
+
+# ---------------------------------------------------------------- case board & workshop
+
+func _bind_board() -> void:
+	var cv = m.get("case_view") if m != null else null
+	if _board_bound == cv:
+		return
+	_unbind_board()
+	if cv == null:
+		return
+	_board_bound = cv
+	if not cv.visibility_changed.is_connected(_on_board_signal):
+		cv.visibility_changed.connect(_on_board_signal)
+	if cv.state != null and not cv.state.changed.is_connected(_on_board_signal):
+		cv.state.changed.connect(_on_board_signal)
+	if cv.workshop != null and not cv.workshop.changed.is_connected(_on_board_signal):
+		cv.workshop.changed.connect(_on_board_signal)
+
+func _unbind_board() -> void:
+	if _board_bound != null and is_instance_valid(_board_bound):
+		if _board_bound.visibility_changed.is_connected(_on_board_signal):
+			_board_bound.visibility_changed.disconnect(_on_board_signal)
+		if _board_bound.state != null and _board_bound.state.changed.is_connected(_on_board_signal):
+			_board_bound.state.changed.disconnect(_on_board_signal)
+		if _board_bound.workshop != null and _board_bound.workshop.changed.is_connected(_on_board_signal):
+			_board_bound.workshop.changed.disconnect(_on_board_signal)
+	_board_bound = null
+
+func _on_board_signal() -> void:
+	if not active():
+		return
+	var before: int = index
+	check()
+	decorate_case_board()
+	if index != before and m != null:
+		m.refresh_actions()
+		_refresh_panel()
+	if overlay != null and is_instance_valid(overlay):
+		overlay.queue_redraw()
+
+func board_gate() -> String:
+	return str(current().get("board_gate", "")) if active() else ""
+
+func allow_workshop_card(num: int) -> String:
+	var gate: String = board_gate()
+	if gate == "" or m == null or m.g == null:
+		return ""
+	if gate == "add_hollis_n1" and num in hollis_n1_cards(m.g):
+		return ""
+	return reason(current())
+
+func _set_gate_btn(b: Button, disabled: bool, lock: bool, tip: String) -> void:
+	if not b.has_meta("_orig_tip"):
+		b.set_meta("_orig_tip", b.tooltip_text)
+	b.disabled = disabled
+	b.tooltip_text = tip if lock else str(b.get_meta("_orig_tip", ""))
+
+func decorate_case_board() -> void:
+	var cv = m.get("case_view") if m != null else null
+	if cv == null or not is_instance_valid(cv):
+		return
+	var gate: String = board_gate()
+	var tip: String = reason(current()) if gate != "" else ""
+	if cv.back_button != null:
+		_set_gate_btn(cv.back_button, gate != "", gate != "", tip)
+	for b in cv.view_tabs:
+		if not (b is Button):
+			continue
+		var allow_tab: bool = gate == "" or (gate == "tab_statements" and str(b.get_meta("view", "")) == "statements")
+		_set_gate_btn(b, not allow_tab, not allow_tab, tip)
+	if cv.dock != null:
+		for ch in cv.dock.get_children():
+			if ch is Button:
+				_set_gate_btn(ch, gate != "", gate != "", tip)
+	if cv.workshop != null and cv.workshop.editor != null:
+		var ed = cv.workshop.editor
+		if ed.tools != null:
+			var lock_tools: bool = gate.begins_with("workshop_")
+			for ch in ed.tools.get_children():
+				if not (ch is Button):
+					continue
+				if ch.text in ["All cards", "Fit case", "Fullscreen", "Exit fullscreen"]:
+					_set_gate_btn(ch, false, false, tip)
+				elif ch == ed.undo_button:
+					_set_gate_btn(ch, lock_tools or ed._undo.is_empty(), lock_tools, tip)
+				else:
+					_set_gate_btn(ch, lock_tools, lock_tools, tip)
+		if ed.file_button != null:
+			if gate != "" and gate != "workshop_file":
+				ed.file_button.disabled = true
+				ed.file_button.tooltip_text = tip
+			else:
+				var premise_ok: bool = ed.board != null and ed.board.nodes.has(ed.board.selected) \
+					and ed.board.nodes[ed.board.selected].kind == "premise" \
+					and not ed.board.nodes[ed.board.selected].get("conclusion", {}).is_empty()
+				ed.file_button.disabled = not premise_ok
+				ed.file_button.tooltip_text = ed.FILE_NEEDS_CASE if ed.file_button.disabled else ""
+
+## Board numbers for the player's Night 1 Market lookout on Hollis and Hollis's Night 1 alibi.
+func hollis_n1_cards(g) -> Array[int]:
+	var out: Array[int] = []
+	if g == null:
+		return out
+	for c in g.board:
+		if c.get("deleted", false) or int(c.get("day", -1)) != 1 or int(c.get("phase", -1)) != 3:
+			continue
+		var subj: Array = Array(c.get("subject", []))
+		if not ("hollis" in subj):
+			continue
+		var kind: String = str(c.get("kind", ""))
+		var src: String = str(c.get("source", ""))
+		if (kind == "sighting" and src == "player") or (kind == "alibi" and src == "hollis"):
+			out.append(int(c.n))
+	return out
+
+func hollis_n1_norm_ids(g) -> Array[String]:
+	var out: Array[String] = []
+	if g == null:
+		return out
+	var Live = preload("res://game/workshop_canvas.gd")
+	for num in hollis_n1_cards(g):
+		if num >= 1 and num <= g.board.size():
+			out.append(str(Live.Evidence.normalize_card(g.board[num - 1]).id))
+	return out
+
+func find_premise_id(editor, target_id: String = "hollis", prem_type: String = "evil", fallback_any: bool = false) -> String:
+	if editor == null or editor.board == null:
+		return ""
+	for id in editor.board.nodes:
+		var node: Dictionary = editor.board.nodes[id]
+		if node.get("kind", "") != "premise" or node.get("draft", false):
+			continue
+		var conc: Dictionary = node.get("conclusion", {})
+		if (target_id == "" or str(conc.get("target", "")) == target_id) and (prem_type == "" or str(conc.get("type", "")) == prem_type):
+			return str(id)
+	if not fallback_any:
+		return ""
+	if editor.board.nodes.has(editor.board.selected) and editor.board.nodes[editor.board.selected].get("kind", "") == "premise":
+		return str(editor.board.selected)
+	for id in editor.board.nodes:
+		if editor.board.nodes[id].get("kind", "") == "premise":
+			return str(id)
+	return ""
+
+func unlinked_hollis_n1_nodes(editor) -> Array[String]:
+	var out: Array[String] = []
+	if editor == null or editor.board == null or m == null or m.g == null:
+		return out
+	var pid: String = find_premise_id(editor, "hollis", "evil", false)
+	var linked: Array = editor.board.compile(pid).cards if pid != "" else []
+	for nid in hollis_n1_norm_ids(m.g):
+		var node_id: String = "e:" + nid
+		if editor.board.nodes.has(node_id) and not (nid in linked):
+			out.append(node_id)
+	return out
 
 func _build_extras(layer: CanvasLayer) -> void:
 	overlay = Control.new()

@@ -73,9 +73,34 @@ const STEPS = [
 		"popup_buttons": ["…last night"],
 		"until": {"cmd": "ask night"}},
 	{"id": "d2_talk_rest", "until": {"state": "day"}},
-	# The case board, then the Workshop: a case that Hollis is evil.
-	{"id": "d2_board", "allow": [], "buttons": [], "until": {"case_on": "hollis"}},
-	# Evening, free.
+	# ---- Day 2 Case Board & Workshop (Michael, Dec 8) -------------------------------------
+	{"id": "d2_board", "spotlight": "button:Case board", "allow": [], "buttons": [],
+		"until": {"case_board": true}},
+	{"id": "d2_board_sections", "spotlight": "case_board_tabs", "panel_pos": "bottom",
+		"allow": [], "buttons": [], "board_gate": "read",
+		"on_start": "prepare_board_places", "until": {"ack": true}},
+	{"id": "d2_board_add", "spotlight": "board_cards:hollis_n1",
+		"allow": [], "buttons": [], "board_gate": "add_hollis_n1",
+		"on_start": "prepare_board_places", "until": {"workshop_staged": "hollis_n1"}},
+	{"id": "d2_board_drawer", "spotlight": "workshop_pullout",
+		"allow": [], "buttons": [], "board_gate": "open_drawer",
+		"until": {"workshop_fraction": 0.48}},
+	{"id": "d2_workshop_premise", "spotlight": "workshop_premise",
+		"allow": [], "buttons": [], "board_gate": "workshop_premise",
+		"on_start": "prepare_workshop_premise", "until": {"workshop_premise": {"target": "hollis", "type": "evil"}}},
+	{"id": "d2_workshop_link", "spotlight": "workshop_evidence:hollis_n1",
+		"allow": [], "buttons": [], "board_gate": "workshop_link",
+		"until": {"workshop_linked": "hollis_n1"}},
+	{"id": "d2_workshop_badge", "spotlight": "workshop_premise",
+		"allow": [], "buttons": [], "board_gate": "workshop_badge",
+		"on_start": "show_workshop_badge", "until": {"ack": true}},
+	{"id": "d2_workshop_file", "spotlight": "workshop_file_button",
+		"allow": [], "buttons": [], "board_gate": "workshop_file",
+		"on_start": "select_hollis_premise", "until": {"case_on": "hollis"}},
+	{"id": "d2_board_statements", "spotlight": "case_board_tab:statements", "panel_pos": "bottom",
+		"allow": [], "buttons": [], "board_gate": "tab_statements",
+		"on_start": "collapse_workshop_for_statements", "until": {"case_board_view": "statements"}},
+	# Evening, free (after viewing Statements, player returns to town map and finishes evening).
 	{"id": "d2_evening", "until": {"state": "meeting"}},
 	# The meeting, forced: nominate Hollis with the case. He panics and nominates Nisha; he hangs.
 	{"id": "d2_meeting", "allow": ["nominate hollis", "guess"],
@@ -109,3 +134,50 @@ const STEPS = [
 
 func open_board(main) -> void:
 	main._open_case_view()
+
+func prepare_board_places(main) -> void:
+	if main == null or main.get("case_view") == null:
+		return
+	var cv = main.case_view
+	if cv.workshop != null:
+		cv.workshop.collapse()
+	if cv.state != null:
+		if cv.state.is_filtered():
+			cv.state.clear()
+		cv.state.set_view("places")
+	if cv.board != null:
+		cv.board.fit_day(2)
+
+func prepare_workshop_premise(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
+		return
+	var ed = main.case_view.workshop.editor
+	if ed == null or main.get("tutorial") == null:
+		return
+	var pid: String = main.tutorial.find_premise_id(ed, "hollis", "evil", true)
+	if pid != "":
+		ed._select_card(pid)
+	if ed.canvas != null:
+		ed.canvas.fit_case(true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
+		ed.canvas.call_deferred("fit_case", true, ed.canvas.INITIAL_ZOOM, ed.canvas.overlay_width)
+
+func show_workshop_badge(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
+		return
+	var ed = main.case_view.workshop.editor
+	if ed != null:
+		ed._run_test_juror()
+
+func select_hollis_premise(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
+		return
+	var ed = main.case_view.workshop.editor
+	if ed != null and main.get("tutorial") != null:
+		var pid: String = main.tutorial.find_premise_id(ed, "hollis", "evil", false)
+		if pid != "":
+			ed._select_card(pid)
+
+func collapse_workshop_for_statements(main) -> void:
+	if main == null or main.get("case_view") == null or main.case_view.workshop == null:
+		return
+	main.case_view.workshop.collapse()

@@ -28,6 +28,8 @@ Every field is optional. A step with none just passes.
 | `require_case` | For `nominate`, requires a filed case naming this npc id (`raw` is refused). | `"hollis"` |
 | `unlock_commands` | Re-enables matching `OFF_COMMANDS` prefixes for this step. | `["search"]` |
 | `unlock_buttons` | Re-enables matching `OFF_BUTTONS` prefixes for this step. | `["Search here"]` |
+| `board_gate` | Locks down Case Board / Workshop controls for a guided board step (`"read"`, `"add_hollis_n1"`, `"open_drawer"`, `"workshop_premise"`, `"workshop_link"`, `"workshop_badge"`, `"workshop_file"`, `"tab_statements"`). | `"workshop_premise"` |
+| `panel_pos` | `"bottom"` places the un-dragged narrator panel at the bottom edge (the panel also drops to the bottom automatically if it would overlap a spotlight). | `"bottom"` |
 | `dismiss` | Shows a button (`"End tutorial"` or `dismiss_label`) that clears the panel without ending the tutorial or its checkpoint. | `true` |
 | `buttons` | Only action buttons starting with these labels stay enabled; others grey out, with `reason` as the tooltip. | `["Wait", "Talk to Agnes"]` |
 | `grey` | Action buttons starting with these labels grey out; the rest stay as they are. | `["Check the Town Hall"]` |
@@ -74,6 +76,12 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `votes` | at least this many votes have finished in the current meeting (`2`) |
 | `pending_request` | `pending_request.kind` matches (`"lookout"`), or `""` for none |
 | `reading_closed` | the Town Hall / gossip / trace reading overlay was closed |
+| `case_board` | `case_view.visible` matches `true` or `false` |
+| `case_board_view` | `case_view` is visible and showing this section (`"statements"`) |
+| `workshop_staged` | the named evidence set (`"hollis_n1"`) is staged in the Case Workshop |
+| `workshop_fraction` | the Case Workshop drawer is open at least this fraction (`0.48`) or fullscreen |
+| `workshop_premise` | a non-draft premise matching `{target, type}` exists in the Case Workshop |
+| `workshop_linked` | the named evidence set (`"hollis_n1"`) is linked to the `Hollis is evil` premise |
 
 Several keys must all hold. With no `until`, the step passes at once.
 

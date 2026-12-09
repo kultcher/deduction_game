@@ -618,6 +618,10 @@ func _sync() -> void:
 		debug_menu.get_popup().set_item_checked(why_i, g.workshop_why)
 	_refresh_filed()
 	_store()
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			tut.decorate_case_board()
 
 func _session_changed() -> void:
 	_sync()
@@ -941,6 +945,11 @@ func _refresh_filed() -> void:
 func remove_node(id: String) -> void:
 	if board == null or not board.nodes.has(id):
 		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			status.text = tut.reason(tut.current())
+			return
 	var title_text: String = board.title(id)
 	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
 	_remove_one(id)
@@ -954,6 +963,11 @@ func remove_node(id: String) -> void:
 func remove_nodes(ids: Array) -> void:
 	if board == null:
 		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			status.text = tut.reason(tut.current())
+			return
 	var present: Array = ids.filter(func(i): return board.nodes.has(i))
 	if present.is_empty():
 		return
