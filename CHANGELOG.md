@@ -8,6 +8,43 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 9, 2026
+
+### NPC behaviour (Argon)
+- **Podium "Press with card" routes Night Watch reports and drops dead cards.** Night Watch
+  sightings (which sit on the board as `info` rather than `sighting`) now reach the nominee's
+  night account instead of falling through to "I've told the town everything my gift has shown
+  me." Cards with no set response category (home alibis, traces, self-sourced cards, empty Night
+  Watch reports, and readings after a public claim with no gift answers left) are filtered out
+  of the picker, which disables when nothing left fits. Golden unchanged. #891
+
+### UI and tutorial (Muse, Argon)
+- **UI batch 3** (Muse):
+  - talking pairs stand side by side on the map with a shared busy bubble between them, free
+    townsfolk show a talk bubble, and the tavern gossip marker uses Michael's tipped-mug icon;
+  - expressions in conversation and at the meeting stay on the neutral papercraft portrait while
+    expression switching is turned off;
+  - phase, death, nomination, execution, Martyr, Revenant, and verdict headlines centre over
+    the map while the map is up;
+  - Apparatus, Notes, and Roles toggle shut when their button is pressed a second time;
+  - the Grim Reveal uses the full papercraft portraits instead of cropped thumbnails.
+  #889
+- **Tutorial day 1 night through day 3 tightened** (Argon):
+  - Day 1 night guesses highlight the whole profile panel, and tutorial beats hide during
+    end-of-day cutscenes;
+  - Day 2's Town Hall pairs Warden against Lamplighter, advances past `d2_records` when its
+    page closes, and softens Hollis's friction greeting while forcing you to ask his alibi
+    before ending the talk (`#888`);
+  - Constance keeps her Seer claim and readings private until day 3, Hollis must be nominated
+    on a filed case (`Nominate without a case` is greyed out), a counter-nomination beat
+    explains Nisha's night watch vs Hollis's Clerk claim, Greta's day-3 talk cannot be waved
+    off, day 3 unlocks crime-scene searching, and an **End tutorial** button closes the panel
+    without clearing the checkpoint (`#890`);
+  - Day 2 adds the 10-beat, strictly gated Case Board and Case Workshop walkthrough from
+    opening Places & sightings through dragging out the drawer, picking the premise, dynamically
+    tracking cards while linking them, inspecting the Test juror badge, filing the case, and
+    switching to Statements (`#892`).
+
 ## Dec 8, 2026
 
 ### NPC behaviour (Beadle)
