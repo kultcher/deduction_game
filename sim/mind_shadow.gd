@@ -128,8 +128,9 @@ static func evil_override(w, n, act: String, stakes: float, deviation: float, de
 	w.dlog.decision(n.id, "evil_override", "evaluation", yes, {"act": act, "detail": detail,
 		"stakes": stakes, "deviation": deviation, "exposure": exposure, "exposure_parts": exp_parts,
 		"cost": cost, "caution": caution, "score": stakes - cost, "threshold": caution, "comparison": ">"})
-	w.dlog.think(n.id, "override", "%s %s: %s (stakes %.2f - exposure cost %.2f vs caution %.2f)." %
-		["Breaks cover on" if yes else "Keeps cover on", act, detail, stakes, cost, caution],
+	# "Passing up" so the rejected intent doesn't read as the ballot cast (playtest 73881).
+	w.dlog.think(n.id, "override", "%s %s%s %s (stakes %.2f - exposure cost %.2f vs caution %.2f)." %
+		["Breaks cover on" if yes else "Keeps cover on", act, ":" if yes else ", passing up", detail, stakes, cost, caution],
 		{"act": act, "stakes": snappedf(stakes, 0.01), "cost": snappedf(cost, 0.01), "caution": snappedf(caution, 0.01), "exposure": exp_parts, "override": yes})
 	return yes
 

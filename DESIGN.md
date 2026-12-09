@@ -368,7 +368,7 @@ rather than particular gifts. Every role and secret has an icon
 | Confessor | Each night (not the first), visits one living person in secret and learns whether their spirit is good. Evil and Marked souls return no memory of the visit. Is out at night. |
 | Dowser | The first time each day they're out in public on a block with two or more others also in public, learns how many of those are evil. A day reading, shared with its time. |
 | Executor | Starts knowing one other person. If that person dies, learns their role the next morning (Marked reads as an evil role 30% of the time; poison or Delusional corrupts it). |
-| Gravedigger | Each night after an execution, learns the hanged person's true role. |
+| Gravedigger | Each night after an execution (a Martyr's hanging counts), learns the hanged person's true role. |
 | Lamplighter | Each night walks the lamp route through every block (so is out, and can be seen) and learns how many others were out. |
 | Magistrate | Each night from night 1, learns whether the first townsperson (other than the player or the Magistrate) to nominate that day shared an alignment with their nominee. No nomination, no reading. |
 | Martyr | Once per case, secretly chooses someone they trust (trust ≥ 0.62, minus suspicion; never night 0). If that person is later executed while good, the Martyr dies in their place: both proven good to everyone. If the chosen is hanged and the Martyr lives, the Martyr learns they were evil. Doesn't cover demon kills. A poisoned Martyr's save fails. Reluctant to vote to hang their chosen. |

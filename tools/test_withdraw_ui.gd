@@ -11,6 +11,7 @@ const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Solver = preload("res://workshop/solver.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const CardList = preload("res://ui/card_list.gd")
+const Pickers = preload("res://ui/main_pickers.gd")
 
 var checks = 0
 var fails = 0
@@ -38,6 +39,13 @@ func _init() -> void:
 	if case_n <= 0:
 		quit(1)
 		return
+	# Nobody has heard it yet: nothing to take back (Michael, playtest 73881, note 2).
+	check(not GamePresentation.case_presented(g, case_n) and not Pickers.can_take_back(g, g.board[case_n - 1]), "a filed case nobody heard can't be taken back")
+	check(GamePresentation.workshop_withdraw_public(g, case_n) == "You haven't presented case #%d to anyone." % case_n and not g.board[case_n - 1].get("withdrawn", false),
+		"and typing it is refused")
+	g.public_presentations[case_n] = 2
+	check(GamePresentation.case_presented(g, case_n) and Pickers.can_take_back(g, g.board[case_n - 1]), "once presented, it can")
+	g.public_presentations.erase(case_n)
 	# A revision that cites a new card, after the town heard the first version.
 	var second: int = _read(g, other, "dowser", 1, {"group": [accused.id], "count": 1})
 	var rev_n: int = _file(g, accused.id, [dowse, second], case_n)

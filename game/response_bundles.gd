@@ -23,6 +23,9 @@ const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
 ## they name instead.
 const TAG_DOUBTS = "but I still have some doubts"
 const TAG_OTHER = "except I think it's {name}"
+## A chime-in from someone the answer it joins names as a suspect (DRAFT wording; Greta said
+## "Agreed." to being called evil in playtest 73881).
+const CHIME_NAMED = "That's not so."
 
 ## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
 ## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
@@ -106,6 +109,8 @@ static func _rank(e: Dictionary) -> int:
 ## A chime-in: the speaker's short agreement line, and one point of difference from the answer
 ## it joins when there is one: moved less (or a lower stance) first, then a different suspect.
 static func chime(o: Dictionary, rep: Dictionary, i: int) -> String:
+	if o.id in _suspects(rep):
+		return CHIME_NAMED
 	var base: String = agreement_line(o.id, i)
 	var tag: String = ""
 	if int(BAND_RANK.get(movement_band(float(o.delta)), 1)) < int(BAND_RANK.get(movement_band(float(rep.delta)), 1)) or _rank(o) < _rank(rep):

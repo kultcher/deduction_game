@@ -152,6 +152,12 @@ func _run_social_phase2() -> void:
 	Mind.end_of_day_trust(w)
 	var second: float = n.trust - mid
 	_check(first > 0.0 and absf(second - first * Tuning.Trust.SECRET_KEPT_DECAY) < 0.001, "the second night's secret-keeping gain is half the first (%.3f, %.3f)" % [first, second])
+	# Told to the town, there's nothing left to keep (playtest 73881).
+	n.secret_public = true
+	var told: float = n.trust
+	Mind.end_of_day_trust(w)
+	_check(is_equal_approx(n.trust, told), "a secret they told the town themselves earns no secret-keeping trust")
+	n.secret_public = false
 	# Gossip bond.
 	var l = w.living_good()[1]
 	var s = w.living_good()[2]

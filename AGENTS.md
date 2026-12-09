@@ -117,6 +117,11 @@ python3 tools/tuning_index.py                                      # after editi
   `tools/test_*.gd`; add fast ones (< ~15s) to `tools/ci_fast_suites.txt` alphabetically.
   Slower suites run on main and nightly only, unless they've caught PR breaks in what NPCs
   believe or do; those can go on `tools/ci_slow_suites.txt` (kept to about 15 minutes).
+- **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour
+  follows a decision, a playtest or a review, put a comment beside it saying what it does and
+  citing the source: `(Michael, Nov 22)`, `(playtest 73881, note 7)`, `(Codex on #806)`. Before
+  changing behaviour, read the comments there. If a change would undo a cited decision, flag it
+  to Michael and hold.
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## Decisions and communication with Michael

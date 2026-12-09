@@ -107,6 +107,7 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		w.burden_claims[kind + ":public"].append(n.id)
 	if public and not n.is_evil():
 		n.secret_known = true
+		n.secret_public = true
 	var line: Dictionary
 	var text: String
 	if kind == "ill_omened":
@@ -689,6 +690,7 @@ static func spell_breaks(w, n) -> Dictionary:
 		return {}
 	n.dialogue_memory["unrequited_spell_broken"] = true
 	n.secret_known = true
+	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})
 	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "I kept telling myself %s was good. I can't keep telling myself that, not after this." % b.name, {"beloved": b.name})
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})

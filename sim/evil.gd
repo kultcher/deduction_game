@@ -86,7 +86,7 @@ static func make_plan(w) -> Dictionary:
 	return plan
 
 static func _pick_scapegoat(w, why: String) -> void:
-	var goods: Array = w.living_good()
+	var goods: Array = w.living_good().filter(func(g): return not w.proven_good(g.id))
 	if goods.is_empty():
 		return
 	var best = null
@@ -128,6 +128,9 @@ static func review_scapegoat(w) -> void:
 	var best_s = -99.0
 	var table = {}
 	for g in w.living_good():
+		# A Martyr proved them good before the town: no frame can hold (Michael, playtest 73881, note 4).
+		if w.proven_good(g.id):
+			continue
 		var parts = {"momentum": public_heat(w, g)}
 		var sh_vals: Array = team.filter(func(m): return m.shadow != null).map(func(m): return clampf(m.shadow.suspicion.get(g.id, 0.1), 0.0, 1.5))
 		if not sh_vals.is_empty():
@@ -530,7 +533,9 @@ static func gather_night_intel(w) -> void:
 			if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] == w.day and not w.by_id[b["who"]].is_evil():
 				add_intel(w, m, "walker", b["who"], 0.0, "saw them out on %s on night %d" % [C.block_name(b["block"]), w.day],
 					{"block": b["block"], "night": w.day})
-				if m.out_last_night and m.night_block == b["block"]:
+				# The team knows whose face its Changeling wore: that glimpse saw no one who could
+				# have seen them. The walker note stays, as it's a sighting evil can frame with (playtest 73881).
+				if m.out_last_night and m.night_block == b["block"] and b["who"] != w.changeling_face:
 					add_intel(w, m, "threat", b["who"], 1.0, "was out near me on night %d; may have seen me" % w.day)
 	if w.day == 0:
 		var team: Array = w.evil_team()

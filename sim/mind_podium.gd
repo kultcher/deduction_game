@@ -240,7 +240,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "gift_outing"
 		elif outing == "withhold":
 			w.dlog.think(d.id, "stonewall", "Pressed at the podium: keeps the night's errand (%s gift) to themself for now." % C.role_name(d.role))
-			lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not answer for %s here." % C.spoken_when(nd, w.day),
+			lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not say where I was %s." % C.spoken_when(nd, w.day),
 				{"when": C.spoken_when(nd, w.day)}))
 			facts.append({"kind": "refusal", "subject": [d.id], "source": d.id, "day": nd, "phase": C.NIGHT, "public": true,
 				"text": "%s refused, before the town, to say where they were %s." % [d.name, C.spoken_when(nd, w.day)]})
@@ -264,6 +264,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			parts["privacy"] = (Tuning.Dialogue.CONFESS_PRIVACY_PIVOT - _trait(d, "privacy")) * Tuning.Dialogue.CONFESS_PRIVACY_SLOPE
 			if confessed_before(d, nd) or _mind().decide(w, d, "podium_confess", parts, "Pressed on night %d: confess my errand (%s) before the town?" % [nd, d.secret.get("kind", "?")]):
 				d.secret_known = true
+				d.secret_public = true
 				var me: String = d.secret.get("me", d.secret.get("text", ""))
 				lines.append(_say(d, "confess_secret_public", "I wasn't out for anything wicked. I %s." % me, {"secret": me}))
 				load("res://sim/burdens.gd").reveal_cost(w, d, w.living())
@@ -305,7 +306,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				outcome = "lie"
 			else:
 				w.dlog.think(d.id, "stonewall", "Pressed at the podium: refuses to say where they were on night %d." % nd)
-				lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not answer for %s here." % C.spoken_when(nd, w.day),
+				lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not say where I was %s." % C.spoken_when(nd, w.day),
 					{"when": C.spoken_when(nd, w.day)}))
 				facts.append({"kind": "refusal", "subject": [d.id], "source": d.id, "day": nd, "phase": C.NIGHT, "public": true,
 					"text": "%s refused, before the town, to say where they were %s." % [d.name, C.spoken_when(nd, w.day)]})

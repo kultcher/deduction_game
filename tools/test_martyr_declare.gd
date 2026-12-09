@@ -61,6 +61,7 @@ func _setup(sd: int) -> Dictionary:
 
 func _init() -> void:
 	_saves_good()
+	_after_the_save()
 	_voted_yes()
 	_poisoned_fails()
 	_evil_condemned()
@@ -82,6 +83,49 @@ func _saves_good() -> void:
 	_check(not s.m.alive and s.c.alive and w.meeting.has("martyr"), "the Martyr hangs in their place; the condemned lives")
 	_check(w.public_log.any(func(e): return str(e.get("kind", "")) == "martyr_declared" and s.m.id in e.get("subjects", []) and bool(e.get("data", {}).get("saved", false))), "it posts martyr_declared {saved: true}")
 	_check(s.m.claim_public and s.m.claimed_role == "martyr", "the declaration is its public claim")
+
+## Playtest 73881: what the town and evil do once the save has proved someone good.
+func _after_the_save() -> void:
+	var s: Dictionary = _setup(7011)
+	var w = s.w
+	var listener = w.living_good().filter(func(n): return n != s.m and n != s.c)[0]
+	# The Gravedigger and the Sexton treat it as the day's hanging (Michael's note 7).
+	w.end_meeting()
+	check_saved(s)
+	_check(w.executed_today == s.m.id, "the Martyr's hanging is the day's execution")
+	_check(C.role_def("gravedigger").gift_live_tonight(w, listener), "so a Gravedigger reads tonight")
+	_check(w.proven_good(s.c.id) and not w.proven_good(listener.id), "the saved soul is proven good, and nobody else")
+	# No double claim as it dies: the declaration said it.
+	var said: Array = Mind.last_words(w, s.m).lines
+	var role_name: String = C.role_name("martyr")
+	_check(not said.any(func(l): return role_name in str(l.get("text", "") if l is Dictionary else l)),
+		"its last words don't claim the Martyr again: %s" % [said])
+	# Evil gives the frame up (Michael's note 4), and won't pick them again.
+	w.day += 1
+	w.evil_plan["scapegoat"] = s.c.id
+	Evil.review_scapegoat(w)
+	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "evil drops a proven-good scapegoat")
+	Evil._pick_scapegoat(w, "test")
+	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "and doesn't pick them anew")
+	# A voice against them no longer weighs on the town.
+	var accuser = w.evil_team()[0]
+	w.stances[accuser.id] = {"target": s.c.id, "day": w.day, "hint": false}
+	listener.consensus_pressure[s.c.id] = 0.1
+	listener.suspicion[s.c.id] = 0.0
+	preload("res://sim/mind_meeting.gd").refresh_consensus(w, listener, s.c.id)
+	_check(is_zero_approx(float(listener.consensus_pressure.get(s.c.id, 0.0))), "an accusation of them adds no social pressure")
+	var other = w.living_good().filter(func(n): return n != s.c and n != listener)[0]
+	w.stances[accuser.id] = {"target": other.id, "day": w.day, "hint": false}
+	listener.suspicion[other.id] = 0.1
+	preload("res://sim/mind_meeting.gd").refresh_consensus(w, listener, other.id)
+	_check(float(listener.consensus_pressure.get(other.id, 0.0)) > 0.0, "while one against anyone else still does")
+	# The end screen doesn't call it a wrongful execution.
+	var row: Dictionary = preload("res://game/case_metrics.gd").summarize(w, {}, false)
+	_check(row["martyr_saves"] == 1 and row["executions_good"] == 0 and row["executions_total"] == 0 and row["wrongful_execution_fraction"] == null,
+		"a Martyr's save counts as a save, not a wrongful execution: %s" % [[row["martyr_saves"], row["executions_good"], row["executions_total"]]])
+
+func check_saved(s: Dictionary) -> void:
+	_check(not s.m.alive and s.c.alive, "(fixture) the Martyr died in their place")
 
 func _voted_yes() -> void:
 	var s: Dictionary = _setup(7002)
