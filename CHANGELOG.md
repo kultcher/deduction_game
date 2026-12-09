@@ -103,6 +103,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Steward's Dec 7 maintenance report** (#665–#830): main red since #804, Argon's
   reach beyond speed, the Breathstealer's A1–A4 (A1–A3 built in #874), tutorial "DRAFT:" lines,
   and the off Storyteller's broken Seer. #833
+- **Playtest 73881 reviewed** (Argon, with Muse): a Spiteful Storyteller game good won on day 3.
+  Agnes's Martyr sacrifice proved Bartholomew, evil's scapegoat, good, and two night sightings
+  then put Odette, the Demon, on the block. Findings are routed to the leads. #886
+- **A running status doc for the Workshop and NPC reasoning** (`docs/workshop_reasoning_status.md`):
+  which premises matter, what NPCs attend to and remember, and what the solver assumes. CLAUDE.md
+  and the other agent guides ask for it to be updated in the same PR when those systems change.
+  #887
 
 ## Dec 7, 2026
 
