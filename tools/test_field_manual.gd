@@ -146,7 +146,7 @@ func _run() -> void:
 	scene._show_help()
 	var manual = scene.get_node_or_null("FieldManual")
 	_check(manual != null and manual.visible and manual.current_id == "" and manual._landing.visible and not manual._article.visible,
-		"Help opens the Field Manual's landing page")
+		"Help opens the Diabologue's landing page")
 	var card_ids: Array = manual._landing_cards.map(func(card): return card.get_meta("page_id"))
 	_check(card_ids.size() == 7 and "guide:concepts" in card_ids and "guide:scoring_progression" not in card_ids,
 		"The landing page shows the main sections: %s" % [card_ids])

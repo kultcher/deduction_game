@@ -59,7 +59,7 @@ func _run() -> void:
 	title._how_to_play()
 	await _frames()
 	var manual = scene.get_node_or_null("FieldManual")
-	check(manual != null and manual.visible and manual.current_id == "", "How to play opens the Field Manual's overview, with no case dealt yet")
+	check(manual != null and manual.visible and manual.current_id == "", "How to play opens the Diabologue's landing page, with no case dealt yet")
 	if manual != null:
 		manual.queue_free()
 		await _frames()
@@ -116,8 +116,8 @@ func _run() -> void:
 	var items: Array = []
 	for i in mp.item_count:
 		items.append(mp.get_item_text(i))
-	check("Settings…" in items and "Save my case log" in items and "Field Manual" in items,
-		"More offers Settings, Save my case log and the Field Manual")
+	check("Settings…" in items and "Save my case log" in items and "Diabologue" in items,
+		"More offers Settings, Save my case log and the Diabologue")
 	check(("Write dev log" in items) == not GameSettings.release_ui(), "the dev log entry shows only in a debug build")
 	check(scene.debug_check.visible == not GameSettings.release_ui(), "so does the Debug toggle")
 	check(scene.input.is_visible_in_tree() == not GameSettings.release_ui(), "and the command line")

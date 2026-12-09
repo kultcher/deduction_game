@@ -8,7 +8,7 @@ const UITheme = preload("res://ui/theme.gd")
 
 ## The button and window name (Michael, Dec 7: Apparatus for now, Sacramentals the backup).
 const TITLE := "Apparatus"
-## Each ability: id (icon in assets/ui/abilities), name, what it does (the Field Manual's words),
+## Each ability: id (icon in assets/ui/abilities), name, what it does (the Diabologue's words),
 ## and the world's tool count it spends.
 const ABILITIES := [
 	{"id": "ward", "name": "Ward", "tool": "ward",

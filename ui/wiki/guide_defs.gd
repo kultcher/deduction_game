@@ -1,4 +1,4 @@
-## Guide articles for the Field Manual: broad game knowledge, not terms.
+## Guide articles for the Diabologue: broad game knowledge, not terms.
 ## Unlike roles, burdens and mechanics, these are not registered in TextTerms,
 ## so their words are never highlighted or linked in ordinary game text.
 ## Each entry: id (page is "guide:" + id), title, category, blurb, aliases.

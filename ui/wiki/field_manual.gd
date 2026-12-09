@@ -36,7 +36,7 @@ static func open(host: Control, script_roles: Array, page_id: String = "", inclu
 	manual = new()
 	manual.name = "FieldManual"
 	manual.hide()
-	manual.title = "Field Manual"
+	manual.title = "Diabologue"
 	manual.theme = host.theme
 	manual.transient = true
 	manual.exclusive = true
@@ -76,7 +76,7 @@ func _ready() -> void:
 	home.pressed.connect(func(): show_page(""))
 	toolbar.add_child(home)
 	_search = LineEdit.new()
-	_search.placeholder_text = "Search the manual"
+	_search.placeholder_text = "Search the Diabologue"
 	_search.clear_button_enabled = true
 	_search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	toolbar.add_child(_search)
@@ -159,7 +159,7 @@ func _make_landing() -> ScrollContainer:
 	stack.add_theme_constant_override("separation", 14)
 	page.add_child(stack)
 	var heading := Label.new()
-	heading.text = "Field Manual"
+	heading.text = "The Diabologue"
 	heading.add_theme_font_override("font", UITheme.font_face(UITheme.serif(), true))
 	heading.add_theme_font_size_override("font_size", 36)
 	heading.add_theme_color_override("font_color", UITheme.color("ink"))
@@ -356,7 +356,7 @@ func _display(id: String, entry: Dictionary) -> void:
 func _add_trail(id: String) -> void:
 	_article.push_font_size(16)
 	_article.push_meta(HOME_META)
-	_article.add_text("Field Manual")
+	_article.add_text("Diabologue")
 	_article.pop()
 	for step in _pages.trail(id):
 		_article.add_text("  ›  ")

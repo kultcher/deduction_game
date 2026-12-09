@@ -29,4 +29,4 @@ Presentation only: nothing under `sim/`, `workshop/` or `game/` changed, so gold
 - `release_help()` in `ui/main.gd` no longer feeds the manual. Only `test_playtest_release` still calls it, so it can be removed once the suite stops checking its text.
 - Michael's working copy has uncommitted edits inside `release_help()`, which this commit leaves out.
 - Card blurbs in `guide_defs.gd` are draft player-facing wording for Michael's review.
-- The manual is still titled "Field Manual", while the master document says the Diabologue. The UI's character list is still labelled "Townsfolk", while the Game View page says Character List.
+- The UI's character list is still labelled "Townsfolk", while the Game View page says Character List.
