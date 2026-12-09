@@ -377,20 +377,48 @@ static func _alibi_home(d, nd: int) -> Dictionary:
 
 # ---------------------------------------------------------------- press card
 
+## A Night Watch reading naming `d` as seen out (a night sighting stored as `info`).
+static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
+	return str(card.get("kind", "")) == "info" and str(card.get("role", "")) == "nightwatch" \
+		and str(card.get("source", "")) != d.id and d.id in Array(card.get("data", {}).get("seen", []))
+
+
+## Which podium response category `card` triggers for `d`: "claim" (counter-claim),
+## "night" (night sighting, Night Watch sighting, secret or vigil), "gift" (reading naming
+## them when a gift/readings press is still live), or "" (no set podium response).
+static func card_category(w, d, card: Dictionary) -> String:
+	if card.get("deleted", false) or card.get("tavern_gossip", false) or not card.get("pressable", true) or not card.get("workshop_usable", true):
+		return ""
+	var kind: String = str(card.get("kind", ""))
+	var src: String = str(card.get("source", ""))
+	var subj: Array = card.get("subject", [])
+	if kind == "claim":
+		return "claim" if src != d.id and d.claim_public and str(card.get("role", "")) == str(d.claimed_role) else ""
+	if _is_nightwatch_sighting(d, card):
+		var nd_nw: int = int(card.get("day", -1))
+		return "night" if nd_nw >= 0 and nd_nw < w.day else ""
+	if kind in ["sighting", "secret", "vigil"]:
+		var nd: int = int(card.get("day", -1))
+		if int(card.get("phase", -1)) != C.NIGHT or nd < 0 or nd >= w.day:
+			return ""
+		return "night" if src != d.id and d.id in subj else ""
+	if kind in ["info", "report"]:
+		if src == d.id:
+			return ""
+		var d_data: Dictionary = card.get("data", {})
+		var role: String = str(card.get("role", ""))
+		var rdef = C.role_def(role) if C.has_role_def(role) else null
+		var my_block: bool = rdef != null and rdef.residents_block(d_data) != "" and rdef.residents_block(d_data) == d.home_block
+		var about_d: bool = my_block or d.id in subj or d.id in Array(d_data.get("pair", []))
+		if not about_d:
+			return ""
+		return "gift" if options(w, d).gift != "" else ""
+	return ""
+
+
 ## Which board cards make sense to press this nominee with (the picker's filter).
 static func card_fits(w, d, card: Dictionary) -> bool:
-	if card.get("deleted", false) or card.get("tavern_gossip", false) or not card.get("pressable", true):
-		return false
-	var kind: String = card.get("kind", "")
-	if not (kind in ["sighting", "info", "trace", "claim", "alibi", "secret", "vigil"]):
-		return false
-	# Whereabouts cards press on a night account; a daytime sighting gives nothing to answer.
-	if kind in ["sighting", "alibi", "secret", "vigil"] and int(card.get("phase", -1)) != C.NIGHT:
-		return false
-	var subj: Array = card.get("subject", [])
-	if d.id in subj or d.id in card.get("data", {}).get("pair", []):
-		return true
-	return kind == "claim" and card.get("source", "") != d.id and d.claim_public and card.get("role", "") == d.claimed_role
+	return card_category(w, d, card) != ""
 
 
 ## Route a card to the answer it calls for. Returns {lines, facts, outcome, mode}.
@@ -404,14 +432,18 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 		line["expression"] = "harsh"
 		line["expression_strength"] = 2
 		return {"lines": [line], "facts": [], "outcome": "counter_claim", "mode": "claim"}
+	var is_nw: bool = _is_nightwatch_sighting(d, card)
+	var is_sighting: bool = kind == "sighting" or is_nw
 	var nd: int = -1
-	if kind in ["sighting", "alibi", "secret", "vigil", "trace"] and int(card.get("phase", C.NIGHT)) == C.NIGHT:
+	if is_nw:
+		nd = int(card.get("day", -1))
+	elif kind in ["sighting", "alibi", "secret", "vigil", "trace"] and int(card.get("phase", C.NIGHT)) == C.NIGHT:
 		nd = int(card.get("day", -1))
 	if nd >= 0 and nd < w.day:
-		if kind == "sighting" and d.is_evil():
+		var blk: String = str(card.get("data", {}).get("block", "")) if is_nw else str(card.get("block", ""))
+		if is_sighting and d.is_evil():
 			var bluff_role: String = str(w.evil_plan.get("bluffs", {}).get(d.id, ""))
 			if not C.ROLES.get(bluff_role, {}).get("night_walk", false):
-				var blk: String = str(card.get("block", ""))
 				var ub: Dictionary = Burdens.evil_unrequited_bluff(w, d, nd, blk, true, "town")
 				if not ub.is_empty():
 					load("res://sim/mind_press.gd")._own_night_account(w, d, nd, blk)
@@ -421,14 +453,13 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 		r["mode"] = "night"
 		# Shown a sighting, they may add what the death record says of that night (BACKLOG
 		# "Explicit night-sighting rebuttals"): after the account, speech only, no weight.
-		if kind == "sighting":
+		if is_sighting:
 			var defence = load("res://sim/mind_defence.gd")
-			var blk: String = str(card.get("block", ""))
 			var reb: Dictionary = defence.night_route_rebuttal(w, d, nd, blk)
 			if defence.rebuttal_fits_account(w, d, reb):
 				r.lines.append(defence.rebuttal_line(w, d, reb))
 				defence.note_rebuttal(w, d, reb, "At the podium")
-				var s_eid: String = "sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk]
+				var s_eid: String = ("info:%s:%d:nightwatch" % [str(card.get("source", "")), nd]) if is_nw else ("sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk])
 				defence.hear_rebuttal(w, d, defence.rebuttal_scope(reb, s_eid))
 				r["rebuttal"] = reb
 		return r

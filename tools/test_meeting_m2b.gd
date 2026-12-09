@@ -13,6 +13,7 @@ const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
 const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -251,6 +252,49 @@ func _test_cards() -> void:
 	g2.command("nominate %s raw" % t2.name.to_lower())
 	var out: String = g2.command("press card 1")
 	_check(g2.state == "nomination" and (g2.w.meeting.pending.press == "open" or g2.w.meeting.pending.press == "done"), "press card with an unfitting card is refused without spending the press (%s)" % out.substr(0, 60))
+
+	# Night Watch sighting (stored as kind "info", role "nightwatch") routes to night-account
+	# press rather than press_readings, even when the nominee is already out with nothing left.
+	var nw_fx: Dictionary = FixtureSeeds.search(2, func(game):
+		for tgt in _unclaimed(game):
+			if tgt.silenced or game.w.can_nominate("player", tgt.id) != "":
+				continue
+			if MindPodium.options(game.w, tgt).gift == "":
+				continue
+			var others: Array = game.w.living().filter(func(n): return n != tgt)
+			if others.is_empty():
+				continue
+			return {"target": tgt, "other": others[0]}
+		return {}
+	)
+	_check(not nw_fx.is_empty(), "fixture found a Day 2 meeting with an unclaimed nominable living NPC")
+	if nw_fx.is_empty():
+		return
+	var g3 = nw_fx.g
+	g3.stream_meeting = false
+	var nw_target = nw_fx.target
+	var other = nw_fx.other
+	var pair_reading: Dictionary = {"kind": "info", "role": "archivist", "source": other.id, "day": 0, "subject": [nw_target.id, other.id], "data": {"pair": [nw_target.id, other.id], "role": "poisoner"}, "text": "pair"}
+	var alibi_card: Dictionary = {"kind": "alibi", "source": nw_target.id, "subject": [nw_target.id], "day": 1, "phase": C.NIGHT, "home": true, "text": "home"}
+	var own_claim: Dictionary = {"kind": "claim", "source": nw_target.id, "subject": [nw_target.id], "role": "clerk", "text": "own claim"}
+	var rival_claim: Dictionary = {"kind": "claim", "source": other.id, "subject": [other.id], "role": "clerk", "text": "rival claim"}
+	var nw_seen: Dictionary = {"kind": "info", "role": "nightwatch", "source": other.id, "day": 1, "subject": [nw_target.id], "data": {"block": nw_target.home_block, "seen": [nw_target.id]}, "text": "nw saw"}
+	var nw_empty: Dictionary = {"kind": "info", "role": "nightwatch", "source": other.id, "day": 1, "subject": [], "data": {"block": nw_target.home_block, "seen": []}, "text": "nw quiet"}
+	_check(MindPodium.card_fits(g3.w, nw_target, pair_reading) and MindPodium.card_category(g3.w, nw_target, pair_reading) == "gift", "unclaimed nominee can be pressed on an Archivist reading naming them")
+	_check(not MindPodium.card_fits(g3.w, nw_target, alibi_card) and not MindPodium.card_fits(g3.w, nw_target, own_claim) and not MindPodium.card_fits(g3.w, nw_target, nw_empty), "alibi, own claim, and empty Night Watch report have no set podium response")
+	nw_target.claim_public = true
+	nw_target.claimed_role = "clerk"
+	for e in nw_target.info_log:
+		e["shared"] = true
+	if not nw_target.info_log.any(func(e): return str(e.get("role", "clerk")) == "clerk"):
+		nw_target.info_log.append({"role": "clerk", "day": 0, "shared": true, "data": {}})
+	_check(MindPodium.options(g3.w, nw_target).gift == "", "test fixture has no remaining gift/readings press")
+	_check(not MindPodium.card_fits(g3.w, nw_target, pair_reading), "non-Night-Watch reading no longer fits once nominee has told town everything")
+	_check(MindPodium.card_fits(g3.w, nw_target, rival_claim) and MindPodium.card_category(g3.w, nw_target, rival_claim) == "claim", "rival public claim still fits as counter-claim")
+	_check(MindPodium.card_fits(g3.w, nw_target, nw_seen) and MindPodium.card_category(g3.w, nw_target, nw_seen) == "night", "Night Watch report seeing them fits as a night press even after public start claim")
+	g3.command("nominate %s raw" % nw_target.name.to_lower())
+	var nw_res: Dictionary = MindPodium.press_card(g3.w, nw_target, nw_seen, true)
+	_check(nw_res.get("mode", "") == "night" and int(nw_res.get("night", -1)) == 1 and nw_res.get("outcome", "") != "nothing_new", "press_card routes Night Watch report to night account (%s)" % str(nw_res.get("outcome", "")))
 
 
 func _test_silenced() -> void:

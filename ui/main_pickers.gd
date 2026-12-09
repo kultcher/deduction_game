@@ -107,9 +107,12 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 		m._button(v, "Press a card from case #%d…" % case_n, func():
 			m.popup.hide()
 			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false))
-	m._button(v, "Press them with a card…", func():
+	var press_card_btn = m._button(v, "Press them with a card…", func():
 		m.popup.hide()
 		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false))
+	if not m.g.board.any(fits):
+		press_card_btn.disabled = true
+		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
 	show(m, v, anchor)
 
 static func column(title: String) -> VBoxContainer:
