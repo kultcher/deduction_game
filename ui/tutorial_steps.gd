@@ -53,7 +53,7 @@ const STEPS = [
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Close the meeting"], "until": {"state": "meeting", "votes": 2}},
 	{"id": "d1_meeting_end", "allow": ["wait", "done", "guess"],
 		"buttons": ["Let the town speak", "Close the meeting"], "until": {"state": "night"}},
-	{"id": "d1_guesses", "spotlight": "cast", "allow": [], "buttons": [], "until": {"ack": true}},
+	{"id": "d1_guesses", "spotlight": "profile", "allow": [], "buttons": [], "until": {"ack": true}},
 	# Night, forced: a lookout on the Market, as Agnes asked.
 	{"id": "d1_night", "spotlight": "actions", "allow": ["lookout market", "vigil market"],
 		"buttons": ["Keep your word: lookout", "Keep a lookout on"], "until": {"day": 2}},
@@ -61,27 +61,30 @@ const STEPS = [
 	# ---- Day 2 ----------------------------------------------------------------------------
 	{"id": "d2_dawn", "allow": [], "buttons": [], "until": {"ack": true}},
 	# Morning, forced: Hollis is busy, so the Town Hall instead.
-	{"id": "d2_morning", "spotlight": "map", "allow": ["go town hall", "go town_hall", "go square", "records"],
+	{"id": "d2_morning", "allow": ["go town hall", "go town_hall", "go square", "records"],
 		"buttons": ["Check the Town Hall"], "until": {"cmd": "records"}},
-	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true}},
-	# Afternoon, forced: find Hollis at the tavern, and ask about last night.
+	{"id": "d2_records", "allow": [], "buttons": [], "until": {"ack": true, "reading_closed": true}},
+	# Afternoon, forced: find Hollis at the tavern, and ask about last night first.
 	{"id": "d2_afternoon", "allow": ["go tavern", "go square", "talk hollis"],
 		"buttons": ["Talk to Hollis"], "until": {"talk_with": "hollis"}},
-	{"id": "d2_talk", "spotlight": "conversation", "allow": ["ask night"],
-		"buttons": ["Ask where they were"], "until": {"cmd": "ask night"}},
+	{"id": "d2_talk",
+		"allow": ["ask night"], "forbid": ["bye", "leave", "done"],
+		"buttons": ["Ask where they were"],
+		"popup_buttons": ["…last night"],
+		"until": {"cmd": "ask night"}},
 	{"id": "d2_talk_rest", "until": {"state": "day"}},
 	# The case board, then the Workshop: a case that Hollis is evil.
-	{"id": "d2_board", "spotlight": "button:Case board", "allow": [], "buttons": [], "until": {"case_on": "hollis"}},
+	{"id": "d2_board", "allow": [], "buttons": [], "until": {"case_on": "hollis"}},
 	# Evening, free.
 	{"id": "d2_evening", "until": {"state": "meeting"}},
 	# The meeting, forced: nominate Hollis with the case. He panics and nominates Nisha; he hangs.
-	{"id": "d2_meeting", "spotlight": "meeting", "allow": ["nominate hollis", "guess"],
+	{"id": "d2_meeting", "allow": ["nominate hollis", "guess"],
 		"buttons": ["Nominate"], "until": {"state": "nomination"}},
 	{"id": "d2_vote", "allow": ["wait", "hear", "vote", "press", "guess"],
 		"buttons": ["Let the town speak", "Proceed", "Vote to", "Press them", "Close the meeting"], "until": {"state": "night"}},
 	# Night, forced: a lookout on Chapel Hill, where Constance lives. The narrator prompts it
 	# because she's been quiet; no one asks (Michael, Dec 4).
-	{"id": "d2_night", "spotlight": "actions", "allow": ["lookout hill", "vigil hill"],
+	{"id": "d2_night", "allow": ["lookout hill", "vigil hill"],
 		"buttons": ["Keep your word: lookout", "Keep a lookout on"], "until": {"day": 3}},
 
 	# ---- Day 3: open, and a wrong hanging (or an evil win) starts the day again ------------

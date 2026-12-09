@@ -155,6 +155,8 @@ func _consume_headlines() -> void:
 			headlines.enqueue(event)
 		return
 	pacing_open = true
+	if tutorial != null:
+		tutorial.sync_visibility()
 	# The courtroom may still be showing the condemned's last words: the sequence waits for
 	# them (Codex on #537). Deferred, so the meeting view has the events first.
 	call_deferred("_open_pacing_when_settled", plan, rest)
@@ -169,6 +171,8 @@ func _open_pacing_when_settled(plan: Array, rest: Array) -> void:
 		headlines.modulate.a = 0.0
 	PacingOverlay.open(self, g.w, plan, reduced_motion, func():
 		pacing_open = false
+		if tutorial != null:
+			tutorial.sync_visibility()
 		if headlines != null:
 			headlines.modulate.a = 1.0
 		for event in rest:
@@ -287,6 +291,8 @@ func _new_case() -> void:
 	conversation_finished = false
 	_phase_held = false
 	pacing_open = false
+	if tutorial != null:
+		tutorial.sync_visibility()
 	# Nothing from the last case carries over: its overlays, the meeting's held events, the
 	# approach, the reveal and the guess window (release audit, Nov 27).
 	for overlay in ["Pacing", "GrimReveal", "DailyGuess"]:
@@ -883,6 +889,8 @@ func _inspect_next() -> void:
 		_release_deferred_meeting()
 		if _phase_held:
 			_release_phase()
+		if tutorial != null:
+			tutorial.after_reading_closed()
 		# A search that ended the evening: the meeting waited for you to finish reading.
 		if g.meeting_streaming() and not conversation_finished:
 			_stream_meeting()

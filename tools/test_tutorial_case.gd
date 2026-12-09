@@ -192,7 +192,7 @@ func _walkthrough_fixes() -> void:
 	w.day = 2
 	w.phase = C.MORNING
 	var th: Dictionary = w.consult_town_hall()
-	_check(th.get("roles", []) == ["magistrate", "warden"] and th.get("in_play", "") == "warden", "the Town Hall shows the Magistrate or the Warden (%s)" % str(th.get("roles", [])))
+	_check(th.get("roles", []) == ["warden", "lamplighter"] and th.get("in_play", "") == "warden", "the Town Hall shows the Warden or the Lamplighter (%s)" % str(th.get("roles", [])))
 	# Hollis, out on night 1, says he was home, whatever his traits.
 	var g = _game()
 	w = g.w

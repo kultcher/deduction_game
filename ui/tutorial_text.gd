@@ -40,6 +40,7 @@ const COACH := {
 	"d2_records": "DRAFT: The Town Hall's records narrow which gifts are in play. Set this beside what you heard at the tavern.",
 	"d2_afternoon": "DRAFT: Find Hollis. He isn't in sight, but he's often at the tavern. Ask him about last night.",
 	"d2_talk": "DRAFT: Ask Hollis where he was last night. Your lookout saw him leave home.",
+	"d2_talk_rest": "DRAFT: Hollis says he stayed home, though your lookout saw him leave. Use your remaining questions if you'd like, then leave the conversation.",
 	"d2_board": "DRAFT: Everything you've learned is on the case board. Open the Workshop and build a case that Hollis is evil, from your lookout and what he told you.",
 	"d2_evening": "DRAFT: The evening is yours.",
 	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",

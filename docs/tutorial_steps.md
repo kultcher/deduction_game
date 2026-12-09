@@ -68,6 +68,7 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `case_on` | a case of the player's names this person (`"hollis"`), filed in the Workshop |
 | `votes` | at least this many votes have finished in the current meeting (`2`) |
 | `pending_request` | `pending_request.kind` matches (`"lookout"`), or `""` for none |
+| `reading_closed` | the Town Hall / gossip / trace reading overlay was closed |
 
 Several keys must all hold. With no `until`, the step passes at once.
 
