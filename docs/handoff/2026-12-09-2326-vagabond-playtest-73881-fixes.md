@@ -24,6 +24,12 @@ Eleven fixes from `docs/playtests/73881.md`, chosen by Michael from the sorted l
 
 Also adds the rule from Michael (Dec 9) to `CLAUDE.md`, `GEMINI.md` and `AGENTS.md`: comment the decision behind a fix, and read those comments before changing behaviour.
 
+## Review round (Michael and Codex)
+
+- **Omen push:** evil could still nominate a proven-good Ill-Omened through `Burdens.omen_push_target`. It now skips them, whether known holder or public claimant.
+- **Changeling:** the first fix also hid genuine sightings of the person whose face was stolen. A glimpse of the disguise now carries `really` on the belief (Michael's suggestion), and only those skip the threat. The same check now applies to the failed-attack "likely the Warden" note, which had the same flaw.
+- **Tests:** the new Martyr check finds its deal with `FixtureSeeds` (Codex). `test_meeting_flow` expected a Martyr to claim again in last words; it recorded the old behaviour with no decision behind that repeat, and now expects only the suspicion line.
+
 ## Small calls made on Michael's behalf
 
 - **Gravedigger and Sexton:** `executed_today` also drives the Sexton's toll, so a Martyr's hanging now raises its chance of tolling too, in line with "count it as an execution".

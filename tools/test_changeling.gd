@@ -70,14 +70,26 @@ func _no_threat_from_own_face() -> void:
 	mate.out_last_night = true
 	mate.night_block = C.BLOCKS.keys()[0]
 	w.changeling_face = goods[0].id
-	for who in [goods[0], goods[1]]:
-		mate.beliefs.append({"kind": "saw", "who": who.id, "loc": "", "block": mate.night_block, "day": w.day, "phase": C.NIGHT, "how": "street"})
+	# Glimpses as _night_sightings writes them; its own test in _sim shows that it marks the disguise.
+	var glimpse: Callable = func(who, really: String) -> Dictionary:
+		var b: Dictionary = {"kind": "saw", "who": who.id, "loc": "", "block": mate.night_block, "day": w.day, "phase": C.NIGHT, "how": "street"}
+		if really != "":
+			b["really"] = really
+		return b
+	mate.beliefs.append(glimpse.call(goods[0], cl.id))
+	mate.beliefs.append(glimpse.call(goods[1], ""))
 	mate.intel.clear()
 	Evil.gather_night_intel(w)
 	var threats: Array = mate.intel.values().filter(func(i): return i["kind"] == "threat").map(func(i): return i["about"])
 	var walkers: Array = mate.intel.values().filter(func(i): return i["kind"] == "walker").map(func(i): return i["about"])
 	check(not goods[0].id in threats and goods[1].id in threats, "the Changeling's face is no threat, a real glimpse is (%s)" % [threats])
 	check(goods[0].id in walkers, "the face stays a sighting evil can frame with")
+	# The face's real owner out that night, seen unmasked, is still a threat (Codex on PR 896).
+	mate.beliefs.append(glimpse.call(goods[0], ""))
+	mate.intel.clear()
+	Evil.gather_night_intel(w)
+	threats = mate.intel.values().filter(func(i): return i["kind"] == "threat").map(func(i): return i["about"])
+	check(goods[0].id in threats, "the real person behind the stolen face still counts as a threat (%s)" % [threats])
 
 func _sim() -> void:
 	var g = _dealt()
@@ -114,6 +126,8 @@ func _sim() -> void:
 				if b.who == cl.id:
 					named_self += 1
 				if b.who == w.changeling_face:
+					if b.has("really") and b.really != cl.id:
+						check(false, "a marked glimpse names the Changeling (%s)" % str(b.really))
 					face_seen += 1
 				elif not others_out:
 					off_face += 1

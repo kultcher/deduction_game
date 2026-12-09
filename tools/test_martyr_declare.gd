@@ -16,6 +16,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
+const Burdens = preload("res://sim/burdens.gd")
 const Mind = preload("res://sim/mind.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
@@ -86,7 +87,12 @@ func _saves_good() -> void:
 
 ## Playtest 73881: what the town and evil do once the save has proved someone good.
 func _after_the_save() -> void:
-	var s: Dictionary = _setup(7011)
+	# Any 10-person deal with a Minion and enough good; _setup arranges the Martyr and the condemned.
+	var found: Dictionary = FixtureSeeds.search_deal(func(g): return {"ok": true} if g.w.evil_team().size() >= 2 and g.w.living_good().size() >= 4 else {}, 10)
+	_check(not found.is_empty(), "a deal for what follows a save")
+	if found.is_empty():
+		return
+	var s: Dictionary = _setup(int(found.seed))
 	var w = s.w
 	var listener = w.living_good().filter(func(n): return n != s.m and n != s.c)[0]
 	# The Gravedigger and the Sexton treat it as the day's hanging (Michael's note 7).
@@ -107,6 +113,18 @@ func _after_the_save() -> void:
 	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "evil drops a proven-good scapegoat")
 	Evil._pick_scapegoat(w, "test")
 	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "and doesn't pick them anew")
+	# Nor push them to the rope for the omen, known holder or public claimant (Michael, PR 896 review).
+	var minion = w.evil_team().filter(func(x): return x.id != w.demon_id and x.role != "scion" and not C.is_demon(x.role))
+	if not minion.is_empty():
+		var had_holder: bool = w.evil_plan.has("omen_holder")
+		var was_holder = w.evil_plan.get("omen_holder", "")
+		w.evil_plan["omen_holder"] = s.c.id
+		_check(Burdens.omen_push_target(w, minion[0]) == "", "evil doesn't push a proven-good known holder")
+		w.evil_plan.erase("omen_holder")
+		w.burden_claims["ill_omened:public"] = [s.c.id]
+		_check(Burdens.omen_push_target(w, minion[0]) == "", "nor a proven-good public claimant")
+		if had_holder:
+			w.evil_plan["omen_holder"] = was_holder
 	# A voice against them no longer weighs on the town.
 	var accuser = w.evil_team()[0]
 	w.stances[accuser.id] = {"target": s.c.id, "day": w.day, "hint": false}

@@ -533,9 +533,10 @@ static func gather_night_intel(w) -> void:
 			if b["kind"] == "saw" and b["phase"] == C.NIGHT and b["day"] == w.day and not w.by_id[b["who"]].is_evil():
 				add_intel(w, m, "walker", b["who"], 0.0, "saw them out on %s on night %d" % [C.block_name(b["block"]), w.day],
 					{"block": b["block"], "night": w.day})
-				# The team knows whose face its Changeling wore: that glimpse saw no one who could
-				# have seen them. The walker note stays, as it's a sighting evil can frame with (playtest 73881).
-				if m.out_last_night and m.night_block == b["block"] and b["who"] != w.changeling_face:
+				# A glimpse of its own Changeling saw no one who could have seen them; the real
+				# person out that night still counts (Michael and Codex, PR 896 review). The walker
+				# note stays, as it's a sighting evil can frame with (playtest 73881).
+				if m.out_last_night and m.night_block == b["block"] and not b.has("really"):
 					add_intel(w, m, "threat", b["who"], 1.0, "was out near me on night %d; may have seen me" % w.day)
 	if w.day == 0:
 		var team: Array = w.evil_team()
@@ -952,7 +953,8 @@ static func note_kill_result(w, target: String, outcome: String) -> void:
 		var d = w.demon()
 		var tb: String = w.by_id[target].home_block
 		for b in d.beliefs:
-			if b["kind"] == "saw" and b["day"] == w.day and b["phase"] == C.NIGHT and b["block"] == tb and b["who"] != target:
+			# Its own Changeling at that door is no Warden (as gather_night_intel; PR 896 review).
+			if b["kind"] == "saw" and b["day"] == w.day and b["phase"] == C.NIGHT and b["block"] == tb and b["who"] != target and not b.has("really"):
 				spotted = true
 				add_intel(w, d, "threat", b["who"], 2.0, "was outside %s's door when the attack failed: likely the Warden" % target)
 				if not (b["who"] in w.evil_plan["warden_suspects"]):

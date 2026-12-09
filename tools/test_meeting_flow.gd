@@ -192,7 +192,8 @@ func last_words():
 			var claim: String = w.evil_plan.bluffs[condemned.id] if condemned.is_evil() else condemned.role
 			# A Martyr first declares (its claim), then gives its last words (docs/design/martyr_rework.md).
 			var lw: Array = speech.slice(1) if mode == "martyr" else speech
-			check((mode != "martyr" or "Martyr" in speech[0].text) and lw.size() == 2 and C.role_name(claim) in lw[0].text and suspect.name in lw[1].text, "last words give true gift/bluff and top suspect without alignment")
+			# Having just declared, a Martyr doesn't claim again: only its suspicion follows (playtest 73881).
+			check(("Martyr" in speech[0].text and lw.size() == 1 and suspect.name in lw[0].text) if mode == "martyr" else (lw.size() == 2 and C.role_name(claim) in lw[0].text and suspect.name in lw[1].text), "last words give true gift/bluff and top suspect without alignment")
 			check(g.board.any(func(c): return c.kind == "claim" and c.source == condemned.id and c.role == claim and c.learned.any(func(d): return d.public)), "last-word claim is an ordinary public board receipt")
 			check(not condemned.info_log[0].shared, "last words do not disclose an extra reading backlog")
 			var claim_pos = -1
