@@ -119,6 +119,14 @@ static var buy_in: bool = true
 ## Premise centring, option B (Michael, Nov 18). Off for measuring and for tests that check
 ## a case's arithmetic on chosen numbers.
 static var premise_centring: bool = true
+## Prototype (mock/narrowing-suppression): suppress positive unmentioned bystander spillover
+## (L2) and positive baseline death/public-clear narrowing (L3) scaled by Insight, restored
+## on a counted stored case's targets up to its case weight.
+static var narrowing_suppression: bool = true
+const NARROWING_SPILL_DULL: float = 0.75
+const NARROWING_SPILL_SHARP: float = 0.25
+const NARROWING_BASE_DULL: float = 0.75
+const NARROWING_BASE_SHARP: float = 0.25
 ## Developer capture (off): one record per judgement a refresh makes, for measuring what a
 ## cache would save. {"listener", "section" (baseline, items, core, cases), "key" (the set
 ## judged), "cards", "usec", "result" (a hash of the chances it gave)}. Read-only; the
@@ -1265,6 +1273,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for it in item_list:
 		var v: Dictionary = value(run, it)
 		values[it.key] = v
+		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
 		if not brought.is_empty() and not v.impossible and not it.ids.is_empty() and it.ids.all(func(id): return brought.has(id)):
 			var aimed: Array = []
 			for id in it.ids:
@@ -1274,12 +1283,13 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			var centred: Dictionary = {}
 			for p in v.lean:
 				centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
-			v = {"lean": centred, "impossible": false}
-		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
+			entry["lean"] = centred
+			if narrowing_suppression:
+				entry["_centred_aimed"] = aimed
 		if v.impossible:
 			entry["impossible"] = true
-		for p in v.lean:
-			total[p] += float(v.lean[p])
+		for p in entry.lean:
+			total[p] += float(entry.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
@@ -1300,10 +1310,12 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.close(part)
 	for p in told.lean:
 		total[p] += float(told.lean[p])
+	if narrowing_suppression:
+		_apply_narrowing_items(item_list, entries, values, by_id, listener, told.get("restored_items", {}), total)
 	var held_back: Dictionary = withheld(listener, int(core_state.get("day", -1)), others)
 	for p in held_back.lean:
 		total[p] += float(held_back.lean[p])
-	var settled: Dictionary = combine(others, baseline, total, own.proved)
+	var settled: Dictionary = _combine_narrowed(others, run.prior, baseline, total, own.proved, listener, told.get("restored_base", {}))
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
@@ -1403,10 +1415,11 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
 	var values_wo: Dictionary = {}
 	var brought_deferred: Array = []
+	var entries_wo: Array = []
 	run["section"] = "items"
 	for it in item_list_wo:
 		var nk: String = str(it.key)
-		if not verify_fresh and old_by_key.has(nk) and same_item.call(it, old_by_key[nk]):
+		if not verify_fresh and not narrowing_suppression and old_by_key.has(nk) and same_item.call(it, old_by_key[nk]):
 			var old_entry: Dictionary = old_by_key[nk]
 			var old_lean: Dictionary = old_entry.get("lean", {})
 			for p in old_lean:
@@ -1418,7 +1431,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 		else:
 			var v: Dictionary = value(run, it)
 			values_wo[nk] = v
-			var lean_used: Dictionary = v.lean
+			var entry_wo: Dictionary = {"key": nk, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
 			if not brought.is_empty() and not v.impossible and not it.ids.is_empty() and it.ids.all(func(id): return brought.has(id)):
 				var aimed: Array = []
 				for id in it.ids:
@@ -1426,11 +1439,16 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 						if t not in aimed:
 							aimed.append(t)
 				var centred: Dictionary = {}
-				for p in lean_used:
-					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
-				lean_used = centred
-			for p in lean_used:
-				total[p] += float(lean_used[p])
+				for p in v.lean:
+					centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
+				entry_wo["lean"] = centred
+				if narrowing_suppression:
+					entry_wo["_centred_aimed"] = aimed
+			if v.impossible:
+				entry_wo["impossible"] = true
+			for p in entry_wo.lean:
+				total[p] += float(entry_wo.lean[p])
+			entries_wo.append(entry_wo)
 
 	# Fixed-membership core: recompute firsthand proofs and seeds; drop core if no seed
 	# remains; keep rest of a former seed as an ordinary member if cid was its only firsthand card.
@@ -1532,6 +1550,9 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 						break
 		if can_reuse_cases:
 			cases_lean = full_result.cases.get("lean", {})
+			if narrowing_suppression:
+				var restored_items_r: Dictionary = full_result.cases.get("restored_items", {})
+				_apply_narrowing_items(item_list_wo, entries_wo, values_wo, by_id, listener, restored_items_r, total)
 		else:
 			for bit in brought_deferred:
 				var bkey2: String = str(bit.key)
@@ -1539,7 +1560,20 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 					values_wo[bkey2] = value(run, bit)
 			run["by_id"] = by_id
 			run["section"] = "cases"
-			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1))).get("lean", {})
+			var cases_res_wo: Dictionary = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1)))
+			cases_lean = cases_res_wo.get("lean", {})
+			if narrowing_suppression:
+				_apply_narrowing_items(item_list_wo, entries_wo, values_wo, by_id, listener, cases_res_wo.get("restored_items", {}), total)
+				for p in cases_lean:
+					total[p] += float(cases_lean[p])
+				var day_num_nr: int = int(core_state.get("day", -1))
+				var held_lean_nr: Dictionary = withheld(listener, day_num_nr, others).lean if (verify_fresh or not full_result.has("withheld")) else full_result.withheld.get("lean", {})
+				for p in held_lean_nr:
+					if total.has(p):
+						total[p] += float(held_lean_nr[p])
+				return _combine_narrowed(others, full_result.get("prior", run.baseline), run.baseline, total, core_wo.get("proved", {}), listener, cases_res_wo.get("restored_base", {})).posterior
+	elif narrowing_suppression:
+		_apply_narrowing_items(item_list_wo, entries_wo, values_wo, by_id, listener, {}, total)
 	for p in cases_lean:
 		total[p] += float(cases_lean[p])
 
@@ -1548,6 +1582,9 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for p in held_lean:
 		if total.has(p):
 			total[p] += float(held_lean[p])
+	if narrowing_suppression:
+		var rb: Dictionary = full_result.cases.get("restored_base", {}) if (not case_list.is_empty() and full_result.has("cases")) else {}
+		return _combine_narrowed(others, full_result.get("prior", run.baseline), run.baseline, total, core_wo.get("proved", {}), listener, rb).posterior
 	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
 
 
@@ -1620,6 +1657,96 @@ static func combine(others: Array, baseline: Dictionary, total: Dictionary, prov
 	for i in range(free.size()):
 		posterior[free[i]] = chance(float(scores[i]) + shift)
 	return {"posterior": posterior, "shift": shift}
+
+
+static func _narrowing_cut(listener: Dictionary, dull: float, sharp: float) -> float:
+	return lerpf(dull, sharp, clampf(float(listener.get("insight", 0.5)), 0.0, 1.0))
+
+
+static func _add_named_id(out: Dictionary, v) -> void:
+	if v is String and v != "":
+		out[v] = true
+	elif v is Array:
+		for x in v:
+			if x is String and x != "":
+				out[x] = true
+
+
+static func _item_named_people(cards: Array, by_id: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	for cid in cards:
+		var c: Dictionary = by_id.get(str(cid), {})
+		if c.is_empty():
+			continue
+		_add_named_id(out, c.get("source", ""))
+		_add_named_id(out, c.get("subject", []))
+		_add_named_id(out, c.get("target", ""))
+		var d = c.get("data", {})
+		if d is Dictionary:
+			for k in ["target", "pair", "people", "seen", "suspects", "targets", "about"]:
+				if d.has(k):
+					_add_named_id(out, d[k])
+	return out
+
+
+static func _apply_narrowing_items(item_list: Array, entries: Array, values: Dictionary, by_id: Dictionary, listener: Dictionary, restored_items: Dictionary, total: Dictionary) -> void:
+	var spill_cut: float = _narrowing_cut(listener, NARROWING_SPILL_DULL, NARROWING_SPILL_SHARP)
+	if is_zero_approx(spill_cut):
+		return
+	for i in range(mini(item_list.size(), entries.size())):
+		var it: Dictionary = item_list[i]
+		var entry: Dictionary = entries[i]
+		var v: Dictionary = values.get(it.key, {})
+		if v.is_empty() or bool(v.get("impossible", false)):
+			continue
+		var named: Dictionary = _item_named_people(it.ids, by_id)
+		var aimed_set: Dictionary = {}
+		var has_centred: bool = entry.has("_centred_aimed")
+		if has_centred:
+			for aid in entry["_centred_aimed"]:
+				aimed_set[str(aid)] = true
+			entry.erase("_centred_aimed")
+		var rest_for_it: Dictionary = restored_items.get(it.key, {})
+		var raw_lean: Dictionary = v.get("lean", {})
+		var old_lean: Dictionary = entry.lean
+		var updated: Dictionary = old_lean.duplicate()
+		for p in raw_lean:
+			var raw_v: float = float(raw_lean[p])
+			if raw_v <= 0.0 or named.has(str(p)):
+				continue
+			var c_fac: float = (1.0 if aimed_set.has(str(p)) else PREMISE_SHARE) if has_centred else 1.0
+			var rw: float = float(rest_for_it.get(str(p), 0.0))
+			var s_fac: float = lerpf(1.0 - spill_cut, 1.0, rw)
+			var eff_v: float = raw_v * minf(c_fac, s_fac)
+			var old_v: float = float(old_lean.get(p, 0.0))
+			if not is_equal_approx(eff_v, old_v):
+				updated[p] = eff_v
+				total[p] = float(total.get(p, 0.0)) + (eff_v - old_v)
+		entry["lean"] = updated
+
+
+static func _combine_narrowed(others: Array, prior: Dictionary, baseline: Dictionary, total: Dictionary, proved: Dictionary, listener: Dictionary, restored_base: Dictionary) -> Dictionary:
+	var raw: Dictionary = combine(others, baseline, total, proved)
+	if not narrowing_suppression:
+		return raw
+	var base_cut: float = _narrowing_cut(listener, NARROWING_BASE_DULL, NARROWING_BASE_SHARP)
+	if is_zero_approx(base_cut):
+		return raw
+	var shift: float = float(raw.get("shift", 0.0))
+	var post: Dictionary = raw.posterior.duplicate()
+	for p in others:
+		var bp: float = float(baseline.get(p, 0.0))
+		if bp <= FIXED or bp >= 1.0 - FIXED or proved.has(p):
+			continue
+		var pr: float = float(prior.get(p, bp))
+		if bp <= pr:
+			continue
+		var rw: float = float(restored_base.get(str(p), 0.0))
+		var keep_b: float = lerpf(1.0 - base_cut, 1.0, rw)
+		var pr_l: float = logit(clampf(pr, FIXED, 1.0 - FIXED))
+		var base_l: float = pr_l + keep_b * (logit(bp) - pr_l)
+		post[p] = chance(base_l + float(total.get(p, 0.0)) + shift)
+	return {"posterior": post, "shift": shift}
 
 
 # ------------------------------------------------------------------ stored cases
@@ -1921,15 +2048,21 @@ static func buy_in_rate(run: Dictionary, by_key: Dictionary, values: Dictionary,
 ## challenge's assessment with its case's "weight" and "case"], "challenged":
 ## challenged_ids(case_list)}.
 static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Dictionary, case_list: Array, day: int) -> Dictionary:
-	var out: Dictionary = {"lean": {}, "entries": [], "floors": [], "challenged": challenged_ids(case_list)}
+	var out: Dictionary = {"lean": {}, "entries": [], "floors": [], "challenged": challenged_ids(case_list), "restored_items": {}, "restored_base": {}}
 	if case_list.is_empty():
 		return out
 	var by_key: Dictionary = {}
+	var item_of: Dictionary = {}
 	for it in item_list:
 		by_key[it.key] = it
+		if it.kind != "day":
+			for id in it.ids:
+				item_of[id] = it.key
 	# The set the core judges together grows as cases that touch it merge in.
 	var state: Dictionary = case_state([] if own.get("impossible", false) else own.get("seed", []) + own.get("members", []))
 	var total: Dictionary = {}
+	var restored_items: Dictionary = {}
+	var restored_base: Dictionary = {}
 	for cs in case_plan(case_list, item_list, run.listener, day, CASE_FADE, (func(c): return buy_in_rate(run, by_key, values, c)) if buy_in else Callable()):
 		var step: Dictionary = case_step(state, cs)
 		var entry: Dictionary = {"key": cs.key, "presenter": cs.presenter, "day": cs.day, "weight": cs.weight, "rate": cs.rate, "merged": step.merged, "cards": 0,
@@ -1953,6 +2086,19 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 			entry["impossible"] = true
 		else:
 			state = step.next
+			if narrowing_suppression and not cs.get("targets", []).is_empty():
+				var rw: float = clampf(float(cs.weight), 0.0, 1.0)
+				var c_keys: Array = cs.keys.duplicate()
+				for eid in cs.extra:
+					if item_of.has(eid) and item_of[eid] not in c_keys:
+						c_keys.append(item_of[eid])
+				for ck in c_keys:
+					if not restored_items.has(ck):
+						restored_items[ck] = {}
+					for tgt in cs.targets:
+						restored_items[ck][tgt] = maxf(float(restored_items[ck].get(tgt, 0.0)), rw)
+				for tgt in cs.targets:
+					restored_base[tgt] = maxf(float(restored_base.get(tgt, 0.0)), rw)
 			for p in added:
 				var x: float = cs.weight * float(added[p])
 				# Premise centring, option B: the case's cards together count in full on its
@@ -1981,6 +2127,8 @@ static func cases(run: Dictionary, item_list: Array, values: Dictionary, own: Di
 				out.floors.append(floor_entry)
 		out.entries.append(entry)
 	out.lean = total
+	out.restored_items = restored_items
+	out.restored_base = restored_base
 	return out
 
 
