@@ -21,19 +21,22 @@ var current: Dictionary = {}
 var remaining = 0.0
 var title: Label
 var subtitle: Label
+var box: VBoxContainer
+## Headlines centre on this rect (the map) when the provider returns one; with no rect
+## (the map is not showing) they stay centred on the screen.
+var center_rect_provider: Callable
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_mode = Control.FOCUS_NONE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	load_styles()
-	var box = VBoxContainer.new()
+	box = VBoxContainer.new()
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.offset_left = 35
-	box.offset_right = -35
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(box)
+	_layout_box()
 	title = Label.new()
 	subtitle = Label.new()
 	for label in [title, subtitle]:
@@ -66,6 +69,19 @@ func load_styles(path: String = "user://settings.cfg") -> void:
 		elif colour is String:
 			styles[kind].colour = Color.from_string(colour, styles[kind].colour)
 
+func _layout_box() -> void:
+	if box == null:
+		return
+	var rect := Rect2(Vector2.ZERO, size)
+	if center_rect_provider.is_valid():
+		var provided = center_rect_provider.call()
+		if provided is Rect2 and provided.size.x > 0.0 and provided.size.y > 0.0:
+			rect = provided
+	box.offset_left = rect.position.x + 35.0
+	box.offset_right = rect.end.x - size.x - 35.0
+	box.offset_top = rect.position.y
+	box.offset_bottom = rect.end.y - size.y
+
 func enqueue(event: Dictionary) -> void:
 	pending.append(event.duplicate(true))
 	if current.is_empty():
@@ -82,6 +98,7 @@ func skip() -> void:
 		clear()
 		return
 	current = pending.pop_front()
+	_layout_box()
 	var style: Dictionary = styles.get(current.get("kind", "phase"), styles.phase)
 	remaining = style.duration
 	title.text = current.text
@@ -95,6 +112,7 @@ func skip() -> void:
 func _process(delta: float) -> void:
 	if current.is_empty():
 		return
+	_layout_box()
 	var duration: float = styles.get(current.get("kind", "phase"), styles.phase).duration
 	# Keep the queue moving, but give a default notice at least three real seconds.
 	# Shorter explicit settings overrides remain shorter.

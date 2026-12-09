@@ -150,6 +150,7 @@ var _hits: Array = []        # [{rect (screen), kind, id, label, hint}]
 var _hover: Dictionary = {}
 var _label_obstacles: Array = [] # Screen-space signs/accepted names, rebuilt per draw.
 var _name_labels: Array = [] # Visible name rectangles, also used by layout checks.
+var _speech_icons: Array = [] # Busy/free speech bubbles drawn this frame, with their tooltips.
 var _scale = 1.0
 var _offset = Vector2.ZERO
 var reduced_motion: bool = false:
@@ -432,6 +433,7 @@ func _draw() -> void:
 	_hits = []
 	_label_obstacles.clear()
 	_name_labels.clear()
+	_speech_icons.clear()
 	_ui_commands.clear()
 	_ui_standees.clear()
 	if g == null:
@@ -657,6 +659,8 @@ func _draw_ui_overlay() -> void:
 					var pill: Rect2 = cmd["pill"]
 					canvas.draw_style_box(UITheme.flat(UITheme.color("paper"), UITheme.color("border"), 1, 8, 0), pill)
 					canvas.draw_string(font, pill.position + Vector2(5, cmd["pill_fs"] + 1), cmd["pill_txt"], HORIZONTAL_ALIGNMENT_LEFT, -1, cmd["pill_fs"], UITheme.color("ink"))
+			"speech_icon":
+				canvas.draw_texture_rect(cmd["tex"], cmd["rect"], false, Color.WHITE)
 			"unseen_badge":
 				var bc: Vector2 = cmd["center"]
 				var br = maxf(9.0, 11.0 * _scale)
@@ -727,6 +731,56 @@ func _queue_selection_marks() -> void:
 		if C.LOCATIONS.has(l):
 			_ui_commands.append({"kind": "rect_outline", "rect": _r(_loc_rect(l)).grow(3), "color": Color(col.r, col.g, col.b, 0.45), "width": maxf(1.5, 2.0 * _scale)})
 
+## Where a speech bubble sits: the busy bubble centred on `anchor` (between the two
+## talkers), the free bubble centred over `anchor` (the top of one person's standee).
+## Sized from the standee height, capped so a zoomed-in map doesn't grow giant bubbles.
+static func speech_icon_rect(anchor: Vector2, standee_h: float, busy: bool) -> Rect2:
+	var w: float = clampf(standee_h * (0.62 if busy else 0.52), 26.0 if busy else 22.0, 58.0 if busy else 48.0)
+	var h: float = w * (320.0 / 401.0 if busy else 320.0 / 415.0)
+	if busy:
+		return Rect2(anchor - Vector2(w, h) / 2.0, Vector2(w, h))
+	return Rect2(Vector2(anchor.x - w / 2.0, anchor.y - h - 2.0), Vector2(w, h))
+
+## Queue one busy/free speech bubble and its hover tooltip. The hit is tooltip-only
+## (kind "speech"): clicking it changes nothing, so the whole-town view still exposes
+## blocks only and a zoomed standee keeps its own profile click.
+func _queue_speech_icon(busy: bool, id: String, partner: String, rect: Rect2, label: String, hint: String) -> void:
+	var tex = UITheme.tex("ui/map_markers/speech_busy" if busy else "ui/map_markers/speech_free", 0.25)
+	if tex == null:
+		return
+	_ui_commands.append({"kind": "speech_icon", "tex": tex, "rect": rect})
+	_speech_icons.append({"busy": busy, "id": id, "partner": partner, "rect": rect, "label": label, "hint": hint})
+	_hits.push_front({"rect": rect, "kind": "speech", "id": id, "label": label, "hint": hint})
+
+## Rows of people at one spot, with each talking pair kept side by side in the same row.
+## Other people keep their existing order; a pair that would straddle a row break moves
+## together to the next row.
+static func people_rows(members: Array, per_row: int) -> Array:
+	var by_id: Dictionary = {}
+	for n in members:
+		by_id[n.id] = n
+	var units: Array = []
+	var placed: Dictionary = {}
+	for n in members:
+		if placed.has(n.id):
+			continue
+		var unit: Array = [n]
+		placed[n.id] = true
+		if n.busy_with != "" and by_id.has(n.busy_with) and not placed.has(n.busy_with):
+			unit.append(by_id[n.busy_with])
+			placed[n.busy_with] = true
+		units.append(unit)
+	var rows: Array = []
+	var row: Array = []
+	for unit in units:
+		if not row.is_empty() and row.size() + unit.size() > maxi(1, per_row):
+			rows.append(row)
+			row = []
+		row.append_array(unit)
+	if not row.is_empty():
+		rows.append(row)
+	return rows
+
 ## Where each living person is drawn, following what the player can actually see: a paper
 ## standee of them at their building, in the street, or at their home.
 func _draw_people(font) -> void:
@@ -763,15 +817,21 @@ func _draw_people(font) -> void:
 			hh = maxf(h * 0.55, avail / (members.size() * 0.78))
 		var step = hh * 0.78
 		var per_row = maxi(1, int(avail / step))
+		var placements: Array = []
+		var rows: Array = people_rows(members, per_row)
+		for row_index in range(rows.size()):
+			for col in range(rows[row_index].size()):
+				placements.append({"n": rows[row_index][col], "row": row_index, "col": col, "in_row": rows[row_index].size()})
 		# At a building, stand on top of its name plaque (centred 4 px above the building's
 		# foot, _fs(11) * 1.9 tall) rather than over it; at home, just below the cottage.
 		var base_y = sr.end.y - (4.0 + _fs(11) * 0.95 - 2.0 if C.LOCATIONS.has(_loc_of_rect(rect)) else -hh * 0.15)
-		for i in range(members.size()):
-			var n = members[i]
-			var row = i / per_row
-			var in_row = mini(per_row, members.size() - row * per_row)
+		var placed_people: Dictionary = {}
+		for i in range(placements.size()):
+			var n = placements[i].n
+			var row: int = placements[i].row
+			var in_row: int = placements[i].in_row
 			var x0 = sr.get_center().x - (in_row - 1) * step / 2.0
-			var foot = Vector2(x0 + (i % per_row) * step, base_y - row * hh * 0.55)
+			var foot = Vector2(x0 + placements[i].col * step, base_y - row * hh * 0.55)
 			var t = _art("standees/" + n.id, 0.3)
 			var rr = Rect2(foot - Vector2(hh * 0.4, hh), Vector2(hh * 0.8, hh))
 			draw_circle(foot + Vector2(0, -2), hh * 0.3, Color(0, 0, 0, 0.35))
@@ -780,8 +840,7 @@ func _draw_people(font) -> void:
 				_ui_standees.append({"tex": t, "rect": rr})   # above the grade, with a milder tint
 			else:
 				draw_circle(rr.get_center(), hh * 0.3, C.npc_color(n.id))
-			if n.busy_with != "":
-				_ui_commands.append({"kind": "arc", "center": rr.position + Vector2(rr.size.x * 0.85, rr.size.y * 0.15), "radius": hh * 0.12, "points": 12, "color": Color(1, 1, 1, 0.9), "width": 2.0})
+			placed_people[n.id] = {"n": n, "foot": foot, "rect": rr, "hh": hh}
 			if n.id == selected_npc:
 				_ui_commands.append({"kind": "rect_outline", "rect": rr.grow(3), "color": C.npc_color(n.id), "width": 3.0})
 				_ui_commands.append({"kind": "rect_outline", "rect": rr.grow(1), "color": Color(1, 1, 1, 0.9), "width": 1.5})
@@ -797,14 +856,50 @@ func _draw_people(font) -> void:
 				_name_labels.append({"id": n.id, "rect": label})
 				_ui_commands.append({"kind": "name_label", "rect": label, "name": n.name, "fs": lfs, "color": C.npc_color(n.id)})
 			var hint = ""
-			if g.state == "day":
-				hint = "busy talking; click to inspect their profile" if n.busy_with != "" else "click to inspect their profile"
+			if g.state in ["day", "talk", "approach"]:
+				if n.busy_with != "":
+					hint = "busy talking; click to inspect their profile"
+				elif n.silenced:
+					hint = "silenced; click to inspect their profile"
+				elif n.available():
+					hint = "free to talk; click to inspect their profile"
+				else:
+					hint = "click to inspect their profile"
 			elif g.state == "night":
 				hint = "click to choose them for your ward" if g.w.tools["ward"] > 0 else ""
 			if zoom_block != "":
 				if _hover.get("kind", "") == "npc" and _hover.get("id", "") == n.id:
 					_ui_commands.append({"kind": "hover_box", "rect": rr.grow(3), "radius": 7, "bw": 2})
 				_hits.push_front({"rect": rr, "kind": "npc", "id": n.id, "label": "%s the %s" % [n.name, n.occupation], "hint": hint})
+		# Speech bubbles: one busy bubble between a talking pair, one free bubble over
+		# each person who could talk. Nobody at home, silenced, or out at night gets one.
+		if g.state in ["day", "talk", "approach"]:
+			var bubbled: Dictionary = {}
+			for placement in placements:
+				var person = placement.n
+				if bubbled.has(person.id):
+					continue
+				var here: Dictionary = placed_people[person.id]
+				if person.busy_with != "" and placed_people.has(person.busy_with):
+					var partner: Dictionary = placed_people[person.busy_with]
+					var anchor := Vector2((here.foot.x + partner.foot.x) / 2.0,
+						minf(here.rect.position.y, partner.rect.position.y) + hh * 0.30)
+					_queue_speech_icon(true, person.id, person.busy_with,
+						speech_icon_rect(anchor, hh, true),
+						"%s and %s" % [person.name, partner.n.name],
+						"busy talking with each other")
+					bubbled[person.id] = true
+					bubbled[person.busy_with] = true
+				elif person.busy_with != "":
+					_queue_speech_icon(true, person.id, person.busy_with,
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y + hh * 0.30), hh, true),
+						person.name, "busy talking")
+					bubbled[person.id] = true
+				elif person.available() and not person.silenced:
+					_queue_speech_icon(false, person.id, "",
+						speech_icon_rect(Vector2(here.foot.x, here.rect.position.y), hh, false),
+						"%s the %s" % [person.name, person.occupation], "free to talk")
+					bubbled[person.id] = true
 
 ## Search nearest rows first, then columns, keeping names off place signs and
 ## preceding names. This uses screen geometry only; portraits/hit targets stay put.

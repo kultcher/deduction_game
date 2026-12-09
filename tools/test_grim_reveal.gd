@@ -191,6 +191,8 @@ func _check_overlay(g: Game, verdict: Dictionary) -> void:
 	check(v.get_node_or_null("Stage/Card") != null and v.index == 0, "the overlay opens on the first person's card")
 	check(v.get_node("Stage/Lead").text == v.plan.lead.text, "the lead line shows")
 	check(v.find_child("TownRow", true, false).get_child_count() == g.w.npcs.size(), "the town row shows every portrait")
+	var reveal_portrait: Texture2D = v.card.portrait.texture
+	check(reveal_portrait != null and reveal_portrait.get_size() == Vector2(1024, 1536) and reveal_portrait.resource_path.begins_with("res://assets/art/portraits_paper/"), "the reveal uses the full-size papercraft portrait, not the small face stretched")
 	# Limner's screenshots: the key moments start below the card's paper sheet, not under it.
 	var sheet = v.get_node("Stage/Sheet")
 	check(v.get_node("Stage/Moments").anchor_top > sheet.anchor_bottom, "the key moments sit below the paper sheet")

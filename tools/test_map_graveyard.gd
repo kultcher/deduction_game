@@ -61,6 +61,17 @@ func _initialize() -> void:
 			all_paper = false
 			print("  not papercraft: ", p.id)
 	_check(all_paper, "every cast member's neutral face is the papercraft portrait")
-	_check(VNPortraits.texture("agnes", "warm") != null and not VNPortraits.texture("agnes", "warm").resource_path.contains("portraits_paper"), "other expressions are still the older art (Michael: mix for now)")
+	_check(VNPortraits.texture("agnes", "warm") == VNPortraits.texture("agnes", "neutral"), "expression switching is temporarily disconnected")
+	# Talking pairs stay together at a location, even when a row break would split them.
+	var crowd: Array = [
+		{"id": "a", "busy_with": "c"}, {"id": "b", "busy_with": ""},
+		{"id": "c", "busy_with": "a"}, {"id": "d", "busy_with": "e"},
+		{"id": "e", "busy_with": "d"}, {"id": "f", "busy_with": ""},
+	]
+	var rows: Array = MapView.people_rows(crowd, 3)
+	var row_ids: Array = rows.map(func(row): return row.map(func(n): return n.id))
+	_check(row_ids == [["a", "c", "b"], ["d", "e", "f"]], "talking pairs are sorted directly beside each other (%s)" % str(row_ids))
+	var narrow_ids: Array = MapView.people_rows(crowd, 2).map(func(row): return row.map(func(n): return n.id))
+	_check(narrow_ids == [["a", "c"], ["b"], ["d", "e"], ["f"]], "a talking pair moves together rather than straddling rows (%s)" % str(narrow_ids))
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

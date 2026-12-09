@@ -51,6 +51,52 @@ func _run() -> void:
 	g.state = "night"
 	g.w.phase = C.EVENING
 	_check(map._action_marker("tavern") == "", "nothing at night")
+
+	# Speech bubbles: one busy bubble for a talking pair, one free bubble over a
+	# person who could talk, each with its hover tooltip.
+	_check(ResourceLoader.exists("res://assets/ui/map_markers/speech_busy.png")
+		and ResourceLoader.exists("res://assets/ui/map_markers/speech_free.png"),
+		"both speech-bubble icons have their art")
+	var busy_rect: Rect2 = MapView.speech_icon_rect(Vector2(100, 80), 60.0, true)
+	var free_rect: Rect2 = MapView.speech_icon_rect(Vector2(100, 80), 60.0, false)
+	_check(busy_rect.get_center() == Vector2(100, 80), "the busy bubble centres between the talkers")
+	_check(free_rect.get_center().x == 100.0 and free_rect.end.y < 80.0, "the free bubble sits directly above the person")
+	for person in g.w.npcs:
+		person.loc = "home_" + person.id
+		person.working = false
+		person.busy_with = ""
+		person.silenced = false
+	var talker_a = g.w.npcs[0]
+	var talker_b = g.w.npcs[1]
+	var free_person = g.w.npcs[2]
+	talker_a.loc = "tavern"
+	talker_b.loc = "tavern"
+	talker_a.busy_with = talker_b.id
+	talker_b.busy_with = talker_a.id
+	free_person.loc = "bakery"
+	free_person.working = true
+	g.state = "day"
+	g.w.phase = C.MORNING
+	g.moved = false
+	map.size = Vector2(1000, 700)
+	root.add_child(map)
+	map.set_game(g)
+	await process_frame
+	await process_frame
+	var busy_icons: Array = map._speech_icons.filter(func(icon): return icon.busy)
+	var free_icons: Array = map._speech_icons.filter(func(icon): return not icon.busy)
+	_check(busy_icons.size() == 1 and busy_icons[0].id == talker_a.id and busy_icons[0].partner == talker_b.id,
+		"a talking pair gets one shared busy bubble")
+	_check(free_icons.size() == 1 and free_icons[0].id == free_person.id,
+		"a person free to talk gets a free bubble")
+	if busy_icons.size() == 1:
+		var hit: Dictionary = map._hit_at(busy_icons[0].rect.get_center())
+		_check(hit.get("kind", "") == "speech" and hit.get("hint", "") == "busy talking with each other",
+			"the busy bubble's tooltip says they are busy talking")
+	if free_icons.size() == 1:
+		var hit: Dictionary = map._hit_at(free_icons[0].rect.get_center())
+		_check(hit.get("kind", "") == "speech" and hit.get("hint", "") == "free to talk",
+			"the free bubble's tooltip says they are free to talk")
 	map.free()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

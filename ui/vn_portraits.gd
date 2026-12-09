@@ -6,6 +6,9 @@ extends RefCounted
 const UITheme = preload("res://ui/theme.gd")
 
 const EXPRESSIONS = ["neutral", "warm", "harsh", "concerned", "sorrowful"]
+## Temporarily disconnected (Michael, Dec 8): expression cues still arrive, but every VN
+## portrait stays on its neutral face until this is switched back on.
+const EXPRESSION_SWITCHING_ENABLED = false
 const CONSTANCE_EXPRESSIONS = {
 	"warm": "res://assets/art/portrait_expression_poc/constance-warm-v1.png",
 	"harsh": "res://assets/art/portrait_expression_poc/constance-harsh-v2.png",
@@ -15,16 +18,16 @@ const CONSTANCE_EXPRESSIONS = {
 
 
 ## The papercraft portraits (Michael, Nov 22): each person's neutral face. Their other
-## expressions are still the older art until papercraft ones exist (Michael chose to mix the
-## two for now). The older neutral faces were deleted on Dec 6 (Michael: "delete the unused
-## portraits").
+## expressions are still the older art until papercraft ones exist; switching to them is
+## temporarily disconnected above. The older neutral faces were deleted on Dec 6 (Michael:
+## "delete the unused portraits").
 const PAPER_DIR = "res://assets/art/portraits_paper/%s.webp"
 
 
 ## The portrait for `id` wearing `expression` (falls back to neutral, then the small portrait).
 static func texture(id: String, expression: String = "neutral") -> Texture2D:
 	var fallback: Texture2D = UITheme.tex("art/portraits/" + id)
-	if expression not in EXPRESSIONS:
+	if not EXPRESSION_SWITCHING_ENABLED or expression not in EXPRESSIONS:
 		expression = "neutral"
 	if expression == "neutral" and ResourceLoader.exists(PAPER_DIR % id):
 		return load(PAPER_DIR % id)

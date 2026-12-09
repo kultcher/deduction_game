@@ -539,6 +539,12 @@ func _open_notes() -> void:
 		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
 	notes_win.popup_centered()
+## The Notes button: a second click while the window is open puts it away again.
+func _toggle_notes() -> void:
+	if notes_win.visible:
+		notes_win.hide()
+	else:
+		_open_notes()
 func _open_theory() -> void:
 	_open_case_view()
 	case_view.open_theory()

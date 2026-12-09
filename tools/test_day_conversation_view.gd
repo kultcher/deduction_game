@@ -40,7 +40,7 @@ func _run() -> void:
 		_check(texture == scene.conversation_view._expression_texture(id, "neutral"), "line 22")
 		for expression in ["warm", "harsh", "concerned", "sorrowful"]:
 			var variant: Texture2D = scene.conversation_view._expression_texture(id, expression)
-			_check(variant != null and variant != texture, "line 25")
+			_check(variant == texture, "line 25 (expression switching disconnected)")
 			_check(variant.get_size() == Vector2(1024, 1536), "line 26")
 		_check(scene.conversation_view._expression_texture(id, "invalid") == texture, "line 27")
 	var g = scene.g
@@ -72,13 +72,12 @@ func _run() -> void:
 	_check(not choice_view.action_hint.visible, "line 54")
 	var view = scene.conversation_view
 	var neutral: Texture2D = view.portrait.texture
+	# Expression switching is temporarily disconnected (Michael, Dec 8): cues arrive, but
+	# the portrait stays neutral and no crossfade starts.
 	view.set_expression("warm")
-	_check(view.portrait.texture != neutral and view.previous_portrait.texture == neutral, "line 58")
-	_check(view.previous_portrait.visible, "line 59")
+	_check(view.portrait.texture == neutral and not view.previous_portrait.visible, "line 58")
 	view.set_expression("harsh")
-	_check(view.previous_portrait.visible, "line 61")
-	view.portrait_tween.custom_step(1.0)
-	_check(not view.previous_portrait.visible, "line 63")
+	_check(view.portrait.texture == neutral and not view.previous_portrait.visible, "line 61")
 	view.begin(n.id, n.name)
 	_check(view.portrait.texture == neutral and not view.previous_portrait.visible, "line 65")
 	_check(view.speech.visible_characters == -1 and not view.reveal_hint.visible, "line 66")
@@ -116,16 +115,16 @@ func _run() -> void:
 	_check(g.events.size() == 1 and g.events[0].get("expression") == "concerned", "line 98")
 	view.begin("isolde", "Isolde")
 	view.consume(g.events)
-	_check(view.portrait.texture == view._expression_texture("isolde", "concerned"), "line 101")
+	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 101")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "Thank you.", "expression": "warm", "expression_strength": 1},
 		{"k": "speech", "speaker": "isolde", "text": "I'm frightened.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "bart", "text": "Other speaker", "expression": "harsh", "expression_strength": 9}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "concerned"), "line 105")
+	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 105")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "I was afraid.", "expression": "concerned", "expression_strength": 2},
 		{"k": "speech", "speaker": "isolde", "text": "I won't stand for it.", "expression": "harsh", "expression_strength": 2}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "harsh"), "line 108")
+	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 108")
 	view.consume([{"k": "narration", "text": "No speech"}])
-	_check(view.portrait.texture == view._expression_texture("isolde", "harsh"), "line 110")
+	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 110")
 	view.consume([{"k": "speech", "speaker": "isolde", "text": "That's not for me to say."}])
 	_check(view.portrait.texture == view._expression_texture("isolde", "neutral"), "line 112")
 	g.events = before_events

@@ -10,6 +10,7 @@ const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealCard = preload("res://ui/reveal/reveal_card.gd")
 const GameScreens = preload("res://game/game_screens.gd")
 const UITheme = preload("res://ui/theme.gd")
+const VNPortraits = preload("res://ui/vn_portraits.gd")
 const C = preload("res://sim/content.gd")
 
 ## Wording (Michael, Nov 21: approved).
@@ -141,6 +142,7 @@ func _build() -> void:
 		var t = TextureRect.new()
 		t.name = "Tile_" + s.npc
 		t.texture = _portrait(s.npc)
+		t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		t.custom_minimum_size = Vector2(TILE, TILE)
@@ -243,6 +245,7 @@ func _final_screen() -> Control:
 	for s in by_cast:
 		var face = TextureRect.new()
 		face.texture = _portrait(s.npc)
+		face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		face.custom_minimum_size = Vector2(40, 40)
@@ -312,4 +315,6 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 func _portrait(id: String) -> Texture2D:
-	return UITheme.tex("art/portraits/" + id, 0.5)
+	# The full-size papercraft portrait, as the capture tool already used. The small
+	# art/portraits faces at half size were being stretched over most of the card.
+	return VNPortraits.texture(id, "neutral")
