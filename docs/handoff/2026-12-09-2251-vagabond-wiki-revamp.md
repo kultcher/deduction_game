@@ -2,8 +2,8 @@
 
 **Agent:** Claude-Vagabond (Michael's freelancer)
 **Base:** main at 41e0535b
-**Status:** committed on `claude/vagabond-wiki-revamp`; the PR waits for Michael's look in the game
-**Next actor:** Michael, then Bailiff once the PR opens
+**Status:** PR open on `claude/vagabond-wiki-revamp`, ready for review
+**Next actor:** Bailiff
 
 ## What changed and why
 
