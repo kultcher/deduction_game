@@ -1,23 +1,17 @@
-DRAFT
+A case unfolds over the course of multiple days and nights. As the Demonologist, you arrive in town on the morning of the first day (Day 1).
 
-# Arrival
+# Night 0
 
-You arrive in Hollowmere after the first night — the night before you came, the Demon did not kill. From the first night after your arrival, someone will die almost every night, and the town will gather every evening to decide who hangs for it.
+However, there is a special setup phase that happens on the night before the Demonologist arrives in Hollowmere. Characters in the game refer to this as “The night before you/The Demonologist arrived,” but it is also referred to as Night 0 as shorthand.
 
-A case lasts at most six days in a town of seven, or eight in a town of ten. Most cases are decided before then, one way or the other.
+Some Roles’ abilities begin working on Night 0, including all of the characters who have an ability that says “starts knowing.” Importantly, if the **[Poisoner](role:poisoner)** Minion is in play, it acts on Night 0, meaning it can [Poison](guide:poisoned) even one-time-only “starts knowing” Roles. The Demon doesn’t kill on Night 0. The exception is the [Breathstealer](role:breathstealer), whose first victim is marked on Night 0, loses their voice on Day 1, and dies on Night 1.
 
-# A typical day
+Characters generally refer to nights by ordinals: the first night, the second night, the third night. They can also refer to “last night” meaning the previous night.
 
-Your day has three parts — morning, afternoon, evening — and each part gives you one action. Mornings and afternoons are for legwork: talk to people, search places, check [the Town Hall](guide:town_hall) records. Evenings are for [the Tavern](guide:tavern), and then the meeting.
+# Phases of Each Day
 
-At the meeting you present what you have learned, nominate someone you suspect, and vote. Then night falls, and you choose whether to [ward](mechanic:ward) a door, keep a [lookout](mechanic:vigil) on a block, or sleep.
+Each day is divided up into 3 repeating phases: Day, Town Meeting and Night.
 
-# How cases turn
-
-Early on, you are gathering: who people are, where they were, what their gifts say. Nothing proves much by itself. The middle of a case is about connecting things — a reading that fits a sighting, a claim the records contradict, a trace that points at a door.
-
-Late in a case the town is smaller, and every vote matters more: fewer people alive means fewer votes are needed to hang someone. A wrong execution then costs far more than it did on the first day.
-
----
-
-[Days and Nights](guide:days_and_nights) explains each phase in detail. When you have something worth saying, build it in the [Case Workshop](guide:case_workshop).
+- The Day Phase is split up into 3 subphases: morning, afternoon, and evening. During the day, you’ll talk to characters, investigate locations and gather information. Characters have their own schedules and goals which means that they aren’t always available to talk to.
+- During the Meeting Phase, you’ll present cases and participate in nominations and voting, usually ending up with one character being hanged at the end of the proceedings.
+- During the Night Phase, you can use certain special abilities like [Ward](mechanic:ward). You can also watch blocks with [Lookout](mechanic:vigil), which allows you to see if characters are out at night.

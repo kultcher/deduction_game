@@ -1,0 +1,13 @@
+Very few things are certain in NSaS. For any given piece of information or observation, there are often multiple ways it can be true (or false!). Evil characters will actively lie and fabricate information, while even Good characters may hide things for various reasons.
+
+Effects like [Poison](guide:poisoned) are a common source of uncertainty. A character cannot know whether or not they were Poisoned, and Poison has unpredictable results. Often, it will twist the information into something that benefits Evil, but sometimes what benefits Evil the most is the truth.
+
+**Example:** Agnes claims to be the Night Watch. She reports that she saw Bartholomew out on the Docks on the second night, where someone was murdered. That could be true, in which case Bartholomew may be the Demon!
+
+But: Maybe Agnes is actually the Evil Scion, who wasn’t even on the Docks that night at all, and made the entire report up to frame Bartholomew.
+
+Or: Maybe Agnes was [Poisoned](guide:poisoned) at the start of the night by the Evil Poisoner, causing her ability to work incorrectly and see someone who wasn’t actually there instead of the real Demon.
+
+Or: Maybe what Agnes actually saw was the [Changeling](role:changeling) wearing Bartholomew’s face!
+
+While very few pieces of information are iron-clad, Good characters generally (with some exceptions; see [Behavior](guide:good_evil_behaviors)) faithfully report what they’ve learned and what they believe to be true, and the game will never fudge the rules to trick you. There are more Good characters than Evil, so focus on finding the collection of true evidence that accounts for all the false evidence and lies.

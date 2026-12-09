@@ -1,0 +1,5 @@
+The Day Phase is further divided into three sub-phases that mostly play the same: morning, afternoon and evening.
+
+During each part of the Day Phase, you select one block to visit. Once there, you can [have a conversation](guide:conversation) with anyone on that block, unless they are busy talking to someone else. You can also [search](guide:searching) buildings there, including [murder scenes](guide:traces).
+
+[Conversations](guide:conversation) are one of the primary ways of gathering information that can shape the investigation. They also build [rapport](guide:standing) with the town. In each conversation, you can ask 3 questions. You can ask about their Gift and what they learned from it, ask their opinions about other characters, or even offer apologies if you slighted them in some way.

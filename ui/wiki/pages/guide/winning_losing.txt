@@ -1,0 +1,5 @@
+**The only way to win is to execute the Demon. **You cannot do this alone; you need Good characters to vote with you during a meeting.
+
+There are two types of loss conditions. The first type is when the game becomes unwinnable. This happens when there are no longer enough Good characters to vote for an execution of the Demon. In most scenarios, once the population is down to just 3 characters, that is your last chance to kill the Demon.
+
+The other loss condition is by running out of time. You lose if the Demon is not executed by Day 6 in a 7-person town and Day 8 in a 10-person town.

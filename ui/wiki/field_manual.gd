@@ -6,20 +6,27 @@ const UITheme = preload("res://ui/theme.gd")
 
 const KIND_NAMES = {"info": "Information", "protect": "Protection", "passive": "Passive", "evil": "Evil"}
 const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic",
-	"basics": "Basics", "people": "People", "evidence": "Evidence",
-	"roles_evil": "Roles & Evil", "progress": "Progress"}
+	"concepts": "Concepts", "game_flow": "Game Flow", "roles": "Roles",
+	"investigation": "Investigation and Cases", "people": "People and Behavior",
+	"apparatus": "Apparatus", "glossary": "Glossary", "progress": "Progress"}
+const THUMB_HEIGHT = 112
+const LANDING_COLUMNS = 3
+const ARTICLE_IMAGE_WIDTH = 820
+const HOME_META = "home"
 
 var current_id: String = ""
 var _pages
-var _overview: String
 var _history: Array[String] = []
 var _search: LineEdit
-var _topics: ItemList
+var _topics: Tree
 var _article: RichTextLabel
+var _landing: ScrollContainer
+var _landing_cards: Array[Button] = []
+var _syncing_topics := false
 var _back: Button
 
 ## One entry point for Help and tutorial callers. An unknown ID leaves the screen alone.
-static func open(host: Control, script_roles: Array, overview: String, page_id: String = "", include_drafts: bool = false) -> bool:
+static func open(host: Control, script_roles: Array, page_id: String = "", include_drafts: bool = false) -> bool:
 	var manual = host.get_node_or_null("FieldManual")
 	if manual != null and not manual.is_queued_for_deletion():
 		return manual.show_page(page_id)
@@ -34,7 +41,6 @@ static func open(host: Control, script_roles: Array, overview: String, page_id: 
 	manual.transient = true
 	manual.exclusive = true
 	manual._pages = pages
-	manual._overview = overview
 	host.add_child(manual)
 	manual.show_page(page_id)
 	## The embedded window uses the host's logical coordinates under canvas stretching.
@@ -65,10 +71,10 @@ func _ready() -> void:
 	_back.text = "Back"
 	_back.pressed.connect(_go_back)
 	toolbar.add_child(_back)
-	var overview := Button.new()
-	overview.text = "How to play"
-	overview.pressed.connect(func(): show_page(""))
-	toolbar.add_child(overview)
+	var home := Button.new()
+	home.text = "Contents"
+	home.pressed.connect(func(): show_page(""))
+	toolbar.add_child(home)
 	_search = LineEdit.new()
 	_search.placeholder_text = "Search the manual"
 	_search.clear_button_enabled = true
@@ -82,28 +88,139 @@ func _ready() -> void:
 	var columns := HSplitContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(columns)
-	_topics = ItemList.new()
-	_topics.custom_minimum_size.x = 320
-	var ink := UITheme.color("ink")
-	var edge := UITheme.color("border")
-	_topics.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), edge, 1, 4, 10))
-	_topics.add_theme_stylebox_override("hovered", UITheme.flat(UITheme.color("paper_dim"), edge, 1, 3, 3))
-	var selected := UITheme.flat(UITheme.color("accent"), edge, 1, 3, 3)
-	for style in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
-		_topics.add_theme_stylebox_override(style, selected)
-	for color in ["font_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
-		_topics.add_theme_color_override(color, ink)
-	_topics.item_selected.connect(func(index: int): show_page(_topics.get_item_metadata(index)))
+	_topics = _make_topics()
 	columns.add_child(_topics)
+	var reading := Control.new()
+	reading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(reading)
 	_article = RichTextLabel.new()
 	_article.add_theme_color_override("default_color", UITheme.color("ink"))
 	_article.add_theme_font_size_override("normal_font_size", 20)
 	UITheme.rich_text_fonts(_article, UITheme.serif())
 	_article.selection_enabled = true
-	_article.meta_clicked.connect(func(id): show_page(str(id)))
-	columns.add_child(_article)
+	_article.meta_clicked.connect(_open_meta)
+	_article.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	reading.add_child(_article)
+	_landing = _make_landing()
+	_landing.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	reading.add_child(_landing)
 	_search.text_changed.connect(_fill_topics)
 	_fill_topics("")
+
+## The table of contents. Its rows use the book's own numbering; while searching, it
+## shows the flat list of matches instead.
+func _make_topics() -> Tree:
+	var tree := Tree.new()
+	tree.custom_minimum_size.x = 380
+	tree.hide_root = true
+	tree.select_mode = Tree.SELECT_ROW
+	tree.allow_search = false
+	var ink := UITheme.color("ink")
+	var edge := UITheme.color("border")
+	tree.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper"), edge, 1, 4, 10))
+	tree.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	tree.add_theme_stylebox_override("hovered", UITheme.flat(UITheme.color("paper_dim"), edge, 0, 3, 3))
+	var selected := UITheme.flat(UITheme.color("accent"), edge, 1, 3, 3)
+	for style in ["selected", "selected_focus", "hovered_selected", "hovered_selected_focus"]:
+		tree.add_theme_stylebox_override(style, selected)
+	for color in ["font_color", "font_hovered_color", "font_selected_color", "font_hovered_selected_color"]:
+		tree.add_theme_color_override(color, ink)
+	tree.add_theme_font_override("font", UITheme.serif())
+	tree.add_theme_font_size_override("font_size", 19)
+	tree.add_theme_constant_override("draw_relationship_lines", 0)
+	tree.add_theme_constant_override("draw_guides", 0)
+	# The default fold arrows are drawn for dark panels and vanish on paper.
+	tree.add_theme_icon_override("arrow", _fold_arrow(true))
+	tree.add_theme_icon_override("arrow_collapsed", _fold_arrow(false))
+	tree.item_selected.connect(_on_topic_selected)
+	return tree
+
+## A small ink triangle: pointing down when open, right when folded.
+func _fold_arrow(open_section: bool) -> ImageTexture:
+	const SIZE_PX = 13
+	var image := Image.create(SIZE_PX, SIZE_PX, false, Image.FORMAT_RGBA8)
+	var half := SIZE_PX / 2
+	for along in range(half + 1):
+		for across in range(along, SIZE_PX - along):
+			var at := Vector2i(across, along + 3) if open_section else Vector2i(along + 3, across)
+			image.set_pixelv(at, UITheme.color("ink_soft"))
+	return ImageTexture.create_from_image(image)
+
+## The landing page: the manual's main sections, each a card with a picture.
+func _make_landing() -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var page := MarginContainer.new()
+	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for side in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+		page.add_theme_constant_override(side, 16)
+	scroll.add_child(page)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 14)
+	page.add_child(stack)
+	var heading := Label.new()
+	heading.text = "Field Manual"
+	heading.add_theme_font_override("font", UITheme.font_face(UITheme.serif(), true))
+	heading.add_theme_font_size_override("font_size", 36)
+	heading.add_theme_color_override("font_color", UITheme.color("ink"))
+	stack.add_child(heading)
+	var grid := GridContainer.new()
+	grid.columns = LANDING_COLUMNS
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 14)
+	stack.add_child(grid)
+	for section in _pages.toc():
+		if section.landing:
+			grid.add_child(_make_card(section))
+	return scroll
+
+## Text and picture sit under a flat button that fills the card, so the card takes its
+## height from its contents and still clicks and focuses as one control.
+func _make_card(section: Dictionary) -> Control:
+	var entry: Dictionary = _pages.page(section.id)
+	var card := PanelContainer.new()
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", UITheme.flat(UITheme.color("paper_dim"), UITheme.color("border"), 1, 4, 12))
+	var body := VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_theme_constant_override("separation", 6)
+	card.add_child(body)
+	var thumb := TextureRect.new()
+	thumb.custom_minimum_size.y = THUMB_HEIGHT
+	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if ResourceLoader.exists(section.thumb):
+		thumb.texture = load(section.thumb)
+	body.add_child(thumb)
+	body.add_child(_card_label(section.title, UITheme.font_face(UITheme.serif(), true), 22, "ink"))
+	body.add_child(_card_label(entry.get("description", ""), UITheme.serif(), 17, "ink_soft"))
+	var press := Button.new()
+	press.flat = true
+	press.tooltip_text = section.title
+	press.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var over := UITheme.flat(Color(UITheme.color("accent"), 0.3), UITheme.color("red"), 2, 4, 0)
+	for style in ["normal", "disabled"]:
+		press.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+	for style in ["hover", "pressed", "focus"]:
+		press.add_theme_stylebox_override(style, over)
+	press.pressed.connect(show_page.bind(section.id))
+	press.set_meta("page_id", section.id)
+	card.add_child(press)
+	_landing_cards.append(press)
+	return card
+
+func _card_label(text: String, font: Font, size_px: int, color_name: String) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_override("font", font)
+	label.add_theme_font_size_override("font_size", size_px)
+	label.add_theme_color_override("font_color", UITheme.color(color_name))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
@@ -125,49 +242,100 @@ func _go_back() -> void:
 		_display(id, _pages.page(id))
 
 func _fill_topics(query: String) -> void:
+	_syncing_topics = true
 	_topics.clear()
-	for entry in _pages.search(query):
-		var index := _topics.add_item(entry.title)
-		_topics.set_item_metadata(index, entry.id)
-	if _topics.item_count == 0:
-		var index := _topics.add_item("No matching topics")
-		_topics.set_item_selectable(index, false)
+	var root := _topics.create_item()
+	if query.strip_edges().is_empty():
+		for section in _pages.toc():
+			_add_topic(root, section, 0)
+	else:
+		var matches: Array[Dictionary] = _pages.search(query)
+		for entry in matches:
+			var item := _topics.create_item(root)
+			item.set_text(0, entry.title)
+			item.set_metadata(0, entry.id)
+		if matches.is_empty():
+			var item := _topics.create_item(root)
+			item.set_text(0, "No matching topics")
+			item.set_selectable(0, false)
+	_syncing_topics = false
 	_select_topic()
 
+func _add_topic(parent: TreeItem, node: Dictionary, depth: int) -> void:
+	var item := _topics.create_item(parent)
+	item.set_text(0, ("%s  %s" % [node.number, node.title]) if not node.number.is_empty() else node.title)
+	item.set_metadata(0, node.id)
+	item.set_tooltip_text(0, node.title)
+	if depth == 0:
+		item.set_custom_font(0, UITheme.font_face(UITheme.serif(), true))
+	for child in node.children:
+		_add_topic(item, child, depth + 1)
+	item.collapsed = true
+
+func _on_topic_selected() -> void:
+	if _syncing_topics:
+		return
+	var item := _topics.get_selected()
+	if item != null:
+		show_page(item.get_metadata(0))
+
+## Shows where the current page sits: its row is selected and every section above it open.
 func _select_topic() -> void:
+	_syncing_topics = true
 	_topics.deselect_all()
-	for index in range(_topics.item_count):
-		if _topics.get_item_metadata(index) == current_id:
-			_topics.select(index)
-			_topics.ensure_current_is_visible()
-			break
+	var item := _find_topic(_topics.get_root(), current_id)
+	if item != null:
+		var above := item.get_parent()
+		while above != null:
+			above.collapsed = false
+			above = above.get_parent()
+		item.collapsed = false
+		item.select(0)
+		_topics.scroll_to_item(item)
+	_syncing_topics = false
+
+func _find_topic(item: TreeItem, id: String) -> TreeItem:
+	if item == null:
+		return null
+	if item != _topics.get_root() and item.get_metadata(0) == id:
+		return item
+	for child in item.get_children():
+		var found := _find_topic(child, id)
+		if found != null:
+			return found
+	return null
+
+func _open_meta(meta) -> void:
+	show_page("" if str(meta) == HOME_META else str(meta))
 
 func _display(id: String, entry: Dictionary) -> void:
 	current_id = id
 	_back.disabled = _history.is_empty()
 	_select_topic()
+	_landing.visible = id.is_empty()
+	_article.visible = not id.is_empty()
 	_article.clear()
-	if id.is_empty():
-		_article.add_text(_overview)
-	else:
+	if not id.is_empty():
+		_add_trail(id)
 		if not entry.icon_path.is_empty():
 			_article.add_image(load(entry.icon_path), 32, 32)
 			_article.add_text(" ")
 		_heading(entry.title, 30)
-		var details := PackedStringArray([CATEGORY_NAMES[entry.category]])
-		if entry.category == "role":
-			details.append(entry.team)
-			details.append(KIND_NAMES.get(entry.kind, entry.kind))
-			if entry.on_script:
-				details.append("May be in play")
-		_article.add_text(" · ".join(details) + "\n\n" + entry.description + "\n")
+		if not id.begins_with("guide:"):
+			var details := PackedStringArray([CATEGORY_NAMES[entry.category]])
+			if entry.category == "role":
+				details.append("Gifted" if entry.team == "Townsfolk" else entry.team)
+				details.append(KIND_NAMES.get(entry.kind, entry.kind))
+				if entry.on_script:
+					details.append("May be in play")
+			_article.add_text(" · ".join(details) + "\n\n" + entry.description + "\n")
 		if not entry.tags.is_empty():
 			_article.add_text("\n" + " · ".join(entry.tags) + "\n")
 		if entry.marked:
 			_article.add_text("\n")
-			_append_links("[Marked](secret:marked) can affect this gift's readings.\n")
+			_append_links("[Marked](secret:marked) can affect this Gift's readings.\n")
 		if entry.red_herring:
-			_article.add_text("A red herring can affect this gift's readings.\n")
+			_article.add_text("A red herring can affect this Gift's readings.\n")
 		if not entry.prose.is_empty():
 			_article.add_text("\n")
 			for line in entry.prose.split("\n"):
@@ -176,10 +344,49 @@ func _display(id: String, entry: Dictionary) -> void:
 				elif line.strip_edges() == "---":
 					_article.add_hr(90, 2, UITheme.color("border"))
 					_article.add_text("\n")
+				elif line.begins_with("{{image:") and line.ends_with("}}"):
+					_add_article_image(line.substr(8, line.length() - 10))
 				else:
 					_append_links("• " + line.substr(2) if line.begins_with("- ") else line)
 					_article.add_text("\n")
+		_add_section_list(id)
 	_article.scroll_to_line(0)
+
+## A breadcrumb back through the contents, starting from the landing page.
+func _add_trail(id: String) -> void:
+	_article.push_font_size(16)
+	_article.push_meta(HOME_META)
+	_article.add_text("Field Manual")
+	_article.pop()
+	for step in _pages.trail(id):
+		_article.add_text("  ›  ")
+		_article.push_meta(step.id)
+		_article.add_text(step.title)
+		_article.pop()
+	_article.pop()
+	_article.add_text("\n")
+
+## What a section holds, so a page with nothing of its own still leads somewhere.
+func _add_section_list(id: String) -> void:
+	var children: Array = _pages.children_of(id)
+	if children.is_empty():
+		return
+	_article.add_text("\n")
+	_heading("In this section", 23)
+	for child in children:
+		var entry: Dictionary = _pages.page(child.id)
+		if not entry.icon_path.is_empty():
+			_article.add_image(load(entry.icon_path), 24, 24)
+			_article.add_text(" ")
+		_article.push_meta(child.id)
+		_add_run(entry.title, true, false, false)
+		_article.pop()
+		_article.add_text(": " + entry.description + "\n")
+
+func _add_article_image(path: String) -> void:
+	if ResourceLoader.exists(path):
+		_article.add_image(load(path), ARTICLE_IMAGE_WIDTH)
+		_article.add_text("\n")
 
 func _heading(text: String, size_px: int) -> void:
 	_article.push_font_size(size_px)

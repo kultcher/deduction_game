@@ -1,0 +1,21 @@
+For many abilities that generate semi-random information, what is generated can have a big impact on how the game plays out. The Storyteller is a silent adjudicator who determines what happens in these situations.
+
+**Example: **The [Marked](secret:marked) Burden causes a Good character to sometimes read as Evil, or as a specific Minion or Demon. At the start of the game, the [Archivist](role:archivist) learns that one of two characters is a specific Minion. Imagine a game where Agnes is the real Archivist, Bartholomew is a Good character who is Marked, Constance is the Evil Poisoner, and Dorian is another normal Good character.
+
+The Storyteller may choose any of the following to reveal to Agnes the Archivist:
+- One of Constance and Dorian is the Poisoner (real Minion and Good character)
+- One of Constance and Bartholomew is the Poisoner (real Minion and Marked Good character)
+- One of Constance and Bartholomew is the [Scion](role:scion) (real Minion and Marked Good character registering as a not-in-play Minion)
+- One of Bartholomew and Dorian is the Poisoner (Good character and Marked Good character registering as an in-play Minion)
+- One of Bartholomew and Dorian is the [Revenant](role:revenant) (Good character and Marked Good character registering as a not-in-play Minion)
+
+(In theory, the Storyteller could show two real Minions or a real Minion and the Demon, but those are extremely unlikely.)
+
+Each situation has different implications for the game.
+
+**Note: No matter what, the Storyteller cannot break the rules of the game. **There is a lot of uncertainty built into the game, but all of it has conditions. The Storyteller can’t just decide that a non-Marked Good character suddenly registers as a Minion, for example. Nor can it deliver incorrect information to a character who isn’t affected by [Poison](guide:poisoned) or [Delusional](secret:delusional).
+
+The Storyteller has three settings:
+**Balanced:** **The default and highly recommended setting**. The Storyteller aims to make the case an interesting challenge. Early on, it helps Evil by seeding more confusing information to untangle, then shifts to a neutral stance.
+**Friendly:** The Storyteller’s decisions always aim to help the Good team, reducing the amount of confusing and clashing information.
+**Spiteful: **The Storyteller’s decisions always aim to help the Evil team, sowing confusing and clashing information at every opportunity.

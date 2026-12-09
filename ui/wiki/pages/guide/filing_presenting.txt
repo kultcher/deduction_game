@@ -1,0 +1,9 @@
+# Filing a Case
+
+Once you’ve linked all the evidence you wish, click the “File/Update Case” button. The case will be recorded as a new card in the bottom area of the case board screen. It can then be presented during meetings or in private conversations. A case does nothing until it’s been presented. You can update a filed case, but people who heard the old version will keep it until you present the new one.
+
+# Presenting a Case
+
+When you present a case, the town will react based on their own beliefs and understanding of the case. They will generally let you know: how much they agree with your case, how much it changed their belief, and who their top suspect is, if it’s not the person named in your case.
+
+At a meeting, you can present one case from the open floor and one about each nominee during their nomination. Presenting in private lets you persuade one person without showing your evidence to the whole town, but it costs you time you could have spent asking questions.

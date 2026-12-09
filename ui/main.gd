@@ -422,7 +422,7 @@ func open_field_manual(page_id: String = "") -> bool:
 	if g != null and g.w.case_script != null:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
-	return FieldManual.open(self, script_roles, release_help(), page_id, not GameSettings.release_ui())
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
 
 func release_help() -> String:
 	var w = g.w if g != null else null

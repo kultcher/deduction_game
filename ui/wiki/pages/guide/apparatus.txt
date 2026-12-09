@@ -1,0 +1,7 @@
+As the Demonologist, you have a handful of tools, called your Apparatus, that can help you protect Good characters, identify night-walkers and more. You can unlock more Apparatus abilities, but you are limited to two per game, and many of them have limited uses. The Lookout ability is always available.
+
+You can only use one ability per night, so if you use [Lookout](mechanic:vigil), you cannot also use [Ward](mechanic:ward) and vice-versa.
+
+**Note**: Unlockable abilities are not yet implemented.
+
+Your tools work best in combination. A Lookout that puts someone out, a search that finds a Trace and a record that breaks their alibi will often close a case when none of them could alone.

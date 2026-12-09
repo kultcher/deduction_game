@@ -1,17 +1,5 @@
-DRAFT
+You can visit the Town Hall in the morning or afternoon and spend the phase there to use its ability. If you do, you are shown 2 Roles, exactly one of which is in play. An “in play” Role means one that is on the Script and was assigned to a character. If both of the listed Roles are claimed during the case, then you can be certain that one of them is lying.
 
-# The records room
+This can only be done once per day, and a total of 3 times per case.
 
-The Town Hall stands on the Square, and its records room is open in the morning and afternoon — never in the evening. Going there to consult the ledgers takes your action for that part of the day.
-
-# How a consultation works
-
-Each consultation narrows the town's gifts to two: one of them is in play in Hollowmere, and the other is on the script but is not in play. The ledgers do not say which is which — that is for you to work out.
-
-You have three consultations in a case. A gift that has already been settled will not be offered again.
-
-# What it is good for
-
-The records are at their best when they catch a lie. If someone claims a gift and the ledgers say that gift is not in play, the claim is false — and that is a fact you can build on.
-
-Each consultation is written on your board as a [concrete](mechanic:concrete) card: either one gift or the other is in town, not both. Compare it with what people have claimed, and with what the dying have said.
+The Town Hall is not a standard workplace and characters are never found there.

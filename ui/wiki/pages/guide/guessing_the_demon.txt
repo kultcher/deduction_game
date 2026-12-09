@@ -1,23 +1,5 @@
-DRAFT
+Each day, once the meeting is settled and before the hanging is announced, the game asks who you think is Evil. The “Your suspicions” window has a circle for the Demon and one for each Minion in play. For each, pick a person and what Role you think they hold.
 
-# Guessing the Demon
+Your first Demon pick is free, but after that you can only change it twice per case, and clearing it counts as a change. Minion picks and Role picks can change as often as you like. Anyone the Demon has killed is crossed out of the Demon’s circle. Picks you’ve made on portraits appear greyed out until you confirm them, and you can skip the window or turn it off for the case.
 
-Each day, once the meeting is settled and before the hanging is announced, the game asks you a question: who do you think is evil?
-
-# The window
-
-The "Your suspicions" window shows a circle for the Demon, and one circle for each minion in play. For each, you pick a person — and what kind of evil you think they are, from the roles the script allows.
-
-- **The Demon** — pick who you believe is the Demon's host. Your first pick is free; after that, you can change it twice in a case, and clearing it counts as a change.
-- **The minions** — pick who you believe each minion is. Minion picks, and every choice of kind, are free to change.
-- People the Demon has killed are crossed out of the Demon's circle: it cannot be them.
-- Picks you made on a portrait beforehand appear greyed out. They are only suggestions until you confirm them — the window never locks in a guess you have not confirmed.
-- You can skip the window, or tell it not to ask again for this case.
-
----
-
-# What it is for
-
-Your guesses are bookkeeping, and nothing else. They have no effect on the game: they do not change what the town believes, what anyone does, or how the case ends.
-
-They are for you. The last guesses you lock in are your verdict, and when the case is over, the grim reveal plays them against the truth — who you named, against who it really was. Keep them honest, and the reveal will tell you where your case went right, and where it went wrong.
+Your guesses have no effect on the game. The town never sees them and they don’t change how the case ends. They’re there to keep you honest: when the case is over, the final reveal plays your last guesses against the truth.
