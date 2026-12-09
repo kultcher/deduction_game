@@ -424,21 +424,6 @@ func open_field_manual(page_id: String = "") -> bool:
 		script_roles = sheet.town + sheet.minions + sheet.demons
 	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
 
-func release_help() -> String:
-	var w = g.w if g != null else null
-	return """How to play
-  Day: each morning, afternoon and evening allows one action. Choose a place on the map or a
-    button below: talk to someone, search, gossip at the tavern in the evening, check the Town
-    Hall's records, or wait.
-  Talking: a conversation allows three questions, from the buttons below it: ask about their
-    gift, where they were, or someone else; offer help; or present a card from your board.
-  Case board: everything you learn becomes a card. Build cases in the Case Workshop (More) and
-    present them at the meeting. Click a portrait to record what you think someone is.
-  Meeting: present a case, nominate someone, call on someone to speak, then vote.
-  Night: ward someone's door, keep a lookout on a block, or sleep.
-Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
-Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
-
 ## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
 ## stays behind the title until a new one is dealt, and any tutorial ends.
 func _request_main_menu() -> void:

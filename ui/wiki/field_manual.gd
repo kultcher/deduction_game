@@ -5,10 +5,7 @@ const Pages = preload("res://ui/wiki/wiki_pages.gd")
 const UITheme = preload("res://ui/theme.gd")
 
 const KIND_NAMES = {"info": "Information", "protect": "Protection", "passive": "Passive", "evil": "Evil"}
-const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic",
-	"concepts": "Concepts", "game_flow": "Game Flow", "roles": "Roles",
-	"investigation": "Investigation and Cases", "people": "People and Behavior",
-	"apparatus": "Apparatus", "glossary": "Glossary", "progress": "Progress"}
+const CATEGORY_NAMES = {"role": "Role", "secret": "Burden", "mechanic": "Mechanic"}
 const THUMB_HEIGHT = 112
 const LANDING_COLUMNS = 3
 const ARTICLE_IMAGE_WIDTH = 820

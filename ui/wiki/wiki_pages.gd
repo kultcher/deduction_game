@@ -172,7 +172,7 @@ func _guide_page(id: String) -> Dictionary:
 	for guide in GuideDefs.GUIDES:
 		if "guide:" + str(guide.get("id", "")) == id:
 			return {
-				"id": id, "title": guide.title, "category": guide.category, "icon_path": "",
+				"id": id, "title": guide.title, "category": "guide", "icon_path": "",
 				"aliases": guide.get("aliases", []), "description": guide.get("blurb", ""),
 				"tags": PackedStringArray(), "team": "", "kind": "", "marked": false,
 				"red_herring": false, "on_script": false, "prose": read_prose(id),

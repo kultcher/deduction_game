@@ -56,7 +56,7 @@ func _run() -> void:
 	check(scene.new_case_screen.cancel_btn.visible and scene.new_case_screen.cancel_btn.text == "Back" and not scene.new_case_screen.warn_label.visible,
 		"from the title it offers Back, with no abandoned-case warning")
 	scene.new_case_screen.hide()
-	title._how_to_play()
+	title.how_to_play_requested.emit()
 	await _frames()
 	var manual = scene.get_node_or_null("FieldManual")
 	check(manual != null and manual.visible and manual.current_id == "", "How to play opens the Diabologue's landing page, with no case dealt yet")
@@ -161,11 +161,6 @@ func _run() -> void:
 		"the Seer's picker offers one person or a pair")
 	scene.popup.hide()
 	g.talk_with = was_talking
-
-	# Help, in a release build, describes the buttons, not the hidden command line.
-	var help: String = scene.release_help()
-	check(help.contains("Case board") and not help.contains("ask check") and not help.contains("type"), "the release Help names buttons, not commands")
-	check(help.contains("by the end of Day %d," % g.w.max_days), "and gives this case's last day (%d)" % g.w.max_days)
 
 	# Esc on the title screen leaves the (hidden-behind) command line alone (Codex on #624).
 	title.open()

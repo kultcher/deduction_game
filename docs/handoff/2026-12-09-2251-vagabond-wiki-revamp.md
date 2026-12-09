@@ -24,9 +24,11 @@ Presentation only: nothing under `sim/`, `workshop/` or `game/` changed, so gold
 - `test_field_manual` (extended for the contents, landing page, breadcrumbs and images), `test_text_ui` and `test_playtest_release` all pass locally. CI's fast list hasn't run yet.
 - Screenshots of the landing page, an article, a section page, Game View, a role page and search, in a windowed build at 1920 × 1080. Not checked: other resolutions or a release export.
 
+## Cleanup pass
+
+Removed after the revamp left it dead: `release_help()` and its test (Michael's uncommitted tab edits inside it went with it); the guides' `category` field and its display names, since articles now take their place from the contents; and the title screen's How to play fallback note, which the game could never show and which still pointed at the old Help. `test_field_manual`, `test_text_ui` and `test_playtest_release` pass.
+
 ## Left for later
 
-- `release_help()` in `ui/main.gd` no longer feeds the manual. Only `test_playtest_release` still calls it, so it can be removed once the suite stops checking its text.
-- Michael's working copy has uncommitted edits inside `release_help()`, which this commit leaves out.
 - Card blurbs in `guide_defs.gd` are draft player-facing wording for Michael's review.
 - The UI's character list is still labelled "Townsfolk", while the Game View page says Character List.

@@ -2,7 +2,7 @@
 
 The in-game wiki, called the Diabologue (Michael, Dec 9; formerly the Field Manual). Code and file names still say `field_manual`.
 
-The game builds rules pages from the registered roles, burdens and mechanics. Guide articles — broad game knowledge that is not a term — are listed in `ui/wiki/guide_defs.gd` (id, title, category, blurb, aliases) and take their page ID from it: `guide:<id>`. Their words are never highlighted or linked in ordinary game text. Add a category there and a display name in `ui/wiki/field_manual.gd` (`CATEGORY_NAMES`); every category needs one, or opening one of its pages errors.
+The game builds rules pages from the registered roles, burdens and mechanics. Guide articles — broad game knowledge that is not a term — are listed in `ui/wiki/guide_defs.gd` (id, title, blurb, aliases) and take their page ID from it: `guide:<id>`. Their words are never highlighted or linked in ordinary game text.
 
 The Diabologue opens on a landing page of section cards, with a table of contents down the left. Both come from `CONTENTS` in `ui/wiki/guide_defs.gd`: the top-level entries are the sections (each with a `thumb`, its card's picture; the current ones are placeholders), and their children give the numbering, the breadcrumbs and each page's "In this section" list. Add a new guide article to `CONTENTS` as well as `GUIDES`; the test fails if a listed page sits nowhere in the contents, or twice. Roles, burdens and leftover mechanics file themselves through the `{"auto": ...}` entries.
 
