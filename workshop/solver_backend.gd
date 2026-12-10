@@ -47,7 +47,6 @@ static func _bridge() -> Variant:
 			var scr = load("res://workshop/cs/SolverBridge.cs")
 			if scr != null and scr.can_instantiate():
 				_cs_bridge = scr
-				_cs_bridge.SetMode(1)  # the bridge's own label; C# is the only path
 				sync_tuning()
 		if _cs_bridge == null:
 			push_error(MISSING_ASSEMBLY)

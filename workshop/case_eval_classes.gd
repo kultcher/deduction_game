@@ -1388,6 +1388,8 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 		weights = Solver.Roles.bluff_weights(view, reps, cards, cc_reps_handle, sub_idx)
 	var has_weights: bool = not weights.is_empty()
 	var relayed_seers: Array = cards.filter(func(card): return card.kind == "report" and card.get("role", "") == "seer" and card.get("testimony_only", false) and not card.get("quoted", false))
+	var rs_weights: PackedFloat64Array = _relayed_seer_weights_cs(view, reps, relayed_seers, cc_reps_handle, sub_idx) if not relayed_seers.is_empty() else PackedFloat64Array()
+	var has_rs: bool = not rs_weights.is_empty()
 	# Counting readings a Marked person can sway (Solver.marked_counts): weighed in one
 	# vectorised C# pass over the class representatives (Argon, Nov 22).
 	var counting: Array = cards.filter(func(card): return Solver.marked_counts(card))
@@ -1401,8 +1403,6 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 	var forgot_cards: Array = cards.filter(func(card): return _is_forgot_place(card))
 	var cf_weights: PackedFloat64Array = _confessor_forgot_weights_cs(view, reps, forgot_cards, self_id, live, cc_reps_handle, sub_idx) if not forgot_cards.is_empty() else PackedFloat64Array()
 	var has_cf: bool = not cf_weights.is_empty()
-	var ids: Array = Solver.person_ids(view)
-	var all_mask: int = (1 << ids.size()) - 1
 	for x in range(which.size()):
 		var content: float = t[x]
 		if content == 0.0 and not declarations.is_empty() and declarations[x] != 0:
@@ -1410,20 +1410,8 @@ static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge
 			# Identity/public constraints remain hard; never erase the whole view
 			# merely because several claimed Seer results share no exact Red Herring.
 			content = DEFAULT_ERR
-		if content > 0.0 and not relayed_seers.is_empty():
-			var w_rep: Dictionary = reps[x] if cc_reps_handle < 0 else universe[cc.rep[which[x]]]
-			var rel_readings: Array = []
-			for rc in relayed_seers:
-				if Solver.source_valid(view, w_rep, rc):
-					var p_mask = 0
-					for person in rc.data.get("pair", []):
-						var idx: int = ids.find(person)
-						if idx >= 0:
-							p_mask |= 1 << idx
-					rel_readings.append({"yes": bool(rc.data.yes), "pair": p_mask, "ping": p_mask, "reason": ""})
-			if not rel_readings.is_empty():
-				var rh_w: float = Solver.Roles._seer_rh_weight(all_mask & ~int(w_rep.evil), int(w_rep.get("demon", -1)), int(w_rep.marked), rel_readings)
-				content *= rh_w if rh_w > 0.0 else DEFAULT_ERR
+		if content > 0.0 and has_rs:
+			content *= rs_weights[x]
 		if content > 0.0 and has_mc:
 			content *= mc_weights[x]
 		if content > 0.0 and has_cf:
@@ -1634,6 +1622,36 @@ static func _confessor_forgot_weights_cs(view: Dictionary, reps: Array, forgot_c
 	return SolverBackend._bridge().RoleConfessorForgotWeightsByHandle(
 		u_handle, sub_indices, fallback, card_specs, shares_buf, Tuning.Setup.MARKED_CHECK_CHANCE
 	)
+
+## Vectorised relayed Seer Red Herring consistency pass (RoleConstraintsKernel.RelayedSeerWeights)
+## over `cc_reps_handle` (`sub_indices`) or fallback `reps` (Audit Item 7, Argon).
+static func _relayed_seer_weights_cs(view: Dictionary, reps: Array, relayed_seers: Array, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+	var ids: Array = Solver.person_ids(view)
+	var all_mask: int = (1 << ids.size()) - 1
+	var card_specs := PackedInt32Array()
+	for rc in relayed_seers:
+		var src_idx: int = ids.find(str(rc.get("source", "")))
+		var conv_evil: int = 1 if Solver._curse_active_at(view, TimeModel.statement_time(rc)) else 0
+		var rd: Dictionary = rc.get("data", {}) if rc.get("data") is Dictionary else {}
+		var yes_int: int = 1 if bool(rd.get("yes", false)) else 0
+		var p_mask: int = 0
+		for person in rd.get("pair", []):
+			var idx: int = ids.find(person)
+			if idx >= 0:
+				p_mask |= 1 << idx
+		card_specs.append(src_idx)
+		card_specs.append(conv_evil)
+		card_specs.append(yes_int)
+		card_specs.append(p_mask)
+	var st: int = SolverBackend.begin_stage("world_domain") if SolverBackend.profiling_enabled else -1
+	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
+	var fallback: PackedInt64Array = SolverBackend.pack_worlds(reps) if u_handle < 0 else PackedInt64Array()
+	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+	SolverBackend.record_boundary_call("RoleConstraints.relayed_seer_weights", pack_u)
+	var out: PackedFloat64Array = SolverBackend._bridge().RoleRelayedSeerWeightsByHandle(u_handle, sub_indices, fallback, card_specs, all_mask, DEFAULT_ERR)
+	if st >= 0:
+		SolverBackend.end_stage(st)
+	return out
 
 ## Vectorised counting pass (RoleConstraintsKernel.MarkedCountWeights) over `cc_reps_handle`
 ## (`sub_indices`) or fallback `reps`: evaluates `source_valid` (pre-checking world-independent
