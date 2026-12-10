@@ -2,7 +2,7 @@
 
 **Signed:** Claude-Vagabond
 **Base:** `main` at `41e0535b`
-**Status:** PR open. Golden moves; the re-baseline comes from CI's Linux capture.
+**Status:** PR open. Re-baselined to `baseline_746342d` from CI's Linux capture.
 **Next actor:** Bailiff, once CI and Codex are done. Golden-moving, so it merges alone.
 **Overlap:** none with PR 895 (the Diabologue revamp).
 
