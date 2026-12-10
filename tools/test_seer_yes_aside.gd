@@ -140,6 +140,29 @@ func _cases() -> void:
 	MindMeeting._seer_late_doubt(t.w, t.n, lines)
 	_check(lines.is_empty(), "a doubt said at the telling isn't said again")
 
+	# Ordinary testimony turn (share_readings = true) checks late Seer doubt too (Codex on #899).
+	t = _table()
+	_chances(t, 0.1, 0.05)
+	t.n.get_meta(OwnGiftDoubt.META)["result"] = {}
+	e = _reading(t, true, 1)
+	lines = []
+	MindMeeting._public_disclosure(t.w, t.n, lines, [])
+	var late_line: String = Dialogue.voice_line(t.n.id, "seer_yes_doubt_late", "", {"a": t.a.name, "b": t.b.name})
+	_check(lines.any(func(l): return str(l.get("text", "")) == late_line), "ordinary testimony voices late doubt for a previously shared yes (%s)" % str(lines))
+	lines = []
+	MindMeeting._public_disclosure(t.w, t.n, lines, [])
+	_check(not lines.any(func(l): return str(l.get("text", "")) == late_line), "ordinary testimony voices that late doubt only once")
+
+	# Same-turn newly shared readings (just_shared) must not also trigger seer_yes_doubt_late on that turn.
+	t = _table()
+	_chances(t, 0.1, 0.05)
+	t.n.get_meta(OwnGiftDoubt.META)["result"] = {}
+	var e_yes: Dictionary = {"day": 1, "role": "seer", "shared": false, "true": true, "text": "x", "data": {"pair": [t.a.id, t.b.id], "yes": true}}
+	t.n.info_log.append(e_yes)
+	lines = []
+	MindMeeting._public_disclosure(t.w, t.n, lines, [])
+	_check(not lines.any(func(l): return str(l.get("text", "")) == late_line), "newly shared yes does not trigger late-doubt on its telling turn (%s)" % str(lines))
+
 	# Every voice has its own three lines, and they fill their names in (Michael, Dec 9).
 	var slots: Dictionary = {"target": "Someone", "a": "Someone", "b": "Another"}
 	for p in C.CAST:

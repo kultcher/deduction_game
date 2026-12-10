@@ -1005,6 +1005,8 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
 		_seer_yes_aside(w, n, shared_this_turn, lines, facts)
+		# Also check previously shared "yes" readings on ordinary testimony turns (Codex on #899).
+		_seer_late_doubt(w, n, lines, shared_this_turn)
 		_say_gift_doubt(w, n, lines, facts)
 	elif C.has_readings(n.claimed_role):
 		# Out without sharing (last words, a Martyr's declaration, a podium outing, readings held
@@ -1081,11 +1083,11 @@ static func _seer_pair_read(n, pair: Array) -> Dictionary:
 
 ## A Seer who told a "yes" before it came to doubt it says so, once a game, at its next chance to
 ## speak (Michael, Dec 9).
-static func _seer_late_doubt(w, n, lines: Array) -> void:
+static func _seer_late_doubt(w, n, lines: Array, just_shared: Array = []) -> void:
 	if n.is_evil() or n.role != "seer" or n.claimed_role != "seer" or not n.claim_public or n.dialogue_memory.get("seer_late_doubt", false):
 		return
 	for e in n.info_log:
-		if str(e.get("role", "")) != "seer" or not e.get("shared", false) or e.get("disowned", false) or e.get("doubt_voiced", false) or not e["data"].get("yes", false):
+		if str(e.get("role", "")) != "seer" or not e.get("shared", false) or e.get("disowned", false) or e.get("doubt_voiced", false) or not e["data"].get("yes", false) or e in just_shared:
 			continue
 		var pair: Array = e["data"].get("pair", [])
 		if pair.size() < 2 or not bool(_seer_pair_read(n, pair).doubts):
