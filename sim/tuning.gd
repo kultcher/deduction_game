@@ -747,7 +747,10 @@ class Meeting:
 	## How much more a gift that keeps giving costs to claim when pressed than at a meeting.
 	const PODIUM_ONGOING_GIFT_SCALE = 1.5
 	const PODIUM_HINT_EASE = 0.6
-	const PODIUM_SEEN_OUT = 0.4
+	## Dec 9: was 0.4. Together with privacy counting once (MindPodium._add_outing_stakes), a Night
+	## Watch pressed on the second day admits a night out at 89% if open, 62% if middling, 25% if
+	## private (was 98, 81, 24): more room between open and middling, the private about the same.
+	const PODIUM_SEEN_OUT = 0.15
 	const PODIUM_PRESS_PRESSURE_GAIN = 0.1
 	const PODIUM_FRICTION_SAFETY = 0.5
 	## Supporters (Step 4, sim/mind_support.gd, meeting plan M2c): bystanders decide for

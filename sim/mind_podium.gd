@@ -254,10 +254,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			_refused(w, d, grounds)
 			outcome = "refusal"
 		elif walking_gift:
-			var cost: Dictionary = MindMeeting.reveal_cost(w, d)
-			for k in cost:
-				parts["cost_" + k] = -cost[k]
-			parts["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+			_add_outing_stakes(w, d, parts)
 			if d.claim_public or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
 				MindMeeting._public_disclosure(w, d, lines, facts, false)
 				lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
@@ -329,14 +326,23 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 		Press.note_press(d, nd)
 	return {"lines": lines, "facts": facts, "outcome": outcome, "night": nd, "presses": presses}
 
+## What weighs on admitting a night out on a hidden gift, on top of the stakes. Privacy is in the
+## stakes already as openness, so it isn't counted again from the reveal's cost: that spreads the
+## town out from open to middling, with PODIUM_SEEN_OUT lowered so the private stay where they were
+## (Michael, Dec 9).
+static func _add_outing_stakes(w, d, parts: Dictionary) -> void:
+	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
+	cost.erase("privacy")
+	for k in cost:
+		parts["cost_" + k] = -cost[k]
+	parts["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+
+
 ## A good walker that kept its gift's errand, pressed again before the town: does it give way?
 ## The podium's own gift-outing decision, with the press in its parts and the reveal's cost.
 static func _gives_way(w, d, nd: int, parts: Dictionary) -> bool:
 	var p2: Dictionary = parts.duplicate()
-	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
-	for k in cost:
-		p2["cost_" + k] = -cost[k]
-	p2["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+	_add_outing_stakes(w, d, p2)
 	return _mind().decide(w, d, "podium_gift_outing", p2, "Pressed again on night %d before the town: give my gift (%s)?" % [nd, d.role])
 
 

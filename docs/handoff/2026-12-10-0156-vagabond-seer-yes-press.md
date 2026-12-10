@@ -46,3 +46,19 @@ Privacy is also doubled in `podium_gift_outing` (both call sites) and `podium_co
 ## Proposed for the backlog
 
 None.
+
+## Follow-up: admitting a night out on a gift (Michael, Dec 9)
+
+Michael wanted more room between open and middling people, with the private moving no more than about 5 points. Privacy now counts once in this decision too (`MindPodium._add_outing_stakes`, both sites), and being seen out pushes less (`PODIUM_SEEN_OUT` 0.4 to 0.15). The other double count, `podium_confess`, is unchanged: only an Unrequited holder reaches it.
+
+Chance of admitting, at open / middling / private. A Medium or Lamplighter, second day, measured through `press_night` on real deals; the "before" column is calculated from the same parts, which reproduce the measured "after" values.
+
+| Pressure | Before | After |
+|---|---|---|
+| None | 98 / 81 / 24 | 89 / 62 / 25 |
+| Moderate | 99 / 91 / 41 | 95 / 78 / 42 |
+| High | 100 / 96 / 63 | 98 / 90 / 64 |
+
+A Warden holds out longer, because it hides from the Demon: 91 / 66 / 29 at moderate pressure. Someone afraid with no pressure on them is much lower (a Warden 52 / 18 / 4, a Night Watch 66 / 28 / 8).
+
+Suites run: `test_pressed_again_podium` (with a new check), `test_seer_yes_aside`, `test_press_caught_out`, `test_meeting_flow`. All pass. A golden capture is identical to this branch's previous capture, so this adds no golden movement of its own.
