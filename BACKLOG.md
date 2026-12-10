@@ -568,6 +568,23 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
     death, Warden walking from Night 0, doomed victim suppressed from home-window sightings on
     the visit night) is ready for Michael's playtest.
 
+  - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
+    - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
+      (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
+      known, so on a mixed Demon + Breathstealer script a quiet Night 1 immediately credits the
+      Night 0 guard (and logs `credits: 0` for evil bluffs) even before any silencing occurs.
+    - *Night 0 quiet guards skipped by the route model:* `LiveActivity.quiet_guard_cards`
+      (`workshop/live_activity_factors.gd`) still filters `night < 1`, so a Night 0 Warden guard
+      behind a quiet Night 1 never enters the `GuardedDemon` route check.
+    - *Mixed-script Night 0 Warden walk rate in C#:* `LiveActivity.cs` scales the Warden's Night 0
+      `ProfGift` walk rate by `delayedShare`, whereas the sim (`Warden.first_guard_night`) walks
+      the Warden on Night 0 100% of the time whenever Breathstealer is on the script.
+    - *Passer-by trace trade-off:* death-night passers-by no longer mix into delayed-kill scenes
+      (`sim/world_night.gd` skips passers when `tn != day`), which avoids cross-night mixing by
+      leaving Breathstealer scenes with zero passer-by traces (visit-night `night_walkers` aren't
+      archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
+      can still carry red-herring traces.
+
 - **Burdens: what's left after landing** (from "The secrets rework", which landed in #547,
   Nov 23). Design in [docs/design/burdens.md](docs/design/burdens.md). On deck there: Carouser and
   Sleepwalker 2.0; later, Night Caller, Objector and Grudge.

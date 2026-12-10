@@ -1,0 +1,15 @@
+Everyone works one shift (morning, afternoon or evening) at a place in town, like the Smithy or the Bakery. Where someone works, and when, is public knowledge and shown on their profile.
+
+When they’re not working, characters tend to spend their time at their favorite places, called Haunts. They won’t always be there, though: errands, conversations and fear can all move people around.
+
+# Why they matter
+
+Knowing someone’s Haunts helps you track them down when they’re not on the map, and some Roles provide information tied to them. Most importantly, they’re how [Traces](guide:traces) link back to characters. They also help you judge what people were doing: a sighting at the Mill means one thing if the person works there and another if they have no known reason to be there. Someone seen working couldn’t have been across town, and someone whose Haunt is beside a murder scene had a reason to be nearby.
+
+# Learning someone’s Haunts
+
+There are four main ways to learn someone’s Haunts:
+- ask other characters about them
+- search a location to learn someone who Haunts it
+- see them at the same location multiple times when you visit a block
+- overhear it while listening to [Tavern](guide:tavern) gossip

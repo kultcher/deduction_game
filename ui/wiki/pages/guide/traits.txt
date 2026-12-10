@@ -1,0 +1,13 @@
+Each person has five Traits that affect how they behave and think about the case.
+
+- **[Privacy](mechanic:trait_privacy):** How willing a character is to share information about themselves, such as their Role or whereabouts.
+- **[Gossip](mechanic:trait_gossip):** How readily a character passes on what they’ve heard.
+- **[Confidence](mechanic:trait_confidence):** How firmly a character holds their views once they’ve formed them. Confident characters are hard to budge, even when they’re wrong.
+- **[Insight](mechanic:trait_insight):** How sharp a character is. High-Insight characters put little weight on hearsay and unsupported accusations and more on specific evidence. Low-Insight characters are less discerning.
+- **[Composure](mechanic:trait_composure):** How controlled a character is. Some people wear every feeling, while others give nothing away.
+
+Traits work the same regardless of alignment. A nervous, open gossip can be Good or Evil, and so can a calm, sharp mind.
+
+A character’s Traits stay roughly the same from case to case. Fenwick will always have relatively high Gossip and Isolde relatively low Composure, but the exact levels shift each time.
+
+Each time you talk to a character, you get to know them better and learn the exact value of one of their Traits. This can also happen when you observe them at a meeting.

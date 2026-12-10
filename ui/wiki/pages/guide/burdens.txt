@@ -1,0 +1,13 @@
+Burdens are special modifiers that a character can hold on top of their Gift. Only Good characters can be Burdened — but Evil characters can bluff a Burden to explain away certain suspicions. It’s up to you to judge whether someone truly holds a Burden or is using it as a cover.
+
+Characters are generally ashamed of their Burdens and will not always volunteer them proactively.
+
+Some Burdens are **Hidden**, meaning that their own holder does not know they possess the Burden. For example, the [Delusional](secret:delusional) Burden causes a character's ability to not work and/or generate unreliable information, but the character does not know this and reports it faithfully as if it were true.
+
+# What Burdens explain
+
+Burdens can explain behavior that otherwise looks guilty. Someone out at night may be [Unrequited](secret:unrequited), not hunting. Someone whose Gift keeps giving bad information may be Delusional, not Evil. Someone who reads as the Demon may be Marked. Before you hang someone over a strange reading or a strange walk, ask whether a Burden fits.
+
+# Judging a Burden claim
+
+A claim is worth more when it answers something, like a Marked claim that explains a Seer’s reading, and worth less when it only appears after the person is cornered. The town can also learn a Burden is in play without anyone claiming it: a [Rumormonger](role:rumormonger) may know that one of two people holds a particular Burden.

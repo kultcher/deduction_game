@@ -1,0 +1,11 @@
+Each Script consists of two alignments: [Good](guide:alignments) and [Evil](guide:alignments). As the Demonologist, you are always on the Good team.
+
+There are three character types: the Good [Gifted](guide:gifted), and Evil [Minions](guide:minions) and [Demons](guide:demons). Additionally, there may be special modifiers called [Burdens](guide:burdens) that only affect Good characters.
+
+**Gifted** are characters with a special ability. Their Gifts can provide information, protect themselves or others, and more. They make up the majority of the people in each case. There are 5 Gifted in 7-person cases, and 7 in 10-person cases.
+
+**Minions** are servants of Evil. They have abilities that can disrupt and confuse information in order to hide or protect the Demon. There is 1 Minion in 7-person cases, and 2 in 10-person cases.
+
+**Demons** are your primary foes and your win condition. In order to win, you must convince the town to hang the Demon. The Demon attempts to kill someone each night, starting the night after you arrive. Only the [Breathstealer](role:breathstealer) acts sooner: it visits its first victim on Night 0. There is only ever 1 Demon in play. If multiple Demons are on the Script, the Demon can be any of the listed types.
+
+**Burdens** are special modifiers that are applied to a Gifted character, in addition to their Gift. Burdens exist to hinder you and the Good team. Only one Burden is in play in each case.
