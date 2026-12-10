@@ -155,6 +155,12 @@ func _run() -> void:
 	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text == "On the claim about Hollis:", "and draws the room, with what each said on hover")
 	check(not stage.bubble.is_ancestor_of(stage.room_panel), "the strip isn't in the speaker's window")
 	check(is_equal_approx(stage.room_panel.anchor_left, 0.5) and is_equal_approx(stage.room_panel.anchor_right, 0.5) and stage.room_panel.grow_horizontal == Control.GROW_DIRECTION_BOTH, "the strip is centred and grows both ways")
+	stage.room = {"heading": "x", "people": [{"speaker": "bart", "name": "Bart", "text": "Aye."}, {"speaker": "edda", "name": "Edda", "text": "I'm not convinced. I think it's Merrin, as I have said."}]}
+	stage._fill_room()
+	var widths: Array = stage.room_row.get_children().filter(func(b): return not b.is_queued_for_deletion()).map(func(b): return b.get_child(1).custom_minimum_size.x)
+	check(widths.size() == 2 and is_equal_approx(widths[0], widths[1]) and widths[0] >= stage.ROOM_TEXT_FLOOR, "every column in the strip is one width, so the portraits are evenly spaced (%s)" % str(widths))
+	stage.room = stage.current.room
+	stage._fill_room()
 	stage.advance()
 	stage.advance()
 	check(stage.current.get("speaker", "") == "hollis" and stage.room_panel.visible, "the strip holds through the next full answer")

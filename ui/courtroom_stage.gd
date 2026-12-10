@@ -35,9 +35,11 @@ const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
 const SETTINGS_PATH = "user://settings.cfg"
 
-## The widest and narrowest a chime-in gets under its small portrait: a short line takes only
-## the room it needs, and the widest gives way so the whole room fits a row.
+## The widest and narrowest a chime-in's column gets. Every column in a row is one width, so the
+## portraits are evenly spaced (Michael, Dec 9): the longest line's, down to a floor for a row of
+## short lines, and it gives way so the whole room fits.
 const ROOM_TEXT_W := 128.0
+const ROOM_TEXT_FLOOR := 96.0
 const ROOM_TEXT_MIN_W := 72.0
 const ROOM_TEXT_SIZE := 13
 ## Height kept for the controls between the speech and the room strip.
@@ -432,6 +434,11 @@ func _fill_room() -> void:
 	var widest: float = ROOM_TEXT_W
 	if size.x > 0.0 and not people.is_empty():
 		widest = clampf((size.x * 0.97 - 16.0 - 8.0 * (people.size() - 1)) / people.size(), ROOM_TEXT_MIN_W, ROOM_TEXT_W)
+	var column: float = ROOM_TEXT_FLOOR
+	var font: Font = room_heading.get_theme_font("font")
+	for a in people:
+		column = maxf(column, ceilf(font.get_string_size(str(a.get("text", "")), HORIZONTAL_ALIGNMENT_LEFT, -1, ROOM_TEXT_SIZE).x) + 2.0)
+	column = minf(column, widest)
 	for a in people:
 		var box = VBoxContainer.new()
 		box.alignment = BoxContainer.ALIGNMENT_BEGIN
@@ -448,8 +455,7 @@ func _fill_room() -> void:
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		said.add_theme_font_size_override("font_size", ROOM_TEXT_SIZE)
-		var needed: float = said.get_theme_font("font").get_string_size(said.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ROOM_TEXT_SIZE).x
-		said.custom_minimum_size = Vector2(minf(ceilf(needed) + 2.0, widest), 0)
+		said.custom_minimum_size = Vector2(column, 0)
 		said.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(str(a.get("speaker", "")))))
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(said)
