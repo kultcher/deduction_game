@@ -18,7 +18,7 @@ Playtest 73881: chime-ins sat in the speaker's window and agreed with that speak
 
 ## Wording for Michael
 
-"I thought as much already." and "I'm not convinced." (with "I think it's {name}." when they suspect someone else) are one shared DRAFT line each, not yet per voice. Convinced and partly use each voice's `agree_short` lines, and some of those read oddly with a tag ("Same as that, but I still have some doubts.").
+Already, partly, unconvinced and "unconvinced, names someone else" are per voice (`chime_already`, `chime_partly`, `chime_unconvinced`, `chime_other`), with wording Michael settled on Dec 9. Convinced still uses each voice's `agree_short` lines, and some of those were written to follow a speaker ("Same as that", "As they said"), so they may want another look.
 
 ## What I measured
 

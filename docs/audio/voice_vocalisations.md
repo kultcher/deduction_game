@@ -84,7 +84,7 @@ and an evil NPC answers as its good self, with that self's sounds.
 | **Clemency granted** | The one spared | Warm (strong), a relieved breath |
 | **The hanging** | The crowd, then silence | Crowd gasp (from the SFX catalog), no individual voices |
 | **A vote for** | Nobody | The token in the pot (SFX catalog); no voice, so the count stays clean |
-| **Meeting chime-ins** (the small portraits agreeing) | Each, staggered by about 0.2 s, at most three | Agree (soft), or Doubt when the chime-in adds "but I still have some doubts" |
+| **Meeting chime-ins** (the small portraits agreeing) | Each, staggered by about 0.2 s, at most three | Agree (soft), or Doubt when the chime-in only partly agrees |
 
 ## Who leans which way
 

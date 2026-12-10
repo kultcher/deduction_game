@@ -53,7 +53,7 @@ func _run() -> void:
 	var by: Dictionary = {}
 	for c in chimes:
 		by[c.speaker] = c.text
-	check(by["greta"].ends_with(Bundles.TAG_DOUBTS + ".") and not ("," in by["constance"]) and by["fenwick"] == Bundles.CHIME_UNCONVINCED, "a chime-in says where they stand on the case (%s / %s / %s)" % [by["greta"], by["constance"], by["fenwick"]])
+	check(by["greta"] == "Maybe. I've questions yet." and not ("," in by["constance"]) and by["fenwick"] == "A pretty tale, and no more!", "a chime-in says where they stand on the case (%s / %s / %s)" % [by["greta"], by["constance"], by["fenwick"]])
 	check(rows[0].room.people[0].own == by["bart"], "hovering a small portrait shows what they said")
 	check(out.any(func(s): return s is Dictionary and s.has("facts") and not s.has("speaker")), "a chime-in's fact still goes on the board")
 
@@ -70,7 +70,7 @@ func _run() -> void:
 	var alt_chimes: Dictionary = {}
 	for c in Bundles.arrange(alt, "hollis").filter(func(s): return s is Dictionary and s.get("bundled", false)):
 		alt_chimes[c.speaker] = c.text
-	check(alt_chimes.get("bart", "") == "I'm not convinced. I think it's Edda." and alt_chimes.get("constance", "") == Bundles.CHIME_UNCONVINCED, "an unconvinced chime-in names another suspect, never the case's target (%s)" % str(alt_chimes))
+	check(alt_chimes.get("bart", "") == "Don't see it. I'd say Edda." and alt_chimes.get("constance", "") == "I cannot call that warranted.", "an unconvinced chime-in names another suspect, never the case's target (%s)" % str(alt_chimes))
 
 	# Where they stand comes from what they believe, not only how far the case moved them
 	# (playtest 73881: those who already wanted Bart hanged read as rejecting the case).

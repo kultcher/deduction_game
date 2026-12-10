@@ -20,9 +20,9 @@ const STANCE_RANK = {"accept": 2, "partial": 1, "reject": 0}
 const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
 ## Where someone stands on the case, in the order the strip shows them.
 const ROOM_KINDS = ["convinced", "already", "partly", "unconvinced"]
-## The strip's lines that aren't yet in each voice (DRAFT wording for Michael, Dec 9). {name}:
-## whom they name instead.
-const TAG_DOUBTS = "but I still have some doubts"
+## The strip's lines in each voice (chime_already, chime_partly, chime_unconvinced, chime_other;
+## wording by Michael, Dec 9), and these for anyone without one. {name}: whom they name instead.
+const CHIME_PARTLY = "Perhaps, but I still have some doubts."
 const CHIME_ALREADY = "I thought as much already."
 const CHIME_UNCONVINCED = "I'm not convinced."
 const CHIME_OTHER = "I'm not convinced. I think it's {name}."
@@ -143,14 +143,15 @@ static func room_kind(e: Dictionary) -> String:
 static func chime(o: Dictionary, i: int, target: String = "") -> String:
 	match room_kind(o):
 		"already":
-			return CHIME_ALREADY
+			return Dialogue.voice_line(o.id, "chime_already", CHIME_ALREADY)
 		"partly":
-			return agreement_line(o.id, i).rstrip(".!") + ", " + TAG_DOUBTS + "."
+			return Dialogue.voice_line(o.id, "chime_partly", CHIME_PARTLY)
 		"unconvinced":
 			for s in _suspects(o):
 				if str(s) != target:
-					return CHIME_OTHER.replace("{name}", _cast_name(str(s)))
-			return CHIME_UNCONVINCED
+					var who: String = _cast_name(str(s))
+					return Dialogue.voice_line(o.id, "chime_other", CHIME_OTHER.replace("{name}", who), {"name": who})
+			return Dialogue.voice_line(o.id, "chime_unconvinced", CHIME_UNCONVINCED)
 	return agreement_line(o.id, i)
 
 static func _cast_name(id: String) -> String:
