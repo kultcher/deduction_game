@@ -321,8 +321,7 @@ static func _pick_item(w, s, l):
 					break
 		cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + relay_scene, r])
 	for owner in s.known_secrets:
-		# Not a secret that names the teller (see _gossip_items).
-		if owner == l.id or owner == s.id or l.known_secrets.has(owner) or str(w.by_id[owner].secret.get("with", "")) == s.id:
+		if owner == l.id or owner == s.id or l.known_secrets.has(owner):
 			continue
 		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_GOSSIP_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
 	# Under the spell, nothing that tells against the beloved (Michael, Nov 29).

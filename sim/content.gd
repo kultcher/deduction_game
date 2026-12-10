@@ -589,12 +589,6 @@ const EVIL_CAUTION_DEMON = Tuning.Evil.EVIL_CAUTION_DEMON
 const EVIL_CAUTION_MINION = Tuning.Evil.EVIL_CAUTION_MINION
 const MINION_ID_DRIFT = Tuning.Evil.MINION_ID_DRIFT
 const MINION_CAUTION_FLOOR = Tuning.Evil.MINION_CAUTION_FLOOR
-const SECRETS = [
-	{"kind": "insomnia", "text": "cannot sleep and walks to the chapel to pray", "me": "can't sleep, so I walk to the chapel to pray", "dest": "hill"},
-	{"kind": "smuggling", "text": "trades contraband with river smugglers at the docks", "me": "trade contraband with the river smugglers at the docks", "dest": "docks"},
-	{"kind": "debt", "text": "sneaks to the market to pay off a gambling debt", "me": "sneak to the market to pay off a gambling debt", "dest": "market"},
-]
-
 static func block_name(b: String) -> String:
 	return BLOCKS[b]["name"]
 

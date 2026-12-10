@@ -8,6 +8,7 @@ const GameConversation = preload("res://game/game_conversation.gd")
 const MainRoles = preload("res://ui/main_roles.gd")
 
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Game = preload("res://game/game.gd")
 const Overlay = preload("res://ui/headline_overlay.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -472,14 +473,15 @@ func night_home_listing():
 func grimoire_modifiers():
 	var g = backlog_batch4__fresh()
 	var n = g.w.living_good()[0]
-	n.secret = {"kind": "test", "text": "keeps a private diary"}
+	FixtureSeeds.make_unrequited(g.w, n)
+	var secret_text: String = str(n.secret["text"])
 	var rng = g.w.rng.state
 	var st1: String = g.state
 	for mod in C.SECRET_MOD_LIST:
 		n.secret_mod = mod
 		var lines = Array(GameScreens._grimoire(g).split("\n"))
 		var row = lines.filter(func(line): return line.strip_edges().begins_with(n.name + " "))[0]
-		check("secret modifier: " + C.secret_name(mod) in row and "keeps a private diary" in row, "grimoire shows personal secret and modifier together: " + mod)
+		check("secret modifier: " + C.secret_name(mod) in row and secret_text in row, "grimoire shows personal secret and modifier together: " + mod)
 	n.secret_mod = ""
 	check(not Array(GameScreens._grimoire(g).split("\n")).filter(func(line): return line.strip_edges().begins_with(n.name + " "))[0].contains("secret modifier:"), "no invented modifier is printed for an unmodified NPC")
 	check(g.w.rng.state == rng and g.state == st1, "developer summary formatting does not change the game")

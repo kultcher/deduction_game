@@ -128,10 +128,7 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 static func _gossip_items(w, n) -> Array:
 	var out: Array = []
 	for owner in n.known_secrets:
-		# A secret that names the teller (a Lover's "slips out to meet <teller>") isn't
-		# gossip: passing it on would out the teller too (playtest 97626, Agnes on Nisha).
-		if owner != n.id and w.by_id[owner].alive and not n.told_to.has("player|secret:" + owner) \
-				and str(w.by_id[owner].secret.get("with", "")) != n.id:
+		if owner != n.id and w.by_id[owner].alive and not n.told_to.has("player|secret:" + owner):
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]

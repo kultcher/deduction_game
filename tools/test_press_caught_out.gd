@@ -14,6 +14,7 @@ extends SceneTree
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Conv = preload("res://game/game_conversation.gd")
 const Mind = preload("res://sim/mind.gd")
 
@@ -47,10 +48,10 @@ func _setup(evil: bool = false) -> Array:
 	return [g, n, goods.filter(func(x): return x != n)[0]]
 
 
-## `n` out on `block` the first night on a private errand, with an open or closed mood.
+## `n` out on `block` the first night, at the door of the one they love, with an open or closed mood.
 func _out(g, n, block: String, open: bool) -> void:
 	n.history[g.w.time_key(1, C.NIGHT)] = "night:" + block
-	n.secret = {"kind": "errand", "text": "was fetching medicine", "me": "was fetching medicine for my mother"}
+	FixtureSeeds.make_unrequited(g.w, n, block)
 	n.trust = 1.0 if open else 0.0
 	n.pressure = 1.0 if open else 0.0
 	n.traits["privacy"] = 0.0 if open else 1.0
