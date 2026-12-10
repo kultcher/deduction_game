@@ -411,7 +411,8 @@ static func end_of_day_trust(w) -> void:
 		fade_slights(w, n)
 		fade_resentments(w, n)
 	for n in w.living():
-		if n.secret_known and not n.secret_spread:
+		# Told to the town, it isn't the Demonologist's to keep (playtest 73881).
+		if n.secret_known and not n.secret_spread and not n.secret_public:
 			var bonus = Tuning.Trust.SECRET_KEPT_BASE + Tuning.Trust.SECRET_KEPT_PRIVACY_SCALE * trait_of(n, "privacy")
 			if n.secret_spread_by_npc:
 				bonus *= Tuning.Trust.SECRET_KEPT_RUMOR_MULT

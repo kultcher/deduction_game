@@ -145,6 +145,10 @@ static func ask_gift(m, anchor: Control) -> void:
 static func withdrawable(c: Dictionary) -> bool:
 	return c.get("kind", "") == "deduction" and not c.get("deleted", false) and not c.get("withdrawn", false) and int(c.get("superseded_by", 0)) == 0
 
+## A case the Take back button offers: one anyone has heard (Michael, playtest 73881, note 2).
+static func can_take_back(g, c: Dictionary) -> bool:
+	return withdrawable(c) and load("res://game/game_presentation.gd").case_presented(g, int(c.get("n", 0)))
+
 static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
 	dialog.dialog_text = "Take back case #%d in public? If the town still thinks it was wrong at dawn, it may cost you some of their trust." % num

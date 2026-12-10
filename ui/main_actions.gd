@@ -149,9 +149,12 @@ static func _build(m) -> void:
 				call.tooltip_text = GameMeeting.CALLED_ALREADY
 			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n) == ""))
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
-			if m.g.board.any(Pickers.withdrawable):
-				m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
-					Pickers.withdrawable, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
+			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
+				taking, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+			if not m.g.board.any(taking):
+				take_back.disabled = true
+				take_back.tooltip_text = "You haven't presented a case yet."
 			if Declaration.blocked(w) == "":
 				# The demon-type declaration: its own action, once a day (game/demon_declaration.gd).
 				for kind in Declaration.TYPES:

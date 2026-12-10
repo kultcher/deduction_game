@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 8, reading confirmation by role facts): `baseline_1861169`
+### Current baseline (Dec 9, playtest 73881 fixes): `baseline_746342d`
+
+`tools/golden/baseline_746342d/` is a Linux capture of `claude/vagabond-73881-fixes` at `746342d` (main at `41e0535`), taken by CI. It is `baseline_1861169` plus eleven fixes from playtest 73881 and their review round.
+- **What diverged:**
+  - **900 (7 NPCs), from day 2:** glimpses of Kiran, the Changeling, carry `really` on the belief. On the second night Constance, the Demon, kills Lian, the Psychologist, rather than Greta, the Dowser; a lower threat on Greta from the stolen face is the likely reason, not isolated. Greta is now hanged on day 3, where nobody was before; still running on day 4.
+  - **692 (10 NPCs), from day 1:** Merrin's trust in the Demonologist falls from 0.52 to 0.48 at the first night, as no secret-keeping trust follows a secret told to the town (the likely cause, not traced). Hollis is still hanged on day 3 and good wins.
+  - **54875 and 98933 (10 NPCs), from the first record:** only `really` on the belief of a glimpsed Changeling; the same hangings and day 4 as before.
+- **Identical to `baseline_1861169`:** 42.
+- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 8, reading confirmation by role facts): `baseline_1861169`
 
 `tools/golden/baseline_1861169/` is a Linux capture of `claude/reading-confirm-role-facts` at `1861169` (main at `aa46659`). It is `baseline_edac8bf` plus Argon's #877, with Lantern's review change. A Clerk reading, whose pair nearly always "holds" on alignment alone, now confirms only when the listener knows the named role holds: its own role in the pair, or its own Gravedigger or unassigned Executor reading naming that role. A Registrar "yes" about the listener confirms only on its own role. A Registrar "yes" about someone else still confirms by what the listener believes of that person, as any one-person reading does (Michael, Nov 19).
 - **What diverged** (no NPC now gains trust in a Clerk teller from a pair that merely contains someone good):

@@ -125,6 +125,7 @@ var revealed_traits = {}     # trait -> tier string
 var secret_known = false     # the player learned their secret from them
 var beloved: String = ""  # Unrequited (burdens prototype): the one they love, who doesn't know
 var burden_self_known: bool = false  # the holder knows its own burden (Marked); false for a hidden one (Delusional)
+var secret_public = false    # they told the town themselves, so there's nothing left to keep
 var secret_spread = false    # the player used it against them
 var secret_kept_nights = 0   # nights the player has kept it so far (the rapport bonus shrinks)
 

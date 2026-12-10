@@ -126,6 +126,11 @@ python tools/tuning_index.py                                      # after editin
 - **Tests:** use `tools/fixture_seeds.gd` instead of hard-coding a deal seed. New suites
   are `tools/test_*.gd`; add fast ones (< ~15s) to `tools/ci_fast_suites.txt` in
   alphabetical order, or slower belief/behaviour suites to `tools/ci_slow_suites.txt`.
+- **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour
+  follows a decision, a playtest or a review, put a comment beside it saying what it does and
+  citing the source: `(Michael, Nov 22)`, `(playtest 73881, note 7)`, `(Codex on #806)`. Before
+  changing behaviour, read the comments there. If a change would undo a cited decision, flag it
+  to Michael and hold.
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## What you may decide, and what waits for Michael

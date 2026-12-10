@@ -173,6 +173,7 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 	var survivors = w.living_good().size()
 	var executions: Array = []
 	var wrongful = 0
+	var martyr_saves = 0
 	var backed_wrongful = 0
 	var opposed_wrongful = 0
 	var mixed_wrongful = 0
@@ -199,7 +200,10 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 		if ex.get("martyr", false):
 			row["martyr_died"] = died.id
 		executions.append(row)
-		if not died.is_evil():
+		# The nominee lived and the Martyr chose the rope: a save, not a wrongful execution (playtest 73881).
+		if ex.get("martyr", false):
+			martyr_saves += 1
+		elif not died.is_evil():
 			wrongful += 1
 			if stance == "backed":
 				backed_wrongful += 1
@@ -231,8 +235,8 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 		"both_identified": demon_correct and minion_correct, "identified_but_lost": demon_correct and w.game_over and not saved,
 		"good_initial": goods.size(), "good_surviving": survivors,
 		"good_survival_fraction": float(survivors) / maxi(1, goods.size()),
-		"executions_total": executions.size(), "executions_good": wrongful, "executions_evil": executions.size() - wrongful,
-		"wrongful_execution_fraction": float(wrongful) / executions.size() if not executions.is_empty() else null,
+		"executions_total": executions.size() - martyr_saves, "martyr_saves": martyr_saves, "executions_good": wrongful, "executions_evil": executions.size() - martyr_saves - wrongful,
+		"wrongful_execution_fraction": float(wrongful) / (executions.size() - martyr_saves) if executions.size() > martyr_saves else null,
 		"wrongful_backed": backed_wrongful, "wrongful_opposed": opposed_wrongful, "wrongful_mixed": mixed_wrongful,
 		"executions": executions, "exchanges": exchange_stats(w)}
 

@@ -383,6 +383,10 @@ func _names(ids: Array) -> String:
 		return "%s and %s" % names
 	return ", ".join(PackedStringArray(names))
 
+## Whether a Martyr's save proved this soul good before the town (playtest 73881, Michael's note 4).
+func proven_good(id: String) -> bool:
+	return public_log.any(func(e): return e["kind"] == "martyr_declared" and id in e["subjects"] and e.get("data", {}).get("saved", false))
+
 func public_event(kind: String, subjects: Array, by: String, data: Dictionary = {}) -> void:
 	if subjects.is_empty():
 		return
