@@ -479,8 +479,8 @@ the secret: evil never fakes one (#162, `Solver.lovers_needs`).
 Lovers and the Sleepwalker are never dealt to holders of a night-walking gift, so a
 claimed walker's own duty never has to explain a second reason to be out.
 
-The older personal night-outs (insomnia, smuggling, debt) are benched
-(`C.USE_FLAVOR_SECRETS = false`): with modifiers in play they put too many innocents out.
+The older personal night-outs (insomnia, smuggling, debt) are retired: with modifiers in play
+they put too many innocents out.
 
 ### The turned (Revenant's curse)
 

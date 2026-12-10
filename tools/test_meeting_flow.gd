@@ -7,6 +7,7 @@ const GameMeeting = preload("res://game/game_meeting.gd")
 const GameBoard = preload("res://game/game_board.gd")
 const Mind = preload("res://sim/mind.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Game = preload("res://game/game.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Social = preload("res://sim/social.gd")
@@ -238,7 +239,9 @@ func pressed_nights():
 				n.claim_public = false
 				n.claimed_role = mode if evil else ""
 				n.secret_mod = ""
-				n.secret = {"kind": "gambling", "text": "gambles at night", "me": "go gambling"} if mode == "personal" else {}
+				n.secret = {}
+				if mode == "personal":
+					FixtureSeeds.make_unrequited(g.w, n, n.home_block)
 				n.beliefs = []
 				n.history[g.w.time_key(1, C.NIGHT)] = ("home:" if mode == "home" else "night:") + n.home_block
 				if not evil: n.role = "clerk"

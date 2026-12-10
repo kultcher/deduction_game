@@ -1,6 +1,7 @@
 ## Contract/integration checks: content, knowledge boundaries, memory, RNG and preview UI.
 ## godot --headless --path . --script res://tools/test_dialogue.gd
 extends SceneTree
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 const GameBoard = preload("res://game/game_board.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
@@ -520,15 +521,16 @@ func _live() -> void:
 	n.traits["confidence"] = 0.0
 	n.trust = 0.0
 	n.pressure = 0.0
-	n.secret = {"kind": "debt", "text": "owe Fenwick money"}
-	n.history[w.time_key(2, C.NIGHT)] = "night:hill"
+	var beloved_of_n = FixtureSeeds.make_unrequited(w, n)
+	var hidden_block: String = str(n.secret["dest"])
+	n.history[w.time_key(2, C.NIGHT)] = "night:" + hidden_block
 	var refusal_seen = false
 	for i in range(30):
 		n.dialogue_memory.erase("night_accounts")  # each try a fresh account, not a repeat of the last
 		var answer = Mind.answer_night(w, n, 2)
 		if answer["facts"].any(func(f): return f["kind"] == "refusal"):
 			refusal_seen = true
-			_check(not "Fenwick" in answer["lines"][0]["text"] and not "hill" in answer["lines"][0]["text"], "real concealment does not leak the secret or hidden location")
+			_check(not beloved_of_n.name in answer["lines"][0]["text"] and not C.block_name(hidden_block) in answer["lines"][0]["text"], "real concealment does not leak the secret or hidden location")
 			break
 	_check(refusal_seen, "live whereabouts refusal reaches the composer")
 	n.remarks = ["your argument about the night 2 reading"]
