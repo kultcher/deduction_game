@@ -94,6 +94,13 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
 	for k in cost:
 		parts["cost_" + k] = -cost[k]
+	# Privacy is in the stakes already as openness, so it isn't counted again from the reveal's
+	# cost, and a gift that keeps giving weighs more with the whole town waiting on the answer
+	# (Michael, Dec 9, playtest 73881: Merrin came out at 98%). Only here: the same cost at a
+	# meeting was eased on purpose (Tuning.Roles.ONGOING_INFO_EARLY_CLAIM).
+	parts.erase("cost_privacy")
+	if parts.has("cost_gift_keeps_giving"):
+		parts["cost_gift_keeps_giving"] *= Tuning.Meeting.PODIUM_ONGOING_GIFT_SCALE
 	var why: String = ("Evil cover: pressed at the podium, claim bluff %s?" % role) if d.is_evil() else ("Pressed at the podium: claim %s before the town?" % role)
 	if _mind().decide(w, d, "podium_claim", parts, why):
 		if d.is_evil():

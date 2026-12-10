@@ -10,6 +10,7 @@ const GameMeeting = preload("res://game/game_meeting.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
+const MindPodium = preload("res://sim/mind_podium.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
@@ -137,6 +138,19 @@ func _cases() -> void:
 	lines = []
 	MindMeeting._seer_late_doubt(t.w, t.n, lines)
 	_check(lines.is_empty(), "a doubt said at the telling isn't said again")
+
+	# Pressed for its role (playtest 73881: Merrin came out at 98%): privacy counts once, as
+	# openness, and a gift that keeps giving costs more than it does at a meeting.
+	t = _table()
+	t.n.claim_public = false
+	t.n.claimed_role = ""
+	t.w.day = 1
+	t.n.pressure = 0.0
+	MindPodium.press_role(t.w, t.n, true)
+	var thought: Array = t.w.dlog.entries.filter(func(x): return x.get("actor", "") == t.n.id and str(x.get("data", {}).get("topic", "")) == "podium_claim")
+	_check(not thought.is_empty() and not thought.back().data.has("cost_privacy") and thought.back().data.has("openness"), "pressed, privacy counts once")
+	_check(not thought.is_empty() and is_equal_approx(float(thought.back().data.get("cost_gift_keeps_giving", 0.0)), -0.6), "and the gift that keeps giving costs half as much again on the first day (%s)" % str(thought.back().data if not thought.is_empty() else {}))
+	_check(not thought.is_empty() and is_equal_approx(float(thought.back().data.get("urgency", 0.0)), Tuning.Meeting.PODIUM_PRESS_URGENCY), "with the press's urgency")
 
 	# A bluffer names its scapegoat, or rarely doubts; a real Seer's chance isn't what it reads.
 	t = _table()

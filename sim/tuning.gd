@@ -740,7 +740,12 @@ class Meeting:
 	## trial, pushes toward an answer; a hint costs less than a claim; being seen out pushes
 	## a hidden walking gift to explain itself. A refusal raises pressure, and costs a little
 	## trust with the Demonologist when the press had no grounds or the nominee was safe.
-	const PODIUM_PRESS_URGENCY = 0.5
+	## Dec 9: was 0.5. With the two changes in MindPodium.press_role, a Seer pressed on the first day
+	## under Merrin's pressure in playtest 73881 claims at 75% if open, 37% if middling, 11% if
+	## private (was 98, 78, 20).
+	const PODIUM_PRESS_URGENCY = 0.25
+	## How much more a gift that keeps giving costs to claim when pressed than at a meeting.
+	const PODIUM_ONGOING_GIFT_SCALE = 1.5
 	const PODIUM_HINT_EASE = 0.6
 	const PODIUM_SEEN_OUT = 0.4
 	const PODIUM_PRESS_PRESSURE_GAIN = 0.1

@@ -123,7 +123,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `HIDE_FROM_DEMON_CLAIM_D2` | `-0.3` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `HIDE_FROM_DEMON_CLAIM_D3` | `-0.1` |  | `sim/confessor_excuse.gd`, `sim/role_def.gd` |
 | `WARDEN_HIDE_CLAIM_FLOOR` | `-0.35` |  | `sim/role_def.gd` |
-| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/role_def.gd` |
+| `ONGOING_INFO_EARLY_CLAIM` | `-0.4` | Nov 10: was -0.45 (case 12926's day-1 wall) | `sim/mind_podium.gd`, `sim/role_def.gd` |
 | `ONGOING_INFO_CLAIM_D2` | `-0.2` |  | `sim/role_def.gd` |
 | `ONE_SHOT_GIFT_CLAIM` | `0.3` |  | `sim/role_def.gd`, `sim/roles/chronicler.gd`, `sim/roles/executor.gd` |
 | `CHRONICLER_PRE_FIRE_HIDE` | `-1.2` | Extra hide weight for Chronicler before its Night-2 reading fires, so it doesn't claim empty-handed on Days 1–2 and draw a Demon kill (Michael, Nov 29). | `sim/roles/chronicler.gd` |
@@ -397,7 +397,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `BLOCK_SAFETY_HEAT_CREDIBILITY` | `0.30` |  | `sim/mind_meeting.gd` |
 | `BLOCK_SAFETY_DEFENCE_RELIEF` | `0.75` |  | `sim/mind_defence.gd` |
 | `BLOCK_SAFETY_PRESS_RELIEF` | `0.65` |  | `sim/mind_podium.gd` |
-| `PODIUM_PRESS_URGENCY` | `0.5` | Podium press (Step 3, sim/mind_podium.gd): being asked before the whole town, on trial, pushes toward an answer; a hint costs less than a claim; being seen out pushes a hidden walking gift to explain itself. A refusal raises pressure, and costs a little trust with the Demonologist when the press had no grounds or the nominee was safe. | `sim/mind_podium.gd` |
+| `PODIUM_PRESS_URGENCY` | `0.25` | Podium press (Step 3, sim/mind_podium.gd): being asked before the whole town, on trial, pushes toward an answer; a hint costs less than a claim; being seen out pushes a hidden walking gift to explain itself. A refusal raises pressure, and costs a little trust with the Demonologist when the press had no grounds or the nominee was safe. Dec 9: was 0.5. With the two changes in MindPodium.press_role, a Seer pressed on the first day under Merrin's pressure in playtest 73881 claims at 75% if open, 37% if middling, 11% if private (was 98, 78, 20). | `sim/mind_podium.gd` |
+| `PODIUM_ONGOING_GIFT_SCALE` | `1.5` | How much more a gift that keeps giving costs to claim when pressed than at a meeting. | `sim/mind_podium.gd` |
 | `PODIUM_HINT_EASE` | `0.6` |  | `sim/mind_podium.gd` |
 | `PODIUM_SEEN_OUT` | `0.4` |  | `sim/mind_podium.gd` |
 | `PODIUM_PRESS_PRESSURE_GAIN` | `0.1` |  | `sim/mind_podium.gd` |
