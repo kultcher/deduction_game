@@ -595,12 +595,10 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	await hear_town(g, g.w.living(), ded, Tuning.Workshop.VENUE_MULTS.meeting, "meeting", progress)
 
 
-## What the room strip says the town is judging (DRAFT wording for Michael, Dec 9).
-static func room_heading(g, kind: String, target: String) -> String:
+## What the room strip says the town is judging (Michael's wording, Dec 9).
+static func room_heading(g, target: String) -> String:
 	var who = g.w.by_id.get(target)
-	if who == null:
-		return "The room, on your case"
-	return "The room, on the case %s %s" % ["for" if kind in ["good", "marked"] else "against", who.name]
+	return "On the claim about %s:" % who.name if who != null else "On the claim:"
 
 ## Every listener weighs a case put to the whole town, then the town's answers are given
 ## summarised: those who answered alike speak as one, a representative in full and the rest in
@@ -626,7 +624,7 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 			"delta": WP.belief_toward(kind, before, after), "held": WP.holds_claim(kind, before), "holds": WP.holds_claim(kind, after),
 			"trust": float(n.trust), "seat": seat})
 		seat += 1
-	for said in ResponseBundles.arrange(answers, target, room_heading(g, kind, target)):
+	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
 			# What a listener told the town in answer (a caught alibi explained) goes on the
 			# board too (Codex on #261).

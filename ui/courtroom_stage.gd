@@ -35,9 +35,11 @@ const HOLD_MAX = 9.0
 const MERGE_MAX = 420          # one speaker's consecutive lines share a window up to this many characters
 const SETTINGS_PATH = "user://settings.cfg"
 
-## The widest and narrowest a chime-in gets under its small portrait, so the whole room fits a row.
+## The widest and narrowest a chime-in gets under its small portrait: a short line takes only
+## the room it needs, and the widest gives way so the whole room fits a row.
 const ROOM_TEXT_W := 128.0
 const ROOM_TEXT_MIN_W := 72.0
+const ROOM_TEXT_SIZE := 13
 ## Height kept for the controls between the speech and the room strip.
 const ROOM_CONTROLS_H := 44.0
 ## Room left above the status line for the breadcrumbs that sit over its box (Michael, Dec 6).
@@ -200,10 +202,12 @@ void fragment() {
 	auto_toggle.toggled.connect(set_auto_advance)
 	controls.add_child(auto_toggle)
 	room_panel = PanelContainer.new()
-	room_panel.anchor_left = 0.01
-	room_panel.anchor_right = 0.98
+	# Centred on the stage and only as wide as the heading and the people in it (Michael, Dec 9).
+	room_panel.anchor_left = 0.5
+	room_panel.anchor_right = 0.5
 	room_panel.anchor_top = 1.0
 	room_panel.anchor_bottom = 1.0
+	room_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	room_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	var room_style: StyleBoxFlat = style.duplicate()
 	room_style.set_content_margin_all(8)
@@ -217,8 +221,10 @@ void fragment() {
 	room_heading = Label.new()
 	room_heading.add_theme_font_size_override("font_size", 15)
 	room_heading.add_theme_color_override("font_color", Color("5a4c38"))
+	room_heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	room_box.add_child(room_heading)
 	room_row = HBoxContainer.new()
+	room_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	room_row.add_theme_constant_override("separation", 8)
 	room_box.add_child(room_row)
 	gui_input.connect(_on_input)
@@ -423,12 +429,13 @@ func _fill_room() -> void:
 	var people: Array = room.get("people", [])
 	room_panel.visible = not people.is_empty()
 	room_heading.text = str(room.get("heading", ""))
-	var text_w: float = ROOM_TEXT_W
+	var widest: float = ROOM_TEXT_W
 	if size.x > 0.0 and not people.is_empty():
-		text_w = clampf((size.x * 0.97 - 16.0 - 8.0 * (people.size() - 1)) / people.size(), ROOM_TEXT_MIN_W, ROOM_TEXT_W)
+		widest = clampf((size.x * 0.97 - 16.0 - 8.0 * (people.size() - 1)) / people.size(), ROOM_TEXT_MIN_W, ROOM_TEXT_W)
 	for a in people:
 		var box = VBoxContainer.new()
 		box.alignment = BoxContainer.ALIGNMENT_BEGIN
+		box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		box.mouse_filter = Control.MOUSE_FILTER_STOP
 		box.tooltip_text = "%s: %s" % [str(a.get("name", "")), str(a.get("own", ""))]
 		var face = PortraitBadge.new()
@@ -440,8 +447,9 @@ func _fill_room() -> void:
 		said.text = str(a.get("text", ""))
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		said.custom_minimum_size = Vector2(text_w, 0)
-		said.add_theme_font_size_override("font_size", 13)
+		said.add_theme_font_size_override("font_size", ROOM_TEXT_SIZE)
+		var needed: float = said.get_theme_font("font").get_string_size(said.text, HORIZONTAL_ALIGNMENT_LEFT, -1, ROOM_TEXT_SIZE).x
+		said.custom_minimum_size = Vector2(minf(ceilf(needed) + 2.0, widest), 0)
 		said.add_theme_color_override("font_color", UITheme.ink_of(C.npc_color(str(a.get("speaker", "")))))
 		said.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_child(said)

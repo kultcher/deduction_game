@@ -128,7 +128,7 @@ func _run() -> void:
 	agreed.sort()
 	bundled.sort()
 	check(reps.size() == 1 and agreed == bundled, "one strip, showing exactly the bundled log lines (%s)" % str(agreed))
-	check(str(reps[0].room.heading).ends_with("the case against %s" % t.name), "the strip's heading names the case (%s)" % str(reps[0].room.heading))
+	check(str(reps[0].room.heading) == "On the claim about %s:" % t.name, "the strip's heading names the case (%s)" % str(reps[0].room.heading))
 	var full_ids: Array = said.filter(func(e): return not e.get("bundled", false)).map(func(e): return e.speaker)
 	var distinct: Array = []
 	for id in full_ids:
@@ -147,13 +147,14 @@ func _run() -> void:
 	var stage = Stage.new()
 	root.add_child(stage)
 	var people: Array = [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Aye."}]
-	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "room": {"heading": "The room, on the case against Hollis", "people": people}},
+	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "room": {"heading": "On the claim about Hollis:", "people": people}},
 		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Aye.", "bundled": true},
 		{"k": "speech", "speaker": "hollis", "name": "Hollis", "text": "Lies.", "room_hold": true},
 		{"k": "speech", "speaker": "dorian", "name": "Dorian", "text": "On to other things."}])
 	check(stage.current.get("speaker", "") == "agnes" and stage.waiting() == 2, "the stage brings forward the full answers only")
-	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text.ends_with("against Hollis"), "and draws the room, with what each said on hover")
+	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text == "On the claim about Hollis:", "and draws the room, with what each said on hover")
 	check(not stage.bubble.is_ancestor_of(stage.room_panel), "the strip isn't in the speaker's window")
+	check(is_equal_approx(stage.room_panel.anchor_left, 0.5) and is_equal_approx(stage.room_panel.anchor_right, 0.5) and stage.room_panel.grow_horizontal == Control.GROW_DIRECTION_BOTH, "the strip is centred and grows both ways")
 	stage.advance()
 	stage.advance()
 	check(stage.current.get("speaker", "") == "hollis" and stage.room_panel.visible, "the strip holds through the next full answer")
