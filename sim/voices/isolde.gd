@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Please, not me! I know my own heart and my own steps, so that cannot be true.",
 	"present_false_known": "I can't accept that explanation; it goes against what I know firsthand.",
 	"present_circumstantial_only": "Finding someone out when they said they were home is troubling, forgive me, yet people hide harmless secrets too; it doesn't prove evil.",
-	"present_move_trace_lean": "The paths through the dark and the traces left behind do lean toward your view, though it isn't certain proof.",
+	"present_move_trace_lean": "The paths through the dark do lean toward your view, though it isn't certain proof.",
 	"present_seen_elsewhere": "Still, {subject} being seen elsewhere {when} makes it hard to think they struck that blow.",
 	"present_role_fit": "Where {subject} was seen fits a {role}'s quiet work, though it cannot prove it outright.",
 	"present_repeat_meeting": "I heard you speak to that at the meeting, and my view hasn't changed.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Forgive me, I must thank the Demonologist. They warded my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come for me, thank heaven.",
+	"ward_thanks_other_victim": "I only wish it could have spared {name} too.",
 	"ward_thanks_attacked": "And it saved me. The Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "If you would... watch {name}. See if they go out on {block} tonight. I'm sorry to ask.",

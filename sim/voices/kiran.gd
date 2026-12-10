@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Flattering to be cast as the monster, really, except I know my own hand firsthand.",
 	"present_false_known": "Nice try, except that runs straight into something I know for a fact.",
 	"present_circumstantial_only": "A busted alibi is a nasty tell, I'll grant you, though folks bluff for plenty of reasons short of being evil.",
-	"present_move_trace_lean": "Between the street coverage and the scene traces, the odds lean your way: strong persuasion, not a cold lock.",
+	"present_move_trace_lean": "The street coverage leans the odds your way: strong persuasion, not a cold lock.",
 	"present_seen_elsewhere": "Worth noting {subject} was clocked elsewhere {when}, which cuts against them making that hit.",
 	"present_role_fit": "{subject}'s footwork matches a {role}'s rounds neatly enough, though it's corroboration, not proof.",
 	"present_repeat_meeting": "I caught the speech at the meeting; my line hasn't moved.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "My thanks to the Demonologist, who warded my door last night.",
 	"ward_thanks_quiet": "The Demon never sat down at my table.",
+	"ward_thanks_other_victim": "Pity {name} didn't draw the same luck.",
 	"ward_thanks_attacked": "Good hand to hold: the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then watch {name}. See if they leave the table on {block} tonight.",

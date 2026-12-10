@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Accuse me?! Preposterous! Whatever my faults, I know my own soul and my own threshold!",
 	"present_false_known": "No, that shatters against what I know with my own waking eyes!",
 	"present_circumstantial_only": "Caught creeping abroad after swearing they were abed! A dark sign indeed, though mortal folly can mimic the fiend!",
-	"present_move_trace_lean": "The shadowy paths and ominous traces tip the scales toward your telling, though dread suspicion is not final proof!",
+	"present_move_trace_lean": "The shadowy paths tip the scales toward your telling, though dread suspicion is not final proof!",
 	"present_seen_elsewhere": "Yet {subject} being glimpsed elsewhere {when} argues fiercely against their hand in that murder!",
 	"present_role_fit": "{subject}'s nocturnal wanderings fit the {role}'s calling, though appearances can deceive!",
 	"present_repeat_meeting": "I heard your warning in the hall! My verdict remains unaltered!",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Oh, I must thank the Demonologist! They warded my door last night!",
 	"ward_thanks_quiet": "And the Demon stayed away, heaven be praised!",
+	"ward_thanks_other_victim": "Oh, but it could do nothing for poor {name}, heaven help them!",
 	"ward_thanks_attacked": "And the Demon came for me! Came for me! I'd be dead without that ward!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Oh, watch {name}! See if they slip out on {block} tonight, heaven help us!",

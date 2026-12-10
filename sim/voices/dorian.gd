@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Wait, me?! No, I know where I was and what I am, so that part can't be right!",
 	"present_false_known": "Sorry, that goes straight against something I know firsthand.",
 	"present_circumstantial_only": "Okay, getting caught out like that definitely looks bad and makes me nervous, even if lying about bed isn't proof someone's evil.",
-	"present_move_trace_lean": "Looking at the streets and traces together definitely makes your version feel likelier, even if it's still circumstantial.",
+	"present_move_trace_lean": "Looking at the streets definitely makes your version feel likelier, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting seen somewhere else {when} makes it way harder for them to be that killer, right?",
 	"present_role_fit": "{subject}'s sightings actually match what a {role} would do, even if it isn't total proof.",
 	"present_repeat_meeting": "I heard you say that at the meeting earlier, sorry, and I'm still in the same place.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I—thank you. The Demonologist put a ward on my door last night.",
 	"ward_thanks_quiet": "Nothing came. Nothing came for me, thank goodness.",
+	"ward_thanks_other_victim": "But {name}... I—I wish it could have helped them too.",
 	"ward_thanks_attacked": "And the Demon came. It came for me. I'd be dead without that ward. I can't stop shaking.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "{name}. Please—watch {name}. See if they go out on {block} tonight.",

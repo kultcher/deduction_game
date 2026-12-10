@@ -147,7 +147,7 @@ static func _append_movement_notes(w, listener_id: String, ctype: String, stance
 	if has_alibi_challenge and not used_circumstantial:
 		parts.append(Dialogue.voice_line(listener_id, "present_circumstantial_only", "If the linked observation is accurate, the home alibi is false; that remains circumstantial."))
 	elif allow_lean and has_move_trace and not used_circumstantial:
-		parts.append(Dialogue.voice_line(listener_id, "present_move_trace_lean", "The movements and scene traces favor that reading, though as circumstantial support rather than proof."))
+		parts.append(Dialogue.voice_line(listener_id, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof."))
 	var target_prefix: String = (w.by_id[stance_subject].name + "'s ") if (stance_subject != "" and w.by_id.has(stance_subject)) else ""
 	var re_seen := RegEx.new()
 	re_seen.compile("^Seen elsewhere:\\s+(.+?)'s sighting on night (\\d+)")
@@ -403,7 +403,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		if ignored_presented or not reasoning.get("ignored_lines", []).is_empty():
 			parts.append(Dialogue.voice_line(listener.id, "present_partial_attention", ""))
 
-	# The movement notes ("seen elsewhere, so not the killer", "the traces incline me") only
+	# The movement notes ("seen elsewhere, so not the killer", "the movements incline me") only
 	# fit premises about whether someone is the killer's side (premises pass step 1; playtest
 	# issue #5: "Dorian is the Warden" drew a killer clause).
 	if primary_key not in ["present_false_self", "present_false_known", "present_conditional"] and ctype in MOVEMENT_NOTE_TYPES:

@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "That conclusion is unsustainable: it concerns me directly, and I know it to be false.",
 	"present_false_known": "Your reconstruction conflicts with facts known to me firsthand.",
 	"present_circumstantial_only": "Those observations establish circumstantial grounds for suspicion, including an impeached alibi, without demonstrating evil.",
-	"present_move_trace_lean": "The movements and the traces, weighed together, tip the balance your way, though it remains circumstantial.",
+	"present_move_trace_lean": "The movements, weighed together, tip the balance your way, though it remains circumstantial.",
 	"present_seen_elsewhere": "Notably, {subject}'s sighting elsewhere {when} weighs heavily against culpability for that attack.",
 	"present_role_fit": "{subject}'s observed movements corroborate a {role} claim, short of conclusive proof.",
 	"present_repeat_meeting": "I attended to that argument at the meeting; my evaluation remains unchanged.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Let it be recorded that the Demonologist placed a ward on my door last night, for which I am grateful.",
 	"ward_thanks_quiet": "The Demon did not, in the event, come for me.",
+	"ward_thanks_other_victim": "It was, regrettably, of no use to {name}.",
 	"ward_thanks_attacked": "It proved timely: the Demon came for me, and I would otherwise be deceased.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "In that case, observe {name}. Note whether they leave their residence on {block} tonight.",

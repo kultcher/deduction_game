@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Credit where it's due: the Demonologist warded my door last night.",
 	"ward_thanks_quiet": "Demon didn't trouble me, as it turned out.",
+	"ward_thanks_other_victim": "Shame it did nothing for {name}.",
 	"ward_thanks_attacked": "Just as well, because the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}, then. See if they stir from {block} tonight.",

@@ -40,6 +40,7 @@ func _events(w, kind: String) -> Array:
 
 func _init() -> void:
 	_quiet_night()
+	_someone_else_taken()
 	_stopped_attack()
 	_evil_and_silenced()
 	_card_shown_once()
@@ -47,6 +48,24 @@ func _init() -> void:
 	_warden_reweighs()
 	print("Ward thanks: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## Playtest 73881 (Michael, Dec 9): the ward can't read as having stopped a kill it had no part in.
+func _someone_else_taken() -> void:
+	var g = _game()
+	var w = g.w
+	var goods: Array = w.living_good()
+	var n = goods[0]
+	var victim = goods[1]
+	w.ward_nights[1] = n.id
+	w.day = 1
+	victim.alive = false
+	victim.death_cause = "demon"
+	w.public_event("demon_death", [victim.id], "town")
+	w.day = 2
+	var r: Dictionary = WardThanks.announce(w)
+	var s: String = _said(r)
+	_check(victim.name in s and not r.attacked, "the warded one names who the Demon took instead: %s" % s)
+	_check("{name}" not in s and r.lines.size() == 2, "as one line after the thanks")
 
 func _quiet_night() -> void:
 	var g = _game()
