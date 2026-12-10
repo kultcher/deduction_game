@@ -1,13 +1,14 @@
 ## Summarised meeting answers (Michael, Nov 19; capped Dec 6). After a case is presented, at most
-## MAX_FULL answers are said in full, the target's included. Everyone else chimes in under one
-## of them: a small portrait and a short agreement line, with one point of difference when
-## there is one ("…, but I still have some doubts", "…, except I think it's Dorian"). The text
-## log shows the same: a chime-in is logged as said, and the full answer it stands in for isn't.
+## MAX_FULL answers are said in full, the target's included. Everyone else has a word in the
+## room strip (Michael, Dec 9, playtest 73881): a small portrait and a short line saying where
+## they stand on the case itself, under a heading that names the case. They used to agree with
+## the speaker they sat under, which read wrongly when that speaker turned on someone else or
+## turned the case down. The text log shows the same: a chime-in is logged as said, and the full
+## answer it stands in for isn't.
 ##
 ## Who speaks in full: answers are grouped by stance (accept, partial, reject). With room, each
 ## stance group has one full speaker; without, the lowest stance keeps its own and the rest
-## share one. A group's full speaker is its strongest agreer, so a chime-in never shows more
-## agreement than the answer it joins (Michael, Dec 6).
+## share one. A group's full speaker is its strongest agreer (Michael, Dec 6).
 extends RefCounted
 
 const Dialogue = preload("res://sim/dialogue.gd")
@@ -15,17 +16,16 @@ const C = preload("res://sim/content.gd")
 
 ## Answers said in full, the target's included (Michael, Dec 6).
 const MAX_FULL = 3
-## Most small portraits in one row; the rest are counted ("+2 more").
-const MAX_SHOWN = 5
 const STANCE_RANK = {"accept": 2, "partial": 1, "reject": 0}
 const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
-## The point of difference a chime-in adds (DRAFT wording for Michael, Dec 6). {name}: whom
-## they name instead.
-const TAG_DOUBTS = "but I still have some doubts"
-const TAG_OTHER = "except I think it's {name}"
-## A chime-in from someone the answer it joins names as a suspect (DRAFT wording; Greta said
-## "Agreed." to being called evil in playtest 73881).
-const CHIME_NAMED = "That's not so."
+## Where someone stands on the case, in the order the strip shows them.
+const ROOM_KINDS = ["convinced", "already", "partly", "unconvinced"]
+## The strip's lines in each voice (chime_already, chime_partly, chime_unconvinced, chime_other;
+## wording by Michael, Dec 9), and these for anyone without one. {name}: whom they name instead.
+const CHIME_PARTLY = "Perhaps, but I still have some doubts."
+const CHIME_ALREADY = "I thought as much already."
+const CHIME_UNCONVINCED = "I'm not convinced."
+const CHIME_OTHER = "I'm not convinced. I think it's {name}."
 
 ## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
 ## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
@@ -39,11 +39,14 @@ static func movement_band(delta: float) -> String:
 		return "still"
 	return "fell"
 
-## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat}] in seat order.
-## Returns what to say, in order: each full answer's lines (its first line carrying "agree",
-## and "agree_more" past MAX_SHOWN), each chime-in as its own speech line marked "bundled",
-## and {"facts": [...]} entries for cards anyone's answer added.
-static func arrange(entries: Array, target: String) -> Array:
+## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds}] in
+## seat order; held and holds: whether they believed the case's claim before it and after.
+## heading: what the room strip says the room is judging.
+## Returns what to say, in order: each full answer's lines, each chime-in as its own speech line
+## marked "bundled", and {"facts": [...]} entries for cards anyone's answer added. The first full
+## line carries "room" ({heading, people}), and the later ones "room_hold", so the strip stays up
+## through the whole answer to the case.
+static func arrange(entries: Array, target: String, heading: String = "") -> Array:
 	var last: Array = []
 	var others: Array = []
 	for e in entries:
@@ -55,6 +58,7 @@ static func arrange(entries: Array, target: String) -> Array:
 			others.append(e)
 	var out: Array = []
 	var facts: Array = []
+	var room: Array = []
 	if not others.is_empty():
 		var slots: int = maxi(1, MAX_FULL - last.size())
 		# Stance groups, highest first; without room, the lowest keeps its own and the rest share.
@@ -77,22 +81,13 @@ static func arrange(entries: Array, target: String) -> Array:
 			var rep: Dictionary = _representative(b)
 			var rest: Array = b.filter(func(e): return e != rep)
 			var spoken: Array = rep.lines.duplicate()
-			var first: Dictionary = (spoken[0] as Dictionary).duplicate() if spoken[0] is Dictionary else {}
 			var chimes: Array = []
-			var agree: Array = []
-			for i in range(rest.size()):
-				var o: Dictionary = rest[i]
-				var said: String = chime(o, rep, i)
+			for o in rest:
+				var said: String = chime(o, room.size(), target)
 				chimes.append({"speaker": o.id, "name": o.name, "text": said, "statement": said, "bundled": true})
-				if i < MAX_SHOWN:
-					agree.append({"speaker": o.id, "name": o.name, "text": said, "own": said})
+				room.append({"speaker": o.id, "name": o.name, "text": said, "own": said, "kind": room_kind(o)})
 				if not o.facts.is_empty():
 					facts.append_array(o.facts)
-			if not first.is_empty():
-				first["agree"] = agree
-				if rest.size() > MAX_SHOWN:
-					first["agree_more"] = rest.size() - MAX_SHOWN
-				spoken[0] = first
 			out.append_array(spoken)
 			out.append_array(chimes)
 			if not rep.facts.is_empty():
@@ -101,32 +96,63 @@ static func arrange(entries: Array, target: String) -> Array:
 		out.append({"facts": facts})
 	for e in last:
 		out.append_array(_spoken(e))
+	return _with_room(out, room, heading)
+
+## Hangs the strip on the first full line and holds it through the others.
+static func _with_room(said: Array, room: Array, heading: String) -> Array:
+	if room.is_empty():
+		return said
+	var people: Array = []
+	for k in ROOM_KINDS:
+		people.append_array(room.filter(func(p): return p.kind == k))
+	var out: Array = []
+	var placed: bool = false
+	for line in said:
+		if not (line is Dictionary and line.has("speaker") and not line.get("bundled", false)):
+			out.append(line)
+			continue
+		var held: Dictionary = line.duplicate()
+		if placed:
+			held["room_hold"] = true
+		else:
+			held["room"] = {"heading": heading, "people": people}
+			placed = true
+		out.append(held)
 	return out
 
 static func _rank(e: Dictionary) -> int:
 	return int(STANCE_RANK.get(str(e.get("stance", "")), 1))
 
-## A chime-in: the speaker's short agreement line, and one point of difference from the answer
-## it joins when there is one: moved less (or a lower stance) first, then a different suspect.
-static func chime(o: Dictionary, rep: Dictionary, i: int) -> String:
-	if o.id in _suspects(rep):
-		return CHIME_NAMED
-	var base: String = agreement_line(o.id, i)
-	var tag: String = ""
-	if int(BAND_RANK.get(movement_band(float(o.delta)), 1)) < int(BAND_RANK.get(movement_band(float(rep.delta)), 1)) or _rank(o) < _rank(rep):
-		tag = TAG_DOUBTS
-	else:
-		# Compared role by role (Demon, then accomplice), so a Marked mention isn't taken for
-		# a suspect and swapped roles still count as a difference (Codex on #806).
-		var mine: Array = _suspects(o)
-		var theirs: Array = _suspects(rep)
-		for k in range(mine.size()):
-			if k >= theirs.size() or str(mine[k]) != str(theirs[k]):
-				tag = TAG_OTHER.replace("{name}", _cast_name(str(mine[k])))
-				break
-	if tag == "":
-		return base
-	return base.rstrip(".!") + ", " + tag + "."
+## Where someone stands on the case: their voiced stance only says how far it moved them, so
+## someone who believed it all along reads "reject" (playtest 73881, day 2: the "rejecting" town
+## voted 7 to 3 to hang Bart). What they believe after it settles that.
+static func room_kind(e: Dictionary) -> String:
+	var still: bool = movement_band(float(e.get("delta", 0.0))) == "still"
+	var fell: bool = movement_band(float(e.get("delta", 0.0))) == "fell"
+	var held: bool = bool(e.get("held", false))
+	if str(e.get("stance", "")) == "accept":
+		return "already" if held and still else "convinced"
+	if bool(e.get("holds", false)):
+		if fell:
+			return "partly"
+		return "already" if held else "convinced"
+	return "partly" if str(e.get("stance", "")) == "partial" else "unconvinced"
+
+## A chime-in: a short line on the case in the speaker's voice. Someone unconvinced says whom
+## they suspect instead, when that's someone other than the case's target.
+static func chime(o: Dictionary, i: int, target: String = "") -> String:
+	match room_kind(o):
+		"already":
+			return Dialogue.voice_line(o.id, "chime_already", CHIME_ALREADY)
+		"partly":
+			return Dialogue.voice_line(o.id, "chime_partly", CHIME_PARTLY)
+		"unconvinced":
+			for s in _suspects(o):
+				if str(s) != target:
+					var who: String = _cast_name(str(s))
+					return Dialogue.voice_line(o.id, "chime_other", CHIME_OTHER.replace("{name}", who), {"name": who})
+			return Dialogue.voice_line(o.id, "chime_unconvinced", CHIME_UNCONVINCED)
+	return agreement_line(o.id, i)
 
 static func _cast_name(id: String) -> String:
 	for p in C.CAST:

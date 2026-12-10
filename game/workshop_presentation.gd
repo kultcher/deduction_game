@@ -263,7 +263,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var fell: bool = false  # the case moved their belief away from the claim
 	if not repeated and text == assessment.response and stance_subject != "" and g.w.by_id.has(stance_subject):
 		var after_susp: float = n.suspicion.get(stance_subject, 0.1)
-		already_aligned = stance_before <= 0.15 if headline.conclusion.type in ["good", "marked"] else stance_before >= 0.48
+		already_aligned = holds_claim(headline.conclusion.type, stance_before)
 		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
 		if headline.conclusion.type in ["evil", "demon", "suspicious", "good", "marked"]:
 			var b_stance: String = belief_stance(headline.conclusion.type, stance_before, after_susp)
@@ -565,6 +565,20 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 ## How far the belief moved toward the claim (negative: away from it).
 static func belief_toward(kind: String, before: float, after: float) -> float:
 	return (before - after) if kind in ["good", "marked"] else (after - before)
+
+## Whether someone with this suspicion of the subject already believes a claim of this kind.
+static func holds_claim(kind: String, suspicion: float) -> bool:
+	return suspicion <= 0.15 if kind in ["good", "marked"] else suspicion >= 0.48
+
+## Whether a listener already believed a case and believes it now, for the room strip. Only a
+## claim about someone's alignment can be read off their suspicion: "X is not the Demon" isn't
+## believed because X looks evil (Codex on #898). An evil listener whose public answer departs
+## from their good cover's stands where they said they stand, not where the cover does: their
+## rejection of a case against a teammate mustn't read as "I thought as much" (Codex on #898).
+static func room_standing(kind: String, before: float, after: float, masked: bool = false) -> Dictionary:
+	if masked or kind not in ["evil", "demon", "suspicious", "good", "marked"]:
+		return {"held": false, "holds": false}
+	return {"held": holds_claim(kind, before), "holds": holds_claim(kind, after)}
 
 static func belief_stance(kind: String, before: float, after: float) -> String:
 	var toward: float = belief_toward(kind, before, after)

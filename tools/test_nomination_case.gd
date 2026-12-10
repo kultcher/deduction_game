@@ -54,14 +54,12 @@ func _init() -> void:
 	var ids: Array = said.map(func(e): return str(e.speaker))
 	var hearers: Array = g.w.living().filter(func(v): return v != t and not v.silenced).map(func(v): return v.id)
 	_check(not hearers.is_empty() and hearers.all(func(id): return ids.has(id)), "every listener's answer to the case is said (%d answers for %d listeners)" % [said.size(), hearers.size()])
-	var reps: Array = said.filter(func(e): return not e.get("agree", []).is_empty())
+	var reps: Array = said.filter(func(e): return e.has("room"))
 	var agreed: Array = []
-	var more: int = 0
 	for rp in reps:
-		agreed.append_array(rp.agree.map(func(a): return a.speaker))
-		more += int(rp.get("agree_more", 0))
+		agreed.append_array(rp.room.people.map(func(a): return a.speaker))
 	var bundled: Array = said.filter(func(e): return e.get("bundled", false)).map(func(e): return e.speaker)
-	_check(agreed.all(func(id): return bundled.has(id)) and agreed.size() + more == bundled.size(), "those shown agreeing are exactly the bundled lines (%s, +%d)" % [str(agreed), more])
+	_check(reps.size() <= 1 and agreed.all(func(id): return bundled.has(id)) and agreed.size() == bundled.size(), "the room strip shows exactly the bundled lines (%s)" % str(agreed))
 	_check(not reps.is_empty() and not bundled.is_empty(), "(fixture) some answered alike, so the answers were summarised (%d rows)" % (said.size() - bundled.size()))
 	_check(not g.presented_today, "it doesn't spend the meeting's Present")
 	_check(g.public_presentations.has(against), "the case is now public")

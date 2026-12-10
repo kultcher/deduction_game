@@ -182,9 +182,9 @@ func _line(x) -> void:
 		if x.has("expression"):
 			event["expression"] = x["expression"]
 			event["expression_strength"] = x.get("expression_strength", 1)
-		# A summarised meeting answer (Michael, Nov 19): the representative carries who agreed;
+		# A summarised meeting answer (Michael, Nov 19): a full answer carries the room strip;
 		# the others' own words go to the log only.
-		for key in ["agree", "agree_more", "bundled"]:
+		for key in ["room", "room_hold", "bundled"]:
 			if x.has(key):
 				event[key] = x[key]
 		_ev(event)
