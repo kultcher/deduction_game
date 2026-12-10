@@ -1004,11 +1004,15 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 					apply_info(w, l, n, e, heard_weight(l, n))
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
+		_seer_yes_aside(w, n, shared_this_turn, lines, facts)
+		# Also check previously shared "yes" readings on ordinary testimony turns (Codex on #899).
+		_seer_late_doubt(w, n, lines, shared_this_turn)
 		_say_gift_doubt(w, n, lines, facts)
 	elif C.has_readings(n.claimed_role):
 		# Out without sharing (last words, a Martyr's declaration, a podium outing, readings held
 		# back): a good reader still voices its doubt, if the reading it doubts is one the town
 		# already heard (Michael approved, Dec 6: a hidden reader voices it on reveal).
+		_seer_late_doubt(w, n, lines)
 		_say_gift_doubt(w, n, lines, facts, true)
 	if say_held:
 		_say_readings_held(n, newly_claimed, lines)
@@ -1024,6 +1028,76 @@ static func _say_readings_held(n, newly_claimed: bool, lines: Array) -> void:
 		return
 	var key: String = "withhold_readings_public" if Dialogue.voice_line(n.id, "withhold_readings_public", "") != "" else "withhold_readings_privacy"
 	lines.append(say_voiced(n, key, "What it's shown me, I'll keep to myself for now."))
+
+## Set while an accusation brings out a reading (_seer_yes_aside must not add a second).
+static var _accusing_now: bool = false
+
+## A Seer telling a "yes" says what it makes of the pair (Michael, Dec 9, playtest 73881): doubt
+## when it believes neither is the Demon, or the one it believes it is. Naming someone is its
+## accusation for this meeting (`called_out` stops a second). A bluffer names its scapegoat when
+## the pair holds it, and now and then voices the doubt, so neither line marks an honest Seer.
+static func _seer_yes_aside(w, n, told: Array, lines: Array, facts: Array) -> void:
+	var yes: Array = told.filter(func(e): return str(e.get("role", "")) == "seer" and e["data"].get("yes", false))
+	if yes.is_empty() or n.claimed_role != "seer":
+		return
+	var e: Dictionary = yes.back()
+	var pair: Array = e["data"].get("pair", [])
+	var named: String = ""
+	var doubts: bool = false
+	if n.is_evil():
+		var sg: String = str(w.evil_plan.get("scapegoat", ""))
+		if sg in pair:
+			named = sg
+		else:
+			doubts = w.decision_roll(n, "seer_bluff_doubts_yes", Tuning.Meeting.SEER_YES_BLUFF_DOUBT, {"pair": pair})
+			if doubts:
+				w.dlog.think(n.id, "lie", "Doubts its own made-up reading aloud, as an honest Seer might.", {"lie": true, "why": "a Seer who only ever trusts its readings looks rehearsed"})
+	else:
+		var read: Dictionary = _seer_pair_read(n, pair)
+		named = str(read.named)
+		doubts = bool(read.doubts)
+	if doubts:
+		e["doubt_voiced"] = true
+		lines.append(say_voiced(n, "seer_yes_doubt", "Though I'm not sure either of them is the Demon."))
+	elif named != "" and not _accusing_now and w.by_id.has(named) and w.by_id[named].alive and named != n.id \
+			and not already_accused(w, n, named) and not Burdens.shields_beloved(n, named):
+		var acc: Dictionary = accuse_named(w, n, w.by_id[named], lines, facts)
+		if w.meeting is Dictionary:
+			w.meeting.get_or_add("called_out", {})[n.id] = true
+		lines.append(say_voiced(n, "seer_yes_names", "I think it's %s." % w.by_id[named].name, {"target": w.by_id[named].name}))
+		facts.append(acc["fact"])
+
+## What a good Seer makes of a pair it read "yes" on, by its own chance of each being the Demon.
+static func _seer_pair_read(n, pair: Array) -> Dictionary:
+	var chances: Dictionary = load("res://workshop/demon_candidates.gd").demon_chances_of_npc(n)
+	if chances.is_empty() or pair.size() < 2:
+		return {"named": "", "doubts": false}
+	var a: float = float(chances.get(pair[0], 0.0))
+	var b: float = float(chances.get(pair[1], 0.0))
+	var hi: float = maxf(a, b)
+	var doubts: bool = hi < Tuning.Meeting.SEER_YES_DOUBT_BELOW
+	var named: String = str(pair[0]) if a >= b else str(pair[1])
+	if hi < Tuning.Meeting.SEER_YES_NAME_FROM or minf(a, b) * 2.0 > hi:
+		named = ""
+	return {"named": named, "doubts": doubts}
+
+## A Seer who told a "yes" before it came to doubt it says so, once a game, at its next chance to
+## speak (Michael, Dec 9).
+static func _seer_late_doubt(w, n, lines: Array, just_shared: Array = []) -> void:
+	if n.is_evil() or n.role != "seer" or n.claimed_role != "seer" or not n.claim_public or n.dialogue_memory.get("seer_late_doubt", false):
+		return
+	for e in n.info_log:
+		if str(e.get("role", "")) != "seer" or not e.get("shared", false) or e.get("disowned", false) or e.get("doubt_voiced", false) or not e["data"].get("yes", false) or e in just_shared:
+			continue
+		var pair: Array = e["data"].get("pair", [])
+		if pair.size() < 2 or not bool(_seer_pair_read(n, pair).doubts):
+			continue
+		e["doubt_voiced"] = true
+		n.dialogue_memory["seer_late_doubt"] = true
+		var names: Array = pair.map(func(p): return w.by_id[p].name if w.by_id.has(p) else str(p))
+		lines.append(say_voiced(n, "seer_yes_doubt_late", "I read %s and %s as a yes, but I'm no longer sure either of them is the Demon." % names, {"a": names[0], "b": names[1]}))
+		w.dlog.think(n.id, "self_doubt", "Tells the town it no longer believes its reading's pair holds the Demon.", {"pair": pair})
+		return
 
 ## "My gift may have been turned" (BACKLOG, Michael, Nov 17-18), said once to the town by a
 ## public claimant who has it waiting (`n.gift_doubt`): for now only a boxed-in liar
@@ -1077,7 +1151,7 @@ static func _good_gift_doubt(w, n) -> void:
 	if n.is_evil() or not n.claim_public or n.claimed_role != n.role or not n.gift_doubt.is_empty() or not C.has_readings(n.role):
 		return
 	var SD = load("res://workshop/source_doubt.gd")
-	var nights: Array = SD.doubts_own_gift(n)
+	var nights: Array = SD.doubts_own_gift(n).filter(func(x): return C.role_def(n.role).doubt_means_turned(n, int(x)))
 	if nights.is_empty():
 		return
 	var night: int = int(nights[0])
@@ -1122,6 +1196,8 @@ static func last_words(w, n) -> Dictionary:
 static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 	if n.silenced:
 		return null
+	if w.meeting is Dictionary and w.meeting.get("called_out", {}).has(n.id):
+		return null # A Seer who named someone with its reading has made its accusation (Michael, Dec 9).
 	var t = null
 	var s2 = 0.0
 	var why = ""
@@ -1205,7 +1281,10 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 	else:
 		var tier = _accuse_tier(w, n, t, s2)
 		if tier["tier"] == "reveal":
+			# This is already their accusation: the reading it brings out doesn't name a second.
+			_accusing_now = true
 			_public_disclosure(w, n, lines, facts)
+			_accusing_now = false
 		elif tier["tier"] == "relay":
 			relay_reading(w, n, tier["src"], tier["entry"], lines, facts)
 			relay_cards = tier.get("cards", [])

@@ -58,6 +58,16 @@ static func red_herring_value(m) -> float:
 	return 0.0
 
 
+## A "yes" the Seer doubts doesn't mean a turned gift: the Red Herring is part of the gift, so every
+## Seer has reason to doubt a "yes" (Michael, Dec 9, playtest 73881). It says what it makes of the
+## pair instead (MindMeeting._seer_yes_aside). A doubted "no" can only be a broken gift.
+func doubt_means_turned(n, night: int) -> bool:
+	if night < 0:
+		return true
+	var read: Array = n.info_log.filter(func(e): return str(e.get("role", "")) == "seer" and int(e.get("day", -1)) == night)
+	return read.is_empty() or read.any(func(e): return not e["data"].get("yes", false))
+
+
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 	# Michael's form (Nov 19): what the Seer is for, and the reminder only when it matters.
 	# A NO rules out the Demon and the Red Herring (a Marked soul may still read NO).

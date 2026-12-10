@@ -740,9 +740,17 @@ class Meeting:
 	## trial, pushes toward an answer; a hint costs less than a claim; being seen out pushes
 	## a hidden walking gift to explain itself. A refusal raises pressure, and costs a little
 	## trust with the Demonologist when the press had no grounds or the nominee was safe.
-	const PODIUM_PRESS_URGENCY = 0.5
+	## Dec 9: was 0.5. With the two changes in MindPodium.press_role, a Seer pressed on the first day
+	## under Merrin's pressure in playtest 73881 claims at 75% if open, 37% if middling, 11% if
+	## private (was 98, 78, 20).
+	const PODIUM_PRESS_URGENCY = 0.25
+	## How much more a gift that keeps giving costs to claim when pressed than at a meeting.
+	const PODIUM_ONGOING_GIFT_SCALE = 1.5
 	const PODIUM_HINT_EASE = 0.6
-	const PODIUM_SEEN_OUT = 0.4
+	## Dec 9: was 0.4. Together with privacy counting once (MindPodium._add_outing_stakes), a Night
+	## Watch pressed on the second day admits a night out at 89% if open, 62% if middling, 25% if
+	## private (was 98, 81, 24): more room between open and middling, the private about the same.
+	const PODIUM_SEEN_OUT = 0.15
 	const PODIUM_PRESS_PRESSURE_GAIN = 0.1
 	const PODIUM_FRICTION_SAFETY = 0.5
 	## Supporters (Step 4, sim/mind_support.gd, meeting plan M2c): bystanders decide for
@@ -816,6 +824,14 @@ class Meeting:
 	const PRESS_WITHHELD_CONFIDENCE_MIN = 0.6
 	const PRESS_WITHHELD_SCALE = 0.25
 	const PUBLIC_CLAIM_FEW_LEFT = 0.8
+	## A Seer telling a "yes" says what it makes of the pair (Michael, Dec 9; MindMeeting._seer_yes_aside):
+	## with each under the first as its own chance of being the Demon, "I'm not sure either of them
+	## is the Demon"; with one at the second or more, and at least twice the other, "I think it's
+	## them". On 16 "yes" readings in 21 passive ten-NPC games, about 3 in 10 draw the doubt and 3 in
+	## 10 name someone. A Seer bluffer who hasn't its scapegoat in the pair voices the doubt rarely.
+	const SEER_YES_DOUBT_BELOW = 0.2
+	const SEER_YES_NAME_FROM = 0.4
+	const SEER_YES_BLUFF_DOUBT = 0.15
 	const REVEAL_COST_PRIVACY_SLOPE = 0.8
 	const REVEAL_COST_BASE = 0.2
 	const REVEAL_COST_AFRAID = 0.35

@@ -72,6 +72,9 @@ const LINES = {
 	"defence_lied": "It breaks my heart to speak so of the dead, but {source} lied to you.",
 	"doubt_own_gift": "I don't like it, love: my readings don't sit right. I fear something's got at my gift.",
 	"doubt_own_gift_one": "I don't like it, love: that reading doesn't sit right. I fear something's got at my gift.",
+	"seer_yes_doubt": "Though I can't quite believe it of either one, love.",
+	"seer_yes_names": "And I fear it's {target}.",
+	"seer_yes_doubt_late": "I told you {a} and {b} read yes, but I can't believe it of either of them now.",
 	# Filling a quiet meeting on the second pass (Michael, Nov 20; Beadle's "pressure of silence").
 	"silence_breaker": "Well, someone ought to say something, love, and it may as well be me.",
 	"defence_misled": "{source}'s gift could have been turned in the night, love. We know the fiend can twist a reading.",
