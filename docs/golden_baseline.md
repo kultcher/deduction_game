@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 9, playtest 73881 fixes): `baseline_746342d`
+### Current baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
+
+`tools/golden/baseline_3e82111/` is a Linux capture of `claude/vagabond-seer-reveal` at `3e82111` (main at `b8d7b44`), taken from CI run `48472497958`. It adds PR #899 (Seer doubted "yes" caveats/naming, podium press & outing privacy fix, plus the Codex ordinary-testimony late-doubt fix) on top of `#902`, `#898`, `#900`.
+- **What diverged** (passive players never press, so only the Seer `"yes"` caveat/call-out changes fire):
+  - **42 (7 NPCs), from day 2:** Isolde (`poisoner` bluffing `seer`) tells a `"yes"` on Nisha & Agnes and names her scapegoat Nisha with `seer_yes_names`, spending her accusation there (`called_out`) and shifting day 2 accusations (Fenwick accuses Merrin earlier). On day 3, Kiran (`clerk`) nominates Merrin (`demon`), who is hanged 3–2 (`good` wins on day 3); under `baseline_746342d`, Isolde nominated Kiran (`clerk`), Kiran hanged on day 3, and the game reached day 4.
+  - **692 (10 NPCs), from day 2:** Fenwick (`scion` bluffing `seer`) tells two `"yes"` readings on Agnes & Merrin and names his scapegoat Merrin with `seer_yes_names`, shifting who leads the Merrin accusation (Fenwick before Agnes). Hollis (`demon`) is still hanged on day 3 (5–3) and `good` wins on day 3.
+  - **900 (7 NPCs), from day 2:** Constance (`demon` bluffing `seer`) tells a `"yes"` on Odette & Greta and names her scapegoat Greta with `seer_yes_names`, pulling Odette & Isolde onto Greta on day 2. Greta (`dowser`) is now hanged on day 2 (nominated by Isolde, 4–2), instead of day 3 (nominated by Constance); still running on day 4.
+- **Identical to `baseline_746342d`:** 54875 and 98933.
+- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 9, playtest 73881 fixes): `baseline_746342d`
 
 `tools/golden/baseline_746342d/` is a Linux capture of `claude/vagabond-73881-fixes` at `746342d` (main at `41e0535`), taken by CI. It is `baseline_1861169` plus eleven fixes from playtest 73881 and their review round.
 - **What diverged:**
