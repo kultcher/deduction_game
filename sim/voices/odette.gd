@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Me? Charming theory, except I happen to know my own whereabouts and loyalties firsthand.",
 	"present_false_known": "Awkwardly for your thesis, it collides with something I know firsthand.",
 	"present_circumstantial_only": "Lying about staying tucked in bed is delightfully suspicious, though half this town has sordid little errands that aren't demonic.",
-	"present_move_trace_lean": "Between the street sightings and the traces, your theory has the better odds, circumstantial though it remains.",
+	"present_move_trace_lean": "The street sightings give your theory the better odds, circumstantial though it remains.",
 	"present_seen_elsewhere": "Mind you, {subject} turning up elsewhere {when} makes them an inconvenient suspect for that murder.",
 	"present_role_fit": "{subject}'s roaming fits a {role} well enough, though I wouldn't mistake convenience for proof.",
 	"present_repeat_meeting": "I wasn't asleep during the meeting; my view remains unchanged.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I suppose I should thank the Demonologist for the ward on my door last night.",
 	"ward_thanks_quiet": "The Demon didn't bother with me, as it happens.",
+	"ward_thanks_other_victim": "A pity it couldn't do anything for {name}.",
 	"ward_thanks_attacked": "As it turns out, the Demon did come for me, so I'd be dead without it. How very inconvenient that would have been.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "If you insist, watch {name}. See if they wander off {block} tonight.",

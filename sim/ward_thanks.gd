@@ -4,6 +4,9 @@
 ##     ward stopped it. Good and evil alike, and honestly: a ward on evil is harmless, and evil
 ##     doesn't fake an attack (not for now). "Came" is only when the ward is what stopped the
 ##     Demon (World.ward_saves); stopped by a Warden instead, the warded one never knew.
+##     If the Demon took someone else that night, the warded one names them instead of calling
+##     the night quiet, so the ward can't read as having stopped the kill. It's regret, not blame
+##     (Michael, Dec 9; playtest 73881).
 ##   - Trust (option (a), held for Michael's OK): a quiet night gives the warded NPC
 ##     Tuning.Trust.WARD_SIGIL_BONUS; a stopped attack gives every living listener
 ##     WARD_SIGIL_BONUS and the warded one WARD_SIGIL_TARGET_BONUS more, as showing the scorched
@@ -55,7 +58,12 @@ static func announce(w, rewarded: Array = []) -> Dictionary:
 			lines.append(M.say_voiced(n, "ward_thanks_attacked", "And it was well-timed, because the Demon came for me, and I'd be dead without it."))
 			w.public_event("ward_announced", [id], id, {"night": night})
 		else:
-			lines.append(M.say_voiced(n, "ward_thanks_quiet", "Thankfully, the Demon didn't come for me."))
+			var taken: Array = w.public_log.filter(func(e): return e["kind"] == "demon_death" and int(e["day"]) == night and not id in e["subjects"])
+			if taken.is_empty():
+				lines.append(M.say_voiced(n, "ward_thanks_quiet", "Thankfully, the Demon didn't come for me."))
+			else:
+				var name_of: String = " and ".join(PackedStringArray(taken.map(func(e): return w.by_id[e["subjects"][0]].name)))
+				lines.append(M.say_voiced(n, "ward_thanks_other_victim", "I only wish it could have helped %s." % name_of, {"name": name_of}))
 	w.dlog.add("ward_thanks", id, "", {"night": night, "attacked": attacked, "spoke": spoke},
 		"%s %s the Demonologist's ward (%s)." % [n.name, "thanks the town for" if spoke else "says nothing of", "the Demon came and was stopped" if attacked else "a quiet night"])
 	return {"who": id, "night": night, "attacked": attacked, "lines": lines}

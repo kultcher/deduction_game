@@ -1,7 +1,8 @@
 ## Small UI fixes from Michael's playtest (Nov 22): Exit Game in the More menu; the Workshop's
 ## "Add readings from/about" lists open in the workshop's viewport, sized to the whole cast;
 ## the roster tints a card by your guess (blue good, red evil) with no "good" stamp; and
-## "Present a case about them" at a nomination opens the Workshop when no case is filed.
+## "Present a case about them" at a nomination stays live when no case is filed: since Dec 9 it
+## opens the picker with a note (Michael; the Workshop shortcut left nothing to present from).
 ##   godot --headless --path . --script res://tools/test_playtest_ui_nov22.gd
 extends SceneTree
 
@@ -71,7 +72,7 @@ func _run() -> void:
 	var gift: String = C.GOOD_ROLES[0]
 	check(CastList.guess_lean(gift) == "good" and CastList.guess_lean("demon") == "evil", "a gift guess counts as good, a Demon guess as evil")
 
-	# 4. Present a case about them, with none filed: the button is live and opens the Workshop.
+	# 4. Present a case about them, with none filed: the button is live and says what to do.
 	var g = scene.g
 	if g.state == "approach":
 		g.command("decline")
@@ -96,7 +97,9 @@ func _run() -> void:
 			scene.case_view.visible = false
 			put.pressed.emit()
 			await process_frame
-			check(scene.case_view.visible, "and it opens the Workshop to build one")
+			check(not scene.case_view.visible, "it stays on the meeting, not the Workshop")
+			var note = scene.popup.find_child("PickerNote", true, false)
+			check(note != null and note.text == "You have no cases naming this person. File one in the Case Workshop.", "and the picker says to file one")
 	else:
 		check(false, "the nomination opens (state %s)" % g.state)
 

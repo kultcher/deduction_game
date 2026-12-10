@@ -492,7 +492,7 @@ func _test_rebut_lied_about_me() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 330, "Agnes voice pack contains all 330 keys (got %d; -2 quarter trace keys, +4 rebut_lied_about_me)" % ref_keys.size())
+	_check(ref_keys.size() == 331, "Agnes voice pack contains all 331 keys (got %d; -2 quarter trace keys, +4 rebut_lied_about_me)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()

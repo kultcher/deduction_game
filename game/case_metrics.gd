@@ -55,6 +55,8 @@ static func named_guesses(guesses: Dictionary, role: String) -> Array:
 ## living good townsperson they told holds it (Codex, #202)
 ## (playtest 89077: Edda's Night Watch reading, learned the night she was killed, with no
 ## Medium alive, was listed).
+## The Medium only visits the Demon's victims, and a broken gift reads nothing true, so that
+## route needs both (playtest 73881: Merrin's reading, with Bartholomew poisoned, was listed).
 ## Descriptive only: it says what existed, not that the player should have found it.
 static func demon_evidence(w, board: Array) -> Dictionary:
 	var d: String = w.demon_id
@@ -73,12 +75,12 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
 				on_board.append(c["n"])
 	var reachable: Array = []
-	var medium_alive: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil())
+	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and not m.gift_broken())
 	for n in w.npcs:
 		if n.is_evil():
 			continue
 		# A dead witness's evidence: through a living Medium, or a living townsperson they told.
-		var gone: bool = not n.alive and not medium_alive
+		var gone: bool = not n.alive and not (medium_whole and n.death_cause == "demon")
 		for e in n.info_log:
 			if not e.get("true", true):
 				continue

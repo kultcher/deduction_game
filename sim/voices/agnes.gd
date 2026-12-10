@@ -201,7 +201,7 @@ const LINES = {
 	"present_false_self": "Now stop right there: this is about me, and I know firsthand that isn't true.",
 	"present_false_known": "That doesn't square with what I know for a fact myself.",
 	"present_circumstantial_only": "Catching someone out like that is fair cause for worry, mind you, though secrets aren't proof of evil by themselves.",
-	"present_move_trace_lean": "The night paths and traces you've pieced together tip the scales toward your view, even if they don't prove it outright.",
+	"present_move_trace_lean": "The night paths you've pieced together tip the scales toward your view, even if they don't prove it outright.",
 	"present_seen_elsewhere": "Mind you, {subject} being spotted elsewhere {when} makes it hard to picture them doing that killing.",
 	"present_role_fit": "Where {subject} was seen fits the {role}'s rounds well enough, though it doesn't prove the title.",
 	"present_repeat_meeting": "I heard you lay that out at the hall; my view hasn't changed.",
@@ -334,6 +334,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I must thank the Demonologist, dear. There was a ward on my door last night.",
 	"ward_thanks_quiet": "The Demon kept away, thank goodness.",
+	"ward_thanks_other_victim": "I only wish it could have done poor {name} some good, dear.",
 	"ward_thanks_attacked": "And bless them for it: the Demon came for me, and I'd not be here otherwise.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Would you, dear? Then watch {name}. See if they slip out on {block} tonight.",

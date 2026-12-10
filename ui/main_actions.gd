@@ -8,7 +8,8 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
+## Draft wording (Michael, Dec 9).
+const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
 const Pickers = preload("res://ui/main_pickers.gd")
 ## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
 const LOOKOUT_AGREE = "Watch %s tonight"
@@ -182,20 +183,17 @@ static func _build(m) -> void:
 				# from the floor today does not disable it (separate budget).
 				var nominee: String = nm["nominee"]
 				var cases: Array = GameMeeting.nomination_cases(m.g, nominee)
+				# Always the picker, live even with no case filed (Michael, Dec 9, replacing the
+				# Workshop shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
 				var put = m._button(m.actions, "Present a case about them…", func():
-					if cases.is_empty():
-						# No filed case yet: open the Workshop with "<nominee> is evil" ready, as the
-						# nomination menu does (Michael's playtest, Nov 22: it was greyed out).
-						m._open_live_workshop()
-						LiveWorkshopFields.prefill_premise(m.case_view.workshop.editor, nominee, "evil")
-						return
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
-						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false))
+						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
+						false, NO_CASE_NOTE if cases.is_empty() else ""))
 				if m.g.statement_used:
 					put.disabled = true
 					put.tooltip_text = "You've already put a case on this nomination."
 				else:
-					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else "You have no filed case about them. Build one in the Workshop."
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
 				if nm.get("press", "") == "open":
 					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
 					pr.tooltip_text = "One public question before the town weighs in."

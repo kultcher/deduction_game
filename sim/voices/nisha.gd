@@ -200,7 +200,7 @@ const LINES = {
 	"present_false_self": "Hard stop: I have firsthand knowledge of my own actions, so that premise is false.",
 	"present_false_known": "Your account contradicts something I know firsthand.",
 	"present_circumstantial_only": "That flags a suspicious pattern and falsifies the home alibi, though by itself it stays circumstantial rather than proving evil.",
-	"present_move_trace_lean": "Taken together, the movements and the traces tilt toward your account, though they don't rule the others out.",
+	"present_move_trace_lean": "Taken together, the movements tilt toward your account, though they don't rule the others out.",
 	"present_seen_elsewhere": "Note that {subject}'s sighting elsewhere {when} cuts strongly against them executing that kill.",
 	"present_role_fit": "{subject}'s sightings match expected {role} traffic: consistent corroboration, not proof.",
 	"present_repeat_meeting": "I heard that case at the meeting; my judgement is unchanged.",
@@ -333,6 +333,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "I thank the Demonologist for the ward on my door last night.",
 	"ward_thanks_quiet": "The Demon didn't come for me.",
+	"ward_thanks_other_victim": "I wish it could have helped {name} as well.",
 	"ward_thanks_attacked": "It mattered: the Demon came for me, and I'd be dead without it.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then watch {name}. See whether they leave their house on {block} tonight.",

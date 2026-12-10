@@ -62,7 +62,7 @@ func _run() -> void:
 	# Tooltip lookup is by prefix match on the label (Dec 7 rename): the floor
 	# key "Present a case…" must not steal the nomination button's tooltip, and
 	# vice versa. (The live nomination button's tooltip is overridden in
-	# main_actions.gd — "You have no filed case about them…" when no case is
+	# main_actions.gd — "You have no cases naming this person…" when no case is
 	# filed — so the prefix table itself is pinned here, not the button.)
 	check(TermDefs.control_tip("Present a case…") == "Put a filed case to the whole town. Once per meeting.", "control_tip gives the floor button its tooltip")
 	check(TermDefs.control_tip("Present a case about them…") == "Put one filed case about the nominee to the town before the vote. It doesn't use your Present.", "control_tip still gives the nomination button its own tooltip")

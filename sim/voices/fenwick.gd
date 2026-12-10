@@ -219,7 +219,7 @@ const LINES = {
 	"present_false_self": "Me, the villain of the piece?! Madness! I know my own part firsthand.",
 	"present_false_known": "Alas, your script collides with something I know for certain myself.",
 	"present_circumstantial_only": "Oh, a broken alibi raises an eyebrow alright, though skulking in the wings isn't proof of a dark pact by itself!",
-	"present_move_trace_lean": "The footfalls and scene traces tilt the story neatly toward your telling, persuasive if not final proof!",
+	"present_move_trace_lean": "The footfalls tilt the story neatly toward your telling, persuasive if not final proof!",
 	"present_seen_elsewhere": "Mind you, {subject}'s cameo elsewhere {when} argues strongly against them striking the blow!",
 	"present_role_fit": "{subject}'s wanderings suit a {role}'s part nicely, though costume alone isn't proof!",
 	"present_repeat_meeting": "I caught that monologue at the meeting! My review stands unchanged.",
@@ -352,6 +352,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "Friends, I must thank the Demonologist, who warded my door last night!",
 	"ward_thanks_quiet": "And happily, the Demon never took the stage at my door.",
+	"ward_thanks_other_victim": "Alas, no such curtain fell for poor {name}!",
 	"ward_thanks_attacked": "And what timing! The Demon came for me, and but for that ward, this would be my final bow.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Then train your eyes on {name}, friend! See if they creep from {block} tonight!",
