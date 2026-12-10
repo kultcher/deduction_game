@@ -42,7 +42,9 @@ func on_substitute_execution(w, mart, saved, res: Dictionary, mind) -> void:
 	mart.death_cause = "martyr"
 	mart.loc = "dead"
 	mart.gift_used = true
-	w.executed_today = ""
+	# The Martyr's hanging counts as the day's execution, for the Gravedigger and the Sexton
+	# alike (Michael, playtest 73881, note 7).
+	w.executed_today = mart.id
 	w.executions.append({
 		"day": w.day,
 		"id": mart.id,

@@ -1100,7 +1100,9 @@ static func last_words(w, n) -> Dictionary:
 	if n.claim_public and n.claimed_role != claim:
 		n.claim_public = false # With nothing to hide, correct their earlier claim.
 	_public_disclosure(w, n, lines, facts, false, false)   # last words: nothing left to keep back
-	if lines.is_empty():
+	# A Martyr who just declared has said what it is (Michael's review of playtest 73881).
+	var just_declared: bool = str(w.meeting.get("martyr_declared", {}).get("by", "")) == n.id
+	if lines.is_empty() and not just_declared:
 		if already_claimed:
 			lines.append(say_voiced(n, "gallows_confirm_role", "As I've said, I am the %s." % C.role_name(claim), {"role": C.role_name(claim)}))
 		else:
@@ -1345,6 +1347,9 @@ static func refresh_consensus(w, l, target: String) -> void:
 		if df["target"] == target and a != l.id and a != target:
 			want -= Tuning.Meeting.VIBES_SWAY * (0.5 + l.npc_trust.get(a, 0.5)) * pow(CONSENSUS_FADE, w.day - df["day"])
 	want = maxf(want, 0.0)
+	# The town doesn't crowd someone a Martyr's save proved good, whoever still accuses them (playtest 73881).
+	if want > 0.0 and w.proven_good(target):
+		want = 0.0
 	var have: float = l.consensus_pressure.get(target, 0.0)
 	if absf(want - have) < 0.002:
 		return

@@ -14,6 +14,7 @@ const Caches = preload("res://workshop/caches.gd")
 const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const Evil = preload("res://sim/evil.gd")
 
 var checks = 0
 var fails = 0
@@ -29,6 +30,7 @@ func _init() -> void:
 
 func _main() -> void:
 	_sim()
+	_no_threat_from_own_face()
 	_rules()
 	_judge()
 	_face_estimate()
@@ -56,6 +58,38 @@ func _dealt() -> Game:
 		if g.w.living_with_role("changeling") != null:
 			return g
 	return _case(Seeds.SEEDS_FROM)
+
+## Playtest 73881: evil knows whose face its own Changeling wore, so a glimpse of that face
+## out beside it is no threat. The walker note stays, for framing.
+func _no_threat_from_own_face() -> void:
+	var g = _dealt()
+	var w = g.w
+	var cl = w.living_with_role("changeling")
+	var mate = w.evil_team().filter(func(m): return m != cl)[0]
+	var goods: Array = w.living_good()
+	mate.out_last_night = true
+	mate.night_block = C.BLOCKS.keys()[0]
+	w.changeling_face = goods[0].id
+	# Glimpses as _night_sightings writes them; its own test in _sim shows that it marks the disguise.
+	var glimpse: Callable = func(who, really: String) -> Dictionary:
+		var b: Dictionary = {"kind": "saw", "who": who.id, "loc": "", "block": mate.night_block, "day": w.day, "phase": C.NIGHT, "how": "street"}
+		if really != "":
+			b["really"] = really
+		return b
+	mate.beliefs.append(glimpse.call(goods[0], cl.id))
+	mate.beliefs.append(glimpse.call(goods[1], ""))
+	mate.intel.clear()
+	Evil.gather_night_intel(w)
+	var threats: Array = mate.intel.values().filter(func(i): return i["kind"] == "threat").map(func(i): return i["about"])
+	var walkers: Array = mate.intel.values().filter(func(i): return i["kind"] == "walker").map(func(i): return i["about"])
+	check(not goods[0].id in threats and goods[1].id in threats, "the Changeling's face is no threat, a real glimpse is (%s)" % [threats])
+	check(goods[0].id in walkers, "the face stays a sighting evil can frame with")
+	# The face's real owner out that night, seen unmasked, is still a threat (Codex on PR 896).
+	mate.beliefs.append(glimpse.call(goods[0], ""))
+	mate.intel.clear()
+	Evil.gather_night_intel(w)
+	threats = mate.intel.values().filter(func(i): return i["kind"] == "threat").map(func(i): return i["about"])
+	check(goods[0].id in threats, "the real person behind the stolen face still counts as a threat (%s)" % [threats])
 
 func _sim() -> void:
 	var g = _dealt()
@@ -92,6 +126,8 @@ func _sim() -> void:
 				if b.who == cl.id:
 					named_self += 1
 				if b.who == w.changeling_face:
+					if b.has("really") and b.really != cl.id:
+						check(false, "a marked glimpse names the Changeling (%s)" % str(b.really))
 					face_seen += 1
 				elif not others_out:
 					off_face += 1

@@ -473,10 +473,12 @@ func _night_sightings() -> void:
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"
 				var detail = "leaving_home" if (how == "window" and where == wn.home_block and shown == wn) else "street"
-				o.beliefs.append({"kind": "saw", "who": shown.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail})
+				var glimpse: Dictionary = {"kind": "saw", "who": shown.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail}
 				var seen_data: Dictionary = {"block": where}
 				if shown != wn:
 					seen_data["really"] = wn.id  # the grimoire's truth: a stolen face
+					glimpse["really"] = wn.id  # so evil can tell its own Changeling from the real person (Michael, PR 896 review)
+				o.beliefs.append(glimpse)
 				dlog.add("night_sighting", o.id, shown.id, seen_data, "%s glimpsed %s on %s at night." % [o.name, shown.name, C.block_name(where)])
 		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block) and wn.alive:
 			player_vigil_seen.append(wn.id)

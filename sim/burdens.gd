@@ -107,6 +107,7 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		w.burden_claims[kind + ":public"].append(n.id)
 	if public and not n.is_evil():
 		n.secret_known = true
+		n.secret_public = true
 	var line: Dictionary
 	var text: String
 	if kind == "ill_omened":
@@ -424,10 +425,12 @@ static func evil_known_omen(w) -> String:
 static func omen_push_target(w, n) -> String:
 	if not n.is_evil() or n.id == w.demon_id or C.is_demon(n.role) or n.role == "scion":
 		return ""
+	# A soul a Martyr's save proved good can't be pushed to the rope, omen or no (Michael, PR 896 review).
 	if w.evil_plan.has("omen_holder"):  # the known holder, claimed or not (Michael, Nov 22)
-		return evil_known_omen(w)
+		var holder: String = evil_known_omen(w)
+		return "" if w.proven_good(holder) else holder
 	for id in public_claimants(w, "ill_omened"):
-		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id):
+		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id) and not w.proven_good(id):
 			return id
 	return ""
 
@@ -689,6 +692,7 @@ static func spell_breaks(w, n) -> Dictionary:
 		return {}
 	n.dialogue_memory["unrequited_spell_broken"] = true
 	n.secret_known = true
+	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})
 	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "I kept telling myself %s was good. I can't keep telling myself that, not after this." % b.name, {"beloved": b.name})
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})

@@ -648,7 +648,7 @@ func _summary() -> void:
 	var s = CaseMetrics.summarize(w, {"guesses": {first: {"guess": "demon", "confidence": 3}}}, false, g.board)
 	var row: Dictionary = s["executions"][0]
 	_check(row["id"] == saved.id and row.get("martyr_died", "") == mart.id and row["nominator"] == "player", "a Martyr's death is recorded against the nomination it answered")
-	_check(s["executions_good"] == 1, "...and counts as a good death at the gallows")
+	_check(s["martyr_saves"] == 1 and s["executions_good"] == 0, "...and counts as a save, not a wrongful execution (playtest 73881)")
 	_check(s["demon_identified"], "naming the demon the case started with counts, after a Scion takes over")
 
 

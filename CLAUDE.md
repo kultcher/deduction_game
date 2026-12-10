@@ -152,6 +152,11 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
   can go on `tools/ci_slow_suites.txt`, which stays at about 15 minutes in all (Michael,
   Dec 1). A PR always runs the suites it changes.
+- **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour
+  follows a decision, a playtest or a review, put a comment beside it saying what it does and
+  citing the source: `(Michael, Nov 22)`, `(playtest 73881, note 7)`, `(Codex on #806)`. Before
+  changing behaviour, read the comments there. If a change would undo a cited decision, flag it
+  to Michael and hold.
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## What you may decide, and what waits for Michael

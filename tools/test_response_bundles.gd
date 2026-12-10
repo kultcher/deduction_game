@@ -155,6 +155,13 @@ func _run() -> void:
 	var evil_in_rows: Array = evil_ids.filter(func(id): return bundled.has(id) or reps.any(func(r): return r.speaker == id))
 	check(not evil_ids.is_empty() and not evil_in_rows.is_empty(), "evil listeners answering as their good selves join the bundles (%s of %s)" % [str(evil_in_rows), str(evil_ids)])
 
+	# Named as a suspect by the answer it joins, a chime-in doesn't agree (Greta, playtest 73881).
+	var rep: Dictionary = _e("jory", 0.8, "reject", "present_unmoved", 0.0, 0.5, 0)
+	rep.lines[0]["reply_suspects"] = ["odette", "greta"]
+	var named: String = Bundles.chime(_e("greta", 0.2, "reject", "present_unmoved", 0.0, 0.5, 1), rep, 0)
+	check(named == Bundles.CHIME_NAMED, "someone the answer names doesn't say they agree (got %s)" % named)
+	check(Bundles.chime(_e("agnes", 0.2, "reject", "present_unmoved", 0.0, 0.5, 2), rep, 0) != Bundles.CHIME_NAMED, "someone else chimes in as usual")
+
 	# The stage: a bundled line isn't brought forward; the row is drawn under the speaker.
 	var stage = Stage.new()
 	root.add_child(stage)

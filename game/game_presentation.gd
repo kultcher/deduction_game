@@ -346,6 +346,36 @@ static func _record_cites(real, number: int) -> bool:
 	return false
 
 
+## This case and its earlier versions, newest first.
+static func _case_versions(g, number: int) -> Array:
+	var versions: Array = []
+	var v: int = number
+	while v > 0 and v <= g.board.size() and not (v in versions):
+		versions.append(v)
+		v = int(g.board[v - 1].get("revises", 0))
+	return versions
+
+static func _heard_version(real, mind, ver: int) -> bool:
+	var st: Dictionary = mind.workshop_state
+	if st.get("presentations", {}).has(str(ver)) or mind.ledger.has("arg:workshop:%d" % ver) or _record_cites(real, ver):
+		return true
+	for key in st.get("presentations", {}):
+		if str(key).begins_with("direct:%d:" % ver):
+			return true
+	return false
+
+## Whether anyone has heard this case or an earlier version: there's nothing to take back
+## otherwise (Michael, playtest 73881, note 2).
+static func case_presented(g, number: int) -> bool:
+	for ver in _case_versions(g, number):
+		if g.public_presentations.has(ver):
+			return true
+		for real in g.w.npcs:
+			if _heard_version(real, real.shadow if real.is_evil() and real.shadow != null else real, ver):
+				return true
+	return false
+
+
 ## The player takes back case `number` in public ("I take back case #N"; BACKLOG "Believable
 ## public revisions", Michael, Nov 18). Everyone who heard it drops the argument (the same
 ## retraction as a private withdrawal) and keeps the cards it cited as their own items. The
@@ -364,25 +394,18 @@ static func workshop_withdraw_public(g, number: int) -> String:
 		return "Case #%d was replaced by case #%d. Take that one back instead." % [number, int(card.superseded_by)]
 	if card.get("withdrawn", false):
 		return "You've already taken back case #%d." % number
+	if not case_presented(g, number):
+		return "You haven't presented case #%d to anyone." % number
 	card["withdrawn"] = true
 	card["withdrawn_day"] = g.w.day
 	# The case and every earlier version of it: someone who missed a revision still holds
 	# the version they heard, and that is taken back too (Codex on #262).
-	var versions: Array = []
-	var v: int = number
-	while v > 0 and v <= g.board.size() and not (v in versions):
-		versions.append(v)
-		v = int(g.board[v - 1].get("revises", 0))
+	var versions: Array = _case_versions(g, number)
 	var heard: Array = []
 	for real in g.w.npcs:
 		var mind = real.shadow if real.is_evil() and real.shadow != null else real
-		var st: Dictionary = mind.workshop_state
 		for ver in versions:
-			var has_it: bool = st.get("presentations", {}).has(str(ver)) or mind.ledger.has("arg:workshop:%d" % ver) or _record_cites(real, ver)
-			for key in st.get("presentations", {}):
-				if str(key).begins_with("direct:%d:" % ver):
-					has_it = true
-			if has_it:
+			if _heard_version(real, mind, ver):
 				_keep_receipts(g, mind, ver)
 				_workshop_retract(g, ver, real.id, false)
 				if not (real.id in heard):
