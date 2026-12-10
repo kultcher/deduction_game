@@ -133,5 +133,72 @@ func _init() -> void:
 	var it_o: Array = Connections.items(by_id, ["o1", "o2"], people, "row")
 	check(it_t.size() == 2 and it_t.all(func(i): return i.kind == "card"), "two unnamed accounts from one relayer are two items (%s)" % [it_t.map(func(i): return i.key)])
 	check(it_o.size() == 1 and str(it_o[0].key).begins_with("teller:"), "the relayer's own readings of one gift are still judged together")
+	_test_relayed_seer_weights_cs_parity()
 	print("Anonymous relay model: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+func _test_relayed_seer_weights_cs_parity() -> void:
+	var CaseEval = preload("res://workshop/case_eval.gd")
+	var Solver = preload("res://workshop/solver.gd")
+	var people: Array = []
+	for pid in ["a", "b", "c", "d", "e", "f", "g"]:
+		people.append({"id": pid, "name": pid, "home": "square"})
+	var view: Dictionary = {
+		"people": people,
+		"evil_count": 2,
+		"live": true,
+		"modifiers": ["marked", "delusional"],
+		"chronology": {"curse": {"executed": "g", "alive": ["a", "b", "c", "d", "e", "f"], "yes_voters": ["b", "c"], "from": 4, "until": 8}},
+	}
+	var universe: Array = Solver.universe(view)
+	var u_key: String = Solver._universe_key(view)
+	var u_handle: int = SolverBackend.get_universe_handle(u_key, universe)
+	var rel_cards: Array = [
+		{"id": "rs1", "kind": "report", "source": "a", "role": "seer", "testimony_only": true,
+			"data": {"pair": ["e", "f"], "yes": true}, "observed_at": {"day": 0, "phase": "night"},
+			"reported_at": {"day": 0, "phase": "evening"}},
+		{"id": "rs2", "kind": "report", "source": "b", "role": "seer", "testimony_only": true,
+			"data": {"pair": ["e", "f"], "yes": false}, "observed_at": {"day": 0, "phase": "night"},
+			"reported_at": {"day": 1, "phase": "morning"}},
+	]
+	var ids: Array = Solver.person_ids(view)
+	var all_mask: int = (1 << ids.size()) - 1
+	var ref: PackedFloat64Array = PackedFloat64Array()
+	ref.resize(universe.size())
+	var saw_one := false
+	var saw_err := false
+	var saw_mid := false
+	for wi in range(universe.size()):
+		var w_rep: Dictionary = universe[wi]
+		var rel_readings: Array = []
+		for rc in rel_cards:
+			if Solver.source_valid(view, w_rep, rc):
+				var p_mask: int = 0
+				for person in rc.data.get("pair", []):
+					var idx: int = ids.find(person)
+					if idx >= 0:
+						p_mask |= 1 << idx
+				rel_readings.append({"yes": bool(rc.data.yes), "pair": p_mask, "ping": p_mask, "reason": ""})
+		var wv: float = 1.0
+		if not rel_readings.is_empty():
+			var rh_w: float = Solver.Roles._seer_rh_weight(all_mask & ~int(w_rep.evil), int(w_rep.get("demon", -1)), int(w_rep.marked), rel_readings)
+			wv = rh_w if rh_w > 0.0 else CaseEval.DEFAULT_ERR
+		ref[wi] = wv
+		if is_equal_approx(wv, 1.0):
+			saw_one = true
+		elif is_equal_approx(wv, CaseEval.DEFAULT_ERR):
+			saw_err = true
+		elif wv > CaseEval.DEFAULT_ERR and wv < 1.0:
+			saw_mid = true
+	var cs_handle_full: PackedFloat64Array = CaseEval._relayed_seer_weights_cs(view, [], rel_cards, u_handle, PackedInt32Array())
+	var cs_fallback: PackedFloat64Array = CaseEval._relayed_seer_weights_cs(view, universe, rel_cards, -1, PackedInt32Array())
+	var sub_idx := PackedInt32Array([0, 7, 19, universe.size() - 1])
+	var cs_sub: PackedFloat64Array = CaseEval._relayed_seer_weights_cs(view, [], rel_cards, u_handle, sub_idx)
+	var max_diff: float = 0.0
+	for wi in range(universe.size()):
+		max_diff = maxf(max_diff, absf(ref[wi] - cs_handle_full[wi]))
+		max_diff = maxf(max_diff, absf(ref[wi] - cs_fallback[wi]))
+	for si in range(sub_idx.size()):
+		max_diff = maxf(max_diff, absf(ref[sub_idx[si]] - cs_sub[si]))
+	check(max_diff == 0.0 and saw_one and saw_err and saw_mid,
+		"C# RelayedSeerWeights matches GDScript at 0 diff across %d worlds (fallback + handle + subset, max_diff=%.12g)" % [universe.size(), max_diff])

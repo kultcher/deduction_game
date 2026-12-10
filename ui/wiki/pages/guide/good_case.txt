@@ -1,0 +1,6 @@
+- **One clear claim.** A case that argues one thing, with every card pointed at it, is easier to believe than a case that argues three.
+- **Cards that actually support it.** Make sure each card argues what you think it argues. If a card cuts against your claim, the town will notice.
+- **New connections.** The town has seen most of these cards already. A good case connects things they haven’t put together: a reading and a sighting, a Trace and a Haunt, a claim and the record that contradicts it.
+- **Answered questions.** If a card asks which statement is false, say which one. An unanswered question is a hole in your case.
+
+And remember: someone can agree with your case and still vote their own way. (See [Words and ballots](guide:good_evil_behaviors).)

@@ -61,6 +61,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 			seen = true
 	var mask = _evil_mask(w, n, c, times, seen)
 	var approved = descriptor(w, c, facts, mask.get("stance", "partial"))
+	var cover_stance: String = ""
 	approved["special"] = mask.get("special", "")
 	approved["already"] = mask.get("already", false)
 	if approved["stance"] != "accept" and approved["special"] == "":
@@ -76,6 +77,7 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 		workshop_covered = sr != null and sr.get("workshop", false)
 		if target != n and sr != null and sr.has("dialogue"):
 			var mine: Dictionary = sr["dialogue"]
+			cover_stance = str(mine.get("stance", ""))
 			if mine.get("stance", "") == approved["stance"]:
 				approved = mine.duplicate(true)
 			else:
@@ -106,7 +108,10 @@ static func _evil(w, n, ded: Dictionary, board: Array, scale: float, c: Dictiona
 	w.dlog.add("argument_stance", n.id, c.get("a", ""), {"key": Deduction.conclusion_key(c), "stance": approved["stance"], "evil": true, "repeat": times > 0})
 	w.dlog.decision(n.id, "argument", "outcome", approved, {"route": "evil_mask",
 		"agreement": 0.0, "updates_real_beliefs": false, "repeat_count": times}, c.get("a", ""), trace_id)
-	return {"lines": lines, "agreement": 0.0, "repeated": times > 0, "dialogue": approved, "workshop": workshop_covered}
+	# "masked": what they said isn't what their good cover would say, so the cover's beliefs
+	# don't describe where they publicly stand (Codex on #898).
+	return {"lines": lines, "agreement": 0.0, "repeated": times > 0, "dialogue": approved, "workshop": workshop_covered,
+		"masked": str(approved["stance"]) != cover_stance}
 
 
 ## An evil listener's stated reason for not being convinced, drawn from the same kinds of

@@ -56,7 +56,7 @@ Every role's reading is produced by its role file, `sim/roles/<role>.gd` (night 
 |---|---|
 | B1 Role claim | made: `sim/mind.gd` (`hear_claim`), `sim/mind_dialogue.gd`; weighed: `RoleConstraints.cs` 6a (`KindClaim`, `AssignRole`), `role_constraints.gd` `bluff_weights` / `BluffWeightsTemporal`; auto-citation: `workshop/canvas_model.gd` (`_auto_citations`) |
 | B2 Gift-family hint | `sim/content.gd` (`HINT_PACKAGES`); `live_assessment.gd` `activity_card` (`gift_hint`); `speech_evidence.gd` |
-| B3 Secret confession | `sim/content.gd` (`SECRETS`, `SECRET_MODS`); `activity_card` (`secret_claim`); `RoleConstraints.cs` step 1 (Sleepwalker claim) |
+| B3 Secret confession | `sim/content.gd` (`SECRET_MODS`), `sim/burdens.gd` (`setup_unrequited`); `activity_card` (`secret_claim`); `RoleConstraints.cs` step 1 (Sleepwalker claim) |
 | B4 Refusal | `activity_card` (`refusal`); `circumstantial.gd` (`demeanor_tell`) |
 | B5 Town Hall | `sim/world.gd` (`consult_town_hall`); `game/game_day_night.gd` (town hall command); `activity_card` (`town_hall`); `RoleConstraints.cs` (`TownHallMatches`) |
 

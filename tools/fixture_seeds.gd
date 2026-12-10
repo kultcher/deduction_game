@@ -340,6 +340,21 @@ static func search_deal(pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, c
 static var claim_flags: Array = []
 
 
+## Make `n` an Unrequited holder through the deal's own setup, the one burden that walks for a
+## secret reason, and return the beloved: someone living on `block` if there is anyone, for a
+## visit on that block, else on another block. Burdens go to good souls without a walking gift,
+## so pass one of those; a suite calls this when it also needs a particular mood or role.
+static func make_unrequited(w, n, block: String = ""):
+	var others: Array = w.living().filter(func(m): return m != n)
+	var near: Array = others.filter(func(m): return m.home_block == block)
+	var apart: Array = others.filter(func(m): return m.home_block != n.home_block)
+	var beloved = near[0] if not near.is_empty() else apart[0] if not apart.is_empty() else others[0]
+	n.secret_mod = "unrequited"
+	n.beloved = beloved.id
+	load("res://sim/burdens.gd").setup_unrequited(w)
+	return beloved
+
+
 ## Set `n`'s claim of `role` (public by default). Returns the flag ("" if none).
 static func inject_claim(n, role: String, public: bool = true, deliberate: String = "") -> String:
 	n.claimed_role = role

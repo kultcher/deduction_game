@@ -1,0 +1,25 @@
+Taken at face value, Good and Evil characters behave exactly the same and follow the same rules in their interactions. Both types can behave suspiciously for various reasons.
+
+**Withholding**: Characters may withhold information about their Role or what they learned from their Role for several reasons. The most common one is out of fear: Evil will target the biggest threats to it, so potentially powerful information Roles like the [Seer](role:seer) and [Dowser](role:dowser) will quickly find themselves dead if they are too open about their Roles.
+
+Characters may also withhold information simply because they distrust you. If you have a pattern of making decisions they disagree with, or if you’ve nominated them or voted for their execution, they may hold that against you.
+
+Lastly, characters can withhold due to their relationships. Some characters have pre-existing friendships that can affect how they behave. This can include not sharing a reading that would incriminate a close friend. While they might withhold that information, they will never lie about it, and usually as the game goes on and the Demon continues to wreak havoc, they will share information in spite of who it may implicate.
+
+**Targeting: **Characters on both sides attempt to target intelligently. Demons and Minions like the Poisoner will attempt to eliminate or undermine their biggest threats, usually Roles that can identify Evil characters. Good characters will also use their abilities based on their beliefs: a Seer will investigate the people it most suspects (unless they’ve already checked them), a [Warden](role:warden) will try to protect other high-value Roles it knows about, and a Martyr will sacrifice itself for people it believes are Good and worth protecting.
+
+**Bluffs and Lying: **At the start of the game, the Evil team receives bluffs: a set of Gifted Roles that have not been dealt to other characters. They will usually behave and report information as if they truly had those Roles, but they don’t actually have the abilities or learn information as if they held those Roles: they make it up, either attempting to blend in by sharing what they believe to be true, or attempting to implicate Good characters and get them hanged.
+
+Good characters will sometimes lie about their night whereabouts to protect their valuable night-walking Role. Aside from that, Good characters will share information honestly. They won’t make up false readings or lie about seeing someone else out at night.
+
+Evil characters, on the other hand, lie constantly. They do not truly hold the Roles they say they do, so all of their readings are made up.
+
+There are no obvious tells when someone is lying. They will behave and speak exactly as if they were truthful. The only way to identify a liar is to find information that contradicts what they’ve claimed.
+
+**Coordination.** Evil's primary advantage is not just that they can lie. It’s that they know who is who. They can corroborate one another, repeat one another's claims, cast doubt on the same scapegoat, and defend the Demon with their votes while sounding reasonable in discussion. Meanwhile, the Good team starts out only knowing that they themselves are Good. Anyone else could be Evil.
+
+That does not make agreement suspicious by itself. Good people who saw the same thing should agree. In order to win, Good has to be on the same page. It’s up to you to get them there.
+
+**Words and ballots.** What someone says at the meeting and how they vote aren’t always in sync. A person may accept that a case is strong and still vote to spare the nominee because they trust them, fear the consequences, or believe someone else is more likely to be the Demon. Evil may do the opposite: praise a case against the Demon in public, then vote against their execution.
+
+**Grief and resentment.** Executions and murders change the town. People grieve for friends, resent the person who nominated them, and remember who voted to hang them. A character who becomes less forthcoming after you helped hang their friend is not necessarily hiding Evil. They may simply trust you less than they did yesterday.

@@ -1,24 +1,9 @@
-DRAFT
+After someone is killed by the Demon, their home becomes a murder scene. During any part of the Day Phase, you can go to their home and search their cottage for evidence. You will always find at least one **Trace **linked to the killer.
 
-# Traces and crime scenes
+**Traces** are pieces of evidence that link back to characters through their workplaces and [Haunts](guide:workplaces_haunts). Each Trace will name two or three locations that could be the source of the Trace. A token names two places and a scent names three. For example, a Trace might come from either the Bakery or the Smithy, meaning that whoever left the Trace either works at or frequents one of those two locations.
 
-When the Demon kills, it leaves something behind. Finding it is the closest thing to catching the killer in the act — and the easiest thing in the game to over-read.
+Each character is linked to 3 locations, so a single Trace only narrows down the potential suspects by a small amount. By accumulating multiple Traces and cross-referencing them, you can continue to narrow down the suspect list.
 
-# Finding a trace
+While the Demon always leaves a Trace, **any night-walker who visits that location has a chance to leave one, **and you can’t know which one belongs to the killer. So two Traces at a scene don’t mean two killers.
 
-Each killing leaves a scene: the victim's cottage, on their home block. Go there and search it — that is one of your day's actions. If you never search a scene, whatever was left there stays unknown.
-
-What you find is a trace: a token or a scent.
-
-- **A token** names two places.
-- **A scent** names three places.
-
-The places are drawn from their owner's rounds — the places they work and the places they spend their free time. So a trace points at everyone who frequents those places: not a name, but a narrowed field. A trace usually still leaves several suspects standing.
-
-# What a trace can and cannot prove
-
-A trace can tell you whose rounds fit the killing — and, just as usefully, whose do not. If someone's work and haunts never touch the named places, the trace argues against them. Compare the places with what people have told you about their work and their haunts, and the field narrows further.
-
-What a trace cannot do is name the killer. And a scene can hold a second mark: someone who was only passing the victim's block that night can leave a trace of their own. Two marks at one scene do not mean two killers — one of them may belong to a passer-by.
-
-A trace is strongest beside other evidence: a sighting of someone out that night, a reading that names them, a claim that does not fit. On its own, it is a list of places. With the rest of your board behind it, it is a case.
+A Trace won’t name the killer by itself. It’s strongest alongside other evidence, like a sighting of someone out that night, a reading that names them or a claim that doesn’t add up.

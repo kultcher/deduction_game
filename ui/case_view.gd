@@ -411,7 +411,7 @@ func _add_card_manual_actions(card: Dictionary) -> void:
 		if shown.is_empty():
 			card_menu.add_separator()
 		var action := MANUAL_ACTION_START + shown.size()
-		card_menu.add_item("Field Manual: " + _card_terms.lookup(id).label, action)
+		card_menu.add_item("Diabologue: " + _card_terms.lookup(id).label, action)
 		_manual_actions[action] = id
 		shown[id] = true
 

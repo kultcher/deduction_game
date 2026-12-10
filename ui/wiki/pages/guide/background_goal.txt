@@ -1,23 +1,10 @@
-DRAFT
+*A day’s journey through a mist-choked forest and you arrive: Hollowmere. The hazy shroud gives way, parting as if to welcome you. You’ve seen this town before. Not Hollowmere, but a hundred towns just like it, each with their own little cast of characters. Simple folk, good folk. Folk who are about to learn what horrors lurk in the hearts of their neighbors.*
 
-# Welcome to Hollowmere
+*You’re here to hunt. The rites were spoken and the signs were read and there is no doubt: a Demon and its lesser brethren hide themselves amongst the townsfolk, wearing their skin like empty husks.*
 
-Hollowmere is a small town with a Demon in it. Every night, someone dies. Every day, the town gathers to decide who hangs for it. You are the Demonologist — an outsider the town has called in to find the Demon before there is no town left to save.
+*They’re here to hunt too. The night is no longer safe. The bodies will pile up in the streets, and neighbor will damn neighbor to the gallows, driven by fear and paranoia.*
 
-You have no gift of your own, and no one here owes you their trust. What you have is your wits: you can talk to people, search the places where things happened, weigh what you learn, and argue your case at the meeting. Your vote counts the same as anyone else's.
-
-# How a case is set
-
-Every case has one Demon, hidden among the townsfolk. In a town of seven, five are townsfolk and one is a minion doing the Demon's work. In a town of ten, seven are townsfolk and two are minions. Each townsfolk carries a gift — a way of learning things — and one of them also carries a burden, something that weighs on them on top of their gift.
-
-You do not know who is who. The town does not know either. Some of them are lying, and some of them are simply wrong.
-
-# How to win
-
-You win when the town executes the Demon's host. You lose if the Demon survives to the end of the final day — the sixth day in a town of seven, the eighth in a town of ten — or if only two people are left alive and the Demon is one of them.
-
-That is the whole of it. Everything else — the talking, the searching, the cases — is how you get there.
-
+*You’ve saved a hundred towns like Hollowmere. From the darkness and from themselves. The hunt begins…*
 ---
 
-Learn [how a case plays out](guide:game_flow), and what you can do with your [special abilities](guide:player_abilities).
+No Saints at Sundown is a social and logical deduction game. As the Demonologist, you’ll talk to the town’s characters, suss out truth from lies, and collect evidence. By day, **the Demon and its Minions will lie and mislead you** and the town, attempting to fool you into hanging the innocent. By night, the Demon will kill. Your goal is to **identify the Demon’s host and convince the town to hang them** before the population of Hollowmere is wiped out.

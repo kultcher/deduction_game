@@ -645,6 +645,99 @@ internal static class RoleConstraintsKernel
         return outWeights;
     }
 
+    /// <summary>
+    /// Vectorised relayed Seer Red Herring consistency pass for CaseEval._fits_over
+    /// (Performance Audit Item 7, Argon). Each card spec is 4 ints:
+    ///   [0] srcIdx, [1] convEvilAtStmt (0/1), [2] yesInt (0/1), [3] pairMask.
+    /// </summary>
+    public static double[] RelayedSeerWeights(
+        long[] packedWorlds,
+        int[] cardSpecs,
+        int allMask,
+        double defaultErr)
+    {
+        int uLen = packedWorlds.Length;
+        double[] outWeights = new double[uLen];
+        if (uLen == 0)
+        {
+            return outWeights;
+        }
+        int nCards = cardSpecs.Length / 4;
+        if (nCards == 0)
+        {
+            Array.Fill(outWeights, 1.0);
+            return outWeights;
+        }
+
+        Span<int> readingsStack = stackalloc int[128];
+        List<int>? readingsOverflow = null;
+
+        for (int i = 0; i < uLen; i++)
+        {
+            var w = new WorldEntry(packedWorlds[i]);
+            int evil = w.Evil;
+            int conv = w.ConvertedOrMinusOne;
+            int convBit = conv >= 0 ? (1 << conv) : 0;
+            int evilConv = evil | convBit;
+            int candMask = allMask & ~evil;
+            int demon = w.DemonOrMinusOne;
+            int marked = w.Marked;
+
+            int validCount = 0;
+            readingsOverflow?.Clear();
+
+            for (int c = 0; c < nCards; c++)
+            {
+                int off = c * 4;
+                int srcIdx = cardSpecs[off];
+                int evilAtStmt = cardSpecs[off + 1] != 0 ? evilConv : evil;
+                if (srcIdx >= 0 && (evilAtStmt & (1 << srcIdx)) != 0)
+                {
+                    continue;
+                }
+                int yesInt = cardSpecs[off + 2];
+                int pairMask = cardSpecs[off + 3];
+                if (readingsOverflow == null && (validCount + 1) * 4 <= readingsStack.Length)
+                {
+                    int b = validCount * 4;
+                    readingsStack[b] = yesInt;
+                    readingsStack[b + 1] = pairMask;
+                    readingsStack[b + 2] = pairMask;
+                    readingsStack[b + 3] = 0;
+                }
+                else
+                {
+                    if (readingsOverflow == null)
+                    {
+                        readingsOverflow = new List<int>((validCount + 4) * 4);
+                        for (int k = 0; k < validCount * 4; k++)
+                        {
+                            readingsOverflow.Add(readingsStack[k]);
+                        }
+                    }
+                    readingsOverflow.Add(yesInt);
+                    readingsOverflow.Add(pairMask);
+                    readingsOverflow.Add(pairMask);
+                    readingsOverflow.Add(0);
+                }
+                validCount++;
+            }
+
+            if (validCount == 0)
+            {
+                outWeights[i] = 1.0;
+                continue;
+            }
+
+            ReadOnlySpan<int> readingsSpan = readingsOverflow != null
+                ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(readingsOverflow)
+                : readingsStack.Slice(0, validCount * 4);
+            double rhW = SeerRhWeight(candMask, demon, marked, readingsSpan, ReadOnlySpan<int>.Empty);
+            outWeights[i] = rhW > 0.0 ? rhW : defaultErr;
+        }
+        return outWeights;
+    }
+
     public static double[] FitsWeights(
         long[] packedWorlds,
         int[] headerInts,

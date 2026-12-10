@@ -1,0 +1,25 @@
+What characters know determines how they act and reason. Various pieces of information will be learned during the game, but some things are known from the start.
+
+At the start, all characters in the game know:
+- how many players are on each team
+- how many Burdens are in play
+- what their alignment is (Good or Evil)
+- which Roles are and aren’t on the Script
+- what their own Role is
+- if they hold a known Burden
+- that each Role can only appear once per case
+
+At the start, characters **don’t **know:
+- which Roles are actually in play
+- what anyone else’s Role is
+- who holds the Burden
+- if they hold the [Hidden Burden](guide:burdens)
+
+Good characters (and you) **don’t** know:
+- who is on either team
+
+Evil characters know:
+- who is and is not on the Evil team
+- what their team’s [bluffs](guide:good_evil_behaviors) are
+
+**Example**: If someone has claimed to have the Marked Burden and then someone else also claims it, the town will know that one of the two is lying because there can only be one Burden-holder in the game.

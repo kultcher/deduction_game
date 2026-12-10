@@ -1,0 +1,7 @@
+Nominations are vital to winning the game. You must convince the town to execute the Demon to win, and nominations are the only way to secure an execution.
+
+Each character can only nominate once per meeting, and can only be nominated once per meeting. As the Demonologist, you cannot be nominated.
+
+When you nominate, you may present a case about the person you are nominating. Characters who nominate will briefly explain their rationale, and characters who are nominated will offer a defense.
+
+Once someone is nominated, you can either Press Them to try and get them to reveal information, or present a case against them if you haven’t already done so. The town may also weigh in to defend or accuse the nominee.

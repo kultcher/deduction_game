@@ -6,30 +6,13 @@ namespace Demonologist.Workshop;
 
 public partial class SolverBridge : RefCounted
 {
-    public const int ModeGdscript = 0;
-    public const int ModeCsharp = 1;
-    public const int ModeVerify = 2;
-
-    private static int _mode = ModeGdscript;
     private static long _contextEpoch = 0;
-    private static long _verifyCalls = 0;
-    private static long _verifyMismatches = 0;
 
     // Transient buffers for multi-array CompileOwnCounts unpack without extra allocations:
     private static int[] _lastOwnOf = Array.Empty<int>();
     private static byte[] _lastOwnFlatCodes = Array.Empty<byte>();
     private static double[] _lastOwnCounts = Array.Empty<double>();
     private static double[] _lastOwnWeights = Array.Empty<double>();
-
-    public static int GetMode() => _mode;
-    public static void SetMode(int mode) => _mode = Math.Clamp(mode, ModeGdscript, ModeVerify);
-
-    public static string GetModeName() => _mode switch
-    {
-        ModeCsharp => "CSHARP",
-        ModeVerify => "VERIFY",
-        _ => "GDSCRIPT"
-    };
 
     /// <summary>
     /// Called atomically from workshop/caches.gd :: WorkshopCaches.clear_all()
@@ -38,8 +21,6 @@ public partial class SolverBridge : RefCounted
     public static void ClearContext()
     {
         _contextEpoch++;
-        _verifyCalls = 0;
-        _verifyMismatches = 0;
         _lastOwnOf = Array.Empty<int>();
         _lastOwnFlatCodes = Array.Empty<byte>();
         _lastOwnCounts = Array.Empty<double>();
@@ -55,8 +36,6 @@ public partial class SolverBridge : RefCounted
     }
 
     public static long GetContextEpoch() => _contextEpoch;
-    public static long GetVerifyCalls() => _verifyCalls;
-    public static long GetVerifyMismatches() => _verifyMismatches;
     public static int GetCachedUniverseCount() => SolverContext.CachedUniverseCount;
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
@@ -152,14 +131,12 @@ public partial class SolverBridge : RefCounted
         return outBuf;
     }
 
-    // --- VERIFY Mode Buffer & Scalar Comparators ---
+    // --- 0-ULP Buffer Comparator (used by tools/test_csharp_slice_c0.gd math audit) ---
 
     public static int VerifyFloat64Buffer(string fnName, double[] gd, double[] cs, double tol = 0.0)
     {
-        _verifyCalls++;
         if (gd.Length != cs.Length)
         {
-            _verifyMismatches++;
             GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
             return 0;
         }
@@ -172,116 +149,12 @@ public partial class SolverBridge : RefCounted
                 : Math.Abs(a - b) <= tol;
             if (!match)
             {
-                _verifyMismatches++;
                 long ulp = Math.Abs(BitConverter.DoubleToInt64Bits(a) - BitConverter.DoubleToInt64Bits(b));
                 GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={a:G17} cs={b:G17} diff={Math.Abs(a - b):E3} ulp={ulp}");
                 return i;
             }
         }
         return -1;
-    }
-
-    public static int VerifyInt64Buffer(string fnName, long[] gd, long[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static int VerifyInt32Buffer(string fnName, int[] gd, int[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static int VerifyByteBuffer(string fnName, byte[] gd, byte[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static bool VerifyScalarBool(string fnName, bool gd, bool cs)
-    {
-        _verifyCalls++;
-        if (gd != cs)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd} cs={cs}");
-            return false;
-        }
-        return true;
-    }
-
-    public static bool VerifyScalarInt64(string fnName, long gd, long cs)
-    {
-        _verifyCalls++;
-        if (gd != cs)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd} cs={cs}");
-            return false;
-        }
-        return true;
-    }
-
-    public static bool VerifyScalarFloat64(string fnName, double gd, double cs, double tol = 0.0)
-    {
-        _verifyCalls++;
-        bool match = tol == 0.0
-            ? BitConverter.DoubleToInt64Bits(gd) == BitConverter.DoubleToInt64Bits(cs)
-            : Math.Abs(gd - cs) <= tol;
-        if (!match)
-        {
-            _verifyMismatches++;
-            long ulp = Math.Abs(BitConverter.DoubleToInt64Bits(gd) - BitConverter.DoubleToInt64Bits(cs));
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd:G17} cs={cs:G17} ulp={ulp}");
-            return false;
-        }
-        return true;
     }
 
     // --- Slice C1: WorldDomain Entry Points ---
@@ -530,6 +403,17 @@ public partial class SolverBridge : RefCounted
         RoleConstraintsKernel.ConfessorForgotWeights(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             cardSpecs, sharesBuf, markedEvilChance);
+
+    public static double[] RoleRelayedSeerWeightsByHandle(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] cardSpecs,
+        int allMask,
+        double defaultErr) =>
+        RoleConstraintsKernel.RelayedSeerWeights(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            cardSpecs, allMask, defaultErr);
 
     public static double[] RoleBluffWeightsSimple(long[] packedWorlds, int[] declaredBits, double bluffWeight) =>
         RoleConstraintsKernel.BluffWeightsSimple(packedWorlds, declaredBits, bluffWeight);

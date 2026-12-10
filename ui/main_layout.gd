@@ -82,7 +82,7 @@ static func build(m) -> void:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
 	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
-	mp.add_item("Field Manual", m.MoreItem.MANUAL)
+	mp.add_item("Diabologue", m.MoreItem.MANUAL)
 	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
 	mp.add_item("Settings…", m.MoreItem.SETTINGS)
 	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
@@ -354,9 +354,7 @@ static func build(m) -> void:
 	m.notes_edit = TextEdit.new()
 	m.notes_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.notes_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	m.notes_edit.text_changed.connect(func():
-		if m.g != null:
-			m.g.case_notes = m.notes_edit.text)
+	m.notes_edit.text_changed.connect(m._on_notes_changed)
 	nv.add_child(m.notes_edit)
 	var rwin = make_window(m, "The script: what may be in play", Vector2i(1160, 960), [22, 4, 18, 12])
 	m.roles_win = rwin[0]

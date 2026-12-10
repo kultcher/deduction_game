@@ -109,7 +109,7 @@ func _run() -> void:
 	cv.show_card_menu(number, Vector2i(300, 300))
 	var card_action := -1
 	for i in cv.card_menu.item_count:
-		if cv.card_menu.get_item_text(i) == "Field Manual: Poisoner":
+		if cv.card_menu.get_item_text(i) == "Diabologue: Poisoner":
 			card_action = cv.card_menu.get_item_id(i)
 			break
 	_check(card_action >= 0, "the shared card menu offers manual links for card lists")
@@ -155,7 +155,7 @@ func _run() -> void:
 	meeting.hide()
 
 	scene.more_popup.id_pressed.emit(scene.MoreItem.MANUAL)
-	await _expect_page(scene, "", "More opens the Field Manual overview")
+	await _expect_page(scene, "", "More opens the Diabologue landing page")
 	_check(JSON.stringify(g.board) == original and g.w.rng.state == rng_state, "rendering and navigation do not modify evidence or simulation randomness")
 	scene.free()
 	print("TEXT UI FAILURES: %d" % fails)

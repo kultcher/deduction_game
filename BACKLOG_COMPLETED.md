@@ -10,6 +10,40 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 9, 2026 (closed by Argon, backlog cleanup)
+
+- **Show the no votes on the vote card** (Michael, Dec 7, via Seneschal; found by Herald in #812).
+  Built as one `nomination` card per nomination carrying nominator, yes/no vote lists by name,
+  and outcome (**Built in #818** Quill & **#825** Herald, Dec 7: Clemency and Martyr wording
+  included).
+
+- **Lookout (Vigil) redesign (core build)** (Michael, Nov 29). Suspect-targeted Lookout requests
+  (**#662**, Beadle), player-facing rename from Vigil to Lookout (**#692**, Herald), and Apparatus
+  / abilities window display (settled Dec 7). What remains (ward promises outranking vigil
+  promises, vigil-specific anger line, watching suspect-request strength) stays open in
+  `BACKLOG.md`.
+
+- **Breathstealer Minion → experimental Demon promotion** (Michael, Dec 6). Moved from Minion to
+  experimental Demon (`#804` Beadle/Lantern), retired daytime `DayPresence.breath_factor` (`#832`),
+  aligned Judge guard/visit checks with visit nights (`#840`), and delayed Warden save credits and
+  quiet-night support (`#874`, `#875`). Remaining Demon overhaul work and Dec 9 audit gaps stay
+  in `BACKLOG.md`.
+
+- **Storyteller Phase 1–2 (gentle deal curation + Friendly / Balanced / Spiteful director)**
+  (Michael, Dec 4–7). Gentle challenge-first deal pipeline (`#732`–`#751`) and director picker +
+  gift/Burden per-lean batches (`#843`–`#860`) are built. Solvability checks and Storyteller-driven
+  Medium visits stay open in `BACKLOG.md`.
+
+- **Field Manual → Diabologue revamp & introductory 3-day tutorial** (Michael, Nov 29 – Dec 9).
+  Field Manual framework (`#677`–`#699`), Diabologue wiki revamp with landing page, folding ToC,
+  and integrated master text (`#895`), plus the guided 3-day introductory tutorial (`#670`–`#892`)
+  are built. Draft blurb/thumbnail review and later tutorials stay open in `BACKLOG.md`.
+
+- **Meeting flow overhaul** (`docs/archive/meeting_flow_plan.md`). All slices M0–M4 (`nomination_case`,
+  `defend_self`, streamed `testimony_step`, `last_words`, Podium Press, `block_safety`, Supporters,
+  vote-resistance lines, Peer Role Gossip, VN courtroom, bot policy) are built; stale tracking
+  note removed from `BACKLOG.md`.
+
 ## Built, Dec 7, 2026 (closed by Claude-Lantern)
 
 - **A8: restore an honest Monitor's credit for "nobody walked"** (Michael, Dec 7, via Seneschal;

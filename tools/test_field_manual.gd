@@ -30,15 +30,12 @@ func _run() -> void:
 			if pages.page(target).is_empty():
 				broken.append([id, target])
 	var guide_missing: Array = []
-	var guide_bad_category: Array = []
 	for guide in GuideDefs.GUIDES:
 		var gid: String = "guide:" + guide.id
 		var gentry := pages.page(gid)
 		if gentry.is_empty():
 			guide_missing.append(gid)
 			continue
-		if not Manual.CATEGORY_NAMES.has(gentry.category):
-			guide_bad_category.append(gid)
 		for match_result in pages.link_matches(pages.read_prose(gid, true)):
 			var target: String = match_result.get_string(2)
 			if pages.page(target).is_empty():
@@ -53,7 +50,6 @@ func _run() -> void:
 	_check(drift.is_empty(), "Every role page uses its definition's title, team and description: %s" % [drift])
 	_check(broken.is_empty(), "Every prose link resolves: %s" % [broken])
 	_check(guide_missing.is_empty(), "Every guide has a page: %s" % [guide_missing])
-	_check(guide_bad_category.is_empty(), "Every guide category has a display name: %s" % [guide_bad_category])
 	_check(pages.page(SEER).on_script and not pages.page("role:poisoner").on_script, "The role marker follows the public script list")
 	_check(pages.page("person:agnes").is_empty(), "People have no manual page")
 	var titles := {}
@@ -66,9 +62,9 @@ func _run() -> void:
 	_check(repeated.is_empty() and pages.page("mechanic:omen").title == "Ill-Omened", "No topic is listed twice; the omen marker's term still resolves (%s)" % [repeated])
 	var unlabelled: Array = []
 	for id in pages.ids():
-		if not Manual.CATEGORY_NAMES.has(pages.page(id).get("category", "")):
+		if not id.begins_with("guide:") and not Manual.CATEGORY_NAMES.has(pages.page(id).get("category", "")):
 			unlabelled.append(id)
-	_check(unlabelled.is_empty(), "Every listed page has a labelled category: %s" % [unlabelled])
+	_check(unlabelled.is_empty(), "Every listed term page has a labelled category: %s" % [unlabelled])
 	for retired in ["lovers", "sleepwalker"]:
 		var id: String = "secret:" + retired
 		_check(id not in pages.ids() and pages.page(id).is_empty()
@@ -87,7 +83,6 @@ func _run() -> void:
 
 	var probe := Manual.new()
 	probe._pages = pages
-	probe._overview = ""
 	root.add_child(probe)
 	probe._article.clear()
 	probe._append_links("**[Delusional](secret:delusional).** The holder does not know.")
@@ -95,8 +90,49 @@ func _run() -> void:
 	_check("Delusional." in rendered and "**" not in rendered,
 		"Emphasis wrapped around a link renders bold, not literal markers: %s" % [rendered])
 	probe.queue_free()
-	_check("town notices" not in pages.read_prose("guide:player_abilities", true),
-		"Player abilities never claims a private Demon guess is seen by the town")
+	_check("town notices" not in pages.read_prose("guide:guessing_the_demon", true),
+		"Guessing the Demon never claims a private Demon guess is seen by the town")
+
+	# The contents: every listed page appears exactly once, and sections have thumbnails.
+	var counts := {}
+	var count_nodes := func(node, recurse):
+		counts[node.id] = counts.get(node.id, 0) + 1
+		for child in node.children:
+			recurse.call(child, recurse)
+	for section in pages.toc():
+		count_nodes.call(section, count_nodes)
+		_check(not section.landing or ResourceLoader.exists(section.thumb), "Landing section has a thumbnail: " + section.id)
+	var unlisted: Array = []
+	for id in pages.ids():
+		if counts.get(id, 0) != 1:
+			unlisted.append([id, counts.get(id, 0)])
+	var unknown: Array = []
+	for id in counts:
+		if pages.page(id).is_empty() or id not in pages.ids():
+			unknown.append(id)
+	_check(unlisted.is_empty(), "Every listed page sits once in the contents: %s" % [unlisted])
+	_check(unknown.is_empty(), "The contents names only real pages: %s" % [unknown])
+	var trail: Array = pages.trail("guide:voting")
+	_check(trail.size() == 2 and trail[0].id == "guide:game_flow" and trail[1].id == "guide:meeting_phase",
+		"A page knows the sections above it")
+	_check(pages.trail("role:seer").back().id == "guide:gifted" and pages.trail("role:poisoner").back().id == "guide:minions"
+		and pages.trail("role:daykiller").back().id == "guide:demons" and pages.trail("secret:marked").back().id == "guide:burdens",
+		"Role and Burden pages file themselves under the right section")
+	var images := RegEx.create_from_string("[{][{]image:([^}]*)[}][}]")
+	var missing_images: Array = []
+	var image_count := 0
+	for guide in GuideDefs.GUIDES:
+		for found in images.search_all(pages.read_prose("guide:" + guide.id, true)):
+			image_count += 1
+			if not ResourceLoader.exists(found.get_string(1)):
+				missing_images.append([guide.id, found.get_string(1)])
+	_check(image_count > 0 and missing_images.is_empty(), "Every article image exists: %s" % [missing_images])
+	for fragment in ["<List of", "%%", "⟦"]:
+		var stray: Array = []
+		for guide in GuideDefs.GUIDES:
+			if fragment in pages.read_prose("guide:" + guide.id, true):
+				stray.append(guide.id)
+		_check(stray.is_empty(), "No drafting marks left in the articles (%s): %s" % [fragment, stray])
 
 	root.size = Vector2i(1280, 800)
 	var scene = load("res://ui/main.tscn").instantiate()
@@ -105,25 +141,35 @@ func _run() -> void:
 	await process_frame
 	scene._show_help()
 	var manual = scene.get_node_or_null("FieldManual")
-	_check(manual != null and manual.visible and manual.current_id == "" and "How to play" in manual._article.get_parsed_text(),
-		"Help opens the Field Manual overview")
+	_check(manual != null and manual.visible and manual.current_id == "" and manual._landing.visible and not manual._article.visible,
+		"Help opens the Diabologue's landing page")
+	var card_ids: Array = manual._landing_cards.map(func(card): return card.get_meta("page_id"))
+	_check(card_ids.size() == 7 and "guide:concepts" in card_ids and "guide:scoring_progression" not in card_ids,
+		"The landing page shows the main sections: %s" % [card_ids])
 	await process_frame
 	_check_window_size(scene, manual, "1280 × 800")
-	var topic_list: ItemList = manual._topics
-	var topic_panel := topic_list.get_theme_stylebox("panel")
-	var topic_font := topic_list.get_theme_font("font")
-	var topic_font_size := topic_list.get_theme_font_size("font_size")
-	var available_width := topic_list.size.x - topic_panel.get_minimum_size().x - topic_list.get_v_scroll_bar().size.x
-	var clipped: Array[String] = []
-	for i in range(topic_list.item_count):
-		var title := topic_list.get_item_text(i)
-		if topic_font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, topic_font_size).x > available_width:
-			clipped.append(title)
-	_check(clipped.is_empty(), "Topic titles fit inside the sidebar: %s" % [clipped])
+	var topics: Tree = manual._topics
 	var ink := preload("res://ui/theme.gd").color("ink")
-	_check(topic_list.get_theme_color("font_selected_color") == ink
-		and topic_list.get_theme_color("font_hovered_selected_color") == ink,
+	_check(topics.get_theme_color("font_selected_color") == ink
+		and topics.get_theme_color("font_hovered_selected_color") == ink,
 		"Selected and hovered selections use dark ink")
+	var top: Array = topics.get_root().get_children()
+	_check(top.size() == pages.toc().size() and top.all(func(item): return item.collapsed),
+		"The contents opens with its sections folded")
+	manual._landing_cards[1].pressed.emit()
+	_check(manual.current_id == "guide:game_flow" and manual._article.visible and not manual._landing.visible,
+		"A landing card opens its section")
+	_check("In this section" in manual._article.get_parsed_text() and "Voting" not in manual._article.get_parsed_text(),
+		"A section page lists its direct children")
+	_check(manual.show_page("guide:voting") and "Game Flow" in manual._article.get_parsed_text(), "An article shows its breadcrumb")
+	var row: TreeItem = topics.get_selected()
+	_check(row != null and row.get_metadata(0) == "guide:voting" and not row.get_parent().collapsed and not row.get_parent().get_parent().collapsed,
+		"The contents opens down to the current page and selects it")
+	var map_row: TreeItem = manual._find_topic(topics.get_root(), "guide:the_map")
+	map_row.select(0)
+	_check(manual.current_id == "guide:the_map", "Choosing a row in the contents opens its page")
+	manual._article.meta_clicked.emit("home")
+	_check(manual.current_id == "" and manual._landing.visible, "The breadcrumb leads home")
 
 	_check(scene.open_field_manual(TRACE) and manual.current_id == TRACE, "The tutorial can open Trace by ID")
 	_check(not scene.open_field_manual("mechanic:missing") and manual.current_id == TRACE, "An unknown ID leaves the current page open")
@@ -132,7 +178,9 @@ func _run() -> void:
 	manual._go_back()
 	_check(manual.current_id == TRACE, "Back returns to Trace")
 	manual._search.text_changed.emit("seEr")
-	_check(manual._topics.get_item_metadata(0) == SEER, "Search updates the topic list")
+	_check(manual._topics.get_root().get_first_child().get_metadata(0) == SEER, "Search updates the topic list")
+	manual._search.text_changed.emit("")
+	_check(manual._topics.get_root().get_child_count() == pages.toc().size(), "Clearing the search restores the contents")
 	manual.close_requested.emit()
 	await process_frame
 	_check(scene.get_node_or_null("FieldManual") == null, "Closing returns to the game")

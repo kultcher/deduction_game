@@ -1,0 +1,5 @@
+**The only way to win is to execute the Demon.** You cannot do this alone; you need Good characters to vote with you during a meeting.
+
+There are two types of loss conditions. The first is when too few townsfolk remain: you lose immediately if the Demon is still alive with only 2 townsfolk left living, or if no Good characters remain alive. Once the town is down to 3 living characters, that meeting is usually your last chance to execute the Demon.
+
+The other loss condition is running out of time. You lose if the Demon is not executed by the end of Day 6 in a 7-person town, or Day 8 in a 10-person town.
