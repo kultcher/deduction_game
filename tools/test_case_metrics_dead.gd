@@ -38,7 +38,15 @@ func _init() -> void:
 	var old_role: String = medium.role
 	medium.role = "medium"
 	medium.alive = true
-	check(line in CaseMetrics.demon_evidence(w, []).reachable, "a living good Medium could still reach it")
+	witness.death_cause = "demon"
+	check(line in CaseMetrics.demon_evidence(w, []).reachable, "a living good Medium could still reach a Demon victim's")
+	# Playtest 73881: a poisoned Medium reads nothing true, and it never visits the hanged.
+	var was_poisoned: bool = medium.poisoned
+	medium.poisoned = true
+	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "a poisoned Medium can't reach it")
+	medium.poisoned = was_poisoned
+	witness.death_cause = "executed"
+	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "nor can a Medium reach someone hanged")
 	medium.role = old_role
 	print("case metrics dead: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -204,7 +204,7 @@ const LINES = {
 	"present_false_self": "Pointing that at me? Dead wrong, and I know where I stood.",
 	"present_false_known": "Clashes with what I know firsthand.",
 	"present_circumstantial_only": "Gives cause to watch closely, aye, even caught out of bed. Still circumstantial, not proof of evil.",
-	"present_move_trace_lean": "Who went where, and the traces, lean your way. Circumstantial, mind, not hard proof.",
+	"present_move_trace_lean": "Who went where leans your way. Circumstantial, mind, not hard proof.",
 	"present_seen_elsewhere": "{subject} seen elsewhere {when} cuts against them being that killer.",
 	"present_role_fit": "{subject}'s movements fit a {role}'s rounds. Doesn't prove the claim.",
 	"present_repeat_meeting": "Heard it at the meeting. Answer's the same.",
@@ -337,6 +337,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "The Demonologist warded my door last night. Thanks.",
 	"ward_thanks_quiet": "Demon didn't come.",
+	"ward_thanks_other_victim": "Didn't help {name}, though. Wish it had.",
 	"ward_thanks_attacked": "Good thing. Demon came for me. I'd be dead.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "{name}. Watch their door on {block} tonight.",

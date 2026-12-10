@@ -204,7 +204,7 @@ const LINES = {
 	"present_false_self": "You're barking mad if you're pointing that at me; I know my own nights.",
 	"present_false_known": "Doesn't work. It flat-out contradicts what I know firsthand.",
 	"present_circumstantial_only": "Sure, getting caught out when you said you were home looks shady as hell, just don't confuse shady with proven evil.",
-	"present_move_trace_lean": "Who went where and the scene traces tilt things toward your read, even if it's still circumstantial.",
+	"present_move_trace_lean": "Who went where tilts things toward your read, even if it's still circumstantial.",
 	"present_seen_elsewhere": "Though {subject} getting spotted elsewhere {when} makes it tough to pin that kill on them.",
 	"present_role_fit": "{subject} popping up like that fits a {role}'s rounds, not that it proves the title.",
 	"present_repeat_meeting": "I heard you at the meeting. My answer hasn't changed.",
@@ -337,6 +337,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "The Demonologist warded my door last night. My thanks.",
 	"ward_thanks_quiet": "The Demon didn't come.",
+	"ward_thanks_other_victim": "Too bad it couldn't help {name}.",
 	"ward_thanks_attacked": "The Demon came for me. Without the ward I'd be dead.",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}. See if they go out on {block} tonight.",

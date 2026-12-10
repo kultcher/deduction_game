@@ -1,0 +1,1 @@
+Each night, you can choose to watch one of the four blocks in town. You see if anyone on that block leaves their home, but not where they travel to. This can help you identify night-walkers, either to verify a true night-walking claim like [Night Watch](role:nightwatch), or catch an Evil night-walker like the [Poisoner](role:poisoner) or even the [Demon](guide:demons).

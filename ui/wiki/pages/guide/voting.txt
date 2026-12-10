@@ -1,0 +1,7 @@
+Once everyone who wants to speak about the nomination has done so, voting begins. You and each character must either vote to support the execution (a Yes vote) or vote to spare the nominee (a No vote).
+
+If the nominee receives **votes equal to at least half the total participants** (rounded up, including you), then the nominee is on the execution block and slated to be hanged at the end of the meeting. They can only be removed from the block if another person is nominated and gets as many votes as, or more than, whoever is currently on the block.
+
+If the later nominee gets more votes, they are put on the block instead. If there’s a tie, then neither person is on the block and no one is slated to be hanged. Further nominations need to exceed the highest vote total to put someone on the block.
+
+Example: Constance is nominated and gets 4 votes out of 7 participants. She is now on the block. Later, Dorian is nominated. He also gets 4 votes. Since there was a tie, both Constance and Dorian are safe from execution today, and any further nominations need at least 5 votes to put someone on the block.

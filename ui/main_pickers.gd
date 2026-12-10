@@ -305,13 +305,20 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 
 ## Pick a card from the board. allow_none: offer "without a card". with_target: offer the
 ## optional for/against override for 'present'.
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false) -> void:
+## `note`: a line under the title, such as why the list is empty.
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "") -> void:
 	var v = VBoxContainer.new()
 	v.custom_minimum_size = Vector2(560, 420)
 	var t = Label.new()
 	t.text = title
 	t.add_theme_color_override("font_color", Color(0.95, 0.88, 0.6))
 	v.add_child(t)
+	if note != "":
+		var note_label = Label.new()
+		note_label.name = "PickerNote"
+		note_label.text = note
+		note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(note_label)
 	var f = LineEdit.new()
 	f.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
 	v.add_child(f)

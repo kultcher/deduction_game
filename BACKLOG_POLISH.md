@@ -19,7 +19,7 @@ knows, believes or decides. Moved out of BACKLOG.md on Oct 26; same tags.
 ## Performance polish (zero drift)
 
 Moved here from BACKLOG.md's Performance section (Michael, Dec 6). These are the last two items
-from [docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md), kept with
+from [docs/archive/performance_audit_2026_12_01.md](docs/archive/performance_audit_2026_12_01.md), kept with
 their owners and tags. Performance work is Argon's and must leave golden identical.
 
 - **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the

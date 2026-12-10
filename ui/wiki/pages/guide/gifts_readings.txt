@@ -1,0 +1,17 @@
+A Gift is what a character’s Role lets them do. What most of them do is produce **readings**: information about people, places or the night that just passed.
+
+# When Gifts work
+
+Most Gifts work at night. The holder uses their Gift and learns something by morning, like a pair of names or a count of who was out. They can then share what they learned or keep it to themselves.
+
+A few work by day. The [Dowser](role:dowser) reads a crowd it’s standing in, and the [Augur](role:augur) learns at the start of the night how close it came to Evil that day: Hot if the Demon was in the same building, Warm if Evil was nearby, Cold if nothing came close.
+
+Some Gifts don’t give readings at all. The [Warden](role:warden) guards a door, the [Sexton](role:sexton) tolls a bell, the [Martyr](role:martyr) offers their own life, and the [Veteran](role:veteran) survives the first time the Demon comes for them.
+
+# When readings go wrong
+
+A reading only tells you what the Gift said. On top of [Poison](guide:poisoned) and the [Delusional](secret:delusional) and [Marked](secret:marked) Burdens, the [Seer](role:seer) also has a red herring to contend with: a chosen Good character who can falsely read as the Demon. A single incriminating reading is never enough on its own. A reading that was honestly reported but turned out wrong is called [Mistaken](mechanic:mistaken).
+
+# What to do with a reading
+
+Treat every reading as a lead, not a verdict. Ask where it came from and when. A reading from a night its holder may have been Poisoned is worth less than a clean one. Then compare it with other readings, with [Town Hall](guide:town_hall) records and with what people were seen doing. A reading backed up by two independent sources is strong. One that stands alone, from someone nobody can vouch for, isn’t worth much.

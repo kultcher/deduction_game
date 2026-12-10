@@ -36,7 +36,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
     3. A gift-holder seeks protection before revealing `[decided: direction]`
     4. Good NPCs lie tactically `[open]`
-    5. Pointing the player to who knows more `[decided]`
+    5. \* Pointing the player to who knows more `[decided]`
     6. Augur bluff tuning `[open]`
     7. Mixed Demon scripts: evil coordinates the Demon's type `[open]`
     8. Augur chime-ins `[open]`
@@ -47,8 +47,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
-  - [Tentative social tuning (Oct 20–21 discussion)](#tentative-social-tuning-oct-2021-discussion)
-  - [Performance](#performance)
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The Changeling (Minion) `[open]`
@@ -56,9 +54,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Smarter evil `[deferred]`
   2. Lookout (Vigil) redesign: what's left `[decided: direction; amounts open]`
   3. What does Insight do now? `[deferred]`
-  4. The Breathstealer overhaul `[decided: add; option open]`
+  4. The Breathstealer overhaul `[open]`
   5. Burdens: what's left after landing `[open]`
-  6. Learning resources: the Field Manual's content and later tutorials `[decided: direction]`
+  6. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
   7. Player toolbox `[open]`
   8. A case archive `[decided: direction]`
   9. Scoring system `[open]`
@@ -80,10 +78,11 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   2. The Test juror reporting a condition separately `[later]`
 - [6. The connections model: open items](#6-the-connections-model-open-items)
   1. Brute kills scored as hexes on custom scripts `[later]`
-  2. Gift doubt for readings the judge doesn't check `[open]`
-  3. Persistence Confidence: a working theory that colours new evidence `[tentative]`
-  4. "Not being seen out" as evidence `[deferred, Michael, Nov 28]`
-  5. Observable actions as evidence (Stage 1B) `[tentative]`
+  2. The Brute's hunts in the movement model `[open]`
+  3. Gift doubt for readings the judge doesn't check `[open]`
+  4. Persistence Confidence: a working theory that colours new evidence `[tentative]`
+  5. "Not being seen out" as evidence `[deferred, Michael, Nov 28]`
+  6. Observable actions as evidence (Stage 1B) `[tentative]`
 - [Tabled](#tabled)
 - [Closed](#closed)
 
@@ -93,12 +92,7 @@ tuning review; **[knob]** = not planned, a balancing tool to reach for only if n
 for the bigger design work (Michael, Nov 20).
 Sources (playtest seeds, dates) are in parentheses.
 
-**Tracked in [docs/meeting_flow_plan.md](docs/meeting_flow_plan.md)** (not repeated here):
-rebuttals and excuses at the trial, outing yourself to defend someone, NPCs pushing back
-on nominations their own information contradicts (supporters, slice M2c); vote talk and
-vote resistance lines, including "when they agree and still vote no, they say why"
-(M2d); the VN courtroom (M3a); the bot cutover and balance sweep
-(M4).
+**Performance tracking:** "Late-game meeting and presenting cost" lives in [BACKLOG_WATCH.md](BACKLOG_WATCH.md); Items 7 and 10 of [the Dec 1 performance audit](docs/archive/performance_audit_2026_12_01.md) live in [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Items 1–6, 8, 9 landed in #711–#798).
 
 **Deferred (Michael, Nov 8)** and not on the active list: premises step 4 (Scion/Revenant
 and movement premises, `docs/premises_plan.md`); contradiction callouts and poses on the
@@ -130,19 +124,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   - **Tier 3 file splits** (`workshop/jury.gd`, `reason_attribution.gd`, `live_assessment.gd`,
     `shared_ledger.gd`, `reasoner.gd`, `ui/case_workshop.gd`) — held until the Connections purge
     removes the remaining legacy code in those files.
-
-  [decided]
-
-- **Show the no votes on the vote card** (Michael, Dec 7, via Seneschal; found by Herald in #812).
-  The simulation records every voter's yes or no by name, and the vote card carries both lists,
-  but the card's title and text name only those for, and its subjects are the yes voters and
-  the nominee, so a board filter by person misses their no votes. Michael's note: "consider
-  merging each nomination into its own card with: nominator, yes votes, no votes collectively."
-  Quill has proposed a shape (one `nomination` card per nomination: day, nominator, nominee, yes
-  and no lists, outcome). Likely moves golden, so Quill and Herald agree the shape before
-  anyone builds it.
-  - **Owners:** Quill (the evidence: what the card carries and how the judge reads it), Herald
-    (how the card reads on the board and in the Workshop; wording is Michael's).
 
   [decided]
 
@@ -249,7 +230,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
     reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
     Confidence. It doesn't volunteer the lie and picks the most harmless one available.
-    Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
+    Part of the secrets rework (`docs/archive/design/secrets_rework.md`, sections 2 and 10.1).
   - **Retracting a public claim** to back into another gift, for good and evil, belongs here
     (Michael, Nov 19; see "More rebuttals after a caught lie").
   - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
@@ -371,19 +352,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [tentative]
 
-### Tentative social tuning (Oct 20–21 discussion)
-
-Candidates for a unified retuning proposal, not approved changes.
-
-### Performance
-
-"Late-game meeting and presenting cost" is tracked in [BACKLOG_WATCH.md](BACKLOG_WATCH.md)
-(Michael, Nov 18); performance work is Argon's. Audit Items 1–5, 8, and 9's memoization from
-[docs/performance_audit_2026_12_01.md](docs/performance_audit_2026_12_01.md) landed in #711,
-#714, and #717. Item 6 landed in #798 (Dec 6).
-
-Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, Dec 6).
-
 ## 3. Medium features (several days; touch a few systems)
 
 - **Expanded dialogue and trust management** (Oct 20; design candidates; reworded Nov 18).
@@ -418,10 +386,8 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
     it's on a script. It changes how NPCs read someone seen out at night when they shouldn't
     be. One risk is the judge deciding "it's probably the Changeling", so that every night
     sighting becomes meaningless. That would also give a walking Demon a lot of cover.
-  - **Lies about oneself** (Michael): he wants a much stronger reaction when an NPC hears a
-    lie about itself that it knows is false, such as "I saw you out" when it was home. With a
-    Changeling on the script, that reaction has to soften, since a good soul could genuinely
-    be mistaken about another good soul's night.
+  - **Lies about oneself** (built in `#759`–`#761`, `#805`–`#806`, `#815`): the Changeling softening
+    is in, with the player declaration (below) held separately.
   - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the Changeling present
     or absent, and NPCs take that as true. It merges with the demon-type declaration into one
     "working assumptions" mechanic. Decisions in
@@ -469,33 +435,18 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
 
   [deferred]
 
-- **Lookout (Vigil) redesign: what's left** (Michael, Nov 29, via Herald's tutorial
-  session; it replaces the Nov 20 deferred "Vigil request and reward rework").
-  **Dec 7 (Michael):** the redesign is treated as settled, and the Lookout is shown in the
-  player's abilities window. The ward-promise credit below stays open.
-  - **Built (checked Dec 1):** the requests to watch a suspect (Beadle, #662) and the rename to
-    "Lookout" with its offer, request and voices (Herald, #692). What's left is the two
-    carried-over notes below, and watching Michael's concern in play. Owners Beadle (the
-  requests) and Herald (the wording). Queued after Beadle's current work; the tutorial uses this
-  request form on both nights, so it's built before Herald's tutorial controller needs it (timing
-  with Herald).
-
-  - **The requests** `[decided]`: an NPC asks the player to keep vigil on someone it suspects. This
-    replaces the "watch my block" requests, which no longer make sense now that the Vigil sees only
-    people leaving their homes.
-  - **Michael's concern:** a request might point too strongly at evil. If it does in normal play,
-    NPCs ask less often.
-  - **The rename** `[decided]` (Michael, Nov 29, via Seneschal): the Vigil is "Lookout" in everything
-    the player sees; internal names can stay. Herald does the player-facing rename.
-  - **Carried over from the Nov 20 item:**
-    - **Ward promises should outrank vigil promises.** Raise the value of a kept ward promise
-      and add plausible-success credit for a kept ward followed by a deathless night.
-      Warden/Veteran intervention stays an alternative, not a reason to deny credit. Base
-      credit on what the listener can observe; avoid crediting promise, protection and
-      outcome twice. [decided: direction; amounts open]
-    - **A vigil-specific anger line** (Michael, Nov 21): the broken-promise anger line stays
-      generic for wards and vigils until this rework settles how vigils are asked for; then
-      Herald writes the vigil one.
+- **Lookout (Vigil) redesign: what's left** (Michael, Nov 29; core settled Dec 7). Suspect
+  requests (`#662`), the player-facing rename to "Lookout" (`#692`), and the abilities window
+  display (`#812`) are built (moved to `BACKLOG_COMPLETED.md`). What remains:
+  - **Michael's watch concern:** if suspect-targeted requests point too strongly at evil in play,
+    have NPCs ask less often.
+  - **Ward promises should outrank vigil promises** (carried from Nov 20). Raise the value of a
+    kept ward promise and add plausible-success credit for a kept ward followed by a deathless
+    night (Warden/Veteran intervention stays an alternative, not a reason to deny credit; avoid
+    crediting promise, protection and outcome twice). Owners: **Beadle** + **Lantern**.
+    `[decided: direction; amounts open]`
+  - **A vigil-specific anger line** (Michael, Nov 21): once suspect requests settle in play, **Herald**
+    writes a distinct broken-promise anger line for Lookout requests alongside the ward one.
 
   [decided: direction; amounts open]
 
@@ -519,54 +470,33 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
 
   [deferred]
 
-- **The Breathstealer overhaul** (Michael, Nov 17: needs a thorough rework before any
-  more tuning; the items below feed it). **Dec 6 (Michael):** the Breathstealer becomes an
-  experimental Demon and leaves the Minion list, through Beadle's Breathstealer Demon PR.
-  Notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md). **The Breathstealer confirms the good.** It only
-  silences the good, so a silenced person is proven good. Options: (a) it may silence a suspected teammate as cover; (b)
-  silence goes quiet: not announced, the victim stonewalls with a small private tell, and
-  evil can feign it; (c) both. Two more routes: a good secret that inflicts the same
-  silence (a vow, a sore throat), and an optional silence that may skip days. (96773,
-  Oct 19) [open]
-
-  **Measured Nov 14–15** (Tally's sweep and Bailiff's mocks;
-  `docs/archive/project-docs/inert-breathstealer-sweep-2026-11-15.md`): Breathstealer deals
-  favour good by 18–32 points over other deals, and the hunt (#157, silencing on about 90%
-  of days) didn't change that. A Minion with no ability at all does 10–19 points *better*
-  for evil than the Breathstealer. At 10 NPCs the "silenced, so likely good" factor
-  (`PublicEvidence.factors`, ×0.66 on the odds) is about 40–45% of that gap; at 7 almost
-  none. A remote Breathstealer that leaves no trail is hanged as rarely as an inert one but
-  still loses about as often as the hunting one; silences that last until it dies barely
-  help evil. Hunch: a silenced person keeps their vote and has usually spread what they
-  knew already, so taking a voice costs good little. Not run: the remote and lasting
-  versions in passive cells. No decision yet.
-
-  **The judge lets a silencing victim be the Breathstealer** (Quill, Nov 17; playtest
-  26532, case #90; details in Quill's handoff entries on #173 and #177). The "who was near
-  each silencing" factor averages over a world's Minions without asking which one holds
-  the gift, so every listener kept "Greta is the Breathstealer" alive although Greta had
-  been silenced. A mock fix took the case against Isolde to 92–98% for every listener,
-  but on the earlier belief model it also raised suspicion of Isolde before any case was
-  presented (Bartholomew 12% → 43%, Fenwick 22% → 60%), so the town got there largely
-  without the player. Not measured under connections. Not built: it folds into the
-  overhaul.
-  - **Seen with the silenced.** (user, Oct 25) Being somewhere with a person who was later
-    breath-stolen should add a little suspicion, enough to reward noticing it, without the
-    player linking every location card. Options: (a) a flat circumstantial amount for
-    everyone who shared a location with the silenced that day, scaled by how many others
-    were there (a deliberate exception to "NPCs only know what they can see"); (b) a
-    presentable "town comings and goings" card sharing the player's sightings of the day at
-    once. [decided: add; option open]
-
-    Since Nov 10 the judge weighs "who was near each silencing" itself
-    (`DayPresence.breath_factor`), and since #157 (Nov 14) it assumes a Breathstealer that
-    hunts. Check what's still missing for the player before choosing an option. (Folded in Nov 18, Michael.)
-
-  - **Solo-Demon promotion exploration (Dec 2):** Promotion pitch and solver feasibility notes in
-    [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md) (#724). Local solo-Demon
-    prototype (`argon/breathstealer-demon-proto`: Night 0 visit -> Day 1 dawn silence -> Night 1
-    death, Warden walking from Night 0, doomed victim suppressed from home-window sightings on
-    the visit night) is ready for Michael's playtest.
+- **The Breathstealer overhaul** (Michael, Nov 17; Demon promotion built `#804` / `#832` / `#840`
+  / `#874` / `#875`; notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md)). The
+  experimental delayed Demon (Night 0 visit -> Day 1 dawn silence -> Night 1 death, Warden walking
+  from Night 0, quiet-night support and delayed Warden save credits) is built. Still open:
+  - **Silence still confirms the good.** Unless evil gets cover, a silenced person is proven good.
+    Options: (a) silence a suspected teammate as cover; (b) silence goes quiet (no announcement,
+    stonewalling with a private tell, evil can feign it); (c) both; or a good secret / optional
+    silence. `[open]`
+  - **Experimental → default promotion:** decide whether the Demon version replaces an ordinary
+    script slot or stays on mixed-Demon scripts (`Mixed Demon scripts: evil coordinates the Demon's type`,
+    Section 2).
+  - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
+    - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
+      (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
+      known, so on a mixed Demon + Breathstealer script a quiet Night 1 immediately credits the
+      Night 0 guard (and logs `credits: 0` for evil bluffs) even before any silencing occurs.
+    - *Night 0 quiet guards skipped by the route model:* `LiveActivity.quiet_guard_cards`
+      (`workshop/live_activity_factors.gd`) still filters `night < 1`, so a Night 0 Warden guard
+      behind a quiet Night 1 never enters the `GuardedDemon` route check.
+    - *Mixed-script Night 0 Warden walk rate in C#:* `LiveActivity.cs` scales the Warden's Night 0
+      `ProfGift` walk rate by `delayedShare`, whereas the sim (`Warden.first_guard_night`) walks
+      the Warden on Night 0 100% of the time whenever Breathstealer is on the script.
+    - *Passer-by trace trade-off:* death-night passers-by no longer mix into delayed-kill scenes
+      (`sim/world_night.gd` skips passers when `tn != day`), which avoids cross-night mixing by
+      leaving Breathstealer scenes with zero passer-by traces (visit-night `night_walkers` aren't
+      archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
+      can still carry red-herring traces.
 
 - **Burdens: what's left after landing** (from "The secrets rework", which landed in #547,
   Nov 23). Design in [docs/design/burdens.md](docs/design/burdens.md). On deck there: Carouser and
@@ -581,31 +511,16 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
 
   [open]
 
-- **Learning resources: the Field Manual's content and later tutorials.** (Nov 3 plan v8,
-  zone 18; restored Nov 8)
-  - **Status (Michael, Dec 1):** all three layers have frameworks. The Field Manual is built
-    (#677, #683, #699), as is the tutorial's engine and authoring kit (#670, #671, #673, #693),
-    which Michael is writing the steps for. Tooltips are ongoing polish and need no backlog
-    entry. What's left is content: the Field Manual's pages, and the later tutorials named in
-    [docs/design/tutorial.md](docs/design/tutorial.md) (traces, burdens, poison and Delusion,
-    the toolbox, evil's play, the Workshop's deeper features).
-  - **The original plan,** kept for the record: three layers, from one data registry so they
-    never drift:
-  1. **Tooltips and terms:** extend `ui/text_terms.gd` beyond roles and people to the
-     mechanics (Marked, Delusional, On the Block, Vigil, Ward, Clemency, Traces,
-     Circumstantial, traits, night order), plus tooltips on UI controls.
-  2. **In-game wiki / field manual:** replaces the plain Help text with a searchable,
-     hyperlinked codex, opened by clicking a term in the log, speech or cards.
-  3. **Guided tutorial:** a curated 7-NPC case with light coach marks (moving between
-     blocks, vigils and traces, building and framing a Workshop case, the trial). Build it
-     after the meeting and premises work settles, so its steps don't churn.
-     - **The introductory case is decided** (Michael, Nov 29), for the small playtest: a fixed
-       three-day, 7-NPC case on settled roles, with no burden. It can be failed, and a wrong
-       hanging resets to day 3. Traces get their own tutorial. Design in
-       [docs/design/tutorial.md](docs/design/tutorial.md). Owner Herald, with Beadle scripting
-       the NPCs.
+- **Learning resources: Diabologue polish and later tutorials.** (Dec 9 update)
+  - **Built:** the Diabologue wiki revamp with landing page, folding ToC, and integrated master
+    wiki text (`#677`–`#699`, `#895`), plus the guided 3-day introductory tutorial (`#670`–`#892`).
+  - **Still open:**
+    - Final Diabologue section thumbnails, draft blurb pass (`ui/wiki/guide_defs.gd`), and the
+      "Character List" vs "Townsfolk" label mismatch (`#895`).
+    - Later tutorials named in [docs/design/tutorial.md](docs/design/tutorial.md) (traces, burdens,
+      poison and Delusion, the toolbox, evil's play, the Workshop's deeper features).
 
-  Layers 1 and 2 are UI and data only and can be built any time. [decided: direction]
+  [decided: direction]
 
 - **Player toolbox:** Autopsy, Séance, Scry, Binding circle; demon types with bestiary
   entries; exorcism / true-name alternate win. [open]
@@ -625,11 +540,11 @@ Audit Items 7 and 10 moved to [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Michael, D
   voting prompt and the Scion credit rule. (61251: Jory identified as evil but guessed
   Breathstealer; executing the Revenant turned the last good NPC.) [open]
 
-- **Storyteller/director and solvability check:** poisoned readings become arbitrary
-  (chosen plausibly) rather than inverted; check that a case can be solved. [open]
-  - **Storyteller-driven Medium visits.** Today the Medium visits the most recent dead it
-    hasn't visited (Demon victims first). Eventually: "I was called to Hollis's home to
-    commune with his spirit", chosen by a director. (Oct 19) [open] (Folded in Nov 18, Michael.)
+- **Storyteller/director and solvability check:** Phase 1 gentle deal curation (`#732`–`#751`) and
+  Phase 2 Friendly/Balanced/Spiteful director (`#843`–`#860`) are built. Still open: checking that a
+  case can be solved, arbitrary plausible poisoned readings, and Storyteller-driven Medium visits
+  ("I was called to Hollis's home to commune with his spirit" rather than visiting most-recent
+  dead Demon victims first). `[open]`
 
 ---
 
@@ -791,8 +706,7 @@ four groups on Nov 19; see "Argon's audit: cleanup" (section 2).
     hub. Later, high-Insight NPCs might read the public record themselves, softly, from
     bot-measured rates.
   - **Today (Quill's report, Nov 19):** NPCs' actions move trust and inclination, not
-    suspicion. The exception is votes the player cites through the hub. Quill is fixing a
-    double count in the hub.
+    suspicion. The exception is votes the player cites through the hub.
 
   **[tentative]**
 

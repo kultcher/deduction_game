@@ -1,0 +1,9 @@
+Cases in NSaS are heavily shaped by [Roles](guide:roles). These are special abilities granted to each character in the game, Good and Evil. A Script is a collection of Roles that can appear in any given case. There are always **more Roles on the Script than characters in the case**, and each character gets exactly one Role. As the Demonologist, you do not get a Role, but you have other abilities to make up for it.
+
+There are three types of Scripts: Curated, Dynamic and Custom.
+
+**Curated: **A deliberately balanced Script that should deliver a fair game. Currently, the only Curated Script is **The Usual Sinners**.
+
+**Dynamic: **A semi-randomly generated Script that pulls from all possible Roles, with some guards to prevent unbalanced scenarios. (It does not include experimental Roles.)
+
+**Custom: **A Script that you can customize from the existing Roles and Burdens, as well as forcing particular Roles to be in play.

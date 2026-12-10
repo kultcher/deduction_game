@@ -59,7 +59,7 @@ const COACH := {
 
 	# ---- Day 3 ----------------------------------------------------------------------------
 	"d3_greta": "DRAFT: Greta is waving you down with news from her gift. Hear her out before starting your day.",
-	"d3": "DRAFT: The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Field Manual explains how.",
+	"d3": "DRAFT: The rest is yours. Your own lookouts are always true; what others say they saw can be made up. Find the Demon and see it hanged. Crime scenes can be searched too: the Diabologue explains how.",
 	"d3_reset": "DRAFT: That was the wrong person. The day begins again: think it over and try once more.",
 	"end": "DRAFT: The Demon is dead and the town is saved. That's your first case.",
 }

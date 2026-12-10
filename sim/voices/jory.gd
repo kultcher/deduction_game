@@ -204,7 +204,7 @@ const LINES = {
 	"present_false_self": "Whoa, me?! No way, I was living my own night, I know that's wrong!",
 	"present_false_known": "Hold up, that clashes with stuff I actually know firsthand!",
 	"present_circumstantial_only": "Yeah, getting caught out like that looks super sketchy, even if sneaking around doesn't automatically prove someone's evil!",
-	"present_move_trace_lean": "Who went where and the scene traces definitely tip the odds your way, even if it's circumstantial, not 100% proof!",
+	"present_move_trace_lean": "Who went where definitely tips the odds your way, even if it's circumstantial, not 100% proof!",
 	"present_seen_elsewhere": "Plus, {subject} getting spotted elsewhere {when} makes it tough for them to be that killer!",
 	"present_role_fit": "{subject} bouncing around like that totally fits a {role}, even if it's not hard proof!",
 	"present_repeat_meeting": "Heard you pitch that at the meeting! Still feel the exact same way.",
@@ -337,6 +337,7 @@ const LINES = {
 	# Thanks for a ward, at the meeting after it (Michael, Nov 29).
 	"ward_thanks": "The Demonologist warded my door last night! Thank you!",
 	"ward_thanks_quiet": "And the Demon didn't even come!",
+	"ward_thanks_other_victim": "Wish it could've helped {name} too, though!",
 	"ward_thanks_attacked": "And the Demon came for me! I'd be dead without it!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}! See if they sneak out on {block} tonight!",

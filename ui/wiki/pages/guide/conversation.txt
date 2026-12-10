@@ -1,32 +1,28 @@
-DRAFT
-
-# Conversation
-
-Talking is how you learn what the town knows. Each conversation allows three questions — choose them with care, because a conversation ends when the questions run out, and some answers are worth more than others.
+Talking is how you learn what the town knows. You get three questions per conversation, which means you can’t ask everyone everything. Ask what only this person can tell you. Anyone can tell you what happened in the Square, but only the person who was there can tell you what they saw.
 
 # What you can ask
 
-The buttons under a conversation offer:
+These options are always available:
+- **Ask about their Gift:** What their Gift is and what it’s told them. Once they’ve told you their Gift, you can ask about their readings instead.
+- **Ask where they were and who they saw:** Where they spent their time and who was there.
+- **Ask about others:** What they think of someone else, or what they know about them.
+- **Present a card:** Show them a card from your board and ask what they make of it.
+- **Present a case:** Put a filed case to them in private. (See [Filing and Presenting a Case](guide:filing_presenting).)
+- **Offer:** Offer your [Ward](mechanic:ward) on their door or a [Lookout](mechanic:vigil) on someone you suspect. Offers don’t use a question.
 
-- **Ask about their gift** — what their gift is, and what it has told them. Once someone has told you their gift, you can ask about their readings instead.
-- **Ask where they were and who they saw** — where they spent their time, and who they saw there.
-- **Ask about others** — what they think of someone else, or what they know about them.
-- **Ask them to use their gift tonight** — if they have told you their gift and it is one that can be aimed, you can ask them to turn it on someone, or somewhere, tonight.
-- **Ask why they suspect someone** — if they hinted at a private reason at the meeting, you can ask them for it.
-- **Offer** — offer them your ward on their door, or a lookout on someone you suspect. Offers are free: they do not use a question.
-- **Present a card** — show them a card from your board and ask what they make of it.
+These only appear under certain circumstances:
+- **Apologize:** Make amends for something that upset them, like calling them Evil in a case, nominating or voting for them, or helping hang someone they cared about.
+- **Ask them to use their Gift tonight:** If they’ve told you their Gift and it’s one that can be aimed, you can ask them to turn it on someone or somewhere tonight.
+- **Ask why they suspect someone:** If they hinted at a private reason at the meeting, you can ask them for it.
 
-You can also guess at someone's gift outright, naming it. A good guess nudges them toward admitting it — but it is a guess, and it costs a question either way.
-
----
+You can also guess someone’s Gift outright. A good guess nudges them toward admitting it, but it costs a question either way.
 
 # What answers are worth
 
-Not every answer is the truth, and not every silence is a lie:
+**Trust decides how much you get.** People who trust you tell you more, and sooner. People who don’t may hold back or tell you only what suits them.
 
-- **A refusal is information.** If someone will not answer, that is noted — and asking again after a refusal does not use another question.
-- **Trust decides how much you get.** People who trust you tell you more, and sooner. People who do not will hold back, or tell you only what suits them.
-- **A promise is a bargain.** If someone asks you for something in return for what they know, they may hold the answer until you have kept your word. Keep it, and you will hear more from them later. Break it, and you will hear less from everyone.
-- **Presenting a card is an accusation in miniature.** Show someone a card about themselves and they will hear a charge, not a question. Show them a card about someone else and you will learn what they think of them — and of you for asking.
+**A refusal is information.** If someone won’t answer, that gets recorded, and asking again after a refusal doesn’t use another question.
 
-Ask the question that only this person can answer. Anyone can tell you what happened in the Square; only the person who was there can tell you what they saw.
+**A promise is a bargain.** Someone may ask you to do something before they’ll tell you what they know, like watching a block, warding a door or sparing a nominee. They may hold their answer until you’ve kept your word.
+
+**Showing a card can feel like an accusation.** Show someone a card about themselves and they’ll take it as a charge against them. Show them a card about someone else and you’ll learn what they think of that person, and maybe what they think of you for asking.

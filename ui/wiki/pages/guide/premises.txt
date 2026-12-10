@@ -1,29 +1,18 @@
-DRAFT
+**Premises** are the core of your argument — what you’re trying to prove to the town. For each Premise, you select the character you’re proving something about and what you’re attempting to prove, such as “Hollis is Evil” or “Isolde is Good.”
 
-# Premises
+Here’s what each Premise suggests:
+**is Evil**: Attempts to prove that the character is Evil: either a Demon or a Minion.
+**is Suspicious: **Puts [pressure](guide:glossary) on someone without necessarily declaring that they are Evil.
+**is Good**: Attempts to prove that the character is Good.
+**is the Demon: **Attempts to prove that this character is the Demon. This mostly only matters in a later-game situation where you need to ensure that the Demon, not a Minion, is executed.
+**is not the Demon: **Inverse of the above.
+**Holds a Hidden Burden: **Attempts to prove that the character holds a Hidden Burden, such as [Delusional](secret:delusional), to explain away suspicion or discount their readings.
+**Is Marked: **Attempts to prove that the character is Marked, to explain away Evil readings about them, such as from the [Dowser](role:dowser) or [Seer](role:seer).
+**Was Turned: **Attempts to prove that the character was turned Evil by the [Revenant](role:revenant)’s curse.
+**Has Readings That Don’t Fit Together: **Attempts to prove that the character’s readings can’t all be true.
 
-Every case is built around a premise: the claim the case is arguing. The premise is what the town is being asked to believe, and every card in the case is evidence for it, or against it.
+Your Premise tells the town what the case is about, so they can respond to your claim and not just the cards. It also decides where the evidence counts: the cards weigh most heavily on the people the case is about, and less on everyone else.
 
-# The claims you can make
+# Town Hall records
 
-A premise always names a person and says one thing about them:
-
-- **Who they are** — is evil, is suspicious, is good, is the Demon, is not the Demon.
-- **What they carry** — is Marked, carries a hidden burden, was turned by the Revenant's curse.
-- **What they said** — is bluffing their claimed gift, lied about a reading, told the truth about a reading, was misled by a reading, gave an unreliable reading, has readings that don't fit together.
-
-One special claim is offered only for someone the town has already hanged: that they were the Demon when hanged. It is offered only where a Scion could be on the script — a Scion may have risen in their place — and it is never offered in the negative.
-
-A case can also hold supporting evidence that is not itself a claim: cards that set the scene for the argument without arguing a point of their own.
-
----
-
-# What premises do
-
-A premise does two things. First, it tells the town what the case is about, so their replies can answer the claim rather than the cards. Second, it decides where the case's evidence counts: the cards in a case weigh in full on the people the case is about, and a third as much on everyone else.
-
-# The Town Hall's either-or
-
-Some evidence is not a claim at all, but a fact that settles one. A [Town Hall](guide:town_hall) record says: either this role is in play, or that one is — never both. When you bring such a record into a case, the case asks you which role you believe is in play. Answering it turns the record into a premise of its own: if the Medium is in play, then the Psychologist is not — and a Psychologist's claim is a lie.
-
-Answer a premise's questions plainly, and the case argues what you mean it to argue. Leave them blank, and the town will hear a case that does not know its own mind.
+A [Town Hall](guide:town_hall) record tells you that one of two Roles is in play. Bring one into a case and you’ll be asked which Role you believe it is. Your answer becomes a Premise of its own: if the Medium is in play, the Psychologist isn’t, so anyone claiming to be the Psychologist is lying.
