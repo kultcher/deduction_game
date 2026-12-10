@@ -125,9 +125,28 @@ func _run() -> void:
 	# Settings.
 	var panel = SettingsPanel.open(scene)
 	await _frames()
-	check(panel.find_child("Fullscreen", true, false) != null and panel.find_child("MusicVolume", true, false) != null
+	var full_cb: CheckBox = panel.find_child("Fullscreen", true, false)
+	var res_opt: OptionButton = panel.find_child("Resolution", true, false)
+	var scale_opt: OptionButton = panel.find_child("UIScale", true, false)
+	check(full_cb != null and res_opt != null and scale_opt != null
+		and panel.find_child("MusicVolume", true, false) != null
 		and panel.find_child("MuteMusic", true, false) != null and panel.find_child("ReducedMotion", true, false) != null,
-		"Settings has fullscreen, music volume, mute and reduced motion")
+		"Settings has fullscreen, resolution, UI scale, music volume, mute and reduced motion")
+	check(res_opt.disabled == full_cb.button_pressed, "windowed resolution is disabled while fullscreen is checked")
+	check(GameSettings.clamp_window_size(Vector2i.ZERO, Vector2i(1920, 1040)) == Vector2i(1632, 884), "auto resolution sizes to 85% of the usable screen")
+	check(GameSettings.clamp_window_size(Vector2i(2560, 1440), Vector2i(1920, 1040)) == Vector2i(1920, 1040), "oversized resolution presets clamp to the usable screen")
+	check(is_equal_approx(GameSettings.normalize_ui_scale(1.16), 1.15), "UI scale snaps to supported presets")
+	var test_cfg := "user://test_settings_release.cfg"
+	GameSettings._test_settings_path = test_cfg
+	var prev_scale: float = root.content_scale_factor
+	GameSettings.set_resolution("1280x800")
+	GameSettings.set_ui_scale(1.15, root)
+	check(GameSettings.resolution_key() == "1280x800" and GameSettings.resolution_size() == Vector2i(1280, 800), "chosen resolution persists in settings")
+	check(is_equal_approx(GameSettings.ui_scale(), 1.15) and is_equal_approx(root.content_scale_factor, 1.15), "UI scale persists and applies to the window")
+	root.content_scale_factor = prev_scale
+	GameSettings._test_settings_path = ""
+	if FileAccess.file_exists(test_cfg):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(test_cfg))
 	check(absf(SettingsPanel.percent_to_db(SettingsPanel.db_to_percent(-10.0)) + 10.0) < 0.01, "the volume slider maps to the music's decibels and back")
 	var motion: CheckBox = panel.find_child("ReducedMotion", true, false)
 	var was: bool = scene.reduced_motion
@@ -137,6 +156,32 @@ func _run() -> void:
 		"reduced motion reaches the map and the More menu's tick")
 	scene._set_reduced_motion(was)
 	check(motion != null, "the reduced-motion box is there")
+
+	# End-of-case dev-log OS path is hidden in release logs; manual Save my case log remains.
+	var LogTextScript = preload("res://ui/log_text.gd")
+	var lt = LogTextScript.new()
+	check(lt.for_release("Dev log written: C:/Users/example/case_42.txt, C:/Users/example/case_42.jsonl") == null, "release log hides automatic dev-log OS paths")
+	var manual_msg: String = scene.tester_log_message("C:/Users/example", 42)
+	check(lt.for_release(manual_msg) == manual_msg, "manual Save my case log message stays visible in release logs")
+
+	# Case notes persist per case seed and clear when emptied.
+	var NotesStore = preload("res://ui/case_notes_store.gd")
+	var test_notes_dir := "user://test_notes_release"
+	scene.notes_dir = test_notes_dir
+	var note_seed: int = g.w.seed_value
+	scene.notes_edit.text = "Check Bart's night 1 story"
+	scene.notes_edit.text_changed.emit()
+	check(NotesStore.load_notes(note_seed, test_notes_dir) == "Check Bart's night 1 story", "typing case notes saves them for the case seed")
+	scene.seed_box.value = note_seed
+	scene._new_case()
+	await _frames()
+	g = scene.g
+	g.log_dir = "user://test_logs"
+	check(g.case_notes == "Check Bart's night 1 story" and scene.notes_edit.text == "Check Bart's night 1 story", "starting the same case seed restores saved notes")
+	scene.notes_edit.text = ""
+	scene.notes_edit.text_changed.emit()
+	check(not FileAccess.file_exists(NotesStore.path_for(note_seed, test_notes_dir)), "clearing notes removes the saved file")
+	scene.notes_dir = NotesStore.NOTES_DIR
 
 	# Quit asks first.
 	check(QuitConfirm.message(true) == "Leave Hollowmere? This case isn't saved." and QuitConfirm.message(false) == "Quit No Saints at Sundown?", "the quit question, mid-case and from the title")

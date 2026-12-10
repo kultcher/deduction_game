@@ -4,25 +4,46 @@
 extends RefCounted
 
 const SETTINGS_PATH := "user://settings.cfg"
+## Windowed resolution presets and UI scale factors (Michael, Dec 9; release audit P0 items 4-5).
+const RESOLUTIONS := [
+	{"key": "auto", "label": "Auto (fit screen)", "size": Vector2i.ZERO},
+	{"key": "1280x720", "label": "1280 × 720", "size": Vector2i(1280, 720)},
+	{"key": "1280x800", "label": "1280 × 800", "size": Vector2i(1280, 800)},
+	{"key": "1600x900", "label": "1600 × 900", "size": Vector2i(1600, 900)},
+	{"key": "1920x1080", "label": "1920 × 1080", "size": Vector2i(1920, 1080)},
+	{"key": "2560x1440", "label": "2560 × 1440", "size": Vector2i(2560, 1440)},
+]
+const UI_SCALES := [
+	{"value": 0.85, "label": "85%"},
+	{"value": 1.0, "label": "100% (Default)"},
+	{"value": 1.15, "label": "115%"},
+	{"value": 1.25, "label": "125%"},
+]
+## Optional override for unit tests so headless runs can exercise settings persistence safely.
+static var _test_settings_path: String = ""
 
 static func _active() -> bool:
-	return DisplayServer.get_name() != "headless"
+	return DisplayServer.get_name() != "headless" or _test_settings_path != ""
+
+static func _settings_path() -> String:
+	return _test_settings_path if _test_settings_path != "" else SETTINGS_PATH
 
 static func _read(section: String, key: String, fallback):
 	if not _active():
 		return fallback
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) != OK:
+	if cfg.load(_settings_path()) != OK:
 		return fallback
 	return cfg.get_value(section, key, fallback)
 
 static func _write(section: String, key: String, value) -> void:
 	if not _active():
 		return
+	var path: String = _settings_path()
 	var cfg := ConfigFile.new()
-	cfg.load(SETTINGS_PATH)  # keep the other sections ([audio], [new_case], ...)
+	cfg.load(path)  # keep the other sections ([audio], [new_case], ...)
 	cfg.set_value(section, key, value)
-	cfg.save(SETTINGS_PATH)
+	cfg.save(path)
 
 static func fullscreen() -> bool:
 	return bool(_read("display", "fullscreen", true))
@@ -37,22 +58,87 @@ static func reduced_motion() -> bool:
 static func set_reduced_motion(on: bool) -> void:
 	_write("motion", "reduced_motion", on)
 
-## Fullscreen as the project starts it, or a window of most of the screen, centred.
-static func apply_window_mode() -> void:
+static func normalize_resolution_key(key: String) -> String:
+	for entry in RESOLUTIONS:
+		if str(entry.key) == key:
+			return key
+	return "auto"
+
+static func resolution_index(key: String = "") -> int:
+	var k: String = resolution_key() if key == "" else normalize_resolution_key(key)
+	for i in range(RESOLUTIONS.size()):
+		if str(RESOLUTIONS[i].key) == k:
+			return i
+	return 0
+
+static func resolution_key() -> String:
+	return normalize_resolution_key(str(_read("display", "resolution", "auto")))
+
+static func resolution_size(key: String = "") -> Vector2i:
+	return RESOLUTIONS[resolution_index(key)].size
+
+static func clamp_window_size(chosen: Vector2i, usable: Vector2i) -> Vector2i:
+	if chosen == Vector2i.ZERO:
+		return Vector2i(int(usable.x * 0.85), int(usable.y * 0.85))
+	return Vector2i(mini(chosen.x, usable.x), mini(chosen.y, usable.y))
+
+static func set_resolution(key: String) -> void:
+	_write("display", "resolution", normalize_resolution_key(key))
+	apply_window_mode(true)
+
+static func normalize_ui_scale(value: float) -> float:
+	var best: float = 1.0
+	var best_d: float = INF
+	for entry in UI_SCALES:
+		var v: float = float(entry.value)
+		var d: float = absf(v - value)
+		if d < best_d:
+			best_d = d
+			best = v
+	return best
+
+static func ui_scale_index(value: float = -1.0) -> int:
+	var target: float = ui_scale() if value < 0.0 else normalize_ui_scale(value)
+	for i in range(UI_SCALES.size()):
+		if is_equal_approx(float(UI_SCALES[i].value), target):
+			return i
+	return 1
+
+static func ui_scale() -> float:
+	return normalize_ui_scale(float(_read("display", "ui_scale", 1.0)))
+
+static func set_ui_scale(value: float, window: Window = null) -> void:
+	_write("display", "ui_scale", normalize_ui_scale(value))
+	apply_ui_scale(window)
+
+static func apply_ui_scale(window: Window = null) -> void:
 	if not _active():
+		return
+	var win: Window = window
+	if win == null:
+		var loop := Engine.get_main_loop()
+		if loop is SceneTree:
+			win = (loop as SceneTree).root
+	if win != null:
+		win.content_scale_factor = ui_scale()
+
+## Fullscreen as the project starts it, or the chosen windowed resolution (clamped and centred).
+static func apply_window_mode(force_resize: bool = false) -> void:
+	if DisplayServer.get_name() == "headless":
 		return
 	if fullscreen():
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 		return
-	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
-		return
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-	var screen: int = DisplayServer.window_get_current_screen()
-	var usable: Rect2i = DisplayServer.screen_get_usable_rect(screen)
-	var sz := Vector2i(int(usable.size.x * 0.85), int(usable.size.y * 0.85))
-	DisplayServer.window_set_size(sz)
-	DisplayServer.window_set_position(usable.position + (usable.size - sz) / 2)
+	var already_windowed: bool = DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED
+	if not already_windowed:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	if not already_windowed or force_resize:
+		var screen: int = DisplayServer.window_get_current_screen()
+		var usable: Rect2i = DisplayServer.screen_get_usable_rect(screen)
+		var sz := clamp_window_size(resolution_size(), usable.size)
+		DisplayServer.window_set_size(sz)
+		DisplayServer.window_set_position(usable.position + (usable.size - sz) / 2)
 
 ## The release build hides the spoiler tools (the Debug toggle, the dev log, the command line).
 ## `--release-ui` shows a debug build as a release one, for screenshots and tests.
@@ -62,7 +148,7 @@ static func release_ui() -> bool:
 ## Whether the player has finished or skipped the tutorial: until then the title recommends it.
 ## Headless runs (tests, tools) keep no settings, so they count it as seen.
 static func tutorial_seen() -> bool:
-	return not _active() or bool(_read("tutorial", "seen", false))
+	return DisplayServer.get_name() == "headless" or bool(_read("tutorial", "seen", false))
 
 static func set_tutorial_seen(on: bool) -> void:
 	_write("tutorial", "seen", on)

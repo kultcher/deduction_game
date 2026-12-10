@@ -20,6 +20,7 @@ const TraceArt = preload("res://ui/trace_art.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const LogText = preload("res://ui/log_text.gd")
 const Layout = preload("res://ui/main_layout.gd")
+const CaseNotesStore = preload("res://ui/case_notes_store.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const SettingsPanel = preload("res://ui/settings_panel.gd")
 const QuitConfirm = preload("res://ui/quit_confirm.gd")
@@ -114,6 +115,7 @@ var _last_state = ""
 var _ward_target = ""       # choosing a night action does not own map highlighting
 var notes_win: Window
 var notes_edit: TextEdit
+var notes_dir: String = CaseNotesStore.NOTES_DIR
 var roles_win: Window
 var toolkit_win: Window   # ui/main_toolkit.gd
 var toolkit_box: VBoxContainer
@@ -136,7 +138,8 @@ func _ready() -> void:
 	reduced_motion = GameSettings.reduced_motion()
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false   # the window's close button asks first (Nov 29)
-		GameSettings.apply_window_mode()
+		GameSettings.apply_window_mode(true)
+		GameSettings.apply_ui_scale(get_window())
 	Layout.build(self)
 
 func _consume_headlines() -> void:
@@ -342,6 +345,8 @@ func _new_case() -> void:
 	case_view.set_game(g)
 	profile.setup(g, case_state)
 	cast_list.setup(g)
+	if _case_override.is_empty():
+		g.case_notes = CaseNotesStore.load_notes(g.w.seed_value, notes_dir)
 	notes_edit.text = g.case_notes
 	map.set_game(g)
 	_ward_target = ""
@@ -524,6 +529,12 @@ func _open_notes() -> void:
 		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
 	notes_win.popup_centered()
+func _on_notes_changed() -> void:
+	if g == null:
+		return
+	g.case_notes = notes_edit.text
+	if _case_override.is_empty():
+		CaseNotesStore.save_notes(g.w.seed_value, g.case_notes, notes_dir)
 ## The Notes button: a second click while the window is open puts it away again.
 func _toggle_notes() -> void:
 	if notes_win.visible:
