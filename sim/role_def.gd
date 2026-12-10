@@ -266,6 +266,12 @@ func score_protect_value(w, _holder, parts: Dictionary) -> void:
 
 
 ## Role-specific terms when `n` weighs the cost of revealing their gift (`Mind.reveal_cost`).
+## Whether this gift's holder says aloud that doubting its reading of `night` means its gift may
+## have been turned. Yes, unless the gift can mislead without being broken (the Seer).
+func doubt_means_turned(_n, _night: int) -> bool:
+	return true
+
+
 func score_reveal_cost(w, _n, parts: Dictionary) -> void:
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:

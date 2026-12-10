@@ -816,6 +816,14 @@ class Meeting:
 	const PRESS_WITHHELD_CONFIDENCE_MIN = 0.6
 	const PRESS_WITHHELD_SCALE = 0.25
 	const PUBLIC_CLAIM_FEW_LEFT = 0.8
+	## A Seer telling a "yes" says what it makes of the pair (Michael, Dec 9; MindMeeting._seer_yes_aside):
+	## with each under the first as its own chance of being the Demon, "I'm not sure either of them
+	## is the Demon"; with one at the second or more, and at least twice the other, "I think it's
+	## them". On 16 "yes" readings in 21 passive ten-NPC games, about 3 in 10 draw the doubt and 3 in
+	## 10 name someone. A Seer bluffer who hasn't its scapegoat in the pair voices the doubt rarely.
+	const SEER_YES_DOUBT_BELOW = 0.2
+	const SEER_YES_NAME_FROM = 0.4
+	const SEER_YES_BLUFF_DOUBT = 0.15
 	const REVEAL_COST_PRIVACY_SLOPE = 0.8
 	const REVEAL_COST_BASE = 0.2
 	const REVEAL_COST_AFRAID = 0.35

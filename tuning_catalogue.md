@@ -444,6 +444,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PRESS_WITHHELD_CONFIDENCE_MIN` | `0.6` | Withheld readings, pressing at the meeting (Michael, Nov 28): a good NPC at least this confident, suspecting (at the accusing level, GOOD_ACCUSE_MIN_SUSP) a public claimant who has gone a day without giving a reading, presses them before the town with chance PRESS_WITHHELD_SCALE x its Confidence (about 0.15 to 0.25). At most once per meeting. | `sim/mind_withheld.gd` |
 | `PRESS_WITHHELD_SCALE` | `0.25` |  | `sim/mind_withheld.gd` |
 | `PUBLIC_CLAIM_FEW_LEFT` | `0.8` |  | `sim/mind_meeting.gd` |
+| `SEER_YES_DOUBT_BELOW` | `0.2` | A Seer telling a "yes" says what it makes of the pair (Michael, Dec 9; MindMeeting._seer_yes_aside): with each under the first as its own chance of being the Demon, "I'm not sure either of them is the Demon"; with one at the second or more, and at least twice the other, "I think it's them". On 16 "yes" readings in 21 passive ten-NPC games, about 3 in 10 draw the doubt and 3 in 10 name someone. A Seer bluffer who hasn't its scapegoat in the pair voices the doubt rarely. | `sim/mind_meeting.gd` |
+| `SEER_YES_NAME_FROM` | `0.4` |  | `sim/mind_meeting.gd` |
+| `SEER_YES_BLUFF_DOUBT` | `0.15` |  | `sim/mind_meeting.gd` |
 | `REVEAL_COST_PRIVACY_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
 | `REVEAL_COST_BASE` | `0.2` |  | `sim/mind_meeting.gd` |
 | `REVEAL_COST_AFRAID` | `0.35` |  | `sim/mind_meeting.gd` |
