@@ -570,6 +570,16 @@ static func belief_toward(kind: String, before: float, after: float) -> float:
 static func holds_claim(kind: String, suspicion: float) -> bool:
 	return suspicion <= 0.15 if kind in ["good", "marked"] else suspicion >= 0.48
 
+## Whether a listener already believed a case and believes it now, for the room strip. Only a
+## claim about someone's alignment can be read off their suspicion: "X is not the Demon" isn't
+## believed because X looks evil (Codex on #898). An evil listener whose public answer departs
+## from their good cover's stands where they said they stand, not where the cover does: their
+## rejection of a case against a teammate mustn't read as "I thought as much" (Codex on #898).
+static func room_standing(kind: String, before: float, after: float, masked: bool = false) -> Dictionary:
+	if masked or kind not in ["evil", "demon", "suspicious", "good", "marked"]:
+		return {"held": false, "holds": false}
+	return {"held": holds_claim(kind, before), "holds": holds_claim(kind, after)}
+
 static func belief_stance(kind: String, before: float, after: float) -> String:
 	var toward: float = belief_toward(kind, before, after)
 	if toward >= STANCE_MOVE.accept:

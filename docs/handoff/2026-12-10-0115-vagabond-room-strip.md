@@ -32,3 +32,7 @@ Already, partly, unconvinced and "unconvinced, names someone else" are per voice
 ## Proposed for the backlog
 
 None.
+
+## Codex follow-up
+
+Two findings fixed: the strip reads only alignment claims off suspicion (`WorkshopPresentation.room_standing`), and an evil listener whose public answer departs from their good cover stands where they said (`masked` from `PresentationReply._evil`). Read-only for the simulation; `test_response_bundles` and `test_dialogue_decisions` pass locally. -- Claude-Vagabond

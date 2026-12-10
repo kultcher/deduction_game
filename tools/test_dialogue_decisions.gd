@@ -68,6 +68,15 @@ func _live() -> void:
 	var reply = PresentationReply.evaluate(w, n, g.board[dn - 1], g.board, 1.0)
 	_check(reply["dialogue"].get("reason", "") in ["weak", "quality", "source"] or (reply.get("workshop", false) and not reply.assessment.response.is_empty() and not reply.dialogue.has("role")), "a weak live argument gives a supported reason, not a fabricated role explanation")
 	_check(w.rng.state == rng_before and g.board == board_before, "good argument speech does not consume RNG or alter evidence")
+	_check(not reply.get("masked", false), "a good listener's answer is never masked")
+	# Accused to their own face, an evil listener answers from the mask, not from their good
+	# cover, so the room strip takes them at their word (Codex on #898). Filed by the normal
+	# route with a claim they could really have made.
+	var evil = w.living().filter(func(x): return x.is_evil())[0]
+	var ek = GameBoard.add_card(g, {"kind": "claim", "source": evil.id, "subject": [evil.id], "role": "surveyor", "text": "I am the Surveyor."})
+	var edn = GameBoard.file_deduction(g, {"type": "evil", "a": evil.id}, [ek])
+	var own = PresentationReply.evaluate(w, evil, g.board[edn - 1], g.board, 1.0)
+	_check(own.get("masked", false) and own.dialogue.get("stance", "") == "reject", "an evil listener rejecting a case against themselves is masked")
 	n.dialogue_memory.clear()
 	n.silenced = true
 	var silent = PresentationReply.evaluate(w, n, g.board[dn - 1], g.board, 0.6)

@@ -617,11 +617,12 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		var before: float = float(mind.suspicion.get(target, 0.0))
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
 		var after: float = float(mind.suspicion.get(target, 0.0))
+		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
 			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
 			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
-			"delta": WP.belief_toward(kind, before, after), "held": WP.holds_claim(kind, before), "holds": WP.holds_claim(kind, after),
+			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
 			"trust": float(n.trust), "seat": seat})
 		seat += 1
 	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):

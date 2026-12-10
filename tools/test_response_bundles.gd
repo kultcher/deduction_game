@@ -81,6 +81,17 @@ func _run() -> void:
 	check(stand.call("reject", -0.1, true, true) == "partly", "still believing it but shaken by it: partly")
 	check(stand.call("reject", 0.0, false, false) == "unconvinced" and stand.call("reject", -0.1, false, false) == "unconvinced", "unmoved or pushed away, and not believing it: unconvinced")
 
+	# Suspicion only speaks to a claim about alignment, and an evil listener's departure from
+	# their good cover stands as said (Codex on #898).
+	var WP = preload("res://game/workshop_presentation.gd")
+	check(WP.room_standing("evil", 0.5, 0.6) == {"held": true, "holds": true}, "an accusation is held when suspicion is high")
+	check(WP.room_standing("good", 0.5, 0.1) == {"held": false, "holds": true}, "a clearing case is held when suspicion is low")
+	check(WP.room_standing("notdemon", 0.6, 0.7) == {"held": false, "holds": false}, "suspicion says nothing about 'not the Demon'")
+	var masked: Dictionary = WP.room_standing("evil", 0.6, 0.7, true)
+	masked["stance"] = "reject"
+	masked["delta"] = 0.0
+	check(Bundles.room_kind(masked) == "unconvinced", "an evil listener rejecting a case against a teammate reads as rejecting it")
+
 	# With all three stances, accepting and partial answers share a speaker: an accepting one,
 	# even when its agreement score is lower (an evil listener's reads 0; Codex on #806).
 	var mixed: Array = [
