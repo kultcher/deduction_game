@@ -57,6 +57,10 @@ func for_release(line: String) -> Variant:
 	for menu in MENU_LINES:
 		if t.begins_with(menu):
 			return null
+	# Release builds hide automatic end-of-case dev-log OS paths; testers use More > Save my case
+	# log instead (Michael, Dec 9; release audit P1 item 8).
+	if t.begins_with("Dev log written:"):
+		return null
 	if t.begins_with("('apologise <number>': "):
 		return line.replace("'apologise <number>': ", "")
 	var cut: int = line.find(" (3 questions:")
