@@ -135,14 +135,22 @@ func _run() -> void:
 	check(res_opt.disabled == full_cb.button_pressed, "windowed resolution is disabled while fullscreen is checked")
 	check(GameSettings.clamp_window_size(Vector2i.ZERO, Vector2i(1920, 1040)) == Vector2i(1632, 884), "auto resolution sizes to 85% of the usable screen")
 	check(GameSettings.clamp_window_size(Vector2i(2560, 1440), Vector2i(1920, 1040)) == Vector2i(1920, 1040), "oversized resolution presets clamp to the usable screen")
-	check(is_equal_approx(GameSettings.normalize_ui_scale(1.16), 1.15), "UI scale snaps to supported presets")
+	check(is_equal_approx(GameSettings.normalize_ui_scale(0.91), 0.90), "UI scale snaps to supported presets")
+	var layout_root: Control = scene.get_children().filter(func(c): return c is VBoxContainer)[0]
+	var min_sz: Vector2 = layout_root.get_combined_minimum_size() + Vector2(16, 16)
+	var all_scales_fit: bool = min_sz.y > 900.0
+	for entry in GameSettings.UI_SCALES:
+		var s: float = float(entry.value)
+		if min_sz.x > 1920.0 / s or min_sz.y > 1080.0 / s:
+			all_scales_fit = false
+	check(all_scales_fit, "every offered UI scale keeps the town layout inside 1920x1080 (min=%.0fx%.0f)" % [min_sz.x, min_sz.y])
 	var test_cfg := "user://test_settings_release.cfg"
 	GameSettings._test_settings_path = test_cfg
 	var prev_scale: float = root.content_scale_factor
 	GameSettings.set_resolution("1280x800")
-	GameSettings.set_ui_scale(1.15, root)
+	GameSettings.set_ui_scale(0.90, root)
 	check(GameSettings.resolution_key() == "1280x800" and GameSettings.resolution_size() == Vector2i(1280, 800), "chosen resolution persists in settings")
-	check(is_equal_approx(GameSettings.ui_scale(), 1.15) and is_equal_approx(root.content_scale_factor, 1.15), "UI scale persists and applies to the window")
+	check(is_equal_approx(GameSettings.ui_scale(), 0.90) and is_equal_approx(root.content_scale_factor, 0.90), "UI scale persists and applies to the window")
 	root.content_scale_factor = prev_scale
 	GameSettings._test_settings_path = ""
 	if FileAccess.file_exists(test_cfg):

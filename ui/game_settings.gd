@@ -13,11 +13,13 @@ const RESOLUTIONS := [
 	{"key": "1920x1080", "label": "1920 × 1080", "size": Vector2i(1920, 1080)},
 	{"key": "2560x1440", "label": "2560 × 1440", "size": Vector2i(2560, 1440)},
 ]
+# Capped at 100% so the logical viewport at 1920x1080 stays taller than main_layout.gd's fixed
+# minimum size (measured ~1446x1029 including 721px profile + 160px log + header/margins; Codex on #902).
 const UI_SCALES := [
+	{"value": 0.80, "label": "80% (Compact)"},
 	{"value": 0.85, "label": "85%"},
+	{"value": 0.90, "label": "90%"},
 	{"value": 1.0, "label": "100% (Default)"},
-	{"value": 1.15, "label": "115%"},
-	{"value": 1.25, "label": "125%"},
 ]
 ## Optional override for unit tests so headless runs can exercise settings persistence safely.
 static var _test_settings_path: String = ""
@@ -102,7 +104,7 @@ static func ui_scale_index(value: float = -1.0) -> int:
 	for i in range(UI_SCALES.size()):
 		if is_equal_approx(float(UI_SCALES[i].value), target):
 			return i
-	return 1
+	return 3
 
 static func ui_scale() -> float:
 	return normalize_ui_scale(float(_read("display", "ui_scale", 1.0)))
