@@ -5,6 +5,7 @@
 ## reading plain. Naming someone is its accusation: it doesn't make a second. Bluffers name their
 ## scapegoat, and now and then voice the doubt.
 extends SceneTree
+const Dialogue = preload("res://sim/dialogue.gd")
 const Game = preload("res://game/game.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
@@ -71,7 +72,7 @@ func _cases() -> void:
 	var lines: Array = []
 	var facts: Array = []
 	MindMeeting._seer_yes_aside(t.w, t.n, [e], lines, facts)
-	_check(lines.size() == 1 and "either of them" in str(lines[0].text), "both under the floor: says it isn't sure of either (%s)" % str(lines))
+	_check(lines.size() == 1 and "either of them" in str(lines[0].statement), "both under the floor: says it isn't sure of either (%s)" % str(lines))
 	_check(_accused(t).is_empty(), "and accuses nobody")
 	_check(not t.w.public_log.any(func(p): return p.kind == "self_doubt"), "and doesn't tell the town its gift has failed")
 
@@ -138,6 +139,13 @@ func _cases() -> void:
 	lines = []
 	MindMeeting._seer_late_doubt(t.w, t.n, lines)
 	_check(lines.is_empty(), "a doubt said at the telling isn't said again")
+
+	# Every voice has its own three lines, and they fill their names in (Michael, Dec 9).
+	var slots: Dictionary = {"target": "Someone", "a": "Someone", "b": "Another"}
+	for p in C.CAST:
+		var nothing := "?"
+		var said: Array = ["seer_yes_doubt", "seer_yes_names", "seer_yes_doubt_late"].map(func(k): return Dialogue.voice_line(str(p["id"]), k, nothing, slots))
+		_check(not nothing in said and not said.any(func(l): return "{" in l) and "Someone" in said[1] and "Another" in said[2], "%s has the Seer's lines in their own voice" % str(p["id"]))
 
 	# Pressed for its role (playtest 73881: Merrin came out at 98%): privacy counts once, as
 	# openness, and a gift that keeps giving costs more than it does at a meeting.

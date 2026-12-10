@@ -30,7 +30,7 @@ A Seer pressed on the first day under Merrin's pressure now claims at 75% if ope
 
 - **The gift cost is press-only.** Michael chose a higher gift cost from a table of press numbers. The shared constant `ONGOING_INFO_EARLY_CLAIM` also drives meeting claims, disclosure tiers and every reveal cost, and its comment says it was eased on Nov 10 for "case 12926's day-1 wall". So the extra cost is a scale in `press_role`, and that constant is unchanged.
 - The call-out needs one person at twice the other as well as the 40%.
-- The three new lines are one shared draft each, not yet per voice.
+- The three new lines are per voice (`seer_yes_doubt`, `seer_yes_names`, `seer_yes_doubt_late`), with wording Michael settled on Dec 9.
 
 ## Still counted twice
 
