@@ -46,49 +46,40 @@ func _run() -> void:
 	var rows: Array = out.filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
 	var speakers: Array = rows.map(func(s): return s.speaker)
 	check(speakers.size() == 3 and speakers.back() == "hollis", "three answers in full, the target's last (%s)" % str(speakers))
-	check(speakers[0] == "agnes" and rows[0].agree.map(func(a): return a.speaker) == ["bart", "constance", "edda", "greta"], "the accepting and partial answers share one speaker, their strongest agreer (%s with %s)" % [speakers[0], str(rows[0].agree.map(func(a): return a.speaker))])
-	check(speakers[1] == "dorian" and rows[1].agree.map(func(a): return a.speaker) == ["fenwick"], "the rejecting answers have their own, the strongest agreer among them")
+	check(speakers[0] == "agnes" and rows[0].room.people.map(func(a): return a.speaker) == ["bart", "constance", "edda", "greta", "fenwick"], "the accepting and partial answers share one speaker, their strongest agreer, and the room runs from the convinced to the unconvinced (%s with %s)" % [speakers[0], str(rows[0].room.people.map(func(a): return a.speaker))])
+	check(speakers[1] == "dorian" and rows[1].get("room_hold", false) and rows[2].get("room_hold", false) and not rows[1].has("room"), "the rejecting answers have their own, and the strip stays up through every full answer")
 	var chimes: Array = out.filter(func(s): return s is Dictionary and s.get("bundled", false))
 	check(chimes.size() == 5 and chimes.all(func(c): return not ("says their piece" in c.text)), "the log keeps each chime-in as said, not the full answer it stands in for")
 	var by: Dictionary = {}
 	for c in chimes:
 		by[c.speaker] = c.text
-	check(by["greta"].ends_with(Bundles.TAG_DOUBTS + ".") and not ("," in by["constance"]), "a lower stance adds a doubt; an answer like the speaker's adds nothing (%s / %s)" % [by["greta"], by["constance"]])
-	check(rows[0].agree[0].own == by["bart"], "hovering a small portrait shows what they said")
+	check(by["greta"].ends_with(Bundles.TAG_DOUBTS + ".") and not ("," in by["constance"]) and by["fenwick"] == Bundles.CHIME_UNCONVINCED, "a chime-in says where they stand on the case (%s / %s / %s)" % [by["greta"], by["constance"], by["fenwick"]])
+	check(rows[0].room.people[0].own == by["bart"], "hovering a small portrait shows what they said")
 	check(out.any(func(s): return s is Dictionary and s.has("facts") and not s.has("speaker")), "a chime-in's fact still goes on the board")
 
-	# Naming a different suspect: one point of difference, the name.
+	# Someone unconvinced says whom they suspect instead, whoever the speaker named (Greta,
+	# playtest 73881: named by the speaker she sat under, she'd said she agreed).
 	var alt: Array = [
 		_e("agnes", 0.3, "reject", "present_alt_reject_solo", 0.0, 0.5, 0),
 		_e("bart", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 1),
 		_e("constance", 0.2, "reject", "present_alt_reject_solo", 0.0, 0.5, 2),
 	]
-	alt[0].lines[0]["reply_suspects"] = ["dorian"]
+	alt[0].lines[0]["reply_suspects"] = ["bart"]
 	alt[1].lines[0]["reply_suspects"] = ["edda"]
-	alt[2].lines[0]["reply_suspects"] = ["dorian"]
-	var alt_out: Array = Bundles.arrange(alt, "hollis")
+	alt[2].lines[0]["reply_suspects"] = ["hollis"]
 	var alt_chimes: Dictionary = {}
-	for c in alt_out.filter(func(s): return s is Dictionary and s.get("bundled", false)):
+	for c in Bundles.arrange(alt, "hollis").filter(func(s): return s is Dictionary and s.get("bundled", false)):
 		alt_chimes[c.speaker] = c.text
-	check(alt_chimes.get("bart", "").ends_with("except I think it's Edda.") and not ("," in alt_chimes.get("constance", "x,")), "a different suspect is the point of difference; the same one adds nothing (%s)" % str(alt_chimes))
+	check(alt_chimes.get("bart", "") == "I'm not convinced. I think it's Edda." and alt_chimes.get("constance", "") == Bundles.CHIME_UNCONVINCED, "an unconvinced chime-in names another suspect, never the case's target (%s)" % str(alt_chimes))
 
-	# Only suspects count, role by role (Codex on #806): a different Marked person isn't a
-	# different suspect, and the same two people with the roles swapped are.
-	var roles: Array = [
-		_e("agnes", 0.3, "reject", "present_alt_reject", 0.0, 0.5, 0),
-		_e("bart", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 1),
-		_e("constance", 0.2, "reject", "present_alt_reject", 0.0, 0.5, 2),
-	]
-	roles[0].lines[0]["reply_suspects"] = ["dorian", "edda"]
-	roles[0].lines[0]["reply_named"] = ["dorian", "edda", "fenwick"]
-	roles[1].lines[0]["reply_suspects"] = ["dorian", "edda"]
-	roles[1].lines[0]["reply_named"] = ["dorian", "edda", "greta"]
-	roles[2].lines[0]["reply_suspects"] = ["edda", "dorian"]
-	var role_chimes: Dictionary = {}
-	for c in Bundles.arrange(roles, "hollis").filter(func(s): return s is Dictionary and s.get("bundled", false)):
-		role_chimes[c.speaker] = c.text
-	check(not ("," in role_chimes.get("bart", "x,")) and role_chimes.get("constance", "").ends_with("except I think it's Edda."),
-		"a different Marked person adds nothing; swapped roles name the other Demon (%s)" % str(role_chimes))
+	# Where they stand comes from what they believe, not only how far the case moved them
+	# (playtest 73881: those who already wanted Bart hanged read as rejecting the case).
+	var stand: Callable = func(stance, delta, held, holds): return Bundles.room_kind({"stance": stance, "delta": delta, "held": held, "holds": holds})
+	check(stand.call("reject", 0.0, true, true) == "already", "unmoved but already believing it: already agreed")
+	check(stand.call("accept", 0.0, true, true) == "already" and stand.call("accept", 0.2, false, true) == "convinced", "an accepting answer: already agreed if unmoved, otherwise convinced")
+	check(stand.call("partial", 0.03, false, false) == "partly", "moved a little and not yet believing: partly")
+	check(stand.call("reject", -0.1, true, true) == "partly", "still believing it but shaken by it: partly")
+	check(stand.call("reject", 0.0, false, false) == "unconvinced" and stand.call("reject", -0.1, false, false) == "unconvinced", "unmoved or pushed away, and not believing it: unconvinced")
 
 	# With all three stances, accepting and partial answers share a speaker: an accepting one,
 	# even when its agreement score is lower (an evil listener's reads 0; Codex on #806).
@@ -101,13 +92,13 @@ func _run() -> void:
 	var mixed_rows: Array = Bundles.arrange(mixed, "dorian").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false))
 	check(mixed_rows[0].speaker == "bart", "the accepting answer speaks for the shared group (%s)" % mixed_rows[0].speaker)
 
-	# At most five small portraits, the rest counted.
+	# Everyone has a place in the strip: no cap, and one stance gives one full answer.
 	var many: Array = []
 	for i in range(8):
 		many.append(_e(["agnes", "bart", "constance", "dorian", "edda", "fenwick", "greta", "isolde"][i], 0.8, "accept", "present_accept_open", 0.1, 0.5, i))
-	var big: Dictionary = Bundles.arrange(many, "nobody")[0]
+	var big: Dictionary = Bundles.arrange(many, "nobody", "The room")[0]
 	check(Bundles.arrange(many, "nobody").filter(func(s): return s is Dictionary and s.has("speaker") and not s.get("bundled", false)).size() == 1, "one stance, one full answer")
-	check(big.agree.size() == 5 and int(big.agree_more) == 2, "five portraits and \"+2 more\" (%d, %d)" % [big.agree.size(), int(big.get("agree_more", 0))])
+	check(big.room.people.size() == 7 and big.room.heading == "The room", "the strip has the heading and everyone else (%d)" % big.room.people.size())
 	check(Bundles.agreement_line("bart", 0) == "Aye." and Bundles.agreement_line("bart", 1) == "Same.", "agreement lines alternate in the speaker's voice")
 
 	# A real meeting: every listener's answer is said once, as a representative, a bundled log
@@ -131,17 +122,13 @@ func _run() -> void:
 	var living: Array = g.w.living().filter(func(n): return not n.silenced).map(func(n): return n.id)
 	var each_once: bool = living.all(func(id): return ids.count(id) >= 1)
 	check(g.presented_today and each_once, "every listener's answer is in the log (%d answers for %d listeners)" % [said.size(), living.size()])
-	var reps: Array = said.filter(func(e): return not e.get("agree", []).is_empty())
-	var agreed: Array = []
-	for r in reps:
-		agreed.append_array(r.agree.map(func(a): return a.speaker))
+	var reps: Array = said.filter(func(e): return e.has("room"))
 	var bundled: Array = said.filter(func(e): return e.get("bundled", false)).map(func(e): return e.speaker)
+	var agreed: Array = reps[0].room.people.map(func(a): return a.speaker) if reps.size() == 1 else []
 	agreed.sort()
 	bundled.sort()
-	var more: int = 0
-	for r in reps:
-		more += int(r.get("agree_more", 0))
-	check(agreed.all(func(id): return bundled.has(id)) and agreed.size() + more == bundled.size(), "those shown agreeing, plus the \"+N more\", are exactly the bundled log lines (%s, +%d)" % [str(agreed), more])
+	check(reps.size() == 1 and agreed == bundled, "one strip, showing exactly the bundled log lines (%s)" % str(agreed))
+	check(str(reps[0].room.heading).ends_with("the case against %s" % t.name), "the strip's heading names the case (%s)" % str(reps[0].room.heading))
 	var full_ids: Array = said.filter(func(e): return not e.get("bundled", false)).map(func(e): return e.speaker)
 	var distinct: Array = []
 	for id in full_ids:
@@ -155,20 +142,24 @@ func _run() -> void:
 	var evil_in_rows: Array = evil_ids.filter(func(id): return bundled.has(id) or reps.any(func(r): return r.speaker == id))
 	check(not evil_ids.is_empty() and not evil_in_rows.is_empty(), "evil listeners answering as their good selves join the bundles (%s of %s)" % [str(evil_in_rows), str(evil_ids)])
 
-	# Named as a suspect by the answer it joins, a chime-in doesn't agree (Greta, playtest 73881).
-	var rep: Dictionary = _e("jory", 0.8, "reject", "present_unmoved", 0.0, 0.5, 0)
-	rep.lines[0]["reply_suspects"] = ["odette", "greta"]
-	var named: String = Bundles.chime(_e("greta", 0.2, "reject", "present_unmoved", 0.0, 0.5, 1), rep, 0)
-	check(named == Bundles.CHIME_NAMED, "someone the answer names doesn't say they agree (got %s)" % named)
-	check(Bundles.chime(_e("agnes", 0.2, "reject", "present_unmoved", 0.0, 0.5, 2), rep, 0) != Bundles.CHIME_NAMED, "someone else chimes in as usual")
-
-	# The stage: a bundled line isn't brought forward; the row is drawn under the speaker.
+	# The stage: a bundled line isn't brought forward; the strip stays up through the answer to
+	# the case and goes with the next thing said.
 	var stage = Stage.new()
 	root.add_child(stage)
-	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "agree": [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Aye."}]},
-		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Aye.", "bundled": true}])
-	check(stage.current.get("speaker", "") == "agnes" and stage.waiting() == 0, "the stage brings forward the representative only")
-	check(stage.agree_row.visible and stage.agree_row.get_child_count() == 1 and stage.agree_row.get_child(0).tooltip_text == "Bart: Aye.", "and draws who agreed, with what they said on hover")
+	var people: Array = [{"speaker": "bart", "name": "Bart", "text": "Aye.", "own": "Aye."}]
+	stage.push([{"k": "speech", "speaker": "agnes", "name": "Agnes", "text": "I believe it.", "room": {"heading": "The room, on the case against Hollis", "people": people}},
+		{"k": "speech", "speaker": "bart", "name": "Bart", "text": "Aye.", "bundled": true},
+		{"k": "speech", "speaker": "hollis", "name": "Hollis", "text": "Lies.", "room_hold": true},
+		{"k": "speech", "speaker": "dorian", "name": "Dorian", "text": "On to other things."}])
+	check(stage.current.get("speaker", "") == "agnes" and stage.waiting() == 2, "the stage brings forward the full answers only")
+	check(stage.room_panel.visible and stage.room_row.get_child_count() == 1 and stage.room_row.get_child(0).tooltip_text == "Bart: Aye." and stage.room_heading.text.ends_with("against Hollis"), "and draws the room, with what each said on hover")
+	check(not stage.bubble.is_ancestor_of(stage.room_panel), "the strip isn't in the speaker's window")
+	stage.advance()
+	stage.advance()
+	check(stage.current.get("speaker", "") == "hollis" and stage.room_panel.visible, "the strip holds through the next full answer")
+	stage.advance()
+	stage.advance()
+	check(stage.current.get("speaker", "") == "dorian" and not stage.room_panel.visible and is_equal_approx(stage.bubble.anchor_bottom, 0.68), "and goes with the next speaker, the window back in its place")
 	stage.queue_free()
 	print("Response bundles: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
