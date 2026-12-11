@@ -13,6 +13,20 @@ Seneschal puts `docs/design/evil_frames_questions.md` to Michael.
   recommendation each. Gaps found: the Storyteller's rules still aim at "evil's scapegoat", and the
   note's brakes don't cover the Storyteller (note 11 names it).
 - **docs/design/storyteller.md:** the bluffing Registrar line says built in #871.
-- **#901 audit** (Seneschal asked): results in a follow-up commit or the PR body.
+- **#901 audit** (Seneschal asked; checked by a subagent, fixes mine). #901 closed nothing still
+  unbuilt in BACKLOG.md except one sub-point, but broke links. Fixed here:
+  - **Restored "Seen with the silenced"** under the Breathstealer overhaul (`[decided: add; option
+    open]`, Nov 18). #901 dropped it with no completed entry. Whether the Demon promotion
+    supersedes it is Michael's call.
+  - **Moved back** `docs/migration_notes.md` (CLAUDE.md's "Read first" item 2 pointed at it),
+    `docs/design/secrets_rework.md` (BACKLOG and burdens.md rely on it) and
+    `docs/design/lied_about_me.md` (holds the on-hold planting decision; changeling_declaration.md
+    links it).
+  - **Links to archived docs** fixed in DESIGN.md, docs/belief_model.md (Lantern's; path only),
+    docs/design/burdens.md and docs/design/storyteller.md. Every `docs/...md` path in DESIGN.md,
+    BACKLOG.md and docs/design/ now resolves, except evil_frames_questions.md's link to
+    two_frames.md, which lands with #918.
+  - **Not fixed:** about 60 code and test comments cite archived paths. Harmless; fixing them puts a
+    PR in the code lane, so it's left to the owning leads.
 
 — Claude-Vicar
