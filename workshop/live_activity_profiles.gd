@@ -259,7 +259,8 @@ static func face_innocents(view: Dictionary) -> Array:
 ## night, the best heard: two witnesses to one face are one face.
 ## A gift that walks explains a glimpse only on a night it goes out: `idle` is gift_idle_through.
 ## A night they're publicly known to have been out (their own "I was out", or a Confessor's
-## summons naming them) explains the glimpse, so it uses up nothing (Argon on #911).
+## summons naming them) explains the glimpse, so it uses up nothing (Argon on #911), as far as that
+## word is believed: one given no weight explains nothing (its hearing weight; Codex on #911).
 ## `glimpsed`, when given, gets {night: [the innocents whose glimpse counted]}.
 static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictionary = {}, glimpsed: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
@@ -268,17 +269,16 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 		var known_out: Dictionary = {}
 		for c in cards:
 			var subs: Array = c.get("subjects", [c.get("subject", "")])
+			var night_c: int = int(c.get("night", -1))
+			var weight_c: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
 			if face_eligible(c, ids) and who in subs:
-				var night: int = int(c.get("night", -1))
-				heard[night] = maxf(float(heard.get(night, 0.0)), clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0))
+				heard[night_c] = maxf(float(heard.get(night_c, 0.0)), weight_c)
 			elif bool(c.get("quoted", false)):
 				continue
 			elif str(c.get("kind", "")) == "sighting" and bool(c.get("admitted", false)) and who in subs:
-				known_out[int(c.get("night", -1))] = true
+				known_out[night_c] = maxf(float(known_out.get(night_c, 0.0)), weight_c)
 			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "confessor" and str(c.get("data", {}).get("target", "")) == who:
-				known_out[int(c.get("night", -1))] = true
-		for night in known_out:
-			heard.erase(night)
+				known_out[night_c] = maxf(float(known_out.get(night_c, 0.0)), weight_c)
 		if heard.is_empty():
 			continue
 		var walk: float = good_walk_chance(cards, who)
@@ -295,11 +295,14 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 			# Visits add a reason to be out to whatever gift they have, never take one away (Argon on #911).
 			var there: float = (maxf(base, PROFILE_RATES.secret) if visits else base) / float(C.BLOCKS.size())
 			var q: float = heard[night] * there + (1.0 - heard[night])
+			var told_out: float = float(known_out.get(night, 0.0))
+			q = told_out + (1.0 - told_out) * q
+			if q >= 1.0:
+				continue  # wholly explained, or not heard at all
 			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
-			if q < 1.0:
-				if not glimpsed.has(night):
-					glimpsed[night] = []
-				glimpsed[night].append(who)
+			if not glimpsed.has(night):
+				glimpsed[night] = []
+			glimpsed[night].append(who)
 	return out
 
 ## The last night each walking gift had no errand yet, {role: night}; one not listed walks from the

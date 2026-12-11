@@ -470,6 +470,16 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var ended: Dictionary = pining.merged({"data": {"secret_kind": "unrequited", "spell_broken": true}}, true)
 	check(is_equal_approx(used.call(ended.merged({"observed_at": {"day": 1}}, true)), unexplained), "nor once the spell broke")
 	check(is_equal_approx(used.call(ended), used.call(pining)), "a spell broken later still explains that night")
+	# Their own word that they were out explains the glimpse as far as it's believed (Codex on #911),
+	# and so does a Confessor's summons naming them.
+	var owned: Dictionary = {"id": "ad", "kind": "sighting", "source": "h", "subject": "h", "subjects": ["h"], "block": "hill", "night": 1, "admitted": true, "observed_at": {"day": 2}}
+	var summoned: Dictionary = {"id": "cf", "kind": "report", "source": "e", "role": "confessor", "night": 1, "data": {"target": "h"}, "observed_at": {"day": 2}}
+	for word in [owned, summoned]:
+		var none: float = used.call(word.merged({"hearing_weight": 0.0}, true))
+		var some: float = used.call(word.merged({"hearing_weight": 0.3}, true))
+		var full: float = used.call(word)
+		check(is_zero_approx(full) and is_equal_approx(none, unexplained), "h known to be out (%s): the glimpse uses up nothing if believed, all of it if not (%.1f, %.1f)" % [word.kind, full, none])
+		check(some > full and some < none, "and something between when half believed (%.2f)" % some)
 	var doubted: Dictionary = both[1].duplicate(true)
 	doubted["hearing_weight"] = 0.5
 	var soft: float = _prof(proven, [both[0], doubted], "a")[0]

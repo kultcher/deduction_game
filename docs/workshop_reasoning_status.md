@@ -244,7 +244,8 @@ not NPC memory of the answer as a fact.
   premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
-  that night are more likely to have really been there. The player doesn't have to premise it,
+  that night are more likely to have really been there, unless the listener believes the innocent was
+  out anyway (their own word, or a summons). The player doesn't have to premise it,
   but the glimpse of the innocent has to be in the case or known to the listener.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
