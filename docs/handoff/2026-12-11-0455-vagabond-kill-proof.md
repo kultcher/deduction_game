@@ -33,8 +33,9 @@ Michael approved the design on Dec 10.
 ## Cost
 
 At most three judgements a night. None when nothing has been shared, or when the first choice
-leads by more than this could take off. `tools/test_kill_proof.gd` prints the time from cold in
-played games. The figure from CI goes in the PR.
+leads by more than this could take off. On CI, from cold, with all
+three judged, it took 0.14, 0.18 and 0.24 seconds in three played games (day 3, 8 to 10 readings
+shared). `tools/test_kill_proof.gd` still prints it, for one game.
 
 ## Not shown
 
