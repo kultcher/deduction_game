@@ -307,8 +307,8 @@ feasibility reports, then a `mock/` prototype with paired sweeps, then Michael p
 ## 8. Still open
 
 The feasibility reports (Nov 20) raised 24 build-level questions for Michael. They're in
-[burdens_feasibility.md](burdens_feasibility.md), with Argon's detail in
-[burdens_perf_feasibility.md](burdens_perf_feasibility.md). Answers are folded in here as
+[burdens_feasibility.md](../archive/design/burdens_feasibility.md), with Argon's detail in
+[burdens_perf_feasibility.md](../archive/design/burdens_perf_feasibility.md). Answers are folded in here as
 they arrive.
 
 Before the reports, none were open. Michael answered the 24 on Nov 20 (section 9); only
@@ -318,7 +318,7 @@ prototype.
 
 ## 9. Michael's answers to the feasibility questions (Nov 20)
 
-The numbers match the 24 questions in [burdens_feasibility.md](burdens_feasibility.md). These
+The numbers match the 24 questions in [burdens_feasibility.md](../archive/design/burdens_feasibility.md). These
 add to sections 1 to 7, and win where they differ.
 
 ### The judge
@@ -335,7 +335,7 @@ add to sections 1 to 7, and win where they differ.
      Unrequited's night walks. It's per person, about 1 in 7, and only in worlds where
      Unrequited is in play.
    - The judge then weighs 2g + 2 worlds per evil team: 5,760 in total at 10 NPCs, against
-     15,120 today. Details in [burdens_feasibility.md](burdens_feasibility.md).
+     15,120 today. Details in [burdens_feasibility.md](../archive/design/burdens_feasibility.md).
 4. **A script with no burden in play** (a "none" world): eventually, not now.
 
 ### Ill-Omened
@@ -443,7 +443,7 @@ No exact numbers yet: the builders estimate them, and they're tuned from data.
 ### The judge's world model: A (Michael, Nov 20)
 
 Decided after Lantern's four worked scenarios (in
-[burdens_feasibility.md](burdens_feasibility.md)).
+[burdens_feasibility.md](../archive/design/burdens_feasibility.md)).
 - **A:** each known burden has its own place in a world, and an unclaimed Marked is
   enumerated. That's 2g + 2 per evil team: 5,760 worlds at 10 NPCs against 15,120 today,
   about 2.6× fewer.
@@ -470,7 +470,7 @@ through a `claude/` branch cut from it, never directly ("How it lands", below).
 - **Stage 2:** Unrequited, Ill-Omened and the hanging cost.
 - **Argon's speed re-estimate** under model A (Nov 20): about 10–20% faster per day-3+ refresh,
   and 15–30% on reading-heavy presentations, against main. The C fallback isn't needed below
-  12+ NPCs with Minion identities. Details in [burdens_feasibility.md](burdens_feasibility.md).
+  12+ NPCs with Minion identities. Details in [burdens_feasibility.md](../archive/design/burdens_feasibility.md).
 
 ### How it lands (Michael, Nov 21)
 

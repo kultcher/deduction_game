@@ -173,7 +173,7 @@ When Marked registers as a specific Minion, favor a Minion role in play. Occasio
 
 ## Augur
 
-The [Augur rework](augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
+The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
 
 - **What does the Storyteller choose?** Whether Marked registers as the Demon for this observation, giving Hot in the same building or Warm elsewhere on the same block. Optionally, if the Demon would be the Augur's only companion in the building, the Storyteller may move either of them to another legal destination, usually their other haunt.
 - **When is it fixed?** No standing choice. Any movement adjustment belongs to scheduling, before the visit generates sightings. Resolve registration for that day's observation.
@@ -210,7 +210,7 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 ## Confessor
 
-Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
+Under the [Confessor rework](../archive/design/confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
 
 - **What does the Storyteller choose?** Little. The Confessor picks the target, and Marked uses the rework's usual 50% chance to trigger forgetting. Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
 - **When is it fixed?** The summons and its reading resolve that night.
@@ -288,7 +288,7 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 
 ## Martyr
 
-The reworked Martyr can publicly declare once per case when the meeting settles on a hanging, provided the Martyr did not vote to hang that person. See the [Martyr rework](martyr_rework.md).
+The reworked Martyr can publicly declare once per case when the meeting settles on a hanging, provided the Martyr did not vote to hang that person. See the [Martyr rework](../archive/design/martyr_rework.md).
 
 - **What does the Storyteller choose?** Whether a condemned Marked person registers as evil when the Martyr declares.
 - **When is it fixed?** No standing choice. Resolve registration when the declaration is tested at the hanging.
@@ -358,7 +358,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **The three-role list doesn't lean** (Michael).
 - **Broken, neutral:** wrong three times in four.
 - **Broken, leaning evil:** incriminate a good claimant whenever a reading can. A good soul whose claimed gift is on the register reads "no"; one whose claim isn't on it reads "yes"; a good soul with no claim reads "yes" when a Minion is listed. An evil soul whose bluff is on it reads "yes". Everyone else reads "no".
-- **A bluffing Registrar (decided Dec 7, Beadle builds):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
+- **A bluffing Registrar (decided Dec 7, built in #871):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
 
 ## Rumormonger
 
