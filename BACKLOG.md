@@ -322,6 +322,16 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [tentative]
 
+- **A "your story changed" press at the podium** (Michael accepted, Dec 11; from the review of
+  #891). The nominee told something different in private, a claim or an account of a night,
+  from what it says publicly. Today no podium press answers that contradiction: the press card
+  routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+- **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
+  #891). Once a claimed nominee has told everything, a reading that names it as evil has no
+  podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
+  [open]
+
 ### Numbers
 
 - **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
