@@ -18,10 +18,19 @@ static func case_key(w) -> String:
 static func path_for(key: String, dir: String = NOTES_DIR) -> String:
 	return "%s/%s.txt" % [dir, key]
 
-static func load_notes(key: String, dir: String = NOTES_DIR) -> String:
+## Notes saved before Dec 11 were named by case number alone (case_<number>.txt). The first case
+## opened with that number takes the old file over, renaming it to its own key, so it's never
+## shared by every case dealt from the same number (Codex on #924).
+static func legacy_path_for(seed_value: int, dir: String = NOTES_DIR) -> String:
+	return "%s/case_%d.txt" % [dir, seed_value]
+
+static func load_notes(key: String, dir: String = NOTES_DIR, legacy_seed: int = -1) -> String:
 	if not _active(dir) or key == "":
 		return ""
-	var f := FileAccess.open(path_for(key, dir), FileAccess.READ)
+	var path: String = path_for(key, dir)
+	if legacy_seed >= 0 and not FileAccess.file_exists(path) and FileAccess.file_exists(legacy_path_for(legacy_seed, dir)):
+		DirAccess.rename_absolute(ProjectSettings.globalize_path(legacy_path_for(legacy_seed, dir)), ProjectSettings.globalize_path(path))
+	var f := FileAccess.open(path, FileAccess.READ)
 	if f == null:
 		return ""
 	return f.get_as_text()

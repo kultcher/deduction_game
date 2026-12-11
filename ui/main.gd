@@ -350,7 +350,7 @@ func _new_case() -> void:
 	cast_list.setup(g)
 	_notes_key = CaseNotesStore.case_key(g.w) if _case_override.is_empty() else ""
 	if _notes_key != "":
-		g.case_notes = CaseNotesStore.load_notes(_notes_key, notes_dir)
+		g.case_notes = CaseNotesStore.load_notes(_notes_key, notes_dir, g.w.seed_value)
 	notes_edit.text = g.case_notes
 	map.set_game(g)
 	_ward_target = ""

@@ -203,6 +203,15 @@ func _run() -> void:
 	check(NotesStore.case_key(g.w) != note_key and g.case_notes == "" and scene.notes_edit.text == "", "the same number in another town size starts with empty notes (%s)" % NotesStore.case_key(g.w))
 	check(NotesStore.load_notes(note_key, test_notes_dir) == "Notes for the first town", "and the first town's notes are still kept")
 	NotesStore.save_notes(note_key, "", test_notes_dir)
+	# Notes saved under the old name (case number only) move to the first case opened with that
+	# number, and only to it (Codex on #924).
+	var legacy := FileAccess.open(NotesStore.legacy_path_for(4242, test_notes_dir), FileAccess.WRITE)
+	legacy.store_string("Old notes")
+	legacy = null
+	check(NotesStore.load_notes("case_4242_10_aaaaaaaa", test_notes_dir, 4242) == "Old notes"
+		and not FileAccess.file_exists(NotesStore.legacy_path_for(4242, test_notes_dir)), "older notes move to the first case opened with their number")
+	check(NotesStore.load_notes("case_4242_7_bbbbbbbb", test_notes_dir, 4242) == "", "and aren't handed to another case with the same number")
+	NotesStore.save_notes("case_4242_10_aaaaaaaa", "", test_notes_dir)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_notes_dir))
 	scene.notes_dir = NotesStore.NOTES_DIR
 
