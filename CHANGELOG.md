@@ -76,6 +76,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
   except under an evil lean, when it always reads true, so the town thinks the reader is whole or
   the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
+- **The town asks back** (Michael's idea; `docs/design/npc_questions.md`): NPCs ask the player
+  questions in about half of conversations ("Would you vote for X?", "Did you see anyone out last
+  night?", "Who's your top suspect?"), with no question cost and always a way to decline. Answers
+  move rapport and, modestly, belief, and NPCs remember, gossip about and cite them ("Plus the
+  Demonologist told me he was evil!"). The town takes stock of the dead in a meeting beat from the
+  second execution, and in private after any. Evil uses both, including agreeing with a true Minion
+  hanging to win trust. Details await Michael's review. Beadle, Lantern, Herald.
 - **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
   already does for the scapegoat. Beadle, with two frames.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
