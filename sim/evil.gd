@@ -872,8 +872,9 @@ static func choose_kill_target(w) -> String:
 
 ## What each kill would prove (Michael, Dec 10; playtest 73881, note 8: killing Fenwick made the
 ## town trust the readings that closed the case). Of its top three targets, those within reach of the
-## first (no further behind than this could take off), the Demon asks how guilty its side would look to the town if that one died tonight (FabricationCheck.after_death:
-## only the readings already shared, so it knows nothing the town doesn't), and marks each down
+## first (no further behind than this could take off), the Demon asks how guilty its side would
+## look to the town if that one died tonight (FabricationCheck.after_death: only the readings
+## already shared, so it knows nothing the town doesn't), and marks each down
 ## by how much worse that is than the kindest of them. Compared with each other, not with nobody
 ## dying, since any death narrows the search a little. Returns the best target.
 ##
