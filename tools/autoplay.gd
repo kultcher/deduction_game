@@ -712,6 +712,10 @@ func _mode_name() -> String:
 	# So is a Storyteller mode other than play's (auto), for the three-way test.
 	if storyteller_mode != "" and storyteller_mode != "auto":
 		forced += "_st_" + storyteller_mode
+	# And the script: a sweep cell on The Usual Sinners (no --dynamic) stays apart from the
+	# dynamic-script cells (Michael, Dec 11: sweeps alternate the two).
+	if not dynamic_scripts:
+		forced += "_sinners"
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"
