@@ -8,17 +8,57 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 10, 2026
+
+### NPC behaviour (Vagabond, Argon)
+- **A Seer's doubted "yes" no longer claims the gift was turned, and podium pressing is less
+  eager:** Red Herring is part of the Seer's gift, so only a doubted "no" triggers the
+  turned-gift line (`RoleDef.doubt_means_turned`). Telling a "yes", a good Seer now voices a
+  per-voice doubt caveat when both suspects sit under 20% (`seer_yes_doubt`), names one suspect
+  at 40%+ and twice the other as its accusation (`seer_yes_names`), or voices a once-per-game
+  late doubt on a previously shared "yes" during ordinary or no-reading turns
+  (`seer_yes_doubt_late`); bluffers name their scapegoat or doubt ~15% of the time, and
+  Merrin's "Woe!" lines are toned down. On `press role` and night-out admissions, privacy
+  counts once instead of twice, `PODIUM_PRESS_URGENCY` drops `0.5 -> 0.25`, ongoing gifts scale
+  by `1.5×` (`PODIUM_ONGOING_GIFT_SCALE`), and `PODIUM_SEEN_OUT` drops `0.4 -> 0.15`
+  (Merrin-pressure Day 1 Seer claim rate drops from `98/78/20%` to `75/37/11%`). Golden
+  re-baselined from Linux CI (`baseline_3e82111`: seeds 42, 692, 900 diverge day 2; seed 42
+  hangs the Demon day 3, seed 900 hangs the Dowser day 2). #899
+
+### Docs and process (Argon)
+- **Playtest 73881 status updated:** marked items closed across PRs `#877` and `#896`–`#899`
+  with rationales in `docs/playtests/73881.md`, leaving open notes and Muse items tracked for
+  follow-up. #904
+
 ## Dec 9, 2026
 
-### NPC behaviour (Argon)
+### NPC behaviour (Argon, Vagabond)
 - **Podium "Press with card" routes Night Watch reports and drops dead cards.** Night Watch
   sightings (which sit on the board as `info` rather than `sighting`) now reach the nominee's
   night account instead of falling through to "I've told the town everything my gift has shown
   me." Cards with no set response category (home alibis, traces, self-sourced cards, empty Night
   Watch reports, and readings after a public claim with no gift answers left) are filtered out
   of the picker, which disables when nothing left fits. Golden unchanged. #891
+- **Playtest 73881 quick fixes** (Vagabond): eleven fixes from playtest 73881 — evil drops a
+  Martyr-proven-good scapegoat and skips them in `omen_push_target`; disguise glimpses carry
+  `really` so evil stops flagging its own Changeling as a threat or Warden; Martyr hangings set
+  `executed_today` (giving Gravedigger a read and Sexton its toll chance), stop crowd
+  `social_pressure` on the saved soul, drop the duplicate last-words claim, and leave
+  wrongful-execution counts (`martyr_saves`); no secret-keeping trust once publicly claimed;
+  `"Take back a case"` disables until a case has been presented; Odette's stonewall (`"for on"`)
+  and evil vote-log wording (`"passing up YES"`) are tidied; initial `"That's not so."`
+  chime-in added (later replaced by `#898`). Golden re-baselined to `baseline_746342d`. #896
+- **Playtest 73881 batch 2** (Vagabond): `"Present a case about them…"` during nominations
+  always opens the standard case picker (prompting to file in the Workshop if empty, retiring
+  the Nov 22 Workshop shortcut); `"the scene traces"` removed from `present_move_trace_lean`
+  across voices; `ward_thanks_other_victim` lines name whoever the Demon killed that night;
+  `demon_evidence_reachable` counts a dead witness through the Medium only if Demon-killed and
+  the Medium is currently unpoisoned. Golden unchanged. #897
+- **Unused social secrets removed** (Vagabond): dropped unused `C.SECRETS` and retired Lovers
+  `secret.get("with")` checks (keeping the Unrequited confession paths) and moved 7 suites onto
+  real Unrequited deals via `FixtureSeeds.make_unrequited`. Golden unchanged. #900
 
-### UI and tutorial (Muse, Argon)
+### UI and tutorial (Muse, Argon, Vagabond)
 - **UI batch 3** (Muse):
   - talking pairs stand side by side on the map with a shared busy bubble between them, free
     townsfolk show a talk bubble, and the tavern gossip marker uses Michael's tipped-mug icon;
@@ -44,6 +84,32 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
     opening Places & sightings through dragging out the drawer, picking the premise, dynamically
     tracking cards while linking them, inspecting the Test juror badge, filing the case, and
     switching to Statements (`#892`).
+- **Field Manual revamped into the Diabologue** (Vagabond): opens on a 7-card landing page
+  with a folding numbered tree table of contents, clickable breadcrumbs, generated `"In this
+  section"` role/guide lists, prefix-ranked search, the full rewritten wiki text, and a
+  `{{image:...}}` Game View diagram; retired dead Help/category code and added Breathstealer
+  audit notes to `BACKLOG.md`. #895
+- **Room strip replaces speaker-attached chime-ins** (Vagabond): chime-ins move to a dedicated
+  bottom strip showing every listener's stand on the case itself (convinced, already agreed,
+  partly, unconvinced, or naming someone else) in per-voice lines, removing the `+N more` cap,
+  reading suspicion only for alignment claims, and honouring evil overrides so speakers never
+  chime in `"Agreed."` against themselves. Golden unchanged. #898
+- **Release readiness UI settings and notes** (Argon): release builds drop automatic `"Dev log
+  written: ..."` OS paths while keeping `Save my case log`; free-form case notes persist per
+  seed under `user://notes/case_<seed>.txt`; Settings gains Windowed Resolution (`Auto` + 6
+  presets) and UI Scale (`80%`–`100%`, capped so the town layout fits inside 1920×1080). #902
+
+### Performance, docs and process (Argon, Vagabond)
+- **Relayed Seer weights vectorized in C# and dead bridge modes retired** (Argon): moved
+  `CaseEval._fits_over` relayed Seer Red Herring weights to
+  `RoleConstraintsKernel.RelayedSeerWeights` with 0-diff parity and removed unused
+  `ModeGdscript`/`ModeVerify` scaffolding from `SolverBridge.cs`. Golden unchanged. #903
+- **Backlog and docs archive cleanup** (Argon): moved built items out of `BACKLOG.md` into
+  `BACKLOG_COMPLETED.md` and archived 657 older handoffs (Nov 16 – Dec 5) and inactive
+  design/maintenance/playtest docs under `docs/archive/`. #901
+- **Agent decision-comment rule** (Vagabond): added Michael's Dec 9 rule to `CLAUDE.md`,
+  `GEMINI.md`, and `AGENTS.md` requiring a comment citing the decision behind a fix and
+  reading those comments before changing behaviour. #896
 
 ## Dec 8, 2026
 
