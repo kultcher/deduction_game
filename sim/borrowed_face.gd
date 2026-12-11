@@ -85,7 +85,10 @@ static func known_errand(w, n, o, night: int) -> bool:
 		return true
 	if known_summons(w, n, o, night):
 		return true
-	if ((o.secret_public and not o.secret_mod in HOME_BURDENS) or o.id in Burdens.known_claimants(w, n, "unrequited")) and not _visits_ended(o, night):
+	# A walking secret told to the town, or to the witness itself (confided or gossiped: known_secrets;
+	# Codex on #912), explains an outing.
+	var walks_secretly: bool = (o.secret_public or n.known_secrets.has(o.id)) and str(o.secret_mod) != "" and not o.secret_mod in HOME_BURDENS
+	if (walks_secretly or o.id in Burdens.known_claimants(w, n, "unrequited")) and not _visits_ended(o, night):
 		return true
 	var account: Dictionary = o.dialogue_memory.get("night_accounts", {}).get(str(night), {})
 	return bool(account.get("public", false)) and account.get("kind", "") in ["alibi", "sighting", "secret"] and not bool(account.get("home", false))

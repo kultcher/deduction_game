@@ -140,6 +140,12 @@ func _borrowed_face() -> void:
 	v.secret_mod = "unrequited"
 	v.secret_public = true
 	check(not wonders.call(glimpse), "nor when they're known to slip out to an unrequited love")
+	v.secret_public = false
+	check(wonders.call(glimpse), "a secret nobody told the witness explains nothing")
+	n.known_secrets[v.id] = v.id
+	check(not wonders.call(glimpse), "but one confided to the witness does (Codex on #912)")
+	n.known_secrets.erase(v.id)
+	v.secret_public = true
 	v.dialogue_memory["unrequited_spell_broken"] = true
 	v.dialogue_memory["unrequited_spell_broken_day"] = 2
 	check(not wonders.call(glimpse), "the spell broke only on day 2: on night 1 the visits still went on")
