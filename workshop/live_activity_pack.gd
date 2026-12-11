@@ -440,7 +440,7 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 	]
 	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
 	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
-		_pack_view_env(view, ids).get("summon", [])]  # the Confessor's summons opens three-block routes (PR 914)
+		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result

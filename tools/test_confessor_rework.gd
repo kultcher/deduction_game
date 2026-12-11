@@ -204,6 +204,18 @@ func _anyone_summoned() -> void:
 	check(not bool(Activity.routes(_mview(both, 0.0), both).get("okay", true)), "(fixture) without a Confessor, a Seer can't be in the market and the docks in one night")
 	var rt: Dictionary = Activity.routes(_mview(both, 0.5), both)
 	check(bool(rt.get("okay", false)) and rt.get("forced_lamp", []).is_empty(), "with one, the summons and then an errand reach both (%s)" % [rt])
+	# The role fit keeps its own answers: one reached without a Confessor mustn't be reused with one
+	# (Codex on #914).
+	var fit := func(share: float) -> int:
+		var v: Dictionary = _mview(both, share)
+		return Array(Solver.Roles.fits_weights(v, Solver.universe(v), both, {})).filter(func(x): return x > 0.0).size()
+	var f0: int = fit.call(0.0)
+	var f1: int = fit.call(0.5)
+	check(f0 == 0 and f1 > 0 and fit.call(0.0) == 0, "both sightings and the Seer claim fit no world without a Confessor, some with one, whichever is asked first (%d, %d)" % [f0, f1])
+	var known: Dictionary = _mview(both, 0.5)
+	var other: Dictionary = _mview(both, 0.5)
+	other.regular_haunts = {"a": ["smithy", "smithy"]}
+	check(Activity.summon_reach(known) != Activity.summon_reach(other) and Activity.summon_reach(_mview(both, 0.0)).is_empty(), "and it tells apart listeners who know different haunts")
 	# The listener remembers its errand, not the summons on the way.
 	var mine: Dictionary = {"own_home": {"self": "a", "block": "hill", "nights": {}, "out_nights": {"2": ["hill", "docks"]}}}
 	var own := func(share: float) -> float:
