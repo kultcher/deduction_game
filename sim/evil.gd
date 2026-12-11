@@ -197,6 +197,18 @@ static func strike_block(w, nd: int, last: bool = false) -> String:
 				break
 	return out
 
+## Whether a made-up sighting of the scapegoat `s` on `block`, for night nd, is still worth
+## inventing. After the first nights the town has stopped minding who was merely out and looks
+## only for the Demon, who is seen at home or at the kill: anywhere else says it wasn't them. So
+## once Tuning.Evil.LOOSE_FRAME_NIGHTS nights have passed, evil invents a sighting only there
+## (Michael, Dec 10). A night with no kill rules nowhere out. A Confessor's summons can put a
+## killer on a third block, but too rarely to build a frame on.
+static func frame_fits_kill(w, s: String, nd: int, block: String) -> bool:
+	if w.day - 1 <= Tuning.Evil.LOOSE_FRAME_NIGHTS:
+		return true
+	var struck: String = strike_block(w, nd)
+	return struck == "" or block in [struck, strike_block(w, nd, true), w.by_id[s].home_block]
+
 ## Phase 4.3: Select at most one daily_planter from Day 2 onward (day 1 for a delayed Demon) to seed a plausible
 ## murder-block sighting of the scapegoat into town whispers, using ONLY Evil's own intel
 ## and public log facts (never peeking at the player's private vigil or unshared Good info).
@@ -222,6 +234,9 @@ static func plan_daily_frame(w) -> void:
 	var best_m = null
 	var best_sight: Dictionary = {}
 	var best_score: float = -999.0
+	# A sighting at the kill that its teller could tell now comes before one of the scapegoat
+	# leaving home, whoever would tell it (Michael, Dec 10): the kill is where the Demon was.
+	var best_at_kill: bool = false
 	for m in w.evil_team():
 		if not m.alive or m.silenced or m.id == sg_id:
 			continue
@@ -230,7 +245,9 @@ static func plan_daily_frame(w) -> void:
 			var existing = plan["fake_sightings"][key]
 			if existing is Dictionary and str(existing.get("who", "")) == sg_id:
 				var ex_score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_GOSSIP_WEIGHT * m.traits.get("gossip", 0.5) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0))
-				if ex_score > best_score:
+				var ex_at_kill: bool = str(existing.get("block", "")) == death_block and street_story_fits(m, existing)
+				if (ex_at_kill and not best_at_kill) or (ex_at_kill == best_at_kill and ex_score > best_score):
+					best_at_kill = ex_at_kill
 					best_score = ex_score
 					best_m = m
 					best_sight = existing
@@ -264,7 +281,9 @@ static func plan_daily_frame(w) -> void:
 		if cand.is_empty():
 			continue
 		var score: float = (Tuning.Evil.PLANTER_MINION_BONUS if m.id != w.demon_id else 0.0) + Tuning.Evil.PLANTER_GOSSIP_WEIGHT * m.traits.get("gossip", 0.5) - Tuning.Evil.PLANTER_EXPOSURE_PENALTY * float(exposure(w, m).get("public_talk", 0.0)) + Tuning.Evil.PLANTER_OPENNESS_TIEBREAK * (1.0 - m.traits.get("privacy", 0.5))
-		if score > best_score:
+		var at_kill: bool = str(cand["block"]) == death_block and street_story_fits(m, cand)
+		if (at_kill and not best_at_kill) or (at_kill == best_at_kill and score > best_score):
+			best_at_kill = at_kill
 			best_score = score
 			best_m = m
 			best_sight = cand
@@ -1331,7 +1350,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
 				w.dlog.think(n.id, "lie", "Told of seeing %s %s, from its made-up watch." % [w.by_id[who].name, C.spoken_when(nd, -1)], {"lie": true})
 			cache[key] = result if result != null else false
-		elif s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
+		elif s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
 			var detail = "leaving_home" if (how == "window" and w.by_id[s].home_block == vantage and w.chance(0.5)) else "street"
 			result = {"kind": "saw", "who": s, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": detail}
 			w.dlog.think(n.id, "lie", "Made up seeing %s, evil's scapegoat, on %s at night, %s." % [w.by_id[s].name, C.block_name(vantage), "from their window" if how == "window" else "while out"], {"lie": true})
