@@ -226,7 +226,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
     reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
     Confidence. It doesn't volunteer the lie and picks the most harmless one available.
-    Part of the secrets rework (`docs/archive/design/secrets_rework.md`, sections 2 and 10.1).
+    Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
   - **Retracting a public claim** to back into another gift, for good and evil, belongs here
     (Michael, Nov 19; see "More rebuttals after a caught lie").
   - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
@@ -488,6 +488,17 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   - **Experimental → default promotion:** decide whether the Demon version replaces an ordinary
     script slot or stays on mixed-Demon scripts (`Mixed Demon scripts: evil coordinates the Demon's type`,
     Section 2).
+  - **Seen with the silenced.** (user, Oct 25) Being somewhere with a person who was later
+    breath-stolen should add a little suspicion, enough to reward noticing it, without the
+    player linking every location card. Options: (a) a flat circumstantial amount for
+    everyone who shared a location with the silenced that day, scaled by how many others
+    were there (a deliberate exception to "NPCs only know what they can see"); (b) a
+    presentable "town comings and goings" card sharing the player's sightings of the day at
+    once. `[decided: add; option open]` Since Nov 10 the judge weighed "who was near each
+    silencing" itself (`DayPresence.breath_factor`), retired in #832 when the Breathstealer
+    became a Demon. Check what's still missing for the player before choosing an option.
+    (Folded in Nov 18, Michael. Restored Dec 11 by Claude-Vicar: #901 dropped it unbuilt;
+    whether the Demon promotion supersedes it is Michael's call.)
   - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
     - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
       (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly

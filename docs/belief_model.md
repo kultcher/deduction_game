@@ -6,7 +6,7 @@ Nov 10, 2026 · Claude-Lantern, Claude-Quill and Claude-Bailiff, with Michael ·
 model is `workshop/connections.gd`, on in play since #160 (Michael, Nov 16: "commit to the
 connections model"; golden `baseline_a713ca5`, then `baseline_bb6f01c` with #162). Purge
 phase 3 (Nov 18) removed its switch and the earlier model with it
-(`docs/connections_purge_plan.md`), and phases 5 and 7 deleted the refresh-only code and the
+(`docs/archive/connections_purge_plan.md`), and phases 5 and 7 deleted the refresh-only code and the
 pre-CaseEval engine; the earlier model is on the branch `archive/legacy-belief-final`, for
 comparisons.
 
@@ -517,7 +517,7 @@ trusted. Built (Nov 18) as the prior only:
 
 ### "Poisoned, not lying": the player's failed-gift call (Lantern with Quill, Nov 18)
 
-Michael's decision (option C, `docs/design/poisoned_not_lying.md`): the player's "failed gift"
+Michael's decision (option C, `docs/archive/design/poisoned_not_lying.md`): the player's "failed gift"
 challenge counts as testimony that the reading was poisoned, not a lie.
 
 - **The pass** (`SourceDoubt.derive`): for each "failed gift" challenge in one of the player's
@@ -559,7 +559,7 @@ challenge counts as testimony that the reading was poisoned, not a lie.
 
 ### Premise centring, option B (Lantern, Nov 18)
 
-Michael's goal (Nov 17-18, `docs/design/premise_centring.md`): a listener hearing "X is evil"
+Michael's goal (Nov 17-18, `docs/archive/design/premise_centring.md`): a listener hearing "X is evil"
 weighs how far the case proves that and under-registers what it implies about the others, so
 the player wins by making the right connections, not by supplying information.
 
