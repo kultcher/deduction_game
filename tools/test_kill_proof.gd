@@ -81,6 +81,10 @@ func _proof() -> void:
 	var off: float = float(cunning[s.seer.id].parts.get("what_it_proves", 0.0))
 	check(off < 0.0 and off >= -Tuning.Evil.KILL_PROOF_MAX and cunning[s.lamp.id].parts.is_empty(), "the Seer's death is marked down, the kinder one isn't (%.2f)" % off)
 	check(pick == (s.lamp.id if -off > 0.2 else s.seer.id), "and the choice follows the new totals (%s)" % pick)
+	var third: Dictionary = _scores(s, 0.2)
+	third[s.other.id] = {"total": 4.2 - Tuning.Evil.KILL_PROOF_MAX - 0.5, "parts": {}}
+	Evil._weigh_kill_proof(w, third, {}, s.seer.id)
+	check(third[s.other.id].parts.is_empty() and float(third[s.seer.id].parts.get("what_it_proves", 0.0)) == off and third[s.lamp.id].parts.is_empty(), "a third target out of reach is no yardstick for the first two")
 	w.evil_plan["mood"] = "hungry"
 	var hungry: Dictionary = _scores(s, 0.2)
 	Evil._weigh_kill_proof(w, hungry, {}, s.seer.id)

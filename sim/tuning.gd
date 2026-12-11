@@ -1208,7 +1208,7 @@ class Evil:
 	const KILL_NOISE = 0.8
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
 	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
-	## its victim good, so the town trusts that person's readings more. Of its likeliest targets,
+	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
 	## the Demon marks down those whose death would leave its side looking guiltier. The most it
 	## can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more.
 	const KILL_PROOF_MAX = 3.0

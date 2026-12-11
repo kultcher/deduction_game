@@ -23,6 +23,8 @@ Michael approved the design on Dec 10.
 
 - Deaths are compared with each other rather than with nobody dying, since any death narrows the
   search a little.
+- A third target too far behind to win isn't a yardstick for the first two (Codex asked about
+  this on the PR; kept, and a test covers it).
 - A Minion's exposure counts for half the Demon's (the existing teammate values).
 - `KILL_PROOF_FULL` is a second number beside the ceiling he approved.
 - Told sightings, and Night Watch and Medium readings, aren't weighed, as in the lie check.
