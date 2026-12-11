@@ -181,7 +181,8 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
 			return {"move": "vibes", "side": "for"}
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound:
+	# Having accused them at this meeting already, "I don't trust them" adds nothing (Michael, Dec 10).
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound and not MindMeeting.already_accused(w, s, d.id):
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):
