@@ -358,7 +358,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **The three-role list doesn't lean** (Michael).
 - **Broken, neutral:** wrong three times in four.
 - **Broken, leaning evil:** incriminate a good claimant whenever a reading can. A good soul whose claimed gift is on the register reads "no"; one whose claim isn't on it reads "yes"; a good soul with no claim reads "yes" when a Minion is listed. An evil soul whose bluff is on it reads "yes". Everyone else reads "no".
-- **A bluffing Registrar (decided Dec 7, Beadle builds):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
+- **A bluffing Registrar (decided Dec 7, built in #871):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
 
 ## Rumormonger
 
