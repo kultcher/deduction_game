@@ -26,8 +26,16 @@ undermined it. The check on made-up readings ran only when the reading was made,
 - **A heard lie can't be changed**, only kept quiet from then on. The same goes for one the liar
   hinted at for an accusation, or a night it has said it was out.
 - **Frame memory** (`Evil._keep_frame`) lets go of anyone since proven innocent.
+- **The night check follows the same rule** (Michael, Dec 11). A lie that's already bad when it's
+  made used to sit outside the liar's log for a day (`held_fakes`, now gone), so even asked it had
+  nothing to give. It's in the log now, kept quiet, and told if asked. It joins the reveal's list
+  once somebody hears it.
+- **Made to tell one, it may blame its gift** (Michael, Dec 11). Half the time it tells the reading
+  and says its gift may have been turned, in the existing lines. Once a game, and only where a
+  Poisoner or Delusional is possible. The older excuse, after holding a reading back twice, stays.
+- **Its good self** leaves out a quiet lie nobody has heard.
 
-No new numbers: it uses the existing notice chance and margin.
+One new number: `QUIET_LIE_BLAME_GIFT` 0.5. The rest uses the existing notice chance and margin.
 
 ## Small calls made on Michael's behalf
 
@@ -37,10 +45,14 @@ No new numbers: it uses the existing notice chance and margin.
 - Kept-quiet readings are judged again when the record moves, so one can come out later.
 - The reveal's note for a pointless lie is a draft for Michael: "its first version pointed only
   at people since proven innocent, so it told this one instead".
+- "Go the turned-gift path" is built as telling the reading with the doubt, not dropping it.
+- Told so in private, only the player hears the excuse. If the town then asks, it says it there too.
+- A neighbour asking in private gets the reading without the excuse.
 
 ## Tested
 
-`tools/test_fabrication_check.gd`: six new cases (changed in place and listed on the reveal, a
-slip stays a slip, a heard lie only goes quiet, it answers when asked, commitment by a hint or a route, and no one left
+`tools/test_fabrication_check.gd`: eight new cases (changed in place and listed on the reveal, a
+slip stays a slip, a heard lie only goes quiet, it answers when asked, a lie
+bad from the start answers too, half blame the gift, commitment by a hint or a route, and no one left
 to frame). Nothing was run locally; CI is the check. How often it happens in full games wasn't
 measured.

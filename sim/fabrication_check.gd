@@ -7,7 +7,7 @@
 ## scaled by Insight decides whether the liar notices. Noticed, it thinks of a better lie:
 ## its bluff rule's other plausible readings (`RoleDef.bluff_alternatives`), keeping one
 ## that points at nobody on the team and still pushes the scapegoat (Michael, Nov 17). With
-## none, it holds the reading back a day and checks it again before telling it. Unnoticed, the self-incriminating reading goes out as before: careless liars
+## none, it keeps the reading quiet: told if it's asked for, not volunteered (Michael, Dec 11), and checked again as the record moves. Unnoticed, the self-incriminating reading goes out as before: careless liars
 ## still slip, and the player can catch them.
 ##
 ## The same check runs again just before an untold reading is first told, when the public
@@ -151,7 +151,7 @@ static func lift_of(before: Dictionary, after: Dictionary, team: Array, teller: 
 ## Vet a fresh fabrication. `alternatives` returns the bluff rule's other plausible
 ## readings ([{"entry", "why"}], already stamped); `scapegoat` is evil's chosen target.
 ## Returns {"entry", "outcome": "ok"|"slipped"|"reworked"|"held", "why": the chosen
-## alternative's reason or ""}. A held entry is the caller's to keep back a day.
+## alternative's reason or ""}. A held entry is the caller's to keep quiet: told if asked for, not volunteered.
 ##
 ## `recheck`: looking again at a lie made earlier and not yet told. A pointless one counts as a
 ## reason to change it too, though never to keep it back. `known`: it noticed the trouble at an
@@ -191,7 +191,7 @@ static func _vet(w, n, entry: Dictionary, alternatives: Callable, scapegoat: Str
 		return {"entry": chosen, "outcome": "reworked", "why": best.why, "who": a.who, "note": rework_note(w, a.who)}
 	entry["vet"] = {"outcome": "held", "lift": a.lift, "who": a.who}
 	if not known:
-		w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and with no safer one to tell, %s." % [C.role_name(str(entry.get("role", ""))), _name(w, a.who), "kept it quiet" if recheck else "held it back a day"], {"lie": true})
+		w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and with no safer one to tell, kept it quiet." % [C.role_name(str(entry.get("role", ""))), _name(w, a.who)], {"lie": true})
 	return {"entry": entry, "outcome": "held", "why": ""}
 
 

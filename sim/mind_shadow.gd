@@ -91,8 +91,8 @@ static func _shadow_own_info(w, n) -> void:
 		while seen["fake"] < n.info_log.size():
 			var e: Dictionary = n.info_log[seen["fake"]]
 			seen["fake"] += 1
-			if not e.get("fake", false):
-				continue
+			if not e.get("fake", false) or (e.get("quiet", false) and not e.get("heard", false)):
+				continue  # one it keeps quiet and nobody has heard is no part of its story yet
 			var mine = e.duplicate(true)
 			s.info_log.append(mine)
 			s.applied_info = s.info_log.size()
@@ -113,6 +113,33 @@ static func shadow_replace_own_info(w, n, old_entry: Dictionary, new_entry: Dict
 			s.info_log[i] = mine
 			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
 			return)
+
+## A made-up reading n has begun keeping quiet, unheard (`hold` false), drops out of what its good
+## self goes by: it would turn that self on a teammate for a reading nobody knows of. One told
+## after all, or safe again (`hold` true), comes back. One _shadow_own_info hasn't reached yet is
+## its to copy.
+static func shadow_hold_own_info(w, n, entry: Dictionary, hold: bool) -> void:
+	var at: int = -1
+	for i in range(n.info_log.size()):
+		if is_same(n.info_log[i], entry):
+			at = i
+	if n.shadow == null or at < 0 or at >= int(n.shadow_seen.get("fake", 0)):
+		return
+	shadow_run(w, n, func(s):
+		var mine_at: int = -1
+		for i in range(s.info_log.size()):
+			var e: Dictionary = s.info_log[i]
+			if e.get("fake", false) and e.get("role", "") == entry.get("role", "") and e.get("day", -1) == entry.get("day", -1) and e.get("data", {}) == entry.get("data", {}):
+				mine_at = i
+		if hold and mine_at < 0:
+			var mine: Dictionary = entry.duplicate(true)
+			s.info_log.append(mine)
+			s.applied_info = s.info_log.size()
+			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
+		elif not hold and mine_at >= 0:
+			s.ledger.erase(_mind().info_eid(s.id, s.info_log[mine_at]))
+			s.info_log.remove_at(mine_at)
+			s.applied_info = s.info_log.size())
 
 ## Step 2: should evil NPC n break cover, doing the evil choice instead of what its good
 ## self would? stakes: what the evil choice buys (a teammate saved, a frame pushed);

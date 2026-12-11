@@ -164,7 +164,9 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	for e in readings:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleD.companion_facts(w, n, e))
-	var held = n.info_log.size() - readings.size()
+	_quiet_lies_told(w, n, readings, lines)
+	# One it has dropped (the turned-gift excuse) isn't being kept back.
+	var held = n.info_log.filter(func(e): return not e.get("disowned", false)).size() - readings.size()
 	if held > 0:
 		var scripted_hold: bool = load("res://sim/scripted_case.gd").holds_readings(w, n)
 		var afraid: bool = _dialogue()._afraid(w, n)
@@ -532,7 +534,22 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	for e in fresh:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleN.companion_facts(w, n, e))
+	_quiet_lies_told(w, n, fresh, lines)
 	return in_sightings and fresh.any(func(e): return e in tonight)
+
+## Lies among `told` that the liar was keeping quiet, now that the player has asked: it may say its
+## gift was turned (Evil.blames_turned_gift). In private it isn't the town's to weigh, so there's no
+## public event; if the town gets the reading too, it says so again there.
+static func _quiet_lies_told(w, n, told: Array, lines: Array) -> void:
+	for e in told:
+		if not e.get("quiet", false):
+			continue
+		Evil.tell_quiet(w, n, e)
+		if Evil.blames_turned_gift(w, n, e):
+			n.gift_doubt["said"] = w.day
+			n.gift_doubt["private"] = true
+			lines.append(load("res://sim/mind_meeting.gd").gift_doubt_line(n))
+			w.dlog.think(n.id, "lie", "Told you its gift as the %s might have been turned, to explain away a made-up reading." % C.role_name(str(e.get("role", ""))), {"lie": true})
 
 ## A reading the player already heard, privately or at a meeting.
 static func reading_disclosed(n, entry: Dictionary) -> bool:

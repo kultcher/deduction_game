@@ -35,6 +35,8 @@ func _init() -> void:
 	_recheck_misses_for_good()
 	_heard_lie_only_goes_quiet()
 	_asked_it_answers()
+	_made_bad_still_answers()
+	_blames_its_gift()
 	_committed_without_telling()
 	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
@@ -380,6 +382,69 @@ func _asked_it_answers() -> void:
 			_check(n.info_log[0].data.same == true, "%s: the same one it hinted at" % how)
 			break
 		_check(found, "%s: a liar keeping quiet to ask" % how)
+
+## A lie already bad when it's made at night is in its log too, kept quiet: not volunteered, off the
+## reveal until somebody hears it, and told when asked (Michael, Dec 11).
+func _made_bad_still_answers() -> void:
+	var MM = load("res://sim/mind_meeting.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	_lian_speaks(s)
+	var e: Dictionary = n.info_log[0]
+	w.dlog.entries = w.dlog.entries.filter(func(x): return x["type"] != "fake_info")
+	e["vet"] = {"outcome": "held", "lift": 1.0, "who": n.id, "record": FabricationCheck.record_key(w)}
+	e.merge({"quiet": true, "unlisted": true, "hold_until": w.day + 1}, true)
+	var listed := func() -> int: return w.dlog.entries.filter(func(x): return x["type"] == "fake_info" and x["actor"] == n.id).size()
+	MM._go_public(w, n, [], [])
+	_check(not e.shared and listed.call() == 0, "unasked, a lie made bad isn't told or listed")
+	load("res://sim/mind_podium.gd").press_readings(w, n)
+	_check(e.shared and listed.call() == 1, "asked, it's told, and the reveal lists it (%d)" % listed.call())
+
+## Made to tell one, a liar blames its gift about half the time: the reading is told either way, the
+## town hears it only when the town asked, and it's one flip per reading.
+func _blames_its_gift() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var Podium = load("res://sim/mind_podium.gd")
+	var Answers = load("res://sim/mind_answers.gd")
+	var blamed: int = 0
+	var asked: int = 0
+	for sd in range(1, 41):
+		var s: Dictionary = _late_damage(1.0, sd)
+		var w = s.w
+		var n = s.liar
+		n.trust = 0.9
+		_check(Evil.gift_turn_possible(w), "seed %d: a turned gift is possible on this script" % sd)
+		_lian_speaks(s)
+		n.info_log[0]["quiet"] = true
+		n.info_log[0]["vet"] = {"outcome": "held", "record": FabricationCheck.record_key(w)}
+		var doubts := func() -> int: return w.public_log.filter(func(ev): return ev["kind"] == "self_doubt" and ev["by"] == n.id).size()
+		asked += 1
+		if sd % 2 == 0:
+			Podium.press_readings(w, n)
+			_check(n.info_log[0].shared and doubts.call() == (0 if n.gift_doubt.is_empty() else 1), "seed %d: told to the town, with the excuse said there if it makes it" % sd)
+		else:
+			Answers.answer_gift(w, n, 4)
+			_check(n.told_readings == 1 and doubts.call() == 0, "seed %d: told to the player, and the town hears nothing" % sd)
+			var first: bool = n.gift_doubt.is_empty()
+			Answers.answer_gift(w, n, 4)
+			_check(n.gift_doubt.is_empty() == first, "seed %d: asked again, no second flip" % sd)
+			Podium.press_readings(w, n)
+			_check(doubts.call() == (0 if first else 1), "seed %d: what it told the player, it tells the town when the town asks" % sd)
+		if not n.gift_doubt.is_empty():
+			blamed += 1
+	print("  made to tell a quiet lie: blamed its gift %d of %d" % [blamed, asked])
+	_check(blamed >= 10 and blamed <= 30, "about half blame the gift (%d of %d)" % [blamed, asked])
+	var none: Dictionary = _late_damage(1.0, 1)
+	var sc = load("res://sim/script_def.gd").new()
+	sc.minions.assign(["spy"])
+	sc.secrets.assign(["marked"])
+	none.w.case_script = sc
+	var ever: bool = false
+	for _i in range(20):
+		none.liar.info_log[0].erase("blame_rolled")
+		ever = ever or Evil.blames_turned_gift(none.w, none.liar, none.liar.info_log[0])
+	_check(not ever, "never where no gift can be turned")
 
 ## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
 func _committed_without_telling() -> void:

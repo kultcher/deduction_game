@@ -212,16 +212,16 @@ func _bluff_change_clean() -> void:
 	w.evil_plan.bluffs[m.id] = old
 	m.info_log = m.info_log.filter(func(x): return not x.get("fake", false))
 	m.info_log.append({"role": old, "day": 0, "fake": true, "shared": false, "data": {}, "text": "old, seen by the shadow"})
-	m.held_fakes = [{"entry": {"role": old, "day": 1, "fake": true, "data": {}, "text": "old, held"}, "until": w.day}]
 	Mind._shadow_own_info(w, m)
+	m.info_log.append({"role": old, "day": 1, "fake": true, "shared": false, "quiet": true, "data": {}, "text": "old, kept quiet"})
 	var cursor_before: int = int(m.shadow_seen.get("fake", 0))
 	var rival = w.living_good()[0]
 	rival.claim_public = true
 	rival.claimed_role = old
 	_check(MindMeeting.switch_taken_bluff(w, m), "the switch happens with an untold fabrication of the old bluff")
 	var now: String = str(w.evil_plan.bluffs[m.id])
-	_check(not m.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old) and not m.held_fakes.any(func(h): return h.entry.role == old),
-		"no fabrication of the old bluff is left, in the log or held back")
+	_check(not m.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old),
+		"no fabrication of the old bluff is left, told, untold or kept quiet")
 	_check(m.shadow != null and m.shadow.role == now and not m.shadow.info_log.any(func(x): return x.get("fake", false) and x.get("role", "") == old),
 		"the shadow takes the new gift (%s) and drops the old readings" % (m.shadow.role if m.shadow != null else "none"))
 	_check(int(m.shadow_seen.get("fake", -1)) == cursor_before - 1 and int(m.shadow_seen.get("fake", -1)) <= m.info_log.size(),
