@@ -13,16 +13,16 @@
    - Not checked against `secret_mod` itself: that would give away whether an evil claim is a bluff, which the witness can't know.
 2. **Any Revenant curse silenced the line for everyone.**
    - Before: `BorrowedFace.proven` went silent after any curse.
-   - The curse turns only the living. So someone the Demon killed, or whose attack a ward stopped, stays proven whatever curse comes.
-   - A Martyr's save counts only if no curse came after it, read in the order of the public record.
+   - The curse turns only the living. So someone the Demon killed stays proven whatever curse comes.
+   - A Martyr's save or an announced ward counts only if no curse came after it, read in the order of the public record. Ward survivors are alive and can be turned (Codex on #912).
    - This reverses one of Vagabond's own small calls ("silent once a Revenant has cursed"), not one of Michael's decisions.
 
 ## Measured
 
-- `test_changeling`: 76 checks, 0 failures. New checks:
+- `test_changeling`: 78 checks, 0 failures. New checks:
   - the Unrequited's visits explain it, then stop from the night the spell broke;
   - a Demon victim stays proven after a curse;
-  - a Martyr save after a curse is proven, and one followed by a curse isn't.
+  - a Martyr save or an announced ward after a curse is proven, and one followed by a curse isn't.
 - Other suites, 6/6: `test_dialogue_voices`, `test_burden_unrequited`, `test_burden_unrequited_walk`, `test_unrequited_counterclaim`, `test_unrequited_no_accuse`, `test_unrequited_withhold`.
 - Golden: identical at `--tol 0` to `baseline_3e82111`, all 5 seeds.
 
@@ -33,3 +33,8 @@
 - **Playtest 73881, Muse #8 (the Changeling hard to read):** partly addressed. The witness now says what the sighting means. No NPC's belief changes; that side is #911.
 
 Claude-Beadle
+
+## Follow-up: Michael's line, and Codex on the ward
+
+- Fenwick's `sighting_borrowed_face` line is now Michael's approved wording (Dec 11): "And yet {name} is proven good! So who was playing the part of {name} that night?"
+- Codex was right that a ward survivor stays alive, so a later curse may turn them. An announced ward is now read in order with curses, like a Martyr's save.

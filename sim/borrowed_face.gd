@@ -42,19 +42,19 @@ static func _wonders(w, n, b: Dictionary) -> bool:
 	return o != null and o != n and proven(w, o.id) and not known_errand(w, n, o, int(b.day)) and not known_toll(w, n, int(b.day))
 
 ## Proven innocent before the town: saved by a Martyr, killed by the Demon, or saying truly that it
-## came for them. The Demon neither kills nor attacks its own, and the dead can't be turned, so those
-## two hold whatever a Revenant does. A Martyr's save holds only if no curse is in force since it: a
-## curse may have turned the saved soul after (Beadle on #912).
+## came for them. The Demon kills none of its own, and the dead can't be turned, so a Demon death holds
+## whatever a Revenant does. The living can be turned, so a Martyr's save or a ward announced holds only
+## if no curse came after it, read in the public record's order (Beadle and Codex on #912).
 static func proven(w, id: String) -> bool:
-	if w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"]):
+	if w.public_log.any(func(e): return e["kind"] == "demon_death" and id in e["subjects"]):
 		return true
-	var saved: bool = false
+	var shown: bool = false
 	for e in w.public_log:
 		if e["kind"] == "curse":
-			saved = false
-		elif e["kind"] == "martyr_declared" and id in e["subjects"] and e.get("data", {}).get("saved", false):
-			saved = true
-	return saved
+			shown = false
+		elif id in e["subjects"] and (e["kind"] == "ward_announced" or (e["kind"] == "martyr_declared" and e.get("data", {}).get("saved", false))):
+			shown = true
+	return shown
 
 ## Whether a gift's work takes its holder out on `night`, as the town knows the rules: the Medium
 ## only once the Demon has killed on an earlier night, the Warden and Confessor from their first

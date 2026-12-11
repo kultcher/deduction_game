@@ -150,6 +150,11 @@ func _borrowed_face() -> void:
 	check(wonders.call(sv_glimpse), "saved by a Martyr after the curse: proven")
 	w.public_event("curse", [evil.id], evil.id)
 	check(not wonders.call(sv_glimpse), "a curse after the save may have turned them: not proven")
+	# A ward announced is the same: they're alive, so a later curse may turn them (Codex on #912).
+	w.public_event("ward_announced", [sv.id], sv.id)
+	check(wonders.call(sv_glimpse), "the Demon's attack on them stopped, after the curse: proven")
+	w.public_event("curse", [evil.id], evil.id)
+	check(not wonders.call(sv_glimpse), "a curse after the ward may have turned them: not proven")
 	sv.claimed_role = keep_claim[0]
 	sv.claim_public = keep_claim[1]
 
