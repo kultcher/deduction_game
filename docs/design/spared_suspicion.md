@@ -59,7 +59,8 @@ Seer, the Dowser and the Night Watch) rank about second of five or six in the De
 Of the seven of them killed, six died within a night of claiming. Past three kill nights, 18 of 19
 survivors were evil. So the idea likely carries real information for **ongoing evil-identifying
 gifts only**, and its weight would come from that group's survival odds measured over about 150
-games, after two frames is built.
+games, after two frames is built. That measurement waits for two frames; no overnight run now
+(Michael, Dec 11).
 
 ## 3. Who it can land on
 
