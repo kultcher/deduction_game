@@ -1234,6 +1234,8 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 		load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, true)
 	else:
 		load("res://sim/mind.gd").shadow_replace_own_info(w, n, old_e, e)
+		if n.shadow != null:
+			load("res://sim/mind.gd").flush_beliefs(w, n.shadow)  # as shadow_hold_own_info does
 	if old_e.get("unlisted", false):
 		e["unlisted"] = true
 		_list_lie(w, n, e)

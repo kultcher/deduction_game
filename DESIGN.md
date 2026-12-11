@@ -1247,7 +1247,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   killed by the Demon). A lie nobody has heard can be changed; one that anybody has heard, or
   that the liar has hinted at or given a route for, can only be kept quiet from then on. That
   only means not volunteering it. Called on, pressed or asked, or coming out with its gift, a liar
-  follows the usual disclosure rules and tells the bad lie (Michael, Dec 11). Asked, it also says
+  follows the usual disclosure rules and tells the bad lie (Michael, Dec 11). Seeking the player out, it stops
+  at the first one it's keeping quiet. Asked, it also says
   half the time that its gift may have been turned, once a game and only where a turned gift is
   possible.
   Evil's memory of who its story accuses lets go of anyone since proven innocent.

@@ -37,6 +37,8 @@ func _init() -> void:
 	_asked_it_answers()
 	_made_bad_still_answers()
 	_blames_its_gift()
+	_approach_leaves_it_out()
+	_good_self_lets_go()
 	_committed_without_telling()
 	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
@@ -445,6 +447,56 @@ func _blames_its_gift() -> void:
 		none.liar.info_log[0].erase("blame_rolled")
 		ever = ever or Evil.blames_turned_gift(none.w, none.liar, none.liar.info_log[0])
 	_check(not ever, "never where no gift can be turned")
+
+## Seeking the player out with its readings isn't being asked: it stops at the one it's keeping quiet,
+## without a refusal that would give it away, and tells the rest when asked (Codex on #916).
+func _approach_leaves_it_out() -> void:
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	n.trust = 0.9
+	_lian_speaks(s)
+	var bad: Dictionary = n.info_log[0]
+	var first: Dictionary = bad.duplicate(true)
+	first["data"]["pair"] = [s.goods[2].id, s.goods[3].id]
+	var last: Dictionary = first.duplicate(true)
+	first["day"] = 0
+	bad["day"] = 1
+	last["day"] = 2
+	for e in [first, bad, last]:
+		e["vet"] = {"outcome": "held" if is_same(e, bad) else "ok", "record": FabricationCheck.record_key(w)}
+	bad["quiet"] = true
+	n.info_log = [first, bad, last]
+	var r: Dictionary = load("res://sim/social_approaches.gd").approach_open(w, n, "news")
+	_check(n.told_readings == 1, "unasked, it stops before the one it's keeping quiet (told %d)" % n.told_readings)
+	_check(not r.facts.any(func(f): return f.get("kind", "") == "refusal"), "and says nothing of holding any back")
+	_check(n.gift_doubt.is_empty() and not bad.get("heard", false), "nobody has heard the quiet one")
+	_check(not n.told_to.has("player|approached:1") and not n.told_to.has("player|approached:2"), "what it left out can still bring it back later")
+	load("res://sim/mind_answers.gd").answer_gift(w, n, 4)
+	_check(n.told_readings == 3 and bad.get("heard", false), "asked, it tells them all (told %d)" % n.told_readings)
+
+## A quiet lie dropped by the liar's good self is gone from its suspicions at once, even while a
+## meeting puts refreshes off (Codex on #916).
+func _good_self_lets_go() -> void:
+	var Mind = load("res://sim/mind.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	Mind.update_from_own_info(w)
+	var sh = n.shadow
+	_check(sh != null and sh.info_log.any(func(e): return e.get("fake", false)), "its good self took the lie as its own reading")
+	if sh == null:
+		return
+	w.defer_beliefs = true
+	n.info_log[0]["quiet"] = true
+	Mind.shadow_hold_own_info(w, n, n.info_log[0], false)
+	_check(not sh.info_log.any(func(e): return e.get("fake", false)), "kept quiet, its good self drops it")
+	_check(not w.pending_beliefs.any(func(p): return is_same(p[0], sh)), "with no refresh left waiting")
+	var after: Dictionary = Mind.suspicion_view(sh).duplicate()
+	w.defer_beliefs = false
+	Mind.refresh_beliefs(w, n, "test")
+	var again: Dictionary = Mind.suspicion_view(sh)
+	_check(after.keys().all(func(k): return absf(float(after[k]) - float(again.get(k, 0.0))) < 0.001), "and its suspicions already match a fresh look")
 
 ## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
 func _committed_without_telling() -> void:

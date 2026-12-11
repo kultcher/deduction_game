@@ -139,7 +139,13 @@ static func shadow_hold_own_info(w, n, entry: Dictionary, hold: bool) -> void:
 		elif not hold and mine_at >= 0:
 			s.ledger.erase(_mind().info_eid(s.id, s.info_log[mine_at]))
 			s.info_log.remove_at(mine_at)
-			s.applied_info = s.info_log.size())
+			s.applied_info = s.info_log.size()
+			_mind().refresh_beliefs(w, s, "no longer goes by a reading kept quiet")
+		else:
+			return
+		# Now, even where a meeting puts refreshes off: the choice it was looked at for reads this
+		# self's suspicions next (Codex on #916).
+		_mind().flush_beliefs(w, s))
 
 ## Step 2: should evil NPC n break cover, doing the evil choice instead of what its good
 ## self would? stakes: what the evil choice buys (a teammate saved, a frame pushed);
