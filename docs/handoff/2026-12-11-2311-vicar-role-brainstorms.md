@@ -13,7 +13,7 @@ to become design notes, with a backlog item each (not Priority).
   questions; Siren A and the claimed-home-gift rule; roles for Quill's early solver-cost check; the
   contested hidden burden slot). Michael's ideas and notes are as written.
 - **BACKLOG.md section 4:** "New general roles" and "The 'words matter' script" (with its
-  prerequisite, the cast-name rework), both , design stage with Vicar, no build owner yet.
+  prerequisite, the cast-name rework), both `[open]`, design stage with Vicar, no build owner yet.
   Contents renumbered.
 - **CHANGELOG Dec 11:** a line.
 
