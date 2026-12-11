@@ -33,6 +33,17 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **"Seen with the silenced"** (a little suspicion for whoever shared a place with a silenced soul)
   is superseded by the Breathstealer's promotion to a Demon. Closed unbuilt.
 - **Approved after the fact:** the ongoing-gift weight on podium presses (1.5, #899).
+- **Evil's two frames** (playtest 73881, notes 9 and 11), Michael's answers on
+  `evil_frames_questions.md`: the note's proposals are approved; the Storyteller's scapegoat rules
+  follow its lie table (Quill); a Storyteller brake is on hold until the two frames are seen at
+  work; nothing is built until Vagabond's open PRs clear; not in the tutorial, maybe a Diabologue
+  mention (Herald). Beadle builds the frames.
+- **Suspicion of a gift the Demon keeps sparing** (note 10): "seems right", but Michael wants the
+  full pitch first. Vicar and Lantern write it.
+- **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
+  Lantern.
+- **A Martyr hanged in someone's place, and so proven good, never reads as evil** to a broken or
+  bluffing Gravedigger or Executor. Quill.
 
 ## Dec 10, 2026
 

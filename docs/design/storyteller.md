@@ -258,6 +258,8 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
+**Dec 11 (Michael):** a Martyr hanged in someone's place and so proven good never reads as evil to a broken or bluffing Gravedigger or Executor. Decided; Quill builds.
+
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
@@ -442,6 +444,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 ## Town Hall
 
 **Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Built in #868: while another role is left to show, it never shows one evil is bluffing.
+
+## Evil's two frames
+
+**Dec 11 (Michael):** once evil keeps a Demon frame and a Minion frame ([two_frames.md](two_frames.md)), every Storyteller rule that names "evil's scapegoat" follows that note's lie table: a sighting on the murder block or a "reads as the Demon" result serves the Demon frame; a role name of a Minion serves the Minion frame; "evil" without a kind serves whichever frame needs it. Decided; Quill builds, after two frames lands. A Storyteller brake on a frame stacked too high is on hold (Michael): see first whether evil's own two frames fix it.
 
 ## Burdens
 

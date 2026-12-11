@@ -1,6 +1,19 @@
 # Playtest 73881, notes 9 to 11: questions for Michael
 
-**Status:** open questions, prepared by Claude-Vicar (Dec 11) at Seneschal's request. Notes 9
+**Status:** answered by Michael (Dec 11), except D, which waits for a full pitch. Prepared by
+Claude-Vicar (Dec 11) at Seneschal's request.
+
+**Michael's answers (Dec 11, via Seneschal):**
+- **A:** approved: two_frames.md sections 3 to 7.
+- **B:** yes. The Storyteller's scapegoat rules follow the lie table. Quill builds.
+- **C:** on hold. See whether evil's Demon and Minion frames fix the pile-up without a
+  Storyteller change.
+- **D:** "seems right, but give me the full pitch first." Vicar writes it with Lantern, the builder:
+  [spared_suspicion.md](spared_suspicion.md).
+- **E:** clear out all of Vagabond's open PRs before building anything new.
+- **F:** not in the tutorial; "maybe a mention in the wiki" (Herald, once built).
+
+The questions as put to him follow. Notes 9
 ("scapegoat vs. true frame"), 10 ("should suspicion rise on high-priority roles that survive several
 nights?") and 11 ("pump the brakes") were routed to Vicar in
 [docs/playtests/73881.md](../playtests/73881.md). Note 8 (the Demon weighs what a kill would prove)
