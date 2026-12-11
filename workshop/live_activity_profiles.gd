@@ -3,6 +3,7 @@
 ## and the GDScript single-person likelihood, crossing and trace readings (split from
 ## `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_base.gd"
+const PublicEvidence = preload("res://workshop/public_evidence.gd")
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
@@ -242,10 +243,9 @@ static func face_innocents(view: Dictionary) -> Array:
 	var events: Array = view.get("timeline", {}).get("events", [])
 	if events.is_empty():
 		return []
-	var Public = load("res://workshop/public_evidence.gd")
 	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
-	var out: Array = Public.known_good(events, ids)
-	for p in Public.demon_victims(events, ids):
+	var out: Array = PublicEvidence.known_good(events, ids)
+	for p in PublicEvidence.demon_victims(events, ids):
 		if p not in out:
 			out.append(p)
 	var turned: Array = view.get("chronology", {}).get("curse", {}).get("yes_voters", [])
@@ -258,14 +258,27 @@ static func face_innocents(view: Dictionary) -> Array:
 ## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
 ## night, the best heard: two witnesses to one face are one face.
 ## A gift that walks explains a glimpse only on a night it goes out: `idle` is gift_idle_through.
-static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictionary = {}) -> Dictionary:
+## A night they're publicly known to have been out (their own "I was out", or a Confessor's
+## summons naming them) explains the glimpse, so it uses up nothing (Argon on #911).
+## `glimpsed`, when given, gets {night: [the innocents whose glimpse counted]}.
+static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictionary = {}, glimpsed: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	for who in innocents:
 		var heard: Dictionary = {}
+		var known_out: Dictionary = {}
 		for c in cards:
-			if face_eligible(c, ids) and who in c.get("subjects", [c.get("subject", "")]):
+			var subs: Array = c.get("subjects", [c.get("subject", "")])
+			if face_eligible(c, ids) and who in subs:
 				var night: int = int(c.get("night", -1))
 				heard[night] = maxf(float(heard.get(night, 0.0)), clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0))
+			elif bool(c.get("quoted", false)):
+				continue
+			elif str(c.get("kind", "")) == "sighting" and bool(c.get("admitted", false)) and who in subs:
+				known_out[int(c.get("night", -1))] = true
+			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "confessor" and str(c.get("data", {}).get("target", "")) == who:
+				known_out[int(c.get("night", -1))] = true
+		for night in known_out:
+			heard.erase(night)
 		if heard.is_empty():
 			continue
 		var walk: float = good_walk_chance(cards, who)
@@ -278,9 +291,15 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 		for night in heard:
 			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
 			var visits: bool = not broken and errands.any(func(c): return night >= int(c.get("applies", {}).get("from", 0)) and night <= int(c.get("applies", {}).get("through", night)))
-			var there: float = (PROFILE_RATES.secret if visits else (still if night <= idle_through else walk)) / float(C.BLOCKS.size())
+			var base: float = still if night <= idle_through else walk
+			# Visits add a reason to be out to whatever gift they have, never take one away (Argon on #911).
+			var there: float = (maxf(base, PROFILE_RATES.secret) if visits else base) / float(C.BLOCKS.size())
 			var q: float = heard[night] * there + (1.0 - heard[night])
 			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
+			if q < 1.0:
+				if not glimpsed.has(night):
+					glimpsed[night] = []
+				glimpsed[night].append(who)
 	return out
 
 ## The last night each walking gift had no errand yet, {role: night}; one not listed walks from the

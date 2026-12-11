@@ -160,7 +160,15 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
 	# One face a night: what glimpses of people proven innocent leave for everyone else's.
 	var innocents: Array = face.get("innocents", [])
-	var used: Dictionary = face_used(cards, ids, innocents, face.get("idle", {})) if not innocents.is_empty() else {}
+	var glimpsed: Dictionary = {}
+	var used: Dictionary = face_used(cards, ids, innocents, face.get("idle", {}), glimpsed) if not innocents.is_empty() else {}
+	# Per night, the innocents whose glimpse used up its face (Argon on #911: only those keep the whole chance).
+	var glimpsed_mask: Dictionary = {}
+	for gn in glimpsed:
+		var m: int = 0
+		for p in glimpsed[gn]:
+			m |= 1 << ids.find(p)
+		glimpsed_mask[gn] = m
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
@@ -357,8 +365,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				# among them mustn't keep the whole chance for the rest (Codex on #911).
 				card_doubles[c_i * 2 + 1] = fc_rest
 				if fc_rest < fc:
-					for p in innocents:
-						card_ints[off + 18] |= 1 << ids.find(p)
+					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
 					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and role_str == "nightwatch":
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
@@ -366,8 +373,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				var told_err: float = card_doubles[c_i * 2 + 1]
 				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), 0.02, 0.45)
 				if fc_rest < fc:
-					for p in innocents:
-						card_ints[off + 18] |= 1 << ids.find(p)
+					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
 					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), 0.02, 0.45) * 1e9)
 
 	return {"ints": card_ints, "doubles": card_doubles}
@@ -460,7 +466,9 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		knowledge.get("own_outings", {}),
 	]
 	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
-	var input = [people_homes, deaths, face_innocents(view) if has_changeling else [], person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
+	# EvaluateRoutes reads no face chance ([18]/[19] or a sighting's second slot), so the
+	# proven innocent stay out of this key (Argon on #911).
+	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result
