@@ -1,0 +1,70 @@
+## "Who was wearing their face?" (Michael, Dec 10; playtest 73881, Muse #8): a witness who tells of
+## seeing someone out at night, after the town has seen that person proven innocent, says aloud that
+## it may have been the Changeling in their face. The player hears what the town could conclude;
+## the line carries no fact and changes nobody's beliefs.
+##   - Only on a script with a Changeling, for a night no Sexton's toll the witness knows of had
+##     stopped the faces, and for someone with no known reason to have been out.
+##   - Once per witness for each night, in private or before the town.
+##   - Evil witnesses say it on the same terms, so the line never proves its speaker good
+##     (Michael, Dec 10). It reads only what a good witness in their place could know.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Burdens = preload("res://sim/burdens.gd")
+const KEY = "sighting_borrowed_face"
+## Burdens that take nobody out of doors: having told the town of one explains no outing.
+const HOME_BURDENS = ["marked", "ill_omened", "delusional"]
+
+## The lines to say after telling the sightings `told` (beliefs), as an Array of none or one.
+static func after(w, n, told: Array) -> Array:
+	var said: Dictionary = n.dialogue_memory.get("borrowed_faces", {})
+	for b in told:
+		var night: int = int(b.get("day", -1))
+		if said.has(str(night)) or not _wonders(w, n, b):
+			continue
+		said[str(night)] = true
+		n.dialogue_memory["borrowed_faces"] = said
+		var o = w.by_id[b.who]
+		w.dlog.think(n.id, "borrowed_face", "Saw %s out on night %d, who is proven innocent: wonders aloud who wore that face." % [o.name, night], {"who": o.id, "night": night})
+		return [load("res://sim/mind.gd").say_voiced(n, KEY, "But %s's proven good. So who was that, wearing their face?" % o.name, {"name": o.name})]
+	return []
+
+static func _wonders(w, n, b: Dictionary) -> bool:
+	if w.case_script == null or not "changeling" in w.case_script.minions:
+		return false
+	# Seen leaving their own house, it was really them: the Changeling's face is only met in the street.
+	if b.get("kind", "") != "saw" or int(b.get("phase", -1)) != C.NIGHT or b.get("detail", "") == "leaving_home":
+		return false
+	var o = w.by_id.get(b.get("who", ""))
+	return o != null and o != n and proven(w, o.id) and not known_errand(w, n, o, int(b.day)) and not known_toll(w, n, int(b.day))
+
+## Proven innocent before the town: saved by a Martyr, killed by the Demon, or saying truly that it
+## came for them. Nobody is, once a Revenant's curse may have turned someone.
+static func proven(w, id: String) -> bool:
+	if w.public_log.any(func(e): return e["kind"] == "curse"):
+		return false
+	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"])
+
+## Whether `n` knows of a reason for `o` to have been out: a claimed gift that walks, a secret
+## errand told to the town or to `n`, or `o` having owned to being out that night before the town.
+static func known_errand(w, n, o, night: int) -> bool:
+	var roles: Array = [str(n.known_claims.get(o.id, {}).get("role", ""))]
+	if o.claim_public:
+		roles.append(str(o.claimed_role))
+	if roles.any(func(r): return bool(C.ROLES.get(r, {}).get("night_walk", false))):
+		return true
+	if (o.secret_public and not o.secret_mod in HOME_BURDENS) or o.id in Burdens.known_claimants(w, n, "unrequited"):
+		return true
+	var account: Dictionary = o.dialogue_memory.get("night_accounts", {}).get(str(night), {})
+	return bool(account.get("public", false)) and account.get("kind", "") in ["alibi", "sighting", "secret"] and not bool(account.get("home", false))
+
+## Whether `n` knows of a Sexton's toll claimed for `night`, true or not: the Changeling walks in its
+## own face while the bell holds (Michael, Dec 6).
+static func known_toll(w, n, night: int) -> bool:
+	for o in w.npcs:
+		var tolled: bool = (o.role == "sexton" and not o.is_evil() and o.gift_used and w.sexton_tolled_night == night) \
+			or int(o.dialogue_memory.get("fake_toll_night", -1)) == night
+		if tolled and (o == n or bool(o.dialogue_memory.get("toll_told_public", false)) \
+				or n.known_claims.get(o.id, {}).get("readings", []).any(func(e): return str(e.get("role", "")) == "sexton" and int(e.get("day", -1)) == night)):
+			return true
+	return false

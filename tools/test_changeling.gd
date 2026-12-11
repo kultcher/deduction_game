@@ -15,6 +15,8 @@ const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
+const Mind = preload("res://sim/mind.gd")
+const BorrowedFace = preload("res://sim/borrowed_face.gd")
 
 var checks = 0
 var fails = 0
@@ -34,8 +36,71 @@ func _main() -> void:
 	_rules()
 	_judge()
 	_face_estimate()
+	_borrowed_face()
 	print("Changeling: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+## "Who was wearing their face?" (Michael, Dec 10; playtest 73881): a witness telling of someone
+## proven innocent wonders aloud, once a night, good or evil alike.
+func _borrowed_face() -> void:
+	var g = _dealt()
+	var w = g.w
+	w.day = 3
+	var n = w.living_good()[0]
+	var v = w.living_good().filter(func(o): return o != n and not bool(C.ROLES[o.role].get("night_walk", false)))[0]
+	var glimpse: Dictionary = {"kind": "saw", "who": v.id, "loc": "", "block": n.home_block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"}
+	for person in w.npcs:
+		person.dialogue_memory = {}
+	n.beliefs = [glimpse]
+	n.told_to = {}
+	n.claimed_role = ""
+	n.claim_public = false
+	n.secret_mod = ""
+	# Sure to volunteer what it saw.
+	n.traits.gossip = 1.0
+	n.traits.confidence = 1.0
+	check(BorrowedFace.after(w, n, [glimpse]).is_empty(), "nobody wonders about someone not proven innocent")
+	# The Demon takes them the next night, as World does it.
+	v.alive = false
+	w.day = 2
+	w.public_event("demon_death", [v.id], "town")
+	w.day = 3
+	var lines: Array = []
+	var facts: Array = []
+	Mind._volunteer_night_sightings(w, n, lines, facts)
+	var heard: Array = lines.filter(func(l): return "proven good" in str(l.get("statement", "")))
+	check(heard.size() == 1 and lines.back() == heard[0] and v.name in str(heard[0].text), "telling the town of it, the witness wonders who wore that face (%s)" % [lines.map(func(l): return l.text)])
+	check(facts.size() == 1 and facts[0] == Mind.sighting_report(w, n, glimpse, 1).fact, "the card is the plain sighting")
+	check(BorrowedFace.after(w, n, [glimpse]).is_empty(), "said once for that night")
+	var night2: Dictionary = glimpse.merged({"day": 2}, true)
+	check(BorrowedFace.after(w, n, [night2]).size() == 1, "another night is another line")
+	var evil = w.evil_team()[0]
+	check(BorrowedFace.after(w, evil, [glimpse]).size() == 1, "an evil witness says it too, so the line proves nobody good")
+	# What would explain it, each from a fresh memory.
+	var wonders: Callable = func(b: Dictionary) -> bool:
+		n.dialogue_memory = {}
+		return not BorrowedFace.after(w, n, [b]).is_empty()
+	check(wonders.call(glimpse), "with nothing to explain it, they wonder")
+	check(not wonders.call(glimpse.merged({"detail": "leaving_home"}, true)), "not when seen leaving their own house: that was really them")
+	n.known_claims[v.id] = {"role": "lamplighter", "readings": []}
+	check(not wonders.call(glimpse), "nor when the witness heard them claim a gift that walks")
+	n.known_claims.erase(v.id)
+	v.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false, "public": true, "source": v.id}}
+	check(not wonders.call(glimpse), "nor when they owned to being out that night before the town")
+	v.dialogue_memory.erase("night_accounts")
+	var bell = w.evil_team()[1]
+	bell.dialogue_memory = {"fake_toll_night": 1}
+	check(wonders.call(glimpse), "a toll nobody has told of changes nothing")
+	bell.dialogue_memory["toll_told_public"] = true
+	check(not wonders.call(glimpse), "nor on a night a Sexton says the bell tolled, true or not")
+	bell.dialogue_memory = {}
+	var minions: Array = w.case_script.minions
+	w.case_script.minions = minions.filter(func(m): return m != "changeling")
+	check(not wonders.call(glimpse), "nor with no Changeling on the script")
+	w.case_script.minions = minions
+	w.public_event("curse", [evil.id], evil.id)
+	check(not wonders.call(glimpse), "nor once a Revenant's curse may have turned someone")
+
 
 ## The Default script with a Changeling forced in.
 static func _script():
