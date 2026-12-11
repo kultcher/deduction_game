@@ -272,6 +272,8 @@ func _judge() -> void:
 	check(w_on[0] > w_off[0], "a Night Watch list may name the stolen face (%.4f against %.4f)" % [w_on[0], w_off[0]])
 	check(is_equal_approx(_prof(on, [watch, toll], "a")[0], _prof(off, [watch, toll], "a")[0]), "but not on a bell night")
 
+	_one_face(on, off)
+
 	var firsthand: Array = [_seen("a", "c", "hill")]
 	check(Activity._routes_cs(off, firsthand, {}, {}, false).nights["1"].forced_out.has("a"), "without one, a believed glimpse forces a night out")
 	check(not Activity._routes_cs(on, firsthand, {}, {}, false).nights.get("1", {"forced_out": []}).forced_out.has("a"), "with one, it doesn't")
@@ -285,6 +287,46 @@ func _judge() -> void:
 	# The face isn't a tuned share any more: the judge prices it (Michael, Dec 6), so the claim's
 	# own innocent share is the summons and a broken list only, on the script or off it.
 	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_on, card, "a")), "the face isn't a constant in the claim's innocent share")
+
+
+## One stolen face a night (Michael, Dec 10; playtest 73881): a glimpse of someone proven innocent
+## was probably the face, so the others seen that night were probably really there.
+func _one_face(on: Dictionary, off: Dictionary) -> void:
+	var save: Dictionary = {"kind": "martyr", "subjects": ["g", "h"], "by": "g", "at": {"day": 2, "phase": "evening"}}
+	var proven: Dictionary = on.duplicate()
+	proven["timeline"] = History.from_events([save])
+	check(Activity.face_innocents(proven) == ["g", "h"] and Activity.face_innocents(on).is_empty(), "a Martyr's save proves both (%s)" % [Activity.face_innocents(proven)])
+	var both: Array = [_seen("a", "c", "hill"), _seen("h", "c", "hill")]
+	var before: float = _prof(on, both, "a")[0]
+	var after: float = _prof(proven, both, "a")[0]
+	var sure: float = _prof(off, both, "a")[0]
+	check(after < before * 0.8 and after >= sure - 1e-12, "with h proven good, a's glimpse the same night is less likely the face (%.4f, was %.4f; %.4f with no Changeling)" % [after, before, sure])
+	check(is_equal_approx(_prof(proven, both, "h")[0], _prof(on, both, "h")[0]), "h's own glimpse may still be the face")
+	check(is_equal_approx(_prof(proven, [both[0]], "a")[0], before), "nothing changes with h not seen that night")
+	check(is_equal_approx(_prof(proven, [both[0], _seen("h", "c", "hill", 2)], "a")[0], before), "nor with h seen on another night")
+	# A proven soul with a gift that walks was probably just out; a doubted account says less.
+	var claim: Dictionary = {"id": "cl", "kind": "claim", "source": "h", "subject": "h", "subjects": ["h"], "role": "lamplighter", "data": {}, "observed_at": {"day": 1}}
+	var walker: float = _prof(proven, both + [claim], "a")[0]
+	check(walker > after and walker <= before + 1e-12, "h claiming a gift that walks uses up less of the face (%.4f)" % walker)
+	var doubted: Dictionary = both[1].duplicate(true)
+	doubted["hearing_weight"] = 0.5
+	var soft: float = _prof(proven, [both[0], doubted], "a")[0]
+	check(soft > after and soft <= before + 1e-12, "so does a half-believed glimpse of h (%.4f)" % soft)
+	# Someone the Demon came for is proven the same way.
+	var warded: Dictionary = on.duplicate()
+	warded["timeline"] = History.from_events([{"kind": "ward_announced", "subjects": ["h"], "by": "h", "at": {"day": 3, "phase": "evening"}}])
+	check(is_equal_approx(_prof(warded, both, "a")[0], after), "someone who says the Demon came for them counts the same")
+	var taken: Dictionary = on.duplicate()
+	taken["timeline"] = History.from_events([{"kind": "demon_death", "subjects": ["h"], "by": "town", "at": {"day": 2, "phase": "night"}}])
+	check(Activity.face_innocents(taken) == ["h"], "and so does someone it killed")
+	var no_face: Dictionary = off.duplicate()
+	no_face["timeline"] = proven.timeline
+	check(is_equal_approx(_prof(no_face, both, "a")[0], sure), "no Changeling on the script: nothing changes")
+	# Source doubt reads the same chance for the person it's about.
+	var v: Dictionary = proven.duplicate()
+	v["cards"] = both
+	var whole: float = Activity.view_face_chance(v, 1)
+	check(Activity.view_face_chance(v, 1, "a") < whole and is_equal_approx(Activity.view_face_chance(v, 1, "h"), whole), "the view's own estimate agrees")
 
 
 ## One estimate of "this false sighting of me was the face, not a lie" (Michael, Dec 6): the

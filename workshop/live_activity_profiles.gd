@@ -229,6 +229,82 @@ static func good_walk_chance(cards: Array, person: String) -> float:
 		return WALKER_CLAIM_HOME * PROFILE_RATES.ordinary + WALKER_CLAIM_GIFT * PROFILE_RATES.gift + WALKER_CLAIM_SECRET * secret
 	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
 
+## --- One stolen face a night (Michael, Dec 10; playtest 73881, Muse #8) ---
+## The Changeling wears one face a night. A glimpse of someone the town has seen proven innocent,
+## with no reason to be out, was probably that face, so everyone else seen that night was
+## probably really there. Publicly proven only: a Martyr's save, or the Demon having come for
+## them. Never one the Revenant's curse may have turned since.
+
+## The innocent people `view`'s public record proves, in a fixed order. Empty with no Changeling.
+static func face_innocents(view: Dictionary) -> Array:
+	if changeling_share(view) <= 0.0:
+		return []
+	var events: Array = view.get("timeline", {}).get("events", [])
+	if events.is_empty():
+		return []
+	var Public = load("res://workshop/public_evidence.gd")
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	var out: Array = Public.known_good(events, ids)
+	for p in Public.demon_victims(events, ids):
+		if p not in out:
+			out.append(p)
+	var turned: Array = view.get("chronology", {}).get("curse", {}).get("yes_voters", [])
+	out = out.filter(func(p): return p not in turned)
+	out.sort()
+	return out
+
+## How far glimpses of `innocents` use up each night's one face: {night: the sum over them of
+## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
+## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
+## night, the best heard: two witnesses to one face are one face.
+static func face_used(cards: Array, ids: Array, innocents: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for who in innocents:
+		var heard: Dictionary = {}
+		for c in cards:
+			if face_eligible(c, ids) and who in c.get("subjects", [c.get("subject", "")]):
+				var night: int = int(c.get("night", -1))
+				heard[night] = maxf(float(heard.get(night, 0.0)), clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0))
+		if heard.is_empty():
+			continue
+		var there: float = good_walk_chance(cards, who) / float(C.BLOCKS.size())
+		if cards.any(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who):
+			there = PROFILE_RATES.secret / float(C.BLOCKS.size())  # claims the Unrequited: a reason to be out
+		for night in heard:
+			var q: float = heard[night] * there + (1.0 - heard[night])
+			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
+	return out
+
+## The face chance `fc` left for anyone else seen on a night whose glimpses of the innocent came
+## to `used` (face_used): Bayes over whose face was worn, each as likely beforehand.
+static func face_left(fc: float, used: float) -> float:
+	return fc / (1.0 + fc * used)
+
+## The chance a stolen face explains one glimpse of a person on `night`, from the view alone
+## (the rules-only estimate the movement model packs: _pack_activity_cards' face_chance): the
+## Changeling's share over the living others that night, and none on a night a Sexton's toll is
+## claimed, when it walks in its own face. Source doubt reads it (SourceDoubt.derive), so a
+## glimpse the movement model allows as a face isn't written off as a caught lie first. With
+## `person`, theirs: less when the night's one face was probably someone proven innocent.
+static func view_face_chance(view: Dictionary, night: int, person: String = "") -> float:
+	var share: float = changeling_share(view)
+	if share <= 0.0 or night < 0:
+		return 0.0
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \
+				and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
+			return 0.0
+	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
+	var deaths := PackedInt32Array()
+	for p in view.get("people", []):
+		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
+	var fc: float = face_chance(share, deaths, night)
+	var innocents: Array = face_innocents(view) if person != "" else []
+	if innocents.is_empty() or person in innocents:
+		return fc
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	return face_left(fc, float(face_used(view.get("cards", []), ids, innocents).get(night, 0.0)))
+
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 ## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
 ## person would reason, not the game's own rates): the night-walking share of the script's

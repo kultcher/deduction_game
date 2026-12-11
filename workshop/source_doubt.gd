@@ -178,7 +178,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 				# (LiveActivity._list_mix) and the kept list counts against its watcher by fit.
 				# With a Changeling on the script the watch may have seen the face it wore (Codex on
 				# #780): the void and the doubt hold only in the share of worlds where it didn't.
-				var nw_real: float = 1.0 - preload("res://workshop/live_activity_base.gd").view_face_chance(view, cnight)
+				var nw_real: float = 1.0 - preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, cnight, self_id)
 				var nw_key: String = "%s:%d" % [csrc, cnight]
 				pre_eval[nw_key] = maxf(float(pre_eval.get(nw_key, 0.0)), nw_real)
 				honest[nw_key] = maxf(float(honest.get(nw_key, 0.0)), nw_real)
@@ -208,7 +208,7 @@ static func derive(plan: Dictionary, ledger: Dictionary = {}, seed_doubt: Dictio
 						d_general = 1.0 - (1.0 - d_general) * (1.0 - w2 * Tuning.Workshop.DOUBT_CAUGHT_ALIBI_GENERAL)
 					# My own glimpse may have been the Changeling in their face (Codex on #780): the
 					# caught lie holds only in the share of worlds where it wasn't.
-					var a_real: float = 1.0 - preload("res://workshop/live_activity_base.gd").view_face_chance(view, cnight)
+					var a_real: float = 1.0 - preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, cnight, s_id)
 					d_night *= a_real
 					d_general *= a_real
 					var nk_a: String = "%s:%d" % [s_id, cnight]

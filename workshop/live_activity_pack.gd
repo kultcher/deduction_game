@@ -75,6 +75,9 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]
+	var innocents: Array = face_innocents(view)
+	if not innocents.is_empty():
+		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -131,7 +134,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -155,6 +158,9 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		for tc in cards:
 			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
+	# One face a night: what glimpses of people proven innocent leave for everyone else's.
+	var innocents: Array = face.get("innocents", [])
+	var used: Dictionary = face_used(cards, ids, innocents) if not innocents.is_empty() else {}
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
@@ -343,6 +349,10 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		var face_share: float = float(face.get("share", 0.0))
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
+			if used.has(int(card.get("night", -1))):
+				var named: Array = data.get("seen", []) if kind_code == 7 else card.get("subjects", [card.get("subject", "")])
+				if not named.any(func(p): return p in innocents):
+					fc = face_left(fc, float(used[int(card.get("night", -1))]))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
 				card_doubles[c_i * 2 + 1] = fc
@@ -439,7 +449,7 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		knowledge.get("own_outings", {}),
 	]
 	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
-	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
+	var input = [people_homes, deaths, face_innocents(view) if has_changeling else [], person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result

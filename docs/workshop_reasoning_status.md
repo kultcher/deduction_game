@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`.
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`; the stolen face in section 4,
+10 December, against `4810f503`.
 
 ## Keeping this current
 
@@ -228,8 +229,12 @@ not NPC memory of the answer as a fact.
 - A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
   solver weighs those explanations; the player does not have to premise them one by one.
 - The current Demon-type declaration, or the mixed model before one is made.
+- **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
+  night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
+  that night are more likely to have really been there. The player doesn't have to premise it,
+  but the glimpse of the innocent has to be in the case or known to the listener.
 
-Anchors: `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
+Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
 
 ### Must be explicit
@@ -299,4 +304,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-10 (PRNUM):** With a Changeling on the script, a glimpse of someone proven
+  innocent now makes it likelier that the others seen that night were really there. Before, each
+  person's glimpse had the same separate chance of being the stolen face.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
