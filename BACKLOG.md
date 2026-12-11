@@ -581,6 +581,16 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     window and ultrawide clamps aren't confirmed done.
 
   [decided: direction]
+- **Larger UI scales: a layout that shrinks or scrolls** (Michael, Dec 11). The UI-scale setting
+  (#902) is capped at 100% because the main screen has a fixed minimum height: the profile panel
+  (721 px) and the log (160 px) don't give way, so at 110% or 125% the layout no longer fits a
+  1920×1080 logical screen. The scope:
+  - let the profile panel and the log shrink or scroll when the logical screen is shorter;
+  - then offer 110% and 125%;
+  - check it at 1280×800 and 720p.
+
+  Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
+  the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
