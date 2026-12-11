@@ -466,6 +466,10 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var used: Callable = func(c: Dictionary) -> float: return float(Activity.face_used(both + [c], ids, ["g", "h"]).get(1, 0.0))
 	var unexplained: float = float(Activity.face_used(both, ids, ["g", "h"]).get(1, 0.0))
 	check(used.call(pining) < unexplained, "h claiming the Unrequited uses up less of the face (%.1f, else %.1f)" % [used.call(pining), unexplained])
+	# As far as the claim is believed, as the movement model weighs it (Codex on #911).
+	check(is_equal_approx(used.call(pining.merged({"hearing_weight": 0.0}, true)), unexplained), "an Unrequited claim given no weight explains nothing")
+	var half_pining: float = used.call(pining.merged({"hearing_weight": 0.5}, true))
+	check(half_pining > used.call(pining) and half_pining < unexplained, "a half-believed one explains part (%.1f)" % half_pining)
 	check(is_equal_approx(used.call(pining.merged({"applies": {"from": 2, "through": 3}}, true)), unexplained), "not on a night the claim doesn't cover")
 	var ended: Dictionary = pining.merged({"data": {"secret_kind": "unrequited", "spell_broken": true}}, true)
 	check(is_equal_approx(used.call(ended.merged({"observed_at": {"day": 1}}, true)), unexplained), "nor once the spell broke")
@@ -519,6 +523,9 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	v["cards"] = both
 	var whole: float = Activity.view_face_chance(v, 1)
 	check(Activity.view_face_chance(v, 1, "a") < whole and is_equal_approx(Activity.view_face_chance(v, 1, "h"), whole), "the view's own estimate agrees")
+	# g is proven too but wasn't glimpsed that night: it shares the rest, as the movement model packs
+	# it, rather than keeping the whole chance (Codex on #911).
+	check(Activity.view_face_chance(v, 1, "g") < whole and is_equal_approx(Activity.view_face_chance(v, 1, "g"), Activity.view_face_chance(v, 1, "a")), "an innocent not glimpsed that night shares the rest (%.4f, whole %.4f)" % [Activity.view_face_chance(v, 1, "g"), whole])
 
 
 ## One estimate of "this false sighting of me was the face, not a lie" (Michael, Dec 6): the

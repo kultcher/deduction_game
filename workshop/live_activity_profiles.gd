@@ -290,10 +290,16 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
 		for night in heard:
 			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
-			var visits: bool = not broken and errands.any(func(c): return night >= int(c.get("applies", {}).get("from", 0)) and night <= int(c.get("applies", {}).get("through", night)))
+			# As far as the claim is believed: from the ordinary rate at no weight to the secret one at
+			# full, as the C# kernel's BuildProfilePaths has it (Codex on #911).
+			var visit_rate: float = 0.0
+			if not broken:
+				for ec in errands:
+					if night >= int(ec.get("applies", {}).get("from", 0)) and night <= int(ec.get("applies", {}).get("through", night)):
+						visit_rate = maxf(visit_rate, lerpf(PROFILE_RATES.ordinary, PROFILE_RATES.secret, clampf(float(ec.get("hearing_weight", 1.0)), 0.0, 1.0)))
 			var base: float = still if night <= idle_through else walk
 			# Visits add a reason to be out to whatever gift they have, never take one away (Argon on #911).
-			var there: float = (maxf(base, PROFILE_RATES.secret) if visits else base) / float(C.BLOCKS.size())
+			var there: float = maxf(base, visit_rate) / float(C.BLOCKS.size())
 			var q: float = heard[night] * there + (1.0 - heard[night])
 			var told_out: float = float(known_out.get(night, 0.0))
 			q = told_out + (1.0 - told_out) * q
@@ -342,10 +348,16 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
 	var fc: float = face_chance(share, deaths, night)
 	var innocents: Array = face_innocents(view) if person != "" else []
-	if innocents.is_empty() or person in innocents:
+	if innocents.is_empty():
 		return fc
 	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
-	return face_left(fc, float(face_used(view.get("cards", []), ids, innocents, gift_idle_through(view)).get(night, 0.0)))
+	# Only an innocent glimpsed that night keeps the whole chance, as the movement model packs it
+	# (_pack_activity_cards' glimpsed mask); an innocent not glimpsed shares the rest (Codex on #911).
+	var glimpsed: Dictionary = {}
+	var used: float = float(face_used(view.get("cards", []), ids, innocents, gift_idle_through(view), glimpsed).get(night, 0.0))
+	if person in glimpsed.get(night, []):
+		return fc
+	return face_left(fc, used)
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 ## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
