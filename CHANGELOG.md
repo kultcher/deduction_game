@@ -86,6 +86,16 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   suspects me, will you speak up for me?", "Who should I check tonight?", "Is it safe to share this?",
   "What do you think about X?", the player's own question turned back, and "poisoned or lying?".
   Day 1 questions are limited. Beadle, Lantern, Herald.
+- **A Priority section heads the backlog** (Michael): NPC questions; the Psychologist pair for
+  NPCs; smarter evil with the Demon's type and the Changeling wearing the Demon's face; caught lying
+  about others with the public rebuttal of a false reading; the Changeling with the Night Watch's
+  same-face tell; Burdens; the Lookout; and the Brute. Not started: waits for Vagabond's PRs and
+  Michael's go.
+- **A claimed home gift seen out at night counts as moderate evidence** (playtest 73881, Muse #7):
+  about the measured 2 to 1, scaled by how many of evil walk on the script, with the Changeling a
+  special case. Lantern.
+- **Suspicion of a gift the Demon keeps sparing is held** until two frames is built; Lantern is
+  re-measuring by evil-identifying gift.
 - **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
   already does for the scapegoat. Beadle, with two frames.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of

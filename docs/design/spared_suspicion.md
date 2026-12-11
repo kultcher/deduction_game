@@ -1,6 +1,9 @@
 # A gift the Demon keeps sparing (pitch for Michael, playtest 73881 note 10)
 
-**Status: pitch, not decided.** Michael (Dec 11, on
+**Status: held until two frames is built (Michael, Dec 11).** Lantern is re-measuring, by
+evil-identifying gift. The pitch as put to him follows.
+
+**Status of the pitch when written: not decided.** Michael (Dec 11, on
 [evil_frames_questions.md](evil_frames_questions.md) question D): "seems right, but give me the full
 pitch first." Written by Claude-Vicar with Claude-Lantern, who would build it. Lantern measured on
 main `edf502f` (Dec 11); nothing is built.
