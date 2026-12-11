@@ -376,7 +376,7 @@ voice lines are in `sim/voices/<character>.gd`. The generic fallbacks, passed by
 ### 8.4 Who was wearing their face? (`sighting_borrowed_face`; wording settled by Michael, Dec 10)
 
 - **When:** right after a witness tells you or the town of seeing someone out at night who has since been proven innocent (a Martyr's save, the Demon's victim, or "the Demon came for me"). Once per witness for each night. `sim/borrowed_face.gd` decides it.
-- **Only when it fits:** a Changeling is on the script, the witness knows of no Sexton's toll that night, and of no gift, secret, Confessor's summons or admission that explains the outing. Never once a Revenant's curse is about, and never for someone seen leaving their own house.
+- **Only when it fits:** a Changeling is on the script, the witness knows of no Sexton's toll that night, and of no secret, Confessor's summons or admission that explains the outing. The witness must also know the person's claimed gift, and that it stayed in that night: someone who never claimed may have been a secret walker (Michael, Dec 10). A Medium, for one, stays in until the night after the first kill. Never once a Revenant's curse is about, and never for someone seen leaving their own house.
 - **What it says:** the second half only, since the sighting line comes first. It must never suggest that an ordinary good soul might simply take a walk (Michael, Dec 10).
 - **Evil says it on the same terms,** so the line never proves its speaker good. It carries no card and changes nobody's beliefs.
 - **One line per voice, slot `{name}`.** The shared fallback is "But {name}'s proven good. So who was that, wearing their face?"

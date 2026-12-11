@@ -12,8 +12,11 @@ from it; this has the witness say it.
   their face: once per witness for each night, in fifteen voices (wording approved by Michael, with Odette's
   revised so that it never suggests an innocent might just take a walk, and Agnes's without its "dear", which put
   Agnes over the voice test's limit on endearments).
-- Only with a Changeling on the script, with no Sexton's toll the witness knows of that night, and no known gift,
+- Only with a Changeling on the script, with no Sexton's toll the witness knows of that night, and no known
   secret or admission that explains the outing (`sim/borrowed_face.gd`).
+- Only when the witness knows the person's claimed gift and that it stayed in that night (Michael, Dec 10): one
+  who never claimed may have been a secret walker, as Dorian was in golden seed 42. Checked night by night, since
+  Bartholomew in 73881 had claimed the Medium, which has nobody to visit until after the first kill.
 - Evil witnesses say it on the same terms, so it never proves its speaker good (Michael).
 - The line carries no card and changes no beliefs.
 

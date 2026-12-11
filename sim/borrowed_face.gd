@@ -4,6 +4,9 @@
 ## the line carries no fact and changes nobody's beliefs.
 ##   - Only on a script with a Changeling, for a night no Sexton's toll the witness knows of had
 ##     stopped the faces, and for someone with no known reason to have been out.
+##   - Only for someone whose claimed gift the witness knows, and knows stayed in that night: one who
+##     never claimed may have been a secret walker (Michael, Dec 10; golden seed 42, where Agnes
+##     wondered at the real Dorian, a Lamplighter who died without claiming it).
 ##   - Once per witness for each night, in private or before the town.
 ##   - Evil witnesses say it on the same terms, so the line never proves its speaker good
 ##     (Michael, Dec 10). It reads only what a good witness in their place could know.
@@ -45,14 +48,32 @@ static func proven(w, id: String) -> bool:
 		return false
 	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"])
 
-## Whether `n` knows of a reason for `o` to have been out: a claimed gift that walks, a secret
+## Whether a gift's work takes its holder out on `night`, as the town knows the rules: the Medium
+## only once the Demon has killed on an earlier night, the Warden and Confessor from their first
+## night. In playtest 73881 Bartholomew had claimed the Medium, and was "seen" on the night of the
+## first kill, when it had nobody to visit.
+static func walks_on(w, role: String, night: int) -> bool:
+	if not bool(C.ROLES.get(role, {}).get("night_walk", false)):
+		return false
+	match role:
+		"medium":
+			return w.public_log.any(func(e): return e["kind"] == "demon_death" and int(e["day"]) < night)
+		"warden":
+			return night >= C.role_def("warden").first_guard_night(w)
+		"confessor":
+			return night >= 1
+	return true
+
+## Whether `n` knows of a reason for `o` to have been out, or can't rule one out: no gift claimed
+## that it knows of, a claimed gift that walks that night, a secret
 ## errand told to the town or to `n`, a Confessor's summons, or `o` having owned to being out that
 ## night before the town.
 static func known_errand(w, n, o, night: int) -> bool:
 	var roles: Array = [str(n.known_claims.get(o.id, {}).get("role", ""))]
 	if o.claim_public:
 		roles.append(str(o.claimed_role))
-	if roles.any(func(r): return bool(C.ROLES.get(r, {}).get("night_walk", false))):
+	roles = roles.filter(func(r): return r != "")
+	if roles.is_empty() or roles.any(func(r): return walks_on(w, r, night)):
 		return true
 	if known_summons(w, n, o, night):
 		return true

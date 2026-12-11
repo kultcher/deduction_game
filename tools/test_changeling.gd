@@ -59,6 +59,9 @@ func _borrowed_face() -> void:
 	# Sure to volunteer what it saw.
 	n.traits.gossip = 1.0
 	n.traits.confidence = 1.0
+	# The town knows their gift, one that stays at home.
+	v.claimed_role = v.role
+	v.claim_public = true
 	check(BorrowedFace.after(w, n, [glimpse]).is_empty(), "nobody wonders about someone not proven innocent")
 	# The Demon takes them the next night, as World does it.
 	v.alive = false
@@ -84,7 +87,14 @@ func _borrowed_face() -> void:
 	check(not wonders.call(glimpse.merged({"detail": "leaving_home"}, true)), "not when seen leaving their own house: that was really them")
 	n.known_claims[v.id] = {"role": "lamplighter", "readings": []}
 	check(not wonders.call(glimpse), "nor when the witness heard them claim a gift that walks")
+	# v fell on night 2 here, so a Medium had nobody to visit on night 1 or 2, and did on night 3.
+	n.known_claims[v.id] = {"role": "medium", "readings": []}
+	check(wonders.call(glimpse), "but a Medium had nobody to visit before the first kill, so they wonder")
+	check(BorrowedFace.walks_on(w, "medium", 3) and not BorrowedFace.walks_on(w, "medium", 2) and not BorrowedFace.walks_on(w, "confessor", 0) and BorrowedFace.walks_on(w, "lamplighter", 0), "each gift walks only on its own nights")
 	n.known_claims.erase(v.id)
+	v.claim_public = false
+	check(not wonders.call(glimpse), "nor when they never claimed a gift: they may have been a secret walker")
+	v.claim_public = true
 	# A Confessor's reading of the one it met that night (Codex on #912), as confessor.gd records it.
 	var met: Dictionary = {"role": "confessor", "day": 1, "text": "", "data": {"target": v.id, "good": true}}
 	var log_before: Array = n.info_log
