@@ -46,17 +46,31 @@ static func proven(w, id: String) -> bool:
 	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"])
 
 ## Whether `n` knows of a reason for `o` to have been out: a claimed gift that walks, a secret
-## errand told to the town or to `n`, or `o` having owned to being out that night before the town.
+## errand told to the town or to `n`, a Confessor's summons, or `o` having owned to being out that
+## night before the town.
 static func known_errand(w, n, o, night: int) -> bool:
 	var roles: Array = [str(n.known_claims.get(o.id, {}).get("role", ""))]
 	if o.claim_public:
 		roles.append(str(o.claimed_role))
 	if roles.any(func(r): return bool(C.ROLES.get(r, {}).get("night_walk", false))):
 		return true
+	if known_summons(w, n, o, night):
+		return true
 	if (o.secret_public and not o.secret_mod in HOME_BURDENS) or o.id in Burdens.known_claimants(w, n, "unrequited"):
 		return true
 	var account: Dictionary = o.dialogue_memory.get("night_accounts", {}).get(str(night), {})
 	return bool(account.get("public", false)) and account.get("kind", "") in ["alibi", "sighting", "secret"] and not bool(account.get("home", false))
+
+## Whether `n` knows a Confessor says it met `o` that night: from its own reading, one told to the
+## town, or one it heard. The summoned remembers nothing, so no account of theirs would say it
+## (Codex on #912).
+static func known_summons(w, n, o, night: int) -> bool:
+	var of_o: Callable = func(e): return str(e.get("role", "")) == "confessor" and int(e.get("day", -1)) == night and str(e.get("data", {}).get("target", "")) == o.id
+	for src in w.npcs:
+		if src.info_log.any(func(e): return of_o.call(e) and (src == n or (src.claim_public and bool(e.get("shared", false))))) \
+				or n.known_claims.get(src.id, {}).get("readings", []).any(of_o):
+			return true
+	return false
 
 ## Whether `n` knows of a Sexton's toll claimed for `night`, true or not: the Changeling walks in its
 ## own face while the bell holds (Michael, Dec 6).

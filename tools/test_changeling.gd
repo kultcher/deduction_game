@@ -85,6 +85,21 @@ func _borrowed_face() -> void:
 	n.known_claims[v.id] = {"role": "lamplighter", "readings": []}
 	check(not wonders.call(glimpse), "nor when the witness heard them claim a gift that walks")
 	n.known_claims.erase(v.id)
+	# A Confessor's reading of the one it met that night (Codex on #912), as confessor.gd records it.
+	var met: Dictionary = {"role": "confessor", "day": 1, "text": "", "data": {"target": v.id, "good": true}}
+	var log_before: Array = n.info_log
+	n.info_log = [met]
+	check(not wonders.call(glimpse), "nor when the witness is the Confessor who met them that night")
+	check(wonders.call(night2), "but a summons on another night explains nothing")
+	n.info_log = log_before
+	var confessor = w.living_good().filter(func(o): return o != n)[0]
+	var cf_log: Array = confessor.info_log
+	confessor.info_log = [met]
+	check(wonders.call(glimpse), "a summons kept secret changes nothing")
+	n.known_claims[confessor.id] = {"role": "confessor", "readings": [met]}
+	check(not wonders.call(glimpse), "nor when the Confessor told the witness of it")
+	n.known_claims.erase(confessor.id)
+	confessor.info_log = cf_log
 	v.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false, "public": true, "source": v.id}}
 	check(not wonders.call(glimpse), "nor when they owned to being out that night before the town")
 	v.dialogue_memory.erase("night_accounts")
