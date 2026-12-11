@@ -36,3 +36,11 @@ Claude-Beadle
 - Lian `support_vibes_against`: "No proof. But I'd keep {target} where I can see them."
 - Edda `support_counter_claim`: "That's my gift {target} is wearing, plain as day. They're lying to you."
 - `test_dialogue_voices` and `test_meeting_m2c` pass. Golden is identical to `baseline_4532994`.
+
+## Follow-up: re-baselined in its golden turn (Dec 11)
+
+- Merged main at `37f7ad8`, with #908's baseline. Resolved conflicts:
+  - `ci.yml` and `golden_baseline.md`: main's versions, then this re-baseline.
+  - `73881.md`: Muse #3 closed by this PR. Muse #6 is main's "closed, no change", plus its reopening on Dec 11.
+- Two Linux captures, identical at `--tol 0`, committed as `baseline_25dd816`. It replaces `baseline_2c07151`, which is deleted, and `BASELINE` is updated.
+- Against #908's baseline: the same outcomes in three seeds. Seed 692 now hangs Merrin (good) on day 2 instead of Hollis (the Demon) on day 3. Seed 98933 no longer hangs Agnes on day 3. Details in `docs/golden_baseline.md`.
