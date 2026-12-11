@@ -76,6 +76,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
   except under an evil lean, when it always reads true, so the town thinks the reader is whole or
   the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
+- **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
+  already does for the scapegoat. Beadle, with two frames.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
   what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
 - **Credibility after a public proof** (when a proof shows the town was wrong): judged by each
