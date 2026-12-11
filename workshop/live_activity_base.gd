@@ -58,7 +58,7 @@ static func view_face_chance(view: Dictionary, night: int) -> float:
 	return face_chance(share, deaths, night)
 
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
-## Confessor, each night from the first a good person may be the one it summons, about one in
+## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in
 ## those it may pick (the living less itself and last night's pick; Beadle's prior, Nov 28),
 ## times the chance a Confessor is dealt. The summoned walks to the meeting place's block and
 ## sincerely believes it stayed home. 0 off such scripts and on night 0.
@@ -68,6 +68,14 @@ static func summon_share(view: Dictionary, night: int) -> float:
 		return 0.0
 	var living: int = view.get("people", []).filter(func(p): return History.alive_at_night(view, str(p.get("id", "")), night)).size()
 	return share / float(maxi(1, living - 2))
+
+## What the route check reads of the summons, for the key of anything that keeps its answer or a
+## role fit built on it (Codex on #914): the blocks each person could be called to, [] on scripts
+## without a Confessor. The odds don't matter to it, only which places are possible.
+static func summon_reach(view: Dictionary) -> Array:
+	if float(view.get("confessor_share", 0.0)) <= 0.0:
+		return []
+	return view.get("people", []).map(func(p): return summon_blocks(view, p).map(func(bw): return bw[0]))
 
 ## Where a summons takes `person`: [[block, weight]...] summing to 1. The workplace's block at
 ## Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE, else each of the two haunts equally; a haunt the

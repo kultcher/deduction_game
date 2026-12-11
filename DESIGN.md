@@ -1224,7 +1224,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Warden/Veteran claimants favoured), then **re-picked each morning from day 2** on
   momentum (public heat + the good selves' suspicion), fit (fake readings and sightings
   already naming them), dead ends (public clears) and a switching cost. Evil rides
-  mistaken town momentum: intentional, so the player's misdirection can matter.
+  mistaken town momentum: intentional, so the player's misdirection can matter. One proven
+  innocent before the town (a Martyr's save, or "the Demon came for me" after a ward held) is
+  dropped at once and never picked, and the Changeling doesn't wear their face while there's
+  another (Michael, Dec 10).
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   scapegoat and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule

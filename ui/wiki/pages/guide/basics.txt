@@ -1,4 +1,4 @@
-Your primary weapon in NSaS is **information**. There are many sources of information. Characters learn information through their [Gifts](guide:gifts_readings), you can search murder scenes for [Traces](guide:traces), and you can [watch](mechanic:vigil) people’s homes to see who stirs in the night.
+Your primary weapon in No Saints at Sundown is **information**. There are many sources of information. Characters learn information through their [Gifts](guide:gifts_readings), you can search murder scenes for [Traces](guide:traces), and you can [watch](mechanic:vigil) people’s homes to see who stirs in the night.
 
 You can use that information to build [cases](guide:case_workshop), which are how you convince the town who the Demon’s host is. You can’t fight the Demon through force of arms — **the only way to actually kill it is to have it nominated and voted on** by at least half the town.
 
