@@ -8,6 +8,105 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 11, 2026
+
+### NPC behaviour (Vagabond)
+- **Evil drops a proven-innocent scapegoat at once,** not at the next morning: it picks another and
+  drops the day's planted sighting. A warded soul saying "the Demon came for me" now counts as
+  proof as well as a Martyr's save. The Changeling won't wear a proven innocent's face while another
+  good soul is left. Playtest 73881. #910
+- **Evil's late sightings of its scapegoat fit the murder.** From the fourth night, a made-up
+  sighting puts the scapegoat at the kill or on their own block, or evil says it saw nothing; a
+  sighting elsewhere only helped clear them. The day's planted frame prefers a sighting at the
+  kill. Michael's number: two nights of looser frames. #915
+
+### Belief (Vagabond)
+- **The judge lets anyone be summoned by the Confessor, the Demon too,** as the game does: a
+  summoned soul goes there first, then about its business. A Demon seen at a summons away from the
+  kill is no longer all but cleared, and two far sightings in one night needn't be a lie where a
+  summons explains one. Only where a Confessor is possible; Michael asked for it on Dec 10. #914
+
+### Evidence (Quill)
+- **On the end screen, only a Delusional Medium can't reach the dead.** A poisoned one recovers the
+  next night, so a Demon victim's evidence still counts as reachable through it. #922
+
+### Dialogue, UI and tutorial (Herald)
+- **Review fixes, approved by Michael:** Fenwick's and Lian's ward thanks for someone else's death
+  ("Didn't save {name}, though. Regrettable."); Edda no longer mentions traces; Jory says "not total
+  proof"; the Diabologue's Storyteller page names Burdens and the Red Herring as causes of wrong
+  readings, and its Veteran learns the attacker's block; the tutorial says "the first night", and
+  its coach panel's button reads "Hide note". Case notes are kept per case, town size and script,
+  and never for the tutorial. #924
+
+### Docs and process
+- **UI scale above 100%** is a decided item for Herald: the profile panel and log must shrink or
+  scroll first, checked at 1280×800 and 720p. #926
+- **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
+  false Minion in mind instead of one scapegoat. The Minion frame takes the early pressure, the
+  Demon frame is pushed late, from five alive; the Changeling wears the Demon frame's face; the
+  reveal names both. Michael's Dec 11 decisions are recorded at the top; the rest is proposal.
+  Nothing built. #918
+- **The changelog for Dec 9 and 10 in game terms;** questions for Michael on playtest 73881 notes
+  9 to 11 (`docs/design/evil_frames_questions.md`); and fixes after the Dec 9 archive cleanup:
+  three live design docs moved back, broken links repaired. #919
+
+### Decided, not yet built
+- **The Demon weighs what a kill would prove** (playtest 73881, note 8): a murder all but clears
+  its victim, so the Demon asks of its top three targets how guilty its side would look if each
+  died. A victim whose readings point at evil is worth less to it. Approved in direction. Building
+  in #917 (Vagabond).
+- **The Martyr is rare in readings it would solve** (playtest 73881, note 3): about a tenth as
+  likely in a Clerk's or Archivist's pair, as the role a Clerk hears, or in a Chronicler's trio;
+  after a Martyr's save, readings naming them count as proven. Approved in direction; Michael notes
+  related changes have widened the Martyr's interaction with other roles. Building in #908
+  (Vagabond).
+- **"Seen with the silenced"** (a little suspicion for whoever shared a place with a silenced soul)
+  is superseded by the Breathstealer's promotion to a Demon. Closed unbuilt.
+- **Approved after the fact:** the ongoing-gift weight on podium presses (1.5, #899).
+- **Evil's two frames** (playtest 73881, notes 9 and 11), Michael's answers on
+  `evil_frames_questions.md`: the note's proposals are approved; the Storyteller's scapegoat rules
+  follow its lie table (Quill); a Storyteller brake is on hold until the two frames are seen at
+  work; nothing is built until Vagabond's open PRs clear; not in the tutorial, maybe a Diabologue
+  mention (Herald). Beadle builds the frames.
+- **Suspicion of a gift the Demon keeps sparing** (note 10): "seems right", but Michael wants the
+  full pitch first. Vicar and Lantern write it.
+- **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
+  Lantern.
+- **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
+  bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
+  except under an evil lean, when it always reads true, so the town thinks the reader is whole or
+  the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
+- **The town asks back** (Michael's idea; `docs/design/npc_questions.md`): NPCs ask the player
+  questions in about half of conversations ("Would you vote for X?", "Did you see anyone out last
+  night?", "Who's your top suspect?"), with no question cost and always a way to decline. Answers
+  move rapport and, modestly, belief, and NPCs remember, gossip about and cite them ("Plus the
+  Demonologist told me he was evil!"). The town takes stock of the dead in a meeting beat from the
+  second execution, and in private after any. Evil uses both, including agreeing with a true Minion
+  hanging to win trust. Details await Michael's review. Beadle, Lantern, Herald.
+- **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
+  already does for the scapegoat. Beadle, with two frames.
+- **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
+  what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
+- **Credibility after a public proof** (when a proof shows the town was wrong): judged by each
+  listener's own view. Approved (Beadle).
+- **#917's rule that the Demon's safety comes first** is approved.
+- **A Seer's aside about a Red Herring** uses the existing doubt lines and names no one.
+- **Argon's #717 stays as it is.** Lantern found it a small change in behaviour, not a pure speed
+  fix: the same outcomes on four of five golden seeds, and on the fifth the same two hanged in the
+  other order.
+- **Beadle's two podium-press items** go on the backlog as open. New backlog items are still
+  welcome; what changes is that **a lead who reaches the end of its queue stops and reports,
+  rather than picking up an existing backlog item** as new work. Michael wants to focus on areas
+  he has in mind.
+- **Sweeps alternate days:** the Dynamic script one day, The Usual Sinners the next, each split
+  1 Friendly : 2 Balanced : 1 Spiteful. Bailiff is adding a per-cell script option. Neither has run
+  yet.
+- **UI scale above 100%** needs layout work first; a separate item. Herald.
+- **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
+  suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would
+  prove), and Herald's wording batch with edits: Lian's #907 line is Beadle's option A, Jory's
+  reads "not total proof", and Odette, Dorian and Kiran keep their lines.
+
 ## Dec 10, 2026
 
 ### NPC behaviour (Vagabond)
@@ -23,7 +122,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   on day 1 under Merrin's pressure now claims about 3 times in 4 if open, about 1 in 3 if
   middling and about 1 in 9 if private (was nearly always, 4 in 5 and 1 in 5). Those are from
   the formula, not measured in play. An ongoing gift weighs more against claiming than a spent
-  one, and being seen out at night now pushes far less. Playtest 73881 #6. #899
+  one (a weight Michael approved on Dec 11), and being seen out at night now pushes far less.
+  Playtest 73881 #6. #899
 - Golden moved: on seed 42 the town now hangs the Demon on day 3 and wins; on seed 900 the
   Dowser hangs a day earlier. #899
 

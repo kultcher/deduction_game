@@ -322,6 +322,16 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [tentative]
 
+- **A "your story changed" press at the podium** (Michael accepted, Dec 11; from the review of
+  #891). The nominee told something different in private, a claim or an account of a night,
+  from what it says publicly. Today no podium press answers that contradiction: the press card
+  routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+- **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
+  #891). Once a claimed nominee has told everything, a reading that names it as evil has no
+  podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
+  [open]
+
 ### Numbers
 
 - **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
@@ -488,17 +498,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   - **Experimental → default promotion:** decide whether the Demon version replaces an ordinary
     script slot or stays on mixed-Demon scripts (`Mixed Demon scripts: evil coordinates the Demon's type`,
     Section 2).
-  - **Seen with the silenced.** (user, Oct 25) Being somewhere with a person who was later
-    breath-stolen should add a little suspicion, enough to reward noticing it, without the
-    player linking every location card. Options: (a) a flat circumstantial amount for
-    everyone who shared a location with the silenced that day, scaled by how many others
-    were there (a deliberate exception to "NPCs only know what they can see"); (b) a
-    presentable "town comings and goings" card sharing the player's sightings of the day at
-    once. `[decided: add; option open]` Since Nov 10 the judge weighed "who was near each
-    silencing" itself (`DayPresence.breath_factor`), retired in #832 when the Breathstealer
-    became a Demon. Check what's still missing for the player before choosing an option.
-    (Folded in Nov 18, Michael. Restored Dec 11 by Claude-Vicar: #901 dropped it unbuilt;
-    whether the Demon promotion supersedes it is Michael's call.)
   - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
     - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
       (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
@@ -592,6 +591,16 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     window and ultrawide clamps aren't confirmed done.
 
   [decided: direction]
+- **Larger UI scales: a layout that shrinks or scrolls** (Michael, Dec 11). The UI-scale setting
+  (#902) is capped at 100% because the main screen has a fixed minimum height: the profile panel
+  (721 px) and the log (160 px) don't give way, so at 110% or 125% the layout no longer fits a
+  1920×1080 logical screen. The scope:
+  - let the profile panel and the log shrink or scroll when the logical screen is shorter;
+  - then offer 110% and 125%;
+  - check it at 1280×800 and 720p.
+
+  Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
+  the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the

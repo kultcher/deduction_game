@@ -15,6 +15,8 @@ const SolverBackend = preload("res://workshop/solver_backend.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const Evil = preload("res://sim/evil.gd")
+const Mind = preload("res://sim/mind.gd")
+const BorrowedFace = preload("res://sim/borrowed_face.gd")
 
 var checks = 0
 var fails = 0
@@ -34,8 +36,145 @@ func _main() -> void:
 	_rules()
 	_judge()
 	_face_estimate()
+	_borrowed_face()
 	print("Changeling: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+## "Who was wearing their face?" (Michael, Dec 10; playtest 73881): a witness telling of someone
+## proven innocent wonders aloud, once a night, good or evil alike.
+func _borrowed_face() -> void:
+	var g = _dealt()
+	var w = g.w
+	w.day = 3
+	var n = w.living_good()[0]
+	var v = w.living_good().filter(func(o): return o != n and not bool(C.ROLES[o.role].get("night_walk", false)))[0]
+	var glimpse: Dictionary = {"kind": "saw", "who": v.id, "loc": "", "block": n.home_block, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"}
+	for person in w.npcs:
+		person.dialogue_memory = {}
+	n.beliefs = [glimpse]
+	n.told_to = {}
+	n.claimed_role = ""
+	n.claim_public = false
+	n.secret_mod = ""
+	# Sure to volunteer what it saw.
+	n.traits.gossip = 1.0
+	n.traits.confidence = 1.0
+	# The town knows their gift, one that stays at home.
+	v.claimed_role = v.role
+	v.claim_public = true
+	check(BorrowedFace.after(w, n, [glimpse]).is_empty(), "nobody wonders about someone not proven innocent")
+	# The Demon takes them the next night, as World does it.
+	v.alive = false
+	w.day = 2
+	w.public_event("demon_death", [v.id], "town")
+	w.day = 3
+	var lines: Array = []
+	var facts: Array = []
+	Mind._volunteer_night_sightings(w, n, lines, facts)
+	var heard: Array = lines.filter(func(l): return "proven good" in str(l.get("statement", "")))
+	check(heard.size() == 1 and lines.back() == heard[0] and v.name in str(heard[0].text), "telling the town of it, the witness wonders who wore that face (%s)" % [lines.map(func(l): return l.text)])
+	check(facts.size() == 1 and facts[0] == Mind.sighting_report(w, n, glimpse, 1).fact, "the card is the plain sighting")
+	check(BorrowedFace.after(w, n, [glimpse]).is_empty(), "said once for that night")
+	var night2: Dictionary = glimpse.merged({"day": 2}, true)
+	check(BorrowedFace.after(w, n, [night2]).size() == 1, "another night is another line")
+	var evil = w.evil_team()[0]
+	check(BorrowedFace.after(w, evil, [glimpse]).size() == 1, "an evil witness says it too, so the line proves nobody good")
+	# What would explain it, each from a fresh memory.
+	var wonders: Callable = func(b: Dictionary) -> bool:
+		n.dialogue_memory = {}
+		return not BorrowedFace.after(w, n, [b]).is_empty()
+	check(wonders.call(glimpse), "with nothing to explain it, they wonder")
+	check(not wonders.call(glimpse.merged({"detail": "leaving_home"}, true)), "not when seen leaving their own house: that was really them")
+	n.known_claims[v.id] = {"role": "lamplighter", "readings": []}
+	check(not wonders.call(glimpse), "nor when the witness heard them claim a gift that walks")
+	# v fell on night 2 here, so a Medium had nobody to visit on night 1 or 2, and did on night 3.
+	n.known_claims[v.id] = {"role": "medium", "readings": []}
+	check(wonders.call(glimpse), "but a Medium had nobody to visit before the first kill, so they wonder")
+	check(BorrowedFace.walks_on(w, "medium", 3) and not BorrowedFace.walks_on(w, "medium", 2) and not BorrowedFace.walks_on(w, "confessor", 0) and BorrowedFace.walks_on(w, "lamplighter", 0), "each gift walks only on its own nights")
+	n.known_claims.erase(v.id)
+	v.claim_public = false
+	check(not wonders.call(glimpse), "nor when they never claimed a gift: they may have been a secret walker")
+	v.claim_public = true
+	# A Confessor's reading of the one it met that night (Codex on #912), as confessor.gd records it.
+	var met: Dictionary = {"role": "confessor", "day": 1, "text": "", "data": {"target": v.id, "good": true}}
+	var log_before: Array = n.info_log
+	n.info_log = [met]
+	check(not wonders.call(glimpse), "nor when the witness is the Confessor who met them that night")
+	check(wonders.call(night2), "but a summons on another night explains nothing")
+	n.info_log = log_before
+	var confessor = w.living_good().filter(func(o): return o != n)[0]
+	var cf_log: Array = confessor.info_log
+	confessor.info_log = [met]
+	check(wonders.call(glimpse), "a summons kept secret changes nothing")
+	n.known_claims[confessor.id] = {"role": "confessor", "readings": [met]}
+	check(not wonders.call(glimpse), "nor when the Confessor told the witness of it")
+	n.known_claims.erase(confessor.id)
+	confessor.info_log = cf_log
+	v.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": false, "public": true, "source": v.id}}
+	check(not wonders.call(glimpse), "nor when they owned to being out that night before the town")
+	v.dialogue_memory.erase("night_accounts")
+	var bell = w.evil_team()[1]
+	bell.dialogue_memory = {"fake_toll_night": 1}
+	check(wonders.call(glimpse), "a toll nobody has told of changes nothing")
+	bell.dialogue_memory["toll_told_public"] = true
+	check(not wonders.call(glimpse), "nor on a night a Sexton says the bell tolled, true or not")
+	bell.dialogue_memory = {}
+	# A real toll, told to the town, by a Sexton a curse later turned: still known (Codex on #912).
+	var keep_bell: Array = [bell.role, bell.gift_used, w.sexton_tolled_night]
+	bell.role = "sexton"
+	bell.gift_used = true
+	w.sexton_tolled_night = 1
+	bell.dialogue_memory = {"toll_told_public": true}
+	check(bell.is_evil() and not wonders.call(glimpse), "nor on a night a Sexton truly tolled, though a curse turned it since")
+	bell.role = keep_bell[0]
+	bell.gift_used = keep_bell[1]
+	w.sexton_tolled_night = keep_bell[2]
+	bell.dialogue_memory = {}
+	var minions: Array = w.case_script.minions
+	w.case_script.minions = minions.filter(func(m): return m != "changeling")
+	check(not wonders.call(glimpse), "nor with no Changeling on the script")
+	w.case_script.minions = minions
+	# An Unrequited's visits, told to the town, explain it; once its spell broke before the town
+	# they stopped, from that night (Beadle on #912).
+	var keep_mod: String = v.secret_mod
+	v.secret_mod = "unrequited"
+	v.secret_public = true
+	check(not wonders.call(glimpse), "nor when they're known to slip out to an unrequited love")
+	v.secret_public = false
+	check(wonders.call(glimpse), "a secret nobody told the witness explains nothing")
+	n.known_secrets[v.id] = v.id
+	check(not wonders.call(glimpse), "but one confided to the witness does (Codex on #912)")
+	n.known_secrets.erase(v.id)
+	v.secret_public = true
+	v.dialogue_memory["unrequited_spell_broken"] = true
+	v.dialogue_memory["unrequited_spell_broken_day"] = 2
+	check(not wonders.call(glimpse), "the spell broke only on day 2: on night 1 the visits still went on")
+	v.dialogue_memory["unrequited_spell_broken_day"] = 1
+	check(wonders.call(glimpse), "broken on day 1, the visits had stopped by night 1: they wonder")
+	v.dialogue_memory.erase("unrequited_spell_broken")
+	v.dialogue_memory.erase("unrequited_spell_broken_day")
+	v.secret_mod = keep_mod
+	v.secret_public = false
+	# A Revenant's curse may turn the living, never the dead (Beadle on #912).
+	w.public_event("curse", [evil.id], evil.id)
+	check(wonders.call(glimpse), "a Demon victim stays proven after a curse: the dead can't be turned")
+	var sv = w.living_good().filter(func(o): return o != n and o != confessor)[0]
+	var keep_claim: Array = [sv.claimed_role, sv.claim_public]
+	sv.claimed_role = v.role
+	sv.claim_public = true
+	var sv_glimpse: Dictionary = glimpse.merged({"who": sv.id}, true)
+	w.public_event("martyr_declared", [sv.id], evil.id, {"saved": true})
+	check(wonders.call(sv_glimpse), "saved by a Martyr after the curse: proven")
+	w.public_event("curse", [evil.id], evil.id)
+	check(not wonders.call(sv_glimpse), "a curse after the save may have turned them: not proven")
+	# A ward announced is the same: they're alive, so a later curse may turn them (Codex on #912).
+	w.public_event("ward_announced", [sv.id], sv.id)
+	check(wonders.call(sv_glimpse), "the Demon's attack on them stopped, after the curse: proven")
+	w.public_event("curse", [evil.id], evil.id)
+	check(not wonders.call(sv_glimpse), "a curse after the ward may have turned them: not proven")
+	sv.claimed_role = keep_claim[0]
+	sv.claim_public = keep_claim[1]
+
 
 ## The Default script with a Changeling forced in.
 static func _script():

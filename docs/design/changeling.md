@@ -9,6 +9,8 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
 - **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
   per block.
+- **Witnesses wonder aloud (Michael, Dec 10):** one who tells of seeing someone since proven
+  innocent asks who was wearing their face (`docs/DIALOGUE_DESIGN.md`, section 8).
   - **The town reasons from it (Michael, Dec 10):** a glimpse of someone proven innocent was
     probably the face, so the others seen that night were probably really there
     (`docs/belief_model.md`, "One stolen face a night").

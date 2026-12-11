@@ -56,18 +56,22 @@ def cell_key(r):
 
 
 def cell_suffix(mode):
-    """A cell's setting suffix: a forced demon type ("_force_daykiller") and/or a Storyteller
-    mode ("_st_evil", the three-way test), from the first one on; "" for a plain cell."""
-    cuts = [i for i in (mode.find("_force_"), mode.find("_st_")) if i >= 0]
+    """A cell's setting suffix: a forced demon type ("_force_daykiller"), a Storyteller mode
+    ("_st_evil", the three-way test) and/or The Usual Sinners ("_sinners"), from the first one
+    on; "" for a plain cell."""
+    cuts = [i for i in (mode.find("_force_"), mode.find("_st_"), mode.find("_sinners")) if i >= 0]
     return mode[min(cuts):] if cuts else ""
 
 
 def cell_label(k):
     npcs, mode, ins = k
     forced = ""
+    if mode.endswith("_sinners"):
+        mode = mode[: -len("_sinners")]
+        forced = ", The Usual Sinners"
     if "_st_" in mode:
         mode, st = mode.split("_st_", 1)
-        forced = ", Storyteller %s" % st
+        forced = ", Storyteller %s%s" % (st, forced)
     # Only records from before Nov 18 carry a "_connections" mode; play is always on it now.
     if mode.endswith("_connections"):
         mode = mode[: -len("_connections")]

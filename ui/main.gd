@@ -116,6 +116,9 @@ var _ward_target = ""       # choosing a night action does not own map highlight
 var notes_win: Window
 var notes_edit: TextEdit
 var notes_dir: String = CaseNotesStore.NOTES_DIR
+## The running case's notes key, fixed when it starts; "" for the tutorial's case, whose notes
+## are never kept (not even after the tutorial ends mid-case).
+var _notes_key: String = ""
 var roles_win: Window
 var toolkit_win: Window   # ui/main_toolkit.gd
 var toolkit_box: VBoxContainer
@@ -345,8 +348,9 @@ func _new_case() -> void:
 	case_view.set_game(g)
 	profile.setup(g, case_state)
 	cast_list.setup(g)
-	if _case_override.is_empty():
-		g.case_notes = CaseNotesStore.load_notes(g.w.seed_value, notes_dir)
+	_notes_key = CaseNotesStore.case_key(g.w) if _case_override.is_empty() else ""
+	if _notes_key != "":
+		g.case_notes = CaseNotesStore.load_notes(_notes_key, notes_dir, g.w.seed_value)
 	notes_edit.text = g.case_notes
 	map.set_game(g)
 	_ward_target = ""
@@ -533,8 +537,8 @@ func _on_notes_changed() -> void:
 	if g == null:
 		return
 	g.case_notes = notes_edit.text
-	if _case_override.is_empty():
-		CaseNotesStore.save_notes(g.w.seed_value, g.case_notes, notes_dir)
+	if _notes_key != "":
+		CaseNotesStore.save_notes(_notes_key, g.case_notes, notes_dir)
 ## The Notes button: a second click while the window is open puts it away again.
 func _toggle_notes() -> void:
 	if notes_win.visible:

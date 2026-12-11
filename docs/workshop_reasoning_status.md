@@ -8,8 +8,9 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`; the stolen face in section 4,
-10 December, against `4810f503`.
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
+“Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
+at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`.
 
 ## Keeping this current
 
@@ -175,6 +176,12 @@ Recency is attention-only (`sim/recency.gd`):
 - Card-refresh days and the town topic persist as attention memory.
 - Alignment and secret claims made by the player persist in the credibility record until
   retired or revised.
+- Each reading heard from someone else is judged once, for whether it confirms what the
+  listener knows or strongly believes, and how well it did is remembered. A confirmation
+  raises trust in its teller. When a Martyr's save later proves the reading before the town (a
+  Clerk's pair naming the Martyr, or a Registrar's “yes” on them), it is judged once more and
+  earns only the trust still missing. Nothing else reopens it
+  (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`).
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 
@@ -229,6 +236,12 @@ not NPC memory of the answer as a fact.
 - A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
   solver weighs those explanations; the player does not have to premise them one by one.
 - The current Demon-type declaration, or the mixed model before one is made.
+- **The Confessor's summons**, on a script that can deal one. From the first night, any living
+  person but the Confessor may have been called to their workplace or a haunt, the Demon and its
+  Minions included. Someone staying in is taken there and sincerely believes they were home;
+  someone with a walk of their own goes there first, then on, and remembers only their own walk.
+  So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
+  premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
 - **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
   night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
   that night are more likely to have really been there. The player doesn't have to premise it,
@@ -304,7 +317,15 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
+  not only a good person with nothing else to do that night. A Demon or Minion goes to the
+  summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
+  the Demon at a summons away from the kill all but cleared it. Two sightings on two far blocks
+  the same night no longer conflict there. Other scripts are unchanged.
 - **2026-12-10 (#911):** With a Changeling on the script, a glimpse of someone proven
   innocent now makes it likelier that the others seen that night were really there. Before, each
   person's glimpse had the same separate chance of being the stolen face.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
+- **2026-12-10 (#908):** A reading was judged once and never again, so a Clerk's pair naming the
+  Martyr earned its teller nothing when the Martyr's save later proved it. → It is judged again
+  after the save and earns the trust still missing, once.

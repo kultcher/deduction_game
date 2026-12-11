@@ -21,6 +21,16 @@ was measured.
 - The end-of-game reveal names both: "scapegoat" for the Minion frame, "demon frame" for the Demon
   frame.
 
+**Decided by Michael (Dec 11, later, on [evil_frames_questions.md](evil_frames_questions.md)):**
+- Sections 3 to 7 are approved as proposed.
+- The Storyteller's rules that name evil's scapegoat follow the lie table in section 3 (Quill).
+- A Storyteller brake is on hold: first see whether evil's two frames fix the pile-up alone.
+- All of Vagabond's open PRs clear before any of this is built.
+- Not in the tutorial; maybe a mention in the Diabologue once built (Herald).
+- **Evil's priority is keeping the Demon safe,** even if a Minion is bussed (Michael, Dec 11).
+- **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
+  both frames, as #910 already does for the scapegoat (Michael, Dec 11).
+
 Everything else below is a proposal.
 
 ---

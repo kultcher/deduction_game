@@ -668,6 +668,13 @@ known fact (on game 692/7, a Dowser count matching the listener's own went from 
 agreement). And a reading no world can fail, such as a Lamplighter's walker count, which the
 judge doesn't check, confirms nothing by its content: only what it says about alignment can.
 
+**A Martyr's save (Dec 10; playtest 73881).** A Martyr hanged in another's place is known to be the
+Martyr by the whole town, so a Clerk's pair naming the Martyr with them in it, or a Registrar's
+"yes" on them with the Martyr among its roles, is a known fact for every listener. A declaration
+that failed proves nothing. Each reading is otherwise judged once, when it's heard, which is
+always before such a save; so the save has it judged once more, and its teller earns what's left
+up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
+
 ## Weighing a case as an average listener would (Nov 19)
 
 Michael (Nov 19, juror fix (a), option (i)): the Test juror, its badge and the Workshop town note

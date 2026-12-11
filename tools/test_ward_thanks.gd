@@ -91,7 +91,9 @@ func _stopped_attack() -> void:
 	w.ward_saves.append({"target": n.id, "night": 1})
 	var t0: float = n.trust
 	var o0: float = other.trust
+	w.evil_plan["scapegoat"] = n.id
 	var r: Dictionary = WardThanks.announce(w)
+	_check(str(w.evil_plan["scapegoat"]) not in ["", n.id], "evil gives up a scapegoat the Demon is known to have come for (Michael, Dec 10)")
 	var s: String = _said(r)
 	_check(r["attacked"] and s.contains("the Demon came for me"), "a stopped attack: 'the Demon came for me, and I'd be dead without it' (%s)" % s)
 	_check(is_equal_approx(other.trust, minf(1.0, o0 + Tuning.Trust.WARD_SIGIL_BONUS)) and is_equal_approx(n.trust, minf(1.0, t0 + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS)),
