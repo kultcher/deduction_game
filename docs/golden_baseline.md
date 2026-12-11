@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 11, support speeches, PR #907): `baseline_25dd816`
+### Current baseline (Dec 11, one stolen face a night, PR #911): `baseline_ff01c4c`
+
+`tools/golden/baseline_ff01c4c/` is a local Linux capture of `claude/vagabond-one-face` at `ff01c4c`, with main at `2e71358` merged in (#907 and everything before it), captured twice and identical at `--tol 0`. It adds PR #911: with a Changeling on the script, a glimpse of someone publicly proven innocent uses up most of that night's stolen face for everyone else seen that night (with Lantern's fixes from Argon's review).
+- **What diverged** (each from the first night a Changeling's face could be read):
+  - **42 (7 NPCs), from the first night:** small suspicion shifts. The same outcome: Merrin, the Demon, hanged 3–2 on day 3 and good won.
+  - **54875 (10 NPCs), from the first night:** the same outcome: Edda, the Archivist (good), hanged on day 2 and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10 NPCs), from the second night:** the same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_25dd816`:** 900 and 98933.
+- **Stability:** two local Linux captures were identical at `--tol 0`; this PR's CI run compares another.
+
+### Earlier baseline (Dec 11, support speeches, PR #907): `baseline_25dd816`
 
 `tools/golden/baseline_25dd816/` is a Linux capture of `claude/vagabond-support-voices` at `25dd816`, with main at `37f7ad8` merged in (#908 and everything before it). It is `baseline_2c07151` plus #907: bystanders speak up at nominations about twice as often, nobody repeats their own accusation as a speech, and every voice has its own support lines (Michael's wording for Lian's and Edda's, Dec 11).
 - **What diverged** (each at the first nomination where someone newly speaks, or only draws for it):
