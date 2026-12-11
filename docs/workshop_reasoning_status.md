@@ -304,7 +304,7 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
-- **2026-12-10 (PRNUM):** With a Changeling on the script, a glimpse of someone proven
+- **2026-12-10 (#911):** With a Changeling on the script, a glimpse of someone proven
   innocent now makes it likelier that the others seen that night were really there. Before, each
   person's glimpse had the same separate chance of being the stolen face.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
