@@ -25,6 +25,12 @@ always show Martyr. Poison/Delusion should keep a small chance to show something
   shares this check.
 - **Test:** new `tools/test_proven_good_never_evil.gd` (28 checks), in the fast list.
 
+## Why no wrong reading under an evil lean (Michael, Dec 11)
+
+A broken reader that shows a proven Martyr correctly misleads all the same. It hides that the
+reader is Delusional, or suggests the Poisoner hit someone else that night. That's for the
+player to reason out; the town doesn't model it, so there's nothing more to build.
+
 ## Small calls made on Michael's behalf
 
 - **Marked:** a healthy reader's Marked registration is unchanged, since Michael named only
