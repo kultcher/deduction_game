@@ -274,7 +274,8 @@ static func _counter_claim_ready(w, s, d) -> bool:
 		return false
 	# Under the spell, not even its own gift claimed by the beloved turns it on them (Codex on
 	# #745): no "they're lying". The spell breaking is what turns it.
-	if load("res://sim/burdens.gd").shields_beloved(s, d.id):
+	# Nor does a Martyr turn on someone it would die for (Codex on #913).
+	if load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id):
 		return false
 	return s.role == d.claimed_role and C.has_role_def(s.role)
 

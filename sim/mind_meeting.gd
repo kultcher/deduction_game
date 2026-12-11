@@ -1227,9 +1227,10 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 			var sb: float = susp(n, b.id) + _mind().resentment_toward(w, n, b.id)
 			return sa > sb)
 		# A Martyr doesn't accuse someone it would die for (MartyrDeclare.spares): its next suspect instead.
+		# Every one of them, not only the first: its beloved may go next, below (Codex on #913).
 		if MartyrDeclare.spares(w, n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Martyr: won't accuse someone it would die for"}, ranked[0].id)
-			ranked = ranked.filter(func(o): return not MartyrDeclare.spares(w, n, o.id))
+		ranked = ranked.filter(func(o): return not MartyrDeclare.spares(w, n, o.id))
 		# Under the spell, not its beloved: it looks to its next suspect instead.
 		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
