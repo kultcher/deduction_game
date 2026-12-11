@@ -885,7 +885,9 @@ static func vote_agreement_trust(w, nominee_id: String, yes: Array, no: Array) -
 ## Trust from a reading that confirms what I know or strongly believe (BACKLOG, Michael, Nov 19,
 ## set R3): each reading a good listener holds is judged once (ReadingConfirm.assess, on the
 ## listener's chances before it heard it), and a confirmation raises its trust in the teller by
-## the tier's size. The record (`workshop_state.confirmed_readings`: teller -> its best
+## the tier's size. A reading a Martyr's save later proves before the town is judged again, once,
+## since it was always heard before the save, and earns what's left up to that tier's size
+## (playtest 73881; Michael, Dec 10). The record (`workshop_state.confirmed_readings`: teller -> its best
 ## confirmation; kept with the NPC's beliefs, not `dialogue_memory`, which holds only speech) is kept for
 ## what the NPC says (MindDialogue / MindMeeting: "their readings agree with what I know"). An
 ## evil NPC's good self keeps the record too, so it can say so honestly; its own trust doesn't
@@ -904,11 +906,14 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		# Once for each reading: a Medium's relay of a reading already heard is the same reading
 		# (its logical origin), though its receipt has an id of its own (Codex on #319).
 		var origin: String = str(c.get("logical_origin", cid))
-		if str(c.get("kind", "")) != "report" or src == n.id or seen.has(origin) or not w.by_id.has(src):
+		if str(c.get("kind", "")) != "report" or src == n.id or not w.by_id.has(src):
 			continue
-		seen[origin] = true
+		var before: String = str(seen.get(origin, ""))
+		if seen.has(origin) and (before == "known" or not RC.proved_in_public(c, listener)):
+			continue
 		var r: Dictionary = RC.assess(view, c, listener, chances)
 		var tier: String = str(r.get("tier", "none"))
+		seen[origin] = tier
 		if not rank.has(tier):
 			continue
 		var best: Dictionary = record.get(src, {})
@@ -920,9 +925,10 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		if n.is_shadow or n.is_evil():
 			continue
 		var was: float = n.npc_trust.get(src, 0.5)
-		n.npc_trust[src] = clampf(was + float(size[tier]), 0.0, 1.0)
+		var step: float = float(size[tier]) - float(size.get(before, 0.0))
+		n.npc_trust[src] = clampf(was + step, 0.0, 1.0)
 		moved = moved or not is_equal_approx(was, n.npc_trust[src])
-		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": float(size[tier]), "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
+		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": step, "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
 			"%s's reading confirms what %s %s (%s)" % [src, n.id, "knows" if tier == "known" else "believes", tier])
 	n.workshop_state["confirm_seen"] = seen
 	n.workshop_state["confirmed_readings"] = record

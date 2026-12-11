@@ -171,6 +171,8 @@ When Marked registers as a specific Minion, favor a Minion role in play. Occasio
 
 **Dec 7 (Michael):** the Archivist names the Revenant a quarter as often (approved).
 
+**Dec 10 (Michael; playtest 73881, note 3): one role shouldn't solve another.** A Martyr proven by its save settles any reading it's in: the Archivist's other name is the Minion, the Clerk's reading is true. So the Martyr is about a tenth as likely as before to be put in either seat of an Archivist's or Clerk's pair, to be the role a Clerk hears, or to be in a Chronicler's trio. This holds under every lean, and for a broken gift too, or else a Martyr in a pair would mean poison. It's rare, not barred, so a pair doesn't rule the Martyr out. The Chronicler treats anyone already proven good before the town the same way. The Rumormonger is left as it was: a Martyr can bear a Burden. Evil's made-up readings are unchanged, since evil doesn't know who the Martyr is.
+
 ## Augur
 
 The [Augur rework](augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
@@ -197,6 +199,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
 
+**Dec 10 (Michael):** the Martyr, and anyone already proven good, is rare in the trio (see the Archivist).
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -207,6 +211,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 - **Additional considerations.** Prefer pairs whose behavior fits the named role. For a night-walking role, two actual night walkers make the claim harder to settle from a single sighting.
 
 **Batch 1 lean (Michael, Dec 6):** an extra option under an evil lean, with no mistaken information: name a role whose holder doesn't want to claim early. That prevents early chains of confirmed claims, or makes them risky.
+
+**Dec 10 (Michael):** the Martyr is rare in either seat and as the role named (see the Archivist).
 
 ## Confessor
 

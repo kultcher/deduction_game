@@ -126,6 +126,12 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var ok: bool = true
 	var st = w.storyteller
 	var evil_trio: Array = []
+	# The Martyr, and anyone already proven good before the town, is rare in the trio, whole or
+	# broken: each such name leaves fewer for the Minion (Michael, Dec 10).
+	var rare := func(m): return st.soul_proves_itself(m) or w.proven_good(m.id)
+	if st != null and st.is_active() and not broken:
+		for k in ["secrets", "townsfolk"]:
+			pools[k] = st.hold_back(pools[k], rare)
 	if broken and st != null and st.is_active():
 		var opt = st.choose_mistaken(w, "chronicler_broken", ["evil"], ["as_before"], {"for": n.id})
 		if str(opt) == "evil":
@@ -138,6 +144,8 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	elif broken or pools["minions"].is_empty() or pools["secrets"].is_empty() or pools["townsfolk"].is_empty():
 		var non_minions: Array = others.filter(func(m): return not (m in pools["minions"]))
 		var pool_pick: Array = non_minions if non_minions.size() >= 3 else others
+		if st != null and st.is_active():
+			pool_pick = st.hold_back(pool_pick, rare, 3)
 		trio = w.shuffled(pool_pick).slice(0, 3).map(func(m): return m.id)
 		var has_m: bool = trio.any(func(pid): return pools["minions"].any(func(x): return x.id == pid))
 		var has_s: bool = trio.any(func(pid): return pools["secrets"].any(func(x): return x.id == pid))
@@ -176,6 +184,7 @@ func evil_reading(w, n, pools: Dictionary, st) -> Array:
 		ia = ia if ia >= 0 else 999
 		ib = ib if ib >= 0 else 999
 		return ia < ib if ia != ib else a.id < b.id)
+	plain = st.hold_back(plain, func(m): return st.soul_proves_itself(m) or w.proven_good(m.id), 3)
 	var picks: Array = plain.slice(0, 3).map(func(m): return m.id)
 	var audibles: Array = []
 	var dm = w.by_id.get(w.demon_id, null)

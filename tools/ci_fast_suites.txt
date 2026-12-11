@@ -220,6 +220,7 @@ test_storyteller_batch3
 test_storyteller_batch4
 test_storyteller_batch5
 test_storyteller_lean
+test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote
