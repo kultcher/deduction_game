@@ -285,8 +285,10 @@ func _test_cards() -> void:
 	var nw_fx: Dictionary = {}
 	for npcs in [7, 10]:
 		var from: int = FixtureSeeds.SEEDS_FROM
-		for attempt in 4:
-			var deal: Dictionary = FixtureSeeds.search_deal(has_cast, npcs, from, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT - from)
+		# Up to 12 cast-matching deals within 240 seeds: a deal's Day 2 shifts with every change to
+		# play, so a narrow window broke when main moved (#928's first CI run).
+		for attempt in 12:
+			var deal: Dictionary = FixtureSeeds.search_deal(has_cast, npcs, from, FixtureSeeds.SEEDS_FROM + 240 - from)
 			if deal.is_empty():
 				break
 			from = int(deal.seed) + 1

@@ -67,3 +67,4 @@ press, so they need the sighting that caught the nominee, which is usually on th
 ## Follow-up: the two proposals are on the backlog
 
 Michael accepted both (Dec 11, via Seneschal). They're added to `BACKLOG.md` under NPC behaviour as `[open]`, owner Beadle.
+- **CI fix:** after main moved, the fixture's 60-seed window found no deal. It now looks at up to 12 cast-matching deals within 240 seeds. 45 checks, 0 failures, with main merged in.
