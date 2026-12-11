@@ -86,6 +86,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   suspects me, will you speak up for me?", "Who should I check tonight?", "Is it safe to share this?",
   "What do you think about X?", the player's own question turned back, and "poisoned or lying?".
   Day 1 questions are limited. Beadle, Lantern, Herald.
+- **Two role brainstorms join the design notes and the backlog** (not Priority): new general roles
+  for dynamic scripts (`general_roles_brainstorm.md`) and the "words matter" script
+  (`words_script_keepers.md`), which first needs the cast's names reworked. From Michael's Dec 7–8
+  talks with Vagabond; nothing decided.
 - **A Priority section heads the backlog** (Michael): NPC questions; the Psychologist pair for
   NPCs; smarter evil with the Demon's type and the Changeling wearing the Demon's face; caught lying
   about others with the public rebuttal of a false reading; the Changeling with the Night Watch's
