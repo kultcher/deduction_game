@@ -897,6 +897,8 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 	var moved: bool = false
 	var RC = load("res://workshop/reading_confirm.gd")
 	var seen: Dictionary = n.workshop_state.get("confirm_seen", {})
+	# Readings first judged after a save that proves them, which it never judges again.
+	var late: Dictionary = n.workshop_state.get("confirm_late", {})
 	var record: Dictionary = n.workshop_state.get("confirmed_readings", {})
 	var rank: Dictionary = {"small": 1, "moderate": 2, "known": 3}
 	var size: Dictionary = {"small": Tuning.Trust.READING_TRUST_SMALL, "moderate": Tuning.Trust.READING_TRUST_MODERATE, "known": Tuning.Trust.READING_TRUST_KNOWN}
@@ -909,10 +911,23 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		if str(c.get("kind", "")) != "report" or src == n.id or not w.by_id.has(src):
 			continue
 		var before: String = str(seen.get(origin, ""))
-		if seen.has(origin) and (before == "known" or not RC.proved_in_public(c, listener)):
+		if seen.has(origin) and (before == "known" or late.has(origin) or not RC.proved_in_public(c, listener)):
 			continue
-		var r: Dictionary = RC.assess(view, c, listener, chances)
+		# A reading first judged after the save that proves it repeats what the whole town already
+		# knows, which anyone could, evil too: it's judged as if there were no save (Lantern on #908).
+		var judge_as: Dictionary = listener
+		if not seen.has(origin) and RC.proved_in_public(c, listener):
+			late[origin] = true
+			judge_as = listener.duplicate()
+			var bare: Dictionary = listener.get("knowledge", {}).duplicate()
+			bare.erase("public_roles")
+			judge_as["knowledge"] = bare
+		var r: Dictionary = RC.assess(view, c, judge_as, chances)
 		var tier: String = str(r.get("tier", "none"))
+		# The highest tier reached stays: a later judgement lower than it changes nothing, so the
+		# step to a higher one is only what's left (Lantern on #908).
+		if seen.has(origin) and int(rank.get(tier, 0)) <= int(rank.get(before, 0)):
+			continue
 		seen[origin] = tier
 		if not rank.has(tier):
 			continue
@@ -931,6 +946,8 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": step, "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
 			"%s's reading confirms what %s %s (%s)" % [src, n.id, "knows" if tier == "known" else "believes", tier])
 	n.workshop_state["confirm_seen"] = seen
+	if not late.is_empty():
+		n.workshop_state["confirm_late"] = late
 	n.workshop_state["confirmed_readings"] = record
 	return moved
 
