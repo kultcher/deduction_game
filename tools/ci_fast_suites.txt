@@ -69,6 +69,7 @@ test_double_claim
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
+test_evil_frames
 test_evil_owned_lie
 test_execution_aftermath
 test_factor_norm_handles
