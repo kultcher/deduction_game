@@ -797,9 +797,11 @@ class Meeting:
 	const VOUCH_MAX_SUSP = 0.25
 	const VOUCH_BASE = -0.4
 	## Plain liking or distrust, said aloud; a small social nudge, not evidence.
-	const VIBES_TRUST_MIN = 0.62
+	## Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust
+	## was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway.
+	const VIBES_TRUST_MIN = 0.55
 	const VIBES_SUSP_MIN = 0.55
-	const VIBES_BASE = -0.9
+	const VIBES_BASE = -0.5
 	const VIBES_SWAY = 0.04
 	## Evil bystanders: the worth of defending a teammate in danger, or of piling onto the
 	## scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover,

@@ -427,9 +427,9 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `VOUCH_MIN_TRUST` | `0.6` | A friend vouching for a gift the nominee confided before today (M1's peer gossip). | `sim/mind_support.gd` |
 | `VOUCH_MAX_SUSP` | `0.25` |  | `sim/mind_support.gd` |
 | `VOUCH_BASE` | `-0.4` |  | `sim/mind_support.gd` |
-| `VIBES_TRUST_MIN` | `0.62` | Plain liking or distrust, said aloud; a small social nudge, not evidence. | `sim/mind_support.gd` |
+| `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
 | `VIBES_SUSP_MIN` | `0.55` |  | `sim/mind_support.gd` |
-| `VIBES_BASE` | `-0.9` |  | `sim/mind_support.gd` |
+| `VIBES_BASE` | `-0.5` |  | `sim/mind_support.gd` |
 | `VIBES_SWAY` | `0.04` |  | `sim/mind_meeting.gd` |
 | `SUPPORT_EVIL_DEFEND_STAKES` | `0.3` | Evil bystanders: the worth of defending a teammate in danger, or of piling onto the scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover, so speaking up for a teammate is rare until the team is desperate (a Demon's stakes 0.6 against caution 0.8 falling to 0.45). | `sim/mind_support.gd` |
 | `SUPPORT_EVIL_PILE_STAKES` | `0.6` |  | `sim/mind_support.gd` |
