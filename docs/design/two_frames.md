@@ -1,6 +1,6 @@
 # Two frames: evil's false Demon and false Minion (design note)
 
-**Status: direction agreed, details open. Nothing built.** Michael's idea (Dec 11), written up by
+**Status: design agreed, draft numbers to come. Nothing built.** Michael's idea (Dec 11), written up by
 Claude-Vagabond. It answers two notes from playtest 73881: note 9 ("scapegoat vs. true frame") and
 note 11 ("pump the brakes"). The code facts are read from main at `4810f503`, not run. Nothing here
 was measured.
@@ -15,8 +15,13 @@ was measured.
   Archivist pair, or someone in a Dowser's crowd of one or more.
 - The Demon frame can become a Minion in evil's story later on.
 - Evil pushes the Minion frame early, and saves the Demon frame for late.
+- If the town turns on the Demon frame early, evil joins in.
+- The Changeling wears the Demon frame's face.
+- The Demon frame gets the full push at five alive.
+- The end-of-game reveal names both: "scapegoat" for the Minion frame, "demon frame" for the Demon
+  frame.
 
-Everything else below is a proposal. Section 8 lists what needs Michael's answer.
+Everything else below is a proposal.
 
 ---
 
@@ -138,16 +143,17 @@ The Demon avoids killing its scapegoat while more than four are alive. With two 
 This touches note 10, which Michael is saving: if the town comes to suspect people the Demon leaves
 alone, a Demon frame who keeps surviving looks guiltier without another lie.
 
-## 8. Open for Michael
+## 8. Michael's answers (Dec 11)
 
-1. **If the town turns on the Demon frame early,** does evil join in or hold back? *Recommended:
-   join in.* An innocent hangs, and the story becomes "they were a Minion".
-2. **The Changeling's face:** the Demon frame's, as in section 3? *Recommended: yes.* Today it wears
-   the scapegoat's.
-3. **When does the Demon frame get the full push?** *Recommended: five alive,* where a made-up Seer
-   already starts framing every night.
-4. **Does the end-of-game reveal name both?** It says "evil's scapegoat" now. *Recommended: yes,*
-   with wording drafted for him then.
+1. **If the town turns on the Demon frame early, evil joins in.** An innocent hangs, the story
+   becomes "they were a Minion", and evil picks a new Demon frame.
+2. **The Changeling wears the Demon frame's face.** Today it wears the scapegoat's.
+3. **The Demon frame gets the full push at five alive,** where a made-up Seer already starts framing
+   every night.
+4. **The reveal names both.** The Minion frame is "evil's scapegoat", as the reveal says now, and
+   the Demon frame is "evil's demon frame".
+
+So the scapegoat doesn't go away: it becomes the Minion frame, and the Demon frame is new.
 
 ## 9. Risks
 
@@ -173,6 +179,6 @@ It should wait for the open PRs that change the same code: 910 (proven-innocent 
 913 (the Changeling), 915 (late sightings), 916 (second look at lies) and 917 (what a kill proves).
 
 **New constants** will be needed, and are Michael's to approve: how strongly a reading suggests a
-frame, how much is "plenty", how far the Minion frame is spared at night, and when the Demon frame
-gets its full push. Draft values come with each step. A scripted case that fixes the scapegoat, as
+frame, how much is "plenty", and how far the Minion frame is spared at night. The
+Demon frame's full push is set at five alive. Draft values come with each step. A scripted case that fixes the scapegoat, as
 the tutorial does, needs to fix both, or keep one.
