@@ -134,7 +134,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -160,7 +160,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
 	# One face a night: what glimpses of people proven innocent leave for everyone else's.
 	var innocents: Array = face.get("innocents", [])
-	var used: Dictionary = face_used(cards, ids, innocents) if not innocents.is_empty() else {}
+	var used: Dictionary = face_used(cards, ids, innocents, face.get("idle", {})) if not innocents.is_empty() else {}
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)

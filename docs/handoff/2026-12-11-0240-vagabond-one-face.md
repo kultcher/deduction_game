@@ -15,6 +15,8 @@ so everyone else seen that night was really there.
   for them, unless the Revenant's curse may have turned them since.
 - The size comes from probability, with no new constant. An innocent who claims a gift or secret that walks,
   or a glimpse the listener half believes, has much less effect.
+- A claimed gift counts only on nights it goes out (`gift_idle_through`). In 73881 Bartholomew had claimed the
+  Medium, which has nobody to visit until the night after the first kill, so it explained nothing that night.
 - `view_face_chance` moved from `live_activity_base.gd` to `live_activity_profiles.gd` and takes a person, so
   source doubt and the movement model agree.
 - A Night Watch list's error is now by person (Codex on #911): the proven innocent keep the full chance of being

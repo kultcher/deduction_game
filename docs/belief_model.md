@@ -799,7 +799,8 @@ must have been the face told an NPC nothing about the others seen that night.
   the Demon came for them. Never one the Revenant's curse may have turned.
 - **How much:** Bayes over whose face it was, with no new constant. It is strongest when the
   innocent had no reason to be out and the glimpse is well believed. It nearly vanishes when the
-  innocent claims a gift or a secret that walks, or when the glimpse is doubted. Worked by hand
+  innocent claims a gift or a secret that walks, or when the glimpse is doubted. A gift counts only
+  on nights it goes out: a Medium has nobody to visit until the night after the first kill. Worked by hand
   for ten living souls and a Changeling surely dealt, the others' chance of being the face goes
   from 11% to about 4% on a firsthand glimpse of the innocent, and to about 9% on one heard at
   three-quarters belief. Two witnesses to one innocent count once.
@@ -810,7 +811,7 @@ must have been the face told an NPC nothing about the others seen that night.
 - **Left out:** a listener's own knowledge that it was home. A false sighting of itself already
   allows for the face (#780).
 
-Anchors: `face_innocents`, `face_used`, `face_left` and `view_face_chance` in
+Anchors: `face_innocents`, `face_used`, `gift_idle_through`, `face_left` and `view_face_chance` in
 `workshop/live_activity_profiles.gd`; used by `_pack_activity_cards` and `SourceDoubt.derive`.
 Checks: `_one_face` in `tools/test_changeling.gd`.
 

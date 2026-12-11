@@ -257,7 +257,8 @@ static func face_innocents(view: Dictionary) -> Array:
 ## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
 ## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
 ## night, the best heard: two witnesses to one face are one face.
-static func face_used(cards: Array, ids: Array, innocents: Array) -> Dictionary:
+## A gift that walks explains a glimpse only on a night it goes out: `idle` is gift_idle_through.
+static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictionary = {}) -> Dictionary:
 	var out: Dictionary = {}
 	for who in innocents:
 		var heard: Dictionary = {}
@@ -268,16 +269,31 @@ static func face_used(cards: Array, ids: Array, innocents: Array) -> Dictionary:
 		if heard.is_empty():
 			continue
 		var walk: float = good_walk_chance(cards, who)
+		# A claimed gift that stayed in that night leaves them as likely out as anyone at home by theirs.
+		var still: float = 0.9 * PROFILE_RATES.ordinary + 0.1 * (PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary)
+		var idle_through: int = int(idle.get(role_of(cards, who), -1))
 		# Claiming the Unrequited is a reason to be out, on the nights the claim covers and before an
 		# announced spell break, which stops the visits (Codex on #911).
 		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
 		for night in heard:
 			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
 			var visits: bool = not broken and errands.any(func(c): return night >= int(c.get("applies", {}).get("from", 0)) and night <= int(c.get("applies", {}).get("through", night)))
-			var there: float = (PROFILE_RATES.secret if visits else walk) / float(C.BLOCKS.size())
+			var there: float = (PROFILE_RATES.secret if visits else (still if night <= idle_through else walk)) / float(C.BLOCKS.size())
 			var q: float = heard[night] * there + (1.0 - heard[night])
 			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
 	return out
+
+## The last night each walking gift had no errand yet, {role: night}; one not listed walks from the
+## first. As the movement model has it (the C# kernel's BuildProfilePaths): the Medium has no hearth
+## to visit until the night after the Demon's first kill, the Confessor starts on night 1, and so does
+## the Warden but with a delayed Demon possible. In playtest 73881 Bartholomew claimed the Medium, and
+## was "seen" on the night of the first kill.
+static func gift_idle_through(view: Dictionary) -> Dictionary:
+	var first_kill: int = 2147483647
+	for ev in view.get("timeline", {}).get("events", []):
+		if str(ev.get("kind", "")) == "demon_death":
+			first_kill = mini(first_kill, int(ev.get("at", {}).get("day", 2147483647)))
+	return {"medium": first_kill, "confessor": 0, "warden": -1 if delayed_demon_share(view) > 0.0 else 0}
 
 ## The face chance `fc` left for anyone else seen on a night whose glimpses of the innocent came
 ## to `used` (face_used): Bayes over whose face was worn, each as likely beforehand.
@@ -307,7 +323,7 @@ static func view_face_chance(view: Dictionary, night: int, person: String = "") 
 	if innocents.is_empty() or person in innocents:
 		return fc
 	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
-	return face_left(fc, float(face_used(view.get("cards", []), ids, innocents).get(night, 0.0)))
+	return face_left(fc, float(face_used(view.get("cards", []), ids, innocents, gift_idle_through(view)).get(night, 0.0)))
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
 ## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a

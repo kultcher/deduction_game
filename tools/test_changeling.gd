@@ -308,6 +308,19 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var claim: Dictionary = {"id": "cl", "kind": "claim", "source": "h", "subject": "h", "subjects": ["h"], "role": "lamplighter", "data": {}, "observed_at": {"day": 1}}
 	var walker: float = _prof(proven, both + [claim], "a")[0]
 	check(walker > after and walker <= before + 1e-12, "h claiming a gift that walks uses up less of the face (%.4f)" % walker)
+	# A Medium has no hearth to visit until the night after the first kill (playtest 73881, where
+	# Bartholomew claimed it and was "seen" on the night of that kill).
+	var medium: Dictionary = claim.merged({"role": "medium"}, true)
+	var first_kill: Dictionary = {"kind": "demon_death", "subjects": ["f"], "by": "town", "at": {"day": 1, "phase": "night"}}
+	var killed: Dictionary = on.duplicate()
+	killed["timeline"] = History.from_events([first_kill, save])
+	var idle: Dictionary = Activity.gift_idle_through(killed)
+	var everyone: Array = on.people.map(func(p): return p.id)
+	check(int(idle.medium) == 1 and int(Activity.gift_idle_through(proven).medium) > 99, "a Medium is idle through the night of the first kill (%s)" % [idle])
+	var night_of: float = float(Activity.face_used(both + [medium], everyone, ["h"], idle).get(1, 0.0))
+	var after_it: Array = [_seen("a", "c", "hill", 2), _seen("h", "c", "hill", 2), medium]
+	var next_night: float = float(Activity.face_used(after_it, everyone, ["h"], idle).get(2, 0.0))
+	check(night_of > next_night * 2.0 and next_night > 0.0, "so claiming it explains nothing that night, and much the next (%.1f, %.1f)" % [night_of, next_night])
 	# An Unrequited claim explains only the nights it covers, before its spell breaks (Codex on #911).
 	var pining: Dictionary = {"id": "un", "kind": "secret_claim", "source": "h", "subject": "h", "subjects": ["h"], "data": {"secret_kind": "unrequited"}, "applies": {"from": 0, "through": 3}, "observed_at": {"day": 3}}
 	var ids: Array = on.people.map(func(p): return p.id)
