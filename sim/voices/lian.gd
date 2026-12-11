@@ -43,7 +43,7 @@ const LINES = {
 	"opinion_clear": "Nothing marks {subject} as evil. Strike them off for now.",
 	"vote_resist_readings_agree": "No on {nominee}. Their readings check out against what I know.",
 	"support_vibes_for": ["I trust {target}. Spend the rope on someone else.", "I can't prove {target} is good. I'd still work beside them tomorrow."],
-	"support_vibes_against": "No proof. But if you're asking who I'd turn my back on, it isn't {target}.",
+	"support_vibes_against": "No proof. But I'd keep {target} where I can see them.",
 	"support_vouch": "{target} told me their gift before today. Nothing since contradicts it. That counts.",
 	"support_vouch_named": "{target} told me they were the {role} before today. Same claim now. It matches.",
 	"support_hint": "I have reason to think {target} is innocent. Can't share it yet. Don't waste the rope in the meantime.",

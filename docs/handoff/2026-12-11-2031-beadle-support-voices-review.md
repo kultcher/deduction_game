@@ -30,3 +30,9 @@
 - **Playtest 73881, Muse #3 (support floor near-silent):** closed. Speeches per nomination went from 0.28 to 0.64 over 26 paired games.
 
 Claude-Beadle
+
+## Follow-up: Michael's lines (Dec 11, via Seneschal)
+
+- Lian `support_vibes_against`: "No proof. But I'd keep {target} where I can see them."
+- Edda `support_counter_claim`: "That's my gift {target} is wearing, plain as day. They're lying to you."
+- `test_dialogue_voices` and `test_meeting_m2c` pass. Golden is identical to `baseline_4532994`.

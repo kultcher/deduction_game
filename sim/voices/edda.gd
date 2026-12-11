@@ -48,7 +48,7 @@ const LINES = {
 	"support_vouch_named": "{target} told me they were the {role} before today. Same then as now, plain as bread.",
 	"support_hint": "I've good reason to think {target} is innocent. You'll have the why of it when I'm ready, and not before.",
 	"support_exonerate": "There. Better said than have {target} hang for want of it.",
-	"support_counter_claim": "That's my gift {target} is wearing, plain as day, and it doesn't belong to them. They're lying to you.",
+	"support_counter_claim": "That's my gift {target} is wearing, plain as day. They're lying to you.",
 	"support_window_alibi": "I saw {target} from my window {when}. In they went for the night, and in they stayed.",
 	"support_exonerate_recall": "Don't go forgetting what my gift told me: {reading}.",
 	"support_doubt_for": "I've known {target} since we were young, and they never had it in them... did they?",
