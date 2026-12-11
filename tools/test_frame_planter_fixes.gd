@@ -38,6 +38,40 @@ func _watch(m, block: String) -> Dictionary:
 	m.info_log.append(e)
 	return e
 
+## A sighting at the kill comes before one of the scapegoat leaving home, even when the one who
+## would tell the second is chattier and less exposed (Michael, Dec 10).
+func _kill_first() -> void:
+	var cases := 0
+	var at_kill := 0
+	for sd in range(5200, 5400):
+		var w = _world(sd)
+		var team: Array = w.evil_team().filter(func(m): return m.alive)
+		var pair: Array = []
+		for a in team:
+			for b in team:
+				if a != b and a.home_block != b.home_block:
+					pair = [a, b]
+		if pair.is_empty():
+			continue
+		# a lives at the kill; b lives on the scapegoat's block, and would win on chattiness.
+		var sgs: Array = w.living_good().filter(func(p): return p.home_block == pair[1].home_block)
+		if sgs.is_empty():
+			continue
+		_scene(w, pair[0].home_block, sgs[0])
+		for m in team:
+			w.evil_plan["bluffs"][m.id] = "clerk"
+			m.alive = m in pair
+		pair[0].traits["gossip"] = 0.0
+		pair[1].traits["gossip"] = 1.0
+		Evil.plan_daily_frame(w)
+		if str(w.evil_plan.get("scapegoat", "")) != sgs[0].id or str(w.evil_plan.get("daily_planter", "")) == "":
+			continue
+		cases += 1
+		at_kill += int(str(w.evil_plan["planter_sighting"].get("block", "")) == pair[0].home_block)
+	print("a sighting at the kill chosen over leaving home: %d of %d" % [at_kill, cases])
+	_check(cases >= 5 and at_kill == cases, "the day's frame is told at the kill whenever someone could tell it there")
+
+
 func _init() -> void:
 	var rewrites_ok := 0
 	var cases := 0
@@ -165,6 +199,7 @@ func _init() -> void:
 		window_once += int(n_lies == 1)
 	print("window frames told: %d, logged as a lie exactly once: %d" % [window_told, window_once])
 	_check(window_told >= 3 and window_once == window_told, "a planted window sighting told to the Demonologist is logged as a lie once, however often it's told")
+	_kill_first()
 	_check(monitor_cases >= 5 and monitor_window == 0, "a Monitor bluffer is never given a window sighting")
 	print("Frame planter fixes: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
