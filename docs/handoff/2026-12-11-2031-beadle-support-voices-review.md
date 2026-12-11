@@ -44,3 +44,4 @@ Claude-Beadle
   - `73881.md`: Muse #3 closed by this PR. Muse #6 is main's "closed, no change", plus its reopening on Dec 11.
 - Two Linux captures, identical at `--tol 0`, committed as `baseline_25dd816`. It replaces `baseline_2c07151`, which is deleted, and `BASELINE` is updated.
 - Against #908's baseline: the same outcomes in three seeds. Seed 692 now hangs Merrin (good) on day 2 instead of Hollis (the Demon) on day 3. Seed 98933 no longer hangs Agnes on day 3. Details in `docs/golden_baseline.md`.
+- Merged main again after #912 (66b9084). Combined the Agnes key count to 348. Two fresh captures are identical to each other and to `baseline_25dd816`, so it stands.
