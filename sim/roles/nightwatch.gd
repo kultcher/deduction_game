@@ -94,7 +94,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 ## more credible):
 ## - the Demon walked tonight and the watch is elsewhere than the kill: the Demon, seen away
 ##   from the kill block (an alibi);
-## - the watch is on the kill block: evil's scapegoat;
+## - the watch is on the kill block: evil's Demon frame (EvilFrames; a murder-block sighting);
 ## - otherwise: a good soul who stayed in.
 ## Arbitrary: any other soul who wasn't there, with the good who really passed.
 func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
@@ -112,7 +112,9 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	if demon_walked and kill_block != "" and watch_block != kill_block:
 		shown = [w.demon_id]
 	elif kill_block != "" and watch_block == kill_block:
-		var sg: String = str(w.evil_plan.get("scapegoat", ""))
+		# A sighting on the murder block goes to evil's Demon frame (two frames, section 3; the
+		# scapegoat until step 1).
+		var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting")
 		if sg != "" and sg != n.id and w.by_id.has(sg) and w.by_id[sg].alive and not w.by_id[sg].is_evil():
 			shown = [sg]
 	var plausible: Array = _with_goods(goods_there, shown, real)
