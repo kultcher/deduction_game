@@ -39,6 +39,7 @@ func _init() -> void:
 	_blames_its_gift()
 	_approach_leaves_it_out()
 	_good_self_lets_go()
+	_good_self_unclears()
 	_committed_without_telling()
 	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
@@ -497,6 +498,32 @@ func _good_self_lets_go() -> void:
 	Mind.refresh_beliefs(w, n, "test")
 	var again: Dictionary = Mind.suspicion_view(sh)
 	_check(after.keys().all(func(k): return absf(float(after[k]) - float(again.get(k, 0.0))) < 0.001), "and its suspicions already match a fresh look")
+
+## A made-up Seer "no" its good self drops no longer clears anyone, unless another reading of its own
+## does; one changed clears whoever the new version does (Codex on #916).
+func _good_self_unclears() -> void:
+	var Mind = load("res://sim/mind.gd")
+	var s: Dictionary = _setup()
+	var w = s.w
+	var n = s.liar
+	var ids: Array = [1, 2, 3, 4].map(func(i): return s.goods[i].id)
+	w.evil_plan["bluffs"][n.id] = "seer"
+	var no := func(day: int, pair: Array) -> Dictionary:
+		return {"role": "seer", "day": day, "fake": true, "true": false, "shared": false, "data": {"pair": pair, "yes": false}, "text": "neither is the Demon"}
+	n.info_log = [no.call(0, [ids[0], ids[1]]), no.call(1, [ids[1], ids[2]])]
+	Mind.update_from_own_info(w)
+	var sh = n.shadow
+	_check(sh != null and [0, 1, 2].all(func(i): return sh.cleared.has(ids[i])), "its good self takes both made-up noes as clearing three people")
+	if sh == null:
+		return
+	n.info_log[0]["quiet"] = true
+	Mind.shadow_hold_own_info(w, n, n.info_log[0], false)
+	_check(not sh.cleared.has(ids[0]), "the one only the dropped no cleared isn't cleared now")
+	_check(sh.cleared.has(ids[1]) and sh.cleared.has(ids[2]), "those the other no clears still are")
+	var old: Dictionary = n.info_log[1].duplicate(true)
+	n.info_log[1]["data"] = {"pair": [ids[2], ids[3]], "yes": false}
+	Mind.shadow_replace_own_info(w, n, old, n.info_log[1])
+	_check(not sh.cleared.has(ids[1]) and sh.cleared.has(ids[2]) and sh.cleared.has(ids[3]), "a changed no clears whoever it names now")
 
 ## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
 func _committed_without_telling() -> void:

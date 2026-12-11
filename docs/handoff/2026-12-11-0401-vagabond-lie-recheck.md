@@ -34,7 +34,7 @@ undermined it. The check on made-up readings ran only when the reading was made,
   and says its gift may have been turned, in the existing lines. Once a game, and only where a
   Poisoner or Delusional is possible. The older excuse, after holding a reading back twice, stays.
 - **Its good self** leaves out a quiet lie nobody has heard, and its suspicions are
-  refreshed at once when one is dropped (Codex on #916).
+  refreshed at once when one is dropped (Codex on #916). So is who it counts as cleared.
 - **Seeking the player out isn't being asked** (Codex on #916). It tells its readings up to the first
   quiet one and stops, with no refusal. What it left out, it tells when asked.
 
@@ -54,7 +54,7 @@ One new number: `QUIET_LIE_BLAME_GIFT` 0.5. The rest uses the existing notice ch
 
 ## Tested
 
-`tools/test_fabrication_check.gd`: ten new cases (changed in place and listed on the reveal, a
+`tools/test_fabrication_check.gd`: eleven new cases (changed in place and listed on the reveal, a
 slip stays a slip, a heard lie only goes quiet, it answers when asked, a lie
 bad from the start answers too, half blame the gift, commitment by a hint or a route, and no one left
 to frame). Nothing was run locally; CI is the check. How often it happens in full games wasn't
