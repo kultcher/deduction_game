@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
+### Current baseline (Dec 11, one stolen face a night, PR #911): `baseline_15fcc6b`
+
+`tools/golden/baseline_15fcc6b/` is a local Linux capture of `claude/vagabond-one-face` at `15fcc6b` (main at `babff45a`), captured twice and identical at `--tol 0`. It adds PR #911 (with a Changeling on the script, a glimpse of someone publicly proven innocent uses up most of that night's stolen face for everyone else seen that night) and Lantern's fixes from Argon's review.
+- **What diverged:**
+  - **42 (7 NPCs), from the first night:** suspicion shifts by about one part in a hundred billion on the first night, and by up to about 0.01 from the second night (Fenwick's suspicion of others rises slightly, Kiran's falls). Merrin, the Demon, is still hanged on day 3 (Kiran nominates, 3–2), and good wins on day 3, as before.
+- **Identical to `baseline_3e82111`:** 54875, 692, 900 and 98933.
+- **Stability:** this PR's next CI run compares a Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
 
 `tools/golden/baseline_3e82111/` is a Linux capture of `claude/vagabond-seer-reveal` at `3e82111` (main at `b8d7b44`), taken from CI run `48472497958`. It adds PR #899 (Seer doubted "yes" caveats/naming, podium press & outing privacy fix, plus the Codex ordinary-testimony late-doubt fix) on top of `#902`, `#898`, `#900`.
 - **What diverged** (passive players never press, so only the Seer `"yes"` caveat/call-out changes fire):

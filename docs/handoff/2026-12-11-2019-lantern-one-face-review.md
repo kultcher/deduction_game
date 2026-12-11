@@ -17,8 +17,14 @@ entry says. Argon is out of usage, so Seneschal asked me to fix its review point
 
 **Measured** (local Linux build, main `babff45a` merged in):
 - `test_changeling`, `test_workshop_live_activity`, `test_connections_cache` and `test_lie_face_confidence`:
-  see the PR comment for the result.
-- Golden: two captures, identical at `--tol 0`. The divergence against `baseline_3e82111` is recorded in
+  all pass.
+- Golden: two captures, identical at `--tol 0`; new baseline `baseline_15fcc6b`, seed 42 only (Merrin still hanged on day 3,
+  good still wins). Recorded in
   `docs/golden_baseline.md`.
 
 **Not changed:** the size of the effect or any constant.
+- The PR's head before these fixes (`fe55777`) moved seed 42 at the same first record in CI. The drift comes
+  from the feature, not the fixes.
+
+**Golden queue:** #907 and #908 also re-baseline from `3e82111`. Whichever merges after another golden-moving
+PR needs a fresh capture on the new main.
