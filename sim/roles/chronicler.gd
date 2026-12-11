@@ -129,9 +129,6 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	# The Martyr, and anyone already proven good before the town, is rare in the trio, whole or
 	# broken: each such name leaves fewer for the Minion (Michael, Dec 10).
 	var rare := func(m): return st.soul_proves_itself(m) or w.proven_good(m.id)
-	if st != null and st.is_active() and not broken:
-		for k in ["secrets", "townsfolk"]:
-			pools[k] = st.hold_back(pools[k], rare)
 	if broken and st != null and st.is_active():
 		var opt = st.choose_mistaken(w, "chronicler_broken", ["evil"], ["as_before"], {"for": n.id})
 		if str(opt) == "evil":
@@ -152,9 +149,16 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var has_t: bool = trio.any(func(pid): return pools["townsfolk"].any(func(x): return x.id == pid))
 		ok = has_m and has_s and has_t
 	else:
+		# Held back only here, for the true trio's picks (Argon on #908): the pools above stay whole,
+		# so the other paths draw nothing for it and judge the trio against every case-start soul.
+		var secrets: Array = pools["secrets"]
+		var townsfolk: Array = pools["townsfolk"]
+		if st != null and st.is_active():
+			secrets = st.hold_back(secrets, rare)
+			townsfolk = st.hold_back(townsfolk, rare)
 		var m_pick = w.pick(pools["minions"])
-		var s_pick = w.pick(pools["secrets"])
-		var t_pick = w.pick(pools["townsfolk"])
+		var s_pick = w.pick(secrets)
+		var t_pick = w.pick(townsfolk)
 		trio = w.shuffled([m_pick.id, s_pick.id, t_pick.id])
 		ok = true
 	return {
@@ -184,7 +188,9 @@ func evil_reading(w, n, pools: Dictionary, st) -> Array:
 		ia = ia if ia >= 0 else 999
 		ib = ib if ib >= 0 else 999
 		return ia < ib if ia != ib else a.id < b.id)
-	plain = st.hold_back(plain, func(m): return st.soul_proves_itself(m) or w.proven_good(m.id), 3)
+	# No floor (Argon on #908): with too few left the reading falls back to the arbitrary trio, which
+	# holds them back across everyone, rather than naming the Martyr for want of anyone else.
+	plain = st.hold_back(plain, func(m): return st.soul_proves_itself(m) or w.proven_good(m.id), 0)
 	var picks: Array = plain.slice(0, 3).map(func(m): return m.id)
 	var audibles: Array = []
 	var dm = w.by_id.get(w.demon_id, null)

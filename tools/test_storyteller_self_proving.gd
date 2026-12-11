@@ -70,6 +70,22 @@ func _init() -> void:
 		if st.hold_back(["rare"], is_rare).size() != 1 or st.hold_back(["rare", "a", "b"], is_rare, 3).size() != 3:
 			never_short = false
 	_check(never_short, "it never leaves fewer than the choice needs")
+	# Only the shortfall comes back, after the kept ones (Argon on #908: a whole revert put every
+	# held-back option back, in its place).
+	var order_ok: bool = true
+	var extra_rare: int = 0
+	var is_rare2 := func(o): return str(o).begins_with("rare")
+	for i in 400:
+		var got: Array = st.hold_back(["rare1", "a", "rare2", "b"], is_rare2, 3)
+		var n_rare: int = got.filter(is_rare2).size()
+		# Three at least, and every plain option kept, in its order (a held-back one comes back last).
+		if got.size() < 3 or not ("a" in got and "b" in got) or got.find("a") > got.find("b"):
+			order_ok = false
+		if n_rare == 2:
+			extra_rare += 1
+	var both: float = extra_rare / 400.0
+	_check(order_ok, "short of the floor, every plain option is kept and only enough held-back ones come back")
+	_check(both < 0.25, "short by one, only one held-back option comes back, not both (both kept %.3f)" % both)
 	_lean(w, "off")
 	state_before = st.rng.state
 	_check(st.hold_back(["rare", "a"], is_rare) == ["rare", "a"] and st.rng.state == state_before, "with the Storyteller off, the options stay as they are")
@@ -115,6 +131,21 @@ func _init() -> void:
 			var m_in: int = _in_trio(w, chron, reader, martyr)
 			_check(m_in <= DRAWS * 0.14, "chronicler, %s, %s: the Martyr is rarely in the trio (%.3f)" % [mode, "broken" if broken else "whole", m_in / float(DRAWS)])
 	reader.poisoned = false
+	# The evil reading itself, with the town's top suspects the Martyr and the one it saved (Argon on
+	# #908: a whole revert named the saved soul about nine times in ten): rare, both of them.
+	_lean(w, "evil")
+	reader.poisoned = true
+	var plain_now: Array = chron._case_start_pools(w, reader)["townsfolk"].filter(func(m): return m != reader)
+	for g in w.living_good():
+		for m in w.npcs:
+			g.suspicion[m.id] = 0.95 if m == martyr or m == saved else 0.1
+	var top_hits: int = 0
+	for i in DRAWS:
+		var tr: Array = chron.evil_reading(w, reader, chron._case_start_pools(w, reader), st)
+		if martyr.id in tr or saved.id in tr:
+			top_hits += 1
+	_check(top_hits <= DRAWS * 0.25, "leaning evil, the Martyr and the soul it saved, though most suspected, are rarely in the trio (%.3f, %d plain)" % [top_hits / float(DRAWS), plain_now.size()])
+	reader.poisoned = false
 	_lean(w, "neutral")
 	var fits: bool = true
 	var pools: Dictionary = chron._case_start_pools(w, reader)
@@ -123,8 +154,38 @@ func _init() -> void:
 			fits = fits and chron._fits(chron.generate_reading(w, reader, {}, null).data.trio, pools)
 	_check(fits, "a whole Chronicler's trio still holds one of each")
 
+	_small_town()
 	print("test_storyteller_self_proving: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## A seven-soul town with only three plain townsfolk, the Martyr among them (Argon on #908: a whole
+## revert named the Martyr in every evil-leaning broken trio there). Now it falls back to the
+## arbitrary trio, which holds the Martyr back across everyone.
+func _small_town() -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var ms: Array = g.w.npcs.filter(func(m): return m.role == "martyr" and m.secret_mod == "")
+		if ms.is_empty():
+			return {}
+		var reader: Array = g.w.npcs.filter(func(m): return not m.is_evil() and m.role != "martyr" and m.secret_mod == "")
+		if reader.is_empty():
+			return {}
+		var plain: Array = C.role_def("chronicler")._case_start_pools(g.w, reader[0])["townsfolk"].filter(func(m): return m != reader[0])
+		return {"martyr": ms[0], "reader": reader[0]} if plain.size() <= 3 and ms[0] in plain else {}, 7, FixtureSeeds.SEEDS_FROM, 200)
+	if found.is_empty():
+		print("NOTE: no seven-soul deal with three or fewer plain townsfolk around the Martyr in the range")
+		return
+	var w = found.g.w
+	var st = w.storyteller
+	var chron = C.role_def("chronicler")
+	var martyr = found.martyr
+	var reader = found.reader
+	w.day = 2
+	_lean(w, "evil")
+	reader.poisoned = true
+	var m_in: int = _in_trio(w, chron, reader, martyr)
+	_check(m_in <= DRAWS * 0.2, "seven souls, three plain: leaning evil, a broken Chronicler rarely names the Martyr (%.3f)" % (m_in / float(DRAWS)))
+	reader.poisoned = false
 
 
 func _in_trio(w, chron, reader, who) -> int:

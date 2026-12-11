@@ -279,13 +279,25 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 ## `options` with the `rare` ones mostly left out: each is kept PROVES_ITSELF_WEIGHT of the time.
 ## Done before a choice is scored, so it holds whatever the lean: leaning evil takes the best
 ## score outright, and a draw's `weight` would never be asked (playtest 73881, note 3: the
-## Clerk's "Martyr", chosen leaning evil). All of them when fewer than `at_least` would be left.
+## Clerk's "Martyr", chosen leaning evil). When fewer than `at_least` would be left, only the
+## shortfall comes back, from the held-back rare options, after the kept ones: a caller that takes
+## the first few (the Chronicler's ranked trio) still reaches a rare one last (Argon on #908: a
+## whole revert named the Martyr every time in a seven-soul town).
 ## Draws only when a rare option is there. Off: the options as they are.
 func hold_back(options: Array, rare: Callable, at_least: int = 1) -> Array:
 	if mode == "off" or not options.any(rare):
 		return options
-	var kept: Array = options.filter(func(o): return not rare.call(o) or rng.randf() < Tuning.Storyteller.PROVES_ITSELF_WEIGHT)
-	return kept if kept.size() >= at_least else options
+	var kept: Array = []
+	var held: Array = []
+	for o in options:
+		if not rare.call(o) or rng.randf() < Tuning.Storyteller.PROVES_ITSELF_WEIGHT:
+			kept.append(o)
+		else:
+			held.append(o)
+	var short: int = at_least - kept.size()
+	if short > 0:
+		kept.append_array(held.slice(0, short))
+	return kept
 
 
 ## Whether `role`'s holder can prove itself before the town (RoleDef.proves_itself).
