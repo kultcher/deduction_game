@@ -110,7 +110,8 @@ static func known_summons(w, n, o, night: int) -> bool:
 ## own face while the bell holds (Michael, Dec 6).
 static func known_toll(w, n, night: int) -> bool:
 	for o in w.npcs:
-		var tolled: bool = (o.role == "sexton" and not o.is_evil() and o.gift_used and w.sexton_tolled_night == night) \
+		# The real toll, by the Sexton then good: a curse that turns it later doesn't unring the bell (Codex on #912).
+		var tolled: bool = (o.role == "sexton" and o.gift_used and w.sexton_tolled_night == night) \
 			or int(o.dialogue_memory.get("fake_toll_night", -1)) == night
 		if tolled and (o == n or bool(o.dialogue_memory.get("toll_told_public", false)) \
 				or n.known_claims.get(o.id, {}).get("readings", []).any(func(e): return str(e.get("role", "")) == "sexton" and int(e.get("day", -1)) == night)):

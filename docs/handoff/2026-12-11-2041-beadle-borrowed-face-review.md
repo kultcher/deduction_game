@@ -38,3 +38,4 @@ Claude-Beadle
 
 - Fenwick's `sighting_borrowed_face` line is now Michael's approved wording (Dec 11): "And yet {name} is proven good! So who was playing the part of {name} that night?"
 - Codex was right that a ward survivor stays alive, so a later curse may turn them. An announced ward is now read in order with curses, like a Martyr's save.
+- Codex then found that a real toll was forgotten once a curse turned the Sexton. Fixed: the bell's night is known whoever the Sexton is now (79 checks, 0 failures; golden identical).

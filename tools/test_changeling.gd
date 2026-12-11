@@ -119,6 +119,17 @@ func _borrowed_face() -> void:
 	bell.dialogue_memory["toll_told_public"] = true
 	check(not wonders.call(glimpse), "nor on a night a Sexton says the bell tolled, true or not")
 	bell.dialogue_memory = {}
+	# A real toll, told to the town, by a Sexton a curse later turned: still known (Codex on #912).
+	var keep_bell: Array = [bell.role, bell.gift_used, w.sexton_tolled_night]
+	bell.role = "sexton"
+	bell.gift_used = true
+	w.sexton_tolled_night = 1
+	bell.dialogue_memory = {"toll_told_public": true}
+	check(bell.is_evil() and not wonders.call(glimpse), "nor on a night a Sexton truly tolled, though a curse turned it since")
+	bell.role = keep_bell[0]
+	bell.gift_used = keep_bell[1]
+	w.sexton_tolled_night = keep_bell[2]
+	bell.dialogue_memory = {}
 	var minions: Array = w.case_script.minions
 	w.case_script.minions = minions.filter(func(m): return m != "changeling")
 	check(not wonders.call(glimpse), "nor with no Changeling on the script")
