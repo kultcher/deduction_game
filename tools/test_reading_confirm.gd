@@ -12,6 +12,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Confirm = preload("res://workshop/reading_confirm.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -145,6 +146,9 @@ func _init() -> void:
 	var non_self_roles: Array = ["seer", "warden", "lamplighter", "archivist", "clerk"].filter(func(r): return r != gr6_g[0].role).slice(0, 3)
 	var reg_self_miss: Dictionary = _assess(gr6, gr6_g[0], gr6_g[1], {"roles": non_self_roles, "target": gr6_g[0].id, "yes": true}, {}, "registrar")
 	check(reg_self_miss.tier == "none", "a Registrar yes omitting the listener's own role confirms nothing (%s)" % str(reg_self_miss))
+	# 6b. A Martyr's save proves its role before the whole town (playtest 73881; Michael, Dec 10):
+	#    a Clerk's pair naming it is a known fact, though it was heard, and judged, before the save.
+	_martyr_proof()
 	# 7. Tutorial regression: on day 1 of the tutorial deal, Agnes (Archivist) never confirms
 	#    Hollis's bluffed Clerk reading ("one of Dorian or Greta is Magistrate").
 	var TutorialCase = preload("res://sim/tutorial_case.gd")
@@ -177,6 +181,96 @@ func _init() -> void:
 	check(not agnes.workshop_state.get("confirmed_readings", {}).has("hollis"), "tutorial day 1: Agnes does not confirm Hollis's bluffed Clerk reading (%s)" % str(agnes.workshop_state.get("confirmed_readings", {})))
 	print("Reading confirm: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## A dealt Martyr `m`, a Clerk's teller, a listener and a fourth soul, on day 2.
+func _martyr_game() -> Dictionary:
+	var make_script := func():
+		var sc = preload("res://sim/script_def.gd").new()
+		sc.name = "Martyr confirm test"
+		sc.town = ["martyr", "seer", "warden", "clerk", "registrar", "gravedigger", "lamplighter"]
+		sc.minions = ["poisoner"]
+		sc.demons = ["demon"]
+		sc.secrets = []
+		sc.secrets_in_play = 0
+		return sc
+	var pick := func(g) -> Dictionary:
+		var ms: Array = g.w.npcs.filter(func(n): return n.role == "martyr")
+		var rest: Array = g.w.living_good().filter(func(n): return n.role != "martyr")
+		if ms.is_empty() or rest.size() < 3:
+			return {}
+		return {"m": ms[0], "l": rest[0], "t": rest[1], "o": rest[2]}
+	var found: Dictionary = FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, make_script)
+	if not found.is_empty():
+		found.g.w.day = 2
+	return found
+
+
+## The public record of `m` hanging in `saved`'s place (roles/martyr.gd, on_substitute_execution).
+func _save(w, m, saved) -> void:
+	m.alive = false
+	m.death_cause = "martyr"
+	m.death_day = w.day
+	w.public_event("martyr_declared", [m.id, saved.id], m.id, {"saved": true})
+	w.public_event("martyr", [m.id, saved.id], m.id)
+
+
+func _judge(g, l) -> void:
+	var plan: Dictionary = _prepare(g, l)
+	var who: Dictionary = Jury._eval_listener(plan.prepared.listener, plan.prepared.listener.knowledge.get("own_reports", []))
+	preload("res://sim/social.gd").reading_confirm_trust(g.w, l, plan.prepared.view, who, {})
+
+
+func _martyr_proof() -> void:
+	var f: Dictionary = _martyr_game()
+	check(not f.is_empty(), "found a 7-NPC deal with a Martyr")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var pair: Dictionary = {"pair": [f.m.id, f.o.id], "role": "martyr"}
+	var early: Dictionary = _assess(f.g, f.l, f.t, pair, {}, "clerk")
+	check(early.tier == "none", "before the save, a Clerk's pair naming the Martyr confirms nothing (%s)" % str(early))
+	_judge(f.g, f.l)
+	f.l.npc_trust[f.t.id] = 0.5
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5), "judged once, it isn't judged again without proof")
+	_save(w, f.m, f.o)
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5 + Tuning.Trust.READING_TRUST_KNOWN), "after the save, the reading heard before it earns its teller trust (%.3f)" % f.l.npc_trust[f.t.id])
+	check(str(f.l.workshop_state.get("confirmed_readings", {}).get(f.t.id, {}).get("tier", "")) == "known", "and is kept as a known fact to speak of")
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5 + Tuning.Trust.READING_TRUST_KNOWN), "only once")
+	# Heard only after the save; a pair naming another role, or without the Martyr, isn't proven.
+	var f2: Dictionary = _martyr_game()
+	var f3: Dictionary = _martyr_game()
+	var f4: Dictionary = _martyr_game()
+	var f5: Dictionary = _martyr_game()
+	check(not (f2.is_empty() or f3.is_empty() or f4.is_empty() or f5.is_empty()), "(fixture) the same deal again for each case")
+	if f2.is_empty() or f3.is_empty() or f4.is_empty() or f5.is_empty():
+		return
+	_save(f2.g.w, f2.m, f2.o)
+	var wrong: Dictionary = _assess(f2.g, f2.l, f2.t, {"pair": [f2.m.id, f2.o.id], "role": "seer"}, {}, "clerk")
+	check(wrong.tier == "none", "a pair with the Martyr in it naming another role isn't confirmed (%s)" % str(wrong))
+	_save(f3.g.w, f3.m, f3.o)
+	var reg: Dictionary = _assess(f3.g, f3.l, f3.t, {"roles": ["martyr", "seer", "warden"], "target": f3.m.id, "yes": true}, {}, "registrar")
+	check(reg.tier == "known", "a Registrar's yes on the Martyr, the Martyr among its roles, is a known fact (%s)" % str(reg))
+	# A declaration that failed proves nothing.
+	f4.g.w.public_event("martyr_declared", [f4.m.id, f4.o.id], f4.m.id, {"saved": false})
+	var failed: Dictionary = _assess(f4.g, f4.l, f4.t, {"pair": [f4.m.id, f4.o.id], "role": "martyr"}, {}, "clerk")
+	check(failed.tier == "none", "a declaration that failed proves nothing (%s)" % str(failed))
+	# A pair naming the Martyr's role without the Martyr in it isn't proven by the save.
+	var lst: Dictionary = {"knowledge": {"public_roles": {f2.m.id: "martyr"}}}
+	check(not Confirm.proved_in_public({"role": "clerk", "data": {"pair": [f2.o.id, f2.t.id], "role": "martyr"}}, lst), "a pair naming \"martyr\" without the Martyr in it isn't proven by the save")
+	check(Confirm.proved_in_public({"role": "clerk", "data": {"pair": [f2.o.id, f2.m.id], "role": "martyr"}}, lst), "(fixture) with the Martyr in it, it is")
+	# First heard only after the save: it repeats what the whole town knows, so it earns its
+	# teller nothing (Lantern on #908).
+	_save(f5.g.w, f5.m, f5.o)
+	f5.g.w.day = 3
+	_assess(f5.g, f5.l, f5.t, {"pair": [f5.m.id, f5.o.id], "role": "martyr"}, {}, "clerk")
+	f5.l.npc_trust[f5.t.id] = 0.5
+	_judge(f5.g, f5.l)
+	check(f5.l.npc_trust[f5.t.id] < 0.5 + Tuning.Trust.READING_TRUST_KNOWN - 1e-6, "a Clerk's pair naming the Martyr, first heard after the save, isn't a known fact of its teller (%.3f)" % f5.l.npc_trust[f5.t.id])
+	check(str(f5.l.workshop_state.get("confirmed_readings", {}).get(f5.t.id, {}).get("tier", "")) != "known", "nor kept as one to speak of")
 
 
 ## The listener hears `teller`'s Dowser reading `data`, then is asked whether it confirms what

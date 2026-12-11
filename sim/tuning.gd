@@ -168,6 +168,12 @@ class Storyteller:
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
 	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
+	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
+	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds
+	## back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule
+	## the Martyr out (Michael, Dec 10; playtest 73881, note 3).
+	const PROVES_ITSELF_WEIGHT = 0.1
 	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
 	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
 	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
@@ -1129,6 +1135,9 @@ class Evil:
 	const MAX_DIRECT_PLANTS = 2
 	const PLANTER_SCENE_WEIGHT = 0.40
 	const FAKE_SIGHTING_INVENT_PROB = 0.5
+	# How many nights evil may invent a sighting of the scapegoat anywhere; once more have passed,
+	# only at the kill or the scapegoat's home (Evil.frame_fits_kill; Michael, Dec 10).
+	const LOOSE_FRAME_NIGHTS = 2
 	# A fabrication checked against the public readings (sim/fabrication_check.gd; 26532):
 	# a lift in the town's chance that the liar or a teammate is evil above this margin is
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks

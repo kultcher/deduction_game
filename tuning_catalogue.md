@@ -111,6 +111,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). | `sim/roles/seer.gd`, `sim/storyteller.gd` |
 | `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
 | `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
+| `PROVES_ITSELF_WEIGHT` | `0.1` | A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's or Chronicler's reading this much as often as it otherwise would, whatever the lean and whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule the Martyr out (Michael, Dec 10; playtest 73881, note 3). | `sim/storyteller.gd` |
 | `CHANGELING_IMPLAUSIBLE_FROM_DAY` | `3` | From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed. | `sim/roles/gravedigger.gd` |
 
 ## Roles
@@ -660,6 +661,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `MAX_DIRECT_PLANTS` | `2` |  | `sim/social.gd` |
 | `PLANTER_SCENE_WEIGHT` | `0.40` |  | `sim/social.gd` |
 | `FAKE_SIGHTING_INVENT_PROB` | `0.5` |  | `sim/evil.gd` |
+| `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
 | `FABRICATION_CHECK_MARGIN` | `0.10` |  | (unused) |
 | `FABRICATION_NOTICE_BASE` | `0.3` |  | (unused) |
 | `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | (unused) |

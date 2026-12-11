@@ -150,6 +150,8 @@ static func role_weight(r) -> float:
 ## where it can (a Marked soul registering as the Minion, or a mistaken reading), with a
 ## night-walking townsfolk when a night-walking Minion was dealt (Michael, Dec 6). Otherwise
 ## its choices are drawn evenly. A Marked soul registers as for every reader (marked_check).
+## The Martyr is rare in either seat, whole or broken: proven good, it would leave the other as
+## the Minion (Michael, Dec 10).
 func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	var C = content()
 	var pair: Array = []
@@ -157,6 +159,7 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	var ok: bool = true
 	var why: String = ""
 	var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
+	var rare := func(m): return st.soul_proves_itself(m)
 	var in_play: Array = w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
 	if broken:
 		ok = false
@@ -164,12 +167,12 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 		if pick.has("plausible") and not in_play.is_empty():
 			mrole = str(st.choose(w, "archivist_mistaken_role", in_play, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
 			# Poison and Delusion are evil's ability: never steered good's way (Codex on #799).
-			var first = st.choose(w, "archivist_mistaken_named", goods, func(m): return decoy_value(w, m), {"for": n.id}, false, true)
-			var second = st.choose(w, "archivist_mistaken_partner", goods.filter(func(m): return m != first), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
+			var first = st.choose(w, "archivist_mistaken_named", st.hold_back(goods, rare), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
+			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
 			pair = [first.id, second.id]
 		else:
-			var first = st.choose(w, "archivist_mistaken_named", goods, Callable(), {"for": n.id})
-			var second = st.choose(w, "archivist_mistaken_partner", goods.filter(func(m): return m != first), Callable(), {"for": n.id})
+			var first = st.choose(w, "archivist_mistaken_named", st.hold_back(goods, rare), Callable(), {"for": n.id})
+			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), Callable(), {"for": n.id})
 			pair = [first.id, second.id]
 			mrole = str(st.choose(w, "archivist_mistaken_role", w.case_script.minions, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
 		st.note_reading(w, st.broken_cause(n), n, pair, mrole, "neither is that Minion")
@@ -185,10 +188,10 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			pool.append(marked_npc)
 		if pool.is_empty():
 			return {}
-		var mid = st.choose(w, "archivist_named", pool, func(m): return 1.0 if m == marked_npc else 0.0, {"for": n.id}, true, false,
+		var mid = st.choose(w, "archivist_named", st.hold_back(pool, rare), func(m): return 1.0 if m == marked_npc else 0.0, {"for": n.id}, true, false,
 			func(m): return 1.0 if m == marked_npc else role_weight(m.role))
 		var others: Array = w.npcs.filter(func(m): return m != n and m != mid)
-		var other = st.choose(w, "archivist_partner", others, func(m): return decoy_value(w, m), {"for": n.id}, true)
+		var other = st.choose(w, "archivist_partner", st.hold_back(others, rare), func(m): return decoy_value(w, m), {"for": n.id}, true)
 		pair = [mid.id, other.id]
 		if mid == marked_npc:
 			var real_roles: Array = w.minion_ids.map(func(id): return str(w.by_id[id].role))

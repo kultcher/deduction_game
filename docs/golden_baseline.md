@@ -48,16 +48,16 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 10, support speeches, PR #907): `baseline_4532994`
+### Current baseline (Dec 11, the Martyr rare in readings, PR #908): `baseline_2c07151`
 
-`tools/golden/baseline_4532994/` is a Linux capture of `claude/vagabond-support-voices` at `4532994` (main at `4810f50`), taken from CI run `48693488180`. It is `baseline_3e82111` plus PR #907: bystanders speak up at nominations about twice as often, nobody repeats their own accusation as a speech, and every voice has its own support lines.
-- **What diverged** (each from the first nomination where someone newly could speak; the speech, or only the draw for it, then changes what follows):
-  - **42 (7 NPCs), from day 2:** Kiran and Fenwick speak for Nisha, and Agnes joins Fenwick in speaking for Kiran. On day 3 Agnes speaks for Kiran, and Fenwick no longer speaks against Merrin. Merrin (`demon`) is still hanged 3-2 on day 3 and good wins.
-  - **54875 (10 NPCs), from day 3:** no new speech seen, only a draw for one. Edda (`archivist`) is still hanged on day 3; still running on day 4, with people in other places that morning.
-  - **692 (10 NPCs), from day 1:** no new speech at the day 1 nomination, only a draw for one, but the game runs differently from there. The Demon kills Bartholomew on the first night rather than Greta. On day 2 Hollis (`demon`) nominates Merrin (`veteran`), hanged 7-2; on day 3 Hollis gets 3 votes of the 4 needed. Still running on day 4, where Hollis was hanged on day 3 and good won.
-  - **900 (7 NPCs), from day 1:** four speeches for a nominee, one or two a day, where there were none. The same nominations, votes and deaths; still running on day 4.
-  - **98933 (10 NPCs), from day 2:** Agnes speaks against Isolde, who is hanged 6-3 as before. On day 3 Dorian reveals something to clear Agnes (`poisoner`), and she and Merrin tie on 4 votes each, so nobody hangs, where she was hanged 6-1. Still running on day 4.
-- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+`tools/golden/baseline_2c07151/` is a Linux capture of `claude/vagabond-martyr-readings` at `2c07151`, with main at `346a79d` merged in (#909, #910, #914, #915 and #922). It replaces `baseline_07c3418`, which captured the branch before those merges: on main they moved only seed 54875, from day 4 (a few listeners' suspicion by a hair), with the same outcome. Lantern's belief fixes (`4113450`) moved nothing. It is `baseline_3e82111` plus #908 (Michael, Dec 10; playtest 73881, note 3), with Quill's `hold_back` fix. The Martyr, and for the Chronicler anyone a Martyr's save proved good, is rare in the Clerk's, Archivist's and Chronicler's readings, whatever the lean. A Martyr's save proves a Clerk's reading. The new draws shift the Storyteller's stream, so every seed diverges from its first day, but only one outcome changes.
+- **What diverged:** all five seeds, from day 1.
+  - **54875 (10 NPCs):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4. It was Edda on day 3 alone.
+  - **42 (7 NPCs):** the same outcome: Merrin, the Demon, hanged on day 3 and good won.
+  - **692 (10 NPCs):** the same outcome: Hollis, the Demon, hanged on day 3 and good won.
+  - **900 (7 NPCs):** the same outcome: Greta, the Dowser (good), hanged on day 2; still running on day 4.
+  - **98933 (10 NPCs):** the same outcome: Isolde, the Surveyor (good), on day 2 and Agnes, the Poisoner, on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
 
 ### Earlier baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
 

@@ -40,11 +40,16 @@ func _init() -> void:
 	medium.alive = true
 	witness.death_cause = "demon"
 	check(line in CaseMetrics.demon_evidence(w, []).reachable, "a living good Medium could still reach a Demon victim's")
-	# Playtest 73881: a poisoned Medium reads nothing true, and it never visits the hanged.
+	# Playtest 73881: a Delusional Medium reads nothing true, and it never visits the hanged. Poison
+	# lasts a night: a Medium poisoned tonight reaches the dead once it wears off.
 	var was_poisoned: bool = medium.poisoned
 	medium.poisoned = true
-	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "a poisoned Medium can't reach it")
+	check(line in CaseMetrics.demon_evidence(w, []).reachable, "a Medium poisoned tonight still reaches it once the poison wears off")
 	medium.poisoned = was_poisoned
+	var was_mod: String = medium.secret_mod
+	medium.secret_mod = "delusional"
+	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "a Delusional Medium can't reach it")
+	medium.secret_mod = was_mod
 	witness.death_cause = "executed"
 	check(not (line in CaseMetrics.demon_evidence(w, []).reachable), "nor can a Medium reach someone hanged")
 	medium.role = old_role

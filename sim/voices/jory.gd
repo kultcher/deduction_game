@@ -216,7 +216,7 @@ const LINES = {
 	"present_false_self": "Whoa, me?! No way, I was living my own night, I know that's wrong!",
 	"present_false_known": "Hold up, that clashes with stuff I actually know firsthand!",
 	"present_circumstantial_only": "Yeah, getting caught out like that looks super sketchy, even if sneaking around doesn't automatically prove someone's evil!",
-	"present_move_trace_lean": "Who went where definitely tips the odds your way, even if it's circumstantial, not 100% proof!",
+	"present_move_trace_lean": "Who went where definitely tips the odds your way, even if it's circumstantial, not total proof!",
 	"present_seen_elsewhere": "Plus, {subject} getting spotted elsewhere {when} makes it tough for them to be that killer!",
 	"present_role_fit": "{subject} bouncing around like that totally fits a {role}, even if it's not hard proof!",
 	"present_repeat_meeting": "Heard you pitch that at the meeting! Still feel the exact same way.",
