@@ -591,7 +591,14 @@ own mistakes, so misdirecting the town can matter.
 
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
-story stays consistent.
+story stays consistent. A sighting at the kill that someone could tell comes before one of the
+scapegoat leaving home (Dec 10).
+
+Evil also makes up sightings when asked, half the time. For the first two nights they can be
+anywhere the liar could have been: being out at all looks bad while the town still hunts Minions.
+From the morning after the third night evil invents one only at the kill or on the scapegoat's own
+block (`LOOSE_FRAME_NIGHTS`), since anywhere else says the scapegoat wasn't the killer. A night
+with no kill rules nowhere out. A story already made up stands.
 
 ### Bluffs
 

@@ -1,4 +1,4 @@
-Cases in NSaS are heavily shaped by [Roles](guide:roles). These are special abilities granted to each character in the game, Good and Evil. A Script is a collection of Roles that can appear in any given case. There are always **more Roles on the Script than characters in the case**, and each character gets exactly one Role. As the Demonologist, you do not get a Role, but you have other abilities to make up for it.
+Cases in No Saints at Sundown are heavily shaped by [Roles](guide:roles). These are special abilities granted to each character in the game, Good and Evil. A Script is a collection of Roles that can appear in any given case. There are always **more Roles on the Script than characters in the case**, and each character gets exactly one Role. As the Demonologist, you do not get a Role, but you have other abilities to make up for it.
 
 There are three types of Scripts: Curated, Dynamic and Custom.
 
