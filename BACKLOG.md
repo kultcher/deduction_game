@@ -63,16 +63,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   10. Storyteller/director and solvability check `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
-  2. Developer tools in player builds `[decided]`
-  3. A Settings menu `[decided: direction]`
-  4. Credits, licences and a visible version `[decided: direction]`
-  5. Case notes that are actually saved `[decided: direction]`
-  6. Mid-case save and resume `[decided: direction]`
-  7. Basic UI sound effects `[decided: direction]`
-  8. A "case history" module `[open]`
-  9. Shrinking the assets `[decided: direction]`
-  10. Sharp UI plaques at 1440p and 4K `[decided: direction]`
-  11. Architecture cleanup `[decided: direction]`
+  2. Credits, licences and a visible version `[decided: direction]`
+  3. Mid-case save and resume `[decided: direction]`
+  4. Basic UI sound effects `[decided: direction]`
+  5. A "case history" module `[open]`
+  6. Shrinking the assets `[decided: direction]`
+  7. Sharp UI plaques at 1440p and 4K `[decided: direction]`
+  8. Architecture cleanup `[decided: direction]`
 - [5. From the Nov 13 playtest triage (moved Nov 16)](#5-from-the-nov-13-playtest-triage-moved-nov-16)
   1. An NPC defender's challenge isn't stored as a case `[deferred, Michael, Nov 13]`
   2. The Test juror reporting a condition separately `[later]`
@@ -82,7 +79,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   3. Gift doubt for readings the judge doesn't check `[open]`
   4. Persistence Confidence: a working theory that colours new evidence `[tentative]`
   5. "Not being seen out" as evidence `[deferred, Michael, Nov 28]`
-  6. Observable actions as evidence (Stage 1B) `[tentative]`
 - [Tabled](#tabled)
 - [Closed](#closed)
 
@@ -92,7 +88,7 @@ tuning review; **[knob]** = not planned, a balancing tool to reach for only if n
 for the bigger design work (Michael, Nov 20).
 Sources (playtest seeds, dates) are in parentheses.
 
-**Performance tracking:** "Late-game meeting and presenting cost" lives in [BACKLOG_WATCH.md](BACKLOG_WATCH.md); Items 7 and 10 of [the Dec 1 performance audit](docs/archive/performance_audit_2026_12_01.md) live in [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Items 1–6, 8, 9 landed in #711–#798).
+**Performance tracking:** "Late-game meeting and presenting cost" lives in [BACKLOG_WATCH.md](BACKLOG_WATCH.md); Item 10 of [the Dec 1 performance audit](docs/archive/performance_audit_2026_12_01.md) lives in [BACKLOG_POLISH.md](BACKLOG_POLISH.md) (Items 1–9 landed in #711–#798, #903).
 
 **Deferred (Michael, Nov 8)** and not on the active list: premises step 4 (Scion/Revenant
 and movement premises, `docs/premises_plan.md`); contradiction callouts and poses on the
@@ -278,33 +274,38 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   [open]
 
 - **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
-  reading-lie build). Today an NPC reacts to a lie only when the claim names it: a sighting of it
-  out on a night it spent home, and, once built, a reading about it that its own knowledge all
-  but proves false (`LIE_PROVEN_MIN`). A claim about someone else that the listener can prove
-  false, such as a reading clearing someone its own reading caught, or a sighting of a person it
-  was with all night, doesn't register. Would reuse the same judge helper and guilt scaling;
-  what makes it cheap enough to check every listener is the open question.
+  reading-lie build). **Already built (`sim/social.gd` `caught_lying()`):** false night sightings
+  naming the listener (with live meeting rebuttals) and firsthand readings naming the listener that
+  their own judge all but proves false (`LieGuilt.reading_false` / `LIE_PROVEN_MIN`, `#771`, `#883`).
+  **Still unbuilt:** `caught_lying()` exits early whenever `target` is not in `Gifts.subjects(e)`,
+  so a claim about *someone else* that the listener can prove false — such as a reading clearing
+  someone its own reading caught, or a sighting of a person it was with all night — doesn't
+  register. Would reuse the same judge helper and guilt scaling; what makes it cheap enough to
+  check every listener is the open question.
 
   Owner: **Beadle**, with **Lantern** for the judge helper.
 
   [open]
 
 - **Public rebuttal of a false reading** (Michael, Dec 6, via Seneschal; out of scope of the
-  reading-lie build). A sighting told at the meeting that puts someone out on a night they spent
-  home is answered on the spot (lie-about-me part 3). A reading the listener can prove false
-  isn't: it only costs trust and is told to friends. This would let it say so before the town
-  ("A's reading says one of us is evil; it isn't me, and Y died to the Demon"), with the same
-  sure and unsure tones. Needs new lines from **Herald**.
+  reading-lie build). **Already built:** a sighting told at the meeting that puts someone out on a
+  night they spent home is answered on the spot (lie-about-me part 3). **Still unbuilt:** a
+  firsthand reading naming the listener proven false by `LieGuilt.reading_false` only drops trust
+  and is told to friends (`caught_lying`), with no public meeting rebuttal yet ("A's reading says
+  one of us is evil; it isn't me, and Y died to the Demon", in sure and unsure tones). Needs new
+  lines from **Herald**.
 
   Owner: **Beadle**, with **Herald** for the wording.
 
   [open]
 
 - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
-  #769 review). Today the Changeling wears the scapegoat's face, or, with no scapegoat, the
-  most-suspected good person's. A deliberate strategy would sometimes wear the Demon's: when the
-  Demon is under suspicion, being "seen" far from the kill block muddies the case against it, at
-  the cost of drawing eyes to the Demon. It needs a rule for when that pays, and a logged reason.
+  #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
+  scapegoat or the most-suspected good soul and explicitly skips `o.is_evil()`. A deliberate
+  strategy would sometimes wear the Demon's face: when the Demon is under suspicion, being "seen"
+  far from the kill block muddies the case against it, at the cost of drawing eyes to the Demon.
+  It needs a rule for when that pays, and a logged reason. (See also `The Changeling (Minion)` in
+  Section 3.)
 
   Owner: **Beadle**.
 
@@ -312,10 +313,10 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
 - **Night Watch sees the same face twice: a possible Changeling tell** (Michael, Dec 7, via
   Seneschal; from #804). When the Changeling wears the face of someone also out on the watched
-  block, the Night Watch sees that face twice. Since #804 it names each face once ("I saw Isolde
-  out"): a repeated name made the judge reject the reading. Reporting both sightings ("I saw
-  Isolde out, twice, in two places at once") would give the town a direct Changeling tell, and
-  the judge would need to read it. Michael's caveat: it may be too strong a tell.
+  block, `sim/roles/nightwatch.gd` still deduplicates faces (`if not (face in seen):
+  seen.append(face)`), naming each face once ("I saw Isolde out") because repeated names made the
+  judge reject the reading. Neither the duplicate-face report ("I saw Isolde out, twice, in two
+  places at once") nor judge support exists yet. Michael's caveat: it may be too strong a tell.
 
   Owner: **Beadle**, with Lantern for the judge's reading.
 
@@ -377,23 +378,25 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   night it walks every block, appearing as a different person on each, which sows distrust and
   puts decoys at murder scenes. Exploration in
   [docs/design/changeling.md](docs/design/changeling.md).
-  - **Promoted to ready** (Michael, Dec 6): it takes the fourth Default Minion slot, so it's
-    dealt in normal games. The Dec 6 sweep showed it plays like an ordinary Minion. The
-    sub-points below are still open, and the declaration stays on hold.
-  - **The weakness is open.** Michael leans towards "the faces it wears are people it met that
-    day", so the false sightings trace back to it.
-  - **The solver risk** (Michael): think very carefully about how it affects the judge when
-    it's on a script. It changes how NPCs read someone seen out at night when they shouldn't
-    be. One risk is the judge deciding "it's probably the Changeling", so that every night
-    sighting becomes meaningless. That would also give a walking Demon a lot of cover.
-  - **Lies about oneself** (built in `#759`–`#761`, `#805`–`#806`, `#815`): the Changeling softening
-    is in, with the player declaration (below) held separately.
-  - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the Changeling present
-    or absent, and NPCs take that as true. It merges with the demon-type declaration into one
-    "working assumptions" mechanic. Decisions in
-    [docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10. It's
-    built once the Changeling leaves mock status: Lantern leads, Herald does the meeting
-    action, panel and wording, and Quill grades Workshop cases under the assumptions.
+  - **Built (`#804`, `#759`–`#815`, `#896`):** promoted to `status = "ready"` in the fourth Default
+    Minion slot (`sim/roles/changeling.gd`, dealt in normal games), `"lies about oneself"`
+    softening is in, and disguise glimpses carry `really` on the belief (`#896`) so evil no
+    longer logs `known_threat` or `"likely the Warden"` against its own Changeling.
+  - **Still open:**
+    - **Signature weakness:** `pick_face()` still selects evil's scapegoat or the most-suspected
+      living good soul; Michael leans towards restricting faces to people it met that day so false
+      sightings trace back to it.
+    - **Wearing the Demon's face on purpose:** `pick_face()` currently skips `o.is_evil()` (see
+      Section 2).
+    - **Town legibility in play:** playtest `73881` (Muse `#8`, `docs/playtests/73881.md`) noted
+      good NPCs did not connect a night sighting of Martyr-proven-good Bartholomew to the
+      Changeling.
+    - **The solver risk** (Michael): think carefully before changing how the judge weighs
+      night sightings under Changeling scripts, so walking Demons don't gain too much cover.
+    - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the
+      Changeling present or absent, merged with demon-type declaration into one "working
+      assumptions" mechanic ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md)
+      §10: Lantern leads, Herald does the UI/wording, Quill grades Workshop cases).
 
   Owners: Beadle, Lantern. [open]
 
@@ -436,17 +439,21 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   [deferred]
 
 - **Lookout (Vigil) redesign: what's left** (Michael, Nov 29; core settled Dec 7). Suspect
-  requests (`#662`), the player-facing rename to "Lookout" (`#692`), and the abilities window
-  display (`#812`) are built (moved to `BACKLOG_COMPLETED.md`). What remains:
+  requests (`#662`), the player-facing rename to "Lookout" (`#692`), the abilities window
+  display (`#812`), and the lighter broken-promise drop for suspect Lookouts
+  (`SUSPECT_VIGIL_BROKEN_DROP = 0.08` vs `PROMISE_BROKEN_DROP = 0.15` in `sim/tuning.gd`) are
+  built. What remains:
   - **Michael's watch concern:** if suspect-targeted requests point too strongly at evil in play,
     have NPCs ask less often.
-  - **Ward promises should outrank vigil promises** (carried from Nov 20). Raise the value of a
-    kept ward promise and add plausible-success credit for a kept ward followed by a deathless
-    night (Warden/Veteran intervention stays an alternative, not a reason to deny credit; avoid
-    crediting promise, protection and outcome twice). Owners: **Beadle** + **Lantern**.
-    `[decided: direction; amounts open]`
-  - **A vigil-specific anger line** (Michael, Nov 21): once suspect requests settle in play, **Herald**
-    writes a distinct broken-promise anger line for Lookout requests alongside the ward one.
+  - **Ward promises should outrank vigil promises** (carried from Nov 20). `PROMISE_KEPT_BONUS`
+    is still a flat `0.06` for both ward and vigil promises, with no plausible-success credit for a
+    kept ward followed by a quiet night (Warden/Veteran intervention stays an alternative, not
+    a reason to deny credit; avoid crediting promise, protection and outcome twice). Owners:
+    **Beadle** + **Lantern**. `[decided: direction; amounts open]`
+  - **A vigil-specific anger line** (Michael, Nov 21): broken promises still share the single
+    `anger_broke_your_word` key across voices (`sim/voices/*.gd`). Once suspect requests settle in
+    play, **Herald** writes a distinct broken-promise anger line for Lookout requests alongside
+    the ward one.
 
   [decided: direction; amounts open]
 
@@ -498,16 +505,22 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
       archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
       can still carry red-herring traces.
 
-- **Burdens: what's left after landing** (from "The secrets rework", which landed in #547,
-  Nov 23). Design in [docs/design/burdens.md](docs/design/burdens.md). On deck there: Carouser and
-  Sleepwalker 2.0; later, Night Caller, Objector and Grudge.
-  - **Ways to discover and confront secrets:** sightings that don't fit, confidants, a
-    "you have a secret" card used as leverage. (Personal items came out on Nov 19, when
-    Michael decided to remove them.) [open] (Folded in Nov 18, Michael.)
-  - **Softer secret breaches.** Secret-keeping rapport now decays nightly. Still to review:
-    first-use and repeated breach losses and the permanent caps, keeping a real betrayal
-    consequence while allowing proportionate recovery, with apologies and confidentiality
-    promises. [decided; values open] (Folded in Nov 18, Michael.)
+- **Burdens: what's left after landing** (from "The secrets rework", `#547`, Nov 23). Design in
+  [docs/design/burdens.md](docs/design/burdens.md).
+  - **Already built (`sim/content.gd`, `sim/tuning.gd`, `#860`):** the four active burdens in
+    `SECRET_MOD_LIST` (`delusional`, `marked`, `unrequited`, `ill_omened`), Storyteller burden
+    placement (`#860`), and nightly decay on secret-keeping rapport (`SECRET_KEPT_DECAY = 0.5`).
+  - **Still open:**
+    - **New burdens:** `Carouser` and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector`,
+      and `Grudge` (none built yet; retired `lovers` and `sleepwalker` entries also still sit in
+      `C.SECRET_MODS`).
+    - **Ways to discover and confront secrets:** sightings that don't fit, confidants, a
+      `"you have a secret"` card used as leverage (unbuilt; personal items were removed on Nov 19).
+      `[open]`
+    - **Softer secret breaches:** `CONFIDENCE_BROKEN_BASE = 0.05`, `CONFIDENCE_BROKEN_PRIVACY =
+      0.20`, repeated breach losses, and permanent caps are still at their Nov values; review to
+      keep a real betrayal consequence while allowing proportionate recovery with apologies and
+      confidentiality promises. `[decided; values open]`
 
   [open]
 
@@ -568,29 +581,10 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     window and ultrawide clamps aren't confirmed done.
 
   [decided: direction]
-- **Developer tools in player builds** (audit P1 items 7 and 8).
-  - **Hidden in release builds:** the Debug checkbox, Write dev log, and the raw command line.
-  - **Kept:** the case seed box, since players may share seeds.
-  - **Logging:** the logging itself stays, since Michael plans a case history that may build on
-    it (below). The end-of-case file dumps stop going into the player's log with an OS path,
-    and the heavy tracing is gated on a debug flag. How much feeds the case history is to decide
-    with Michael.
-  - **Status (Dec 1):** the Debug checkbox, Write dev log and the command line are hidden in
-    release builds (#624), and the case seed box stays. More ▸ Save my case log writes the logs
-    on request. Heavy tracing was pruned (#606). Not confirmed: whether the end-of-case dumps
-    still print an OS path to the player.
-
-  Owners Herald, with Bailiff. [decided]
-- **A Settings menu** (audit P0 items 4 and 5): display mode, resolution, UI scale, music
-  volume and mute, and reduced motion remembered. Owner Herald. [decided: direction]
-  - **Status (Dec 1):** built in #624: fullscreen or windowed, music volume and mute, and
-    reduced motion, all remembered. Left: resolution and UI scale.
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
     font licences ship with the build (#649). Left: a credits screen.
-- **Case notes that are actually saved** (audit P1 item 6). Today they say "saved as you type",
-  but live only in memory. Owner Herald. [decided: direction]
 - **Mid-case save and resume** (audit P1 item 6). A large item: Herald for the UI, and the sim
   state needs Lantern and Beadle. [decided: direction]
 - **Basic UI sound effects** (audit P0 item 4). Owners Herald, and Limner for sourcing.
@@ -614,9 +608,9 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   Owner Limner, with Herald consulted on `ui/theme.gd`. [decided: direction]
 
 - **Architecture cleanup** (audit Part 4; Michael, Nov 27). It's opportunistic: do each part
-  when a lead is already working in that code.
-  - Retire the remaining GDScript solver mirrors, and the dead ModeGdscript and ModeVerify
-    scaffolding.
+  when a lead is already working in that code. (`ModeGdscript` and `ModeVerify` scaffolding retired
+  in `#903`.)
+  - Retire any remaining GDScript solver mirrors.
   - Give the burden and modifier codes, and the GDScript↔C# wire strides, one definition.
   - Fold the scattered hard-coded role checks into RoleRegistry.
   - Flatten the deep `extends` chains and the runtime `load()` cycles, and fix the sim→workshop
@@ -695,20 +689,6 @@ four groups on Nov 19; see "Argon's audit: cleanup" (section 2).
   hub, since it's hard to confirm and subject to chance. From
   [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.3. Owner
   Lantern. **[deferred, Michael, Nov 28]**
-- **Observable actions as evidence (Stage 1B)** (may scale with Insight, like the exact
-  broken-reading weighing from Steward A3). Votes, nominations, who defended whom and
-  tie-breaks as soft per-world likelihood factors: "voted to execute someone who is good in
-  this world" needs only each world's evil mask, so it adds no hidden dimension. Each
-  action's rates for evil and good actors come from bot runs, not hand-set values. (user,
-  Oct 24)
-  - **Michael (Nov 19): don't build it now.** Reading the vote, nomination and defence record
-    as evidence is left to the player, who cites votes in cases through the circumstantial
-    hub. Later, high-Insight NPCs might read the public record themselves, softly, from
-    bot-measured rates.
-  - **Today (Quill's report, Nov 19):** NPCs' actions move trust and inclination, not
-    suspicion. The exception is votes the player cites through the hub.
-
-  **[tentative]**
 
 ## Tabled
 

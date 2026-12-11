@@ -18,14 +18,10 @@ knows, believes or decides. Moved out of BACKLOG.md on Oct 26; same tags.
 
 ## Performance polish (zero drift)
 
-Moved here from BACKLOG.md's Performance section (Michael, Dec 6). These are the last two items
+Moved here from BACKLOG.md's Performance section (Michael, Dec 6). This is the last remaining item
 from [docs/archive/performance_audit_2026_12_01.md](docs/archive/performance_audit_2026_12_01.md), kept with
-their owners and tags. Performance work is Argon's and must leave golden identical.
-
-- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Audit Item 7). Move the
-  per-class relayed Seer Red Herring loop in `workshop/case_eval_classes.gd` into
-  `workshop/cs/RoleConstraints.cs` alongside the other vectorized weights (zero-drift).
-  Owner: **Argon**. `[decided]`
+its owners and tag (Audit Item 7 landed in #903 and moved to `BACKLOG_COMPLETED.md`). Performance work is
+Argon's and must leave golden identical.
 
 - **Decouple 1-trace murder scenes from the joint movement factor** (Audit Item 10). Normal
   1-trace scenes multiply each world by a single `w1[demon]` weight with zero crossing math or
