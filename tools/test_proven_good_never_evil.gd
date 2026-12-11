@@ -85,7 +85,8 @@ func _init() -> void:
 			_check(bad == 0, "%s, %s: a broken Gravedigger never names an evil role (%d of %d)" % [c[0], mode, bad, DRAWS])
 			if c[1] == "martyr":
 				var wrong: float = 1.0 - as_martyr / float(DRAWS)
-				_check(absf(wrong - Tuning.Storyteller.MARTYR_BROKEN_WRONG) < 0.06, "%s, %s: a broken Gravedigger names the Martyr all but about one time in ten (wrong %.3f)" % [c[0], mode, wrong])
+				var want: float = 0.0 if mode == "evil" else Tuning.Storyteller.MARTYR_BROKEN_WRONG
+				_check(absf(wrong - want) < 0.06, "%s, %s: a broken Gravedigger names the Martyr all but %.2f of the time (wrong %.3f)" % [c[0], mode, want, wrong])
 
 		# A broken Executor whose charge it was.
 		reader.role = "executor"
@@ -105,7 +106,10 @@ func _init() -> void:
 					ex_martyr += 1
 			_check(bad_ex == 0, "%s, %s: a broken Executor never names an evil role (%d of %d)" % [c[0], mode, bad_ex, DRAWS])
 			if c[1] == "martyr":
-				_check(ex_martyr > DRAWS * 0.8 and ex_martyr < DRAWS, "%s, %s: a broken Executor names the Martyr most of the time, not always (%d of %d)" % [c[0], mode, ex_martyr, DRAWS])
+				if mode == "evil":
+					_check(ex_martyr == DRAWS, "%s, leaning evil: a broken Executor always names the Martyr (%d of %d)" % [c[0], ex_martyr, DRAWS])
+				else:
+					_check(ex_martyr > DRAWS * 0.8 and ex_martyr < DRAWS, "%s, %s: a broken Executor names the Martyr most of the time, not always (%d of %d)" % [c[0], mode, ex_martyr, DRAWS])
 		reader.poisoned = false
 		reader.role = saved_role
 

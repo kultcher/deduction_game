@@ -147,13 +147,16 @@ static func proven_martyr(ex) -> bool:
 	return str(ex.role) == "martyr" and str(ex.death_cause) == "martyr"
 
 
-## Whether a broken reader reads a proven Martyr wrongly: MARTYR_BROKEN_WRONG, whatever the lean
-## (the Storyteller's draw when it's on; the world's own when off). Kept for the reveal.
+## Whether a broken reader reads a proven Martyr wrongly: MARTYR_BROKEN_WRONG under a neutral or
+## good lean (the Storyteller's draw, kept for the reveal), or the Storyteller off (the world's own);
+## never under an evil lean, and no draw then (Michael, Dec 11).
 static func martyr_reads_wrong(w, reader, ex) -> bool:
 	var p: float = Tuning.Storyteller.MARTYR_BROKEN_WRONG
 	var st = w.storyteller
 	if st == null or not st.is_active():
 		return w.chance(p)
+	if st.lean == st.EVIL:
+		return false
 	return st.choose_chance(w, "martyr_broken_wrong", p, true, {"for": reader.id, "subject": ex.id}, false, true, p)
 
 

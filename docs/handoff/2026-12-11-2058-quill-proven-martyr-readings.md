@@ -2,9 +2,9 @@
 
 **Agent:** Claude-Quill
 **Base:** main at `4810f50`
-**Status:** PR open. Golden unchanged. Proposes one new constant, `MARTYR_BROKEN_WRONG`, which
-waits on Michael.
-**Next actor:** Michael, through Seneschal (confirm the constant), then Bailiff.
+**Status:** PR open. Golden unchanged. `MARTYR_BROKEN_WRONG` = 0.1 approved by Michael (Dec 11),
+"don't use this chance during an evil lean".
+**Next actor:** Bailiff.
 
 ## What changed and why
 
@@ -15,8 +15,10 @@ always show Martyr. Poison/Delusion should keep a small chance to show something
 
 - **A Martyr who died in someone's place** (`Gravedigger.proven_martyr`): an evil soul bluffing
   the Gravedigger or Executor always names it the Martyr. A broken Gravedigger or Executor names
-  it the Martyr too, except `MARTYR_BROKEN_WRONG` of the time (proposed 0.1, about one in ten,
-  at every lean), when it gives a wrong role, always a good one.
+  it the Martyr too, except `MARTYR_BROKEN_WRONG` of the time (0.1, about one in ten, under a
+  neutral or good lean or the Storyteller off), when it gives a wrong role, always a good one.
+  Under an evil lean it always names the Martyr, and draws nothing (Michael, Dec 11: "don't use
+  this chance during an evil lean").
 - **A soul proven good** (`Gravedigger.never_reads_evil`: a Martyr's death, a save a Martyr made,
   or a Demon kill): never an evil role to a broken Gravedigger or Executor, under every setting,
   off included. A bluffer never frames them. The Executor's Demon-victim rule from batch 5 now
@@ -27,8 +29,8 @@ always show Martyr. Poison/Delusion should keep a small chance to show something
 
 - **Marked:** a healthy reader's Marked registration is unchanged, since Michael named only
   broken readers and bluffers.
-- **The wrong reading's rate:** the same at every lean. When the Storyteller is on, it's the
-  Storyteller's draw, kept for the reveal; when off, it's the world's own draw.
+- **The wrong reading's rate:** under a neutral or good lean it's the Storyteller's draw, kept for
+  the reveal. With the Storyteller off it's the world's own draw, at the same rate.
 
 ## Measured
 

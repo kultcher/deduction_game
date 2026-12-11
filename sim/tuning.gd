@@ -164,8 +164,9 @@ class Storyteller:
 	const SEER_BROKEN_WRONG = 0.75
 	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
 	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
-	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Proposed,
-	## awaiting Michael.
+	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
+	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
+	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
