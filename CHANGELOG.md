@@ -8,6 +8,32 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 11, 2026
+
+### Docs and process
+- **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
+  false Minion in mind instead of one scapegoat. The Minion frame takes the early pressure, the
+  Demon frame is pushed late, from five alive; the Changeling wears the Demon frame's face; the
+  reveal names both. Michael's Dec 11 decisions are recorded at the top; the rest is proposal.
+  Nothing built. #918
+- **The changelog for Dec 9 and 10 in game terms;** questions for Michael on playtest 73881 notes
+  9 to 11 (`docs/design/evil_frames_questions.md`); and fixes after the Dec 9 archive cleanup:
+  three live design docs moved back, broken links repaired. #919
+
+### Decided, not yet built
+- **The Demon weighs what a kill would prove** (playtest 73881, note 8): a murder all but clears
+  its victim, so the Demon asks of its top three targets how guilty its side would look if each
+  died. A victim whose readings point at evil is worth less to it. Approved in direction. Building
+  in #917 (Vagabond).
+- **The Martyr is rare in readings it would solve** (playtest 73881, note 3): about a tenth as
+  likely in a Clerk's or Archivist's pair, as the role a Clerk hears, or in a Chronicler's trio;
+  after a Martyr's save, readings naming them count as proven. Approved in direction; Michael notes
+  related changes have widened the Martyr's interaction with other roles. Building in #908
+  (Vagabond).
+- **"Seen with the silenced"** (a little suspicion for whoever shared a place with a silenced soul)
+  is superseded by the Breathstealer's promotion to a Demon. Closed unbuilt.
+- **Approved after the fact:** the ongoing-gift weight on podium presses (1.5, #899).
+
 ## Dec 10, 2026
 
 ### NPC behaviour (Vagabond)
@@ -23,7 +49,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   on day 1 under Merrin's pressure now claims about 3 times in 4 if open, about 1 in 3 if
   middling and about 1 in 9 if private (was nearly always, 4 in 5 and 1 in 5). Those are from
   the formula, not measured in play. An ongoing gift weighs more against claiming than a spent
-  one, and being seen out at night now pushes far less. Playtest 73881 #6. #899
+  one (a weight Michael approved on Dec 11), and being seen out at night now pushes far less.
+  Playtest 73881 #6. #899
 - Golden moved: on seed 42 the town now hangs the Demon on day 3 and wins; on seed 900 the
   Dowser hangs a day earlier. #899
 

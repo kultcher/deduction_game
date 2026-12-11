@@ -299,6 +299,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
 
+**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Building in #908 (Vagabond).
+
 ## Medium
 
 - **What does the Storyteller choose?** Which single unshared piece of information from the visited Demon victim the Medium receives. Eligible material can include a reading, a sighting, a record of whom the victim guarded, or a suspicion. If nothing eligible remains, the visit yields no new information.
