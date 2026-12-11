@@ -42,8 +42,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   full pitch first. Vicar and Lantern write it.
 - **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
   Lantern.
-- **A Martyr hanged in someone's place, and so proven good, never reads as evil** to a broken or
-  bluffing Gravedigger or Executor. Quill.
+- **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
+  bluffing always shows the Martyr; a poisoned or Delusional one keeps a small chance of a wrong
+  reading. Quill.
+- **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
+  what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
+- **Credibility after a public proof** (when a proof shows the town was wrong): Michael leans toward
+  sharing the blame, by who voted or by each listener's own suspicion. Beadle pitches it first.
+- **UI scale above 100%** needs layout work first; a separate item. Herald.
+- **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
+  suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would
+  prove), and Herald's wording batch with edits: Lian's #907 line is Beadle's option A, Jory's
+  reads "not total proof", and Odette, Dorian and Kiran keep their lines.
 
 ## Dec 10, 2026
 

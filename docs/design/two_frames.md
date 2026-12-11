@@ -27,6 +27,7 @@ was measured.
 - A Storyteller brake is on hold: first see whether evil's two frames fix the pile-up alone.
 - All of Vagabond's open PRs clear before any of this is built.
 - Not in the tutorial; maybe a mention in the Diabologue once built (Herald).
+- **Evil's priority is keeping the Demon safe,** even if a Minion is bussed (Michael, Dec 11).
 
 Everything else below is a proposal.
 
