@@ -1,6 +1,6 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
-**Status: direction decided by Michael (Dec 11); details below are proposals awaiting his review.**
+**Status: decided by Michael (Dec 11), including the proposals in section 3. Nothing built.**
 Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
 
 Two features that strengthen each other:
@@ -84,8 +84,22 @@ steer suspicion from. Every use evil makes of an answer is logged with its reaso
 | | "Do you think Bart truly carries the Burden he claims?" | Anyone | Burdens are hard to check, so opinion counts. |
 | Plans | "Would you vote for X?" (before a meeting) | Anyone; the nominee's friends and rivals | A promise. Voting the other way draws the broken-your-word anger. Evil learns whether a nomination of its own would carry. |
 | | "Should I come forward with my gift?" | A good soul holding a gift back | The player advises disclosure. If they reveal and the Demon kills them, there are consequences for rapport. |
+| | "Town suspects me. Will you speak up for me, or vote against it?" | Someone under suspicion, before a likely nomination | A promise, like the vote question. Speaking up or voting against the hanging keeps it; good askers trust a keeper more. An evil asker gains a defender. |
+| | "Who should I check tonight?" | A gift-holder the player could ask to aim its gift, volunteering it | The player picks the target, as with a gift request, but offered by the NPC. Evil bluffing a gift asks too, to learn whom the player wants checked. |
+| | "Is it safe for me to share this with the town, or should I stay hidden?" (after revealing a gift or reading to the player) | A good soul who has just told the player something | As "Should I come forward?": the player advises. Telling them to share exposes them to the Demon; telling them to hide keeps the reading private. |
+| Opinions | "What do you think about X?" | Anyone | Open-ended: the player answers on a scale (trust them, unsure, suspect them) rather than yes or no. The general form of the suspect and trust questions. |
+| | "Why, what do you think of her?" (after the player asks about someone) | The NPC the player just asked | Turns the player's question back. Answering builds rapport and gives the NPC the player's view; declining is natural here and costs little. |
+| | "X's information sounds wrong. Do you think they were poisoned or Delusional, or lying?" | Anyone, after a reading the asker doubts | The player's view moves whether the asker reads X as broken (good) or lying (evil). Evil asks to steer the town toward "lying" for a good soul, or "poisoned" for a teammate. |
 | Sharing | "Did you see anyone out last night?" | Anyone; evil wanting to know what the player's Lookout saw | Sharing a sighting passes it on, and it can travel as gossip. Declining keeps it private. |
 | Cagey | "Do you suspect me?" | Only someone keeping a secret for a reason | Below. |
+
+### Day 1
+
+Day 1 questions are limited (Michael, Dec 11): nobody has been hanged, few readings are out, and
+little has happened to have views on. Proposed for day 1: "What do you think about X?", turning the
+player's question back, "Who should I check tonight?", "Did you see anyone out last night?" (night 0
+sightings), "Should I come forward?" and the cagey "Do you suspect me?". The rest wait for day 2,
+and taking stock waits for an execution.
 
 ### "Do you suspect me?", only from the cagey
 
@@ -98,9 +112,9 @@ Night Watch staying hidden asks it.
 - **If the player says they suspect them:** they may feel pushed to claim early to clear themselves,
   which exposes them to the Demon.
 
-**To confirm:** Michael's note had "Yes" keep the Night Watch hidden and "No" push them to claim.
-That reads as the answers to "Do you trust me?". The question could be worded either way; the
-outcomes above follow his intent. Wording is Michael's.
+Michael's note had "Yes" keep the Night Watch hidden and "No" push them to claim, which reads as
+answers to "Do you trust me?". The outcomes above follow his intent, accepted with the other
+proposals on Dec 11. The question's wording is Michael's.
 
 Others who could ask it: a hidden gift-holder (any role with reason to stay quiet), an Unrequited
 soul with a night outing to explain, someone whose claim is being doubted. An evil soul could ask it
@@ -122,7 +136,7 @@ too, to test whether it can be bolder; the cagey-only rule means it needs a cove
 After "I think X is evil", the asker can ask why, and the player presents a case to them directly, as
 at the meeting but one to one. Builds on the existing case presentation.
 
-## 3. Proposals awaiting Michael
+## 3. Details (proposed by Vicar, accepted by Michael, Dec 11)
 
 1. **Who asks what.** Temperament, trust in the player, and role shape which question an NPC asks; evil
    asks the questions whose answers it can use. Proposed weights come with the build.
@@ -135,7 +149,10 @@ at the meeting but one to one. Builds on the existing case presentation.
    - first, five questions with clear consequences: top suspect, sure-good, "do you believe X's
      claim", "would you vote for X", "did you see anyone";
    - then taking stock, in private and as the meeting beat, plus "Do you think we got that right?";
-   - then the cagey "Do you suspect me?", "Should I come forward?", gossip and citation of answers;
+   - then the cagey "Do you suspect me?", "Should I come forward?" and "Is it safe to share?",
+     "Town suspects me", "Who should I check tonight?", gossip and citation of answers;
+   - the open-ended "What do you think about X?", turning the player's question back, and "poisoned
+     or lying?" fit any stage; proposed with the second;
    - later, "Why?".
 
 ## 4. Risks

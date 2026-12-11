@@ -82,7 +82,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   move rapport and, modestly, belief, and NPCs remember, gossip about and cite them ("Plus the
   Demonologist told me he was evil!"). The town takes stock of the dead in a meeting beat from the
   second execution, and in private after any. Evil uses both, including agreeing with a true Minion
-  hanging to win trust. Details await Michael's review. Beadle, Lantern, Herald.
+  hanging to win trust. Michael accepted the details the same day and added questions: "Town
+  suspects me, will you speak up for me?", "Who should I check tonight?", "Is it safe to share this?",
+  "What do you think about X?", the player's own question turned back, and "poisoned or lying?".
+  Day 1 questions are limited. Beadle, Lantern, Herald.
 - **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
   already does for the scapegoat. Beadle, with two frames.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
