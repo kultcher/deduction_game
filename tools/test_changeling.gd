@@ -344,6 +344,14 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	check(is_equal_approx(_prof(proven, [both[1], both_named], "a")[0], l_after), "whether or not it also names h")
 	check(absf(_prof(proven, [both[1], both_named], "h")[0] - _prof(on, [both[1], both_named], "h")[0]) < 1e-7, "h's own allowance on a list doesn't change")
 	check(absf(_prof(proven, [both[1], watch], "h")[0] - _prof(on, [both[1], watch], "h")[0]) < 1e-7, "nor when the list leaves h out")
+	# So is a glimpse naming several people, as a Night Watch list told on becomes
+	# (LiveAssessment._unattributed_report; Codex on #911), in whichever order it's heard.
+	var pair: Dictionary = _seen("a", "c", "hill")
+	pair["subjects"] = ["a", "h"]
+	check(is_equal_approx(_prof(proven, [pair], "a")[0], after), "a glimpse of a and h together allows a no more than one each (%.4f)" % _prof(proven, [pair], "a")[0])
+	check(absf(_prof(proven, [pair], "h")[0] - _prof(on, [pair], "h")[0]) < 1e-7, "and h keeps the whole chance")
+	var alone: Dictionary = _seen("a", "d", "hill")
+	check(is_equal_approx(_prof(proven, [pair, alone], "a")[0], _prof(proven, [alone, pair], "a")[0]), "the order of two glimpses of a doesn't matter")
 	# Source doubt reads the same chance for the person it's about.
 	var v: Dictionary = proven.duplicate()
 	v["cards"] = both

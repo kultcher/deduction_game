@@ -353,8 +353,13 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 			var fc_rest: float = face_left(fc, float(used.get(int(card.get("night", -1)), 0.0)))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
-				var of_innocent: bool = card.get("subjects", [card.get("subject", "")]).any(func(p): return p in innocents)
-				card_doubles[c_i * 2 + 1] = fc if of_innocent else fc_rest
+				# By person, like a list below: one glimpse may name several people, and an innocent
+				# among them mustn't keep the whole chance for the rest (Codex on #911).
+				card_doubles[c_i * 2 + 1] = fc_rest
+				if fc_rest < fc:
+					for p in innocents:
+						card_ints[off + 18] |= 1 << ids.find(p)
+					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and role_str == "nightwatch":
 				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
 				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
