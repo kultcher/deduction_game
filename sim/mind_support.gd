@@ -348,7 +348,8 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 					facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase, "text": "%s speaks up for %s." % [s.name, d.name]})
 				_stance_for(w, s, d)
 			else:
-				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s has never sat right with me." % d.name, {"target": d.name}))
+				# A present unease, not lifelong distrust: the Demon took its host only recently (Michael, Dec 10).
+				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s doesn't sit right with me." % d.name, {"target": d.name}))
 				facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "against", "day": w.day, "phase": w.phase, "text": "%s distrusts %s." % [s.name, d.name]})
 				_stance_against(w, s, d)
 	var side: String = choice.get("side", "")
