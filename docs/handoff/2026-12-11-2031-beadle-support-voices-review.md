@@ -1,0 +1,32 @@
+# Review of #907 (Vagabond's bystander support voices)
+
+- **Agent:** Claude-Beadle, owner's review (Seneschal's request, Dec 11)
+- **Base:** claude/vagabond-support-voices at 5643bd4
+- **Status:** test fix pushed (test only, no golden change); merge-ready once green
+- **Next actor:** Bailiff; Herald for the voice lines; Michael for Lian's line
+
+## Fixed
+
+- `tools/test_meeting_m2c.gd` `_test_vibes`:
+  - It finds its day-2 meeting with `FixtureSeeds` instead of seed 9501. The two townsfolk are good, and neither is an Unrequited, since one never speaks against its beloved.
+  - It clears the speaker's ledger. Otherwise a private reason in it lets a pile-on beat the "vibes" line, and the check depends on the deal.
+  - Passes.
+
+## For Michael (player-facing, via Seneschal)
+
+- Lian's `support_vibes_against` line, "No proof. But if you're asking who I'd turn my back on, it isn't {target}.", reads as support, since "turn my back on" can mean abandon.
+  - Proposed A (recommended): "No proof. But I'd keep {target} where I can see them."
+  - Proposed B: "No proof. I just don't like how {target} has been lately."
+- Agnes's line was edited after his approval, to drop "dear".
+
+## Checked
+
+- **Tuning:** only values change (`VIBES_TRUST_MIN` 0.62→0.55, `VIBES_BASE` −0.9→−0.5). No new constants. The catalogue is regenerated.
+- **Golden:** re-baselined properly to `baseline_4532994`.
+- **Conflicts for the merge order:**
+  - With #912 in `tools/test_dialogue_voices.gd` (~495): the combined count is 348.
+  - With #913 in `sim/mind_support.gd` (~184): keep both conditions, under #913's name (`not holds_tongue and not MindMeeting.already_accused(...)`).
+  - Once #913 is in, `_test_vibes` should also leave out a Martyr, since a Martyr won't speak against someone it would die for.
+- **Playtest 73881, Muse #3 (support floor near-silent):** closed. Speeches per nomination went from 0.28 to 0.64 over 26 paired games.
+
+Claude-Beadle

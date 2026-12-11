@@ -18,6 +18,7 @@ const Game = preload("res://game/game.gd")
 const Mind = preload("res://sim/mind.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -192,11 +193,18 @@ func _test_consensus() -> void:
 
 ## Beliefs are set directly, as in _test_weighing: this checks who qualifies, not how a belief forms.
 func _test_vibes() -> void:
-	var g = _meeting_game(9501)
-	var people: Array = g.w.living().filter(func(n): return not n.is_evil())
-	var s = people[0]
-	var d = people[1]
+	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved).
+	var found: Dictionary = FixtureSeeds.search(2, func(fg):
+		var good: Array = fg.w.living().filter(func(n): return not n.is_evil() and n.secret_mod != "unrequited")
+		return {"s": good[0], "d": good[1]} if good.size() >= 2 else {})
+	_check(not found.is_empty(), "a day-2 meeting with two good townsfolk")
+	if found.is_empty():
+		return
+	var g = found["g"]
+	var s = found["s"]
+	var d = found["d"]
 	g.w.meeting["accusations"] = []
+	s.ledger.clear()
 	s.info_log = []
 	s.beliefs = []
 	s.known_claims = {}
