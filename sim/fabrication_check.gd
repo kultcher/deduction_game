@@ -74,6 +74,12 @@ static func _posteriors(view: Dictionary, cards: Array, ids: Array) -> Dictionar
 	return out
 
 
+## How likely the town would think each of `ids` is evil if the Demon killed `victim` tonight, on
+## the readings already shared (the same neutral listener), or {} if it can't be judged.
+static func after_death(w, victim: String, cards: Array, ids: Array) -> Dictionary:
+	return _posteriors(ReasonAttribution.public_view_from_world(w, victim), cards, ids)
+
+
 ## How far `entry`, told by `n`, would lift the town's chance that each of evil's living
 ## members is evil: {"lift", "who", "before", "after"}, or {} if it can't be judged.
 static func assess(w, n, entry: Dictionary, extra: Array = []) -> Dictionary:
