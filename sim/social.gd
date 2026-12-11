@@ -553,12 +553,15 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			# Unnamed, one observation however many pass it on: kept under what was seen, never who.
 			var a_key: String = "heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]
 			var s_eid: String = a_key if sight_anon else "heard:" + receipt.id
+			# From its witness, a sighting told in private is held at twice its hearsay weight. Passed on
+			# unnamed it isn't: at the same trust it counts for less than the witness's word (Michael, Dec 10).
+			var held_wgt: float = sight_wgt if sight_anon else sight_wgt * 2.0
 			if not sight_anon and l.ledger.has(a_key):
 				# Heard unnamed first, now from the one who saw it: one account, now named (as a
 				# reading folds, Mind.apply_info).
-				sight_wgt = maxf(sight_wgt, float(l.ledger[a_key].get("weight", 0.0)) / 2.0)
+				held_wgt = maxf(held_wgt, float(l.ledger[a_key].get("weight", 0.0)))
 				l.ledger.erase(a_key)
-			Mind.ledger_hear(w, l, s_eid, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
+			Mind.ledger_hear(w, l, s_eid, [], held_wgt, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
 				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": known_origin, "workshop_public": public})
 			l.hearsay.append(hs)
 		"role_hint":
