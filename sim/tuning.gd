@@ -1133,6 +1133,9 @@ class Evil:
 	const MAX_DIRECT_PLANTS = 2
 	const PLANTER_SCENE_WEIGHT = 0.40
 	const FAKE_SIGHTING_INVENT_PROB = 0.5
+	# How many nights evil may invent a sighting of the scapegoat anywhere; once more have passed,
+	# only at the kill or the scapegoat's home (Evil.frame_fits_kill; Michael, Dec 10).
+	const LOOSE_FRAME_NIGHTS = 2
 	# A fabrication checked against the public readings (sim/fabrication_check.gd; 26532):
 	# a lift in the town's chance that the liar or a teammate is evil above this margin is
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks

@@ -57,6 +57,7 @@ static func announce(w, rewarded: Array = []) -> Dictionary:
 		if attacked:
 			lines.append(M.say_voiced(n, "ward_thanks_attacked", "And it was well-timed, because the Demon came for me, and I'd be dead without it."))
 			w.public_event("ward_announced", [id], id, {"night": night})
+			load("res://sim/evil.gd").on_proven_innocent(w, id)
 		else:
 			var taken: Array = w.public_log.filter(func(e): return e["kind"] == "demon_death" and int(e["day"]) == night and not id in e["subjects"])
 			if taken.is_empty():
