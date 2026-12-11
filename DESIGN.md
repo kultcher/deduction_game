@@ -1245,7 +1245,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   lie is first told, when something public has changed since (Michael, Dec 10). That time the
   liar may also notice it accuses only people since proven innocent (saved by a Martyr, or
   killed by the Demon). A lie nobody has heard can be changed; one that anybody has heard, or
-  that the liar has hinted at or given a route for, can only be kept quiet from then on.
+  that the liar has hinted at or given a route for, can only be kept quiet from then on. That
+  only means not volunteering it. Called on, pressed or asked, or coming out with its gift, a liar
+  follows the usual disclosure rules and tells the bad lie (Michael, Dec 11).
   Evil's memory of who its story accuses lets go of anyone since proven innocent.
 
 ### Night choices

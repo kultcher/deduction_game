@@ -34,6 +34,7 @@ func _init() -> void:
 	_recheck_before_telling()
 	_recheck_misses_for_good()
 	_heard_lie_only_goes_quiet()
+	_asked_it_answers()
 	_committed_without_telling()
 	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
@@ -304,7 +305,7 @@ func _recheck_before_telling() -> void:
 		_check("test motive" in now.why and "so it told this one instead" in now.why, "seed %d: keeps its motive and says why it changed (%s)" % [sd, now.why])
 		var listed: Array = w.dlog.entries.filter(func(x): return x["type"] == "fake_info" and x["actor"] == n.id and int(x["data"].get("day", -1)) == 2)
 		_check(listed.size() == 1 and str(listed[0].data.text) == str(now.text), "seed %d: the reveal lists the version it will tell" % sd)
-		_check(Evil.tells_up_to(n) == 1, "seed %d: a changed lie is free to tell" % sd)
+		_check(not now.get("quiet", false), "seed %d: a changed lie is free to tell" % sd)
 	print("  late damage: changed before telling in %d of 12 (insight 1)" % reworked)
 	_check(reworked >= 6, "a sharp liar mostly changes a lie the public record has undone (%d of 12)" % reworked)
 
@@ -325,7 +326,7 @@ func _recheck_misses_for_good() -> void:
 		_check(str(s.liar.info_log[0].vet.outcome) == "slipped" and s.liar.info_log[0].data.same == true, "seed %d: a slip stays a slip" % sd)
 	_check(slipped > 0, "a careless liar still slips sometimes (%d of 12)" % slipped)
 
-## Once the player has heard it, it can't be changed; a sharp liar keeps it from the town instead.
+## Once the player has heard it, it can't be changed; a sharp liar doesn't volunteer it to the town.
 func _heard_lie_only_goes_quiet() -> void:
 	var Evil = load("res://sim/evil.gd")
 	var MM = load("res://sim/mind_meeting.gd")
@@ -339,13 +340,46 @@ func _heard_lie_only_goes_quiet() -> void:
 		MM._go_public(s.w, s.liar, lines, facts)
 		var e: Dictionary = s.liar.info_log[0]
 		_check(e.data.same == true and str(e.vet.outcome) in ["held", "slipped"], "seed %d: a reading the player has heard never changes (%s)" % [sd, str(e.vet)])
-		_check(e.shared == (str(e.vet.outcome) == "slipped"), "seed %d: kept from the town unless it slipped (%s)" % [sd, str(e.vet)])
+		_check(e.shared == (str(e.vet.outcome) == "slipped"), "seed %d: not volunteered to the town unless it slipped (%s)" % [sd, str(e.vet)])
 		if e.get("quiet", false):
 			quiet += 1
 			_lamplighter_speaks(s, 1)
 			MM._go_public(s.w, s.liar, lines, facts)
 			_check(not e.shared, "seed %d: having noticed, it doesn't slip later" % sd)
 	_check(quiet >= 6, "a sharp liar mostly keeps quiet about it (%d of 12)" % quiet)
+
+## Keeping quiet is only an omission (Michael, Dec 11): called on, pressed at the podium or asked by
+## the player, a liar discloses as anyone would, even a lie with nothing better to put in its place.
+func _asked_it_answers() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var MM = load("res://sim/mind_meeting.gd")
+	var asks: Dictionary = {
+		"called on": func(s): load("res://sim/mind_call_on.gd").respond(s.w, s.liar),
+		"pressed at the podium": func(s): load("res://sim/mind_podium.gd").press_readings(s.w, s.liar),
+		"asked by the player": func(s): load("res://sim/mind_answers.gd").answer_gift(s.w, s.liar, 4),
+		"coming out with its gift": func(s):
+			s.liar.claim_public = false
+			MM._go_public(s.w, s.liar, [], []),
+	}
+	for how in asks:
+		var found: bool = false
+		for sd in range(1, 13):
+			var s: Dictionary = _late_damage(1.0, sd)
+			var n = s.liar
+			n.trust = 0.9
+			# Hinted at already, so it can't be changed.
+			n.hints[s.goods[2].id] = {"day": 2, "src": load("res://sim/mind.gd").info_eid(n.id, n.info_log[0])}
+			_lian_speaks(s)
+			MM._go_public(s.w, n, [], [])
+			if not n.info_log[0].get("quiet", false):
+				continue
+			found = true
+			_check(not n.info_log[0].shared, "%s: unasked, it leaves the reading out" % how)
+			asks[how].call(s)
+			_check(n.info_log[0].shared or n.told_readings == 1, "%s: it tells the reading" % how)
+			_check(n.info_log[0].data.same == true, "%s: the same one it hinted at" % how)
+			break
+		_check(found, "%s: a liar keeping quiet to ask" % how)
 
 ## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
 func _committed_without_telling() -> void:

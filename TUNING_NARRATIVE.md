@@ -604,7 +604,8 @@ A made-up reading is judged against what's public twice: when it's made, and aga
 it's first told if a death, a hanging or another reading has come out since. A liar notices a
 lie that would turn the town on its own side 30% of the time at the lowest Insight and 90% at
 the highest, and the roll is made once for each lie that turns bad, not each time the record
-moves: whoever misses it tells it, and whoever notices never slips on that one later.
+moves: whoever misses it tells it, and whoever notices doesn't volunteer that one later. Asked for it,
+a liar still answers by the usual disclosure rules.
 
 ### The night
 

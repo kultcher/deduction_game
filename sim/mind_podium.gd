@@ -105,7 +105,7 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 	if _mind().decide(w, d, "podium_claim", parts, why):
 		if d.is_evil():
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
-		MindMeeting._public_disclosure(w, d, lines, facts)
+		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
 	var pk: String = C.hint_package(w, role)
 	if pk != "":
@@ -132,7 +132,7 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 static func press_readings(w, d) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
-	MindMeeting._go_public(w, d, lines, facts, true)
+	MindMeeting._go_public(w, d, lines, facts, true, true, true)
 	if facts.is_empty():
 		lines.append(_say(d, "podium_nothing_new", "I've told the town everything my gift has shown me."))
 		return {"lines": lines, "facts": facts, "outcome": "nothing_new"}

@@ -936,16 +936,17 @@ static func _accuse_tier_impl(w, n, t, s2: float) -> Dictionary:
 
 ## Called at the actual disclosure, including inside a streamed speaker's turn.
 ## The promise itself still lapses through GameBoard._break_confidences as before.
-static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true, asked: bool = false) -> void:
 	if not n.claim_public and n.dialogue_memory.get("confidence_requested", false):
 		lines.append(say_voiced(n, "release_confidence_public", "I've decided the town should hear it."))
 		n.dialogue_memory.erase("confidence_requested")
-	_go_public(w, n, lines, facts, share_readings, say_held)
+	_go_public(w, n, lines, facts, share_readings, say_held, asked)
 
 ## Come out with their gift at the meeting (if not already) and share their unshared
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
-static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+## `asked`: someone called for the readings, so a liar can't leave one out (Evil.recheck_lies).
+static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true, asked: bool = false) -> void:
 	# A scripted case's hold (the tutorial's Seer) covers every public path: testimony, an
 	# accusation's reveal, the podium (Codex on #673).
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
@@ -975,8 +976,13 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
 		for e in n.info_log:
-			if e["shared"] or e.get("disowned", false) or e.get("quiet", false) or Burdens.withholds_for_beloved(w, n, e):
+			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e):
 				continue
+			if e.get("quiet", false):
+				if not asked and not newly_claimed:
+					continue
+				e.erase("quiet")
+				w.dlog.think(n.id, "lie", "Told the made-up %s reading it would rather have left unsaid, since %s." % [C.role_name(str(e.get("role", ""))), "it was asked for" if asked else "a claim without its readings would look worse"], {"lie": true})
 			e["shared"] = true
 			MindWithheld.note_shared(w, n, e, "public")
 			var weights = {}

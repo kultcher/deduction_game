@@ -8,7 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`.
+**Last verified:** 11 December 2026 for evil's frame memory, against `main` at `4810f503`; the
+rest 8 December 2026, against `main` at `fab62b4a`.
 
 ## Keeping this current
 
@@ -177,6 +178,12 @@ Recency is attention-only (`sim/recency.gd`):
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
+  current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
+  ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
+  changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
+  are forgotten, and its good self's evidence is replaced to match.
+
 ## 3. Card answers and selected options
 
 Most on-card answers are the player's theory, not evidence:
@@ -300,3 +307,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 ## Change log
 
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
+- **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
+  reading it changed before telling it. Before, it kept its story straight about people the town
+  already knew were innocent.

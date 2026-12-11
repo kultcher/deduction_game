@@ -1130,7 +1130,13 @@ static func named(w, text: String) -> String:
 ## Insight roll (FabricationCheck.vet): a better lie replaces it, or it's kept quiet, or a careless
 ## liar misses it, for good.
 ##
-## A lie anyone has heard can't be changed, only kept quiet from then on. Scripted lies (the
+## A lie anyone has heard can't be changed, only kept quiet from then on. "Quiet" is only an
+## omission: a liar already out doesn't volunteer it (its meeting turn, gossip, an approach, its
+## own argument). Asked for it (Call On, the podium, the player, a neighbour), or coming out with
+## its gift, it follows the same disclosure rules as anyone and tells the bad lie: clamming up for
+## want of a good one would look strange, and the town couldn't reason about it (Michael, Dec 11).
+##
+## Scripted lies (the
 ## tutorial's) were never vetted, and are left alone.
 static func recheck_lies(w, n) -> void:
 	if not FabricationCheck.enabled or not n.is_evil():
@@ -1211,14 +1217,6 @@ static func _lie_committed(n, i: int) -> bool:
 			return true
 	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(e.get("day", -1))), {})
 	return not e.has("phase") and str(account.get("kind", "")) == "alibi" and not account.get("home", false)
-
-## How far down its log n will tell the player: up to the first untold reading it's keeping quiet
-## (what's been told is counted by place in the log, so nothing after that one goes out either).
-static func tells_up_to(n) -> int:
-	for i in range(n.told_readings, n.info_log.size()):
-		if n.info_log[i].get("quiet", false) and not n.info_log[i].get("shared", false):
-			return i
-	return n.info_log.size()
 
 ## The bluff rule's other plausible readings for `entry`, stamped as told, for a liar who
 ## noticed its first one points at itself or a teammate (FabricationCheck.vet).

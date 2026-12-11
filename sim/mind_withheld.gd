@@ -119,7 +119,7 @@ static func answer_private(w, n, asker, claim: Dictionary) -> Dictionary:
 	if n.is_evil():
 		_evil().backfill_start_reading(w, n, role)
 		_evil().recheck_lies(w, n)
-	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and not e.get("quiet", false) and str(e.get("role", "")) == role \
+	var held: Array = n.info_log.filter(func(e): return not e.get("shared", false) and not e.get("disowned", false) and str(e.get("role", "")) == role \
 		and not Social._told(n, asker, "reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]))
 	if held.is_empty():
 		var why_none: String = "has no such reading to give" if not n.is_evil() else "has no reading ready for its %s bluff" % C.role_name(role)
