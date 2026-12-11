@@ -132,14 +132,16 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		return {"lines": lines, "facts": facts}
 	# Readings: public ones are always repeated; private ones need tier 4.
 	var readings: Array = []
+	Evil.recheck_lies(w, n)
+	var open_to: int = Evil.tells_up_to(n)  # a liar may keep a lie quiet, and what follows it
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("disowned", false):
 			continue
-		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding:
+		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding and i < open_to:
 			readings.append(e)
 	if tier >= 4 and not withholding:
-		n.told_readings = n.info_log.size()
+		n.told_readings = open_to
 		n.max_tier = 4
 	if evil and not readings.is_empty():
 		w.dlog.think(n.id, "lie", "Recited its made-up %s readings." % C.role_name(role))
@@ -176,6 +178,9 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		elif withholding:
 			lines.append(say_voiced(n, "withhold_readings_trust", "I've told you what I knew before. The rest I'll keep, for now."))
 			w.dlog.think(n.id, "withhold", "Trust fell; withholding %d newer reading(s) from the player." % held)
+		elif tier >= 4 and open_to < n.info_log.size():
+			# A lie that would turn on its teller: no promise or ward would bring it out.
+			lines.append(say_voiced(n, "withhold_readings_privacy", "What it's shown me, I'll keep to myself for now."))
 		elif afraid:
 			ask = _dialogue()._protection_request(w, n, refusal)
 			if ask.is_empty():
@@ -487,6 +492,8 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 		else:
 			lines.append(say_voiced(n, "night_gift_result_none", "My gift showed me nothing that night."))
 		return false
+	Evil.recheck_lies(w, n)
+	var open_to: int = Evil.tells_up_to(n)
 	var told: Array = tonight.filter(func(e): return reading_disclosed(n, e))
 	if told.size() == tonight.size():
 		if in_sightings:
@@ -501,7 +508,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	# The question about one night never opens their readings: someone who hasn't yet told
 	# their readings (below tier 4) keeps them back, whatever today's mood would allow "ask
 	# gift" (Michael, Nov 17; test_social's false Night Watch).
-	var capped: bool = n.max_tier < 4
+	var capped: bool = n.max_tier < 4 or tonight.any(func(e): return n.info_log.find(e) >= open_to and not reading_disclosed(n, e))
 	if capped or not gate["readings_open"] or load("res://sim/scripted_case.gd").holds_readings(w, n):
 		w.dlog.think(n.id, "withhold", "Tells of the night's %s work but keeps its result back (%s)." % [role,
 			"not yet sharing readings" if capped else ("disclosure tier %d%s" % [gate["tier"], ", trust fell" if gate["withholding"] else ""])])
@@ -510,10 +517,10 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 		return false
 	# Open: tell every reading not yet told, as the gift question would at this tier.
 	var fresh: Array = []
-	for e in n.info_log:
+	for e in n.info_log.slice(0, open_to):
 		if not e.get("disowned", false) and not reading_disclosed(n, e):
 			fresh.append(e)
-	n.told_readings = n.info_log.size()
+	n.told_readings = open_to
 	var memo: Dictionary = n.dialogue_memory.get("told_player_readings", {})
 	for e in fresh:
 		memo[str(n.info_log.find(e))] = true

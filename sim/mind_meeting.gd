@@ -56,6 +56,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var lines: Array = []
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
+		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		if not n.claim_public and _public_claim_decision(w, n) != "":
@@ -802,7 +803,7 @@ static func citable_reason(w, n, t_id: String, audience: String = "town") -> Str
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and not e.get("shared", false) and t_id in Gifts.implicated(e):
+		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e):
 			return e
 	return {}
 
@@ -970,10 +971,11 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		# What a real holder would tell of besides readings, on its timing (Codex on #741).
 		C.role_def(n.claimed_role).on_bluff_public(w, n, lines, facts, _mind())
 	if share_readings and C.has_readings(n.claimed_role):
+		Evil.recheck_lies(w, n)
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
 		for e in n.info_log:
-			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e):
+			if e["shared"] or e.get("disowned", false) or e.get("quiet", false) or Burdens.withholds_for_beloved(w, n, e):
 				continue
 			e["shared"] = true
 			MindWithheld.note_shared(w, n, e, "public")

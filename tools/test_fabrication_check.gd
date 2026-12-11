@@ -31,6 +31,11 @@ func _init() -> void:
 	_reworked_reason_keeps_motive()
 	_reveal_lists_what_was_told()
 	_motives_use_names()
+	_recheck_before_telling()
+	_recheck_misses_for_good()
+	_heard_lie_only_goes_quiet()
+	_committed_without_telling()
+	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -240,3 +245,154 @@ func _motives_use_names() -> void:
 	var got: String = Evil.named(s.w, "the dead Seer %s 'cleared' the demon %s; names [\"%s\", \"%s\"] instead" % [a.id, b.id, a.id, b.id])
 	_check(got == "the dead Seer %s 'cleared' the demon %s; names [\"%s\", \"%s\"] instead" % [a.name, b.name, a.name, b.name], "ids become names (%s)" % got)
 	_check(Evil.named(s.w, "the dead Seer reported same=true") == "the dead Seer reported same=true", "other words are left alone")
+
+## The 26532 shape with the damage done late (Michael, Dec 10): the liar, out as the Magistrate,
+## makes up "Greta and Lian the same" while Lian's Archivist reading is still private, so it
+## passes. Then Lian's reading comes out, and the lie would clear Greta and leave the liar.
+func _late_damage(insight: float, sd: int) -> Dictionary:
+	var Evil = load("res://sim/evil.gd")
+	var s: Dictionary = _setup()
+	var w = s.w
+	var n = s.liar
+	s.lian.info_log[0]["shared"] = false
+	n.traits["insight"] = insight
+	w.evil_plan["bluffs"][n.id] = "magistrate"
+	n.claimed_role = "magistrate"
+	n.claim_public = true
+	w.public_claims.append({"day": w.day, "who": n.id, "role": "magistrate"})
+	w.rng.seed = sd
+	var e: Dictionary = _magistrate(s.greta.id, s.lian.id, true)
+	e["why"] = "evil fabrication: test motive"
+	var r: Dictionary = FabricationCheck.vet(w, n, e, func(): return [])
+	Evil._mark_fake(e)
+	n.info_log.append(e)
+	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "prepares")
+	s["made"] = r.outcome
+	s["e"] = e
+	return s
+
+func _lian_speaks(s: Dictionary) -> void:
+	s.lian.info_log[0]["shared"] = true
+
+## Something else comes out that has nothing to do with the lie: a real Lamplighter's count.
+func _lamplighter_speaks(s: Dictionary, night: int) -> void:
+	var lamp = s.goods[4]
+	lamp.role = "lamplighter"
+	lamp.info_log.append({"role": "lamplighter", "day": night, "data": {"count": 2}, "shared": true, "true": true})
+
+## Nothing public has changed: no second look. Once it has, a sharp liar changes the lie before
+## telling it, in place, and the reveal lists the version it will tell.
+func _recheck_before_telling() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var reworked: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(1.0, sd)
+		var w = s.w
+		var n = s.liar
+		_check(s.made == "ok", "seed %d: made while Lian's reading was private, it passes (%s)" % [sd, s.made])
+		var before: String = str(n.info_log)
+		Evil.recheck_lies(w, n)
+		_check(str(n.info_log) == before, "seed %d: nothing new in public, nothing looked at again" % sd)
+		_lian_speaks(s)
+		Evil.recheck_lies(w, n)
+		_check(n.info_log.size() == 1 and n.info_log[0].fake and not n.info_log[0].shared and int(n.info_log[0].day) == 2, "seed %d: still the one untold reading for that night" % sd)
+		if str(n.info_log[0].vet.outcome) != "reworked":
+			continue
+		reworked += 1
+		var now: Dictionary = n.info_log[0]
+		_check(now.data.same == false and "did not share" in now.text, "seed %d: told differently, worded to match (%s)" % [sd, now.text])
+		_check("test motive" in now.why and "so it told this one instead" in now.why, "seed %d: keeps its motive and says why it changed (%s)" % [sd, now.why])
+		var listed: Array = w.dlog.entries.filter(func(x): return x["type"] == "fake_info" and x["actor"] == n.id and int(x["data"].get("day", -1)) == 2)
+		_check(listed.size() == 1 and str(listed[0].data.text) == str(now.text), "seed %d: the reveal lists the version it will tell" % sd)
+		_check(Evil.tells_up_to(n) == 1, "seed %d: a changed lie is free to tell" % sd)
+	print("  late damage: changed before telling in %d of 12 (insight 1)" % reworked)
+	_check(reworked >= 6, "a sharp liar mostly changes a lie the public record has undone (%d of 12)" % reworked)
+
+## A careless liar that misses it doesn't get another chance each time something new comes out.
+func _recheck_misses_for_good() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var slipped: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(0.0, sd)
+		_lian_speaks(s)
+		Evil.recheck_lies(s.w, s.liar)
+		if str(s.liar.info_log[0].vet.outcome) != "slipped":
+			continue
+		slipped += 1
+		for nd in [0, 1]:
+			_lamplighter_speaks(s, nd)
+			Evil.recheck_lies(s.w, s.liar)
+		_check(str(s.liar.info_log[0].vet.outcome) == "slipped" and s.liar.info_log[0].data.same == true, "seed %d: a slip stays a slip" % sd)
+	_check(slipped > 0, "a careless liar still slips sometimes (%d of 12)" % slipped)
+
+## Once the player has heard it, it can't be changed; a sharp liar keeps it from the town instead.
+func _heard_lie_only_goes_quiet() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var MM = load("res://sim/mind_meeting.gd")
+	var quiet: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(1.0, sd)
+		s.liar.told_readings = 1
+		_lian_speaks(s)
+		var lines: Array = []
+		var facts: Array = []
+		MM._go_public(s.w, s.liar, lines, facts)
+		var e: Dictionary = s.liar.info_log[0]
+		_check(e.data.same == true and str(e.vet.outcome) in ["held", "slipped"], "seed %d: a reading the player has heard never changes (%s)" % [sd, str(e.vet)])
+		_check(e.shared == (str(e.vet.outcome) == "slipped"), "seed %d: kept from the town unless it slipped (%s)" % [sd, str(e.vet)])
+		if e.get("quiet", false):
+			quiet += 1
+			_lamplighter_speaks(s, 1)
+			MM._go_public(s.w, s.liar, lines, facts)
+			_check(not e.shared, "seed %d: having noticed, it doesn't slip later" % sd)
+	_check(quiet >= 6, "a sharp liar mostly keeps quiet about it (%d of 12)" % quiet)
+
+## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
+func _committed_without_telling() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var n = s.liar
+	_check(not Evil._lie_committed(n, 0), "an untold lie is free to change")
+	n.hints[s.goods[2].id] = {"day": 2, "src": load("res://sim/mind.gd").info_eid(n.id, n.info_log[0])}
+	_check(Evil._lie_committed(n, 0), "one it hinted at isn't")
+	n.hints = {}
+	n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": true}}
+	_check(not Evil._lie_committed(n, 0), "having said it was home changes nothing")
+	n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": false}}
+	_check(Evil._lie_committed(n, 0), "having said where it walked does")
+	n.dialogue_memory["night_accounts"] = {}
+	n.told_to["%s|reading:2:magistrate" % s.greta.id] = true
+	_check(Evil._lie_committed(n, 0), "nor is one a neighbour has heard")
+
+## A lie that points only at people since killed by the Demon has no one left to frame.
+func _no_one_left_to_frame() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var changed: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _setup()
+		var w = s.w
+		var n = s.liar
+		var a = s.goods[2]
+		n.traits["insight"] = 1.0
+		w.evil_plan["bluffs"][n.id] = "magistrate"
+		w.rng.seed = sd
+		var e: Dictionary = _magistrate(a.id, s.lian.id, false)
+		_check(not FabricationCheck.pointless(w, e), "%s could still be framed" % a.name)
+		e["why"] = "evil fabrication: test motive"
+		FabricationCheck.vet(w, n, e, func(): return [])
+		Evil._mark_fake(e)
+		n.info_log.append(e)
+		n.bluff_frame = {"sg": str(w.evil_plan.get("scapegoat", "")), "implicated": [a.id]}
+		if str(e.vet.outcome) != "ok":
+			continue
+		a.alive = false
+		w.public_event("demon_death", [a.id], "town")
+		_check(FabricationCheck.pointless(w, e), "both dead by the Demon: no one left to frame")
+		_check(Evil._keep_frame(w, n, _magistrate(a.id, s.greta.id, true), func(): return [{"entry": _magistrate(a.id, s.greta.id, false), "why": ""}], str(n.bluff_frame.sg)).is_empty(), "and no story left to keep about %s" % a.name)
+		Evil.recheck_lies(w, n)
+		if str(n.info_log[0].vet.outcome) == "reworked":
+			changed += 1
+			_check(n.info_log[0].data.same == true, "the better lie points at neither")
+			_check(not (a.id in n.bluff_frame.implicated), "and its memory of the frame lets %s go" % a.name)
+	print("  no one left to frame: changed in %d of 12 (insight 1)" % changed)
+	_check(changed > 0, "a sharp liar changes a lie with no one left to frame")

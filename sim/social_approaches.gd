@@ -29,7 +29,8 @@ static func approach_candidate(w, skip_id: String = ""):
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
 			var sg: String = w.evil_plan.get("scapegoat", "")
 			var fresh = 0
-			for i in range(n.told_readings, n.info_log.size()):
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Evil.tells_up_to(n)):
 				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i):
 					fresh += 1
 			if fresh > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and sg != "" and w.by_id[sg].alive:

@@ -1241,7 +1241,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   would make the town suspect the liar or a teammate noticeably more (a reading that,
   beside what's already been shared, clears the wrong person) may be noticed, likelier the
   more insightful the liar, and then held back a day; careless liars still slip
-  (`sim/fabrication_check.gd`; playtest 26532).
+  (`sim/fabrication_check.gd`; playtest 26532). The check runs again just before an untold
+  lie is first told, when something public has changed since (Michael, Dec 10). That time the
+  liar may also notice it accuses only people since proven innocent (saved by a Martyr, or
+  killed by the Demon). A lie nobody has heard can be changed; one that anybody has heard, or
+  that the liar has hinted at or given a route for, can only be kept quiet from then on.
+  Evil's memory of who its story accuses lets go of anyone since proven innocent.
 
 ### Night choices
 

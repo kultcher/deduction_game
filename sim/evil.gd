@@ -1123,6 +1123,103 @@ static func named(w, text: String) -> String:
 			cursor = m.get_end()
 	return out + text.substr(cursor)
 
+## A liar looks again at what it has made up but not told, just before it might tell it (Michael,
+## Dec 10: evil made up a lie at night and stuck with it when the morning undermined it). Called
+## wherever an evil member is about to share readings. Nothing happens unless the public record
+## has moved since the lie was last checked. Then the usual check runs again, with the same
+## Insight roll (FabricationCheck.vet): a better lie replaces it, or it's kept quiet, or a careless
+## liar misses it, for good.
+##
+## A lie anyone has heard can't be changed, only kept quiet from then on. Scripted lies (the
+## tutorial's) were never vetted, and are left alone.
+static func recheck_lies(w, n) -> void:
+	if not FabricationCheck.enabled or not n.is_evil():
+		return
+	var record: String = ""
+	var plan: Dictionary = w.evil_plan
+	for i in range(n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
+		var role: String = str(e.get("role", ""))
+		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false) or not e.has("vet") or role in FabricationCheck.SKIP_ROLES:
+			continue
+		if str(e["vet"].get("outcome", "")) == "slipped":
+			continue
+		if record == "":
+			record = FabricationCheck.record_key(w)
+		var bdef = C.role_def(role)
+		if bdef == null or str(e["vet"].get("record", "")) == record:
+			continue
+		var m = mate(w, n)
+		if m == null:
+			m = n
+		var alts: Callable = func() -> Array: return []
+		if not _lie_committed(n, i):
+			alts = _alternatives(w, n, bdef, plan, m, e, e.has("phase"))
+		var old_e: Dictionary = e.duplicate(true)
+		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
+		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, str(plan.get("scapegoat", "")), true, known)
+		match str(r["outcome"]):
+			"held":
+				e["quiet"] = true
+			"reworked":
+				_rework_untold(w, n, e, old_e, r)
+			_:
+				e.erase("quiet")
+		if n.shadow != null:
+			# Its good self, which plays from these readings as its own, keeps the same ones back.
+			for se in n.shadow.info_log:
+				if se.get("fake", false) and str(se.get("role", "")) == role and se.get("day", -1) == e.get("day", -1):
+					if e.get("quiet", false):
+						se["quiet"] = true
+					else:
+						se.erase("quiet")
+
+## An untold lie changed where it stands: its place in the log, its motive and its frame memory
+## are kept, and its good self and the end-of-game reveal follow the version it will tell.
+static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary) -> void:
+	var out: Dictionary = r["entry"]
+	# The motive it was made for, and why it was last changed (not every earlier change).
+	out["why"] = str(old_e.get("why", "evil fabrication")).get_slice("; its first version", 0) + "; " + str(r.get("note", ""))
+	_mark_fake(out)
+	e.clear()
+	e.merge(out)
+	load("res://sim/mind.gd").shadow_replace_own_info(w, n, old_e, e)
+	# Nobody heard the old version, so whoever only it pointed at is no part of the story.
+	if not n.bluff_frame.is_empty():
+		for x in Gifts.implicated(old_e):
+			if not n.info_log.any(func(o): return o.get("fake", false) and x in Gifts.implicated(o)):
+				n.bluff_frame["implicated"].erase(x)
+	_remember_frame(n, e, str(w.evil_plan.get("scapegoat", "")))
+	for le in w.dlog.entries:
+		if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == str(e["role"]) and int(le["data"].get("day", -1)) == int(e["day"]):
+			le["data"] = e.duplicate(true)
+			le["reason"] = "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, e["role"], e["text"], str(e["why"]).trim_prefix("evil fabrication: ")]
+	w.dlog.add("fake_info_reworked", n.id, "", e.duplicate(true), "%s (evil, bluffing %s) reworks its untold reading: %s [%s]" % [n.name, e["role"], e["text"], e["why"]])
+
+## Whether someone could catch a change to n's made-up reading `i`: a person has heard it, it was
+## the reason n hinted at for an accusation, or n has said where it walked that night.
+static func _lie_committed(n, i: int) -> bool:
+	var e: Dictionary = n.info_log[i]
+	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
+		return true
+	var key: String = "|reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
+		return true
+	if not n.hints.is_empty():
+		var eid: String = load("res://sim/mind.gd").info_eid(n.id, e)
+		if n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
+			return true
+	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(e.get("day", -1))), {})
+	return not e.has("phase") and str(account.get("kind", "")) == "alibi" and not account.get("home", false)
+
+## How far down its log n will tell the player: up to the first untold reading it's keeping quiet
+## (what's been told is counted by place in the log, so nothing after that one goes out either).
+static func tells_up_to(n) -> int:
+	for i in range(n.told_readings, n.info_log.size()):
+		if n.info_log[i].get("quiet", false) and not n.info_log[i].get("shared", false):
+			return i
+	return n.info_log.size()
+
 ## The bluff rule's other plausible readings for `entry`, stamped as told, for a liar who
 ## noticed its first one points at itself or a teammate (FabricationCheck.vet).
 static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary, day_only: bool) -> Callable:
@@ -1149,10 +1246,12 @@ static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary,
 ## the current scapegoat implicated some people; a fresh one that would clear any of them
 ## drifts from the story. A liar who keeps its story (chance from Insight and Confidence)
 ## tells one of the rule's other readings that doesn't, if there is one. The memory is the
-## readings told under this scapegoat, so it drops when the team switches. Returns
-## {"entry", "why"} for a swap, or {} to tell the fresh one.
+## readings told under this scapegoat, so it drops when the team switches. Someone since proven
+## innocent drops out of it too: there's no story left to keep about them (Michael, Dec 10).
+## Returns {"entry", "why"} for a swap, or {} to tell the fresh one.
 static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: String) -> Dictionary:
 	var earlier: Array = n.bluff_frame.get("implicated", []) if str(n.bluff_frame.get("sg", "")) == s else []
+	earlier = earlier.filter(func(x): return not FabricationCheck.publicly_innocent(w, str(x)))
 	if earlier.is_empty() or not _drifts(entry, earlier):
 		return {}
 	var traits: float = (float(n.traits.get("insight", 0.5)) + float(n.traits.get("confidence", 0.5))) / 2.0

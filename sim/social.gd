@@ -100,8 +100,9 @@ static func _pick_item(w, s, l):
 	var unclaimed_mult: float = 1.0 if s.claim_public else 1.0 + Tuning.Social.SHARE_UNCLAIMED_DAY_BOOST * maxf(0.0, float(w.day - 1))
 	if s.is_evil():
 		var sg: String = w.evil_plan.get("scapegoat", "")
+		Evil.recheck_lies(w, s)
 		for e in s.info_log:
-			if e.get("fake", false) and not e["shared"] and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
 				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
 				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
 				var rr: String = str(e.get("role", ""))
