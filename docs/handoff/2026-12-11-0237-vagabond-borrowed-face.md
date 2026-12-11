@@ -10,7 +10,8 @@ from it; this has the witness say it.
 **What changed**
 - Right after telling you or the town of seeing someone since proven innocent, the witness asks who was wearing
   their face: once per witness for each night, in fifteen voices (wording approved by Michael, with Odette's
-  revised so that it never suggests an innocent might just take a walk).
+  revised so that it never suggests an innocent might just take a walk, and Agnes's without its "dear", which put
+  Agnes over the voice test's limit on endearments).
 - Only with a Changeling on the script, with no Sexton's toll the witness knows of that night, and no known gift,
   secret or admission that explains the outing (`sim/borrowed_face.gd`).
 - Evil witnesses say it on the same terms, so it never proves its speaker good (Michael).
