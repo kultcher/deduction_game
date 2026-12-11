@@ -226,7 +226,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
     reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
     Confidence. It doesn't volunteer the lie and picks the most harmless one available.
-    Part of the secrets rework (`docs/archive/design/secrets_rework.md`, sections 2 and 10.1).
+    Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
   - **Retracting a public claim** to back into another gift, for good and evil, belongs here
     (Michael, Nov 19; see "More rebuttals after a caught lie").
   - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
