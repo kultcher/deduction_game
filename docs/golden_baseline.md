@@ -48,7 +48,18 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
+### Current baseline (Dec 10, support speeches, PR #907): `baseline_4532994`
+
+`tools/golden/baseline_4532994/` is a Linux capture of `claude/vagabond-support-voices` at `4532994` (main at `4810f50`), taken from CI run `48693488180`. It is `baseline_3e82111` plus PR #907: bystanders speak up at nominations about twice as often, nobody repeats their own accusation as a speech, and every voice has its own support lines.
+- **What diverged** (each from the first nomination where someone newly could speak; the speech, or only the draw for it, then changes what follows):
+  - **42 (7 NPCs), from day 2:** Kiran and Fenwick speak for Nisha, and Agnes joins Fenwick in speaking for Kiran. On day 3 Agnes speaks for Kiran, and Fenwick no longer speaks against Merrin. Merrin (`demon`) is still hanged 3-2 on day 3 and good wins.
+  - **54875 (10 NPCs), from day 3:** no new speech seen, only a draw for one. Edda (`archivist`) is still hanged on day 3; still running on day 4, with people in other places that morning.
+  - **692 (10 NPCs), from day 1:** no new speech at the day 1 nomination, only a draw for one, but the game runs differently from there. The Demon kills Bartholomew on the first night rather than Greta. On day 2 Hollis (`demon`) nominates Merrin (`veteran`), hanged 7-2; on day 3 Hollis gets 3 votes of the 4 needed. Still running on day 4, where Hollis was hanged on day 3 and good won.
+  - **900 (7 NPCs), from day 1:** four speeches for a nominee, one or two a day, where there were none. The same nominations, votes and deaths; still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Agnes speaks against Isolde, who is hanged 6-3 as before. On day 3 Dorian reveals something to clear Agnes (`poisoner`), and she and Merrin tie on 4 votes each, so nobody hangs, where she was hanged 6-1. Still running on day 4.
+- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
 
 `tools/golden/baseline_3e82111/` is a Linux capture of `claude/vagabond-seer-reveal` at `3e82111` (main at `b8d7b44`), taken from CI run `48472497958`. It adds PR #899 (Seer doubted "yes" caveats/naming, podium press & outing privacy fix, plus the Codex ordinary-testimony late-doubt fix) on top of `#902`, `#898`, `#900`.
 - **What diverged** (passive players never press, so only the Seer `"yes"` caveat/call-out changes fire):

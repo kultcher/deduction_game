@@ -1,7 +1,7 @@
 # 2026-12-11, Claude-Vagabond: bystanders speak up more often, each in their own voice (`claude/vagabond-support-voices`)
 
-**Base:** main `4faa1fd4`. **Status:** PR open, moves golden. **Next actor:** Vagabond (re-baseline
-from CI's Linux capture, Codex), then Bailiff. Merges before `claude/vagabond-martyr-readings`, which
+**Base:** main `4faa1fd4`. **Status:** PR open, moves golden. Codex had no
+findings. **Next actor:** Bailiff, once CI is green. Merges before `claude/vagabond-martyr-readings`, which
 also moves golden.
 
 **What changed (playtest 73881, Muse #3; Michael, Dec 10)**
@@ -29,7 +29,12 @@ also moves golden.
 | Cases won by good / evil | 13 / 13 | 11 / 15 |
 
 Too few games to read anything into the win split. With only the voice lines, golden differed in exactly
-four replies' text. Golden with the rate change is first captured by this PR's CI.
+four replies' text.
+**Golden:** re-baselined to `baseline_4532994` from CI's Linux capture; this PR's next CI run is the second
+capture. All five games move. 42, 54875 and 900 keep their hangings. In 692 the Demon, hanged on day 3
+before, is still alive on day 4, and in 98933 the Poisoner survives day 3 on a tie. `docs/golden_baseline.md`
+has each game.
+
 **Suites run locally:** `test_dialogue_voices`, `test_meeting_m2c`, `test_burden_unrequited`,
 `test_readings_agree`, `test_tutorial_case`, `test_dialogue_fixes_accusations_votes` pass;
 `test_dialogue` passed with the voice lines only.
