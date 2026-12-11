@@ -8,8 +8,8 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 11 December 2026 for evil's frame memory, against `main` at `4810f503`; the
-rest 8 December 2026, against `main` at `fab62b4a`.
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The Confessor's summons
+(section 4): 10 December 2026, and evil's frame memory: 11 December 2026, against `main` at `4810f503`.
 
 ## Keeping this current
 
@@ -235,6 +235,12 @@ not NPC memory of the answer as a fact.
 - A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
   solver weighs those explanations; the player does not have to premise them one by one.
 - The current Demon-type declaration, or the mixed model before one is made.
+- **The Confessor's summons**, on a script that can deal one. From the first night, any living
+  person but the Confessor may have been called to their workplace or a haunt, the Demon and its
+  Minions included. Someone staying in is taken there and sincerely believes they were home;
+  someone with a walk of their own goes there first, then on, and remembers only their own walk.
+  So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
+  premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
 
 Anchors: `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -306,6 +312,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
+  not only a good person with nothing else to do that night. A Demon or Minion goes to the
+  summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
+  the Demon at a summons away from the kill all but cleared it. Two sightings on two far blocks
+  the same night no longer conflict there. Other scripts are unchanged.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town

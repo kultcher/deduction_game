@@ -83,7 +83,9 @@ If the element isn't on screen, nothing is outlined (`SPOTLIGHT_COLOR` in `ui/tu
 | `workshop_premise` | a non-draft premise matching `{target, type}` exists in the Case Workshop |
 | `workshop_linked` | the named evidence set (`"hollis_n1"`) is linked to the `Hollis is evil` premise |
 
-Several keys must all hold. With no `until`, the step passes at once.
+Several keys must all hold. With no `until`, the step passes at once. The exception is `ack`: a step
+with `ack` ends only on the panel's Continue, or, when it also has `reading_closed`, on whichever
+comes first (`d2_records`).
 
 ### Screen elements (`spotlight`)
 
@@ -94,7 +96,13 @@ Several keys must all hold. With no `until`, the step passes at once.
   - `cast` (the townsfolk list);
   - `profile`;
   - `day` (the day and phase plaque);
-  - `conversation`, `meeting` and `case_board`.
+  - `conversation`, `meeting` and `case_board`;
+  - `case_board_tabs` (the Case Board's section buttons), and `case_board_tab:<view>` for one of
+    them (`"case_board_tab:statements"`);
+  - `board_cards:hollis_n1` (the Day 2 evidence cards on the board);
+  - `workshop_pullout` (the Case Workshop's drawer handle), `workshop_premise` (the "Hollis is
+    evil" premise card), `workshop_evidence:hollis_n1` (those cards in the Workshop) and
+    `workshop_file_button`.
 - **`button:<label start>`:** any visible button whose label starts with that text, such as
   `"button:Roles"` or `"button:Case board"`.
 - **Any other name:** a node by name in the main scene, such as `"TravelButton"`.
