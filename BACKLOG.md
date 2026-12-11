@@ -226,7 +226,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
     falsely claiming another gift to draw the Demon's attack? Michael (Nov 18): yes, with a
     reason (avoiding or drawing the Demon's attention), fairly uncommon, possibly tied to
     Confidence. It doesn't volunteer the lie and picks the most harmless one available.
-    Part of the secrets rework (`docs/archive/design/secrets_rework.md`, sections 2 and 10.1).
+    Part of the secrets rework (`docs/design/secrets_rework.md`, sections 2 and 10.1).
   - **Retracting a public claim** to back into another gift, for good and evil, belongs here
     (Michael, Nov 19; see "More rebuttals after a caught lie").
   - **Gift-hiding fear should follow the gift's value to the Demon** (Beadle's idea, folded
@@ -321,6 +321,16 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Owner: **Beadle**, with Lantern for the judge's reading.
 
   [tentative]
+
+- **A "your story changed" press at the podium** (Michael accepted, Dec 11; from the review of
+  #891). The nominee told something different in private, a claim or an account of a night,
+  from what it says publicly. Today no podium press answers that contradiction: the press card
+  routes only to a night press, a gift press or a counter-claim. Owner: **Beadle**. [open]
+
+- **Answering an accusing reading at the podium** (Michael accepted, Dec 11; from the review of
+  #891). Once a claimed nominee has told everything, a reading that names it as evil has no
+  podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
+  [open]
 
 ### Numbers
 
@@ -581,6 +591,16 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
     window and ultrawide clamps aren't confirmed done.
 
   [decided: direction]
+- **Larger UI scales: a layout that shrinks or scrolls** (Michael, Dec 11). The UI-scale setting
+  (#902) is capped at 100% because the main screen has a fixed minimum height: the profile panel
+  (721 px) and the log (160 px) don't give way, so at 110% or 125% the layout no longer fits a
+  1920×1080 logical screen. The scope:
+  - let the profile panel and the log shrink or scroll when the logical screen is shorter;
+  - then offer 110% and 125%;
+  - check it at 1280×800 and 720p.
+
+  Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
+  the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the

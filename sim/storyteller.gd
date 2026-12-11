@@ -276,6 +276,41 @@ func choose(w, kind: String, options: Array, score: Callable = Callable(), ctx: 
 	return picked
 
 
+## `options` with the `rare` ones mostly left out: each is kept PROVES_ITSELF_WEIGHT of the time.
+## Done before a choice is scored, so it holds whatever the lean: leaning evil takes the best
+## score outright, and a draw's `weight` would never be asked (playtest 73881, note 3: the
+## Clerk's "Martyr", chosen leaning evil). When fewer than `at_least` would be left, only the
+## shortfall comes back, from the held-back rare options, after the kept ones: a caller that takes
+## the first few (the Chronicler's ranked trio) still reaches a rare one last (Argon on #908: a
+## whole revert named the Martyr every time in a seven-soul town).
+## Draws only when a rare option is there. Off: the options as they are.
+func hold_back(options: Array, rare: Callable, at_least: int = 1) -> Array:
+	if mode == "off" or not options.any(rare):
+		return options
+	var kept: Array = []
+	var held: Array = []
+	for o in options:
+		if not rare.call(o) or rng.randf() < Tuning.Storyteller.PROVES_ITSELF_WEIGHT:
+			kept.append(o)
+		else:
+			held.append(o)
+	var short: int = at_least - kept.size()
+	if short > 0:
+		kept.append_array(held.slice(0, short))
+	return kept
+
+
+## Whether `role`'s holder can prove itself before the town (RoleDef.proves_itself).
+static func role_proves_itself(role: String) -> bool:
+	var rd = load("res://sim/content.gd").role_def(role)
+	return rd != null and rd.proves_itself
+
+
+## The same for a person: what they are, not what they claim.
+static func soul_proves_itself(m) -> bool:
+	return role_proves_itself(str(m.role))
+
+
 ## A choice only the evil lean steers (batch 5: the Burdens' placement; Michael, Dec 7: "the
 ## good lean stays neutral for now"). Leaning evil (at the lean's share, the setup share for a
 ## setup choice), the best-scoring of `options`, ties drawn from the Storyteller's stream;

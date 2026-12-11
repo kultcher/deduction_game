@@ -56,14 +56,18 @@ static func claim_reluctance(role: String) -> float:
 ## beside them, are its choices; leaning evil, a role slow to claim early and a partner with a
 ## reason to hide, so the pair can't quickly confirm itself (Michael, Dec 6). Broken: a
 ## mistaken reading; leaning evil it names an evil soul's planned bluff with them in the pair.
+## The Martyr is rare in either seat and as the role named, in a broken reading too: if only a
+## broken one named it freely, a Martyr in the pair would mean poison (Michael, Dec 10).
 func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 	var targets: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
+	var rare := func(m): return st.soul_proves_itself(m)
+	var rare_role := func(r): return st.role_proves_itself(str(r))
 	var pair: Array
 	var role: String
 	if not broken:
-		var t = st.choose(w, "clerk_named", targets, func(m): return claim_reluctance(str(m.role)), {"for": n.id}, true)
+		var t = st.choose(w, "clerk_named", st.hold_back(targets, rare), func(m): return claim_reluctance(str(m.role)), {"for": n.id}, true)
 		var others: Array = w.npcs.filter(func(m): return m != n and m != t)
-		var other = st.choose(w, "clerk_partner", others, func(m): return 0.0 if m.is_evil() else claim_reluctance(str(m.role)), {"for": n.id}, true)
+		var other = st.choose(w, "clerk_partner", st.hold_back(others, rare), func(m): return 0.0 if m.is_evil() else claim_reluctance(str(m.role)), {"for": n.id}, true)
 		role = str(t.role)
 		pair = [t.id, other.id]
 	else:
@@ -73,17 +77,19 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 			var b: String = str(bluffs[eid])
 			if w.by_id.has(eid) and eid != n.id and b in w.case_script.town and b != "clerk":
 				plausible.append({"evil": eid, "role": b})
+		# None left is fine: the arbitrary reading is always there.
+		plausible = st.hold_back(plausible, func(o): return rare_role.call(o.role), 0)
 		var pick = st.choose_mistaken(w, "clerk_mistaken", plausible, [{"arbitrary": true}], {"for": n.id})
 		if pick.has("evil"):
 			role = str(pick.role)
 			var partners: Array = w.npcs.filter(func(m): return m != n and m.id != pick.evil and str(m.role) != role)
-			var partner = st.choose(w, "clerk_mistaken_partner", partners, Callable(), {"for": n.id}, true)
+			var partner = st.choose(w, "clerk_mistaken_partner", st.hold_back(partners, rare), Callable(), {"for": n.id}, true)
 			pair = [pick.evil, partner.id]
 		else:
-			var t = st.choose(w, "clerk_mistaken_named", targets, Callable(), {"for": n.id}, true)
-			var other = st.choose(w, "clerk_mistaken_partner", w.npcs.filter(func(m): return m != n and m != t), Callable(), {"for": n.id}, true)
+			var t = st.choose(w, "clerk_mistaken_named", st.hold_back(targets, rare), Callable(), {"for": n.id}, true)
+			var other = st.choose(w, "clerk_mistaken_partner", st.hold_back(w.npcs.filter(func(m): return m != n and m != t), rare), Callable(), {"for": n.id}, true)
 			var roles: Array = w.case_script.town.filter(func(x): return x != t.role and x != other.role and x != "clerk")
-			role = str(st.choose(w, "clerk_mistaken_role", roles, Callable(), {"for": n.id}, true)) if not roles.is_empty() else str(t.role)
+			role = str(st.choose(w, "clerk_mistaken_role", st.hold_back(roles, rare_role), Callable(), {"for": n.id}, true)) if not roles.is_empty() else str(t.role)
 			pair = [t.id, other.id]
 		st.note_reading(w, st.broken_cause(n), n, pair, role, "neither holds it")
 	pair = [pair[1], pair[0]] if st.rng.randf() < 0.5 else pair

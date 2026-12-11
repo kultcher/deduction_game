@@ -1,4 +1,4 @@
-Each Script consists of two alignments: [Good](guide:alignments) and [Evil](guide:alignments). As the Demonologist, you are always on the Good team.
+Each Script consists of two alignments: **Good** and **Evil**. As the Demonologist, you are always on the Good team.
 
 There are three character types: the Good [Gifted](guide:gifted), and Evil [Minions](guide:minions) and [Demons](guide:demons). Additionally, there may be special modifiers called [Burdens](guide:burdens) that only affect Good characters.
 
