@@ -20,6 +20,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   sighting elsewhere only helped clear them. The day's planted frame prefers a sighting at the
   kill. Michael's number: two nights of looser frames. #915
 
+### Belief (Vagabond)
+- **The judge lets anyone be summoned by the Confessor, the Demon too,** as the game does: a
+  summoned soul goes there first, then about its business. A Demon seen at a summons away from the
+  kill is no longer all but cleared, and two far sightings in one night needn't be a lie where a
+  summons explains one. Only where a Confessor is possible; Michael asked for it on Dec 10. #914
+
 ### Evidence (Quill)
 - **On the end screen, only a Delusional Medium can't reach the dead.** A poisoned one recovers the
   next night, so a Demon victim's evidence still counts as reachable through it. #922
@@ -79,8 +85,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Argon's #717 stays as it is.** Lantern found it a small change in behaviour, not a pure speed
   fix: the same outcomes on four of five golden seeds, and on the fifth the same two hanged in the
   other order.
-- **Beadle's two podium-press items** go on the backlog as open. Michael asks for **no new backlog
-  proposals for now**; he wants to focus on areas he has in mind.
+- **Beadle's two podium-press items** go on the backlog as open. New backlog items are still
+  welcome; what changes is that **a lead who reaches the end of its queue stops and reports,
+  rather than picking up an existing backlog item** as new work. Michael wants to focus on areas
+  he has in mind.
+- **Sweeps alternate days:** the Dynamic script one day, The Usual Sinners the next, each split
+  1 Friendly : 2 Balanced : 1 Spiteful. Bailiff is adding a per-cell script option. Neither has run
+  yet.
 - **UI scale above 100%** needs layout work first; a separate item. Herald.
 - **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
   suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would

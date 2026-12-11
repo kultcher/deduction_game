@@ -4,6 +4,11 @@ Large autoplay sweeps on **dynamic scripts** (or, cell by cell, on **The Usual S
 on GitHub Actions, then a report of win rates and what goes with them. The tooling reads finished games only: it draws nothing
 from the world RNG and changes no decision, so the golden capture is unaffected.
 
+
+**Schedule (Michael, Dec 11):** sweeps alternate days, the Dynamic script one day and The Usual
+Sinners the next, each split 1 Friendly : 2 Balanced : 1 Spiteful across its cells. Bailiff is adding
+a per-cell script option to make that possible. Not yet run.
+
 ## Running it
 
 Actions ▸ **Balance sweep** ▸ Run workflow (or `gh api
