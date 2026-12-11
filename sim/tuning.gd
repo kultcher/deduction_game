@@ -162,6 +162,11 @@ class Storyteller:
 	## always wrong (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
 	const SEER_BROKEN_WRONG = 0.75
+	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
+	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Proposed,
+	## awaiting Michael.
+	const MARTYR_BROKEN_WRONG = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
