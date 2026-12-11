@@ -24,6 +24,8 @@ const MindSupport = preload("res://sim/mind_support.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 
 var checks = 0
 var fails = 0
@@ -318,6 +320,10 @@ func _spares() -> void:
 	var top_ok := true
 	var beloved_ok := true
 	var counter_ok := true
+	var vigil_ok := true
+	var silenced_ok := true
+	var vote_block_ok := true
+	var block_noms := {"held_x": 0, "held_null": 0}
 	# Twelve 10-person deals with an evil team and enough good souls for the Martyr and its suspects.
 	var deals: Array = []
 	var from: int = FixtureSeeds.SEEDS_FROM
@@ -359,6 +365,29 @@ func _spares() -> void:
 				noms.held_c += int(nom.nominee == c.id)
 				noms.held_x += int(nom.nominee == x.id)
 			votes_ok = votes_ok and MartyrDeclare.holds_vote(w, m, c.id) == ("" if spent else "good") and MartyrDeclare.spares(w, m, c.id) == (not spent) and not MartyrDeclare.spares(w, m, x.id)
+			# Nor asks the player to keep a Lookout on them (Argon on #913).
+			var vs = VigilSuspect.top_suspect(w, m, 0.0)
+			vigil_ok = vigil_ok and (vs != null and (vs.id == c.id) == spent)
+			# Silenced, it can't declare tonight: nothing to hold back for.
+			m.silenced = true
+			silenced_ok = silenced_ok and not MartyrDeclare.spares(w, m, c.id)
+			m.silenced = false
+			# The one it would die for already on the block: that isn't who it would rather see hanged,
+			# so it still names another, and doesn't vote no on them for the block's sake.
+			if not spent:
+				w.meeting["block"] = c.id
+				var nom_b = MindMeeting._good_nomination(w, m, w.meeting, c.id)
+				block_noms.held_x += int(nom_b != null and nom_b.nominee == x.id)
+				block_noms.held_null += int(nom_b == null)
+				var keep_s: Dictionary = m.suspicion.duplicate()
+				var keep_t: Dictionary = m.npc_trust.duplicate()
+				var before: int = w.dlog.entries.size()
+				MindVote.vote(w, m, x.id, y.id, false, "", 0)
+				for i in range(before, w.dlog.entries.size()):
+					vote_block_ok = vote_block_ok and not str(w.dlog.entries[i].get("data", {})).contains("prefers_block")
+				m.suspicion = keep_s  # the vote thinks it over first: put back what the checks below set
+				m.npc_trust = keep_t
+				w.meeting["block"] = ""
 			# Two others suspected more: it would still die for c at 55%, so it says nothing against them.
 			m.suspicion[c.id] = 0.55
 			m.suspicion[x.id] = 0.8
@@ -409,6 +438,11 @@ func _spares() -> void:
 	_check(counter_ok, "nor does it call them a liar over its own gift, until it's used")
 	_check(beloved_ok, "with its beloved its first suspect, it still doesn't accuse the next one if it would die for them")
 	_check(votes_ok, "nor does it hold its vote once its gift is used")
+	_check(vigil_ok, "it doesn't ask the player to keep a Lookout on someone it would die for, until its gift is used")
+	_check(silenced_ok, "a silenced Martyr spares no one: it can't declare tonight")
+	print("with the one it would die for on the block: nominates its next suspect %d, nobody %d" % [block_noms.held_x, block_noms.held_null])
+	_check(block_noms.held_x > 0, "with the one it would die for on the block, it still nominates its next suspect")
+	_check(vote_block_ok, "and its vote on another isn't held down by preferring the block")
 
 func _bar_falls() -> void:
 	var s: Dictionary = _setup(7005)

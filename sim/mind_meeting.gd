@@ -1553,7 +1553,9 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 					"min": Tuning.Meeting.LIED_NOMINATE_TOWN_MIN}, t.id, trace_id)
 				continue
 		var block_s: float = (action_susp(n, block) + _mind().resentment_toward(w, n, block)) if block != "" else 0.0
-		if block != "" and block_s >= s:
+		# One a Martyr would die for on the block isn't someone it would rather see hanged: it may
+		# still name another (Argon on #913).
+		if block != "" and block_s >= s and not MartyrDeclare.spares(w, n, block):
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block

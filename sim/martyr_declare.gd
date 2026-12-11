@@ -113,7 +113,8 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> Stri
 ## Once its gift is used there's nothing to hold back for: it speaks, as it votes (holds_vote), like
 ## anyone else. The bar is the one without the player's no, which can still change its mind.
 static func spares(w, n, id: String) -> bool:
-	if n.role != "martyr" or n.gift_used or n.is_evil() or not w.by_id.has(id) or w.living_with_role("martyr") != n:
+	# A silenced Martyr can't declare tonight's hanging, so it has nothing to hold back for (Argon on #913).
+	if n.role != "martyr" or n.gift_used or n.is_evil() or n.silenced or not w.by_id.has(id) or w.living_with_role("martyr") != n:
 		return false
 	return _good_would(w, n, w.by_id[id])
 
