@@ -16,7 +16,9 @@ so everyone else seen that night was really there.
 - The size comes from probability, with no new constant. An innocent who claims a gift or secret that walks,
   or a glimpse the listener half believes, has much less effect.
 - `view_face_chance` moved from `live_activity_base.gd` to `live_activity_profiles.gd` and takes a person, so
-  source doubt and the movement model agree. No C# change.
+  source doubt and the movement model agree.
+- A Night Watch list's error is now by person (Codex on #911): the proven innocent keep the full chance of being
+  the face, everyone else the smaller one, whoever the list names. That is one line in `LiveActivity.cs`.
 
 **Small calls made on Michael's behalf:** a listener's own "I was home that night" isn't used as proof; a Night
 Watch list naming the innocent doesn't count as a glimpse of them.

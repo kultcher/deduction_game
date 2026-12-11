@@ -1446,7 +1446,10 @@ internal static class LiveActivityKernel
                     {
                         return 1.0;
                     }
-                    double nwErr = cardDoubles[cardIdx * 2 + 1];
+                    // Those proven innocent keep the whole chance of being the stolen face, which is
+                    // less for everyone else on a night they were glimpsed (live_activity_pack.gd;
+                    // Codex on #911): their own error, in billionths in [19], for the mask in [18].
+                    double nwErr = (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
                     bool inPath = path.HasBlock(blk);
                     bool inSeen = (cardInts[off + 6] & personBit) != 0;
                     return (inPath == inSeen) ? (1.0 - nwErr) : nwErr;

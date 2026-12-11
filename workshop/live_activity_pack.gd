@@ -285,6 +285,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+			card_ints[off + 18] = 0  # who has an error of their own ([19]): set with the stolen face, below
 		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
 			var cf_loc: String = str(data.get("loc", ""))
 			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
@@ -349,15 +350,20 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		var face_share: float = float(face.get("share", 0.0))
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
-			if used.has(int(card.get("night", -1))):
-				var named: Array = data.get("seen", []) if kind_code == 7 else card.get("subjects", [card.get("subject", "")])
-				if not named.any(func(p): return p in innocents):
-					fc = face_left(fc, float(used[int(card.get("night", -1))]))
+			var fc_rest: float = face_left(fc, float(used.get(int(card.get("night", -1)), 0.0)))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
-				card_doubles[c_i * 2 + 1] = fc
+				var of_innocent: bool = card.get("subjects", [card.get("subject", "")]).any(func(p): return p in innocents)
+				card_doubles[c_i * 2 + 1] = fc if of_innocent else fc_rest
 			elif kind_code == 7 and role_str == "nightwatch":
-				card_doubles[c_i * 2 + 1] = clampf(maxf(card_doubles[c_i * 2 + 1], fc), 0.02, 0.45)
+				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
+				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
+				var told_err: float = card_doubles[c_i * 2 + 1]
+				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), 0.02, 0.45)
+				if fc_rest < fc:
+					for p in innocents:
+						card_ints[off + 18] |= 1 << ids.find(p)
+					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), 0.02, 0.45) * 1e9)
 
 	return {"ints": card_ints, "doubles": card_doubles}
 

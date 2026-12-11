@@ -322,6 +322,18 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var no_face: Dictionary = off.duplicate()
 	no_face["timeline"] = proven.timeline
 	check(is_equal_approx(_prof(no_face, both, "a")[0], sure), "no Changeling on the script: nothing changes")
+	# A Night Watch list's error is by person too, whoever else it names (Codex on #911). A good
+	# soul seen out on the hill by the watch: likelier real with h's glimpse accounted for, the same
+	# whether or not the list also names h, whose own allowance doesn't change.
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
+	var both_named: Dictionary = watch.duplicate(true)
+	both_named.data.seen = ["a", "h"]
+	var l_before: float = _prof(on, [both[1], watch], "a")[0]
+	var l_after: float = _prof(proven, [both[1], watch], "a")[0]
+	check(l_after < l_before, "a watch list naming a counts for more too (%.4f, was %.4f)" % [l_after, l_before])
+	check(is_equal_approx(_prof(proven, [both[1], both_named], "a")[0], l_after), "whether or not it also names h")
+	check(absf(_prof(proven, [both[1], both_named], "h")[0] - _prof(on, [both[1], both_named], "h")[0]) < 1e-7, "h's own allowance on a list doesn't change")
+	check(absf(_prof(proven, [both[1], watch], "h")[0] - _prof(on, [both[1], watch], "h")[0]) < 1e-7, "nor when the list leaves h out")
 	# Source doubt reads the same chance for the person it's about.
 	var v: Dictionary = proven.duplicate()
 	v["cards"] = both

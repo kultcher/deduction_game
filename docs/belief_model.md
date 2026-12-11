@@ -803,6 +803,8 @@ must have been the face told an NPC nothing about the others seen that night.
   for ten living souls and a Changeling surely dealt, the others' chance of being the face goes
   from 11% to about 4% on a firsthand glimpse of the innocent, and to about 9% on one heard at
   three-quarters belief. Two witnesses to one innocent count once.
+- **A Night Watch list** is read the same way, person by person: the innocent keep the full chance,
+  everyone else the smaller one, whoever the list names.
 - **Unchanged:** the innocent's own glimpse keeps its full chance of being the face; a night a
   Sexton's toll is claimed has no stolen face; nothing changes with no Changeling on the script.
 - **Left out:** a listener's own knowledge that it was home. A false sighting of itself already
