@@ -486,16 +486,19 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Gossip + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
+	var told: Array = []
 	for b in n.beliefs:
 		if b.get("kind", "") != "saw" or b.get("phase", -1) != C.NIGHT or b.get("day", -1) < 0 or b.day >= w.day or not w.by_id.has(b.get("who", "")): continue
 		if n.told_to.has(_town_sighting_key(n, b)) or not _public_sighting_allowed(w, n, b): continue
 		var report = sighting_report(w, n, b, b.day)
 		n.told_to[_town_sighting_key(n, b)] = true
+		told.append(b)
 		MindWithheld.note_shared(w, n, {"role": "", "day": int(b.day)}, "public")  # a sighting held back from a Call on, now told
 		_add_observation(groups, report.observation)
 		facts.append(report.fact)
 		w.dlog.add("volunteer_sighting", n.id, b.who, {"night": b.day, "block": b.block, "score": score, "threshold": threshold})
 	lines.append_array(_observation_lines(n, groups, "town", "volunteer", not lines.is_empty()))
+	lines.append_array(load("res://sim/borrowed_face.gd").after(w, n, told))
 
 ## Who else, as far as n knows, claims `role`: a public claim, or one n heard of (gossip, a
 ## private claim passed on). Living only.

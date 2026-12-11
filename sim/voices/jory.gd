@@ -350,6 +350,7 @@ const LINES = {
 	"ward_thanks": "The Demonologist warded my door last night! Thank you!",
 	"ward_thanks_quiet": "And the Demon didn't even come!",
 	"ward_thanks_other_victim": "Wish it could've helped {name} too, though!",
+	"sighting_borrowed_face": "But wait, {name}'s proven good! So who was that? Who was wearing their face?",
 	"ward_thanks_attacked": "And the Demon came for me! I'd be dead without it!",
 	# A Lookout on someone they suspect (Michael, Nov 29; approved). Slots: {name} the suspect, {block} their home block.
 	"lookout_offer_suspect": "Watch {name}! See if they sneak out on {block} tonight!",
