@@ -12,6 +12,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Confirm = preload("res://workshop/reading_confirm.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -184,27 +185,25 @@ func _init() -> void:
 
 ## A dealt Martyr `m`, a Clerk's teller, a listener and a fourth soul, on day 2.
 func _martyr_game() -> Dictionary:
-	var ScriptDef = preload("res://sim/script_def.gd")
-	for seed_v in range(692, 732):
-		var sc = ScriptDef.new()
+	var make_script := func():
+		var sc = preload("res://sim/script_def.gd").new()
 		sc.name = "Martyr confirm test"
 		sc.town = ["martyr", "seer", "warden", "clerk", "registrar", "gravedigger", "lamplighter"]
 		sc.minions = ["poisoner"]
 		sc.demons = ["demon"]
 		sc.secrets = []
 		sc.secrets_in_play = 0
-		var g = Game.new()
-		g.log_dir = "user://test_logs"
-		g.new_case(seed_v, 7, sc)
-		var ms: Array = g.w.npcs.filter(func(m): return m.role == "martyr")
-		if ms.is_empty():
-			continue
-		g.w.day = 2
-		var rest: Array = g.w.living_good().filter(func(m): return m != ms[0])
-		if rest.size() < 3:
-			continue
-		return {"g": g, "m": ms[0], "l": rest[0], "t": rest[1], "o": rest[2]}
-	return {}
+		return sc
+	var pick := func(g) -> Dictionary:
+		var ms: Array = g.w.npcs.filter(func(n): return n.role == "martyr")
+		var rest: Array = g.w.living_good().filter(func(n): return n.role != "martyr")
+		if ms.is_empty() or rest.size() < 3:
+			return {}
+		return {"m": ms[0], "l": rest[0], "t": rest[1], "o": rest[2]}
+	var found: Dictionary = FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, make_script)
+	if not found.is_empty():
+		found.g.w.day = 2
+	return found
 
 
 ## The public record of `m` hanging in `saved`'s place (roles/martyr.gd, on_substitute_execution).
