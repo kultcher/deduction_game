@@ -86,7 +86,7 @@ static func make_plan(w) -> Dictionary:
 	return plan
 
 static func _pick_scapegoat(w, why: String) -> void:
-	var goods: Array = w.living_good().filter(func(g): return not w.proven_good(g.id))
+	var goods: Array = w.living_good().filter(func(g): return not proven_innocent(w, g.id))
 	if goods.is_empty():
 		return
 	var best = null
@@ -128,8 +128,8 @@ static func review_scapegoat(w) -> void:
 	var best_s = -99.0
 	var table = {}
 	for g in w.living_good():
-		# A Martyr proved them good before the town: no frame can hold (Michael, playtest 73881, note 4).
-		if w.proven_good(g.id):
+		# Proven innocent before the town: no frame can hold (Michael, playtest 73881, note 4).
+		if proven_innocent(w, g.id):
 			continue
 		var parts = {"momentum": public_heat(w, g)}
 		var sh_vals: Array = team.filter(func(m): return m.shadow != null).map(func(m): return clampf(m.shadow.suspicion.get(g.id, 0.1), 0.0, 1.5))
@@ -425,6 +425,26 @@ static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int) ->
 	if rdef != null:
 		return rdef.fake_medium_reading(w, n, dd, s, sg, d, goods, other, e, _demon_implicated(w))
 	return {}
+
+## Whether the town has seen this soul proven innocent: by a Martyr's save, or by their own "the
+## Demon came for me" after a ward held, which is always true (Michael, Nov 29, Dec 10).
+static func proven_innocent(w, id: String) -> bool:
+	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] == "ward_announced" and id in e["subjects"])
+
+## Someone was just proven innocent before the town. If they're the scapegoat, evil turns to
+## another at once, not at the next morning's review: until then it went on accusing them that
+## evening, and the Changeling wore their face that night (playtest 73881; Michael, Dec 10).
+static func on_proven_innocent(w, id: String) -> void:
+	if str(w.evil_plan.get("scapegoat", "")) != id or not proven_innocent(w, id):
+		return
+	if w.day >= 2:
+		review_scapegoat(w)
+	else:
+		_pick_scapegoat(w, "the last was proven innocent")
+	# The day's planted sighting was of them: nobody goes on to plant it.
+	if str(w.evil_plan.get("planter_sighting", {}).get("who", "")) == id:
+		w.evil_plan["daily_planter"] = ""
+		w.evil_plan["planter_sighting"] = {}
 
 static func ensure_scapegoat(w) -> void:
 	var s: String = w.evil_plan.get("scapegoat", "")
