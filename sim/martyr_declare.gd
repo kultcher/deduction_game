@@ -14,6 +14,7 @@
 ##     plans it at the vote (bluff_chance per nominee and day) and votes no so it still can; one
 ##     that has claimed nothing grabs it on the spot, rarely (grab_chance).
 ##   - One that means to declare votes no (holds_vote; Michael's lever (b), Nov 29).
+##   - Nor does it speak against anyone it would die for (spares; Michael, Dec 10).
 ##   - Public: `martyr_declared` {by, condemned, saved} (Lantern's judge), and the meeting's
 ##     martyr_declared / martyr_failed with the spoken lines (Herald).
 const C = preload("res://sim/content.gd")
@@ -93,6 +94,16 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> Stri
 		w.evil_plan["martyr_intent"] = intents
 	var it: Dictionary = intents[key]
 	return "bluff" if bool(it.yes) and str(it.by) == v.id else ""
+
+## Whether the good Martyr `n` would die for `id`, so it doesn't speak against them: no accusation,
+## nomination, speech against them at their trial or talk of distrusting them (Michael, Dec 10;
+## playtest 73881, where Agnes accused Odette, then voted no so as to be able to die for them).
+## Once its gift is used there's nothing to hold back for: it speaks, as it votes (holds_vote), like
+## anyone else. The bar is the one without the player's no, which can still change its mind.
+static func spares(w, n, id: String) -> bool:
+	if n.role != "martyr" or n.gift_used or n.is_evil() or not w.by_id.has(id) or w.living_with_role("martyr") != n:
+		return false
+	return _good_would(w, n, w.by_id[id])
 
 ## Decide the declaration for this hanging. Returns {} when no one declares, else {by, condemned,
 ## saved, bluff, lines}; also sets w.meeting["martyr_declared"] (and ["martyr_failed"]).

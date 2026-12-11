@@ -36,6 +36,10 @@ static func mate(w, n):
 			return m
 	return ms[0]
 
+## Whether this role's work takes it out at night.
+static func _walks(role: String) -> bool:
+	return bool(C.ROLES.get(role, {}).get("night_walk", false))
+
 static func make_plan(w) -> Dictionary:
 	var d = w.demon()
 	var mood: String = w.pick(C.DEMON_MOODS)
@@ -49,20 +53,32 @@ static func make_plan(w) -> Dictionary:
 	for mid in w.minion_ids:
 		bl[mid] = ordered[k % ordered.size()]
 		k += 1
-	# The Changeling is out every night: it prefers a walking gift to explain that (Michael, Dec 6),
-	# never the Demon's, which is chosen first. Swapped with the teammate holding it, if any.
+	# The Changeling's outings are seen in someone else's face, so it's never seen walking itself, and a
+	# town expects to see a real walker about: it prefers a gift that stays at home (Michael, Dec 10;
+	# playtest 73881, where Greta bluffed the Lamplighter; this replaces his Dec 6 preference for one
+	# that walks). It trades with a Minion that does walk in its own person, which suits both, or takes
+	# a bluff nobody holds. Never the Demon's, which is chosen first.
 	for mid in w.minion_ids:
-		if str(w.by_id[mid].role) != "changeling" or bool(C.ROLES.get(str(bl[mid]), {}).get("night_walk", false)):
-			continue
-		var walking: Array = ordered.slice(1).filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false)) and r != bl[d.id])
-		if walking.is_empty():
-			continue
 		var had: String = str(bl[mid])
+		if str(w.by_id[mid].role) != "changeling" or not _walks(had):
+			continue
+		var takes: String = ""
+		var trades: String = ""
 		for other in w.minion_ids:
-			if other != mid and str(bl[other]) == str(walking[0]):
-				bl[other] = had
-		bl[mid] = str(walking[0])
-		w.dlog.think(mid, "bluff", "Out every night in a stolen face: bluffs the %s, a gift that walks, to explain it." % C.role_name(str(walking[0])), {"bluff": walking[0], "was": had})
+			if other != mid and takes == "" and _walks(str(w.by_id[other].role)) and not _walks(str(bl[other])) and bl[other] != bl[d.id]:
+				takes = str(bl[other])
+				trades = other
+		# A forced bluff (custom games) is traded, never dropped.
+		if takes == "" and not had in forced_b:
+			for r in ordered:
+				if takes == "" and not _walks(str(r)) and not r in bl.values():
+					takes = str(r)
+		if takes == "":
+			continue
+		bl[mid] = takes
+		if trades != "":
+			bl[trades] = had
+		w.dlog.think(mid, "bluff", "Never seen out as itself: bluffs the %s, a gift that stays at home, not the %s." % [C.role_name(takes), C.role_name(had)], {"bluff": takes, "was": had, "traded_with": trades})
 	var plan = {
 		"mood": mood,
 		"scapegoat": "",

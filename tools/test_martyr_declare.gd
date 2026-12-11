@@ -6,7 +6,8 @@
 ##   - evil bluffs it on a good condemned, once for the team, never on a teammate: one given the
 ##     Martyr as its bluff plans it and votes no so it can; one that has claimed nothing grabs
 ##     it on the spot, rarely;
-##   - one that means to declare votes no (lever (b), Michael, Nov 29);
+##   - one that means to declare votes no (lever (b), Michael, Nov 29), and doesn't speak against
+##     anyone it would die for (Michael, Dec 10), until its gift is used;
 ##   - the bar falls as the town shrinks.
 ##   godot --headless --path . --script res://tools/test_martyr_declare.gd
 extends SceneTree
@@ -18,6 +19,8 @@ const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Mind = preload("res://sim/mind.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const MindSupport = preload("res://sim/mind_support.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -69,6 +72,7 @@ func _init() -> void:
 	_failed_wording()
 	_evil_bluff()
 	_good_holds_vote()
+	_spares()
 	_bluffer_drops_old_cover()
 	_bar_falls()
 	_player_no_bump()
@@ -296,6 +300,58 @@ func _good_holds_vote() -> void:
 	s.m.npc_trust[s.c.id] = 0.1
 	var holds2: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
 	_check(holds == "good" and not yes and holds2 == "", "a good Martyr that would declare for the nominee votes no; one that wouldn't doesn't hold its vote")
+
+## A good Martyr doesn't speak against someone it would die for (Michael, Dec 10; playtest 73881:
+## Agnes accused Odette, then voted no so as to be able to die for them). Late in the game it would
+## die for `c`, its top suspect, whom it still trusts; not for `x`, whom it doesn't trust. Once its
+## gift is used it accuses, nominates and votes like anyone else.
+func _spares() -> void:
+	var held := {"accuse": 0, "other": 0, "support": 0}
+	var used := {"accuse": 0, "support": 0}
+	var noms_ok := true
+	var votes_ok := true
+	for sd in range(7003, 7015):
+		for spent in [false, true]:
+			var s: Dictionary = _setup(sd)
+			var w = s.w
+			var m = s.m
+			var c = s.c
+			var x = w.living_good()[2]
+			for o in w.living():
+				if not o in [m, c, x] and w.living().size() > 4:
+					o.alive = false
+			for o in w.living():
+				if o != m:
+					m.suspicion[o.id] = 0.05
+					m.npc_trust[o.id] = 0.9
+			m.suspicion[c.id] = 0.58
+			m.npc_trust[c.id] = 0.6
+			m.suspicion[x.id] = 0.5
+			m.npc_trust[x.id] = 0.2
+			m.traits["confidence"] = 1.0
+			m.traits["gossip"] = 1.0
+			w.meeting["block"] = ""
+			m.gift_used = spent
+			var nom = MindMeeting._good_nomination(w, m, w.meeting, "")
+			noms_ok = noms_ok and nom != null and nom.nominee == (c.id if spent else x.id)
+			votes_ok = votes_ok and MartyrDeclare.holds_vote(w, m, c.id) == ("" if spent else "good") and MartyrDeclare.spares(w, m, c.id) == (not spent) and not MartyrDeclare.spares(w, m, x.id)
+			for i in range(10):
+				var said: Dictionary = MindSupport._choose_good(w, m, c, {"for_ids": [], "accused": 0, "spoken": [], "nominator": "", "case_facts": []})
+				var tally: Dictionary = used if spent else held
+				tally["support"] += int(said.get("side", "") == "against")
+			var acc = MindMeeting._public_accusation(w, m)
+			if acc != null:
+				var of_c: bool = c.id in acc.fact.subject
+				if spent:
+					used["accuse"] += int(of_c)
+				else:
+					held["accuse" if of_c else "other"] += 1
+	print("a Martyr with someone it would die for as its top suspect: accused them %d, its next suspect %d, spoke against them %d; gift used: accused %d, spoke against %d" % [held.accuse, held.other, held.support, used.accuse, used.support])
+	_check(held.accuse == 0 and held.support == 0, "a Martyr doesn't accuse someone it would die for, or speak against them")
+	_check(held.other > 0, "it accuses its next suspect instead")
+	_check(used.accuse > 0 and used.support > 0, "once its gift is used it does both")
+	_check(noms_ok, "it nominates its next suspect, and the first once its gift is used")
+	_check(votes_ok, "nor does it hold its vote once its gift is used")
 
 func _bar_falls() -> void:
 	var s: Dictionary = _setup(7005)

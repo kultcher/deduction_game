@@ -166,9 +166,10 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			return {"move": "vouch", "side": "for", "claim": kc}
 	# Under the spell, an Unrequited never speaks against its beloved (Michael, Dec 4; Steward
 	# #695 A1): no reason of its own against them, no "I don't trust them". Speaking for them stays.
-	var spellbound: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id)
+	# Nor does a Martyr against someone it would die for (Michael, Dec 10).
+	var holds_tongue: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id)
 	# 3. Pile on: I suspect them, with a reason of my own the town hasn't heard today.
-	if not spellbound and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
+	if not holds_tongue and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
 		var p_parts: Dictionary = {"base": Tuning.Meeting.SUPPORT_PILE_ON_BASE,
 			"suspicion": (sus - Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP) * Tuning.Meeting.SUPPORT_PILE_ON_SLOPE,
 			"confidence": (MindMeeting.trait_of(s, "confidence") - 0.5) * Tuning.Meeting.ACCUSE_CONFIDENCE_SLOPE,
@@ -181,7 +182,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
 			return {"move": "vibes", "side": "for"}
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound:
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not holds_tongue:
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):

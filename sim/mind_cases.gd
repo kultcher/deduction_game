@@ -374,8 +374,9 @@ static func gossip(w) -> Dictionary:
 			[speaker.name, who.name, C.block_name(b["block"]), b["day"]]],
 			"facts": [{"kind": "sighting", "subject": [who.id], "block": b["block"], "day": b["day"], "phase": C.NIGHT, "source": speaker.id,
 				"text": "Gossip from %s: %s was out on %s on night %d." % [speaker.name, who.name, C.block_name(b["block"]), b["day"]]}]}
-	# Its next suspect stands in for a beloved it won't speak against (#654).
-	var ranked = _mind().ranked_suspects(w, speaker).filter(func(m): return not load("res://sim/burdens.gd").shields_beloved(speaker, m.id))
+	# Its next suspect stands in for a beloved it won't speak against (#654), or for someone a
+	# Martyr would die for (Michael, Dec 10).
+	var ranked = _mind().ranked_suspects(w, speaker).filter(func(m): return not load("res://sim/burdens.gd").shields_beloved(speaker, m.id) and not load("res://sim/martyr_declare.gd").spares(w, speaker, m.id))
 	if not ranked.is_empty() and _mind().susp(speaker, ranked[0].id) >= Tuning.Social.TAVERN_OVERHEAR_MIN_SUSP and not speaker.told_to.has("player|gossip_susp:%s:%d" % [ranked[0].id, w.day]) \
 		and not load("res://sim/burdens.gd").withholds_info_on_beloved(w, speaker, [ranked[0].id], "suspicion"):
 		var t = ranked[0]

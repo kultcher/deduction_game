@@ -1226,12 +1226,16 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 			var sa: float = susp(n, a.id) + _mind().resentment_toward(w, n, a.id)
 			var sb: float = susp(n, b.id) + _mind().resentment_toward(w, n, b.id)
 			return sa > sb)
+		# A Martyr doesn't accuse someone it would die for (MartyrDeclare.spares): its next suspect instead.
+		if MartyrDeclare.spares(w, n, ranked[0].id):
+			w.observe_decision(n, "accuse", false, {"gate": "Martyr: won't accuse someone it would die for"}, ranked[0].id)
+			ranked = ranked.filter(func(o): return not MartyrDeclare.spares(w, n, o.id))
 		# Under the spell, not its beloved: it looks to its next suspect instead.
 		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
 			ranked = ranked.slice(1)
-			if ranked.is_empty():
-				return null
+		if ranked.is_empty():
+			return null
 		t = ranked[0]
 		s2 = susp(n, t.id)
 		acc_resent = _mind().resentment_toward(w, n, t.id)
@@ -1516,6 +1520,10 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		# #695 A1). Its vote stays its own, on purpose.
 		if Burdens.shields_beloved(n, t.id):
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "unrequited_beloved"}, t.id, trace_id)
+			continue
+		# Nor a Martyr someone it would die for (Michael, Dec 10).
+		if MartyrDeclare.spares(w, n, t.id):
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "martyr_would_die_for"}, t.id, trace_id)
 			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
 		var clear_adj: float = -Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(t.id) else 0.0
