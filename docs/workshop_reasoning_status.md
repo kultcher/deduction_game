@@ -299,4 +299,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-10:** On a script that can deal a Confessor, the solver lets anyone be summoned,
+  not only a good person with nothing else to do that night. A Demon or Minion goes to the
+  summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
+  the Demon at a summons away from the kill all but cleared it. Two sightings on two far blocks
+  the same night no longer conflict there. Other scripts are unchanged.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
