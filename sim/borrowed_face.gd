@@ -42,11 +42,19 @@ static func _wonders(w, n, b: Dictionary) -> bool:
 	return o != null and o != n and proven(w, o.id) and not known_errand(w, n, o, int(b.day)) and not known_toll(w, n, int(b.day))
 
 ## Proven innocent before the town: saved by a Martyr, killed by the Demon, or saying truly that it
-## came for them. Nobody is, once a Revenant's curse may have turned someone.
+## came for them. The Demon neither kills nor attacks its own, and the dead can't be turned, so those
+## two hold whatever a Revenant does. A Martyr's save holds only if no curse is in force since it: a
+## curse may have turned the saved soul after (Beadle on #912).
 static func proven(w, id: String) -> bool:
-	if w.public_log.any(func(e): return e["kind"] == "curse"):
-		return false
-	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"])
+	if w.public_log.any(func(e): return e["kind"] in ["demon_death", "ward_announced"] and id in e["subjects"]):
+		return true
+	var saved: bool = false
+	for e in w.public_log:
+		if e["kind"] == "curse":
+			saved = false
+		elif e["kind"] == "martyr_declared" and id in e["subjects"] and e.get("data", {}).get("saved", false):
+			saved = true
+	return saved
 
 ## Whether a gift's work takes its holder out on `night`, as the town knows the rules: the Medium
 ## only once the Demon has killed on an earlier night, the Warden and Confessor from their first
@@ -77,10 +85,15 @@ static func known_errand(w, n, o, night: int) -> bool:
 		return true
 	if known_summons(w, n, o, night):
 		return true
-	if (o.secret_public and not o.secret_mod in HOME_BURDENS) or o.id in Burdens.known_claimants(w, n, "unrequited"):
+	if ((o.secret_public and not o.secret_mod in HOME_BURDENS) or o.id in Burdens.known_claimants(w, n, "unrequited")) and not _visits_ended(o, night):
 		return true
 	var account: Dictionary = o.dialogue_memory.get("night_accounts", {}).get(str(night), {})
 	return bool(account.get("public", false)) and account.get("kind", "") in ["alibi", "sighting", "secret"] and not bool(account.get("home", false))
+
+## An Unrequited whose spell broke before the town stops its night visits from that night on
+## (the night after day D's meeting is night D), so they're no reason to be out (Beadle on #912).
+static func _visits_ended(o, night: int) -> bool:
+	return bool(o.dialogue_memory.get("unrequited_spell_broken", false)) and night >= int(o.dialogue_memory.get("unrequited_spell_broken_day", 0))
 
 ## Whether `n` knows a Confessor says it met `o` that night: from its own reading, one told to the
 ## town, or one it heard. The summoned remembers nothing, so no account of theirs would say it

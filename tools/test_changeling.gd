@@ -123,8 +123,35 @@ func _borrowed_face() -> void:
 	w.case_script.minions = minions.filter(func(m): return m != "changeling")
 	check(not wonders.call(glimpse), "nor with no Changeling on the script")
 	w.case_script.minions = minions
+	# An Unrequited's visits, told to the town, explain it; once its spell broke before the town
+	# they stopped, from that night (Beadle on #912).
+	var keep_mod: String = v.secret_mod
+	v.secret_mod = "unrequited"
+	v.secret_public = true
+	check(not wonders.call(glimpse), "nor when they're known to slip out to an unrequited love")
+	v.dialogue_memory["unrequited_spell_broken"] = true
+	v.dialogue_memory["unrequited_spell_broken_day"] = 2
+	check(not wonders.call(glimpse), "the spell broke only on day 2: on night 1 the visits still went on")
+	v.dialogue_memory["unrequited_spell_broken_day"] = 1
+	check(wonders.call(glimpse), "broken on day 1, the visits had stopped by night 1: they wonder")
+	v.dialogue_memory.erase("unrequited_spell_broken")
+	v.dialogue_memory.erase("unrequited_spell_broken_day")
+	v.secret_mod = keep_mod
+	v.secret_public = false
+	# A Revenant's curse may turn the living, never the dead (Beadle on #912).
 	w.public_event("curse", [evil.id], evil.id)
-	check(not wonders.call(glimpse), "nor once a Revenant's curse may have turned someone")
+	check(wonders.call(glimpse), "a Demon victim stays proven after a curse: the dead can't be turned")
+	var sv = w.living_good().filter(func(o): return o != n and o != confessor)[0]
+	var keep_claim: Array = [sv.claimed_role, sv.claim_public]
+	sv.claimed_role = v.role
+	sv.claim_public = true
+	var sv_glimpse: Dictionary = glimpse.merged({"who": sv.id}, true)
+	w.public_event("martyr_declared", [sv.id], evil.id, {"saved": true})
+	check(wonders.call(sv_glimpse), "saved by a Martyr after the curse: proven")
+	w.public_event("curse", [evil.id], evil.id)
+	check(not wonders.call(sv_glimpse), "a curse after the save may have turned them: not proven")
+	sv.claimed_role = keep_claim[0]
+	sv.claim_public = keep_claim[1]
 
 
 ## The Default script with a Changeling forced in.
