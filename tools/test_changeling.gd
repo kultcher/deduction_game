@@ -308,6 +308,16 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var claim: Dictionary = {"id": "cl", "kind": "claim", "source": "h", "subject": "h", "subjects": ["h"], "role": "lamplighter", "data": {}, "observed_at": {"day": 1}}
 	var walker: float = _prof(proven, both + [claim], "a")[0]
 	check(walker > after and walker <= before + 1e-12, "h claiming a gift that walks uses up less of the face (%.4f)" % walker)
+	# An Unrequited claim explains only the nights it covers, before its spell breaks (Codex on #911).
+	var pining: Dictionary = {"id": "un", "kind": "secret_claim", "source": "h", "subject": "h", "subjects": ["h"], "data": {"secret_kind": "unrequited"}, "applies": {"from": 0, "through": 3}, "observed_at": {"day": 3}}
+	var ids: Array = on.people.map(func(p): return p.id)
+	var used: Callable = func(c: Dictionary) -> float: return float(Activity.face_used(both + [c], ids, ["g", "h"]).get(1, 0.0))
+	var unexplained: float = float(Activity.face_used(both, ids, ["g", "h"]).get(1, 0.0))
+	check(used.call(pining) < unexplained, "h claiming the Unrequited uses up less of the face (%.1f, else %.1f)" % [used.call(pining), unexplained])
+	check(is_equal_approx(used.call(pining.merged({"applies": {"from": 2, "through": 3}}, true)), unexplained), "not on a night the claim doesn't cover")
+	var ended: Dictionary = pining.merged({"data": {"secret_kind": "unrequited", "spell_broken": true}}, true)
+	check(is_equal_approx(used.call(ended.merged({"observed_at": {"day": 1}}, true)), unexplained), "nor once the spell broke")
+	check(is_equal_approx(used.call(ended), used.call(pining)), "a spell broken later still explains that night")
 	var doubted: Dictionary = both[1].duplicate(true)
 	doubted["hearing_weight"] = 0.5
 	var soft: float = _prof(proven, [both[0], doubted], "a")[0]

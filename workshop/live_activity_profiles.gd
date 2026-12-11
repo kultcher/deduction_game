@@ -267,10 +267,14 @@ static func face_used(cards: Array, ids: Array, innocents: Array) -> Dictionary:
 				heard[night] = maxf(float(heard.get(night, 0.0)), clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0))
 		if heard.is_empty():
 			continue
-		var there: float = good_walk_chance(cards, who) / float(C.BLOCKS.size())
-		if cards.any(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who):
-			there = PROFILE_RATES.secret / float(C.BLOCKS.size())  # claims the Unrequited: a reason to be out
+		var walk: float = good_walk_chance(cards, who)
+		# Claiming the Unrequited is a reason to be out, on the nights the claim covers and before an
+		# announced spell break, which stops the visits (Codex on #911).
+		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
 		for night in heard:
+			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
+			var visits: bool = not broken and errands.any(func(c): return night >= int(c.get("applies", {}).get("from", 0)) and night <= int(c.get("applies", {}).get("through", night)))
+			var there: float = (PROFILE_RATES.secret if visits else walk) / float(C.BLOCKS.size())
 			var q: float = heard[night] * there + (1.0 - heard[night])
 			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
 	return out
