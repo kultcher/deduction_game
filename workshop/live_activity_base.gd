@@ -58,7 +58,7 @@ static func view_face_chance(view: Dictionary, night: int) -> float:
 	return face_chance(share, deaths, night)
 
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
-## Confessor, each night from the first a good person may be the one it summons, about one in
+## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in
 ## those it may pick (the living less itself and last night's pick; Beadle's prior, Nov 28),
 ## times the chance a Confessor is dealt. The summoned walks to the meeting place's block and
 ## sincerely believes it stayed home. 0 off such scripts and on night 0.

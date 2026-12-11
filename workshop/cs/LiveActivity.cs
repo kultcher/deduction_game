@@ -647,7 +647,8 @@ internal static class LiveActivityKernel
                     }
                     // A walk of its own with the Confessor's summons first can reach a third block
                     // (World._summon), so two sightings there needn't conflict, nor make it the
-                    // Lamplighter. The Confessor itself is never called.
+                    // Lamplighter. The Confessor itself is never called. An errand on the walker's
+                    // own block counts too (home, the summons, home: a Warden guarding a neighbour).
                     if (roleCode != MoveRoleConfessor
                         && SummonChance(i, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount, summonAt) > 0.0)
                     {
@@ -655,7 +656,7 @@ internal static class LiveActivityKernel
                         {
                             for (int b = 0; b < BlockCount; b++)
                             {
-                                if (d != home && b != home && b != d && summonAt[b] > 0.0)
+                                if (b != home && b != d && summonAt[b] > 0.0)
                                 {
                                     candBuf[candCount++] = candBuf[1 + d].Via(b);
                                 }

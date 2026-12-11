@@ -204,6 +204,18 @@ func _anyone_summoned() -> void:
 	check(not bool(Activity.routes(_mview(both, 0.0), both).get("okay", true)), "(fixture) without a Confessor, a Seer can't be in the market and the docks in one night")
 	var rt: Dictionary = Activity.routes(_mview(both, 0.5), both)
 	check(bool(rt.get("okay", false)) and rt.get("forced_lamp", []).is_empty(), "with one, the summons and then an errand reach both (%s)" % [rt])
+	# An errand on the walker's own block counts too: home, the summons, home (Lantern on #914).
+	# Here d, the Warden, guards its neighbour f on the square and is also seen in the market.
+	var guard: Dictionary = {"id": "wg", "fact_id": "wg", "kind": "report", "role": "warden", "source": "d", "subject": "f", "subjects": ["f"],
+		"night": 2, "block": "square", "data": {"target": "f", "attacked": false}, "hearing_weight": 1.0, "observed_at": {"day": 3, "phase": "morning"}}
+	var wclaim: Dictionary = {"id": "wc", "fact_id": "wc", "kind": "claim", "source": "d", "subject": "d", "role": "warden", "data": {},
+		"hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "morning"}}
+	var seen_d: Dictionary = at.call("dmk", "market")
+	seen_d.subject = "d"
+	seen_d.subjects = ["d"]
+	var ward: Array = [wclaim, guard, seen_d]
+	check(not bool(Activity.routes(_mview(ward, 0.0), ward).get("okay", true)), "(fixture) without a Confessor, a Warden guarding on its own block can't be seen in the market")
+	check(bool(Activity.routes(_mview(ward, 0.5), ward).get("okay", false)), "with one, the summons to the market and home again fit (%s)" % [Activity.routes(_mview(ward, 0.5), ward)])
 	# The role fit keeps its own answers: one reached without a Confessor mustn't be reused with one
 	# (Codex on #914).
 	var fit := func(share: float) -> int:
