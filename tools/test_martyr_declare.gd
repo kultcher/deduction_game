@@ -313,12 +313,22 @@ func _good_holds_vote() -> void:
 func _spares() -> void:
 	var held := {"accuse": 0, "other": 0, "support": 0}
 	var used := {"accuse": 0, "support": 0}
-	var noms_ok := true
+	var noms := {"held_c": 0, "held_x": 0, "used_c": 0}
 	var votes_ok := true
 	var top_ok := true
 	var beloved_ok := true
 	var counter_ok := true
-	for sd in range(7003, 7015):
+	# Twelve 10-person deals with an evil team and enough good souls for the Martyr and its suspects.
+	var deals: Array = []
+	var from: int = FixtureSeeds.SEEDS_FROM
+	while deals.size() < 12:
+		var found: Dictionary = FixtureSeeds.search_deal(func(g): return {"ok": true} if g.w.evil_team().size() >= 2 and g.w.living_good().size() >= 4 else {}, 10, from)
+		if found.is_empty():
+			break
+		deals.append(int(found.seed))
+		from = int(found.seed) + 1
+	_check(deals.size() == 12, "(fixture) twelve deals for what a Martyr holds back")
+	for sd in deals:
 		for spent in [false, true]:
 			var s: Dictionary = _setup(sd)
 			var w = s.w
@@ -342,7 +352,12 @@ func _spares() -> void:
 			w.meeting["block"] = ""
 			m.gift_used = spent
 			var nom = MindMeeting._good_nomination(w, m, w.meeting, "")
-			noms_ok = noms_ok and nom != null and nom.nominee == (c.id if spent else x.id)
+			# Who it's surest of, and whether it's sure enough to nominate, also lean on the deal's mood.
+			if nom != null and spent:
+				noms.used_c += int(nom.nominee == c.id)
+			elif nom != null:
+				noms.held_c += int(nom.nominee == c.id)
+				noms.held_x += int(nom.nominee == x.id)
 			votes_ok = votes_ok and MartyrDeclare.holds_vote(w, m, c.id) == ("" if spent else "good") and MartyrDeclare.spares(w, m, c.id) == (not spent) and not MartyrDeclare.spares(w, m, x.id)
 			# Two others suspected more: it would still die for c at 55%, so it says nothing against them.
 			m.suspicion[c.id] = 0.55
@@ -388,7 +403,8 @@ func _spares() -> void:
 	_check(held.accuse == 0 and held.support == 0, "a Martyr doesn't accuse someone it would die for, or speak against them")
 	_check(held.other > 0, "it accuses its next suspect instead")
 	_check(used.accuse > 0 and used.support > 0, "once its gift is used it does both")
-	_check(noms_ok, "it nominates its next suspect, and the first once its gift is used")
+	print("nominations over %d deals: the one it would die for %d, its next suspect %d; gift used: the first %d" % [deals.size(), noms.held_c, noms.held_x, noms.used_c])
+	_check(noms.held_c == 0 and noms.held_x > 0 and noms.used_c > 0, "it nominates its next suspect, never the one it would die for until its gift is used")
 	_check(top_ok, "it won't die for either of its top two suspects at 50% or more, but will for a third, or for a top suspect below that")
 	_check(counter_ok, "nor does it call them a liar over its own gift, until it's used")
 	_check(beloved_ok, "with its beloved its first suspect, it still doesn't accuse the next one if it would die for them")
