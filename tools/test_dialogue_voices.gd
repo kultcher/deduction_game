@@ -492,7 +492,7 @@ func _test_rebut_lied_about_me() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 338, "Agnes voice pack contains all 338 keys (got %d; -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes)" % ref_keys.size())
+	_check(ref_keys.size() == 339, "Agnes voice pack contains all 339 keys (got %d; +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()
@@ -517,6 +517,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	all_string_keys["defence_lied"] = {"source": "Kiran"}
 	# Doubting one's own gift (Michael, Nov 17): good and evil say the same line.
 	all_string_keys["doubt_own_gift"] = {}
+	all_string_keys["sighting_borrowed_face"] = {"name": "Agnes"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.
