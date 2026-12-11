@@ -86,7 +86,7 @@ static func make_plan(w) -> Dictionary:
 	return plan
 
 static func _pick_scapegoat(w, why: String) -> void:
-	var goods: Array = w.living_good().filter(func(g): return not w.proven_good(g.id))
+	var goods: Array = w.living_good().filter(func(g): return not proven_innocent(w, g.id))
 	if goods.is_empty():
 		return
 	var best = null
@@ -128,8 +128,8 @@ static func review_scapegoat(w) -> void:
 	var best_s = -99.0
 	var table = {}
 	for g in w.living_good():
-		# A Martyr proved them good before the town: no frame can hold (Michael, playtest 73881, note 4).
-		if w.proven_good(g.id):
+		# Proven innocent before the town: no frame can hold (Michael, playtest 73881, note 4).
+		if proven_innocent(w, g.id):
 			continue
 		var parts = {"momentum": public_heat(w, g)}
 		var sh_vals: Array = team.filter(func(m): return m.shadow != null).map(func(m): return clampf(m.shadow.suspicion.get(g.id, 0.1), 0.0, 1.5))
@@ -212,7 +212,8 @@ static func plan_daily_frame(w) -> void:
 	var sg_id: String = str(plan.get("scapegoat", ""))
 	if sg_id == "" or not w.by_id.has(sg_id) or not w.by_id[sg_id].alive:
 		return
-	if w.public_log.any(func(ev): return ev.get("kind", "") == "martyr" and sg_id in ev.get("subjects", [])):
+	# Proven innocent before the town (a Martyr's save, a ward announced): no frame can hold.
+	if proven_innocent(w, sg_id):
 		return
 	var nd: int = w.day - 1
 	var death_block: String = strike_block(w, nd)
@@ -426,10 +427,59 @@ static func _fake_dead_reading(w, n, dd, role: String, s: String, night: int) ->
 		return rdef.fake_medium_reading(w, n, dd, s, sg, d, goods, other, e, _demon_implicated(w))
 	return {}
 
+## Whether the town has seen this soul proven innocent: by a Martyr's save, or by their own "the
+## Demon came for me" after a ward held, which is always true (Michael, Nov 29, Dec 10).
+static func proven_innocent(w, id: String) -> bool:
+	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] == "ward_announced" and id in e["subjects"])
+
+## Someone was just proven innocent before the town. If they're the scapegoat, evil turns to
+## another at once, not at the next morning's review: until then it went on accusing them that
+## evening, and the Changeling wore their face that night (playtest 73881; Michael, Dec 10).
+static func on_proven_innocent(w, id: String) -> void:
+	if not proven_innocent(w, id):
+		return
+	if str(w.evil_plan.get("scapegoat", "")) == id:
+		if w.day >= 2:
+			review_scapegoat(w)
+		else:
+			_pick_scapegoat(w, "the last was proven innocent")
+	# The day's planted sighting was of them: nobody goes on to plant it.
+	if str(w.evil_plan.get("planter_sighting", {}).get("who", "")) == id:
+		w.evil_plan["daily_planter"] = ""
+		w.evil_plan["planter_sighting"] = {}
+		w.evil_plan["plants_today"] = 0
+	# A frame on them still untold is dropped too, or a planter pressed at the podium or asked
+	# the next day would still report it (Argon on #910). One already told stays, as the lie it
+	# was; so does one an untold made-up Night Watch reading of the night already carries.
+	var fs_map: Dictionary = w.evil_plan.get("fake_sightings", {})
+	for k in fs_map.keys():
+		var fs = fs_map[k]
+		if not fs is Dictionary or str(fs.get("who", "")) != id:
+			continue
+		var owner_id: String = str(k).get_slice(":", 0)
+		var nd: int = int(fs.get("day", -1))
+		var m = w.by_id.get(owner_id)
+		if m == null or _frame_told(m, id, nd, str(fs.get("block", ""))):
+			continue
+		var watch: Dictionary = _own_fake_reading(m, nd, "nightwatch")
+		if not watch.is_empty() and id in watch.get("data", {}).get("seen", []):
+			continue
+		fs_map[k] = false  # "nothing seen that night", not erased: erased, it could be made up anew
+		w.dlog.think(owner_id, "evil_plan", "Drops its untold night-%d frame on %s, now proven innocent." % [nd, w.by_id[id].name], {"dropped_frame": id, "day": nd})
+
+## Whether `m` has told anyone its sighting of `who` on night `nd` (an NPC, the player, the town).
+static func _frame_told(m, who: String, nd: int, blk: String) -> bool:
+	if m.told_to.has("player|saw:%s:%d" % [who, nd]) or m.told_to.has("town|sighting:%s:%s:%d:%d:%s" % [m.id, who, nd, C.NIGHT, blk]):
+		return true
+	var npc_suffix: String = "|sighting:%s:%d" % [who, nd]
+	return m.told_to.keys().any(func(k): return str(k).ends_with(npc_suffix))
+
 static func ensure_scapegoat(w) -> void:
 	var s: String = w.evil_plan.get("scapegoat", "")
 	if s == "" or not w.by_id[s].alive:
 		_pick_scapegoat(w, "previous scapegoat gone")
+	elif proven_innocent(w, s):
+		_pick_scapegoat(w, "the last was proven innocent")
 
 # ---------------------------------------------------------------- what evil knows
 
