@@ -59,11 +59,13 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
   2. The Breathstealer overhaul `[open]`
-  3. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
-  4. Player toolbox `[open]`
-  5. A case archive `[decided: direction]`
-  6. Scoring system `[open]`
-  7. Storyteller/director and solvability check `[open]`
+  3. New general roles `[open]`
+  4. The "words matter" script `[open]`
+  5. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
+  6. Player toolbox `[open]`
+  7. A case archive `[decided: direction]`
+  8. Scoring system `[open]`
+  9. Storyteller/director and solvability check `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
   2. Credits, licences and a visible version `[decided: direction]`
@@ -578,6 +580,20 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
       leaving Breathstealer scenes with zero passer-by traces (visit-night `night_walkers` aren't
       archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
       can still carry red-herring traces.
+
+- **New general roles** (Michael, Dec 11; from his Dec 7–8 brainstorm with Vagabond). Roles for
+  dynamic scripts: gifts, minions, Demons, burdens, execution survival, the gaol and the Apothecary,
+  Claude's ideas Michael flagged, and the principles that came out of the talk. Brainstorm only;
+  nothing is decided. Notes in
+  [docs/design/general_roles_brainstorm.md](docs/design/general_roles_brainstorm.md). Design stage:
+  Vicar with Michael; no build owner yet. Not Priority. `[open]`
+
+- **The "words matter" script** (Michael, Dec 11; from his Dec 7 brainstorm). A script where
+  words, letters and numbers matter: the parish roll, letter and roll readings, keepers for gifts,
+  burdens, minions and Demons, and new status effects. Brainstorm only. Notes in
+  [docs/design/words_script_keepers.md](docs/design/words_script_keepers.md). **Prerequisite:** the
+  cast-name rework (the note's section 1.3), before any letter role can be tuned. Design stage:
+  Vicar with Michael; no build owner yet. Not Priority. `[open]`
 
 - **Learning resources: Diabologue polish and later tutorials.** (Dec 9 update)
   - **Built:** the Diabologue wiki revamp with landing page, folding ToC, and integrated master
