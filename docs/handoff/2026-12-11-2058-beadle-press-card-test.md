@@ -63,3 +63,7 @@ press, so they need the sighting that caught the nominee, which is usually on th
 
 - `dotnet build Demonologist.csproj -c Debug`: 0 errors.
 - `test_meeting_m2b`, run directly: 45 checks, 0 failures, 2.6 minutes (the plain search had made it about 9). Through `tools/run_gd_tests.py`: passed.
+
+## Follow-up: the two proposals are on the backlog
+
+Michael accepted both (Dec 11, via Seneschal). They're added to `BACKLOG.md` under NPC behaviour as `[open]`, owner Beadle.
