@@ -10,6 +10,36 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built / closed, Dec 10, 2026 (closed by Argon, status sweep)
+
+- **Developer tools in player builds** (Release readiness #2; audit P1 items 7 and 8).
+  Debug checkbox, Write dev log, and command line hidden (`#624`); heavy tracing pruned (`#606`);
+  end-of-case `"Dev log written: ..."` OS path dropped in release builds while `More ▸ Save my
+  case log` and the seed box stay (**#902**).
+
+- **A Settings menu** (Release readiness #3; audit P0 items 4 and 5).
+  Fullscreen/windowed, music volume/mute, and reduced motion built (`#624`), plus Windowed
+  Resolution (`Auto` + 6 presets) and UI Scale (`80%`–`100%`, capped to keep the town layout
+  inside 1920×1080) persisted in `user://settings.cfg` (**#902**).
+
+- **Case notes that are actually saved** (Release readiness #5; audit P1 item 6).
+  `CaseNotesStore` persists per-seed free-form notes under `user://notes/case_<seed>.txt` and
+  restores them on non-tutorial cases (**#902**).
+
+- **Retire dead `ModeGdscript` / `ModeVerify` solver bridge scaffolding** (Release readiness #11,
+  Architecture cleanup bullet 1; audit Part 4). Removed unused mode fields/getters and six
+  comparison helpers from `workshop/cs/SolverBridge.cs` and `workshop/solver_backend.gd` (**#903**).
+
+- **Vectorize relayed Seer (`testimony_only`) weights in C#** (Performance Audit Item 7, moved
+  from `BACKLOG_POLISH.md`). Moved `CaseEval._fits_over()` relayed Seer Red Herring loop into
+  `RoleConstraintsKernel.RelayedSeerWeights` via `SolverBridge.RoleRelayedSeerWeightsByHandle`
+  with 0.0-diff parity and zero golden drift (**#903**).
+
+- **Observable actions as evidence (Stage 1B)** (user, Oct 24; closed by Michael, Dec 10).
+  Reading the vote, nomination, and defence record as evidence stays the player's job (via vote
+  cards cited through the circumstantial hub) rather than adding an automatic NPC likelihood
+  factor.
+
 ## Built, Dec 9, 2026 (closed by Argon, backlog cleanup)
 
 - **Show the no votes on the vote card** (Michael, Dec 7, via Seneschal; found by Herald in #812).
