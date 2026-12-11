@@ -43,7 +43,8 @@ Three gaps:
    lies and voices. Question C below.
 3. **Proven innocents.** The note says they are never picked (Michael, Dec 10), and #910 drops a
    proven-innocent scapegoat. Worth saying in the build that this applies to both frames at once,
-   and that a frame lost this way is replaced the next morning.
+   and that a frame lost this way is replaced the same evening, as #910 already does for the
+   scapegoat (Michael, Dec 11).
 
 ## Questions
 

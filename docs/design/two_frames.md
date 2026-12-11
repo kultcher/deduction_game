@@ -28,6 +28,8 @@ was measured.
 - All of Vagabond's open PRs clear before any of this is built.
 - Not in the tutorial; maybe a mention in the Diabologue once built (Herald).
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed (Michael, Dec 11).
+- **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
+  both frames, as #910 already does for the scapegoat (Michael, Dec 11).
 
 Everything else below is a proposal.
 
