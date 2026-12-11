@@ -103,8 +103,7 @@ step 4.
 
 **Michael, Dec 11. Not started: waits for Vagabond's PRs to clear and Michael's go.** These come
 first, in this order. Each keeps its text, history and tags; a combined entry keeps each source
-as a sub-point. Owners are as before; where none was named, a suggestion is marked
-*(suggested, for Michael)*.
+as a sub-point. Owners are as before; where none was named, Michael set one (Dec 11).
 
 1. **NPC questions: the town asks back** (Michael, Dec 11; design decided the same day in
    [docs/design/npc_questions.md](docs/design/npc_questions.md)). NPCs ask the player questions in
@@ -256,7 +255,7 @@ as a sub-point. Owners are as before; where none was named, a suggestion is mark
 
      [tentative]
 
-6. **Burdens: what's left after landing** (section 4). No owner was named: **Beadle** leads, with **Lantern** and **Herald** *(suggested, for Michael)*.
+6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
    - **Burdens: what's left after landing** (from "The secrets rework", `#547`, Nov 23). Design in
      [docs/design/burdens.md](docs/design/burdens.md).
@@ -298,7 +297,7 @@ as a sub-point. Owners are as before; where none was named, a suggestion is mark
 
      [decided: direction; amounts open]
 
-8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Hexes had no owner: **Lantern** *(suggested, for Michael)*, with the hunts.
+8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 
    - **Brute kills scored as hexes on custom scripts.** **[later]**
 
