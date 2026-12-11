@@ -1372,10 +1372,18 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	entry = vetted["entry"]
 	entry["day"] = target_day
 	_mark_fake(entry)
-	if vetted["outcome"] == "held":
+	var held: bool = vetted["outcome"] == "held"
+	if held:
 		entry["quiet"] = true  # told when it comes out with the gift or is asked, not volunteered
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day
 	entry["why"] = "evil fabrication: " + named(w, str(gen["why"])) + " (%s reading for a bluff taken up later)" % night_label
+	if held:
+		# As the main path: not yet told, so neither on the reveal's list of lies nor a frame its
+		# story-keeping holds to, until it is (Beadle on #916).
+		entry["unlisted"] = true
+		n.info_log.append(entry)
+		w.dlog.add("fake_info_held", n.id, "", entry.duplicate(true), "%s (evil, now bluffing %s) prepares but holds back %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
+		return
 	n.info_log.append(entry)
 	_remember_frame(n, entry, s)
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])

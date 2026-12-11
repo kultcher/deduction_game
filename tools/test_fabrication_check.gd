@@ -545,6 +545,12 @@ func _committed_without_telling() -> void:
 ## A lie that points only at people since killed by the Demon has no one left to frame.
 func _no_one_left_to_frame() -> void:
 	var Evil = load("res://sim/evil.gd")
+	# A ward announced to have stopped the Demon's attack proves them innocent too (Beadle on #916).
+	var s0: Dictionary = _setup()
+	var e0: Dictionary = _magistrate(s0.goods[2].id, s0.lian.id, false)
+	_check(not FabricationCheck.pointless(s0.w, e0), "%s, alive and unproven, could still be framed" % s0.goods[2].name)
+	s0.w.public_event("ward_announced", [s0.goods[2].id], "town")
+	_check(FabricationCheck.publicly_innocent(s0.w, s0.goods[2].id) and FabricationCheck.pointless(s0.w, e0), "the Demon's attack on them stopped by a ward, announced: no one left to frame")
 	var changed: int = 0
 	for sd in range(1, 13):
 		var s: Dictionary = _setup()

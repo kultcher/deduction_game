@@ -47,10 +47,11 @@ static func record_key(w) -> String:
 	return "%d:%d:%d" % [public_cards(w).size(), events, w.executions.size()]
 
 
-## Whether the town has good cause to think `id` innocent: a Martyr's save proved them, or the
-## Demon killed them.
+## Whether the town has good cause to think `id` innocent: a Martyr's save proved them, the Demon
+## killed them, or a ward was announced to have stopped the Demon's attack on them (the judge reads
+## that as a Demon victim too: public_evidence.gd; Beadle on #916).
 static func publicly_innocent(w, id: String) -> bool:
-	return w.proven_good(id) or w.public_log.any(func(ev): return str(ev.get("kind", "")) == "demon_death" and id in ev.get("subjects", []))
+	return w.proven_good(id) or w.public_log.any(func(ev): return str(ev.get("kind", "")) in ["demon_death", "ward_announced"] and id in ev.get("subjects", []))
 
 
 ## A lie with no one left to frame: everyone it points at has since been proven innocent.
