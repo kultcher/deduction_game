@@ -172,14 +172,15 @@ func _run() -> void:
 	var manual_msg: String = scene.tester_log_message("C:/Users/example", 42)
 	check(lt.for_release(manual_msg) == manual_msg, "manual Save my case log message stays visible in release logs")
 
-	# Case notes persist per case seed and clear when emptied.
+	# Case notes persist per case (number, town size and script; Michael, Dec 11) and clear when emptied.
 	var NotesStore = preload("res://ui/case_notes_store.gd")
 	var test_notes_dir := "user://test_notes_release"
 	scene.notes_dir = test_notes_dir
 	var note_seed: int = g.w.seed_value
+	var note_key: String = NotesStore.case_key(g.w)
 	scene.notes_edit.text = "Check Bart's night 1 story"
 	scene.notes_edit.text_changed.emit()
-	check(NotesStore.load_notes(note_seed, test_notes_dir) == "Check Bart's night 1 story", "typing case notes saves them for the case seed")
+	check(NotesStore.load_notes(note_key, test_notes_dir) == "Check Bart's night 1 story", "typing case notes saves them for the case")
 	scene.seed_box.value = note_seed
 	scene._new_case()
 	await _frames()
@@ -188,7 +189,21 @@ func _run() -> void:
 	check(g.case_notes == "Check Bart's night 1 story" and scene.notes_edit.text == "Check Bart's night 1 story", "starting the same case seed restores saved notes")
 	scene.notes_edit.text = ""
 	scene.notes_edit.text_changed.emit()
-	check(not FileAccess.file_exists(NotesStore.path_for(note_seed, test_notes_dir)), "clearing notes removes the saved file")
+	check(not FileAccess.file_exists(NotesStore.path_for(note_key, test_notes_dir)), "clearing notes removes the saved file")
+	# The same number in the other town size is another case, with no notes carried over.
+	scene.notes_edit.text = "Notes for the first town"
+	scene.notes_edit.text_changed.emit()
+	var other_size: int = 1 - scene.size_opt.selected
+	scene.size_opt.select(other_size)
+	scene.seed_box.value = note_seed
+	scene._new_case()
+	await _frames()
+	g = scene.g
+	g.log_dir = "user://test_logs"
+	check(NotesStore.case_key(g.w) != note_key and g.case_notes == "" and scene.notes_edit.text == "", "the same number in another town size starts with empty notes (%s)" % NotesStore.case_key(g.w))
+	check(NotesStore.load_notes(note_key, test_notes_dir) == "Notes for the first town", "and the first town's notes are still kept")
+	NotesStore.save_notes(note_key, "", test_notes_dir)
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(test_notes_dir))
 	scene.notes_dir = NotesStore.NOTES_DIR
 
 	# Quit asks first.

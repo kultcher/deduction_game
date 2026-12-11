@@ -10,7 +10,7 @@ const SKIP_CONFIRM_TEXT := "End tutorial? Your progress won't be saved."
 const SKIP_OK_LABEL := "Ok"
 const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
-const END_TUTORIAL_LABEL := "End tutorial"
+const END_TUTORIAL_LABEL := "Hide note"   # hides the note; the tutorial carries on (Michael, Dec 11)
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
 ## place and the daily guess (tutorial_beats.md §1).
@@ -54,7 +54,7 @@ const COACH := {
 	"d2_evening": "DRAFT: Here you can see everyone's claims, readings, and statements. When you're done, return to the town map and finish the evening.",
 	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",
 	"d2_vote": "DRAFT: Watch whom the town trusts. Even the evil may vote against their own.",
-	"d2_counter_nom": "DRAFT: Hollis has nominated Nisha in return, trying to shift suspicion onto her. Notice the difference: the Night Watch walks at night by duty, while the Clerk never leaves home. Nothing else on this script explains why Hollis was out, so he must be guilty.",
+	"d2_counter_nom": "DRAFT: Hollis has nominated Nisha in return, trying to shift suspicion onto her. Notice the difference: the Night Watch walks at night by duty, while the Clerk never leaves home. He claimed the Clerk, yet your lookout saw him go out. His claim and his walk don't fit.",
 	"d2_night": "DRAFT: Constance has been quiet. She's shared no readings, and claimed her gift only in private, if at all. Keep a lookout on Chapel Hill tonight and see if she goes out.",
 
 	# ---- Day 3 ----------------------------------------------------------------------------

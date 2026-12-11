@@ -13,7 +13,7 @@ The Storyteller may choose any of the following to reveal to Agnes the Archivist
 
 Each situation has different implications for the game.
 
-**Note: No matter what, the Storyteller cannot break the rules of the game. **There is a lot of uncertainty built into the game, but all of it has conditions. The Storyteller can’t just decide that a non-Marked Good character suddenly registers as a Minion, for example. Nor can it deliver incorrect information to a character who isn’t affected by [Poison](guide:poisoned) or [Delusional](secret:delusional).
+**Note: No matter what, the Storyteller cannot break the rules of the game. **There is a lot of uncertainty built into the game, but all of it has conditions. The Storyteller can’t just decide that a non-Marked Good character suddenly registers as a Minion, for example. Nor can it deliver incorrect information to a character who isn’t affected by [Poison](guide:poisoned), a Burden such as [Delusional](secret:delusional), or the Seer’s Red Herring.
 
 The Storyteller has three settings:
 **Balanced:** **The default and highly recommended setting**. The Storyteller aims to make the case an interesting challenge. Early on, it helps Evil by seeding more confusing information to untangle, then shifts to a neutral stance.
