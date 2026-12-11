@@ -258,7 +258,7 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
-**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader keeps a small chance of a wrong reading. Decided; Quill builds.
+**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Decided; Quill builds (#927).
 
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 

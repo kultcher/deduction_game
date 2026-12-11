@@ -10,7 +10,31 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 11, 2026
 
+### NPC behaviour (Vagabond)
+- **Evil drops a proven-innocent scapegoat at once,** not at the next morning: it picks another and
+  drops the day's planted sighting. A warded soul saying "the Demon came for me" now counts as
+  proof as well as a Martyr's save. The Changeling won't wear a proven innocent's face while another
+  good soul is left. Playtest 73881. #910
+- **Evil's late sightings of its scapegoat fit the murder.** From the fourth night, a made-up
+  sighting puts the scapegoat at the kill or on their own block, or evil says it saw nothing; a
+  sighting elsewhere only helped clear them. The day's planted frame prefers a sighting at the
+  kill. Michael's number: two nights of looser frames. #915
+
+### Evidence (Quill)
+- **On the end screen, only a Delusional Medium can't reach the dead.** A poisoned one recovers the
+  next night, so a Demon victim's evidence still counts as reachable through it. #922
+
+### Dialogue, UI and tutorial (Herald)
+- **Review fixes, approved by Michael:** Fenwick's and Lian's ward thanks for someone else's death
+  ("Didn't save {name}, though. Regrettable."); Edda no longer mentions traces; Jory says "not total
+  proof"; the Diabologue's Storyteller page names Burdens and the Red Herring as causes of wrong
+  readings, and its Veteran learns the attacker's block; the tutorial says "the first night", and
+  its coach panel's button reads "Hide note". Case notes are kept per case, town size and script,
+  and never for the tutorial. #924
+
 ### Docs and process
+- **UI scale above 100%** is a decided item for Herald: the profile panel and log must shrink or
+  scroll first, checked at 1280×800 and 720p. #926
 - **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
   false Minion in mind instead of one scapegoat. The Minion frame takes the early pressure, the
   Demon frame is pushed late, from five alive; the Changeling wears the Demon frame's face; the
@@ -43,12 +67,20 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
   Lantern.
 - **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
-  bluffing always shows the Martyr; a poisoned or Delusional one keeps a small chance of a wrong
-  reading. Quill.
+  bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
+  except under an evil lean, when it always reads true, so the town thinks the reader is whole or
+  the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
   what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
-- **Credibility after a public proof** (when a proof shows the town was wrong): Michael leans toward
-  sharing the blame, by who voted or by each listener's own suspicion. Beadle pitches it first.
+- **Credibility after a public proof** (when a proof shows the town was wrong): judged by each
+  listener's own view. Approved (Beadle).
+- **#917's rule that the Demon's safety comes first** is approved.
+- **A Seer's aside about a Red Herring** uses the existing doubt lines and names no one.
+- **Argon's #717 stays as it is.** Lantern found it a small change in behaviour, not a pure speed
+  fix: the same outcomes on four of five golden seeds, and on the fifth the same two hanged in the
+  other order.
+- **Beadle's two podium-press items** go on the backlog as open. Michael asks for **no new backlog
+  proposals for now**; he wants to focus on areas he has in mind.
 - **UI scale above 100%** needs layout work first; a separate item. Herald.
 - **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
   suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would
