@@ -67,7 +67,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			# The Changeling wearing someone also out on this block is that face seen twice, and
 			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
 			# so only that pair can repeat a name.
-			var shown: String = w.night_face_of(wk["id"])
+			var shown: String = w.night_face_of(wk["id"], watch_block)
 			var face: String = shown if shown != n.id else wk["id"]
 			if seen.count(face) < 2:
 				seen.append(face)
@@ -119,7 +119,8 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	elif kill_block != "" and watch_block == kill_block:
 		# A sighting on the murder block goes to evil's Demon frame (two frames, section 3; the
 		# scapegoat until step 1).
-		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting")
+		# The Storyteller's rule: not braked (Michael, Dec 11, settling question C).
+		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting", true)
 		if _frameable(w, n, sg):
 			shown = [sg]
 	else:

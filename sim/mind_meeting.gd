@@ -453,7 +453,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 				if l != n:
 					apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
 			apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)
-			w.public_event("reading", Gifts.implicated(e), n.id)
+			w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
 			w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
 			return
 
@@ -996,7 +996,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			var weights = {}
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
-			w.public_event("reading", implicated(e), n.id, {"weights": weights})
+			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
 			w.public_event("clear", Gifts.clears(e), n.id)
 			if str(e.get("role", n.claimed_role)) == "nightwatch":
 				var nw_day: int = int(e.get("day", -1))
@@ -1215,6 +1215,14 @@ static func last_words(w, n) -> Dictionary:
 		lines.append(say_voiced(n, "gallows_parting_suspect", "I still suspect %s." % w.by_id[suspect].name, {"suspect": w.by_id[suspect].name}))
 	return {"lines": lines, "facts": facts}
 
+## Whether one of `n`'s teammates has publicly accused `target` today (at the meeting or in public).
+static func _mate_accused_today(w, n, target: String) -> bool:
+	var by_mate: Callable = func(by: String) -> bool:
+		return by != n.id and w.by_id.has(by) and w.by_id[by].is_evil()
+	if w.meeting is Dictionary and w.meeting.get("accusations", []).any(func(a): return str(a.get("target", "")) == target and by_mate.call(str(a.get("by", "")))):
+		return true
+	return w.public_log.any(func(ev): return int(ev.get("day", -1)) == w.day and str(ev.get("kind", "")) == "accusation" and target in ev.get("subjects", []) and by_mate.call(str(ev.get("by", ""))))
+
 static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 	if n.silenced:
 		return null
@@ -1228,6 +1236,15 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 		var sg: String = Evil.EvilFrames.push_target(w)
 		if sg == "" or not w.by_id[sg].alive or w.day < 2:
 			return null
+		# Two evil voices don't speak against the same frame on the same day (two frames, section 6):
+		# if a teammate already has, the other frame, if no teammate has spoken against it either.
+		if _mate_accused_today(w, n, sg):
+			var o: String = Evil.EvilFrames.brake(w, Evil.EvilFrames.other_frame(w, sg))
+			if o == "" or not w.by_id[o].alive or _mate_accused_today(w, n, o):
+				w.dlog.think(n.id, "accuse", "Evil: a teammate already spoke against %s today; it holds its tongue." % w.by_id[sg].name)
+				return null
+			w.dlog.think(n.id, "accuse", "Evil: a teammate already spoke against %s today; it speaks against %s instead." % [w.by_id[sg].name, w.by_id[o].name])
+			sg = o
 		var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
 		var earlier_sg: Array = w.meeting.get("accusations", []).filter(func(a): return a.get("target", "") == sg)
 		if planter_id != "" and n.id != planter_id and not earlier_sg.is_empty():

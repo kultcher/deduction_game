@@ -179,6 +179,9 @@ func _witness_lying() -> void:
 	var n = w.living_good()[0]
 	var witness = w.living_good()[1]
 	n.traits.confidence = 0.9
+	# No privacy: a private soul at home sometimes won't say where it was at all (Michael, Dec 4),
+	# a roll on the world's stream that any change upstream can flip. That's not what this checks.
+	n.traits["privacy"] = 0.0
 	n.claim_public = false
 	n.claimed_role = ""
 	n.secret = {}
@@ -191,6 +194,7 @@ func _witness_lying() -> void:
 	var g2 = _game()
 	var n2 = g2.w.living_good()[0]
 	n2.traits.confidence = 0.2
+	n2.traits["privacy"] = 0.0
 	n2.history[g2.w.time_key(1, C.NIGHT)] = "home:" + n2.home_block
 	var card2 = card.duplicate(true)
 	card2["source"] = g2.w.living_good()[1].id

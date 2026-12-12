@@ -48,13 +48,43 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_f24b74e`
+### Current baseline (Dec 12, two frames step 3: the brakes): `baseline_57817fe`
 
-`tools/golden/baseline_f24b74e/` is a local Linux capture of `claude/changeling-walk-rate` at `f24b74e` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus the Changeling walk-rate split: on a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). It replaces `baseline_a08002a`, #963's earlier capture.
-- **What diverged:** every seed, from record 1 (an evil shadow's first-day beliefs read the movement model).
-  - **692 (10 NPCs):** the same day-2 hanging of Merrin (`veteran`, good). On day 3 the town hangs Hollis (`demon`) where it hanged Constance (`poisoner`, evil); the game is still running on day 4.
-  - **98933 (10 NPCs):** before, Isolde (`surveyor`, good) hanged on day 2. Now no one hangs on day 2, and Agnes (`poisoner`, evil) hangs on day 3; the game is still running on day 4.
-  - **42, 54875 and 900:** beliefs shift, with the same hangings and outcomes (42: no hanging by day 4; 54875: Isolde and Jory, a good win on day 3; 900: Constance, a good win on day 3).
+`tools/golden/baseline_57817fe/` is a local Linux capture of `claude/beadle-frames-brakes` at `57817fe` (on main `4c9ec3e`; #973 since merged in, a test-only change), captured twice and identical at `--tol 0`. It is `baseline_ff89437` plus the brakes: once evil notices the town already suspects a frame plenty (`FRAME_PLENTY` 0.6, on the Demon's Insight roll), its lies, plants and accusations go to the other frame, or spare everyone when both are; and two evil members don't publicly accuse the same frame on the same day. It replaces `baseline_ff89437`.
+- **What diverged:** four seeds.
+  - **42 (7 NPCs), from day 3:** the same outcome: no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde still hangs on day 2, but on day 3 the town hangs Hollis (`medium`, good) instead of Jory (`demon`); still running on day 4, where it was a good win on day 3.
+  - **692 (10 NPCs), from day 2:** nobody hangs on day 2 (it was Merrin, `veteran`, good), and on day 3 Hollis (`demon`) hangs instead of Constance (`poisoner`); still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Isolde (`surveyor`, good) still hangs on day 2; the same deaths.
+- **Identical to `baseline_ff89437`:** 900.
+
+### Earlier baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
+
+`tools/golden/baseline_ff89437/` is a local Linux capture of `claude/beadle-frames-readings` at `ff89437`, captured twice and identical at `--tol 0`. It is `baseline_dc3dba3` plus whom each public reading points toward evil and speaks for, added to its identity, so a Medium's made-up relay credited to a dead teller isn't taken for the teller's real reading. It replaces `baseline_dc3dba3`.
+- **What diverged:** all five seeds, from day 1's meeting, only in the identity data on public reading events. With that field ignored all five are identical to `baseline_dc3dba3`.
+
+### Earlier baseline (Dec 12, two frames step 2: readings matched by identity): `baseline_dc3dba3`
+
+`tools/golden/baseline_dc3dba3/` is a local Linux capture of `claude/beadle-frames-readings` at `dc3dba3`, captured twice and identical at `--tol 0`. It is `baseline_e3a2712` plus one change: a public reading event now carries the reading's identity (its gift, teller and the night it was made; a Medium's relay carries the relayed reading's), and the frame choice counts a reading as heard only when that same reading was told, not another telling that names the same pair. It replaces `baseline_e3a2712`.
+- **What diverged:** all five seeds, from day 1's meeting, because the public reading events now carry the identity data. Ignoring that field, 42, 54875 and 900 move from day 2, 692 from day 2's meeting and 98933 from day 4. Every seed keeps the same winner, the same hangings and the same votes as `baseline_e3a2712`.
+
+### Earlier baseline (Dec 12, two frames step 2: choosing from readings): `baseline_e3a2712`
+
+`tools/golden/baseline_e3a2712/` is a local Linux capture of `claude/beadle-frames-readings` at `e3a2712` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard (from its teller, a Medium, or a friend relaying it after a death) leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll; a Medium's copy isn't counted again. It replaces `baseline_80ecad2`, #972's earlier capture.
+- **What diverged:** four seeds, each with the same outcome. Evil weighs its frames differently, so beliefs and later choices move.
+  - **42 (7 NPCs), from day 2:** no hanging; Nisha and Dorian die in the night; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win.
+  - **900 (7 NPCs), from day 2:** Constance (`demon`) hangs on day 3, a good win.
+  - **98933 (10 NPCs), from day 4:** Isolde (`surveyor`, good) hangs on day 2; the same deaths.
+- **Identical to `baseline_4bd56d3`:** 692.
+
+### Earlier baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
+
+`tools/golden/baseline_4bd56d3/` is a local Linux capture of `claude/beadle-changeling-own-block` at `4bd56d3` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street; the owner of the stolen face can see it leave home there (Codex on #971).
+- **What diverged:** two seeds, with the same outcomes.
+  - **54875 (10 NPCs), from the meta record** (the night-0 sightings draw differently): the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win, as before; the night kills swap order (Dorian night 1, Edda night 2).
+  - **98933 (10 NPCs), from record 256 (day 4, Bart's refresh):** beliefs move late; the same hanging (Isolde, `surveyor`, day 2) and the same deaths.
+- **Identical to `baseline_e61290b`:** 42, 692 and 900.
 
 ### Earlier baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
 

@@ -10,7 +10,9 @@ const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -34,6 +36,8 @@ func _init() -> void:
 	var w = found.g.w
 	var sg: String = found.sg
 	var df: String = found.df
+	# The brakes off for the checks before theirs: the town hardly suspects either frame.
+	EvilFrames.chance_override = {sg: 0.0, df: 0.0}
 	check(EvilFrames.frame(w, "minion") == sg and EvilFrames.frame(w, "demon") == df and sg != df, "two frames, never the same person (minion %s, demon %s)" % [sg, df])
 	check(not w.by_id[sg].is_evil() and not w.by_id[df].is_evil(), "both frames are good souls")
 	check(EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "early on evil pushes the Minion frame; the day's plant goes to the Demon frame")
@@ -182,6 +186,64 @@ func _init() -> void:
 	check(EvilFrames.entry_frame_kind(arch_relay) == EvilFrames.entry_frame_kind({"role": "archivist", "data": {}}) and EvilFrames.entry_frame_kind(arch_relay) == "minion", "a relayed Archivist reading is a Minion story (%s)" % EvilFrames.entry_frame_kind(arch_relay))
 	check(EvilFrames.entry_frame_kind(seer_relay) == "demon", "a relayed Seer 'yes' is a Demon story (%s)" % EvilFrames.entry_frame_kind(seer_relay))
 	check(EvilFrames.entry_frame_kind(sight_relay) == EvilFrames.entry_frame_kind({"role": "medium", "data": {}}), "a relayed sighting keeps the Medium's own kind")
+	# Choosing from readings (step 2, Michael Dec 12): a true reading the town heard leans its
+	# innocent toward the frame its gift speaks to. Sharp evil (Insight 1) always notices. Read as
+	# what the one added reading changes, over whatever the deal's own readings already say.
+	var teller = w.living_good().filter(func(x): return x.id != df and x.id != sg)[0]
+	var innocent = w.living_good().filter(func(x): return x.id != df and x.id != sg and x.id != teller.id)[0]
+	var d0 = w.demon()
+	var ins_was = d0.traits.get("insight", 0.5)
+	d0.traits["insight"] = 1.0
+	var log_was: Array = teller.info_log.duplicate(true)
+	var base_d: float = Evil._reading_lean(w, innocent.id, "demon")
+	var base_m: float = Evil._reading_lean(w, innocent.id, "minion")
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
+	var unheard_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(unheard_d, 0.0), "a reading marked shared but never told the town leans nobody (Codex on #972: a Medium's retrieval)")
+	var plog_was: Array = w.public_log.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": {"role": "archivist", "src": innocent.id, "made": w.day}})
+	check(is_equal_approx(Evil._reading_lean(w, innocent.id, "demon") - base_d, 0.0), "another telling that names the same pair doesn't count as this reading heard (Codex on #972)")
+	var pair_before: Array = teller.info_log[-1]["data"]["pair"].duplicate()
+	Evil._reading_lean(w, innocent.id, "demon")
+	check(teller.info_log[-1]["data"]["pair"] == pair_before, "weighing a reading leaves it as it was (Codex on #972)")
+	w.public_log = plog_was.duplicate(true)
+	# A Medium's made-up relay credited to the teller, with the same gift and night but another
+	# pair, isn't the real reading heard (Codex on #972).
+	var fake_relay: Dictionary = {"role": "medium", "day": w.day, "data": {"dead": teller.id, "item": {"type": "reading", "entry": {"role": "seer", "day": w.day, "data": {"pair": [innocent.id, teller.id], "yes": true}, "fake": true}}}}
+	w.public_event("reading", Gifts.implicated(fake_relay["data"]["item"]["entry"]), teller.id, {"reading": Gifts.identity("x", fake_relay)})
+	check(is_equal_approx(Evil._reading_lean(w, innocent.id, "demon") - base_d, 0.0), "a fabricated relay with the teller's gift and night but another pair isn't this reading heard (Codex on #972)")
+	w.public_log = plog_was.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], teller.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var seer_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var seer_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
+	check(is_equal_approx(seer_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(seer_m, 0.0), "a Seer 'yes' on the Demon and an innocent leans the innocent toward the Demon frame, not the Minion frame (%+.2f, %+.2f)" % [seer_d, seer_m])
+	teller.info_log = log_was.duplicate(true)
+	teller.info_log.append({"role": "archivist", "day": w.day, "data": {"pair": [innocent.id, teller.id], "role": "poisoner"}, "text": "x", "shared": true, "true": true})
+	w.public_event("reading", [innocent.id, teller.id], teller.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var arch_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var arch_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
+	check(is_equal_approx(arch_m, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(arch_d, 0.0), "an Archivist pair leans only toward the Minion frame (%+.2f, %+.2f)" % [arch_m, arch_d])
+	d0.traits["insight"] = 0.0
+	teller.info_log = log_was.duplicate(true)
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
+	check(is_equal_approx(float(Evil._reading_lean(w, innocent.id, "demon")), 0.0), "evil with no Insight notices none of it")
+	# Told by a friend after the teller's death, the teller's own entry stays unshared but counts
+	# once the town has heard it; a Medium's copy of it doesn't count again (Codex on #972).
+	d0.traits["insight"] = 1.0
+	teller.info_log = log_was.duplicate(true)
+	w.public_log = plog_was.duplicate(true)
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": false, "true": true})
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var relayed_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var medium = w.living_good().filter(func(x): return x.id != teller.id and x.id != innocent.id)[0]
+	var med_log: Array = medium.info_log.duplicate(true)
+	medium.info_log.append({"role": "medium", "day": w.day, "data": {"dead": teller.id, "item": {"type": "reading", "entry": teller.info_log[-1].duplicate(true)}}, "text": "x", "shared": true, "true": true})
+	var with_medium_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(relayed_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(with_medium_d, relayed_d), "a reading the town heard through a relay counts once, a Medium's copy not again (%+.2f, %+.2f)" % [relayed_d, with_medium_d])
+	medium.info_log = med_log
+	teller.info_log = log_was
+	w.public_log = plog_was
+	d0.traits["insight"] = ins_was
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)
@@ -200,6 +262,8 @@ func _init() -> void:
 	check(w.living().size() > EvilFrames.FULL_PUSH_ALIVE or EvilFrames.push_target(w) == df, "at five alive evil pushes the Demon frame")
 	for n in killed:
 		n.alive = true
+	_check_brakes(w, sg, df, other_good, mate_id)
+	EvilFrames.chance_override = {sg: 0.0, df: 0.0}
 	# Proven innocent: replaced the same evening (Michael, Dec 11).
 	check(EvilFrames.proven_innocent(w, df) == Evil.proven_innocent(w, df), "the same proof as evil's own check")
 	w.public_event("ward_announced", [df], df)
@@ -215,8 +279,101 @@ func _init() -> void:
 	w.by_id[sg_now].alive = false
 	check(EvilFrames.frame(w, "minion") == "", "dead: no frame")
 	w.by_id[sg_now].alive = true
+	EvilFrames.chance_override = {}
 	print("Evil frames: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## Whether the Demon notices a frame's load today, as EvilFrames.braked rolls it.
+func _noticed(w, id: String) -> bool:
+	var ins: float = clampf(float(w.demon().traits.get("insight", 0.5)), 0.0, 1.0)
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "frame_plenty", w.day, id])
+	return r.randf() < Tuning.Evil.FABRICATION_NOTICE_BASE + Tuning.Evil.FABRICATION_NOTICE_INSIGHT * ins
+
+## The brakes (two frames, section 6; Michael, Dec 12).
+func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: String) -> void:
+	var d0 = w.demon()
+	var ins_was = d0.traits.get("insight", 0.5)
+	d0.traits["insight"] = 1.0
+	var day0: int = w.day
+	var hi: float = Tuning.Evil.FRAME_PLENTY + 0.2
+	var lo: float = Tuning.Evil.FRAME_PLENTY - 0.2
+	for k in range(60):
+		w.day = day0 + k
+		if _noticed(w, sg) and _noticed(w, df):
+			break
+	check(_noticed(w, sg) and _noticed(w, df), "a day the Demon notices both frames' load (day %d)" % w.day)
+	EvilFrames.chance_override = {sg: lo, df: lo}
+	check(not EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "below plenty: no brakes")
+	EvilFrames.chance_override = {sg: hi, df: lo}
+	check(EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == df and EvilFrames.frame_for(w, "archivist") == df and EvilFrames.plant_target(w) == df, "the Minion frame suspected plenty: evil's next lies and accusations go to the Demon frame")
+	check(EvilFrames.push_target(w, true) == sg and EvilFrames.frame_for(w, "archivist", true) == sg and EvilFrames.is_frame(w, sg), "unbraked for the Storyteller's rules, and still a frame evil votes to hang")
+	EvilFrames.chance_override = {sg: lo, df: hi}
+	check(EvilFrames.plant_target(w) == sg and EvilFrames.frame_for(w, "seer_yes") == sg and EvilFrames.push_target(w) == sg, "the Demon frame suspected plenty: the plant and a Seer 'yes' go to the Minion frame")
+	EvilFrames.chance_override = {sg: hi, df: hi}
+	check(EvilFrames.all_braked(w) and EvilFrames.push_target(w) == "" and EvilFrames.plant_target(w) == "" and EvilFrames.frame_for(w, "seer_yes") == "", "both suspected plenty: evil accuses and plants against nobody")
+	check(EvilFrames.bluff_target(w, "seer") != "", "a made-up reading still has someone to aim at, then is swapped for one that spares the frames")
+	var face: String = str(load("res://sim/content.gd").role_def("changeling").pick_face(w, w.by_id[mate_id]).get("face", ""))
+	check(face != "" and face != sg and face != df, "both braked: the Changeling wears neither frame's face, its fallback too (Codex on #974; %s)" % face)
+	var mate = w.by_id[mate_id]
+	var framing: Dictionary = {"role": "seer", "day": w.day, "data": {"pair": [sg, other_good], "yes": true}}
+	var framing2: Dictionary = {"role": "seer", "day": w.day, "data": {"pair": [df, other_good], "yes": true}}
+	var harmless: Dictionary = {"role": "seer", "day": w.day, "data": {"pair": [other_good, mate_id], "yes": false}}
+	var alts: Callable = func(): return [{"entry": framing2}, {"entry": harmless}]
+	check(Evil._spare_braked(w, mate, framing, alts).get("entry", {}) == harmless, "a made-up reading adding to a braked frame is swapped for one that adds to none")
+	check(Evil._spare_braked(w, mate, harmless, alts).is_empty(), "one that adds to none is kept")
+	check(Evil._spare_braked(w, mate, framing, func(): return [{"entry": framing2}]).is_empty(), "with no other, it's told as it is")
+	check(Evil._alts_sparing_braked(w, alts).call() == [{"entry": harmless}], "the check on made-up readings can't rework one back into a braked frame (Codex on #974)")
+	# An Augur names a place, not a person: Hot where a braked frame was then adds to them (Codex on #974).
+	var Cn = load("res://sim/content.gd")
+	var loc: String = str(Cn.LOCATIONS.keys()[0])
+	var tk: String = w.time_key(1, 0)
+	var hist_was = w.by_id[sg].history.get(tk, null)
+	w.by_id[sg].history[tk] = loc
+	var hot: Dictionary = {"role": "augur", "day": 1, "data": {"level": "hot", "phase": 0, "loc": loc}}
+	check(sg in Evil._brake_named(w, hot) and not (sg in Evil._brake_named(w, {"role": "augur", "day": 1, "data": {"level": "cold", "phase": 0, "loc": loc}})), "an Augur's Hot where the Minion frame was adds to them; a Cold doesn't")
+	check(Evil._spare_braked(w, mate, hot, func(): return [{"entry": harmless}]).get("entry", {}) == harmless, "so a braked frame's Augur Hot is swapped too")
+	if hist_was == null:
+		w.by_id[sg].history.erase(tk)
+	else:
+		w.by_id[sg].history[tk] = hist_was
+	# A dead soul's reading a Medium retrieved, marked shared before it's told, isn't heard (Codex on #974).
+	var dead_t = w.living_good().filter(func(x): return x.id != sg and x.id != df)[0]
+	var log_t: Array = dead_t.info_log.duplicate(true)
+	var cards_before: int = EvilFrames.heard_cards(w).size()
+	dead_t.alive = false
+	dead_t.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [sg, df], "yes": true}, "text": "x", "shared": true, "true": true})
+	var unheard: bool = EvilFrames.heard_cards(w).all(func(c): return str(c.get("source", "")) != dead_t.id or int(c.get("night", -9)) != w.day)
+	w.public_event("reading", [sg, df], other_good, {"reading": Gifts.identity(dead_t.id, dead_t.info_log[-1])})
+	var heard_now: bool = EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day)
+	check(unheard and heard_now, "a dead soul's retrieved reading counts for the brakes only once the town has heard it (Codex on #974)")
+	dead_t.info_log[-1]["shared"] = false
+	check(EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day), "and one a friend relayed after the death, its own entry left unshared, counts too (Codex on #974)")
+	w.public_log.pop_back()
+	dead_t.info_log = log_t
+	dead_t.alive = true
+	check(EvilFrames.bluff_target(w, "seer", true) == df and EvilFrames.plant_target(w, true) == df, "the Storyteller's broken Medium reads the frames unbraked (Codex on #974)")
+	# Careless: a day it doesn't notice, it keeps on.
+	for k in range(60):
+		w.day = day0 + k
+		if not _noticed(w, sg):
+			break
+	EvilFrames.chance_override = {sg: hi, df: lo}
+	check(not _noticed(w, sg) and not EvilFrames.braked(w, sg) and EvilFrames.push_target(w) == sg, "not noticed (an Insight roll): it keeps on at the Minion frame")
+	w.day = day0
+	# Two evil voices don't speak against the same frame on the same day.
+	if w.meeting is Dictionary:
+		var acc_was: Array = w.meeting.get("accusations", []).duplicate(true)
+		var plog_was: Array = w.public_log.duplicate(true)
+		w.public_log = w.public_log.filter(func(ev): return not (str(ev.get("kind", "")) == "accusation" and int(ev.get("day", -1)) == w.day))
+		w.meeting["accusations"] = [{"by": mate_id, "target": sg}]
+		var other_evil = w.evil_team().filter(func(m): return m.id != mate_id)
+		check(not MindMeeting._mate_accused_today(w, mate, sg), "its own accusation isn't a teammate's")
+		if not other_evil.is_empty():
+			check(MindMeeting._mate_accused_today(w, other_evil[0], sg) and not MindMeeting._mate_accused_today(w, other_evil[0], df), "a teammate's accusation of the Minion frame today, not of the Demon frame")
+		w.meeting["accusations"] = acc_was
+		w.public_log = plog_was
+	d0.traits["insight"] = ins_was
 
 ## The night kill's named parts for one person, as choose_kill_target scores them.
 func _kill_parts(w, id: String) -> Dictionary:

@@ -111,8 +111,8 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			lines.append(Mind.say_voiced(n, "approach_open_gift", "I've been meaning to find you."))
 			lines += r["lines"]
 			facts += r["facts"]
-			if agenda == "frame":
-				var sg = w.by_id[Evil.EvilFrames.push_target(w)]
+			var sg = w.by_id.get(Evil.EvilFrames.push_target(w)) if agenda == "frame" else null
+			if sg != null:
 				var why = Evil.cite(w, n, Evil.bluff_reason(w, n, sg))
 				w.dlog.think(n.id, "lie", "Sought you out to push %s, evil's scapegoat." % sg.name)
 				var reason_s: String = ((why[0].to_upper() + why.substr(1)).trim_suffix(".") + ".") if why != "" else "Something's off about them."
