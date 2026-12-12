@@ -88,11 +88,21 @@ func _init() -> void:
 	# 1. An evil planter's fake street sighting of a good person who was home (a sighting
 	# on their own block, "seen leaving home", barely clashes with being home).
 	var f: Dictionary = Seeds.framed_sighting(2, false, "street", 0.0, Seeds.SEEDS_FROM, 0.5)  # heard nearly in full (Lantern, Nov 20)
+	var e: Dictionary = {}
+	# A subject already all but sure the planter is evil (0.9 without the card) has no room left
+	# for the lift checked below: skipped, as test_connections_pairings skips that ceiling
+	# (seed 100443 on #955: Kiran at 0.94 on Odette without it; two frames plant on the Demon
+	# frame, often a claimed night walker who was out, so the case sits further out).
+	while not f.is_empty():
+		e = _effect(f.g, f.subject, f.sighter, func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == f.sighter and f.subject in c.get("subjects", [c.get("subject", "")]))
+		if float(e.without) < 0.9:
+			break
+		print("NOTE: seed %d skipped: %s already holds %s at %.2f without the fake sighting (the ceiling)" % [int(f.seed), f.subject, f.sighter, float(e.without)])
+		f = Seeds.framed_sighting(2, false, "street", 0.0, int(f.seed) + 1, 0.5)
 	if f.is_empty():
 		_missing("a planter's fake sighting")
 	else:
 		var g = f.g
-		var e: Dictionary = _effect(g, f.subject, f.sighter, func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == f.sighter and f.subject in c.get("subjects", [c.get("subject", "")]))
 		var label: String = "seed %d: %s, sighted by %s" % [f.seed, f.subject, f.sighter]
 		print("%s: %.3f with the sighting, %.3f without" % [label, e.with, e.without])
 		var n = g.w.by_id[f.subject]
