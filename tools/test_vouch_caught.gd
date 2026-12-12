@@ -103,6 +103,19 @@ func _init() -> void:
 	var said: Array = lines.map(func(x): return str(x.get("statement", x.get("text", ""))) if x is Dictionary else str(x))
 	check(said.any(func(t): return t.contains(s.name) and t.contains(d.name) and t.contains("home")), "the witness answers before the town (%s)" % str(said))
 	check(facts.any(func(f): return str(f.get("kind", "")) == "sighting" and str(f.get("rebuts", "")) == s.id), "its sighting goes on record, against the vouch")
+	# Silenced: it still hears the vouch and trusts the supporter less, but says nothing (Codex on #997).
+	var l4s: Array = w.living().filter(func(m): return not m.is_evil() and m != s and m != d and m != l and m != l3)
+	if not l4s.is_empty():
+		var l4 = l4s[0]
+		l4.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": str(l4.home_block), "day": 1, "phase": C.NIGHT, "how": "window"})
+		l4.silenced = true
+		var t4: float = float(l4.npc_trust.get(s.id, 0.5))
+		var lines4: Array = []
+		load("res://sim/mind_support.gd")._vouch_caught(w, s, d, 1, lines4, [])
+		var said4: Array = lines4.filter(func(x): return x is Dictionary and str(x.get("speaker", x.get("who", ""))) == l4.id)
+		check(float(l4.npc_trust.get(s.id, 0.5)) < t4 and not lines4.any(func(x): return str(x.get("statement", x.get("text", "")) if x is Dictionary else x).contains(l4.name + " ")) and said4.is_empty(),
+			"silenced: trusts the supporter less, says nothing")
+		l4.silenced = false
 	Social.other_share_override = null
 	print("Vouch caught: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

@@ -413,9 +413,11 @@ static func _town_hears(w, s, facts: Array) -> void:
 static func _vouch_caught(w, s, d, nd: int, lines: Array, facts: Array) -> void:
 	var Social = load("res://sim/social.gd")
 	for o in w.living():
-		if o == s or o == d or o.silenced:
+		if o == s or o == d:
 			continue
 		var cv: Dictionary = Social.caught_lying_about_other(w, o, s.id, d.id, nd, "", true, true)
-		if cv.is_empty() or not MindMeeting._public_sighting_allowed(w, o, cv.get("seen", {})):
+		# Silence stops its answer, not its hearing: a silenced witness still trusts the supporter
+		# less (Codex on #997).
+		if cv.is_empty() or o.silenced or not MindMeeting._public_sighting_allowed(w, o, cv.get("seen", {})):
 			continue
 		MindMeeting._rebut_lie_about_other(w, o, {"liar": s.id, "other": d.id, "night": nd, "block": "", "seen_block": str(cv.seen_block), "guilt": float(cv.guilt), "vouch": true}, lines, facts)

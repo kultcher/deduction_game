@@ -18,6 +18,7 @@ const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 const TimeModel = preload("res://workshop/chronology.gd")
 const History = preload("res://workshop/live_history.gd")
+const Gifts = preload("res://sim/gifts.gd")
 
 ## The poison self-doubt (off for measuring and for tests of other doubt).
 static var poison_self_doubt: bool = true
@@ -934,6 +935,29 @@ static func _walked_past_both(view: Dictionary, who: String, night: int) -> floa
 		if role == "sexton" and kind == "report" and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
 			return 1.0
 	return 0.0
+
+## The pre-filter for a heard reading about someone else (Beadle's "caught lying about others",
+## readings; Michael, Dec 12): the people both it and one of the listener's own readings speak to,
+## the listener itself aside (a reading naming it is "lied about me"). [] means nothing to check:
+## its own readings can't contradict it, so behaviour skips the judge (reading_false_share, through
+## LieGuilt.reading_false), which costs a whole judgement. Anything it returns still goes to that
+## judge, which weighs the listener's own readings with their own doubt (the chance its gift was
+## poisoned, the shared Delusion doubt, "my gift may have been turned"): the filter only says
+## where to look, never how sure to be. `own` is the listener's own reading entries (its info_log,
+## the made-up ones left out by the caller); `entry` the heard reading.
+static func reading_clash_people(own: Array, entry: Dictionary, self_id: String) -> Array:
+	var heard: Array = Gifts.subjects(entry).filter(func(x): return str(x) != self_id)
+	if heard.is_empty():
+		return []
+	var out: Array = []
+	for e in own:
+		if not e is Dictionary:
+			continue
+		for x in Gifts.subjects(e):
+			if str(x) != self_id and x in heard and not x in out:
+				out.append(x)
+	out.sort()
+	return out
 
 ## The share of a world posterior in which `source` is good, or -1 with no weight.
 static func _good_share(view: Dictionary, universe: Array, w: PackedFloat64Array, source: String) -> float:

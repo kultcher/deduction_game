@@ -13,7 +13,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution_scoring.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -472,7 +472,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `ACCUSE_RESENTMENT_SLOPE` | `1.5` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_BASE` | `0.15` |  | `sim/mind_meeting.gd` |
 | `ACCUSE_PRESSURE_DECAY` | `0.5` |  | `sim/mind_meeting.gd` |
-| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `workshop/live_assessment.gd` |
+| `RELAY_WEIGHT` | `0.3` | Anonymous reading relays | `sim/content.gd`, `sim/mind_meeting.gd`, `workshop/live_assessment.gd`, `workshop/live_assessment_cards.gd` |
 | `LATE_RELAY_BASE` | `0.3` | Telling the town what a dead person privately told you (MindMeeting._late_relay). | `sim/mind_meeting.gd` |
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
@@ -777,11 +777,11 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `POINTS_ELSEWHERE_MIN_SHIFT` | `0.07` |  | `game/workshop_canvas.gd` |
 | `POINTS_ELSEWHERE_MIN_POSTERIOR` | `0.35` |  | `game/workshop_canvas.gd` |
 | `PRIOR_K` | `1.5` | Listener prior (`CaseEval._team_prior`): odds of evil = exp(PRIOR_K * suspicion), a relative nudge from the suspicion the shared model doesn't own. Reading suspicion as a probability (pre Oct 30) let 0.0-vs-0.1 seeds outweigh a Seer reading (about 5x vs 3x). | `workshop/case_eval_classes.gd` |
-| `LEAN_MIN` | `0.05` | Directional Confidence: below this lean (suspicion minus the listener's average) there is no hunch to defend, so Confidence doesn't resist (Oct 30). | `workshop/jury.gd` |
-| `JURY_BELIEF_SCALE` | `1.35` | Calibrated outer belief scale when source reliability is applied per-card upstream. | `workshop/jury.gd`, `workshop/reason_attribution.gd` |
-| `JURY_ALIGNMENT_COEFF` | `0.45` |  | `workshop/jury.gd` |
-| `JURY_CHALLENGE_LYING_MIN_AGR` | `0.3` | A "lying" call on a reading (the floor it puts under its teller's suspicion, scaled by the listener's agreement and the case's weight), and the gate it must pass, shared with the honest mistake's small Poisoner nudge. Nov 18 (Quill, the three labels): 0.6 and 0.12 before. Listeners agree with a contested lie call at 0.30-0.44, so it never passed and a lie call moved no one. Now a lie call, contradicted by a Dowser, raises a good reader's suspicion about 3 points from a middling player and 11 from a trusted one. | `game/workshop_canvas.gd`, `workshop/jury.gd`, `workshop/reading_challenges.gd` |
-| `JURY_CHALLENGE_LYING_SCALE` | `0.4` |  | `workshop/jury.gd` |
+| `LEAN_MIN` | `0.05` | Directional Confidence: below this lean (suspicion minus the listener's average) there is no hunch to defend, so Confidence doesn't resist (Oct 30). | `workshop/jury_consequences.gd` |
+| `JURY_BELIEF_SCALE` | `1.35` | Calibrated outer belief scale when source reliability is applied per-card upstream. | `workshop/jury_consequences.gd`, `workshop/reason_attribution.gd`, `workshop/reason_attribution_scoring.gd` |
+| `JURY_ALIGNMENT_COEFF` | `0.45` |  | `workshop/jury_consequences.gd` |
+| `JURY_CHALLENGE_LYING_MIN_AGR` | `0.3` | A "lying" call on a reading (the floor it puts under its teller's suspicion, scaled by the listener's agreement and the case's weight), and the gate it must pass, shared with the honest mistake's small Poisoner nudge. Nov 18 (Quill, the three labels): 0.6 and 0.12 before. Listeners agree with a contested lie call at 0.30-0.44, so it never passed and a lie call moved no one. Now a lie call, contradicted by a Dowser, raises a good reader's suspicion about 3 points from a middling player and 11 from a trusted one. | `game/workshop_canvas.gd`, `workshop/jury_consequences.gd`, `workshop/reading_challenges.gd` |
+| `JURY_CHALLENGE_LYING_SCALE` | `0.4` |  | `workshop/jury_consequences.gd` |
 | `SOURCE_REL_BASE` | `0.50` | Per-card epistemic reliability mapping for spoken reports (0.50 + 0.50 * trust in [0.50, 1.00]). | `workshop/shared_ledger.gd` |
 | `SOURCE_REL_SLOPE` | `0.50` |  | `workshop/shared_ledger.gd` |
 | `SIGHTING_TRUST_BASE` | `0.35` |  | `workshop/shared_ledger.gd` |
@@ -797,36 +797,36 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PLAYER_EXPERTISE` | `0.1` |  | `workshop/reading_challenges.gd` |
 | `CHALLENGE_SOURCE_PENALTY_SCALE` | `0.3` |  | (unused) |
 | `CHALLENGE_BACKFIRE_SHIFT` | `0.25` | Premises step 3: a challenge backfires (and costs the presentation trust) when the rest of the evidence moves the reading's content this far toward certainly holding (CaseEval.shift of its share of worlds; the mirror of PRESENTATION_WRONG_AGREEMENT). The plan's "0.1 below the prior" can't be reached: the chance a reading is wrong can only fall to (1 - r) q / ((1 - r) q + r), about 0.09 below the prior at default trust. | `workshop/reading_challenges.gd` |
-| `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `workshop/jury.gd` |
+| `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `workshop/jury_consequences.gd` |
 | `BLUFF_WEIGHT` | `0.92` | Role constraints, movement & public/speech evidence (`workshop/*.gd`) | `workshop/role_constraints.gd` |
 | `REVENANT_NON_CURSE_WEIGHT` | `0.05` | Soft likelihood weight when a world assigns the Revenant role to someone who was executed without triggering a Revenant curse. Not 0.0 because a Sexton's bell, a broken totem, or an evil-only vote can suppress a real Revenant's curse. | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_REACTIVE` | `0.11` | A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is to make the claim than a real holder, by whether it answers an evil reading of them (`RoleConstraints.burden_claim_factors`): a convenient excuse right after an accusation is a little suspicious, set by feel (Michael, Nov 30: what a person would reason, not the game's own rates). Unprompted: below zero means the deal's own share (the chance a good claimant holds that burden), which leaves an unprompted claim neutral (Michael). | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_UNPROMPTED` | `-1.0` |  | `workshop/role_constraints.gd` |
 | `BURDEN_REACTIVE_SOFTEN` | `0.68` | Softens the reactive ratio so a claim answering an evil reading leaves its claimant about where the reading left them (Michael, Nov 21, revised: neutral against silence): within about 2 points either side after a Seer's yes in the 7- and 10-person towns. | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_UNREQUITED_SIGHTED` | `0.85` | An Unrequited claim told only after its claimant was seen out at night (and with no evil reading of them first): how much likelier an evil player is to make it than a real holder. Set by feel so the claim lands about where the sighting left them (Michael, Nov 21, provisional): in the 7-person test, seen out twice on the beloved's block, 37.6% evil with no claim, 36.7% with it (it was 5.0% at the Marked reactive weight). No sweep has measured it: passive games make no Unrequited claims. | `workshop/role_constraints.gd` |
-| `PLAYER_WORD_CLAIMED_SCALE` | `0.70` | The player's word on a burden X has already claimed (`SharedLedger._add_player_words`, Michael, Nov 23): endorsing X's own claim is not an independent witness, so the player's reliability on that `word:secret` card is scaled by this factor. Leaves unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff from clearing a Demon outright. | `workshop/shared_ledger.gd` |
+| `PLAYER_WORD_CLAIMED_SCALE` | `0.70` | The player's word on a burden X has already claimed (`SharedLedger._add_player_words`, Michael, Nov 23): endorsing X's own claim is not an independent witness, so the player's reliability on that `word:secret` card is scaled by this factor. Leaves unclaimed-burden deductions at full credibility while keeping a reactive Marked bluff from clearing a Demon outright. | `workshop/shared_ledger_facts.gd` |
 | `CHANCE_CONTENT_FLOOR` | `0.01` | Smallest chance a bluff fits by luck (`CaseEval.chance_content`, the share of worlds where a report's content holds). | `workshop/case_eval.gd`, `workshop/case_eval_classes.gd`, `workshop/case_eval_content.gd` |
 | `VIGIL_MISS` | `0.05` | A player vigil that should have seen someone and didn't: the town's allowance that the Demonologist missed them (the player can't be wrong; the town doesn't know that). With the walker-claim split below, an empty vigil on a claimed walker's block is about 10:1 against the claim (strong, not certain). Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
 | `GOOD_OWN_ALIBI_OUT` | `0.2` | A good person who was out at night still telling the town "I was home": a person's guess that most honest people out admit it, and some are hiding a gift or a secret (or are a Sleepwalker who believes it). So a caught "home" lie from someone who could be good isn't proof (Michael, Nov 17). Anyone at home says "home", and so does an evil person out (Michael, Nov 30: what a person would reason, not the game's own rates). A witness's alibi for someone else stays hard. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_activity_base.gd` |
-| `EXCUSED_OWN_ALIBI_OUT` | `0.35` | While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home" alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael, Nov 19, Quill's form): the lie softens a little. | `workshop/live_assessment.gd` |
-| `REFUSAL_ANSWER_WEIGHT` | `0.85` | A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an answer about that night. When home, the good and the evil refuse alike, so it shows nothing; when out, it reads like that person's own "I was home", at this power of its likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting places one out then costs about this share of a caught "home" lie, in log-odds; with nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_assessment.gd` |
+| `EXCUSED_OWN_ALIBI_OUT` | `0.35` | While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home" alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael, Nov 19, Quill's form): the lie softens a little. | `workshop/live_assessment_cards.gd` |
+| `REFUSAL_ANSWER_WEIGHT` | `0.85` | A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an answer about that night. When home, the good and the evil refuse alike, so it shows nothing; when out, it reads like that person's own "I was home", at this power of its likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting places one out then costs about this share of a caught "home" lie, in log-odds; with nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`. | `workshop/live_assessment_cards.gd` |
 | `CONTRADICTED_EXCUSE_WEIGHT` | `0.5` | An excuse that something contradicts (a claimed watch with no watch report) counts as a second caught lie at this share of the first's doubt (Michael, Nov 19). | `workshop/source_doubt.gd` |
 | `WALKER_CLAIM_GIFT` | `0.95` | A good person who claims a walking gift: how the movement model splits their nights between doing the duty, staying home anyway, and a secret's outing (before Nov 5: 0.7 / 0.2 / 0.1, so a missed vigil barely touched the claim). Lovers and the Sleepwalker never go to walking-gift holders. Passed to `LiveActivity.cs` via `SolverBackend.sync_tuning()`. | `workshop/live_activity_base.gd` |
 | `WALKER_CLAIM_HOME` | `0.03` |  | `workshop/live_activity_base.gd` |
 | `WALKER_CLAIM_SECRET` | `0.02` |  | `workshop/live_activity_base.gd` |
 | `DEMON_VICTIM_GOOD` | `0.95` |  | `workshop/public_evidence.gd` |
 | `REFUSAL_LR` | `1.5` |  | `workshop/speech_evidence.gd` |
-| `CONCLUSION_COEFFS` | `{ "evil": 0.45, "demon": 0.45, "good": -0.4, "marked": -0.1, "suspicious": 0....` | Consequence & Jury conclusion weights and stance thresholds | `workshop/jury.gd` |
-| `STANCE_ACCEPT` | `0.6` |  | `workshop/consequences.gd`, `workshop/jury.gd` |
-| `STANCE_PARTIAL` | `0.35` |  | `workshop/consequences.gd`, `workshop/jury.gd` |
-| `EXECUTION_PRIORITY_TOP_MARGIN` | `0.12` |  | `workshop/shared_ledger.gd` |
-| `EXECUTION_PRIORITY_TOP_BONUS` | `0.10` |  | `workshop/shared_ledger.gd` |
-| `REASON_MIN_SUSPECT_REQUESTED` | `0.025` | Shared-model suspicion attribution (`workshop/reason_attribution.gd`) | `workshop/reason_attribution.gd` |
-| `REASON_MIN_ITEM_CONTRIB` | `0.03` |  | `game/workshop_canvas.gd`, `workshop/reason_attribution.gd` |
-| `REASON_MAX_PER_TARGET` | `6` |  | `workshop/reason_attribution.gd` |
+| `CONCLUSION_COEFFS` | `{ "evil": 0.45, "demon": 0.45, "good": -0.4, "marked": -0.1, "suspicious": 0....` | Consequence & Jury conclusion weights and stance thresholds | `workshop/jury_target.gd` |
+| `STANCE_ACCEPT` | `0.6` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |
+| `STANCE_PARTIAL` | `0.35` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |
+| `EXECUTION_PRIORITY_TOP_MARGIN` | `0.12` |  | `workshop/shared_ledger_evaluate.gd` |
+| `EXECUTION_PRIORITY_TOP_BONUS` | `0.10` |  | `workshop/shared_ledger_evaluate.gd` |
+| `REASON_MIN_SUSPECT_REQUESTED` | `0.025` | Shared-model suspicion attribution (`workshop/reason_attribution.gd`) | `workshop/reason_attribution_base.gd` |
+| `REASON_MIN_ITEM_CONTRIB` | `0.03` |  | `game/workshop_canvas.gd`, `workshop/reason_attribution_base.gd` |
+| `REASON_MAX_PER_TARGET` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_LOO_MIN_SHIFT` | `0.08` |  | `workshop/reason_attribution.gd` |
-| `REASON_LOO_COVERED_SHARE` | `0.5` |  | `workshop/reason_attribution.gd` |
-| `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution.gd` |
+| `REASON_LOO_COVERED_SHARE` | `0.5` |  | `workshop/reason_attribution_base.gd` |
+| `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.01` |  | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
 | `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
@@ -850,7 +850,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CIRCUMSTANTIAL_SMEAR_MAX` | `0.015` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_SMEAR_FRIEND_BONUS` | `0.005` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_SMEAR_FRIEND_MIN_TRUST` | `0.65` |  | `workshop/circumstantial.gd` |
-| `CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT` | `0.25 / 0.35` |  | `workshop/circumstantial.gd`, `workshop/live_assessment.gd` |
+| `CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT` | `0.25 / 0.35` |  | `workshop/circumstantial.gd`, `workshop/live_assessment_cards.gd` |
 | `CIRCUMSTANTIAL_STAGE1_NOISE_FLOOR` | `0.01` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_ASSOC_MIN_SUSP` | `0.32` |  | `workshop/circumstantial.gd` |
 | `CIRCUMSTANTIAL_HOSTILE_VOTE_MAX_SUSP` | `0.28` |  | `workshop/circumstantial.gd` |
@@ -864,7 +864,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `VENUE_MULTS` | `{ "private": 1.0, "meeting": 0.6, "nomination": 0.5, }` | Presentation venue multipliers (`game/workshop_presentation.gd`) | `game/game_meeting.gd`, `game/game_presentation.gd` |
 | `STANCE_MOVE` | `{ "accept": 0.06, "partial": 0.02, }` |  | `game/workshop_presentation.gd` |
 | `PREMISE_BYSTANDER_SHARE` | `1.0 / 3.0` | Premise centring, option B (Michael, Nov 18; docs/design/premise_centring.md): what a card adds when only presented cases brought it, and what a stored case's cards add together, count in full on the case's target and at this share on everyone else. A listener hearing "X is evil" weighs how far the case proves that, and under-registers what it implies about the others. | `workshop/connections.gd` |
-| `PREMISE_ALIGNMENT_TYPES` | `["evil", "demon", "suspicious", "good", "notdemon", "notrole", "lied", "truth...` | Premise types that ask an alignment question about a person: a stored case's target (`Shared.premise_targets`). Marked, secret and misled premises name no alignment target. | `workshop/shared_ledger.gd` |
+| `PREMISE_ALIGNMENT_TYPES` | `["evil", "demon", "suspicious", "good", "notdemon", "notrole", "lied", "truth...` | Premise types that ask an alignment question about a person: a stored case's target (`Shared.premise_targets`). Marked, secret and misled premises name no alignment target. | `workshop/shared_ledger_facts.gd` |
 | `PREMISE_PREF_MIN_AGREEMENT` | `0.5` | The protect / believed-role preference from a presented premise needs at least this agreement (CaseEval.shift). A rejected "X is good" no longer steers Warden picks. | `sim/mind_ledger.gd` |
 | `SUSPICIOUS_HEARING` | `0.5` | A "suspicious" premise halves its stored case's weight (`Connections.case_weight`): what the case's cards add together counts at this share. Each card alone still counts in full. | `game/workshop_why.gd`, `workshop/connections.gd` |
 | `SUSPICIOUS_PRESSURE_PER_RISE` | `{"private": 0.5, "meeting": 1.0}` | The venue's share of connections pressure (`WorkshopPresentation`): private / meeting. | `game/workshop_presentation.gd` |
