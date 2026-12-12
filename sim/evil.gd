@@ -572,7 +572,8 @@ static func blend_clerk_readings(w) -> void:
 ## - "nothing they hadn't already told us" (when they had shared readings), their last
 ##   public stance, or that they were home.
 ## Framing (anything that points at the good) isn't every night: after the first, about half.
-static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
+## `raw`: the Storyteller's broken Medium, whose frames aren't braked (Codex on #974).
+static func _fake_medium_item(w, n, dd, s: String, raw: bool = false) -> Dictionary:
 	if dd.alive or dd.death_cause != "demon":
 		return {} # Public hearth eligibility only; fabrication choices below are unchanged.
 	if C.INFO_BEFORE_KILL and dd.death_day >= w.day:
@@ -581,8 +582,8 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
 	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
 	# plant). `s`, the Medium bluff's own target, is the fallback.
-	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role)) if dd.claimed_role != "" else s
-	var s_sight: String = EvilFrames.plant_target(w)
+	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role), raw) if dd.claimed_role != "" else s
+	var s_sight: String = EvilFrames.plant_target(w, raw)
 	if s_read == "":
 		s_read = s
 	if s_sight == "":
@@ -602,7 +603,7 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	var frames: int = w.evil_plan.get("medium_frames", 0)
 	var frame_ok = frames == 0 or w.chance(0.5)
 	# The brakes (two frames, section 6): with both frames suspected plenty, it frames nobody.
-	if frame_ok and EvilFrames.all_braked(w):
+	if frame_ok and not raw and EvilFrames.all_braked(w):
 		frame_ok = false
 	var opts: Array = []   # [weight, {item, why, frames}]
 	if dd.claim_public and dd.claimed_role != "":
@@ -1750,13 +1751,13 @@ static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) 
 ## adds to no such frame, which may harm nobody and helps its teller pass as honest. Returns {} when
 ## it adds to none, or when there's no other (told as it is: careless or cornered, it still slips).
 static func _spare_braked(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:
-	var hit: Array = Gifts.implicated(entry).filter(func(x): return EvilFrames.braked(w, str(x)))
+	var hit: Array = _brake_named(w, entry).filter(func(x): return EvilFrames.braked(w, str(x)))
 	if hit.is_empty():
 		return {}
 	var nm: String = w.by_id[hit[0]].name if w.by_id.has(hit[0]) else str(hit[0])
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
-		if e2.is_empty() or Gifts.implicated(e2).any(func(x): return EvilFrames.braked(w, str(x))):
+		if e2.is_empty() or _brake_named(w, e2).any(func(x): return EvilFrames.braked(w, str(x))):
 			continue
 		w.dlog.think(n.id, "lie", "Evil: the town already suspects %s plenty; tells another of its readings instead." % nm, {"lie": true})
 		return {"entry": e2}
@@ -1772,7 +1773,29 @@ static func _spare_braked(w, n, entry: Dictionary, alternatives: Callable) -> Di
 ## check on made-up readings may rework a reading into, so it can't undo a brake (Codex on #974).
 static func _alts_sparing_braked(w, alts: Callable) -> Callable:
 	return func() -> Array:
-		return alts.call().filter(func(a): return not Gifts.implicated(a.get("entry", {})).any(func(x): return EvilFrames.braked(w, str(x))))
+		return alts.call().filter(func(a): return not _brake_named(w, a.get("entry", {})).any(func(x): return EvilFrames.braked(w, str(x))))
+
+## Whom a made-up reading adds to, for the brakes: those it implicates, and for an Augur's Hot or
+## Warm (which names a place, not a person) each frame who was at that place (Hot) or on its block
+## (Warm) then; a Medium's relay as the reading it relays (Codex on #974).
+static func _brake_named(w, e: Dictionary) -> Array:
+	var out: Array = Gifts.implicated(e).duplicate()
+	var d: Dictionary = e.get("data", {})
+	var it: Dictionary = d.get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		out += _brake_named(w, it["entry"])
+	if str(e.get("role", "")) == "augur" and str(d.get("level", "")) in ["hot", "warm"]:
+		var loc: String = str(d.get("loc", ""))
+		for k in ["demon", "minion"]:
+			var f: String = EvilFrames.frame(w, k)
+			if f == "" or f in out or not w.by_id.has(f) or loc == "" or not C.LOCATIONS.has(loc):
+				continue
+			var at: String = str(w.by_id[f].history.get(w.time_key(int(e.get("day", -1)), int(d.get("phase", 0))), ""))
+			if not C.LOCATIONS.has(at):
+				continue
+			if at == loc or (str(d["level"]) == "warm" and w.loc_block(at) == w.loc_block(loc)):
+				out.append(f)
+	return out
 
 ## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
 static func _alts_sparing_df(w, alts: Callable) -> Callable:

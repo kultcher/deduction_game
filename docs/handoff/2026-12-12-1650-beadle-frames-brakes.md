@@ -36,3 +36,7 @@
 - **The Changeling's fallback:** with both frames braked, the "good soul the town suspects most" fallback could still pick a braked frame. It now leaves out braked frames while there's anyone else. `test_evil_frames` 73/0 (a new Changeling check).
 - **Golden:** unchanged, identical to `baseline_57817fe` on all five seeds. Neither case comes up in them. Also passing: test_evil_play, test_changeling, test_meeting_flow, test_medium_night0_frame, test_frame_memory, test_frame_planter_fixes, test_storyteller_demon_frame, test_storyteller_frames.
 - **Codex, second round:** the check on made-up readings could rework a brake-swapped reading back into one that adds to a braked frame. Its alternatives now leave those out (`Evil._alts_sparing_braked`), in the night path and the backfill path. `test_evil_frames` 74/0. Golden is unchanged (identical to `baseline_57817fe`), and the same suites pass.
+- **Codex, third round:**
+  - The Storyteller's broken Medium reuses `Evil._fake_medium_item`. It now passes `raw` and reads the frames unbraked (`frame_for`, `bluff_target` and `plant_target` take `raw`), as Michael's settling question C has it. An evil Medium stays braked.
+  - An Augur's Hot or Warm names a place, not a person. For the brakes it now counts as adding to each frame who was at that place (Hot) or on its block (Warm) then (`Evil._brake_named`), and a Medium's relay counts as the reading it relays.
+  - `test_evil_frames` 77/0. 27 suites pass, including all the Medium, Augur and Storyteller ones. Golden is unchanged (identical to `baseline_57817fe`).

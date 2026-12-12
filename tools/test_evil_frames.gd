@@ -324,6 +324,20 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	check(Evil._spare_braked(w, mate, harmless, alts).is_empty(), "one that adds to none is kept")
 	check(Evil._spare_braked(w, mate, framing, func(): return [{"entry": framing2}]).is_empty(), "with no other, it's told as it is")
 	check(Evil._alts_sparing_braked(w, alts).call() == [{"entry": harmless}], "the check on made-up readings can't rework one back into a braked frame (Codex on #974)")
+	# An Augur names a place, not a person: Hot where a braked frame was then adds to them (Codex on #974).
+	var Cn = load("res://sim/content.gd")
+	var loc: String = str(Cn.LOCATIONS.keys()[0])
+	var tk: String = w.time_key(1, 0)
+	var hist_was = w.by_id[sg].history.get(tk, null)
+	w.by_id[sg].history[tk] = loc
+	var hot: Dictionary = {"role": "augur", "day": 1, "data": {"level": "hot", "phase": 0, "loc": loc}}
+	check(sg in Evil._brake_named(w, hot) and not (sg in Evil._brake_named(w, {"role": "augur", "day": 1, "data": {"level": "cold", "phase": 0, "loc": loc}})), "an Augur's Hot where the Minion frame was adds to them; a Cold doesn't")
+	check(Evil._spare_braked(w, mate, hot, func(): return [{"entry": harmless}]).get("entry", {}) == harmless, "so a braked frame's Augur Hot is swapped too")
+	if hist_was == null:
+		w.by_id[sg].history.erase(tk)
+	else:
+		w.by_id[sg].history[tk] = hist_was
+	check(EvilFrames.bluff_target(w, "seer", true) == df and EvilFrames.plant_target(w, true) == df, "the Storyteller's broken Medium reads the frames unbraked (Codex on #974)")
 	# Careless: a day it doesn't notice, it keeps on.
 	for k in range(60):
 		w.day = day0 + k

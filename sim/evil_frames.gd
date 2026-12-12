@@ -196,8 +196,8 @@ static func frame_for(w, lie_kind: String, raw: bool = false) -> String:
 
 ## The person a made-up reading of `role` should aim at: its lie kind's frame, or the scapegoat
 ## when that gives none (a Gravedigger, or no frame of that kind left).
-static func bluff_target(w, role: String) -> String:
-	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")))
+static func bluff_target(w, role: String, raw: bool = false) -> String:
+	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")), raw)
 	return t if t != "" else str(w.evil_plan.get("scapegoat", ""))
 
 ## Which frame a made-up reading speaks to: "demon", "minion" or "either" (by its gift's lie kind).

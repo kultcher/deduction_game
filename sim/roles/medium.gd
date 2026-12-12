@@ -136,7 +136,8 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	# Its frame is a sighting near the victim's hearth on their last night, on the murder block, so
 	# evil's Demon frame (two frames, section 3; the scapegoat until step 1). Evil._fake_medium_item
 	# routes each kind of message to its own frame once two frames are built.
-	var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting")
+	# The Storyteller's rule: not braked (Michael, Dec 11, settling question C; Codex on #974).
+	var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting", true)
 	if sg == "" or not w.by_id.has(sg) or not w.by_id[sg].alive or w.by_id[sg].is_evil():
 		sg = ""
 		for id in st.town_rank(w):
@@ -146,7 +147,7 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	if sg == "":
 		return {}
 	var frames = w.evil_plan.get("medium_frames", 0)
-	var fk: Dictionary = _evil()._fake_medium_item(w, n, dead, sg)
+	var fk: Dictionary = _evil()._fake_medium_item(w, n, dead, sg, true)
 	w.evil_plan["medium_frames"] = frames
 	# Only a falsehood: the bluff's rules also offer true messages (nothing new to tell, the dead's
 	# open distrust, a night at home), which a broken gift must never give (Codex on #858). Those
