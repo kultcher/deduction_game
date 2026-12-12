@@ -495,7 +495,9 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Michael asked for the rest of the audit to be done, Dec 12). Split `workshop/jury.gd`,
   `live_assessment.gd`, `shared_ledger.gd` and `reasoner.gd`, then `reason_attribution.gd` after
   #917. `ui/case_workshop.gd` is dropped as already small. Held until now for the Connections purge.
-  Owner: **Lantern**, in progress; Lantern closes it when its PR merges. `[decided]`
+  Owner: **Lantern**. **Built** (Lantern, Dec 12, branch `claude/tier3-splits`): all five split
+  into inheritance chains with no change in behaviour, golden identical
+  (`docs/handoff/2026-12-12-2230-lantern-tier3-splits.md`). Closes when that PR merges. `[decided]`
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
