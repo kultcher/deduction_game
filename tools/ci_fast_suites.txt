@@ -214,6 +214,7 @@ test_sexton_silence
 test_sexton_toll_tour
 test_shared_delusion
 test_sighter_contest
+test_sighting_false_share
 test_sighting_followup
 test_social
 test_social_evidence_boundary

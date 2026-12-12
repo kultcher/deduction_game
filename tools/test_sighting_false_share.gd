@@ -1,0 +1,113 @@
+## SourceDoubt.sighting_false_share: a heard sighting the listener's own knowledge contradicts,
+## split by why an honest teller might have told it (Beadle's "caught lying about others" beside
+## "lied about me"; Michael, Dec 12). The listener saw Y on one block on a night; an evil member's
+## made-up sighting puts Y on another block that night.
+##   godot --headless --path . --script res://tools/test_sighting_false_share.gd
+## The deal and the listener's own sighting are real (searched for, tools/fixture_seeds.gd). The
+## made-up sighting is added to the listener's view by hand: an evil member can invent one of
+## anyone in play (Evil.fake_night_sighting), but which person and block it picks is the plan's,
+## and the check needs one naming the person the listener saw, elsewhere.
+extends SceneTree
+
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const Mind = preload("res://sim/mind.gd")
+const SourceDoubt = preload("res://workshop/source_doubt.gd")
+const C = preload("res://sim/content.gd")
+const Caches = preload("res://workshop/caches.gd")
+const LieGuilt = preload("res://sim/lie_guilt.gd")
+
+var checks: int = 0
+var fails: int = 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS: " if ok else "FAIL: ") + label)
+	if not ok:
+		fails += 1
+
+
+func _init() -> void:
+	_main()
+	print("Sighting false share: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+func _main() -> void:
+	# A good listener holding its own sighting of a living good Y, and a living evil member to lie.
+	var found: Dictionary = Seeds.search(2, func(g):
+		var w = g.w
+		for n in w.living_good():
+			var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
+			if plan.is_empty() or not plan.get("ready", false):
+				continue
+			for c in plan.prepared.view.cards:
+				if str(c.get("kind", "")) != "sighting" or str(c.get("source", "")) != n.id or bool(c.get("quoted", false)) or c.has("relay_source"):
+					continue
+				var who: String = str(c.get("subjects", [c.get("subject", "")])[0])
+				var y = w.by_id.get(who)
+				var block: String = str(c.get("block", ""))
+				if y == null or not y.alive or y.is_evil() or block == "":
+					continue
+				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
+				if liars.is_empty():
+					continue
+				return {"listener": n.id, "who": who, "block": block, "night": int(c.get("night", -1)), "liar": liars[0].id}
+		return {})
+	check(not found.is_empty(), "found a listener holding its own sighting of a good soul, and an evil member to lie")
+	if found.is_empty():
+		return
+	var g = found.g
+	var w = g.w
+	var n = w.by_id[found.listener]
+	Mind.flush_beliefs(w)
+	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
+	var other: String = ""
+	for b in C.BLOCKS:
+		if str(b) != found.block:
+			other = str(b)
+			break
+	var lie: Dictionary = {"id": "test_lie", "kind": "sighting", "source": found.liar, "subject": found.who, "subjects": [found.who],
+		"block": other, "night": found.night, "observed_at": {"day": found.night, "phase": "night"}, "hearing_weight": 1.0}
+	var view: Dictionary = plan.prepared.view.duplicate()
+	view["cards"] = plan.prepared.view.cards.duplicate() + [lie]
+	var listener: Dictionary = plan.prepared.listener
+	var known: Dictionary = {"kind": "seen", "who": found.who, "block": found.block}
+	var label: String = "seed %d: %s saw %s on %s on night %d; %s says %s" % [found.seed, n.id, found.who, found.block, found.night, found.liar, other]
+	var r: Dictionary = SourceDoubt.sighting_false_share(view, lie, listener, known)
+	print("%s: %s" % [label, r])
+	check(not r.is_empty() and ["p_false", "honest_share", "face_share", "walker_share", "mistake_share"].all(func(k): return r.has(k)), "%s: scored, with every share" % label)
+	if r.is_empty():
+		return
+	check(absf(float(r.p_false) - 0.998) < 1e-9, "%s: false but for the listener's own error (%.3f)" % [label, float(r.p_false)])
+	check(float(r.face_share) >= 0.0 and float(r.face_share) <= float(r.honest_share) and absf(float(r.mistake_share) - (float(r.honest_share) - float(r.face_share))) < 1e-9,
+		"%s: the stolen face is part of the honest share, and the rest is the teller's mistake (%s)" % [label, r])
+	check(float(r.walker_share) == 0.0, "%s: no gift claimed that walks past both places" % label)
+	# With no Changeling on the script, no stolen face explains it.
+	var no_face: Dictionary = view.duplicate()
+	no_face["script_minions"] = view.get("script_minions", []).filter(func(x): return x != "changeling")
+	Caches.clear_all()
+	var r0: Dictionary = SourceDoubt.sighting_false_share(no_face, lie, listener, known)
+	check(not r0.is_empty() and float(r0.face_share) == 0.0, "%s: no Changeling on the script, no stolen face (%s)" % [label, r0])
+	if "changeling" in view.get("script_minions", []):
+		check(float(r.face_share) > 0.0, "%s: with a Changeling on the script, a stolen face explains part of it (%.3f)" % [label, float(r.face_share)])
+	# Y's claimed Lamplighter round passes both blocks: no catch (Michael, Dec 12).
+	var lamp: Dictionary = view.duplicate()
+	lamp["cards"] = view.cards.duplicate() + [{"id": "test_lamp", "kind": "claim", "source": found.who, "role": "lamplighter"}]
+	Caches.clear_all()
+	var rl: Dictionary = SourceDoubt.sighting_false_share(lamp, lie, listener, known)
+	check(not rl.is_empty() and float(rl.walker_share) == 1.0, "%s: Y claims the Lamplighter: it may have walked past both (%s)" % [label, rl])
+	# Not contradicted: the same block, or a fact about someone else.
+	check(SourceDoubt.sighting_false_share(view, lie, listener, {"kind": "seen", "who": found.who, "block": other}).is_empty(), "%s: seen where the teller says, nothing to score" % label)
+	check(SourceDoubt.sighting_false_share(view, lie, listener, {"kind": "home"}).is_empty(), "%s: a sighting of someone else isn't one of the listener at home" % label)
+	check(SourceDoubt.sighting_false_share(view, lie, listener, {"kind": "nonsense"}).is_empty(), "%s: an unknown kind of fact, nothing" % label)
+	# Through the game's hook, as behaviour asks it (LieGuilt.reading_false, Beadle's "caught lying
+	# about others"): the card is built into the listener's own plan, its source doubt applied.
+	Caches.clear_all()
+	var entry: Dictionary = {"kind": "sighting", "day": found.night, "block": other, "who": found.who, "known": known}
+	var hooked: Dictionary = LieGuilt.reading_false(w, n, found.liar, entry)
+	print("%s, through the hook: %s" % [label, hooked])
+	check(not hooked.is_empty() and hooked.has("walker_share") and hooked.has("face_share") and float(hooked.p_false) > 0.99 and float(hooked.honest_share) < 0.5,
+		"%s: through the hook, scored from the listener's own plan (%s)" % [label, hooked])
+	var hooked_home: Dictionary = LieGuilt.reading_false(w, n, found.liar, {"kind": "sighting", "day": found.night, "block": other})
+	check(hooked_home.is_empty() or not hooked_home.has("walker_share"), "%s: without a known fact, the hook asks the old question (a sighting of the listener)" % label)

@@ -826,6 +826,17 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 			or card.has("relay_source") or Solver.person_index(view, source) < 0 or source == me \
 			or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
 		return {}
+	var shares: Dictionary = _honest_and_face(view, listener, source)
+	if shares.is_empty():
+		return {}
+	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": shares.honest_share, "face_share": shares.face_share}
+
+## The listener's judge of `source` once the view's cards are counted: {honest_share, face_share},
+## or {} with no weight. honest_share: the share of its worlds in which `source` is good.
+## face_share: the part of that only a Changeling's stolen face explains, the honest share less
+## the same judgement with the face taken away (every other honest way, the summons, the
+## listener's own error, stays). 0 with no Changeling on the script.
+static func _honest_and_face(view: Dictionary, listener: Dictionary, source: String) -> Dictionary:
 	var w1: PackedFloat64Array = _world_posterior(load("res://workshop/case_eval.gd"), view, listener, source)
 	var universe: Array = Solver.universe(view)
 	if w1.size() != universe.size():
@@ -833,9 +844,6 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 	var honest: float = _good_share(view, universe, w1, source)
 	if honest < 0.0:
 		return {}
-	# face_share: the part of the honest share only a Changeling's stolen face explains, the
-	# honest share less the same judgement with the face taken away (every other honest way,
-	# the summons, the listener's own error, stays). 0 with no Changeling on the script.
 	var face: float = 0.0
 	if preload("res://workshop/live_activity_base.gd").changeling_share(view) > 0.0:
 		var off: Dictionary = view.duplicate()
@@ -844,7 +852,69 @@ static func _sighting_false_share(view: Dictionary, card: Dictionary, listener: 
 		var honest_off: float = _good_share(off, universe, w0, source) if w0.size() == universe.size() else -1.0
 		if honest_off >= 0.0:
 			face = clampf(honest - honest_off, 0.0, honest)
-	return {"p_false": clampf(1.0 - float(nights[str(night)]), 0.0, 1.0), "honest_share": clampf(honest, 0.0, 1.0), "face_share": face}
+	return {"honest_share": clampf(honest, 0.0, 1.0), "face_share": face}
+
+## A heard sighting the listener's own knowledge contradicts, split by why an honest teller might
+## have told it (Beadle's "caught lying about others" beside "lied about me"; Michael, Dec 12: a
+## sighting your own eyes contradict is less than a hard fact under a Changeling, and no catch at
+## all for a walking Lamplighter or Sexton). `known` is the contradicting fact:
+## - {"kind": "home"}: the sighting names the listener on a night it knows it spent at home;
+## - {"kind": "seen", "who": Y, "block": B}: the listener itself saw Y on block B that night, and
+##   the sighting puts Y on another block.
+## Returns {} when nothing contradicts it (another night, the same block, a quoted or relayed copy,
+## a teller unknown to the view, a card missing from the view). Otherwise:
+## - p_false: the chance the sighting is false given the known fact (the listener's own error);
+## - honest_share: the share of the listener's worlds, the sighting counted, in which its teller
+##   is good (the judge's own estimate, as reading_false_share);
+## - face_share: the part of honest_share only a Changeling's stolen face explains;
+## - walker_share: 1 where Y may have walked past both places, a Lamplighter's round (claimed) or a
+##   Sexton's tolling night (a toll claimed that night); else 0. Michael's no-catch case;
+## - mistake_share: the rest of honest_share (the teller's honest error, a summons and the like).
+## `card` must be in view.cards.
+static func sighting_false_share(view: Dictionary, card: Dictionary, listener: Dictionary, known: Dictionary) -> Dictionary:
+	var out: Dictionary = {}
+	match str(known.get("kind", "")):
+		"home":
+			out = _sighting_false_share(view, card, listener)
+			if out.is_empty():
+				return {}
+			out["walker_share"] = 0.0
+		"seen":
+			var who: String = str(known.get("who", ""))
+			var seen_block: String = str(known.get("block", ""))
+			var me: String = str(listener.get("id", view.get("own_home", {}).get("self", "")))
+			var source: String = str(card.get("source", ""))
+			var id: String = str(card.get("id", ""))
+			var block: String = str(card.get("block", card.get("content", {}).get("block", "")))
+			if who == "" or seen_block == "" or str(card.get("kind", "")) != "sighting" or not who in card.get("subjects", [card.get("subject", "")]) \
+					or block == "" or block == seen_block or bool(card.get("quoted", false)) or card.has("relay_source") \
+					or source == "" or source == me or source == who or Solver.person_index(view, source) < 0 \
+					or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
+				return {}
+			var shares: Dictionary = _honest_and_face(view, listener, source)
+			if shares.is_empty():
+				return {}
+			var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
+			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": shares.face_share,
+				"walker_share": _walked_past_both(view, who, night)}
+		_:
+			return {}
+	out["mistake_share"] = clampf(float(out.honest_share) - float(out.face_share), 0.0, 1.0)
+	return out
+
+## 1 where `who` may have walked past more than one block on `night` by a gift the listener has
+## heard them claim: a Lamplighter's round, or a Sexton's toll told for that night; else 0.
+static func _walked_past_both(view: Dictionary, who: String, night: int) -> float:
+	for c in view.get("cards", []):
+		if str(c.get("source", "")) != who or bool(c.get("quoted", false)):
+			continue
+		var role: String = str(c.get("role", ""))
+		var kind: String = str(c.get("kind", ""))
+		if role == "lamplighter" and kind in ["claim", "report"]:
+			return 1.0
+		if role == "sexton" and kind == "report" and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
+			return 1.0
+	return 0.0
 
 ## The share of a world posterior in which `source` is good, or -1 with no weight.
 static func _good_share(view: Dictionary, universe: Array, w: PackedFloat64Array, source: String) -> float:
