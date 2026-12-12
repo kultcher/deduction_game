@@ -483,11 +483,14 @@ class Trust:
 	## Broken confidence & spread secrets
 	const CONFIDENCE_BROKEN_BASE = 0.05
 	const CONFIDENCE_BROKEN_PRIVACY = 0.2
+	## A second or later broken confidence to the same person costs this share of the first
+	## (as SECRET_SPREAD_REPEAT_MULT does for a spread secret) (Michael, Dec 12; D18).
+	const CONFIDENCE_BROKEN_REPEAT_MULT = 0.4
 	const SECRET_SPREAD_BASE = 0.08
 	const SECRET_SPREAD_PRIVACY = 0.4
 	const SECRET_SPREAD_REPEAT_MULT = 0.4
-	const SECRET_CAP_HIGH_PRIVACY = 0.3
-	const SECRET_CAP_MID_PRIVACY = 0.6
+	const SECRET_CAP_HIGH_PRIVACY = 0.45
+	const SECRET_CAP_MID_PRIVACY = 0.7
 
 	## Conversation, pressing, promises, nominations, clemency & presentations
 	const CIVIL_TALK_BASE = 0.04

@@ -206,6 +206,8 @@ static func apologise(w, n, index: int) -> Dictionary:
 	if g["evidence"]:
 		share *= 1.0 - clampf((ins - Tuning.Mind.APOLOGY_EVIDENCE_INSIGHT_PIVOT) * Tuning.Mind.APOLOGY_EVIDENCE_INSIGHT_SLOPE, 0.0, Tuning.Mind.APOLOGY_EVIDENCE_DAMP_CAP)
 	var repair: float = g["drop"] * share
+	if str(g["why"]).begins_with("the Demonologist spread my secret"):
+		lift_secret_cap(w, n)
 	# Fading may already have repaid part of it; together they never exceed the limit.
 	repair = minf(repair, maxf(0.0, _repay_limit(g) - float(g.get("repaired", 0.0))))
 	g["repaired"] = float(g.get("repaired", 0.0)) + repair
@@ -383,6 +385,9 @@ static func _append_distrust(w, n, lines: Array) -> void:
 		lines.append(say_voiced(n, "distrust_outsider", "You're an outsider, I'm not sure I can trust you."))
 
 static func cap_trust(w, n, cap: float, why: String) -> void:
+	# Kept by reason even when it doesn't lower the ceiling, so lifting one cap (an apology for a
+	# spread secret) leaves the others in place (Codex on #954).
+	n.trust_caps[why] = minf(float(n.trust_caps.get(why, 1.0)), cap)
 	if cap < n.trust_cap:
 		w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap",
 			"from": n.trust_cap, "to": cap}, why)
@@ -390,6 +395,22 @@ static func cap_trust(w, n, cap: float, why: String) -> void:
 		w.dlog.add("trust_cap", n.id, "player", {"cap": cap}, why)
 		if n.trust > cap:
 			set_trust(w, n, cap, why)
+
+## An apology for a spread secret lifts the cap that spreading it set, once per person
+## (Michael, Dec 12; D18): a betrayal still costs, but can be repaired. Any other cap (grief)
+## still holds.
+static func lift_secret_cap(w, n) -> void:
+	if n.trust_cap >= 1.0 or w.dlog.entries.any(func(e): return e["type"] == "trust_cap_lifted" and e["actor"] == n.id):
+		return
+	var cap := 1.0
+	for why in n.trust_caps:
+		if not str(why).begins_with("the Demonologist spread my secret"):
+			cap = minf(cap, float(n.trust_caps[why]))
+	if cap <= n.trust_cap:
+		return
+	w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap", "from": n.trust_cap, "to": cap}, "apology: the secret's cap lifted")
+	w.dlog.add("trust_cap_lifted", n.id, "player", {"from": n.trust_cap, "to": cap}, "%s forgives the spread secret enough to trust again." % n.name)
+	n.trust_cap = cap
 
 ## End of each day: bonus for keeping a confessed secret.
 ## How much of a grievance can ever be repaid (by fading and apology together).

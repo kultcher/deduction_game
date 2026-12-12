@@ -224,11 +224,12 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `EXEC_READING_MIN_EVIL_SUSP` | `0.22` |  | `sim/world_meeting.gd` |
 | `CONFIDENCE_BROKEN_BASE` | `0.05` | Broken confidence & spread secrets | `game/game_board.gd` |
 | `CONFIDENCE_BROKEN_PRIVACY` | `0.2` |  | `game/game_board.gd` |
+| `CONFIDENCE_BROKEN_REPEAT_MULT` | `0.4` | A second or later broken confidence to the same person costs this share of the first (as SECRET_SPREAD_REPEAT_MULT does for a spread secret) (Michael, Dec 12; D18). | `game/game_board.gd` |
 | `SECRET_SPREAD_BASE` | `0.08` |  | `sim/burdens.gd`, `sim/mind_cases.gd` |
 | `SECRET_SPREAD_PRIVACY` | `0.4` |  | `sim/burdens.gd`, `sim/mind_cases.gd` |
 | `SECRET_SPREAD_REPEAT_MULT` | `0.4` |  | `sim/mind_cases.gd` |
-| `SECRET_CAP_HIGH_PRIVACY` | `0.3` |  | `sim/mind_cases.gd` |
-| `SECRET_CAP_MID_PRIVACY` | `0.6` |  | `sim/mind_cases.gd` |
+| `SECRET_CAP_HIGH_PRIVACY` | `0.45` |  | `sim/mind_cases.gd` |
+| `SECRET_CAP_MID_PRIVACY` | `0.7` |  | `sim/mind_cases.gd` |
 | `CIVIL_TALK_BASE` | `0.04` | Conversation, pressing, promises, nominations, clemency & presentations | `sim/mind_dialogue.gd` |
 | `CIVIL_TALK_PRIVACY_DAMP` | `0.0` | Michael, Nov 18: Privacy no longer damps the civil-talk gain (was 0.5) | `sim/mind_dialogue.gd` |
 | `QUESTION_FATIGUE_LIMIT` | `3` |  | `sim/mind_dialogue.gd` |

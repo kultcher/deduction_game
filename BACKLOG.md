@@ -329,7 +329,8 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
    **Michael, Dec 12:**
    - **Softer breaches approved:** `CONFIDENCE_BROKEN_REPEAT_MULT` 0.4; an apology lifts the cap
-     once; caps of 0.45 and 0.7; the confidentiality promise is deferred.
+     once; caps of 0.45 and 0.7; the confidentiality promise is deferred. *Built (Beadle,
+     claude/beadle-softer-breaches).*
    - **Confronting a secret:** "Ask about [card]", for an evil reading against a Marked soul, or a
      sighting out at night against an Unrequited one, with the response options Michael listed.
    - **New burdens** move out of this entry to their own backlog item, "Additional burdens"

@@ -993,8 +993,10 @@ The player has two numbers with each NPC (`game/credibility.gd`):
   proven right raise it; pressing, question fatigue (beyond 3 questions a day), wrong role
   guesses, accusing someone they trust, nominating them, spreading their secret, breaking
   a confidence or a promise, and a friend's execution lower it. **Trust ceilings:**
-  spreading a very private person's secret, or nominating someone a good NPC grieves,
-  permanently caps it. Slights fade: each night a grievance recovers a quarter of its
+  spreading a very private person's secret (0.45; 0.7 for a middling one), or nominating
+  someone a good NPC grieves, caps it. An apology for the spread secret lifts that cap,
+  once per person (Michael, Dec 12); a grief cap stays. A second broken confidence with the
+  same person costs 0.4 of the first, as a second spread secret does. Slights fade: each night a grievance recovers a quarter of its
   drop (a serious one only up to half). Apologising for a specific grievance repairs some
   of it.
 - **Credibility** (`n.credibility`, starts at 0.5) is how much your word counts: in the

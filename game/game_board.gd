@@ -13,7 +13,8 @@ const CardModel = preload("res://game/card_model.gd")
 
 
 ## Using a confidential card at the meeting breaks your word to whoever told you: a trust
-## blow (like a broken offer), unless they've since gone public themselves.
+## blow (like a broken offer), unless they've since gone public themselves. A second or later
+## break with the same person costs CONFIDENCE_BROKEN_REPEAT_MULT of it (Michael, Dec 12; D18).
 static func _break_confidences(g, nums: Array) -> void:
 	for num in nums:
 		if not g.confidences.has(num):
@@ -24,6 +25,8 @@ static func _break_confidences(g, nums: Array) -> void:
 			continue
 		# 0.05 for the open, 0.15 typical, 0.25 for the very private.
 		var loss: float = Tuning.Trust.CONFIDENCE_BROKEN_BASE + Tuning.Trust.CONFIDENCE_BROKEN_PRIVACY * n.traits.get("privacy", 0.5)
+		if g.w.dlog.entries.any(func(e): return e["type"] == "player_confidence_broken" and e["target"] == n.id):
+			loss *= Tuning.Trust.CONFIDENCE_BROKEN_REPEAT_MULT
 		Mind.set_trust(g.w, n, n.trust - loss, "the Demonologist broke my confidence (card #%d) at the meeting" % num)
 		g.w.dlog.add("player_confidence_broken", "player", n.id, {"card": num})
 		g._narr("%s stiffens. You promised to keep that between you." % n.name)
