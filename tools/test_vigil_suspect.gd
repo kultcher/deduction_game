@@ -168,7 +168,7 @@ func _daily_ask_rate() -> void:
 			tries += 1
 			asks += int(not VigilSuspect.ask(w, n).is_empty())
 	var rate: float = float(asks) / maxf(1.0, float(tries))
-	_check(tries >= 120 and rate > 0.12 and rate < 0.38, "a trusting NPC with a suspect asks on about a quarter of days (%d of %d)" % [asks, tries])
+	_check(tries >= 120 and rate > 0.04 and rate < 0.22, "a trusting NPC with a suspect asks on about one day in eight (%d of %d; Michael, Dec 12)" % [asks, tries])
 	var w3 = _game(9200).w
 	var p3 = _pair(w3)
 	var n3 = p3[0]

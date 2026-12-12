@@ -986,9 +986,10 @@ class Dialogue:
 	## Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29).
 	## The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike,
 	## and how suspicious it must be to name someone (where an opinion turns to doubt). When the
-	## player offers, a less confident NPC needs more than this. 0.1 (Michael, Dec 12, from 0.25):
-	## Lookout requests about one every 2.5 days across the town, not one a day.
-	const VIGIL_SUSPECT_ASK_CHANCE = 0.1
+	## player offers, a less confident NPC needs more than this. 0.12 (Michael, Dec 12, from 0.25):
+	## Lookout requests 2.5 times rarer. The daily draw is a fixed table by name and day, and on the
+	## days games run (1-7, the 15 names) 0.12 asks 12 times where 0.25 asked 31; 0.1 would ask 6.
+	const VIGIL_SUSPECT_ASK_CHANCE = 0.12
 	const VIGIL_SUSPECT_MIN_SUSP = 0.45
 	## From which day the Demon may throw a walking teammate under the bus with a Lookout ask
 	## (Michael, Nov 29): day 4 in a 10-NPC town, day 3 in a 7-NPC town (seven or fewer).
