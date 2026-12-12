@@ -60,10 +60,10 @@ func _init() -> void:
 	if framed_game != null:
 		var w = framed_game.w
 		var fh: Dictionary = w.evil_plan["frame_history"]
-		# The history is written each morning from the second day, so every day played from then on
-		# has an entry, and each entry names who held each frame that day.
-		var played: Array = range(2, w.day + 1)
-		check(played.all(func(d): return fh.has(d)), "every day from the second has a frame entry (%s of days %s)" % [str(fh.keys()), str(played)])
+		# The history starts on the first day (recorded at setup; Codex on #992) and is written each
+		# morning after, so every day played has an entry naming who held each frame that day.
+		var played: Array = range(1, w.day + 1)
+		check(played.all(func(d): return fh.has(d)), "every day played has a frame entry, the first included (%s of days %s)" % [str(fh.keys()), str(played)])
 		check(fh.values().all(func(e): return e is Dictionary and e.has("demon") and e.has("minion")), "each entry holds both frames")
 		var framed: Array = w.npcs.filter(func(n): return RevealFrames.last_frame(w, n.id) != "")
 		check(framed.all(func(n): return not n.is_evil() or n.turned), "only good souls are framed (%s)" % str(framed.map(func(n): return n.id)))
@@ -72,6 +72,8 @@ func _init() -> void:
 		check(line in [RevealFrames.CARD_MINION, RevealFrames.CARD_DEMON], "a framed soul's card line is the approved one (\"%s\")" % line)
 		var step: Dictionary = RevealPlan.step_for(framed_game, n, {})
 		check(line in step["moments"], "and it shows under their reveal card (%s)" % str(step["moments"]))
+		# However many other moments a soul has, the frame line survives the cap on lines (Codex on #992).
+		check(framed.all(func(m): return RevealPlan.step_for(framed_game, m, {})["moments"][0] == RevealFrames.card_line(w, m.id)), "every framed soul's frame line leads their card's moments")
 		var grim: String = GameScreens._grimoire(framed_game)
 		var hist: String = RevealFrames.grimoire_line(w, n.id)
 		check(hist.begins_with("framed as ") and hist in grim, "the text grimoire carries their frame history (\"%s\")" % hist)
@@ -87,7 +89,7 @@ func _init() -> void:
 		check(fs.all(func(f): return f[1] != cl.id and w.by_id.has(f[1])), "the faces worn are other souls, by night (%s)" % str(fs))
 		var cline: String = RevealFrames.faces_card_line(w)
 		check(cline.begins_with("Wore %s's face on the " % w.by_id[fs[0][1]].name) and cline.ends_with(".") and not ("0 night" in cline), "the Changeling's card line names the first face and night (\"%s\")" % cline)
-		check(cline in RevealPlan.step_for(changeling_game, cl, {})["moments"], "and it shows under the Changeling's reveal card")
+		check(RevealPlan.step_for(changeling_game, cl, {})["moments"][0] == cline, "and it leads the Changeling's reveal card, whatever else it did")
 		var gline: String = RevealFrames.faces_grimoire_line(w)
 		check(gline.begins_with("faces worn: ") and gline in GameScreens._grimoire(changeling_game), "the text grimoire lists the faces (\"%s\")" % gline)
 

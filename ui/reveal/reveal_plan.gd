@@ -202,14 +202,6 @@ static func key_moments(g, n) -> Array:
 		out.append(MOMENT_FABRICATED % (_night(fabricated) if fabricated_night else _day(fabricated)))
 	if n.secret_mod == "marked":
 		out.append(MOMENT_MARKED)
-	# Evil's frames and the Changeling's faces come before lies and deaths (Michael, Dec 12).
-	var framed: String = RevealFrames.card_line(w, n.id)
-	if framed != "":
-		out.append(framed)
-	if n.role == "changeling":
-		var worn: String = RevealFrames.faces_card_line(w)
-		if worn != "":
-			out.append(worn)
 	if lies > 0 and out.size() < MAX_MOMENTS and n.is_evil():
 		out.append(MOMENT_ONE_LIE if lies == 1 else MOMENT_LIES % lies)
 	if told and n.claimed_role == n.role and out.size() < MAX_MOMENTS:
@@ -226,7 +218,17 @@ static func key_moments(g, n) -> Array:
 	# A quiet poisoning is a footnote: after how they died, not before it.
 	if quiet.size() > 0 and misled.is_empty() and out.size() < MAX_MOMENTS:
 		out.append(MOMENT_POISONED_QUIET % _night(quiet[0]))
-	return out.slice(0, MAX_MOMENTS)
+	# Evil's frames and the Changeling's faces lead, so the slice to MAX_MOMENTS never drops
+	# them (Michael, Dec 12: the reveal shows them; Codex on #992).
+	var lead: Array = []
+	var framed: String = RevealFrames.card_line(w, n.id)
+	if framed != "":
+		lead.append(framed)
+	if n.role == "changeling":
+		var worn: String = RevealFrames.faces_card_line(w)
+		if worn != "":
+			lead.append(worn)
+	return (lead + out).slice(0, MAX_MOMENTS)
 
 
 ## Whether a log entry happened at night: Night, or Setup (day 0, the night before arrival).
