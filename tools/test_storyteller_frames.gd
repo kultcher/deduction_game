@@ -114,9 +114,13 @@ func _init() -> void:
 	# ---- 4. A1: a broken count with the Demon frame in the group never reads 0, at any group size,
 	# in every lean, and stays within the group and the town's evil.
 	var reader = nw
-	for cap in [2, 3]:
+	for cap in [1, 2, 3]:
 		for size in [2, 3, 4, 5]:
 			for truth in range(0, mini(size, cap) + 1):
+				# The town's evil at 1 with that one evil in the crowd (the Demon alone with its
+				# frame): no broken count of 1 or more fits, so Michael's fallback, the true count
+				# (Codex on #953).
+				var fallback: bool = cap == 1 and truth == 1
 				for mode in ["neutral", "evil", "good"]:
 					_lean(w, mode)
 					var zero: int = 0
@@ -125,14 +129,14 @@ func _init() -> void:
 						var c: int = int(st.mistaken_count(w, "test_count", reader, truth, size, cap, func(): return -1, 1))
 						if c == 0:
 							zero += 1
-						if c == truth or c < 0 or c > size or c > cap:
+						if fallback:
+							if c != truth:
+								bad += 1
+						elif c == truth or c < 0 or c > size or c > cap:
 							bad += 1
-					# Truth 1 in a group whose only other count is 0 (two people, or the town's evil
-					# at 1): today's choice stands, so 0 is allowed only then.
-					var only_zero: bool = truth == 1 and mini(size, cap) < 2
-					if not only_zero:
-						_check(zero == 0, "A1, %s, %d people, town's evil %d, truth %d: never 0 (%d)" % [mode, size, cap, truth, zero])
-					_check(bad == 0, "A1, %s, %d people, town's evil %d, truth %d: never the truth or beyond (%d)" % [mode, size, cap, truth, bad])
+					_check(zero == 0, "A1, %s, %d people, town's evil %d, truth %d: never 0 (%d)" % [mode, size, cap, truth, zero])
+					_check(bad == 0, "A1, %s, %d people, town's evil %d, truth %d: %s (%d)" % [mode, size, cap, truth,
+						"the true count, the fallback" if fallback else "never the truth or beyond", bad])
 	# Truth 1 among two people: the only count left is 2, every time.
 	_lean(w, "neutral")
 	var twos: int = 0

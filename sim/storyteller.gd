@@ -468,8 +468,8 @@ func registers_evil(w, reader, subject) -> bool:
 ##
 ## `at_least` (A1; Michael, Dec 12): no count below it, so a broken Dowser with evil's Demon frame
 ## in the group never reads 0 and clears it, at any group size. Truth + 1 (2, when the truth is 1)
-## stays among the plausible counts where the group and the town's evil allow it; with no count
-## left at or above it, today's choice.
+## stays among the plausible counts where the group and the town's evil allow it; with no broken
+## count left at or above it, the true count (Michael's fallback), so the frame isn't cleared.
 func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable, at_least: int = 0):
 	if mode == "off":
 		return off_pick.call()
@@ -492,9 +492,12 @@ func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, of
 	if at_least > 0:
 		var p2: Array = plausible.filter(func(c): return c >= at_least)
 		var a2: Array = arbitrary.filter(func(c): return c >= at_least)
-		if not (p2.is_empty() and a2.is_empty()):
-			plausible = p2
-			arbitrary = a2
+		if p2.is_empty() and a2.is_empty():
+			# Nothing broken left at or above it (the Demon alone in a crowd with its frame, the
+			# town's evil at 1): Michael's fallback, the true count, or 2 (Dec 12; Codex on #953).
+			return truth if truth >= at_least else mini(2, size)
+		plausible = p2
+		arbitrary = a2
 	return choose_mistaken(w, kind, plausible, arbitrary, {"for": reader.id, "truth": truth})
 
 

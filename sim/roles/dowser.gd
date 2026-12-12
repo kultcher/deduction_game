@@ -56,7 +56,7 @@ func generate_reading(w, dw, ctx: Dictionary, _mind) -> Dictionary:
 		var demon_frame: String = load("res://sim/evil_frames.gd").frame(w, "demon")
 		var floor_count: int = 1 if demon_frame != "" and demon_frame in ids else 0
 		count = int(st.mistaken_count(w, "dowser_broken", dw, truth, size, w.evil_team().size(), func(): return w._other_than(truth, 0, size), floor_count)) if st != null else w._other_than(truth, 0, size)
-		if st != null:
+		if st != null and count != truth:  # A1's fallback may be the true count
 			st.note_reading(w, st.broken_cause(dw), dw, ids, count, truth)
 	elif count != truth:
 		dwhy = "a Marked soul reads as evil"
