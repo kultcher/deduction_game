@@ -571,7 +571,8 @@ Claude-Seneschal's notes on the brainstorm, not decisions:
 - **The Inquirer and the Reporter** should wait for NPC questions
   ([npc_questions.md](npc_questions.md)).
 - **Siren option A** ties to the claimed-home-gift rule (a home gift seen out at night as moderate
-  evidence; Michael, Dec 11).
+  evidence; Michael, Dec 11). *Vicar's note: that extra weight was dropped on Dec 12, since the
+  movement model already weighs a believed claim.*
 - **An early check by Quill on the judge's cost:** the Doubleganger, the Vigilante, the counting
   Frail, the Copycat and the Entwined.
 - **The hidden burden slot** is contested: several burdens here (the Doubleganger, Magnet) compete
