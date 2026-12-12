@@ -28,7 +28,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 
 - [Priority (Michael, Dec 11)](#priority-michael-dec-11): not started; waits for Vagabond's PRs and Michael's go
   1. NPC questions: the town asks back `[decided]`
-  2. Psychologist `pair` inference for NPCs `[open]`
+  2. Psychologist `pair` inference for NPCs `[decided]` *
   3. Smarter evil, with the Demon's type and the Changeling wearing the Demon's face `[deferred]` / `[open]`
   4. Caught lying about others, and the public rebuttal of a false reading `[open]`
   5. The Changeling, with the Night Watch's same-face tell `[open]` / `[tentative]`
@@ -133,7 +133,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
      cache/performance impact.
 
-     [open]
+     [decided] * (Michael, Dec 12: F25, an evil speaker's statement true 0.35 of the time).
+     Lantern's PR weighs the pair per world in CaseEval (`_psych_factors`, kernel kind 3), so
+     every listener uses it with no answers.
 
    **Michael, Dec 12:** "possibly false" is broadly approved, reasoned as a person would: first
    whether B is truthful, then whether a false statement is a lie or a broken reading, a lie being
@@ -207,6 +209,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    **Michael, Dec 12 (part 3):** Beadle's rule that nothing evil plants or the Storyteller breaks
    clears the Demon frame, and the preference for a claimed walker as the Demon frame, are approved
    (two_frames.md).
+
+   *Step 1 (two frames) built: Beadle, claude/beadle-two-frames. Steps 2 (choosing from readings)
+   and 3 (the brakes) are next.*
 
 4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
 

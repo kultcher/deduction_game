@@ -138,6 +138,14 @@ static func apply_plan(w) -> void:
 	var sg: String = str(_val(w, "scapegoat", ""))
 	if sg != "":
 		w.evil_plan["scapegoat"] = sg
+		# Two frames: a script that fixes the Demon frame too keeps both; one that fixes only the
+		# scapegoat keeps one frame, as before (docs/design/two_frames.md, section 10).
+		var df: String = str(_val(w, "demon_frame", ""))
+		if df != "" and df != sg:
+			w.evil_plan["demon_frame"] = df
+		else:
+			w.evil_plan["demon_frame"] = ""
+			w.evil_plan["one_frame"] = true
 	var rh: Dictionary = _val(w, "red_herring", {})
 	for id in rh:
 		if w.by_id.has(id):

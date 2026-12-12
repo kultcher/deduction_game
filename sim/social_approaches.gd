@@ -27,7 +27,7 @@ static func approach_candidate(w, skip_id: String = ""):
 		var gos = trait_of(n, "gossip")
 		if n.is_evil():
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
-			var sg: String = w.evil_plan.get("scapegoat", "")
+			var sg: String = Evil.EvilFrames.push_target(w)
 			var fresh = 0
 			Evil.recheck_lies(w, n)
 			for i in range(n.told_readings, Mind.volunteer_until(n)):
@@ -112,7 +112,7 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			lines += r["lines"]
 			facts += r["facts"]
 			if agenda == "frame":
-				var sg = w.by_id[w.evil_plan["scapegoat"]]
+				var sg = w.by_id[Evil.EvilFrames.push_target(w)]
 				var why = Evil.cite(w, n, Evil.bluff_reason(w, n, sg))
 				w.dlog.think(n.id, "lie", "Sought you out to push %s, evil's scapegoat." % sg.name)
 				var reason_s: String = ((why[0].to_upper() + why.substr(1)).trim_suffix(".") + ".") if why != "" else "Something's off about them."

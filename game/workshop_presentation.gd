@@ -156,6 +156,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	# What they say follows what the case did to their belief (see _belief_stance_text).
 	var stance_subject: String = headline.conclusion.get("a", "")
 	var stance_before: float = n.suspicion.get(stance_subject, 0.1)
+	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
+	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
 	var initial_span = Profiler.open("initial_refresh")
 	Mind.refresh_beliefs(g.w, n, " (interpreted presentation)")
 	Profiler.close(initial_span)
@@ -238,14 +240,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	for rc in assessment.get("reading_challenges", []):
 		var rc_src: String = str(rc.get("source", ""))
 		if str(rc.get("mode", "")) in ["impaired", "misled"] and rc_src != "" and g.w.by_id.has(rc_src) and rc_src not in stated:
-			preload("res://game/credibility.gd").record(n, "good", rc_src, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)
+			preload("res://game/credibility.gd").record(n, "good", rc_src, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0, true, beliefs_then)
 	if direction != "deduction":
 		var was_def_hear: bool = g.w.defer_beliefs
 		if targets.size() > 1:
 			g.w.defer_beliefs = true
 		for target in targets:
 			preload("res://game/credibility.gd").record(n, "good" if direction == "defend" else "evil", target, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL,
-				int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)  # a cited case owns the claim (Codex on #262)
+				int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0, true, beliefs_then)  # a cited case owns the claim (Codex on #262)
 			var eid = "workshop:tell:%s:%s" % [key, target]
 			var meta = {"kind": "tell", "workshop_card": Evidence.normalize_card(card), "text": card.get("text", ""), "conclusion": root.conclusion.duplicate(true)}
 			if card.get("kind") == "deduction":

@@ -129,7 +129,7 @@ static func _evil_reason(w, n, c: Dictionary, ded: Dictionary, approved: Diction
 		approved["reason"] = "quality"
 	else:
 		approved["reason"] = "weak"
-	var sg = w.by_id.get(w.evil_plan.get("scapegoat", ""))
+	var sg = w.by_id.get(Evil.EvilFrames.push_target(w))
 	if c["type"] in ["evil", "demon"] and sg != null and sg.alive and sg.id != c.get("a", "") and sg != n and (h / 16) % 2 == 0:
 		approved["preferred"] = sg.name
 
@@ -143,7 +143,7 @@ static func _evil_argument_stakes(w, n, c: Dictionary, target) -> float:
 	if target.is_evil():
 		var v = Evil.teammate_value(w, target.id)
 		return v * (0.3 + Evil.public_heat(w, target)) if accusing else 0.4 * v
-	var sg = target.id == w.evil_plan.get("scapegoat", "")
+	var sg = Evil.EvilFrames.is_frame(w, target.id)
 	if accusing:
 		return 0.25 + (0.35 if sg else 0.0)
 	return 0.3 + (0.2 if Evil.intel_threat(n, target.id) > 0.0 else 0.0)

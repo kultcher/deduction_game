@@ -21,6 +21,7 @@
 const C = preload("res://sim/content.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 # Loaded lazily: mind.gd and evil.gd reach this module, so a preload would be a cycle.
 static func _mind():
@@ -104,7 +105,7 @@ static func suspect_for(w, n, min_susp: float):
 	var best = top_suspect(w, n, min_susp)
 	# A teammate its good self suspects most is given up as it stands, not swapped for the scapegoat.
 	if best != null and n.is_evil() and not best.is_evil():
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = EvilFrames.push_target(w)
 		if sg_id != "" and w.by_id.has(sg_id):
 			var sg = w.by_id[sg_id]
 			if sg.alive and sg != n and not sg.is_evil() and block_safe_for_evil(w, sg.home_block):

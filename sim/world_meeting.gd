@@ -247,7 +247,11 @@ func turn_evil(v, why: String) -> void:
 	if str(evil_plan.get("scapegoat", "")) == v.id:
 		evil_plan["scapegoat"] = ""  # fallback if no living good remains
 		Evil._pick_scapegoat(self, "%s turned evil" % v.id)
-		Evil._forget_frames(self)
+		Evil._forget_frames(self, v.id)
+	if str(evil_plan.get("demon_frame", "")) == v.id:
+		evil_plan["demon_frame"] = ""
+		Evil._pick_demon_frame(self, "%s turned evil" % v.id)
+		Evil._forget_frames(self, v.id)
 	for m in evil_team():
 		if m != v:
 			Evil.add_intel(self, m, "teammate", v.id, 0.0, "%s has joined us (%s)" % [v.name, why])

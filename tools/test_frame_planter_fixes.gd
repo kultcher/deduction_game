@@ -32,6 +32,7 @@ func _world(sd: int):
 func _scene(w, block: String, sg) -> void:
 	w.scenes["probe"] = {"day": 1, "block": block}
 	w.evil_plan["scapegoat"] = sg.id
+	w.evil_plan["one_frame"] = true  # the planter's mechanics, with one frame (two frames have test_evil_frames)
 
 func _watch(m, block: String) -> Dictionary:
 	var e: Dictionary = {"role": "nightwatch", "day": 1, "fake": true, "shared": false, "data": {"block": block, "seen": []}, "text": "I watched %s: no one passed" % C.block_name(block)}

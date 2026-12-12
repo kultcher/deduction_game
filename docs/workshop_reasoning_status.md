@@ -11,8 +11,10 @@ disagree with this file, check the code anchors named here and fix whichever is 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
-memory: 11 December 2026, against `4810f503`. A Warden's saves (section 2): 12 December 2026,
-against `761e4b84`. The Changeling's walk rate (section 4): 12 December 2026, against `4ad12dba`.
+memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
+2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
+(section 4): 12 December 2026, against `4ad12dba`.
 
 ## Keeping this current
 
@@ -177,7 +179,14 @@ Recency is attention-only (`sim/recency.gd`):
   change; newly held cards are tested when they arrive.
 - Card-refresh days and the town topic persist as attention memory.
 - Alignment and secret claims made by the player persist in the credibility record until
-  retired or revised.
+  retired or revised. Each alignment claim also keeps what the listener believed of its
+  subject when the player made it: its connections chance that they're evil, from before a
+  presented case was taken in (`p_then`, `Credibility._snapshot`). A restated claim keeps the
+  first one. At dawn the claim's verdict is scaled by how far the listener disagreed then
+  (`Credibility.disagreement_factor`, from `CRED_AGREED_FLOOR` for full agreement to 1 for full
+  disagreement). An evil NPC's shadow keeps the snapshot its good self took, never its real
+  mind's (`MindShadow._shadow_sync`). A scorched sigil is recorded for every listener as a claim
+  proven right with no snapshot, so it counts in full (`Credibility.record_sigil`).
 - Each reading heard from someone else is judged once, for whether it confirms what the
   listener knows or strongly believes, and how well it did is remembered. A confirmation
   raises trust in its teller. When a Martyr's save later proves the reading before the town (a
@@ -192,8 +201,10 @@ Recency is attention-only (`sim/recency.gd`):
   Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
   it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
 
-- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
-  current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
+  frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
+  one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
+  own), and
   ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
   changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
   are forgotten, and its good self's evidence is replaced to match.
@@ -217,9 +228,17 @@ not change the evidence posterior or standing suspicion. In particular, the Town
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
-  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case. NPC
-  evaluations carry no answers, so Psychologist pair inference for NPCs remains the open
-  gap recorded in `BACKLOG.md`.
+  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case.
+- Without any answer, a Psychologist pair is weighed per world by every listener, NPCs included
+  (F25; Michael, Dec 12; `case_eval_classes.gd _psych_factors`, kernel kind 3). Where the
+  Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
+  but for the usual error, an evil one's only `PSYCH_UNTRUSTED_TRUE` (0.35) of the time. So
+  suspicion goes to whichever of the two likelier told it, and a pair naming two souls known good
+  doubts the Psychologist instead. A good speaker's gift reading can also be false at the deal's
+  broken-gift chance (poisoned or Delusional; option (b), Michael, Dec 12), so a pair of two
+  readings blames its speakers less than a pair of sightings. Speakers' alignment is read per
+  world; their broken gift by that deal-wide chance, not per world. The old rule, which ruled out every sound-Psychologist
+  world once both statements were cited, is gone.
 - An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
   mere answers. A valid citation can pull the cited claim into the case and change how the
   movement model reads the outing.
@@ -331,8 +350,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   on the cards explaining that the link is organisational rather than conditional.
 - **Full conditional Test-juror reporting** for a premise → card link remains later work in
   `BACKLOG.md`. It would need new juror machinery.
-- **Psychologist pair inference for NPCs** remains open in `BACKLOG.md`; explicit player
-  answers can fire it in a presented case, but NPC evaluations do not supply those answers.
 
 ## Change log
 
@@ -341,6 +358,16 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   script's other walking Minions; the Changeling's share stays in the stolen-face explanation.
   Being seen out while claiming a stay-home gift gets no extra weight, as the claim already
   had it.
+- **2026-12-12 (F25, Psychologist pair):** A Psychologist's "one of these two was false" moved no
+  one's belief unless the player answered which one, and with both statements cited it simply
+  ruled the Psychologist out. → Every listener weighs it: suspicion goes to whichever named
+  speaker likelier lied (an evil speaker's statement holds 35% of the time), bystanders are
+  cleared a little, and a pair naming two souls known good casts doubt on the Psychologist.
+- **2026-12-12 (#959):** A player's claim proven wrong cost every listener the same credibility,
+  even one who had doubted it all along. → Each claim remembers what that listener believed when
+  it was made; proven wrong, it costs about a third as much with those who believed the same,
+  and proven right earns about a third as much with those who already did. A scorched sigil is
+  now a claim proven right for every listener, in full; its trust goes to the warded one only.
 - **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
   not only a good person with nothing else to do that night. A Demon or Minion goes to the
   summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
@@ -356,6 +383,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town
   already knew were innocent.
+- **2026-12-12 (Night Watch same face):** A Night Watch list could name each face only once, so a
+  Changeling wearing someone also out on the block looked like that one person, and a list naming a
+  face twice was rejected outright. → The list names it twice, and the role check reads a repeated
+  face as a living Changeling out there that night: with none possible (not on the script, or no
+  living soul to hold it), a good watcher with a sound gift can't have told it.
 - **2026-12-12 (#952):** On a night the player's ward stopped the Demon at the door a good Warden
   guarded, the Warden took the quiet night as its own save, trusted the protectee more and could
   tell them. → It remembers no save and earns nothing; the save is the ward's.
+- **2026-12-12 (two frames, step 1):** A liar's frame memory was one list under the scapegoat of
+  the time, dropped whenever the scapegoat changed. → It's kept per frame (Minion and Demon), and
+  changing one frame drops only that frame's memory.

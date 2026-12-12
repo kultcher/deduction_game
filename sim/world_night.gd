@@ -830,7 +830,7 @@ func _psych_read(subj) -> Dictionary:
 		var mates: Array = others.filter(func(m): return m.is_evil())
 		if not mates.is_empty() and chance(Tuning.Setup.PSYCH_EVIL_TEAMMATE_TRUST_PROB):
 			trusts = pick(mates).id
-		var sg: String = evil_plan.get("scapegoat", "")
+		var sg: String = Evil.EvilFrames.push_target(self)
 		if sg != "" and by_id[sg].alive and sg != subj.id:
 			suspects = sg
 	if trusts == "":

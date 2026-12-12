@@ -519,10 +519,14 @@ func _test_psychologist_workshop_solver_and_challenges() -> void:
 	model.connect_cards(e0, prem)
 	model.connect_cards(e1, prem)
 
-	# Unanswered [P, s0, s1]: base worlds with all 3 true together conflict on a known-good Psychologist
+	# Unanswered [P, s0, s1]: the pair is weighed per world, not a hard contradiction (F25; Michael,
+	# Dec 12): with both statements cited it no longer rules out every sound-Psychologist world, and
+	# it already points at the likelier liar with no answer given.
 	var compiled_open: Dictionary = model.compile(prem)
 	var base_an: Dictionary = Solver.analyze(cview, compiled_open, {"good": [psych.id]})
-	_check(base_an.entailment == "conflicting" and not base_an.conflicts.is_empty(), "Solver detects 3-way incompatibility across Psychologist pair and both cited statements")
+	_check(base_an.entailment != "conflicting", "an unanswered Psychologist pair with both statements cited is weighed, not a contradiction (%s)" % base_an.entailment)
+	var ev_open: Dictionary = CaseEval.evaluate(cview, compiled_open)
+	_check(ev_open.posterior > ev_open.prior, "and it raises the chance the liar is evil with no answer given (%.3f -> %.3f)" % [ev_open.prior, ev_open.posterior])
 
 	# Selecting liar's slot + Source lied resolves the conflict and raises posterior on liar
 	model.nodes[ep].answers[p_card.id] = model.apply_answer(p_card, {}, "psych_pick", liar_slot)

@@ -68,7 +68,14 @@ static func _shadow_sync(w, n, s) -> void:
 	for k in n.npc_trust:
 		s.npc_trust[k] = n.npc_trust[k]
 	for k in n.claim_record:
-		s.claim_record[k] = n.claim_record[k].duplicate(true)
+		# The claim-time belief snapshot (Muse #6) is each mind's own: an evil NPC's real one
+		# knows its team, so the shadow keeps the snapshot its good self took, or none.
+		var e: Dictionary = n.claim_record[k].duplicate(true)
+		var own: Dictionary = s.claim_record.get(k, {})
+		e.erase("p_then")
+		if own.has("p_then") and str(own.get("type", "")) == str(e.get("type", "")):
+			e["p_then"] = own.p_then
+		s.claim_record[k] = e
 	s.history = n.history.duplicate()
 	var seen: Dictionary = n.shadow_seen
 	while seen["beliefs"] < n.beliefs.size():

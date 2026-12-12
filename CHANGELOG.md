@@ -10,6 +10,27 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 12, 2026
 
+### NPC behaviour (Beadle)
+- **Evil's bluffs:** the Changeling takes its bluff like any Minion, with no lean toward a gift that
+  stays home. When the bluff pool holds only one gift that walks at night, the Demon takes it about
+  two games in three (a new constant). Golden moved. #966
+
+### Belief and evidence (Lantern, Quill)
+- **Credibility is tempered by each listener's own view** (playtest 73881, Muse #6): a claim proven
+  wrong costs about a third as much with someone who believed the same thing, and a claim proven
+  right earns about a third as much with someone who already believed it. A scorched sigil also
+  counts as a claim proven right for every listener. #959
+- **The Night Watch names a face it saw twice,** and the judge reads it literally: a living
+  Changeling was out on that block. #957
+- **The phantom Changeling:** a broken Night Watch off the kill block may name a face twice when the
+  script has a Changeling but none is alive: about 1 eligible watch in 3 leaning evil, 1 in 10
+  neutral, never leaning good. #958
+
+### Tests
+- **Main was failing from #913 to #968** (fixed seeds and fixture deals shifted under new dice
+  rolls); three test-only PRs fixed it: larger samples, fixtures that fit the new deals, and checks
+  matching the design. #964, #967, #968
+
 ### Decided, not yet built
 - **Evil's two frames, refined** (Beadle): evil's plants never clear its Demon frame, and it uses
   that frame when the chance comes, for example a bluffing or poisoned Dowser counting at least one
@@ -105,6 +126,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   judge stops treating the Changeling as walking in its own face and counts it under the stolen
   face, with no new constant. Catching claimants more often would mean believing glimpses more, a
   separate tuning question not open now.
+  - **How the fix works (#963):** the judge's rate for a Minion walking splits in two. "Physically
+    out" counts the Changeling, for Lookouts, toll nights and traces; "out as itself" leaves it out,
+    for glimpses that go by face. So a real Lookout or toll-night sighting of the Changeling keeps its
+    full weight. No new constant. Lantern; Codex found the problem with a single rate.
 - **The Psychologist's pair:** a good speaker's reading can be false at the deal's broken-gift rate
   (from the script's Poisoner and Delusional), so a pair naming two good souls doubts the
   Psychologist less. No new constant. Lantern, #961.
@@ -133,6 +158,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   good stayed even. Playtest 73881, Muse #3. Golden moved. #907
 - **Two frames, step 0:** one place where callers ask which person evil's story makes the Demon and
   which a Minion. Both are still the scapegoat, so nothing changes in play yet. #939
+- **Evil looks again at a lie it hasn't told yet** when a death, a hanging or a reading has come out
+  since: one that would now turn the town on itself or a teammate, or accuses only the proven
+  innocent, is changed for a better one if nobody has heard it, or kept back. Noticing is the usual
+  Insight roll, so careless liars still tell it. #916
+- **A Martyr doesn't speak against someone it would die for:** no accusation, nomination or gossip
+  against them until its gift is used. Playtest 73881. (The same PR's stay-at-home bluff for the
+  Changeling was replaced on Dec 12 by #966.) #913
+- **Ward precedence:** when the player's ward stopped the Demon at a door a Warden also guarded, the
+  Warden earns no credit, not even in its own record. #952
+- **Softer breaches:** breaking a confidence a second time costs 40% of the first; a spread secret
+  caps trust at 0.45 for a very private soul (was 0.3) and 0.7 for a middling one (was 0.6); an
+  apology lifts that cap once per person. #954
 
 ### Belief (Vagabond)
 - **The judge lets anyone be summoned by the Confessor, the Demon too,** as the game does: a
@@ -161,6 +198,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Storyteller's frame rules ask evil's frames:** a broken Night Watch on the kill block and a
   broken Medium leaning evil now show evil's Demon frame (still the scapegoat until two frames is
   built). #941
+- **The Storyteller's frames:** a broken Night Watch off the kill block never shows the Demon frame,
+  and a broken Dowser with the Demon frame in its group never reads 0, at any size. #953
 
 ### Dialogue, UI and tutorial (Herald)
 - **Review fixes, approved by Michael:** Fenwick's and Lian's ward thanks for someone else's death
@@ -171,6 +210,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   and never for the tutorial. #924
 - **A broken Lookout promise says "lookout", not "vigil",** in the anger line, applying the approved
   rename. #940
+- **One anger line for a broken Lookout, naming the block:** "You promised to watch the Square, and
+  you didn't." In all 15 voices. #944
+- **Larger UI scales:** the town profile scrolls on a short screen, windows fit the screen, and
+  Settings now offers 110% and 125%. #948
 
 ### Docs and process
 - **Sweeps can deal The Usual Sinners** as well as dynamic scripts, for the alternating plan (now on

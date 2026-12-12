@@ -1061,7 +1061,10 @@ static func _seer_yes_aside(w, n, told: Array, lines: Array, facts: Array) -> vo
 	var named: String = ""
 	var doubts: bool = false
 	if n.is_evil():
-		var sg: String = str(w.evil_plan.get("scapegoat", ""))
+		# A made-up "yes" names its Demon frame (two frames); else the scapegoat, if in the pair.
+		var sg: String = Evil.EvilFrames.frame(w, "demon")
+		if not sg in pair:
+			sg = str(w.evil_plan.get("scapegoat", ""))
 		if sg in pair:
 			named = sg
 		else:
@@ -1204,7 +1207,7 @@ static func last_words(w, n) -> Dictionary:
 			"text": "%s publicly claims to be the %s." % [n.name, C.role_name(claim)]})
 	var suspect = ""
 	if n.is_evil():
-		suspect = w.evil_plan.get("scapegoat", "")
+		suspect = Evil.EvilFrames.push_target(w)
 	else:
 		var ranked: Array = ranked_suspects(w, n)
 		if not ranked.is_empty(): suspect = ranked[0].id
@@ -1221,7 +1224,8 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 	var s2 = 0.0
 	var why = ""
 	if n.is_evil():
-		var sg: String = w.evil_plan["scapegoat"]
+		# The frame evil is pushing: the Minion frame early, the Demon frame from five alive.
+		var sg: String = Evil.EvilFrames.push_target(w)
 		if sg == "" or not w.by_id[sg].alive or w.day < 2:
 			return null
 		var planter_id: String = str(w.evil_plan.get("daily_planter", ""))
