@@ -8,6 +8,7 @@
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
+const DemonCandidates = preload("res://workshop/demon_candidates.gd")
 const Social = preload("res://sim/social.gd")
 const Mind = preload("res://sim/mind.gd")
 const LieGuilt = preload("res://sim/lie_guilt.gd")
@@ -30,6 +31,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_main()
+	_seer_checks()
 	print("Reading false: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -37,28 +39,13 @@ func _init() -> void:
 func _main() -> void:
 	# The second day's meeting: a good listener X, a Demon victim Y, a living teller A with no
 	# gift claimed (so the reading claims no second gift), and a living stranger Z.
-	var found: Dictionary = Seeds.search(2, func(g):
-		var w = g.w
-		var ys: Array = w.npcs.filter(func(m): return not m.alive and m.death_cause == "demon")
-		var minions: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != w.demon_id)
-		if ys.is_empty() or minions.is_empty():
-			return {}
-		var goods: Array = w.living_good()
-		goods.sort_custom(func(a, b): return a.id < b.id)
-		for x in goods:
-			var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
-			if plan.is_empty() or not plan.get("ready", false):
-				continue
-			# No gift the listener has heard it claim or read: the reading claims no second one.
-			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
-			var cands: Array = w.npcs.filter(func(m): return m.alive and m != x and Mind.susp(x, m.id) < 0.35 and m.role != "archivist" and not m.id in claimed)
-			cands.sort_custom(func(a, b): return a.id < b.id)
-			# The control: the living soul it suspects most, whom a reading may well be right about.
-			var others: Array = w.npcs.filter(func(m): return m.alive and m != x and not cands.slice(0, 1).has(m))
-			others.sort_custom(func(a, b): return Mind.susp(x, a.id) > Mind.susp(x, b.id) or (Mind.susp(x, a.id) == Mind.susp(x, b.id) and a.id < b.id))
-			if not cands.is_empty() and not others.is_empty() and Mind.susp(x, others[0].id) >= 0.2:
-				return {"x": x.id, "y": ys[0].id, "a": cands[0].id, "z": others[0].id, "role": minions[0].role}
-		return {})
+	# The control names the soul the listener most suspects of being a Minion (suspected, less its
+	# chance of being the Demon), whom a reading naming a Minion may well be right about. Held evil
+	# but likelier the Demon, a reading calling them a Minion is rightly all but proven false (seed
+	# 100003 on #963: Merrin at 0.55, 0.71 the Demon, 0.98 false as the Poisoner; seed 100002: Jory
+	# at 0.27, 0.94 false as the Changeling). The Seer checks search their own case (_seer_checks),
+	# so a change to one choice doesn't move the other (Michael, Dec 12, on #963).
+	var found: Dictionary = _case(func(x, m) -> float: return maxf(0.0, Mind.susp(x, m.id) - float(DemonCandidates.demon_chances_of_npc(x).get(m.id, 0.0))))
 	check(not found.is_empty(), "found a listener, a Demon victim, a teller with no gift claimed, and a suspect")
 	if found.is_empty():
 		return
@@ -123,19 +110,12 @@ func _main() -> void:
 	xplan.reading_false.clear()
 	check(not stale.is_empty() and absf(float(stale.honest_share) - float(pre.honest_share)) < 1e-6 and absf(float(stale.p_false) - float(pre.p_false)) < 1e-6,
 		"a stale doubt about the teller, since lifted, leaves a built reading as it was (%s against %s)" % [stale, pre])
-	# A Seer's "yes" on me and the Demon's victim: the Demon is in neither, so it's false,
-	# whoever might be the Red Herring; that stays an honest explanation (Codex on #771).
-	var seer: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.y], "yes": true}}
-	var s_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer)
-	check(not s_res.is_empty() and float(s_res.p_false) >= 0.9, "a Seer's yes on me and the Demon's victim: all but proven false, a Red Herring or no (%s)" % [s_res])
 	# The base rate (Michael, Dec 6: the evidence lift, #778): the same content's false chance
 	# with nothing but the setup. Naming me and the Demon's victim, the evidence lifts it well
-	# past the base rate; a Seer's yes on me and a living soul, nothing has lifted it.
+	# past the base rate (a Seer's yes on me and a living soul, which nothing has lifted, is in
+	# _seer_checks).
 	check(pre.has("p_false_prior") and float(pre.p_false_prior) > 0.0 and float(pre.p_false_prior) < float(pre.p_false) and _lift(pre) >= 3.0,
 		"naming me and the Demon's victim: well past the base rate (prior %.3f, lift %.1f)" % [float(pre.get("p_false_prior", -1.0)), _lift(pre)])
-	var seer_open: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}}
-	var so_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
-	check(so_res.has("p_false_prior") and _lift(so_res) < 3.0, "a Seer's yes on me and a living soul: about the base rate (p_false %.3f, prior %.3f, lift %.1f)" % [float(so_res.get("p_false", -1.0)), float(so_res.get("p_false_prior", -1.0)), _lift(so_res)])
 	# The blank listener knows only itself (Codex on #782): no one else known good (a Martyr's
 	# save is evidence), no learned trust.
 	var learned: Dictionary = {"id": x.id, "npc_trust": {a.id: 0.9}, "suspicion": {a.id: 0.8}, "knowledge": {"self": x.id, "good": [x.id, found.z], "own_role": "clerk", "evil": [{"person": a.id}]}}
@@ -152,19 +132,6 @@ func _main() -> void:
 	# A plan whose worlds have no identities yet (nobody has told it a reading that names a
 	# Demon): a Seer reading built for it opens them, so "the Demon is in the pair" isn't false in
 	# every world (Beadle on #782).
-	var opts_saved: Dictionary = xplan.prepared.view.world_options.duplicate()
-	xplan.prepared.view.world_options["identities"] = false
-	xplan.reading_false.clear()
-	var no_id: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
-	xplan.prepared.view["world_options"] = opts_saved
-	xplan.reading_false.clear()
-	check(not no_id.is_empty() and float(no_id.p_false) < 0.99 and no_id.has("p_false_prior") and float(no_id.p_false_prior) < 0.99,
-		"a Seer's yes heard before any reading named a Demon: its worlds have one to find (%s)" % [no_id])
-	var bare: Dictionary = xplan.prepared.view.duplicate()
-	bare["world_options"] = xplan.prepared.view.world_options.duplicate()
-	bare.world_options["identities"] = false
-	bare["cards"] = [{"id": "sx", "kind": "report", "source": a.id, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}, "observed_at": {"day": 0, "phase": "night"}}]
-	check(SourceDoubt.reading_false_share(bare, bare.cards[0], xplan.prepared.listener).is_empty(), "with no identities in the view, a Seer reading is unscored, never proven false")
 	var nw: Dictionary = {"day": 0, "phase": 3, "role": "nightwatch", "data": {"block": "square", "seen": [x.id]}}
 	check(LieGuilt.reading_false(w, x, a.id, nw).is_empty(), "a Night Watch list stays on the sighting path")
 	# Told: the plan's own copy, and the judge's own number for the teller.
@@ -221,3 +188,69 @@ func _lift(r: Dictionary) -> float:
 	var p: float = clampf(float(r.get("p_false", 0.0)), 1e-6, 1.0 - 1e-6)
 	var q: float = clampf(float(r.get("p_false_prior", 1.0)), 1e-6, 1.0 - 1e-6)
 	return (p / (1.0 - p)) / (q / (1.0 - q))
+
+
+## The second day's meeting: a good listener X, a Demon victim Y, a living teller A with no gift
+## claimed (so the reading claims no second one), and the living soul Z that `score` rates highest
+## for X (at least 0.2), other than A. {} if no seed has one.
+func _case(score: Callable) -> Dictionary:
+	return Seeds.search(2, func(g):
+		var w = g.w
+		var ys: Array = w.npcs.filter(func(m): return not m.alive and m.death_cause == "demon")
+		var minions: Array = w.npcs.filter(func(m): return m.is_evil() and m.id != w.demon_id)
+		if ys.is_empty() or minions.is_empty():
+			return {}
+		var goods: Array = w.living_good()
+		goods.sort_custom(func(a, b): return a.id < b.id)
+		for x in goods:
+			var plan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
+			if plan.is_empty() or not plan.get("ready", false):
+				continue
+			# No gift the listener has heard it claim or read: the reading claims no second one.
+			var claimed: Array = plan.prepared.view.cards.filter(func(c): return str(c.get("kind", "")) in ["claim", "report"]).map(func(c): return str(c.get("source", "")))
+			var cands: Array = w.npcs.filter(func(m): return m.alive and m != x and Mind.susp(x, m.id) < 0.35 and m.role != "archivist" and not m.id in claimed)
+			cands.sort_custom(func(a, b): return a.id < b.id)
+			var others: Array = w.npcs.filter(func(m): return m.alive and m != x and not cands.slice(0, 1).has(m))
+			others.sort_custom(func(a, b): return score.call(x, a) > score.call(x, b) or (score.call(x, a) == score.call(x, b) and a.id < b.id))
+			if not cands.is_empty() and not others.is_empty() and score.call(x, others[0]) >= 0.2:
+				return {"x": x.id, "y": ys[0].id, "a": cands[0].id, "z": others[0].id, "role": minions[0].role}
+		return {})
+
+
+## A Seer's yes: its own case, naming the soul the listener likeliest holds the Demon, whom a yes
+## may well be right about.
+func _seer_checks() -> void:
+	var found: Dictionary = _case(func(x, m) -> float: return float(DemonCandidates.demon_chances_of_npc(x).get(m.id, 0.0)))
+	check(not found.is_empty(), "Seer case: a listener, a Demon victim, a teller with no gift claimed, and a Demon suspect")
+	if found.is_empty():
+		return
+	var g = found.g
+	var w = g.w
+	var x = w.by_id[found.x]
+	var a = w.by_id[found.a]
+	Mind.flush_beliefs(w)
+	var xplan: Dictionary = g._workshop_plans.get(x.id + ":good", {})
+	xplan.get("reading_false", {}).clear()
+	print("Seer case (seed %d): %s tells %s; the Demon's victim %s; the Demon suspect %s" % [found.seed, a.id, x.id, found.y, found.z])
+	# A Seer's "yes" on me and the Demon's victim: the Demon is in neither, so it's false,
+	# whoever might be the Red Herring; that stays an honest explanation (Codex on #771).
+	var seer: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.y], "yes": true}}
+	var s_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer)
+	check(not s_res.is_empty() and float(s_res.p_false) >= 0.9, "a Seer's yes on me and the Demon's victim: all but proven false, a Red Herring or no (%s)" % [s_res])
+	# A yes on me and a living soul, nothing has lifted it past the base rate.
+	var seer_open: Dictionary = {"day": 0, "phase": 3, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}}
+	var so_res: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	check(so_res.has("p_false_prior") and _lift(so_res) < 3.0, "a Seer's yes on me and a living soul: about the base rate (p_false %.3f, prior %.3f, lift %.1f)" % [float(so_res.get("p_false", -1.0)), float(so_res.get("p_false_prior", -1.0)), _lift(so_res)])
+	var opts_saved: Dictionary = xplan.prepared.view.world_options.duplicate()
+	xplan.prepared.view.world_options["identities"] = false
+	xplan.get("reading_false", {}).clear()
+	var no_id: Dictionary = LieGuilt.reading_false(w, x, a.id, seer_open)
+	xplan.prepared.view["world_options"] = opts_saved
+	xplan.get("reading_false", {}).clear()
+	check(not no_id.is_empty() and float(no_id.p_false) < 0.99 and no_id.has("p_false_prior") and float(no_id.p_false_prior) < 0.99,
+		"a Seer's yes heard before any reading named a Demon: its worlds have one to find (%s)" % [no_id])
+	var bare: Dictionary = xplan.prepared.view.duplicate()
+	bare["world_options"] = xplan.prepared.view.world_options.duplicate()
+	bare.world_options["identities"] = false
+	bare["cards"] = [{"id": "sx", "kind": "report", "source": a.id, "role": "seer", "data": {"pair": [x.id, found.z], "yes": true}, "observed_at": {"day": 0, "phase": "night"}}]
+	check(SourceDoubt.reading_false_share(bare, bare.cards[0], xplan.prepared.listener).is_empty(), "with no identities in the view, a Seer reading is unscored, never proven false")
