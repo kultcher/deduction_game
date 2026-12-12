@@ -123,10 +123,24 @@ static func called_as(w, id: String) -> String:
 	return "minion" if minion else "demon"
 
 ## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
-## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for.
+## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for. A
+## Magistrate's parity reading clears them too when, by what evil knows of the other party, it
+## puts them on the good side: "same side" beside a good soul, or "different teams" beside one of
+## evil's own (Codex on #955: a good soul nominating the Demon frame is "different teams").
 static func clears_demon_frame(w, e: Dictionary) -> bool:
 	var d: String = frame(w, "demon")
-	return d != "" and d in Gifts.clears(e)
+	if d == "":
+		return false
+	if d in Gifts.clears(e):
+		return true
+	var data: Dictionary = e.get("data", {})
+	if str(e.get("role", "")) == "magistrate" and data.has("same"):
+		var pair: Array = [str(data.get("nominator", "")), str(data.get("nominee", ""))]
+		if d in pair:
+			var other: String = pair[1] if pair[0] == d else pair[0]
+			if w.by_id.has(other):
+				return bool(data["same"]) != bool(w.by_id[other].is_evil())
+	return false
 
 ## Proven innocent before the town: a Martyr's save, or a ward announced to have stopped the
 ## Demon's attack on them. As Evil.proven_innocent, kept here so this file stands alone.

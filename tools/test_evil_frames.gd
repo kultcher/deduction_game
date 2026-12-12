@@ -48,6 +48,24 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 0}}), "so would a Dowser's 0 on a crowd holding it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 1}}), "a Dowser's 1 doesn't")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [sg, w.evil_team()[0].id], "yes": false}}), "a Seer 'no' on the Minion frame is fine")
+	# A Magistrate's parity reading (Codex on #955): a good soul nominating the Demon frame is
+	# "different teams"; "same side" beside a good soul clears them; beside one of evil's own, it doesn't.
+	var other_good: String = w.living_good().filter(func(x): return x.id != df and x.id != sg)[0].id
+	var mate_id: String = w.evil_team()[0].id
+	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
+	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# A recheck (Codex on #955): an untold made-up Seer 'no' that now clears the Demon frame isn't
+	# volunteered as it stands: changed for one that spares them, or kept quiet.
+	var liar = w.evil_team()[0]
+	w.evil_plan["bluffs"][liar.id] = "seer"
+	var e_no: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [df, other_good], "yes": false}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": "ok", "record": "stale"}}
+	liar.info_log.append(e_no)
+	Evil.recheck_lies(w, liar)
+	var after: Dictionary = liar.info_log[liar.info_log.size() - 1]
+	check(not EvilFrames.clears_demon_frame(w, after) or after.get("quiet", false), "rechecked, a lie that would clear the Demon frame is changed or kept quiet (%s)" % str(after.get("data", {})))
+	check(after.has("vet"), "and what it would tell is vetted, so later rechecks still see it")
+	liar.info_log.pop_back()
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)

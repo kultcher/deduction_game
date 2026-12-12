@@ -53,3 +53,9 @@
 - **Herald:** the reveal line uses the design note's "evil's demon frame".
 
 **Update:** main merged in at `f4855b4` (#952). One conflict, in `docs/workshop_reasoning_status.md`; both sides kept. The re-capture is identical to `baseline_4caecac`, so the baseline stands. `test_warden_saves` and `test_evil_frames` pass.
+
+**Codex fixes:**
+- A Magistrate parity reading that puts the Demon frame on the good side now counts as clearing it. Examples: "same side" beside a good soul, or "different teams" beside one of evil's own.
+- The Demon-frame rule is applied before the check on made-up readings, and that check only reworks a reading into one that also spares the frame. So the reading it tells is vetted.
+- Rechecks apply the rule too. An untold lie that now clears the moved frame is changed or kept quiet, and a quiet one is never released while it would clear it.
+- `test_evil_frames` has 5 new checks (33/0). 11 related suites pass. The capture is still identical to `baseline_4caecac`.

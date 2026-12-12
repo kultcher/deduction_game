@@ -1303,15 +1303,18 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		# Checked against what's already public: a self-incriminating one may be noticed,
 		# then reworked once or held back a day (sim/fabrication_check.gd). It's judged as
 		# told: stamped with its gift and night first.
-		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alternatives(w, n, bdef, plan, mate, entry, day_only), s)
-		entry = vetted["entry"]
 		# No evil plant clears the Demon frame (Michael, Dec 12): another of the gift's readings that
-		# doesn't, or none tonight's to tell (kept quiet).
-		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, _alternatives(w, n, bdef, plan, mate, entry, day_only))
+		# doesn't, or none tonight's to tell (kept quiet). Chosen before the check below, which then
+		# vets the reading it will tell, and only reworks it into one that also spares the frame
+		# (Codex on #955).
+		var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, mate, entry, day_only))
+		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 		if not spares_df.is_empty():
 			entry = spares_df["entry"]
-			if spares_df.get("held", false):
-				vetted = {"outcome": "held", "entry": entry}
+		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
+		entry = vetted["entry"]
+		if spares_df.get("held", false):
+			vetted["outcome"] = "held"
 		_mark_fake(entry)
 		why = named(w, why)
 		entry["why"] = "evil fabrication: " + why
@@ -1470,10 +1473,24 @@ static func recheck_lies(w, n) -> void:
 			m = n
 		var alts: Callable = func() -> Array: return []
 		if not _lie_committed(n, i):
-			alts = _alternatives(w, n, bdef, plan, m, e, e.has("phase"))
+			alts = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase")))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
 		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, known)
+		# No plant clears the Demon frame, at a recheck too (Codex on #955): a frame that moved onto
+		# someone this reading clears. Untold, it's changed for one of the gift's readings that spares
+		# them; else (or once heard) it's kept quiet, and never released while it would clear them.
+		var told_entry: Dictionary = r["entry"] if str(r["outcome"]) == "reworked" else e
+		if str(r["outcome"]) != "held" and EvilFrames.clears_demon_frame(w, told_entry):
+			var swap: Array = alts.call()
+			if not swap.is_empty():
+				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, false)
+				if str(r2["outcome"]) == "held":
+					r = {"outcome": "held", "entry": e}
+				else:
+					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon")}
+			else:
+				r = {"outcome": "held", "entry": e}
 		match str(r["outcome"]):
 			"held":
 				if not e.get("quiet", false):
@@ -1606,11 +1623,16 @@ static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) 
 		return {}
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
-		if not e2.is_empty() and not EvilFrames.clears_demon_frame(w, e2):
+		if not e2.is_empty():
 			w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; tells another instead." % EvilFrames.frame(w, "demon"))
 			return {"entry": e2}
 	w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; keeps it quiet." % EvilFrames.frame(w, "demon"))
 	return {"entry": entry, "held": true}
+
+## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
+static func _alts_sparing_df(w, alts: Callable) -> Callable:
+	return func() -> Array:
+		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not EvilFrames.clears_demon_frame(w, a["entry"]))
 
 ## The frame a made-up reading of this kind is told for (two frames): its gift's frame, or the
 ## scapegoat.
