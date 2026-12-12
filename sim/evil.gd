@@ -326,8 +326,8 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 	return {"totals": table, "raw": raw, "fits": fits}
 
 ## Choosing from readings (two frames, step 2; docs/design/two_frames.md, section 4): what the
-## town has heard that could mean `id` for this frame. Each true reading a good soul has told the
-## town that implicates `id`, of a gift that speaks to this frame's kind (or to either), adds
+## town has heard that could mean `id` for this frame. Each true reading of a good soul's that the
+## town has heard (from them or relayed) that implicates `id`, of a gift that speaks to this frame's kind (or to either), adds
 ## FRAME_READING_LEAN, faded by the days since. Evil knows its own team, so a reading that holds
 ## one of them still points at the innocent beside them. It notices each reading on an Insight
 ## roll (the Demon's), drawn from its own seeded stream so no other draw moves.
@@ -340,11 +340,17 @@ static func _reading_lean(w, id: String, kind: String) -> float:
 			continue
 		for i in range(t.info_log.size()):
 			var e: Dictionary = t.info_log[i]
-			if not e.get("shared", false) or e.get("fake", false) or not id in Gifts.implicated(e):
+			if e.get("fake", false) or not id in Gifts.implicated(e):
 				continue
-			# Heard by the town, not only marked shared: a Medium's retrieval marks a dead soul's
-			# reading shared before it's told (Codex on #972). A public "reading" naming the same
-			# people since the reading was made is the proof.
+			# A Medium's copy of a dead soul's reading is that reading again: counted once, as the
+			# original, at its own age (Codex on #972).
+			var it: Dictionary = e.get("data", {}).get("item", {})
+			if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading":
+				continue
+			# Heard by the town, whoever told it: its teller, a Medium, or a friend relaying it after
+			# a death (which leaves the teller's own entry unshared). The "shared" flag isn't proof:
+			# a Medium's retrieval sets it before anything is told (Codex on #972). A public
+			# "reading" naming the same people since the reading was made is.
 			if not _heard_publicly(w, e):
 				continue
 			var ek: String = EvilFrames.entry_frame_kind(e)

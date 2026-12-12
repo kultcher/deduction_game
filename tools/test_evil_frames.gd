@@ -211,6 +211,20 @@ func _init() -> void:
 	teller.info_log = log_was.duplicate(true)
 	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
 	check(is_equal_approx(float(Evil._reading_lean(w, innocent.id, "demon")), 0.0), "evil with no Insight notices none of it")
+	# Told by a friend after the teller's death, the teller's own entry stays unshared but counts
+	# once the town has heard it; a Medium's copy of it doesn't count again (Codex on #972).
+	d0.traits["insight"] = 1.0
+	teller.info_log = log_was.duplicate(true)
+	w.public_log = plog_was.duplicate(true)
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": false, "true": true})
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id)
+	var relayed_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var medium = w.living_good().filter(func(x): return x.id != teller.id and x.id != innocent.id)[0]
+	var med_log: Array = medium.info_log.duplicate(true)
+	medium.info_log.append({"role": "medium", "day": w.day, "data": {"dead": teller.id, "item": {"type": "reading", "entry": teller.info_log[-1].duplicate(true)}}, "text": "x", "shared": true, "true": true})
+	var with_medium_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(relayed_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(with_medium_d, relayed_d), "a reading the town heard through a relay counts once, a Medium's copy not again (%+.2f, %+.2f)" % [relayed_d, with_medium_d])
+	medium.info_log = med_log
 	teller.info_log = log_was
 	w.public_log = plog_was
 	d0.traits["insight"] = ins_was
