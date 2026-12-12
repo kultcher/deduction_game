@@ -16,6 +16,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 static func _mind():
 	return load("res://sim/mind.gd")
@@ -646,7 +647,7 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 ## does it mean to (evil's scapegoat)? Then claiming to love them can't be believed (playtest
 ## 90470: Lian named Kiran, whom it was accusing that day).
 static func _turned_on(w, n, m) -> bool:
-	if m.id == str(w.evil_plan.get("scapegoat", "")):
+	if EvilFrames.is_frame(w, m.id):
 		return true
 	return w.public_log.any(func(e): return str(e.get("by", "")) == n.id and str(e.get("kind", "")) in ["accusation", "nomination", "vote_yes"] and m.id in e.get("subjects", []))
 

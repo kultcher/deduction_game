@@ -1,12 +1,15 @@
-## EvilFrames (two frames, step 0; Michael, Dec 11): until evil keeps two frames, both are its one
-## scapegoat, so a caller switched to the accessor changes nothing. A frame is living and not proven
-## innocent; each lie kind goes to the frame section 3 of two_frames.md gives it.
+## EvilFrames (two frames, step 1; Michael, Dec 11-12; docs/design/two_frames.md): evil keeps a
+## Minion frame (its scapegoat) and a Demon frame, never the same person. A frame is living and not
+## proven innocent; each lie kind goes to the frame section 3 gives it, and "either" to the frame
+## evil is pushing (the Minion frame until five alive, then the Demon frame). No evil plant clears
+## the Demon frame. A scripted case that fixes only the scapegoat keeps one frame.
 ##   godot --headless --path . --script res://tools/test_evil_frames.gd
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -20,29 +23,73 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	var found: Dictionary = Seeds.search(2, func(g):
 		var sg: String = str(g.w.evil_plan.get("scapegoat", ""))
-		return {"sg": sg} if sg != "" and g.w.by_id[sg].alive else {}, 10)
-	check(not found.is_empty(), "a day-2 meeting with a living scapegoat")
+		var df: String = str(g.w.evil_plan.get("demon_frame", ""))
+		return {"sg": sg, "df": df} if sg != "" and df != "" and g.w.by_id[sg].alive and g.w.by_id[df].alive and g.w.living().size() > EvilFrames.FULL_PUSH_ALIVE else {}, 10)
+	check(not found.is_empty(), "a day-2 meeting with both frames alive and more than five alive")
 	if found.is_empty():
 		print("Evil frames: %d checks, %d failures" % [checks, fails])
 		quit(1)
 		return
 	var w = found.g.w
 	var sg: String = found.sg
-	check(EvilFrames.frame(w, "demon") == sg and EvilFrames.frame(w, "minion") == sg, "both frames are the scapegoat for now")
+	var df: String = found.df
+	check(EvilFrames.frame(w, "minion") == sg and EvilFrames.frame(w, "demon") == df and sg != df, "two frames, never the same person (minion %s, demon %s)" % [sg, df])
+	check(not w.by_id[sg].is_evil() and not w.by_id[df].is_evil(), "both frames are good souls")
+	check(EvilFrames.push_target(w) == sg and EvilFrames.plant_target(w) == df, "early on evil pushes the Minion frame; the day's plant goes to the Demon frame")
 	for k in EvilFrames.LIE_KINDS:
-		var want: String = "" if EvilFrames.LIE_KINDS[k] == "neither" else sg
+		var kind: String = EvilFrames.LIE_KINDS[k]
+		var want: String = {"neither": "", "demon": df, "minion": sg, "either": sg}[kind]
 		check(EvilFrames.frame_for(w, k) == want, "a %s lie goes to %s" % [k, want if want != "" else "no frame"])
+	check(EvilFrames.bluff_target(w, "seer") == df and EvilFrames.bluff_target(w, "archivist") == sg and EvilFrames.bluff_target(w, "dowser") == sg, "a made-up Seer aims at the Demon frame, an Archivist and a Dowser at the Minion frame")
 	check(EvilFrames.frame_for(w, "no_such_lie") == "" and EvilFrames.frame(w, "neither") == "", "an unknown kind names no frame")
-	# Proven innocent, as Evil.proven_innocent has it: no frame.
-	check(EvilFrames.proven_innocent(w, sg) == Evil.proven_innocent(w, sg), "the same proof as evil's own check")
-	w.public_event("ward_announced", [sg], sg)
-	check(EvilFrames.frame(w, "demon") == "" and EvilFrames.frame_for(w, "archivist") == "", "proven innocent (a ward announced): no frame")
-	check(EvilFrames.proven_innocent(w, sg) == Evil.proven_innocent(w, sg), "still agreeing with evil's own check")
-	w.public_log.pop_back()
-	w.by_id[sg].alive = false
+	check(EvilFrames.is_frame(w, sg) and EvilFrames.is_frame(w, df) and not EvilFrames.is_frame(w, ""), "both are frames")
+	# No plant clears the Demon frame (Michael, Dec 12).
+	check(EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [df, sg], "yes": false}}), "a Seer 'no' on the Demon frame would clear it")
+	check(EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 0}}), "so would a Dowser's 0 on a crowd holding it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "dowser", "data": {"group": [df], "count": 1}}), "a Dowser's 1 doesn't")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "seer", "data": {"pair": [sg, w.evil_team()[0].id], "yes": false}}), "a Seer 'no' on the Minion frame is fine")
+	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
+	var parts_d: Dictionary = _kill_parts(w, df)
+	var parts_m: Dictionary = _kill_parts(w, sg)
+	check(is_equal_approx(float(parts_d.get("keep_demon_frame", 0.0)), Tuning.Evil.KILL_KEEP_SCAPEGOAT), "the Demon frame is spared at night as the scapegoat was")
+	check(is_equal_approx(float(parts_m.get("keep_scapegoat", 0.0)), Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE), "the Minion frame half as much")
+	# Votes: evil hangs either frame.
+	check(Evil.evil_vote(w, w.evil_team()[0], df, 0) == true or w.evil_team()[0].id == df, "evil votes to hang its Demon frame if the town turns on it")
+	# The full push at five alive: evil pushes the Demon frame.
+	var killed: Array = []
+	for n in w.living():
+		if w.living().size() <= EvilFrames.FULL_PUSH_ALIVE:
+			break
+		if n.id != sg and n.id != df and not n.is_evil():
+			n.alive = false
+			killed.append(n)
+	check(w.living().size() > EvilFrames.FULL_PUSH_ALIVE or EvilFrames.push_target(w) == df, "at five alive evil pushes the Demon frame")
+	for n in killed:
+		n.alive = true
+	# Proven innocent: replaced the same evening (Michael, Dec 11).
+	check(EvilFrames.proven_innocent(w, df) == Evil.proven_innocent(w, df), "the same proof as evil's own check")
+	w.public_event("ward_announced", [df], df)
+	check(EvilFrames.frame(w, "demon") == "", "proven innocent (a ward announced): no Demon frame until it's replaced")
+	Evil.on_proven_innocent(w, df)
+	var df2: String = str(w.evil_plan.get("demon_frame", ""))
+	check(df2 != "" and df2 != df and df2 != str(w.evil_plan["scapegoat"]) and EvilFrames.frame(w, "demon") == df2, "replaced the same evening by someone else (%s)" % df2)
+	# One frame (a scripted case that fixes only the scapegoat): both frames are the scapegoat.
+	w.evil_plan["one_frame"] = true
+	var sg_now: String = str(w.evil_plan["scapegoat"])
+	check(EvilFrames.frame(w, "demon") == sg_now and EvilFrames.frame(w, "minion") == sg_now, "one frame: both are the scapegoat")
+	w.evil_plan["one_frame"] = false
+	w.by_id[sg_now].alive = false
 	check(EvilFrames.frame(w, "minion") == "", "dead: no frame")
-	w.by_id[sg].alive = true
-	w.evil_plan["scapegoat"] = ""
-	check(EvilFrames.frame(w, "demon") == "", "no scapegoat: no frame")
+	w.by_id[sg_now].alive = true
 	print("Evil frames: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+## The night kill's named parts for one person, as choose_kill_target scores them.
+func _kill_parts(w, id: String) -> Dictionary:
+	Evil.choose_kill_target(w)
+	for e in range(w.dlog.entries.size() - 1, -1, -1):
+		var le: Dictionary = w.dlog.entries[e]
+		var sc = le["data"].get("scores", {})
+		if le["type"] == "think" and sc is Dictionary and sc.has(id) and sc[id] is Dictionary and sc[id].has("parts"):
+			return sc[id]["parts"]
+	return {}

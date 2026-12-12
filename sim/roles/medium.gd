@@ -105,7 +105,7 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 			dead.told_to["medium|guard:" + str(k)] = true
 			return {"type": "guard", "who": dead.warden_log[k], "night": int(k), "lie": dead.is_evil()}
 	if dead.is_evil():
-		var sg: String = w.evil_plan.get("scapegoat", "")
+		var sg: String = load("res://sim/evil_frames.gd").push_target(w)
 		if sg != "" and w.by_id[sg].alive and not dead.told_to.has("medium|cover"):
 			dead.told_to["medium|cover"] = true
 			return {"type": "suspicion", "about": sg, "lie": true}

@@ -15,7 +15,7 @@ extends "res://sim/social_tavern.gd"
 ## Does this NPC have something they'd want to tell someone today?
 static func has_news(w, n) -> bool:
 	if n.is_evil():
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = Evil.EvilFrames.plant_target(w)
 		if n.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and sg_id != "" and w.by_id.has(sg_id) and w.by_id[sg_id].alive:
 			return true
 		for mate in Evil.mates(w, n):
@@ -43,7 +43,7 @@ static func news_bonus(w, a, b) -> float:
 		if x.is_evil():
 			if y.is_evil():
 				bonus += Tuning.Social.NEWS_BONUS_EVIL
-			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != str(w.evil_plan.get("scapegoat", "")) and trait_of(y, "gossip") >= Tuning.Social.PLANTER_TARGET_GOSSIP_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
+			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != Evil.EvilFrames.plant_target(w) and trait_of(y, "gossip") >= Tuning.Social.PLANTER_TARGET_GOSSIP_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
 				bonus += Tuning.Social.PLANTER_WHISPER_BONUS
 		elif x.npc_trust.get(y.id, 0.5) > Tuning.Social.GOOD_NEWS_TRUST_MIN:
 			bonus += Tuning.Social.NEWS_BONUS_GOOD
@@ -99,7 +99,10 @@ static func _pick_item(w, s, l):
 	# Unclaimed NPCs share their gift and readings privately a little more each day (Nov 19).
 	var unclaimed_mult: float = 1.0 if s.claim_public else 1.0 + Tuning.Social.SHARE_UNCLAIMED_DAY_BOOST * maxf(0.0, float(w.day - 1))
 	if s.is_evil():
-		var sg: String = w.evil_plan.get("scapegoat", "")
+		# Whispered sightings are the day's plant (the Demon frame's); opinions go to the frame evil is
+		# pushing (two frames, section 3).
+		var sg: String = Evil.EvilFrames.plant_target(w)
+		var sg_op: String = Evil.EvilFrames.push_target(w)
 		Evil.recheck_lies(w, s)
 		for e in s.info_log:
 			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
@@ -121,9 +124,10 @@ static func _pick_item(w, s, l):
 				var p_scene: float = Tuning.Evil.PLANTER_SCENE_WEIGHT if s.id == planter_id else 0.0
 				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": sg, "block": fs["block"], "day": fs["day"],
 					"from": s.id, "key": "sighting:%s:%d" % [sg, fs["day"]], "lie": true}])
-			if not _told(s, l, "opinion:" + sg) and Evil.public_heat(w, w.by_id[sg]) >= 0.3:
-				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg, "why": Evil.bluff_reason(w, s, w.by_id[sg]), "from": s.id,
-					"key": "opinion:" + sg, "lie": true}])
+		if sg_op != "" and sg_op != l.id and w.by_id[sg_op].alive and can_plant_sg:
+			if not _told(s, l, "opinion:" + sg_op) and Evil.public_heat(w, w.by_id[sg_op]) >= 0.3:
+				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
+					"key": "opinion:" + sg_op, "lie": true}])
 	else:
 		for e in s.info_log:
 			var key = "reading:%d:%s" % [e["day"], e["role"]]

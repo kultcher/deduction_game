@@ -77,9 +77,11 @@ func _memory_from_told() -> void:
 	n.bluff_frame = {}
 	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x1", "x2"], "count": 1}}, "sg1")
 	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x3"], "count": 0}}, "sg1")
-	_check(n.bluff_frame.get("implicated", []) == ["x1", "x2"], "it remembers whom its readings implicated, not whom they cleared (%s)" % str(n.bluff_frame))
+	_check(n.bluff_frame.get("sg1", []) == ["x1", "x2"], "it remembers whom its readings implicated, not whom they cleared (%s)" % str(n.bluff_frame))
 	Evil._remember_frame(n, {"role": "dowser", "data": {"group": ["x4", "x5"], "count": 1}}, "sg2")
-	_check(n.bluff_frame.get("implicated", []) == ["x4", "x5"] and n.bluff_frame.get("sg", "") == "sg2", "a new scapegoat starts it afresh (%s)" % str(n.bluff_frame))
+	_check(n.bluff_frame.get("sg2", []) == ["x4", "x5"] and n.bluff_frame.get("sg1", []) == ["x1", "x2"], "another frame has its own memory, and the first keeps its own (two frames) (%s)" % str(n.bluff_frame))
+	Evil._forget_frames(g.w, "sg1")
+	_check(not n.bluff_frame.has("sg1") and n.bluff_frame.get("sg2", []) == ["x4", "x5"], "changing one frame drops only its memory (%s)" % str(n.bluff_frame))
 
 
 ## Codex on #255: a switch A -> B -> A with nothing told under B doesn't bring A's memory back.
@@ -94,4 +96,4 @@ func _switch_and_back() -> void:
 	check_empty(n)
 
 func check_empty(n) -> void:
-	_check(n.bluff_frame.is_empty(), "a scapegoat change clears every bluffer's memory, told or not (%s)" % str(n.bluff_frame))
+	_check(n.bluff_frame.is_empty(), "a frame change clears every bluffer's memory of it, told or not (%s)" % str(n.bluff_frame))

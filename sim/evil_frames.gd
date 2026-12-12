@@ -3,15 +3,24 @@
 ## (section 3's table). The one place callers ask, so the Storyteller's evil-lean rules and evil's
 ## own lies agree (Quill and Beadle, Dec 11).
 ##
-## Step 0: evil keeps one scapegoat today, so both frames are that scapegoat, and every caller
-## that switches here changes nothing. Step 1 gives the Demon frame its own slot.
+## Step 1: the Minion frame is the scapegoat (`evil_plan["scapegoat"]`), and the Demon frame has its
+## own slot (`evil_plan["demon_frame"]`). A scripted case that fixes only the scapegoat (the
+## tutorial) keeps one frame (`evil_plan["one_frame"]`): both frames are the scapegoat, as before.
 ##
 ## A frame is someone living whom the town hasn't seen proven innocent (a Martyr's save, or a ward
 ## announced to have stopped the Demon's attack on them); otherwise "" (no frame). Reads only.
 extends RefCounted
 
-## Each lie kind and the frame it goes to. "either" goes to the frame that needs it more (step 1:
-## the Minion frame until then); "neither" names no frame (the Gravedigger reads whoever was hanged).
+const C = preload("res://sim/content.gd")
+const Gifts = preload("res://sim/gifts.gd")
+
+## The Demon frame gets the full push at five alive (Michael, Dec 11), where a made-up Seer already
+## frames every night (roles/seer.gd).
+const FULL_PUSH_ALIVE: int = 5
+
+## Each lie kind and the frame it goes to. "either" goes to the frame evil is pushing (push_target:
+## the Minion frame until the full push, then the Demon frame); "neither" names no frame (the
+## Gravedigger reads whoever was hanged).
 const LIE_KINDS: Dictionary = {
 	"murder_block_sighting": "demon",  # a sighting on the murder block, the planted one and rumours too
 	"seer_yes": "demon",               # "one of these two reads as the Demon"
@@ -23,15 +32,53 @@ const LIE_KINDS: Dictionary = {
 	"gravedigger": "neither",
 }
 
+## The lie kind of a made-up reading from each bluffed gift. Any gift not listed speaks of evil,
+## not which kind ("evil_unspecified").
+const BLUFF_KINDS: Dictionary = {
+	"seer": "seer_yes",
+	"augur": "augur_hot",
+	"archivist": "archivist",
+	"gravedigger": "gravedigger",
+}
+
+## Keeps one frame (a scripted case that fixes only the scapegoat): both frames are the scapegoat.
+static func one_frame(w) -> bool:
+	return bool(w.evil_plan.get("one_frame", false))
+
 ## The Demon frame ("demon") or the Minion frame ("minion"), or "" if there is none.
 static func frame(w, kind: String) -> String:
 	if not kind in ["demon", "minion"]:
 		push_warning("EvilFrames.frame: unknown kind %s" % kind)
 		return ""
-	var sg: String = str(w.evil_plan.get("scapegoat", ""))
-	if sg == "" or not w.by_id.has(sg) or not w.by_id[sg].alive or proven_innocent(w, sg):
+	var key: String = "demon_frame" if kind == "demon" and not one_frame(w) else "scapegoat"
+	var id: String = str(w.evil_plan.get(key, ""))
+	if id == "" or not w.by_id.has(id) or not w.by_id[id].alive or proven_innocent(w, id):
 		return ""
-	return sg
+	return id
+
+## The full push on the Demon frame: five or fewer alive.
+static func full_push(w) -> bool:
+	return w.living().size() <= FULL_PUSH_ALIVE
+
+## Whom evil's voices push (accusations, nominations, "if I had to name one"): the Minion frame
+## early, the Demon frame from the full push (Michael, Dec 11). Either one when the other is gone.
+static func push_target(w) -> String:
+	var d: String = frame(w, "demon")
+	var m: String = frame(w, "minion")
+	if full_push(w) and d != "":
+		return d
+	return m if m != "" else d
+
+## Where the day's planted sighting and rumour go: the Demon frame, as a sighting on the murder
+## block does (section 3). The Minion frame when there's no Demon frame.
+static func plant_target(w) -> String:
+	var d: String = frame(w, "demon")
+	return d if d != "" else frame(w, "minion")
+
+## Whether `id` is either of evil's frames. Evil votes to hang either, and piles onto either
+## (if the town turns on the Demon frame early, evil joins in: Michael, Dec 11).
+static func is_frame(w, id: String) -> bool:
+	return id != "" and (id == frame(w, "demon") or id == frame(w, "minion"))
 
 ## The frame a lie of `lie_kind` goes to (section 3), or "" for none or an unknown kind.
 static func frame_for(w, lie_kind: String) -> String:
@@ -42,9 +89,44 @@ static func frame_for(w, lie_kind: String) -> String:
 		"neither":
 			return ""
 		"either":
-			return frame(w, "minion")
+			return push_target(w)
 		var k:
 			return frame(w, k)
+
+## The person a made-up reading of `role` should aim at: its lie kind's frame, or the scapegoat
+## when that gives none (a Gravedigger, or no frame of that kind left).
+static func bluff_target(w, role: String) -> String:
+	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")))
+	return t if t != "" else str(w.evil_plan.get("scapegoat", ""))
+
+## Which frame a made-up reading speaks to: "demon", "minion" or "either" (by its gift's lie kind).
+static func entry_frame_kind(e: Dictionary) -> String:
+	return str(LIE_KINDS.get(str(BLUFF_KINDS.get(str(e.get("role", "")), "evil_unspecified")), "either"))
+
+## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the
+## swapping limit): "minion" for a told made-up Archivist reading naming them, "demon" for a told
+## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing).
+static func called_as(w, id: String) -> String:
+	var minion := false
+	var demon := false
+	for m in w.evil_team():
+		for e in m.info_log:
+			if not e.get("fake", false) or not e.get("shared", false) or not id in Gifts.implicated(e):
+				continue
+			match entry_frame_kind(e):
+				"minion":
+					minion = true
+				"demon":
+					demon = true
+	if minion == demon:
+		return ""
+	return "minion" if minion else "demon"
+
+## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
+## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for.
+static func clears_demon_frame(w, e: Dictionary) -> bool:
+	var d: String = frame(w, "demon")
+	return d != "" and d in Gifts.clears(e)
 
 ## Proven innocent before the town: a Martyr's save, or a ward announced to have stopped the
 ## Demon's attack on them. As Evil.proven_innocent, kept here so this file stands alone.

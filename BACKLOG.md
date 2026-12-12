@@ -208,6 +208,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    clears the Demon frame, and the preference for a claimed walker as the Demon frame, are approved
    (two_frames.md).
 
+   *Step 1 (two frames) built: Beadle, claude/beadle-two-frames. Steps 2 (choosing from readings)
+   and 3 (the brakes) are next.*
+
 4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
 
    - **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the

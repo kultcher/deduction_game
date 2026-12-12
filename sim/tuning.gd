@@ -1213,6 +1213,10 @@ class Evil:
 	const KILL_CUNNING_BONUS = 1.5
 	const KILL_HUNGRY_MAX = 2.0
 	const KILL_KEEP_SCAPEGOAT = -4.0
+	## Two frames (Michael, Dec 12): the Demon frame is spared at night as the scapegoat was
+	## (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's
+	## killed about half as readily as anyone else rather than hardly ever.
+	const MINION_FRAME_KILL_SPARE = 0.5
 	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
 	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
 	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at

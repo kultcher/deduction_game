@@ -364,8 +364,8 @@ func _evil_gift_requests() -> void:
 	Evil.make_fake_info(w)
 	var made: Array = e.info_log.slice(before).filter(func(x): return x.get("role", "") == "seer")
 	_check(not made.is_empty() and made[0]["data"]["pair"].has(goods[0]) and made[0]["data"]["pair"].has(goods[1]), "an evil Seer bluff fakes a reading on the pair you asked for")
-	var s: String = w.evil_plan["scapegoat"]
-	_check(made.is_empty() or made[0]["data"]["yes"] == (s in made[0]["data"]["pair"]), "and only says 'yes' to frame its scapegoat")
+	var s: String = Evil.EvilFrames.bluff_target(w, "seer")  # its Demon frame (two frames)
+	_check(made.is_empty() or made[0]["data"]["yes"] == (s in made[0]["data"]["pair"]), "and only says 'yes' to frame its Demon frame")
 	w.evil_plan["bluffs"][e.id] = "warden"
 	e.gift_request = {"night": w.day, "role": "warden", "targets": [goods[2]]}
 	Evil.make_fake_info(w)

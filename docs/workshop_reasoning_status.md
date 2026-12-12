@@ -11,7 +11,7 @@ disagree with this file, check the code anchors named here and fix whichever is 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
-memory: 11 December 2026, against `4810f503`.
+memory: 12 December 2026, against `5676c2d3` (two frames).
 
 ## Keeping this current
 
@@ -186,8 +186,10 @@ Recency is attention-only (`sim/recency.gd`):
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 
-- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
-  current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
+  frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
+  one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
+  own), and
   ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
   changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
   are forgotten, and its good self's evidence is replaced to match.
@@ -340,3 +342,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town
   already knew were innocent.
+- **2026-12-12 (two frames, step 1):** A liar's frame memory was one list under the scapegoat of
+  the time, dropped whenever the scapegoat changed. → It's kept per frame (Minion and Demon), and
+  changing one frame drops only that frame's memory.
