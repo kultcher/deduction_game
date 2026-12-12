@@ -42,6 +42,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. \* Tier 3 file splits (Argon's audit) `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
+    4. No broken reading clears the Demon frame, for more gifts `[open]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -52,6 +53,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     7. Augur chime-ins `[open]`
     8. A "your story changed" press at the podium `[open]`
     9. Answering an accusing reading at the podium `[open]`
+    10. A closed NPC still gives away a right gift guess `[open]`
+    11. Evil lies about alibi sightings to protect each other `[open]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -266,6 +269,19 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    **Michael, Dec 12 (part 3):** one's own reading about someone else can be poisoned, so it is
    strong but not hard confirmation. No automatic rebuttal of a reading that names a group or a
    pair; a rarer line only when asked directly or at that person's nomination.
+
+   **Michael, Dec 12 (later):** (c), a vouch that someone was home contradicted by a listener who
+   saw them out, counts as firsthand. (d), the player's Lookout, is not an NPC's catch. (a), a
+   listener's own sighting, isn't a hard fact when a Changeling is on the script, or the person
+   could be (or claims to be) a Lamplighter or Sexton; how near a caught lie those count is open,
+   and Beadle proposes. (b), a night spent together, may not be distinct from (a); Beadle checks.
+
+   **Michael, Dec 12 (later still):** Beadle's rule for (a) is approved. A full catch when there's no
+   room for doubt; with a Changeling on the script, the existing "lied about me" roll (following
+   Lantern's Changeling measurement); no catch at all when the person is, or claims to be, a
+   Lamplighter or Sexton, or the claim fits their claimed route. No new constant. (b) folds into
+   (a). Herald's four rebuttal lines are approved, in 15 voices, sure and unsure; the reading
+   variants fire only for pair readings.
 
 5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
 
@@ -524,6 +540,11 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [tentative]
 
+- **No broken reading clears the Demon frame, for more gifts** (Michael, Dec 12). Extend the rule
+  built for the Night Watch and the Dowser (#953) to the Augur (Cold or Warm), the Confessor
+  ("good"), the Registrar ("yes"), the Rumormonger (a pair) and the Medium (relaying a clearing
+  reading). See [two_frames.md](docs/design/two_frames.md). Owner: **Quill**. [open]
+
 ### NPC behaviour
 
 - **Legwork that shapes the meeting** (Michael, Nov 22). Today, who the player talks to during
@@ -611,6 +632,17 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   #891). Once a claimed nominee has told everything, a reading that names it as evil has no
   podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
   [open]
+
+- **A closed NPC still gives away a right gift guess** (Michael, Dec 12). A closed NPC's plain
+  deflection on a right guess stands out against its "I'm not the X myself" plus hearsay on a wrong
+  guess (`sim/social_approaches.gd`, `answer_is_role`; found on 2 of 30 deals in `test_guess_tell`).
+  Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
+  heard of…"; (3) share hearsay only above some openness. Beadle leans (2); no option chosen yet.
+  Owner: **Beadle**. [open]
+
+- **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
+  leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
+  need to be on the same block, but Michael wants it included. Owner: **Beadle**. [open]
 
 ### Numbers
 
