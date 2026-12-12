@@ -388,7 +388,12 @@ static func minion_walk_rate(view: Dictionary) -> float:
 	var mins: Array = view.get("script_minions", [])
 	if mins.is_empty():
 		return PROFILE_RATES.minion
-	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	# The Changeling walks, but never as itself: its night out wears someone else's face, which the
+	# stolen-face explanation counts (changeling_share), so here it goes out like anyone else
+	# (Michael, Dec 12, Muse #7). A claim of a gift that keeps its holder home is already weighed
+	# here too: the claim's profile puts its honest holder out 1 night in 20 (good_walk_chance),
+	# so no extra weight is added for being seen out (Michael, Dec 12).
+	var w: float = float(mins.filter(func(r): return str(r) != "changeling" and bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
 	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
 
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
