@@ -181,6 +181,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Two small calls followed: the night before the player arrived reads "on the night before you
   arrived", and a face worn on consecutive nights is grouped ("Wore Nisha's face on the night before
   you arrived through the first night, and Constance's on the second to fourth nights.").
+- **Confronting a secret (#996):** Herald's small calls stand: Jory's Confessor line reads "Out on
+  {night}? Confessor! Not me!", and the Unrequited bluff line is held back, since the game never uses
+  it. The fallback denial for an unknown reader or night ("That reading is wrong. I'm not evil.")
+  will be voiced in all 15 voices; Herald drafts them for Michael.
+- **A testing RFC** from GPT Astra (Michael's request) is with the leads for review; Seneschal
+  combines the reviews for Michael, then Astra builds the new test structure piece by piece.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
