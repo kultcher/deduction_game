@@ -1,6 +1,7 @@
 # A gift the Demon keeps sparing (pitch for Michael, playtest 73881 note 10)
 
-**Status: held until two frames is built (Michael, Dec 11).** Lantern is re-measuring, by
+**Status: the measurement is cleared to start (Michael, Dec 12), now that two frames is built:**
+Lantern measures over about 150 games. Before that: held until two frames was built (Michael, Dec 11). Lantern is re-measuring, by
 evil-identifying gift. The pitch as put to him follows.
 
 **Status of the pitch when written: not decided.** Michael (Dec 11, on
