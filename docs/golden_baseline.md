@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
+### Current baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
+
+`tools/golden/baseline_4bd56d3/` is a local Linux capture of `claude/beadle-changeling-own-block` at `4bd56d3` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street; the owner of the stolen face can see it leave home there (Codex on #971).
+- **What diverged:** two seeds, with the same outcomes.
+  - **54875 (10 NPCs), from the meta record** (the night-0 sightings draw differently): the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win, as before; the night kills swap order (Dorian night 1, Edda night 2).
+  - **98933 (10 NPCs), from record 256 (day 4, Bart's refresh):** beliefs move late; the same hanging (Isolde, `surveyor`, day 2) and the same deaths.
+- **Identical to `baseline_e61290b`:** 42, 692 and 900.
+
+### Earlier baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
 
 `tools/golden/baseline_e61290b/` is a local Linux capture of `claude/psychologist-pair` at `e61290b` (main `586d12b`, after #955, merged in), captured twice and identical at `--tol 0`. It is `baseline_0ae6a47` plus F25: every listener weighs a Psychologist's "one of these two statements was false" per world, with no answer needed. It replaces `baseline_e0a2f83`, #961's earlier capture.
 - **What diverged:** three seeds, each from its first refresh that reads a Psychologist's pair.
