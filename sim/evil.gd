@@ -342,6 +342,11 @@ static func _reading_lean(w, id: String, kind: String) -> float:
 			var e: Dictionary = t.info_log[i]
 			if not e.get("shared", false) or e.get("fake", false) or not id in Gifts.implicated(e):
 				continue
+			# Heard by the town, not only marked shared: a Medium's retrieval marks a dead soul's
+			# reading shared before it's told (Codex on #972). A public "reading" naming the same
+			# people since the reading was made is the proof.
+			if not _heard_publicly(w, e):
+				continue
 			var ek: String = EvilFrames.entry_frame_kind(e)
 			if ek != kind and ek != "either":
 				continue
@@ -351,6 +356,21 @@ static func _reading_lean(w, id: String, kind: String) -> float:
 				continue
 			lean += Tuning.Evil.FRAME_READING_LEAN * pow(HEAT_FADE, maxi(0, w.day - int(e.get("day", w.day))))
 	return lean
+
+## Whether the town has heard reading `e`: a public "reading" event naming the same people,
+## logged on or after the day it was made.
+static func _heard_publicly(w, e: Dictionary) -> bool:
+	var who: Array = Gifts.implicated(e)
+	who.sort()
+	var made: int = int(e.get("day", 0))
+	for pe in w.public_log:
+		if str(pe.get("kind", "")) != "reading" or int(pe.get("day", -1)) < made:
+			continue
+		var subs: Array = pe.get("subjects", []).duplicate()
+		subs.sort()
+		if subs == who:
+			return true
+	return false
 
 ## A delayed Demon (the Breathstealer prototype) walks from night 0, and the night that
 ## incriminates is its visit, the night before the death, at the mark's home (Michael, Dec 4).

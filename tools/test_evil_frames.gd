@@ -194,11 +194,16 @@ func _init() -> void:
 	var base_d: float = Evil._reading_lean(w, innocent.id, "demon")
 	var base_m: float = Evil._reading_lean(w, innocent.id, "minion")
 	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
+	var unheard_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(unheard_d, 0.0), "a reading marked shared but never told the town leans nobody (Codex on #972: a Medium's retrieval)")
+	var plog_was: Array = w.public_log.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], teller.id)
 	var seer_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	var seer_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
 	check(is_equal_approx(seer_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(seer_m, 0.0), "a Seer 'yes' on the Demon and an innocent leans the innocent toward the Demon frame, not the Minion frame (%+.2f, %+.2f)" % [seer_d, seer_m])
 	teller.info_log = log_was.duplicate(true)
 	teller.info_log.append({"role": "archivist", "day": w.day, "data": {"pair": [innocent.id, teller.id], "role": "poisoner"}, "text": "x", "shared": true, "true": true})
+	w.public_event("reading", [innocent.id, teller.id], teller.id)
 	var arch_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	var arch_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
 	check(is_equal_approx(arch_m, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(arch_d, 0.0), "an Archivist pair leans only toward the Minion frame (%+.2f, %+.2f)" % [arch_m, arch_d])
@@ -207,6 +212,7 @@ func _init() -> void:
 	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
 	check(is_equal_approx(float(Evil._reading_lean(w, innocent.id, "demon")), 0.0), "evil with no Insight notices none of it")
 	teller.info_log = log_was
+	w.public_log = plog_was
 	d0.traits["insight"] = ins_was
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
