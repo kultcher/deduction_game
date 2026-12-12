@@ -77,8 +77,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	if cards.any(func(c): return c.get("role", "") == "psychologist"):
-		# So does a Psychologist reading whose false slot the player answered (_psych_factors).
-		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", ""))))
+		# So does a Psychologist reading whose false slot and reason the player answered (_psych_factors).
+		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return [str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", "")), str(case_data.get("answers", {}).get(c.id, {}).get("false_reason", ""))]))
 	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
 	# movement factor: without it in the key, a declaration kept the old movement scores.
 	var share: float = Movement.Live.day_demon_share(view)
@@ -511,9 +511,12 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			continue
 		if challenges.has(card.id):
 			continue
-		# A player's answer naming the false slot already weighs this reading through the answer
-		# path (Solver positions, the theory fit): the factor would count it twice (Quill on #961).
-		if str(case_data.get("answers", {}).get(card.id, {}).get("false_slot", "")) in ["0", "1"]:
+		# A complete answer (the false slot and why) explains the pair through the answer path: a
+		# lie as its own factor, a misreading by setting the speaker good. The factor would count
+		# it twice (Quill on #961). A slot picked with no reason yet explains nothing, so the
+		# factor stays (Codex on #961).
+		var ans: Dictionary = case_data.get("answers", {}).get(card.id, {})
+		if str(ans.get("false_slot", "")) in ["0", "1"] and str(ans.get("false_reason", "")) in ["misled", "lying"]:
 			continue
 		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
 		if str(data.get("mode", "")) != "pair" or not (data.get("statements") is Array) or data.statements.size() != 2:
