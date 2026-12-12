@@ -52,6 +52,12 @@ was measured.
 - **The Storyteller's rules are unbraked** (settling question C).
 - **The reveal** puts the frames on the cards (the final frames only); the full history goes in the
   text grimoire.
+- **The reveal's wording (Michael, Dec 12, Herald's draft approved):** any soul evil ever framed
+  shows the last frame it held, even if evil moved on. Cards: "Evil framed them as a Minion." / "Evil
+  framed them as the Demon." The Changeling's card: "Wore Isolde's face on the second night, and
+  Jory's on the third." (nights in its own face left out). Text grimoire: "framed as a Minion on
+  days 1–2, then as the Demon from day 3", and "faces worn: Isolde (second night), Jory (third
+  night)". These replace "evil's scapegoat" and "evil's demon frame" (Dec 11, below).
 
 - **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
   both frames, as #910 already does for the scapegoat (Michael, Dec 11).
