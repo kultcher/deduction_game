@@ -168,6 +168,12 @@ class Storyteller:
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
 	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
+	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
+	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
+	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
+	const PHANTOM_CHANGELING_SHARE = 0.35
+	## The same under a neutral lean (Michael, Dec 12: "a small chance").
+	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
@@ -449,6 +455,11 @@ class Trust:
 	const CRED_WEIGHT_FORMAL = 1.0
 	const CRED_WEIGHT_STATEMENT = 0.35
 	const CRED_WEIGHT_BARE_NOMINATION = 1.0
+	## Muse #6, playtest 73881 (Michael, Dec 11: credibility by view, with a one-third floor): how
+	## much a claim's verdict counts with a listener who fully agreed with it when the player made
+	## it, against 1 for one who fully disagreed. The player proven wrong costs about a third as
+	## much with those who believed the same, and proven right earns a third as much with them.
+	const CRED_AGREED_FLOOR = 0.33
 	## Changing the demon-type declaration (game/demon_declaration.gd): a straight cut to every
 	## NPC's credibility, kept in their track-record target. About one failed case among two
 	## claims: CRED_STEP * CRED_SPAN * 0.5.
@@ -1099,6 +1110,10 @@ class Evil:
 	## The chance evil still claims a dead holder's Ill-Omened when a Rumormonger
 	## reading has shown it in play.
 	const OMEN_DEAD_BLUFF_RUMOR_CHANCE = 0.15
+	## When the evil bluff pool holds only one gift that walks at night, the chance the Demon bluffs
+	## it (Michael, Dec 12: "most of the time", about 65%, so it isn't too predictable): about two
+	## games in three.
+	const DEMON_LONE_WALK_BLUFF = 0.65
 	const DEMON_CAUTION_FLOOR = 0.45
 	const DEMON_CAUTION_DRIFT = 0.03
 	const HEAT_FADE = 0.75

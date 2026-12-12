@@ -1005,7 +1005,12 @@ The player has two numbers with each NPC (`game/credibility.gd`):
   shared model's source trust for your cards and presentations, and in your vote, accuse
   and defend terms. It comes from your track record: the conclusions you argued to that
   NPC, checked each dawn against what they now believe from their own evidence (without
-  your presentations, so the check isn't circular).
+  your presentations, so the check isn't circular). Each conclusion keeps what that NPC
+  believed when you argued it (Muse #6, playtest 73881; Michael, Dec 11): proven wrong, it
+  costs about a third as much with someone who believed the same thing, and proven right, it
+  earns about a third as much with someone who already did. A scorched sigil, shown or
+  announced, counts for everyone as a claim proven right, in full; its trust goes to the
+  warded soul alone (Michael, Dec 12).
 - **Withdrawing and revising a case** (Michael, Nov 18). You can take back a filed case
   in public ("I take back case #N"): everyone who heard it drops the argument and keeps
   the cards it cited as their own. The board keeps the case, marked withdrawn, and it
@@ -1246,6 +1251,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
+- **The Changeling's bluff** is chosen as any Minion's, with no lean (Michael, Dec 12, replacing
+  his Dec 10 preference for a gift that stays at home). When the bluff pool holds only one gift
+  that walks at night, the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF`),
+  whichever gift the deal handed it first; otherwise it takes the first gift that stays at home.
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule

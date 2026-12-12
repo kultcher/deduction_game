@@ -149,7 +149,10 @@ func _second_pass() -> void:
 	sq["useful"] = Tuning.Meeting.SILENCE_USEFUL_MIN
 	var left_before: int = sq["speakers"].size() - int(sq["i"])
 	sstep = MindMeeting.testimony_step(wq, sq)
-	_check(left_before > 0 and sstep.has("who") and int(sq["i"]) >= sq["speakers"].size(), "once the quota is met the second pass stops asking (%d left unasked)" % (left_before - 1))
+	# Only ordinary turns are dropped: anyone queued to react to this very turn keeps it (Codex on
+	# #842; seed 54875 after #966's bluff roll: Greta and Odette react to Hollis).
+	var rest: Array = sq["speakers"].slice(int(sq["i"]))
+	_check(left_before > 0 and sstep.has("who") and rest.all(func(m): return sq["reactive"].has(m.id)) and rest.size() < left_before - 1, "once the quota is met the second pass stops asking (%d left unasked; %d kept to react)" % [left_before - 1 - rest.size(), rest.size()])
 	var w2 = _case().w
 	var st3: Dictionary = MindMeeting.testimony_start(w2)
 	st3["i"] = st3["speakers"].size()

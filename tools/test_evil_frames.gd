@@ -5,6 +5,7 @@
 ## the Demon frame. A scripted case that fixes only the scapegoat keeps one frame.
 ##   godot --headless --path . --script res://tools/test_evil_frames.gd
 extends SceneTree
+const FabricationCheck = preload("res://sim/fabrication_check.gd")
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
@@ -55,6 +56,67 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# Relayed by a Medium, the same reading clears the same way (Codex on #955).
+	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}}), "a Medium relaying that 'same side' would clear it too")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}}}}), "and relaying 'different teams' there doesn't")
+	# Refilling an empty Demon frame slot (the Revenant turned it) keeps the Minion frame's story.
+	var keeper = w.evil_team()[0]
+	var bf_was: Dictionary = keeper.bluff_frame.duplicate(true)
+	keeper.bluff_frame[sg] = ["kept"]
+	var df_was: String = str(w.evil_plan.get("demon_frame", ""))
+	w.evil_plan["demon_frame"] = ""
+	Evil._pick_demon_frame(w, "test: empty slot")
+	check(keeper.bluff_frame.get(sg, []) == ["kept"], "filling an empty Demon frame slot keeps what the Minion frame's story holds (%s)" % str(keeper.bluff_frame))
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
+	# And refilling an empty Minion frame slot keeps the Demon frame's story (Codex on #955).
+	keeper.bluff_frame[df] = ["kept"]
+	var sg_was: String = str(w.evil_plan.get("scapegoat", ""))
+	w.evil_plan["scapegoat"] = ""
+	Evil._pick_scapegoat(w, "test: empty Minion slot")
+	check(keeper.bluff_frame.get(df, []) == ["kept"], "filling an empty Minion frame slot keeps what the Demon frame's story holds (%s)" % str(keeper.bluff_frame))
+	w.evil_plan["scapegoat"] = sg_was
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
+	# The morning review never makes the Demon frame the scapegoat evil kept, even a fallback kept
+	# with no Minion candidate (Codex on #955: a lone good soul under a told Seer "yes").
+	var day_was: int = w.day
+	var alive_keep: Dictionary = {}
+	for x in w.living_good():
+		alive_keep[x.id] = true
+		if x.id != sg:
+			x.alive = false
+	w.day = maxi(2, w.day)
+	w.evil_plan["scapegoat"] = sg
+	w.evil_plan["demon_frame"] = ""
+	keeper.bluff_frame[sg] = ["kept"]
+	Evil.review_scapegoat(w)
+	check(str(w.evil_plan.get("demon_frame", "")) != str(w.evil_plan.get("scapegoat", "")), "the morning review keeps the Demon frame off the scapegoat with one good soul left (%s, %s)" % [str(w.evil_plan.get("demon_frame", "")), str(w.evil_plan.get("scapegoat", ""))])
+	check(keeper.bluff_frame.get(sg, []) == ["kept"] or str(w.evil_plan.get("scapegoat", "")) != sg, "and an empty Demon frame slot wipes no frame memory")
+	for id in alive_keep:
+		w.by_id[id].alive = true
+	w.day = day_was
+	w.evil_plan["scapegoat"] = sg_was
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
+	# An untold Medium relay that would clear the Demon frame is held at a recheck, though the
+	# assessor skips Medium readings, and spoken again once it no longer would (Codex on #955).
+	var relay: Dictionary = {"role": "medium", "day": w.day, "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": "ok", "record": "stale"}}
+	keeper.info_log.append(relay)
+	Evil.recheck_lies(w, keeper)
+	check(relay.get("quiet", false) and relay.get("frame_held", false), "a Medium relay clearing the Demon frame is kept quiet at a recheck")
+	relay["data"]["item"]["entry"]["data"]["same"] = false
+	Evil.recheck_lies(w, keeper)
+	check(not relay.get("quiet", false) and not relay.has("frame_held"), "and spoken again once it no longer clears them")
+	keeper.info_log.erase(relay)
+	# An Augur's Cold where the Demon frame was that day clears them (Codex on #955).
+	var dfn = w.by_id[df]
+	var tk: String = w.time_key(1, 0)
+	var place_was = dfn.history.get(tk, "")
+	dfn.history[tk] = "tavern"
+	check(EvilFrames.clears_demon_frame(w, {"role": "augur", "day": 1, "data": {"level": "cold", "phase": 0, "loc": "tavern"}}), "an Augur's Cold at the place the Demon frame was would clear it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "augur", "day": 1, "data": {"level": "hot", "phase": 0, "loc": "tavern"}}), "a Hot there doesn't")
+	dfn.history[tk] = place_was
 	# A recheck (Codex on #955): an untold made-up Seer 'no' that now clears the Demon frame isn't
 	# volunteered as it stands: changed for one that spares them, or kept quiet.
 	var liar = w.evil_team()[0]
@@ -66,6 +128,60 @@ func _init() -> void:
 	check(not EvilFrames.clears_demon_frame(w, after) or after.get("quiet", false), "rechecked, a lie that would clear the Demon frame is changed or kept quiet (%s)" % str(after.get("data", {})))
 	check(after.has("vet"), "and what it would tell is vetted, so later rechecks still see it")
 	liar.info_log.pop_back()
+	# Already vetted against today's record, and even slipped: the frame check still runs, since
+	# the frame can move without the record changing (Codex on #955).
+	for outcome in ["ok", "slipped"]:
+		var e_cur: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [df, other_good], "yes": false}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": outcome, "record": FabricationCheck.record_key(w)}}
+		liar.info_log.append(e_cur)
+		Evil.recheck_lies(w, liar)
+		var a2: Dictionary = liar.info_log[liar.info_log.size() - 1]
+		check(not EvilFrames.clears_demon_frame(w, a2) or a2.get("quiet", false), "vetted against today's record (%s), a lie clearing the Demon frame is still changed or kept quiet" % outcome)
+		liar.info_log.pop_back()
+	# A reading backfilled for a bluff taken up later (a Clerk's first-night pair, say) never
+	# clears the Demon frame either (Codex on #955).
+	var bf_bad := 0
+	var bf_made := 0
+	for k in range(12):
+		w.rng.seed = 7000 + k
+		liar.info_log = liar.info_log.filter(func(x): return str(x.get("role", "")) != "clerk")
+		var was_day: int = w.day
+		Evil.backfill_start_reading(w, liar, "clerk")
+		w.day = was_day
+		var made: Array = liar.info_log.filter(func(x): return str(x.get("role", "")) == "clerk")
+		if made.is_empty():
+			continue
+		bf_made += 1
+		if EvilFrames.clears_demon_frame(w, made[0]) and not made[0].get("quiet", false):
+			bf_bad += 1
+	check(bf_made > 0 and bf_bad == 0, "a backfilled Clerk reading never volunteers a word for the Demon frame (%d made)" % bf_made)
+	liar.info_log = liar.info_log.filter(func(x): return str(x.get("role", "")) != "clerk")
+	# Only the Demon frame left as a good soul a frame can hold (Codex on #955): it becomes the
+	# scapegoat, with no Demon frame, and the night kill doesn't fail on an empty scapegoat.
+	var saved_plan: Dictionary = w.evil_plan.duplicate(true)
+	var alive_was: Dictionary = {}
+	for x in w.living_good():
+		alive_was[x.id] = true
+		if x.id != df:
+			x.alive = false
+	w.evil_plan["scapegoat"] = ""
+	Evil._pick_scapegoat(w, "test: only the Demon frame left")
+	check(str(w.evil_plan["scapegoat"]) == df and str(w.evil_plan.get("demon_frame", "")) == "", "with only the Demon frame left, it becomes the scapegoat (%s)" % str(w.evil_plan["scapegoat"]))
+	w.evil_plan["mood"] = "cunning"
+	w.evil_plan["scapegoat"] = ""
+	Evil.choose_kill_target(w)
+	check(true, "the cunning Demon's kill copes with no scapegoat")
+	for id in alive_was:
+		w.by_id[id].alive = true
+	w.evil_plan = saved_plan
+	# A Medium's relay of a reading speaks as the gift it relays (Codex on #955): an Archivist's
+	# reading relayed is a Minion story, a Seer's "yes" a Demon one; a relayed sighting stays the
+	# Medium's own kind.
+	var arch_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "archivist", "data": {}}}}}
+	var seer_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "seer", "data": {"pair": [df, sg], "yes": true}}}}}
+	var sight_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "sighting", "who": df}}}
+	check(EvilFrames.entry_frame_kind(arch_relay) == EvilFrames.entry_frame_kind({"role": "archivist", "data": {}}) and EvilFrames.entry_frame_kind(arch_relay) == "minion", "a relayed Archivist reading is a Minion story (%s)" % EvilFrames.entry_frame_kind(arch_relay))
+	check(EvilFrames.entry_frame_kind(seer_relay) == "demon", "a relayed Seer 'yes' is a Demon story (%s)" % EvilFrames.entry_frame_kind(seer_relay))
+	check(EvilFrames.entry_frame_kind(sight_relay) == EvilFrames.entry_frame_kind({"role": "medium", "data": {}}), "a relayed sighting keeps the Medium's own kind")
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)

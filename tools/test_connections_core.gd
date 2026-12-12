@@ -389,9 +389,10 @@ func _states(seed_v: int, npcs: int, day: int, most: int, need_arrival: bool = t
 func _wrong_sighting() -> void:
 	LiveActivity.cache.clear()
 	Caches.clear_all()
-	# A planter's fake sighting of a good person, held by them (was seed 100034, Constance's
-	# of Odette; searched for so play changes don't break it, tools/fixture_seeds.gd).
-	var found: Dictionary = Seeds.framed_sighting(2, false, "street")
+	# An evil member's fake sighting of a good person who was home, held by them (was seed
+	# 100034, Constance's of Odette). Built at a real deal's meeting (Seeds.told_frame): under two
+	# frames the planter's own had all but gone from the search (Lantern, Dec 12, on #955).
+	var found: Dictionary = Seeds.told_frame(2)
 	if found.is_empty():
 		check(false, "a seed has a framed sighting held by its subject")
 		return

@@ -354,6 +354,15 @@ func _framed_case() -> Dictionary:
 		LiveActivity.sighter_contests_enabled = true
 		Connections.force_row = ""
 		var moved: float = lift.call(w_on) - lift.call(w_off)
+		# The bystander's side of the ceiling the subject's check skips at 0.9 (seed 100022 on #292):
+		# a bystander all but sure the sighter is evil has no room to blame them more, so the card
+		# lifts the other evil slot instead (seed 100096 on #955: Edda at 0.89 and 0.95 on Isolde;
+		# Lantern, Dec 12).
+		var by_sg: float = maxf(float(w_on.get("without", {}).get(sg, 0.0)), float(w_off.get("without", {}).get(sg, 0.0)))
+		if not w_on.is_empty() and by_sg >= 0.9:
+			print("NOTE: seed %d skipped for the framed-sighting checks: bystander %s already holds %s at %.2f without the fake card (the ceiling, as for the subject)" % [int(fc.seed), by, sg, by_sg])
+			from = int(fc.seed) + 1
+			continue
 		if not w_on.is_empty() and absf(moved) >= 0.005:
 			return fc
 		print("NOTE: seed %d skipped for the framed-sighting checks: the sighter contest moves bystander %s's lift on %s by only %+.4f" % [int(fc.seed), by, sg, moved])

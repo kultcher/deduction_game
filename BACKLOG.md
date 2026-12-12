@@ -311,6 +311,18 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    its own face on its own block and puts on the stolen face as it leaves its street, so neighbours
    can see it leave home. The "talked with" variant is dropped.
 
+   **Michael, Dec 12 (later still):**
+   - **The Changeling's bluff:** the Dec 10 preference for a stay-at-home gift is dropped; it keeps
+     whatever gift it's dealt. When evil's bluff pool holds exactly one gift that walks at night,
+     the Demon takes it about 65% of the time (a new constant). **Beadle**, on the C14 branch.
+   - **The Night Watch's "twice" line:** "I watched the Square: I saw Isolde out twice." / "…I saw
+     Jory and Isolde out, Isolde twice.", followed by "One of those wasn't really Isolde. A
+     Changeling, I'd wager." (with several doubled: "Not all of those were who they seemed. A
+     Changeling, I'd wager."). Only with the Changeling on the script; one unvoiced line, in
+     Lantern's #957.
+   - **C14,** the Changeling walking as itself on its own block, is built by **Beadle** and opens
+     after #955.
+
 6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
    - **Burdens: what's left after landing** (from "The secrets rework", `#547`, Nov 23). Design in

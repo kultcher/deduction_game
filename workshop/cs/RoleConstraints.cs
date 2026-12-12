@@ -62,6 +62,10 @@ internal static class RoleConstraintsKernel
     /// A reading inside a hanged Ill-Omened claimant's window (burdens prototype); header[14]
     /// holds those claimants.
     public const int FlagOmenWindow = 1 << 18;
+    /// A Night Watch list naming one face twice (Michael, Dec 12): a living Changeling was out on
+    /// that block that night. Slot 11 holds who may be it (alive that night, the script dealing
+    /// one), slot 15 the Changeling's role id.
+    public const int FlagSameFace = 1 << 17;
     /// A burden claim after a missed forced trigger (role_constraints.gd missed_forced_trigger;
     /// Michael, Nov 22): the claimant let the trigger pass unclaimed, so they don't hold it.
     public const int FlagMissedTrigger = 1 << 19;
@@ -1288,6 +1292,16 @@ internal static class RoleConstraintsKernel
             if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
+            }
+
+            // The same face twice on a Night Watch list: some Minion alive that night holds the
+            // Changeling, or the list can't hold as told (FlagSameFace). Checked after the
+            // Delusional and fallen-omen exemptions: a broken watcher's list says anything, so a
+            // repeat there needs no Changeling (shared Delusion doubt, Michael, Nov 22; Codex, #957).
+            if (roleId == RoleNightwatch && (flags & FlagSameFace) != 0
+                && !AssignRole(assignRoles, assignMasks, ref assignCount, cardInts[off + 15], cardInts[off + 11] & minions))
+            {
+                return 0.0;
             }
 
             if ((flags & FlagRoleInGroup) != 0)
