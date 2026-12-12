@@ -12,6 +12,6 @@
 
 ## Measured
 
-- `test_sighting_false_share`: the vouch checks pass, with 16 checks in all. Seed 100001: Isolde saw Edda at the market on night 1, and Constance says Edda was home on the docks. Honest share 0.021, of which 0.017 is the stolen face. Seen on Edda's own block, the vouch isn't contradicted. Through the hook: honest 0.024, face 0.019.
+- `test_sighting_false_share`: the vouch checks pass, with 17 checks in all. Seed 100001: Isolde saw Edda at the market on night 1, and Constance says Edda was home on the docks. Honest share 0.021, of which 0.017 is the stolen face. Seen on Edda's own block, the vouch isn't contradicted. Through the hook: honest 0.024, face 0.019.
 - `test_lied_about_me`, `test_lied_about_other` and `test_reading_false` pass.
 - Golden: two captures, identical to each other and to `baseline_6ea5186` at `--tol 0`.
