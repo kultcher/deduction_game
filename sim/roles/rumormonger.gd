@@ -34,15 +34,14 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if holders.is_empty() or broken:
 		var plain: Array = w.npcs.filter(func(m): return m != n and m.secret_mod == "")
 		# No broken reading clears evil's Demon frame (Michael, Dec 12): a burden speaks for the
-		# pair, so a broken one, with the Storyteller at work, never names the frame (unless only
-		# two would be left).
+		# pair, so a broken one, with the Storyteller at work, never names the frame. The same
+		# shuffle as before, the frame passed over (unless only two would be left).
+		var order: Array = w.shuffled(plain)
 		var st = w.storyteller
-		if broken and st != null and st.is_active():
+		if broken and st != null and st.is_active() and order.size() > 2:
 			var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
-			var kept: Array = plain.filter(func(m): return m.id != df)
-			if kept.size() >= 2:
-				plain = kept
-		pair = w.shuffled(plain).slice(0, 2).map(func(m): return m.id)
+			order = order.filter(func(m): return m.id != df)
+		pair = order.slice(0, 2).map(func(m): return m.id)
 		sk = w.pick(w.case_script.secrets)
 		ok = false
 	else:
