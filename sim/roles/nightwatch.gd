@@ -64,11 +64,12 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	for wk in w.night_walkers:
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
 			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
-			# A face is named once: the Changeling wearing someone also out on this block
-			# reads as that one person (the judge's reading takes no repeats).
+			# The Changeling wearing someone also out on this block is that face seen twice, and
+			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
+			# so only that pair can repeat a name.
 			var shown: String = w.night_face_of(wk["id"])
 			var face: String = shown if shown != n.id else wk["id"]
-			if not (face in seen):
+			if seen.count(face) < 2:
 				seen.append(face)
 	var real: Array = seen.duplicate()
 	var st = w.storyteller
@@ -84,8 +85,8 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return {
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
-		"text": "I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "nobody stirred"],
+		"text": ("I watched %s: %s" % [content().block_name(watch_block),
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"]) + _changeling_tag(w, seen),
 	}
 
 
@@ -286,3 +287,41 @@ func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alt
 
 func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, block_name_fn: Callable) -> Dictionary:
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
+
+
+## After a face seen twice, the watcher draws the conclusion, only with the Changeling on the
+## script (Michael, Dec 12: Herald's tag (A)). Text only; the reading's data is unchanged:
+## "One of those wasn't really Isolde. A Changeling, I'd wager." for one name doubled, and
+## "Not all of those were who they seemed. A Changeling, I'd wager." for two or more.
+static func _changeling_tag(w, seen: Array) -> String:
+	if w.case_script == null or not ("changeling" in w.case_script.minions):
+		return ""
+	var twice: Array = []
+	for id in seen:
+		if seen.count(id) > 1 and not (id in twice):
+			twice.append(id)
+	if twice.is_empty():
+		return ""
+	if twice.size() == 1:
+		return ". One of those wasn't really %s. A Changeling, I'd wager." % w._names(twice)
+	return ". Not all of those were who they seemed. A Changeling, I'd wager."
+
+
+## The names a watch tells and "out", a face seen twice said with "twice" after the list:
+## "Isolde out twice", "Jory and Isolde out, Isolde twice", "Jory and Isolde out, both twice".
+## It says only what was seen, not "two places at once" (Herald's draft for Michael, Dec 12;
+## Beadle caught "Isolde and Isolde" on #957).
+static func _seen_names(w, seen: Array) -> String:
+	var order: Array = []
+	for id in seen:
+		if not (id in order):
+			order.append(id)
+	var listed: String = w._names(order) + " out"
+	var twice: Array = order.filter(func(id): return seen.count(id) > 1)
+	if twice.is_empty():
+		return listed
+	if order.size() == 1:
+		return listed + " twice"
+	if twice.size() == order.size():
+		return listed + (", both twice" if order.size() == 2 else ", all twice")
+	return listed + ", " + w._names(twice) + " twice"
