@@ -13,7 +13,8 @@ session notes are kept for the record; code pointers may have moved since.
 ## Closed, Dec 12, 2026 (Michael)
 
 - **Argon's audit: cleanup** closes (Michael, Dec 12): `LEGACY_EXTRA_SHIFT_DRAW` stays permanently.
-  The Tier 3 file splits, held for the Connections purge, close with it. The entry as it stood:
+  The Tier 3 file splits stay open as their own item in BACKLOG.md section 2 (Lantern, in progress).
+  The entry as it stood:
 
   - **Argon's audit: cleanup** (Michael, Nov 19, approving all four groups;
     `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`). Groups 1, 4, Tier 1–2 file

@@ -38,8 +38,9 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
-    1. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
-    2. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
+    1. \* Tier 3 file splits (Argon's audit) `[decided]`
+    2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
+    3. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -366,6 +367,12 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 ## 2. Small features and tuning (a day or so each)
 
 ### Cases and the Workshop
+
+- **Tier 3 file splits** (from Argon's audit, `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`;
+  Michael asked for the rest of the audit to be done, Dec 12). Split `workshop/jury.gd`,
+  `live_assessment.gd`, `shared_ledger.gd` and `reasoner.gd`, then `reason_attribution.gd` after
+  #917. `ui/case_workshop.gd` is dropped as already small. Held until now for the Connections purge.
+  Owner: **Lantern**, in progress; Lantern closes it when its PR merges. `[decided]`
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
@@ -762,7 +769,8 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
  **Argon's bloat and
 obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
 be done "relatively soon, before we build any more larger features". Michael approved its
-four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md).
+four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md), except the
+Tier 3 file splits, now their own item in section 2.
 
 - **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for

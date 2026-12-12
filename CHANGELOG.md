@@ -32,7 +32,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   quiet night lifts rapport and credibility; one anger line, "You promised to look here and
   didn't".
 - **The Psychologist's pair:** "possibly false" broadly approved, reasoned as a person would. Lantern.
-- **Argon's audit closes;** the old extra shift draw stays for good.
+- **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
+  their own item, which Lantern is doing now.
 
 ## Dec 11, 2026
 
