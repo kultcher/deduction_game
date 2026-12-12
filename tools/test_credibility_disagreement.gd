@@ -90,6 +90,14 @@ func _main() -> void:
 		gains.append(listener.credibility - 0.5)
 	check(gains[1] > 0.0 and gains[0] > 0.0 and gains[0] < gains[1] * 0.6, "a vouch proven right earns less with a listener who already believed it (%.3f against %.3f)" % [gains[0], gains[1]])
 
+	# A scorched sigil shown in private, with nothing public yet: it is its own proof (Codex on #959).
+	var shown_to = found.goods[1]
+	listener.claim_record = {}
+	Credibility.record_sigil(listener, shown_to.id, g.w.day)
+	listener.credibility = 0.5
+	Credibility.dawn(g)
+	check(listener.credibility > 0.5, "a sigil shown in private raises credibility at dawn, before any announcement (%.3f)" % listener.credibility)
+
 	# A scorched sigil announced (Michael, Dec 12): the warded soul is a public Demon victim, and
 	# each listener's record of it, in full, raises credibility at dawn.
 	var warded = found.goods[1]

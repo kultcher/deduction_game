@@ -56,9 +56,10 @@ static func _ward_thanks(g) -> void:
 	var wt: Dictionary = WardThanks.announce(g.w, rewarded)
 	if wt.is_empty():
 		return
-	if wt["attacked"]:
+	if wt["attacked"] and not wt["lines"].is_empty():
 		# The scorched sigil announced: every living listener takes the ward as a claim proven
 		# right (Michael, Dec 12). Recorded once per listener, so one shown it already is unchanged.
+		# Only when the warded one spoke: silenced or dead, nothing was announced (Codex on #959).
 		for l in g.w.living():
 			Credibility.record_sigil(l, str(wt["who"]), g.w.day)
 	g._lines(wt["lines"])

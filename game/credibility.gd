@@ -46,6 +46,8 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 	var entry: Dictionary = {"type": direction, "day": day, "weight": eff_weight}
 	if case_n > 0:
 		entry["case"] = case_n
+	if str(prev.get("type", "")) == direction and prev.get("sigil", false):
+		entry["sigil"] = true  # a restated vouch keeps the sigil's proof
 	if snapshot:
 		_snapshot(n, target, entry, then.get("real", null))
 	n.claim_record[target] = entry
@@ -63,6 +65,11 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 ## the sigil and then hearing the announcement counts it once.
 static func record_sigil(n, warded: String, day: int) -> void:
 	record(n, "good", warded, day, Tuning.Trust.CRED_WEIGHT_FORMAL, 0, false)
+	# The sigil is its own proof: the dawn check counts it as proven right without needing the
+	# listener's evidence to show it, as when it was only shown in private (Codex on #959).
+	for mind in [n, n.shadow]:
+		if mind != null and mind.claim_record.has(warded):
+			mind.claim_record[warded]["sigil"] = true
 
 ## What `mind` believed of `target` when the player claimed it (Muse #6, playtest 73881;
 ## Michael, Dec 11, option b): its last connections refresh's chance that `target` is evil,
@@ -224,6 +231,12 @@ static func _agreement(g, n):
 	var total := 0.0
 	var weight_sum := 0.0
 	for target in n.claim_record:
+		if n.claim_record[target].get("sigil", false) and str(n.claim_record[target].type) == "good":
+			# A scorched sigil: proven right, in full (record_sigil).
+			var sigil_w: float = clampf(float(n.claim_record[target].get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
+			total += sigil_w
+			weight_sum += sigil_w
+			continue
 		if not effects.has(target):
 			continue
 		var eff: Dictionary = effects[target]

@@ -150,6 +150,17 @@ func _card_shown_once() -> void:
 		l.claim_record = {}
 	GameMeeting._ward_thanks(g2)
 	_check(w2.living().all(func(l): return not l.claim_record.has(q.id)), "a quiet night records no claim")
+	# Silenced, the warded one announces nothing, so no one records it (Codex on #959).
+	var g3 = _game()
+	var w3 = g3.w
+	var s = w3.living_good()[0]
+	s.silenced = true
+	w3.ward_nights[1] = s.id
+	w3.ward_saves.append({"target": s.id, "night": 1})
+	for l in w3.living():
+		l.claim_record = {}
+	GameMeeting._ward_thanks(g3)
+	_check(w3.living().all(func(l): return not l.claim_record.has(s.id)), "a silenced warded soul's stopped attack, unannounced, records no claim")
 
 ## Showing the scorched sigil: trust for the warded one only, a claim proven right for each
 ## listener (Michael, Dec 12).
