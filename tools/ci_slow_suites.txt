@@ -3,11 +3,19 @@
 # fast list missed (Michael, Nov 19). Kept to about 15 minutes in all (Michael, Dec 1): the
 # others run on main and the nightly run only, and a red nightly is fixed the next day.
 # test_relay_bluff_games caught #691, test_withheld_asks #627, test_connections_cache #662;
-# the connections suites and meeting_flow cover what most PRs touch. Keep it sorted.
+# the connections suites and meeting_flow cover what most PRs touch. Added Dec 12 (Michael), after
+# breaks reached main unseen: test_seeding caught #913; test_breathstealer_demon,
+# test_silence_pressure and test_guess_tell caught #966; test_double_claim_response caught #971.
+# About 16 minutes in all at main's Dec 12 times. Keep it sorted.
+test_breathstealer_demon
 test_connections
 test_connections_cache
 test_connections_core
+test_double_claim_response
+test_guess_tell
 test_meeting_flow
 test_relay_bluff_games
+test_seeding
 test_shared_model
+test_silence_pressure
 test_withheld_asks
