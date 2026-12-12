@@ -223,8 +223,10 @@ static func _psych_listener_doubt(view: Dictionary, cc: Dictionary, cards: Array
 			continue
 		var e_l: float = clampf(float(err_for.call(card)), 0.0, 1.0)
 		if routed.has(card.id):
-			# Doubt routed to the role check for other readings: here it is the factor's own.
-			e_l = 1.0 - (1.0 - e_l) * (1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)) * clampf(float(routed[card.id]), 0.0, 1.0)
+			# Doubt routed to the role check for other readings: here it is the factor's own. The
+			# teller's trust is already in err_for (reading_error_gift), so only the reading doubt
+			# is added (Codex on #961).
+			e_l = 1.0 - (1.0 - e_l) * (1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0))
 		if absf(e_l - DEFAULT_ERR) < 1e-12:
 			continue
 		var p_ref: float = float(f.p_ref)
