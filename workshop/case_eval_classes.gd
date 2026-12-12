@@ -73,7 +73,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
-	if cards.any(func(c): return c.get("role", "") == "augur") and not case_data.get("reading_challenges", {}).is_empty():
+	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
+		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
 	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
 	# movement factor: without it in the key, a declaration kept the old movement scores.
@@ -168,6 +169,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
+	movement.append_array(_psych_factors(view, cards, case_data, live))
 
 	var semantic = {}
 	for card in cards + known:
@@ -299,6 +301,15 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			move_specs[m_off + 3] = 0
 			move_doubles[fi * 2] = 0.0
 			move_doubles[fi * 2 + 1] = 1.0
+		elif f.get("psych_pair", false):
+			# Kind 3: the Psychologist's index in bits 0-7, the two speakers' in 8-15 and 16-23,
+			# then the curse and live flags; the untrusted rate in millionths in the third slot.
+			move_specs[m_off] = 3
+			move_specs[m_off + 1] = (int(f.src_idx) & 0xFF) | ((int(f.a_idx) & 0xFF) << 8) | ((int(f.b_idx) & 0xFF) << 16) | ((1 if bool(f.conv_evil) else 0) << 24) | ((1 if bool(f.is_live) else 0) << 25)
+			move_specs[m_off + 2] = int(roundf(Tuning.Workshop.PSYCH_UNTRUSTED_TRUE * 1000000.0))
+			move_specs[m_off + 3] = 0
+			move_doubles[fi * 2] = float(f.p_ref)
+			move_doubles[fi * 2 + 1] = DEFAULT_ERR
 		elif f.get("augur_crossing", false):
 			# The level in bits 16-17; the spec's numbers go over as one registered array:
 			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].
@@ -473,6 +484,55 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"is_live": live,
 			"spec": spec,
 			"p_ref": float(spec.p_ref),
+		})
+	return result
+
+## The Psychologist's pair (F25; Michael, Dec 12): "one of A's and B's statements was false". In
+## each world where the Psychologist reads soundly, its chance is 1 - tA x tB: a good soul's
+## statement holds but for the usual error, while an evil one's holds only
+## Tuning.Workshop.PSYCH_UNTRUSTED_TRUE of the time (by alignment alone: see the kernel's
+## PsychStatementTrue). So the pair mostly points at
+## whichever of the two is likelier evil, and a pair of two trusted souls doubts the Psychologist
+## itself. Its own soundness is the usual source check, as for the Augur. This replaces the hard
+## rule that a pair of two cited statements ruled out every sound-Psychologist world.
+## Reference chance p_ref: the pair's chance with each speaker evil at the town's evil share, so
+## a reading weighs relative to what such a pair usually says, as the Augur's p_ref does.
+static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
+	var result: Array = []
+	var challenges: Dictionary = case_data.get("reading_challenges", {})
+	var n_people: int = view.get("people", []).size()
+	var share: float = clampf(float(view.get("evil_count", 2)) / float(maxi(1, n_people - 1)), 0.0, 1.0)
+	var t_avg: float = (1.0 - share) * (1.0 - DEFAULT_ERR) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE
+	for card in cards:
+		if card.kind != "report" or card.get("role", "") != "psychologist" or card.get("quoted", false) or card.get("testimony_only", false):
+			continue
+		if challenges.has(card.id):
+			continue
+		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+		if str(data.get("mode", "")) != "pair" or not (data.get("statements") is Array) or data.statements.size() != 2:
+			continue
+		var src: String = str(card.get("source", ""))
+		var src_idx: int = Solver.person_index(view, src)
+		var a_idx: int = Solver.person_index(view, str(data.statements[0].get("source", "")))
+		var b_idx: int = Solver.person_index(view, str(data.statements[1].get("source", "")))
+		if src_idx < 0 or a_idx < 0 or b_idx < 0:
+			continue
+		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
+			continue
+		result.append({
+			"origin": "psych_pair",
+			"psych_pair": true,
+			"target": "",
+			"log2_ratio": 1.0,
+			"label": "Psychologist %s: one of two statements was false" % Solver.person_name(view, src),
+			"cards": [card.id],
+			"src": src,
+			"src_idx": src_idx,
+			"a_idx": a_idx,
+			"b_idx": b_idx,
+			"conv_evil": Solver._curse_active_at(view, card.get("observed_at", {})),
+			"is_live": live,
+			"p_ref": 1.0 - t_avg * t_avg,
 		})
 	return result
 

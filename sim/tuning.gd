@@ -1288,6 +1288,11 @@ class Burden:
 class Workshop:
 	## CaseEval report error rates & likelihood-ratio cutoffs (`workshop/case_eval.gd`)
 	const DEFAULT_ERR = 0.01
+	## Psychologist F25 (Michael, Dec 12: 0.35): how often an evil speaker's statement turns out
+	## true anyway, in a world where the Psychologist's "one of these two was false" is sound.
+	## The pair's chance there is 1 - (A true) x (B true). Michael's value; Quill measured evil's
+	## fake readings true 38% of the time (Nov 18).
+	const PSYCH_UNTRUSTED_TRUE = 0.35
 	const OWN_ERR = 0.002
 	const NIGHTWATCH_REPORT_ERROR = 0.08
 	## Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone

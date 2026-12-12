@@ -737,6 +737,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
 | `DEFAULT_ERR` | `0.01` | CaseEval report error rates & likelihood-ratio cutoffs (`workshop/case_eval.gd`) | `workshop/case_eval_base.gd` |
+| `PSYCH_UNTRUSTED_TRUE` | `0.35` | Psychologist F25 (Michael, Dec 12: 0.35): how often an evil speaker's statement turns out true anyway, in a world where the Psychologist's "one of these two was false" is sound. The pair's chance there is 1 - (A true) x (B true). Michael's value; Quill measured evil's fake readings true 38% of the time (Nov 18). | `workshop/case_eval_classes.gd` |
 | `OWN_ERR` | `0.002` |  | `game/workshop_bridge.gd`, `sim/lie_guilt.gd`, `workshop/case_eval_base.gd`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/source_doubt.gd` |
 | `NIGHTWATCH_REPORT_ERROR` | `0.08` |  | `workshop/live_activity_factors.gd`, `workshop/live_activity_pack.gd`, `workshop/live_activity_profiles.gd` |
 | `PRESENCE_TESTIMONY_TRUST` | `0.8` | Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone was is trusted (the player's own sightings and watch record are certain). | `workshop/day_presence.gd` |

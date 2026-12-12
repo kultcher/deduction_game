@@ -925,23 +925,13 @@ static func _solve(view: Dictionary, cards: Array, positions: Dictionary = {}, a
 				kept.append(worlds[i])
 		worlds = kept
 	if not worlds.is_empty():
-		var active_fids: Dictionary = {}
-		for c_act in cards:
-			if not c_act.get("quoted", false):
-				active_fids[str(c_act.get("fact_id", c_act.id))] = true
-				active_fids[str(c_act.id)] = true
 		for ac in cards:
 			if ac.kind == "report" and ac.get("role", "") == "augur" and not ac.get("quoted", false) and not ac.get("testimony_only", false):
 				var aspec: Dictionary = augur_day_spec(view, cards, ac, answers.get(ac.id, {}))
 				if aspec.has_day_evidence:
 					worlds = worlds.filter(func(w): return not source_valid(view, w, ac) or augur_world_outcome_prob(w, aspec) > 0.0)
-			elif ac.kind == "report" and ac.get("role", "") == "psychologist" and not ac.get("quoted", false) and not ac.get("testimony_only", false):
-				var pdata_s: Dictionary = ac.get("data", {}) if ac.get("data") is Dictionary else {}
-				if str(pdata_s.get("mode", "")) == "pair" and pdata_s.get("statements") is Array and pdata_s.statements.size() == 2:
-					var fid0: String = str(pdata_s.statements[0].get("fact_id", ""))
-					var fid1: String = str(pdata_s.statements[1].get("fact_id", ""))
-					if fid0 != "" and fid1 != "" and active_fids.has(fid0) and active_fids.has(fid1):
-						worlds = worlds.filter(func(w): return not source_valid(view, w, ac))
+			# The Psychologist's pair no longer rules worlds out here: CaseEval weighs it per world
+			# (case_eval_classes.gd _psych_factors; F25, Michael, Dec 12).
 	var movement = movement_for(view, cards if view.get("live_activity", false) else movement_cards, answers, knowledge)
 	return {"worlds": worlds, "movement": movement.nights, "movement_ok": movement.okay}
 

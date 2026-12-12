@@ -174,6 +174,16 @@ internal static class CaseEvalKernel
         };
     }
 
+    /// <summary>A Psychologist-named statement's chance of being true in a world: a good speaker's
+    /// holds but for the usual error, an evil one's at the untrusted rate (Michael, Dec 12). By
+    /// alignment alone: the world classes key Delusion only for the case's tellers
+    /// (RoleConstraintsKernel.CoarseMask), and a named speaker needn't be one, so a speaker's broken
+    /// gift stays in the usual error rather than splitting classes the rest of the case never reads.</summary>
+    internal static double PsychStatementTrue(WorldEntry w, int speaker, bool convEvil, double err, double untrusted)
+    {
+        return SolverKernel.EvilIndex(w, speaker, convEvil) ? untrusted : 1.0 - err;
+    }
+
     /// <summary>The reading's chance in a world, with the Scion branch (Solver.augur_world_outcome_prob).</summary>
     internal static double AugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level)
     {
@@ -843,6 +853,36 @@ internal static class CaseEvalKernel
                         ? zeroMult
                         : ((1.0 - defaultErr) * (pOut / pRef) + defaultErr);
                     outBuf[c] *= mult;
+                }
+                continue;
+            }
+
+            if (kind == 3)
+            {
+                // The Psychologist's pair (case_eval_classes.gd _psych_factors; Michael, Dec 12):
+                // in a world where it reads soundly, 1 - tA * tB, weighed against p_ref like the
+                // Augur's reading; an evil or broken Psychologist's pair says nothing.
+                int packedP = moveFactorSpecs[off + 1];
+                int pSrc = packedP & 0xFF;
+                int pA = (packedP >> 8) & 0xFF;
+                int pB = (packedP >> 16) & 0xFF;
+                bool pConvEvil = ((packedP >> 24) & 1) != 0;
+                bool pIsLive = ((packedP >> 25) & 1) != 0;
+                double pRefP = moveFactorDoubles[f * 2];
+                double untrusted = moveFactorSpecs[off + 2] / 1000000.0;
+                double errP = moveFactorDoubles[f * 2 + 1];
+                for (int c = 0; c < nc; c++)
+                {
+                    long wRaw = worlds[rep[c]];
+                    var w = new WorldEntry(wRaw);
+                    if (SolverKernel.EvilIndex(w, pSrc, pConvEvil) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pSrc)))
+                    {
+                        continue;
+                    }
+                    double tA = PsychStatementTrue(w, pA, pConvEvil, errP, untrusted);
+                    double tB = PsychStatementTrue(w, pB, pConvEvil, errP, untrusted);
+                    double pOut = 1.0 - tA * tB;
+                    outBuf[c] *= (1.0 - errP) * (pOut / pRefP) + errP;
                 }
                 continue;
             }

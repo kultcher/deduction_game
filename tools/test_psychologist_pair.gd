@@ -1,0 +1,67 @@
+## The Psychologist's pair (F25; Michael, Dec 12): "one of these two statements was a lie or a
+## misreading". In each world where the Psychologist reads soundly, the pair's chance is
+## 1 - tA x tB: a good speaker's statement holds but for the usual error, an evil one's only
+## Tuning.Workshop.PSYCH_UNTRUSTED_TRUE of the time. So suspicion goes to whoever likelier told it,
+## and a pair naming two souls known good doubts the Psychologist instead. It replaces the old hard
+## rule that ruled out every sound-Psychologist world once both statements were cited.
+##   godot --headless --path . --script res://tools/test_psychologist_pair.gd
+## The view is made by hand: the reading's shape is the sim's (sim/roles/psychologist.gd, mode
+## "pair" naming two statements and their speakers), and a real deal rarely names the two speakers
+## a check needs on cue.
+extends SceneTree
+
+const Solver = preload("res://workshop/solver.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
+const Tuning = preload("res://sim/tuning.gd")
+
+var checks = 0
+var fails = 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS " if ok else "FAIL ") + label)
+
+
+func _view(cards: Array) -> Dictionary:
+	var people: Array = []
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		people.append({"id": id, "name": id, "home": "square", "alive": true})
+	return {"people": people, "cards": cards, "evil_count": 2, "day": 3, "alignment_epoch": "Original alignment",
+		"world_options": {"roles": false, "identities": false, "modifiers": []},
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+
+
+func _pair(speakers: Array) -> Dictionary:
+	return {"id": "psy", "fact_id": "psy", "kind": "report", "source": "a", "role": "psychologist", "night": 2,
+		"data": {"mode": "pair", "day_heard": 2, "statements": [
+			{"source": speakers[0], "fact_id": "st_%s" % speakers[0]}, {"source": speakers[1], "fact_id": "st_%s" % speakers[1]}]},
+		"observed_at": {"day": 2, "phase": "night"}}
+
+
+func _evil_chance(cards: Array, target: String, knowledge: Dictionary = {}) -> Dictionary:
+	var v: Dictionary = _view(cards)
+	if not knowledge.is_empty():
+		v["knowledge"] = knowledge
+	var case_d: Dictionary = Solver.empty_case()
+	case_d.cards = cards.map(func(c): return c.id)
+	case_d.conclusion = {"type": "evil", "target": target, "at": "Original alignment"}
+	return CaseEval.evaluate(v, case_d)
+
+
+func _init() -> void:
+	var pair: Dictionary = _pair(["b", "c"])
+	var named: Dictionary = _evil_chance([pair], "b")
+	var bystander: Dictionary = _evil_chance([pair], "d")
+	print("b: %.3f -> %.3f; d: %.3f -> %.3f" % [named.prior, named.posterior, bystander.prior, bystander.posterior])
+	check(named.posterior > named.prior + 0.05, "a pair naming b's statement raises the chance b is evil (%.3f -> %.3f)" % [named.prior, named.posterior])
+	check(bystander.posterior < bystander.prior, "and lowers it for someone it doesn't name (%.3f -> %.3f)" % [bystander.prior, bystander.posterior])
+	check(named.posterior < 0.95, "but leaves it open: either of the two may have told it, or the Psychologist be wrong (%.3f)" % named.posterior)
+	# The Psychologist itself: a pair is weighed in the worlds where it reads soundly, so its
+	# teller's own chance of being evil moves too, but by less than the named speakers'.
+	var teller: Dictionary = _evil_chance([pair], "a")
+	check(teller.posterior < named.posterior, "the Psychologist is suspected less than the speakers it names (%.3f against %.3f)" % [teller.posterior, named.posterior])
+	print("Psychologist pair: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
