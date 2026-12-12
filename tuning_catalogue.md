@@ -622,6 +622,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `OMEN_KNOWN_KILL_PENALTY` | `-1.5` | The evil team knows the Ill-Omened (Michael, Nov 22; burdens prototype). A mild pull away from killing them (a Seer's claim is worth 4 to the Demon, a spent first-night gift 0), and toward making them the scapegoat. | `sim/evil.gd` |
 | `OMEN_KNOWN_SCAPEGOAT_BONUS` | `0.4` |  | `sim/evil.gd` |
 | `OMEN_DEAD_BLUFF_RUMOR_CHANCE` | `0.15` | The chance evil still claims a dead holder's Ill-Omened when a Rumormonger reading has shown it in play. | `sim/burdens.gd` |
+| `DEMON_LONE_WALK_BLUFF` | `0.65` | When the evil bluff pool holds only one gift that walks at night, the chance the Demon bluffs it (Michael, Dec 12: "most of the time", about 65%, so it isn't too predictable): about two games in three. | `sim/evil.gd` |
 | `DEMON_CAUTION_FLOOR` | `0.45` |  | `sim/evil.gd` |
 | `DEMON_CAUTION_DRIFT` | `0.03` |  | `sim/evil.gd` |
 | `HEAT_FADE` | `0.75` |  | `sim/evil.gd` |

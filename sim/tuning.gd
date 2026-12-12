@@ -1105,6 +1105,10 @@ class Evil:
 	## The chance evil still claims a dead holder's Ill-Omened when a Rumormonger
 	## reading has shown it in play.
 	const OMEN_DEAD_BLUFF_RUMOR_CHANCE = 0.15
+	## When the evil bluff pool holds only one gift that walks at night, the chance the Demon bluffs
+	## it (Michael, Dec 12: "most of the time", about 65%, so it isn't too predictable): about two
+	## games in three.
+	const DEMON_LONE_WALK_BLUFF = 0.65
 	const DEMON_CAUTION_FLOOR = 0.45
 	const DEMON_CAUTION_DRIFT = 0.03
 	const HEAT_FADE = 0.75

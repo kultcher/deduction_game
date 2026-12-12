@@ -337,23 +337,40 @@ func _rules() -> void:
 	# A summons merges into that walk: still one.
 	w._summon(cl, cl.home_block)
 	check(w.night_walkers.filter(func(x): return x["id"] == cl.id).size() == 1, "a Confessor's summons adds no second walk")
-	# Its bluff: a gift that stays at home (Michael, Dec 10). The plan made again over bluffs set here,
-	# in the order the deal hands them out: the Seer to the Demon, the Lamplighter to the Changeling.
+	# Its bluff is chosen as any Minion's, with no lean (Michael, Dec 12, replacing his Dec 10
+	# preference for a gift that stays at home). The plan made again over bluffs set here, in the
+	# order the deal hands them out.
 	var fellow = w.by_id[w.minion_ids.filter(func(id): return id != cl.id)[0]]
 	var was_role: String = fellow.role
-	w.bluffs = ["seer", "lamplighter", "sexton"]
 	w.minion_ids = [cl.id, fellow.id]
 	fellow.role = "poisoner"
-	var traded: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(traded[cl.id] == "sexton" and traded[fellow.id] == "lamplighter" and traded[w.demon_id] == "seer", "it trades a walking bluff to a Minion that walks in its own person (%s)" % [traded])
-	fellow.role = "scion"
-	var kept: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(kept[cl.id] == "lamplighter" and kept[fellow.id] == "sexton", "not to one that never walks, who'd be no better placed (%s)" % [kept])
-	w.minion_ids = [cl.id]
-	var alone: Dictionary = Evil.make_plan(w)["bluffs"]
-	check(alone[cl.id] == "sexton" and alone[w.demon_id] == "seer", "the only Minion takes a bluff nobody holds (%s)" % [alone])
-	w.bluffs = ["seer", "sexton", "lamplighter"]
-	check(Evil.make_plan(w)["bluffs"][cl.id] == "sexton", "a bluff that stays at home is kept")
+	w.bluffs = ["seer", "lamplighter", "nightwatch"]
+	var plain: Dictionary = Evil.make_plan(w)["bluffs"]
+	check(plain[w.demon_id] == "seer" and plain[cl.id] == "lamplighter" and plain[fellow.id] == "nightwatch", "the Changeling keeps the gift the deal hands it, traded to nobody (%s)" % [plain])
+	# When the pool holds only one gift that walks at night, the Demon takes it about two games in
+	# three (Michael, Dec 12; DEMON_LONE_WALK_BLUFF).
+	w.bluffs = ["seer", "clerk", "lamplighter"]
+	var took := 0
+	for k in range(200):
+		w.rng.seed = 9100 + k
+		var b2: Dictionary = Evil.make_plan(w)["bluffs"]
+		if b2[w.demon_id] == "lamplighter":
+			took += 1
+			check(b2.values().count("lamplighter") == 1, "the gift it takes isn't left with a Minion too") if took == 1 else null
+	check(took >= 110 and took <= 150, "with one walking gift in the pool, the Demon bluffs it about two games in three (%d in 200)" % took)
+	# The same rate when the deal hands it the walking gift first: the rest of the time it takes the
+	# first gift that stays at home, and the Minion who held that one gets the walker.
+	w.bluffs = ["lamplighter", "seer", "clerk"]
+	var kept := 0
+	var leaked := 0
+	for k in range(200):
+		w.rng.seed = 9100 + k
+		var b3: Dictionary = Evil.make_plan(w)["bluffs"]
+		if b3[w.demon_id] == "lamplighter":
+			kept += 1
+		elif b3[w.demon_id] != "seer" or b3.values().count("lamplighter") != 1:
+			leaked += 1
+	check(kept >= 110 and kept <= 150 and leaked == 0, "dealt the walking gift first, the Demon keeps it about two games in three, else bluffs the Seer (%d in 200; %d odd)" % [kept, leaked])
 	w.minion_ids = [cl.id, fellow.id]
 	fellow.role = was_role
 
