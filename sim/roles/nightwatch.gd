@@ -64,11 +64,12 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	for wk in w.night_walkers:
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
 			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
-			# A face is named once: the Changeling wearing someone also out on this block
-			# reads as that one person (the judge's reading takes no repeats).
+			# The Changeling wearing someone also out on this block is that face seen twice, and
+			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
+			# so only that pair can repeat a name.
 			var shown: String = w.night_face_of(wk["id"])
 			var face: String = shown if shown != n.id else wk["id"]
-			if not (face in seen):
+			if seen.count(face) < 2:
 				seen.append(face)
 	var real: Array = seen.duplicate()
 	var st = w.storyteller

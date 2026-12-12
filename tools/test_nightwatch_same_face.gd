@@ -1,0 +1,69 @@
+## The Night Watch sees the same face twice (Michael, Dec 12: read it literally; BACKLOG
+## Priority 5): a list naming one face twice says the Changeling wore it on that block that
+## night, so a living Changeling was out there. In a world with no living Changeling the list
+## can't hold as told: its teller is evil or its gift was broken. It says nothing about who.
+##   godot --headless --path . --script res://tools/test_nightwatch_same_face.gd
+## The reading is made by hand: a real watch names a face twice only when a dealt Changeling
+## wears someone also out on its block, which a deal rarely shows on cue. Its content is one the
+## sim can produce (sim/roles/nightwatch.gd generate_reading).
+extends SceneTree
+
+const Solver = preload("res://workshop/solver.gd")
+const Roles = preload("res://workshop/role_constraints.gd")
+const LiveAssessment = preload("res://workshop/live_assessment.gd")
+
+var checks = 0
+var fails = 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+	print(("PASS " if ok else "FAIL ") + label)
+
+
+func _view(cards: Array, minions: Array) -> Dictionary:
+	var homes: Dictionary = {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
+	var people: Array = []
+	for id in ["a", "b", "c", "d", "e", "f", "g"]:
+		people.append({"id": id, "name": id, "home": homes[id], "alive": true, "work": "mill"})
+	return {"people": people, "cards": cards, "evil_count": 2, "day": 3, "alignment_epoch": "Original alignment",
+		"world_options": {"roles": true, "identities": true, "modifiers": []}, "script_minions": minions,
+		"timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}}
+
+
+func _watch(seen: Array) -> Dictionary:
+	return {"id": "nw", "fact_id": "nw", "kind": "report", "source": "a", "role": "nightwatch", "night": 1,
+		"data": {"block": "docks", "seen": seen}, "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "morning"}}
+
+
+## Worlds where the watcher is good that the role check lets the list hold in.
+func _good_fits(cards: Array, minions: Array) -> int:
+	var v: Dictionary = _view(cards, minions)
+	var universe: Array = Solver.universe(v)
+	var w: Array = Array(Roles.fits_weights(v, universe, cards, {}))
+	var n: int = 0
+	for i in range(universe.size()):
+		if w[i] > 0.0 and (int(universe[i].evil) & 1) == 0:
+			n += 1
+	return n
+
+
+func _init() -> void:
+	var once: Array = [_watch(["b"])]
+	var twice: Array = [_watch(["b", "b"])]
+	var with_cl: Array = ["changeling", "poisoner"]
+	var without: Array = ["poisoner", "brute"]
+	check(_good_fits(once, without) > 0 and _good_fits(once, with_cl) > 0, "(fixture) a list naming b once holds from a good watcher on either script")
+	check(_good_fits(twice, without) == 0, "b named twice, with no Changeling on the script: a good, sound watcher can't have seen it (%d worlds)" % _good_fits(twice, without))
+	check(_good_fits(twice, with_cl) > 0, "with one on the script it can (%d worlds)" % _good_fits(twice, with_cl))
+	# With every soul alive and one Minion, that Minion can always be the Changeling, so the
+	# list holds in every good-watcher world the single name does; an evil watcher's list, or a
+	# broken gift, is left to the rest of the judge, as for any reading.
+	check(_good_fits(twice, with_cl) == _good_fits(once, with_cl), "it holds wherever the single name does, a living Minion able to be it (%d, %d)" % [_good_fits(twice, with_cl), _good_fits(once, with_cl)])
+	var ids: Array = ["a", "b", "c", "d", "e", "f", "g"]
+	check(LiveAssessment._seen_valid(["b", "b"], ids) and LiveAssessment._seen_valid(["c", "b", "b"], ids), "the evidence keeps a face named twice")
+	check(not LiveAssessment._seen_valid(["b", "b", "b"], ids) and not LiveAssessment._seen_valid(["z"], ids), "but not three times, nor a stranger")
+	print("Night Watch same face: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
