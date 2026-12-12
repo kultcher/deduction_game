@@ -376,9 +376,9 @@ static func _rebut_lie_about_other(w, n, r: Dictionary, lines: Array, facts: Arr
 		# A vouch that they stayed home, against its own glimpse of them out (Michael, Dec 12;
 		# Herald's lines).
 		if sure:
-			lines.append(say_voiced(n, "rebut_seen_out", "%s says %s stayed home on %s. I saw %s out by %s that night." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
+			lines.append(say_voiced(n, "rebut_seen_out", "%s says %s was home on %s. I saw %s out at %s." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
 		else:
-			lines.append(say_voiced(n, "rebut_seen_out_unsure", "%s says %s stayed home on %s. I could swear I saw %s out by %s." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
+			lines.append(say_voiced(n, "rebut_seen_out_unsure", "%s says %s was home on %s. I'm fairly sure I saw %s out at %s." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
 	elif sure:
 		lines.append(say_voiced(n, "rebut_seen_elsewhere", "%s says %s was out by %s on %s. I saw %s at %s that night." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
 	else:
