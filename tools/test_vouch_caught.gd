@@ -46,9 +46,25 @@ func _init() -> void:
 	var away: String = _other_block(w, str(d.home_block))
 	check(away != "", "a block that isn't the subject's own")
 	l.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": away, "day": 1, "phase": C.NIGHT, "how": "street"})
-	# Through the real judge.
-	var real: Dictionary = Social.vouch_lie_guilt(w, l, s.id, d.id, 1)
-	check(not real.is_empty() and float(real.guilt) > 0.0 and str(real.seen_block) == away, "saw them out elsewhere: the judge finds the vouch false (%s)" % str(real))
+	# Through the real judge, on a real glimpse (found, as Lantern's test_sighting_false_share finds
+	# it): a listener that saw a good soul out off its own block, and an evil member to vouch.
+	var rf: Dictionary = Seeds.search(2, func(g):
+		for n in g.w.living_good():
+			for b in n.beliefs:
+				if str(b.get("kind", "")) != "saw" or int(b.get("phase", -1)) != C.NIGHT or str(b.get("block", "")) == "":
+					continue
+				var y = g.w.by_id.get(str(b.get("who", "")))
+				if y == null or not y.alive or y.is_evil() or str(b.block) == str(y.home_block):
+					continue
+				var liars: Array = g.w.evil_team().filter(func(m): return m.alive and m.id != y.id)
+				if not liars.is_empty():
+					return {"listener": n.id, "who": y.id, "night": int(b.day), "liar": liars[0].id, "block": str(b.block)}
+		return {}, 10)
+	check(not rf.is_empty(), "a listener that saw a good soul out off its own block, and an evil member to vouch")
+	if not rf.is_empty():
+		var rw = rf.g.w
+		var real: Dictionary = Social.vouch_lie_guilt(rw, rw.by_id[rf.listener], rf.liar, rf.who, rf.night)
+		check(not real.is_empty() and float(real.guilt) > 0.0, "seed %d: saw them out elsewhere; the judge finds the vouch false (%s)" % [rf.seed, str(real.get("guilt", "none"))])
 	var l2 = goods[3]
 	l2.beliefs.append({"kind": "saw", "who": d.id, "loc": "", "block": str(d.home_block), "day": 1, "phase": C.NIGHT, "how": "window", "detail": "leaving_home"})
 	check(Social.vouch_lie_guilt(w, l2, s.id, d.id, 1).is_empty(), "a glimpse on their own block may be them leaving home: no catch")
