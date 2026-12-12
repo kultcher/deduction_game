@@ -48,9 +48,9 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7): `baseline_d112e25`
+### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7): `baseline_a08002a`
 
-`tools/golden/baseline_d112e25/` is a local Linux capture of `claude/changeling-walk-rate` at `d112e25` (main `4ad12db` plus the fix), captured twice and identical at `--tol 0`. On a Changeling script, a glimpse of someone points at "a Minion out walking" only by the script's other walking Minions (Michael, Dec 12). The Changeling's share goes to the stolen-face explanation, which already counted it.
+`tools/golden/baseline_a08002a/` is a local Linux capture of `claude/changeling-walk-rate` at `a08002a` (main `4ad12db` plus the fix, with Michael's option (a) split), captured twice and identical at `--tol 0`. On a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)).
 - **54875 (10 NPCs), from record 1:** Edda still hangs on day 2, and the town now also hangs Isolde (evil) on day 3.
 - **692 (10 NPCs), from record 1:** Merrin still hangs on day 2, and the town now also hangs Agnes (good) on day 3.
 - **98933 (10 NPCs), from record 1:** Isolde still hangs on day 2. Lian (good) hangs on day 3, where Nisha (good) did.

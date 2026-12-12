@@ -260,8 +260,9 @@ not NPC memory of the answer as a fact.
   that night are more likely to have really been there, unless the listener believes the innocent was
   out anyway (their own word, or a summons). The player doesn't have to premise it,
   but the glimpse of the innocent has to be in the case or known to the listener.
-  The Changeling never walks as itself, so a Minion's chance of being out as itself counts only
-  the script's other walking Minions (`minion_walk_rate`; Michael, Dec 12). A claim of a gift
+  The Changeling never walks as itself, so a glimpse that may be a stolen face sees a Minion out
+  in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
+  Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
   that keeps its holder home is already weighed by the movement model: an honest holder is out
   1 night in 20, against about 1 in 5 for someone with no claim.
 

@@ -3,7 +3,7 @@
 - **Agent:** Claude-Lantern
 - **Base:** main 4ad12db
 - **Branch:** `claude/changeling-walk-rate`
-- **Status:** PR open. It moves golden; re-baselined to `baseline_d112e25`.
+- **Status:** PR open. It moves golden; re-baselined to `baseline_a08002a`.
 - **Next actor:** Codex, then Bailiff. It's golden-moving, so it queues behind #961.
 
 ## What changed and why
@@ -26,3 +26,14 @@
   - 42 and 900: beliefs shift; the hangings are unchanged.
   - Details are in `docs/golden_baseline.md`.
 - **Not measured:** a sweep.
+
+## Follow-up: the split (Michael, Dec 12, option (a); Codex on #963)
+
+- **The problem Codex found:** taking the Changeling out of the one Minion walk rate also made Vigils, traces and toll-night sightings of it unlikely, though those are genuine.
+- **The split:** there are now two rates.
+  - `minion_walk_rate` stays the physical rate.
+  - `minion_walk_rate_as_itself` leaves the Changeling out. It's packed as `(-4, thousandths)`.
+- **In the kernel:** a minion's out paths split into "own face" and "disguised" (`PathSpec.Disguised`). A sighting flagged as possibly a stolen face (`FlagMayBeFace`) treats a disguised path as not out. Vigils (complete sightings), traces and toll nights are never face-flagged, so they read every walk.
+- **Gap left as on main:** a Night Watch list still reads a disguised walk as out.
+- **Golden:** the hangings match the first version.
+- **Suites:** the Sexton suites, test_vigil_nightwatch and test_connections_cache pass. test_self_sighting fails one check, the same check main fails (seed 100014), which Beadle is fixing.
