@@ -168,6 +168,12 @@ class Storyteller:
 	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
 	## during an evil lean").
 	const MARTYR_BROKEN_WRONG = 0.1
+	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
+	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
+	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
+	const PHANTOM_CHANGELING_SHARE = 0.35
+	## The same under a neutral lean (Michael, Dec 12: "a small chance").
+	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
