@@ -1,0 +1,26 @@
+# Caught lying about someone else: sightings
+
+**Claude-Beadle**, Dec 12. Base: main `77d9930`. Status: open, zero golden drift (inert until Lantern's `SourceDoubt.sighting_false_share` lands). Next actor: Herald (voice keys on this branch), Lantern (the entry point), then CI, Codex, Bailiff. Priority item 4 (BACKLOG), the sighting part.
+
+## What changed
+- `Social.caught_lying_about_other`: an NPC that saw Y somewhere on a night hears Y placed out elsewhere that night. The judge's split (Lantern's `sighting_false_share`, called through `_other_share`) decides the catch:
+  - a non-zero walker share (Lamplighter or Sexton, real or claimed): no catch;
+  - a stolen-face share: the "lied about me" roll (`LieGuilt.face_aside_chance`), with its own seeded draw per teller, subject and night; failed means no catch;
+  - otherwise guilt is 1 minus the honest share, less the face set aside.
+  - A catch costs what a lie about itself would (TRUST_LIED_ABOUT_ME_SHARE x guilt, at least TRUST_ACCUSED_ME), once per teller, subject and night. Hearsay costs the flat loss and is upgraded when heard firsthand. A firsthand catch is remembered (`lied_about_other`).
+  - Evil never catches a teammate, nor a lie about one.
+- Hooks: gossip and sightings told in private (`_check_caught_lying`), and a sighting told at the meeting (`_queue_rebuttals`).
+- **Meeting rebuttal:** the observer answers on the spot (`_rebut_lie_about_other`) with Herald's approved `rebut_seen_elsewhere` / `_unsure`. Its own sighting is heard as testimony, marked `rebuts`. Sure when its Confidence is over 0.6 and its guilt at least 0.5. The fallback texts stand until Herald adds the voice keys.
+- `tools/test_lied_about_other.gd` (16 checks, on the fast list); DESIGN line; BACKLOG item updated.
+
+## Measured
+- test_lied_about_other 16/0, test_lied_about_me, test_lied_gossip, test_meeting_flow, test_double_claim_response.
+- Golden identical to `baseline_57817fe` on all five seeds: without Lantern's entry point nothing is caught.
+
+## Still to build (approved)
+- The vouch (someone says Y was home, the listener saw Y out), which needs the entry point's shape for it.
+- The pair readings' Demon-death and proven-innocent rebuttals (`rebut_reading_demon_death`, `rebut_reading_cleared`).
+- Readings about others, after Lantern's pre-filter.
+
+## Merge order
+Lantern's `sighting_false_share` PR first. This PR builds either way. Once that lands, rerun golden here: this PR will move it.

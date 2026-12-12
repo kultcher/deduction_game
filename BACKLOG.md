@@ -225,9 +225,20 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      register. Would reuse the same judge helper and guilt scaling; what makes it cheap enough to
      check every listener is the open question.
 
+     **Michael, Dec 11-12:** a catch costs the same as a lie about oneself, on firsthand
+     knowledge only. A sighting the listener contradicts (it saw them elsewhere that night; a
+     night spent together is the same thing): a full catch, a rolled catch with a Changeling on
+     the script (the "lied about me" face-aside roll), none for a Lamplighter or Sexton (real or
+     claimed) or a claim fitting a claimed route. A vouch contradicted by a sighting of them out
+     is approved too. Readings wait on Lantern's pre-filter. Herald's rebuttal lines approved.
+     **Built (Beadle, Dec 12):** the sighting catch and its meeting rebuttal
+     (`Social.caught_lying_about_other`, `MindMeeting._rebut_lie_about_other`), live once
+     Lantern's `SourceDoubt.sighting_false_share` lands. **Still to build:** the vouch, the pair
+     readings' Demon-death and proven-innocent rebuttals, and readings about others.
+
      Owner: **Beadle**, with **Lantern** for the judge helper.
 
-     [open]
+     [decided]
 
    - **Public rebuttal of a false reading** (Michael, Dec 6, via Seneschal; out of scope of the
      reading-lie build). **Already built:** a sighting told at the meeting that puts someone out on a

@@ -1160,6 +1160,14 @@ been known to sleepwalk"; two claimants prove a liar.
 - **Lie severity** **[decided]** (Nov 17; Quill the judge's weighting, Beadle the votes): a false gift report weighs more than a whereabouts lie,
   unless the lie puts them near the crime; NPCs who accept a lie but won't hang should say
   so.
+- **Caught lying about someone else** (Michael, Dec 11-12): an NPC that saw Y somewhere on a
+  night and hears Y placed out elsewhere that night (a night is one place) has caught a lie, as
+  sure as the judge's honest-mistake share allows (`SourceDoubt.sighting_false_share`, Lantern). A
+  Lamplighter or Sexton, real or claimed, could be both places: no catch. With a Changeling on the
+  script, the roll "lied about me" uses decides whether it sets a stolen face aside: if not, no
+  catch. A catch costs the teller what a lie about the listener would, and told at the meeting it
+  answers at once (`rebut_seen_elsewhere`). Evil never turns on a teammate for it, nor speaks of a
+  teammate it saw. Readings about others wait on Lantern's pre-filter.
 - **Ways to discover and confront secrets** (sightings that don't fit, confidants, a "you
   have a secret" card as leverage) **[open]**. Named corroborators
   in alibis ("I was with Jory"): tabled (Michael, Nov 18); at night people are home or
