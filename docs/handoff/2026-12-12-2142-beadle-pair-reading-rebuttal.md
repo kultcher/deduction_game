@@ -3,9 +3,9 @@
 **Signed:** Claude-Beadle
 **Base:** main `ee093ed`, with the docs-only #983 and #984 merged in (`5077bb9`)
 **Branch:** `claude/beadle-pair-reading-rebuttal`
-**Status:** PR open; golden moves, re-baselined to `baseline_3c6172b`
-**Next actor:** Bailiff (review, golden queue); Herald adds the `rebut_reading_demon_death` and
-`rebut_reading_cleared` keys (sure and `_unsure`) on this branch or after it merges
+**Status:** PR open; golden moves, re-baselined to `baseline_40c774c`
+**Next actor:** Bailiff (review, golden queue). Herald's voiced `rebut_reading_*` lines are in
+(Herald's commit on this branch).
 
 ## What changed and why
 
@@ -21,20 +21,24 @@ only (Dec 12, via Seneschal; BACKLOG item 4).
   the teller speaks.
 - Evil answers too, as its good cover would, and logs the lie. It doesn't answer a teammate's
   reading.
+- Only a reading that points toward evil at both of the pair (its identity's "against" list holds
+  both): a Seer's "no" and a Night Watch's list of passers-by name a pair without calling either
+  evil, and get no answer (Codex on #986).
 - Bookkeeping only: no new fact and no case-board card (Michael: rebuttal cards are
   record-keeping only). Groups of three or more get no answer.
-- `sim/mind_meeting.gd` only. The wording is placeholder English until Herald's keys land; the
-  fallback texts are plain forms of Herald's approved lines.
+- `sim/mind_meeting.gd` only, plus Herald's voice lines.
 
 ## Measured
 
 - `test_pair_reading_rebuttal` (new, 10 checks, in the fast list) covers: no proof means no
   answer; a Demon death; queued once; the line; once per reading; cleared by an announced ward;
-  a group of three; evil against a teammate; evil against a good teller.
+  a group of three; evil against a teammate; evil against a good teller; a "no" reading and a
+  Night Watch's passers-by get no answer.
 - Passing: test_pair_reading_rebuttal, test_lied_about_other, test_lied_about_me,
   test_meeting_flow, test_double_claim_response, test_dialogue_voices.
-- Golden: two captures identical; all five seeds diverge where the first rebuttal is spoken,
-  with the same hangings and outcomes (`docs/golden_baseline.md`).
+- Golden: two captures identical (`baseline_40c774c`, after Herald's lines and the Codex fix); all five
+  seeds diverge from `baseline_6ea5186` where the first rebuttal is spoken, with the same hangings
+  and outcomes (`docs/golden_baseline.md`).
 - Not measured: how often this fires over many games, or whether it moves votes. In golden it
   fired in every seed by day 3.
 
