@@ -236,9 +236,14 @@ static func record_frames(w) -> void:
 	for h in held:
 		if h[1] == "":
 			continue
-		var entry: Dictionary = {"kind": h[0], "id": h[1]}
-		if not today.any(func(e): return e.kind == entry.kind and e.id == entry.id):
-			today.append(entry)
+		# Skip only a repeat of this soul's latest frame today: a move back to an earlier frame
+		# (Minion, then Demon, then Minion) is a real change and is kept (Codex on #992).
+		var latest: String = ""
+		for e in today:
+			if e.id == h[1]:
+				latest = e.kind
+		if latest != h[0]:
+			today.append({"kind": h[0], "id": h[1]})
 	fh[w.day] = today
 	w.evil_plan["frame_history"] = fh
 

@@ -123,6 +123,20 @@ func _init() -> void:
 		check(RevealFrames.last_frame(w3, first) == "minion", "a soul framed that morning and replaced the same day keeps its frame")
 		var now: String = EvilFrames.frame(w3, "minion")
 		check(now != "" and now != first and RevealFrames.last_frame(w3, now) == "minion", "and its replacement is recorded beside it when picked, with no morning review (%s)" % now)
+	# A soul moved Minion, Demon, then Minion again in one day ends that day as the Minion frame
+	# (Codex on #992). Injected: the frame slots are set by hand, since a same-day back-and-forth
+	# can't be found by seed; each move is then recorded as the game records it.
+	var w4 = g2.w
+	var c: String = w4.living_good()[0].id
+	var day_before: int = w4.day
+	w4.day = 9
+	w4.evil_plan["one_frame"] = false
+	for k in ["minion", "demon", "minion"]:
+		w4.evil_plan["scapegoat"] = c if k == "minion" else ""
+		w4.evil_plan["demon_frame"] = c if k == "demon" else ""
+		Evil.record_frames(w4)
+	check(RevealFrames.held(w4, c, 9) == "minion", "a move back to an earlier frame the same day is kept (%s)" % str(w4.evil_plan["frame_history"].get(9, [])))
+	w4.day = day_before
 	w2.evil_plan["faces_worn"] = {1: a, 2: b}
 	check(RevealFrames.faces_card_line(w2) == "Wore %s's face on the first night, and %s's on the second." % [w2.by_id[a].name, w2.by_id[b].name], "two faces read as approved (\"%s\")" % RevealFrames.faces_card_line(w2))
 	check(RevealFrames.faces_grimoire_line(w2) == "faces worn: %s (first night), %s (second night)" % [w2.by_id[a].name, w2.by_id[b].name], "and in the grimoire")
