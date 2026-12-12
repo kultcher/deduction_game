@@ -5,6 +5,7 @@
 ## the Demon frame. A scripted case that fixes only the scapegoat keeps one frame.
 ##   godot --headless --path . --script res://tools/test_evil_frames.gd
 extends SceneTree
+const FabricationCheck = preload("res://sim/fabrication_check.gd")
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
@@ -106,6 +107,15 @@ func _init() -> void:
 	check(not EvilFrames.clears_demon_frame(w, after) or after.get("quiet", false), "rechecked, a lie that would clear the Demon frame is changed or kept quiet (%s)" % str(after.get("data", {})))
 	check(after.has("vet"), "and what it would tell is vetted, so later rechecks still see it")
 	liar.info_log.pop_back()
+	# Already vetted against today's record, and even slipped: the frame check still runs, since
+	# the frame can move without the record changing (Codex on #955).
+	for outcome in ["ok", "slipped"]:
+		var e_cur: Dictionary = {"role": "seer", "day": 1, "data": {"pair": [df, other_good], "yes": false}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": outcome, "record": FabricationCheck.record_key(w)}}
+		liar.info_log.append(e_cur)
+		Evil.recheck_lies(w, liar)
+		var a2: Dictionary = liar.info_log[liar.info_log.size() - 1]
+		check(not EvilFrames.clears_demon_frame(w, a2) or a2.get("quiet", false), "vetted against today's record (%s), a lie clearing the Demon frame is still changed or kept quiet" % outcome)
+		liar.info_log.pop_back()
 	# A reading backfilled for a bluff taken up later (a Clerk's first-night pair, say) never
 	# clears the Demon frame either (Codex on #955).
 	var bf_bad := 0

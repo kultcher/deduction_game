@@ -1501,12 +1501,16 @@ static func recheck_lies(w, n) -> void:
 			continue
 		if not e.has("vet"):
 			continue
-		if str(e["vet"].get("outcome", "")) == "slipped":
+		# The Demon frame can move at the morning review without the public record changing (the
+		# record key holds no frame), so a lie that now clears it is looked at again regardless,
+		# a slipped one too (Codex on #955).
+		var df_clear: bool = not e.get("quiet", false) and EvilFrames.clears_demon_frame(w, e)
+		if str(e["vet"].get("outcome", "")) == "slipped" and not df_clear:
 			continue
 		if record == "":
 			record = FabricationCheck.record_key(w)
 		var bdef = C.role_def(role)
-		if bdef == null or str(e["vet"].get("record", "")) == record:
+		if bdef == null or (str(e["vet"].get("record", "")) == record and not df_clear):
 			continue
 		var m = mate(w, n)
 		if m == null:

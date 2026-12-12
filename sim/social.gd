@@ -118,12 +118,15 @@ static func _pick_item(w, s, l):
 		# With a planter today, only the planter frames the scapegoat (anti-collusion). With no
 		# planter (no murder scene, or no clean cover), the ordinary scapegoat whispers stand.
 		var can_plant_sg: bool = planter_id == "" or (s.id == planter_id and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS)
-		if sg != "" and sg != l.id and w.by_id[sg].alive and can_plant_sg:
+		if sg != "" and can_plant_sg:
 			var fs = Evil.fake_night_sighting(w, s, w.day - 1)
-			if fs != null and not _told(s, l, "sighting:%s:%d" % [sg, fs["day"]]):
+			# Whom the made-up sighting names: the plant, or whoever this liar's own made-up watch
+			# report already put out that night (one story per night; Codex on #955).
+			var who: String = str(fs.get("who", sg)) if fs != null else ""
+			if fs != null and who != "" and who != l.id and w.by_id.has(who) and w.by_id[who].alive and not _told(s, l, "sighting:%s:%d" % [who, fs["day"]]):
 				var p_scene: float = Tuning.Evil.PLANTER_SCENE_WEIGHT if s.id == planter_id else 0.0
-				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": sg, "block": fs["block"], "day": fs["day"],
-					"from": s.id, "key": "sighting:%s:%d" % [sg, fs["day"]], "lie": true}])
+				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": who, "block": fs["block"], "day": fs["day"],
+					"from": s.id, "key": "sighting:%s:%d" % [who, fs["day"]], "lie": true}])
 		if sg_op != "" and sg_op != l.id and w.by_id[sg_op].alive and can_plant_sg:
 			if not _told(s, l, "opinion:" + sg_op) and Evil.public_heat(w, w.by_id[sg_op]) >= 0.3:
 				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
