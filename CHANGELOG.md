@@ -134,8 +134,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   readings, and its Veteran learns the attacker's block; the tutorial says "the first night", and
   its coach panel's button reads "Hide note". Case notes are kept per case, town size and script,
   and never for the tutorial. #924
+- **A broken Lookout promise says "lookout", not "vigil",** in the anger line, applying the approved
+  rename. #940
 
 ### Docs and process
+- **Sweeps can deal The Usual Sinners** as well as dynamic scripts, for the alternating plan (now on
+  hold). #931
+- **A podium press test** now builds its cards from real gift holders; #891's filter is kept. #928
 - **UI scale above 100%** is a decided item for Herald: the profile panel and log must shrink or
   scroll first, checked at 1280×800 and 720p. #926
 - **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
