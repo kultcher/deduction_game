@@ -9,12 +9,20 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
 - **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
   per block.
+- **Witnesses wonder aloud (Michael, Dec 10):** one who tells of seeing someone since proven
+  innocent asks who was wearing their face (`docs/DIALOGUE_DESIGN.md`, section 8).
+  - **The town reasons from it (Michael, Dec 10):** a glimpse of someone proven innocent was
+    probably the face, so the others seen that night were probably really there
+    (`docs/belief_model.md`, "One stolen face a night").
 - **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
   and "a face only once" are both off.
 - **It walks on night 0 too.**
 - **Traces stay as they are for now,** as "an interesting alternative to existing clue
   profiles".
 - **The weakness (3.1) isn't built yet.**
+- **Its bluff (Michael, Dec 10):** it prefers a gift that stays at home. It's never seen out as itself, and a
+  town expects to see a real walker about, so a walking bluff goes to a Minion that does walk in its own
+  person, where there is one. (From Dec 6 it had preferred one that walks.)
 - **A player declaration** to steer the town on whether a Changeling is about: options in
   [changeling_declaration.md](changeling_declaration.md).
 

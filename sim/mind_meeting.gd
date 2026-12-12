@@ -487,16 +487,19 @@ static func _volunteer_night_sightings(w, n, lines: Array, facts: Array, bump: f
 		"threshold_parts": {"base": Tuning.Meeting.VOLUNTEER_SIGHTING_BASE, "paranoia": -panic}, "gate": "Gossip + Confidence threshold; eligible untold sightings still require disclosure/cover checks; no random draw"})
 	if score < threshold: return
 	var groups: Array = []
+	var told: Array = []
 	for b in n.beliefs:
 		if b.get("kind", "") != "saw" or b.get("phase", -1) != C.NIGHT or b.get("day", -1) < 0 or b.day >= w.day or not w.by_id.has(b.get("who", "")): continue
 		if n.told_to.has(_town_sighting_key(n, b)) or not _public_sighting_allowed(w, n, b): continue
 		var report = sighting_report(w, n, b, b.day)
 		n.told_to[_town_sighting_key(n, b)] = true
+		told.append(b)
 		MindWithheld.note_shared(w, n, {"role": "", "day": int(b.day)}, "public")  # a sighting held back from a Call on, now told
 		_add_observation(groups, report.observation)
 		facts.append(report.fact)
 		w.dlog.add("volunteer_sighting", n.id, b.who, {"night": b.day, "block": b.block, "score": score, "threshold": threshold})
 	lines.append_array(_observation_lines(n, groups, "town", "volunteer", not lines.is_empty()))
+	lines.append_array(load("res://sim/borrowed_face.gd").after(w, n, told))
 
 ## Who else, as far as n knows, claims `role`: a public claim, or one n heard of (gossip, a
 ## private claim passed on). Living only.
@@ -1242,12 +1245,17 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 			var sa: float = susp(n, a.id) + _mind().resentment_toward(w, n, a.id)
 			var sb: float = susp(n, b.id) + _mind().resentment_toward(w, n, b.id)
 			return sa > sb)
+		# A Martyr doesn't accuse someone it would die for (MartyrDeclare.spares): its next suspect instead.
+		# Every one of them, not only the first: its beloved may go next, below (Codex on #913).
+		if MartyrDeclare.spares(w, n, ranked[0].id):
+			w.observe_decision(n, "accuse", false, {"gate": "Martyr: won't accuse someone it would die for"}, ranked[0].id)
+		ranked = ranked.filter(func(o): return not MartyrDeclare.spares(w, n, o.id))
 		# Under the spell, not its beloved: it looks to its next suspect instead.
 		if not ranked.is_empty() and Burdens.shields_beloved(n, ranked[0].id):
 			w.observe_decision(n, "accuse", false, {"gate": "Unrequited: won't accuse its beloved while the spell holds"}, ranked[0].id)
 			ranked = ranked.slice(1)
-			if ranked.is_empty():
-				return null
+		if ranked.is_empty():
+			return null
 		t = ranked[0]
 		s2 = susp(n, t.id)
 		acc_resent = _mind().resentment_toward(w, n, t.id)
@@ -1533,6 +1541,10 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 		if Burdens.shields_beloved(n, t.id):
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "unrequited_beloved"}, t.id, trace_id)
 			continue
+		# Nor a Martyr someone it would die for (Michael, Dec 10).
+		if MartyrDeclare.spares(w, n, t.id):
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "martyr_would_die_for"}, t.id, trace_id)
+			continue
 		var cooloff: float = nomination_cooloff(w, n.id, t.id)
 		var clear_adj: float = -Tuning.Meeting.NOMINATION_OWN_CLEAR_RELIEF if n.cleared.has(t.id) else 0.0
 		var resent: float = _mind().resentment_toward(w, n, t.id)
@@ -1560,7 +1572,9 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 					"min": Tuning.Meeting.LIED_NOMINATE_TOWN_MIN}, t.id, trace_id)
 				continue
 		var block_s: float = (action_susp(n, block) + _mind().resentment_toward(w, n, block)) if block != "" else 0.0
-		if block != "" and block_s >= s:
+		# One a Martyr would die for on the block isn't someone it would rather see hanged: it may
+		# still name another (Argon on #913).
+		if block != "" and block_s >= s and not MartyrDeclare.spares(w, n, block):
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block

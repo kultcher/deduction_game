@@ -198,6 +198,7 @@ func _run_playtest_nov4_fixes() -> void:
 # ---------------------------------------------------------------- from test_dialogue_batches_5_6_7
 
 func _run_dialogue_batches_5_6_7() -> void:
+	_test_support_lines()
 	_test_voice_pack_completeness_and_symmetry()
 	_test_rebut_lied_about_me()
 	_test_botc_rival_pair_and_marked_gate()
@@ -489,10 +490,24 @@ func _test_rebut_lied_about_me() -> void:
 		seen[Dialogue.voice_line("bart", "rebut_lied_about_me", "fallback", {"liar": liar, "night": "the second night", "claim": "I was out"}).replace(liar, "X")] = true
 	_check(seen.size() == 2, "both variants come up across different liars (%d)" % seen.size())
 
+## Supporters' lines (Michael, Dec 10): two variants for plain trust, and no claim of long-held
+## distrust, since the Demon took its host only recently.
+func _test_support_lines() -> void:
+	for id in CAST_IDS:
+		var seen: Dictionary = {}
+		for target in ["Lian", "Greta", "Jory", "Odette", "Kiran", "Edda", "Merrin", "Nisha", "Agnes", "Hollis", "Isolde", "Fenwick"]:
+			var line: String = Dialogue.voice_line(id, "support_vibes_for", "FALLBACK", {"target": target})
+			_check(line != "FALLBACK" and target in line and not ("{" in line), "%s speaks up for %s in their own voice" % [id, target])
+			seen[line.replace(target, "X")] = true
+		_check(seen.size() == 2, "%s uses both plain-trust variants across nominees (%d)" % [id, seen.size()])
+		var against: String = Dialogue.voice_line(id, "support_vibes_against", "FALLBACK", {"target": "Edda"}).to_lower()
+		_check(not ("never" in against) and not ("always" in against), "%s's distrust is a present unease" % id)
+
+
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 338, "Agnes voice pack contains all 338 keys (got %d; -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes)" % ref_keys.size())
+	_check(ref_keys.size() == 349, "Agnes voice pack contains all 349 keys (got %d; +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()
@@ -517,6 +532,7 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	all_string_keys["defence_lied"] = {"source": "Kiran"}
 	# Doubting one's own gift (Michael, Nov 17): good and evil say the same line.
 	all_string_keys["doubt_own_gift"] = {}
+	all_string_keys["sighting_borrowed_face"] = {"name": "Agnes"}
 	# Filling a quiet meeting (Michael, Nov 20): any speaker, evil included, so no slots.
 	all_string_keys["silence_breaker"] = {}
 	# Night-sighting rebuttals (Michael, Nov 20): block terms, said by good and evil alike.
@@ -527,6 +543,12 @@ func _test_voice_pack_completeness_and_symmetry() -> void:
 	# "It's another of us" (89077, Michael, Nov 18): a defence against a reading over a group.
 	all_string_keys["defence_group_named"] = {"source": "Kiran", "others": "Dorian and Bartholomew"}
 	all_string_keys["defence_group_others"] = {"source": "Kiran"}
+	# Supporters at a nomination (Michael, Dec 10). support_vibes_for has variants: see _test_support_lines.
+	for sk in ["support_vibes_against", "support_vouch", "support_hint", "support_exonerate", "support_counter_claim"]:
+		all_string_keys[sk] = {"target": "Edda"}
+	all_string_keys["support_vouch_named"] = {"target": "Edda", "role": "Warden"}
+	all_string_keys["support_window_alibi"] = {"target": "Edda", "when": "on the second night"}
+	all_string_keys["support_exonerate_recall"] = {"reading": "one of Fenwick and Kiran read as the Demon"}
 	for key in all_string_keys:
 		var slots: Dictionary = all_string_keys[key]
 		var seen: Dictionary = {}

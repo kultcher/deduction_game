@@ -86,6 +86,9 @@ static func top_suspect(w, n, min_susp: float):
 			continue
 		if Burdens.shields_beloved(n, t.id):
 			continue
+		# Nor someone a Martyr would die for: it doesn't ask the player to watch them (Argon on #913).
+		if load("res://sim/martyr_declare.gd").spares(w, n, t.id):
+			continue
 		var s: float = _level(w, n, t)
 		if s >= best_s and (best == null or s > _level(w, n, best)):
 			best = t

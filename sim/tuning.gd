@@ -162,12 +162,24 @@ class Storyteller:
 	## always wrong (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
 	const SEER_BROKEN_WRONG = 0.75
+	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
+	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
+	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
+	## during an evil lean").
+	const MARTYR_BROKEN_WRONG = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
 	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
+	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
+	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds
+	## back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule
+	## the Martyr out (Michael, Dec 10; playtest 73881, note 3).
+	const PROVES_ITSELF_WEIGHT = 0.1
 	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
 	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
 	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
@@ -287,6 +299,9 @@ class Roles:
 	## condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and
 	## falls by a player-credibility bump when the player votes no (player_no_base at starting
 	## credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below).
+	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
+	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
+	## late, a near tie rules out both.
 	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
 	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
 	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
@@ -296,6 +311,8 @@ class Roles:
 		"sure_start": 0.60,
 		"sure_end": 0.40,
 		"spent_gift": 0.1,
+		"top_suspects": 2,
+		"suspect_from": 0.5,
 		"player_no_base": 0.03,
 		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
@@ -785,9 +802,11 @@ class Meeting:
 	const VOUCH_MAX_SUSP = 0.25
 	const VOUCH_BASE = -0.4
 	## Plain liking or distrust, said aloud; a small social nudge, not evidence.
-	const VIBES_TRUST_MIN = 0.62
+	## Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust
+	## was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway.
+	const VIBES_TRUST_MIN = 0.55
 	const VIBES_SUSP_MIN = 0.55
-	const VIBES_BASE = -0.9
+	const VIBES_BASE = -0.5
 	const VIBES_SWAY = 0.04
 	## Evil bystanders: the worth of defending a teammate in danger, or of piling onto the
 	## scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover,
@@ -1213,6 +1232,19 @@ class Evil:
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
+	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
+	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
+	## the Demon marks down those whose death would leave its side looking guiltier. The most it
+	## can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more.
+	const KILL_PROOF_MAX = 3.0
+	## How much likelier than under the kindest death the town must think the Demon is the Demon
+	## (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of
+	## KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences
+	## are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30
+	## passive games, seeds 100000-100029), about Michael's 1 in 10.
+	const KILL_PROOF_FULL = 0.08
+	## A cunning Demon weighs it in full; a vengeful or hungry one by this share.
+	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
 	const POISON_GIFT_SPENT = -3.5

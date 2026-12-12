@@ -64,9 +64,19 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
 		if pool.is_empty():
 			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
+		# One the town saw proven good never reads as evil (Michael, Dec 11): the pool and the options
+		# keep to good roles.
+		if never_reads_evil(w, ex):
+			pool = pool.filter(func(x): return not (x in w.case_script.minions or x in w.case_script.demons))
+			if pool.is_empty():
+				pool = w.case_script.town.filter(func(x): return x != ex.role)
+		# A Martyr who died in someone's place reads as the Martyr, mostly, even to a broken gift
+		# (Michael, Dec 11); else a wrong, good role.
+		if proven_martyr(ex) and not martyr_reads_wrong(w, n, ex):
+			role = str(ex.role)
 		# Off: the old draw among every other role (Steward A18, Michael Dec 7).
-		if st != null and st.is_active():
-			var opts: Dictionary = mistaken_options(w, ex)
+		elif st != null and st.is_active():
+			var opts: Dictionary = good_only(w, ex, mistaken_options(w, ex)) if never_reads_evil(w, ex) else mistaken_options(w, ex)
 			var pick = st.choose_mistaken(w, "gravedigger_mistaken", opts.plausible, opts.arbitrary, {"for": n.id, "subject": ex.id})
 			role = str(pick) if pick != null else w.pick(pool)
 			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, ex.role)
@@ -125,6 +135,43 @@ static func mistaken_options(w, ex) -> Dictionary:
 	return {"plausible": plausible, "arbitrary": arbitrary}
 
 
+## Whether `ex` must never read as evil to a mistaken or lying reader (Michael, Dec 11): killed by
+## the Demon (it doesn't kill its own), or proven good before the town by a Martyr's save,
+## the Martyr itself among them.
+static func never_reads_evil(w, ex) -> bool:
+	return str(ex.death_cause) in ["demon", "martyr"] or w.proven_good(ex.id)
+
+
+## A Martyr who died in someone's place: proven before the whole town.
+static func proven_martyr(ex) -> bool:
+	return str(ex.role) == "martyr" and str(ex.death_cause) == "martyr"
+
+
+## Whether a broken reader reads a proven Martyr wrongly: MARTYR_BROKEN_WRONG under a neutral or
+## good lean (the Storyteller's draw, kept for the reveal), or the Storyteller off (the world's own);
+## never under an evil lean, and no draw then (Michael, Dec 11).
+static func martyr_reads_wrong(w, reader, ex) -> bool:
+	var p: float = Tuning.Storyteller.MARTYR_BROKEN_WRONG
+	var st = w.storyteller
+	if st == null or not st.is_active():
+		return w.chance(p)
+	if st.lean == st.EVIL:
+		return false
+	return st.choose_chance(w, "martyr_broken_wrong", p, true, {"for": reader.id, "subject": ex.id}, false, true, p)
+
+
+## `opts` (mistaken_options) without an evil role, with the script's other good roles to fall back
+## on: for one who must never read as evil.
+static func good_only(w, ex, opts: Dictionary) -> Dictionary:
+	var evil: Array = w.case_script.minions + w.case_script.demons
+	var plaus: Array = opts.plausible.filter(func(r): return not (r in evil))
+	var arb: Array = opts.arbitrary.filter(func(r): return not (r in evil))
+	for r in w.case_script.town:
+		if r != str(ex.role) and r != "hearthwitch" and not (r in plaus) and not (r in arb):
+			arb.append(r)
+	return {"plausible": plaus, "arbitrary": arb}
+
+
 ## How sure the town was that `id` was evil, from the vote that hanged them: 0 at a bare
 ## majority of the votes cast, 1 at unanimity. Votes are public, so evil can read them.
 static func town_certainty(w, id: String) -> float:
@@ -161,13 +208,18 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 		else:
 			role = plan["bluffs"][ex.id]
 			why = "covered for their hanged fellow evil as the %s they had claimed" % content().role_name(role)
+	elif proven_martyr(ex):
+		# A Martyr who died in someone's place: every evil reader names it truly (Michael, Dec 11).
+		role = str(ex.role)
+		why = "named the hanged %s the Martyr, as the whole town saw" % ex.id
 	else:
 		# What the town believed of them, from the vote that hanged them (public).
 		var sure: float = town_certainty(w, ex.id)
 		var conf: float = _n.traits.get("confidence", 0.5)
 		var p_frame: float = clampf(Tuning.Evil.GRAVEDIGGER_FRAME_BASE + Tuning.Evil.GRAVEDIGGER_FRAME_CONF * conf + Tuning.Evil.GRAVEDIGGER_FRAME_SURE * sure, 0.0, 1.0)
 		var minions: Array = w.case_script.minions
-		if not minions.is_empty() and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
+		# No frame on one the town saw proven good (Michael, Dec 11): it would give the lie away.
+		if not minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
 			role = w.pick(minions)
 			why = "named %s, hanged and good, as a Minion" % ex.id
 		elif ex.claimed_role != "" and ex.claimed_role != "none":

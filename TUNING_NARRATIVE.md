@@ -626,6 +626,14 @@ Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door,
 for a vigil or ward **you promised** an evil NPC (the team shares it). Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
 
+Then it asks what each of its top three deaths would prove, leaving out any too far behind to
+win. A murder all but clears its victim,
+so the town believes that person's readings more. A victim whose readings point at evil costs
+the Demon, and one whose mistaken reading shields a Minion suits it. The kindest of those
+deaths loses nothing. Another loses up to 3 points, all of it when the town would think the
+Demon 30 points likelier to be evil (a Minion counts for half). A vengeful or hungry Demon
+weighs it by half. It knows only the readings the town has heard.
+
 **The Poisoner** skips gifts poisoning can't stop tonight (−3.5), favours a suspected
 Warden when the Demon is going for someone prominent (+2.5), and avoids a promised vigil
 block (−4.5).

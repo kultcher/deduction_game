@@ -171,6 +171,8 @@ When Marked registers as a specific Minion, favor a Minion role in play. Occasio
 
 **Dec 7 (Michael):** the Archivist names the Revenant a quarter as often (approved).
 
+**Dec 10 (Michael; playtest 73881, note 3): one role shouldn't solve another.** A Martyr proven by its save settles any reading it's in: the Archivist's other name is the Minion, the Clerk's reading is true. So the Martyr is about a tenth as likely as before to be put in either seat of an Archivist's or Clerk's pair, to be the role a Clerk hears, or to be in a Chronicler's trio. This holds under every lean, and for a broken gift too, or else a Martyr in a pair would mean poison. It's rare, not barred, so a pair doesn't rule the Martyr out. The Chronicler treats anyone already proven good before the town the same way. The Rumormonger is left as it was: a Martyr can bear a Burden. Evil's made-up readings are unchanged, since evil doesn't know who the Martyr is.
+
 ## Augur
 
 The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
@@ -197,6 +199,8 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
 
+**Dec 10 (Michael):** the Martyr, and anyone already proven good, is rare in the trio (see the Archivist).
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -207,6 +211,8 @@ The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first fre
 - **Additional considerations.** Prefer pairs whose behavior fits the named role. For a night-walking role, two actual night walkers make the claim harder to settle from a single sighting.
 
 **Batch 1 lean (Michael, Dec 6):** an extra option under an evil lean, with no mistaken information: name a role whose holder doesn't want to claim early. That prevents early chains of confirmed claims, or makes them risky.
+
+**Dec 10 (Michael):** the Martyr is rare in either seat and as the role named (see the Archivist).
 
 ## Confessor
 
@@ -258,7 +264,7 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
-**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Decided; Quill builds (#927).
+**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Built in #927.
 
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 
@@ -301,7 +307,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
 
-**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Building in #908 (Vagabond).
+**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Built in #908.
 
 ## Medium
 
@@ -448,6 +454,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 ## Evil's two frames
 
 **Dec 11 (Michael):** once evil keeps a Demon frame and a Minion frame ([two_frames.md](two_frames.md)), every Storyteller rule that names "evil's scapegoat" follows that note's lie table: a sighting on the murder block or a "reads as the Demon" result serves the Demon frame; a role name of a Minion serves the Minion frame; "evil" without a kind serves whichever frame needs it. Decided; Quill builds, after two frames lands. A Storyteller brake on a frame stacked too high is on hold (Michael): see first whether evil's own two frames fix it.
+
+## The phantom Changeling
+
+**Dec 12 (Michael):** the Storyteller may plant a double sighting that suggests a Changeling when none is walking: on an evil lean with a share of 0.35 (`PHANTOM_CHANGELING_SHARE`, a new constant), and about 0.1 on a neutral lean. It's allowed when the real Changeling is dead. On the murder block, it shows the Demon frame instead. Decided; Quill builds.
 
 ## Burdens
 

@@ -668,6 +668,13 @@ known fact (on game 692/7, a Dowser count matching the listener's own went from 
 agreement). And a reading no world can fail, such as a Lamplighter's walker count, which the
 judge doesn't check, confirms nothing by its content: only what it says about alignment can.
 
+**A Martyr's save (Dec 10; playtest 73881).** A Martyr hanged in another's place is known to be the
+Martyr by the whole town, so a Clerk's pair naming the Martyr with them in it, or a Registrar's
+"yes" on them with the Martyr among its roles, is a known fact for every listener. A declaration
+that failed proves nothing. Each reading is otherwise judged once, when it's heard, which is
+always before such a save; so the save has it judged once more, and its teller earns what's left
+up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
+
 ## Weighing a case as an average listener would (Nov 19)
 
 Michael (Nov 19, juror fix (a), option (i)): the Test juror, its badge and the Workshop town note
@@ -785,6 +792,38 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
   - The sighting still counts fully against its teller, because the NPC's own knowledge that it was home contradicts it.
   - Measured (Lantern's figures, as relayed): Lian 82% → 92% on seed 100100, and 62% → 99% on 100027.
 - **Being measured:** whether an NPC's own sightings and vigils, which are firsthand, should seed its core. Lantern is measuring it, and Michael decides after.
+
+### One stolen face a night (Vagabond, Dec 10; Michael's decision, playtest 73881)
+
+The Changeling wears one face a night, so with one on the script every glimpse of someone out may
+be the face instead. Each person's chance was the same and separate, so learning that a glimpse
+must have been the face told an NPC nothing about the others seen that night.
+
+- **The rule:** when someone publicly proven innocent was glimpsed on a night, that glimpse was
+  probably the face. Everyone else glimpsed that night was then probably really there, and keeps
+  a smaller chance of being the face, so being seen out counts for more against them.
+- **Proven innocent:** a Martyr and the soul it saved, the Demon's victims, and a soul who says
+  the Demon came for them. Never one the Revenant's curse may have turned.
+- **How much:** Bayes over whose face it was, with no new constant. It is strongest when the
+  innocent had no reason to be out and the glimpse is well believed. It nearly vanishes when the
+  innocent claims a gift or a secret that walks, or when the glimpse is doubted. A gift counts only
+  on nights it goes out: a Medium has nobody to visit until the night after the first kill. Worked by hand
+  for ten living souls and a Changeling surely dealt, the others' chance of being the face goes
+  from 11% to about 4% on a firsthand glimpse of the innocent, and to about 9% on one heard at
+  three-quarters belief. Two witnesses to one innocent count once.
+- **Known to be out anyway:** when the innocent said they were out that night, or a Confessor's
+  summons named them, the glimpse is explained and uses up nothing, as far as the listener believes
+  that word.
+- **A Night Watch list** is read the same way, person by person: the innocent keep the full chance,
+  everyone else the smaller one, whoever the list names.
+- **Unchanged:** the innocent's own glimpse keeps its full chance of being the face; a night a
+  Sexton's toll is claimed has no stolen face; nothing changes with no Changeling on the script.
+- **Left out:** a listener's own knowledge that it was home. A false sighting of itself already
+  allows for the face (#780).
+
+Anchors: `face_innocents`, `face_used`, `gift_idle_through`, `face_left` and `view_face_chance` in
+`workshop/live_activity_profiles.gd`; used by `_pack_activity_cards` and `SourceDoubt.derive`.
+Checks: `_one_face` in `tools/test_changeling.gd`.
 
 ## Public role claims (Michael, Dec 7)
 

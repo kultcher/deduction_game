@@ -8,6 +8,78 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 12, 2026
+
+### Decided, not yet built
+- **Evil's two frames, refined** (Beadle): evil's plants never clear its Demon frame, and it uses
+  that frame when the chance comes, for example a bluffing or poisoned Dowser counting at least one
+  evil in a group holding it. The Demon frame should be a real claimed night walker; a known
+  Ill-Omened is a normal candidate; a broken Night Watch off the kill block never shows the Demon
+  frame. The baseline numbers are approved (the Minion frame spared half as much at night, a
+  reading's lean toward a frame, how much is "plenty"). The Storyteller isn't braked and its setup
+  isn't aimed at frames. The reveal cards show the final frames; the text grimoire has the history.
+- **Caught lying:** evil rebuts only when its good cover would; rebuttal variants (a) and (b)
+  approved; (c), indirect accusations such as a Dowser's group, the cost of a lie about others and the
+  card weighting stay open. Beadle.
+- **The Changeling:** its weakness is still open; Michael asks what happens when it's seen leaving
+  its own home, and floats it showing as itself on its own block. The same face twice will be read
+  literally, after measurement. A new Storyteller trick: a planted double sighting that suggests a
+  Changeling where there isn't one. The reveal lists its faces by night.
+- **Burdens:** softer breaches approved (a repeated breach costs 40% as much; an apology lifts the
+  cap once; caps at 0.45 and 0.7); confronting a secret through "Ask about [card]"; new burdens move
+  to their own item, "Additional burdens", not Priority.
+- **The Lookout:** a kept Lookout earns a smaller credit than a kept ward; a kept ward followed by a
+  quiet night lifts rapport and credibility; one anger line, "You promised to look here and
+  didn't".
+- **The Psychologist's pair:** "possibly false" broadly approved, reasoned as a person would. Lantern.
+- **The Demon's weighing of what a kill would prove (#917)** now changes its kill about 1 night in 13,
+  accepted by Michael (its "full guilt" mark lowered from 0.3 to 0.08).
+- **Lies about others are caught only on first-hand knowledge:** the listener's own sighting,
+  Lookout, a night spent together, its own reading, or a public proof. A lie caught that way costs
+  the liar as much as a lie about the listener. Everything else stays ordinary doubt, weighed by
+  trust. A window sighting can't be a misreading, so a listener whose window contradicts the lie
+  reacts exactly as the person lied about would. Beadle, with Lantern.
+- **The rebuttal card** is for the record only, and can't be put in a case, like tavern gossip.
+- **The Psychologist:** an evil speaker's statement is taken to be true about a third of the time
+  (0.35, a new constant). Lantern.
+- **The phantom Changeling** (Storyteller): on an evil lean, about a third of the time (0.35) it
+  plants a double sighting suggesting a Changeling that isn't there; about 1 time in 10 on a
+  neutral lean. Allowed when the real Changeling is dead. On the murder block, it shows the Demon
+  frame instead. Quill.
+- **Herald's Lookout anger line**, naming the block, is approved.
+- **Nothing evil plants or the Storyteller breaks clears the Demon frame** (Beadle's rule,
+  approved): a Dowser never counts 0 for a group holding it, at any size; a made-up Seer "no" never
+  names it; a Clerk or Archivist never confirms it good. Evil prefers a claimed night walker (the
+  Lamplighter, Night Watch, Warden, Medium or Confessor) as its Demon frame.
+- **One's own reading about someone else** can be poisoned, so it catches a lie strongly but not
+  for certain.
+- **No automatic rebuttal of a reading naming a group or pair;** a rarer line only when asked
+  directly, or at that person's nomination.
+- **The Changeling's weakness:** it walks in its own face on its own block and puts on the stolen
+  face as it leaves its street, so its neighbours can see it leave home. Beadle.
+- **The retired Lovers and Sleepwalker cleanup** (game code and about 15 tests) joins "Additional
+  burdens", to be done with Sleepwalker 2.0.
+- **Ward credit (settled later on Dec 12, replacing a scaled idea):**
+  - **A scorched sigil, a stopped attack, is a hard public fact:** every listener's credibility in
+    the player's claims rises by the existing "claim proven right" step. A quiet night alone gives
+    no credibility. Lantern.
+  - **Trust in the Demonologist from a ward goes only to the warded soul;** today every listener
+    gets a small lift on a stopped attack, and that goes. Lantern.
+  - **Precedence:** the player's ward, then the Warden, then the Veteran, as the code already does.
+    On a night the player's ward stopped the Demon at the same door, the Warden earns no credit,
+    even in its own record. Beadle.
+  - **A kept Lookout** gives the NPC who asked half a quiet ward's rapport (0.025 against 0.05, a new
+    constant), once per promise, to the asker only, with no credibility. Lookout requests drop from
+    about one a day across the town to about one every two and a half days. Beadle measured 137
+    requests in 30 passive games: good askers named someone evil 81% of the time, evil askers 14%.
+    Beadle builds both.
+- **Herald's confront-a-secret lines** (seven, in 15 voices) are approved, with no separate line for
+  an Unrequited soul on the beloved's block.
+- **The Priority work starts** once #913, #916 and #917 are merged. Sweeps and the golden prune are
+  on hold. A count of window alibis isn't needed.
+- **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
+  their own item, which Lantern is doing now.
+
 ## Dec 11, 2026
 
 ### NPC behaviour (Vagabond)
@@ -19,10 +91,45 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   sighting puts the scapegoat at the kill or on their own block, or evil says it saw nothing; a
   sighting elsewhere only helped clear them. The day's planted frame prefers a sighting at the
   kill. Michael's number: two nights of looser frames. #915
+- **The Demon weighs what a kill would prove** (playtest 73881, note 8). A murder all but clears its
+  victim, so of its top three targets the Demon asks how guilty its side would look if each died
+  tonight. A victim whose heard readings point at evil is worth less to it; one whose mistaken
+  reading shields a Minion, more. At most this cancels a claimed information gift; a cunning Demon
+  weighs it in full, a vengeful or hungry one by half. Changes the kill about 1 night in 13. #917
+- **Bystanders speak up more often at nominations,** each in their own voice: people on good terms
+  with the nominee may defend them, not only close friends. Speeches per nomination went from about
+  0.3 to 0.6, and nominations with no speech from 74% to 48% (26 paired games); hangings of evil and
+  good stayed even. Playtest 73881, Muse #3. Golden moved. #907
+- **Two frames, step 0:** one place where callers ask which person evil's story makes the Demon and
+  which a Minion. Both are still the scapegoat, so nothing changes in play yet. #939
+
+### Belief (Vagabond)
+- **The judge lets anyone be summoned by the Confessor, the Demon too,** as the game does: a
+  summoned soul goes there first, then about its business. A Demon seen at a summons away from the
+  kill is no longer all but cleared, and two far sightings in one night needn't be a lie where a
+  summons explains one. Only where a Confessor is possible; Michael asked for it on Dec 10. #914
+- **One stolen face a night:** with a Changeling on the script, a glimpse of someone publicly proven
+  innocent is probably the night's one stolen face, so being seen out that night counts for more
+  against everyone else (for ten living souls, from about 11% to 4% that another sighting was the
+  face). Weaker when the innocent claims a walking gift or the glimpse is half believed. Playtest
+  73881, Muse #8. #911
+- **A witness asks who was wearing a proven innocent's face,** right after telling of the sighting,
+  in all fifteen voices, when a Changeling could explain it. Evil witnesses say it too, so it proves
+  nothing about the speaker. #912
 
 ### Evidence (Quill)
 - **On the end screen, only a Delusional Medium can't reach the dead.** A poisoned one recovers the
   next night, so a Demon victim's evidence still counts as reachable through it. #922
+- **The Martyr is rare in readings it would solve:** about a tenth as likely in a Clerk's or
+  Archivist's pair, as the role a Clerk hears, or in a Chronicler's trio, under every lean. After a
+  Martyr's save, a Clerk's pair or a Registrar's "yes" naming them counts as proven, even if heard
+  before. Playtest 73881, note 3. #908
+- **A proven Martyr reads true:** an evil Gravedigger or Executor bluffing always names it the
+  Martyr; a broken one does about 9 times in 10 (always under an evil lean), otherwise naming a good
+  role. A soul proven good never reads as evil to a broken reader, and no bluffer frames it. #927
+- **The Storyteller's frame rules ask evil's frames:** a broken Night Watch on the kill block and a
+  broken Medium leaning evil now show evil's Demon frame (still the scapegoat until two frames is
+  built). #941
 
 ### Dialogue, UI and tutorial (Herald)
 - **Review fixes, approved by Michael:** Fenwick's and Lian's ward thanks for someone else's death
@@ -31,8 +138,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   readings, and its Veteran learns the attacker's block; the tutorial says "the first night", and
   its coach panel's button reads "Hide note". Case notes are kept per case, town size and script,
   and never for the tutorial. #924
+- **A broken Lookout promise says "lookout", not "vigil",** in the anger line, applying the approved
+  rename. #940
 
 ### Docs and process
+- **Sweeps can deal The Usual Sinners** as well as dynamic scripts, for the alternating plan (now on
+  hold). #931
+- **A podium press test** now builds its cards from real gift holders; #891's filter is kept. #928
 - **UI scale above 100%** is a decided item for Herald: the profile panel and log must shrink or
   scroll first, checked at 1280×800 and 720p. #926
 - **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
@@ -45,15 +157,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   three live design docs moved back, broken links repaired. #919
 
 ### Decided, not yet built
-- **The Demon weighs what a kill would prove** (playtest 73881, note 8): a murder all but clears
-  its victim, so the Demon asks of its top three targets how guilty its side would look if each
-  died. A victim whose readings point at evil is worth less to it. Approved in direction. Building
-  in #917 (Vagabond).
-- **The Martyr is rare in readings it would solve** (playtest 73881, note 3): about a tenth as
-  likely in a Clerk's or Archivist's pair, as the role a Clerk hears, or in a Chronicler's trio;
-  after a Martyr's save, readings naming them count as proven. Approved in direction; Michael notes
-  related changes have widened the Martyr's interaction with other roles. Building in #908
-  (Vagabond).
+- **The Demon weighs what a kill would prove** and **the Martyr is rare in readings it would solve:**
+  approved in direction, and built the same evening (#917, #908, above).
 - **"Seen with the silenced"** (a little suspicion for whoever shared a place with a silenced soul)
   is superseded by the Breathstealer's promotion to a Demon. Closed unbuilt.
 - **Approved after the fact:** the ongoing-gift weight on podium presses (1.5, #899).
@@ -70,6 +175,36 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
   except under an evil lean, when it always reads true, so the town thinks the reader is whole or
   the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
+- **The town asks back** (Michael's idea; `docs/design/npc_questions.md`): NPCs ask the player
+  questions in about half of conversations ("Would you vote for X?", "Did you see anyone out last
+  night?", "Who's your top suspect?"), with no question cost and always a way to decline. Answers
+  move rapport and, modestly, belief, and NPCs remember, gossip about and cite them ("Plus the
+  Demonologist told me he was evil!"). The town takes stock of the dead in a meeting beat from the
+  second execution, and in private after any. Evil uses both, including agreeing with a true Minion
+  hanging to win trust. Michael accepted the details the same day and added questions: "Town
+  suspects me, will you speak up for me?", "Who should I check tonight?", "Is it safe to share this?",
+  "What do you think about X?", the player's own question turned back, and "poisoned or lying?".
+  Day 1 questions are limited. Beadle, Lantern, Herald.
+- **Two role brainstorms join the design notes and the backlog** (not Priority): new general roles
+  for dynamic scripts (`general_roles_brainstorm.md`) and the "words matter" script
+  (`words_script_keepers.md`), which first needs the cast's names reworked. From Michael's Dec 7–8
+  talks with Vagabond; nothing decided.
+- **A Priority section heads the backlog** (Michael): NPC questions; the Psychologist pair for
+  NPCs; smarter evil with the Demon's type and the Changeling wearing the Demon's face; caught lying
+  about others with the public rebuttal of a false reading; the Changeling with the Night Watch's
+  same-face tell; Burdens (Beadle, with Lantern and Herald); the Lookout; and the Brute (kill scoring
+  to Lantern). Not started: waits for Vagabond's PRs and Michael's go.
+- **A claimed home gift seen out at night counts as moderate evidence** (playtest 73881, Muse #7):
+  about the measured 2 to 1, scaled by how many of evil walk on the script, with the Changeling a
+  special case. Lantern.
+- **Suspicion of a gift the Demon keeps sparing is held** until two frames is built. Lantern's
+  re-measure: Seer, Dowser and Night Watch claimants are near the top of the Demon's list (six of
+  seven killed died within a night of claiming), and past three kill nights 18 of 19 survivors were
+  evil. So it would apply to ongoing evil-identifying gifts only, weighted from about 150 games. A
+  claimed first-night gift such as the Archivist stays out: once told, it's no threat to the Demon.
+  The 150-game measurement waits for two frames; no overnight run now.
+- **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
+  already does for the scapegoat. Beadle, with two frames.
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
   what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
 - **Credibility after a public proof** (when a proof shows the town was wrong): judged by each
@@ -79,8 +214,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Argon's #717 stays as it is.** Lantern found it a small change in behaviour, not a pure speed
   fix: the same outcomes on four of five golden seeds, and on the fifth the same two hanged in the
   other order.
-- **Beadle's two podium-press items** go on the backlog as open. Michael asks for **no new backlog
-  proposals for now**; he wants to focus on areas he has in mind.
+- **Beadle's two podium-press items** go on the backlog as open. New backlog items are still
+  welcome; what changes is that **a lead who reaches the end of its queue stops and reports,
+  rather than picking up an existing backlog item** as new work. Michael wants to focus on areas
+  he has in mind.
+- **Sweeps alternate days:** the Dynamic script one day, The Usual Sinners the next, each split
+  1 Friendly : 2 Balanced : 1 Spiteful. Bailiff is adding a per-cell script option. Neither has run
+  yet.
 - **UI scale above 100%** needs layout work first; a separate item. Herald.
 - **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
   suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would

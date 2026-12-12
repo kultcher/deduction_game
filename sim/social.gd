@@ -138,8 +138,9 @@ static func _pick_item(w, s, l):
 		var burden_w: float = Burdens.private_share_weight(w, s, bond)
 		if burden_w > 0.0 and not l.known_secrets.has(s.id):
 			cands.append([burden_w, {"kind": "secret", "about": s.id, "from": s.id, "key": "secret:" + s.id, "burden": s.secret_mod}])
-		# Its next suspect stands in for a beloved it won't speak against (Codex on #654).
-		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
+		# Its next suspect stands in for a beloved it won't speak against (Codex on #654), or for
+		# someone a Martyr would die for (Michael, Dec 10).
+		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id) and not MartyrDeclare.spares(w, s, m.id))
 		if not ranked.is_empty() and Mind.susp(s, ranked[0].id) >= Tuning.Social.SHARE_OPINION_MIN_SUSP and not _told(s, l, "opinion:" + ranked[0].id):
 			var t = ranked[0]
 			cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": t.id,
@@ -245,7 +246,7 @@ static func _pick_item(w, s, l):
 		# With no eligible observation, there is no daytime sighting to share.
 		# Workplaces and haunts describe routines, not witnessed visits.
 		if not s.is_evil():
-			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
+			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id) and not MartyrDeclare.spares(w, s, m.id))
 			if not uneasy_pool.is_empty():
 				var ut = uneasy_pool[0]
 				var ususp: float = Mind.susp(s, ut.id)
@@ -889,7 +890,9 @@ static func vote_agreement_trust(w, nominee_id: String, yes: Array, no: Array) -
 ## Trust from a reading that confirms what I know or strongly believe (BACKLOG, Michael, Nov 19,
 ## set R3): each reading a good listener holds is judged once (ReadingConfirm.assess, on the
 ## listener's chances before it heard it), and a confirmation raises its trust in the teller by
-## the tier's size. The record (`workshop_state.confirmed_readings`: teller -> its best
+## the tier's size. A reading a Martyr's save later proves before the town is judged again, once,
+## since it was always heard before the save, and earns what's left up to that tier's size
+## (playtest 73881; Michael, Dec 10). The record (`workshop_state.confirmed_readings`: teller -> its best
 ## confirmation; kept with the NPC's beliefs, not `dialogue_memory`, which holds only speech) is kept for
 ## what the NPC says (MindDialogue / MindMeeting: "their readings agree with what I know"). An
 ## evil NPC's good self keeps the record too, so it can say so honestly; its own trust doesn't
@@ -899,6 +902,8 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 	var moved: bool = false
 	var RC = load("res://workshop/reading_confirm.gd")
 	var seen: Dictionary = n.workshop_state.get("confirm_seen", {})
+	# Readings first judged after a save that proves them, which it never judges again.
+	var late: Dictionary = n.workshop_state.get("confirm_late", {})
 	var record: Dictionary = n.workshop_state.get("confirmed_readings", {})
 	var rank: Dictionary = {"small": 1, "moderate": 2, "known": 3}
 	var size: Dictionary = {"small": Tuning.Trust.READING_TRUST_SMALL, "moderate": Tuning.Trust.READING_TRUST_MODERATE, "known": Tuning.Trust.READING_TRUST_KNOWN}
@@ -908,11 +913,27 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		# Once for each reading: a Medium's relay of a reading already heard is the same reading
 		# (its logical origin), though its receipt has an id of its own (Codex on #319).
 		var origin: String = str(c.get("logical_origin", cid))
-		if str(c.get("kind", "")) != "report" or src == n.id or seen.has(origin) or not w.by_id.has(src):
+		if str(c.get("kind", "")) != "report" or src == n.id or not w.by_id.has(src):
 			continue
-		seen[origin] = true
-		var r: Dictionary = RC.assess(view, c, listener, chances)
+		var before: String = str(seen.get(origin, ""))
+		if seen.has(origin) and (before == "known" or late.has(origin) or not RC.proved_in_public(c, listener)):
+			continue
+		# A reading first judged after the save that proves it repeats what the whole town already
+		# knows, which anyone could, evil too: it's judged as if there were no save (Lantern on #908).
+		var judge_as: Dictionary = listener
+		if not seen.has(origin) and RC.proved_in_public(c, listener):
+			late[origin] = true
+			judge_as = listener.duplicate()
+			var bare: Dictionary = listener.get("knowledge", {}).duplicate()
+			bare.erase("public_roles")
+			judge_as["knowledge"] = bare
+		var r: Dictionary = RC.assess(view, c, judge_as, chances)
 		var tier: String = str(r.get("tier", "none"))
+		# The highest tier reached stays: a later judgement lower than it changes nothing, so the
+		# step to a higher one is only what's left (Lantern on #908).
+		if seen.has(origin) and int(rank.get(tier, 0)) <= int(rank.get(before, 0)):
+			continue
+		seen[origin] = tier
 		if not rank.has(tier):
 			continue
 		var best: Dictionary = record.get(src, {})
@@ -924,11 +945,14 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		if n.is_shadow or n.is_evil():
 			continue
 		var was: float = n.npc_trust.get(src, 0.5)
-		n.npc_trust[src] = clampf(was + float(size[tier]), 0.0, 1.0)
+		var step: float = float(size[tier]) - float(size.get(before, 0.0))
+		n.npc_trust[src] = clampf(was + step, 0.0, 1.0)
 		moved = moved or not is_equal_approx(was, n.npc_trust[src])
-		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": float(size[tier]), "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
+		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": step, "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
 			"%s's reading confirms what %s %s (%s)" % [src, n.id, "knows" if tier == "known" else "believes", tier])
 	n.workshop_state["confirm_seen"] = seen
+	if not late.is_empty():
+		n.workshop_state["confirm_late"] = late
 	n.workshop_state["confirmed_readings"] = record
 	return moved
 

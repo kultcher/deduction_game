@@ -143,22 +143,33 @@ func run_morning_gift(w, n) -> bool:
 		var pool: Array = (w.case_script.town + w.case_script.demons + w.case_script.minions).filter(
 			func(x): return x != true_role and x != "executor" and x != "hearthwitch"
 		)
+		# Never evil for one the Demon killed or the town saw proven good (Michael, Dec 11), whatever
+		# the Storyteller.
+		var good_only: bool = GD.never_reads_evil(w, ex)
+		if good_only:
+			pool = pool.filter(func(x): return not (x in evil_roles_of(w)))
 		var picked = null
-		if st != null and st.is_active():
+		# A Martyr who died in someone's place reads as the Martyr, mostly (Michael, Dec 11).
+		if GD.proven_martyr(ex) and not GD.martyr_reads_wrong(w, n, ex):
+			picked = true_role
+			pool = []
+		elif st != null and st.is_active():
 			# As the Gravedigger's mistaken reading (batch 5; Michael, Dec 7), but one the Demon
-			# killed never reads as evil: the Demon doesn't kill its own.
+			# killed never reads as evil (the Demon doesn't kill its own), nor one the town saw
+			# proven good (Michael, Dec 11).
 			var opts: Dictionary = GD.mistaken_options(w, ex)
-			var keep := func(r): return r != "executor" and (ex.death_cause != "demon" or not (r in evil_roles_of(w)))
+			var keep := func(r): return r != "executor" and (not good_only or not (r in evil_roles_of(w)))
 			var plaus: Array = opts.plausible.filter(keep)
 			var arb: Array = opts.arbitrary.filter(keep)
-			if ex.death_cause == "demon":
+			if good_only:
 				for r in w.case_script.town:
 					if r != true_role and keep.call(r) and r != "hearthwitch" and not (r in plaus) and not (r in arb):
 						arb.append(r)
 			picked = st.choose_mistaken(w, "executor_mistaken", plaus, arb, {"for": n.id, "subject": ex.id})
 		if picked != null:
 			role = str(picked)
-			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, true_role)
+			if st != null and role != true_role:
+				st.note_reading(w, st.broken_cause(n), n, [ex.id], role, true_role)
 		elif not pool.is_empty():
 			role = w.pick(pool)
 	entry["data"] = {"target": ex.id, "role": role}
@@ -166,6 +177,10 @@ func run_morning_gift(w, n) -> bool:
 	entry["text"] = _role_text(ex.name, role)
 	w._add_info(n, entry)
 	return true
+
+
+static func C_GD():
+	return load("res://sim/content.gd").role_def("gravedigger")
 
 
 ## The script's evil roles: its Demons and Minions.
@@ -232,7 +247,11 @@ func run_morning_bluff(w, n) -> bool:
 		if role == "":
 			role = w.pick(w.case_script.town.filter(func(r): return r != "executor"))
 		why = "covered for %s, a dead fellow evil, as the %s they had claimed" % [ex.id, content().role_name(role)]
-	elif ex.death_cause == "executed" and w.chance(0.5):
+	elif C_GD().proven_martyr(ex):
+		# A Martyr who died in someone's place: every evil reader names it truly (Michael, Dec 11).
+		role = str(ex.role)
+		why = "named the late %s the Martyr, as the whole town saw" % ex.id
+	elif ex.death_cause == "executed" and not C_GD().never_reads_evil(w, ex) and w.chance(0.5):
 		var mpool: Array = w.case_script.minions.filter(func(m): return m != "breathstealer" or w.living_with_role("breathstealer") != null)
 		role = w.pick(mpool) if not mpool.is_empty() else w.pick(w.case_script.town)
 		why = "named %s, hanged and good, as the %s" % [ex.id, content().role_name(role)]

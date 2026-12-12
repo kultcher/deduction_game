@@ -12,6 +12,12 @@ const ScrollCue = preload("res://ui/scroll_cue.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
+## The town profile column's floor once it scrolls: about a third of the full panel (BACKLOG
+## "Larger UI scales", Michael, Dec 11).
+const PROFILE_MIN_HEIGHT := 300
+## What the log keeps above its own floor before the profile gives way to it: 40 leaves the
+## 100% layout at 1920x1080 exactly as it was (profile 721, log 201).
+const LOG_SPARE := 40
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
 const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
@@ -249,7 +255,24 @@ static func build(m) -> void:
 	m.profile.profile_workshop_requested.connect(func(pid: String, facet: String):
 		m._open_case_view()
 		m.case_view.open_workshop_profile(pid, facet))
-	upper.add_child(m.profile)
+	# The profile scrolls rather than holding the screen's height, so larger UI scales fit
+	# a shorter logical screen (Michael, Dec 11; BACKLOG "Larger UI scales"). The panel
+	# keeps its held 580x721 footprint inside; only the column can be shorter than it.
+	var pscroll = ScrollContainer.new()
+	pscroll.name = "ProfileScroll"
+	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pscroll.custom_minimum_size = Vector2(0, PROFILE_MIN_HEIGHT)
+	m.profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.profile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pscroll.add_child(m.profile)
+	upper.add_child(pscroll)
+	var fit := func(): _fit_profile(root, upper, pscroll, m.profile)
+	root.resized.connect(fit)
+	# A pinned script panel that no longer fits (the UI scale went up) moves to its window.
+	root.resized.connect(func():
+		if m.roles_showing and m.roles_dock.visible and not Roles.dock_fits(m):
+			Roles.open(m))
+	m.profile.minimum_size_changed.connect(fit)
 	m.roles_dock = PanelContainer.new()
 	m.roles_dock.custom_minimum_size.x = 360
 	m.roles_dock.add_theme_stylebox_override("panel", UITheme.panel("paper"))
@@ -477,6 +500,7 @@ static func make_window(m, title: String, sz: Vector2i, inset: Array = []) -> Ar
 	var win = Window.new()
 	win.title = title
 	win.size = sz
+	win.set_meta("design_size", sz)   # popup_fitted() shrinks from this, and grows back to it
 	win.visible = false
 	win.close_requested.connect(func(): win.hide())
 	var panel = PanelContainer.new()
@@ -494,3 +518,22 @@ static func make_window(m, title: String, sz: Vector2i, inset: Array = []) -> Ar
 		panel.add_child(v)
 	m.add_child(win)
 	return [win, v]
+
+## The profile column is as tall as the full panel when the screen has room, so the default
+## layout doesn't scroll; on a shorter logical screen (a larger UI scale) it gives way down to
+## PROFILE_MIN_HEIGHT and scrolls, leaving the log LOG_SPARE above its floor (Michael, Dec 11).
+static func _fit_profile(root: Control, upper: Control, pscroll: ScrollContainer, profile: Control) -> void:
+	var others: float = root.get_combined_minimum_size().y - upper.get_combined_minimum_size().y
+	var room: float = root.size.y - others - LOG_SPARE
+	var want: float = clampf(room, PROFILE_MIN_HEIGHT, maxf(PROFILE_MIN_HEIGHT, profile.get_combined_minimum_size().y))
+	if not is_equal_approx(pscroll.custom_minimum_size.y, want):
+		pscroll.custom_minimum_size.y = want
+
+## Shows a make_window() window centred, shrunk to fit the logical screen when a larger UI
+## scale leaves less room than its designed size (the script window is 1160x960; Michael, Dec 11).
+static func popup_fitted(win: Window) -> void:
+	var sz: Vector2i = win.get_meta("design_size", win.size)
+	var room: Vector2 = win.get_parent().get_viewport().get_visible_rect().size
+	var title_h: int = win.get_theme_constant("title_height")
+	win.size = Vector2i(mini(sz.x, int(room.x) - 32), mini(sz.y, int(room.y) - 32 - title_h))
+	win.popup_centered()

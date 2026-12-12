@@ -691,6 +691,7 @@ static func spell_breaks(w, n) -> Dictionary:
 	if b == null or not b.alive or float(n.suspicion.get(b.id, 0.0)) < Tuning.Meeting.ACCUSE_SUSPICION_PIVOT:
 		return {}
 	n.dialogue_memory["unrequited_spell_broken"] = true
+	n.dialogue_memory["unrequited_spell_broken_day"] = w.day
 	n.secret_known = true
 	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})

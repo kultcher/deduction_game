@@ -48,7 +48,60 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
+### Current baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
+
+`tools/golden/baseline_3de2bf2/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `3de2bf2`, which is `972dfb8` with main merged in after #917 (the Demon-first kill-proof rule), captured twice and identical at `--tol 0`. #917 alone left golden unchanged, but together with #913 one seed moves.
+- **What diverged:** **98933 (10 NPCs), from record 22 (day 1):** the first night's kill moves to Bartholomew (`rumormonger`). Isolde (`surveyor`, good) hangs on day 2, as on main before #913, and Nisha (`seer`, good) hangs on day 3; Merrin and Odette die in the night.
+- **Identical to `baseline_972dfb8`:** 42, 54875, 692 and 900.
+
+### Earlier baseline (Dec 12, the Martyr's protection and the bluff review, PR #913): `baseline_972dfb8`
+
+`tools/golden/baseline_972dfb8/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `972dfb8` (main merged in), captured twice and identical at `--tol 0`. It is `baseline_433df08` plus #913: a declared Martyr the speaker spares is no longer the Lookout's top suspect, nor the block a voter falls back on, and a silenced Martyr spares no one.
+- **What diverged:**
+  - **900 (7 NPCs), from record 1:** the first night's kill moves (Lian, `psychologist`, instead of Jory). Main hanged Greta (`dowser`, good) on day 2; now no one hangs on day 2, Greta dies in the night, and Kiran (`changeling`, evil, bluffing Martyr) hangs on day 3.
+  - **54875 (10 NPCs):** the same day-2 hanging of Edda (`archivist`, good); main then hanged Isolde (`changeling`, evil) on day 3, and now no one hangs on day 3 and Hollis (`medium`) dies in the night instead of Lian (`martyr`).
+  - **98933 (10 NPCs):** main hanged Isolde (`surveyor`, good) on day 2; now no one hangs, and the night kills change (Merrin on night 2, Nisha on night 3).
+- **Identical to `baseline_433df08`:** 42 and 692.
+
+### Earlier baseline (Dec 12, one stolen face a night, PR #911, with Codex's fixes): `baseline_433df08`
+
+`tools/golden/baseline_433df08/` is a local Linux capture of `claude/vagabond-one-face` at `433df08`, captured twice and identical at `--tol 0`. It is `baseline_ff01c4c` plus the review fixes: a doubted admission, Unrequited claim or walking-gift claim explains a glimpse only as far as it's believed; only an innocent glimpsed that night keeps the whole face chance in source doubt.
+- **What diverged:** **692 (10 NPCs), from day 2:** suspicion shifts under 0.001 (the Poisoner reasoning now weighs a doubted walking-gift claim). The same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_ff01c4c`:** 42, 54875, 900 and 98933.
+
+### Earlier baseline (Dec 11, one stolen face a night, PR #911): `baseline_ff01c4c`
+
+`tools/golden/baseline_ff01c4c/` is a local Linux capture of `claude/vagabond-one-face` at `ff01c4c`, with main at `2e71358` merged in (#907 and everything before it), captured twice and identical at `--tol 0`. It adds PR #911: with a Changeling on the script, a glimpse of someone publicly proven innocent uses up most of that night's stolen face for everyone else seen that night (with Lantern's fixes from Argon's review).
+- **What diverged** (each from the first night a Changeling's face could be read):
+  - **42 (7 NPCs), from the first night:** small suspicion shifts. The same outcome: Merrin, the Demon, hanged 3–2 on day 3 and good won.
+  - **54875 (10 NPCs), from the first night:** the same outcome: Edda, the Archivist (good), hanged on day 2 and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10 NPCs), from the second night:** the same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_25dd816`:** 900 and 98933.
+- **Stability:** two local Linux captures were identical at `--tol 0`; this PR's CI run compares another.
+
+### Earlier baseline (Dec 11, support speeches, PR #907): `baseline_25dd816`
+
+`tools/golden/baseline_25dd816/` is a Linux capture of `claude/vagabond-support-voices` at `25dd816`, with main at `37f7ad8` merged in (#908 and everything before it). It is `baseline_2c07151` plus #907: bystanders speak up at nominations about twice as often, nobody repeats their own accusation as a speech, and every voice has its own support lines (Michael's wording for Lian's and Edda's, Dec 11).
+- **What diverged** (each at the first nomination where someone newly speaks, or only draws for it):
+  - **42 (7 NPCs), from day 2:** the same outcome: Merrin, the Demon, hanged 3-2 on day 3 and good won.
+  - **54875 (10 NPCs), from day 1:** the same outcome: Edda, the Archivist (good), hanged on day 2 and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10 NPCs), from day 1:** a different game. Merrin (`veteran`, good) is hanged 7-2 on day 2, nominated by Hollis (the Demon), and nobody hangs on day 3; still running on day 4. Before, Hollis was hanged on day 3 and good won.
+  - **900 (7 NPCs), from day 1:** the same outcome: Greta, the Dowser (good), hanged on day 2; still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Isolde, the Surveyor (good), is still hanged on day 2, but Agnes, the Poisoner, isn't hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 11, the Martyr rare in readings, PR #908): `baseline_2c07151`
+
+`tools/golden/baseline_2c07151/` is a Linux capture of `claude/vagabond-martyr-readings` at `2c07151`, with main at `346a79d` merged in (#909, #910, #914, #915 and #922). It replaces `baseline_07c3418`, which captured the branch before those merges: on main they moved only seed 54875, from day 4 (a few listeners' suspicion by a hair), with the same outcome. Lantern's belief fixes (`4113450`) moved nothing. It is `baseline_3e82111` plus #908 (Michael, Dec 10; playtest 73881, note 3), with Quill's `hold_back` fix. The Martyr, and for the Chronicler anyone a Martyr's save proved good, is rare in the Clerk's, Archivist's and Chronicler's readings, whatever the lean. A Martyr's save proves a Clerk's reading. The new draws shift the Storyteller's stream, so every seed diverges from its first day, but only one outcome changes.
+- **What diverged:** all five seeds, from day 1.
+  - **54875 (10 NPCs):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4. It was Edda on day 3 alone.
+  - **42 (7 NPCs):** the same outcome: Merrin, the Demon, hanged on day 3 and good won.
+  - **692 (10 NPCs):** the same outcome: Hollis, the Demon, hanged on day 3 and good won.
+  - **900 (7 NPCs):** the same outcome: Greta, the Dowser (good), hanged on day 2; still running on day 4.
+  - **98933 (10 NPCs):** the same outcome: Isolde, the Surveyor (good), on day 2 and Agnes, the Poisoner, on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
 
 `tools/golden/baseline_3e82111/` is a Linux capture of `claude/vagabond-seer-reveal` at `3e82111` (main at `b8d7b44`), taken from CI run `48472497958`. It adds PR #899 (Seer doubted "yes" caveats/naming, podium press & outing privacy fix, plus the Codex ordinary-testimony late-doubt fix) on top of `#902`, `#898`, `#900`.
 - **What diverged** (passive players never press, so only the Seer `"yes"` caveat/call-out changes fire):

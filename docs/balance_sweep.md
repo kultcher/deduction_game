@@ -1,8 +1,13 @@
 # Balance sweep
 
-Large autoplay sweeps on **dynamic scripts**, run on GitHub Actions, then a report of win
-rates and what goes with them. The tooling reads finished games only: it draws nothing
+Large autoplay sweeps on **dynamic scripts** (or, cell by cell, on **The Usual Sinners**), run
+on GitHub Actions, then a report of win rates and what goes with them. The tooling reads finished games only: it draws nothing
 from the world RNG and changes no decision, so the golden capture is unaffected.
+
+**Schedule (Michael, Dec 11):** sweeps alternate days, the Dynamic script one day and The Usual
+Sinners the next, each split 1 Friendly : 2 Balanced : 1 Spiteful across its cells. The cell's
+`script` field makes that possible; the dispatch inputs are in "The alternating plan" below.
+Not yet run.
 
 ## Running it
 
@@ -14,7 +19,7 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 |---|---|---|
 | `seed_start` | 100000 | First case seed. Every cell uses the same seeds, so a seed pairs across modes. |
 | `games_per_cell` | 2000 | Games per cell. |
-| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. |
+| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. An optional `"script": "default"` deals The Usual Sinners instead of a dynamic script (`sweep_shard.py --script default`, autoplay without `--dynamic`); the mode then ends `_sinners` (after any `_st_`), which keeps those records apart and pairs them with the passive cell on the same script. |
 | `costs` | measured | Seconds per game per core, by `<npcs>_<mode>`. Only sizes the shards. |
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
@@ -42,10 +47,33 @@ python3 tools/sweep_report.py /tmp/sweep/results_*.jsonl --md report.md --json s
 
 (`sweep_report.py` takes one file: `cat` the parts together first.)
 
+## The alternating plan (Michael, Dec 11)
+
+Sweeps alternate days: dynamic scripts one day, The Usual Sinners the next. Each covers the
+three Storyteller settings a player can pick, in the proportion 1 Friendly : 2 Balanced :
+1 Spiteful, with Balanced (the recommended difficulty) given the most games. A cell with no
+`storyteller` field runs Balanced: play's mode, `auto`, the nightly lean that reads the town.
+`games_per_cell` is one input for a whole dispatch, so each day is two dispatches, both from
+`seed_start` 100000, so the first 500 seeds pair across all three settings.
+
+| Dispatch | `games_per_cell` | `cells` |
+|---|---|---|
+| Balanced | 1000 | `[{"npcs":7,"mode":"passive"},{"npcs":10,"mode":"passive"},{"npcs":7,"mode":"bot","insight":1.0},{"npcs":10,"mode":"bot","insight":1.0}]` |
+| Friendly and Spiteful | 500 | `[{"npcs":7,"mode":"passive","storyteller":"good"},{"npcs":10,"mode":"passive","storyteller":"good"},{"npcs":7,"mode":"bot","insight":1.0,"storyteller":"good"},{"npcs":10,"mode":"bot","insight":1.0,"storyteller":"good"},{"npcs":7,"mode":"passive","storyteller":"evil"},{"npcs":10,"mode":"passive","storyteller":"evil"},{"npcs":7,"mode":"bot","insight":1.0,"storyteller":"evil"},{"npcs":10,"mode":"bot","insight":1.0,"storyteller":"evil"}]` |
+
+For The Usual Sinners' day, add `"script":"default"` to every cell of both dispatches.
+
+Each day is 8,000 games: Balanced cells come within about ±3 points (95%) and Friendly and
+Spiteful cells within about ±4.5. By the Nov 28 costs that's about 200 runner-hours, 36 + 38
+shard jobs, and roughly 11 to 15 hours from dispatch to the last report; the 10-NPC bot cells
+take three quarters of it.
+
 ## The pieces
 
 - `tools/autoplay.gd --dynamic` deals each case from `ScriptBuilder.dynamic({"seed": s})`,
-  seeded by the case seed, so a game is reproducible from its seed and size alone.
+  seeded by the case seed, so a game is reproducible from its seed and size alone. Without
+  `--dynamic` (a `"script": "default"` cell) it deals The Usual Sinners, and the record's mode
+  ends `_sinners`.
   Experimental roles (the Brute) aren't drawn. `--results-jsonl FILE` appends one record
   per finished game and flushes after each; `--sha` tags them. The game prints
   `SWEEP_BEGIN n` / `SWEEP_END n` around each case.

@@ -34,7 +34,7 @@ static func open(m) -> void:
 		m.toolkit_win = built[0]
 		m.toolkit_box = built[1]
 	fill(m)
-	m.toolkit_win.popup_centered()
+	load("res://ui/main_layout.gd").popup_fitted(m.toolkit_win)
 
 ## The rows, rebuilt each time it opens so what's left stays current.
 static func fill(m) -> void:

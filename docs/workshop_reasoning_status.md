@@ -8,8 +8,10 @@ It records **current behaviour**, not proposals. Design intent and history live 
 `docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
 disagree with this file, check the code anchors named here and fix whichever is stale.
 
-**Last verified:** 8 December 2026, against `main` at `fab62b4a`. The Confessor's summons
-(section 4): 10 December 2026, and evil's frame memory: 11 December 2026, against `main` at `4810f503`.
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
+“Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
+at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
+memory: 11 December 2026, against `4810f503`.
 
 ## Keeping this current
 
@@ -175,6 +177,12 @@ Recency is attention-only (`sim/recency.gd`):
 - Card-refresh days and the town topic persist as attention memory.
 - Alignment and secret claims made by the player persist in the credibility record until
   retired or revised.
+- Each reading heard from someone else is judged once, for whether it confirms what the
+  listener knows or strongly believes, and how well it did is remembered. A confirmation
+  raises trust in its teller. When a Martyr's save later proves the reading before the town (a
+  Clerk's pair naming the Martyr, or a Registrar's “yes” on them), it is judged once more and
+  earns only the trust still missing. Nothing else reopens it
+  (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`).
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 
@@ -241,8 +249,13 @@ not NPC memory of the answer as a fact.
   someone with a walk of their own goes there first, then on, and remembers only their own walk.
   So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
   premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
+- **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
+  night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
+  that night are more likely to have really been there, unless the listener believes the innocent was
+  out anyway (their own word, or a summons). The player doesn't have to premise it,
+  but the glimpse of the innocent has to be in the case or known to the listener.
 
-Anchors: `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
+Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
 
 ### Must be explicit
@@ -317,7 +330,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
   the Demon at a summons away from the kill all but cleared it. Two sightings on two far blocks
   the same night no longer conflict there. Other scripts are unchanged.
+- **2026-12-10 (#911):** With a Changeling on the script, a glimpse of someone proven
+  innocent now makes it likelier that the others seen that night were really there. Before, each
+  person's glimpse had the same separate chance of being the stolen face.
 - **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
+- **2026-12-10 (#908):** A reading was judged once and never again, so a Clerk's pair naming the
+  Martyr earned its teller nothing when the Martyr's save later proved it. → It is judged again
+  after the save and earns the trust still missing, once.
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town
   already knew were innocent.

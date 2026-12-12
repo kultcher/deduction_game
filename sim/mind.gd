@@ -298,6 +298,7 @@ const ANGER_FALLBACKS = {
 	"broke_my_confidence": "I told you that in confidence, and you shared it with everyone.",
 	"spread_my_secret": "You told people what I'd kept private. I won't forget that easily.",
 	"broke_your_word": "You promised me a {promise} and didn't keep it.",
+	"broke_lookout": "You promised to watch {block}, and you didn't.",   # Michael, Dec 12
 	"argued_against_me": "You argued against me in front of the town, and I told you the truth.",
 	"padded_case": "You heaped up scraps against me and called it a case.",
 	"nominated_my_friend": "You named {subject}, and now they're gone. I can't look at you the same.",
@@ -347,6 +348,16 @@ static func anger_reason(w, n) -> Dictionary:
 			slots["day"] = ("%s day" % C.ORDINALS[d - 1]) if d >= 1 and d <= C.ORDINALS.size() else "day %d" % d
 		if id == "broke_your_word":
 			slots["promise"] = why.trim_prefix("the Demonologist broke their word (").trim_suffix(")")
+			# The promise is logged by its internal name; the player knows a vigil as a Lookout
+			# (Michael's rename, #692), so the spoken line says "lookout" (Seneschal, Dec 11).
+			if slots["promise"] == "vigil":
+				slots["promise"] = "lookout"
+				# One line for any broken Lookout, naming the block, whatever the player did
+				# instead (Michael, Dec 12). A grievance without its block keeps the line above.
+				var blk: String = str(g.get("block", ""))
+				if C.BLOCKS.has(blk):
+					id = "broke_lookout"
+					slots = {"block": C.block_name(blk)}
 		if best.is_empty() or left > best_left:
 			best_left = left
 			var fallback: String = ANGER_FALLBACKS[id]

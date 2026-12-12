@@ -63,7 +63,7 @@ func _ids() -> void:
 			if not Voices.VOICES[v].has("anger_" + id):
 				missing.append("%s/%s" % [v, id])
 	_check(missing.is_empty(), "every voice has a line for every reason %s" % [missing])
-	_check(Mind.ANGER_FALLBACKS.size() == 17 and seen.keys().all(func(k): return Mind.ANGER_FALLBACKS.has(k)), "and every reason has its approved plain form")
+	_check(Mind.ANGER_FALLBACKS.size() == 18 and seen.keys().all(func(k): return Mind.ANGER_FALLBACKS.has(k)), "and every reason has its approved plain form")
 
 func _case():
 	var g = Game.new()
@@ -113,7 +113,18 @@ func _voiced() -> void:
 	Mind.set_trust(w, n, 0.5, "the Demonologist broke their word (vigil)")
 	n.trust = 0.05
 	line = _refusal(w, n)
-	_check("vigil" in str(line.get("text", "")) and "{" not in str(line.get("text", "")), "a broken promise names what was promised (\"%s\")" % line.get("text", ""))
+	# A vigil is a Lookout to the player (#692): the line says "lookout", never "vigil" (Seneschal, Dec 11).
+	_check("lookout" in str(line.get("text", "")) and not ("vigil" in str(line.get("text", ""))) and "{" not in str(line.get("text", "")), "a broken promise names what was promised, as the player knows it (\"%s\")" % line.get("text", ""))
+	# With its block remembered, a broken Lookout has one line naming the block, whatever the
+	# player did instead (Michael, Dec 12).
+	Mind.tag_grievance(w, n, "the Demonologist broke their word (vigil)", {"block": "docks"})
+	n.distrust_memory = {}
+	line = _refusal(w, n)
+	var lk: String = str(line.get("text", ""))
+	_check("watch the Docks" in lk and "{" not in lk, "a broken Lookout names the block it was promised on (\"%s\")" % lk)
+	_check(Mind.anger_reason(w, n).get("id", "") == "broke_lookout", "and speaks as broke_lookout")
+	var missing_lk: Array = Voices.VOICES.keys().filter(func(v): return not Voices.VOICES[v].has("anger_broke_lookout"))
+	_check(missing_lk.is_empty() and Mind.ANGER_FALLBACKS.has("broke_lookout"), "every voice and the plain form have the Lookout line %s" % [missing_lk])
 	# A fully repaid incident no longer speaks.
 	n.grievances[0]["repaired"] = n.grievances[0]["drop"]
 	n.distrust_memory = {}
