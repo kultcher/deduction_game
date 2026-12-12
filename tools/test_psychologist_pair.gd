@@ -63,5 +63,11 @@ func _init() -> void:
 	# teller's own chance of being evil moves too, but by less than the named speakers'.
 	var teller: Dictionary = _evil_chance([pair], "a")
 	check(teller.posterior < named.posterior, "the Psychologist is suspected less than the speakers it names (%.3f against %.3f)" % [teller.posterior, named.posterior])
+	# A player's answer naming the false slot weighs the reading through the answer path, so the
+	# factor steps aside rather than count it twice (Quill on #961).
+	var CEC = preload("res://workshop/case_eval_classes.gd")
+	var v: Dictionary = _view([pair])
+	check(CEC._psych_factors(v, [pair], {}, true).size() == 1, "(fixture) an unanswered pair makes one factor")
+	check(CEC._psych_factors(v, [pair], {"answers": {"psy": {"false_slot": "0", "false_reason": "lying"}}}, true).is_empty(), "an answered pair makes none")
 	print("Psychologist pair: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

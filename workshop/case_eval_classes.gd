@@ -76,6 +76,9 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
+	if cards.any(func(c): return c.get("role", "") == "psychologist"):
+		# So does a Psychologist reading whose false slot the player answered (_psych_factors).
+		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", ""))))
 	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
 	# movement factor: without it in the key, a declaration kept the old movement scores.
 	var share: float = Movement.Live.day_demon_share(view)
@@ -507,6 +510,10 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 		if card.kind != "report" or card.get("role", "") != "psychologist" or card.get("quoted", false) or card.get("testimony_only", false):
 			continue
 		if challenges.has(card.id):
+			continue
+		# A player's answer naming the false slot already weighs this reading through the answer
+		# path (Solver positions, the theory fit): the factor would count it twice (Quill on #961).
+		if str(case_data.get("answers", {}).get(card.id, {}).get("false_slot", "")) in ["0", "1"]:
 			continue
 		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
 		if str(data.get("mode", "")) != "pair" or not (data.get("statements") is Array) or data.statements.size() != 2:
