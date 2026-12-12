@@ -373,7 +373,11 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      credibility. **Lantern.**
    - **Rapport from a ward** goes only to the warded NPC; the small bump every listener gets today on
      a stopped attack is removed. **Lantern.**
-   - **A kept Lookout** earns less than a ward, social only, the amount from Beadle's measurement.
+   - **A kept Lookout** gives the asking NPC half a quiet ward's rapport (a new constant, 0.025
+     against 0.05), once per promise, to the asker only, with no credibility. Lookout requests drop
+     from about one a day to about one every 2.5 days across the town. **Beadle** builds both. Basis:
+     Beadle's measurement over 30 passive 10-NPC games (137 requests): good askers name evil 81% of
+     the time, evil askers 14%. (Michael, Dec 12)
 
 8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 
