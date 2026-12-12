@@ -85,8 +85,8 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return {
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
-		"text": "I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"],
+		"text": ("I watched %s: %s" % [content().block_name(watch_block),
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"]) + _changeling_tag(w, seen),
 	}
 
 
@@ -287,6 +287,24 @@ func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alt
 
 func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, block_name_fn: Callable) -> Dictionary:
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
+
+
+## After a face seen twice, the watcher draws the conclusion, only with the Changeling on the
+## script (Michael, Dec 12: Herald's tag (A)). Text only; the reading's data is unchanged:
+## "One of those wasn't really Isolde. A Changeling, I'd wager." for one name doubled, and
+## "Not all of those were who they seemed. A Changeling, I'd wager." for two or more.
+static func _changeling_tag(w, seen: Array) -> String:
+	if w.case_script == null or not ("changeling" in w.case_script.minions):
+		return ""
+	var twice: Array = []
+	for id in seen:
+		if seen.count(id) > 1 and not (id in twice):
+			twice.append(id)
+	if twice.is_empty():
+		return ""
+	if twice.size() == 1:
+		return ". One of those wasn't really %s. A Changeling, I'd wager." % w._names(twice)
+	return ". Not all of those were who they seemed. A Changeling, I'd wager."
 
 
 ## The names a watch tells and "out", a face seen twice said with "twice" after the list:
