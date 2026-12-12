@@ -17,6 +17,7 @@ const Mind = preload("res://sim/mind.gd")
 const Deduction = preload("res://sim/deduction.gd")
 const Evil = preload("res://sim/evil.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 
 static func _intro(g) -> void:
@@ -288,10 +289,15 @@ static func _grimoire(g) -> String:
 			extra.append("turned evil by the Revenant on day %d%s" % [tday, "" if n.turned else ", freed when the totem burned"])
 		if n.is_evil() and not n.turned and g.w.evil_plan.get("bluffs", {}).has(n.id):
 			extra.append("bluffed %s" % C.role_name(g.w.evil_plan["bluffs"][n.id]))
-		if n.id == g.w.evil_plan.get("scapegoat", ""):
-			extra.append("evil's scapegoat")
-		elif n.id == g.w.evil_plan.get("demon_frame", ""):
-			extra.append("evil's demon frame")
+		# Evil's frames, day by day, and the Changeling's faces by night (Michael, Dec 12; these
+		# replace "evil's scapegoat" and "evil's demon frame").
+		var framed: String = RevealFrames.grimoire_line(g.w, n.id)
+		if framed != "":
+			extra.append(framed)
+		if n.role == "changeling":
+			var worn: String = RevealFrames.faces_grimoire_line(g.w)
+			if worn != "":
+				extra.append(worn)
 		if not n.secret.is_empty():
 			extra.append("secret: " + n.secret["text"])
 		if n.secret_mod != "":

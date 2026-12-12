@@ -7,6 +7,7 @@ extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const World = preload("res://sim/world.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const LEAD_TIMELINE = "Here is how the town truly stood, one soul at a time."
@@ -201,6 +202,14 @@ static func key_moments(g, n) -> Array:
 		out.append(MOMENT_FABRICATED % (_night(fabricated) if fabricated_night else _day(fabricated)))
 	if n.secret_mod == "marked":
 		out.append(MOMENT_MARKED)
+	# Evil's frames and the Changeling's faces come before lies and deaths (Michael, Dec 12).
+	var framed: String = RevealFrames.card_line(w, n.id)
+	if framed != "":
+		out.append(framed)
+	if n.role == "changeling":
+		var worn: String = RevealFrames.faces_card_line(w)
+		if worn != "":
+			out.append(worn)
 	if lies > 0 and out.size() < MAX_MOMENTS and n.is_evil():
 		out.append(MOMENT_ONE_LIE if lies == 1 else MOMENT_LIES % lies)
 	if told and n.claimed_role == n.role and out.size() < MAX_MOMENTS:
