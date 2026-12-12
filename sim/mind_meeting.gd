@@ -371,7 +371,15 @@ static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 		if str(pe.get("kind", "")) != "reading" or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
 			continue
 		var ident = pe.get("data", {}).get("reading", null)
-		var src: String = str(ident.get("src", pe.get("by", ""))) if ident is Dictionary else str(pe.get("by", ""))
+		# Only a reading that points toward evil at both of the pair ("one of them reads as the
+		# Demon"): not a "no", and not a Night Watch's list of who passed by, which names people
+		# without calling them evil (Codex on #986).
+		if not (ident is Dictionary) or not C.has_role_def(str(ident.get("role", ""))) or C.role_def(str(ident.get("role", ""))).shape == "NIGHT_ROUTE":
+			continue
+		var against: Array = ident.get("against", [])
+		if not pe.subjects.all(func(x): return x in against):
+			continue
+		var src: String = str(ident.get("src", pe.get("by", "")))
 		for i in [0, 1]:
 			var lid: String = str(pe.subjects[i])
 			var other: String = str(pe.subjects[1 - i])
@@ -387,7 +395,7 @@ static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
 				proof = "cleared"
 			if proof == "":
 				continue
-			var key: String = "rebutted_pair:%s:%s:%s" % [src, str(ident.get("role", "")) if ident is Dictionary else "", str(ident.get("made", pe.get("day", -1))) if ident is Dictionary else str(pe.get("day", -1))]
+			var key: String = "rebutted_pair:%s:%s:%s" % [src, str(ident.get("role", "")), str(ident.get("made", pe.get("day", -1)))]
 			if l.dialogue_memory.get(key, false):
 				continue
 			if not st.has("rebut"):

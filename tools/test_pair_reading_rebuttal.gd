@@ -31,7 +31,7 @@ func _init() -> void:
 	var p = goods[2]
 	var q = goods[3]
 	var plog_was: Array = w.public_log.duplicate(true)
-	w.public_event("reading", [l.id, p.id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 1}})
+	w.public_event("reading", [l.id, p.id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 1, "against": [l.id, p.id]}})
 	var st: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st)
 	check(not st.get("rebut", {}).has(l.id), "with no proof against the other, nothing to answer")
@@ -49,7 +49,7 @@ func _init() -> void:
 	MindMeeting._queue_pair_rebuttals(w, st2)
 	check(not st2.get("rebut", {}).has(l.id), "once per reading, at later meetings too")
 	# Proven innocent: a stopped attack announced.
-	w.public_event("reading", [q.id, goods[4].id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 2}})
+	w.public_event("reading", [q.id, goods[4].id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 2, "against": [q.id, goods[4].id]}})
 	w.public_event("ward_announced", [goods[4].id], goods[4].id)
 	var st3: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st3)
@@ -57,22 +57,34 @@ func _init() -> void:
 	check(qs.size() == 1 and str(qs[0].proof) == "cleared", "the other proven innocent: answered too")
 	# A group of three gets no automatic denial.
 	var g3 = w.living_good().filter(func(x): return x != t and x != l)
-	w.public_event("reading", [g3[0].id, g3[1].id, p.id], t.id, {"reading": {"role": "dowser", "src": t.id, "made": 3}})
+	w.public_event("reading", [g3[0].id, g3[1].id, p.id], t.id, {"reading": {"role": "dowser", "src": t.id, "made": 3, "against": [g3[0].id, g3[1].id, p.id]}})
 	var st4: Dictionary = {}
 	MindMeeting._queue_pair_rebuttals(w, st4)
 	check(not st4.get("rebut", {}).has(g3[0].id) or st4.rebut[g3[0].id].all(func(r): return not str(r.key).contains(":dowser:")), "a group of three: no automatic denial")
 	# Evil never answers a teammate's reading.
 	var evils: Array = w.evil_team().filter(func(m): return m.alive)
 	if evils.size() >= 2:
-		w.public_event("reading", [evils[0].id, p.id], evils[1].id, {"reading": {"role": "seer", "src": evils[1].id, "made": 4}})
+		w.public_event("reading", [evils[0].id, p.id], evils[1].id, {"reading": {"role": "seer", "src": evils[1].id, "made": 4, "against": [evils[0].id, p.id]}})
 		var st5: Dictionary = {}
 		MindMeeting._queue_pair_rebuttals(w, st5)
 		check(not st5.get("rebut", {}).has(evils[0].id), "evil doesn't answer a teammate's reading")
 	if not evils.is_empty():
-		w.public_event("reading", [evils[0].id, p.id], q.id, {"reading": {"role": "seer", "src": q.id, "made": 5}})
+		w.public_event("reading", [evils[0].id, p.id], q.id, {"reading": {"role": "seer", "src": q.id, "made": 5, "against": [evils[0].id, p.id]}})
 		var st6: Dictionary = {}
 		MindMeeting._queue_pair_rebuttals(w, st6)
 		check(st6.get("rebut", {}).has(evils[0].id), "but answers a good soul's, as its good self would")
+	# Only a reading that calls one of them evil: not a "no", and not a Night Watch's list of who
+	# passed by (Codex on #986).
+	var s1: Array = w.living_good().filter(func(x): return x != t)
+	w.public_event("reading", [s1[0].id, p.id], t.id, {"reading": {"role": "seer", "src": t.id, "made": 6, "against": []}})
+	w.public_event("reading", [s1[1].id, p.id], t.id, {"reading": {"role": "nightwatch", "src": t.id, "made": 7, "against": [s1[1].id, p.id]}})
+	var st7: Dictionary = {}
+	MindMeeting._queue_pair_rebuttals(w, st7)
+	var none_wrong: bool = true
+	for id in st7.get("rebut", {}):
+		for r in st7.rebut[id]:
+			none_wrong = none_wrong and not (str(r.key).ends_with(":6") or str(r.key).ends_with(":7"))
+	check(none_wrong, "a reading saying neither is evil, or a Night Watch's list of passers-by: no answer")
 	p.alive = true
 	w.public_log = plog_was
 	print("Pair reading rebuttal: %d checks, %d failures" % [checks, fails])
