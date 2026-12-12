@@ -51,3 +51,5 @@
 
 - **Quill:** #953's Night Watch Minion-frame branch now fires. Quill will add a check, then sweep the Storyteller's other broken readings with `clears_demon_frame` in a later golden slot.
 - **Herald:** the reveal line uses the design note's "evil's demon frame".
+
+**Update:** main merged in at `f4855b4` (#952). One conflict, in `docs/workshop_reasoning_status.md`; both sides kept. The re-capture is identical to `baseline_4caecac`, so the baseline stands. `test_warden_saves` and `test_evil_frames` pass.

@@ -50,7 +50,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
 
 ### Current baseline (Dec 12, two frames step 1): `baseline_4caecac`
 
-`tools/golden/baseline_4caecac/` is a local Linux capture of `claude/beadle-two-frames` at `4caecac` (main at `5676c2d`, after #953 and #954, merged in), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus two frames, step 1: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame.
+`tools/golden/baseline_4caecac/` is a local Linux capture of `claude/beadle-two-frames` at `4caecac` (main at `5676c2d`, after #953 and #954, merged in), captured twice and identical at `--tol 0`; re-captured after merging main at `f4855b4` (#952, zero drift), identical again. It is `baseline_5b4582b` plus two frames, step 1: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame.
 - **What diverged:** every seed, from record 1 (the plan now names a Demon frame), and 98933 from its meta record.
   - **42 (7 NPCs):** main hanged Merrin (`demon`, evil) on day 3. Now Fenwick (`surveyor`, good) hangs on day 3, and Agnes dies on night 3.
   - **54875 (10 NPCs):** main hanged Edda (`archivist`, good) on day 2. Now Lian (`martyr`, good) hangs on day 2 and Agnes (`revenant`, evil) on day 3. The night deaths are the same.
