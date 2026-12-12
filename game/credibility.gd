@@ -13,6 +13,7 @@ const PublicEvidence = preload("res://workshop/public_evidence.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
+const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 
 const EVIL_LEANING = ["evil", "demon", "suspicious"]
 const GOOD_LEANING = ["good"]
@@ -29,7 +30,8 @@ static func players_word(eid: String) -> bool:
 ## while a casual statement in the same direction never downgrades an existing formal weight.
 ## `case_n` is the filed case that argued it (0 for a nomination, accusation or statement),
 ## so withdrawing or revising that case can retire the claim (retire_case).
-static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0) -> void:
+## `snapshot` false records no belief then, so the verdict counts in full (a scorched sigil).
+static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0, snapshot: bool = true) -> void:
 	if target == "" or target == n.id:
 		return
 	var direction: String = "evil" if type in EVIL_LEANING else ("good" if type in GOOD_LEANING else "")
@@ -42,9 +44,52 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 	var entry: Dictionary = {"type": direction, "day": day, "weight": eff_weight}
 	if case_n > 0:
 		entry["case"] = case_n
+	if snapshot:
+		_snapshot(n, target, entry)
 	n.claim_record[target] = entry
 	if n.shadow != null:
-		n.shadow.claim_record[target] = entry.duplicate(true)
+		var shadow_entry: Dictionary = entry.duplicate(true)
+		shadow_entry.erase("p_then")
+		if snapshot:
+			_snapshot(n.shadow, target, shadow_entry)
+		n.shadow.claim_record[target] = shadow_entry
+
+## A scorched sigil, shown or announced (Michael, Dec 12): the ward the player placed proved
+## right, so each listener takes it as a claim proven right, "they were good and the Demon came
+## for them", judged at dawn like any other (the announcement is a public Demon victim). In full,
+## whatever the listener believed then. Recording it again changes nothing, so a listener shown
+## the sigil and then hearing the announcement counts it once.
+static func record_sigil(n, warded: String, day: int) -> void:
+	record(n, "good", warded, day, Tuning.Trust.CRED_WEIGHT_FORMAL, 0, false)
+
+## What `mind` believed of `target` when the player claimed it (Muse #6, playtest 73881;
+## Michael, Dec 11, option b): its last connections refresh's chance that `target` is evil,
+## the belief from its own evidence without the social pressure in suspicion. Kept on the
+## claim as "p_then" so the dawn check can scale the claim's verdict by how far this listener
+## disagreed with it then. A restated claim keeps its first snapshot. None without a refresh.
+static func _snapshot(mind, target: String, entry: Dictionary) -> void:
+	var prev: Dictionary = mind.claim_record.get(target, {})
+	if str(prev.get("type", "")) == str(entry.type) and prev.has("p_then"):
+		entry["p_then"] = float(prev.p_then)
+		return
+	if not mind.has_meta(OwnGiftDoubt.META):
+		return
+	var post: Dictionary = mind.get_meta(OwnGiftDoubt.META).get("posterior", {})
+	if post.has(target):
+		entry["p_then"] = clampf(float(post[target]), 0.0, 1.0)
+
+## How much a claim's verdict counts with this listener (Muse #6): the player proven wrong
+## costs less with someone who believed the same thing then, and proven right earns less with
+## someone who already did. An accusation is disagreed with by 1 - p, a vouch by p; the factor
+## runs from Tuning.Trust.CRED_AGREED_FLOOR (fully agreed) to 1 (fully disagreed). 1 for a
+## claim with no snapshot. The claim's own weight (a yes vote's third) stays outside it.
+static func disagreement_factor(claim: Dictionary) -> float:
+	if not claim.has("p_then"):
+		return 1.0
+	var p: float = clampf(float(claim.p_then), 0.0, 1.0)
+	var disagreement: float = 1.0 - p if str(claim.get("type", "")) == "evil" else p
+	var floor_f: float = Tuning.Trust.CRED_AGREED_FLOOR
+	return floor_f + (1.0 - floor_f) * disagreement
 
 ## The player withdrew or revised case `case_n` with `n` ("Believable public revisions",
 ## Michael, Nov 18, option c). Each claim that case still stands for is either cleared now
@@ -183,7 +228,9 @@ static func _agreement(g, n):
 		var a: float = (p - mean) / (1.0 - mean) if p >= mean else (p - mean) / maxf(mean, 1e-9)
 		var signed_a: float = a if n.claim_record[target].type == "evil" else -a
 		var claim_w: float = clampf(float(n.claim_record[target].get("weight", Tuning.Trust.CRED_WEIGHT_FORMAL)), 0.05, 1.0)
-		total += claim_w * signed_a
+		# The listener's disagreement then scales the verdict, not the claim's share of the
+		# record, so a claim it shared still counts toward the average (Muse #6).
+		total += claim_w * disagreement_factor(n.claim_record[target]) * signed_a
 		weight_sum += claim_w
 	# Secret claims (premises step 2): how far the NPC's own evidence moved the chance that
 	# the person holds the named secret. Abstain while it hasn't moved.

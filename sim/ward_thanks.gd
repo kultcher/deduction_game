@@ -2,15 +2,19 @@
 ##   - At the start of the meeting after a warded night, the warded NPC thanks the Demonologist
 ##     before the town, then says how the night went: the Demon didn't come, or it came and the
 ##     ward stopped it. Good and evil alike, and honestly: a ward on evil is harmless, and evil
-##     doesn't fake an attack (not for now). "Came" is only when the ward is what stopped the
-##     Demon (World.ward_saves); stopped by a Warden instead, the warded one never knew.
+##     doesn't fake an attack (not for now). "Came" is when the ward stopped the Demon
+##     (World.ward_saves). The ward holds first: a Warden guarding the same door that night is
+##     never what stopped it (Michael, Dec 12; Beadle's #952).
 ##     If the Demon took someone else that night, the warded one names them instead of calling
 ##     the night quiet, so the ward can't read as having stopped the kill. It's regret, not blame
 ##     (Michael, Dec 9; playtest 73881).
-##   - Trust (option (a), held for Michael's OK): a quiet night gives the warded NPC
-##     Tuning.Trust.WARD_SIGIL_BONUS; a stopped attack gives every living listener
-##     WARD_SIGIL_BONUS and the warded one WARD_SIGIL_TARGET_BONUS more, as showing the scorched
-##     sigil did. Given once, here; listeners also reweigh any Warden's credit for that night.
+##   - Trust (Michael, Dec 12): only the warded NPC's. A quiet night gives it
+##     Tuning.Trust.WARD_SIGIL_BONUS; a stopped attack gives it WARD_SIGIL_BONUS +
+##     WARD_SIGIL_TARGET_BONUS, as showing the scorched sigil does. Given once, here.
+##   - Credibility (Michael, Dec 12): a stopped attack is the player's ward proven right, so every
+##     living listener records it as a claim proven right (Credibility.record_sigil, by the game,
+##     which owns credibility). A quiet night proves nothing and gives none. Listeners also reweigh
+##     any Warden's credit for that night.
 ##   - A stopped attack is a public fact: `ward_announced` (Lantern's #636 reads it as a Demon
 ##     victim's credibility). A quiet night proves nothing, so it posts no event.
 ##   - A silenced or dead warded NPC says nothing; the trust still applies.
@@ -35,11 +39,9 @@ static func announce(w, rewarded: Array = []) -> Dictionary:
 	var M = _mind()
 	var listeners: Array = w.living()
 	if attacked:
-		for l in listeners:
-			if l.id in rewarded:
-				continue
-			var bonus: float = Tuning.Trust.WARD_SIGIL_BONUS + (Tuning.Trust.WARD_SIGIL_TARGET_BONUS if l == n else 0.0)
-			M.set_trust(w, l, l.trust + bonus, "the Demonologist's ward stopped the Demon at %s's door" % n.name)
+		# Trust is the warded one's only (Michael, Dec 12); the town's share is credibility.
+		if n.alive and not (n.id in rewarded):
+			M.set_trust(w, n, n.trust + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS, "the Demonologist's ward stopped the Demon at my door")
 	elif n.alive:
 		M.set_trust(w, n, n.trust + Tuning.Trust.WARD_SIGIL_BONUS, "the Demonologist warded their door")
 	var lines: Array = []

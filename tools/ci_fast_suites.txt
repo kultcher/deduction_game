@@ -46,6 +46,7 @@ test_connections_cases
 test_connections_why
 test_control_flow
 test_conversation_nights
+test_credibility_disagreement
 test_cs_tuning_parity
 test_csharp_slice_c0
 test_daily_guess

@@ -202,6 +202,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CRED_WEIGHT_FORMAL` | `1.0` | Track-record weights: formal deductions/nominations vs bare meeting statements. | `game/credibility.gd`, `game/game_meeting.gd`, `game/game_presentation.gd`, `game/workshop_presentation.gd` |
 | `CRED_WEIGHT_STATEMENT` | `0.35` |  | `game/game_meeting.gd` |
 | `CRED_WEIGHT_BARE_NOMINATION` | `1.0` |  | `game/game_meeting.gd` |
+| `CRED_AGREED_FLOOR` | `0.33` | NEW (Muse #6, playtest 73881; Michael, Dec 11: "about a third"; value awaits his OK): how much a claim's verdict counts with a listener who fully agreed with it when the player made it, against 1 for one who fully disagreed. The player proven wrong costs about a third as much with those who believed the same, and proven right earns a third as much with them. | `game/credibility.gd` |
 | `CRED_DECLARATION_CHANGE` | `0.1` | Changing the demon-type declaration (game/demon_declaration.gd): a straight cut to every NPC's credibility, kept in their track-record target. About one failed case among two claims: CRED_STEP * CRED_SPAN * 0.5. | `game/demon_declaration.gd` |
 | `DISTRUST_EXPLAIN_THRESHOLD` | `0.35` |  | `sim/mind.gd`, `sim/mind_call_on.gd` |
 | `SECRET_KEPT_BASE` | `0.03` | Overnight secret-keeping recovery | `sim/mind.gd` |
