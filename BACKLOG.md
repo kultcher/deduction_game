@@ -9,7 +9,7 @@ only if needed (`[watch]`, `[knob]`), live in [BACKLOG_WATCH.md](BACKLOG_WATCH.m
 in the Tabled section at the bottom.
 
 **Priority (Michael, Dec 11):** the eight items in the [Priority section](#priority-michael-dec-11)
-come first, once Vagabond's PRs clear and Michael gives the go.
+come first. They start once #913, #916 and #917 are merged (Michael, Dec 12).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -104,7 +104,7 @@ step 4.
 
 ## Priority (Michael, Dec 11)
 
-**Michael, Dec 11. Not started: waits for Vagabond's PRs to clear and Michael's go.** These come
+**Michael, Dec 11. Not started: starts once #913, #916 and #917 are merged (Michael, Dec 12).** These come
 first, in this order. Each keeps its text, history and tags; a combined entry keeps each source
 as a sub-point. Owners are as before; where none was named, Michael set one (Dec 11).
 
@@ -334,6 +334,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    - **New burdens** move out of this entry to their own backlog item, "Additional burdens"
      (section 4), not Priority.
 
+   **Michael, Dec 12 (part 4):** Herald's confront-a-secret lines (seven keys, 15 voices) are
+   approved, with no separate line for an Unrequited on their beloved's block.
+
 7. **Lookout (Vigil) redesign: what's left** (section 4).
 
    - **Lookout (Vigil) redesign: what's left** (Michael, Nov 29; core settled Dec 7). Suspect
@@ -359,8 +362,18 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    and a quiet night, rapport and credibility both rise. One anger line for both: "You promised to
    look here and didn't". The abilities-window item is dropped.
 
-   **Michael, Dec 12 (later):** Herald's anger line naming the block is approved. The ward
-   quiet-night credit is still open.
+   **Michael, Dec 12 (later):** Herald's anger line naming the block is approved.
+
+   **Michael, Dec 12 (final, replacing the scaled credibility idea of part 4):**
+   - **Precedence:** player ward, then Warden, then Veteran (the code already does this). On a night
+     the player's ward stopped the Demon at the same door, the Warden earns no credit, even in its
+     own record. **Beadle.**
+   - **A scorched sigil** (a stopped attack) is a hard, public fact: every listener's credibility in
+     the player's claims rises by the existing "claim proven right" step. A quiet night gives no
+     credibility. **Lantern.**
+   - **Rapport from a ward** goes only to the warded NPC; the small bump every listener gets today on
+     a stopped attack is removed. **Lantern.**
+   - **A kept Lookout** earns less than a ward, social only, the amount from Beadle's measurement.
 
 8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 
