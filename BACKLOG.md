@@ -54,6 +54,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     8. A "your story changed" press at the podium `[open]`
     9. Answering an accusing reading at the podium `[open]`
     10. A closed NPC still gives away a right gift guess `[open]`
+    11. Evil lies about alibi sightings to protect each other `[open]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -263,6 +264,13 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    listener's own sighting, isn't a hard fact when a Changeling is on the script, or the person
    could be (or claims to be) a Lamplighter or Sexton; how near a caught lie those count is open,
    and Beadle proposes. (b), a night spent together, may not be distinct from (a); Beadle checks.
+
+   **Michael, Dec 12 (later still):** Beadle's rule for (a) is approved. A full catch when there's no
+   room for doubt; with a Changeling on the script, the existing "lied about me" roll (following
+   Lantern's Changeling measurement); no catch at all when the person is, or claims to be, a
+   Lamplighter or Sexton, or the claim fits their claimed route. No new constant. (b) folds into
+   (a). Herald's four rebuttal lines are approved, in 15 voices, sure and unsure; the reading
+   variants fire only for pair readings.
 
 5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
 
@@ -620,6 +628,10 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
   heard of…"; (3) share hearsay only above some openness. Beadle leans (2); no option chosen yet.
   Owner: **Beadle**. [open]
+
+- **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
+  leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
+  need to be on the same block, but Michael wants it included. Owner: **Beadle**. [open]
 
 ### Numbers
 

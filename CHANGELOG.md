@@ -141,7 +141,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Caught lying about others, refined:** a vouch that someone was home, contradicted by a listener
   who saw them out, counts as firsthand. The player's Lookout is not an NPC's catch. A listener's own
   sighting isn't a hard fact when a Changeling is on the script or the person could be a Lamplighter
-  or Sexton; how near a caught lie that counts is for Beadle to propose.
+  or Sexton; how near a caught lie that counts is for Beadle to propose. Later the same day Michael
+  approved Beadle's rule: a full catch when there's no room for doubt; with a Changeling on the
+  script, the existing "lied about me" roll; no catch when the person is or claims a Lamplighter or
+  Sexton, or the claim fits their claimed route. A night spent together counts as the same kind. No
+  new constant. Herald's four rebuttal lines are approved, in 15 voices, sure and unsure.
+- **New backlog item: evil lies about alibi sightings to protect each other** ("X stayed in"). Today
+  it only leaves a teammate out of its own account. Rare, but Michael wants it. Beadle.
 - **CI:** four main-only suites that caught PR breaks (the Breathstealer Demon, silence pressure,
   guess tell, seeding) join the PR slow list; self-sighting waits. Bailiff.
 - **Lantern measures** how much weight the judge gives the Changeling's stolen-face explanation
