@@ -24,7 +24,7 @@ gave a right guess away (2 of 30 deals in `test_guess_tell`).
 ## Measured
 
 - `test_guess_tell`: new check that a closed NPC asked about a wrong gift it has heard of gives
-  the same words as for a right guess and passes nothing on (6 of 6 deals in seeds 6000-6059).
+  the same words as for a right guess and passes nothing on (the deal found by `tools/fixture_seeds.gd`, Codex on #990).
 - `test_hidden_sources`: the "are you" check now expects the plain deflection; the "have you
   heard of" tiers are unchanged and pass.
 - Passing: test_guess_tell, test_hidden_sources, test_conversation_gifts, test_dialogue_voices,
