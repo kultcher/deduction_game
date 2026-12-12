@@ -11,7 +11,8 @@ disagree with this file, check the code anchors named here and fix whichever is 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
-memory: 11 December 2026, against `4810f503`.
+memory: 11 December 2026, against `4810f503`. A Warden's saves (section 2): 12 December 2026,
+against `761e4b84`.
 
 ## Keeping this current
 
@@ -185,6 +186,11 @@ Recency is attention-only (`sim/recency.gd`):
   (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`).
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
+- **A Warden's saves** (`warden_saves`): after a quiet night, a good Warden remembers a save at
+  the door it guarded, with a belief discounted by other explanations it knows of, and trusts
+  the protectee more for it (`World._warden_credit`). On a night the player's ward stopped the
+  Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
+  it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
 
 - **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
   current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
@@ -340,3 +346,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town
   already knew were innocent.
+- **2026-12-12 (#952):** On a night the player's ward stopped the Demon at the door a good Warden
+  guarded, the Warden took the quiet night as its own save, trusted the protectee more and could
+  tell them. → It remembers no save and earns nothing; the save is the ward's.
