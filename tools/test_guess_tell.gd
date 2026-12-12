@@ -36,9 +36,14 @@ func _world(sd: int):
 func _subject(w):
 	for m in w.living_good():
 		if not m.claim_public and m.max_tier < 3 and m.claimed_role == "" and m.secret_mod == "":
+			# A wrong gift it has heard nothing of: one it has heard of is answered with what it
+			# heard (Michael, Nov 28), which a right guess's deflection doesn't match (seeds 6004
+			# and 6022 after #966's bluff roll: word of an Archivist's reading). That clash is
+			# raised with Seneschal; this check keeps to the plain deflection.
 			var wrong: String = ""
 			for r in w.case_script.town:
-				if r != m.role:
+				var h: Dictionary = Social.heard_about_role(w, m, r)
+				if r != m.role and h["living"].is_empty() and h["dead"].is_empty():
 					wrong = r
 					break
 			return [m, m.role, wrong]
