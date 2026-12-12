@@ -168,7 +168,7 @@ func _daily_ask_rate() -> void:
 			tries += 1
 			asks += int(not VigilSuspect.ask(w, n).is_empty())
 	var rate: float = float(asks) / maxf(1.0, float(tries))
-	_check(tries >= 120 and rate > 0.12 and rate < 0.38, "a trusting NPC with a suspect asks on about a quarter of days (%d of %d)" % [asks, tries])
+	_check(tries >= 120 and rate > 0.04 and rate < 0.22, "a trusting NPC with a suspect asks on about one day in eight (%d of %d; Michael, Dec 12)" % [asks, tries])
 	var w3 = _game(9200).w
 	var p3 = _pair(w3)
 	var n3 = p3[0]
@@ -241,7 +241,7 @@ func _offer_flow() -> void:
 	g2.command("yes")
 	var b2: float = n2.trust
 	_settle(g2, t2.home_block)
-	_check(absf((n2.trust - b2) - Tuning.Trust.PROMISE_KEPT_BONUS) < 0.001, "kept, the usual kept-promise trust")
+	_check(absf((n2.trust - b2) - Tuning.Trust.LOOKOUT_KEPT_BONUS) < 0.001, "kept, the smaller Lookout rapport (Michael, Dec 12; %.3f)" % (n2.trust - b2))
 	# Said no.
 	var g3 = _game(9250)
 	var p3 = _pair(g3.w)

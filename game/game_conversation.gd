@@ -875,7 +875,9 @@ static func _settle_offers(g) -> void:
 		# A Lookout they asked for or named, not traded for: nobody's safety was at stake.
 		var lookout: bool = p.size() > 3 and p[3] == "suspect"
 		if p[1]:
-			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.PROMISE_KEPT_BONUS, "the Demonologist kept their word (%s)" % p[2])
+			# A Lookout it asked for or named earns less than a ward (Michael, Dec 12): rapport only.
+			var bonus: float = Tuning.Trust.LOOKOUT_KEPT_BONUS if lookout else Tuning.Trust.PROMISE_KEPT_BONUS
+			Mind.set_trust(g.w, n, n.trust + bonus, "the Demonologist kept their word (%s)" % p[2])
 			g._narr("You keep your word to %s." % n.name)
 			if not lookout:
 				n.fear_eased = true  # less afraid to say what they are, from now on
