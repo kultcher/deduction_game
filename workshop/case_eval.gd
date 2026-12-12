@@ -195,12 +195,60 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 					if TimeModel.evil_at(view, world, fact.person, fact.at):
 						fits[c] = 0.0
 
+	fits = _psych_listener_doubt(view, cc, cards, listener, routed, err_for, fits)
 	var nc_check: int = cc.team.size()
 	assert(fits.size() == nc_check and fits_before.size() == nc_check, "CaseEval.evaluate: per-class fits size mismatch (nc=%d, fits=%d, fits_before=%d)" % [nc_check, fits.size(), fits_before.size()])
 	if cc_h >= 0:
 		return _evaluate_posterior_cs(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, cc_h, oc, team_prior, fits, fits_before, broken_parts, post_fits_mult)
 	# No compiled C# class table for this case (not registered): the GDScript posterior.
 	return _evaluate_posterior_gd(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, oc, team_prior, fits, fits_before)
+
+## The Psychologist pair's factor (case_eval_classes.gd _psych_factors) is compiled with the
+## usual error, the same for every listener. A listener who doubts the reading (its hearing, its
+## teller, poison or Delusion) weighs it less, as for any reading (Michael, Dec 4: doubt fades a
+## reading toward saying nothing as a whole): per class, the compiled multiplier is swapped for one
+## at the listener's own error, so a reading it rejects outright says nothing (Codex on #961).
+## The fits carry it, as the role check's doubt does; `fits_before` doesn't hold the factor.
+static func _psych_listener_doubt(view: Dictionary, cc: Dictionary, cards: Array, listener: Dictionary, routed: Dictionary, err_for: Callable, fits: PackedFloat64Array) -> PackedFloat64Array:
+	var factors: Array = cc.get("factors", []).filter(func(f): return f.get("psych_pair", false))
+	if factors.is_empty():
+		return fits
+	var doubts: Dictionary = listener.get("reading_doubt", {})
+	var worlds: Array = Solver.universe(view)
+	var out: PackedFloat64Array = fits
+	var copied: bool = false
+	for f in factors:
+		var card: Dictionary = Solver.card_by_id(view, str(f.cards[0]))
+		if card.is_empty():
+			continue
+		var e_l: float = clampf(float(err_for.call(card)), 0.0, 1.0)
+		if routed.has(card.id):
+			# Doubt routed to the role check for other readings: here it is the factor's own.
+			e_l = 1.0 - (1.0 - e_l) * (1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0)) * clampf(float(routed[card.id]), 0.0, 1.0)
+		if absf(e_l - DEFAULT_ERR) < 1e-12:
+			continue
+		var p_ref: float = float(f.p_ref)
+		var untrusted: float = Tuning.Workshop.PSYCH_UNTRUSTED_TRUE
+		var src: String = str(f.src)
+		var at = card.get("observed_at", {})
+		var ids: Array = Solver.person_ids(view)
+		var a_id: String = str(ids[int(f.a_idx)])
+		var b_id: String = str(ids[int(f.b_idx)])
+		for c in range(out.size()):
+			var w: Dictionary = worlds[cc.rep[c]]
+			if TimeModel.evil_at(view, w, src, at) or (bool(f.is_live) and not Domain.healthy(view, w, src)):
+				continue
+			var t_a: float = untrusted if TimeModel.evil_at(view, w, a_id, at) else 1.0 - DEFAULT_ERR
+			var t_b: float = untrusted if TimeModel.evil_at(view, w, b_id, at) else 1.0 - DEFAULT_ERR
+			var ratio: float = (1.0 - t_a * t_b) / p_ref
+			var m_d: float = (1.0 - DEFAULT_ERR) * ratio + DEFAULT_ERR
+			if m_d <= 0.0:
+				continue
+			if not copied:
+				out = fits.duplicate()  # never modify a cached role table
+				copied = true
+			out[c] *= ((1.0 - e_l) * ratio + e_l) / m_d
+	return out
 
 ## The listener with each case report's doubt in reading_doubt: 1 - (1 - honest doubt) x
 ## hearing, the honest doubt its poison or Delusion (the "honest" map) and the hearing its

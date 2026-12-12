@@ -63,6 +63,16 @@ func _init() -> void:
 	# teller's own chance of being evil moves too, but by less than the named speakers'.
 	var teller: Dictionary = _evil_chance([pair], "a")
 	check(teller.posterior < named.posterior, "the Psychologist is suspected less than the speakers it names (%.3f against %.3f)" % [teller.posterior, named.posterior])
+	# A listener who rejects the reading outright weighs nothing from it, and one who half doubts
+	# it, half as much (Michael, Dec 4: doubt fades a whole reading; Codex on #961).
+	var v_doubt: Dictionary = _view([pair])
+	var cd: Dictionary = Solver.empty_case()
+	cd.cards = ["psy"]
+	cd.conclusion = {"type": "evil", "target": "b", "at": "Original alignment"}
+	var rejected: Dictionary = CaseEval.evaluate(v_doubt, cd, {"reading_reliability": {"psy": 0.0}})
+	var halved: Dictionary = CaseEval.evaluate(v_doubt, cd, {"reading_reliability": {"psy": 0.5}})
+	check(absf(rejected.posterior - rejected.prior) < 0.005, "a reading the listener rejects moves no one (%.3f -> %.3f)" % [rejected.prior, rejected.posterior])
+	check(halved.posterior > halved.prior + 0.01 and halved.posterior < named.posterior - 0.01, "half doubted, it moves b part way (%.3f, against %.3f in full)" % [halved.posterior, named.posterior])
 	# A player's answer naming the false slot weighs the reading through the answer path, so the
 	# factor steps aside rather than count it twice (Quill on #961).
 	var CEC = preload("res://workshop/case_eval_classes.gd")
