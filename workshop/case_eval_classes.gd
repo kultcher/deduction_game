@@ -76,6 +76,8 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
 		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
+	if not case_data.get("psych_err", {}).is_empty():
+		key_input.append(["psych_err", case_data.psych_err])
 	if cards.any(func(c): return c.get("role", "") == "psychologist"):
 		# So does a Psychologist reading whose false slot and reason the player answered (_psych_factors).
 		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return [str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", "")), str(case_data.get("answers", {}).get(c.id, {}).get("false_reason", ""))]))
@@ -314,9 +316,13 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			# (0 for none).
 			move_specs[m_off + 2] = int(roundf(Tuning.Workshop.PSYCH_UNTRUSTED_TRUE * 1000000.0)) | ((int(f.get("relay_idx", -1)) + 1) << 20)
 			# Each good speaker's broken-gift chance in ten-thousandths, A low, B high (option (b)).
-			move_specs[m_off + 3] = int(roundf(float(f.get("broken_a", 0.0)) * 10000.0)) | (int(roundf(float(f.get("broken_b", 0.0)) * 10000.0)) << 16)
+			# The usual error folds in here, so the second double can carry the listener's own error
+			# for the reading as a whole.
+			var fail_a: float = 1.0 - (1.0 - DEFAULT_ERR) * (1.0 - float(f.get("broken_a", 0.0)))
+			var fail_b: float = 1.0 - (1.0 - DEFAULT_ERR) * (1.0 - float(f.get("broken_b", 0.0)))
+			move_specs[m_off + 3] = int(roundf(fail_a * 10000.0)) | (int(roundf(fail_b * 10000.0)) << 16)
 			move_doubles[fi * 2] = float(f.p_ref)
-			move_doubles[fi * 2 + 1] = DEFAULT_ERR
+			move_doubles[fi * 2 + 1] = float(f.get("err", DEFAULT_ERR))
 		elif f.get("augur_crossing", false):
 			# The level in bits 16-17; the spec's numbers go over as one registered array:
 			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].
@@ -557,6 +563,7 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"p_ref": 1.0 - ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_a) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE) * ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_b) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE),
 			"broken_a": broken_a,
 			"broken_b": broken_b,
+			"err": float(case_data.get("psych_err", {}).get(str(card.id), DEFAULT_ERR)),
 			# Each speaker's alignment at the time of their own statement, not the reading's: a
 			# speaker turned by the curse after speaking spoke as good (Codex on #961).
 			"a_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[0]),
