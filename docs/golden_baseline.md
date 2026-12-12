@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, Michael's bluff rule): `baseline_a0a642d`
+### Current baseline (Dec 12, Michael's bluff rule after Codex): `baseline_7892b03`
+
+`tools/golden/baseline_7892b03/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `7892b03` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_a0a642d` plus the Codex fix on #966: the two-games-in-three roll for the lone walking gift now applies even when the deal hands the Demon that gift first (before, it kept it every time); when the roll fails it bluffs the first gift that stays at home. The extra roll shifts the dice from setup on. The same commit places the player at an NPC's door when an NPC at home approaches them (no golden seed reaches that).
+- **What diverged:** **42 (7 NPCs), from the meta record.** Before, Merrin (the Demon) bluffed the Medium and hanged on day 3, a good win. Now the roll fails: Merrin bluffs the Seer and Isolde (the Poisoner) the Medium; Isolde hangs on day 3, and the game is still running on day 4 when the capture ends.
+- **Identical to `baseline_a0a642d`:** 54875, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, Michael's bluff rule): `baseline_a0a642d`
 
 `tools/golden/baseline_a0a642d/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `a0a642d` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus Michael's Dec 12 bluff rule: the Changeling's bluff has no lean (his Dec 10 stay-at-home preference is gone), and when the bluff pool holds only one gift that walks at night the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF` 0.65).
 - **What diverged:** two seeds, from the meta record (the bluffs are dealt differently).
