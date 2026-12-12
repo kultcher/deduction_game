@@ -96,6 +96,11 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	# then, with a delayed Demon possible, (-2, its share in thousandths) and each visit night n as
 	# (-(n + 10), victim), from demon_visits.
 	var demon_events := PackedInt32Array([-3, int(round(minion_walk_rate(view) * 1000.0))])
+	# (-4, the minion rate out in its own face, in thousandths), only where a Changeling makes it lower.
+	var itself_rate: int = int(round(minion_walk_rate_as_itself(view) * 1000.0))
+	if itself_rate != demon_events[1]:
+		demon_events.append(-4)
+		demon_events.append(itself_rate)
 	if delayed_share > 0.0:
 		demon_events.append(-2)
 		demon_events.append(int(round(delayed_share * 1000.0)))

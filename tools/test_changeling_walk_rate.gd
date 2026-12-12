@@ -1,6 +1,7 @@
-## The Changeling walks, but never as itself (Michael, Dec 12, Muse #7): a glimpse of someone
-## points at "they are a Minion out walking" only by the script's other walking Minions; the
-## Changeling's share goes to the stolen-face explanation instead (changeling_share).
+## The Changeling walks, but never as itself (Michael, Dec 12, option (a); Codex on #963): a minion
+## physically walks at the script's full rate (Vigils, traces and toll nights see it), but in its own
+## face only by the script's other walking minions. A glimpse that may be a stolen face can't see a
+## disguised walk; the stolen-face explanation counts it instead (changeling_share).
 ##   godot --headless --path . --script res://tools/test_changeling_walk_rate.gd
 extends SceneTree
 
@@ -20,12 +21,14 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	var ordinary: float = Profiles.PROFILE_RATES.ordinary
-	var with_cl: float = Profiles.minion_walk_rate({"script_minions": ["changeling", "poisoner"]})
-	var without: float = Profiles.minion_walk_rate({"script_minions": ["brute", "poisoner"]})
-	check(is_equal_approx(with_cl, roundf(1000.0 * (0.5 + 0.5 * ordinary)) / 1000.0), "Changeling and Poisoner: only the Poisoner's half walks as itself (%.3f)" % with_cl)
-	check(is_equal_approx(without, 1.0), "Brute and Poisoner: both walk (%.3f)" % without)
-	var only_cl: float = Profiles.minion_walk_rate({"script_minions": ["changeling", "scion"]})
-	check(is_equal_approx(only_cl, ordinary), "Changeling and Scion: a Minion is out as itself no more than anyone (%.3f)" % only_cl)
+	var v_cp: Dictionary = {"script_minions": ["changeling", "poisoner"]}
+	check(is_equal_approx(Profiles.minion_walk_rate(v_cp), 1.0), "Changeling and Poisoner: both physically walk (%.3f)" % Profiles.minion_walk_rate(v_cp))
+	var itself: float = Profiles.minion_walk_rate_as_itself(v_cp)
+	check(is_equal_approx(itself, roundf(1000.0 * (0.5 + 0.5 * ordinary)) / 1000.0), "but only the Poisoner's half walks in its own face (%.3f)" % itself)
+	var v_cs: Dictionary = {"script_minions": ["changeling", "scion"]}
+	check(is_equal_approx(Profiles.minion_walk_rate_as_itself(v_cs), ordinary), "Changeling and Scion: out in its own face no more than anyone (%.3f)" % Profiles.minion_walk_rate_as_itself(v_cs))
+	var v_bp: Dictionary = {"script_minions": ["brute", "poisoner"]}
+	check(is_equal_approx(Profiles.minion_walk_rate_as_itself(v_bp), Profiles.minion_walk_rate(v_bp)), "no Changeling: the two rates agree")
 	check(Base.changeling_share({"script_minions": ["changeling", "scion"], "evil_count": 2}) > 0.0, "and the Changeling still counts in the stolen-face explanation")
 	print("Changeling walk rate: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
