@@ -60,6 +60,12 @@ func _init() -> void:
 	# A walker: no catch at all (Michael, Dec 12).
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return {"honest_share": 0.6, "face_share": 0.0, "walker_share": 0.5, "mistake_share": 0.1}
 	check(Social.other_lie_guilt(w, l, t.id, y.id, 1, claim_b).is_empty(), "a Lamplighter or Sexton could be both places: no catch")
+	# A real walker the listener doesn't know of: the sim's truth, no catch either (Lantern, #982).
+	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return sure
+	var role_was: String = y.role
+	y.role = "lamplighter"
+	check(Social.other_lie_guilt(w, l, t.id, y.id, 1, claim_b).is_empty(), "a real Lamplighter, unclaimed, could be both places too: no catch")
+	y.role = role_was
 	# A stolen face: the same roll as a lie about itself (LieGuilt.sets_face_aside).
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return {"honest_share": 0.7, "face_share": 0.6, "walker_share": 0.0, "mistake_share": 0.1}
 	var t2 = w.living().filter(func(x): return x != l and x != y and x != t)[0]

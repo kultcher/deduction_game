@@ -679,10 +679,10 @@ static func _other_share(w, l, teller_id: String, subject_id: String, nd: int, b
 		return other_share_override.call(w, l, teller_id, subject_id, nd, block, seen)
 	var SD = load("res://workshop/source_doubt.gd")
 	if not SD.get_script_method_list().any(func(m): return str(m.get("name", "")) == "sighting_false_share"):
-		return {}  # Lantern's entry point not yet on main: no catch
-	var LieGuilt = load("res://sim/lie_guilt.gd")
-	var card: Dictionary = {"kind": "sighting", "source": teller_id, "subject": subject_id, "subjects": [subject_id], "night": nd, "block": block}
-	return SD.call("sighting_false_share", LieGuilt.view_for(w, l), card, {"self": l.id}, {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))})
+		return {}  # Lantern's entry point (#982) not yet on main: no catch
+	# Through the listener's own judge and plan, as "lied about me" asks it (Lantern, #982).
+	return load("res://sim/lie_guilt.gd").reading_false(w, l, teller_id, {"kind": "sighting", "day": nd, "block": block, "who": subject_id,
+		"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
 
 ## How sure `l` is that the teller lied about `subject_id` ({"guilt", "seen_block"}), or {}.
 static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int, block: String) -> Dictionary:
@@ -690,6 +690,10 @@ static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int
 			or not w.by_id.has(teller_id) or not w.by_id.has(subject_id) or nd < 0:
 		return {}
 	if l.is_evil() and (w.by_id[subject_id].is_evil() or w.by_id[teller_id].is_evil()):
+		return {}
+	# A real Lamplighter or Sexton walks every block, so it may truly have been both places: no
+	# catch (Michael, Dec 12). The judge's walker share covers a claimed one; the truth is the sim's.
+	if str(w.by_id[subject_id].role) in ["lamplighter", "sexton"]:
 		return {}
 	var seen: Dictionary = seen_elsewhere(l, subject_id, nd, block)
 	if seen.is_empty():

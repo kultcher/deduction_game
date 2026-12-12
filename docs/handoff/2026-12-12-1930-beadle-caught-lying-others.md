@@ -24,3 +24,9 @@
 
 ## Merge order
 Lantern's `sighting_false_share` PR first. This PR builds either way. Once that lands, rerun golden here: this PR will move it.
+
+## After Codex and Lantern
+- **Codex:** an observer owed a rebuttal by the current speaker is now a reaction trigger and moves up, past the one-interjection limit. A trigger for rebuttals owed to earlier speakers moved golden (seed 900), so it's limited to this speaker. The observer's sighting goes through `_public_sighting_allowed`, so it never contradicts its own account. `docs/workshop_reasoning_status.md` records the new memory.
+- **Lantern (#982, merges first):** the catch now calls `LieGuilt.reading_false(w, l, teller, {"kind": "sighting", ..., "known": {"kind": "seen", ...}})`, the listener's own judge. A real Lamplighter or Sexton, claimed or not, is skipped on this side; the judge's walker share covers a claimed one.
+- **Herald** added the voice keys (eda57702).
+- test_lied_about_other 19/0, test_dialogue_voices, test_lied_about_me, test_meeting_flow. Golden is identical to `baseline_57817fe` on all five seeds.
