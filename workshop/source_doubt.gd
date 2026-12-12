@@ -860,7 +860,9 @@ static func _honest_and_face(view: Dictionary, listener: Dictionary, source: Str
 ## all for a walking Lamplighter or Sexton). `known` is the contradicting fact:
 ## - {"kind": "home"}: the sighting names the listener on a night it knows it spent at home;
 ## - {"kind": "seen", "who": Y, "block": B}: the listener itself saw Y on block B that night, and
-##   the sighting puts Y on another block.
+##   the sighting puts Y on another block, or the card is a vouch (an alibi: Y was home) and B isn't
+##   Y's own block. For a vouch, face_share is the chance the listener's own glimpse was the
+##   Changeling in Y's face, which would make the vouch true; walker_share is 0.
 ## Returns {} when nothing contradicts it (another night, the same block, a quoted or relayed copy,
 ## a teller unknown to the view, a card missing from the view). Otherwise:
 ## - p_false: the chance the sighting is false given the known fact (the listener's own error);
@@ -886,8 +888,17 @@ static func sighting_false_share(view: Dictionary, card: Dictionary, listener: D
 			var source: String = str(card.get("source", ""))
 			var id: String = str(card.get("id", ""))
 			var block: String = str(card.get("block", card.get("content", {}).get("block", "")))
-			if who == "" or seen_block == "" or str(card.get("kind", "")) != "sighting" or not who in card.get("subjects", [card.get("subject", "")]) \
-					or block == "" or block == seen_block or bool(card.get("quoted", false)) or card.has("relay_source") \
+			# A vouch ("Y was home", "I saw Y go in and never come out": an alibi card about Y) is
+			# contradicted by Y seen out off its own block; on its own block Y may only have been
+			# leaving home (Beadle's vouch; Michael, Dec 12).
+			var vouch: bool = str(card.get("kind", "")) == "alibi" and not bool(card.get("admitted", false))
+			var y_home: String = ""
+			for p in view.get("people", []):
+				if str(p.get("id", "")) == who:
+					y_home = str(p.get("home", ""))
+			var contradicts: bool = (seen_block != y_home and y_home != "") if vouch else (block != "" and block != seen_block)
+			if who == "" or seen_block == "" or not (vouch or str(card.get("kind", "")) == "sighting") or not who in card.get("subjects", [card.get("subject", "")]) \
+					or not contradicts or bool(card.get("quoted", false)) or card.has("relay_source") \
 					or source == "" or source == me or source == who or Solver.person_index(view, source) < 0 \
 					or not view.get("cards", []).any(func(c): return str(c.get("id", "")) == id):
 				return {}
@@ -896,7 +907,7 @@ static func sighting_false_share(view: Dictionary, card: Dictionary, listener: D
 				return {}
 			var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
 			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": shares.face_share,
-				"walker_share": _walked_past_both(view, who, night)}
+				"walker_share": 0.0 if vouch else _walked_past_both(view, who, night)}
 		_:
 			return {}
 	out["mistake_share"] = clampf(float(out.honest_share) - float(out.face_share), 0.0, 1.0)
