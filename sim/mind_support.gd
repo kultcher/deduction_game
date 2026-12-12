@@ -116,6 +116,7 @@ static func _doubting_friend(w, s, d, ctx: Dictionary) -> bool:
 static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	if not s.is_evil():
 		return _choose_good(w, s, d, ctx)
+	Evil.recheck_lies(w, s)
 	var sh = _mind().shadow_eval(w, s, func(sh): return _choose_good(w, sh, d, ctx))
 	var shadow_choice: Dictionary = sh if sh is Dictionary else {}
 	var dang: float = danger(w, s, d, ctx)
@@ -246,7 +247,7 @@ static func clearing_readings(s, d, w = null) -> Array:
 		return []
 	var out: Array = []
 	for e in s.info_log:
-		if e.get("shared", false) or e.get("disowned", false):
+		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false):
 			continue
 		if d.id in Gifts.clears(e):
 			out.append(e)

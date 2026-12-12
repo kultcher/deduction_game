@@ -56,6 +56,7 @@ static func testimony_step(w, st: Dictionary) -> Dictionary:
 		var lines: Array = []
 		var facts: Array = []
 		flush_beliefs(w, n)  # a speaker reacts to everything said before their turn
+		Evil.recheck_lies(w, n)  # and a liar looks again at what it meant to say
 		var reacting: bool = st["reactive"].has(n.id)
 		_rebut_lies(w, st, n, lines, facts)  # a lie about it just told: answered first
 		if not n.claim_public and _public_claim_decision(w, n) != "":
@@ -566,7 +567,6 @@ static func _change_bluff(w, n, old: String, new: String, keep_told: bool = fals
 	n.info_log = keep
 	if n.shadow_seen is Dictionary and n.shadow_seen.has("fake"):
 		n.shadow_seen["fake"] = cursor - removed_before
-	n.held_fakes = n.held_fakes.filter(func(h): return str(h.get("entry", {}).get("role", "")) != old)
 	w.evil_plan["bluffs"][n.id] = new
 	if n.shadow != null:
 		var s = n.shadow
@@ -805,7 +805,7 @@ static func citable_reason(w, n, t_id: String, audience: String = "town") -> Str
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
-		if e.get("fake", false) and not e.get("shared", false) and t_id in Gifts.implicated(e):
+		if e.get("fake", false) and not e.get("shared", false) and not e.get("quiet", false) and t_id in Gifts.implicated(e):
 			return e
 	return {}
 
@@ -938,16 +938,17 @@ static func _accuse_tier_impl(w, n, t, s2: float) -> Dictionary:
 
 ## Called at the actual disclosure, including inside a streamed speaker's turn.
 ## The promise itself still lapses through GameBoard._break_confidences as before.
-static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+static func _public_disclosure(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true, asked: bool = false) -> void:
 	if not n.claim_public and n.dialogue_memory.get("confidence_requested", false):
 		lines.append(say_voiced(n, "release_confidence_public", "I've decided the town should hear it."))
 		n.dialogue_memory.erase("confidence_requested")
-	_go_public(w, n, lines, facts, share_readings, say_held)
+	_go_public(w, n, lines, facts, share_readings, say_held, asked)
 
 ## Come out with their gift at the meeting (if not already) and share their unshared
 ## readings with the town. Adds the lines and cards; shared by the claim step and the
 ## reveal tier of an accusation.
-static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true) -> void:
+## `asked`: someone called for the readings, so a liar can't leave one out (Evil.recheck_lies).
+static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = true, say_held: bool = true, asked: bool = false) -> void:
 	# A scripted case's hold (the tutorial's Seer) covers every public path: testimony, an
 	# accusation's reveal, the podium (Codex on #673).
 	if share_readings and load("res://sim/scripted_case.gd").holds_readings(w, n):
@@ -973,11 +974,23 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 		# What a real holder would tell of besides readings, on its timing (Codex on #741).
 		C.role_def(n.claimed_role).on_bluff_public(w, n, lines, facts, _mind())
 	if share_readings and C.has_readings(n.claimed_role):
+		Evil.recheck_lies(w, n)
 		var PsychRole = preload("res://sim/roles/psychologist.gd")
 		var shared_this_turn: Array = []
 		for e in n.info_log:
 			if e["shared"] or e.get("disowned", false) or Burdens.withholds_for_beloved(w, n, e):
 				continue
+			if e.get("quiet", false):
+				if not asked and not newly_claimed:
+					continue
+				Evil.tell_quiet(w, n, e)
+				e.erase("quiet")
+				if n.gift_doubt.get("private", false):
+					n.gift_doubt.erase("private")  # it told the player so; now the town hears it too
+					n.gift_doubt.erase("said")
+				elif asked:
+					Evil.blames_turned_gift(w, n, e)
+				w.dlog.think(n.id, "lie", "Told the made-up %s reading it would rather have left unsaid, since %s." % [C.role_name(str(e.get("role", ""))), "it was asked for" if asked else "a claim without its readings would look worse"], {"lie": true})
 			e["shared"] = true
 			MindWithheld.note_shared(w, n, e, "public")
 			var weights = {}
@@ -1103,8 +1116,9 @@ static func _seer_late_doubt(w, n, lines: Array, just_shared: Array = []) -> voi
 		return
 
 ## "My gift may have been turned" (BACKLOG, Michael, Nov 17-18), said once to the town by a
-## public claimant who has it waiting (`n.gift_doubt`): for now only a boxed-in liar
-## (Evil._boxed_in_gift_doubt). It is the teller's own word that its gift may have failed;
+## public claimant who has it waiting (`n.gift_doubt`): a boxed-in liar
+## (Evil._boxed_in_gift_doubt), one made to tell a lie it was keeping quiet
+## (Evil.blames_turned_gift), or a good reader (_good_gift_doubt). It is the teller's own word that its gift may have failed;
 ## listeners read it as honest doubt about all of that teller's readings.
 ## `told_only`: said only by a good reader whose doubted reading the town has already heard
 ## (a reveal that shares nothing new: the doubt must point at something said).
@@ -1117,11 +1131,7 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = 
 		return
 	gd["said"] = w.day
 	var role: String = str(gd["role"])
-	if gd.get("first", false):
-		# Only the one reading to doubt (its first for this gift): the singular line.
-		lines.append(say_voiced(n, "doubt_own_gift_one", "Something seems off about that reading. I fear something might have turned my gift."))
-	else:
-		lines.append(say_voiced(n, "doubt_own_gift", "Something seems off about those readings, I fear something might have turned my gift."))
+	lines.append(gift_doubt_line(n))
 	# Listeners hear it through the public record (SourceDoubt.derive), not as a card: a new
 	# card kind isn't one the Workshop's evidence takes (Lantern, Nov 18).
 	w.public_event("self_doubt", [n.id], n.id, {"role": role})
@@ -1138,6 +1148,12 @@ static func _say_gift_doubt(w, n, lines: Array, facts: Array, told_only: bool = 
 	else:
 		w.dlog.think(n.id, "self_doubt", "Tells the town its %s gift may have been turned (%s)." % [role, why])
 
+## The words for it: the singular line when there's only the one reading to doubt.
+static func gift_doubt_line(n) -> Dictionary:
+	if n.gift_doubt.get("first", false):
+		return say_voiced(n, "doubt_own_gift_one", "Something seems off about that reading. I fear something might have turned my gift.")
+	return say_voiced(n, "doubt_own_gift", "Something seems off about those readings, I fear something might have turned my gift.")
+
 ## Whether the reading `n` doubts (its night, or any night for -1) is one it already told the town.
 static func _doubted_reading_told(n, night: int) -> bool:
 	for e in n.info_log:
@@ -1149,7 +1165,7 @@ static func _doubted_reading_told(n, night: int) -> bool:
 ## good public claimant that doubts a night of its own readings (SourceDoubt.doubts_own_gift:
 ## the judge's chance that night's reading was wrong, from its clash with everything else the
 ## NPC holds, at or above Workshop.SELF_DOUBT_TRIGGER) has it waiting to say, once a game, by
-## the same route as the boxed-in liar. The earliest such night is the one it names.
+## the same route as the liar. The earliest such night is the one it names.
 static func _good_gift_doubt(w, n) -> void:
 	if n.is_evil() or not n.claim_public or n.claimed_role != n.role or not n.gift_doubt.is_empty() or not C.has_readings(n.role):
 		return

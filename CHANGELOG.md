@@ -82,8 +82,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   doesn't name, and let the player's cases restore it, so the elimination argument is the player's
   to build. Argon's prototype halved that spillover from the Dowser, Surveyor, Gravedigger,
   Rumormonger and Confessor while leaving direct readings alone, with win rates flat in 80 paired
-  games. Lantern reviews it before anything is decided; the numbers, scaling by Insight, NPC
-  nominators and block readings are open. Lantern, with Quill.
+  games. **On hold** until the current Priority work is finished. Lantern's review found the
+  prototype needs rebuilding (among other things it cut direct readings and the listener's own as if
+  they were inference, and undid premise centring); six questions wait for Michael when it resumes.
+  Lantern, with Quill.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 

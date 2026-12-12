@@ -871,8 +871,11 @@ static func _confidence_request(w, n, tier: int, refusal: Dictionary) -> Diction
 static func keep_request(w, n, tier: int) -> Dictionary:
 	return MindDialogue.keep_request(w, n, tier)
 
-static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) -> Dictionary:
-	return MindAnswers.answer_gift(w, n, force_tier, count_question)
+static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false) -> Dictionary:
+	return MindAnswers.answer_gift(w, n, force_tier, count_question, volunteered)
+
+static func volunteer_until(n) -> int:
+	return MindAnswers.volunteer_until(n)
 
 static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true) -> Dictionary:
 	return MindAnswers._answer_gift_impl(w, n, force_tier, trace_id, count_question)

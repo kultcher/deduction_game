@@ -3,11 +3,22 @@
 extends "res://sim/mind_dialogue_base.gd"
 
 
-static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) -> Dictionary:
+## How far into its log n would go unasked: up to the first lie it's keeping quiet that the player
+## hasn't heard (told_readings counts from the front, so nothing past it is told either).
+static func volunteer_until(n) -> int:
+	for i in range(n.told_readings, n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
+		if e.get("quiet", false) and not e.get("shared", false) and not e.get("disowned", false):
+			return i
+	return n.info_log.size()
+
+## `volunteered`: n came to the player with its readings unasked, so it leaves out a lie it's keeping
+## quiet (Michael, Dec 11; Codex on #916).
+static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true, volunteered: bool = false) -> Dictionary:
 	var id = w.dlog.decision(n.id, "gift_disclosure", "start", null,
 		{"force_tier": force_tier, "prior_tier": n.max_tier, "public": n.claim_public,
 			"trust": n.trust, "pressure": n.pressure, "questions_today": n.pressed_today, "count_question": count_question})
-	var result = _answer_gift_impl(w, n, force_tier, id, count_question)
+	var result = _answer_gift_impl(w, n, force_tier, id, count_question, volunteered)
 	if result.facts.any(func(f): return f.get("kind", "") == "refusal"):
 		result["refusal_line"] = result.lines.size() - 1
 		_append_distrust(w, n, result.lines)
@@ -16,7 +27,7 @@ static func answer_gift(w, n, force_tier: int = 0, count_question: bool = true) 
 			"role_claim": n.claimed_role, "public": n.claim_public}, "", id)
 	return result
 
-static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true) -> Dictionary:
+static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_question: bool = true, volunteered: bool = false) -> Dictionary:
 	if count_question:
 		_dialogue().on_question(w, n)
 	var lines: Array = []
@@ -132,14 +143,19 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		return {"lines": lines, "facts": facts}
 	# Readings: public ones are always repeated; private ones need tier 4.
 	var readings: Array = []
+	Evil.recheck_lies(w, n)
+	var until: int = volunteer_until(n) if volunteered else n.info_log.size()
+	var left_out: int = 0
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		if e.get("disowned", false):
 			continue
-		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding:
+		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding and i < until:
 			readings.append(e)
+		elif i >= until:
+			left_out += 1  # passed over in silence, not refused
 	if tier >= 4 and not withholding:
-		n.told_readings = n.info_log.size()
+		n.told_readings = until
 		n.max_tier = 4
 	if evil and not readings.is_empty():
 		w.dlog.think(n.id, "lie", "Recited its made-up %s readings." % C.role_name(role))
@@ -163,7 +179,10 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 	for e in readings:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleD.companion_facts(w, n, e))
-	var held = n.info_log.size() - readings.size()
+	if not volunteered:
+		_quiet_lies_told(w, n, readings, lines)
+	# One it has dropped (the turned-gift excuse) isn't being kept back.
+	var held = n.info_log.filter(func(e): return not e.get("disowned", false)).size() - readings.size() - left_out
 	if held > 0:
 		var scripted_hold: bool = load("res://sim/scripted_case.gd").holds_readings(w, n)
 		var afraid: bool = _dialogue()._afraid(w, n)
@@ -488,6 +507,7 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 		else:
 			lines.append(say_voiced(n, "night_gift_result_none", "My gift showed me nothing that night."))
 		return false
+	Evil.recheck_lies(w, n)
 	var told: Array = tonight.filter(func(e): return reading_disclosed(n, e))
 	if told.size() == tonight.size():
 		if in_sightings:
@@ -531,7 +551,22 @@ static func _night_gift_result(w, n, nd: int, role: String, lines: Array, facts:
 	for e in fresh:
 		facts.append(info_fact(w, n, e))
 		facts.append_array(PsychRoleN.companion_facts(w, n, e))
+	_quiet_lies_told(w, n, fresh, lines)
 	return in_sightings and fresh.any(func(e): return e in tonight)
+
+## Lies among `told` that the liar was keeping quiet, now that the player has asked: it may say its
+## gift was turned (Evil.blames_turned_gift). In private it isn't the town's to weigh, so there's no
+## public event; if the town gets the reading too, it says so again there.
+static func _quiet_lies_told(w, n, told: Array, lines: Array) -> void:
+	for e in told:
+		if not e.get("quiet", false):
+			continue
+		Evil.tell_quiet(w, n, e)
+		if Evil.blames_turned_gift(w, n, e):
+			n.gift_doubt["said"] = w.day
+			n.gift_doubt["private"] = true
+			lines.append(load("res://sim/mind_meeting.gd").gift_doubt_line(n))
+			w.dlog.think(n.id, "lie", "Told you its gift as the %s might have been turned, to explain away a made-up reading." % C.role_name(str(e.get("role", ""))), {"lie": true})
 
 ## A reading the player already heard, privately or at a meeting.
 static func reading_disclosed(n, entry: Dictionary) -> bool:

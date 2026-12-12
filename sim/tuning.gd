@@ -1152,10 +1152,13 @@ class Evil:
 	# A fabrication checked against the public readings (sim/fabrication_check.gd; 26532):
 	# a lift in the town's chance that the liar or a teammate is evil above this margin is
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks
-	# it once or holds it back a day. Michael, Nov 16 (draft numbers).
+	# it, or keeps it quiet. Michael, Nov 16 (draft numbers).
 	const FABRICATION_CHECK_MARGIN = 0.10
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
+	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
+	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
+	const QUIET_LIE_BLAME_GIFT = 0.5
 	const FAKE_GOSSIP_PROB = 0.6
 	# A bluffer's frame memory (BACKLOG, Michael, Nov 17): a fresh made-up reading that would
 	# clear someone its own earlier ones implicated, under the same scapegoat, is swapped for

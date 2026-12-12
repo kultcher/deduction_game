@@ -29,7 +29,8 @@ static func approach_candidate(w, skip_id: String = ""):
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
 			var sg: String = w.evil_plan.get("scapegoat", "")
 			var fresh = 0
-			for i in range(n.told_readings, n.info_log.size()):
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
 				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i):
 					fresh += 1
 			if fresh > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and sg != "" and w.by_id[sg].alive:
@@ -101,9 +102,11 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			# Never twice for the same reading (Michael, Nov 19): every reading this approach was
 			# about is marked, so a reading held back from the answer (the disclosure gate kept it,
 			# and told_readings didn't move) can't bring them back with the same news.
-			for i in range(n.told_readings, n.info_log.size()):
+			# One it's keeping quiet, and any past it, isn't what it came about.
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
 				n.told_to["player|approached:%d" % i] = true
-			var r: Dictionary = Mind.answer_gift(w, n, 4)
+			var r: Dictionary = Mind.answer_gift(w, n, 4, true, true)
 			n.pressed_today -= 1
 			lines.append(Mind.say_voiced(n, "approach_open_gift", "I've been meaning to find you."))
 			lines += r["lines"]

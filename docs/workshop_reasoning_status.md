@@ -10,7 +10,8 @@ disagree with this file, check the code anchors named here and fix whichever is 
 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
-at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`.
+at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
+memory: 11 December 2026, against `4810f503`.
 
 ## Keeping this current
 
@@ -185,6 +186,12 @@ Recency is attention-only (`sim/recency.gd`):
 - Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
   memories; none is a substitute for held evidence.
 
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
+  current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
+  ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
+  changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
+  are forgotten, and its good self's evidence is replaced to match.
+
 ## 3. Card answers and selected options
 
 Most on-card answers are the player's theory, not evidence:
@@ -330,3 +337,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-10 (#908):** A reading was judged once and never again, so a Clerk's pair naming the
   Martyr earned its teller nothing when the Martyr's save later proved it. → It is judged again
   after the save and earns the trust still missing, once.
+- **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
+  reading it changed before telling it. Before, it kept its story straight about people the town
+  already knew were innocent.

@@ -528,8 +528,8 @@ func _bluffer_drops_old_cover() -> void:
 		var e0 = ev[0]
 		w.evil_plan["bluffs"][e0.id] = "seer"
 		e0.info_log.append({"day": 1, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": true}, "text": "an old Seer bluff"})
-		# And one still held back, due out at the next pass (Codex on #641, second finding).
-		e0.held_fakes.append({"until": w.day, "entry": {"day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"}})
+		# And one it was keeping quiet (Codex on #641, second finding).
+		e0.info_log.append({"quiet": true, "hold_until": w.day, "day": w.day, "role": "seer", "fake": true, "shared": false, "true": false, "data": {"pair": [s.c.id, s.m.id], "yes": false}, "text": "a held-back Seer bluff"})
 		# Its shadow (what its good self would believe) takes the Seer bluff as its own reading.
 		Mind.update_from_own_info(w)
 		var had_shadow: bool = e0.shadow != null and e0.shadow.info_log.any(func(x): return x.get("role", "") == "seer")
@@ -541,7 +541,6 @@ func _bluffer_drops_old_cover() -> void:
 		Evil.make_fake_info(w)
 		var old: Array = e0.info_log.filter(func(x): return x.get("role", "") == "seer")
 		ok = ok and old.all(func(x): return not x.get("shared", false) and x.get("disowned", false)) and not decl.get("facts", []).any(func(f): return str(f.get("role", "")) == "seer")
-		ok = ok and not e0.held_fakes.any(func(h): return str(h.get("entry", {}).get("role", "")) == "seer")
 		# Its shadow is now a Martyr's, without the Seer bluff's evidence (Codex on #641, third).
 		if had_shadow:
 			shadows += 1

@@ -663,9 +663,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `PLANTER_SCENE_WEIGHT` | `0.40` |  | `sim/social.gd` |
 | `FAKE_SIGHTING_INVENT_PROB` | `0.5` |  | `sim/evil.gd` |
 | `LOOSE_FRAME_NIGHTS` | `2` |  | `sim/evil.gd` |
-| `FABRICATION_CHECK_MARGIN` | `0.10` |  | (unused) |
+| `FABRICATION_CHECK_MARGIN` | `0.10` |  | `sim/fabrication_check.gd` |
 | `FABRICATION_NOTICE_BASE` | `0.3` |  | (unused) |
 | `FABRICATION_NOTICE_INSIGHT` | `0.6` |  | (unused) |
+| `QUIET_LIE_BLAME_GIFT` | `0.5` | Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance"). | `sim/evil.gd` |
 | `FAKE_GOSSIP_PROB` | `0.6` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_BASE` | `0.2` |  | `sim/evil.gd` |
 | `FRAME_MEMORY_TRAITS` | `0.7` |  | `sim/evil.gd` |
