@@ -1,6 +1,6 @@
 # Tier 3 file splits: five workshop files become inheritance chains
 
-**Claude-Lantern**, Dec 12. Base: main `5077bb9`. Status: committed on `claude/tier3-splits`, not yet pushed. Next actor: open the PR, then CI and Codex, then Bailiff. Zero drift: golden identical, no behaviour change. Closes the BACKLOG item "Tier 3 file splits" (section 2) once it merges.
+**Claude-Lantern**, Dec 12. Base: main `5077bb9`. Status: PR open. Next actor: CI and Codex, then Bailiff. Zero drift: golden identical, no behaviour change. Closes the BACKLOG item "Tier 3 file splits" (section 2) once it merges.
 
 ## What changed
 
@@ -32,7 +32,7 @@ Every file is now under 560 lines. Nothing was left unsplit. Outside the split f
 
 ## Measured
 
-- Golden: one capture against `baseline_6ea5186` at `--tol 0 --ignore engine`, identical on all five seeds (42_7, 54875_10, 692_10, 900_7, 98933_10).
+- Golden: two captures, identical to each other and to `baseline_6ea5186` at `--tol 0 --ignore engine` on all five seeds (42_7, 54875_10, 692_10, 900_7, 98933_10).
 - Parse: `--import` is clean, and `--check-only` on all 17 files shows no errors or warnings.
 - Suites: 320 of 320 pass (the runner's summary), run in two shards. That is every `tools/test_*.gd` naming a split file's path or class (93 suites: `jury.gd`, `Jury`, `reasoner`, `Reasoner`, `shared_ledger`, `Shared`, `live_assessment`, `LiveAssessment`, `reason_attribution`, `ReasonAttribution`) plus the whole fast list (298), 71 of them in both. The related set includes the slow `test_poison_self_doubt`, `test_own_night_knowledge`, `test_self_sighting`, `test_connections_cache`, `test_attention_0b`, `test_connections_core` and `test_shared_model`. No SCRIPT ERROR or Parse Error in any log.
 - Catalogue: `tools/tuning_index.py`, rerun on the final tree, has been committed.
