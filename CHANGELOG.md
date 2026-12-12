@@ -152,6 +152,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   guess tell, seeding) join the PR slow list; self-sighting waits. Bailiff.
 - **Lantern measures** how much weight the judge gives the Changeling's stolen-face explanation
   against its real chance.
+  - **Measured and decided:** with a Changeling on the script, even undealt, a soul told "I saw you
+    out" on a night it knows it was home gave the stolen-face explanation about 30–70%, against a
+    real chance of about 1–4%. So a lie to someone's face cost the liar almost nothing: the teller's
+    suspicion went from 50% to only about 60–70%. Michael chose to fix the inflation, so the face
+    gets the model's own figure (about 1 in 25 with 7 NPCs) and the teller lands near 95%. Pricing
+    the face by block and by Demon frame was declined. Lantern.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
