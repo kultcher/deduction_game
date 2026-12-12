@@ -13,7 +13,7 @@ one face said once.
 
 - **Records (sim, read only by the reveal; agreed with Beadle):**
   - `Evil.record_frames` writes `evil_plan["frame_history"][day]`, a list of `{kind, id}` in
-    the order evil held the frames (via `EvilFrames.frame`). It runs at setup for day 1, after
+    the order evil held the frames (via `EvilFrames.frame`). It runs at setup for day 1, whenever a frame is picked, after
     each morning review, and after `on_proven_innocent`, where a replacement is added beside the
     frame it replaced, never over it (Codex on #992);
   - `world_night._changeling_tour` writes `evil_plan["faces_worn"][night] = face` when the
@@ -36,7 +36,7 @@ one face said once.
 
 - Suites pass: test_reveal_frames, test_grim_reveal, test_reveal_card, test_changeling,
   test_evil_frames, test_evil_play, test_martyr_declare, test_shadow and test_ui_controls.
-- Golden moves only in seed 900's end-of-game grimoire text. Re-baselined to `baseline_b922880`
+- Golden moves only in seed 900's end-of-game grimoire text. Re-baselined to `baseline_255b914`
   (two captures, identical); see `docs/golden_baseline.md`.
 
 ## Proposed for the backlog
