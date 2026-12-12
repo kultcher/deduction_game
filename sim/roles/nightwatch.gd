@@ -129,6 +129,10 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 		var mf: String = EvilFrames.frame(w, "minion")
 		if mf != demon_frame and _frameable(w, n, mf):
 			shown = [mf]
+	if watch_block != kill_block:
+		var phantom: Array = _phantom_changeling(w, n, watch_block, goods_there, real, demon_frame, st)
+		if not phantom.is_empty():
+			return phantom
 	var plausible: Array = _with_goods(goods_there, shown, real)
 	if plausible.is_empty():
 		# Q2: no frame to show, today's choice: a good soul who stayed in, but not the Demon frame
@@ -145,6 +149,43 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	# Nothing else to say (everyone else alive passed, and nobody stayed in): the good who passed,
 	# alone, when that isn't the truth (Codex on #858); else nobody.
 	return goods_there if not _same_souls(goods_there, real) else []
+
+
+## A phantom Changeling (C16; Michael, Dec 12): one face named twice, as if a Changeling wore it,
+## when the script has a Changeling and none is alive (a dealt one that died counts). Away from the
+## kill block only (on it, the Demon frame wins). Leaning evil at PHANTOM_CHANGELING_SHARE, neutral
+## at PHANTOM_CHANGELING_NEUTRAL_SHARE, never leaning good. The face doubled: a good soul who really
+## passed (one true sighting and a copy is the most credible), else evil's Minion frame out
+## walking; never the Demon frame (a doubled Demon frame says a Changeling wore it, half clearing
+## it). Returns the sightings, or [] for none.
+func _phantom_changeling(w, n, watch_block: String, goods_there: Array, real: Array, demon_frame: String, st) -> Array:
+	if w.living_with_role("changeling") != null:
+		return []  # a real Changeling: the tell exists, and a fake one would only confirm it
+	var ScriptDef = load("res://sim/script_def.gd")
+	var minions: Array = w.case_script.minions if w.case_script != null else ScriptDef.default_minions()
+	if not ("changeling" in minions):
+		return []  # off the script the tell is impossible, and would give the broken gift away
+	var face: String = ""
+	for id in goods_there:
+		if id != demon_frame and id != n.id:
+			face = id
+			break
+	if face == "":
+		var mf: String = load("res://sim/evil_frames.gd").frame(w, "minion")
+		if mf != demon_frame and _frameable(w, n, mf):
+			face = mf
+	if face == "":
+		return []
+	var tune = Tuning.Storyteller
+	if not st.choose_chance(w, "nightwatch_phantom_changeling", tune.PHANTOM_CHANGELING_NEUTRAL_SHARE, true,
+			{"for": n.id, "block": watch_block, "face": face, "truth": real}, false, false,
+			tune.PHANTOM_CHANGELING_SHARE, 0.0):
+		return []
+	var out: Array = goods_there.duplicate()
+	if not (face in out):
+		out.append(face)
+	out.append(face)
+	return out
 
 
 ## Whether `id` can be shown as a frame to watcher `n`: someone living and good, not the watcher.
@@ -166,10 +207,11 @@ static func _with_goods(goods_there: Array, shown: Array, real: Array) -> Array:
 
 ## Whether two sighting lists name the same souls, in any order (Codex on #858: the hunter is
 ## listed before the good who passed, so order alone can't tell a list from the truth).
+## Counted with repeats (C16): a face named twice isn't the same list as that face and another.
 static func _same_souls(a: Array, b: Array) -> bool:
 	if a.size() != b.size():
 		return false
-	return a.all(func(x): return x in b)
+	return a.all(func(x): return a.count(x) == b.count(x))
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:

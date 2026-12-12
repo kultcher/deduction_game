@@ -1246,6 +1246,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
+- **The Changeling's bluff** is chosen as any Minion's, with no lean (Michael, Dec 12, replacing
+  his Dec 10 preference for a gift that stays at home). When the bluff pool holds only one gift
+  that walks at night, the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF`),
+  whichever gift the deal handed it first; otherwise it takes the first gift that stays at home.
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
