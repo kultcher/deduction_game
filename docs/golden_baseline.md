@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 11, one stolen face a night, PR #911): `baseline_ff01c4c`
+### Current baseline (Dec 12, one stolen face a night, PR #911, with Codex's fixes): `baseline_433df08`
+
+`tools/golden/baseline_433df08/` is a local Linux capture of `claude/vagabond-one-face` at `433df08`, captured twice and identical at `--tol 0`. It is `baseline_ff01c4c` plus the review fixes: a doubted admission, Unrequited claim or walking-gift claim explains a glimpse only as far as it's believed; only an innocent glimpsed that night keeps the whole face chance in source doubt.
+- **What diverged:** **692 (10 NPCs), from day 2:** suspicion shifts under 0.001 (the Poisoner reasoning now weighs a doubted walking-gift claim). The same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_ff01c4c`:** 42, 54875, 900 and 98933.
+
+### Earlier baseline (Dec 11, one stolen face a night, PR #911): `baseline_ff01c4c`
 
 `tools/golden/baseline_ff01c4c/` is a local Linux capture of `claude/vagabond-one-face` at `ff01c4c`, with main at `2e71358` merged in (#907 and everything before it), captured twice and identical at `--tol 0`. It adds PR #911: with a Changeling on the script, a glimpse of someone publicly proven innocent uses up most of that night's stolen face for everyone else seen that night (with Lantern's fixes from Argon's review).
 - **What diverged** (each from the first night a Changeling's face could be read):
