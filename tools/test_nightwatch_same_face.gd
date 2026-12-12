@@ -62,6 +62,17 @@ func _init() -> void:
 	# list holds in every good-watcher world the single name does; an evil watcher's list, or a
 	# broken gift, is left to the rest of the judge, as for any reading.
 	check(_good_fits(twice, with_cl) == _good_fits(once, with_cl), "it holds wherever the single name does, a living Minion able to be it (%d, %d)" % [_good_fits(twice, with_cl), _good_fits(once, with_cl)])
+	# A broken watcher (Codex on #957): in play, in a world where the good watcher is the
+	# Delusional holder, the list says anything, so a repeat needs no Changeling there (shared
+	# Delusion doubt, Michael, Nov 22). The healthy watcher in the same deal still can't.
+	var dv: Dictionary = _view(twice, without)
+	dv.world_options.modifiers = ["delusional"]
+	dv["live_activity"] = true
+	var deluded: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 5, "marked": -1, "modifier": "delusional", "holders": 1 << 0}
+	check(Roles.fit_weight(dv, deluded, twice, {}, {}, true) > 0.0, "a Delusional watcher naming b twice, no Changeling on the script, leaves the world standing")
+	var bystander: Dictionary = deluded.duplicate(true)
+	bystander.holders = 1 << 1
+	check(Roles.fit_weight(dv, bystander, twice, {}, {}, true) == 0.0, "a Delusional bystander doesn't excuse a healthy watcher")
 	var ids: Array = ["a", "b", "c", "d", "e", "f", "g"]
 	check(LiveAssessment._seen_valid(["b", "b"], ids) and LiveAssessment._seen_valid(["c", "b", "b"], ids), "the evidence keeps a face named twice")
 	check(not LiveAssessment._seen_valid(["b", "b", "b"], ids) and not LiveAssessment._seen_valid(["z"], ids), "but not three times, nor a stranger")

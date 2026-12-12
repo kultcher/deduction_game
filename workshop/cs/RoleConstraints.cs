@@ -1256,14 +1256,6 @@ internal static class RoleConstraintsKernel
                 return 0.0;
             }
 
-            // The same face twice on a Night Watch list: some Minion alive that night holds the
-            // Changeling, or the list can't hold as told (FlagSameFace).
-            if (roleId == RoleNightwatch && (flags & FlagSameFace) != 0
-                && !AssignRole(assignRoles, assignMasks, ref assignCount, cardInts[off + 15], cardInts[off + 11] & minions))
-            {
-                return 0.0;
-            }
-
             int pairMask = cardInts[off + 13];
             if (pairMask < 0)
             {
@@ -1300,6 +1292,16 @@ internal static class RoleConstraintsKernel
             if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
+            }
+
+            // The same face twice on a Night Watch list: some Minion alive that night holds the
+            // Changeling, or the list can't hold as told (FlagSameFace). Checked after the
+            // Delusional and fallen-omen exemptions: a broken watcher's list says anything, so a
+            // repeat there needs no Changeling (shared Delusion doubt, Michael, Nov 22; Codex, #957).
+            if (roleId == RoleNightwatch && (flags & FlagSameFace) != 0
+                && !AssignRole(assignRoles, assignMasks, ref assignCount, cardInts[off + 15], cardInts[off + 11] & minions))
+            {
+                return 0.0;
             }
 
             if ((flags & FlagRoleInGroup) != 0)
