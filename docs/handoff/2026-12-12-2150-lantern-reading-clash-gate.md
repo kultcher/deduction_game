@@ -16,4 +16,4 @@ Call it with the listener's own reading entries (its `info_log`, the made-up one
 
 - `test_reading_clash_gate` (new, on the fast list): 6 checks pass on a real deal. Seed 100000: Kiran's own readings name Constance. A heard Archivist reading naming Constance passes, and the judge scores it (p_false 0.89 against a 0.67 base rate). One naming only souls its readings never named is skipped, and so is one naming Kiran.
 - `test_reading_false` and `test_sighting_false_share` pass.
-- Golden: one capture, identical to `baseline_6ea5186` at `--tol 0`.
+- Golden: two captures, identical to each other and to `baseline_6ea5186` at `--tol 0` (Codex on #985).
