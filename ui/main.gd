@@ -532,7 +532,7 @@ func _open_notes() -> void:
 	if g == null:
 		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
-	notes_win.popup_centered()
+	Layout.popup_fitted(notes_win)
 func _on_notes_changed() -> void:
 	if g == null:
 		return

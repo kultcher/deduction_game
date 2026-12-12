@@ -44,7 +44,7 @@ static func toggle(m) -> void:
 
 static func open(m) -> void:
 	m.roles_showing = true
-	var embedded: bool = m.roles_pinned and not m.case_view.visible
+	var embedded: bool = m.roles_pinned and not m.case_view.visible and dock_fits(m)
 	var host = m.roles_dock if embedded else m.roles_window_box
 	if m.roles_content.get_parent() != host: m.roles_content.reparent(host)
 	build(m, embedded)
@@ -52,7 +52,7 @@ static func open(m) -> void:
 	if embedded:
 		m.roles_win.hide()
 	elif not m.roles_win.visible:
-		m.roles_win.popup_centered()
+		load("res://ui/main_layout.gd").popup_fitted(m.roles_win)
 
 static func state_key(m) -> String:
 	return JSON.stringify([m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w.npcs.map(func(n): return [n.id, n.claimed_role, n.max_tier >= 3, n.claim_public]),
@@ -226,3 +226,15 @@ static func group(w, parent: Container, title: String, roles: Array, team: Strin
 			c2.add_theme_color_override("font_color", UITheme.color("red").darkened(0.2))
 			col.add_child(c2)
 	return box
+
+## Whether the pinned side panel fits beside the map, the townsfolk and the profile. At a larger
+## UI scale the logical screen can be too narrow (1808 px wanted, 1536 at 125%), and the script
+## shows as its window instead, though it stays pinned (Michael, Dec 11, larger UI scales).
+static func dock_fits(m) -> bool:
+	var upper: Control = m.roles_dock.get_parent()
+	var sep: int = upper.get_theme_constant("separation")
+	var need: float = m.roles_dock.get_combined_minimum_size().x
+	for c in upper.get_children():
+		if c is Control and c != m.roles_dock and c.visible:
+			need += c.get_combined_minimum_size().x + sep
+	return need + 16.0 <= m.get_viewport_rect().size.x
