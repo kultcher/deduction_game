@@ -74,6 +74,24 @@ func _init() -> void:
 	check(not EvilFrames.clears_demon_frame(w, after) or after.get("quiet", false), "rechecked, a lie that would clear the Demon frame is changed or kept quiet (%s)" % str(after.get("data", {})))
 	check(after.has("vet"), "and what it would tell is vetted, so later rechecks still see it")
 	liar.info_log.pop_back()
+	# A reading backfilled for a bluff taken up later (a Clerk's first-night pair, say) never
+	# clears the Demon frame either (Codex on #955).
+	var bf_bad := 0
+	var bf_made := 0
+	for k in range(12):
+		w.rng.seed = 7000 + k
+		liar.info_log = liar.info_log.filter(func(x): return str(x.get("role", "")) != "clerk")
+		var was_day: int = w.day
+		Evil.backfill_start_reading(w, liar, "clerk")
+		w.day = was_day
+		var made: Array = liar.info_log.filter(func(x): return str(x.get("role", "")) == "clerk")
+		if made.is_empty():
+			continue
+		bf_made += 1
+		if EvilFrames.clears_demon_frame(w, made[0]) and not made[0].get("quiet", false):
+			bf_bad += 1
+	check(bf_made > 0 and bf_bad == 0, "a backfilled Clerk reading never volunteers a word for the Demon frame (%d made)" % bf_made)
+	liar.info_log = liar.info_log.filter(func(x): return str(x.get("role", "")) != "clerk")
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)

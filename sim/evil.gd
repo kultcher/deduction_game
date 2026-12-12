@@ -1700,11 +1700,16 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	w.day = saved
 	if entry.is_empty():
 		return
-	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alternatives(w, n, bdef, plan, m, entry, false), s)
+	# No plant clears the Demon frame, a backfilled one too (Codex on #955), as the night's do.
+	var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, entry, false))
+	var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
+	if not spares_df.is_empty():
+		entry = spares_df["entry"]
+	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
 	entry = vetted["entry"]
 	entry["day"] = target_day
 	_mark_fake(entry)
-	var held: bool = vetted["outcome"] == "held"
+	var held: bool = vetted["outcome"] == "held" or spares_df.get("held", false)
 	if held:
 		entry["quiet"] = true  # told when it comes out with the gift or is asked, not volunteered
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day

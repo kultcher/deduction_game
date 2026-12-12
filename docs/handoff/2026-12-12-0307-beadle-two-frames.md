@@ -64,3 +64,5 @@
 - Role locks now count a lie told to anyone, privately too (`Evil._lie_committed`).
 - An Augur Cold or Warm at the place where the Demon frame spent that part of the day counts as clearing them, and so does a Cold anywhere on that block.
 - `test_evil_frames` has 2 new checks. The capture is still identical to `baseline_4caecac`.
+
+**Codex fix, round 3:** a reading backfilled for a bluff taken up later (`backfill_start_reading`, e.g. a Clerk's first-night pair) now goes through the same Demon-frame rule as the night's readings. `test_evil_frames` passes (36/0), as do `test_roles_official`, `test_fabrication_check`, `test_bluff_blend` and `test_forced_bluffs`. The capture is still identical to `baseline_4caecac`.
