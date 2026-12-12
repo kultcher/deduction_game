@@ -47,9 +47,20 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   neutral lean. Allowed when the real Changeling is dead. On the murder block, it shows the Demon
   frame instead. Quill.
 - **Herald's Lookout anger line**, naming the block, is approved.
-- **Still waiting on Michael:** the Demon-frame rule for groups of any size, the claimed-walker
-  preference, rebuttals of group readings, the Changeling walking as itself on its own block, the
-  ward quiet-night credit, and the confront-a-secret lines.
+- **Nothing evil plants or the Storyteller breaks clears the Demon frame** (Beadle's rule,
+  approved): a Dowser never counts 0 for a group holding it, at any size; a made-up Seer "no" never
+  names it; a Clerk or Archivist never confirms it good. Evil prefers a claimed night walker (the
+  Lamplighter, Night Watch, Warden, Medium or Confessor) as its Demon frame.
+- **One's own reading about someone else** can be poisoned, so it catches a lie strongly but not
+  for certain.
+- **No automatic rebuttal of a reading naming a group or pair;** a rarer line only when asked
+  directly, or at that person's nomination.
+- **The Changeling's weakness:** it walks in its own face on its own block and puts on the stolen
+  face as it leaves its street, so its neighbours can see it leave home. Beadle.
+- **The retired Lovers and Sleepwalker cleanup** (game code and about 15 tests) joins "Additional
+  burdens", to be done with Sleepwalker 2.0.
+- **Still waiting:** the ward quiet-night credit, which Michael believes already exists and is being
+  checked, and the confront-a-secret lines.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 

@@ -1254,7 +1254,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   player promised to ward or a block they promised to watch). Noise only matters between
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and readings it has already shared no longer count as implicating evil
-  (killing it unsays nothing). 3% of nights the demon skips its top three.
+  (killing it unsays nothing). 3% of nights the demon skips its top three. Among its top
+  three that are close enough to choose between, it marks down a death that would prove too much: the town trusts a murdered soul's
+  readings, so each death is judged by how guilty it would leave evil looking, on the readings
+  already shared (Michael, Dec 10; playtest 73881, note 8).
 - **After a failed kill** with no visible cause (Warden, Veteran), the demon avoids that
   person and shies from high-profile targets for a couple of nights; anyone it glimpsed
   at the door becomes a likely Warden.

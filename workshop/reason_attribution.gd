@@ -433,12 +433,18 @@ static func append_elimination_fallbacks(
 ## Public-only view built directly from `w` (`w.npcs` public identity/home/alive + `w.public_log`)
 ## so podium helpers (`_disclosed_items_against`, `_go_public`) can score newly spoken cards
 ## through the shared model without `Game` or legacy `reading_strength` / `night_sighting_scale`.
-static func public_view_from_world(w) -> Dictionary:
+##
+## `supposed_victim`: the view as it would stand if the Demon killed this person tonight (what a
+## Demon weighs before it strikes, Evil._weigh_kill_proof). The world itself isn't touched.
+static func public_view_from_world(w, supposed_victim: String = "") -> Dictionary:
 	var people: Array = []
 	for p in w.npcs:
-		people.append({"id": p.id, "name": p.name, "home": p.home_block, "alive": p.alive, "haunt_count": p.haunts.size()})
+		people.append({"id": p.id, "name": p.name, "home": p.home_block, "alive": p.alive and p.id != supposed_victim, "haunt_count": p.haunts.size()})
 	var pub_events: Array = []
-	for ev in w.public_log:
+	var public_log: Array = w.public_log
+	if supposed_victim != "":
+		public_log = w.public_log + [{"day": w.day, "kind": "demon_death", "subjects": [supposed_victim], "by": "town"}]
+	for ev in public_log:
 		var item: Dictionary = {
 			"kind": ev.kind,
 			"subjects": ev.get("subjects", []).duplicate(),

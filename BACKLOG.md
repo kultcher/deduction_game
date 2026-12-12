@@ -203,6 +203,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    Ill-Omened a normal candidate; frame constants approved; frames on the reveal) are recorded in
    [two_frames.md](docs/design/two_frames.md).
 
+   **Michael, Dec 12 (part 3):** Beadle's rule that nothing evil plants or the Storyteller breaks
+   clears the Demon frame, and the preference for a claimed walker as the Demon frame, are approved
+   (two_frames.md).
+
 4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
 
    - **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
@@ -241,6 +245,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    so a listener whose window contradicts the lie reacts as the lied-about person would. The
    rebuttal card is record-keeping only, not submittable to cases. Rebuttals of group readings are
    still open.
+
+   **Michael, Dec 12 (part 3):** one's own reading about someone else can be poisoned, so it is
+   strong but not hard confirmation. No automatic rebuttal of a reading that names a group or a
+   pair; a rarer line only when asked directly or at that person's nomination.
 
 5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
 
@@ -294,6 +302,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    (about 0.1 on neutral), allowed when the real Changeling is dead, the Demon frame shown instead on
    the murder block ([storyteller.md](docs/design/storyteller.md)). Still open: the Changeling
    walking as itself on its own block.
+
+   **Michael, Dec 12 (part 3): the weakness is decided,** his alternative: the Changeling walks in
+   its own face on its own block and puts on the stolen face as it leaves its street, so neighbours
+   can see it leave home. The "talked with" variant is dropped.
 
 6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
@@ -629,6 +641,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector` and `Grudge` (none built yet;
   retired `lovers` and `sleepwalker` entries also still sit in `C.SECRET_MODS`). Design in
   [docs/design/burdens.md](docs/design/burdens.md). Not Priority. `[open]`
+  - **The parked cleanup of the retired Lovers and Sleepwalker** moves here (Michael, Dec 12): wider
+    than the stubs, it touches game code and about 15 tests, and is done with Sleepwalker 2.0.
 
 - **New general roles** (Michael, Dec 11; from his Dec 7–8 brainstorm with Vagabond). Roles for
   dynamic scripts: gifts, minions, Demons, burdens, execution survival, the gaol and the Apothecary,

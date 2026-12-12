@@ -1229,6 +1229,19 @@ class Evil:
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
+	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
+	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
+	## the Demon marks down those whose death would leave its side looking guiltier. The most it
+	## can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more.
+	const KILL_PROOF_MAX = 3.0
+	## How much likelier than under the kindest death the town must think the Demon is the Demon
+	## (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of
+	## KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences
+	## are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30
+	## passive games, seeds 100000-100029), about Michael's 1 in 10.
+	const KILL_PROOF_FULL = 0.08
+	## A cunning Demon weighs it in full; a vengeful or hungry one by this share.
+	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
 	const POISON_GIFT_SPENT = -3.5
