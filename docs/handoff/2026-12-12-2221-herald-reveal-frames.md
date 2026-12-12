@@ -12,8 +12,10 @@ one face said once.
 ## What changed
 
 - **Records (sim, read only by the reveal; agreed with Beadle):**
-  - `Evil.record_frames` writes `evil_plan["frame_history"][day] = {"demon", "minion"}` (via
-    `EvilFrames.frame`) after each morning review and after `on_proven_innocent`;
+  - `Evil.record_frames` writes `evil_plan["frame_history"][day]`, a list of `{kind, id}` in
+    the order evil held the frames (via `EvilFrames.frame`). It runs at setup for day 1, after
+    each morning review, and after `on_proven_innocent`, where a replacement is added beside the
+    frame it replaced, never over it (Codex on #992);
   - `world_night._changeling_tour` writes `evil_plan["faces_worn"][night] = face` when the
     Changeling wears someone's face.
 - **`game/reveal_frames.gd` (new):** the last frame, the runs of days, the faces grouped by runs,
