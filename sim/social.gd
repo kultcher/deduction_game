@@ -648,8 +648,112 @@ static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
 	var firsthand: bool = not item.get("relay", false)
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
 		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1)), "block": str(item.get("block", ""))}, firsthand)
+	elif item.get("kind", "") == "sighting" and str(item.get("about", "")) != "":
+		# About someone else that it saw elsewhere that night (Michael, Dec 12).
+		caught_lying_about_other(w, l, str(item.get("from", "")), str(item.get("about", "")), int(item.get("day", -1)), str(item.get("block", "")), firsthand)
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:
 		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]}, firsthand)
+
+## Caught lying about someone else (BACKLOG Priority 4; Michael, Dec 11-12). `l` hears that
+## `subject_id` was out on `block` on night `nd`, and saw them somewhere else that night itself. A
+## night is one place, so one of the two is wrong; how sure it is that the teller lied, not erred,
+## is the judge's (SourceDoubt.sighting_false_share, Lantern), split by cause:
+## - a Lamplighter or Sexton (real or claimed) walks every block: no catch at all;
+## - a Changeling on the script could have worn the subject's face: the same roll as a lie about
+##   itself decides whether it sets the face aside (LieGuilt.sets_face_aside); if not, no catch;
+## - else the teller's own honest error: the cost scales by how sure it is, as "lied about me".
+## A catch costs what a lie about itself would. Evil doesn't catch a teammate, nor a lie about a
+## teammate it saw (its cover never saw them). Tests set `other_share_override`.
+static var other_share_override = null
+
+## Whether a walk from `subject_id`'s home could pass both blocks: one lies on the way from home to
+## the other (WorldNight._walk follows C.route), so both sightings can be true (Codex on #981).
+static func route_fits(w, subject_id: String, a: String, b: String) -> bool:
+	if not w.by_id.has(subject_id) or a == "" or b == "":
+		return false
+	var home: String = str(w.by_id[subject_id].home_block)
+	return a in C.route(home, b) or b in C.route(home, a)
+
+## What `l` saw of `subject_id` on night `nd` somewhere other than `block`: the belief, or {}.
+static func seen_elsewhere(l, subject_id: String, nd: int, block: String) -> Dictionary:
+	for b in l.beliefs:
+		if str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == subject_id and int(b.get("day", -1)) == nd \
+				and int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) != "" and str(b.get("block", "")) != block:
+			return b
+	return {}
+
+static func _other_share(w, l, teller_id: String, subject_id: String, nd: int, block: String, seen: Dictionary) -> Dictionary:
+	if other_share_override != null:
+		return other_share_override.call(w, l, teller_id, subject_id, nd, block, seen)
+	var SD = load("res://workshop/source_doubt.gd")
+	if not SD.get_script_method_list().any(func(m): return str(m.get("name", "")) == "sighting_false_share"):
+		return {}  # Lantern's entry point (#982) not yet on main: no catch
+	# Through the listener's own judge and plan, as "lied about me" asks it (Lantern, #982); evil
+	# through its cover mind, as its good self would (Codex on #981).
+	var judge = l.shadow if l.is_evil() and l.shadow != null else l
+	return load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, {"kind": "sighting", "day": nd, "block": block, "who": subject_id,
+		"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
+
+## How sure `l` is that the teller lied about `subject_id` ({"guilt", "seen_block"}), or {}.
+static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int, block: String) -> Dictionary:
+	if l == null or not l.alive or teller_id in ["", "player", l.id] or subject_id in ["", l.id, teller_id] \
+			or not w.by_id.has(teller_id) or not w.by_id.has(subject_id) or nd < 0:
+		return {}
+	if l.is_evil() and (w.by_id[subject_id].is_evil() or w.by_id[teller_id].is_evil()):
+		return {}
+	# A real Lamplighter or Sexton walks every block, so it may truly have been both places: no
+	# catch (Michael, Dec 12). The judge's walker share covers a claimed one; the truth is the sim's.
+	if str(w.by_id[subject_id].role) in ["lamplighter", "sexton"]:
+		return {}
+	var seen: Dictionary = seen_elsewhere(l, subject_id, nd, block)
+	if seen.is_empty() or route_fits(w, subject_id, str(seen.get("block", "")), block):
+		return {}
+	var share: Dictionary = _other_share(w, l, teller_id, subject_id, nd, block, seen)
+	if share.is_empty() or float(share.get("walker_share", 0.0)) > 0.0:
+		return {}
+	var honest: float = float(share.get("honest_share", 1.0))
+	if float(share.get("face_share", 0.0)) > 0.0:
+		# The roll a lie about itself uses (LieGuilt.face_aside_chance: Confidence and distrust of the
+		# teller), decided once per teller, subject and night, from its own seeded draw.
+		var fkey: String = "face_aside_other:%s:%s:%d" % [teller_id, subject_id, nd]
+		if not l.dialogue_memory.has(fkey):
+			var r := RandomNumberGenerator.new()
+			r.seed = hash([w.seed_value, l.id, teller_id, subject_id, nd, "face_aside_other"])
+			l.dialogue_memory[fkey] = load("res://sim/lie_guilt.gd").face_aside_chance(l, teller_id) > r.randf()
+		if not bool(l.dialogue_memory[fkey]):
+			return {}
+		honest -= float(share.get("face_share", 0.0))  # the stolen face set aside
+	var guilt: float = clampf(1.0 - honest, 0.0, 1.0)
+	if guilt <= 0.0:
+		return {}
+	return {"guilt": guilt, "seen_block": str(seen.get("block", "")), "seen": seen}
+
+## The catch itself: trust in the teller drops as for a lie about itself, once per teller, subject
+## and night (hearsay first, upgraded when heard firsthand), and it's remembered. Returns the
+## verdict, or {} when nothing was caught.
+static func caught_lying_about_other(w, l, teller_id: String, subject_id: String, nd: int, block: String, firsthand: bool = true) -> Dictionary:
+	var v: Dictionary = other_lie_guilt(w, l, teller_id, subject_id, nd, block)
+	if v.is_empty():
+		return {}
+	var key: String = "caught_other:%s:%s:%d" % [teller_id, subject_id, nd]
+	var prior = l.dialogue_memory.get(key, null)
+	var upgrade: bool = firsthand and str(prior) == "hearsay"
+	if prior != null and not upgrade:
+		return v
+	l.dialogue_memory[key] = "firsthand" if firsthand else "hearsay"
+	var before: float = float(l.npc_trust.get(teller_id, 0.5))
+	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
+	if firsthand:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * float(v.guilt)))
+		var lied: Array = l.dialogue_memory.get("lied_about_other", [])
+		lied.append({"liar": teller_id, "subject": subject_id, "night": nd, "day": int(w.day), "claim_block": block, "seen_block": str(v.seen_block)})
+		l.dialogue_memory["lied_about_other"] = lied
+	l.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[teller_id], 0.01), "why": "caught_lying_about_other",
+		"subject": subject_id, "night": nd, "guilt": snappedf(float(v.guilt), 0.001), "firsthand": firsthand},
+		"%s trusts %s less: %s put %s out by %s on night %d, and %s saw them by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
+		w.by_id[subject_id].name, C.block_name(block), nd, l.name, C.block_name(str(v.seen_block))])
+	return v
 
 ## What `target` knows to be false about itself, said by `teller_id`:
 ## - "sighting": out on night `day`, when it spent that night at home;

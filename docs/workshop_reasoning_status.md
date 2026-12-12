@@ -201,6 +201,13 @@ Recency is attention-only (`sim/recency.gd`):
   Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
   it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
 
+- **Lies caught about someone else** (`lied_about_other`; Michael, Dec 12): an NPC that saw Y
+  somewhere on a night and heard Y placed elsewhere that night remembers the teller, Y, the night,
+  both blocks and the day, with how sure it was per teller, Y and night (`caught_other:*`,
+  firsthand or hearsay) and its face-aside decision (`face_aside_other:*`). Built, but nothing is
+  caught until Lantern's `SourceDoubt.sighting_false_share` is on main (`Social._other_share`
+  returns {} without it).
+
 - **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
   frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
   one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
@@ -394,3 +401,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-12 (two frames, step 1):** A liar's frame memory was one list under the scapegoat of
   the time, dropped whenever the scapegoat changed. → It's kept per frame (Minion and Demon), and
   changing one frame drops only that frame's memory.
+- **2026-12-12 (#981, caught lying about others):** An NPC caught a lie only about itself. → A
+  sighting that puts someone it saw elsewhere that night out somewhere else is a lie it can catch,
+  remembered (`lied_about_other`) and answered at the meeting, judged by Lantern's
+  `sighting_false_share` (pending on main: until it lands nothing is caught). Verified against
+  `main` `77d9930` with `test_lied_about_other`.

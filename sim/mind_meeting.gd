@@ -199,14 +199,17 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 					trigger = 3
 					subject = x
 					break
+		# A lie still unanswered gets it a turn, past the one-interjection limit (Codex on #761): it
+		# answers on the spot whatever it has already said, and whatever else the speaker did to it
+		# (a rival claim to its gift outranks being named; Codex on #763). A lie about someone it saw
+		# elsewhere is a trigger in itself, as being named is (Codex on #981).
+		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
+		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and r.has("other")):
+			trigger = 2
 		if trigger == 0:
 			continue
 		var idx: int = st["speakers"].find(l)
 		var yet: bool = idx >= st["i"]
-		# A lie about it still unanswered gets it a turn, past the one-interjection limit (Codex on
-		# #761): it answers on the spot whatever it has already said, and whatever else the
-		# speaker did to it (a rival claim to its gift outranks being named; Codex on #763).
-		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
 		if not yet and not owed and (trigger == 3 or st["interjected"].has(l.id) or not st["spoke_ids"].has(l.id)):
 			continue
 		picks.append([trigger, l, yet])
@@ -241,6 +244,24 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 			var seen: Array = f.data.get("seen", [])
 			for x in seen:
 				named.append([str(x), nd0, str(f.data.get("block", "")), {"kind": "nightwatch", "night": nd0, "block": str(f.data.get("block", "")), "seen": seen.duplicate()}])
+		# Anyone who saw the one named somewhere else that night (Michael, Dec 12): caught lying
+		# about someone else, it answers on the spot too. Evil, as its good self would: never about a
+		# teammate (its cover never saw them), never against one.
+		if str(f.get("kind", "")) == "sighting" and named.size() == 1:
+			var subj: String = str(named[0][0])
+			for o in w.living():
+				if o == s or o.id == subj or o.silenced:
+					continue
+				var cv: Dictionary = load("res://sim/social.gd").caught_lying_about_other(w, o, s.id, subj, nd0, str(named[0][2]), true)
+				# Spoken only where its own account lets it tell that sighting (the gate on any sighting
+				# told the town): never contradicting a home alibi it gave, evil or good (Codex on #981).
+				if cv.is_empty() or not _public_sighting_allowed(w, o, cv.get("seen", {})):
+					continue
+				if not st.has("rebut"):
+					st["rebut"] = {}
+				var theirs: Array = st["rebut"].get(o.id, [])
+				theirs.append({"liar": s.id, "night": nd0, "block": str(named[0][2]), "other": subj, "seen_block": str(cv.seen_block), "guilt": float(cv.guilt)})
+				st["rebut"][o.id] = theirs
 		for nm in named:
 			if not w.by_id.has(nm[0]):
 				continue
@@ -292,6 +313,9 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 	st["rebut"].erase(n.id)
 	var LieGuilt = load("res://sim/lie_guilt.gd")
 	for r in pending:
+		if r.has("other"):
+			_rebut_lie_about_other(w, n, r, lines, facts)
+			continue
 		var key: String = "rebutted:%s:%d" % [str(r.liar), int(r.night)]
 		if n.dialogue_memory.get(key, false) or not w.by_id.has(str(r.liar)):
 			continue
@@ -330,6 +354,34 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			if l != n:
 				PsychRole.record_heard(w, l, n.id, alibi, a_false, "lying" if a_false else "")
 		w.dlog.add("rebut_lie", n.id, liar.id, {"night": nd, "guilt": snappedf(guilt, 0.001), "sure": sure}, "%s rebuts %s before the town: home on night %d." % [n.name, liar.name, nd])
+
+
+## Answering a lie about someone else before the town (Michael, Dec 12; Herald's lines): "{liar} says
+## {subject} was out by {claim_block} on {night}. I saw {subject} at {seen_block} that night." (plain forms
+## approved by Michael, Dec 12; voiced in every voice as rebut_seen_elsewhere). Sure in a
+## confident soul that's sure it was a lie; else the unsure line. Its sighting is heard as testimony.
+static func _rebut_lie_about_other(w, n, r: Dictionary, lines: Array, facts: Array) -> void:
+	var key: String = "rebutted_other:%s:%s:%d" % [str(r.liar), str(r.other), int(r.night)]
+	if n.dialogue_memory.get(key, false) or not w.by_id.has(str(r.liar)) or not w.by_id.has(str(r.other)):
+		return
+	n.dialogue_memory[key] = true
+	var liar = w.by_id[str(r.liar)]
+	var subj = w.by_id[str(r.other)]
+	var nd: int = int(r.night)
+	var sure: bool = trait_of(n, "confidence") > 0.6 and float(r.get("guilt", 0.0)) >= 0.5
+	var slots: Dictionary = {"liar": liar.name, "subject": subj.name, "night": C.ordinal_night(nd),
+		"claim_block": C.block_name(str(r.block)), "seen_block": C.block_name(str(r.seen_block))}
+	if sure:
+		lines.append(say_voiced(n, "rebut_seen_elsewhere", "%s says %s was out by %s on %s. I saw %s at %s that night." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
+	else:
+		lines.append(say_voiced(n, "rebut_seen_elsewhere_unsure", "%s says %s was out by %s on %s. I could swear I saw %s at %s." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
+	var seen: Dictionary = {"kind": "sighting", "subject": [subj.id], "day": nd, "phase": C.NIGHT, "source": n.id, "block": str(r.seen_block),
+		"public": true, "rebuts": liar.id,
+		"text": "%s says they saw %s by %s on night %d, not by %s as %s said." % [n.name, subj.name, C.block_name(str(r.seen_block)), nd, C.block_name(str(r.block)), liar.name]}
+	facts.append(seen)
+	load("res://sim/mind_podium.gd")._town_hears(w, n, [seen])
+	w.dlog.add("rebut_lie_other", n.id, liar.id, {"subject": subj.id, "night": nd, "guilt": snappedf(float(r.get("guilt", 0.0)), 0.001), "sure": sure},
+		"%s rebuts %s before the town: saw %s by %s on night %d." % [n.name, liar.name, subj.name, C.block_name(str(r.seen_block)), nd])
 
 
 ## Opening openness during testimony: a reaction boosts it; otherwise, once a few speakers

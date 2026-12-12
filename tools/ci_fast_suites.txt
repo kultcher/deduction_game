@@ -104,6 +104,7 @@ test_lie_face_confidence
 test_lie_severity
 test_lie_severity_votes
 test_lied_about_me
+test_lied_about_other
 test_lied_gossip
 test_lied_nominate
 test_lied_rebuttal
