@@ -1257,6 +1257,16 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
+  **The brakes** (step 3): once the town already suspects a frame plenty (its chance that they're
+  evil, read from what's been told in public as the check on made-up readings reads it, reaches
+  `FRAME_PLENTY`), evil's next lies, plants and accusations go to the other frame; with both
+  suspected plenty, they spare everyone: a made-up reading that would add to either frame is
+  swapped for another of the gift's readings that adds to neither, evil plants nothing, accuses
+  no one, and an evil Medium frames nobody. Evil still votes to hang either frame. The Demon
+  notices a frame's load on an Insight roll once a day, so careless evil keeps piling on and some
+  obvious frames stay in the game. Two evil members don't publicly accuse the same frame on the
+  same day: the second turns to the other frame, or holds its tongue. The Storyteller's rules
+  (a broken Night Watch's sighting) aren't braked.
 - **The Changeling's face** (Michael, Dec 12): it walks in its own face on its own block and puts
   on the stolen face as it leaves its street, so its neighbours can see it leave home. A window
   or watch on its home block sees the Changeling itself; anywhere else, the face it wears.

@@ -27,6 +27,9 @@ func pick_face(w, n) -> Dictionary:
 	var df: String = EvilPlan.EvilFrames.frame_for(w, "changeling_face")
 	for pair in [[df, "evil's demon frame"], [str(w.evil_plan.get("scapegoat", "")), "evil's scapegoat"]]:
 		var f: String = pair[0]
+		# The brakes (two frames, section 6): not a frame evil has noticed the town suspects plenty.
+		if f != "" and f != df and EvilPlan.EvilFrames.braked(w, f):
+			continue
 		if f != "" and f != n.id and w.by_id.has(f) and w.by_id[f].alive and not w.by_id[f].is_evil() and not EvilPlan.proven_innocent(w, f):
 			return {"face": f, "why": pair[1]}
 	var MM = load("res://sim/mind_meeting.gd")
