@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
+### Current baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_3c6172b`
+
+`tools/golden/baseline_3c6172b/` is a local Linux capture of `claude/beadle-pair-reading-rebuttal` at `3c6172b` (main `ee093ed`; the docs-only #983 and #984 since merged in), captured twice and identical at `--tol 0`. It is `baseline_6ea5186` plus pair-reading rebuttals: a soul named in a public two-person reading, whose partner died to the Demon or is proven innocent, says so at the meeting, once per reading; evil answers too as cover, except against a teammate's reading. Spoken only: no new fact or case-board card. It replaces `baseline_6ea5186`.
+- **What diverged from `baseline_6ea5186`:** all five seeds, each where a rebuttal is first spoken, with the same hangings and outcome.
+  - **42 (7 NPCs), from day 3's meeting:** Agnes and Dorian each answer one of Merrin's two Seer readings (Nisha died to the Demon); no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2's meeting:** the Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+  - **692 (10 NPCs), from day 3:** Merrin and Odette answer Constance's and Fenwick's readings (Agnes died to the Demon); Hollis hangs on day 3; still running on day 4.
+  - **900 (7 NPCs), from day 3's meeting:** Jory answers Constance's reading (Odette died to the Demon); Constance hangs, a good win on day 3.
+  - **98933 (10 NPCs), from day 3's meeting:** no hangings; still running on day 4.
+
+### Earlier baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
 
 `tools/golden/baseline_6ea5186/` is a local Linux capture of `claude/beadle-caught-lying-others` at `6ea5186` (main `ba1817b`, with Lantern's #982, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere no walk of Y's could also pass less, and answers at the meeting; evil judges through its cover mind. It replaces `baseline_e4af915` (and #981's earlier captures `ad66cba` and `07f3bcd`).
 - **What diverged from `baseline_e4af915`:** two seeds, each with the same hangings and outcome: beliefs and trust move after a caught lie.
