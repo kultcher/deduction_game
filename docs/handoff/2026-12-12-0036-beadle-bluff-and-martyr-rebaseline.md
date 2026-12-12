@@ -8,4 +8,4 @@
   - **54875:** one hanging where main had two, so the day-3 hanging of the evil Changeling is gone.
   - **98933:** no hanging, where main hanged a good Surveyor on day 2.
 - Details per seed are in `docs/golden_baseline.md`.
-- Suites: `test_martyr_declare` run after the merge (results in the PR thread).
+- Suites: `test_martyr_declare` passes after the merge.
