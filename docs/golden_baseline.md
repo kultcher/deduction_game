@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
+### Current baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_c50b310`
+
+`tools/golden/baseline_c50b310/` is a local Linux capture of `claude/beadle-changeling-own-block` at `c50b310` (main `586d12b`, after #955, merged in), captured twice and identical at `--tol 0`. It is `baseline_0ae6a47` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street.
+- **What diverged:** **54875 (10 NPCs), from record 28 (day 1, Dorian's refresh):** Isolde (`changeling`) is seen as herself on her own block, so Dorian's beliefs shift slightly from day 1. The outcome is the same: Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win; the capture is five records longer.
+- **Identical to `baseline_0ae6a47`:** 42, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
 
 `tools/golden/baseline_0ae6a47/` is a local Linux capture of `claude/beadle-two-frames` at `0ae6a47` (main `7c748c5`, after #966, #958, #967 and #959, merged in), captured twice and identical at `--tol 0`; a capture before #959 was merged in (main `4a47f62`) was identical too. It is `baseline_7892b03` plus two frames, step 1, with every Codex fix on #955: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame. It replaces `baseline_4caecac`, #955's earlier capture.
 - **What diverged:** every seed, from record 1 (the plan names a Demon frame, and the made-up first readings aim at the frames).

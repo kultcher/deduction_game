@@ -320,8 +320,8 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      Changeling, I'd wager." (with several doubled: "Not all of those were who they seemed. A
      Changeling, I'd wager."). Only with the Changeling on the script; one unvoiced line, in
      Lantern's #957.
-   - **C14,** the Changeling walking as itself on its own block, is built by **Beadle** and opens
-     after #955.
+   - **C14,** the Changeling walking as itself on its own block, is built by **Beadle**: the PR
+     from `claude/beadle-changeling-own-block` (after #955).
 
 6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
