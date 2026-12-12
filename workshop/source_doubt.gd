@@ -906,7 +906,15 @@ static func sighting_false_share(view: Dictionary, card: Dictionary, listener: D
 			if shares.is_empty():
 				return {}
 			var night: int = int(card.get("night", card.get("observed_at", {}).get("day", -1)))
-			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": shares.face_share,
+			var face_part: float = float(shares.face_share)
+			if vouch:
+				# An honest vouch means Y was home, so the listener's own glimpse was the Changeling in
+				# Y's face or its own slip: the face's part of the honest share is the face chance
+				# over the two. The judgement with the face taken away can't isolate it here, since
+				# the sighter contest reads the face on the teller's evil side too (Codex on #993).
+				var fc: float = preload("res://workshop/live_activity_profiles.gd").view_face_chance(view, night, who)
+				face_part = float(shares.honest_share) * fc / (fc + Tuning.Workshop.OWN_ERR) if fc > 0.0 else 0.0
+			out = {"p_false": clampf(1.0 - Tuning.Workshop.OWN_ERR, 0.0, 1.0), "honest_share": shares.honest_share, "face_share": face_part,
 				"walker_share": 0.0 if vouch else _walked_past_both(view, who, night)}
 		_:
 			return {}
