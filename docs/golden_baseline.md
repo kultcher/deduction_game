@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
+### Current baseline (Dec 12, Michael's bluff rule): `baseline_a0a642d`
+
+`tools/golden/baseline_a0a642d/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `a0a642d` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus Michael's Dec 12 bluff rule: the Changeling's bluff has no lean (his Dec 10 stay-at-home preference is gone), and when the bluff pool holds only one gift that walks at night the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF` 0.65).
+- **What diverged:** two seeds, from the meta record (the bluffs are dealt differently).
+  - **54875 (10 NPCs):** main hanged Edda (`archivist`, good) on day 2. Now no one hangs, and the night kills change (Edda, Dorian, then Greta and Lian on night 3).
+  - **900 (7 NPCs):** main hanged Kiran (`changeling`, evil) on day 3. Now Greta (`dowser`, good) hangs on day 2, and the night kills change (Jory, Odette, Lian).
+- **Identical to `baseline_5b4582b`:** 42, 692 and 98933.
+
+### Earlier baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
 
 `tools/golden/baseline_5b4582b/` is a local Linux capture of `claude/vagabond-lie-recheck` at `5b4582b` (main merged in after #913), captured twice and identical at `--tol 0`. It is `baseline_3de2bf2` plus #916: evil rechecks a fabricated reading it hasn't told yet (a ward announcement now counts as proving someone innocent), and a reading it holds back is marked unlisted and logged.
 - **What diverged:** every seed from record 1, but only by a new field: each vetted fabricated reading now records which deal it was checked against (`vet/record`). Ignoring that field (`--ignore vet`), only **54875 (10 NPCs), from record 147 (day 3)** differs: Agnes (`revenant`, evil, bluffing Gravedigger) now keeps a made-up reading back, unlisted ("Edda, whom we hanged, was the Revenant"), and the capture is one record shorter. Every seed's deaths and hangings are unchanged.
