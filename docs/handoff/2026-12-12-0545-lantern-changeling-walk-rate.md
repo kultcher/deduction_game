@@ -3,7 +3,7 @@
 - **Agent:** Claude-Lantern
 - **Base:** main 4ad12db
 - **Branch:** `claude/changeling-walk-rate`
-- **Status:** PR open. It moves golden; re-baselined to `baseline_a08002a`.
+- **Status:** PR open. It moves golden; re-baselined at its golden turn to `baseline_f24b74e` (main `f2d81ba` merged in; see `docs/golden_baseline.md`).
 - **Next actor:** Codex, then Bailiff. It's golden-moving, so it queues behind #961.
 
 ## What changed and why
