@@ -279,6 +279,26 @@ func _sim() -> void:
 	check(named_self > 0, "its neighbours sometimes glimpse it as itself on its own block (%d in 40 nights)" % named_self)
 	check(face_seen > 0, "people glimpse the stolen face (%d in 40 nights)" % face_seen)
 	check(off_face == 0, "alone on the streets, only the stolen face is seen")
+	# The stolen face's owner, at home on the Changeling's own block, can see it leave home there,
+	# where it walks as itself, and never sees it wearing their own face (Codex on #971).
+	var owner = w.npcs.filter(func(x): return x.alive and x.id != cl.id and not x.is_evil())[0]
+	var owner_home: String = owner.home_block
+	owner.home_block = cl.home_block
+	var owner_saw_cl: int = 0
+	var owner_saw_self: int = 0
+	for night in range(40):
+		for n in w.npcs:
+			n.beliefs = []
+		w._night_movement("", "", null, "")
+		w.changeling_face = owner.id
+		owner.out_last_night = false
+		w._night_sightings()
+		for b in owner.beliefs:
+			if str(b.get("kind", "")) == "saw":
+				owner_saw_cl += int(b.who == cl.id)
+				owner_saw_self += int(b.who == owner.id)
+	check(owner_saw_cl > 0 and owner_saw_self == 0, "the stolen face's owner sees it leave home on its own block (%d in 40 nights), never in their own face (%d)" % [owner_saw_cl, owner_saw_self])
+	owner.home_block = owner_home
 	# Two frames (Michael, Dec 11): it wears the Demon frame, or the scapegoat when there's none.
 	var sg: String = str(w.evil_plan.get("scapegoat", ""))
 	var df: String = str(w.evil_plan.get("demon_frame", ""))
