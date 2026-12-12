@@ -394,7 +394,9 @@ someone, the Warden believes they made the save with confidence 1 / (1 + living 
 Veteran claims other than themselves). At 0.5 or more they believe it: their trust in the
 protectee rises, and if they trust the protectee enough they tell them. A Warden report
 of a save holds only in worlds where the protectee is good, at reduced reliability (a save
-is an inference, not something seen).
+is an inference, not something seen). Protections rank Player Ward > Warden > Veteran (Michael,
+Dec 12): on a night the player's ward stopped the Demon at the door the Warden guarded, the save
+is the ward's, and the Warden earns no credit, not even in its own record.
 The judge also reads the quiet as the Demon's route: any Warden guard report on a night
 the Demon killed nobody, whether or not it claims a save, places the Demon's walk that
 night at the guarded door in worlds where the Warden and the guarded person are both
