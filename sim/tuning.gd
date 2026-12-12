@@ -1232,6 +1232,11 @@ class Evil:
 	## (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's
 	## killed about half as readily as anyone else rather than hardly ever.
 	const MINION_FRAME_KILL_SPARE = 0.5
+	## Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good
+	## soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon
+	## frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears
+	## do. Evil notices each such reading on an Insight roll each morning.
+	const FRAME_READING_LEAN = 0.3
 	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
 	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
 	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at

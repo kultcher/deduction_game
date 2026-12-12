@@ -697,6 +697,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_HUNGRY_MAX` | `2.0` |  | `sim/evil.gd` |
 | `KILL_KEEP_SCAPEGOAT` | `-4.0` |  | `sim/evil.gd` |
 | `MINION_FRAME_KILL_SPARE` | `0.5` | Two frames (Michael, Dec 12): the Demon frame is spared at night as the scapegoat was (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's killed about half as readily as anyone else rather than hardly ever. | `sim/evil.gd` |
+| `FRAME_READING_LEAN` | `0.3` | Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears do. Evil notices each such reading on an Insight roll each morning. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED_MIN_HEAT` | `0.35` |  | `sim/evil.gd` |
 | `KILL_VETERAN_SPENT` | `0.3` |  | `sim/evil.gd` |

@@ -48,7 +48,27 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
+### Current baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
+
+`tools/golden/baseline_ff89437/` is a local Linux capture of `claude/beadle-frames-readings` at `ff89437`, captured twice and identical at `--tol 0`. It is `baseline_dc3dba3` plus whom each public reading points toward evil and speaks for, added to its identity, so a Medium's made-up relay credited to a dead teller isn't taken for the teller's real reading. It replaces `baseline_dc3dba3`.
+- **What diverged:** all five seeds, from day 1's meeting, only in the identity data on public reading events. With that field ignored all five are identical to `baseline_dc3dba3`.
+
+### Earlier baseline (Dec 12, two frames step 2: readings matched by identity): `baseline_dc3dba3`
+
+`tools/golden/baseline_dc3dba3/` is a local Linux capture of `claude/beadle-frames-readings` at `dc3dba3`, captured twice and identical at `--tol 0`. It is `baseline_e3a2712` plus one change: a public reading event now carries the reading's identity (its gift, teller and the night it was made; a Medium's relay carries the relayed reading's), and the frame choice counts a reading as heard only when that same reading was told, not another telling that names the same pair. It replaces `baseline_e3a2712`.
+- **What diverged:** all five seeds, from day 1's meeting, because the public reading events now carry the identity data. Ignoring that field, 42, 54875 and 900 move from day 2, 692 from day 2's meeting and 98933 from day 4. Every seed keeps the same winner, the same hangings and the same votes as `baseline_e3a2712`.
+
+### Earlier baseline (Dec 12, two frames step 2: choosing from readings): `baseline_e3a2712`
+
+`tools/golden/baseline_e3a2712/` is a local Linux capture of `claude/beadle-frames-readings` at `e3a2712` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard (from its teller, a Medium, or a friend relaying it after a death) leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll; a Medium's copy isn't counted again. It replaces `baseline_80ecad2`, #972's earlier capture.
+- **What diverged:** four seeds, each with the same outcome. Evil weighs its frames differently, so beliefs and later choices move.
+  - **42 (7 NPCs), from day 2:** no hanging; Nisha and Dorian die in the night; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win.
+  - **900 (7 NPCs), from day 2:** Constance (`demon`) hangs on day 3, a good win.
+  - **98933 (10 NPCs), from day 4:** Isolde (`surveyor`, good) hangs on day 2; the same deaths.
+- **Identical to `baseline_4bd56d3`:** 692.
+
+### Earlier baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
 
 `tools/golden/baseline_4bd56d3/` is a local Linux capture of `claude/beadle-changeling-own-block` at `4bd56d3` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street; the owner of the stolen face can see it leave home there (Codex on #971).
 - **What diverged:** two seeds, with the same outcomes.
