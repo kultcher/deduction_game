@@ -75,6 +75,9 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 	var demon_kinds: Array = ["demon_death", "demon_attack", "silenced"] if delayed_share > 0.0 else ["demon_death", "demon_attack"]
 	var demon_evs: Array = tl.get("events", []).filter(func(ev): return str(ev.get("kind", "")) in demon_kinds)
 	var env_in: Array = [ids, view.people, tl.get("deaths", {}), demon_evs, view.get("chronology", {}), float(view.get("confessor_share", 0.0)), view.get("regular_haunts", {}), view.get("script_minions", []), view.get("evil_count", 2), delayed_share, bool(view.get("face_off", false))]
+	var innocents: Array = face_innocents(view)
+	if not innocents.is_empty():
+		env_in.append(innocents)  # whose glimpse uses up a night's one stolen face (face_used)
 	var env_k: int = hash(env_in)
 	if _env_cache.has(env_k) and _env_cache[env_k].input == env_in:
 		return _env_cache[env_k].env
@@ -131,7 +134,7 @@ static func _pack_view_env(view: Dictionary, ids: Array) -> Dictionary:
 				"share": c_share, "p_work": Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE})
 	var env_out: Dictionary = {
 		"summon": summon,
-		"face": {"share": changeling_share(view), "deaths": deaths},
+		"face": {"share": changeling_share(view), "deaths": deaths, "innocents": innocents, "idle": gift_idle_through(view)},
 		"homes": homes,
 		"deaths": deaths,
 		"demon_events": demon_events,
@@ -155,6 +158,17 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		for tc in cards:
 			if str(tc.get("kind", "")) == "report" and str(tc.get("role", "")) == "sexton" and not bool(tc.get("quoted", false)):
 				tolled_nights[int(tc.get("night", tc.get("data", {}).get("night", -1)))] = true
+	# One face a night: what glimpses of people proven innocent leave for everyone else's.
+	var innocents: Array = face.get("innocents", [])
+	var glimpsed: Dictionary = {}
+	var used: Dictionary = face_used(cards, ids, innocents, face.get("idle", {}), glimpsed) if not innocents.is_empty() else {}
+	# Per night, the innocents whose glimpse used up its face (Argon on #911: only those keep the whole chance).
+	var glimpsed_mask: Dictionary = {}
+	for gn in glimpsed:
+		var m: int = 0
+		for p in glimpsed[gn]:
+			m |= 1 << ids.find(p)
+		glimpsed_mask[gn] = m
 	var card_ints := PackedInt32Array()
 	var card_doubles := PackedFloat64Array()
 	card_ints.resize((c_count + summon.size()) * _CARD_STRIDE)
@@ -279,6 +293,7 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 					seen_m |= (1 << sn_i)
 			card_ints[off + 6] = seen_m
 			card_ints[off + 11] = _block_code(str(data.get("block", "")))
+			card_ints[off + 18] = 0  # who has an error of their own ([19]): set with the stolen face, below
 		elif kind_code == 7 and move_rc == 9: # confessor: the meeting place's block in [11], the named good in [16]
 			var cf_loc: String = str(data.get("loc", ""))
 			card_ints[off + 11] = _block_code(C.loc_block(cf_loc)) if C.LOCATIONS.has(cf_loc) else -1
@@ -343,11 +358,23 @@ static func _pack_activity_cards(ids: Array, homes: PackedInt32Array, cards: Arr
 		var face_share: float = float(face.get("share", 0.0))
 		if face_share > 0.0 and not tolled_nights.has(int(card.get("night", -1))):
 			var fc: float = face_chance(face_share, face.deaths, int(card.get("night", -1)))
+			var fc_rest: float = face_left(fc, float(used.get(int(card.get("night", -1)), 0.0)))
 			if kind_code == 1 and face_eligible(card, ids):
 				card_ints[off + 1] |= (1 << 17)
-				card_doubles[c_i * 2 + 1] = fc
+				# By person, like a list below: one glimpse may name several people, and an innocent
+				# among them mustn't keep the whole chance for the rest (Codex on #911).
+				card_doubles[c_i * 2 + 1] = fc_rest
+				if fc_rest < fc:
+					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
+					card_ints[off + 19] = roundi(fc * 1e9)
 			elif kind_code == 7 and role_str == "nightwatch":
-				card_doubles[c_i * 2 + 1] = clampf(maxf(card_doubles[c_i * 2 + 1], fc), 0.02, 0.45)
+				# A list speaks of everyone, so its error is by person (Codex on #911): the proven
+				# innocent keep the whole chance, in [18] (who) and [19] (their error, in billionths).
+				var told_err: float = card_doubles[c_i * 2 + 1]
+				card_doubles[c_i * 2 + 1] = clampf(maxf(told_err, fc_rest), 0.02, 0.45)
+				if fc_rest < fc:
+					card_ints[off + 18] |= int(glimpsed_mask.get(int(card.get("night", -1)), 0))
+					card_ints[off + 19] = roundi(clampf(maxf(told_err, fc), 0.02, 0.45) * 1e9)
 
 	return {"ints": card_ints, "doubles": card_doubles}
 
@@ -439,6 +466,8 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		knowledge.get("own_outings", {}),
 	]
 	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
+	# EvaluateRoutes reads no face chance ([18]/[19] or a sighting's second slot), so the
+	# proven innocent stay out of this key (Argon on #911).
 	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
 		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
 	var key = hash(input)

@@ -38,25 +38,6 @@ static func face_chance(share: float, deaths: PackedInt32Array, night: int) -> f
 			living += 1
 	return clampf(share / float(maxi(1, living - 1)), 0.0, 1.0)
 
-## The chance a stolen face explains one glimpse of a person on `night`, from the view alone
-## (the rules-only estimate the movement model packs: _pack_activity_cards' face_chance): the
-## Changeling's share over the living others that night, and none on a night a Sexton's toll is
-## claimed, when it walks in its own face. Source doubt reads it (SourceDoubt.derive), so a
-## glimpse the movement model allows as a face isn't written off as a caught lie first.
-static func view_face_chance(view: Dictionary, night: int) -> float:
-	var share: float = changeling_share(view)
-	if share <= 0.0 or night < 0:
-		return 0.0
-	for c in view.get("cards", []):
-		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \
-				and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
-			return 0.0
-	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
-	var deaths := PackedInt32Array()
-	for p in view.get("people", []):
-		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
-	return face_chance(share, deaths, night)
-
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
 ## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in
 ## those it may pick (the living less itself and last night's pick; Beadle's prior, Nov 28),

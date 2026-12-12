@@ -149,6 +149,13 @@ internal static class LiveActivityKernel
     [System.ThreadStatic] private static double _faceProd;
     [System.ThreadStatic] private static double _faceChance;
     private static void FaceReset() { _faceProd = 1.0; _faceChance = -1.0; }
+    /// A glimpse's face chance, or a Night Watch list's error, for one person. Those proven innocent
+    /// keep the whole chance of being the stolen face, which is less for everyone else on a night
+    /// they were glimpsed (live_activity_pack.gd; Codex on #911): who in the mask in slot 18, and
+    /// their own figure, in billionths, in slot 19.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
+        (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
     private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
     /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
@@ -1415,7 +1422,7 @@ internal static class LiveActivityKernel
                     if (!(isOut && matchesBlock) && (flags & FlagMayBeFace) != 0)
                     {
                         _faceProd *= 1.0 - cardDoubles[cardIdx * 2];
-                        _faceChance = cardDoubles[cardIdx * 2 + 1];
+                        _faceChance = ChanceFor(cardIdx, off, personBit, cardInts, cardDoubles);
                         return 1.0;
                     }
                     return (isOut && matchesBlock) ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
@@ -1543,7 +1550,7 @@ internal static class LiveActivityKernel
                     {
                         return 1.0;
                     }
-                    double nwErr = cardDoubles[cardIdx * 2 + 1];
+                    double nwErr = ChanceFor(cardIdx, off, personBit, cardInts, cardDoubles);
                     bool inPath = path.HasBlock(blk);
                     bool inSeen = (cardInts[off + 6] & personBit) != 0;
                     return (inPath == inSeen) ? (1.0 - nwErr) : nwErr;
