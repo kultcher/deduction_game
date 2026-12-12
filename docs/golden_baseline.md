@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
+### Current baseline (Dec 12, two frames step 3: the brakes): `baseline_57817fe`
+
+`tools/golden/baseline_57817fe/` is a local Linux capture of `claude/beadle-frames-brakes` at `57817fe` (on main `4c9ec3e`; #973 since merged in, a test-only change), captured twice and identical at `--tol 0`. It is `baseline_ff89437` plus the brakes: once evil notices the town already suspects a frame plenty (`FRAME_PLENTY` 0.6, on the Demon's Insight roll), its lies, plants and accusations go to the other frame, or spare everyone when both are; and two evil members don't publicly accuse the same frame on the same day. It replaces `baseline_ff89437`.
+- **What diverged:** four seeds.
+  - **42 (7 NPCs), from day 3:** the same outcome: no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde still hangs on day 2, but on day 3 the town hangs Hollis (`medium`, good) instead of Jory (`demon`); still running on day 4, where it was a good win on day 3.
+  - **692 (10 NPCs), from day 2:** nobody hangs on day 2 (it was Merrin, `veteran`, good), and on day 3 Hollis (`demon`) hangs instead of Constance (`poisoner`); still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Isolde (`surveyor`, good) still hangs on day 2; the same deaths.
+- **Identical to `baseline_ff89437`:** 900.
+
+### Earlier baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
 
 `tools/golden/baseline_ff89437/` is a local Linux capture of `claude/beadle-frames-readings` at `ff89437`, captured twice and identical at `--tol 0`. It is `baseline_dc3dba3` plus whom each public reading points toward evil and speaks for, added to its identity, so a Medium's made-up relay credited to a dead teller isn't taken for the teller's real reading. It replaces `baseline_dc3dba3`.
 - **What diverged:** all five seeds, from day 1's meeting, only in the identity data on public reading events. With that field ignored all five are identical to `baseline_dc3dba3`.
