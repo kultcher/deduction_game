@@ -108,7 +108,7 @@ func _init() -> void:
 
 	# ---- 3. Q1: with no separate Minion frame (before two frames' step 1 both are the scapegoat),
 	# nobody is shown as the Minion frame away from the kill; the fallback is today's choice.
-	_check(EvilFrames.frame_for(w, "leaving_home_sighting") == EvilFrames.frame(w, "demon"),
+	_check(EvilFrames.frame(w, "minion") == EvilFrames.frame(w, "demon"),
 		"until step 1 the Minion frame is the Demon frame, so the Night Watch waits for it")
 
 	# ---- 4. A1: a broken count with the Demon frame in the group never reads 0, at any group size,

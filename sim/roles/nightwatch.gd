@@ -122,9 +122,10 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 		if _frameable(w, n, sg):
 			shown = [sg]
 	else:
-		# Off the kill block: the Minion frame, out walking (Q1), never the Demon frame. Until two
-		# frames' step 1 both frames are the scapegoat, so this waits for it.
-		var mf: String = EvilFrames.frame_for(w, "leaving_home_sighting")
+		# Off the kill block: the Minion frame, out walking (Q1), never the Demon frame. Asked for
+		# by name, not as a leaving-home lie, which goes to the Demon frame from five alive (two
+		# frames' push_target). Until step 1 both frames are the scapegoat, so this waits for it.
+		var mf: String = EvilFrames.frame(w, "minion")
 		if mf != demon_frame and _frameable(w, n, mf):
 			shown = [mf]
 	var plausible: Array = _with_goods(goods_there, shown, real)
