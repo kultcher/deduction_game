@@ -48,12 +48,12 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, caught lying about someone else, #981): `baseline_07f3bcd`
+### Current baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
 
-`tools/golden/baseline_07f3bcd/` is a local Linux capture of `claude/beadle-caught-lying-others` at `07f3bcd` (main `ba1817b`, with Lantern's #982, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere else less, and answers at the meeting; evil judges through its cover mind. It replaces `baseline_e4af915` (and `baseline_ad66cba`, #981's earlier capture, before evil judged through its cover).
-- **What diverged from `baseline_e4af915`:** two seeds.
-  - **54875 (10 NPCs), from day 2:** beliefs move; the same hangings (the Changeling Isolde on day 2, Hollis, `medium`, good, on day 3) and still running on day 4.
-  - **98933 (10 NPCs), from day 1's meeting:** a listener's trust moves after a caught lie; on day 3 the town hangs Isolde (`surveyor`, good), where nobody was hanged before; still running on day 4.
+`tools/golden/baseline_6ea5186/` is a local Linux capture of `claude/beadle-caught-lying-others` at `6ea5186` (main `ba1817b`, with Lantern's #982, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere no walk of Y's could also pass less, and answers at the meeting; evil judges through its cover mind. It replaces `baseline_e4af915` (and #981's earlier captures `ad66cba` and `07f3bcd`).
+- **What diverged from `baseline_e4af915`:** two seeds, each with the same hangings and outcome: beliefs and trust move after a caught lie.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+  - **98933 (10 NPCs), from day 2's meeting:** no hangings; still running on day 4.
 - **Identical to `baseline_e4af915`:** 42, 692, 900.
 
 ### Earlier baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_e4af915`
