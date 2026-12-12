@@ -72,7 +72,10 @@ static func town_chance(w, id: String) -> float:
 	if chance_override.has(id):
 		return float(chance_override[id])
 	var FC = load("res://sim/fabrication_check.gd")
-	var key: String = "%d|%d|%s|%s" % [w.get_instance_id(), w.day, FC.record_key(w), id]
+	# The public tellings of readings too: a dead soul's reading counts once told (heard_cards), which
+	# the record key alone doesn't see (Codex on #974).
+	var told: int = w.public_log.filter(func(ev): return str(ev.get("kind", "")) == "reading").size()
+	var key: String = "%d|%d|%s|%d|%s" % [w.get_instance_id(), w.day, FC.record_key(w), told, id]
 	if _town_cache.has(key):
 		return float(_town_cache[key])
 	if _town_cache.size() > 4096:
@@ -83,10 +86,10 @@ static func town_chance(w, id: String) -> float:
 	_town_cache[key] = v
 	return v
 
-## The readings the town has heard, as public cards: FabricationCheck's, less a dead soul's reading
-## that a Medium's retrieval marked shared before anyone was told (Codex on #974). A dead holder's
-## reading counts once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's
-## test); a living holder's by its shared flag, as FabricationCheck reads it (a knell, a Sexton's toll
+## The readings the town has heard, as public cards (Codex on #974). A dead holder's reading counts
+## once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's test), whatever
+## its shared flag: a Medium's retrieval marks it shared before anyone is told, and a friend's relay
+## after the death leaves it unshared. A living holder's counts by its shared flag, as FabricationCheck reads it (a knell, a Sexton's toll
 ## are public without a logged reading).
 static func heard_cards(w) -> Array:
 	var FC = load("res://sim/fabrication_check.gd")
@@ -95,7 +98,11 @@ static func heard_cards(w) -> Array:
 	for p in w.npcs:
 		for i in range(p.info_log.size()):
 			var e: Dictionary = p.info_log[i]
-			if not e.get("shared", false) or e.get("disowned", false) or str(e.get("role", "")) in FC.SKIP_ROLES:
+			if e.get("disowned", false) or str(e.get("role", "")) in FC.SKIP_ROLES:
+				continue
+			# A dead holder's by a public telling alone, whatever its shared flag says: a friend's relay
+			# leaves it unshared, a Medium's retrieval marks it shared untold (Codex on #974).
+			if p.alive and not e.get("shared", false):
 				continue
 			if not p.alive and not Evil._heard_publicly(w, p.id, e):
 				continue

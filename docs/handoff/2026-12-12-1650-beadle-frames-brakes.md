@@ -44,3 +44,7 @@
   - The recheck before an untold lie is first told now gets the brake-filtered alternatives too, so it can't undo a brake.
   - The town's chance is judged from `EvilFrames.heard_cards`. A dead soul's reading counts only once a public telling of it is logged, because a Medium's private retrieval marks it shared before anyone is told. A living holder's reading counts by its shared flag, as FabricationCheck reads it.
   - `test_evil_frames` 78/0. 10 suites pass, including test_fabrication_check. Golden is unchanged.
+- **Codex, fifth round:**
+  - The town-chance cache is also keyed on the count of public reading tellings, so a dead soul's reading told later is seen at once.
+  - A dead holder's reading counts on a public telling alone, whatever its shared flag. A friend's relay after the death leaves it unshared, and a Medium's retrieval marks it shared untold.
+  - `test_evil_frames` 79/0. Golden is unchanged, and the same suites pass.

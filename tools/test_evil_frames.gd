@@ -347,6 +347,8 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	w.public_event("reading", [sg, df], other_good, {"reading": Gifts.identity(dead_t.id, dead_t.info_log[-1])})
 	var heard_now: bool = EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day)
 	check(unheard and heard_now, "a dead soul's retrieved reading counts for the brakes only once the town has heard it (Codex on #974)")
+	dead_t.info_log[-1]["shared"] = false
+	check(EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day), "and one a friend relayed after the death, its own entry left unshared, counts too (Codex on #974)")
 	w.public_log.pop_back()
 	dead_t.info_log = log_t
 	dead_t.alive = true
