@@ -66,6 +66,11 @@ func _main() -> void:
 	Credibility.record(listener, "good", target.id, g.w.day)
 	check(is_equal_approx(float(listener.claim_record[target.id].get("p_then", -2.0)), p_now), "turning it into a vouch takes a fresh one")
 
+	# A presented case records after it is taken in: its belief from before stands (Codex on #959).
+	listener.claim_record = {}
+	Credibility.record(listener, "evil", target.id, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, 0, true, {"real": {target.id: 0.42}, "shadow": {}})
+	check(is_equal_approx(float(listener.claim_record[target.id].get("p_then", -2.0)), 0.42), "a belief taken before the presentation is the one kept")
+
 	# Proven wrong: the Demon kills the accused that night (a public Demon death proves them
 	# good, as in play). The same accusation, two listeners' beliefs then.
 	g.w.public_event("demon_death", [target.id], "town")

@@ -31,7 +31,9 @@ static func players_word(eid: String) -> bool:
 ## `case_n` is the filed case that argued it (0 for a nomination, accusation or statement),
 ## so withdrawing or revising that case can retire the claim (retire_case).
 ## `snapshot` false records no belief then, so the verdict counts in full (a scorched sigil).
-static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0, snapshot: bool = true) -> void:
+## `then`, from beliefs_now, is the listener's belief from before the claim's own evidence was
+## taken in (a presentation refreshes first), so being persuaded doesn't count as agreeing.
+static func record(n, type: String, target: String, day: int, weight: float = Tuning.Trust.CRED_WEIGHT_FORMAL, case_n: int = 0, snapshot: bool = true, then: Dictionary = {}) -> void:
 	if target == "" or target == n.id:
 		return
 	var direction: String = "evil" if type in EVIL_LEANING else ("good" if type in GOOD_LEANING else "")
@@ -45,13 +47,13 @@ static func record(n, type: String, target: String, day: int, weight: float = Tu
 	if case_n > 0:
 		entry["case"] = case_n
 	if snapshot:
-		_snapshot(n, target, entry)
+		_snapshot(n, target, entry, then.get("real", null))
 	n.claim_record[target] = entry
 	if n.shadow != null:
 		var shadow_entry: Dictionary = entry.duplicate(true)
 		shadow_entry.erase("p_then")
 		if snapshot:
-			_snapshot(n.shadow, target, shadow_entry)
+			_snapshot(n.shadow, target, shadow_entry, then.get("shadow", null))
 		n.shadow.claim_record[target] = shadow_entry
 
 ## A scorched sigil, shown or announced (Michael, Dec 12): the ward the player placed proved
@@ -67,16 +69,24 @@ static func record_sigil(n, warded: String, day: int) -> void:
 ## the belief from its own evidence without the social pressure in suspicion. Kept on the
 ## claim as "p_then" so the dawn check can scale the claim's verdict by how far this listener
 ## disagreed with it then. A restated claim keeps its first snapshot. None without a refresh.
-static func _snapshot(mind, target: String, entry: Dictionary) -> void:
+static func _snapshot(mind, target: String, entry: Dictionary, held = null) -> void:
 	var prev: Dictionary = mind.claim_record.get(target, {})
 	if str(prev.get("type", "")) == str(entry.type) and prev.has("p_then"):
 		entry["p_then"] = float(prev.p_then)
 		return
-	if not mind.has_meta(OwnGiftDoubt.META):
-		return
-	var post: Dictionary = mind.get_meta(OwnGiftDoubt.META).get("posterior", {})
+	var post: Dictionary = held if held is Dictionary else _posterior_of(mind)
 	if post.has(target):
 		entry["p_then"] = clampf(float(post[target]), 0.0, 1.0)
+
+static func _posterior_of(mind) -> Dictionary:
+	if mind == null or not mind.has_meta(OwnGiftDoubt.META):
+		return {}
+	return mind.get_meta(OwnGiftDoubt.META).get("posterior", {})
+
+## The listener's beliefs now, for a claim recorded after its evidence is taken in (a Workshop
+## presentation refreshes before it records; Codex on #959): {"real", "shadow"} copies.
+static func beliefs_now(n) -> Dictionary:
+	return {"real": _posterior_of(n).duplicate(), "shadow": _posterior_of(n.shadow).duplicate()}
 
 ## How much a claim's verdict counts with this listener (Muse #6): the player proven wrong
 ## costs less with someone who believed the same thing then, and proven right earns less with
