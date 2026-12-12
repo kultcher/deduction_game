@@ -866,7 +866,7 @@ static func _settle_offers(g) -> void:
 	for id in g.offer.get("vigil", {}):
 		# A Lookout is on someone else's block now (Michael, Nov 29), so a ward on their door
 		# no longer keeps it: only a vigil on that block does.
-		promised.append([id, g.w.player_vigil == g.offer["vigil"][id], "vigil", g.offer.get("vigil_kind", {}).get(id, "trade")])
+		promised.append([id, g.w.player_vigil == g.offer["vigil"][id], "vigil", g.offer.get("vigil_kind", {}).get(id, "trade"), g.offer["vigil"][id]])
 	for p in promised:
 		var n = g.w.by_id[p[0]]
 		if not n.alive:
@@ -882,7 +882,12 @@ static func _settle_offers(g) -> void:
 				g.divulge_due.append(n.id)
 		else:
 			var drop: float = Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP if lookout else Tuning.Trust.PROMISE_BROKEN_DROP
-			Mind.set_trust(g.w, n, n.trust - drop, "the Demonologist broke their word (%s)" % p[2])
+			var why: String = "the Demonologist broke their word (%s)" % p[2]
+			Mind.set_trust(g.w, n, n.trust - drop, why)
+			# The grievance remembers which block the Lookout was promised on, so the anger line
+			# can name it: "You promised to watch the Mill, and you didn't" (Michael, Dec 12).
+			if p[2] == "vigil":
+				Mind.tag_grievance(g.w, n, why, {"block": p[4]})
 			g._narr("You break your word to %s. They'll know by morning." % n.name)
 			if not lookout:
 				n.fear_eased = false  # and the fear comes back

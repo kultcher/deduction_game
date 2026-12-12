@@ -330,6 +330,10 @@ func _trade_names_suspect_block() -> void:
 	var before: float = n.trust
 	_settle(g, "")
 	_check(absf((before - n.trust) - Tuning.Trust.PROMISE_BROKEN_DROP) < 0.001, "broken, it costs the full broken-promise drop")
+	# The anger line names the block the Lookout was promised on (Michael, Dec 12).
+	var ar: Dictionary = Mind.anger_reason(g.w, n)
+	_check(ar.get("id", "") == "broke_lookout" and str(ar.get("slots", {}).get("block", "")) == C.block_name(t.home_block),
+		"the broken Lookout's anger line names %s (%s)" % [C.block_name(t.home_block), ar])
 
 
 ## Michael, Nov 29: the Demon may give up a walking teammate with a Lookout ask, from day 4 in a

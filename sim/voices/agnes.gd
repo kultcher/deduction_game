@@ -311,6 +311,7 @@ const LINES = {
 	"anger_broke_my_confidence": "I trusted you with that, just between us, and you set it before the whole town.",
 	"anger_spread_my_secret": "What I kept close is in every mouth now, and I know who to thank. That hurt me.",
 	"anger_broke_your_word": "You promised me a {promise}, and you didn't keep your word. I counted on you.",
+	"anger_broke_lookout": "You promised to watch {block}, and you didn't. I counted on you.",   # Michael, Dec 12
 	"anger_argued_against_me": "You stood before everyone and argued I was wrong, when I'd told you true. That's hard to swallow.",
 	"anger_padded_case": "That case against me was all odds and ends, piled up to look like something. I expected fairer from you.",
 	"anger_nominated_my_friend": "You named {subject}, and now they're in the ground. I miss them every hour, and I can't look at you the same way.",
