@@ -161,6 +161,14 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
     good enough to get someone hanged without locking them into being evil in all worlds."
     Pricing the face by block, and changing the Nov 11 rule, are declined. Beadle's caught-lying
     rule keeps its stolen-face roll as behaviour.
+- **A closed NPC's gift guess:** it deflects a wrong guess the same way as a right one, and shares
+  hearsay only through "have you heard of…". Beadle.
+- **Cleared to start, all already approved:** Beadle's remaining caught-lying pieces (pair
+  rebuttals, the vouch), confronting a secret, and the spared-suspicion measurement over about 150
+  games now that two frames is built; Quill's Demon-frame rule for the five other clearing gifts;
+  Herald's reveal cards (final frames, the Changeling's faces by night) and the Workshop's fit
+  buttons; Lantern's pre-filter (reusing the existing doubt, no new constant), then the file
+  splits. Evil lying about alibis needs a short design from Beadle first. The hold list is unchanged.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 

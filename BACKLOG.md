@@ -42,7 +42,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. \* Tier 3 file splits (Argon's audit) `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
-    4. No broken reading clears the Demon frame, for more gifts `[open]`
+    4. No broken reading clears the Demon frame, for more gifts `[decided]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -53,7 +53,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     7. Augur chime-ins `[open]`
     8. A "your story changed" press at the podium `[open]`
     9. Answering an accusing reading at the podium `[open]`
-    10. A closed NPC still gives away a right gift guess `[open]`
+    10. A closed NPC still gives away a right gift guess `[decided]`
     11. Evil lies about alibi sightings to protect each other `[open]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
@@ -543,7 +543,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 - **No broken reading clears the Demon frame, for more gifts** (Michael, Dec 12). Extend the rule
   built for the Night Watch and the Dowser (#953) to the Augur (Cold or Warm), the Confessor
   ("good"), the Registrar ("yes"), the Rumormonger (a pair) and the Medium (relaying a clearing
-  reading). See [two_frames.md](docs/design/two_frames.md). Owner: **Quill**. [open]
+  reading). See [two_frames.md](docs/design/two_frames.md). Cleared to start (Michael, Dec 12).
+  Owner: **Quill**. [decided]
 
 ### NPC behaviour
 
@@ -637,12 +638,14 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   deflection on a right guess stands out against its "I'm not the X myself" plus hearsay on a wrong
   guess (`sim/social_approaches.gd`, `answer_is_role`; found on 2 of 30 deals in `test_guess_tell`).
   Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
-  heard of…"; (3) share hearsay only above some openness. Beadle leans (2); no option chosen yet.
-  Owner: **Beadle**. [open]
+  heard of…"; (3) share hearsay only above some openness. Beadle leaned (2). **Michael chose (2)
+  (Dec 12):** a closed NPC deflects a wrong guess the same way as a right one, and shares hearsay
+  only through "have you heard of…". Owner: **Beadle**. [decided]
 
 - **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
   leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
-  need to be on the same block, but Michael wants it included. Owner: **Beadle**. [open]
+  need to be on the same block, but Michael wants it included. Needs a short design first; Beadle
+  writes the proposal (Michael, Dec 12). Owner: **Beadle**. [open]
 
 ### Numbers
 
