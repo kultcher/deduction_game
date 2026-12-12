@@ -101,6 +101,17 @@ func _init() -> void:
 	var on_reads: Dictionary = CaseEval.evaluate(vr, cd_b)
 	var on_sights: Dictionary = CaseEval.evaluate(v_b.duplicate(true), cd_b)
 	check(on_reads.posterior < on_sights.posterior and on_reads.posterior > on_reads.prior, "a pair of readings still points at b, but less than a pair of sightings (%.3f against %.3f)" % [on_reads.posterior, on_sights.posterior])
+	# The broken chance is in the compile key (Codex on #961): the same pair judged next under a
+	# script with no Poisoner gives what a fresh judgement does, not the Poisoner-weighted result.
+	var vp: Dictionary = vr.duplicate(true)
+	vp.world_options.modifiers = []
+	var vq: Dictionary = vp.duplicate(true)
+	vq["script_minions"] = ["brute"]
+	var with_poison: Dictionary = CaseEval.evaluate(vp, cd_b)
+	var after: Dictionary = CaseEval.evaluate(vq, cd_b)
+	preload("res://workshop/caches.gd").clear_all()
+	var fresh: Dictionary = CaseEval.evaluate(vq.duplicate(true), cd_b)
+	check(absf(after.posterior - fresh.posterior) < 1e-12 and absf(with_poison.posterior - fresh.posterior) > 1e-6, "judged after a Poisoner script, a script without one gives the fresh result (%.4f, fresh %.4f, with the Poisoner %.4f)" % [after.posterior, fresh.posterior, with_poison.posterior])
 	# A Medium relaying a dead Psychologist's pair (Codex on #961): where the Medium is evil, it may
 	# have made the pair up, so the pair points at its speakers less than told firsthand.
 	var relayed: Dictionary = pair.duplicate(true)

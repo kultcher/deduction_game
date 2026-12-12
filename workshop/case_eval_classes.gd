@@ -81,6 +81,10 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	if cards.any(func(c): return c.get("role", "") == "psychologist"):
 		# So does a Psychologist reading whose false slot and reason the player answered (_psych_factors).
 		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return [str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", "")), str(case_data.get("answers", {}).get(c.id, {}).get("false_reason", ""))]))
+		# And each named statement's broken-gift chance, which reads the script's minions and the
+		# deal's Delusion share (_psych_statement_broken): a Poisoner-weighted factor must not be
+		# reused under a script without one (Codex on #961).
+		key_input.append(["psych_broken", cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return (c.get("data", {}).get("statements", []) as Array).map(func(st): return _psych_statement_broken(view, st) if st is Dictionary else 0.0))])
 	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
 	# movement factor: without it in the key, a declaration kept the old movement scores.
 	var share: float = Movement.Live.day_demon_share(view)
