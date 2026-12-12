@@ -49,7 +49,11 @@ static func reading(w, n, rd: Dictionary, reader: String) -> Dictionary:
 	if n.silenced or not B.calls_evil(rd, n.id):
 		return {}
 	var nd: int = int(rd.get("day", -1))
-	var slots: Dictionary = {"reader": reader, "night": C.ordinal_night(nd) if nd >= 0 else ""}
+	# A night only for a night gift's reading: a day gift's (a Dowser's, an Augur's) was made by day,
+	# and the plain denial is used (Herald, Dec 12).
+	var rrole: String = str(rd.get("role", ""))
+	var by_night: bool = nd >= 0 and C.has_role_def(rrole) and not C.role_def(rrole).day
+	var slots: Dictionary = {"reader": reader, "night": C.ordinal_night(nd) if by_night else ""}
 	if B.holds_known(n, "marked"):
 		var told: bool = n.secret_known or n.id in B.claimants(w, "marked") or bool(n.dialogue_memory.get("burden_told_player", false))
 		var tier: int = _mind()._target_tier(w, n)
