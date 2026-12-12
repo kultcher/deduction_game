@@ -76,6 +76,12 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	if broken and active:
 		var all_good: bool = true_evil_cnt == 0
 		same = st.broken_yes_no(w, "surveyor_broken", n, truth_same, false if all_good else (not truth_same), subjects, {"block": blk})
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): a parity answer that puts
+		# it on the good side, by its neighbours' alignments, is turned.
+		if clears_demon_frame(w, blk, same):
+			same = not same
+			if same != truth_same:
+				st.note_reading(w, st.broken_cause(n), n, subjects, same, truth_same)
 	elif broken:
 		same = not truth_same
 	elif same != truth_same:
@@ -88,6 +94,21 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 		"why": swhy,
 		"text": _spoken_text(blk, same),
 	}
+
+
+## Whether a parity reading of `blk` would clear evil's Demon frame living there (Michael, Dec 12;
+## Beadle's EvilFrames.clears_demon_frame doesn't read parity): "same" when every other resident
+## is good, or "not the same" when every other resident is evil, puts the frame on the good side.
+static func clears_demon_frame(w, blk: String, same: bool) -> bool:
+	var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+	if df == "" or not w.by_id.has(df) or w.by_id[df].home_block != blk:
+		return false
+	var others: Array = w.npcs.filter(func(m): return m.home_block == blk and m.id != df)
+	if others.is_empty():
+		return false
+	if same:
+		return others.all(func(m): return not m.is_evil())
+	return others.all(func(m): return m.is_evil())
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:

@@ -73,8 +73,18 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 			key_input.append(str(view.get("own_home", {}).get("self", "")))
 	if cards.any(func(c): return c.get("testimony_only", false)):
 		key_input.append(cards.map(func(c): return [c.get("testimony_only", false), c.get("reported_at")]))
-	if cards.any(func(c): return c.get("role", "") == "augur") and not case_data.get("reading_challenges", {}).is_empty():
+	if cards.any(func(c): return c.get("role", "") in ["augur", "psychologist"]) and not case_data.get("reading_challenges", {}).is_empty():
+		# A challenged Augur or Psychologist reading drops its factor (_augur_factors, _psych_factors).
 		key_input.append(case_data.get("reading_challenges", {}).keys())
+	if not case_data.get("psych_err", {}).is_empty():
+		key_input.append(["psych_err", case_data.psych_err])
+	if cards.any(func(c): return c.get("role", "") == "psychologist"):
+		# So does a Psychologist reading whose false slot and reason the player answered (_psych_factors).
+		key_input.append(cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return [str(case_data.get("answers", {}).get(c.id, {}).get("false_slot", "")), str(case_data.get("answers", {}).get(c.id, {}).get("false_reason", ""))]))
+		# And each named statement's broken-gift chance, which reads the script's minions and the
+		# deal's Delusion share (_psych_statement_broken): a Poisoner-weighted factor must not be
+		# reused under a script without one (Codex on #961).
+		key_input.append(["psych_broken", cards.filter(func(c): return c.get("role", "") == "psychologist").map(func(c): return (c.get("data", {}).get("statements", []) as Array).map(func(st): return _psych_statement_broken(view, st) if st is Dictionary else 0.0))])
 	# The town's demon mix (the demon-type declaration, game/demon_declaration.gd) changes the
 	# movement factor: without it in the key, a declaration kept the old movement scores.
 	var share: float = Movement.Live.day_demon_share(view)
@@ -168,6 +178,7 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	movement.append_array(PublicEvidence.factors(view))
 	movement.append_array(SpeechEvidence.factors(cards))
 	movement.append_array(_augur_factors(view, cards, case_data, live))
+	movement.append_array(_psych_factors(view, cards, case_data, live))
 
 	var semantic = {}
 	for card in cards + known:
@@ -299,6 +310,23 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			move_specs[m_off + 3] = 0
 			move_doubles[fi * 2] = 0.0
 			move_doubles[fi * 2 + 1] = 1.0
+		elif f.get("psych_pair", false):
+			# Kind 3: the Psychologist's index in bits 0-7, the two speakers' in 8-15 and 16-23,
+			# then the curse and live flags; the untrusted rate in millionths in the third slot.
+			move_specs[m_off] = 3
+			move_specs[m_off + 1] = (int(f.src_idx) & 0xFF) | ((int(f.a_idx) & 0xFF) << 8) | ((int(f.b_idx) & 0xFF) << 16) | ((1 if bool(f.conv_evil) else 0) << 24) | ((1 if bool(f.is_live) else 0) << 25) \
+				| ((1 if bool(f.get("a_conv", false)) else 0) << 26) | ((1 if bool(f.get("b_conv", false)) else 0) << 27) | ((1 if bool(f.get("relay_conv", false)) else 0) << 28)
+			# The untrusted rate in millionths (low 20 bits), the relaying Medium's index + 1 above
+			# (0 for none).
+			move_specs[m_off + 2] = int(roundf(Tuning.Workshop.PSYCH_UNTRUSTED_TRUE * 1000000.0)) | ((int(f.get("relay_idx", -1)) + 1) << 20)
+			# Each good speaker's broken-gift chance in ten-thousandths, A low, B high (option (b)).
+			# The usual error folds in here, so the second double can carry the listener's own error
+			# for the reading as a whole.
+			var fail_a: float = 1.0 - (1.0 - DEFAULT_ERR) * (1.0 - float(f.get("broken_a", 0.0)))
+			var fail_b: float = 1.0 - (1.0 - DEFAULT_ERR) * (1.0 - float(f.get("broken_b", 0.0)))
+			move_specs[m_off + 3] = int(roundf(fail_a * 10000.0)) | (int(roundf(fail_b * 10000.0)) << 16)
+			move_doubles[fi * 2] = float(f.p_ref)
+			move_doubles[fi * 2 + 1] = float(f.get("err", DEFAULT_ERR))
 		elif f.get("augur_crossing", false):
 			# The level in bits 16-17; the spec's numbers go over as one registered array:
 			# [n, r, later count, (hanged, alive mask) per hanging, then (at, near) per person].
@@ -475,6 +503,99 @@ static func _augur_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"p_ref": float(spec.p_ref),
 		})
 	return result
+
+## The Psychologist's pair (F25; Michael, Dec 12): "one of A's and B's statements was false". In
+## each world where the Psychologist reads soundly, its chance is 1 - tA x tB: a good soul's
+## statement holds but for the usual error, while an evil one's holds only
+## Tuning.Workshop.PSYCH_UNTRUSTED_TRUE of the time (by alignment alone: see the kernel's
+## PsychStatementTrue). So the pair mostly points at
+## whichever of the two is likelier evil, and a pair of two trusted souls doubts the Psychologist
+## itself. Its own soundness is the usual source check, as for the Augur. This replaces the hard
+## rule that a pair of two cited statements ruled out every sound-Psychologist world.
+## Reference chance p_ref: the pair's chance with each speaker evil at the town's evil share (and
+## a good one's gift broken at its own chance), so a reading weighs relative to what such a pair
+## usually says, as the Augur's p_ref does.
+static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary, live: bool) -> Array:
+	var result: Array = []
+	var challenges: Dictionary = case_data.get("reading_challenges", {})
+	var n_people: int = view.get("people", []).size()
+	var share: float = clampf(float(view.get("evil_count", 2)) / float(maxi(1, n_people - 1)), 0.0, 1.0)
+	for card in cards:
+		if card.kind != "report" or card.get("role", "") != "psychologist" or card.get("quoted", false) or card.get("testimony_only", false):
+			continue
+		if challenges.has(card.id):
+			continue
+		# An answer naming the false slot as a lie brings its own factor (case_graph.gd's
+		# psychologist_lie), which this one would double (Quill on #961). Any other answer (a slot
+		# alone, or "misled", which the theory fit scores but the posterior doesn't) adds no
+		# evidence of its own, so the pair keeps weighing (Codex on #961).
+		var ans: Dictionary = case_data.get("answers", {}).get(card.id, {})
+		if str(ans.get("false_slot", "")) in ["0", "1"] and str(ans.get("false_reason", "")) == "lying":
+			continue
+		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
+		if str(data.get("mode", "")) != "pair" or not (data.get("statements") is Array) or data.statements.size() != 2:
+			continue
+		var src: String = str(card.get("source", ""))
+		var src_idx: int = Solver.person_index(view, src)
+		var a_idx: int = Solver.person_index(view, str(data.statements[0].get("source", "")))
+		var b_idx: int = Solver.person_index(view, str(data.statements[1].get("source", "")))
+		if src_idx < 0 or a_idx < 0 or b_idx < 0:
+			continue
+		if live and (not Domain._gift_time_gd(card) or not Solver.History.observer_alive(view, src, card.get("observed_at", {}))):
+			continue
+		var broken_a: float = _psych_statement_broken(view, data.statements[0])
+		var broken_b: float = _psych_statement_broken(view, data.statements[1])
+		# A relayed pair (a Medium passing on a dead Psychologist's reading) says nothing where the
+		# Medium is evil or broken at the relay, as the role check lets such a relay be made up
+		# (Codex on #961).
+		var relayer: String = str(card.get("relay_source", ""))
+		var relay_idx: int = Solver.person_index(view, relayer) if relayer != "" else -1
+		var relay_at = card.get("relay_observed_at", card.get("observed_at", {}))
+		result.append({
+			"origin": "psych_pair",
+			"psych_pair": true,
+			"target": "",
+			"log2_ratio": 1.0,
+			"label": "Psychologist %s: one of two statements was false" % Solver.person_name(view, src),
+			"cards": [card.id],
+			"src": src,
+			"src_idx": src_idx,
+			"a_idx": a_idx,
+			"b_idx": b_idx,
+			"conv_evil": Solver._curse_active_at(view, card.get("observed_at", {})),
+			"is_live": live,
+			"p_ref": 1.0 - ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_a) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE) * ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_b) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE),
+			"broken_a": broken_a,
+			"broken_b": broken_b,
+			"err": float(case_data.get("psych_err", {}).get(str(card.id), DEFAULT_ERR)),
+			# Each speaker's alignment at the time of their own statement, not the reading's: a
+			# speaker turned by the curse after speaking spoke as good (Codex on #961).
+			"a_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[0]),
+			"b_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[1]),
+			"a_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[0])),
+			"b_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[1])),
+			"relay_idx": relay_idx,
+			"relayer": relayer,
+			"relay_at": relay_at,
+			"relay_conv": Solver._curse_active_at(view, relay_at) if relay_idx >= 0 else false,
+		})
+	return result
+
+## A good speaker's named statement can be false without a lie when it's a gift reading and the
+## gift was broken that night (option (b), Michael, Dec 12): the deal's own chances, poisoned
+## (ReadingChallenges.poison_chance, one good soul a night) or Delusional (the deal's share),
+## combined as independent ways the gift fails, as a Night Watch list's are
+## (SourceDoubt._list_broken_base). No new number. 0 for a sighting or an alibi, which no gift
+## breaks. Listener-free, as the factor is compiled for every listener alike.
+static func _psych_statement_broken(view: Dictionary, st: Dictionary) -> float:
+	var role: String = str(st.get("role", ""))
+	if role == "" or not (str(st.get("kind", "")) in ["info", "report"]):
+		return 0.0
+	var SourceDoubt = preload("res://workshop/source_doubt.gd")
+	var src: String = str(st.get("source", ""))
+	var poison: float = preload("res://workshop/reading_challenges.gd").poison_chance(view, {}, int(st.get("day", -1)))
+	var delusional: float = SourceDoubt._deal_delusion(view, src) if SourceDoubt.could_hold_secret(role, "delusional") else 0.0
+	return clampf(1.0 - (1.0 - poison) * (1.0 - delusional), 0.0, 1.0)
 
 ## Fixture views: sightings and alibis that can't all be true leave no consistent world.
 ## (Live views check routes inside the role check.)

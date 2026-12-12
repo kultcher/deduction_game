@@ -124,6 +124,14 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 					base_e = clampf(OWN_ERR + (base_e - OWN_ERR) * (1.0 - 0.55 * boost), OWN_ERR, 1.0)
 					break
 		return base_e
+	# The Psychologist pair's factor at this listener's own error for the reading, so its doubt
+	# fades the pair everywhere the compiled movement is read (the fits and the content chances
+	# alike; Codex on #961). Keyed into the compile, so listeners who doubt it differently don't
+	# share one table.
+	var psych_err: Dictionary = _psych_errors(cards, listener, routed, err_for)
+	if not psych_err.is_empty():
+		case_data = case_data.duplicate()
+		case_data["psych_err"] = psych_err
 	var cc = compile(view, _list_broken(view, _route_trusted(cards, listener), listener), case_data, own)
 	var oc = _own_counts(view, cc, own, knowledge)
 	# Per class: prior (team odds, role fits) and the case's likelihood.
@@ -201,6 +209,24 @@ static func _evaluate_impl(view: Dictionary, case_data: Dictionary, listener: Di
 		return _evaluate_posterior_cs(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, cc_h, oc, team_prior, fits, fits_before, broken_parts, post_fits_mult)
 	# No compiled C# class table for this case (not registered): the GDScript posterior.
 	return _evaluate_posterior_gd(view, case_data, cards, conclusion, listener, own_ids, own, err_for, cc, oc, team_prior, fits, fits_before)
+
+## Each unchallenged Psychologist pair's error for this listener (Michael, Dec 4: doubt fades a
+## reading toward saying nothing as a whole; Codex on #961): its reliability as err_for reads it,
+## and for a reading whose doubt was routed to the role check, that doubt too (the teller's trust
+## is already in err_for). Only cards whose error differs from the usual one, so an undoubted
+## pair compiles as before.
+static func _psych_errors(cards: Array, listener: Dictionary, routed: Dictionary, err_for: Callable) -> Dictionary:
+	var out: Dictionary = {}
+	var doubts: Dictionary = listener.get("reading_doubt", {})
+	for card in cards:
+		if card.get("kind", "") != "report" or card.get("role", "") != "psychologist" or card.get("quoted", false) or card.get("testimony_only", false):
+			continue
+		var e_l: float = clampf(float(err_for.call(card)), 0.0, 1.0)
+		if routed.has(card.id):
+			e_l = 1.0 - (1.0 - e_l) * (1.0 - clampf(float(doubts.get(card.id, 0.0)), 0.0, 1.0))
+		if absf(e_l - DEFAULT_ERR) >= 1e-12:
+			out[str(card.id)] = e_l
+	return out
 
 ## The listener with each case report's doubt in reading_doubt: 1 - (1 - honest doubt) x
 ## hearing, the honest doubt its poison or Delusion (the "honest" map) and the hearing its
