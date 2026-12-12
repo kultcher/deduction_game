@@ -29,6 +29,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_main()
+	_vouch()
 	print("Sighting false share: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -111,3 +112,52 @@ func _main() -> void:
 		"%s: through the hook, scored from the listener's own plan (%s)" % [label, hooked])
 	var hooked_home: Dictionary = LieGuilt.reading_false(w, n, found.liar, {"kind": "sighting", "day": found.night, "block": other})
 	check(hooked_home.is_empty() or not hooked_home.has("walker_share"), "%s: without a known fact, the hook asks the old question (a sighting of the listener)" % label)
+
+
+## A vouch (Beadle's; Michael, Dec 12): an evil member says Y was home on a night the listener saw
+## Y out, off Y's own block. Made up by hand, as the sighting above: an evil member can vouch for
+## anyone (a made-up alibi), but whom and when is its plan's.
+func _vouch() -> void:
+	var found: Dictionary = Seeds.search(2, func(g):
+		var w = g.w
+		for n in w.living_good():
+			var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
+			if plan.is_empty() or not plan.get("ready", false):
+				continue
+			for c in plan.prepared.view.cards:
+				if str(c.get("kind", "")) != "sighting" or str(c.get("source", "")) != n.id or bool(c.get("quoted", false)) or c.has("relay_source"):
+					continue
+				var who: String = str(c.get("subjects", [c.get("subject", "")])[0])
+				var y = w.by_id.get(who)
+				var block: String = str(c.get("block", ""))
+				if y == null or not y.alive or y.is_evil() or block == "" or block == str(y.home_block):
+					continue
+				var liars: Array = w.evil_team().filter(func(m): return m.alive and m.id != who and m.id != n.id)
+				if liars.is_empty():
+					continue
+				return {"listener": n.id, "who": who, "block": block, "night": int(c.get("night", -1)), "liar": liars[0].id, "home": str(y.home_block)}
+		return {})
+	check(not found.is_empty(), "vouch: found a listener that saw a good soul out off its own block, and an evil member to vouch")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var n = w.by_id[found.listener]
+	Mind.flush_beliefs(w)
+	var plan: Dictionary = found.g._workshop_plans.get(n.id + ":good", {})
+	var vouch: Dictionary = {"id": "test_vouch", "kind": "alibi", "source": found.liar, "subject": found.who, "subjects": [found.who],
+		"block": found.home, "night": found.night, "observed_at": {"day": found.night, "phase": "night"}, "hearing_weight": 1.0}
+	var view: Dictionary = plan.prepared.view.duplicate()
+	view["cards"] = plan.prepared.view.cards.duplicate() + [vouch]
+	var known: Dictionary = {"kind": "seen", "who": found.who, "block": found.block}
+	var label: String = "seed %d: %s saw %s on %s on night %d; %s says they were home (%s)" % [found.seed, n.id, found.who, found.block, found.night, found.liar, found.home]
+	Caches.clear_all()
+	var r: Dictionary = SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, known)
+	print("%s: %s" % [label, r])
+	check(not r.is_empty() and float(r.walker_share) == 0.0 and float(r.face_share) <= float(r.honest_share) and float(r.honest_share) < 0.5,
+		"%s: scored; the teller likely lied, no walker (%s)" % [label, r])
+	check(SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, {"kind": "seen", "who": found.who, "block": found.home}).is_empty(),
+		"%s: seen on Y's own block (leaving home), the vouch isn't contradicted" % label)
+	Caches.clear_all()
+	var hooked: Dictionary = LieGuilt.reading_false(w, n, found.liar, {"kind": "alibi", "day": found.night, "who": found.who, "home": true, "known": known})
+	print("%s, through the hook: %s" % [label, hooked])
+	check(not hooked.is_empty() and hooked.has("face_share") and float(hooked.walker_share) == 0.0, "%s: through the hook, scored from the listener's own plan (%s)" % [label, hooked])
