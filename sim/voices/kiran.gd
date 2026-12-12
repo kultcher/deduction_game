@@ -365,6 +365,10 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I wonder what {liar} thinks was seen. I was home on {night}.", "Not me, I'm afraid. Home on {night}. Perhaps {liar} could try again."],
 	"rebut_lied_about_me_private": ["{liar} said that? How interesting. It's a lie; I was home on {night}.", "And you believed it long enough to ask? I was home on {night}. {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["A mistake, maybe. Still, I was home on {night}.", "Wrong, I'm afraid. I was home on {night}. Ask {liar} what was really seen."],
+	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}, and the Demon took {dead}. Which leaves me. Neat, and false."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}; I see the arithmetic. It's still wrong about me."],
+	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, and {cleared}'s proven good. So it's me, apparently. It isn't."],
+	"rebut_reading_cleared_unsure": ["{cleared}'s cleared. Lovely for {cleared}. Still not me."],
 	"rebut_seen_elsewhere": ["{liar} puts {subject} by {claim_block} on {night}. Odd, since I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have bet on {seen_block}, myself."],
 	"rebut_seen_out": ["{liar} says {subject} was tucked up at home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12

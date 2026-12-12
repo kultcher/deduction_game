@@ -27,6 +27,7 @@ static func testimony_start(w) -> Dictionary:
 	var st: Dictionary = {"speakers": w.shuffled(w.living()), "i": 0, "done": false,
 		"substantive_turns": 0, "reactive": {}, "interjected": {}, "spoke_ids": {},
 		"useful": 0, "second_pass": false, "silence_checked": false}
+	_queue_pair_rebuttals(w, st)
 	_sync_testimony_ctx(w, st)
 	return st
 
@@ -204,7 +205,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 		# (a rival claim to its gift outranks being named; Codex on #763). A lie about someone it saw
 		# elsewhere is a trigger in itself, as being named is (Codex on #981).
 		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
-		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and r.has("other")):
+		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and (r.has("other") or r.has("pair"))):
 			trigger = 2
 		if trigger == 0:
 			continue
@@ -230,6 +231,7 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 ## answer on the spot (lied_about_me.md 3a), moving up to speak next as anyone named does.
 ## Evil answers only where its own account says home, as its good self would (3c).
 static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
+	_queue_pair_rebuttals(w, st)
 	for f in facts:
 		if str(f.get("source", "")) != s.id:
 			continue
@@ -313,6 +315,9 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 	st["rebut"].erase(n.id)
 	var LieGuilt = load("res://sim/lie_guilt.gd")
 	for r in pending:
+		if r.has("pair"):
+			_rebut_pair_reading(w, n, r, lines)
+			continue
 		if r.has("other"):
 			_rebut_lie_about_other(w, n, r, lines, facts)
 			continue
@@ -354,6 +359,74 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 			if l != n:
 				PsychRole.record_heard(w, l, n.id, alibi, a_false, "lying" if a_false else "")
 		w.dlog.add("rebut_lie", n.id, liar.id, {"night": nd, "guilt": snappedf(guilt, 0.001), "sure": sure}, "%s rebuts %s before the town: home on night %d." % [n.name, liar.name, nd])
+
+
+## A reading told the town that named a pair as holding evil, when the other of the pair has since
+## died to the Demon or been proven innocent (a Martyr's save, a stopped attack): the one left answers
+## at its next turn (Michael, Dec 11-12; Herald's lines). Only a pair: a larger group gets no
+## automatic denial. Evil answers as its good self would, never a teammate's reading. Once per
+## reading. Nothing is added to the case board: the answer is bookkeeping (Michael, Dec 12).
+static func _queue_pair_rebuttals(w, st: Dictionary) -> void:
+	for pe in w.public_log:
+		if str(pe.get("kind", "")) != "reading" or not (pe.get("subjects", []) is Array) or pe.subjects.size() != 2:
+			continue
+		var ident = pe.get("data", {}).get("reading", null)
+		# Only a reading that points toward evil at both of the pair ("one of them reads as the
+		# Demon"): not a "no", and not a Night Watch's list of who passed by, which names people
+		# without calling them evil (Codex on #986).
+		if not (ident is Dictionary) or not C.has_role_def(str(ident.get("role", ""))) or C.role_def(str(ident.get("role", ""))).shape == "NIGHT_ROUTE":
+			continue
+		var against: Array = ident.get("against", [])
+		if not pe.subjects.all(func(x): return x in against):
+			continue
+		var src: String = str(ident.get("src", pe.get("by", "")))
+		for i in [0, 1]:
+			var lid: String = str(pe.subjects[i])
+			var other: String = str(pe.subjects[1 - i])
+			if not w.by_id.has(lid) or not w.by_id.has(other) or not w.by_id.has(src) or src == lid:
+				continue
+			var l = w.by_id[lid]
+			if not l.alive or l.silenced or (l.is_evil() and w.by_id[src].is_evil()):
+				continue
+			var proof: String = ""
+			if w.public_log.any(func(ev): return str(ev.get("kind", "")) == "demon_death" and other in ev.get("subjects", [])):
+				proof = "demon_death"
+			elif Evil.proven_innocent(w, other):
+				proof = "cleared"
+			if proof == "":
+				continue
+			var key: String = "rebutted_pair:%s:%s:%s" % [src, str(ident.get("role", "")), str(ident.get("made", pe.get("day", -1)))]
+			if l.dialogue_memory.get(key, false):
+				continue
+			if not st.has("rebut"):
+				st["rebut"] = {}
+			var mine: Array = st["rebut"].get(lid, [])
+			if mine.any(func(r): return str(r.get("key", "")) == key):
+				continue
+			mine.append({"pair": true, "liar": src, "other": other, "proof": proof, "key": key})
+			st["rebut"][lid] = mine
+
+static func _rebut_pair_reading(w, n, r: Dictionary, lines: Array) -> void:
+	if n.dialogue_memory.get(str(r.key), false) or not w.by_id.has(str(r.liar)) or not w.by_id.has(str(r.other)):
+		return
+	n.dialogue_memory[str(r.key)] = true
+	var liar = w.by_id[str(r.liar)]
+	var other = w.by_id[str(r.other)]
+	var sure: bool = trait_of(n, "confidence") > 0.6
+	var dead: bool = str(r.proof) == "demon_death"
+	var key: String = ("rebut_reading_demon_death" if dead else "rebut_reading_cleared") + ("" if sure else "_unsure")
+	var slots: Dictionary = {"liar": liar.name, "dead": other.name, "cleared": other.name}
+	# The approved plain forms (Michael, Dec 12; Herald's lines), for an unvoiced speaker.
+	var text: String
+	if dead:
+		text = ("%s's reading put me with %s. The Demon took %s, so it points at me now, and it's wrong." if sure else "%s's reading put me with %s, and the Demon took %s. I can't explain it, but it isn't me.") % [liar.name, other.name, other.name]
+	else:
+		text = ("%s's reading put me with %s, and %s is proven good. That leaves me, and it's wrong." if sure else "%s's reading put me with %s, who's proven good. I don't know what %s saw, but it isn't me.") % ([liar.name, other.name, other.name] if sure else [liar.name, other.name, liar.name])
+	lines.append(say_voiced(n, key, text, slots))
+	if n.is_evil():
+		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true})
+	w.dlog.add("rebut_pair_reading", n.id, liar.id, {"other": other.id, "proof": str(r.proof), "sure": sure},
+		"%s answers %s's reading before the town: not it, and %s %s." % [n.name, liar.name, other.name, "died to the Demon" if dead else "was proven innocent"])
 
 
 ## Answering a lie about someone else before the town (Michael, Dec 12; Herald's lines): "{liar} says

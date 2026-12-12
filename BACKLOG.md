@@ -236,8 +236,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      is approved too. Readings wait on Lantern's pre-filter. Herald's rebuttal lines approved.
      **Built (Beadle, Dec 12):** the sighting catch and its meeting rebuttal
      (`Social.caught_lying_about_other`, `MindMeeting._rebut_lie_about_other`), live once
-     Lantern's `SourceDoubt.sighting_false_share` lands. **Still to build:** the vouch, the pair
-     readings' Demon-death and proven-innocent rebuttals, and readings about others.
+     Lantern's `SourceDoubt.sighting_false_share` lands. The pair readings' Demon-death and
+     proven-innocent rebuttals (`MindMeeting._queue_pair_rebuttals`, `_rebut_pair_reading`).
+     **Still to build:** the vouch, and readings about others (Lantern's pre-filter is in, #985).
 
      Owner: **Beadle**, with **Lantern** for the judge helper.
 

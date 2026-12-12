@@ -365,6 +365,10 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Wrong. I was home on {night}. Find out what {liar} actually saw.", "Not me. Home on {night}. Check {liar}'s account against the others."],
 	"rebut_lied_about_me_private": ["It's a lie. I was home on {night}, and {liar} knows it. Use that.", "{liar} said that? False. Home on {night}. That tells you something about {liar}."],
 	"rebut_lied_about_me_private_unsure": ["Wrong, whatever the reason. I was home on {night}.", "I was home on {night}. Whether {liar} lied or erred, that's the fact."],
+	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}. The Demon took {dead}. That leaves me. It's wrong. Look at {liar}."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}. The reading's still wrong about me."],
+	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, who's proven good. That leaves me. It's wrong. Look at {liar}."],
+	"rebut_reading_cleared_unsure": ["{cleared}'s good. I'm not evil. Move on."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}. I saw {subject} at {seen_block}. Don't build on {liar}'s claim."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly sure it was {seen_block}. Check it."],
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12

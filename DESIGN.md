@@ -1172,6 +1172,12 @@ been known to sleepwalk"; two claimants prove a liar.
   night has caught a lie the same way (the judge's alibi check, Lantern #993; a glimpse on their own
   block may only have been them leaving home), loses trust in the teller, and answers on the spot
   (`rebut_seen_out`) where its own account lets it tell that sighting.
+  teammate it saw. Readings about others wait on Lantern's pre-filter.
+- **Answering a pair reading** (Michael, Dec 12): a soul named in a public reading of two, whose
+  partner died to the Demon or is proven innocent, says so at the meeting, once per reading
+  (`rebut_reading_demon_death`, `rebut_reading_cleared`). Evil answers as its good cover would,
+  but not against a teammate's reading. Spoken only: no fact, no case-board card. A reading that
+  names three or more gets no answer.
 - **Ways to discover and confront secrets** (sightings that don't fit, confidants, a "you
   have a secret" card as leverage) **[open]**. Named corroborators
   in alibis ("I was with Jory"): tabled (Michael, Nov 18); at night people are home or

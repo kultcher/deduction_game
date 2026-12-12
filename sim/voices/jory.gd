@@ -365,6 +365,10 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Wasn't me. Home on {night}. Don't know what {liar} saw.", "Wrong person. I was home on {night}."],
 	"rebut_lied_about_me_private": ["That's a lie! Home on {night}. {liar} knows it.", "{liar} said that? False. Home all {night}."],
 	"rebut_lied_about_me_private_unsure": ["Must be a mix-up. I was home on {night}.", "Not me. Home on {night}. Ask {liar} again."],
+	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Not me! Wrong!"],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["Demon took {dead}. Still not me!"],
+	"rebut_reading_cleared": ["{liar}'s reading had me and {cleared}. {cleared}'s good. Not me either! Wrong!"],
+	"rebut_reading_cleared_unsure": ["{cleared}'s good. So am I!"],
 	"rebut_seen_elsewhere": ["{liar}'s wrong! {subject} wasn't by {claim_block} on {night}. Saw {subject} at {seen_block}!"],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{claim_block}? Pretty sure I saw {subject} at {seen_block}!"],
 	"rebut_seen_out": ["Home? No! Saw {subject} out at {seen_block} on {night}!"],   # Michael, Dec 12

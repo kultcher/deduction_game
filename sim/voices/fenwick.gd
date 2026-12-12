@@ -384,6 +384,10 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar} tells a story I don't recognise. I was home on {night}.", "Whoever {liar} saw, it wasn't me. Home on {night}, I swear it."],
 	"rebut_lied_about_me_private": ["So that's the story {liar} is telling. It's false. I was home on {night}.", "Not even I'd embroider that far. I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say it. I was home on {night}.", "A mistake, perhaps. But it wasn't me. I was home on {night}."],
+	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, a tragedy. I can't untangle {liar}'s reading, but I'm not the villain of it."],
+	"rebut_reading_cleared": ["{liar}'s reading cast me with {cleared}, and {cleared} is proven good. That leaves me holding the part, and it's a false one."],
+	"rebut_reading_cleared_unsure": ["{cleared}'s proven good. I'm not the evil one either, my friends."],
 	"rebut_seen_elsewhere": ["A curious tale from {liar}: {subject} by {claim_block} on {night}! Only I saw {subject} at {seen_block} that very night."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have sworn on my best hat I saw {subject} at {seen_block}."],
 	"rebut_seen_out": ["{liar} has {subject} snug at home on {night}. But I saw {subject} abroad at {seen_block}, my friends!"],   # Michael, Dec 12
