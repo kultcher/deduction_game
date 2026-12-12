@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
+### Current baseline (Dec 12, two frames step 1): `baseline_4caecac`
+
+`tools/golden/baseline_4caecac/` is a local Linux capture of `claude/beadle-two-frames` at `4caecac` (main at `5676c2d`, after #953 and #954, merged in), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus two frames, step 1: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame.
+- **What diverged:** every seed, from record 1 (the plan now names a Demon frame), and 98933 from its meta record.
+  - **42 (7 NPCs):** main hanged Merrin (`demon`, evil) on day 3. Now Fenwick (`surveyor`, good) hangs on day 3, and Agnes dies on night 3.
+  - **54875 (10 NPCs):** main hanged Edda (`archivist`, good) on day 2. Now Lian (`martyr`, good) hangs on day 2 and Agnes (`revenant`, evil) on day 3. The night deaths are the same.
+  - **692 (10 NPCs):** the same day-2 hanging of Merrin (`veteran`, good), then Constance (`poisoner`, evil) hangs on day 3. Agnes dies on night 2 instead of Odette.
+  - **900 (7 NPCs):** main hanged Kiran (`changeling`, evil) on day 3. Now Jory (`clerk`, good) hangs on day 3, and the night kills change (Greta, Lian, Odette).
+  - **98933 (10 NPCs):** the same day-2 hanging of Isolde (`surveyor`, good). Merrin (`psychologist`, good) hangs on day 3 instead of Nisha (`seer`, good), and the night kills change (Lian, Bart, Nisha).
+
+### Earlier baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
 
 `tools/golden/baseline_5b4582b/` is a local Linux capture of `claude/vagabond-lie-recheck` at `5b4582b` (main merged in after #913), captured twice and identical at `--tol 0`. It is `baseline_3de2bf2` plus #916: evil rechecks a fabricated reading it hasn't told yet (a ward announcement now counts as proving someone innocent), and a reading it holds back is marked unlisted and logged.
 - **What diverged:** every seed from record 1, but only by a new field: each vetted fabricated reading now records which deal it was checked against (`vet/record`). Ignoring that field (`--ignore vet`), only **54875 (10 NPCs), from record 147 (day 3)** differs: Agnes (`revenant`, evil, bluffing Gravedigger) now keeps a made-up reading back, unlisted ("Edda, whom we hanged, was the Revenant"), and the capture is one record shorter. Every seed's deaths and hangings are unchanged.
