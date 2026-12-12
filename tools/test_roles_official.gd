@@ -280,13 +280,14 @@ func _test_chronicler_sim_and_workshop() -> void:
 	_check(trio.size() == 3 and chr.id not in trio and orig_minion.id in trio and mk.id in trio and trio.any(func(x): return x in [ord1.id, ord2.id, ord3.id]),
 		"Chronicler Night-2 reading never names self, places Marked in secret slot, and reads case-start Minion/folk across death, Scion, and curse")
 	# Revenant + Night Watch regression: turning evil's scapegoat immediately re-picks a new
-	# living good scapegoat (dropping old frames), and Night Watch bluff never names self in seen.
+	# living good scapegoat, dropping the turned one's frame memory (per frame since two frames;
+	# the other frame's story is kept: Codex on #955), and Night Watch bluff never names self in seen.
 	w.evil_plan["scapegoat"] = ord2.id
-	orig_minion.bluff_frame = {"sg": ord2.id, "implicated": [ord2.id]}
+	orig_minion.bluff_frame = {ord2.id: [ord2.id], "other_frame": ["kept"]}
 	w.turn_evil(ord2, "test turned scapegoat")
 	var new_sg: String = str(w.evil_plan.get("scapegoat", ""))
-	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and orig_minion.bluff_frame.is_empty(),
-		"turn_evil immediately re-picks a living good scapegoat and drops old frames when the scapegoat turns evil")
+	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and not orig_minion.bluff_frame.has(ord2.id) and orig_minion.bluff_frame.get("other_frame", []) == ["kept"],
+		"turn_evil immediately re-picks a living good scapegoat and drops the turned one's frame memory, keeping the other frame's (%s)" % str(orig_minion.bluff_frame))
 	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
 	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
 		"Night Watch bluff reading never names self in seen")

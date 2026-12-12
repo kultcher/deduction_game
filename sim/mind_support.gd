@@ -130,7 +130,7 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 		if shadow_choice.get("side", "") != "for" and _mind().evil_override(w, s, "support", stakes, 1.0, "speak up for teammate %s" % d.id):
 			return {"move": "vibes", "side": "for"}
 		return shadow_choice
-	if d.id == str(w.evil_plan.get("scapegoat", "")) and shadow_choice.get("side", "") != "against":
+	if Evil.EvilFrames.is_frame(w, d.id) and shadow_choice.get("side", "") != "against":
 		var push: float = Tuning.Meeting.SUPPORT_EVIL_PILE_STAKES * dang
 		if _mind().evil_override(w, s, "support", push, 1.0, "pile onto scapegoat %s" % d.id):
 			return {"move": "pile_on", "side": "against"}

@@ -132,7 +132,12 @@ func _after_the_save() -> void:
 	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "a scapegoat found proven innocent at the morning check is replaced (%s)" % str(w.evil_plan["scapegoat"]))
 	w.evil_plan["scapegoat"] = keep_sg
 	var faker = w.by_id[w.demon_id]
-	_check(str(C.role_def("changeling").pick_face(w, faker).face) == now_sg, "a Changeling that night wears the new scapegoat's face")
+	# Two frames: it wears the Demon frame, or the new scapegoat when there's none; never the proven one.
+	var want_face: String = Evil.EvilFrames.frame_for(w, "changeling_face")
+	if want_face == "":
+		want_face = now_sg
+	var face_now: String = str(C.role_def("changeling").pick_face(w, faker).face)
+	_check(face_now == want_face and face_now not in [s.c.id, s.m.id], "a Changeling that night wears evil's frame, not the one just proven innocent (%s)" % face_now)
 	w.evil_plan["scapegoat"] = s.c.id
 	_check(str(C.role_def("changeling").pick_face(w, faker).face) not in [s.c.id, ""], "never the proven one's, while there's another")
 	_check(w.executed_today == s.m.id, "the Martyr's hanging is the day's execution")

@@ -265,6 +265,12 @@ Their credibility in you then moves halfway toward 0.5 + 0.4 × your average agr
 consistently right puts you near 0.9, consistently wrong near 0.1. Formal arguments (cases,
 nominations) count fully; casual meeting statements count about a third.
 
+Each conclusion's verdict is also scaled by how far that NPC disagreed with it when you
+argued it, from its own beliefs then (`CRED_AGREED_FLOOR`, 0.33, for full agreement, up to 1
+for full disagreement; Muse #6). Being proven wrong where the whole town was fooled with you
+costs little with each of them; the one who doubted you takes it in full. A scorched sigil
+counts as a conclusion proven right for every listener, in full.
+
 Credibility scales your vote, accusation and defence at the meeting (section 9) and how
 far your cards move them (as the "trust in the sources" for anything you told them). A
 player with high rapport and low credibility is liked and ignored.

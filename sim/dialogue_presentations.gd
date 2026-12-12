@@ -5,6 +5,7 @@
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Solver = preload("res://workshop/solver.gd")
 
@@ -443,7 +444,7 @@ static func render_evil_override(w, n, conclusion: Dictionary, stance: String, a
 	else:
 		# Deterministic non-RNG variation: when rejecting an accusation against a teammate,
 		# Evil may cite its non-evil scapegoat as top Demon suspect (+ #2 non-evil suspect).
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = EvilFrames.push_target(w)
 		var h: int = absi(hash(n.id + "|evil_pres|" + ctype + "|" + target_id + "|" + str(w.day)))
 		if ctype in ["evil", "demon", "suspicious"] and sg_id != "" and sg_id != target_id and sg_id != n.id and w.by_id.has(sg_id) and w.by_id[sg_id].alive and not w.by_id[sg_id].is_evil() and (h % 2 == 0):
 			var non_evil_others: Array = []

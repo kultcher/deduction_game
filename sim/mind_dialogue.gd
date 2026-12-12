@@ -354,7 +354,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 				var stakes = Evil.teammate_value(w, t.id) * (0.3 + Evil.public_heat(w, t))
 				if not evil_override(w, n, "opinion", stakes, 0.5, "good self distrusts teammate %s (%.2f)" % [t.id, tl]):
 					level = tl
-		elif t.id == w.evil_plan["scapegoat"]:
+		elif Evil.EvilFrames.is_frame(w, t.id):
 			level = 0.85
 			why = Evil.bluff_reason(w, n, t)
 			lie = true
@@ -380,7 +380,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	# the subject is evil (the suspicion level, which picks the line), how far they credit the
 	# subject's word (honesty, an optional clause), and their bond (friend or rival, said
 	# alongside, never instead). Bonds are stated truthfully by both alignments.
-	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and t.id == w.evil_plan["scapegoat"])
+	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and Evil.EvilFrames.is_frame(w, t.id))
 	var bond: String = "friend" if (t.id in n.friends or close) else ("rival" if t.id in n.rivals else "")
 	var combined: bool = false   # the line itself states the bond
 	var agree: Dictionary = {}
@@ -769,13 +769,13 @@ static func answer_case(w, n) -> Dictionary:
 			top_s = o
 			top_sv = sv
 		var tv: float = float(mind.npc_trust.get(o.id, 0.5))
-		if evil and o.id == w.evil_plan["scapegoat"]:
+		if evil and Evil.EvilFrames.is_frame(w, o.id):
 			tv = 0.0
 		if tv > top_tv:
 			top_t = o
 			top_tv = tv
 	if evil:
-		var sg: String = str(w.evil_plan["scapegoat"])
+		var sg: String = Evil.EvilFrames.push_target(w)
 		if sg != "" and w.by_id.has(sg) and w.by_id[sg].alive and sg != n.id and (top_s == null or top_s.id != sg):
 			top_s = w.by_id[sg]
 			lie = true

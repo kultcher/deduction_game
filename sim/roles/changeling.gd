@@ -17,15 +17,18 @@ func _init() -> void:
 	shape = "NONE"
 
 
-## Whose face tonight, and why (Michael, Dec 6): evil's scapegoat while it lives; else the
+## Whose face tonight, and why (Michael, Dec 6): evil's Demon frame while it lives (two frames;
+## Michael, Dec 11), else its scapegoat; else the
 ## living good soul the town suspects most (its mean suspicion, as the nomination gate reads it);
 ## not one proven innocent before the town while there's another (Michael, Dec 10);
 ## never a teammate's. {"face": id, "why": text}, or an empty face when no good soul is left.
 func pick_face(w, n) -> Dictionary:
 	var EvilPlan = load("res://sim/evil.gd")
-	var scapegoat: String = str(w.evil_plan.get("scapegoat", ""))
-	if scapegoat != "" and scapegoat != n.id and w.by_id.has(scapegoat) and w.by_id[scapegoat].alive and not w.by_id[scapegoat].is_evil() and not EvilPlan.proven_innocent(w, scapegoat):
-		return {"face": scapegoat, "why": "evil's scapegoat"}
+	var df: String = EvilPlan.EvilFrames.frame_for(w, "changeling_face")
+	for pair in [[df, "evil's demon frame"], [str(w.evil_plan.get("scapegoat", "")), "evil's scapegoat"]]:
+		var f: String = pair[0]
+		if f != "" and f != n.id and w.by_id.has(f) and w.by_id[f].alive and not w.by_id[f].is_evil() and not EvilPlan.proven_innocent(w, f):
+			return {"face": f, "why": pair[1]}
 	var MM = load("res://sim/mind_meeting.gd")
 	var best: String = ""
 	var best_v: float = -1.0

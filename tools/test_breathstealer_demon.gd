@@ -78,9 +78,14 @@ func _step_to_night(g) -> void:
 			_: g.command("wait")
 
 func _run() -> void:
-	# 1. Night 0 visit -> Day 1 silence -> Night 1 death
-	var g := Game.new()
-	g.new_case(42, 7, _solo_bs_script())
+	# 1. Night 0 visit -> Day 1 silence -> Night 1 death. The first fixture seed with a night-0
+	# mark, not seed 42 (after #966's bluff roll, 42's night-0 attack hits a Veteran and fails).
+	var g = _bs_case()
+	if g == null:
+		check(false, "a fixture seed has a solo-Breathstealer game with a night-0 mark")
+		quit(1)
+		return
+	var bs_seed: int = int(g.w.seed_value)
 	check(g.w.demon().role == "breathstealer", "solo script deals breathstealer as the Demon")
 	var doomed1 = g.w.living().filter(func(n): return n.breath_doom_night == 0)
 	check(doomed1.size() == 1, "Night 0 chooses one target (breath_doom_night == 0)")
@@ -109,7 +114,7 @@ func _run() -> void:
 	# 2. Protect visit target on Night 1 -> blocks Day 2 silence and Night 2 death
 	var g2 := Game.new()
 	var sc2 = _solo_bs_script()
-	g2.new_case(42, 7, sc2)
+	g2.new_case(bs_seed, 7, sc2)
 	var v0_b = g2.w.living().filter(func(n): return n.breath_doom_night == 0)[0]
 	_step_to_night(g2)
 	var cands = g2.w.living_good().filter(func(n): return n.id != v0_b.id and n.role != "veteran")

@@ -110,6 +110,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `MISTAKEN_PLAUSIBLE_SHARE` | `0.5` | A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6: "about half"; confirmed Dec 8). | `sim/storyteller.gd` |
 | `SEER_BROKEN_WRONG` | `0.75` | A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison usually does something without making the answer simply invertible; leaning evil, it's always wrong (Michael, Dec 6). Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7). | `sim/roles/seer.gd`, `sim/storyteller.gd` |
 | `MARTYR_BROKEN_WRONG` | `0.1` | A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before the town) still names the Martyr, but this often names a wrong, good role instead (Michael, Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance during an evil lean"). | `sim/roles/gravedigger.gd` |
+| `PHANTOM_CHANGELING_SHARE` | `0.35` | A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block names one face twice, as if a Changeling wore it, when the script has a Changeling and none is alive. This often under an evil lean ("rare enough as it is"); never leaning good. | (unused) |
+| `PHANTOM_CHANGELING_NEUTRAL_SHARE` | `0.1` | The same under a neutral lean (Michael, Dec 12: "a small chance"). | (unused) |
 | `AUGUR_BROKEN_WRONG` | `0.75` | The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer). | `sim/roles/augur.gd` |
 | `ARCHIVIST_REVENANT_WEIGHT` | `0.25` | The Storyteller names the Revenant as an Archivist's Minion this much as often as any other Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael, Dec 7). | `sim/roles/archivist.gd` |
 | `PROVES_ITSELF_WEIGHT` | `0.1` | A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's or Chronicler's reading this much as often as it otherwise would, whatever the lean and whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule the Martyr out (Michael, Dec 10; playtest 73881, note 3). | `sim/storyteller.gd` |
@@ -202,6 +204,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CRED_WEIGHT_FORMAL` | `1.0` | Track-record weights: formal deductions/nominations vs bare meeting statements. | `game/credibility.gd`, `game/game_meeting.gd`, `game/game_presentation.gd`, `game/workshop_presentation.gd` |
 | `CRED_WEIGHT_STATEMENT` | `0.35` |  | `game/game_meeting.gd` |
 | `CRED_WEIGHT_BARE_NOMINATION` | `1.0` |  | `game/game_meeting.gd` |
+| `CRED_AGREED_FLOOR` | `0.33` | Muse #6, playtest 73881 (Michael, Dec 11: credibility by view, with a one-third floor): how much a claim's verdict counts with a listener who fully agreed with it when the player made it, against 1 for one who fully disagreed. The player proven wrong costs about a third as much with those who believed the same, and proven right earns a third as much with them. | `game/credibility.gd` |
 | `CRED_DECLARATION_CHANGE` | `0.1` | Changing the demon-type declaration (game/demon_declaration.gd): a straight cut to every NPC's credibility, kept in their track-record target. About one failed case among two claims: CRED_STEP * CRED_SPAN * 0.5. | `game/demon_declaration.gd` |
 | `DISTRUST_EXPLAIN_THRESHOLD` | `0.35` |  | `sim/mind.gd`, `sim/mind_call_on.gd` |
 | `SECRET_KEPT_BASE` | `0.03` | Overnight secret-keeping recovery | `sim/mind.gd` |
@@ -620,6 +623,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `OMEN_KNOWN_KILL_PENALTY` | `-1.5` | The evil team knows the Ill-Omened (Michael, Nov 22; burdens prototype). A mild pull away from killing them (a Seer's claim is worth 4 to the Demon, a spent first-night gift 0), and toward making them the scapegoat. | `sim/evil.gd` |
 | `OMEN_KNOWN_SCAPEGOAT_BONUS` | `0.4` |  | `sim/evil.gd` |
 | `OMEN_DEAD_BLUFF_RUMOR_CHANCE` | `0.15` | The chance evil still claims a dead holder's Ill-Omened when a Rumormonger reading has shown it in play. | `sim/burdens.gd` |
+| `DEMON_LONE_WALK_BLUFF` | `0.65` | When the evil bluff pool holds only one gift that walks at night, the chance the Demon bluffs it (Michael, Dec 12: "most of the time", about 65%, so it isn't too predictable): about two games in three. | `sim/evil.gd` |
 | `DEMON_CAUTION_FLOOR` | `0.45` |  | `sim/evil.gd` |
 | `DEMON_CAUTION_DRIFT` | `0.03` |  | `sim/evil.gd` |
 | `HEAT_FADE` | `0.75` |  | `sim/evil.gd` |
@@ -692,6 +696,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `KILL_CUNNING_BONUS` | `1.5` |  | `sim/evil.gd` |
 | `KILL_HUNGRY_MAX` | `2.0` |  | `sim/evil.gd` |
 | `KILL_KEEP_SCAPEGOAT` | `-4.0` |  | `sim/evil.gd` |
+| `MINION_FRAME_KILL_SPARE` | `0.5` | Two frames (Michael, Dec 12): the Demon frame is spared at night as the scapegoat was (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's killed about half as readily as anyone else rather than hardly ever. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED` | `-3.0` | Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it, no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he finds -3.0 a bit strong, so it is one to watch. | `sim/evil.gd` |
 | `KILL_BETTER_HANGED_MIN_HEAT` | `0.35` |  | `sim/evil.gd` |
 | `KILL_VETERAN_SPENT` | `0.3` |  | `sim/evil.gd` |

@@ -48,13 +48,29 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Psychologist pair weighed per world, F25): `baseline_e0a2f83`
+### Current baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
 
-`tools/golden/baseline_e0a2f83/` is a local Linux capture of `claude/psychologist-pair` at `e0a2f83` (main `c3da817` plus F25), captured twice and identical at `--tol 0`. Every listener now weighs a Psychologist's "one of these two statements was false" per world, with no answer needed.
-- **54875 (10 NPCs), from record 59 (day 1):** Jory's covered refresh reads a pair. Edda still hangs on day 2. The capture is 21 records shorter.
-- **900 (7 NPCs), from record 84 (day 2):** Odette's refresh reads a pair. Kiran still hangs on day 3.
-- **98933 (10 NPCs), from record 22 (day 1):** the town now hangs Agnes (evil, Dowser claim) on day 2, where it hanged Isolde (good) before. Isolde hangs on day 3, where Nisha (good) hanged before.
-- **Identical to `baseline_5b4582b`:** 42 and 692.
+`tools/golden/baseline_0ae6a47/` is a local Linux capture of `claude/beadle-two-frames` at `0ae6a47` (main `7c748c5`, after #966, #958, #967 and #959, merged in), captured twice and identical at `--tol 0`; a capture before #959 was merged in (main `4a47f62`) was identical too. It is `baseline_7892b03` plus two frames, step 1, with every Codex fix on #955: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame. It replaces `baseline_4caecac`, #955's earlier capture.
+- **What diverged:** every seed, from record 1 (the plan names a Demon frame, and the made-up first readings aim at the frames).
+  - **42 (7 NPCs):** before, Isolde (`poisoner`, evil) hanged on day 3. Now no one hangs; the night deaths are Nisha (night 2) and Dorian (night 3), and the game is still running on day 4.
+  - **54875 (10 NPCs):** before, Lian (`martyr`, good) hanged on day 3. Now Isolde (`changeling`, evil) hangs on day 2 and Jory (`demon`) on day 3: a good win on day 3.
+  - **692 (10 NPCs):** the same day-2 hanging of Merrin (`veteran`, good), then Constance (`poisoner`, evil) hangs on day 3; Agnes dies on night 2 instead of Odette.
+  - **900 (7 NPCs):** before, Greta (`dowser`, good) hanged on day 2. Now no one hangs and Greta dies on night 1 instead of Jory.
+  - **98933 (10 NPCs):** the same day-2 hanging of Isolde (`surveyor`, good); Merrin (`psychologist`, good) hangs on day 3 instead of Nisha (`seer`, good), and the night kills change (Lian, Bart, Hollis).
+
+### Earlier baseline (Dec 12, Michael's bluff rule after Codex): `baseline_7892b03`
+
+`tools/golden/baseline_7892b03/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `7892b03` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_a0a642d` plus the Codex fix on #966: the two-games-in-three roll for the lone walking gift now applies even when the deal hands the Demon that gift first (before, it kept it every time); when the roll fails it bluffs the first gift that stays at home. The extra roll shifts the dice from setup on. The same commit places the player at an NPC's door when an NPC at home approaches them (no golden seed reaches that).
+- **What diverged:** **42 (7 NPCs), from the meta record.** Before, Merrin (the Demon) bluffed the Medium and hanged on day 3, a good win. Now the roll fails: Merrin bluffs the Seer and Isolde (the Poisoner) the Medium; Isolde hangs on day 3, and the game is still running on day 4 when the capture ends.
+- **Identical to `baseline_a0a642d`:** 54875, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, Michael's bluff rule): `baseline_a0a642d`
+
+`tools/golden/baseline_a0a642d/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `a0a642d` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus Michael's Dec 12 bluff rule: the Changeling's bluff has no lean (his Dec 10 stay-at-home preference is gone), and when the bluff pool holds only one gift that walks at night the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF` 0.65).
+- **What diverged:** two seeds, from the meta record (the bluffs are dealt differently).
+  - **54875 (10 NPCs):** main hanged Edda (`archivist`, good) on day 2. Now no one hangs, and the night kills change (Edda, Dorian, then Greta and Lian on night 3).
+  - **900 (7 NPCs):** main hanged Kiran (`changeling`, evil) on day 3. Now Greta (`dowser`, good) hangs on day 2, and the night kills change (Jory, Odette, Lian).
+- **Identical to `baseline_5b4582b`:** 42, 692 and 98933.
 
 ### Earlier baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
 

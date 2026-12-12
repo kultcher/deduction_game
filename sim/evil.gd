@@ -8,6 +8,7 @@ const C = preload("res://sim/content.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const FabricationCheck = preload("res://sim/fabrication_check.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Presentations = preload("res://sim/dialogue_presentations.gd")
 
@@ -53,35 +54,35 @@ static func make_plan(w) -> Dictionary:
 	for mid in w.minion_ids:
 		bl[mid] = ordered[k % ordered.size()]
 		k += 1
-	# The Changeling's outings are seen in someone else's face, so it's never seen walking itself, and a
-	# town expects to see a real walker about: it prefers a gift that stays at home (Michael, Dec 10;
-	# playtest 73881, where Greta bluffed the Lamplighter; this replaces his Dec 6 preference for one
-	# that walks). It trades with a Minion that does walk in its own person, which suits both, or takes
-	# a bluff nobody holds. Never the Demon's, which is chosen first.
-	for mid in w.minion_ids:
-		var had: String = str(bl[mid])
-		if str(w.by_id[mid].role) != "changeling" or not _walks(had):
-			continue
-		var takes: String = ""
-		var trades: String = ""
-		for other in w.minion_ids:
-			if other != mid and takes == "" and _walks(str(w.by_id[other].role)) and not _walks(str(bl[other])) and bl[other] != bl[d.id]:
-				takes = str(bl[other])
-				trades = other
-		# A forced bluff (custom games) is traded, never dropped.
-		if takes == "" and not had in forced_b:
+	# The Changeling's bluff is chosen as any Minion's, with no lean either way (Michael, Dec 12: this
+	# replaces his Dec 10 preference for a gift that stays at home). Instead, when the pool holds
+	# only one gift that walks at night, the Demon takes it most of the time (DEMON_LONE_WALK_BLUFF;
+	# Michael, Dec 12), whichever gift it was dealt first; otherwise it takes the first gift that
+	# stays at home. A forced bluff it was given first is kept.
+	var walkers: Array = ordered.filter(func(r): return _walks(str(r)))
+	if walkers.size() == 1 and not str(bl[d.id]) in forced_b:
+		var walk: String = str(walkers[0])
+		var had_d: String = str(bl[d.id])
+		var want: String = walk
+		if not w.chance(Tuning.Evil.DEMON_LONE_WALK_BLUFF):
+			want = ""
 			for r in ordered:
-				if takes == "" and not _walks(str(r)) and not r in bl.values():
-					takes = str(r)
-		if takes == "":
-			continue
-		bl[mid] = takes
-		if trades != "":
-			bl[trades] = had
-		w.dlog.think(mid, "bluff", "Never seen out as itself: bluffs the %s, a gift that stays at home, not the %s." % [C.role_name(takes), C.role_name(had)], {"bluff": takes, "was": had, "traded_with": trades})
+				if str(r) != walk:
+					want = str(r)
+					break
+		if want != "" and want != had_d:
+			for mid in w.minion_ids:
+				if str(bl[mid]) == want:
+					bl[mid] = had_d
+			bl[d.id] = want
+			if want == walk:
+				w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night: the Demon bluffs the %s, not the %s." % [C.role_name(walk), C.role_name(had_d)], {"bluff": walk, "was": had_d})
+			else:
+				w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night would be too plain: the Demon bluffs the %s, not the %s." % [C.role_name(want), C.role_name(had_d)], {"bluff": want, "was": had_d})
 	var plan = {
 		"mood": mood,
-		"scapegoat": "",
+		"scapegoat": "",       # the Minion frame (two frames, docs/design/two_frames.md)
+		"demon_frame": "",     # the Demon frame
 		"bluffs": bl,
 		"failed": [],
 		"caution": 0.0,        # after an unexplained failed kill: shy away from high-profile targets
@@ -97,13 +98,27 @@ static func make_plan(w) -> Dictionary:
 	}
 	w.evil_plan = plan
 	_pick_scapegoat(w, "initial plan")
-	w.dlog.think(d.id, "evil_plan", "Demon temperament '%s'. Bluffs %s. Scapegoat %s." %
-		[mood, str(plan["bluffs"]), plan["scapegoat"]], plan.duplicate(true))
+	_pick_demon_frame(w, "initial plan")
+	w.dlog.think(d.id, "evil_plan", "Demon temperament '%s'. Bluffs %s. Scapegoat %s. Demon frame %s." %
+		[mood, str(plan["bluffs"]), plan["scapegoat"], plan["demon_frame"]], plan.duplicate(true))
 	return plan
 
 static func _pick_scapegoat(w, why: String) -> void:
-	var goods: Array = w.living_good().filter(func(g): return not proven_innocent(w, g.id))
+	# Never the Demon frame, nor someone evil has called the Demon (two frames, section 5).
+	var df: String = str(w.evil_plan.get("demon_frame", ""))
+	var one: bool = EvilFrames.one_frame(w)
+	var goods: Array = w.living_good().filter(func(g): return not proven_innocent(w, g.id) and g.id != df and (one or EvilFrames.called_as(w, g.id) != "demon"))
 	if goods.is_empty():
+		goods = w.living_good().filter(func(g): return not proven_innocent(w, g.id) and g.id != df)
+	if goods.is_empty():
+		# The Demon frame is the only good soul left that a frame can hold (Codex on #955): it
+		# becomes the scapegoat, and there's no Demon frame until another is possible.
+		if df != "" and w.by_id.has(df) and w.by_id[df].alive and not proven_innocent(w, df):
+			var was_sg: String = str(w.evil_plan.get("scapegoat", ""))
+			w.evil_plan["scapegoat"] = df
+			w.evil_plan["demon_frame"] = ""
+			_forget_frames(w, was_sg)
+			w.dlog.think(w.demon_id, "scapegoat", "Evil makes %s, its Demon frame and the last good soul a frame can hold, its scapegoat (%s)." % [df, why])
 		return
 	var best = null
 	var best_s = -1.0
@@ -123,43 +138,169 @@ static func _pick_scapegoat(w, why: String) -> void:
 		if s > best_s:
 			best_s = s
 			best = g
+	var was: String = str(w.evil_plan.get("scapegoat", ""))
 	w.evil_plan["scapegoat"] = best.id
-	_forget_frames(w)
+	# An empty slot (the first pick, or the frame the Revenant turned, which already forgot them)
+	# has nothing to forget; "" would wipe the Demon frame's story too (Codex on #955).
+	if was != "" and was != best.id:
+		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as scapegoat (%s)." % [best.id, why])
 
-## Each morning (from day 2), evil reconsiders its scapegoat: ride the town's suspect
-## rather than steer it. Score per living good candidate, as named parts:
+## The Demon frame (two frames; Michael, Dec 11-12): someone living and good, not proven innocent,
+## not the scapegoat, and not someone evil has called a Minion by role. A claimed night walker
+## (Lamplighter, Night Watch, Warden, Medium, Confessor) is preferred, as is someone evil has seen
+## out at night, and the scores otherwise follow the scapegoat's. Drawn from its own seeded
+## stream, so picking it leaves every other draw where it was. A scripted case that fixes only the
+## scapegoat keeps one frame.
+static func _pick_demon_frame(w, why: String) -> void:
+	if EvilFrames.one_frame(w):
+		return
+	var sg: String = str(w.evil_plan.get("scapegoat", ""))
+	var was: String = str(w.evil_plan.get("demon_frame", ""))
+	var goods: Array = w.living_good().filter(func(g): return g.id != sg and not proven_innocent(w, g.id) and EvilFrames.called_as(w, g.id) != "minion")
+	if goods.is_empty():
+		w.evil_plan["demon_frame"] = ""
+		return
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "demon_frame", w.day, why])
+	var best = null
+	var best_s = -1.0
+	for g in goods:
+		var s: float = r.randf() + _demon_frame_lean(w, g)
+		if w.demon().npc_trust.get(g.id, 0.5) < Tuning.Evil.SCAPEGOAT_DISTRUST_CUTOFF:
+			s += Tuning.Evil.SCAPEGOAT_DISTRUST_BONUS
+		if g.id == str(w.evil_plan.get("omen_holder", "")):
+			s += Tuning.Evil.OMEN_KNOWN_SCAPEGOAT_BONUS  # a known Ill-Omened is a normal candidate (Michael, Dec 12)
+		if s > best_s:
+			best_s = s
+			best = g
+	w.evil_plan["demon_frame"] = best.id
+	# An empty slot (the frame turned by the Revenant, which already forgot them) has nothing to
+	# forget; "" would wipe the Minion frame's story too (Codex on #955).
+	if was != "" and was != best.id:
+		_forget_frames(w, was)
+	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as its Demon frame (%s)." % [best.id, why], {"demon_frame": best.id})
+
+## What makes someone a likely Demon in evil's story: seen out at night by evil, and a claimed
+## gift that takes them out at night (Michael, Dec 12: a real claimed night walker where possible).
+static func _demon_frame_lean(w, g) -> float:
+	var s := 0.0
+	for m in w.evil_team():
+		if not m.alive:
+			continue
+		for k in m.intel:
+			if m.intel[k]["kind"] == "walker" and m.intel[k]["about"] == g.id:
+				s += Tuning.Evil.SCAPEGOAT_WALKER_BONUS
+				break
+		if s > 0.0:
+			break
+	if g.claim_public and bool(C.ROLES.get(g.claimed_role, {}).get("night_walk", false)):
+		s += Tuning.Evil.SCAPEGOAT_WALKER_BONUS
+	return s
+
+## Each morning (from day 2), evil reconsiders its two frames (docs/design/two_frames.md, section
+## 5): ride the town's suspect rather than steer it. Score per living good candidate, per frame,
+## as named parts:
 ##   momentum   the town's heat on them, plus how far evil's good selves suspect them;
-##   fit        lies already told that point at them, and being seen out at night;
+##   fit        lies already told that point at them (those of that frame's kind, and "either"
+##              ones), and being seen out at night;
+##   walker     the Demon frame only: seen out by evil, or a claimed night walker (Michael, Dec 12);
 ##   dead_end   public clears;
-##   keep       the current scapegoat's switching cost (more if the team has accused them
-##              in public: dropping them cold would look odd).
+##   keep       the current frame's switching cost (more if the team has accused them in
+##              public: dropping them cold would look odd).
+## Never the same person for both: someone who leads both takes the frame their told lies fit
+## better (the Minion frame on a tie), and the other frame goes to the next best. Someone evil has
+## called a Minion by role can't be the Demon frame, and the reverse.
 static func review_scapegoat(w) -> void:
 	ensure_scapegoat(w)
 	var cur: String = w.evil_plan.get("scapegoat", "")
 	if w.day < 2 or cur == "":
 		return
+	var two: bool = not EvilFrames.one_frame(w)
+	var cur_d: String = str(w.evil_plan.get("demon_frame", "")) if two else ""
+	var mt: Dictionary = _frame_scores(w, "minion", cur)
+	var dt: Dictionary = _frame_scores(w, "demon", cur_d) if two else {}
+	var best: String = _best_of(mt["raw"], "")
+	var best_d: String = _best_of(dt.get("raw", {}), "") if two else ""
+	if two and best != "" and best == best_d:
+		# Leads both: the frame its told lies fit better keeps it (Minion on a tie).
+		if float(dt["fits"].get(best, 0.0)) > float(mt["fits"].get(best, 0.0)):
+			best = _best_of(mt["raw"], best_d)
+		else:
+			best_d = _best_of(dt["raw"], best)
+	var table: Dictionary = mt["totals"]
+	if best != "" and best != cur:
+		w.evil_plan["scapegoat"] = best
+		_forget_frames(w, cur)
+		w.dlog.think(w.demon_id, "scapegoat", "Evil switches scapegoat %s -> %s (scores %s)." % [cur, best, str(table)], {"scores": table, "from": cur, "to": best})
+	else:
+		w.dlog.think(w.demon_id, "scapegoat", "Evil keeps scapegoat %s (scores %s)." % [cur, str(table)], {"scores": table})
+	if not two:
+		return
+	# Never the scapegoat evil actually kept, including a fallback kept with no Minion candidate
+	# (Codex on #955: a lone good soul under a told Seer "yes" can lead the Demon frame's table).
+	var sg_now: String = str(w.evil_plan.get("scapegoat", ""))
+	if best_d != "" and best_d == sg_now:
+		best_d = _best_of(dt["raw"], sg_now)
+	if best_d != "" and best_d != cur_d:
+		w.evil_plan["demon_frame"] = best_d
+		if cur_d != "":
+			_forget_frames(w, cur_d)
+		w.dlog.think(w.demon_id, "scapegoat", "Evil switches its Demon frame %s -> %s (scores %s)." % [cur_d, best_d, str(dt["totals"])], {"scores": dt["totals"], "from": cur_d, "to": best_d, "frame": "demon"})
+	elif best_d == "" and cur_d != "" and cur_d == str(w.evil_plan.get("scapegoat", "")):
+		_pick_demon_frame(w, "the Demon frame became the scapegoat")
+	else:
+		w.dlog.think(w.demon_id, "scapegoat", "Evil keeps its Demon frame %s (scores %s)." % [cur_d, str(dt["totals"])], {"scores": dt["totals"], "frame": "demon"})
+
+## The highest-scoring id in `totals` other than `skip` ("" if none). Ties go to the first seen,
+## in living order, as the single-scapegoat review did.
+static func _best_of(totals: Dictionary, skip: String) -> String:
+	var best := ""
+	var best_s := -99.0
+	for id in totals:
+		if id == skip:
+			continue
+		if float(totals[id]) > best_s:
+			best_s = float(totals[id])
+			best = id
+	return best
+
+## One frame's morning scores (review_scapegoat): {"totals": {id: score}, "fits": {id: fit from
+## told lies of this frame's kind}}. `kind` is "minion" (the scapegoat) or "demon".
+static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 	var team: Array = w.evil_team().filter(func(m): return m.alive)
-	var best = ""
-	var best_s = -99.0
 	var table = {}
+	var raw = {}
+	var fits = {}
+	var other_kind: String = "demon" if kind == "minion" else "minion"
 	for g in w.living_good():
 		# Proven innocent before the town: no frame can hold (Michael, playtest 73881, note 4).
 		if proven_innocent(w, g.id):
+			continue
+		# Called the other kind by evil's own gift: this frame can't hold them (section 5).
+		if not EvilFrames.one_frame(w) and EvilFrames.called_as(w, g.id) == other_kind:
 			continue
 		var parts = {"momentum": public_heat(w, g)}
 		var sh_vals: Array = team.filter(func(m): return m.shadow != null).map(func(m): return clampf(m.shadow.suspicion.get(g.id, 0.1), 0.0, 1.5))
 		if not sh_vals.is_empty():
 			parts["momentum"] += Tuning.Evil.SCAPEGOAT_SHADOW_WEIGHT * sh_vals.reduce(func(a, b): return a + b) / sh_vals.size()
 		var fit = 0.0
+		var lie_fit = 0.0
 		for m in team:
 			for e in m.info_log:
 				if e.get("fake", false) and e.get("shared", false) and g.id in Gifts.implicated(e):
-					fit += Tuning.Evil.SCAPEGOAT_FAKE_INFO_FIT
+					var ek: String = EvilFrames.entry_frame_kind(e)
+					if ek == kind or ek == "either":
+						fit += Tuning.Evil.SCAPEGOAT_FAKE_INFO_FIT
+					if ek == kind:
+						lie_fit += Tuning.Evil.SCAPEGOAT_FAKE_INFO_FIT
 			for k in m.intel:
 				if m.intel[k]["kind"] == "walker" and m.intel[k]["about"] == g.id:
 					fit += Tuning.Evil.SCAPEGOAT_WALKER_FIT
 		parts["fit"] = minf(fit, Tuning.Evil.SCAPEGOAT_FIT_CAP)
+		fits[g.id] = lie_fit
+		if kind == "demon" and g.claim_public and bool(C.ROLES.get(g.claimed_role, {}).get("night_walk", false)):
+			parts["walker"] = Tuning.Evil.SCAPEGOAT_WALKER_FIT  # a claimed night walker (Michael, Dec 12)
 		var clears = 0.0
 		for e in w.public_log:
 			if e["kind"] == "clear" and g.id in e["subjects"]:
@@ -178,15 +319,8 @@ static func review_scapegoat(w) -> void:
 		for k in parts:
 			total += parts[k]
 		table[g.id] = snappedf(total, 0.01)
-		if total > best_s:
-			best_s = total
-			best = g.id
-	if best != "" and best != cur:
-		w.evil_plan["scapegoat"] = best
-		_forget_frames(w)
-		w.dlog.think(w.demon_id, "scapegoat", "Evil switches scapegoat %s -> %s (scores %s)." % [cur, best, str(table)], {"scores": table, "from": cur, "to": best})
-	else:
-		w.dlog.think(w.demon_id, "scapegoat", "Evil keeps scapegoat %s (scores %s)." % [cur, str(table)], {"scores": table})
+		raw[g.id] = total
+	return {"totals": table, "raw": raw, "fits": fits}
 
 ## A delayed Demon (the Breathstealer prototype) walks from night 0, and the night that
 ## incriminates is its visit, the night before the death, at the mark's home (Michael, Dec 4).
@@ -237,7 +371,8 @@ static func plan_daily_frame(w) -> void:
 	plan["planter_sighting"] = {}
 	if w.day < first_walk_night(w) + 1:
 		return
-	var sg_id: String = str(plan.get("scapegoat", ""))
+	# The day's plant is a sighting on the murder block: the Demon frame's (two frames, section 3).
+	var sg_id: String = EvilFrames.plant_target(w)
 	if sg_id == "" or not w.by_id.has(sg_id) or not w.by_id[sg_id].alive:
 		return
 	# Proven innocent before the town (a Martyr's save, a ward announced): no frame can hold.
@@ -387,10 +522,21 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	if C.INFO_BEFORE_KILL and dd.death_day >= w.day:
 		return {} # Real Mediums act before tonight's kill; never read tonight's fresh victim.
 	var night = maxi(0, dd.death_day - 1)
-	var sg = w.by_id[s]
+	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
+	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
+	# plant). `s`, the Medium bluff's own target, is the fallback.
+	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role)) if dd.claimed_role != "" else s
+	var s_sight: String = EvilFrames.plant_target(w)
+	if s_read == "":
+		s_read = s
+	if s_sight == "":
+		s_sight = s
+	if s == "" or not w.by_id.has(s_sight) or not w.by_id.has(s_read):
+		return {}
+	var sg = w.by_id[s_sight]
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
-		# An empty one names someone harmless: never the scapegoat, whom it would clear.
-		var gs: Array = w.living_good().filter(func(x): return x.id != s)
+		# An empty one names someone harmless: never a frame, whom it would clear.
+		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight)
 		if not gs.is_empty() and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
@@ -401,7 +547,7 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	var frame_ok = frames == 0 or w.chance(0.5)
 	var opts: Array = []   # [weight, {item, why, frames}]
 	if dd.claim_public and dd.claimed_role != "":
-		var r = _fake_dead_reading(w, n, dd, dd.claimed_role, s, night)
+		var r = _fake_dead_reading(w, n, dd, dd.claimed_role, s_read, night)
 		if not r.is_empty() and (frame_ok or not r["frames"]):
 			opts.append([3.0, {"item": {"type": "reading", "entry": r["entry"], "lie": true}, "why": r["why"], "frames": r["frames"]}])
 	# Night 0 can't frame: the Demon never walks it, so the scapegoat "out" then reads as
@@ -411,8 +557,8 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
 	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
 	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w):
-		opts.append([1.5, {"item": {"type": "sighting", "who": s, "block": dd.home_block, "night": frame_night, "lie": true},
-			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s], "frames": true}])
+		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": dd.home_block, "night": frame_night, "lie": true},
+			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s_sight], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):
 		opts.append([0.8, {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id, "frames": false}])
 	var said: String = w.stances.get(dd.id, {}).get("target", "")
@@ -473,11 +619,12 @@ static func proven_innocent(w, id: String) -> bool:
 static func on_proven_innocent(w, id: String) -> void:
 	if not proven_innocent(w, id):
 		return
-	if str(w.evil_plan.get("scapegoat", "")) == id:
+	# Either frame is replaced the same evening (Michael, Dec 11).
+	if str(w.evil_plan.get("scapegoat", "")) == id or str(w.evil_plan.get("demon_frame", "")) == id:
 		if w.day >= 2:
 			review_scapegoat(w)
 		else:
-			_pick_scapegoat(w, "the last was proven innocent")
+			ensure_scapegoat(w)
 	# The day's planted sighting was of them: nobody goes on to plant it.
 	if str(w.evil_plan.get("planter_sighting", {}).get("who", "")) == id:
 		w.evil_plan["daily_planter"] = ""
@@ -515,6 +662,16 @@ static func ensure_scapegoat(w) -> void:
 		_pick_scapegoat(w, "previous scapegoat gone")
 	elif proven_innocent(w, s):
 		_pick_scapegoat(w, "the last was proven innocent")
+	# The Demon frame likewise (two frames): living, not proven innocent, not the scapegoat.
+	if EvilFrames.one_frame(w):
+		return
+	var d: String = str(w.evil_plan.get("demon_frame", ""))
+	if d == "" or not w.by_id.has(d) or not w.by_id[d].alive:
+		_pick_demon_frame(w, "previous Demon frame gone")
+	elif proven_innocent(w, d):
+		_pick_demon_frame(w, "the last was proven innocent")
+	elif d == str(w.evil_plan.get("scapegoat", "")):
+		_pick_demon_frame(w, "the Demon frame became the scapegoat")
 
 # ---------------------------------------------------------------- what evil knows
 
@@ -879,13 +1036,21 @@ static func choose_kill_target(w) -> String:
 				if d.npc_trust.get(n.id, 0.5) < 0.4:
 					parts["mood_vengeful"] = Tuning.Evil.KILL_VENGEFUL_BONUS
 			"cunning":
-				var s = w.by_id[plan["scapegoat"]]
-				if n.home_block == s.home_block:
+				var sg_id: String = str(plan.get("scapegoat", ""))
+				if sg_id != "" and w.by_id.has(sg_id) and n.home_block == w.by_id[sg_id].home_block:
 					parts["mood_cunning_frame"] = Tuning.Evil.KILL_CUNNING_BONUS
 			"hungry":
 				parts["mood_hungry"] = snappedf(w.rng.randf() * Tuning.Evil.KILL_HUNGRY_MAX, 0.01)
-		if n.id == plan["scapegoat"] and w.living().size() > 4:
-			parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
+		# Two frames (section 7): the Demon frame is spared as the scapegoat was; the Minion frame
+		# (the scapegoat) only MINION_FRAME_KILL_SPARE of that (Michael, Dec 12).
+		if w.living().size() > 4:
+			if EvilFrames.one_frame(w):
+				if n.id == plan["scapegoat"]:
+					parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
+			elif n.id == str(plan.get("demon_frame", "")):
+				parts["keep_demon_frame"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
+			elif n.id == plan["scapegoat"]:
+				parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE
 		if n.id == str(plan.get("omen_holder", "")):
 			parts["omen_holder_better_hanged"] = Tuning.Evil.OMEN_KNOWN_KILL_PENALTY  # better hanged than killed (Michael, Nov 22)
 		elif _hangable_lead(w, n):
@@ -1118,11 +1283,14 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 	ensure_scapegoat(w)
 	_boxed_in_lies(w, day_only)
 	var plan: Dictionary = w.evil_plan
-	var s: String = plan["scapegoat"]
 	for n in w.evil_team():
 		if not plan["bluffs"].has(n.id):
 			continue
 		var bluff: String = plan["bluffs"][n.id]
+		# Each made-up reading aims at its gift's frame (two frames, section 3): a Seer "yes" or an
+		# Augur at the Demon frame, an Archivist at the Minion frame, the rest at the frame evil is
+		# pushing (the Minion frame until five alive).
+		var s: String = EvilFrames.bluff_target(w, bluff)
 		var bdef0 = C.role_def(bluff)
 		var is_day_role: bool = C.ROLES.get(bluff, {}).get("day", false) and not (bdef0 != null and bdef0.learns_at_night)
 		if is_day_role != day_only:
@@ -1164,8 +1332,20 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		# Checked against what's already public: a self-incriminating one may be noticed,
 		# then reworked once or held back a day (sim/fabrication_check.gd). It's judged as
 		# told: stamped with its gift and night first.
-		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alternatives(w, n, bdef, plan, mate, entry, day_only), s)
+		# No evil plant clears the Demon frame (Michael, Dec 12): another of the gift's readings that
+		# doesn't, or none tonight's to tell (kept quiet). Chosen before the check below, which then
+		# vets the reading it will tell, and only reworks it into one that also spares the frame
+		# (Codex on #955).
+		var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, mate, entry, day_only))
+		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
+		if not spares_df.is_empty():
+			entry = spares_df["entry"]
+		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
 		entry = vetted["entry"]
+		if spares_df.get("held", false):
+			vetted["outcome"] = "held"
+			# Held for the Demon frame alone: released once it no longer clears them (Codex on #955).
+			entry["frame_held"] = true
 		_mark_fake(entry)
 		why = named(w, why)
 		entry["why"] = "evil fabrication: " + why
@@ -1225,7 +1405,7 @@ static func _list_lie(w, n, e: Dictionary) -> void:
 	if not e.get("unlisted", false):
 		return
 	e.erase("unlisted")
-	_remember_frame(n, e, str(w.evil_plan.get("scapegoat", "")))
+	_remember_frame(n, e, _told_frame(w, e))
 	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "%s (evil) tells its held-back reading: %s [%s]" % [n.name, e.get("text", ""), e.get("why", "")])
 
 ## Made to tell a lie it was keeping quiet, with nothing better to say, a liar blames its gift half
@@ -1310,24 +1490,59 @@ static func recheck_lies(w, n) -> void:
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		var role: String = str(e.get("role", ""))
-		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false) or not e.has("vet") or role in FabricationCheck.SKIP_ROLES:
+		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false):
 			continue
-		if str(e["vet"].get("outcome", "")) == "slipped":
+		if role in FabricationCheck.SKIP_ROLES:
+			# The gifts the assessor skips (a Medium's relay, a Night Watch's list) still never clear
+			# the Demon frame (Codex on #955): with no replacement to make, one that would is kept
+			# quiet, and spoken again once the frame has moved off whom it clears.
+			var clears_df: bool = EvilFrames.clears_demon_frame(w, e)
+			if clears_df and not e.get("quiet", false):
+				e["quiet"] = true
+				e["frame_held"] = true
+				e["heard"] = _lie_committed(n, i)
+				if not e["heard"]:
+					load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, false)
+			elif not clears_df and e.get("frame_held", false):
+				e.erase("frame_held")
+				_speak_freely(w, n, e)
+			continue
+		if not e.has("vet"):
+			continue
+		# The Demon frame can move at the morning review without the public record changing (the
+		# record key holds no frame), so a lie that now clears it is looked at again regardless,
+		# a slipped one too (Codex on #955).
+		var df_clear: bool = not e.get("quiet", false) and EvilFrames.clears_demon_frame(w, e)
+		if str(e["vet"].get("outcome", "")) == "slipped" and not df_clear:
 			continue
 		if record == "":
 			record = FabricationCheck.record_key(w)
 		var bdef = C.role_def(role)
-		if bdef == null or str(e["vet"].get("record", "")) == record:
+		if bdef == null or (str(e["vet"].get("record", "")) == record and not df_clear):
 			continue
 		var m = mate(w, n)
 		if m == null:
 			m = n
 		var alts: Callable = func() -> Array: return []
 		if not _lie_committed(n, i):
-			alts = _alternatives(w, n, bdef, plan, m, e, e.has("phase"))
+			alts = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase")))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
-		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, str(plan.get("scapegoat", "")), true, known)
+		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, known)
+		# No plant clears the Demon frame, at a recheck too (Codex on #955): a frame that moved onto
+		# someone this reading clears. Untold, it's changed for one of the gift's readings that spares
+		# them; else (or once heard) it's kept quiet, and never released while it would clear them.
+		var told_entry: Dictionary = r["entry"] if str(r["outcome"]) == "reworked" else e
+		if str(r["outcome"]) != "held" and EvilFrames.clears_demon_frame(w, told_entry):
+			var swap: Array = alts.call()
+			if not swap.is_empty():
+				var r2: Dictionary = FabricationCheck.vet(w, n, swap[0]["entry"], alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, false)
+				if str(r2["outcome"]) == "held":
+					r = {"outcome": "held", "entry": e}
+				else:
+					r = {"outcome": "reworked", "entry": r2["entry"], "note": "it would have cleared %s, evil's Demon frame, so it told another" % EvilFrames.frame(w, "demon")}
+			else:
+				r = {"outcome": "held", "entry": e}
 		match str(r["outcome"]):
 			"held":
 				if not e.get("quiet", false):
@@ -1378,11 +1593,11 @@ static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary
 		e["unlisted"] = true
 		_list_lie(w, n, e)
 	# Nobody heard the old version, so whoever only it pointed at is no part of the story.
-	if not n.bluff_frame.is_empty():
-		for x in Gifts.implicated(old_e):
-			if not n.info_log.any(func(o): return o.get("fake", false) and x in Gifts.implicated(o)):
-				n.bluff_frame["implicated"].erase(x)
-	_remember_frame(n, e, str(w.evil_plan.get("scapegoat", "")))
+	for x in Gifts.implicated(old_e):
+		if not n.info_log.any(func(o): return o.get("fake", false) and x in Gifts.implicated(o)):
+			for f in n.bluff_frame:
+				n.bluff_frame[f].erase(x)
+	_remember_frame(n, e, _told_frame(w, e))
 	for le in w.dlog.entries:
 		if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == str(e["role"]) and int(le["data"].get("day", -1)) == int(e["day"]):
 			le["data"] = e.duplicate(true)
@@ -1410,7 +1625,7 @@ static func _lie_committed(n, i: int) -> bool:
 static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary, day_only: bool) -> Callable:
 	return func() -> Array:
 		var out: Array = []
-		for alt in bdef.bluff_alternatives(w, n, plan, str(plan.get("scapegoat", "")), mate, entry):
+		for alt in bdef.bluff_alternatives(w, n, plan, EvilFrames.bluff_target(w, str(entry.get("role", ""))), mate, entry):
 			var e2: Dictionary = alt.get("entry", {}).duplicate(true)
 			if e2.is_empty():
 				continue
@@ -1435,7 +1650,7 @@ static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary,
 ## innocent drops out of it too: there's no story left to keep about them (Michael, Dec 10).
 ## Returns {"entry", "why"} for a swap, or {} to tell the fresh one.
 static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: String) -> Dictionary:
-	var earlier: Array = n.bluff_frame.get("implicated", []) if str(n.bluff_frame.get("sg", "")) == s else []
+	var earlier: Array = n.bluff_frame.get(s, []).duplicate() if s != "" else []
 	earlier = earlier.filter(func(x): return not FabricationCheck.publicly_innocent(w, str(x)))
 	if earlier.is_empty() or not _drifts(entry, earlier):
 		return {}
@@ -1452,20 +1667,51 @@ static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: Stri
 		return {"entry": e2, "why": str(alt.get("why", ""))}
 	return {}
 
-## A made-up reading told under scapegoat `s` joins the bluffer's frame memory; a new
-## scapegoat starts it afresh.
-static func _remember_frame(n, entry: Dictionary, s: String) -> void:
-	if str(n.bluff_frame.get("sg", "")) != s:
-		n.bluff_frame = {"sg": s, "implicated": []}
-	for x in Gifts.implicated(entry):
-		if not (x in n.bluff_frame["implicated"]):
-			n.bluff_frame["implicated"].append(x)
+## No evil plant clears the Demon frame (Michael, Dec 12: a Seer "no", a Dowser's 0, a Clerk's word
+## never speak for them). Returns {} when the reading doesn't clear it; else {"entry"} for another
+## of the gift's readings that doesn't, or {"entry", "held": true} to keep this one quiet.
+static func _spare_demon_frame(w, n, entry: Dictionary, alternatives: Callable) -> Dictionary:
+	if not EvilFrames.clears_demon_frame(w, entry):
+		return {}
+	for alt in alternatives.call():
+		var e2: Dictionary = alt.get("entry", {})
+		if not e2.is_empty():
+			w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; tells another instead." % EvilFrames.frame(w, "demon"))
+			return {"entry": e2}
+	w.dlog.think(n.id, "plan", "Evil: its made-up reading would clear %s, its Demon frame; keeps it quiet." % EvilFrames.frame(w, "demon"))
+	return {"entry": entry, "held": true}
 
-## A new scapegoat: every bluffer's frame memory drops, even one that told nothing under the
-## last (Codex on #255: a switch A -> B -> A must not bring the old A memory back).
-static func _forget_frames(w) -> void:
+## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
+static func _alts_sparing_df(w, alts: Callable) -> Callable:
+	return func() -> Array:
+		return alts.call().filter(func(a): return not a.get("entry", {}).is_empty() and not EvilFrames.clears_demon_frame(w, a["entry"]))
+
+## The frame a made-up reading of this kind is told for (two frames): its gift's frame, or the
+## scapegoat.
+static func _told_frame(w, e: Dictionary) -> String:
+	return EvilFrames.bluff_target(w, str(e.get("role", "")))
+
+## A made-up reading told while framing `s` joins the bluffer's frame memory for that frame. The
+## memory is kept per frame (two frames, section 5): {frame id: [ids its told readings
+## implicated]}, so changing one frame doesn't lose the other.
+static func _remember_frame(n, entry: Dictionary, s: String) -> void:
+	if s == "":
+		return
+	var mem: Array = n.bluff_frame.get(s, [])
+	for x in Gifts.implicated(entry):
+		if not (x in mem):
+			mem.append(x)
+	n.bluff_frame[s] = mem
+
+## A frame changed: every bluffer's memory for the old one drops, even one that told nothing under
+## it (Codex on #255: a switch A -> B -> A must not bring the old A memory back). With no `was`,
+## all of it drops.
+static func _forget_frames(w, was: String = "") -> void:
 	for m in w.evil_team():
-		m.bluff_frame = {}
+		if was == "":
+			m.bluff_frame = {}
+		else:
+			m.bluff_frame.erase(was)
 
 ## Whether a reading clears anyone in `earlier`.
 static func _drifts(e: Dictionary, earlier: Array) -> bool:
@@ -1495,7 +1741,7 @@ static func backfill_start_reading(w, n, role: String) -> void:
 		return
 	var bdef = C.role_def(role)
 	var plan: Dictionary = w.evil_plan
-	var s: String = str(plan.get("scapegoat", ""))
+	var s: String = EvilFrames.bluff_target(w, role)
 	var m = mate(w, n)
 	if m == null:
 		m = n
@@ -1506,13 +1752,20 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	w.day = saved
 	if entry.is_empty():
 		return
-	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alternatives(w, n, bdef, plan, m, entry, false), s)
+	# No plant clears the Demon frame, a backfilled one too (Codex on #955), as the night's do.
+	var alts_df: Callable = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, entry, false))
+	var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
+	if not spares_df.is_empty():
+		entry = spares_df["entry"]
+	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
 	entry = vetted["entry"]
 	entry["day"] = target_day
 	_mark_fake(entry)
-	var held: bool = vetted["outcome"] == "held"
+	var held: bool = vetted["outcome"] == "held" or spares_df.get("held", false)
 	if held:
 		entry["quiet"] = true  # told when it comes out with the gift or is asked, not volunteered
+		if spares_df.get("held", false):
+			entry["frame_held"] = true  # released once it no longer clears the Demon frame (Codex on #955)
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day
 	entry["why"] = "evil fabrication: " + named(w, str(gen["why"])) + " (%s reading for a bluff taken up later)" % night_label
 	if held:
@@ -1609,7 +1862,10 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 		if planter_id != "" and nd == w.day - 1 and n.id != planter_id and _own_fake_reading(n, nd, "nightwatch").is_empty():
 			cache[key] = false
 			return null
-		var s: String = w.evil_plan["scapegoat"]
+		# A made-up night sighting is the day's plant: the Demon frame's (two frames, section 3).
+		var s: String = EvilFrames.plant_target(w)
+		if s == "":
+			s = str(w.evil_plan["scapegoat"])
 		var result = null
 		# One story per member per night: a made-up watch report for this night already says
 		# who passed where, so a sighting can only repeat it (Constance, 54875: "I saw Isolde"
@@ -1625,7 +1881,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
 				w.dlog.think(n.id, "lie", "Told of seeing %s %s, from its made-up watch." % [w.by_id[who].name, C.spoken_when(nd, -1)], {"lie": true})
 			cache[key] = result if result != null else false
-		elif s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
+		elif s != "" and s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
 			var detail = "leaving_home" if (how == "window" and w.by_id[s].home_block == vantage and w.chance(0.5)) else "street"
 			result = {"kind": "saw", "who": s, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": detail}
 			w.dlog.think(n.id, "lie", "Made up seeing %s, evil's scapegoat, on %s at night, %s." % [w.by_id[s].name, C.block_name(vantage), "from their window" if how == "window" else "while out"], {"lie": true})
@@ -1682,7 +1938,8 @@ static func _own_fake_reading(n, nd: int, role: String) -> Dictionary:
 	return {}
 
 static func fake_gossip(w, speaker):
-	var s: String = w.evil_plan["scapegoat"]
+	# A rumour of being out on the murder block: the Demon frame's (two frames, section 3).
+	var s: String = EvilFrames.plant_target(w)
 	# "Was out last night" on day 1 would be night 0, when the Demon doesn't walk (Michael, Nov 18);
 	# a delayed Demon does walk night 0 (Dec 4).
 	if w.day < first_walk_night(w) + 1 or s == "" or not w.by_id[s].alive or not w.decision_roll(speaker, "spread_false_gossip", Tuning.Evil.FAKE_GOSSIP_PROB, {}, s):
@@ -1831,7 +2088,8 @@ static func town_view(w, t) -> float:
 
 static func evil_nomination(w, n):
 	ensure_scapegoat(w)
-	var s: String = w.evil_plan["scapegoat"]
+	# The frame evil is pushing: the Minion frame early, the Demon frame from five alive.
+	var s: String = EvilFrames.push_target(w)
 	var m: Dictionary = w.meeting
 	if w.day < 2 or s == "" or not w.by_id[s].alive or s in m["nominated"] or m["block"] == s:
 		return null
@@ -1877,9 +2135,13 @@ static func evil_vote(w, v, nominee: String, yes_so_far: int, player_yes: bool =
 	elif load("res://sim/burdens.gd").omen_push(w, v, nominee):
 		yes = true
 		why = "A real Ill-Omened: hanging them poisons every good gift for a night."
-	elif nominee == w.evil_plan["scapegoat"]:
+	elif nominee == str(w.evil_plan["scapegoat"]):
 		yes = true
 		why = "Votes to hang the scapegoat."
+	elif EvilFrames.is_frame(w, nominee):
+		# If the town turns on the Demon frame early, evil joins in (Michael, Dec 11).
+		yes = true
+		why = "Votes to hang its Demon frame."
 	elif yes_so_far >= thr - 2:
 		yes = true
 		why = "Joins a likely-winning vote against a good NPC."
@@ -1901,8 +2163,8 @@ static func evil_hear_accusation(w, n, suspect, card: Dictionary, relevance: flo
 			add_intel(w, n, "threat", src, 2.0, "their evidence is being used against %s" % suspect.id)
 		w.dlog.think(n.id, "evil_learns", "Player suspects teammate %s; will try to silence source %s and keep framing %s." %
 			[suspect.id, src, plan["scapegoat"]], {"card": card.get("text", "")})
-	elif suspect.id == plan["scapegoat"]:
-		w.dlog.think(n.id, "evil_learns", "Player already suspects the scapegoat %s. Good." % suspect.id)
+	elif EvilFrames.is_frame(w, suspect.id):
+		w.dlog.think(n.id, "evil_learns", "Player already suspects %s, one of evil's frames. Good." % suspect.id)
 	else:
 		w.dlog.think(n.id, "evil_learns", "Player suspects good NPC %s; evil encourages it." % suspect.id)
 	# Replies come from the same set a good listener uses (see mind.gd hear_accusation).

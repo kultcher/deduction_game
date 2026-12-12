@@ -290,6 +290,8 @@ static func _grimoire(g) -> String:
 			extra.append("bluffed %s" % C.role_name(g.w.evil_plan["bluffs"][n.id]))
 		if n.id == g.w.evil_plan.get("scapegoat", ""):
 			extra.append("evil's scapegoat")
+		elif n.id == g.w.evil_plan.get("demon_frame", ""):
+			extra.append("evil's demon frame")
 		if not n.secret.is_empty():
 			extra.append("secret: " + n.secret["text"])
 		if n.secret_mod != "":
