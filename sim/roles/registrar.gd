@@ -241,6 +241,13 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 		# good claimant whenever a reading can. Off: the old coin.
 		var ev_ans: bool = evil_answer(w, tgt, roles_n, has_minion)
 		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid})
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): a "yes" on a register with
+		# no Minion speaks for its target, so on the frame a broken one reads "no" (which may be the
+		# truth: the fallback, as the Dowser's A1).
+		if reported_yes and not has_minion and tid == load("res://sim/evil_frames.gd").frame(w, "demon"):
+			reported_yes = false
+			if reported_yes != true_yes:
+				st.note_reading(w, st.broken_cause(n), n, [tid], false, true_yes)
 	elif broken:
 		reported_yes = w.chance(0.5)
 	elif marked_yes:
