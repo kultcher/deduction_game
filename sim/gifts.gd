@@ -25,15 +25,21 @@ const C = preload("res://sim/content.gd")
 static func group_of(d: Dictionary) -> Array:
 	return d.get("group", d.get("nbrs", []))
 
-## Which reading this is, for matching a public telling back to it: {"role", "src", "made"}: its
-## gift, the soul who first learned it, and the night or day it was learned. A Medium's relay of
-## a reading is the dead soul's reading (two frames, Codex on #972).
+## Which reading this is, for matching a public telling back to it: {"role", "src", "made",
+## "against", "for"}: its gift, the soul who first learned it, the night or day it was learned,
+## and whom it points toward evil and speaks for (sorted copies). A Medium's relay of a reading
+## is the dead soul's reading; a relay that tells something else (a fabrication, a broken
+## Medium) differs in what it says, so it isn't taken for the real one (two frames, Codex on #972).
 static func identity(teller_id: String, e: Dictionary) -> Dictionary:
 	var d: Dictionary = e.get("data", {})
 	var it: Dictionary = d.get("item", {})
 	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
 		return identity(str(d.get("dead", "")), it["entry"])
-	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1))}
+	var against: Array = implicated(e).duplicate()
+	against.sort()
+	var cleared: Array = clears(e).duplicate()
+	cleared.sort()
+	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1)), "against": against, "for": cleared}
 
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:

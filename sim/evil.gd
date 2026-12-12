@@ -373,7 +373,8 @@ static func _heard_publicly(w, teller_id: String, e: Dictionary) -> bool:
 		if str(pe.get("kind", "")) != "reading":
 			continue
 		var got = pe.get("data", {}).get("reading", null)
-		if got is Dictionary and str(got.get("role", "")) == want.role and str(got.get("src", "")) == want.src and int(got.get("made", -2)) == want.made:
+		if got is Dictionary and str(got.get("role", "")) == want.role and str(got.get("src", "")) == want.src and int(got.get("made", -2)) == want.made \
+				and got.get("against", []) == want.against and got.get("for", []) == want.for:
 			return true
 	return false
 
