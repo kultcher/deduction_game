@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
+### Current baseline (Dec 12, the reveal's frames and Changeling faces): `baseline_c91cc31`
+
+`tools/golden/baseline_c91cc31/` is a local Linux capture of `claude/reveal-frames` at `c91cc31` (main `ac27148`, with #986, merged in), captured twice and identical at `--tol 0`. It is `baseline_40c774c` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 1" and the like, where it said "evil's scapegoat" or "evil's demon frame", and the Changeling's line lists the faces it wore (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, written at setup, whenever a frame is picked and after each morning review; `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_40c774c` (and #992's earlier captures `8df049c`, `b922880` and `255b914`).
+- **What diverged from `baseline_40c774c`:** one seed, only in the end-of-game grimoire text.
+  - **900 (7 NPCs), record 191 (the game-over screen):** Odette "framed as a Minion on day 2", Lian "framed as a Minion from day 1", Greta "framed as a Minion on day 1", Jory "framed as the Demon from day 1", and the Changeling Kiran's "faces worn: Jory (night before you arrived through the second night)"; the same good win on day 3.
+- **Identical to `baseline_40c774c`:** 42, 54875, 692, 98933.
+
+### Earlier baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
 
 `tools/golden/baseline_40c774c/` is a local Linux capture of `claude/beadle-pair-reading-rebuttal` at `40c774c` (main `ee093ed`; the docs-only #983 and #984 since merged in), with Herald's voiced `rebut_reading_*` lines, and only readings that point toward evil at both of the pair answered (not a "no", not a Night Watch's passers-by; Codex on #986). Captured twice and identical at `--tol 0`. It replaces #986's first capture, `baseline_3c6172b`. It is `baseline_6ea5186` plus pair-reading rebuttals: a soul named in a public two-person reading, whose partner died to the Demon or is proven innocent, says so at the meeting, once per reading; evil answers too as cover, except against a teammate's reading. Spoken only: no new fact or case-board card. It replaces `baseline_6ea5186`.
 - **What diverged from `baseline_6ea5186`:** all five seeds, each where a rebuttal is first spoken, with the same hangings and outcome.
