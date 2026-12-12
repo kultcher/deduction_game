@@ -97,8 +97,10 @@ static func was_out(w, n, nd: int) -> bool:
 ## `subject_trust`: the subject must trust the sighter at least this much, so it hears the
 ## sighting nearly in full (an unshared sighting is weighed by the hearer's trust in its teller).
 ## How far framed_sighting searches: a frame away from home that a bystander weighs against
-## the subject's own home alibi is rarer than the other cases (Nov 20), so 3× the usual.
-const FRAMED_SEEDS: int = 3 * SEEDS_COUNT
+## the subject's own home alibi is rarer than the other cases (Nov 20), so 4× the usual (Dec 12:
+## after #913 the first planter street frame told in full sits at 100183; fewer evil bluff a gift
+## that walks, and a street sighting waits on a walking claim).
+const FRAMED_SEEDS: int = 4 * SEEDS_COUNT
 
 ## `l`'s trust in `s` as a lie's hearing weight reads it (Social._deliver): never below the
 ## first caught-lying drop's "from" less the old flat loss, else as it stands.
@@ -184,6 +186,11 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 					continue
 				var item: Dictionary = c.data.item
 				if about_listener and not (str(item.get("who", "")) == l.id and not was_out(w, l, int(item.get("night", -1)))):
+					continue
+				# Seen on their own street fits being home (Nov 17), so such a relay contradicts
+				# nothing the listener knows: an evil Medium's harmless one is exactly that
+				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
+				if about_listener and str(item.get("block", "")) == l.home_block:
 					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
