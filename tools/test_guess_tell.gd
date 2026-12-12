@@ -1,5 +1,6 @@
 ## "Are you the <gift>?" (playtest 52102 finding 6, Michael, Nov 27):
-##   - a right guess short of owning up gets the same deflection as a wrong one, not a hint;
+##   - a right guess short of owning up gets the same deflection as a wrong one, not a hint,
+##     even a wrong guess at a gift it has heard of (Michael, Dec 12, option 2);
 ##   - a willing NPC still owns up to a right guess;
 ##   - either may show the press's nervous tell, likelier on a right guess
 ##     (Tuning.Dialogue.PRESS_NERVES_HIDING / _HONEST x (1 - Composure) x GUESS_NERVES_STRENGTH),
@@ -36,17 +37,21 @@ func _world(sd: int):
 func _subject(w):
 	for m in w.living_good():
 		if not m.claim_public and m.max_tier < 3 and m.claimed_role == "" and m.secret_mod == "":
-			# A wrong gift it has heard nothing of: one it has heard of is answered with what it
-			# heard (Michael, Nov 28), which a right guess's deflection doesn't match (seeds 6004
-			# and 6022 after #966's bluff roll: word of an Archivist's reading). That clash is
-			# raised with Seneschal; this check keeps to the plain deflection.
+			# A wrong gift it has heard nothing of, and one it has heard of (or ""): both get the
+			# plain deflection; what it heard comes out only through "have you heard of a
+			# <gift>?" (Michael, Dec 12, option 2).
 			var wrong: String = ""
+			var heard: String = ""
 			for r in w.case_script.town:
+				if r == m.role:
+					continue
 				var h: Dictionary = Social.heard_about_role(w, m, r)
-				if r != m.role and h["living"].is_empty() and h["dead"].is_empty():
-					wrong = r
-					break
-			return [m, m.role, wrong]
+				if h["living"].is_empty() and h["dead"].is_empty():
+					if wrong == "":
+						wrong = r
+				elif heard == "":
+					heard = r
+			return [m, m.role, wrong, heard]
 	return []
 
 func _closed(n) -> void:
@@ -90,6 +95,31 @@ func _init() -> void:
 	print("closed NPCs: a right guess read as a wrong one in %d of %d" % [same, cases])
 	_check(cases >= 10 and same == cases, "closed, a right guess gets the same deflection as a wrong one")
 	_check(not hinted, "and no hint or claim comes out of it")
+	# Closed, a wrong guess at a gift it has heard of: still the plain deflection, nothing of what
+	# it heard (Michael, Dec 12, option 2).
+	var same_h := 0
+	var cases_h := 0
+	var told_h := false
+	for sd in range(6000, 6060):
+		var w = _world(sd)
+		var s: Array = _subject(w)
+		if s.is_empty() or s[3] == "":
+			continue
+		var n = s[0]
+		_closed(n)
+		n.traits["composure"] = 1.0
+		var right: Dictionary = Social.answer_is_role(w, n, s[1])
+		var w2 = _world(sd)
+		var n2 = w2.by_id[n.id]
+		_closed(n2)
+		n2.traits["composure"] = 1.0
+		var wrong: Dictionary = Social.answer_is_role(w2, n2, s[3])
+		cases_h += 1
+		same_h += int(_statement(right) == _statement(wrong))
+		told_h = told_h or not wrong.get("facts", []).is_empty() or _statement(wrong).contains("not the")
+	print("closed NPCs, a wrong gift they'd heard of: read as a right guess in %d of %d" % [same_h, cases_h])
+	_check(cases_h >= 2 and same_h == cases_h, "closed, a wrong guess at a gift it has heard of gets the same deflection")
+	_check(not told_h, "and says nothing of what it heard")
 	# Willing: a right guess owns up.
 	var owned := 0
 	var willing := 0
