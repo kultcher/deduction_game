@@ -187,6 +187,11 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				var item: Dictionary = c.data.item
 				if about_listener and not (str(item.get("who", "")) == l.id and not was_out(w, l, int(item.get("night", -1)))):
 					continue
+				# Seen on their own street fits being home (Nov 17), so such a relay contradicts
+				# nothing the listener knows: an evil Medium's harmless one is exactly that
+				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
+				if about_listener and str(item.get("block", "")) == l.home_block:
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
 

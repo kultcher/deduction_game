@@ -52,8 +52,11 @@ func _rates() -> void:
 	# Until the suspected-Demon bucket holds 40 (Quill, Dec 7: at 120 fixed seeds it held 13, and
 	# a deal change after #799 put 10 of them over the line: 0.77 against 0.525, while 600 seeds
 	# read 0.60. Its one-standard-deviation band at 13 was 0.14, too wide for the 0.2 check).
-	for sd in range(9500, 10300):
-		if plain[0] >= 40 and at_demon[0] >= 40:
+	# 80 in each (Dec 12): at 40 the suspected-Demon bucket's one-standard-deviation band was 0.077
+	# around a true rate near 0.60 (600 seeds), so a 0.2 band from 0.525 failed on a deal shift (#913:
+	# 29 of 40, 0.725). At 80 the band is 0.055.
+	for sd in range(9500, 11500):
+		if plain[0] >= 80 and at_demon[0] >= 80:
 			break
 		var w = _world(sd)
 		var hs: Array = _holders(w)
@@ -77,8 +80,8 @@ func _rates() -> void:
 			once = once and (not again or s.info_log.filter(func(x): return not x.get("shared", false) and not x.get("fake", false)).size() > 1)
 	var pp: float = float(plain[1]) / maxf(1.0, float(plain[0]))
 	print("seeding: %d of %d plain (%.2f); %d of %d at the suspected Demon" % [plain[1], plain[0], pp, at_demon[1], at_demon[0]])
-	_check(plain[0] >= 40 and absf(pp - Tuning.Social.SEED_CHANCE) < 0.15, "a trusted listener is seeded about SEED_CHANCE of the time")
-	_check(at_demon[0] >= 40, "enough readings point at the holder's suspected Demon to measure (%d)" % at_demon[0])
+	_check(plain[0] >= 80 and absf(pp - Tuning.Social.SEED_CHANCE) < 0.15, "a trusted listener is seeded about SEED_CHANCE of the time")
+	_check(at_demon[0] >= 80, "enough readings point at the holder's suspected Demon to measure (%d)" % at_demon[0])
 	if at_demon[0] >= 10:
 		var pd: float = float(at_demon[1]) / float(at_demon[0])
 		_check(absf(pd - Tuning.Social.SEED_CHANCE * Tuning.Social.SEED_DEMON_BOOST) < 0.2, "more often when the reading points at its suspected Demon (%.2f)" % pd)

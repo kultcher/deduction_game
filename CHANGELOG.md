@@ -86,6 +86,32 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   prototype needs rebuilding (among other things it cut direct readings and the listener's own as if
   they were inference, and undid premise centring); six questions wait for Michael when it resumes.
   Lantern, with Quill.
+- **The Seer's Red Herring split is dropped** (decided Dec 11). Lantern measured 42 doubted "yes"
+  readings by good Seers over 64 passive 10-NPC games: from the Seer's own view, a broken gift's
+  false "yes" looks the same as a Red Herring, so the split changed almost nothing. #899 stands: a
+  doubted "yes" voices the aside that names no one and never claims a turned gift; a doubted "no"
+  can still. A doubted "yes" claiming a turned gift because the Seer's other readings clash with it
+  would be a new design question, not open now.
+- **The Changeling keeps whatever gift it's dealt as its bluff** (Michael dropped the Dec 10
+  preference for a stay-at-home gift). When evil's bluff pool holds exactly one gift that walks at
+  night, the Demon takes it about 65% of the time, a new constant. Beadle.
+- **The Night Watch's "twice" line,** only with the Changeling on the script: "I watched the Square: I
+  saw Isolde out twice. One of those wasn't really Isolde. A Changeling, I'd wager." Lantern, in
+  #957. The Changeling walking as itself on its own block (Beadle) opens after #955.
+- **A claimed stay-at-home gift seen out at night gets no extra weight** (Muse #7; the Dec 11 "about
+  2 to 1" is dropped). Lantern found the movement model already weighs a believed claim: a claimed
+  stay-at-home gift is out about 1 night in 20, against about 1 in 5 with no claim, scaled by the
+  script's walking Minions, so an extra would count it twice. Only the Changeling fix is built: the
+  judge stops treating the Changeling as walking in its own face and counts it under the stolen
+  face, with no new constant. Catching claimants more often would mean believing glimpses more, a
+  separate tuning question not open now.
+  - **How the fix works (#963):** the judge's rate for a Minion walking splits in two. "Physically
+    out" counts the Changeling, for Lookouts, toll nights and traces; "out as itself" leaves it out,
+    for glimpses that go by face. So a real Lookout or toll-night sighting of the Changeling keeps its
+    full weight. No new constant. Lantern; Codex found the problem with a single rate.
+- **The Psychologist's pair:** a good speaker's reading can be false at the deal's broken-gift rate
+  (from the script's Poisoner and Delusional), so a pair naming two good souls doubts the
+  Psychologist less. No new constant. Lantern, #961.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
@@ -178,8 +204,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   mention (Herald). Beadle builds the frames.
 - **Suspicion of a gift the Demon keeps sparing** (note 10): "seems right", but Michael wants the
   full pitch first. Vicar and Lantern write it.
-- **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
-  Lantern.
+- ~~**A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**~~
+  Dropped on Dec 12 (below): from the Seer's own view the two look the same.
 - **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
   bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
   except under an evil lean, when it always reads true, so the town thinks the reader is whole or
@@ -203,9 +229,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   about others with the public rebuttal of a false reading; the Changeling with the Night Watch's
   same-face tell; Burdens (Beadle, with Lantern and Herald); the Lookout; and the Brute (kill scoring
   to Lantern). Not started: waits for Vagabond's PRs and Michael's go.
-- **A claimed home gift seen out at night counts as moderate evidence** (playtest 73881, Muse #7):
+- ~~**A claimed home gift seen out at night counts as moderate evidence** (playtest 73881, Muse #7):
   about the measured 2 to 1, scaled by how many of evil walk on the script, with the Changeling a
-  special case. Lantern.
+  special case. Lantern.~~ The extra weight was dropped on Dec 12 (below); only the Changeling fix is
+  built.
 - **Suspicion of a gift the Demon keeps sparing is held** until two frames is built. Lantern's
   re-measure: Seer, Dowser and Night Watch claimants are near the top of the Demon's list (six of
   seven killed died within a night of claiming), and past three kill nights 18 of 19 survivors were
