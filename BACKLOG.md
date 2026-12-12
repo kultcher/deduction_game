@@ -8,7 +8,7 @@ still being shaped) live in role_exploration.md. Items being watched, and knobs 
 only if needed (`[watch]`, `[knob]`), live in [BACKLOG_WATCH.md](BACKLOG_WATCH.md); tabled items are
 in the Tabled section at the bottom.
 
-**Priority (Michael, Dec 11):** the eight items in the [Priority section](#priority-michael-dec-11)
+**Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
 come first. They start once #913, #916 and #917 are merged (Michael, Dec 12).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
@@ -35,6 +35,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Burdens: what's left after landing `[open]`
   7. Lookout (Vigil) redesign: what's left `[decided: direction; amounts open]`
   8. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`
+  9. Limit NPC narrowing by exclusion `[open]`
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
@@ -400,6 +401,21 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      Owners: **Quill** (evidence), with **Herald** (the Workshop panel).
 
      [open]
+
+9. **Limit NPC narrowing by exclusion** (Michael, Dec 12). NPCs reason their way to the right
+   answer by elimination too readily. Cut the automatic spillover from clears and group readings
+   onto people the readings don't name, and let the player's cases restore it, so building the
+   elimination argument becomes the player's job. Michael's discussion with Argon, with Argon's
+   measurements: [docs/design/exclusion_narrowing_argon.md](docs/design/exclusion_narrowing_argon.md).
+   Argon's prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); sweep results on
+   `sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype).
+
+   **Status:** Lantern reviews Argon's prototype before anything is decided. **Open:** the
+   constants; scaling by Insight; whether NPC nominators also restore narrowing; what counts as
+   "named" for block readings (a Lamplighter's "one walked on the Docks").
+
+   Owner: **Lantern** (`workshop/connections.gd`), with **Quill** checking the Test juror and the
+   "No new info" feel. `[open]`
 
 ---
 

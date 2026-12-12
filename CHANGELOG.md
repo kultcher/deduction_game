@@ -77,6 +77,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   an Unrequited soul on the beloved's block.
 - **The Priority work starts** once #913, #916 and #917 are merged. Sweeps and the golden prune are
   on hold. A count of window alibis isn't needed.
+- **A new Priority item: limit NPC narrowing by exclusion.** NPCs reach the right answer by
+  elimination too readily. The idea is to cut what a clear or a group reading does to people it
+  doesn't name, and let the player's cases restore it, so the elimination argument is the player's
+  to build. Argon's prototype halved that spillover from the Dowser, Surveyor, Gravedigger,
+  Rumormonger and Confessor while leaving direct readings alone, with win rates flat in 80 paired
+  games. Lantern reviews it before anything is decided; the numbers, scaling by Insight, NPC
+  nominators and block readings are open. Lantern, with Quill.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
