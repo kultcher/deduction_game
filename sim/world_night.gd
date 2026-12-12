@@ -279,6 +279,11 @@ func _warden_credit(warden, target: String, night: int = -1) -> void:
 		night = day
 	if warden == null or warden.is_evil() or not by_id.has(target) or not by_id[target].alive:
 		return
+	# Player Ward > Warden > Veteran (Michael, Dec 12): the player's ward stopped the Demon at this
+	# same door that night, so the save is the ward's. The Warden earns nothing, not even in its
+	# own record, whether or not it ever hears of the ward.
+	if ward_saves.any(func(s): return str(s.get("target", "")) == target and int(s.get("night", -1)) == night):
+		return
 	# Proof already in hand that the Demon came to another door that night (a scorched sigil the
 	# Warden saw or heard of): no save to believe in. Under the delayed Demon the ward is announced
 	# before the quiet night that would credit the guard (Codex on #874).
