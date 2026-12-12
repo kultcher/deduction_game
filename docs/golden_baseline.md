@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
+### Current baseline (Dec 12, two frames step 2: choosing from readings): `baseline_80ecad2`
+
+`tools/golden/baseline_80ecad2/` is a local Linux capture of `claude/beadle-frames-readings` at `80ecad2` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll.
+- **What diverged:** **42 (7 NPCs), from record 170 (day 3):** the two names in Nisha's Dowser group are listed the other way round (Fenwick before Isolde) after the frames are weighed differently; the outcome is the same: no hanging, Nisha and Dorian die in the night, and the game is still running on day 4.
+- **Identical to `baseline_4bd56d3`:** 54875, 692, 900 and 98933. On main before #971 the lean moved no seed at all.
+
+### Earlier baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
 
 `tools/golden/baseline_4bd56d3/` is a local Linux capture of `claude/beadle-changeling-own-block` at `4bd56d3` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street; the owner of the stolen face can see it leave home there (Codex on #971).
 - **What diverged:** two seeds, with the same outcomes.
