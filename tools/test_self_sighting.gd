@@ -6,6 +6,7 @@
 ##     honest sighter stays well short of certain (Tuning.Workshop.SLEEPWALK_SELF_DOUBT); an
 ##     evil Medium's invented relay counts against them (test_relay_bluff).
 extends SceneTree
+const ScriptDef = preload("res://sim/script_def.gd")
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
 
@@ -58,7 +59,7 @@ func _init() -> void:
 	# (then seeds 100034, 100031 and 100020); searched for, so play changes don't break them
 	# (tools/fixture_seeds.gd).
 	_framed_case(Seeds.framed_sighting(2, false, "street"))
-	_found_case(Seeds.relay(3, func(t): return t.is_evil(), true), "listener", "teller", func(p): return p >= 0.8, "an evil relayer's invented relay of the listener doesn't clear them")
+	_relay_case(Seeds.relay(3, func(t): return t.is_evil(), true))
 	print("Self-sighting: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -100,3 +101,26 @@ func _found_case(found: Dictionary, listener_key: String, teller_key: String, ok
 	g.w.defer_beliefs = was_defer
 	var p: float = float(g._workshop_evaluations.get(key, {}).get("proposal", {}).get("effects", {}).get(teller, {}).get("posterior", -1.0))
 	check(ok.call(p), "%s (%.2f)" % [label, p])
+
+
+## An evil relayer's invented relay of the listener, on a night it knows it was home (Dec 12). With
+## no Changeling on the script only a broken Medium could make it honest, so the relayer is all but
+## caught (0.8 or more). With one, a stolen face is an honest route too (#911): the listener can't
+## call it a plain lie, so the check is that the relay counts against the relayer, above its read
+## without the relay, and as strongly as the relayer's own word would (Lantern, Dec 12; seed
+## 100054 read 0.111 without, 0.248 with, 0.235 firsthand).
+func _relay_case(found: Dictionary) -> void:
+	var label := "an evil relayer's invented relay of the listener doesn't clear them"
+	if found.is_empty():
+		check(false, "%s (no seed in %d..%d has the case)" % [label, Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT - 1])
+		return
+	var g = found.g
+	var face_possible: bool = "changeling" in (g.w.case_script.minions if g.w.case_script != null else ScriptDef.default_minions())
+	if not face_possible:
+		_found_case(found, "listener", "teller", func(p): return p >= 0.8, label)
+		return
+	var eff: Dictionary = Seeds.relay_effect(g, str(found.listener), str(found.teller))
+	var w_: float = float(eff.get("with", -1.0))
+	var wo: float = float(eff.get("without", -1.0))
+	var fh: float = float(eff.get("firsthand", -1.0))
+	check(w_ > wo and w_ >= fh - 0.02, "%s, a stolen face possible: it counts against them, as their own word would (seed %d: %.2f with, %.2f without, %.2f firsthand)" % [label, int(found.seed), w_, wo, fh])
