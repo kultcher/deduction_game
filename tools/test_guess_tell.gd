@@ -1,5 +1,6 @@
 ## "Are you the <gift>?" (playtest 52102 finding 6, Michael, Nov 27):
-##   - a right guess short of owning up gets the same deflection as a wrong one, not a hint;
+##   - a right guess short of owning up gets the same deflection as a wrong one, not a hint,
+##     even a wrong guess at a gift it has heard of (Michael, Dec 12, option 2);
 ##   - a willing NPC still owns up to a right guess;
 ##   - either may show the press's nervous tell, likelier on a right guess
 ##     (Tuning.Dialogue.PRESS_NERVES_HIDING / _HONEST x (1 - Composure) x GUESS_NERVES_STRENGTH),
@@ -8,6 +9,7 @@
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 const Social = preload("res://sim/social.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -36,17 +38,21 @@ func _world(sd: int):
 func _subject(w):
 	for m in w.living_good():
 		if not m.claim_public and m.max_tier < 3 and m.claimed_role == "" and m.secret_mod == "":
-			# A wrong gift it has heard nothing of: one it has heard of is answered with what it
-			# heard (Michael, Nov 28), which a right guess's deflection doesn't match (seeds 6004
-			# and 6022 after #966's bluff roll: word of an Archivist's reading). That clash is
-			# raised with Seneschal; this check keeps to the plain deflection.
+			# A wrong gift it has heard nothing of, and one it has heard of (or ""): both get the
+			# plain deflection; what it heard comes out only through "have you heard of a
+			# <gift>?" (Michael, Dec 12, option 2).
 			var wrong: String = ""
+			var heard: String = ""
 			for r in w.case_script.town:
+				if r == m.role:
+					continue
 				var h: Dictionary = Social.heard_about_role(w, m, r)
-				if r != m.role and h["living"].is_empty() and h["dead"].is_empty():
-					wrong = r
-					break
-			return [m, m.role, wrong]
+				if h["living"].is_empty() and h["dead"].is_empty():
+					if wrong == "":
+						wrong = r
+				elif heard == "":
+					heard = r
+			return [m, m.role, wrong, heard]
 	return []
 
 func _closed(n) -> void:
@@ -90,6 +96,28 @@ func _init() -> void:
 	print("closed NPCs: a right guess read as a wrong one in %d of %d" % [same, cases])
 	_check(cases >= 10 and same == cases, "closed, a right guess gets the same deflection as a wrong one")
 	_check(not hinted, "and no hint or claim comes out of it")
+	# Closed, a wrong guess at a gift it has heard of: still the plain deflection, nothing of what
+	# it heard (Michael, Dec 12, option 2). The deal is found, not named (Codex on #990).
+	var pick := func(g):
+		var sh: Array = _subject(g.w)
+		return {"ok": true} if not sh.is_empty() and sh[3] != "" else {}
+	var found: Dictionary = Seeds.search(2, pick, 10)
+	_check(not found.is_empty(), "a deal where a closed NPC has heard of a gift not its own")
+	if not found.is_empty():
+		var wh = found.g.w
+		var sh: Array = _subject(wh)
+		var nh = sh[0]
+		_closed(nh)
+		nh.traits["composure"] = 1.0
+		var right_h: Dictionary = Social.answer_is_role(wh, nh, sh[1])
+		var wh2 = Seeds.play_to_meeting(int(found.seed), 2, 10)
+		var nh2 = wh2.w.by_id[nh.id]
+		_closed(nh2)
+		nh2.traits["composure"] = 1.0
+		var wrong_h: Dictionary = Social.answer_is_role(wh2.w, nh2, sh[3])
+		print("seed %d: right \"%s\", wrong (heard of) \"%s\"" % [found.seed, _statement(right_h), _statement(wrong_h)])
+		_check(_statement(right_h) == _statement(wrong_h), "closed, a wrong guess at a gift it has heard of gets the same deflection")
+		_check(wrong_h.get("facts", []).is_empty() and not _statement(wrong_h).contains("not the"), "and says nothing of what it heard")
 	# Willing: a right guess owns up.
 	var owned := 0
 	var willing := 0

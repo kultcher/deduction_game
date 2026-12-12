@@ -640,7 +640,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
   heard of…"; (3) share hearsay only above some openness. Beadle leaned (2). **Michael chose (2)
   (Dec 12):** a closed NPC deflects a wrong guess the same way as a right one, and shares hearsay
-  only through "have you heard of…". Owner: **Beadle**. [decided]
+  only through "have you heard of…". Owner: **Beadle**. [decided] *Built (Beadle,
+  claude/beadle-gift-guess).*
 
 - **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
   leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
