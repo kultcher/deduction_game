@@ -1257,6 +1257,9 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Evil knows its own team, so a reading that holds one of them still points at the innocent
   beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
   evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
+- **The Changeling's face** (Michael, Dec 12): it walks in its own face on its own block and puts
+  on the stolen face as it leaves its street, so its neighbours can see it leave home. A window
+  or watch on its home block sees the Changeling itself; anywhere else, the face it wears.
 - **The Changeling's bluff** is chosen as any Minion's, with no lean (Michael, Dec 12, replacing
   his Dec 10 preference for a gift that stays at home). When the bluff pool holds only one gift
   that walks at night, the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF`),

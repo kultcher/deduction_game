@@ -67,7 +67,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			# The Changeling wearing someone also out on this block is that face seen twice, and
 			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
 			# so only that pair can repeat a name.
-			var shown: String = w.night_face_of(wk["id"])
+			var shown: String = w.night_face_of(wk["id"], watch_block)
 			var face: String = shown if shown != n.id else wk["id"]
 			if seen.count(face) < 2:
 				seen.append(face)
