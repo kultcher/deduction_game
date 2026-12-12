@@ -105,6 +105,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   judge stops treating the Changeling as walking in its own face and counts it under the stolen
   face, with no new constant. Catching claimants more often would mean believing glimpses more, a
   separate tuning question not open now.
+  - **How the fix works (#963):** the judge's rate for a Minion walking splits in two. "Physically
+    out" counts the Changeling, for Lookouts, toll nights and traces; "out as itself" leaves it out,
+    for glimpses that go by face. So a real Lookout or toll-night sighting of the Changeling keeps its
+    full weight. No new constant. Lantern; Codex found the problem with a single rate.
 - **The Psychologist's pair:** a good speaker's reading can be false at the deal's broken-gift rate
   (from the script's Poisoner and Delusional), so a pair naming two good souls doubts the
   Psychologist less. No new constant. Lantern, #961.
