@@ -308,8 +308,11 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 			# Kind 3: the Psychologist's index in bits 0-7, the two speakers' in 8-15 and 16-23,
 			# then the curse and live flags; the untrusted rate in millionths in the third slot.
 			move_specs[m_off] = 3
-			move_specs[m_off + 1] = (int(f.src_idx) & 0xFF) | ((int(f.a_idx) & 0xFF) << 8) | ((int(f.b_idx) & 0xFF) << 16) | ((1 if bool(f.conv_evil) else 0) << 24) | ((1 if bool(f.is_live) else 0) << 25)
-			move_specs[m_off + 2] = int(roundf(Tuning.Workshop.PSYCH_UNTRUSTED_TRUE * 1000000.0))
+			move_specs[m_off + 1] = (int(f.src_idx) & 0xFF) | ((int(f.a_idx) & 0xFF) << 8) | ((int(f.b_idx) & 0xFF) << 16) | ((1 if bool(f.conv_evil) else 0) << 24) | ((1 if bool(f.is_live) else 0) << 25) \
+				| ((1 if bool(f.get("a_conv", false)) else 0) << 26) | ((1 if bool(f.get("b_conv", false)) else 0) << 27) | ((1 if bool(f.get("relay_conv", false)) else 0) << 28)
+			# The untrusted rate in millionths (low 20 bits), the relaying Medium's index + 1 above
+			# (0 for none).
+			move_specs[m_off + 2] = int(roundf(Tuning.Workshop.PSYCH_UNTRUSTED_TRUE * 1000000.0)) | ((int(f.get("relay_idx", -1)) + 1) << 20)
 			# Each good speaker's broken-gift chance in ten-thousandths, A low, B high (option (b)).
 			move_specs[m_off + 3] = int(roundf(float(f.get("broken_a", 0.0)) * 10000.0)) | (int(roundf(float(f.get("broken_b", 0.0)) * 10000.0)) << 16)
 			move_doubles[fi * 2] = float(f.p_ref)
@@ -532,6 +535,12 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			continue
 		var broken_a: float = _psych_statement_broken(view, data.statements[0])
 		var broken_b: float = _psych_statement_broken(view, data.statements[1])
+		# A relayed pair (a Medium passing on a dead Psychologist's reading) says nothing where the
+		# Medium is evil or broken at the relay, as the role check lets such a relay be made up
+		# (Codex on #961).
+		var relayer: String = str(card.get("relay_source", ""))
+		var relay_idx: int = Solver.person_index(view, relayer) if relayer != "" else -1
+		var relay_at = card.get("relay_observed_at", card.get("observed_at", {}))
 		result.append({
 			"origin": "psych_pair",
 			"psych_pair": true,
@@ -548,6 +557,16 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			"p_ref": 1.0 - ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_a) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE) * ((1.0 - share) * (1.0 - DEFAULT_ERR) * (1.0 - broken_b) + share * Tuning.Workshop.PSYCH_UNTRUSTED_TRUE),
 			"broken_a": broken_a,
 			"broken_b": broken_b,
+			# Each speaker's alignment at the time of their own statement, not the reading's: a
+			# speaker turned by the curse after speaking spoke as good (Codex on #961).
+			"a_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[0]),
+			"b_at": preload("res://workshop/live_evidence.gd").stamp(data.statements[1]),
+			"a_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[0])),
+			"b_conv": Solver._curse_active_at(view, preload("res://workshop/live_evidence.gd").stamp(data.statements[1])),
+			"relay_idx": relay_idx,
+			"relayer": relayer,
+			"relay_at": relay_at,
+			"relay_conv": Solver._curse_active_at(view, relay_at) if relay_idx >= 0 else false,
 		})
 	return result
 

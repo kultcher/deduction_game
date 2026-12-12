@@ -101,6 +101,16 @@ func _init() -> void:
 	var on_reads: Dictionary = CaseEval.evaluate(vr, cd_b)
 	var on_sights: Dictionary = CaseEval.evaluate(v_b.duplicate(true), cd_b)
 	check(on_reads.posterior < on_sights.posterior and on_reads.posterior > on_reads.prior, "a pair of readings still points at b, but less than a pair of sightings (%.3f against %.3f)" % [on_reads.posterior, on_sights.posterior])
+	# A Medium relaying a dead Psychologist's pair (Codex on #961): where the Medium is evil, it may
+	# have made the pair up, so the pair points at its speakers less than told firsthand.
+	var relayed: Dictionary = pair.duplicate(true)
+	relayed["relay_source"] = "e"
+	relayed["relay_observed_at"] = {"day": 3, "phase": "night"}
+	var cd_r: Dictionary = Solver.empty_case()
+	cd_r.cards = ["psy"]
+	cd_r.conclusion = {"type": "evil", "target": "b", "at": "Original alignment"}
+	var on_relay: Dictionary = CaseEval.evaluate(_view([relayed]), cd_r)
+	check(on_relay.posterior > on_relay.prior and on_relay.posterior < named.posterior, "relayed by a Medium who may be evil, the pair moves b less (%.3f against %.3f firsthand)" % [on_relay.posterior, named.posterior])
 	# A player's answer naming the false slot weighs the reading through the answer path, so the
 	# factor steps aside rather than count it twice (Quill on #961).
 	var CEC = preload("res://workshop/case_eval_classes.gd")

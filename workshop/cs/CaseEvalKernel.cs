@@ -871,7 +871,11 @@ internal static class CaseEvalKernel
                 bool pConvEvil = ((packedP >> 24) & 1) != 0;
                 bool pIsLive = ((packedP >> 25) & 1) != 0;
                 double pRefP = moveFactorDoubles[f * 2];
-                double untrusted = moveFactorSpecs[off + 2] / 1000000.0;
+                double untrusted = (moveFactorSpecs[off + 2] & 0xFFFFF) / 1000000.0;
+                int pRelay = ((moveFactorSpecs[off + 2] >> 20) & 0xFF) - 1;
+                bool aConv = ((packedP >> 26) & 1) != 0;
+                bool bConv = ((packedP >> 27) & 1) != 0;
+                bool relayConv = ((packedP >> 28) & 1) != 0;
                 double errP = moveFactorDoubles[f * 2 + 1];
                 int brokenPacked = moveFactorSpecs[off + 3];
                 double brokenA = (brokenPacked & 0xFFFF) / 10000.0;
@@ -884,8 +888,13 @@ internal static class CaseEvalKernel
                     {
                         continue;
                     }
-                    double tA = PsychStatementTrue(w, pA, pConvEvil, errP, untrusted, brokenA);
-                    double tB = PsychStatementTrue(w, pB, pConvEvil, errP, untrusted, brokenB);
+                    // A relaying Medium evil or broken at the relay may have made it up (Codex on #961).
+                    if (pRelay >= 0 && (SolverKernel.EvilIndex(w, pRelay, relayConv) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pRelay))))
+                    {
+                        continue;
+                    }
+                    double tA = PsychStatementTrue(w, pA, aConv, errP, untrusted, brokenA);
+                    double tB = PsychStatementTrue(w, pB, bConv, errP, untrusted, brokenB);
                     double pOut = 1.0 - tA * tB;
                     outBuf[c] *= (1.0 - errP) * (pOut / pRefP) + errP;
                 }

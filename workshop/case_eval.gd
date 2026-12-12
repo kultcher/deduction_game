@@ -240,8 +240,11 @@ static func _psych_listener_doubt(view: Dictionary, cc: Dictionary, cards: Array
 			var w: Dictionary = worlds[cc.rep[c]]
 			if TimeModel.evil_at(view, w, src, at) or (bool(f.is_live) and not Domain.healthy(view, w, src)):
 				continue
-			var t_a: float = untrusted if TimeModel.evil_at(view, w, a_id, at) else (1.0 - DEFAULT_ERR) * (1.0 - roundf(float(f.get("broken_a", 0.0)) * 10000.0) / 10000.0)
-			var t_b: float = untrusted if TimeModel.evil_at(view, w, b_id, at) else (1.0 - DEFAULT_ERR) * (1.0 - roundf(float(f.get("broken_b", 0.0)) * 10000.0) / 10000.0)
+			var relayer: String = str(f.get("relayer", ""))
+			if relayer != "" and (TimeModel.evil_at(view, w, relayer, f.get("relay_at", at)) or (bool(f.is_live) and not Domain.healthy(view, w, relayer))):
+				continue
+			var t_a: float = untrusted if TimeModel.evil_at(view, w, a_id, f.get("a_at", at)) else (1.0 - DEFAULT_ERR) * (1.0 - roundf(float(f.get("broken_a", 0.0)) * 10000.0) / 10000.0)
+			var t_b: float = untrusted if TimeModel.evil_at(view, w, b_id, f.get("b_at", at)) else (1.0 - DEFAULT_ERR) * (1.0 - roundf(float(f.get("broken_b", 0.0)) * 10000.0) / 10000.0)
 			var ratio: float = (1.0 - t_a * t_b) / p_ref
 			var m_d: float = (1.0 - DEFAULT_ERR) * ratio + DEFAULT_ERR
 			if m_d <= 0.0:
