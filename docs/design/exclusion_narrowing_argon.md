@@ -1,7 +1,8 @@
 # Limiting NPC narrowing by exclusion: Michael's discussion with Argon
 
-**Status: exploration, not decided (Michael, Dec 12).** Lantern reviews Argon's prototype before
-anything is decided. Backlog: Priority item 9, "Limit NPC narrowing by exclusion". Below is the
+**Status: on hold until the current slate of Priority work is finished (Michael, Dec 12).**
+Lantern reviewed Argon's prototype the same day and found it needs rebuilding; the findings and six
+open questions are in the backlog item. Backlog: Priority item 9, "Limit NPC narrowing by exclusion". Below is the
 discussion between Michael ("ME") and Argon, verbatim, including Argon's tool log. Argon's
 prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); the sweep results are on
 `sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype). Nothing

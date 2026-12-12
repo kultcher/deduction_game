@@ -35,7 +35,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Burdens: what's left after landing `[open]`
   7. Lookout (Vigil) redesign: what's left `[decided: direction; amounts open]`
   8. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`
-  9. Limit NPC narrowing by exclusion `[open]`
+  9. Limit NPC narrowing by exclusion `[open]`, on hold
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
@@ -410,9 +410,24 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    Argon's prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); sweep results on
    `sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype).
 
-   **Status:** Lantern reviews Argon's prototype before anything is decided. **Open:** the
-   constants; scaling by Insight; whether NPC nominators also restore narrowing; what counts as
-   "named" for block readings (a Lamplighter's "one walked on the Docks").
+   **Status: on hold** until the current slate of Priority work is finished (Michael, Dec 12).
+   Lantern reviewed Argon's prototype (Dec 12) and found it needs rebuilding:
+   - direct readings (the Dowser, Hearthwitch, Chronicler, Gravedigger and Magistrate) are cut as
+     if they were inference;
+   - an "X is good" case pushes X toward evil;
+   - the restoration cap isn't real, and the evil count sums short;
+   - the listener's own readings are cut;
+   - the baseline restores on any case;
+   - it reverses premise centring (Michael, Nov 18).
+
+   **Open questions for Michael when it resumes:**
+   1. The cut's size, scaled by Insight (Lantern suggests 60% for the dullest down to 20% for the
+      sharpest).
+   2. Restoration by the player's cases only, not NPC nominators'.
+   3. Block readings count their residents as named, for the Surveyor and the Monitor.
+   4. Night sightings left uncut.
+   5. Restoration scaled by the listener's trust in the player.
+   6. Premise centring kept.
 
    Owner: **Lantern** (`workshop/connections.gd`), with **Quill** checking the Test juror and the
    "No new info" feel. `[open]`
