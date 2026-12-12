@@ -90,6 +90,16 @@ func _init() -> void:
 	if not sd.get_script_method_list().any(func(m): return str(m.get("name", "")) == "sighting_false_share"):
 		check(Social.other_lie_guilt(w, l, goods[1].id, y.id, 1, claim_b).is_empty(), "without SourceDoubt.sighting_false_share, no catch")
 
+	# The real judge (Lantern's #982), not the stand-in: good asks with its own plan, evil through
+	# its cover mind's, never its real one (Codex on #981).
+	var LG = load("res://sim/lie_guilt.gd")
+	var entry: Dictionary = {"kind": "sighting", "day": 1, "block": claim_b, "who": y.id, "known": {"kind": "seen", "who": y.id, "block": seen_b}}
+	var real_good: Dictionary = LG.reading_false(w, l, t.id, entry)
+	var real_evil: Dictionary = LG.reading_false(w, ev, t.id, entry)
+	var real_cover: Dictionary = LG.reading_false(w, ev.shadow, t.id, entry) if ev.shadow != null else {}
+	check(real_good.has("honest_share") and real_good.has("face_share") and real_good.has("walker_share"), "the real judge weighs a good observer's catch (honest share %.2f)" % float(real_good.get("honest_share", -1.0)))
+	check(real_evil.is_empty(), "never through evil's real mind")
+	check(ev.shadow == null or real_cover.has("honest_share"), "evil asks through its cover mind, as its good self would (honest share %.2f)" % float(real_cover.get("honest_share", -1.0)))
 	# The rebuttal before the town (Herald's line, approved Dec 12).
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return sure
 	var lines: Array = []

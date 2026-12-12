@@ -680,8 +680,10 @@ static func _other_share(w, l, teller_id: String, subject_id: String, nd: int, b
 	var SD = load("res://workshop/source_doubt.gd")
 	if not SD.get_script_method_list().any(func(m): return str(m.get("name", "")) == "sighting_false_share"):
 		return {}  # Lantern's entry point (#982) not yet on main: no catch
-	# Through the listener's own judge and plan, as "lied about me" asks it (Lantern, #982).
-	return load("res://sim/lie_guilt.gd").reading_false(w, l, teller_id, {"kind": "sighting", "day": nd, "block": block, "who": subject_id,
+	# Through the listener's own judge and plan, as "lied about me" asks it (Lantern, #982); evil
+	# through its cover mind, as its good self would (Codex on #981).
+	var judge = l.shadow if l.is_evil() and l.shadow != null else l
+	return load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, {"kind": "sighting", "day": nd, "block": block, "who": subject_id,
 		"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
 
 ## How sure `l` is that the teller lied about `subject_id` ({"guilt", "seen_block"}), or {}.

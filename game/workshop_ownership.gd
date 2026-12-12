@@ -376,9 +376,11 @@ static func _stage_own_gift_doubt(n, proposal: Dictionary, adjusted: Dictionary)
 ## teller's name). {} for an evil mind, before its first plan, or when it can't be scored. Cached
 ## on the plan, which a refresh replaces.
 static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Dictionary:
-	if n == null or n.is_evil():
+	# Evil asks through its cover mind (its shadow's ":cover" plan), as its good self would; never
+	# its real mind (Codex on #981: an evil observer of a lie about someone else).
+	if n == null or (n.is_evil() and not n.is_shadow):
 		return {}
-	var plan: Dictionary = g._workshop_plans.get(n.id + ":good", {})
+	var plan: Dictionary = g._workshop_plans.get(n.id + (":cover" if n.is_shadow else ":good"), {})
 	if plan.is_empty() or not plan.get("ready", false) or plan.get("empty", false):
 		return {}
 	var role: String = str(entry.get("role", ""))
