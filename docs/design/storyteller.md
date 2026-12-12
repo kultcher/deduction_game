@@ -264,7 +264,7 @@ Under the [Confessor rework](../archive/design/confessor_rework.md), the Confess
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
-**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Decided; Quill builds (#927).
+**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Built in #927.
 
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 
@@ -307,7 +307,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
 
-**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Building in #908 (Vagabond).
+**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Built in #908.
 
 ## Medium
 

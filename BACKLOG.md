@@ -364,11 +364,16 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
    **Michael, Dec 12 (later):** Herald's anger line naming the block is approved.
 
-   **Michael, Dec 12 (part 4):** after a kept ward and a quiet night, the warded NPC's credibility
-   in the player rises, scaled by its chance the Demon came ("it proves the player predicted the
-   Demon's movements and chose a truly good target"); trust stays as `ward_thanks` gives it. A kept
-   Lookout earns less than a ward, social only (no credibility), the amount from Beadle's
-   measurement.
+   **Michael, Dec 12 (final, replacing the scaled credibility idea of part 4):**
+   - **Precedence:** player ward, then Warden, then Veteran (the code already does this). On a night
+     the player's ward stopped the Demon at the same door, the Warden earns no credit, even in its
+     own record. **Beadle.**
+   - **A scorched sigil** (a stopped attack) is a hard, public fact: every listener's credibility in
+     the player's claims rises by the existing "claim proven right" step. A quiet night gives no
+     credibility. **Lantern.**
+   - **Rapport from a ward** goes only to the warded NPC; the small bump every listener gets today on
+     a stopped attack is removed. **Lantern.**
+   - **A kept Lookout** earns less than a ward, social only, the amount from Beadle's measurement.
 
 8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 
