@@ -68,6 +68,25 @@ func _init() -> void:
 	check(keeper.bluff_frame.get(sg, []) == ["kept"], "filling an empty Demon frame slot keeps what the Minion frame's story holds (%s)" % str(keeper.bluff_frame))
 	w.evil_plan["demon_frame"] = df_was
 	keeper.bluff_frame = bf_was
+	# And refilling an empty Minion frame slot keeps the Demon frame's story (Codex on #955).
+	keeper.bluff_frame[df] = ["kept"]
+	var sg_was: String = str(w.evil_plan.get("scapegoat", ""))
+	w.evil_plan["scapegoat"] = ""
+	Evil._pick_scapegoat(w, "test: empty Minion slot")
+	check(keeper.bluff_frame.get(df, []) == ["kept"], "filling an empty Minion frame slot keeps what the Demon frame's story holds (%s)" % str(keeper.bluff_frame))
+	w.evil_plan["scapegoat"] = sg_was
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
+	# An untold Medium relay that would clear the Demon frame is held at a recheck, though the
+	# assessor skips Medium readings, and spoken again once it no longer would (Codex on #955).
+	var relay: Dictionary = {"role": "medium", "day": w.day, "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": "ok", "record": "stale"}}
+	keeper.info_log.append(relay)
+	Evil.recheck_lies(w, keeper)
+	check(relay.get("quiet", false) and relay.get("frame_held", false), "a Medium relay clearing the Demon frame is kept quiet at a recheck")
+	relay["data"]["item"]["entry"]["data"]["same"] = false
+	Evil.recheck_lies(w, keeper)
+	check(not relay.get("quiet", false) and not relay.has("frame_held"), "and spoken again once it no longer clears them")
+	keeper.info_log.erase(relay)
 	# An Augur's Cold where the Demon frame was that day clears them (Codex on #955).
 	var dfn = w.by_id[df]
 	var tk: String = w.time_key(1, 0)

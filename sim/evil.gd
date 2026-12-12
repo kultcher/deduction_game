@@ -141,7 +141,10 @@ static func _pick_scapegoat(w, why: String) -> void:
 			best = g
 	var was: String = str(w.evil_plan.get("scapegoat", ""))
 	w.evil_plan["scapegoat"] = best.id
-	_forget_frames(w, was)
+	# An empty slot (the first pick, or the frame the Revenant turned, which already forgot them)
+	# has nothing to forget; "" would wipe the Demon frame's story too (Codex on #955).
+	if was != "" and was != best.id:
+		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as scapegoat (%s)." % [best.id, why])
 
 ## The Demon frame (two frames; Michael, Dec 11-12): someone living and good, not proven innocent,
@@ -1480,7 +1483,24 @@ static func recheck_lies(w, n) -> void:
 	for i in range(n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
 		var role: String = str(e.get("role", ""))
-		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false) or not e.has("vet") or role in FabricationCheck.SKIP_ROLES:
+		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false):
+			continue
+		if role in FabricationCheck.SKIP_ROLES:
+			# The gifts the assessor skips (a Medium's relay, a Night Watch's list) still never clear
+			# the Demon frame (Codex on #955): with no replacement to make, one that would is kept
+			# quiet, and spoken again once the frame has moved off whom it clears.
+			var clears_df: bool = EvilFrames.clears_demon_frame(w, e)
+			if clears_df and not e.get("quiet", false):
+				e["quiet"] = true
+				e["frame_held"] = true
+				e["heard"] = _lie_committed(n, i)
+				if not e["heard"]:
+					load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, false)
+			elif not clears_df and e.get("frame_held", false):
+				e.erase("frame_held")
+				_speak_freely(w, n, e)
+			continue
+		if not e.has("vet"):
 			continue
 		if str(e["vet"].get("outcome", "")) == "slipped":
 			continue
