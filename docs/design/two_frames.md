@@ -28,6 +28,22 @@ was measured.
 - All of Vagabond's open PRs clear before any of this is built.
 - Not in the tutorial; maybe a mention in the Diabologue once built (Herald).
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed (Michael, Dec 11).
+**Decided by Michael (Dec 12, on the Priority batch):**
+- **Evil's plants must not clear the Demon frame,** and evil uses the Demon frame when the chance
+  comes: a bluffing or poisoned Dowser whose group of three or more holds the Demon frame
+  registers at least one evil; a Magistrate's reading of a first nomination, where a good NPC
+  nominates the Demon frame, reports "different teams". Beadle restates this as a general rule.
+- **The Demon frame should be a real claimed night walker** where possible.
+- **A known Ill-Omened** is a normal candidate for either frame.
+- **Baseline constants approved:** `MINION_FRAME_KILL_SPARE` 0.5, `FRAME_READING_LEAN` 0.3,
+  `FRAME_PLENTY` 0.6.
+- **A broken Night Watch off the kill block never shows the Demon frame;** the Minion frame is fine.
+- **Fallback** is today's choice of scapegoat. The Storyteller's setup isn't aimed at frames, and
+  the two sides don't collaborate.
+- **The Storyteller's rules are unbraked** (settling question C).
+- **The reveal** puts the frames on the cards (the final frames only); the full history goes in the
+  text grimoire.
+
 - **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
   both frames, as #910 already does for the scapegoat (Michael, Dec 11).
 

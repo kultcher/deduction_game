@@ -10,6 +10,25 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 12, 2026 (Michael)
+
+- **Argon's audit: cleanup** closes (Michael, Dec 12): `LEGACY_EXTRA_SHIFT_DRAW` stays permanently.
+  The Tier 3 file splits stay open as their own item in BACKLOG.md section 2 (Lantern, in progress).
+  The entry as it stood:
+
+  - **Argon's audit: cleanup** (Michael, Nov 19, approving all four groups;
+    `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`). Groups 1, 4, Tier 1–2 file
+    splits, and the obsolete flags (`ALLOW_NO_GIFT_DENIAL`, `USE_FLAVOR_SECRETS`) are done
+    (see `BACKLOG_COMPLETED.md`). **Still left:**
+    - **Golden-moving:** removing `LEGACY_EXTRA_SHIFT_DRAW` (`sim/tuning.gd`, `sim/world.gd`) is
+      deferred (Michael, Nov 20) — reshuffles every deal (~25–30 suite fixes). Decide whether to
+      drop it or leave it permanently.
+    - **Tier 3 file splits** (`workshop/jury.gd`, `reason_attribution.gd`, `live_assessment.gd`,
+      `shared_ledger.gd`, `reasoner.gd`, `ui/case_workshop.gd`) — held until the Connections purge
+      removes the remaining legacy code in those files.
+
+    [decided]
+
 ## Built / closed, Dec 10, 2026 (closed by Argon, status sweep)
 
 - **Developer tools in player builds** (Release readiness #2; audit P1 items 7 and 8).

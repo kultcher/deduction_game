@@ -8,6 +8,33 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 12, 2026
+
+### Decided, not yet built
+- **Evil's two frames, refined** (Beadle): evil's plants never clear its Demon frame, and it uses
+  that frame when the chance comes, for example a bluffing or poisoned Dowser counting at least one
+  evil in a group holding it. The Demon frame should be a real claimed night walker; a known
+  Ill-Omened is a normal candidate; a broken Night Watch off the kill block never shows the Demon
+  frame. The baseline numbers are approved (the Minion frame spared half as much at night, a
+  reading's lean toward a frame, how much is "plenty"). The Storyteller isn't braked and its setup
+  isn't aimed at frames. The reveal cards show the final frames; the text grimoire has the history.
+- **Caught lying:** evil rebuts only when its good cover would; rebuttal variants (a) and (b)
+  approved; (c), indirect accusations such as a Dowser's group, the cost of a lie about others and the
+  card weighting stay open. Beadle.
+- **The Changeling:** its weakness is still open; Michael asks what happens when it's seen leaving
+  its own home, and floats it showing as itself on its own block. The same face twice will be read
+  literally, after measurement. A new Storyteller trick: a planted double sighting that suggests a
+  Changeling where there isn't one. The reveal lists its faces by night.
+- **Burdens:** softer breaches approved (a repeated breach costs 40% as much; an apology lifts the
+  cap once; caps at 0.45 and 0.7); confronting a secret through "Ask about [card]"; new burdens move
+  to their own item, "Additional burdens", not Priority.
+- **The Lookout:** a kept Lookout earns a smaller credit than a kept ward; a kept ward followed by a
+  quiet night lifts rapport and credibility; one anger line, "You promised to look here and
+  didn't".
+- **The Psychologist's pair:** "possibly false" broadly approved, reasoned as a person would. Lantern.
+- **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
+  their own item, which Lantern is doing now.
+
 ## Dec 11, 2026
 
 ### NPC behaviour (Vagabond)
