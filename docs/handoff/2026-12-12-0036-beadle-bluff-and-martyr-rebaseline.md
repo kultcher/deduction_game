@@ -9,3 +9,5 @@
   - **98933:** no hanging, where main hanged a good Surveyor on day 2.
 - Details per seed are in `docs/golden_baseline.md`.
 - Suites: `test_martyr_declare` passes after the merge.
+
+**Update (Dec 12, after #917 merged):** main merged in again (`3de2bf2`). With #917, seed 98933 moves once more: Isolde (a good Surveyor) hangs on day 2 and Nisha (a good Seer) on day 3. The other four seeds are unchanged. Re-baselined to `baseline_3de2bf2` (two captures identical), and `baseline_972dfb8` is removed.

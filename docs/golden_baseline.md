@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Martyr's protection and the bluff review, PR #913): `baseline_972dfb8`
+### Current baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
+
+`tools/golden/baseline_3de2bf2/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `3de2bf2`, which is `972dfb8` with main merged in after #917 (the Demon-first kill-proof rule), captured twice and identical at `--tol 0`. #917 alone left golden unchanged, but together with #913 one seed moves.
+- **What diverged:** **98933 (10 NPCs), from record 22 (day 1):** the first night's kill moves to Bartholomew (`rumormonger`). Isolde (`surveyor`, good) hangs on day 2, as on main before #913, and Nisha (`seer`, good) hangs on day 3; Merrin and Odette die in the night.
+- **Identical to `baseline_972dfb8`:** 42, 54875, 692 and 900.
+
+### Earlier baseline (Dec 12, the Martyr's protection and the bluff review, PR #913): `baseline_972dfb8`
 
 `tools/golden/baseline_972dfb8/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `972dfb8` (main merged in), captured twice and identical at `--tol 0`. It is `baseline_433df08` plus #913: a declared Martyr the speaker spares is no longer the Lookout's top suspect, nor the block a voter falls back on, and a silenced Martyr spares no one.
 - **What diverged:**
