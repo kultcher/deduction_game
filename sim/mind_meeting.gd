@@ -352,7 +352,8 @@ static func _rebut_lies(w, st: Dictionary, n, lines: Array, facts: Array) -> voi
 
 
 ## Answering a lie about someone else before the town (Michael, Dec 12; Herald's lines): "{liar} says
-## {subject} was out by {claim_block} {night}. I saw {subject} at {seen_block} that night." Sure in a
+## {subject} was out by {claim_block} on {night}. I saw {subject} at {seen_block} that night." (plain forms
+## approved by Michael, Dec 12; voiced in every voice as rebut_seen_elsewhere). Sure in a
 ## confident soul that's sure it was a lie; else the unsure line. Its sighting is heard as testimony.
 static func _rebut_lie_about_other(w, n, r: Dictionary, lines: Array, facts: Array) -> void:
 	var key: String = "rebutted_other:%s:%s:%d" % [str(r.liar), str(r.other), int(r.night)]
@@ -366,9 +367,9 @@ static func _rebut_lie_about_other(w, n, r: Dictionary, lines: Array, facts: Arr
 	var slots: Dictionary = {"liar": liar.name, "subject": subj.name, "night": C.ordinal_night(nd),
 		"claim_block": C.block_name(str(r.block)), "seen_block": C.block_name(str(r.seen_block))}
 	if sure:
-		lines.append(say_voiced(n, "rebut_seen_elsewhere", "%s says %s was out by %s %s. I saw %s by %s that night." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
+		lines.append(say_voiced(n, "rebut_seen_elsewhere", "%s says %s was out by %s on %s. I saw %s at %s that night." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
 	else:
-		lines.append(say_voiced(n, "rebut_seen_elsewhere_unsure", "%s says %s was out by %s %s. I could swear I saw them by %s." % [liar.name, subj.name, slots.claim_block, slots.night, slots.seen_block], slots))
+		lines.append(say_voiced(n, "rebut_seen_elsewhere_unsure", "%s says %s was out by %s on %s. I could swear I saw %s at %s." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
 	var seen: Dictionary = {"kind": "sighting", "subject": [subj.id], "day": nd, "phase": C.NIGHT, "source": n.id, "block": str(r.seen_block),
 		"public": true, "rebuts": liar.id,
 		"text": "%s says they saw %s by %s on night %d, not by %s as %s said." % [n.name, subj.name, C.block_name(str(r.seen_block)), nd, C.block_name(str(r.block)), liar.name]}

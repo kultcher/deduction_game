@@ -384,4 +384,6 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar} tells a story I don't recognise. I was home on {night}.", "Whoever {liar} saw, it wasn't me. Home on {night}, I swear it."],
 	"rebut_lied_about_me_private": ["So that's the story {liar} is telling. It's false. I was home on {night}.", "Not even I'd embroider that far. I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say it. I was home on {night}.", "A mistake, perhaps. But it wasn't me. I was home on {night}."],
+	"rebut_seen_elsewhere": ["A curious tale from {liar}: {subject} by {claim_block} on {night}! Only I saw {subject} at {seen_block} that very night."],   # Michael, Dec 12
+	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have sworn on my best hat I saw {subject} at {seen_block}."],
 }
