@@ -516,6 +516,10 @@ class Trust:
 	const SHARED_GIFT_FIRST_TIME_BONUS = 0.03
 	const PROMISE_OFFER_BONUS = 0.03
 	const PROMISE_KEPT_BONUS = 0.06
+	## A kept Lookout the NPC asked for or named (Michael, Dec 12): half a quiet ward's rapport,
+	## once per promise, to the asker only, with no credibility. A traded Lookout keeps
+	## PROMISE_KEPT_BONUS.
+	const LOOKOUT_KEPT_BONUS = 0.025
 	const PROMISE_BROKEN_DROP = 0.15
 	## A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign",
 	## Michael, Nov 29): about half the protection one, since nobody's safety was at stake.
@@ -982,8 +986,9 @@ class Dialogue:
 	## Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29).
 	## The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike,
 	## and how suspicious it must be to name someone (where an opinion turns to doubt). When the
-	## player offers, a less confident NPC needs more than this.
-	const VIGIL_SUSPECT_ASK_CHANCE = 0.25
+	## player offers, a less confident NPC needs more than this. 0.1 (Michael, Dec 12, from 0.25):
+	## Lookout requests about one every 2.5 days across the town, not one a day.
+	const VIGIL_SUSPECT_ASK_CHANCE = 0.1
 	const VIGIL_SUSPECT_MIN_SUSP = 0.45
 	## From which day the Demon may throw a walking teammate under the bus with a Lookout ask
 	## (Michael, Nov 29): day 4 in a 10-NPC town, day 3 in a 7-NPC town (seven or fewer).

@@ -241,7 +241,7 @@ func _offer_flow() -> void:
 	g2.command("yes")
 	var b2: float = n2.trust
 	_settle(g2, t2.home_block)
-	_check(absf((n2.trust - b2) - Tuning.Trust.PROMISE_KEPT_BONUS) < 0.001, "kept, the usual kept-promise trust")
+	_check(absf((n2.trust - b2) - Tuning.Trust.LOOKOUT_KEPT_BONUS) < 0.001, "kept, the smaller Lookout rapport (Michael, Dec 12; %.3f)" % (n2.trust - b2))
 	# Said no.
 	var g3 = _game(9250)
 	var p3 = _pair(g3.w)
