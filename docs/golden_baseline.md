@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
+### Current baseline (Dec 12, the Psychologist pair weighed per world, F25): `baseline_e0a2f83`
+
+`tools/golden/baseline_e0a2f83/` is a local Linux capture of `claude/psychologist-pair` at `e0a2f83` (main `c3da817` plus F25), captured twice and identical at `--tol 0`. Every listener now weighs a Psychologist's "one of these two statements was false" per world, with no answer needed.
+- **54875 (10 NPCs), from record 59 (day 1):** Jory's covered refresh reads a pair. Edda still hangs on day 2. The capture is 21 records shorter.
+- **900 (7 NPCs), from record 84 (day 2):** Odette's refresh reads a pair. Kiran still hangs on day 3.
+- **98933 (10 NPCs), from record 22 (day 1):** the town now hangs Agnes (evil, Dowser claim) on day 2, where it hanged Isolde (good) before. Isolde hangs on day 3, where Nisha (good) hanged before.
+- **Identical to `baseline_5b4582b`:** 42 and 692.
+
+### Earlier baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
 
 `tools/golden/baseline_5b4582b/` is a local Linux capture of `claude/vagabond-lie-recheck` at `5b4582b` (main merged in after #913), captured twice and identical at `--tol 0`. It is `baseline_3de2bf2` plus #916: evil rechecks a fabricated reading it hasn't told yet (a ward announcement now counts as proving someone innocent), and a reading it holds back is marked unlisted and logged.
 - **What diverged:** every seed from record 1, but only by a new field: each vetted fabricated reading now records which deal it was checked against (`vet/record`). Ignoring that field (`--ignore vet`), only **54875 (10 NPCs), from record 147 (day 3)** differs: Agnes (`revenant`, evil, bluffing Gravedigger) now keeps a made-up reading back, unlisted ("Edda, whom we hanged, was the Revenant"), and the capture is one record shorter. Every seed's deaths and hangings are unchanged.
