@@ -71,6 +71,12 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 		role = str(t.role)
 		pair = [t.id, other.id]
 	else:
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): a Clerk's word names a
+		# good role, so a broken one never seats the Demon frame, unless nobody else is left.
+		var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+		var not_df := func(arr: Array) -> Array:
+			var kept: Array = arr.filter(func(m): return m.id != df)
+			return kept if not kept.is_empty() else arr
 		var plausible: Array = []
 		var bluffs: Dictionary = w.evil_plan.get("bluffs", {})
 		for eid in bluffs:
@@ -82,12 +88,12 @@ func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
 		var pick = st.choose_mistaken(w, "clerk_mistaken", plausible, [{"arbitrary": true}], {"for": n.id})
 		if pick.has("evil"):
 			role = str(pick.role)
-			var partners: Array = w.npcs.filter(func(m): return m != n and m.id != pick.evil and str(m.role) != role)
+			var partners: Array = not_df.call(w.npcs.filter(func(m): return m != n and m.id != pick.evil and str(m.role) != role))
 			var partner = st.choose(w, "clerk_mistaken_partner", st.hold_back(partners, rare), Callable(), {"for": n.id}, true)
 			pair = [pick.evil, partner.id]
 		else:
-			var t = st.choose(w, "clerk_mistaken_named", st.hold_back(targets, rare), Callable(), {"for": n.id}, true)
-			var other = st.choose(w, "clerk_mistaken_partner", st.hold_back(w.npcs.filter(func(m): return m != n and m != t), rare), Callable(), {"for": n.id}, true)
+			var t = st.choose(w, "clerk_mistaken_named", st.hold_back(not_df.call(targets), rare), Callable(), {"for": n.id}, true)
+			var other = st.choose(w, "clerk_mistaken_partner", st.hold_back(not_df.call(w.npcs.filter(func(m): return m != n and m != t)), rare), Callable(), {"for": n.id}, true)
 			var roles: Array = w.case_script.town.filter(func(x): return x != t.role and x != other.role and x != "clerk")
 			role = str(st.choose(w, "clerk_mistaken_role", st.hold_back(roles, rare_role), Callable(), {"for": n.id}, true)) if not roles.is_empty() else str(t.role)
 			pair = [t.id, other.id]
