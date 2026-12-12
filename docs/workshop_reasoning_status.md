@@ -12,7 +12,7 @@ disagree with this file, check the code anchors named here and fix whichever is 
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 11 December 2026, against `4810f503`. A Warden's saves (section 2): 12 December 2026,
-against `761e4b84`.
+against `761e4b84`. The Changeling's walk rate (section 4): 12 December 2026, against `4ad12dba`.
 
 ## Keeping this current
 
@@ -260,6 +260,10 @@ not NPC memory of the answer as a fact.
   that night are more likely to have really been there, unless the listener believes the innocent was
   out anyway (their own word, or a summons). The player doesn't have to premise it,
   but the glimpse of the innocent has to be in the case or known to the listener.
+  The Changeling never walks as itself, so a Minion's chance of being out as itself counts only
+  the script's other walking Minions (`minion_walk_rate`; Michael, Dec 12). A claim of a gift
+  that keeps its holder home is already weighed by the movement model: an honest holder is out
+  1 night in 20, against about 1 in 5 for someone with no claim.
 
 Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
 `game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
@@ -331,6 +335,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-12 (Changeling walk rate, Muse #7):** On a Changeling script, a glimpse of someone
+  counted the Changeling as a Minion who might be out walking as itself. → It counts only the
+  script's other walking Minions; the Changeling's share stays in the stolen-face explanation.
+  Being seen out while claiming a stay-home gift gets no extra weight, as the claim already
+  had it.
 - **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
   not only a good person with nothing else to do that night. A Demon or Minion goes to the
   summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
