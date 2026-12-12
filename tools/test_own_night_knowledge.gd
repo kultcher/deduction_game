@@ -17,9 +17,6 @@ const Connections = preload("res://workshop/connections.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
-const Evil = preload("res://sim/evil.gd")
-const Social = preload("res://sim/social.gd")
-const C = preload("res://sim/content.gd")
 
 var fails: int = 0
 var checks: int = 0
@@ -87,65 +84,13 @@ func _missing(label: String) -> void:
 	check(false, "%s (no seed in %d..%d has the case)" % [label, Seeds.SEEDS_FROM, Seeds.SEEDS_FROM + Seeds.SEEDS_COUNT - 1])
 
 
-## Check 1's case, told at the day-2 meeting of a real deal: an evil member, home at its window
-## (its claim allows that) on a block other than the subject's, tells the town it saw a good
-## person out on the first night, when that person was home and trusts it enough to hear it
-## nearly in full. It's the planter's window frame (Evil.plan_daily_frame), the meeting's
-## volunteered sighting and its public delivery (Social.deliver_public_sighting), as the game
-## does them. Only who it names is chosen here: under two frames the plant goes to the Demon
-## frame, often someone really out that night, and on #955 no seed in 300 told one of a person
-## who was home with room left to lift the planter (Lantern, Dec 12). {} if no seed has it.
-func _told_frame(from: int) -> Dictionary:
-	var f: Dictionary = Seeds.search(2, func(g):
-		var w = g.w
-		var nd: int = 1
-		if nd < Evil.first_walk_night(w) or w.npcs.any(func(p): return str(p.role) == "changeling"):
-			return {}
-		# Of the pairs that fit, the one whose subject suspects the teller least, so the lift has
-		# room to show (seed 100000 on #955: the first pair found already held its teller at 0.85).
-		var best: Dictionary = {}
-		var low: float = INF
-		for m in w.evil_team():
-			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
-			if not m.alive or m.silenced or Evil.bluff_forbids_window(bluff, nd) or Evil.bluff_forbids_window(str(m.claimed_role), nd) or "monitor" in [bluff, str(m.claimed_role)]:
-				continue
-			# One story per night: a member with a made-up sighting or watch report for that night
-			# already has its account of it.
-			if w.evil_plan.get("fake_sightings", {}).get("%s:%d" % [m.id, nd]) is Dictionary or not Evil._own_fake_reading(m, nd, "nightwatch").is_empty():
-				continue
-			for t in w.living_good():
-				if t == m or Seeds.was_out(w, t, nd) or str(t.home_block) == str(m.home_block) or float(t.npc_trust.get(m.id, 0.5)) < 0.5:
-					continue
-				var sus: float = float(t.suspicion.get(m.id, 0.0))
-				if sus < low:
-					low = sus
-					best = {"sighter": m.id, "subject": t.id, "night": nd}
-		return best, 7, from, Seeds.SEEDS_COUNT)
-	if f.is_empty():
-		return f
-	var w = f.g.w
-	var m = w.by_id[f.sighter]
-	var sb: Dictionary = {"kind": "saw", "who": f.subject, "loc": "", "block": str(m.home_block), "day": int(f.night), "phase": C.NIGHT, "how": "window", "detail": "street"}
-	w.evil_plan["fake_sightings"]["%s:%d" % [m.id, int(f.night)]] = sb.duplicate(true)
-	var rep: Dictionary = Mind.sighting_report(w, m, sb, int(f.night))
-	m.told_to["town|sighting:%s:%s:%d:%d:%s" % [m.id, f.subject, int(f.night), C.NIGHT, str(sb.block)]] = true
-	Social.deliver_public_sighting(w, m, rep.fact)
-	# No Changeling was dealt, and the script is made to say so: a Changeling the town only fears
-	# may have worn the subject's face, which leaves the teller honest and takes most of the lift
-	# (on #955, seeds 100000-100030: +0.3 to +1.2 log-odds with it on the script, +3 to +6 off it;
-	# seed 100011 gave +0.27). What's measured here is the subject's own home night against the
-	# teller, so the undealt Changeling comes off the script, as test_poison_self_doubt takes off
-	# an undealt Poisoner. The game deals no script without one: that's this test's injection.
-	w.case_script.minions = w.case_script.minions.filter(func(r): return r != "changeling")
-	return f
-
-
 func _init() -> void:
 	# 1. An evil planter's fake sighting of a good person who was home, out in the street away
 	# from their block (one on their own block, "seen leaving home", barely clashes with being
-	# home). Built at a real deal's meeting by _told_frame: searched for as it happened, the case
-	# had all but gone under two frames (Lantern, Dec 12, on #955).
-	var f: Dictionary = _told_frame(Seeds.SEEDS_FROM)
+	# home). Built at a real deal's meeting by Seeds.told_frame: searched for as it happened, the
+	# case had all but gone under two frames (Lantern, Dec 12, on #955). No Changeling: the fear
+	# of one wearing the subject's face takes most of the lift (see told_frame).
+	var f: Dictionary = Seeds.told_frame(2, Seeds.SEEDS_FROM, true)
 	var e: Dictionary = {}
 	# A subject already all but sure the planter is evil (0.9 without the card) has no room left
 	# for the lift checked below: skipped, as test_connections_pairings skips that ceiling
@@ -155,7 +100,7 @@ func _init() -> void:
 		if not e.is_empty() and float(e.without) < 0.9:
 			break
 		print("NOTE: seed %d skipped: %s already holds %s at %.2f without the fake sighting (the ceiling)" % [int(f.seed), f.subject, f.sighter, float(e.get("without", -1.0))])
-		f = _told_frame(int(f.seed) + 1)
+		f = Seeds.told_frame(2, int(f.seed) + 1, true)
 	if f.is_empty():
 		_missing("a planter's fake sighting")
 	else:
