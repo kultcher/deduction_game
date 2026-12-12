@@ -1168,6 +1168,14 @@ been known to sleepwalk"; two claimants prove a liar.
   catch. A catch costs the teller what a lie about the listener would, and told at the meeting it
   answers at once (`rebut_seen_elsewhere`). Evil never turns on a teammate for it, nor speaks of a
   teammate it saw. Readings about others wait on Lantern's pre-filter.
+- **Confronting a secret** (D20; Michael, Dec 12; `sim/confront.gd`): pressed in private with a
+  reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
+  anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
+  in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
+  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
+  is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
+  nothing in it tells good from evil.
 - **Ways to discover and confront secrets** (sightings that don't fit, confidants, a "you
   have a secret" card as leverage) **[open]**. Named corroborators
   in alibis ("I was with Jory"): tabled (Michael, Nov 18); at night people are home or
