@@ -54,7 +54,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     8. A "your story changed" press at the podium `[open]`
     9. Answering an accusing reading at the podium `[open]`
     10. A closed NPC still gives away a right gift guess `[decided]`
-    11. Evil lies about alibi sightings to protect each other `[open]`
+    11. Evil lies about alibi sightings to protect each other `[decided]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -645,7 +645,14 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 - **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
   leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
   need to be on the same block, but Michael wants it included. Needs a short design first; Beadle
-  writes the proposal (Michael, Dec 12). Owner: **Beadle**. [open]
+  writes the proposal (Michael, Dec 12).
+
+  **Michael's design answers (Dec 12):** evil invents one only when plausible, when it shares a
+  block with its Demon; it's gated by an Insight roll that also weighs how much pressure the Demon
+  is under. It's a "he said, she said": risky only insofar as it can be traced to "these two are evil
+  and colluding" rather than "two good souls vouching for each other against an evil frame". No
+  special penalty; the existing catches apply. Beadle sends a short build plan (naming any new
+  constant), then builds after confronting a secret (D20). Owner: **Beadle**. [decided]
 
 ### Numbers
 
