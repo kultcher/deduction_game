@@ -86,7 +86,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
 		"text": "I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "nobody stirred"],
+			("I saw " + _seen_names(w, seen) + " out") if not seen.is_empty() else "nobody stirred"],
 	}
 
 
@@ -287,3 +287,20 @@ func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alt
 
 func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, block_name_fn: Callable) -> Dictionary:
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
+
+
+## The names a watch tells, a face seen twice said once with "twice" ("Isolde twice"), not
+## "Isolde and Isolde" (Beadle on the same-face tell, Dec 12). Draft wording for Michael.
+static func _seen_names(w, seen: Array) -> String:
+	var order: Array = []
+	for id in seen:
+		if not (id in order):
+			order.append(id)
+	if order.size() == seen.size():
+		return w._names(seen)
+	var parts: Array = order.map(func(id): return w.by_id[id].name + (" twice" if seen.count(id) > 1 else ""))
+	if parts.size() == 1:
+		return parts[0]
+	if parts.size() == 2:
+		return "%s and %s" % parts
+	return ", ".join(PackedStringArray(parts))
