@@ -55,6 +55,19 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# Relayed by a Medium, the same reading clears the same way (Codex on #955).
+	check(EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}}), "a Medium relaying that 'same side' would clear it too")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}}}}), "and relaying 'different teams' there doesn't")
+	# Refilling an empty Demon frame slot (the Revenant turned it) keeps the Minion frame's story.
+	var keeper = w.evil_team()[0]
+	var bf_was: Dictionary = keeper.bluff_frame.duplicate(true)
+	keeper.bluff_frame[sg] = ["kept"]
+	var df_was: String = str(w.evil_plan.get("demon_frame", ""))
+	w.evil_plan["demon_frame"] = ""
+	Evil._pick_demon_frame(w, "test: empty slot")
+	check(keeper.bluff_frame.get(sg, []) == ["kept"], "filling an empty Demon frame slot keeps what the Minion frame's story holds (%s)" % str(keeper.bluff_frame))
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
 	# An Augur's Cold where the Demon frame was that day clears them (Codex on #955).
 	var dfn = w.by_id[df]
 	var tk: String = w.time_key(1, 0)

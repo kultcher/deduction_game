@@ -144,6 +144,11 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	if d in Gifts.clears(e):
 		return true
 	var data: Dictionary = e.get("data", {})
+	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
+	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity).
+	var it: Dictionary = data.get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return clears_demon_frame(w, it["entry"])
 	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
 	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
 	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):

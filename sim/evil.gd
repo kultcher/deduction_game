@@ -173,7 +173,9 @@ static func _pick_demon_frame(w, why: String) -> void:
 			best_s = s
 			best = g
 	w.evil_plan["demon_frame"] = best.id
-	if was != best.id:
+	# An empty slot (the frame turned by the Revenant, which already forgot them) has nothing to
+	# forget; "" would wipe the Minion frame's story too (Codex on #955).
+	if was != "" and was != best.id:
 		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as its Demon frame (%s)." % [best.id, why], {"demon_frame": best.id})
 
