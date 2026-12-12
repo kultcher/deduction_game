@@ -5,8 +5,8 @@
 ##   - heard later by name, the unnamed hearing folds into the named reading (no double count);
 ##   - to the player: gossip passes readings, sightings and claims on with the source unnamed;
 ##   - "have you heard of a <gift>?" and "are you the <gift>?" answer by tiers of openness
-##     (ROLE_WILLING_THRESHOLD, RELAY_TIER_SOURCE, RELAY_TIER_BOTH); "are you" leads in with
-##     "I'm not the <gift> myself." and never for a holder or a bluffer of it;
+##     (ROLE_WILLING_THRESHOLD, RELAY_TIER_SOURCE, RELAY_TIER_BOTH); a wrong "are you the
+##     <gift>?" gets the plain deflection and tells nothing of it (Michael, Dec 12, option 2);
 ##   - an evil NPC passes such things on only now and then (EVIL_RELAY_SURFACE), never a
 ##     reading pointing at the Demon;
 ##   - asked about a living someone, an NPC keeps their private claim; about the dead, it tells.
@@ -416,7 +416,8 @@ func _tiers() -> void:
 	_check(ok1, "tier 1: the reading, its reader unnamed, on no card either")
 	_check(ok2, "tier 2: who holds the gift, without the reading")
 	_check(ok3, "tier 3: who, and what it showed")
-	# "Are you the <gift>?": the lead-in, then the tier line; never for the holder.
+	# "Are you the <gift>?" of someone who heard of it: the plain deflection, nothing of what it
+	# heard (Michael, Dec 12, option 2); never "it isn't me" from the holder.
 	var lead_ok := true
 	var holder_ok := true
 	var cases := 0
@@ -430,12 +431,12 @@ func _tiers() -> void:
 		var src = a[2]
 		var r: Dictionary = Social.answer_is_role(w, n, src.role)
 		var s: String = _said(r)
-		lead_ok = lead_ok and s.begins_with("I'm not the %s myself." % C.role_name(src.role)) and not s.contains(src.name)
+		lead_ok = lead_ok and not s.contains("not the") and not s.contains(src.name) and r.get("facts", []).is_empty()
 		src.traits["privacy"] = 1.0
 		src.trust = 0.0
 		var r2: Dictionary = Social.answer_is_role(w, src, src.role)
 		holder_ok = holder_ok and not _said(r2).contains("I'm not the")
-	_check(cases >= 5 and lead_ok, "\"are you the <gift>?\" of someone who heard of it: \"I'm not the <gift> myself.\" then the tier line")
+	_check(cases >= 5 and lead_ok, "\"are you the <gift>?\" of someone who heard of it: the plain deflection, nothing of what it heard")
 	_check(holder_ok, "the gift's holder, asked, never says it isn't")
 
 func _evil() -> void:

@@ -161,6 +161,32 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
     good enough to get someone hanged without locking them into being evil in all worlds."
     Pricing the face by block, and changing the Nov 11 rule, are declined. Beadle's caught-lying
     rule keeps its stolen-face roll as behaviour.
+- **A closed NPC's gift guess:** it deflects a wrong guess the same way as a right one, and shares
+  hearsay only through "have you heard of…". Beadle.
+- **Cleared to start, all already approved:** Beadle's remaining caught-lying pieces (pair
+  rebuttals, the vouch), confronting a secret, and the spared-suspicion measurement over about 150
+  games now that two frames is built; Quill's Demon-frame rule for the five other clearing gifts;
+  Herald's reveal cards (final frames, the Changeling's faces by night) and the Workshop's fit
+  buttons; Lantern's pre-filter (reusing the existing doubt, no new constant), then the file
+  splits. Evil lying about alibis needs a short design from Beadle first. The hold list is unchanged.
+- **Evil's alibi lies, designed:** an evil soul vouches that its Demon stayed in only when it shares
+  the Demon's block, gated by an Insight roll that also weighs how much pressure the Demon is under.
+  No special penalty: it's one word against another, and the existing catches apply. Beadle sends a
+  short build plan, then builds after confronting a secret.
+- **The reveal's wording, approved (Herald):** any soul evil ever framed shows its last frame:
+  "Evil framed them as a Minion." or "…as the Demon." The Changeling's card lists the faces it wore by
+  night ("Wore Isolde's face on the second night, and Jory's on the third."). The text grimoire has
+  the full history ("framed as a Minion on days 1–2, then as the Demon from day 3"). This replaces
+  "evil's scapegoat" and "evil's demon frame". Herald also took over the Workshop fit-buttons fix.
+  Two small calls followed: the night before the player arrived reads "on the night before you
+  arrived", and a face worn on consecutive nights is grouped ("Wore Nisha's face on the night before
+  you arrived through the first night, and Constance's on the second to fourth nights.").
+- **Confronting a secret (#996):** Herald's small calls stand: Jory's Confessor line reads "Out on
+  {night}? Confessor! Not me!", and the Unrequited bluff line is held back, since the game never uses
+  it. The fallback denial for an unknown reader or night ("That reading is wrong. I'm not evil.")
+  will be voiced in all 15 voices; Herald drafts them for Michael.
+- **A testing RFC** from GPT Astra (Michael's request) is with the leads for review; Seneschal
+  combines the reviews for Michael, then Astra builds the new test structure piece by piece.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
