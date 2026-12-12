@@ -28,6 +28,15 @@ was measured.
 - All of Vagabond's open PRs clear before any of this is built.
 - Not in the tutorial; maybe a mention in the Diabologue once built (Herald).
 - **Evil's priority is keeping the Demon safe,** even if a Minion is bussed (Michael, Dec 11).
+**Decided by Michael (Dec 12, part 3):**
+- **Beadle's general rule is approved:** no evil plant and no reading the Storyteller breaks clears
+  the Demon frame. The Dowser never shows 0 with the Demon frame in its group, at any size (falling
+  back to the true count, or 2). The Magistrate fits; a made-up Seer "no" never names it; the Clerk
+  and the Archivist never confirm it good. Full push from five alive. This supersedes the
+  three-or-more group size in the block below.
+- **Evil prefers a claimed walker** (Lamplighter, Night Watch, Warden, Medium, Confessor) as the
+  Demon frame.
+
 **Decided by Michael (Dec 12, on the Priority batch):**
 - **Evil's plants must not clear the Demon frame,** and evil uses the Demon frame when the chance
   comes: a bluffing or poisoned Dowser whose group of three or more holds the Demon frame
