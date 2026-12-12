@@ -1,6 +1,6 @@
 # Two frames, step 2: choosing from readings
 
-**Claude-Beadle**, Dec 12. Base: main `f2d81ba`. Status: open, re-baselined to `baseline_e3a2712` (moves golden once #971 is in). Next actor: CI and Codex, then Bailiff. Priority item: two frames, step 2 (docs/design/two_frames.md, section 4; Michael approved `FRAME_READING_LEAN` 0.3 on Dec 12).
+**Claude-Beadle**, Dec 12. Base: main `f2d81ba`. Status: open, re-baselined to `baseline_dc3dba3`. Next actor: CI and Codex, then Bailiff. Priority item: two frames, step 2 (docs/design/two_frames.md, section 4; Michael approved `FRAME_READING_LEAN` 0.3 on Dec 12).
 
 ## What changed (in game terms)
 
@@ -26,3 +26,4 @@
 - **Codex on #972:** a reading counts only once the town has heard it: a public "reading" event naming the same people since it was made (`_heard_publicly`). A Medium's private retrieval marks a dead soul's reading shared before it's told. `test_evil_frames` 55/0.
 - **Golden:** on main before #971 the lean moved no seed. With #971 merged in it moves one: 42, from day 3, where the two names in Nisha's Dowser group are listed the other way round; the outcome is the same. Two captures identical; re-baselined to `baseline_e3a2712`, deleting `baseline_4bd56d3`.
 - **Codex, second round:** a reading counts once the town has heard it, whoever told it (a friend's relay after a death leaves the teller's entry unshared), and a Medium's copy isn't counted again. `test_evil_frames` 56/0. Golden now moves four seeds against `baseline_4bd56d3` (42, 54875 and 900 from day 2, 98933 from day 4), each with the same outcome; re-baselined to `baseline_e3a2712`, replacing `baseline_80ecad2`.
+- **Codex, third round:** a reading is matched by its identity (gift, teller, night made) rather than by the pair it names, so another telling about the same two people doesn't count, and the check no longer sorts the reading's subjects in place. A public reading event carries that identity; a Medium's relay carries the relayed reading's. `test_evil_frames` 58/0; also run: test_evil_play, test_meeting_flow, test_reading_false, test_medium_night0_frame, test_presentation_contracts, test_public_view_hangings, test_workshop_reasoning, test_town_ui, all passing. Golden moves on all five seeds (the new event data, from day 1's meeting); every seed keeps its winner, hangings and votes. Two captures identical; re-baselined to `baseline_dc3dba3`, replacing `baseline_e3a2712`.
