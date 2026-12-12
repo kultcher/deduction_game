@@ -310,6 +310,7 @@ const LINES = {
 	"anger_broke_my_confidence": "I told you that in confidence, and you put it before everyone.",
 	"anger_spread_my_secret": "You told people what I'd kept private. I won't forget that easily.",
 	"anger_broke_your_word": "You promised me a {promise} and didn't keep it. I planned around that.",
+	"anger_broke_lookout": "You said you'd watch {block}, and I planned around that. You didn't.",   # Michael, Dec 12
 	"anger_argued_against_me": "You argued against me in front of the town, and I'd told you the truth.",
 	"anger_padded_case": "You piled up scraps against me and called it a case. Sloppy.",
 	"anger_nominated_my_friend": "You named {subject}, and now they're gone. I can't look at you the same.",
