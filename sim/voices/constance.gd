@@ -371,6 +371,10 @@ const LINES = {
 	"confront_suggest_confessor": ["Any sighting of me on {night} is the Confessor's doing, not my own."],
 	"confront_suggest_changeling": ["The figure on {block} on {night} wore my face. It was not I."],
 	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
+	"rebut_reading_demon_death": ["{liar}'s reading paired me with {dead}, whom the Demon has since killed. It now indicts me, and it is false."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon killed {dead}; I grant the reading now points at me. I cannot explain it, but it is wrong."],
+	"rebut_reading_cleared": ["{liar}'s reading paired me with {cleared}, who is proven good. By elimination it names me. It is false."],
+	"rebut_reading_cleared_unsure": ["{cleared} is proven good. Even so, {liar}'s reading is mistaken about me."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I saw {subject} at {seen_block} that night. Both cannot be true."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
 }

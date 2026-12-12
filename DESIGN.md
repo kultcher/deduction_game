@@ -1176,6 +1176,11 @@ been known to sleepwalk"; two claimants prove a liar.
   sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
   is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
   nothing in it tells good from evil.
+- **Answering a pair reading** (Michael, Dec 12): a soul named in a public reading of two, whose
+  partner died to the Demon or is proven innocent, says so at the meeting, once per reading
+  (`rebut_reading_demon_death`, `rebut_reading_cleared`). Evil answers as its good cover would,
+  but not against a teammate's reading. Spoken only: no fact, no case-board card. A reading that
+  names three or more gets no answer.
 - **Ways to discover and confront secrets** (sightings that don't fit, confidants, a "you
   have a secret" card as leverage) **[open]**. Named corroborators
   in alibis ("I was with Jory"): tabled (Michael, Nov 18); at night people are home or

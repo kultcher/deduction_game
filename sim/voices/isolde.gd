@@ -371,6 +371,10 @@ const LINES = {
 	"confront_suggest_confessor": ["If I was seen on {night}, it was the Confessor. Not me, I swear it."],
 	"confront_suggest_changeling": ["It wasn't me on {block} on {night}. Something wore my face. It frightens me."],
 	"confront_deny": ["No. Please. Whatever {reader} says about {night}, it isn't true."],
+	"rebut_reading_demon_death": ["{liar}'s reading named me with poor {dead}, and the Demon took {dead}. It points at me now, and it's wrong, I swear it."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, and I know how it looks. But it isn't me. Please."],
+	"rebut_reading_cleared": ["{liar}'s reading named me with {cleared}, and {cleared}'s proven good. That leaves me, but it's wrong."],
+	"rebut_reading_cleared_unsure": ["{cleared} is good, I'm glad of it. But I'm not evil. Truly."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}, but I saw {subject} at {seen_block}. I'm sorry, I did."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["I think I saw {subject} at {seen_block} on {night}. Maybe it was dark, but I think so."],
 }

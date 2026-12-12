@@ -236,8 +236,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      is approved too. Readings wait on Lantern's pre-filter. Herald's rebuttal lines approved.
      **Built (Beadle, Dec 12):** the sighting catch and its meeting rebuttal
      (`Social.caught_lying_about_other`, `MindMeeting._rebut_lie_about_other`), live once
-     Lantern's `SourceDoubt.sighting_false_share` lands. **Still to build:** the vouch, the pair
-     readings' Demon-death and proven-innocent rebuttals, and readings about others.
+     Lantern's `SourceDoubt.sighting_false_share` lands. The pair readings' Demon-death and
+     proven-innocent rebuttals (`MindMeeting._queue_pair_rebuttals`, `_rebut_pair_reading`).
+     **Still to build:** the vouch, and readings about others (Lantern's pre-filter is in, #985).
 
      Owner: **Beadle**, with **Lantern** for the judge helper.
 
@@ -496,7 +497,9 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Michael asked for the rest of the audit to be done, Dec 12). Split `workshop/jury.gd`,
   `live_assessment.gd`, `shared_ledger.gd` and `reasoner.gd`, then `reason_attribution.gd` after
   #917. `ui/case_workshop.gd` is dropped as already small. Held until now for the Connections purge.
-  Owner: **Lantern**, in progress; Lantern closes it when its PR merges. `[decided]`
+  Owner: **Lantern**. **Built** (Lantern, Dec 12, branch `claude/tier3-splits`): all five split
+  into inheritance chains with no change in behaviour, golden identical
+  (`docs/handoff/2026-12-12-2230-lantern-tier3-splits.md`). Closes when that PR merges. `[decided]`
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
@@ -641,7 +644,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
   heard of…"; (3) share hearsay only above some openness. Beadle leaned (2). **Michael chose (2)
   (Dec 12):** a closed NPC deflects a wrong guess the same way as a right one, and shares hearsay
-  only through "have you heard of…". Owner: **Beadle**. [decided]
+  only through "have you heard of…". Owner: **Beadle**. [decided] *Built (Beadle,
+  claude/beadle-gift-guess).*
 
 - **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
   leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd

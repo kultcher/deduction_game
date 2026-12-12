@@ -403,16 +403,24 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	var card: Dictionary = {}
 	# A sighting of `n` ({"kind": "sighting", "day": night, "block"}): the Changeling's face and
 	# the summons are in the judge's own honest share (SourceDoubt._sighting_false_share).
-	var sighting: bool = str(entry.get("kind", "")) == "sighting"
+	var sighting: bool = str(entry.get("kind", "")) in ["sighting", "alibi"]
+	# A vouch about someone else ({"kind": "alibi", "who": Y, "known": ...}: Y was home that night),
+	# scored as a sighting the listener's own glimpse contradicts (Beadle's vouch; Michael, Dec 12).
+	var vouch: bool = str(entry.get("kind", "")) == "alibi"
 	for c in plan.prepared.view.get("cards", []):
-		var same: bool = (str(c.get("kind", "")) == "sighting" and who in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day and (known.is_empty() or str(c.get("block", "")) == str(entry.get("block", "")))) if sighting \
+		var same: bool = (str(c.get("kind", "")) == ("alibi" if vouch else "sighting") and who in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day and (vouch or known.is_empty() or str(c.get("block", "")) == str(entry.get("block", "")))) if sighting \
 			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and SourceDoubt.same_content(c.get("data", {}), data))
 		if same and str(c.get("source", "")) == teller_id and not c.has("relay_source") and not bool(c.get("quoted", false)):
 			card = c
 			break
 	if card.is_empty() and sighting:
-		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "sighting", "source": teller_id, "subject": who, "subjects": [who],
-			"block": str(entry.get("block", "")), "night": day, "observed_at": {"day": day, "phase": "night"},
+		var at_block: String = str(entry.get("block", ""))
+		if vouch:
+			for p in plan.prepared.view.get("people", []):
+				if str(p.get("id", "")) == who:
+					at_block = str(p.get("home", ""))
+		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "alibi" if vouch else "sighting", "source": teller_id, "subject": who, "subjects": [who],
+			"block": at_block, "night": day, "observed_at": {"day": day, "phase": "night"},
 			"hearing_weight": 1.0, "base_hearing_weight": 1.0, "known_lie": true}
 		judged = plan.duplicate()
 		judged["prepared"] = plan.prepared.duplicate()
