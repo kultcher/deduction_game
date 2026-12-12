@@ -1116,39 +1116,7 @@ static func make_day_fake_info(w) -> void:
 
 static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 	ensure_scapegoat(w)
-	# Fabrications held back a day are checked again before they join what can be told:
-	# the public record may have moved, and a liar who notices tries for a better lie again.
-	for m in w.evil_team():
-		var keep: Array = []
-		for h in m.held_fakes:
-			# Kept off the table through day `until`: a night pass from that night on, or a
-			# day pass on a later day, lets it go.
-			if not (int(h["until"]) < w.day or (not day_only and int(h["until"]) <= w.day)):
-				keep.append(h)
-				continue
-			var he: Dictionary = h["entry"]
-			var hdef = C.role_def(str(he.get("role", "")))
-			var hmate = mate(w, m)
-			if hmate == null:
-				hmate = m
-			var re: Dictionary = FabricationCheck.vet(w, m, he, _alternatives(w, m, hdef, w.evil_plan, hmate, he, bool(he.has("phase"))), str(w.evil_plan.get("scapegoat", ""))) if hdef != null else {"entry": he, "outcome": "ok", "why": ""}
-			var out: Dictionary = re["entry"]
-			if re["outcome"] == "reworked":
-				# Keeps the motive it was made for, and says why it was changed (Steward A2).
-				out["why"] = str(he.get("why", "evil fabrication")) + "; " + str(re.get("note", ""))
-			_mark_fake(out)
-			if re["outcome"] == "held":
-				if _boxed_in_gift_doubt(w, m, out):
-					continue
-				keep.append({"entry": out, "until": w.day + (0 if day_only else 1)})
-				w.dlog.think(m.id, "lie", "Still couldn't tell its held-back %s reading safely, so kept holding it." % C.role_name(str(out.get("role", ""))), {"lie": true})
-				continue
-			m.info_log.append(out)
-			_remember_frame(m, out, str(w.evil_plan.get("scapegoat", "")))
-			w.dlog.think(m.id, "lie", "Told its held-back %s reading at last." % C.role_name(str(out.get("role", ""))), {"lie": true})
-			# The reveal lists what was actually told (Steward A2): the released version.
-			w.dlog.add("fake_info", m.id, "", out, "%s (evil) tells its held-back reading: %s [%s]" % [m.name, out.get("text", ""), out.get("why", "")])
-		m.held_fakes = keep
+	_boxed_in_lies(w, day_only)
 	var plan: Dictionary = w.evil_plan
 	var s: String = plan["scapegoat"]
 	for n in w.evil_team():
@@ -1209,13 +1177,71 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 			# the alternative's own reason replaced the motive, and named ids).
 			entry["why"] += "; " + str(vetted.get("note", ""))
 		if vetted["outcome"] == "held":
-			n.held_fakes.append({"entry": entry, "until": w.day + (0 if day_only else 1)})
+			# Not volunteered, but told if it's asked for, as any reading is (Michael, Dec 11; it used
+			# to be kept out of its log, so even asked it had nothing to give for that night).
+			entry["quiet"] = true
+			entry["hold_until"] = w.day + (0 if day_only else 1)
 			# Not yet told, so not on the reveal's list of lies (Steward A2): logged apart.
-			w.dlog.add("fake_info_held", n.id, "", entry, "%s (evil, bluffing %s) prepares but holds back: %s [%s]" % [n.name, bluff, entry["text"], why])
+			entry["unlisted"] = true
+			n.info_log.append(entry)
+			w.dlog.add("fake_info_held", n.id, "", entry.duplicate(true), "%s (evil, bluffing %s) prepares but holds back: %s [%s]" % [n.name, bluff, entry["text"], why])
 			continue
 		n.info_log.append(entry)
 		_remember_frame(n, entry, s)
 		w.dlog.add("fake_info", n.id, "", entry, "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, bluff, entry["text"], why])
+
+## Readings made up and kept quiet since a day or more ago, that nobody has heard: looked at again,
+## and if there's still no safe telling, a liar that has claimed the gift may drop one for the
+## turned-gift excuse (_boxed_in_gift_doubt).
+static func _boxed_in_lies(w, day_only: bool) -> void:
+	for m in w.evil_team():
+		recheck_lies(w, m)
+		for i in range(m.info_log.size()):
+			var e: Dictionary = m.info_log[i]
+			if not e.get("quiet", false) or not e.has("hold_until") or _lie_committed(m, i):
+				continue
+			# Held through day `hold_until`: a night pass from that night on, or a day pass later.
+			var until: int = int(e["hold_until"])
+			if not (until < w.day or (not day_only and until <= w.day)):
+				continue
+			if _boxed_in_gift_doubt(w, m, e):
+				e["disowned"] = true
+				e.erase("hold_until")
+			else:
+				e["hold_until"] = w.day + (0 if day_only else 1)
+
+## Someone is about to hear a lie n had been keeping quiet: it joins the reveal's list of lies told,
+## the story n keeps straight, and what its good self goes by.
+static func tell_quiet(w, n, e: Dictionary) -> void:
+	if not e.get("quiet", false) or e.get("heard", false):
+		return
+	e["heard"] = true
+	e.erase("hold_until")
+	_list_lie(w, n, e)
+	load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, true)
+
+## A lie left off the reveal while nobody was to hear it goes on it (Steward A2).
+static func _list_lie(w, n, e: Dictionary) -> void:
+	if not e.get("unlisted", false):
+		return
+	e.erase("unlisted")
+	_remember_frame(n, e, str(w.evil_plan.get("scapegoat", "")))
+	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "%s (evil) tells its held-back reading: %s [%s]" % [n.name, e.get("text", ""), e.get("why", "")])
+
+## Made to tell a lie it was keeping quiet, with nothing better to say, a liar blames its gift half
+## the time: "something might have turned my gift" (Michael, Dec 11). At most once a game, and only
+## where a turned gift is possible. Sets n.gift_doubt, which MindMeeting._say_gift_doubt speaks.
+static func blames_turned_gift(w, n, e: Dictionary) -> bool:
+	var role: String = str(e.get("role", ""))
+	if e.get("blame_rolled", false) or not n.gift_doubt.is_empty() or n.claimed_role != role or not gift_turn_possible(w):
+		return false
+	e["blame_rolled"] = true  # one flip for the reading, however often it's asked for
+	if not w.decision_roll(n, "blame_turned_gift", Tuning.Evil.QUIET_LIE_BLAME_GIFT):
+		return false
+	var others: int = n.info_log.filter(func(o): return str(o.get("role", "")) == role and not is_same(o, e) and not o.get("disowned", false) and (o.get("shared", false) or not o.get("quiet", false))).size()
+	n.gift_doubt = {"day": w.day, "role": role, "first": others == 0,
+		"why": "it was asked for a made-up %s reading that would turn the town on itself or a fellow evil" % C.role_name(role)}
+	return true
 
 ## BACKLOG "Saying 'my gift may have been turned'", part (b) (Michael, Nov 17-18): a liar
 ## whose reading has been held back twice running, for a gift it has claimed in public, has
@@ -1230,7 +1256,7 @@ static func _boxed_in_gift_doubt(w, m, entry: Dictionary) -> bool:
 	var why: String = "it had held back its made-up %s reading twice, and every way of telling it would have turned the town on itself or a fellow evil" % C.role_name(role)
 	# Whether the held-back reading was its first for this gift: then it speaks of "that reading",
 	# not "those readings" (Steward Nov 19; Michael approved the lines).
-	var told_before: int = m.info_log.filter(func(e): return str(e.get("role", "")) == role).size()
+	var told_before: int = m.info_log.filter(func(e): return str(e.get("role", "")) == role and not is_same(e, entry)).size()
 	m.gift_doubt = {"day": w.day, "role": role, "why": why, "first": told_before == 0}
 	w.dlog.think(m.id, "plan", "Evil: boxed in on its %s reading; drops it and will say its gift may have been turned (%s)." % [role, why])
 	w.dlog.add("gift_doubt_planned", m.id, "", entry, "%s (evil, bluffing %s) drops a reading it can't tell safely and will claim its gift was turned [%s]" % [m.name, role, why])
@@ -1261,6 +1287,124 @@ static func named(w, text: String) -> String:
 			cursor = m.get_end()
 	return out + text.substr(cursor)
 
+## A liar looks again at what it has made up but not told, just before it might tell it (Michael,
+## Dec 10: evil made up a lie at night and stuck with it when the morning undermined it). Called
+## wherever an evil member is about to share readings. Nothing happens unless the public record
+## has moved since the lie was last checked. Then the usual check runs again, with the same
+## Insight roll (FabricationCheck.vet): a better lie replaces it, or it's kept quiet, or a careless
+## liar misses it, for good.
+##
+## A lie anyone has heard can't be changed, only kept quiet from then on. "Quiet" is only an
+## omission: a liar already out doesn't volunteer it (its meeting turn, gossip, an approach, its
+## own argument). Asked for it (Call On, the podium, the player, a neighbour), or coming out with
+## its gift, it follows the same disclosure rules as anyone and tells the bad lie: clamming up for
+## want of a good one would look strange, and the town couldn't reason about it (Michael, Dec 11).
+##
+## Scripted lies (the
+## tutorial's) were never vetted, and are left alone.
+static func recheck_lies(w, n) -> void:
+	if not FabricationCheck.enabled or not n.is_evil():
+		return
+	var record: String = ""
+	var plan: Dictionary = w.evil_plan
+	for i in range(n.info_log.size()):
+		var e: Dictionary = n.info_log[i]
+		var role: String = str(e.get("role", ""))
+		if not e.get("fake", false) or e.get("shared", false) or e.get("disowned", false) or not e.has("vet") or role in FabricationCheck.SKIP_ROLES:
+			continue
+		if str(e["vet"].get("outcome", "")) == "slipped":
+			continue
+		if record == "":
+			record = FabricationCheck.record_key(w)
+		var bdef = C.role_def(role)
+		if bdef == null or str(e["vet"].get("record", "")) == record:
+			continue
+		var m = mate(w, n)
+		if m == null:
+			m = n
+		var alts: Callable = func() -> Array: return []
+		if not _lie_committed(n, i):
+			alts = _alternatives(w, n, bdef, plan, m, e, e.has("phase"))
+		var old_e: Dictionary = e.duplicate(true)
+		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
+		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, str(plan.get("scapegoat", "")), true, known)
+		match str(r["outcome"]):
+			"held":
+				if not e.get("quiet", false):
+					e["quiet"] = true
+					e["heard"] = _lie_committed(n, i)
+					if not e["heard"]:
+						load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, false)
+			"reworked":
+				_rework_untold(w, n, e, old_e, r)
+			_:
+				_speak_freely(w, n, e)
+		if n.shadow != null:
+			# Its good self, which plays from these readings as its own, keeps the same ones back.
+			for se in n.shadow.info_log:
+				if se.get("fake", false) and str(se.get("role", "")) == role and se.get("day", -1) == e.get("day", -1):
+					if e.get("quiet", false):
+						se["quiet"] = true
+					else:
+						se.erase("quiet")
+
+## A lie kept quiet is safe to volunteer again.
+static func _speak_freely(w, n, e: Dictionary) -> void:
+	if not e.get("quiet", false):
+		return
+	var unheard: bool = not e.get("heard", false)
+	for k in ["quiet", "heard", "hold_until"]:
+		e.erase(k)
+	_list_lie(w, n, e)
+	if unheard:
+		load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, true)
+
+## An untold lie changed where it stands: its place in the log, its motive and its frame memory
+## are kept, and its good self and the end-of-game reveal follow the version it will tell.
+static func _rework_untold(w, n, e: Dictionary, old_e: Dictionary, r: Dictionary) -> void:
+	var out: Dictionary = r["entry"]
+	# The motive it was made for, and why it was last changed (not every earlier change).
+	out["why"] = str(old_e.get("why", "evil fabrication")).get_slice("; its first version", 0) + "; " + str(r.get("note", ""))
+	_mark_fake(out)
+	e.clear()
+	e.merge(out)
+	if old_e.get("quiet", false):
+		load("res://sim/mind.gd").shadow_hold_own_info(w, n, e, true)
+	else:
+		load("res://sim/mind.gd").shadow_replace_own_info(w, n, old_e, e)
+		if n.shadow != null:
+			load("res://sim/mind.gd").flush_beliefs(w, n.shadow)  # as shadow_hold_own_info does
+	if old_e.get("unlisted", false):
+		e["unlisted"] = true
+		_list_lie(w, n, e)
+	# Nobody heard the old version, so whoever only it pointed at is no part of the story.
+	if not n.bluff_frame.is_empty():
+		for x in Gifts.implicated(old_e):
+			if not n.info_log.any(func(o): return o.get("fake", false) and x in Gifts.implicated(o)):
+				n.bluff_frame["implicated"].erase(x)
+	_remember_frame(n, e, str(w.evil_plan.get("scapegoat", "")))
+	for le in w.dlog.entries:
+		if le["type"] == "fake_info" and le["actor"] == n.id and str(le["data"].get("role", "")) == str(e["role"]) and int(le["data"].get("day", -1)) == int(e["day"]):
+			le["data"] = e.duplicate(true)
+			le["reason"] = "%s (evil, bluffing %s) prepares: %s [%s]" % [n.name, e["role"], e["text"], str(e["why"]).trim_prefix("evil fabrication: ")]
+	w.dlog.add("fake_info_reworked", n.id, "", e.duplicate(true), "%s (evil, bluffing %s) reworks its untold reading: %s [%s]" % [n.name, e["role"], e["text"], e["why"]])
+
+## Whether someone could catch a change to n's made-up reading `i`: a person has heard it, it was
+## the reason n hinted at for an accusation, or n has said where it walked that night.
+static func _lie_committed(n, i: int) -> bool:
+	var e: Dictionary = n.info_log[i]
+	if i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)):
+		return true
+	var key: String = "|reading:%d:%s" % [int(e.get("day", -1)), str(e.get("role", ""))]
+	if n.told_to.keys().any(func(k): return str(k).ends_with(key)):
+		return true
+	if not n.hints.is_empty():
+		var eid: String = load("res://sim/mind.gd").info_eid(n.id, e)
+		if n.hints.values().any(func(h): return str(h.get("src", "")) == eid):
+			return true
+	var account: Dictionary = n.dialogue_memory.get("night_accounts", {}).get(str(int(e.get("day", -1))), {})
+	return not e.has("phase") and str(account.get("kind", "")) == "alibi" and not account.get("home", false)
+
 ## The bluff rule's other plausible readings for `entry`, stamped as told, for a liar who
 ## noticed its first one points at itself or a teammate (FabricationCheck.vet).
 static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary, day_only: bool) -> Callable:
@@ -1287,10 +1431,12 @@ static func _alternatives(w, n, bdef, plan: Dictionary, mate, entry: Dictionary,
 ## the current scapegoat implicated some people; a fresh one that would clear any of them
 ## drifts from the story. A liar who keeps its story (chance from Insight and Confidence)
 ## tells one of the rule's other readings that doesn't, if there is one. The memory is the
-## readings told under this scapegoat, so it drops when the team switches. Returns
-## {"entry", "why"} for a swap, or {} to tell the fresh one.
+## readings told under this scapegoat, so it drops when the team switches. Someone since proven
+## innocent drops out of it too: there's no story left to keep about them (Michael, Dec 10).
+## Returns {"entry", "why"} for a swap, or {} to tell the fresh one.
 static func _keep_frame(w, n, entry: Dictionary, alternatives: Callable, s: String) -> Dictionary:
 	var earlier: Array = n.bluff_frame.get("implicated", []) if str(n.bluff_frame.get("sg", "")) == s else []
+	earlier = earlier.filter(func(x): return not FabricationCheck.publicly_innocent(w, str(x)))
 	if earlier.is_empty() or not _drifts(entry, earlier):
 		return {}
 	var traits: float = (float(n.traits.get("insight", 0.5)) + float(n.traits.get("confidence", 0.5))) / 2.0
@@ -1364,8 +1510,18 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	entry = vetted["entry"]
 	entry["day"] = target_day
 	_mark_fake(entry)
+	var held: bool = vetted["outcome"] == "held"
+	if held:
+		entry["quiet"] = true  # told when it comes out with the gift or is asked, not volunteered
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day
 	entry["why"] = "evil fabrication: " + named(w, str(gen["why"])) + " (%s reading for a bluff taken up later)" % night_label
+	if held:
+		# As the main path: not yet told, so neither on the reveal's list of lies nor a frame its
+		# story-keeping holds to, until it is (Beadle on #916).
+		entry["unlisted"] = true
+		n.info_log.append(entry)
+		w.dlog.add("fake_info_held", n.id, "", entry.duplicate(true), "%s (evil, now bluffing %s) prepares but holds back %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])
+		return
 	n.info_log.append(entry)
 	_remember_frame(n, entry, s)
 	w.dlog.add("fake_info", n.id, "", entry, "%s (evil, now bluffing %s) prepares %s reading: %s [%s]" % [n.name, role, night_label, entry["text"], entry["why"]])

@@ -170,7 +170,6 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 			for e in by.info_log:
 				if e.get("fake", false) and not e.get("shared", false) and str(e.get("role", "")) != "martyr":
 					e["disowned"] = true
-			by.held_fakes = by.held_fakes.filter(func(h): return str(h.get("entry", {}).get("role", "")) == "martyr")
 		w.evil_plan["bluffs"][by.id] = "martyr"
 	if not by.claim_public:
 		MM._go_public(w, by, [], facts, false)

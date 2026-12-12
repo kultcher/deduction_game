@@ -48,7 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
+### Current baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
+
+`tools/golden/baseline_5b4582b/` is a local Linux capture of `claude/vagabond-lie-recheck` at `5b4582b` (main merged in after #913), captured twice and identical at `--tol 0`. It is `baseline_3de2bf2` plus #916: evil rechecks a fabricated reading it hasn't told yet (a ward announcement now counts as proving someone innocent), and a reading it holds back is marked unlisted and logged.
+- **What diverged:** every seed from record 1, but only by a new field: each vetted fabricated reading now records which deal it was checked against (`vet/record`). Ignoring that field (`--ignore vet`), only **54875 (10 NPCs), from record 147 (day 3)** differs: Agnes (`revenant`, evil, bluffing Gravedigger) now keeps a made-up reading back, unlisted ("Edda, whom we hanged, was the Revenant"), and the capture is one record shorter. Every seed's deaths and hangings are unchanged.
+- **Identical to `baseline_3de2bf2` apart from `vet/record`:** 42, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
 
 `tools/golden/baseline_3de2bf2/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `3de2bf2`, which is `972dfb8` with main merged in after #917 (the Demon-first kill-proof rule), captured twice and identical at `--tol 0`. #917 alone left golden unchanged, but together with #913 one seed moves.
 - **What diverged:** **98933 (10 NPCs), from record 22 (day 1):** the first night's kill moves to Bartholomew (`rumormonger`). Isolde (`surveyor`, good) hangs on day 2, as on main before #913, and Nisha (`seer`, good) hangs on day 3; Merrin and Odette die in the night.

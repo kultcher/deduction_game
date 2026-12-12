@@ -7,8 +7,13 @@
 ## scaled by Insight decides whether the liar notices. Noticed, it thinks of a better lie:
 ## its bluff rule's other plausible readings (`RoleDef.bluff_alternatives`), keeping one
 ## that points at nobody on the team and still pushes the scapegoat (Michael, Nov 17). With
-## none, it holds the reading back a day and checks it again before telling it. Unnoticed, the self-incriminating reading goes out as before: careless liars
+## none, it keeps the reading quiet: told if it's asked for, not volunteered (Michael, Dec 11), and checked again as the record moves. Unnoticed, the self-incriminating reading goes out as before: careless liars
 ## still slip, and the player can catch them.
+##
+## The same check runs again just before an untold reading is first told, when the public
+## record has moved since (`Evil.recheck_lies`; Michael, Dec 10): a lie made up at night can
+## be undone by the morning's death or another's reading. The second time it also notices a
+## pointless lie, one that accuses only people since proven innocent.
 ##
 ## Every outcome is logged (`think`, topic `lie`), and stored on the entry as `vet` for the
 ## measurement tools.
@@ -21,11 +26,38 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Solver = preload("res://workshop/solver.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const ReasonAttribution = preload("res://workshop/reason_attribution.gd")
 
 const SKIP_ROLES: Array = ["nightwatch", "medium"]
 
+## Public events that can change how a reading is judged. Talk (votes, accusations) isn't here.
+const RECORD_EVENTS: Array = ["demon_death", "silenced", "martyr", "martyr_declared", "ward_announced", "curse", "curse_lifted", "omen_hanged"]
+
 static var enabled: bool = true
+
+
+## What the public record held when a lie was last checked: two equal keys mean nothing that
+## bears on it has come out since, so it needn't be judged again.
+static func record_key(w) -> String:
+	var events: int = 0
+	for ev in w.public_log:
+		if str(ev.get("kind", "")) in RECORD_EVENTS:
+			events += 1
+	return "%d:%d:%d" % [public_cards(w).size(), events, w.executions.size()]
+
+
+## Whether the town has good cause to think `id` innocent: a Martyr's save proved them, the Demon
+## killed them, or a ward was announced to have stopped the Demon's attack on them (the judge reads
+## that as a Demon victim too: public_evidence.gd; Beadle on #916).
+static func publicly_innocent(w, id: String) -> bool:
+	return w.proven_good(id) or w.public_log.any(func(ev): return str(ev.get("kind", "")) in ["demon_death", "ward_announced"] and id in ev.get("subjects", []))
+
+
+## A lie with no one left to frame: everyone it points at has since been proven innocent.
+static func pointless(w, entry: Dictionary) -> bool:
+	var aimed: Array = Gifts.implicated(entry)
+	return not aimed.is_empty() and aimed.all(func(x): return publicly_innocent(w, str(x)))
 
 
 ## A reading entry as a public report card (the shape ReasonAttribution's probe card uses).
@@ -139,51 +171,96 @@ static func lift_of(before: Dictionary, after: Dictionary, team: Array, teller: 
 ## Vet a fresh fabrication. `alternatives` returns the bluff rule's other plausible
 ## readings ([{"entry", "why"}], already stamped); `scapegoat` is evil's chosen target.
 ## Returns {"entry", "outcome": "ok"|"slipped"|"reworked"|"held", "why": the chosen
-## alternative's reason or ""}. A held entry is the caller's to keep back a day.
-static func vet(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String = "") -> Dictionary:
+## alternative's reason or ""}. A held entry is the caller's to keep quiet: told if asked for, not volunteered.
+##
+## `recheck`: looking again at a lie made earlier and not yet told. A pointless one counts as a
+## reason to change it too, though never to keep it back. `known`: it noticed the trouble at an
+## earlier check, so it doesn't roll to notice again (or it would slip in the end).
+static func vet(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String = "", recheck: bool = false, known: bool = false) -> Dictionary:
 	if not enabled:
 		return {"entry": entry, "outcome": "ok", "why": ""}
+	var r: Dictionary = _vet(w, n, entry, alternatives, scapegoat, recheck, known)
+	r["entry"]["vet"]["record"] = record_key(w)
+	return r
+
+
+static func _vet(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String, recheck: bool, known: bool) -> Dictionary:
 	var tune = Tuning.Evil
 	var a: Dictionary = assess(w, n, entry)
-	if a.is_empty() or float(a.lift) <= tune.FABRICATION_CHECK_MARGIN:
+	var incriminates: bool = not a.is_empty() and float(a.lift) > tune.FABRICATION_CHECK_MARGIN
+	var no_use: bool = recheck and not incriminates and pointless(w, entry)
+	if not incriminates and not no_use:
 		entry["vet"] = {"outcome": "ok", "lift": a.get("lift", 0.0)}
 		return {"entry": entry, "outcome": "ok", "why": ""}
 	var insight: float = float(n.traits.get("insight", 0.5))
 	var p_notice: float = tune.FABRICATION_NOTICE_BASE + tune.FABRICATION_NOTICE_INSIGHT * insight
-	var noticed: bool = w.decision_roll(n, "notice_self_incrimination", p_notice, {"insight": insight, "lift": a.lift, "who": a.who})
+	if no_use:
+		return _vet_pointless(w, n, entry, alternatives, scapegoat, float(a.get("lift", 0.0)), known or w.decision_roll(n, "notice_pointless_lie", p_notice, {"insight": insight}), known)
+	var noticed: bool = known or w.decision_roll(n, "notice_self_incrimination", p_notice, {"insight": insight, "lift": a.lift, "who": a.who})
 	if not noticed:
 		entry["vet"] = {"outcome": "slipped", "lift": a.lift, "who": a.who}
 		w.dlog.think(n.id, "lie", "Didn't notice that its made-up %s reading would turn the town on %s." % [C.role_name(str(entry.get("role", ""))), _name(w, a.who)], {"lie": true})
 		return {"entry": entry, "outcome": "slipped", "why": ""}
 	# A better lie: of the rule's other readings, those that point at nobody on the team; of
 	# those, the one that still pushes the scapegoat hardest.
+	var best: Dictionary = _better_lie(w, n, alternatives, scapegoat, recheck)
+	if not best.is_empty():
+		var chosen: Dictionary = best.entry
+		chosen["vet"] = {"outcome": "reworked", "lift": a.lift, "who": a.who, "new_lift": best.lift, "pushes_scapegoat": snappedf(best.push, 0.001)}
+		w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and told a safer one instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, a.who), str(chosen.get("text", ""))], {"lie": true})
+		return {"entry": chosen, "outcome": "reworked", "why": best.why, "who": a.who, "note": rework_note(w, a.who)}
+	entry["vet"] = {"outcome": "held", "lift": a.lift, "who": a.who}
+	if not known:
+		w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and with no safer one to tell, kept it quiet." % [C.role_name(str(entry.get("role", ""))), _name(w, a.who)], {"lie": true})
+	return {"entry": entry, "outcome": "held", "why": ""}
+
+
+## Of the rule's other readings, one that points at nobody on the team and pushes the scapegoat
+## hardest: {"entry", "why", "lift", "push"}, or {}. `recheck` leaves out the pointless ones.
+static func _better_lie(w, n, alternatives: Callable, scapegoat: String, recheck: bool) -> Dictionary:
 	var best: Dictionary = {}
-	var best_push: float = -INF
 	for alt in alternatives.call():
 		var e2: Dictionary = alt.get("entry", {})
-		if e2.is_empty():
+		if e2.is_empty() or (recheck and pointless(w, e2)):
 			continue
 		var b: Dictionary = assess(w, n, e2, [scapegoat])
-		if b.is_empty() or b.get("impossible", false) or float(b.lift) > tune.FABRICATION_CHECK_MARGIN:
+		if b.is_empty() or b.get("impossible", false) or float(b.lift) > Tuning.Evil.FABRICATION_CHECK_MARGIN:
 			continue
 		var push: float = 0.0
 		if scapegoat != "" and b.after.has(scapegoat):
 			push = float(b.after[scapegoat]) - float(b.before.get(scapegoat, 0.0))
-		if push > best_push:
-			best_push = push
-			best = {"entry": e2, "why": str(alt.get("why", "")), "lift": float(b.lift)}
-	if not best.is_empty():
-		var chosen: Dictionary = best.entry
-		chosen["vet"] = {"outcome": "reworked", "lift": a.lift, "who": a.who, "new_lift": best.lift, "pushes_scapegoat": snappedf(best_push, 0.001)}
-		w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and told a safer one instead: %s" % [C.role_name(str(entry.get("role", ""))), _name(w, a.who), str(chosen.get("text", ""))], {"lie": true})
-		return {"entry": chosen, "outcome": "reworked", "why": best.why, "who": a.who, "note": rework_note(w, a.who)}
-	entry["vet"] = {"outcome": "held", "lift": a.lift, "who": a.who}
-	w.dlog.think(n.id, "lie", "Saw that its made-up %s reading would turn the town on %s, and with no safer one to tell, held it back a day." % [C.role_name(str(entry.get("role", ""))), _name(w, a.who)], {"lie": true})
-	return {"entry": entry, "outcome": "held", "why": ""}
+		if best.is_empty() or push > float(best.push):
+			best = {"entry": e2, "why": str(alt.get("why", "")), "lift": float(b.lift), "push": push}
+	return best
+
+
+## A lie that does its teller no harm but has no one left to frame. Noticed, it's changed for a
+## better one if there is one; otherwise it's told all the same.
+static func _vet_pointless(w, n, entry: Dictionary, alternatives: Callable, scapegoat: String, lift: float, noticed: bool, known: bool) -> Dictionary:
+	var rn: String = C.role_name(str(entry.get("role", "")))
+	if not noticed:
+		entry["vet"] = {"outcome": "slipped", "lift": lift, "pointless": true}
+		w.dlog.think(n.id, "lie", "Didn't notice that its made-up %s reading now points only at people proven innocent." % rn, {"lie": true})
+		return {"entry": entry, "outcome": "slipped", "why": ""}
+	var best: Dictionary = _better_lie(w, n, alternatives, scapegoat, true)
+	if best.is_empty():
+		entry["vet"] = {"outcome": "ok", "lift": lift, "pointless": true}
+		if not known:
+			w.dlog.think(n.id, "plan", "Evil: its made-up %s reading now points only at people proven innocent, but it has no better one; it will tell it as it is." % rn)
+		return {"entry": entry, "outcome": "ok", "why": ""}
+	var chosen: Dictionary = best.entry
+	chosen["vet"] = {"outcome": "reworked", "lift": lift, "pointless": true, "new_lift": best.lift, "pushes_scapegoat": snappedf(best.push, 0.001)}
+	w.dlog.think(n.id, "lie", "Saw that its made-up %s reading now points only at people proven innocent, and changed it before telling it: %s" % [rn, str(chosen.get("text", ""))], {"lie": true})
+	return {"entry": chosen, "outcome": "reworked", "why": best.why, "note": POINTLESS_NOTE}
 
 
 static func _name(w, id: String) -> String:
 	return w.by_id[id].name if w.by_id.has(id) else id
+
+
+## The reveal's note on a lie changed because it had no one left to frame (draft wording for
+## Michael, Dec 10).
+const POINTLESS_NOTE: String = "its first version pointed only at people since proven innocent, so it told this one instead"
 
 
 ## The reveal's note on a reworked reading, after its original motive (draft wording for

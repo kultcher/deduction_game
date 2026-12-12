@@ -31,6 +31,17 @@ func _init() -> void:
 	_reworked_reason_keeps_motive()
 	_reveal_lists_what_was_told()
 	_motives_use_names()
+	_recheck_before_telling()
+	_recheck_misses_for_good()
+	_heard_lie_only_goes_quiet()
+	_asked_it_answers()
+	_made_bad_still_answers()
+	_blames_its_gift()
+	_approach_leaves_it_out()
+	_good_self_lets_go()
+	_good_self_unclears()
+	_committed_without_telling()
+	_no_one_left_to_frame()
 	print("Fabrication check: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -240,3 +251,332 @@ func _motives_use_names() -> void:
 	var got: String = Evil.named(s.w, "the dead Seer %s 'cleared' the demon %s; names [\"%s\", \"%s\"] instead" % [a.id, b.id, a.id, b.id])
 	_check(got == "the dead Seer %s 'cleared' the demon %s; names [\"%s\", \"%s\"] instead" % [a.name, b.name, a.name, b.name], "ids become names (%s)" % got)
 	_check(Evil.named(s.w, "the dead Seer reported same=true") == "the dead Seer reported same=true", "other words are left alone")
+
+## The 26532 shape with the damage done late (Michael, Dec 10): the liar, out as the Magistrate,
+## makes up "Greta and Lian the same" while Lian's Archivist reading is still private, so it
+## passes. Then Lian's reading comes out, and the lie would clear Greta and leave the liar.
+func _late_damage(insight: float, sd: int) -> Dictionary:
+	var Evil = load("res://sim/evil.gd")
+	var s: Dictionary = _setup()
+	var w = s.w
+	var n = s.liar
+	s.lian.info_log[0]["shared"] = false
+	n.traits["insight"] = insight
+	w.evil_plan["bluffs"][n.id] = "magistrate"
+	n.claimed_role = "magistrate"
+	n.claim_public = true
+	w.public_claims.append({"day": w.day, "who": n.id, "role": "magistrate"})
+	w.rng.seed = sd
+	var e: Dictionary = _magistrate(s.greta.id, s.lian.id, true)
+	e["why"] = "evil fabrication: test motive"
+	var r: Dictionary = FabricationCheck.vet(w, n, e, func(): return [])
+	Evil._mark_fake(e)
+	n.info_log.append(e)
+	w.dlog.add("fake_info", n.id, "", e.duplicate(true), "prepares")
+	s["made"] = r.outcome
+	s["e"] = e
+	return s
+
+func _lian_speaks(s: Dictionary) -> void:
+	s.lian.info_log[0]["shared"] = true
+
+## Something else comes out that has nothing to do with the lie: a real Lamplighter's count.
+func _lamplighter_speaks(s: Dictionary, night: int) -> void:
+	var lamp = s.goods[4]
+	lamp.role = "lamplighter"
+	lamp.info_log.append({"role": "lamplighter", "day": night, "data": {"count": 2}, "shared": true, "true": true})
+
+## Nothing public has changed: no second look. Once it has, a sharp liar changes the lie before
+## telling it, in place, and the reveal lists the version it will tell.
+func _recheck_before_telling() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var reworked: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(1.0, sd)
+		var w = s.w
+		var n = s.liar
+		_check(s.made == "ok", "seed %d: made while Lian's reading was private, it passes (%s)" % [sd, s.made])
+		var before: String = str(n.info_log)
+		Evil.recheck_lies(w, n)
+		_check(str(n.info_log) == before, "seed %d: nothing new in public, nothing looked at again" % sd)
+		_lian_speaks(s)
+		Evil.recheck_lies(w, n)
+		_check(n.info_log.size() == 1 and n.info_log[0].fake and not n.info_log[0].shared and int(n.info_log[0].day) == 2, "seed %d: still the one untold reading for that night" % sd)
+		if str(n.info_log[0].vet.outcome) != "reworked":
+			continue
+		reworked += 1
+		var now: Dictionary = n.info_log[0]
+		_check(now.data.same == false and "did not share" in now.text, "seed %d: told differently, worded to match (%s)" % [sd, now.text])
+		_check("test motive" in now.why and "so it told this one instead" in now.why, "seed %d: keeps its motive and says why it changed (%s)" % [sd, now.why])
+		var listed: Array = w.dlog.entries.filter(func(x): return x["type"] == "fake_info" and x["actor"] == n.id and int(x["data"].get("day", -1)) == 2)
+		_check(listed.size() == 1 and str(listed[0].data.text) == str(now.text), "seed %d: the reveal lists the version it will tell" % sd)
+		_check(not now.get("quiet", false), "seed %d: a changed lie is free to tell" % sd)
+	print("  late damage: changed before telling in %d of 12 (insight 1)" % reworked)
+	_check(reworked >= 6, "a sharp liar mostly changes a lie the public record has undone (%d of 12)" % reworked)
+
+## A careless liar that misses it doesn't get another chance each time something new comes out.
+func _recheck_misses_for_good() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var slipped: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(0.0, sd)
+		_lian_speaks(s)
+		Evil.recheck_lies(s.w, s.liar)
+		if str(s.liar.info_log[0].vet.outcome) != "slipped":
+			continue
+		slipped += 1
+		for nd in [0, 1]:
+			_lamplighter_speaks(s, nd)
+			Evil.recheck_lies(s.w, s.liar)
+		_check(str(s.liar.info_log[0].vet.outcome) == "slipped" and s.liar.info_log[0].data.same == true, "seed %d: a slip stays a slip" % sd)
+	_check(slipped > 0, "a careless liar still slips sometimes (%d of 12)" % slipped)
+
+## Once the player has heard it, it can't be changed; a sharp liar doesn't volunteer it to the town.
+func _heard_lie_only_goes_quiet() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var MM = load("res://sim/mind_meeting.gd")
+	var quiet: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _late_damage(1.0, sd)
+		s.liar.told_readings = 1
+		_lian_speaks(s)
+		var lines: Array = []
+		var facts: Array = []
+		MM._go_public(s.w, s.liar, lines, facts)
+		var e: Dictionary = s.liar.info_log[0]
+		_check(e.data.same == true and str(e.vet.outcome) in ["held", "slipped"], "seed %d: a reading the player has heard never changes (%s)" % [sd, str(e.vet)])
+		_check(e.shared == (str(e.vet.outcome) == "slipped"), "seed %d: not volunteered to the town unless it slipped (%s)" % [sd, str(e.vet)])
+		if e.get("quiet", false):
+			quiet += 1
+			_lamplighter_speaks(s, 1)
+			MM._go_public(s.w, s.liar, lines, facts)
+			_check(not e.shared, "seed %d: having noticed, it doesn't slip later" % sd)
+	_check(quiet >= 6, "a sharp liar mostly keeps quiet about it (%d of 12)" % quiet)
+
+## Keeping quiet is only an omission (Michael, Dec 11): called on, pressed at the podium or asked by
+## the player, a liar discloses as anyone would, even a lie with nothing better to put in its place.
+func _asked_it_answers() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var MM = load("res://sim/mind_meeting.gd")
+	var asks: Dictionary = {
+		"called on": func(s): load("res://sim/mind_call_on.gd").respond(s.w, s.liar),
+		"pressed at the podium": func(s): load("res://sim/mind_podium.gd").press_readings(s.w, s.liar),
+		"asked by the player": func(s): load("res://sim/mind_answers.gd").answer_gift(s.w, s.liar, 4),
+		"coming out with its gift": func(s):
+			s.liar.claim_public = false
+			MM._go_public(s.w, s.liar, [], []),
+	}
+	for how in asks:
+		var found: bool = false
+		for sd in range(1, 13):
+			var s: Dictionary = _late_damage(1.0, sd)
+			var n = s.liar
+			n.trust = 0.9
+			# Hinted at already, so it can't be changed.
+			n.hints[s.goods[2].id] = {"day": 2, "src": load("res://sim/mind.gd").info_eid(n.id, n.info_log[0])}
+			_lian_speaks(s)
+			MM._go_public(s.w, n, [], [])
+			if not n.info_log[0].get("quiet", false):
+				continue
+			found = true
+			_check(not n.info_log[0].shared, "%s: unasked, it leaves the reading out" % how)
+			asks[how].call(s)
+			_check(n.info_log[0].shared or n.told_readings == 1, "%s: it tells the reading" % how)
+			_check(n.info_log[0].data.same == true, "%s: the same one it hinted at" % how)
+			break
+		_check(found, "%s: a liar keeping quiet to ask" % how)
+
+## A lie already bad when it's made at night is in its log too, kept quiet: not volunteered, off the
+## reveal until somebody hears it, and told when asked (Michael, Dec 11).
+func _made_bad_still_answers() -> void:
+	var MM = load("res://sim/mind_meeting.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	_lian_speaks(s)
+	var e: Dictionary = n.info_log[0]
+	w.dlog.entries = w.dlog.entries.filter(func(x): return x["type"] != "fake_info")
+	e["vet"] = {"outcome": "held", "lift": 1.0, "who": n.id, "record": FabricationCheck.record_key(w)}
+	e.merge({"quiet": true, "unlisted": true, "hold_until": w.day + 1}, true)
+	var listed := func() -> int: return w.dlog.entries.filter(func(x): return x["type"] == "fake_info" and x["actor"] == n.id).size()
+	MM._go_public(w, n, [], [])
+	_check(not e.shared and listed.call() == 0, "unasked, a lie made bad isn't told or listed")
+	load("res://sim/mind_podium.gd").press_readings(w, n)
+	_check(e.shared and listed.call() == 1, "asked, it's told, and the reveal lists it (%d)" % listed.call())
+
+## Made to tell one, a liar blames its gift about half the time: the reading is told either way, the
+## town hears it only when the town asked, and it's one flip per reading.
+func _blames_its_gift() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var Podium = load("res://sim/mind_podium.gd")
+	var Answers = load("res://sim/mind_answers.gd")
+	var blamed: int = 0
+	var asked: int = 0
+	for sd in range(1, 41):
+		var s: Dictionary = _late_damage(1.0, sd)
+		var w = s.w
+		var n = s.liar
+		n.trust = 0.9
+		_check(Evil.gift_turn_possible(w), "seed %d: a turned gift is possible on this script" % sd)
+		_lian_speaks(s)
+		n.info_log[0]["quiet"] = true
+		n.info_log[0]["vet"] = {"outcome": "held", "record": FabricationCheck.record_key(w)}
+		var doubts := func() -> int: return w.public_log.filter(func(ev): return ev["kind"] == "self_doubt" and ev["by"] == n.id).size()
+		asked += 1
+		if sd % 2 == 0:
+			Podium.press_readings(w, n)
+			_check(n.info_log[0].shared and doubts.call() == (0 if n.gift_doubt.is_empty() else 1), "seed %d: told to the town, with the excuse said there if it makes it" % sd)
+		else:
+			Answers.answer_gift(w, n, 4)
+			_check(n.told_readings == 1 and doubts.call() == 0, "seed %d: told to the player, and the town hears nothing" % sd)
+			var first: bool = n.gift_doubt.is_empty()
+			Answers.answer_gift(w, n, 4)
+			_check(n.gift_doubt.is_empty() == first, "seed %d: asked again, no second flip" % sd)
+			Podium.press_readings(w, n)
+			_check(doubts.call() == (0 if first else 1), "seed %d: what it told the player, it tells the town when the town asks" % sd)
+		if not n.gift_doubt.is_empty():
+			blamed += 1
+	print("  made to tell a quiet lie: blamed its gift %d of %d" % [blamed, asked])
+	_check(blamed >= 10 and blamed <= 30, "about half blame the gift (%d of %d)" % [blamed, asked])
+	var none: Dictionary = _late_damage(1.0, 1)
+	var sc = load("res://sim/script_def.gd").new()
+	sc.minions.assign(["spy"])
+	sc.secrets.assign(["marked"])
+	none.w.case_script = sc
+	var ever: bool = false
+	for _i in range(20):
+		none.liar.info_log[0].erase("blame_rolled")
+		ever = ever or Evil.blames_turned_gift(none.w, none.liar, none.liar.info_log[0])
+	_check(not ever, "never where no gift can be turned")
+
+## Seeking the player out with its readings isn't being asked: it stops at the one it's keeping quiet,
+## without a refusal that would give it away, and tells the rest when asked (Codex on #916).
+func _approach_leaves_it_out() -> void:
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	n.trust = 0.9
+	_lian_speaks(s)
+	var bad: Dictionary = n.info_log[0]
+	var first: Dictionary = bad.duplicate(true)
+	first["data"]["pair"] = [s.goods[2].id, s.goods[3].id]
+	var last: Dictionary = first.duplicate(true)
+	first["day"] = 0
+	bad["day"] = 1
+	last["day"] = 2
+	for e in [first, bad, last]:
+		e["vet"] = {"outcome": "held" if is_same(e, bad) else "ok", "record": FabricationCheck.record_key(w)}
+	bad["quiet"] = true
+	n.info_log = [first, bad, last]
+	var r: Dictionary = load("res://sim/social_approaches.gd").approach_open(w, n, "news")
+	_check(n.told_readings == 1, "unasked, it stops before the one it's keeping quiet (told %d)" % n.told_readings)
+	_check(not r.facts.any(func(f): return f.get("kind", "") == "refusal"), "and says nothing of holding any back")
+	_check(n.gift_doubt.is_empty() and not bad.get("heard", false), "nobody has heard the quiet one")
+	_check(not n.told_to.has("player|approached:1") and not n.told_to.has("player|approached:2"), "what it left out can still bring it back later")
+	load("res://sim/mind_answers.gd").answer_gift(w, n, 4)
+	_check(n.told_readings == 3 and bad.get("heard", false), "asked, it tells them all (told %d)" % n.told_readings)
+
+## A quiet lie dropped by the liar's good self is gone from its suspicions at once, even while a
+## meeting puts refreshes off (Codex on #916).
+func _good_self_lets_go() -> void:
+	var Mind = load("res://sim/mind.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var w = s.w
+	var n = s.liar
+	Mind.update_from_own_info(w)
+	var sh = n.shadow
+	_check(sh != null and sh.info_log.any(func(e): return e.get("fake", false)), "its good self took the lie as its own reading")
+	if sh == null:
+		return
+	w.defer_beliefs = true
+	n.info_log[0]["quiet"] = true
+	Mind.shadow_hold_own_info(w, n, n.info_log[0], false)
+	_check(not sh.info_log.any(func(e): return e.get("fake", false)), "kept quiet, its good self drops it")
+	_check(not w.pending_beliefs.any(func(p): return is_same(p[0], sh)), "with no refresh left waiting")
+	var after: Dictionary = Mind.suspicion_view(sh).duplicate()
+	w.defer_beliefs = false
+	Mind.refresh_beliefs(w, n, "test")
+	var again: Dictionary = Mind.suspicion_view(sh)
+	_check(after.keys().all(func(k): return absf(float(after[k]) - float(again.get(k, 0.0))) < 0.001), "and its suspicions already match a fresh look")
+
+## A made-up Seer "no" its good self drops no longer clears anyone, unless another reading of its own
+## does; one changed clears whoever the new version does (Codex on #916).
+func _good_self_unclears() -> void:
+	var Mind = load("res://sim/mind.gd")
+	var s: Dictionary = _setup()
+	var w = s.w
+	var n = s.liar
+	var ids: Array = [1, 2, 3, 4].map(func(i): return s.goods[i].id)
+	w.evil_plan["bluffs"][n.id] = "seer"
+	var no := func(day: int, pair: Array) -> Dictionary:
+		return {"role": "seer", "day": day, "fake": true, "true": false, "shared": false, "data": {"pair": pair, "yes": false}, "text": "neither is the Demon"}
+	n.info_log = [no.call(0, [ids[0], ids[1]]), no.call(1, [ids[1], ids[2]])]
+	Mind.update_from_own_info(w)
+	var sh = n.shadow
+	_check(sh != null and [0, 1, 2].all(func(i): return sh.cleared.has(ids[i])), "its good self takes both made-up noes as clearing three people")
+	if sh == null:
+		return
+	n.info_log[0]["quiet"] = true
+	Mind.shadow_hold_own_info(w, n, n.info_log[0], false)
+	_check(not sh.cleared.has(ids[0]), "the one only the dropped no cleared isn't cleared now")
+	_check(sh.cleared.has(ids[1]) and sh.cleared.has(ids[2]), "those the other no clears still are")
+	var old: Dictionary = n.info_log[1].duplicate(true)
+	n.info_log[1]["data"] = {"pair": [ids[2], ids[3]], "yes": false}
+	Mind.shadow_replace_own_info(w, n, old, n.info_log[1])
+	_check(not sh.cleared.has(ids[1]) and sh.cleared.has(ids[2]) and sh.cleared.has(ids[3]), "a changed no clears whoever it names now")
+
+## Hinting at a reading, or saying where the gift took it that night, commits a liar to it too.
+func _committed_without_telling() -> void:
+	var Evil = load("res://sim/evil.gd")
+	var s: Dictionary = _late_damage(1.0, 1)
+	var n = s.liar
+	_check(not Evil._lie_committed(n, 0), "an untold lie is free to change")
+	n.hints[s.goods[2].id] = {"day": 2, "src": load("res://sim/mind.gd").info_eid(n.id, n.info_log[0])}
+	_check(Evil._lie_committed(n, 0), "one it hinted at isn't")
+	n.hints = {}
+	n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": true}}
+	_check(not Evil._lie_committed(n, 0), "having said it was home changes nothing")
+	n.dialogue_memory["night_accounts"] = {"2": {"kind": "alibi", "home": false}}
+	_check(Evil._lie_committed(n, 0), "having said where it walked does")
+	n.dialogue_memory["night_accounts"] = {}
+	n.told_to["%s|reading:2:magistrate" % s.greta.id] = true
+	_check(Evil._lie_committed(n, 0), "nor is one a neighbour has heard")
+
+## A lie that points only at people since killed by the Demon has no one left to frame.
+func _no_one_left_to_frame() -> void:
+	var Evil = load("res://sim/evil.gd")
+	# A ward announced to have stopped the Demon's attack proves them innocent too (Beadle on #916).
+	var s0: Dictionary = _setup()
+	var e0: Dictionary = _magistrate(s0.goods[2].id, s0.lian.id, false)
+	_check(not FabricationCheck.pointless(s0.w, e0), "%s, alive and unproven, could still be framed" % s0.goods[2].name)
+	s0.w.public_event("ward_announced", [s0.goods[2].id], "town")
+	_check(FabricationCheck.publicly_innocent(s0.w, s0.goods[2].id) and FabricationCheck.pointless(s0.w, e0), "the Demon's attack on them stopped by a ward, announced: no one left to frame")
+	var changed: int = 0
+	for sd in range(1, 13):
+		var s: Dictionary = _setup()
+		var w = s.w
+		var n = s.liar
+		var a = s.goods[2]
+		n.traits["insight"] = 1.0
+		w.evil_plan["bluffs"][n.id] = "magistrate"
+		w.rng.seed = sd
+		var e: Dictionary = _magistrate(a.id, s.lian.id, false)
+		_check(not FabricationCheck.pointless(w, e), "%s could still be framed" % a.name)
+		e["why"] = "evil fabrication: test motive"
+		FabricationCheck.vet(w, n, e, func(): return [])
+		Evil._mark_fake(e)
+		n.info_log.append(e)
+		n.bluff_frame = {"sg": str(w.evil_plan.get("scapegoat", "")), "implicated": [a.id]}
+		if str(e.vet.outcome) != "ok":
+			continue
+		a.alive = false
+		w.public_event("demon_death", [a.id], "town")
+		_check(FabricationCheck.pointless(w, e), "both dead by the Demon: no one left to frame")
+		_check(Evil._keep_frame(w, n, _magistrate(a.id, s.greta.id, true), func(): return [{"entry": _magistrate(a.id, s.greta.id, false), "why": ""}], str(n.bluff_frame.sg)).is_empty(), "and no story left to keep about %s" % a.name)
+		Evil.recheck_lies(w, n)
+		if str(n.info_log[0].vet.outcome) == "reworked":
+			changed += 1
+			_check(n.info_log[0].data.same == true, "the better lie points at neither")
+			_check(not (a.id in n.bluff_frame.implicated), "and its memory of the frame lets %s go" % a.name)
+	print("  no one left to frame: changed in %d of 12 (insight 1)" % changed)
+	_check(changed > 0, "a sharp liar changes a lie with no one left to frame")
