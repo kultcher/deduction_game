@@ -245,28 +245,56 @@ func _init() -> void:
 		w.phase = saved_phase
 
 	# ---- 8b. A broken Medium's message (the evil-bluffer kind) never relays a reading that clears
-	# the Demon frame. A good soul dead the night before, as a Demon's kill leaves one (set by hand).
-	var dead = others[2]
-	var med = others[3] if others.size() > 3 else others[0]
-	var saved_alive: bool = dead.alive
-	var saved_dd = dead.death_day
-	dead.alive = false
-	dead.death_day = w.day
-	_as_broken(med, "medium", func():
-		for mode in ["neutral", "evil", "good"]:
-			_lean(w, mode)
-			var cleared: int = 0
-			var items: int = 0
-			for i in 200:
-				var it: Dictionary = C.role_def("medium")._broken_item(w, med, dead, st)
-				if it.is_empty():
-					continue
-				items += 1
-				if EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"item": it}}):
-					cleared += 1
-			_check(cleared == 0, "a broken Medium, %s: never relays a reading that clears the Demon frame (%d of %d)" % [mode, cleared, items]))
-	dead.alive = saved_alive
-	dead.death_day = saved_dd
+	# the Demon frame (Codex on #987: staged so the relay path is reached). The case: a good soul the
+	# Demon killed yesterday, who had claimed the Dowser in public, relayed as having found no evil
+	# around the Demon, whose neighbours on its block include the frame; the town has already heard
+	# a reading naming the Demon (the bluff's "implicated" case). Set by hand on this deal.
+	var demon = w.by_id[w.demon_id]
+	var block_goods: Array = w.living_good().filter(func(x): return x.home_block == demon.home_block)
+	var dead = null
+	for g in others:
+		if g.home_block != demon.home_block:
+			dead = g
+			break
+	var med = null
+	for g in others:
+		if g != dead and g.home_block != demon.home_block:
+			med = g
+	if dead != null and med != null and not block_goods.is_empty():
+		var saved: Dictionary = {"alive": dead.alive, "dd": dead.death_day, "cause": dead.death_cause,
+			"claim": dead.claimed_role, "public": dead.claim_public, "log": dead.info_log.duplicate(true), "df": w.evil_plan.get("demon_frame", "")}
+		dead.alive = false
+		dead.death_day = w.day - 1
+		dead.death_cause = "demon"
+		dead.claimed_role = "dowser"
+		dead.claim_public = true
+		dead.info_log = []
+		w.evil_plan["demon_frame"] = block_goods[0].id  # first of the Demon's good neighbours
+		w.public_log.push_back({"day": w.day - 1, "kind": "reading", "by": others[0].id, "subjects": [w.demon_id]})
+		var tally: Dictionary = {"readings": 0, "cleared": 0}
+		_as_broken(med, "medium", func():
+			for mode in ["neutral", "evil", "good"]:
+				_lean(w, mode)
+				for i in 300:
+					w.evil_plan["medium_frames"] = 0
+					var it: Dictionary = C.role_def("medium")._broken_item(w, med, dead, st)
+					if it.is_empty() or str(it.get("type", "")) != "reading":
+						continue
+					tally.readings += 1
+					if EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"item": it}}):
+						tally.cleared += 1)
+		_check(tally.readings > 0, "a broken Medium relays made-up readings in this staging (%d)" % tally.readings)
+		_check(tally.cleared == 0, "a broken Medium never relays a reading that clears the Demon frame (%d of %d)" % [tally.cleared, tally.readings])
+		w.public_log.pop_back()
+		w.evil_plan["demon_frame"] = saved.df
+		dead.alive = saved.alive
+		dead.death_day = saved.dd
+		dead.death_cause = saved.cause
+		dead.claimed_role = saved.claim
+		dead.claim_public = saved.public
+		dead.info_log = saved.log
+	else:
+		print("test_storyteller_demon_frame: no Medium staging on this deal")
 
 	# ---- 9. Off: the world's own draws, untouched (a broken Clerk may seat anyone).
 	st.mode = "off"
