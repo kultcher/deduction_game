@@ -48,7 +48,12 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 2: readings matched by identity): `baseline_dc3dba3`
+### Current baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
+
+`tools/golden/baseline_ff89437/` is a local Linux capture of `claude/beadle-frames-readings` at `ff89437`, captured twice and identical at `--tol 0`. It is `baseline_dc3dba3` plus whom each public reading points toward evil and speaks for, added to its identity, so a Medium's made-up relay credited to a dead teller isn't taken for the teller's real reading. It replaces `baseline_dc3dba3`.
+- **What diverged:** all five seeds, from day 1's meeting, only in the identity data on public reading events. With that field ignored all five are identical to `baseline_dc3dba3`.
+
+### Earlier baseline (Dec 12, two frames step 2: readings matched by identity): `baseline_dc3dba3`
 
 `tools/golden/baseline_dc3dba3/` is a local Linux capture of `claude/beadle-frames-readings` at `dc3dba3`, captured twice and identical at `--tol 0`. It is `baseline_e3a2712` plus one change: a public reading event now carries the reading's identity (its gift, teller and the night it was made; a Medium's relay carries the relayed reading's), and the frame choice counts a reading as heard only when that same reading was told, not another telling that names the same pair. It replaces `baseline_e3a2712`.
 - **What diverged:** all five seeds, from day 1's meeting, because the public reading events now carry the identity data. Ignoring that field, 42, 54875 and 900 move from day 2, 692 from day 2's meeting and 98933 from day 4. Every seed keeps the same winner, the same hangings and the same votes as `baseline_e3a2712`.
