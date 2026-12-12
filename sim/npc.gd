@@ -92,6 +92,7 @@ var credibility = Tuning.Trust.CREDIBILITY_START
 ## Conclusions the player argued to them: target id -> {type: "evil"|"good", day}.
 var claim_record = {}
 var trust_cap = 1.0
+var trust_caps: Dictionary = {}  # every cap set on trust, by its reason (the lowest per reason), lowering or not
 ## Trust in each other NPC, 0..1 (0.5 neutral). Replaces the old loyalty trait.
 var npc_trust = {}
 ## Scrutiny from accusations and nominations; decays each night.

@@ -12,6 +12,7 @@ const Evil = preload("res://sim/evil.gd")
 const Social = preload("res://sim/social.gd")
 const C = preload("res://sim/content.gd")
 const MindCases = preload("res://sim/mind_cases.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
 var fails = 0
@@ -374,7 +375,12 @@ func _evil_gift_requests() -> void:
 ## CONFIDENCE_BROKEN_REPEAT_MULT of the first; an apology for a spread secret lifts its cap, once,
 ## leaving any grief cap in place.
 func _softer_breaches() -> void:
-	var g = _game(8150)
+	# Any deal with four good souls alive will do (Codex on #954: no hard-coded deal seed).
+	var found: Dictionary = Seeds.search_deal(func(gg): return {"ok": true} if gg.w.living_good().size() >= 4 else {}, 10)
+	_check(not found.is_empty(), "a deal with four good souls")
+	if found.is_empty():
+		return
+	var g = found.g
 	var w = g.w
 	var n = _goods(w)[0]
 	n.alive = true
@@ -427,3 +433,16 @@ func _softer_breaches() -> void:
 	var iq: int = Mind.open_grievances(q).find_custom(func(x): return str(x["why"]).begins_with("the Demonologist spread my secret"))
 	Mind.apologise(w, q, iq)
 	_check(is_equal_approx(q.trust_cap, 0.8), "the apology lifts only the secret's cap: the grief cap (0.8) still holds")
+	# A grief cap set after the secret's, above it (so it didn't lower the ceiling), still holds.
+	var r2 = _goods(w)[_goods(w).size() - 1]
+	r2.traits["privacy"] = 0.8
+	r2.trust = 0.9
+	r2.trust_cap = 1.0
+	r2.trust_caps = {}
+	r2.grievances = []
+	MindCases._secret_used(w, {"kind": "secret", "owner": r2.id})
+	Mind.cap_trust(w, r2, 0.55, "grief: the Demonologist nominated someone")
+	var ir: int = Mind.open_grievances(r2).find_custom(func(x): return str(x["why"]).begins_with("the Demonologist spread my secret"))
+	if ir >= 0 and not w.dlog.entries.any(func(e): return e["type"] == "trust_cap_lifted" and e["actor"] == r2.id):
+		Mind.apologise(w, r2, ir)
+		_check(is_equal_approx(r2.trust_cap, 0.55), "a grief cap set after the secret's, above it, still holds when the secret's is lifted (Codex on #954)")

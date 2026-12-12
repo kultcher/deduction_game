@@ -19,3 +19,5 @@
 
 - "Once" is per person, for the whole game. A second spread re-applies the cap, and an apology for it repairs trust only up to that cap.
 - A confidence broken with someone counts as a repeat even if the first break was on an earlier day.
+
+**Codex fixes (Dec 12):** every trust cap is now kept by its reason (`npc.trust_caps`), even when it doesn't lower the ceiling. So a grief cap set after the secret's, above it, still holds when the apology lifts the secret's cap. The new test finds its deal with `FixtureSeeds.search_deal` instead of a fixed seed. `test_npc_interactions` passes (61/0), and golden is still identical.

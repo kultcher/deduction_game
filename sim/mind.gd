@@ -385,6 +385,9 @@ static func _append_distrust(w, n, lines: Array) -> void:
 		lines.append(say_voiced(n, "distrust_outsider", "You're an outsider, I'm not sure I can trust you."))
 
 static func cap_trust(w, n, cap: float, why: String) -> void:
+	# Kept by reason even when it doesn't lower the ceiling, so lifting one cap (an apology for a
+	# spread secret) leaves the others in place (Codex on #954).
+	n.trust_caps[why] = minf(float(n.trust_caps.get(why, 1.0)), cap)
 	if cap < n.trust_cap:
 		w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap",
 			"from": n.trust_cap, "to": cap}, why)
@@ -400,9 +403,9 @@ static func lift_secret_cap(w, n) -> void:
 	if n.trust_cap >= 1.0 or w.dlog.entries.any(func(e): return e["type"] == "trust_cap_lifted" and e["actor"] == n.id):
 		return
 	var cap := 1.0
-	for e in w.dlog.entries:
-		if e["type"] == "trust_cap" and e["actor"] == n.id and not str(e.get("reason", "")).begins_with("the Demonologist spread my secret"):
-			cap = minf(cap, float(e["data"].get("cap", 1.0)))
+	for why in n.trust_caps:
+		if not str(why).begins_with("the Demonologist spread my secret"):
+			cap = minf(cap, float(n.trust_caps[why]))
 	if cap <= n.trust_cap:
 		return
 	w.dlog.trace_event("value_change", n.id, "player", {"quantity": "trust_cap", "from": n.trust_cap, "to": cap}, "apology: the secret's cap lifted")
