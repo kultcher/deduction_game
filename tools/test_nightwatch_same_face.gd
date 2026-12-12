@@ -76,5 +76,23 @@ func _init() -> void:
 	var ids: Array = ["a", "b", "c", "d", "e", "f", "g"]
 	check(LiveAssessment._seen_valid(["b", "b"], ids) and LiveAssessment._seen_valid(["c", "b", "b"], ids), "the evidence keeps a face named twice")
 	check(not LiveAssessment._seen_valid(["b", "b", "b"], ids) and not LiveAssessment._seen_valid(["z"], ids), "but not three times, nor a stranger")
+	# The watcher's conclusion after a face seen twice (Michael, Dec 12: Herald's tag (A)), only
+	# with the Changeling on the script. The script's minion list is set by hand here: the tag
+	# reads only whether the Changeling is on it.
+	var g = preload("res://game/game.gd").new()
+	g.detailed_logging = false
+	g.new_case(1, 7)
+	var w = g.w
+	var ids2: Array = w.living().map(func(x): return x.id)
+	var NW = preload("res://sim/roles/nightwatch.gd")
+	var saved: Array = w.case_script.minions.duplicate()
+	w.case_script.minions = saved.filter(func(r): return r != "changeling")
+	check(NW._changeling_tag(w, [ids2[0], ids2[0]]) == "", "no Changeling on the script: no tag")
+	w.case_script.minions = saved + ["changeling"]
+	var one: String = NW._changeling_tag(w, [ids2[1], ids2[0], ids2[0]])
+	check(one == ". One of those wasn't really %s. A Changeling, I'd wager." % w.by_id[ids2[0]].name, "one name doubled names it (%s)" % one)
+	check(NW._changeling_tag(w, [ids2[1], ids2[1], ids2[0], ids2[0]]).begins_with(". Not all of those were who they seemed."), "two doubled: 'Not all of those were who they seemed'")
+	check(NW._changeling_tag(w, [ids2[0], ids2[1]]) == "", "no face twice: no tag")
+	w.case_script.minions = saved
 	print("Night Watch same face: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
