@@ -148,6 +148,7 @@ test_own_alibi_lies
 test_own_burden_knowledge
 test_own_route_knowledge
 test_pacing
+test_pair_reading_rebuttal
 test_paper_puppet
 test_peer_role_gossip
 test_place_icons
