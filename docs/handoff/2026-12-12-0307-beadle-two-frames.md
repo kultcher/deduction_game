@@ -1,6 +1,6 @@
 # Two frames, step 1
 
-**Claude-Beadle**, Dec 12. Base: main `5676c2d` (after #953 and #954). Status: open, re-baselined to `baseline_4caecac`. Next actor: CI and Codex, then Bailiff. This is Priority item 3 in my order (docs/design/two_frames.md, approved by Michael Dec 11-12). It moves golden.
+**Claude-Beadle**, Dec 12. Base: main `5676c2d` (after #953 and #954). Status: open, re-baselined to `baseline_0ae6a47` (main `7c748c5` merged in; first `baseline_4caecac`). Next actor: CI and Codex, then Bailiff. This is Priority item 3 in my order (docs/design/two_frames.md, approved by Michael Dec 11-12). It moves golden.
 
 ## What changed (in game terms)
 
@@ -66,3 +66,20 @@
 - `test_evil_frames` has 2 new checks. The capture is still identical to `baseline_4caecac`.
 
 **Codex fix, round 3:** a reading backfilled for a bluff taken up later (`backfill_start_reading`, e.g. a Clerk's first-night pair) now goes through the same Demon-frame rule as the night's readings. `test_evil_frames` passes (36/0), as do `test_roles_official`, `test_fabrication_check`, `test_bluff_blend` and `test_forced_bluffs`. The capture is still identical to `baseline_4caecac`.
+
+## After Codex rounds and the golden turn (Dec 12)
+
+- **Codex fixes since the first push** (each with a check in `test_evil_frames`, now 49):
+  - Only the Demon frame left: it becomes the scapegoat; the cunning kill and the night sighting cope with no scapegoat.
+  - A fabricated Medium reading aims at the bluff target for its gift, the sighting near a death at the planting target, and a useless relay names neither frame.
+  - A Medium's relayed reading locks a frame and clears the Demon frame as the gift it relays would (`entry_frame_kind`, `clears_demon_frame`).
+  - Refilling an empty frame slot (the Revenant turned it) no longer wipes the other frame's memory, either way round.
+  - Medium and Night Watch lies (which the assessor skips) are held while they would clear the Demon frame and told again once they wouldn't.
+  - The frame check at a recheck runs even when the public record hasn't changed and for a lie that slipped, since the frame moves at the morning review without changing the record.
+  - A whispered made-up sighting names whom the fabricated sighting names (it repeats the liar's own watch report), not the plant target.
+- **Tests:**
+  - `test_roles_official`: a turned scapegoat drops only its own frame memory (per frame since two frames).
+  - `test_connections_pairings`: the bystander's ceiling is skipped at 0.9, as the subject's is (Lantern, Dec 12; seed 100096). It passes on the merged branch.
+  - `test_own_night_knowledge`: a planter case already at the subject's ceiling (0.9) is skipped, with a NOTE (Lantern, Dec 12; seed 100443, Kiran at 0.94 on Odette). **Check 1 still fails** ("no seed has a planter's fake sighting"): with two frames, plants go to the Demon frame, usually a claimed night walker who was out, so a subject who was home is rare. Nothing else fits in 100000–100599 (10×, which took 35 minutes), so `FRAMED_SEEDS` stays at 5×. Lantern is making the fixture build the case directly.
+- **Golden:** main `7c748c5` merged in (after #966, #958, #967, #959). Two captures identical, and identical to a capture before #959; re-baselined to `baseline_0ae6a47`, deleting `baseline_4caecac` and `baseline_7892b03`. Outcomes are in `docs/golden_baseline.md`.
+- **Suites on the merge with main `4a47f62` (local, 17 of 18 pass):** `test_connections_pairings` (1010 s), `test_changeling`, `test_medium_night0_frame`, `test_evil_play`, `test_roles_evil`, `test_fabrication_check`, `test_self_sighting` (1071 s), `test_revenant_votes`, `test_revenant_non_curse`, `test_meeting_flow`, `test_tutorial_walkthrough`, `test_storyteller_lean`, `test_forced_bluffs`, `test_case_script`, `test_tutorial_case`, `test_night0_fake_sightings` and `test_sighting_followup`. `test_own_night_knowledge` fails as above (1117 s at 5×). `test_evil_frames` 49/0 and `test_roles_official` 108/0 at the head.
