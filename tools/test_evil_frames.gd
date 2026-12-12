@@ -323,6 +323,7 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	check(Evil._spare_braked(w, mate, framing, alts).get("entry", {}) == harmless, "a made-up reading adding to a braked frame is swapped for one that adds to none")
 	check(Evil._spare_braked(w, mate, harmless, alts).is_empty(), "one that adds to none is kept")
 	check(Evil._spare_braked(w, mate, framing, func(): return [{"entry": framing2}]).is_empty(), "with no other, it's told as it is")
+	check(Evil._alts_sparing_braked(w, alts).call() == [{"entry": harmless}], "the check on made-up readings can't rework one back into a braked frame (Codex on #974)")
 	# Careless: a day it doesn't notice, it keeps on.
 	for k in range(60):
 		w.day = day0 + k

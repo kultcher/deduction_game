@@ -1403,7 +1403,8 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 			var braked_alt: Dictionary = _spare_braked(w, n, entry, alts_df)
 			if not braked_alt.is_empty():
 				entry = braked_alt["entry"]
-		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
+		# Its rework keeps the brakes too: no alternative that adds to a braked frame (Codex on #974).
+		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alts_sparing_braked(w, alts_df), s)
 		entry = vetted["entry"]
 		if spares_df.get("held", false):
 			vetted["outcome"] = "held"
@@ -1767,6 +1768,12 @@ static func _spare_braked(w, n, entry: Dictionary, alternatives: Callable) -> Di
 		w.dlog.think(n.id, "lie", "Evil: the town already suspects %s plenty, but its made-up reading has no other to tell; tells it as it is." % nm, {"lie": true})
 	return {}
 
+## The gift's other readings that add to no frame evil has braked (two frames, section 6): what the
+## check on made-up readings may rework a reading into, so it can't undo a brake (Codex on #974).
+static func _alts_sparing_braked(w, alts: Callable) -> Callable:
+	return func() -> Array:
+		return alts.call().filter(func(a): return not Gifts.implicated(a.get("entry", {})).any(func(x): return EvilFrames.braked(w, str(x))))
+
 ## The gift's other readings that don't clear the Demon frame (two frames; Michael, Dec 12).
 static func _alts_sparing_df(w, alts: Callable) -> Callable:
 	return func() -> Array:
@@ -1847,7 +1854,7 @@ static func backfill_start_reading(w, n, role: String) -> void:
 		var braked_alt: Dictionary = _spare_braked(w, n, entry, alts_df)
 		if not braked_alt.is_empty():
 			entry = braked_alt["entry"]
-	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
+	var vetted: Dictionary = FabricationCheck.vet(w, n, entry, _alts_sparing_braked(w, alts_df), s)
 	entry = vetted["entry"]
 	entry["day"] = target_day
 	_mark_fake(entry)
