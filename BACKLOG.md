@@ -38,9 +38,8 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
-    1. Argon's audit: cleanup `[decided]`
-    2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
-    3. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
+    1. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
+    2. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -59,13 +58,14 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
   2. The Breathstealer overhaul `[open]`
-  3. New general roles `[open]`
-  4. The "words matter" script `[open]`
-  5. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
-  6. Player toolbox `[open]`
-  7. A case archive `[decided: direction]`
-  8. Scoring system `[open]`
-  9. Storyteller/director and solvability check `[open]`
+  3. Additional burdens `[open]`
+  4. New general roles `[open]`
+  5. The "words matter" script `[open]`
+  6. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
+  7. Player toolbox `[open]`
+  8. A case archive `[decided: direction]`
+  9. Scoring system `[open]`
+  10. Storyteller/director and solvability check `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
   2. Credits, licences and a visible version `[decided: direction]`
@@ -133,6 +133,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
      [open]
 
+   **Michael, Dec 12:** "possibly false" is broadly approved, reasoned as a person would: first
+   whether B is truthful, then whether a false statement is a lie or a broken reading, a lie being
+   more likely.
+
 3. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
 
    - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
@@ -190,6 +194,11 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
      [open]
 
+   **Michael, Dec 12:** the two-frames answers (evil's plants never clear the Demon frame, which is
+   used opportunistically; the Demon frame a real claimed walker where possible; a known
+   Ill-Omened a normal candidate; frame constants approved; frames on the reveal) are recorded in
+   [two_frames.md](docs/design/two_frames.md).
+
 4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
 
    - **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
@@ -217,6 +226,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      Owner: **Beadle**, with **Herald** for the wording.
 
      [open]
+
+   **Michael, Dec 12:** evil rebuts only when its good cover would. Rebuttal variants (a) and (b)
+   are approved; (c), indirect accusations such as a Dowser group, is open. The cost of a lie about
+   others and the card weighting are follow-ups, open.
 
 5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
 
@@ -257,6 +270,15 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
      [tentative]
 
+   **Michael, Dec 12:**
+   - **The weakness is not decided.** Michael asks what happens when a Changeling is seen leaving
+     its own home, and floats an alternative weakness: it shows as itself on its own block, or when
+     leaving its home.
+   - **The same face twice** is read literally, after measurement.
+   - **A new Storyteller trick:** plant a double sighting to suggest a Changeling when there isn't
+     one.
+   - **The reveal** lists the Changeling's faces by night.
+
 6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
    - **Burdens: what's left after landing** (from "The secrets rework", `#547`, Nov 23). Design in
@@ -265,9 +287,7 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
        `SECRET_MOD_LIST` (`delusional`, `marked`, `unrequited`, `ill_omened`), Storyteller burden
        placement (`#860`), and nightly decay on secret-keeping rapport (`SECRET_KEPT_DECAY = 0.5`).
      - **Still open:**
-       - **New burdens:** `Carouser` and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector`,
-         and `Grudge` (none built yet; retired `lovers` and `sleepwalker` entries also still sit in
-         `C.SECRET_MODS`).
+       - **New burdens:** moved to "Additional burdens" (section 4; Michael, Dec 12).
        - **Ways to discover and confront secrets:** sightings that don't fit, confidants, a
          `"you have a secret"` card used as leverage (unbuilt; personal items were removed on Nov 19).
          `[open]`
@@ -277,6 +297,14 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
          confidentiality promises. `[decided; values open]`
 
      [open]
+
+   **Michael, Dec 12:**
+   - **Softer breaches approved:** `CONFIDENCE_BROKEN_REPEAT_MULT` 0.4; an apology lifts the cap
+     once; caps of 0.45 and 0.7; the confidentiality promise is deferred.
+   - **Confronting a secret:** "Ask about [card]", for an evil reading against a Marked soul, or a
+     sighting out at night against an Unrequited one, with the response options Michael listed.
+   - **New burdens** move out of this entry to their own backlog item, "Additional burdens"
+     (section 4), not Priority.
 
 7. **Lookout (Vigil) redesign: what's left** (section 4).
 
@@ -298,6 +326,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
        the ward one.
 
      [decided: direction; amounts open]
+
+   **Michael, Dec 12:** a kept Lookout earns a smaller flat credit than a kept ward. After a kept ward
+   and a quiet night, rapport and credibility both rise. One anger line for both: "You promised to
+   look here and didn't". The abilities-window item is dropped.
 
 8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 
@@ -334,19 +366,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 ## 2. Small features and tuning (a day or so each)
 
 ### Cases and the Workshop
-
-- **Argon's audit: cleanup** (Michael, Nov 19, approving all four groups;
-  `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`). Groups 1, 4, Tier 1–2 file
-  splits, and the obsolete flags (`ALLOW_NO_GIFT_DENIAL`, `USE_FLAVOR_SECRETS`) are done
-  (see `BACKLOG_COMPLETED.md`). **Still left:**
-  - **Golden-moving:** removing `LEGACY_EXTRA_SHIFT_DRAW` (`sim/tuning.gd`, `sim/world.gd`) is
-    deferred (Michael, Nov 20) — reshuffles every deal (~25–30 suite fixes). Decide whether to
-    drop it or leave it permanently.
-  - **Tier 3 file splits** (`workshop/jury.gd`, `reason_attribution.gd`, `live_assessment.gd`,
-    `shared_ledger.gd`, `reasoner.gd`, `ui/case_workshop.gd`) — held until the Connections purge
-    removes the remaining legacy code in those files.
-
-  [decided]
 
 - **A case-strength helper that names what would firm the case up** (Michael, Nov 27, via
   Seneschal; he discussed it with Argon earlier). When a case rests on several unverified
@@ -581,6 +600,11 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
       archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
       can still carry red-herring traces.
 
+- **Additional burdens** (Michael, Dec 12; moved out of the Priority entry on Burdens). `Carouser`
+  and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector` and `Grudge` (none built yet;
+  retired `lovers` and `sleepwalker` entries also still sit in `C.SECRET_MODS`). Design in
+  [docs/design/burdens.md](docs/design/burdens.md). Not Priority. `[open]`
+
 - **New general roles** (Michael, Dec 11; from his Dec 7–8 brainstorm with Vagabond). Roles for
   dynamic scripts: gifts, minions, Demons, burdens, execution survival, the gaol and the Apothecary,
   Claude's ideas Michael flagged, and the principles that came out of the talk. Brainstorm only;
@@ -738,7 +762,7 @@ From the belief-model doc's open items (`docs/belief_model.md`), as of Nov 16.
  **Argon's bloat and
 obsolescence audit** (`docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`) is to
 be done "relatively soon, before we build any more larger features". Michael approved its
-four groups on Nov 19; see "Argon's audit: cleanup" (section 2).
+four groups on Nov 19; "Argon's audit: cleanup" closed on Dec 12 (BACKLOG_COMPLETED.md).
 
 - **Gift doubt for readings the judge doesn't check** (Lantern's proposal; Michael accepted,
   Nov 19). `OwnGiftDoubt` asks whether a reading's content holds, so it never fires for
