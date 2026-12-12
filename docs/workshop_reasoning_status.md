@@ -14,7 +14,8 @@ at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`
 memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
-(section 4): 12 December 2026, against `4ad12dba`.
+(section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
+2026, against `d7bb53f`.
 
 ## Keeping this current
 
@@ -274,6 +275,12 @@ not NPC memory of the answer as a fact.
 - Held claims, confessed secrets, and profile cards as context for the pairings above.
 - A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
   solver weighs those explanations; the player does not have to premise them one by one.
+- **A witness's word on someone else's night may be a lie.** A sighting ("I saw Y out") and,
+  since #993, a vouch ("Y was home", "I saw Y go in and never come out") are each weighed against
+  their teller in the sighter contest: where the teller is evil, the card says nothing about Y.
+  Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
+  contradicted could only mean the glimpse was wrong. A person's own word about its own night is
+  still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
 - The current Demon-type declaration, or the mixed model before one is made.
 - **The Confessor's summons**, on a script that can deal one. From the first night, any living
   person but the Confessor may have been called to their workplace or a haunt, the Demon and its
@@ -359,6 +366,13 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `BACKLOG.md`. It would need new juror machinery.
 
 ## Change log
+
+- **2026-12-12 (#993, Codex on #993):** Another person's "Y was home" or "I saw Y go in" held as
+  hard fact whoever said it, so an evil witness could vouch for a teammate at no risk, and a
+  listener who saw Y out could only doubt its own eyes. → The vouch is weighed against its teller,
+  as a witness sighting already was: a contradicted vouch now falls on the witness (seed 100001: the
+  vouching teller from 1.2% honest to 0.3%), and with a Changeling on the script, part of what's
+  left is the chance the listener's glimpse was its face.
 
 - **2026-12-12 (Changeling walk rate, Muse #7):** On a Changeling script, a glimpse of someone
   counted the Changeling as a Minion who might be out walking as itself. → It counts only the
