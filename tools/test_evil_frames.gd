@@ -92,6 +92,24 @@ func _init() -> void:
 			bf_bad += 1
 	check(bf_made > 0 and bf_bad == 0, "a backfilled Clerk reading never volunteers a word for the Demon frame (%d made)" % bf_made)
 	liar.info_log = liar.info_log.filter(func(x): return str(x.get("role", "")) != "clerk")
+	# Only the Demon frame left as a good soul a frame can hold (Codex on #955): it becomes the
+	# scapegoat, with no Demon frame, and the night kill doesn't fail on an empty scapegoat.
+	var saved_plan: Dictionary = w.evil_plan.duplicate(true)
+	var alive_was: Dictionary = {}
+	for x in w.living_good():
+		alive_was[x.id] = true
+		if x.id != df:
+			x.alive = false
+	w.evil_plan["scapegoat"] = ""
+	Evil._pick_scapegoat(w, "test: only the Demon frame left")
+	check(str(w.evil_plan["scapegoat"]) == df and str(w.evil_plan.get("demon_frame", "")) == "", "with only the Demon frame left, it becomes the scapegoat (%s)" % str(w.evil_plan["scapegoat"]))
+	w.evil_plan["mood"] = "cunning"
+	w.evil_plan["scapegoat"] = ""
+	Evil.choose_kill_target(w)
+	check(true, "the cunning Demon's kill copes with no scapegoat")
+	for id in alive_was:
+		w.by_id[id].alive = true
+	w.evil_plan = saved_plan
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)

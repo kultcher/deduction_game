@@ -112,6 +112,14 @@ static func _pick_scapegoat(w, why: String) -> void:
 	if goods.is_empty():
 		goods = w.living_good().filter(func(g): return not proven_innocent(w, g.id) and g.id != df)
 	if goods.is_empty():
+		# The Demon frame is the only good soul left that a frame can hold (Codex on #955): it
+		# becomes the scapegoat, and there's no Demon frame until another is possible.
+		if df != "" and w.by_id.has(df) and w.by_id[df].alive and not proven_innocent(w, df):
+			var was_sg: String = str(w.evil_plan.get("scapegoat", ""))
+			w.evil_plan["scapegoat"] = df
+			w.evil_plan["demon_frame"] = ""
+			_forget_frames(w, was_sg)
+			w.dlog.think(w.demon_id, "scapegoat", "Evil makes %s, its Demon frame and the last good soul a frame can hold, its scapegoat (%s)." % [df, why])
 		return
 	var best = null
 	var best_s = -1.0
@@ -504,10 +512,21 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	if C.INFO_BEFORE_KILL and dd.death_day >= w.day:
 		return {} # Real Mediums act before tonight's kill; never read tonight's fresh victim.
 	var night = maxi(0, dd.death_day - 1)
-	var sg = w.by_id[s]
+	# Each relay aims at the frame of the lie it carries (two frames; Codex on #955): a reading in
+	# the dead's gift at that gift's frame, a sighting near the death at the Demon frame (the day's
+	# plant). `s`, the Medium bluff's own target, is the fallback.
+	var s_read: String = EvilFrames.bluff_target(w, str(dd.claimed_role)) if dd.claimed_role != "" else s
+	var s_sight: String = EvilFrames.plant_target(w)
+	if s_read == "":
+		s_read = s
+	if s_sight == "":
+		s_sight = s
+	if s == "" or not w.by_id.has(s_sight) or not w.by_id.has(s_read):
+		return {}
+	var sg = w.by_id[s_sight]
 	if w.chance(C.MEDIUM_USELESS_CHANCE):
-		# An empty one names someone harmless: never the scapegoat, whom it would clear.
-		var gs: Array = w.living_good().filter(func(x): return x.id != s)
+		# An empty one names someone harmless: never a frame, whom it would clear.
+		var gs: Array = w.living_good().filter(func(x): return x.id != s and x.id != s_read and x.id != s_sight)
 		if not gs.is_empty() and w.chance(0.5):
 			var g = w.pick(gs)
 			return {"item": {"type": "sighting", "who": g.id, "block": g.home_block, "night": night, "lie": true, "idle": true},
@@ -518,7 +537,7 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	var frame_ok = frames == 0 or w.chance(0.5)
 	var opts: Array = []   # [weight, {item, why, frames}]
 	if dd.claim_public and dd.claimed_role != "":
-		var r = _fake_dead_reading(w, n, dd, dd.claimed_role, s, night)
+		var r = _fake_dead_reading(w, n, dd, dd.claimed_role, s_read, night)
 		if not r.is_empty() and (frame_ok or not r["frames"]):
 			opts.append([3.0, {"item": {"type": "reading", "entry": r["entry"], "lie": true}, "why": r["why"], "frames": r["frames"]}])
 	# Night 0 can't frame: the Demon never walks it, so the scapegoat "out" then reads as
@@ -528,8 +547,8 @@ static func _fake_medium_item(w, n, dd, s: String) -> Dictionary:
 	# A delayed Demon's frame is told the day after the visit, never late (Michael, Dec 4): the
 	# dead mark's relay would only come two nights after it, so the Medium frames nobody then.
 	if frame_ok and sg.home_block != dd.home_block and not _delayed_demon(w):
-		opts.append([1.5, {"item": {"type": "sighting", "who": s, "block": dd.home_block, "night": frame_night, "lie": true},
-			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s], "frames": true}])
+		opts.append([1.5, {"item": {"type": "sighting", "who": s_sight, "block": dd.home_block, "night": frame_night, "lie": true},
+			"why": "claimed the late %s saw %s, evil's scapegoat, out near their cottage on their last night" % [dd.id, s_sight], "frames": true}])
 	if dd.info_log.any(func(e): return e.get("shared", false)):
 		opts.append([0.8, {"item": {"type": "nothing", "lie": false}, "why": "said the late %s had nothing new to tell" % dd.id, "frames": false}])
 	var said: String = w.stances.get(dd.id, {}).get("target", "")
@@ -1007,8 +1026,8 @@ static func choose_kill_target(w) -> String:
 				if d.npc_trust.get(n.id, 0.5) < 0.4:
 					parts["mood_vengeful"] = Tuning.Evil.KILL_VENGEFUL_BONUS
 			"cunning":
-				var s = w.by_id[plan["scapegoat"]]
-				if n.home_block == s.home_block:
+				var sg_id: String = str(plan.get("scapegoat", ""))
+				if sg_id != "" and w.by_id.has(sg_id) and n.home_block == w.by_id[sg_id].home_block:
 					parts["mood_cunning_frame"] = Tuning.Evil.KILL_CUNNING_BONUS
 			"hungry":
 				parts["mood_hungry"] = snappedf(w.rng.randf() * Tuning.Evil.KILL_HUNGRY_MAX, 0.01)
@@ -1827,7 +1846,7 @@ static func fake_night_sighting(w, n, nd: int, vantage: String = "", how: String
 				result = {"kind": "saw", "who": who, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": "street"}
 				w.dlog.think(n.id, "lie", "Told of seeing %s %s, from its made-up watch." % [w.by_id[who].name, C.spoken_when(nd, -1)], {"lie": true})
 			cache[key] = result if result != null else false
-		elif s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
+		elif s != "" and s != n.id and w.by_id[s].alive and nd >= first_walk_night(w) and frame_fits_kill(w, s, nd, vantage) and w.chance(Tuning.Evil.FAKE_SIGHTING_INVENT_PROB):
 			var detail = "leaving_home" if (how == "window" and w.by_id[s].home_block == vantage and w.chance(0.5)) else "street"
 			result = {"kind": "saw", "who": s, "loc": "", "block": vantage, "day": nd, "phase": C.NIGHT, "how": how, "detail": detail}
 			w.dlog.think(n.id, "lie", "Made up seeing %s, evil's scapegoat, on %s at night, %s." % [w.by_id[s].name, C.block_name(vantage), "from their window" if how == "window" else "while out"], {"lie": true})
