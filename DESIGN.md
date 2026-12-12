@@ -1167,7 +1167,11 @@ been known to sleepwalk"; two claimants prove a liar.
   script, the roll "lied about me" uses decides whether it sets a stolen face aside: if not, no
   catch. A catch costs the teller what a lie about the listener would, and told at the meeting it
   answers at once (`rebut_seen_elsewhere`). Evil never turns on a teammate for it, nor speaks of a
-  teammate it saw. Readings about others wait on Lantern's pre-filter.
+  teammate it saw. Readings about others wait on Lantern's pre-filter. **The vouch** (Michael,
+  Dec 12): told at a defence that someone stayed home on a night, an NPC that saw them out that
+  night has caught a lie the same way (the judge's alibi check, Lantern #993; a glimpse on their own
+  block may only have been them leaving home), loses trust in the teller, and answers on the spot
+  (`rebut_seen_out`) where its own account lets it tell that sighting.
 - **Ways to discover and confront secrets** (sightings that don't fit, confidants, a "you
   have a secret" card as leverage) **[open]**. Named corroborators
   in alibis ("I was with Jory"): tabled (Michael, Nov 18); at night people are home or

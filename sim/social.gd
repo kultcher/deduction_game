@@ -711,6 +711,50 @@ static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int
 	var share: Dictionary = _other_share(w, l, teller_id, subject_id, nd, block, seen)
 	if share.is_empty() or float(share.get("walker_share", 0.0)) > 0.0:
 		return {}
+	return _guilt_from_share(w, l, teller_id, subject_id, nd, share, seen)
+
+## The vouch (Michael, Dec 12): `l` hears `teller_id` say `subject_id` stayed home on night `nd`,
+## and saw them out that night itself. The judge (SourceDoubt.sighting_false_share through
+## LieGuilt.reading_false, Lantern #993) says how sure it is the teller lied rather than erred; a
+## glimpse on the subject's own block may only have been them leaving home, and the judge finds
+## nothing then. Its face share is the chance its own glimpse was the Changeling in their face,
+## which would make the vouch true: the same seeded roll decides whether it sets that aside.
+## {"guilt", "seen_block", "seen"} or {}.
+static func vouch_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int) -> Dictionary:
+	if l == null or not l.alive or teller_id in ["", "player", l.id] or subject_id in ["", l.id, teller_id] \
+			or not w.by_id.has(teller_id) or not w.by_id.has(subject_id) or nd < 0:
+		return {}
+	if l.is_evil() and (w.by_id[subject_id].is_evil() or w.by_id[teller_id].is_evil()):
+		return {}
+	var seen: Dictionary = seen_out(w, l, subject_id, nd)
+	if seen.is_empty():
+		return {}
+	var share: Dictionary
+	if other_share_override != null:
+		share = other_share_override.call(w, l, teller_id, subject_id, nd, "", seen)
+	else:
+		var judge = l.shadow if l.is_evil() and l.shadow != null else l
+		share = load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, {"kind": "alibi", "day": nd, "who": subject_id, "home": true,
+			"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
+	if share.is_empty():
+		return {}
+	return _guilt_from_share(w, l, teller_id, subject_id, nd, share, seen)
+
+## What `l` saw of `subject_id` out on night `nd` (a glimpse with a block), preferring one off their
+## own block, which can't be them merely leaving home; {} if none.
+static func seen_out(w, l, subject_id: String, nd: int) -> Dictionary:
+	var home: String = str(w.by_id[subject_id].home_block) if w.by_id.has(subject_id) else ""
+	var best: Dictionary = {}
+	for b in l.beliefs:
+		if str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == subject_id and int(b.get("day", -1)) == nd \
+				and int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) != "":
+			if best.is_empty() or (str(best.get("block", "")) == home and str(b.get("block", "")) != home):
+				best = b
+	return best
+
+## Guilt from the judge's split: the face share set aside or not by the seeded roll, then 1 - the
+## honest share. Shared by a sighting about someone else and a vouch.
+static func _guilt_from_share(w, l, teller_id: String, subject_id: String, nd: int, share: Dictionary, seen: Dictionary) -> Dictionary:
 	var honest: float = float(share.get("honest_share", 1.0))
 	if float(share.get("face_share", 0.0)) > 0.0:
 		# The roll a lie about itself uses (LieGuilt.face_aside_chance: Confidence and distrust of the
@@ -731,8 +775,8 @@ static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int
 ## The catch itself: trust in the teller drops as for a lie about itself, once per teller, subject
 ## and night (hearsay first, upgraded when heard firsthand), and it's remembered. Returns the
 ## verdict, or {} when nothing was caught.
-static func caught_lying_about_other(w, l, teller_id: String, subject_id: String, nd: int, block: String, firsthand: bool = true) -> Dictionary:
-	var v: Dictionary = other_lie_guilt(w, l, teller_id, subject_id, nd, block)
+static func caught_lying_about_other(w, l, teller_id: String, subject_id: String, nd: int, block: String, firsthand: bool = true, vouch: bool = false) -> Dictionary:
+	var v: Dictionary = vouch_lie_guilt(w, l, teller_id, subject_id, nd) if vouch else other_lie_guilt(w, l, teller_id, subject_id, nd, block)
 	if v.is_empty():
 		return {}
 	var key: String = "caught_other:%s:%s:%d" % [teller_id, subject_id, nd]
@@ -746,13 +790,15 @@ static func caught_lying_about_other(w, l, teller_id: String, subject_id: String
 	if firsthand:
 		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * float(v.guilt)))
 		var lied: Array = l.dialogue_memory.get("lied_about_other", [])
-		lied.append({"liar": teller_id, "subject": subject_id, "night": nd, "day": int(w.day), "claim_block": block, "seen_block": str(v.seen_block)})
+		lied.append({"liar": teller_id, "subject": subject_id, "night": nd, "day": int(w.day), "claim_block": block, "seen_block": str(v.seen_block), "vouch": vouch})
 		l.dialogue_memory["lied_about_other"] = lied
 	l.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
 	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[teller_id], 0.01), "why": "caught_lying_about_other",
-		"subject": subject_id, "night": nd, "guilt": snappedf(float(v.guilt), 0.001), "firsthand": firsthand},
-		"%s trusts %s less: %s put %s out by %s on night %d, and %s saw them by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
-		w.by_id[subject_id].name, C.block_name(block), nd, l.name, C.block_name(str(v.seen_block))])
+		"subject": subject_id, "night": nd, "guilt": snappedf(float(v.guilt), 0.001), "firsthand": firsthand, "vouch": vouch},
+		("%s trusts %s less: %s said %s stayed home on night %d, and %s saw them out by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
+		w.by_id[subject_id].name, nd, l.name, C.block_name(str(v.seen_block))]) if vouch else
+		("%s trusts %s less: %s put %s out by %s on night %d, and %s saw them by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
+		w.by_id[subject_id].name, C.block_name(block), nd, l.name, C.block_name(str(v.seen_block))]))
 	return v
 
 ## What `target` knows to be false about itself, said by `teller_id`:

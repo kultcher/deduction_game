@@ -370,14 +370,23 @@ static func _rebut_lie_about_other(w, n, r: Dictionary, lines: Array, facts: Arr
 	var nd: int = int(r.night)
 	var sure: bool = trait_of(n, "confidence") > 0.6 and float(r.get("guilt", 0.0)) >= 0.5
 	var slots: Dictionary = {"liar": liar.name, "subject": subj.name, "night": C.ordinal_night(nd),
-		"claim_block": C.block_name(str(r.block)), "seen_block": C.block_name(str(r.seen_block))}
-	if sure:
+		"claim_block": C.block_name(str(r.block)) if str(r.block) != "" else "", "seen_block": C.block_name(str(r.seen_block))}
+	var vouch: bool = bool(r.get("vouch", false))
+	if vouch:
+		# A vouch that they stayed home, against its own glimpse of them out (Michael, Dec 12;
+		# Herald's lines).
+		if sure:
+			lines.append(say_voiced(n, "rebut_seen_out", "%s says %s stayed home on %s. I saw %s out by %s that night." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
+		else:
+			lines.append(say_voiced(n, "rebut_seen_out_unsure", "%s says %s stayed home on %s. I could swear I saw %s out by %s." % [liar.name, subj.name, slots.night, subj.name, slots.seen_block], slots))
+	elif sure:
 		lines.append(say_voiced(n, "rebut_seen_elsewhere", "%s says %s was out by %s on %s. I saw %s at %s that night." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
 	else:
 		lines.append(say_voiced(n, "rebut_seen_elsewhere_unsure", "%s says %s was out by %s on %s. I could swear I saw %s at %s." % [liar.name, subj.name, slots.claim_block, slots.night, subj.name, slots.seen_block], slots))
 	var seen: Dictionary = {"kind": "sighting", "subject": [subj.id], "day": nd, "phase": C.NIGHT, "source": n.id, "block": str(r.seen_block),
 		"public": true, "rebuts": liar.id,
-		"text": "%s says they saw %s by %s on night %d, not by %s as %s said." % [n.name, subj.name, C.block_name(str(r.seen_block)), nd, C.block_name(str(r.block)), liar.name]}
+		"text": ("%s says they saw %s out by %s on night %d, though %s said they stayed home." % [n.name, subj.name, C.block_name(str(r.seen_block)), nd, liar.name]) if vouch else
+			("%s says they saw %s by %s on night %d, not by %s as %s said." % [n.name, subj.name, C.block_name(str(r.seen_block)), nd, C.block_name(str(r.block)), liar.name])}
 	facts.append(seen)
 	load("res://sim/mind_podium.gd")._town_hears(w, n, [seen])
 	w.dlog.add("rebut_lie_other", n.id, liar.id, {"subject": subj.id, "night": nd, "guilt": snappedf(float(r.get("guilt", 0.0)), 0.001), "sure": sure},
