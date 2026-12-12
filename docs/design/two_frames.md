@@ -207,7 +207,8 @@ Three steps, each its own PR, each moving golden:
 
 1. **Two frames.** The plan holds both, the morning look scores both, and each lie, accusation and
    vote goes to the right one. The early and late push, the kill and the frame memory come with it.
-2. **Choosing from readings** (section 4).
+2. **Choosing from readings** (section 4). Built by Beadle (Dec 12): `Evil._reading_lean`, a
+   "readings" part in the morning scores, `FRAME_READING_LEAN` 0.3.
 3. **The brakes** (section 6).
 
 It should wait for the open PRs that change the same code: 910 (proven-innocent scapegoats), 911 to

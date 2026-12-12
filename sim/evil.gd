@@ -301,6 +301,9 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		fits[g.id] = lie_fit
 		if kind == "demon" and g.claim_public and bool(C.ROLES.get(g.claimed_role, {}).get("night_walk", false)):
 			parts["walker"] = Tuning.Evil.SCAPEGOAT_WALKER_FIT  # a claimed night walker (Michael, Dec 12)
+		var lean: float = _reading_lean(w, g.id, kind)
+		if lean > 0.0:
+			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
 			if e["kind"] == "clear" and g.id in e["subjects"]:
@@ -321,6 +324,33 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		table[g.id] = snappedf(total, 0.01)
 		raw[g.id] = total
 	return {"totals": table, "raw": raw, "fits": fits}
+
+## Choosing from readings (two frames, step 2; docs/design/two_frames.md, section 4): what the
+## town has heard that could mean `id` for this frame. Each true reading a good soul has told the
+## town that implicates `id`, of a gift that speaks to this frame's kind (or to either), adds
+## FRAME_READING_LEAN, faded by the days since. Evil knows its own team, so a reading that holds
+## one of them still points at the innocent beside them. It notices each reading on an Insight
+## roll (the Demon's), drawn from its own seeded stream so no other draw moves.
+static func _reading_lean(w, id: String, kind: String) -> float:
+	var d = w.demon()
+	var ins: float = clampf(float(d.traits.get("insight", 0.5)), 0.0, 1.0) if d != null else 0.5
+	var lean := 0.0
+	for t in w.npcs:
+		if t.is_evil():
+			continue
+		for i in range(t.info_log.size()):
+			var e: Dictionary = t.info_log[i]
+			if not e.get("shared", false) or e.get("fake", false) or not id in Gifts.implicated(e):
+				continue
+			var ek: String = EvilFrames.entry_frame_kind(e)
+			if ek != kind and ek != "either":
+				continue
+			var r := RandomNumberGenerator.new()
+			r.seed = hash([w.seed_value, "frame_reading", w.day, t.id, i, kind])
+			if r.randf() >= ins:
+				continue
+			lean += Tuning.Evil.FRAME_READING_LEAN * pow(HEAT_FADE, maxi(0, w.day - int(e.get("day", w.day))))
+	return lean
 
 ## A delayed Demon (the Breathstealer prototype) walks from night 0, and the night that
 ## incriminates is its visit, the night before the death, at the mark's home (Michael, Dec 4).
