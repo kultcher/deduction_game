@@ -155,6 +155,17 @@ func _vouch() -> void:
 	print("%s: %s" % [label, r])
 	check(not r.is_empty() and float(r.walker_share) == 0.0 and float(r.face_share) <= float(r.honest_share) and float(r.honest_share) < 0.5,
 		"%s: scored; the teller likely lied, no walker (%s)" % [label, r])
+	# The vouch is contested by its teller (Codex on #993): heard, it lowers the teller's honest share.
+	var plain: Dictionary = plan.prepared.view.duplicate()
+	Caches.clear_all()
+	var before: Dictionary = SourceDoubt._honest_and_face(plain, plan.prepared.listener, found.liar)
+	# In log-odds of the teller's evil, so a teller already well suspected still shows it: at least
+	# doubling the odds.
+	var lo = func(h: float) -> float: return log(clampf(1.0 - h, 1e-9, 1.0) / clampf(h, 1e-9, 1.0))
+	check(not before.is_empty() and lo.call(float(r.honest_share)) - lo.call(float(before.honest_share)) >= log(2.0),
+		"%s: the vouch counts against its teller (%.4f honest with it, %.4f without)" % [label, float(r.honest_share), float(before.get("honest_share", -1.0))])
+	if "changeling" in view.get("script_minions", []):
+		check(float(r.face_share) > 0.0, "%s: with a Changeling on the script, part of the honest share is the glimpse being its face (%.4f)" % [label, float(r.face_share)])
 	check(SourceDoubt.sighting_false_share(view, vouch, plan.prepared.listener, {"kind": "seen", "who": found.who, "block": found.home}).is_empty(),
 		"%s: seen on Y's own block (leaving home), the vouch isn't contradicted" % label)
 	Caches.clear_all()
