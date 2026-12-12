@@ -92,6 +92,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   doubted "yes" voices the aside that names no one and never claims a turned gift; a doubted "no"
   can still. A doubted "yes" claiming a turned gift because the Seer's other readings clash with it
   would be a new design question, not open now.
+- **The Changeling keeps whatever gift it's dealt as its bluff** (Michael dropped the Dec 10
+  preference for a stay-at-home gift). When evil's bluff pool holds exactly one gift that walks at
+  night, the Demon takes it about 65% of the time, a new constant. Beadle.
+- **The Night Watch's "twice" line,** only with the Changeling on the script: "I watched the Square: I
+  saw Isolde out twice. One of those wasn't really Isolde. A Changeling, I'd wager." Lantern, in
+  #957. The Changeling walking as itself on its own block (Beadle) opens after #955.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
