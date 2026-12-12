@@ -86,6 +86,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   prototype needs rebuilding (among other things it cut direct readings and the listener's own as if
   they were inference, and undid premise centring); six questions wait for Michael when it resumes.
   Lantern, with Quill.
+- **The Seer's Red Herring split is dropped** (decided Dec 11). Lantern measured 42 doubted "yes"
+  readings by good Seers over 64 passive 10-NPC games: from the Seer's own view, a broken gift's
+  false "yes" looks the same as a Red Herring, so the split changed almost nothing. #899 stands: a
+  doubted "yes" voices the aside that names no one and never claims a turned gift; a doubted "no"
+  can still. A doubted "yes" claiming a turned gift because the Seer's other readings clash with it
+  would be a new design question, not open now.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
@@ -178,8 +184,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   mention (Herald). Beadle builds the frames.
 - **Suspicion of a gift the Demon keeps sparing** (note 10): "seems right", but Michael wants the
   full pitch first. Vicar and Lantern write it.
-- **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
-  Lantern.
+- ~~**A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**~~
+  Dropped on Dec 12 (below): from the Seer's own view the two look the same.
 - **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
   bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
   except under an evil lean, when it always reads true, so the town thinks the reader is whole or
