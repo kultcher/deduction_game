@@ -40,3 +40,7 @@
   - The Storyteller's broken Medium reuses `Evil._fake_medium_item`. It now passes `raw` and reads the frames unbraked (`frame_for`, `bluff_target` and `plant_target` take `raw`), as Michael's settling question C has it. An evil Medium stays braked.
   - An Augur's Hot or Warm names a place, not a person. For the brakes it now counts as adding to each frame who was at that place (Hot) or on its block (Warm) then (`Evil._brake_named`), and a Medium's relay counts as the reading it relays.
   - `test_evil_frames` 77/0. 27 suites pass, including all the Medium, Augur and Storyteller ones. Golden is unchanged (identical to `baseline_57817fe`).
+- **Codex, fourth round:**
+  - The recheck before an untold lie is first told now gets the brake-filtered alternatives too, so it can't undo a brake.
+  - The town's chance is judged from `EvilFrames.heard_cards`. A dead soul's reading counts only once a public telling of it is logged, because a Medium's private retrieval marks it shared before anyone is told. A living holder's reading counts by its shared flag, as FabricationCheck reads it.
+  - `test_evil_frames` 78/0. 10 suites pass, including test_fabrication_check. Golden is unchanged.

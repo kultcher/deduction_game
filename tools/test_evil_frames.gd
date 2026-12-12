@@ -337,6 +337,19 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 		w.by_id[sg].history.erase(tk)
 	else:
 		w.by_id[sg].history[tk] = hist_was
+	# A dead soul's reading a Medium retrieved, marked shared before it's told, isn't heard (Codex on #974).
+	var dead_t = w.living_good().filter(func(x): return x.id != sg and x.id != df)[0]
+	var log_t: Array = dead_t.info_log.duplicate(true)
+	var cards_before: int = EvilFrames.heard_cards(w).size()
+	dead_t.alive = false
+	dead_t.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [sg, df], "yes": true}, "text": "x", "shared": true, "true": true})
+	var unheard: bool = EvilFrames.heard_cards(w).all(func(c): return str(c.get("source", "")) != dead_t.id or int(c.get("night", -9)) != w.day)
+	w.public_event("reading", [sg, df], other_good, {"reading": Gifts.identity(dead_t.id, dead_t.info_log[-1])})
+	var heard_now: bool = EvilFrames.heard_cards(w).any(func(c): return str(c.get("source", "")) == dead_t.id and str(c.get("role", "")) == "seer" and int(c.get("night", -9)) == w.day)
+	check(unheard and heard_now, "a dead soul's retrieved reading counts for the brakes only once the town has heard it (Codex on #974)")
+	w.public_log.pop_back()
+	dead_t.info_log = log_t
+	dead_t.alive = true
 	check(EvilFrames.bluff_target(w, "seer", true) == df and EvilFrames.plant_target(w, true) == df, "the Storyteller's broken Medium reads the frames unbraked (Codex on #974)")
 	# Careless: a day it doesn't notice, it keeps on.
 	for k in range(60):

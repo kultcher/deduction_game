@@ -78,10 +78,29 @@ static func town_chance(w, id: String) -> float:
 	if _town_cache.size() > 4096:
 		_town_cache.clear()
 	var RA = load("res://workshop/reason_attribution.gd")
-	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), FC.public_cards(w), [id])
+	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), [id])
 	var v: float = float(post.get(id, -1.0)) if not post.is_empty() else -1.0
 	_town_cache[key] = v
 	return v
+
+## The readings the town has heard, as public cards: FabricationCheck's, less a dead soul's reading
+## that a Medium's retrieval marked shared before anyone was told (Codex on #974). A dead holder's
+## reading counts once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's
+## test); a living holder's by its shared flag, as FabricationCheck reads it (a knell, a Sexton's toll
+## are public without a logged reading).
+static func heard_cards(w) -> Array:
+	var FC = load("res://sim/fabrication_check.gd")
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for p in w.npcs:
+		for i in range(p.info_log.size()):
+			var e: Dictionary = p.info_log[i]
+			if not e.get("shared", false) or e.get("disowned", false) or str(e.get("role", "")) in FC.SKIP_ROLES:
+				continue
+			if not p.alive and not Evil._heard_publicly(w, p.id, e):
+				continue
+			out.append(FC._card(p.id, e, i))
+	return out
 
 ## Whether evil has noticed that the town already suspects frame `id` plenty: the town's chance
 ## reaches FRAME_PLENTY, and the Demon notices on an Insight roll, drawn once a day per frame from

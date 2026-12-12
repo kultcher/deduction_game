@@ -1590,7 +1590,8 @@ static func recheck_lies(w, n) -> void:
 			m = n
 		var alts: Callable = func() -> Array: return []
 		if not _lie_committed(n, i):
-			alts = _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase")))
+			# Nor one that adds to a braked frame (two frames, section 6; Codex on #974).
+			alts = _alts_sparing_braked(w, _alts_sparing_df(w, _alternatives(w, n, bdef, plan, m, e, e.has("phase"))))
 		var old_e: Dictionary = e.duplicate(true)
 		var known: bool = e.get("quiet", false) or e["vet"].get("pointless", false)
 		var r: Dictionary = FabricationCheck.vet(w, n, e, alts, EvilFrames.bluff_target(w, str(e.get("role", ""))), true, known)
