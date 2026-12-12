@@ -48,11 +48,11 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the reveal's frames and Changeling faces): `baseline_8df049c`
+### Current baseline (Dec 12, the reveal's frames and Changeling faces): `baseline_b922880`
 
-`tools/golden/baseline_8df049c/` is a local Linux capture of `claude/reveal-frames` at `8df049c` (main `71c2347` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ea5186` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 3" and the like, where it said "evil's scapegoat" or "evil's demon frame" (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_6ea5186`.
+`tools/golden/baseline_b922880/` is a local Linux capture of `claude/reveal-frames` at `b922880` (main `71c2347` merged in; the first day's frames recorded at setup, Codex on #992), captured twice and identical at `--tol 0`. It replaces this PR's earlier capture `8df049c`. It is `baseline_6ea5186` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 3" and the like, where it said "evil's scapegoat" or "evil's demon frame" (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_6ea5186`.
 - **What diverged from `baseline_6ea5186`:** one seed, only in the end-of-game grimoire text.
-  - **900 (7 NPCs), record 191 (the game-over screen):** Odette, Lian and Jory's frame tags read as their history; the same good win on day 3.
+  - **900 (7 NPCs), record 191 (the game-over screen):** the frame tags read as each soul's history (Greta "framed as a Minion on day 1", Jory "framed as the Demon from day 1"); the same good win on day 3.
 - **Identical to `baseline_6ea5186`:** 42, 54875, 692, 98933.
 
 ### Earlier baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
