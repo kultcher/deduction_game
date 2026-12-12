@@ -59,10 +59,16 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   face as it leaves its street, so its neighbours can see it leave home. Beadle.
 - **The retired Lovers and Sleepwalker cleanup** (game code and about 15 tests) joins "Additional
   burdens", to be done with Sleepwalker 2.0.
-- **Ward credit:** after a kept ward and a quiet night, the warded soul's credibility in the player
-  rises, scaled by how likely it thinks the Demon came: the player foresaw the Demon's movements and
-  chose someone truly good. Its trust stays as the thanks already give it. A kept Lookout earns less,
-  socially only, the amount from Beadle's measurement.
+- **Ward credit (settled later on Dec 12, replacing a scaled idea):**
+  - **A scorched sigil, a stopped attack, is a hard public fact:** every listener's credibility in
+    the player's claims rises by the existing "claim proven right" step. A quiet night alone gives
+    no credibility. Lantern.
+  - **Trust in the Demonologist from a ward goes only to the warded soul;** today every listener
+    gets a small lift on a stopped attack, and that goes. Lantern.
+  - **Precedence:** the player's ward, then the Warden, then the Veteran, as the code already does.
+    On a night the player's ward stopped the Demon at the same door, the Warden earns no credit,
+    even in its own record. Beadle.
+  - **A kept Lookout** earns less than a ward, socially only, the amount from Beadle's measurement.
 - **Herald's confront-a-secret lines** (seven, in 15 voices) are approved, with no separate line for
   an Unrequited soul on the beloved's block.
 - **The Priority work starts** once #913, #916 and #917 are merged. Sweeps and the golden prune are
