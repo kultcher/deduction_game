@@ -408,11 +408,12 @@ static func _rebut_pair_reading(w, n, r: Dictionary, lines: Array) -> void:
 	var dead: bool = str(r.proof) == "demon_death"
 	var key: String = ("rebut_reading_demon_death" if dead else "rebut_reading_cleared") + ("" if sure else "_unsure")
 	var slots: Dictionary = {"liar": liar.name, "dead": other.name, "cleared": other.name}
+	# The approved plain forms (Michael, Dec 12; Herald's lines), for an unvoiced speaker.
 	var text: String
 	if dead:
-		text = ("%s's reading says one of us is evil. It isn't me, and %s died to the Demon." if sure else "%s's reading says one of us is evil. I know it isn't me, and %s died to the Demon. I don't understand it.") % [liar.name, other.name]
+		text = ("%s's reading put me with %s. The Demon took %s, so it points at me now, and it's wrong." if sure else "%s's reading put me with %s, and the Demon took %s. I can't explain it, but it isn't me.") % [liar.name, other.name, other.name]
 	else:
-		text = ("%s's reading says one of us is evil. It isn't me, and %s has been proven innocent." if sure else "%s's reading says one of us is evil. I know it isn't me, and %s has been proven innocent. I don't understand it.") % [liar.name, other.name]
+		text = ("%s's reading put me with %s, and %s is proven good. That leaves me, and it's wrong." if sure else "%s's reading put me with %s, who's proven good. I don't know what %s saw, but it isn't me.") % ([liar.name, other.name, other.name] if sure else [liar.name, other.name, liar.name])
 	lines.append(say_voiced(n, key, text, slots))
 	if n.is_evil():
 		w.dlog.think(n.id, "lie", "Told the town %s's reading of it and %s was false, as its good self would." % [liar.name, other.name], {"lie": true})
