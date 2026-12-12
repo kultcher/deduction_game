@@ -210,9 +210,13 @@ internal static class LiveActivityKernel
         /// <summary>The blocks of the walker's own errand, which is all it remembers: BlockMask
         /// without a summons on the way.</summary>
         public readonly int OwnMask;
+        /// <summary>A minion out in someone else's face (the Changeling; Michael, Dec 12, option (a);
+        /// Codex on #963): a glimpse that may be a stolen face can't see it as itself, but a Vigil, a
+        /// trace or a toll-night sighting still can.</summary>
+        public readonly bool Disguised;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1)
+        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1, bool disguised = false)
         {
             BlockMask = blockMask;
             FirstBlock = firstBlock;
@@ -221,15 +225,19 @@ internal static class LiveActivityKernel
             Weight = weight;
             Summoned = summoned;
             OwnMask = ownMask >= 0 ? ownMask : blockMask;
+            Disguised = disguised;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask);
+        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, Disguised);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PathSpec AsDisguised(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, true);
 
         /// <summary>This walk with the Confessor's summons on `block` first: home, the meeting
         /// place, then its own errand. It remembers only the errand.</summary>
         public PathSpec Via(int block, double weight = 1.0) =>
-            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask);
+            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask, Disguised);
 
         public bool Out
         {
@@ -1018,12 +1026,17 @@ internal static class LiveActivityKernel
         // thousandths), then, with a delayed Demon possible, (-2, its share in thousandths); its
         // visits follow as (-(night + 10), victim).
         double minionRate = 0.25;
+        double minionItselfRate = -1.0;
         double delayedShare = 0.0;
         for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
         {
             if (demonAttackEvents[h] == -3) minionRate = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -4) minionItselfRate = demonAttackEvents[h + 1] / 1000.0;
             else if (demonAttackEvents[h] == -2) delayedShare = demonAttackEvents[h + 1] / 1000.0;
         }
+        // The share of a minion's walks in its own face (the rest disguised): 1 without a Changeling.
+        double itselfShare = (profKind == ProfMinion && minionItselfRate >= 0.0 && minionRate > 0.0)
+            ? Math.Clamp(minionItselfRate / minionRate, 0.0, 1.0) : 1.0;
         bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
@@ -1211,7 +1224,16 @@ internal static class LiveActivityKernel
                 PathSpec path = (profKind == ProfGift && roleCode == MoveRoleLamplighter)
                     ? PathSpec.LampTour(home, baseWeight)
                     : PathSpec.Route(home, dest, baseWeight);
-                result.Add(path);
+                if (itselfShare < 1.0)
+                {
+                    // Out in its own face, or in another's (Michael, Dec 12, option (a)).
+                    result.Add(path.WithWeight(baseWeight * itselfShare));
+                    result.Add(path.AsDisguised(baseWeight * (1.0 - itselfShare)));
+                }
+                else
+                {
+                    result.Add(path);
+                }
             }
         }
 
@@ -1407,6 +1429,12 @@ internal static class LiveActivityKernel
                 }
                 if ((cardInts[off + 4] & personBit) != 0)
                 {
+                    // A glimpse that may be a stolen face can't see a disguised walk as this person
+                    // (Michael, Dec 12, option (a); Codex on #963); a Vigil or toll night still can.
+                    if (path.Disguised && (flags & FlagMayBeFace) != 0)
+                    {
+                        isOut = false;
+                    }
                     int blk = cardInts[off + 10];
                     bool complete = (flags & FlagComplete) != 0;
                     bool matchesBlock = (blk == -1) || (complete ? path.VigilSees(blk) : path.HasBlock(blk));

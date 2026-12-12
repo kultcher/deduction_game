@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 3: the brakes): `baseline_57817fe`
+### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_e4af915`
+
+`tools/golden/baseline_e4af915/` is a local Linux capture of `claude/changeling-walk-rate` at `e4af915` (main `77d9930`, after #971 and #974, merged in), captured twice and identical at `--tol 0`. It is `baseline_57817fe` plus the Changeling walk-rate split: on a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). It replaces `baseline_f24b74e`, #963's earlier capture.
+- **What diverged:** every seed, from record 1 (an evil shadow's first-day beliefs read the movement model).
+  - **98933 (10 NPCs):** before, Isolde (`surveyor`, good) hanged on day 2. Now no one hangs by day 4.
+  - **42, 54875, 692 and 900:** beliefs shift, with the same hangings and outcomes (42: no hanging by day 4; 54875: Isolde on day 2 and Hollis on day 3; 692: Hollis on day 3; 900: Constance, a good win on day 3).
+
+### Earlier baseline (Dec 12, two frames step 3: the brakes): `baseline_57817fe`
 
 `tools/golden/baseline_57817fe/` is a local Linux capture of `claude/beadle-frames-brakes` at `57817fe` (on main `4c9ec3e`; #973 since merged in, a test-only change), captured twice and identical at `--tol 0`. It is `baseline_ff89437` plus the brakes: once evil notices the town already suspects a frame plenty (`FRAME_PLENTY` 0.6, on the Demon's Insight roll), its lies, plants and accusations go to the other frame, or spare everyone when both are; and two evil members don't publicly accuse the same frame on the same day. It replaces `baseline_ff89437`.
 - **What diverged:** four seeds.

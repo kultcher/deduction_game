@@ -133,6 +133,34 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Psychologist's pair:** a good speaker's reading can be false at the deal's broken-gift rate
   (from the script's Poisoner and Delusional), so a pair naming two good souls doubts the
   Psychologist less. No new constant. Lantern, #961.
+- **Two new backlog items:** a closed NPC still gives away a right gift guess by deflecting it plainly
+  (Beadle; three options, Beadle leans toward deflecting wrong guesses too), and extending "no broken
+  reading clears the Demon frame" to the Augur, Confessor, Registrar, Rumormonger and Medium (Quill).
+- **#970's Seer rule is kept:** the Demon frame rule beats the evil lean's "a broken Seer reads the
+  Demon as No". Michael: "a toss-up, leave it as is for now".
+- **Caught lying about others, refined:** a vouch that someone was home, contradicted by a listener
+  who saw them out, counts as firsthand. The player's Lookout is not an NPC's catch. A listener's own
+  sighting isn't a hard fact when a Changeling is on the script or the person could be a Lamplighter
+  or Sexton; how near a caught lie that counts is for Beadle to propose. Later the same day Michael
+  approved Beadle's rule: a full catch when there's no room for doubt; with a Changeling on the
+  script, the existing "lied about me" roll; no catch when the person is or claims a Lamplighter or
+  Sexton, or the claim fits their claimed route. A night spent together counts as the same kind. No
+  new constant. Herald's four rebuttal lines are approved, in 15 voices, sure and unsure.
+- **New backlog item: evil lies about alibi sightings to protect each other** ("X stayed in"). Today
+  it only leaves a teammate out of its own account. Rare, but Michael wants it. Beadle.
+- **CI:** four main-only suites that caught PR breaks (the Breathstealer Demon, silence pressure,
+  guess tell, seeding) join the PR slow list; self-sighting waits. Bailiff.
+- **Lantern measures** how much weight the judge gives the Changeling's stolen-face explanation
+  against its real chance.
+  - ~~**Measured and decided:** the stolen-face explanation inflated to about 30–70% against a real
+    1–4%; Michael chose to fix it, bringing the teller near 95%.~~ **Corrected the same day:**
+    Lantern's retrace showed there was nothing to fix. The stolen face already gets the model's own
+    figure (about 1 in 25). The small lift against a teller who says "I saw you out" (from 50% to
+    about 60–70%) comes from the Nov 11 rule that an invented sighting is as likely as an honest one
+    on average, not from an inflation. Michael left the judge as it is: "60% suspicion is plenty,
+    good enough to get someone hanged without locking them into being evil in all worlds."
+    Pricing the face by block, and changing the Nov 11 rule, are declined. Beadle's caught-lying
+    rule keeps its stolen-face roll as behaviour.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
