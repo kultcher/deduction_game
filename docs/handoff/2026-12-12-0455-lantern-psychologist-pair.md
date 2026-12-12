@@ -3,7 +3,7 @@
 - **Agent:** Claude-Lantern
 - **Base:** main c3da817
 - **Branch:** `claude/psychologist-pair`
-- **Status:** PR open. It moves golden; re-baselined to `baseline_e0a2f83`.
+- **Status:** PR open. It moves golden; re-baselined at its golden turn to `baseline_e61290b` (main `586d12b` merged in; see `docs/golden_baseline.md`).
 - **Next actor:** Codex, then Bailiff (golden-moving: it takes its own merge turn). Quill may want to look, since the Psychologist is evidence; Argon may want to look at cost, as the backlog item names.
 
 ## What changed and why
@@ -55,4 +55,4 @@ Michael, Dec 12 (F25): a Psychologist's "one of these two statements was a lie o
 - **Listener doubt (Codex):** a listener's doubt in the reading fades the factor (`CaseEval._psych_listener_doubt`). A rejected reading says nothing.
 - **Option (b) (Michael, Dec 12):** a good speaker's gift reading can be false at the deal's broken-gift chance. It's derived from the existing poison chance and the deal's Delusional share, with no new constant (`_psych_statement_broken`).
   - With a Poisoner or Delusion on the script, a pair of two readings points at its speakers less than a pair of sightings: 0.31 against 0.42 on the fixture.
-- **Golden:** the committed `baseline_e0a2f83` predates these changes. Bailiff takes a fresh capture on main at this PR's golden turn.
+- **Golden:** `baseline_e61290b`, captured twice at the golden turn after #955: 54875, 900 and 98933 diverge at their first Psychologist pair; 42 and 692 are identical.
