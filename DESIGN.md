@@ -23,12 +23,12 @@ agreed, not built yet. **[tentative]** = a proposal awaiting design or tuning re
   interact. `tuning_catalogue.md`: the code-level companion (where each number lives).
   The numbers themselves live in `sim/tuning.gd`.
 - `docs/belief_model.md`: the connections belief model (design, in-game spec, results).
-- `docs/demon_types_plan.md`: the walking Demon and the Hexer, and the declaration.
-- `docs/evidence_catalog.md` (and its `_code` and `_measured` companions): what every
+- `docs/archive/demon_types_plan.md`: the walking Demon and the Hexer, and the declaration.
+- `docs/archive/evidence_catalog.md` (and its `_code` and `_measured` companions): what every
   card says to the judge, and how strongly it measured.
 - `docs/balance_sweep.md`: the overnight sweep tooling and record schema.
-- `docs/meeting_flow_plan.md`: the meeting trial, slice by slice (M0–M4).
-- `docs/orchestration_plan.md`: work zones and their status.
+- `docs/archive/meeting_flow_plan.md`: the meeting trial, slice by slice (M0–M4).
+- `docs/archive/orchestration_plan.md`: work zones and their status.
 - `docs/golden_baseline.md`: the golden capture that guards against behaviour drift.
 - `docs/handoff/`: notes between the agents working on the code, one file per entry (from
   Nov 17). Entries before then are in `docs/handoff_log.md`, now frozen.
@@ -208,7 +208,7 @@ it means the game must teach its own way of thinking and make evidence very read
   block (Michael, Nov 19). So it tests suspects (watch the block of the people you doubt)
   rather than catching the Demon at the scene, and an empty vigil clears that block's
   residents for the night. The Night Watch still sees all traffic. (Michael, Nov 17;
-  `docs/design/vigil.md`. Before, a vigil saw walkers arriving.)
+  `docs/archive/design/vigil.md`. Before, a vigil saw walkers arriving.)
 
 ### Physical evidence
 
@@ -267,7 +267,7 @@ rather than particular gifts. Every role and secret has an icon
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
   meet it. The Storyteller deals every case (Michael, Dec 6): it draws a few legal towns,
   bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
-  `docs/storyteller_gentle_deal_plan.md`).
+  `docs/archive/storyteller_gentle_deal_plan.md`).
 - **The Storyteller during play** (Phase 2, `sim/storyteller.gd`; design in
   `docs/design/storyteller.md`). Once at the start of each night it reads the town (the living
   good NPCs' suspicion; the player's cases count only through it, Michael, Dec 6) and settles a
@@ -581,7 +581,7 @@ a frame or their gift shares every sighting they remember in that conversation.
 
 - **Vigil** at a block (default, unlimited): see who leaves home there, and no one else;
   the Lamplighter and Sexton are seen only from their own home block (Nov 17 and Nov 19,
-  `docs/design/vigil.md`; see "Vigils see who leaves" above). Offered vigils build trust only; they
+  `docs/archive/design/vigil.md`; see "Vigils see who leaves" above). Offered vigils build trust only; they
   don't deter the demon.
 - **Ward** (toolbox, below) or **sleep**.
 
@@ -914,7 +914,7 @@ player's case; it doesn't search for theories.**
   **Decided (Michael, Nov 18), not yet built:** a case centres on its premise. Cards a
   listener holds only because a case brought them count in full on its subject and at a
   third on everyone else, so the player has to aim evidence at the right person
-  (`docs/design/premise_centring.md`).
+  (`docs/archive/design/premise_centring.md`).
 - **Observable actions as evidence (Stage 1B)** **[decided: the split; details open]**:
   votes, nominations and defences as per-world likelihood factors measured from bot runs.
 - The running list of patterns the Workshop can't express yet is in BACKLOG ("Workshop
@@ -1224,7 +1224,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   Warden/Veteran claimants favoured), then **re-picked each morning from day 2** on
   momentum (public heat + the good selves' suspicion), fit (fake readings and sightings
   already naming them), dead ends (public clears) and a switching cost. Evil rides
-  mistaken town momentum: intentional, so the player's misdirection can matter.
+  mistaken town momentum: intentional, so the player's misdirection can matter. One proven
+  innocent before the town (a Martyr's save, or "the Demon came for me" after a ward held) is
+  dropped at once and never picked, and the Changeling doesn't wear their face while there's
+  another (Michael, Dec 10).
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
   scapegoat and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
@@ -1352,7 +1355,7 @@ map.
 **Dead NPCs:** no ghost votes. Keep the door open to the dead affecting the game, e.g. a
 final-day **Séance** vote. **[watch]**
 
-### Decided: the meeting as a trial (`docs/meeting_flow_plan.md`) **[decided]**
+### Decided: the meeting as a trial (`docs/archive/meeting_flow_plan.md`) **[decided]**
 
 Target per nomination: the nominator's case → the nominee's defence → **podium press**
 (the player challenges the defence on its role, its night or a card; M2b) →
@@ -1489,7 +1492,7 @@ world I theorised correct?", and the grimoire reveal is part of the payoff.
 - **Measuring against it:**
   - the analyst bot is the floor;
   - an oracle bot (knows the grimoire, plays only legal moves with real evidence) is the
-    ceiling the town and evil allow (`docs/oracle_sweep_plan.md`);
+    ceiling the town and evil allow (`docs/archive/oracle_sweep_plan.md`);
   - logged human playtests sit between the two.
   - Sweeps report identification rate, win rate and win-given-identified against the
     target.
@@ -1594,7 +1597,7 @@ scoring, tutorials, procedural and larger towns.
 ## Open questions
 
 - ~~Is unlimited Vigil too strong?~~ Settled (Michael, Nov 17): the vigil watches who
-  leaves a block, not who arrives (`docs/design/vigil.md`; built Nov 17).
+  leaves a block, not who arrives (`docs/archive/design/vigil.md`; built Nov 17).
 - How many clues per day feel right (1 vs 2 player actions per phase)?
 - Persuasion economy beyond trust (how pressure sours NPCs).
 - ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16):

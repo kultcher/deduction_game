@@ -151,6 +151,8 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	if not by.claim_public:
 		MM._go_public(w, by, [], facts, false)
 	w.public_event("martyr_declared", [by.id, condemned.id], by.id, {"saved": saved})
+	if saved:
+		load("res://sim/evil.gd").on_proven_innocent(w, condemned.id)
 	var rec: Dictionary = {"by": by.id, "condemned": condemned.id, "saved": saved, "lines": lines, "facts": facts}
 	w.meeting["martyr_declared"] = rec
 	if not saved:

@@ -146,6 +146,9 @@ func _sightings() -> void:
 	var cases := 0
 	var one_after := true
 	var one_before := true
+	var unnamed_ok := true
+	var below_named := true
+	var capped := true
 	for sd in range(9050, 9070):
 		var w = _world(sd)
 		var goods: Array = w.living_good()
@@ -167,6 +170,20 @@ func _sightings() -> void:
 		Social._deliver(w, src, teller, sight)
 		Social._deliver(w, teller, l, relayed)
 		one_after = one_after and l.ledger.keys().filter(func(k): return str(k).begins_with("heard:")).size() == 1
+		# Unnamed, it counts for less than from its witness, however trusted the teller (Michael,
+		# Dec 10: it was stored doubled, at full strength from ordinary trust).
+		for trust in [0.5, 0.9]:
+			l.ledger = {}
+			l.npc_trust[teller.id] = trust
+			l.npc_trust[src.id] = trust
+			Social._deliver(w, teller, l, relayed)
+			var unnamed: float = _heard_weight(l)
+			Social._deliver(w, src, l, sight)
+			below_named = below_named and unnamed > 0.0 and unnamed < _heard_weight(l)
+			if trust == 0.5:
+				unnamed_ok = unnamed_ok and absf(unnamed - minf(Tuning.Social.HEARSAY_WEIGHT_CAP, Tuning.Social.RELAY_PRIVATE_SCALE * trust)) < 0.001
+			else:
+				capped = capped and unnamed <= Tuning.Social.HEARSAY_WEIGHT_CAP + 0.001
 		# Passed on first, then named: folded.
 		var l2 = goods[3]
 		l2.ledger = {}
@@ -177,6 +194,16 @@ func _sightings() -> void:
 		one_before = one_before and anon_first and hk.size() == 1 and not str(hk[0]).begins_with("heard:anon:")
 	_check(cases >= 10 and one_after, "a sighting already heard from its witness, passed on again, is that same account")
 	_check(one_before, "a sighting heard unnamed, then from its witness, folds into one named account")
+	_check(unnamed_ok, "a sighting passed on unnamed is weighed by trust in the teller alone, RELAY_PRIVATE_SCALE x trust")
+	_check(capped, "and never above HEARSAY_WEIGHT_CAP")
+	_check(below_named, "it counts for less than the same sighting from its witness")
+
+## The weight of the one sighting account `l` holds, or 0.
+func _heard_weight(l) -> float:
+	for k in l.ledger:
+		if str(k).begins_with("heard:"):
+			return float(l.ledger[k]["weight"])
+	return 0.0
 
 ## Codex on #613: a falsehood passed on unnamed never turns the listener against the hidden
 ## source; and a reading heard unnamed, then from its reader, is told as the reader's.

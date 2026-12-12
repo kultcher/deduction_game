@@ -171,9 +171,11 @@ When Marked registers as a specific Minion, favor a Minion role in play. Occasio
 
 **Dec 7 (Michael):** the Archivist names the Revenant a quarter as often (approved).
 
+**Dec 10 (Michael; playtest 73881, note 3): one role shouldn't solve another.** A Martyr proven by its save settles any reading it's in: the Archivist's other name is the Minion, the Clerk's reading is true. So the Martyr is about a tenth as likely as before to be put in either seat of an Archivist's or Clerk's pair, to be the role a Clerk hears, or to be in a Chronicler's trio. This holds under every lean, and for a broken gift too, or else a Martyr in a pair would mean poison. It's rare, not barred, so a pair doesn't rule the Martyr out. The Chronicler treats anyone already proven good before the town the same way. The Rumormonger is left as it was: a Martyr can bear a Burden. Evil's made-up readings are unchanged, since evil doesn't know who the Martyr is.
+
 ## Augur
 
-The [Augur rework](augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
+The [Augur rework](../archive/design/augur_rework.md) uses the Augur's first free part of the day. At night the Augur learns **Hot** if the Demon shared their building, **Warm** if the Demon was elsewhere on their block or a Minion shared their building, and **Cold** otherwise. A day with no free period gives no reading. On a genuine Hot against the Demon, the Demon learns that it triggered a Hot that day and can act that same night.
 
 - **What does the Storyteller choose?** Whether Marked registers as the Demon for this observation, giving Hot in the same building or Warm elsewhere on the same block. Optionally, if the Demon would be the Augur's only companion in the building, the Storyteller may move either of them to another legal destination, usually their other haunt.
 - **When is it fixed?** No standing choice. Any movement adjustment belongs to scheduling, before the visit generates sightings. Resolve registration for that day's observation.
@@ -197,6 +199,8 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 **Batch 5 (decided Dec 7, built in #860), under the evil lean:** names three good NPCs with no burden, favouring suspected ones. Audibles: name an evil bluffing a burden; name the Demon if the Demon is trusted.
 
+**Dec 10 (Michael):** the Martyr, and anyone already proven good, is rare in the trio (see the Archivist).
+
 ## Clerk
 
 - **What does the Storyteller choose?** The two people named and the good role the Clerk hears. In a true reading, choosing the actual holder also determines the role.
@@ -208,9 +212,11 @@ The [Augur rework](augur_rework.md) uses the Augur's first free part of the day.
 
 **Batch 1 lean (Michael, Dec 6):** an extra option under an evil lean, with no mistaken information: name a role whose holder doesn't want to claim early. That prevents early chains of confirmed claims, or makes them risky.
 
+**Dec 10 (Michael):** the Martyr is rare in either seat and as the role named (see the Archivist).
+
 ## Confessor
 
-Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
+Under the [Confessor rework](../archive/design/confessor_rework.md), the Confessor chooses whom to summon in the moment. The two meet at the target's workplace or one of their two haunts, a third of the time each. The person summoned doesn't remember it: they are taken as if in a trance and honestly say they stayed home, as on a Sleepwalker's night. A summoned evil NPC still takes its own night action afterward, and doesn't remember the summons either.
 
 - **What does the Storyteller choose?** Little. The Confessor picks the target, and Marked uses the rework's usual 50% chance to trigger forgetting. Optionally, the Storyteller may choose which of the three meeting places is used, in place of the even draw.
 - **When is it fixed?** The summons and its reading resolve that night.
@@ -258,6 +264,8 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 - **How can a mistaken reading help evil?** Label a trusted townsfolk as a Minion after their death to discredit their information and make the town think one fewer evil is alive. Reporting a hanged Minion as good can keep the town looking for a threat it already removed.
 - **Additional considerations.** Choose a role that fits what the town already knows. If the Archivist named the deceased as a possible Poisoner and the evidence still supports that, favor Poisoner. The Chronicler can support the possibility that the deceased was a Minion, with the specific role coming from other evidence.
 
+**Dec 11 (Michael), a Martyr hanged in someone's place and so proven good:** an evil Gravedigger or Executor bluffing always shows the Martyr. A poisoned or Delusional reader names the Martyr wrongly 1 time in 10 (`MARTYR_BROKEN_WRONG` 0.1). Under an evil lean it always reads true, to mislead the town into thinking the reader isn't broken, or that the Poisoner struck elsewhere. That misdirection is for the player only; the town doesn't model it. Decided; Quill builds (#927).
+
 **Batch 1 lean (Michael, Dec 6):** a poisoned Gravedigger reading a good person shows a plausible Minion. Usually not the Revenant. Not the Changeling once it's late enough that the lack of odd night sightings has likely ruled one out.
 
 **Dec 6 (Michael):** the judge reads a Marked registration at 65%, replacing the Dec 5 even odds. The Storyteller uses 65%, 80% or 50% by lean.
@@ -288,7 +296,7 @@ Under the [Confessor rework](confessor_rework.md), the Confessor chooses whom to
 
 ## Martyr
 
-The reworked Martyr can publicly declare once per case when the meeting settles on a hanging, provided the Martyr did not vote to hang that person. See the [Martyr rework](martyr_rework.md).
+The reworked Martyr can publicly declare once per case when the meeting settles on a hanging, provided the Martyr did not vote to hang that person. See the [Martyr rework](../archive/design/martyr_rework.md).
 
 - **What does the Storyteller choose?** Whether a condemned Marked person registers as evil when the Martyr declares.
 - **When is it fixed?** No standing choice. Resolve registration when the declaration is tested at the hanging.
@@ -298,6 +306,8 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **Additional considerations.** None for now.
 
 **Dec 8 (Michael):** every Marked check follows the Storyteller's per-lean rates (65% neutral, 80% leaning evil, 50% leaning good), for consistency. Here that's whether a condemned Marked soul registers as evil when the Martyr declares. Built in #860.
+
+**Dec 10–11 (Michael), the Martyr in others' readings:** one role shouldn't immediately solve another (playtest 73881, note 3). The Martyr is about a tenth as likely to be in a Clerk's or Archivist's pair, to be the role a Clerk hears, or to be in a Chronicler's trio, under every lean, healthy or broken. Rare, not barred. Once a Martyr's save has happened, NPCs count a Clerk's pair naming them, or a Registrar's "yes" on them, as proven. Approved in direction Dec 11; Michael notes that related changes have widened the Martyr's interaction with other roles. Building in #908 (Vagabond).
 
 ## Medium
 
@@ -358,7 +368,7 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 - **The three-role list doesn't lean** (Michael).
 - **Broken, neutral:** wrong three times in four.
 - **Broken, leaning evil:** incriminate a good claimant whenever a reading can. A good soul whose claimed gift is on the register reads "no"; one whose claim isn't on it reads "yes"; a good soul with no claim reads "yes" when a Minion is listed. An evil soul whose bluff is on it reads "yes". Everyone else reads "no".
-- **A bluffing Registrar (decided Dec 7, Beadle builds):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
+- **A bluffing Registrar (decided Dec 7, built in #871):** an evil Registrar calls non-scapegoat good claimants liars selectively: when the claimant threatens evil or the town already doubts them, weighed against trust, the Registrar's own heat and whether a third party could check. A new constant, its value set after measurement.
 
 ## Rumormonger
 
@@ -440,6 +450,10 @@ The reworked Martyr can publicly declare once per case when the meeting settles 
 ## Town Hall
 
 **Dec 8 (Michael), under an evil lean:** the records avoid showing any of the Demon's bluff roles as "not in play". Built in #868: while another role is left to show, it never shows one evil is bluffing.
+
+## Evil's two frames
+
+**Dec 11 (Michael):** once evil keeps a Demon frame and a Minion frame ([two_frames.md](two_frames.md)), every Storyteller rule that names "evil's scapegoat" follows that note's lie table: a sighting on the murder block or a "reads as the Demon" result serves the Demon frame; a role name of a Minion serves the Minion frame; "evil" without a kind serves whichever frame needs it. Decided; Quill builds, after two frames lands. A Storyteller brake on a frame stacked too high is on hold (Michael): see first whether evil's own two frames fix it.
 
 ## Burdens
 

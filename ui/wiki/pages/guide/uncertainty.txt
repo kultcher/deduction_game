@@ -1,4 +1,4 @@
-Very few things are certain in NSaS. For any given piece of information or observation, there are often multiple ways it can be true (or false!). Evil characters will actively lie and fabricate information, while even Good characters may hide things for various reasons.
+Very few things are certain in No Saints at Sundown. For any given piece of information or observation, there are often multiple ways it can be true (or false!). Evil characters will actively lie and fabricate information, while even Good characters may hide things for various reasons.
 
 Effects like [Poison](guide:poisoned) are a common source of uncertainty. A character cannot know whether or not they were Poisoned, and Poison has unpredictable results. Often, it will twist the information into something that benefits Evil, but sometimes what benefits Evil the most is the truth.
 

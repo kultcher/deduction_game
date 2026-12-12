@@ -162,12 +162,24 @@ class Storyteller:
 	## always wrong (Michael, Dec 6).
 	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
 	const SEER_BROKEN_WRONG = 0.75
+	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
+	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
+	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
+	## during an evil lean").
+	const MARTYR_BROKEN_WRONG = 0.1
 	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
 	const AUGUR_BROKEN_WRONG = 0.75
 	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
 	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
 	## Dec 7).
 	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
+	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
+	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds
+	## back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule
+	## the Martyr out (Michael, Dec 10; playtest 73881, note 3).
+	const PROVES_ITSELF_WEIGHT = 0.1
 	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
 	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
 	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
@@ -785,9 +797,11 @@ class Meeting:
 	const VOUCH_MAX_SUSP = 0.25
 	const VOUCH_BASE = -0.4
 	## Plain liking or distrust, said aloud; a small social nudge, not evidence.
-	const VIBES_TRUST_MIN = 0.62
+	## Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust
+	## was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway.
+	const VIBES_TRUST_MIN = 0.55
 	const VIBES_SUSP_MIN = 0.55
-	const VIBES_BASE = -0.9
+	const VIBES_BASE = -0.5
 	const VIBES_SWAY = 0.04
 	## Evil bystanders: the worth of defending a teammate in danger, or of piling onto the
 	## scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover,
@@ -1127,6 +1141,9 @@ class Evil:
 	const MAX_DIRECT_PLANTS = 2
 	const PLANTER_SCENE_WEIGHT = 0.40
 	const FAKE_SIGHTING_INVENT_PROB = 0.5
+	# How many nights evil may invent a sighting of the scapegoat anywhere; once more have passed,
+	# only at the kill or the scapegoat's home (Evil.frame_fits_kill; Michael, Dec 10).
+	const LOOSE_FRAME_NIGHTS = 2
 	# A fabrication checked against the public readings (sim/fabrication_check.gd; 26532):
 	# a lift in the town's chance that the liar or a teammate is evil above this margin is
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks

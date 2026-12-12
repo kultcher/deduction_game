@@ -58,6 +58,8 @@ session notes are kept for the record; code pointers may have moved since.
   aligned Judge guard/visit checks with visit nights (`#840`), and delayed Warden save credits and
   quiet-night support (`#874`, `#875`). Remaining Demon overhaul work and Dec 9 audit gaps stay
   in `BACKLOG.md`.
+  - **Seen with the silenced** (Oct 25, `[decided: add; option open]`): superseded by the Demon
+    promotion (Michael, Dec 11). Closed unbuilt.
 
 - **Storyteller Phase 1–2 (gentle deal curation + Friendly / Balanced / Spiteful director)**
   (Michael, Dec 4–7). Gentle challenge-first deal pipeline (`#732`–`#751`) and director picker +

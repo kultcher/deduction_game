@@ -69,6 +69,7 @@ test_double_claim
 test_evidence_context
 test_evidence_honesty
 test_evidence_stats
+test_evil_frames
 test_evil_owned_lie
 test_execution_aftermath
 test_factor_norm_handles
@@ -168,6 +169,7 @@ test_press_contradiction
 test_press_night_case
 test_prior_mapping
 test_private_share_boost
+test_proven_good_never_evil
 test_public_claims
 test_public_nights
 test_public_revisions
@@ -220,6 +222,7 @@ test_storyteller_batch3
 test_storyteller_batch4
 test_storyteller_batch5
 test_storyteller_lean
+test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
 test_symmetric_vote

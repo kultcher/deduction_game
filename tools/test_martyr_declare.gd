@@ -95,9 +95,40 @@ func _after_the_save() -> void:
 	var s: Dictionary = _setup(int(found.seed))
 	var w = s.w
 	var listener = w.living_good().filter(func(n): return n != s.m and n != s.c)[0]
+	# Evil's scapegoat going in, with the day's frame planted on them.
+	w.evil_plan["scapegoat"] = s.c.id
+	w.evil_plan["daily_planter"] = w.demon_id
+	w.evil_plan["planter_sighting"] = {"kind": "saw", "who": s.c.id, "block": "square", "day": 1}
+	# The frame itself, untold, and another member's frame on them already told (Argon on #910).
+	var frame: Dictionary = {"kind": "saw", "who": s.c.id, "loc": "", "block": "square", "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"}
+	w.evil_plan["fake_sightings"]["%s:1" % w.demon_id] = frame.duplicate(true)
+	var teller = null
+	for m in w.evil_team():
+		if m.id != w.demon_id and m.alive:
+			teller = m
+			break
+	if teller != null:
+		w.evil_plan["fake_sightings"]["%s:1" % teller.id] = frame.duplicate(true)
+		teller.told_to["%s|sighting:%s:1" % [listener.id, s.c.id]] = true
 	# The Gravedigger and the Sexton treat it as the day's hanging (Michael's note 7).
 	w.end_meeting()
 	check_saved(s)
+	# Evil gives them up at once, not at the next morning's review (Michael, Dec 10).
+	var now_sg: String = str(w.evil_plan["scapegoat"])
+	_check(now_sg not in [s.c.id, s.m.id] and w.by_id[now_sg].alive and not w.by_id[now_sg].is_evil(), "evil turns to another scapegoat the same evening (%s)" % now_sg)
+	_check(str(w.evil_plan["daily_planter"]) == "" and w.evil_plan["planter_sighting"].is_empty(), "and drops the day's planted sighting of them")
+	_check(not w.evil_plan["fake_sightings"]["%s:1" % w.demon_id] is Dictionary and Evil.fake_night_sighting(w, w.by_id[w.demon_id], 1, "square") == null, "the untold frame is dropped: pressed or asked, the planter has nothing to tell of them")
+	if teller != null:
+		_check(w.evil_plan["fake_sightings"]["%s:1" % teller.id] is Dictionary, "a frame already told stays, as the lie it was")
+	var keep_sg: String = str(w.evil_plan["scapegoat"])
+	w.evil_plan["scapegoat"] = s.c.id
+	Evil.ensure_scapegoat(w)
+	_check(str(w.evil_plan["scapegoat"]) != s.c.id, "a scapegoat found proven innocent at the morning check is replaced (%s)" % str(w.evil_plan["scapegoat"]))
+	w.evil_plan["scapegoat"] = keep_sg
+	var faker = w.by_id[w.demon_id]
+	_check(str(C.role_def("changeling").pick_face(w, faker).face) == now_sg, "a Changeling that night wears the new scapegoat's face")
+	w.evil_plan["scapegoat"] = s.c.id
+	_check(str(C.role_def("changeling").pick_face(w, faker).face) not in [s.c.id, ""], "never the proven one's, while there's another")
 	_check(w.executed_today == s.m.id, "the Martyr's hanging is the day's execution")
 	_check(C.role_def("gravedigger").gift_live_tonight(w, listener), "so a Gravedigger reads tonight")
 	_check(w.proven_good(s.c.id) and not w.proven_good(listener.id), "the saved soul is proven good, and nobody else")

@@ -51,6 +51,9 @@ var min_gift_day: int = 0
 
 # World & evil AI declarative metadata
 var cannot_hold_solo_secret: bool = false
+## Its holder can prove itself before the whole town (the Martyr's save), so a reading that names
+## it all but solves itself. The Storyteller rarely puts it in one (Storyteller.hold_back).
+var proves_itself: bool = false
 var conversation_nudge: float = 0.0
 var hard_to_kill: bool = false
 var public_threat_bonus: float = 0.0

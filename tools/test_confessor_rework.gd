@@ -82,6 +82,7 @@ func _init() -> void:
 		differs = differs or t1[i] != t2[i]
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	_summons()
+	_anyone_summoned()
 	_forgot_weight()
 	_forgot_in_judgement()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
@@ -171,6 +172,70 @@ func _summons() -> void:
 	var ratio0: float = Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "good") / maxf(Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "minion"), 1e-12)
 	var ratio2: float = Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "good") / maxf(Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "minion"), 1e-12)
 	check(ratio0 < ratio2, "C# KindSummon gives 0-haunt jobless z no off-home hill summons path (ratio %.4f < %.4f)" % [ratio0, ratio2])
+
+
+## Anyone may be summoned, the Demon too, and then goes on with its own night (Michael, Nov 28:
+## "an evil person summoned still acts that night"; Dec 10). a (home on the hill, works in the
+## market) is the Demon of the night g died in the docks: without a Confessor it can be seen only
+## on the hill or in the docks.
+func _anyone_summoned() -> void:
+	var at := func(id: String, block: String) -> Dictionary:
+		return {"id": id, "fact_id": id, "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 2,
+			"block": block, "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}}
+	var like := func(cards: Array, share: float, align: String) -> float:
+		var v: Dictionary = _mview(cards, share)
+		v.timeline = {"events": [{"kind": "demon_death", "subjects": ["g"], "at": {"day": 2, "phase": "night"}}], "deaths": {"g": 3}, "death_ticks": {}, "executions": {}}
+		return Activity._likelihood(v, cards, v.people[0], align)
+	var market: Array = [at.call("dm", "market")]
+	var docks: Array = [at.call("dd", "docks")]
+	var d0: float = like.call(market, 0.0, "demon")
+	var d1: float = like.call(market, 0.5, "demon")
+	var g1: float = like.call(market, 0.5, "good")
+	print("seen in the market while the Demon killed in the docks: as the Demon %.4f without a Confessor, %.4f with one dealt half the time (good %.4f)" % [d0, d1, g1])
+	check(d1 > 0.01 and d1 > d0 * 3.0, "a Demon seen on a third block may have been summoned there first (%.4f against %.4f)" % [d1, d0])
+	check(g1 < d1 * 10.0, "so the third block no longer all but clears it (good %.4f, Demon %.4f)" % [g1, d1])
+	check(is_equal_approx(like.call(docks, 0.5, "demon"), like.call(docks, 0.0, "demon")), "summoned or not, it still reaches the victim's block")
+	check(like.call(docks, 0.5, "demon") > d1 * 3.0, "being seen at the kill still tells far more than a third block")
+	check(like.call(market, 0.5, "minion") > like.call(market, 0.0, "minion"), "a Minion may be summoned too")
+	# Two far blocks in one night: a summons on the way explains it, with no hidden Lamplighter.
+	var claim: Dictionary = {"id": "cl", "fact_id": "cl", "kind": "claim", "source": "a", "subject": "a", "role": "seer", "data": {},
+		"hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "morning"}}
+	var both: Array = [claim] + market + docks
+	check(not bool(Activity.routes(_mview(both, 0.0), both).get("okay", true)), "(fixture) without a Confessor, a Seer can't be in the market and the docks in one night")
+	var rt: Dictionary = Activity.routes(_mview(both, 0.5), both)
+	check(bool(rt.get("okay", false)) and rt.get("forced_lamp", []).is_empty(), "with one, the summons and then an errand reach both (%s)" % [rt])
+	# An errand on the walker's own block counts too: home, the summons, home (Lantern on #914).
+	# Here d, the Warden, guards its neighbour f on the square and is also seen in the market.
+	var guard: Dictionary = {"id": "wg", "fact_id": "wg", "kind": "report", "role": "warden", "source": "d", "subject": "f", "subjects": ["f"],
+		"night": 2, "block": "square", "data": {"target": "f", "attacked": false}, "hearing_weight": 1.0, "observed_at": {"day": 3, "phase": "morning"}}
+	var wclaim: Dictionary = {"id": "wc", "fact_id": "wc", "kind": "claim", "source": "d", "subject": "d", "role": "warden", "data": {},
+		"hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "morning"}}
+	var seen_d: Dictionary = at.call("dmk", "market")
+	seen_d.subject = "d"
+	seen_d.subjects = ["d"]
+	var ward: Array = [wclaim, guard, seen_d]
+	check(not bool(Activity.routes(_mview(ward, 0.0), ward).get("okay", true)), "(fixture) without a Confessor, a Warden guarding on its own block can't be seen in the market")
+	check(bool(Activity.routes(_mview(ward, 0.5), ward).get("okay", false)), "with one, the summons to the market and home again fit (%s)" % [Activity.routes(_mview(ward, 0.5), ward)])
+	# The role fit keeps its own answers: one reached without a Confessor mustn't be reused with one
+	# (Codex on #914).
+	var fit := func(share: float) -> int:
+		var v: Dictionary = _mview(both, share)
+		return Array(Solver.Roles.fits_weights(v, Solver.universe(v), both, {})).filter(func(x): return x > 0.0).size()
+	var f0: int = fit.call(0.0)
+	var f1: int = fit.call(0.5)
+	check(f0 == 0 and f1 > 0 and fit.call(0.0) == 0, "both sightings and the Seer claim fit no world without a Confessor, some with one, whichever is asked first (%d, %d)" % [f0, f1])
+	var known: Dictionary = _mview(both, 0.5)
+	var other: Dictionary = _mview(both, 0.5)
+	other.regular_haunts = {"a": ["smithy", "smithy"]}
+	check(Activity.summon_reach(known) != Activity.summon_reach(other) and Activity.summon_reach(_mview(both, 0.0)).is_empty(), "and it tells apart listeners who know different haunts")
+	# The listener remembers its errand, not the summons on the way.
+	var mine: Dictionary = {"own_home": {"self": "a", "block": "hill", "nights": {}, "out_nights": {"2": ["hill", "docks"]}}}
+	var own := func(share: float) -> float:
+		var v: Dictionary = _mview([], share)
+		v.merge(mine)
+		var cards: Array = market + Activity.own_home_cards(v)
+		return Activity._likelihood(v, cards, v.people[0], "good")
+	check(own.call(0.5) > own.call(0.0) * 2.0, "a listener sure of its errand to the docks may have been summoned to the market first (%.6f against %.6f)" % [own.call(0.5), own.call(0.0)])
 
 
 ## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A

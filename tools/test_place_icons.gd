@@ -97,6 +97,20 @@ func _run() -> void:
 		var hit: Dictionary = map._hit_at(free_icons[0].rect.get_center())
 		_check(hit.get("kind", "") == "speech" and hit.get("hint", "") == "free to talk",
 			"the free bubble's tooltip says they are free to talk")
+	# A click passes through a bubble to what lies under it (review of #889): in the
+	# whole-town view, the block it sits on.
+	if busy_icons.size() == 1:
+		var at: Vector2 = busy_icons[0].rect.get_center()
+		var under: Dictionary = map._hit_at(at, true)
+		var got: Array = []
+		map.clicked.connect(func(kind, id): got.append([kind, id]))
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = true
+		ev.position = at
+		map._gui_input(ev)
+		_check(under.get("kind", "") == "block" and not got.is_empty() and got[0][0] == "block" and got[0][1] == under.get("id", ""),
+			"clicking the bubble picks its block, not the bubble (%s)" % str(got))
 	map.free()
 	print("%d checks, %d failed" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)

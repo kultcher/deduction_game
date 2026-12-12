@@ -375,6 +375,7 @@ static func _night_sightings(w, d, nd: int, vantage: String, how: String, lines:
 		MindMeeting._add_observation(groups, report.observation)
 		facts.append(report.fact)
 	lines.append_array(MindMeeting._observation_lines(d, groups, "town", "answer", true))
+	lines.append_array(load("res://sim/borrowed_face.gd").after(w, d, reported))
 
 
 static func _home_alibi(w, d, nd: int) -> Dictionary:

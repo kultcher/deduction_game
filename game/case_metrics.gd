@@ -75,7 +75,9 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
 				on_board.append(c["n"])
 	var reachable: Array = []
-	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and not m.gift_broken())
+	# Whole for the rest of the case: a Delusional Medium never reads true, but poison lasts a night,
+	# and the Medium visits the hearths again once it wears off (Seneschal's review of #897).
+	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and m.secret_mod != "delusional")
 	for n in w.npcs:
 		if n.is_evil():
 			continue

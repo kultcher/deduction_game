@@ -201,7 +201,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
-		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement]
+		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view)]
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result

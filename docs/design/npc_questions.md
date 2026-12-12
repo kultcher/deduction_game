@@ -1,0 +1,178 @@
+# The town asks back: NPCs question the player, and the town takes stock
+
+**Status: decided by Michael (Dec 11), including the proposals in section 3. Nothing built.**
+Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
+
+Two features that strengthen each other:
+1. **Taking stock:** from the second execution, NPCs say in public what they think the dead were, how
+   many of evil are gone, and what that means now. In private, after any execution.
+2. **NPCs ask the player questions** in conversation, so the player is a participant, not only an
+   interviewer, and every answer is a choice with a cost.
+
+## Decided (Michael, Dec 11)
+
+**Taking stock**
+- **Public:** from the morning after the **second execution**, a short beat at the meeting. NPCs say
+  how many of evil they think are dead, who, perhaps why, and what it means ("evil is still at full
+  strength" against "the Demon's Minions are thinned"). Others can disagree, and the player can weigh
+  in for a possible credibility shift.
+- **The beat is separate from the meeting's flow of talk.** The fading of less confident speakers into
+  the background, and the rest of the logic that decides who speaks, doesn't count it.
+- **Private:** can come up **after any execution**, through "Ask about others…" ("thoughts on the
+  case"), or asked by the NPC: "Do you think we got that right?"
+- **Evil uses it too:** to cast doubt on a hanged innocent's guilt or a hanged teammate's, to lull the
+  town ("that was a Minion, so the Demon's alone now"), and **to build credibility by agreeing with a
+  true Minion hanging**: "They think Bart was a Minion too, so we're on the same page."
+
+**NPCs asking the player**
+- **Answers move both relationships and beliefs,** kept small to moderate. Agreeing with an asker
+  builds rapport; contradicting them costs some. The answer also counts as the Demonologist's word,
+  weighted by how much the asker trusts the player.
+- **No cost in questions.** The player can always decline.
+- **Frequency:** a question in roughly 1.3 to 1.8 of every 3 conversations (about half).
+- **Any moment:** a question can come at any point in a conversation, not only at its start or end.
+- **Remembered and passed on:** NPCs remember what the player told them, pass it on as gossip, and
+  can cite it, for example in a meeting: "Plus the Demonologist told me he was evil!" Not a formal
+  comparison of notes, but an answer can travel.
+- **"Do you suspect me?" only from someone cagey for a reason** (below).
+- **Michael especially likes** "Would you vote for X?" and "Did you see anyone last night?"
+
+**For later:** after "I think X is evil", the asker can ask "Why?" and the player can present a case
+to them directly.
+
+## 1. Taking stock
+
+**What an NPC says** comes from its own beliefs about the dead, not the truth:
+- each execution as the speaker reads it: "Bart was a Minion, I'm near certain", "Fenwick was
+  innocent, and that's on us";
+- the count against the script's evil (three in the 10-NPC town): "one of three, maybe two";
+- what it means now, always with doubt.
+
+**In the meeting beat:** one to three speakers, chosen by who holds the clearest view and who has
+something to say, then the room's stances shown as the room strip does (#898), headed for example "On
+the claim that Bart was a Minion:". The player can then agree, disagree or keep quiet.
+
+**The player's credibility shift** follows agreement with each listener's own belief, not the truth,
+which nobody knows yet. Being right pays off later, when a proof lands (a Gravedigger reading, a
+Martyr's save), through the existing proven-right and proven-wrong reactions.
+
+**Evil's lies, each logged with its reason:**
+- **lull:** calls a hanged innocent a Minion;
+- **doubt:** calls a hanged teammate innocent, spreading guilt onto whoever pushed for it;
+- **credibility:** agrees out loud with a true Minion hanging;
+- with two frames: a hanged Minion frame is "that was one Minion". This is where evil voices it.
+
+## 2. NPCs asking the player
+
+**Shape of a question:** who may ask, when, the answer choices (a person, a number, yes/no/unsure,
+or "I'd rather not say"), what the answer does to rapport and belief, and what evil does with it.
+
+**Why answering is a real choice:** the asker may be evil. Telling the Demon who you're sure is good
+may get them killed tonight; telling a Minion your top suspect shows evil where to frame, or where to
+steer suspicion from. Every use evil makes of an answer is logged with its reason.
+
+### The questions
+
+| Kind | Question | Who asks | What the answer does |
+|---|---|---|---|
+| Taking stock | "Do you think we got that right?" (after a hanging) | Anyone, after any execution | Agreement builds rapport; the answer is a soft view of the hanged. Evil gauges whether its lull or doubt is landing. |
+| | "How many of evil do you think we've hanged?" | From the second execution | As above, counted. |
+| Suspects | "Who's your top suspect?" | Anyone; evil often | Good: a nudge toward that person. Evil: may steer away from a teammate, or frame the named person harder. |
+| | "Is there anyone you're sure is good?" | Anyone; the Demon especially | Good: a nudge toward trusting them. The Demon: a target for tonight. The sharpest gamble. |
+| Claims | "Do you believe Constance really is the Seer?" | Anyone | Vouching or doubting moves the asker's view of the claim. |
+| | "Lian and Jory both claim the Clerk. Which do you believe?" | Anyone, during a counter-claim | The player's word weighs most here. |
+| | "Do you think Bart truly carries the Burden he claims?" | Anyone | Burdens are hard to check, so opinion counts. |
+| Plans | "Would you vote for X?" (before a meeting) | Anyone; the nominee's friends and rivals | A promise. Voting the other way draws the broken-your-word anger. Evil learns whether a nomination of its own would carry. |
+| | "Should I come forward with my gift?" | A good soul holding a gift back | The player advises disclosure. If they reveal and the Demon kills them, there are consequences for rapport. |
+| | "Town suspects me. Will you speak up for me, or vote against it?" | Someone under suspicion, before a likely nomination | A promise, like the vote question. Speaking up or voting against the hanging keeps it; good askers trust a keeper more. An evil asker gains a defender. |
+| | "Who should I check tonight?" | A gift-holder the player could ask to aim its gift, volunteering it | The player picks the target, as with a gift request, but offered by the NPC. Evil bluffing a gift asks too, to learn whom the player wants checked. |
+| | "Is it safe for me to share this with the town, or should I stay hidden?" (after revealing a gift or reading to the player) | A good soul who has just told the player something | As "Should I come forward?": the player advises. Telling them to share exposes them to the Demon; telling them to hide keeps the reading private. |
+| Opinions | "What do you think about X?" | Anyone | Open-ended: the player answers on a scale (trust them, unsure, suspect them) rather than yes or no. The general form of the suspect and trust questions. |
+| | "Why, what do you think of her?" (after the player asks about someone) | The NPC the player just asked | Turns the player's question back. Answering builds rapport and gives the NPC the player's view; declining is natural here and costs little. |
+| | "X's information sounds wrong. Do you think they were poisoned or Delusional, or lying?" | Anyone, after a reading the asker doubts | The player's view moves whether the asker reads X as broken (good) or lying (evil). Evil asks to steer the town toward "lying" for a good soul, or "poisoned" for a teammate. |
+| Sharing | "Did you see anyone out last night?" | Anyone; evil wanting to know what the player's Lookout saw | Sharing a sighting passes it on, and it can travel as gossip. Declining keeps it private. |
+| Cagey | "Do you suspect me?" | Only someone keeping a secret for a reason | Below. |
+
+### Day 1
+
+Day 1 questions are limited (Michael, Dec 11): nobody has been hanged, few readings are out, and
+little has happened to have views on. Proposed for day 1: "What do you think about X?", turning the
+player's question back, "Who should I check tonight?", "Did you see anyone out last night?" (night 0
+sightings), "Should I come forward?" and the cagey "Do you suspect me?". The rest wait for day 2,
+and taking stock waits for an execution.
+
+### "Do you suspect me?", only from the cagey
+
+Michael's worry: asked by anyone, there's one answer that's almost always best. It builds rapport
+with a good asker, and an evil asker told they're safe is no worse for the player. So it comes only
+from someone **hiding something for a reason**, where the answer changes what they do. Example: a
+Night Watch staying hidden asks it.
+- **If the player says they trust them:** they stay hidden and promise to tell the player what they
+  see.
+- **If the player says they suspect them:** they may feel pushed to claim early to clear themselves,
+  which exposes them to the Demon.
+
+Michael's note had "Yes" keep the Night Watch hidden and "No" push them to claim, which reads as
+answers to "Do you trust me?". The outcomes above follow his intent, accepted with the other
+proposals on Dec 11. The question's wording is Michael's.
+
+Others who could ask it: a hidden gift-holder (any role with reason to stay quiet), an Unrequited
+soul with a night outing to explain, someone whose claim is being doubted. An evil soul could ask it
+too, to test whether it can be bolder; the cagey-only rule means it needs a cover reason.
+
+### Remembered, passed on, cited
+
+- NPCs keep a record of each answer: who asked, what the player said, and when.
+- An answer can travel as gossip: "The Demonologist thinks Hollis is the Demon." Trust in the teller
+  and in the player decides how much it counts.
+- NPCs can cite it in a meeting, as one of their reasons.
+- An NPC can hold the player to it: "You told me you trusted Agnes."
+- **Not built yet:** NPCs noticing that the player told different people different things. Michael
+  said a formal comparison of notes is too strong; gossip is enough to make inconsistencies
+  surface naturally.
+
+### For later: "Why?"
+
+After "I think X is evil", the asker can ask why, and the player presents a case to them directly, as
+at the meeting but one to one. Builds on the existing case presentation.
+
+## 3. Details (proposed by Vicar, accepted by Michael, Dec 11)
+
+1. **Who asks what.** Temperament, trust in the player, and role shape which question an NPC asks; evil
+   asks the questions whose answers it can use. Proposed weights come with the build.
+2. **Belief effect size.** "Small to moderate" (Michael). Proposed: the Demonologist's word as a claim
+   from a source with the asker's trust in the player; never strong alone.
+3. **The meeting beat's speakers:** one to three, as above.
+4. **Answer choices** are picked from a list (person picker, number, yes/no/unsure, decline); no
+   free text.
+5. **Staging:**
+   - first, five questions with clear consequences: top suspect, sure-good, "do you believe X's
+     claim", "would you vote for X", "did you see anyone";
+   - then taking stock, in private and as the meeting beat, plus "Do you think we got that right?";
+   - then the cagey "Do you suspect me?", "Should I come forward?" and "Is it safe to share?",
+     "Town suspects me", "Who should I check tonight?", gossip and citation of answers;
+   - the open-ended "What do you think about X?", turning the player's question back, and "poisoned
+     or lying?" fit any stage; proposed with the second;
+   - later, "Why?".
+
+## 4. Risks
+
+- **NPCs out-reasoning the player:** the stock-taking count is simple arithmetic, but each NPC
+  speaks from its own uneven beliefs, so the town disagrees. A unanimous "we've got the Minions"
+  would solve the case for the player; the room strip should show the spread.
+- **Sheep:** the player's word moving beliefs could make the town follow the player too readily.
+  Small to moderate weight, by trust, guards against it.
+- **Too many questions:** about half of conversations, at most one each. Watch it in a playtest.
+- **A tell:** if only evil asks "who are you sure is good?", the question itself gives them away. Good
+  souls must ask it too, for honest reasons.
+
+## Who builds
+
+- **Beadle:** who asks and when, evil's use of answers, stock-taking talk and lies, gossip and
+  citation, the cagey question's consequences.
+- **Lantern:** the player as a source in the belief model, and stock-taking from beliefs about the
+  dead.
+- **Herald:** the answer pickers, the meeting beat's staging and the room strip's heading, and all
+  wording (Michael approves).
+
+— Claude-Vicar

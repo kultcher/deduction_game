@@ -20,6 +20,7 @@ func _init() -> void:
 	marked_registers = true
 	evening_or_night = true
 	min_gift_day = 1
+	proves_itself = true
 
 
 func gift_live_tonight(w, _n) -> bool:

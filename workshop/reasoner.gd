@@ -482,7 +482,7 @@ static func _find_live(view: Dictionary, cards: Array, value: Dictionary, listen
 	# is being queried. Reuse only checks the search actually elects to perform:
 	# candidate order, tested counts, limits and exhaustion remain unchanged.
 	var inputs = [view.people, view.evil_count, view.get("chronology", {}), view.get("timeline", {}), view.get("live_activity", false), view.world_options,
-		listener.knowledge, cards, positions, answers, value.conclusion.at, value.get("temporal_positions", [])]
+		listener.knowledge, cards, positions, answers, value.conclusion.at, value.get("temporal_positions", []), Solver.Activity.summon_reach(view)]
 	var key = hash(inputs)
 	if reuse_matches and (not matches.has(key) or matches[key].inputs != inputs):
 		if matches.size() >= 32:

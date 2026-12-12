@@ -439,7 +439,8 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 		knowledge.get("own_outings", {}),
 	]
 	var person_roles: Array = view.people.map(func(p): return role_of(cards, p.id, knowledge))
-	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling]
+	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
+		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
 	var key = hash(input)
 	if route_cache.has(key) and route_cache[key].input == input:
 		return route_cache[key].result
@@ -454,7 +455,7 @@ static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, know
 	var ids: Array = view.people.map(func(p): return p.id)
 	var env: Dictionary = _pack_view_env(view, ids)
 	var role_tok_map: Dictionary = {}
-	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, answers, role_tok_map, view.get("chronology", {}).get("curse", {}), [], env.get("face", {}))
+	var packed_cards: Dictionary = _pack_activity_cards(ids, env.homes, cards, answers, role_tok_map, view.get("chronology", {}).get("curse", {}), env.get("summon", []), env.get("face", {}))
 	var self_id: String = str(knowledge.get("self", "")) if knowledge.get("self") is String else ""
 	var self_idx: int = ids.find(self_id) if self_id != "" else -1
 	var own_role_str: String = str(knowledge.get("own_role", ""))

@@ -8,108 +8,225 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 11, 2026
+
+### NPC behaviour (Vagabond)
+- **Evil drops a proven-innocent scapegoat at once,** not at the next morning: it picks another and
+  drops the day's planted sighting. A warded soul saying "the Demon came for me" now counts as
+  proof as well as a Martyr's save. The Changeling won't wear a proven innocent's face while another
+  good soul is left. Playtest 73881. #910
+- **Evil's late sightings of its scapegoat fit the murder.** From the fourth night, a made-up
+  sighting puts the scapegoat at the kill or on their own block, or evil says it saw nothing; a
+  sighting elsewhere only helped clear them. The day's planted frame prefers a sighting at the
+  kill. Michael's number: two nights of looser frames. #915
+
+### Belief (Vagabond)
+- **The judge lets anyone be summoned by the Confessor, the Demon too,** as the game does: a
+  summoned soul goes there first, then about its business. A Demon seen at a summons away from the
+  kill is no longer all but cleared, and two far sightings in one night needn't be a lie where a
+  summons explains one. Only where a Confessor is possible; Michael asked for it on Dec 10. #914
+
+### Evidence (Quill)
+- **On the end screen, only a Delusional Medium can't reach the dead.** A poisoned one recovers the
+  next night, so a Demon victim's evidence still counts as reachable through it. #922
+
+### Dialogue, UI and tutorial (Herald)
+- **Review fixes, approved by Michael:** Fenwick's and Lian's ward thanks for someone else's death
+  ("Didn't save {name}, though. Regrettable."); Edda no longer mentions traces; Jory says "not total
+  proof"; the Diabologue's Storyteller page names Burdens and the Red Herring as causes of wrong
+  readings, and its Veteran learns the attacker's block; the tutorial says "the first night", and
+  its coach panel's button reads "Hide note". Case notes are kept per case, town size and script,
+  and never for the tutorial. #924
+
+### Docs and process
+- **UI scale above 100%** is a decided item for Herald: the profile panel and log must shrink or
+  scroll first, checked at 1280×800 and 720p. #926
+- **Evil's two frames, a design note** (Vagabond, Michael's idea): evil keeps a false Demon and a
+  false Minion in mind instead of one scapegoat. The Minion frame takes the early pressure, the
+  Demon frame is pushed late, from five alive; the Changeling wears the Demon frame's face; the
+  reveal names both. Michael's Dec 11 decisions are recorded at the top; the rest is proposal.
+  Nothing built. #918
+- **The changelog for Dec 9 and 10 in game terms;** questions for Michael on playtest 73881 notes
+  9 to 11 (`docs/design/evil_frames_questions.md`); and fixes after the Dec 9 archive cleanup:
+  three live design docs moved back, broken links repaired. #919
+
+### Decided, not yet built
+- **The Demon weighs what a kill would prove** (playtest 73881, note 8): a murder all but clears
+  its victim, so the Demon asks of its top three targets how guilty its side would look if each
+  died. A victim whose readings point at evil is worth less to it. Approved in direction. Building
+  in #917 (Vagabond).
+- **The Martyr is rare in readings it would solve** (playtest 73881, note 3): about a tenth as
+  likely in a Clerk's or Archivist's pair, as the role a Clerk hears, or in a Chronicler's trio;
+  after a Martyr's save, readings naming them count as proven. Approved in direction; Michael notes
+  related changes have widened the Martyr's interaction with other roles. Building in #908
+  (Vagabond).
+- **"Seen with the silenced"** (a little suspicion for whoever shared a place with a silenced soul)
+  is superseded by the Breathstealer's promotion to a Demon. Closed unbuilt.
+- **Approved after the fact:** the ongoing-gift weight on podium presses (1.5, #899).
+- **Evil's two frames** (playtest 73881, notes 9 and 11), Michael's answers on
+  `evil_frames_questions.md`: the note's proposals are approved; the Storyteller's scapegoat rules
+  follow its lie table (Quill); a Storyteller brake is on hold until the two frames are seen at
+  work; nothing is built until Vagabond's open PRs clear; not in the tutorial, maybe a Diabologue
+  mention (Herald). Beadle builds the frames.
+- **Suspicion of a gift the Demon keeps sparing** (note 10): "seems right", but Michael wants the
+  full pitch first. Vicar and Lantern write it.
+- **A Seer's doubt separates a poisoned or Delusional misreading from "probably my Red Herring".**
+  Lantern.
+- **A Martyr hanged in someone's place, and so proven good:** an evil Gravedigger or Executor
+  bluffing always shows the Martyr; a poisoned or Delusional one names them wrongly 1 time in 10,
+  except under an evil lean, when it always reads true, so the town thinks the reader is whole or
+  the Poisoner struck elsewhere. Only the player is meant to weigh that. Quill, #927.
+- **The town asks back** (Michael's idea; `docs/design/npc_questions.md`): NPCs ask the player
+  questions in about half of conversations ("Would you vote for X?", "Did you see anyone out last
+  night?", "Who's your top suspect?"), with no question cost and always a way to decline. Answers
+  move rapport and, modestly, belief, and NPCs remember, gossip about and cite them ("Plus the
+  Demonologist told me he was evil!"). The town takes stock of the dead in a meeting beat from the
+  second execution, and in private after any. Evil uses both, including agreeing with a true Minion
+  hanging to win trust. Michael accepted the details the same day and added questions: "Town
+  suspects me, will you speak up for me?", "Who should I check tonight?", "Is it safe to share this?",
+  "What do you think about X?", the player's own question turned back, and "poisoned or lying?".
+  Day 1 questions are limited. Beadle, Lantern, Herald.
+- **Two role brainstorms join the design notes and the backlog** (not Priority): new general roles
+  for dynamic scripts (`general_roles_brainstorm.md`) and the "words matter" script
+  (`words_script_keepers.md`), which first needs the cast's names reworked. From Michael's Dec 7–8
+  talks with Vagabond; nothing decided.
+- **A Priority section heads the backlog** (Michael): NPC questions; the Psychologist pair for
+  NPCs; smarter evil with the Demon's type and the Changeling wearing the Demon's face; caught lying
+  about others with the public rebuttal of a false reading; the Changeling with the Night Watch's
+  same-face tell; Burdens (Beadle, with Lantern and Herald); the Lookout; and the Brute (kill scoring
+  to Lantern). Not started: waits for Vagabond's PRs and Michael's go.
+- **A claimed home gift seen out at night counts as moderate evidence** (playtest 73881, Muse #7):
+  about the measured 2 to 1, scaled by how many of evil walk on the script, with the Changeling a
+  special case. Lantern.
+- **Suspicion of a gift the Demon keeps sparing is held** until two frames is built. Lantern's
+  re-measure: Seer, Dowser and Night Watch claimants are near the top of the Demon's list (six of
+  seven killed died within a night of claiming), and past three kill nights 18 of 19 survivors were
+  evil. So it would apply to ongoing evil-identifying gifts only, weighted from about 150 games. A
+  claimed first-night gift such as the Archivist stays out: once told, it's no threat to the Demon.
+  The 150-game measurement waits for two frames; no overnight run now.
+- **A frame proven innocent is replaced the same evening,** for both of evil's frames, as #910
+  already does for the scapegoat. Beadle, with two frames.
+- **Evil's priority is keeping the Demon safe,** even if a Minion is bussed. The Demon's weighing of
+  what a kill would prove (#917) judges readings by what they do to suspicion of the Demon. Beadle.
+- **Credibility after a public proof** (when a proof shows the town was wrong): judged by each
+  listener's own view. Approved (Beadle).
+- **#917's rule that the Demon's safety comes first** is approved.
+- **A Seer's aside about a Red Herring** uses the existing doubt lines and names no one.
+- **Argon's #717 stays as it is.** Lantern found it a small change in behaviour, not a pure speed
+  fix: the same outcomes on four of five golden seeds, and on the fifth the same two hanged in the
+  other order.
+- **Beadle's two podium-press items** go on the backlog as open. New backlog items are still
+  welcome; what changes is that **a lead who reaches the end of its queue stops and reports,
+  rather than picking up an existing backlog item** as new work. Michael wants to focus on areas
+  he has in mind.
+- **Sweeps alternate days:** the Dynamic script one day, The Usual Sinners the next, each split
+  1 Friendly : 2 Balanced : 1 Spiteful. Bailiff is adding a per-cell script option. Neither has run
+  yet.
+- **UI scale above 100%** needs layout work first; a separate item. Herald.
+- **Approved:** Vagabond's new constants (the Seer's "yes" doubt and naming, the Martyr's
+  suspect thresholds, how long a loose frame lasts, blame for a quiet lie, and what a kill would
+  prove), and Herald's wording batch with edits: Lian's #907 line is Beadle's option A, Jory's
+  reads "not total proof", and Odette, Dorian and Kiran keep their lines.
+
 ## Dec 10, 2026
 
-### NPC behaviour (Vagabond, Argon)
-- **A Seer's doubted "yes" no longer claims the gift was turned, and podium pressing is less
-  eager:** Red Herring is part of the Seer's gift, so only a doubted "no" triggers the
-  turned-gift line (`RoleDef.doubt_means_turned`). Telling a "yes", a good Seer now voices a
-  per-voice doubt caveat when both suspects sit under 20% (`seer_yes_doubt`), names one suspect
-  at 40%+ and twice the other as its accusation (`seer_yes_names`), or voices a once-per-game
-  late doubt on a previously shared "yes" during ordinary or no-reading turns
-  (`seer_yes_doubt_late`); bluffers name their scapegoat or doubt ~15% of the time, and
-  Merrin's "Woe!" lines are toned down. On `press role` and night-out admissions, privacy
-  counts once instead of twice, `PODIUM_PRESS_URGENCY` drops `0.5 -> 0.25`, ongoing gifts scale
-  by `1.5×` (`PODIUM_ONGOING_GIFT_SCALE`), and `PODIUM_SEEN_OUT` drops `0.4 -> 0.15`
-  (Merrin-pressure Day 1 Seer claim rate drops from `98/78/20%` to `75/37/11%`). Golden
-  re-baselined from Linux CI (`baseline_3e82111`: seeds 42, 692, 900 diverge day 2; seed 42
-  hangs the Demon day 3, seed 900 hangs the Dowser day 2). #899
+### NPC behaviour (Vagabond)
+- **A Seer's doubted "yes" is no longer blamed on a turned gift.** A Red Herring is part of the
+  Seer's gift, so only a doubted "no" draws "my gift was turned". Telling a "yes", a good Seer
+  now adds "Though I'm not sure either of them is the Demon." when it believes neither, or names
+  the one it does believe ("I think it's Bart."), and that is its accusation for the meeting. If
+  it later comes to doubt a "yes" it already told, it says so once a game. Bluffers name their
+  scapegoat when it's in the pair, and otherwise add the caveat about 1 time in 7. Merrin's
+  "Woe!" lines no longer sound certain. Playtest 73881 #5. New per-voice lines approved by
+  Michael on Dec 9. #899
+- **Pressing someone for their role at the podium gets an answer less often.** A Seer pressed
+  on day 1 under Merrin's pressure now claims about 3 times in 4 if open, about 1 in 3 if
+  middling and about 1 in 9 if private (was nearly always, 4 in 5 and 1 in 5). Those are from
+  the formula, not measured in play. An ongoing gift weighs more against claiming than a spent
+  one (a weight Michael approved on Dec 11), and being seen out at night now pushes far less.
+  Playtest 73881 #6. #899
+- Golden moved: on seed 42 the town now hangs the Demon on day 3 and wins; on seed 900 the
+  Dowser hangs a day earlier. #899
 
 ### Docs and process (Argon)
-- **Playtest 73881 status updated:** marked items closed across PRs `#877` and `#896`–`#899`
-  with rationales in `docs/playtests/73881.md`, leaving open notes and Muse items tracked for
-  follow-up. #904
+- **Playtest 73881's status** marks the items closed by #877 and #896–#899, with reasons; open
+  notes and Muse's items stay open. #904
+- **The backlog** closes the Settings menu, saved case notes, hidden developer tools and two
+  solver items (all built in #902, #903), and "observable actions as evidence", which Michael
+  closed on Dec 10. Five open items gain notes on what's built and what's left. #906
+- **The changelog for Dec 9 and 10** was written by Argon while I was away; this entry replaces
+  its wording with game terms. #894, #905
 
 ## Dec 9, 2026
 
-### NPC behaviour (Argon, Vagabond)
-- **Podium "Press with card" routes Night Watch reports and drops dead cards.** Night Watch
-  sightings (which sit on the board as `info` rather than `sighting`) now reach the nominee's
-  night account instead of falling through to "I've told the town everything my gift has shown
-  me." Cards with no set response category (home alibis, traces, self-sourced cards, empty Night
-  Watch reports, and readings after a public claim with no gift answers left) are filtered out
-  of the picker, which disables when nothing left fits. Golden unchanged. #891
-- **Playtest 73881 quick fixes** (Vagabond): eleven fixes from playtest 73881 — evil drops a
-  Martyr-proven-good scapegoat and skips them in `omen_push_target`; disguise glimpses carry
-  `really` so evil stops flagging its own Changeling as a threat or Warden; Martyr hangings set
-  `executed_today` (giving Gravedigger a read and Sexton its toll chance), stop crowd
-  `social_pressure` on the saved soul, drop the duplicate last-words claim, and leave
-  wrongful-execution counts (`martyr_saves`); no secret-keeping trust once publicly claimed;
-  `"Take back a case"` disables until a case has been presented; Odette's stonewall (`"for on"`)
-  and evil vote-log wording (`"passing up YES"`) are tidied; initial `"That's not so."`
-  chime-in added (later replaced by `#898`). Golden re-baselined to `baseline_746342d`. #896
-- **Playtest 73881 batch 2** (Vagabond): `"Present a case about them…"` during nominations
-  always opens the standard case picker (prompting to file in the Workshop if empty, retiring
-  the Nov 22 Workshop shortcut); `"the scene traces"` removed from `present_move_trace_lean`
-  across voices; `ward_thanks_other_victim` lines name whoever the Demon killed that night;
-  `demon_evidence_reachable` counts a dead witness through the Medium only if Demon-killed and
-  the Medium is currently unpoisoned. Golden unchanged. #897
-- **Unused social secrets removed** (Vagabond): dropped unused `C.SECRETS` and retired Lovers
-  `secret.get("with")` checks (keeping the Unrequited confession paths) and moved 7 suites onto
-  real Unrequited deals via `FixtureSeeds.make_unrequited`. Golden unchanged. #900
+### NPC behaviour (Vagabond, Argon)
+- **Eleven quick fixes from playtest 73881** (Michael's picks, Dec 9):
+  - evil drops a scapegoat once a Martyr's save proves them good;
+  - evil no longer takes a glimpse of its own Changeling, wearing someone's face, as a threat;
+  - a Martyr hanged in someone's place counts as the day's execution, so the Gravedigger gets
+    a reading and the Sexton may toll;
+  - accusing someone a Martyr's save proved good no longer adds crowd pressure on them;
+  - a dying Martyr doesn't claim twice;
+  - the end screen no longer counts a Martyr's save as a wrongful execution;
+  - NPCs don't thank the Demonologist for keeping a secret they told the town themselves;
+  - nobody answers "Agreed." to being called evil;
+  - "Take back a case" stays greyed out until someone has heard a case;
+  - Odette's stonewall and evil's vote log read properly.
+  Golden moved: on seed 900 the Demon's second kill and the next day change. #896
+- **A second batch from playtest 73881:** "Present a case about them" at a nomination always
+  opens the case picker, and says to file a case if none names the nominee. Nobody mentions
+  "the scene traces" of scenes no one searched. A warded NPC whose night was not quiet names
+  whoever the Demon took instead, with regret. On the end screen a dead witness counts through
+  the Medium only if the Demon killed them and the Medium's gift is whole. Draft lines for
+  Michael. #897
+- **The room strip replaces chime-ins under a speaker.** A strip at the bottom of the stage,
+  headed "On the claim about Bart:", shows where everyone stands on the case itself: convinced,
+  already agreed, partly, or not convinced, perhaps naming someone else. Someone who already
+  believed the case no longer reads as rejecting it, and there's no more "+2 more". Michael's
+  heading; two shared lines are drafts. #898
+- **Pressing a nominee with a card fits the card.** A Night Watch report now draws the
+  nominee's account of their night, not "I've told the town everything my gift has shown me".
+  Cards that can draw no answer (home alibis, traces, your own cards, spent readings) drop out
+  of the picker, which greys out when none fit. #891
+- **The old social secrets are gone** from the code; the Unrequited keeps its confession paths,
+  and seven tests now use real Unrequited deals. Nothing changes in play. #900
 
 ### UI and tutorial (Muse, Argon, Vagabond)
 - **UI batch 3** (Muse):
-  - talking pairs stand side by side on the map with a shared busy bubble between them, free
-    townsfolk show a talk bubble, and the tavern gossip marker uses Michael's tipped-mug icon;
-  - expressions in conversation and at the meeting stay on the neutral papercraft portrait while
-    expression switching is turned off;
-  - phase, death, nomination, execution, Martyr, Revenant, and verdict headlines centre over
-    the map while the map is up;
-  - Apparatus, Notes, and Roles toggle shut when their button is pressed a second time;
-  - the Grim Reveal uses the full papercraft portraits instead of cropped thumbnails.
+  - talking pairs stand side by side on the map with one "busy" bubble between them; anyone
+    free to talk has a bubble of their own; the tavern gossip marker is Michael's tipped mug;
+  - portraits stay neutral in conversation and at the meeting, while expression switching is
+    off;
+  - headlines centre over the map while it's showing;
+  - Apparatus, Notes and Roles close when their button is pressed again;
+  - the Grim Reveal shows the full portraits, no longer grainy.
   #889
-- **Tutorial day 1 night through day 3 tightened** (Argon):
-  - Day 1 night guesses highlight the whole profile panel, and tutorial beats hide during
-    end-of-day cutscenes;
-  - Day 2's Town Hall pairs Warden against Lamplighter, advances past `d2_records` when its
-    page closes, and softens Hollis's friction greeting while forcing you to ask his alibi
-    before ending the talk (`#888`);
-  - Constance keeps her Seer claim and readings private until day 3, Hollis must be nominated
-    on a filed case (`Nominate without a case` is greyed out), a counter-nomination beat
-    explains Nisha's night watch vs Hollis's Clerk claim, Greta's day-3 talk cannot be waved
-    off, day 3 unlocks crime-scene searching, and an **End tutorial** button closes the panel
-    without clearing the checkpoint (`#890`);
-  - Day 2 adds the 10-beat, strictly gated Case Board and Case Workshop walkthrough from
-    opening Places & sightings through dragging out the drawer, picking the premise, dynamically
-    tracking cards while linking them, inspecting the Test juror badge, filing the case, and
-    switching to Statements (`#892`).
-- **Field Manual revamped into the Diabologue** (Vagabond): opens on a 7-card landing page
-  with a folding numbered tree table of contents, clickable breadcrumbs, generated `"In this
-  section"` role/guide lists, prefix-ranked search, the full rewritten wiki text, and a
-  `{{image:...}}` Game View diagram; retired dead Help/category code and added Breathstealer
-  audit notes to `BACKLOG.md`. #895
-- **Room strip replaces speaker-attached chime-ins** (Vagabond): chime-ins move to a dedicated
-  bottom strip showing every listener's stand on the case itself (convinced, already agreed,
-  partly, unconvinced, or naming someone else) in per-voice lines, removing the `+N more` cap,
-  reading suspicion only for alignment claims, and honouring evil overrides so speakers never
-  chime in `"Agreed."` against themselves. Golden unchanged. #898
-- **Release readiness UI settings and notes** (Argon): release builds drop automatic `"Dev log
-  written: ..."` OS paths while keeping `Save my case log`; free-form case notes persist per
-  seed under `user://notes/case_<seed>.txt`; Settings gains Windowed Resolution (`Auto` + 6
-  presets) and UI Scale (`80%`–`100%`, capped so the town layout fits inside 1920×1080). #902
+- **The Field Manual is now the Diabologue,** with Michael's rewritten text. It opens on seven
+  section cards (placeholder thumbnails), with a folding, numbered table of contents,
+  breadcrumbs, "In this section" lists that build themselves from the roles, and search that
+  ranks titles starting with your words first. Michael's decision on the name. #895
+- **The tutorial, day 1 night to day 3** (Argon):
+  - day 2: the Town Hall shows Warden and Lamplighter, the player must ask Hollis about last
+    night before leaving, and Hollis's sharp greeting is softened (#888);
+  - Constance holds her Seer claim and readings until day 3, Hollis can only be nominated on a
+    filed case, a beat explains Nisha's counter-nomination, Greta's day-3 talk can't be skipped,
+    and an "End tutorial" button closes the panel (#890);
+  - a ten-step walkthrough of the case board and Case Workshop, from opening the board to filing
+    the case on Hollis (#892).
+- **Release readiness** (Argon): the end of a case no longer prints the dev-log's file path in
+  player builds (Save my case log still works); case notes are saved per case and come back
+  when you reopen it; Settings gains a window size (Auto and five sizes) and a UI scale (80% to
+  100%, capped so the town fits at 1920×1080). #902
 
 ### Performance, docs and process (Argon, Vagabond)
-- **Relayed Seer weights vectorized in C# and dead bridge modes retired** (Argon): moved
-  `CaseEval._fits_over` relayed Seer Red Herring weights to
-  `RoleConstraintsKernel.RelayedSeerWeights` with 0-diff parity and removed unused
-  `ModeGdscript`/`ModeVerify` scaffolding from `SolverBridge.cs`. Golden unchanged. #903
-- **Backlog and docs archive cleanup** (Argon): moved built items out of `BACKLOG.md` into
-  `BACKLOG_COMPLETED.md` and archived 657 older handoffs (Nov 16 – Dec 5) and inactive
-  design/maintenance/playtest docs under `docs/archive/`. #901
-- **Agent decision-comment rule** (Vagabond): added Michael's Dec 9 rule to `CLAUDE.md`,
-  `GEMINI.md`, and `AGENTS.md` requiring a comment citing the decision behind a fix and
-  reading those comments before changing behaviour. #896
+- **The relayed Seer's Red Herring weights move into the C# solver,** and unused solver modes
+  are retired. No change in play. #903
+- **Backlog and docs cleanup:** built items move to BACKLOG_COMPLETED.md; 657 handoffs from
+  Nov 16 to Dec 5 and inactive design, maintenance and playtest docs move to `docs/archive/`.
+  #901
+- **A new rule from Michael (Dec 9):** a fix carries a comment citing the decision behind it,
+  and agents read those comments before changing behaviour. In CLAUDE.md and the other agent
+  guides. #896
 
 ## Dec 8, 2026
 

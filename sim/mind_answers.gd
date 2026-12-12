@@ -456,6 +456,7 @@ static func answer_night(w, n, night: int = -1) -> Dictionary:
 		n.told_to["player|saw:%s:%d" % [b.who, nd]] = true
 		n.told_to["player|" + fact_id(r.fact)] = true
 	lines.append_array(_dialogue()._observation_lines(n, groups, "player", "answer", not lines.is_empty()))
+	lines.append_array(load("res://sim/borrowed_face.gd").after(w, n, reported))
 	return {"lines": lines, "facts": facts}
 
 ## After telling of a night's gift work, what the gift showed that night (playtest 26532:

@@ -125,7 +125,7 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 
 ## A broken Medium's message under an active Storyteller (batch 4; Michael, Dec 7): plausible is
 ## what the dead would say were they an evil bluffer, by an evil Medium bluff's own rules
-## (Evil._fake_medium_item, about evil's scapegoat, or the town's most suspected good soul when
+## (Evil._fake_medium_item, about evil's Demon frame, or the town's most suspected good soul when
 ## evil has none), when that is a falsehood; arbitrary is a random soul's sighting, as before.
 ## {} for the arbitrary one.
 ## Evil's own tally of its Medium frames is left as it was: this frame isn't evil's doing.
@@ -133,7 +133,10 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	var pick = st.choose_mistaken(w, "medium_broken", ["bluffer"], ["arbitrary"], {"for": n.id, "dead": dead.id})
 	if str(pick) != "bluffer":
 		return {}
-	var sg: String = str(w.evil_plan.get("scapegoat", ""))
+	# Its frame is a sighting near the victim's hearth on their last night, on the murder block, so
+	# evil's Demon frame (two frames, section 3; the scapegoat until step 1). Evil._fake_medium_item
+	# routes each kind of message to its own frame once two frames are built.
+	var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting")
 	if sg == "" or not w.by_id.has(sg) or not w.by_id[sg].alive or w.by_id[sg].is_evil():
 		sg = ""
 		for id in st.town_rank(w):

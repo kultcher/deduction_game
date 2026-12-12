@@ -920,8 +920,12 @@ static func name_label_rect(desired: Rect2, obstacles: Array, bounds: Rect2) -> 
 
 # ---------------------------------------------------------------- input
 
-func _hit_at(pos: Vector2) -> Dictionary:
+## The topmost hit under `pos`. A click passes through the speech bubbles, whose hit is for
+## their hover tooltip only, to the block or standee underneath (review of #889).
+func _hit_at(pos: Vector2, for_click: bool = false) -> Dictionary:
 	for h in _hits:
+		if for_click and h["kind"] == "speech":
+			continue
 		if h["rect"].has_point(pos):
 			return h
 	return {}
@@ -939,7 +943,7 @@ func _gui_input(ev: InputEvent) -> void:
 			return
 		if ev.button_index != MOUSE_BUTTON_LEFT:
 			return
-		var h = _hit_at(ev.position)
+		var h = _hit_at(ev.position, true)
 		if h.is_empty():
 			return
 		match h["kind"]:

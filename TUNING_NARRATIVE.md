@@ -591,7 +591,14 @@ own mistakes, so misdirecting the town can matter.
 
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
-story stays consistent.
+story stays consistent. A sighting at the kill that someone could tell comes before one of the
+scapegoat leaving home (Dec 10).
+
+Evil also makes up sightings when asked, half the time. For the first two nights they can be
+anywhere the liar could have been: being out at all looks bad while the town still hunts Minions.
+From the morning after the third night evil invents one only at the kill or on the scapegoat's own
+block (`LOOSE_FRAME_NIGHTS`), since anywhere else says the scapegoat wasn't the killer. A night
+with no kill rules nowhere out. A story already made up stands.
 
 ### Bluffs
 
@@ -649,13 +656,18 @@ In the live sim, a walker on the street is seen by someone else out on their rou
 the time, from a home window 15%, and a neighbour notices someone stayed in 20% of the
 time (a weak, true alibi).
 
+On a script that can deal a Confessor, anyone may also be called out by its summons, the
+Demon and its Minions included (Dec 10). Whoever is called goes to their workplace or a haunt
+first, then on to whatever they were doing, so a killer can be seen on a third block.
+
 ### Why one sighting is so loud
 
 Being seen out on a kill night when you have no walking gift is a 5% event for the good and
 close to certain for the Demon, so one sighting is a large likelihood ratio. "Claimed a day
 gift, seen out at night" reads as open-and-shut, and that's on the balance watch list.
 Being seen on a block away from the murder argues strongly the other way: the Demon had
-somewhere to be.
+somewhere to be. A Confessor on the script softens that, if the block holds the person's
+workplace or a haunt.
 
 ### Vigils
 

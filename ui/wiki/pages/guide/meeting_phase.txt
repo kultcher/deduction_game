@@ -5,8 +5,8 @@ At the start of each meeting, there is an Open Testimony where characters may di
 Once the characters have said their piece, you have a few options.
 
 - Call On: Once per meeting, call on someone to share their information. They do not have to oblige, but it can be a way to hear important information from someone who stayed quiet during the opening testimony.
-- Present: Present a case you built in the [Case Workshop](guide:case_workshop).
+- Present a case…: Present a case you built in the [Case Workshop](guide:case_workshop).
 - Make a Declaration: In cases with multiple types of potential Demons, you may Declare what type of Demon you think is in play. This will cause the town to pay closer attention to signs of that Demon’s hunting patterns.
 - Nominate: Nominate someone. See [Nominations](guide:nominations).
-- Wait: See if anyone in the town wishes to make a nomination.
-- Close the Meeting: Ends the meeting. You have to “Wait” at least once with no one coming forward to nominate before you can close the meeting.
+- Let the town speak: See if anyone in the town wishes to make a nomination.
+- Close the Meeting: Ends the meeting. You have to let the town speak at least once with no one coming forward to nominate before you can close the meeting.

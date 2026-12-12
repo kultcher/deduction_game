@@ -89,6 +89,7 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 	# A missed forced trigger reads nominations, which the hard timeline leaves out.
 	input.append(missed_triggers(view, key_cards))
 	input.append(_non_curse_executed_mask(view, ids))
+	input.append(Activity.summon_reach(view))  # the routes it's built on (Codex on #914)
 	var key = hash(input)
 	if not cache.has(key) or cache[key].input != input:
 		if cache.size() >= 2048:

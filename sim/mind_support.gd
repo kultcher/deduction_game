@@ -181,7 +181,8 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
 			return {"move": "vibes", "side": "for"}
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound:
+	# Having accused them at this meeting already, "I don't trust them" adds nothing (Michael, Dec 10).
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound and not MindMeeting.already_accused(w, s, d.id):
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):
@@ -348,7 +349,8 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 					facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase, "text": "%s speaks up for %s." % [s.name, d.name]})
 				_stance_for(w, s, d)
 			else:
-				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s has never sat right with me." % d.name, {"target": d.name}))
+				# A present unease, not lifelong distrust: the Demon took its host only recently (Michael, Dec 10).
+				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s doesn't sit right with me." % d.name, {"target": d.name}))
 				facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "against", "day": w.day, "phase": w.phase, "text": "%s distrusts %s." % [s.name, d.name]})
 				_stance_against(w, s, d)
 	var side: String = choice.get("side", "")

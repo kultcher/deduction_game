@@ -6,7 +6,7 @@ Most Gifts work at night. The holder uses their Gift and learns something by mor
 
 A few work by day. The [Dowser](role:dowser) reads a crowd it’s standing in, and the [Augur](role:augur) learns at the start of the night how close it came to Evil that day: Hot if the Demon was in the same building, Warm if Evil was nearby, Cold if nothing came close.
 
-Some Gifts don’t give readings at all. The [Warden](role:warden) guards a door, the [Sexton](role:sexton) tolls a bell, the [Martyr](role:martyr) offers their own life, and the [Veteran](role:veteran) survives the first time the Demon comes for them.
+Some Gifts don’t give readings at all. The [Warden](role:warden) guards a door, the [Sexton](role:sexton) tolls a bell, the [Martyr](role:martyr) offers their own life, and the [Veteran](role:veteran) survives the Demon’s first attack and learns which block it came from.
 
 # When readings go wrong
 

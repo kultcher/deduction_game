@@ -200,9 +200,12 @@ internal static class LiveActivityKernel
         /// <summary>A Confessor's summons: the walker believes it stayed home (its own word
         /// on the night, and the listener's own memory, stay sincere).</summary>
         public readonly bool Summoned;
+        /// <summary>The blocks of the walker's own errand, which is all it remembers: BlockMask
+        /// without a summons on the way.</summary>
+        public readonly int OwnMask;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false)
+        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1)
         {
             BlockMask = blockMask;
             FirstBlock = firstBlock;
@@ -210,10 +213,16 @@ internal static class LiveActivityKernel
             IsLampTour = isLampTour;
             Weight = weight;
             Summoned = summoned;
+            OwnMask = ownMask >= 0 ? ownMask : blockMask;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned);
+        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask);
+
+        /// <summary>This walk with the Confessor's summons on `block` first: home, the meeting
+        /// place, then its own errand. It remembers only the errand.</summary>
+        public PathSpec Via(int block, double weight = 1.0) =>
+            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask);
 
         public bool Out
         {
@@ -597,7 +606,8 @@ internal static class LiveActivityKernel
             personMoveRole[i] = RoleOf(i, selfIdx, ownMoveRoleCode, ownRoleToken, ownRoleNightWalk, cardInts, cardCount).MoveRoleCode;
         }
 
-        Span<PathSpec> candBuf = stackalloc PathSpec[6];
+        Span<PathSpec> candBuf = stackalloc PathSpec[6 + BlockCount * BlockCount];
+        Span<double> summonAt = stackalloc double[BlockCount];
         var personOptions = new List<PathSpec>[n];
         for (int i = 0; i < n; i++)
         {
@@ -634,6 +644,24 @@ internal static class LiveActivityKernel
                     {
                         candBuf[5] = PathSpec.LampTour(home);
                         candCount = 6;
+                    }
+                    // A walk of its own with the Confessor's summons first can reach a third block
+                    // (World._summon), so two sightings there needn't conflict, nor make it the
+                    // Lamplighter. The Confessor itself is never called. An errand on the walker's
+                    // own block counts too (home, the summons, home: a Warden guarding a neighbour).
+                    if (roleCode != MoveRoleConfessor
+                        && SummonChance(i, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount, summonAt) > 0.0)
+                    {
+                        for (int d = 0; d < BlockCount; d++)
+                        {
+                            for (int b = 0; b < BlockCount; b++)
+                            {
+                                if (b != home && b != d && summonAt[b] > 0.0)
+                                {
+                                    candBuf[candCount++] = candBuf[1 + d].Via(b);
+                                }
+                            }
+                        }
                     }
 
                     int ownOutConstraint = -1; // -1 = none, 0 = false, 1 = true
@@ -1180,88 +1208,156 @@ internal static class LiveActivityKernel
             }
         }
 
-        // The Confessor's summons (LiveActivityBase.summon_share / summon_blocks): a good person
-        // may be walked to the meeting place's block, believing it stayed home.
-        if (profKind == ProfOrdinary && night >= 1)
+        // The real Confessor does the calling, so its gift's own walk is never interrupted.
+        if (!(profKind == ProfGift && roleCode == MoveRoleConfessor))
         {
-            for (int c = 0; c < cardCount; c++)
-            {
-                int off = c * CardStride;
-                if (cardInts[off] != KindSummon || cardInts[off + 3] != personIdx)
-                {
-                    continue;
-                }
-                double share = cardDoubles[c * 2];
-                int living = 0;
-                for (int p = 0; p < nPeople; p++)
-                {
-                    if (night < personDeathBeforeNight[p])
-                    {
-                        living++;
-                    }
-                }
-                double sSum = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
-                if (sSum <= 0.0)
-                {
-                    break;
-                }
-                for (int i = 0; i < result.Count; i++)
-                {
-                    result[i] = result[i].WithWeight(result[i].Weight * (1.0 - sSum));
-                }
-                Span<double> bw = stackalloc double[BlockCount];
-                double pWork = cardDoubles[c * 2 + 1];
-                int workBlk = cardInts[off + 10];
-                int activeHaunts = 0;
-                for (int h = 0; h < 2; h++)
-                {
-                    if (cardInts[off + 11 + h] != -2)
-                        activeHaunts++;
-                }
-                if (workBlk < 0)
-                    pWork = 0.0;
-                else if (activeHaunts == 0)
-                    pWork = 1.0;
-                if (pWork > 0.0)
-                    bw[workBlk] += pWork;
-                if (activeHaunts == 0 && workBlk < 0)
-                {
-                    // Neither workplace nor haunts: sim summons at the summoned's own home block.
-                    bw[home] += 1.0;
-                }
-                else if (activeHaunts > 0)
-                {
-                    double hw = (1.0 - pWork) / activeHaunts;
-                    for (int h = 0; h < 2; h++)
-                    {
-                        int hb = cardInts[off + 11 + h];
-                        if (hb == -2)
-                            continue;
-                        if (hb >= 0)
-                        {
-                            bw[hb] += hw;
-                        }
-                        else
-                        {
-                            for (int b = 0; b < BlockCount; b++)
-                            {
-                                bw[b] += hw / BlockCount;
-                            }
-                        }
-                    }
-                }
-                for (int b = 0; b < BlockCount; b++)
-                {
-                    if (bw[b] > 0.0)
-                    {
-                        result.Add(new PathSpec((1 << home) | (1 << b), home, b, false, sSum * bw[b], true));
-                    }
-                }
-                break;
-            }
+            AddSummons(result, personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount);
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// The chance the Confessor summoned this person on this night, with where the summons took
+    /// them in `blockWeights` (summing to 1; LiveActivityBase.summon_share / summon_blocks). 0 off
+    /// scripts that can deal a Confessor, on night 0, and for the dead.
+    /// </summary>
+    private static double SummonChance(
+        int personIdx,
+        int night,
+        int home,
+        int[] personDeathBeforeNight,
+        int[] cardInts,
+        double[] cardDoubles,
+        int cardCount,
+        Span<double> blockWeights)
+    {
+        blockWeights.Clear();
+        if (night < 1 || night >= personDeathBeforeNight[personIdx])
+        {
+            return 0.0;
+        }
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (cardInts[off] != KindSummon || cardInts[off + 3] != personIdx)
+            {
+                continue;
+            }
+            double share = cardDoubles[c * 2];
+            int living = 0;
+            for (int p = 0; p < personDeathBeforeNight.Length; p++)
+            {
+                if (night < personDeathBeforeNight[p])
+                {
+                    living++;
+                }
+            }
+            double chance = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
+            if (chance <= 0.0)
+            {
+                return 0.0;
+            }
+            double pWork = cardDoubles[c * 2 + 1];
+            int workBlk = cardInts[off + 10];
+            int activeHaunts = 0;
+            for (int h = 0; h < 2; h++)
+            {
+                if (cardInts[off + 11 + h] != -2)
+                    activeHaunts++;
+            }
+            if (workBlk < 0)
+                pWork = 0.0;
+            else if (activeHaunts == 0)
+                pWork = 1.0;
+            if (pWork > 0.0)
+                blockWeights[workBlk] += pWork;
+            if (activeHaunts == 0 && workBlk < 0)
+            {
+                // Neither workplace nor haunts: sim summons at the summoned's own home block.
+                blockWeights[home] += 1.0;
+            }
+            else if (activeHaunts > 0)
+            {
+                double hw = (1.0 - pWork) / activeHaunts;
+                for (int h = 0; h < 2; h++)
+                {
+                    int hb = cardInts[off + 11 + h];
+                    if (hb == -2)
+                        continue;
+                    if (hb >= 0)
+                    {
+                        blockWeights[hb] += hw;
+                    }
+                    else
+                    {
+                        for (int b = 0; b < BlockCount; b++)
+                        {
+                            blockWeights[b] += hw / BlockCount;
+                        }
+                    }
+                }
+            }
+            return chance;
+        }
+        return 0.0;
+    }
+
+    /// <summary>
+    /// The Confessor's summons over a night's paths: anyone may be called, the Demon and its
+    /// Minions too (Michael, Nov 28: "an evil person summoned still acts that night"; Dec 10). One
+    /// with no walk of its own is walked to the meeting place believing it stayed home; one with a
+    /// walk goes to the meeting place first, then on (World._summon), so it can be seen on a third
+    /// block. Until Dec 10 only good people with nothing else to do could be called here, so a
+    /// sighting on a third block all but cleared a summoned Demon.
+    /// </summary>
+    private static void AddSummons(
+        List<PathSpec> paths,
+        int personIdx,
+        int night,
+        int home,
+        int[] personDeathBeforeNight,
+        int[] cardInts,
+        double[] cardDoubles,
+        int cardCount)
+    {
+        Span<double> bw = stackalloc double[BlockCount];
+        double chance = SummonChance(personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount, bw);
+        if (chance <= 0.0)
+        {
+            return;
+        }
+        int own = paths.Count;
+        for (int i = 0; i < own; i++)
+        {
+            PathSpec path = paths[i];
+            if (path.Weight <= 0.0)
+            {
+                continue;
+            }
+            double called = path.Weight * chance;
+            double kept = path.Weight - called;
+            for (int b = 0; b < BlockCount; b++)
+            {
+                if (bw[b] <= 0.0)
+                {
+                    continue;
+                }
+                if (!path.Out)
+                {
+                    paths.Add(new PathSpec((1 << home) | (1 << b), home, b, false, called * bw[b], true));
+                }
+                else if (path.HasBlock(b))
+                {
+                    kept += called * bw[b];  // the meeting place is on its way: nothing more to see
+                }
+                else
+                {
+                    paths.Add(path.Via(b, called * bw[b]));
+                }
+            }
+            paths[i] = path.WithWeight(kept);
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1348,8 +1444,9 @@ internal static class LiveActivityKernel
                     }
                     if ((flags & FlagKnownRoute) != 0)
                     {
-                        // "I know where I walked": out on exactly those blocks.
-                        return isOut && path.BlockMask == cardInts[off + 17] ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
+                        // "I know where I walked": out on exactly those blocks, but for a summons
+                        // on the way, which it wouldn't remember.
+                        return isOut && path.OwnMask == cardInts[off + 17] ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
                     }
                     // "I know I was home": only its tiny self-doubt leaves room for being out,
                     // and a summons, which it wouldn't remember (the Confessor rework).
@@ -1719,15 +1816,22 @@ internal static class LiveActivityKernel
                     PathSpec path = night >= personDeathBeforeNight[personIdx] ? PathSpec.StayHome(1.0)
                         : night >= personDeathBeforeNight[b] ? PathSpec.Route(home, BlockHill, 1.0)
                         : PathSpec.Route(home, personHomes[b], 1.0);
+                    var visitPaths = new List<PathSpec>(4) { path };
+                    AddSummons(visitPaths, personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount);
                     vis[n][bi] = new double[BlockCount];
                     for (int e = 0; e < BlockCount; e++)
                     {
-                        double pv = 1.0;
-                        FaceReset();
-                        for (int ci = 0; ci < nightCards.Length; ci++)
-                            pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, AlignGood, AlignGood);
-                        pv *= FaceClose();
-                        vis[n][bi][e] = pv;
+                        double sum = 0.0;
+                        for (int pi = 0; pi < visitPaths.Count; pi++)
+                        {
+                            double pv = visitPaths[pi].Weight;
+                            FaceReset();
+                            for (int ci = 0; ci < nightCards.Length; ci++)
+                                pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, visitPaths[pi], AlignGood, AlignGood);
+                            pv *= FaceClose();
+                            sum += pv;
+                        }
+                        vis[n][bi][e] = sum;
                     }
                 }
             }

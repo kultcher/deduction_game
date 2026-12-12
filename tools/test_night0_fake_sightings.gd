@@ -25,8 +25,55 @@ func check(ok: bool, label: String) -> void:
 func _init() -> void:
 	_watch_report()
 	_gossip()
+	_late_frames()
 	print("Night-0 fake sightings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Michael, Dec 10: from the morning after the third night, a made-up sighting puts the scapegoat
+## at the kill or on their own block, the only places the Demon is seen. Before that, anywhere;
+## and a night with no kill rules nowhere out. Scenes are injected: the rule reads only their block.
+func _late_frames() -> void:
+	var early_off: int = 0
+	var late_off: int = 0
+	var late_kill: int = 0
+	var late_quiet: int = 0
+	var old_night_off: int = 0
+	var cases: int = 0
+	for sd in range(9503, 9523):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(sd, 10)
+		var w = g.w
+		var n = w.evil_team()[0]
+		var sg = w.living_good()[0]
+		w.evil_plan["scapegoat"] = sg.id
+		w.evil_plan["daily_planter"] = ""
+		w.evil_plan["bluffs"][n.id] = "clerk"  # at its window, not out on a gift
+		var far: Array = C.BLOCKS.keys().filter(func(b): return b != n.home_block and b != sg.home_block)
+		if n.home_block == sg.home_block:
+			continue
+		cases += 1
+		# Whether it invents a sighting from its own window, in up to 12 rolls.
+		var invents := func(day: int, nd: int, kill: String) -> bool:
+			w.day = day
+			w.scenes.clear()
+			if kill != "":
+				w.scenes["probe"] = {"day": nd, "block": kill}
+			for k in range(12):
+				w.evil_plan["fake_sightings"] = {}
+				if Evil.fake_night_sighting(w, n, nd, n.home_block, "window") is Dictionary:
+					return true
+			return false
+		early_off += int(invents.call(3, 2, far[0]))
+		late_off += int(invents.call(4, 3, far[0]))
+		old_night_off += int(invents.call(5, 1, far[0]))
+		late_kill += int(invents.call(4, 3, n.home_block))
+		late_quiet += int(invents.call(4, 3, ""))
+	print("made-up sightings over %d deals: away from the kill after night 2 %d, after night 3 %d, of night 1 told on day 5 %d; at the kill after night 3 %d; after a third night with no kill %d" % [cases, early_off, late_off, old_night_off, late_kill, late_quiet])
+	check(cases >= 5 and early_off >= cases - 1, "for the first two nights evil still invents a sighting away from the kill")
+	check(late_off == 0 and old_night_off == 0, "from the morning after the third night it doesn't, whichever night it's asked about")
+	check(late_kill >= cases - 1 and late_quiet >= cases - 1, "at the kill, or after a night with no kill, it still may")
 
 
 func _setup():

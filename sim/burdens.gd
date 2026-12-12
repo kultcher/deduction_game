@@ -425,12 +425,12 @@ static func evil_known_omen(w) -> String:
 static func omen_push_target(w, n) -> String:
 	if not n.is_evil() or n.id == w.demon_id or C.is_demon(n.role) or n.role == "scion":
 		return ""
-	# A soul a Martyr's save proved good can't be pushed to the rope, omen or no (Michael, PR 896 review).
+	# A soul proven innocent before the town can't be pushed to the rope, omen or no (Michael, PR 896 review, Dec 10).
 	if w.evil_plan.has("omen_holder"):  # the known holder, claimed or not (Michael, Nov 22)
 		var holder: String = evil_known_omen(w)
-		return "" if w.proven_good(holder) else holder
+		return "" if _evil().proven_innocent(w, holder) else holder
 	for id in public_claimants(w, "ill_omened"):
-		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id) and not w.proven_good(id):
+		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id) and not _evil().proven_innocent(w, id):
 			return id
 	return ""
 
@@ -691,6 +691,7 @@ static func spell_breaks(w, n) -> Dictionary:
 	if b == null or not b.alive or float(n.suspicion.get(b.id, 0.0)) < Tuning.Meeting.ACCUSE_SUSPICION_PIVOT:
 		return {}
 	n.dialogue_memory["unrequited_spell_broken"] = true
+	n.dialogue_memory["unrequited_spell_broken_day"] = w.day
 	n.secret_known = true
 	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})

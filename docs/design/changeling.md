@@ -9,6 +9,8 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
 **Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
 - **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
   per block.
+- **Witnesses wonder aloud (Michael, Dec 10):** one who tells of seeing someone since proven
+  innocent asks who was wearing their face (`docs/DIALOGUE_DESIGN.md`, section 8).
 - **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
   and "a face only once" are both off.
 - **It walks on night 0 too.**

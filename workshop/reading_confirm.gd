@@ -28,9 +28,10 @@
 ## Role-naming good-info readings (`clerk`, `registrar` yes) only check coarse alignment in
 ## `reading_holds_table` (not specific good role identity). A Clerk's pair, so nearly always
 ## "holds", confirms only when the listener directly knows the named role holds (its own role in
-## the pair, or one of its own role-identifying readings such as Gravedigger/Executor). A
-## Registrar "yes" about the listener confirms only on its own role; about anyone else it takes
-## the usual one-person path.
+## the pair, or one of its own role-identifying readings such as Gravedigger/Executor), or the
+## whole town does (a Martyr's save: proved_in_public). A Registrar "yes" about the listener
+## confirms only on its own role, and about a Martyr proven so on that; about anyone else it
+## takes the usual one-person path.
 ## Call it before the reading is applied. Reads only; changes nothing.
 extends RefCounted
 
@@ -148,7 +149,7 @@ static func _role_claim_confirm(view: Dictionary, card: Dictionary, listener: Di
 		var pair: Array = Array(d.get("pair", [])).map(func(p): return str(p))
 		if named_role == "" or pair.is_empty():
 			return none
-		if self_id in pair and own_role == named_role:
+		if (self_id in pair and own_role == named_role) or proved_in_public(card, listener):
 			return {"tier": "known", "agreement": 1.0, "source": "fact"}
 		if _own_confirms_role_in(view, own, pair, [named_role]):
 			return {"tier": "moderate", "agreement": Tuning.Trust.READING_CONFIRM_MODERATE, "source": "belief"}
@@ -162,11 +163,31 @@ static func _role_claim_confirm(view: Dictionary, card: Dictionary, listener: Di
 			if own_role != "" and own_role in roles:
 				return {"tier": "known", "agreement": 1.0, "source": "fact"}
 			return none
+		if proved_in_public(card, listener):
+			return {"tier": "known", "agreement": 1.0, "source": "fact"}
 		# About someone else, a Registrar "yes" speaks for one person's alignment (Gifts.clears or
 		# implicated), so it confirms as any one-person reading does: by what the listener believes
 		# of that person (Michael, Nov 19). The usual path judges it (Lantern on #877).
 		return {}
 	return {}
+
+## Whether a role proved before the whole town bears the reading out: a Martyr hanged in another's
+## place was the Martyr beyond doubt (knowledge.public_roles, from the public save; a declaration
+## that failed proves nothing). A Clerk's pair with the Martyr in it, or a Registrar's "yes" on
+## them with the Martyr among its roles (playtest 73881, the Clerk follow-up; Michael, Dec 10).
+static func proved_in_public(card: Dictionary, listener: Dictionary) -> bool:
+	var proved: Dictionary = listener.get("knowledge", {}).get("public_roles", {})
+	if proved.is_empty():
+		return false
+	var d: Dictionary = card.get("data", {})
+	match str(card.get("role", "")):
+		"clerk":
+			var named: String = str(d.get("role", ""))
+			return named != "" and Array(d.get("pair", [])).any(func(p): return str(proved.get(str(p), "")) == named)
+		"registrar":
+			var held: String = str(proved.get(str(d.get("target", "")), ""))
+			return held != "" and bool(d.get("yes", false)) and Array(d.get("roles", [])).any(func(r): return str(r) == held)
+	return false
 
 static func _own_confirms_role_in(view: Dictionary, own: Array, targets: Array, roles: Array) -> bool:
 	for oid in own:

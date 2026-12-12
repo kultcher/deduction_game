@@ -10,7 +10,7 @@ const SKIP_CONFIRM_TEXT := "End tutorial? Your progress won't be saved."
 const SKIP_OK_LABEL := "Ok"
 const SKIP_CANCEL_LABEL := "Cancel"
 const CONTINUE_LABEL := "Continue"
-const END_TUTORIAL_LABEL := "End tutorial"
+const END_TUTORIAL_LABEL := "Hide note"   # hides the note; the tutorial carries on (Michael, Dec 11)
 const DEFAULT_REASON := "DRAFT: Not yet: the tutorial will come to it."
 ## On buttons and commands turned off for the whole tutorial: the ward, Clemency, searching a
 ## place and the daily guess (tutorial_beats.md §1).
@@ -44,7 +44,7 @@ const COACH := {
 	"d2_talk_rest": "DRAFT: Hollis says he stayed home, though your lookout saw him leave. Use your remaining questions if you'd like, then leave the conversation.",
 	"d2_board": "DRAFT: Everything you've learned is on the case board. Open the Case board to build your case against Hollis.",
 	"d2_board_sections": "DRAFT: The case board is divided into 3 sections: Places & sightings for where everyone was, Statements for claims and readings, and Process for nominations, votes, and deaths.",
-	"d2_board_add": "DRAFT: Here on the Market at Night 1 are your lookout reading on Hollis and his claim that he stayed home. Double-click or right-click each one to add this evidence to the Case Workshop.",
+	"d2_board_add": "DRAFT: Here on the Market on the first night are your lookout reading on Hollis and his claim that he stayed home. Double-click or right-click each one to add this evidence to the Case Workshop.",
 	"d2_board_drawer": "DRAFT: Click and drag the Case Workshop pullout on the right to open the Case Workshop at least half way.",
 	"d2_workshop_premise": "DRAFT: This is a premise — the claim your case argues. Click its fields to select Hollis and 'is evil'.",
 	"d2_workshop_link": "DRAFT: Click 'Link' on each evidence card you added and connect them to the premise card.",
@@ -54,7 +54,7 @@ const COACH := {
 	"d2_evening": "DRAFT: Here you can see everyone's claims, readings, and statements. When you're done, return to the town map and finish the evening.",
 	"d2_meeting": "DRAFT: Hear the town, then nominate Hollis and put your case to them.",
 	"d2_vote": "DRAFT: Watch whom the town trusts. Even the evil may vote against their own.",
-	"d2_counter_nom": "DRAFT: Hollis has nominated Nisha in return, trying to shift suspicion onto her. Notice the difference: the Night Watch walks at night by duty, while the Clerk never leaves home. Nothing else on this script explains why Hollis was out, so he must be guilty.",
+	"d2_counter_nom": "DRAFT: Hollis has nominated Nisha in return, trying to shift suspicion onto her. Notice the difference: the Night Watch walks at night by duty, while the Clerk never leaves home. He claimed the Clerk, yet your lookout saw him go out. His claim and his walk don't fit.",
 	"d2_night": "DRAFT: Constance has been quiet. She's shared no readings, and claimed her gift only in private, if at all. Keep a lookout on Chapel Hill tonight and see if she goes out.",
 
 	# ---- Day 3 ----------------------------------------------------------------------------
@@ -81,10 +81,10 @@ const REASON := {
 	"d2_talk": "DRAFT: Ask Hollis about last night.",
 	"d2_board": "DRAFT: Open the Case board first.",
 	"d2_board_sections": "DRAFT: Read this note and press Continue first.",
-	"d2_board_add": "DRAFT: Add Hollis's Night 1 alibi and your lookout reading on him to the Case Workshop.",
+	"d2_board_add": "DRAFT: Add Hollis's alibi for the first night and your lookout reading on him to the Case Workshop.",
 	"d2_board_drawer": "DRAFT: Open the Case Workshop pullout at least half way.",
 	"d2_workshop_premise": "DRAFT: Set the premise to 'Hollis is evil' first.",
-	"d2_workshop_link": "DRAFT: Link both Hollis Night 1 cards to the premise first.",
+	"d2_workshop_link": "DRAFT: Link both of Hollis's cards from the first night to the premise first.",
 	"d2_workshop_badge": "DRAFT: Review the badge note and press Continue.",
 	"d2_workshop_file": "DRAFT: File the case against Hollis first.",
 	"d2_board_statements": "DRAFT: Switch to the Statements board first.",
