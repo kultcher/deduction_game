@@ -666,6 +666,14 @@ static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
 ## teammate it saw (its cover never saw them). Tests set `other_share_override`.
 static var other_share_override = null
 
+## Whether a walk from `subject_id`'s home could pass both blocks: one lies on the way from home to
+## the other (WorldNight._walk follows C.route), so both sightings can be true (Codex on #981).
+static func route_fits(w, subject_id: String, a: String, b: String) -> bool:
+	if not w.by_id.has(subject_id) or a == "" or b == "":
+		return false
+	var home: String = str(w.by_id[subject_id].home_block)
+	return a in C.route(home, b) or b in C.route(home, a)
+
 ## What `l` saw of `subject_id` on night `nd` somewhere other than `block`: the belief, or {}.
 static func seen_elsewhere(l, subject_id: String, nd: int, block: String) -> Dictionary:
 	for b in l.beliefs:
@@ -698,7 +706,7 @@ static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int
 	if str(w.by_id[subject_id].role) in ["lamplighter", "sexton"]:
 		return {}
 	var seen: Dictionary = seen_elsewhere(l, subject_id, nd, block)
-	if seen.is_empty():
+	if seen.is_empty() or route_fits(w, subject_id, str(seen.get("block", "")), block):
 		return {}
 	var share: Dictionary = _other_share(w, l, teller_id, subject_id, nd, block, seen)
 	if share.is_empty() or float(share.get("walker_share", 0.0)) > 0.0:

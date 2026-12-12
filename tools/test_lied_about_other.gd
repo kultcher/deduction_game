@@ -40,7 +40,10 @@ func _init() -> void:
 	var y = goods[2]
 	var blocks: Array = C.BLOCKS.keys()
 	var seen_b: String = str(l.home_block)  # a window glimpse is from its own street
-	var claim_b: String = str(blocks.filter(func(b): return str(b) != seen_b)[0])
+	# A block no walk from Y's home could pass on the way to or from the one it was seen on.
+	var off_route: Array = blocks.filter(func(b): return str(b) != seen_b and not Social.route_fits(w, y.id, seen_b, str(b)))
+	check(not off_route.is_empty(), "a block off any walk of Y's that passes where it was seen")
+	var claim_b: String = str(off_route[0]) if not off_route.is_empty() else str(blocks[1])
 	l.beliefs.append({"kind": "saw", "who": y.id, "loc": "", "block": seen_b, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
 	var sure: Dictionary = {"honest_share": 0.1, "face_share": 0.0, "walker_share": 0.0, "mistake_share": 0.1, "p_false": 0.9}
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return sure
@@ -57,6 +60,10 @@ func _init() -> void:
 	Social.caught_lying_about_other(w, l, t.id, y.id, 1, claim_b, true)
 	check(is_equal_approx(float(l.npc_trust.get(t.id, 0.5)), after), "once per teller, subject and night")
 
+	# Both on one walk from Y's home (Codex on #981): no contradiction, no catch.
+	var on_route: Array = blocks.filter(func(b): return str(b) != seen_b and Social.route_fits(w, y.id, seen_b, str(b)))
+	if not on_route.is_empty():
+		check(Social.other_lie_guilt(w, l, t.id, y.id, 1, str(on_route[0])).is_empty(), "a block on the same walk from Y's home: both can be true, no catch")
 	# A walker: no catch at all (Michael, Dec 12).
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return {"honest_share": 0.6, "face_share": 0.0, "walker_share": 0.5, "mistake_share": 0.1}
 	check(Social.other_lie_guilt(w, l, t.id, y.id, 1, claim_b).is_empty(), "a Lamplighter or Sexton could be both places: no catch")
