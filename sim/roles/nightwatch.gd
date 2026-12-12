@@ -86,7 +86,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
 		"text": "I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + _seen_names(w, seen) + " out") if not seen.is_empty() else "nobody stirred"],
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"],
 	}
 
 
@@ -289,18 +289,21 @@ func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, bl
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
 
 
-## The names a watch tells, a face seen twice said once with "twice" ("Isolde twice"), not
-## "Isolde and Isolde" (Beadle on the same-face tell, Dec 12). Draft wording for Michael.
+## The names a watch tells and "out", a face seen twice said with "twice" after the list:
+## "Isolde out twice", "Jory and Isolde out, Isolde twice", "Jory and Isolde out, both twice".
+## It says only what was seen, not "two places at once" (Herald's draft for Michael, Dec 12;
+## Beadle caught "Isolde and Isolde" on #957).
 static func _seen_names(w, seen: Array) -> String:
 	var order: Array = []
 	for id in seen:
 		if not (id in order):
 			order.append(id)
-	if order.size() == seen.size():
-		return w._names(seen)
-	var parts: Array = order.map(func(id): return w.by_id[id].name + (" twice" if seen.count(id) > 1 else ""))
-	if parts.size() == 1:
-		return parts[0]
-	if parts.size() == 2:
-		return "%s and %s" % parts
-	return ", ".join(PackedStringArray(parts))
+	var listed: String = w._names(order) + " out"
+	var twice: Array = order.filter(func(id): return seen.count(id) > 1)
+	if twice.is_empty():
+		return listed
+	if order.size() == 1:
+		return listed + " twice"
+	if twice.size() == order.size():
+		return listed + (", both twice" if order.size() == 2 else ", all twice")
+	return listed + ", " + w._names(twice) + " twice"
