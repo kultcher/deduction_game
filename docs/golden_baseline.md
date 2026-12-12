@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
+### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_f24b74e`
+
+`tools/golden/baseline_f24b74e/` is a local Linux capture of `claude/changeling-walk-rate` at `f24b74e` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus the Changeling walk-rate split: on a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). It replaces `baseline_a08002a`, #963's earlier capture.
+- **What diverged:** every seed, from record 1 (an evil shadow's first-day beliefs read the movement model).
+  - **692 (10 NPCs):** the same day-2 hanging of Merrin (`veteran`, good). On day 3 the town hangs Hollis (`demon`) where it hanged Constance (`poisoner`, evil); the game is still running on day 4.
+  - **98933 (10 NPCs):** before, Isolde (`surveyor`, good) hanged on day 2. Now no one hangs on day 2, and Agnes (`poisoner`, evil) hangs on day 3; the game is still running on day 4.
+  - **42, 54875 and 900:** beliefs shift, with the same hangings and outcomes (42: no hanging by day 4; 54875: Isolde and Jory, a good win on day 3; 900: Constance, a good win on day 3).
+
+### Earlier baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
 
 `tools/golden/baseline_e61290b/` is a local Linux capture of `claude/psychologist-pair` at `e61290b` (main `586d12b`, after #955, merged in), captured twice and identical at `--tol 0`. It is `baseline_0ae6a47` plus F25: every listener weighs a Psychologist's "one of these two statements was false" per world, with no answer needed. It replaces `baseline_e0a2f83`, #961's earlier capture.
 - **What diverged:** three seeds, each from its first refresh that reads a Psychologist's pair.

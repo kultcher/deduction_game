@@ -39,6 +39,7 @@ test_caught_lie_softening
 test_caught_lying
 test_caught_out_ladder
 test_changeling
+test_changeling_walk_rate
 test_codex_fixes
 test_confessed_night
 test_confessor_rework

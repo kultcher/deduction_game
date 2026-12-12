@@ -391,6 +391,21 @@ static func minion_walk_rate(view: Dictionary) -> float:
 	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
 	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
 
+## A minion's chance of being out on a night as itself, in its own face (Michael, Dec 12, option
+## (a); Codex on #963): as minion_walk_rate, but the Changeling, which walks in someone else's face,
+## goes out as itself like anyone else. The movement model splits a minion's walks by these two:
+## out in its own face, or out disguised, which a glimpse that may be a stolen face can't see
+## (LiveActivity.cs, PathSpec.Disguised) but a Vigil, a trace or a toll night still can. The
+## stolen-face explanation (changeling_share) counts the disguised share. A claim of a gift that
+## keeps its holder home is already weighed by the claim's own profile (an honest holder out 1
+## night in 20, good_walk_chance), so being seen out adds nothing more (Michael, Dec 12, Muse #7).
+static func minion_walk_rate_as_itself(view: Dictionary) -> float:
+	var mins: Array = view.get("script_minions", [])
+	if mins.is_empty() or not ("changeling" in mins):
+		return minion_walk_rate(view)
+	var w: float = float(mins.filter(func(r): return str(r) != "changeling" and bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
+
 const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
 
 static func demon_routes(home: String, destination: String) -> Array:
