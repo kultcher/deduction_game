@@ -490,6 +490,7 @@ func _test_evil_daily_planter_and_meeting_patience() -> void:
 	m2.traits["gossip"] = 0.40
 	demon.traits["gossip"] = 0.90
 	w.evil_plan["scapegoat"] = sg.id
+	w.evil_plan["one_frame"] = true  # the planter's mechanics, with one frame (two frames have test_evil_frames)
 	w.evil_plan["bluffs"][m1.id] = "rumormonger"
 	w.evil_plan["bluffs"][m2.id] = "archivist"
 	w.evil_plan["fake_sightings"] = {}

@@ -1237,12 +1237,26 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   innocent before the town (a Martyr's save, or "the Demon came for me" after a ward held) is
   dropped at once and never picked, and the Changeling doesn't wear their face while there's
   another (Michael, Dec 10).
+- **Two frames** (Michael, Dec 11-12; [two_frames.md](docs/design/two_frames.md), step 1):
+  the scapegoat is evil's **Minion frame**, and evil also keeps a **Demon frame**, never the
+  same person. The Demon frame is picked from good souls not proven innocent, preferring a
+  claimed night walker or someone evil has seen out, and re-picked each morning with the
+  scapegoat (a person who leads both takes the frame their told lies fit; someone evil has
+  called a Minion by role can't be the Demon frame, and the reverse). Each made-up reading
+  goes to its gift's frame: a Seer "yes", an Augur, the day's planted sighting and rumour,
+  and the Changeling's face to the Demon frame; an Archivist to the Minion frame; the rest,
+  and evil's accusations, nominations and whispers, to the frame evil is pushing: the
+  Minion frame while more than five live, the Demon frame from five alive. Evil votes to hang
+  either. **No evil plant clears the Demon frame** (a Seer "no", a Dowser's 0, a Clerk's
+  word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
+  proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
+  A scripted case that fixes only the scapegoat keeps one frame, as before.
 - **The Changeling's bluff** is chosen as any Minion's, with no lean (Michael, Dec 12, replacing
   his Dec 10 preference for a gift that stays at home). When the bluff pool holds only one gift
   that walks at night, the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF`),
   whichever gift the deal handed it first; otherwise it takes the first gift that stays at home.
 - **Bluffs** cover every information gift. A Seer bluff never gives a "no" that covers the
-  scapegoat and frames every night once five or fewer remain; a lone evil Seer bluffer
+  Demon frame (the scapegoat with one frame) and frames every night once five or fewer remain; a lone evil Seer bluffer
   never puts itself in its own pair. Each gift has its own bluff rule
   (`generate_bluff_reading`), built around the scapegoat and the team. A Dowser bluff keeps
   its count near the truth: in a pair, 1 only to frame the scapegoat (and not when that
@@ -1273,7 +1287,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 - **Kill choice:** threat (public info claims, a Seer extra, readings implicating evil,
   hostility), opportunity (lives alone), temperament, minus penalties (preserve the
-  scapegoat while more than 4 live; spared by Clemency; previous failures; a door the
+  Demon frame while more than 4 live, and the scapegoat half as much (`MINION_FRAME_KILL_SPARE`); spared by Clemency; previous failures; a door the
   player promised to ward or a block they promised to watch). Noise only matters between
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and readings it has already shared no longer count as implicating evil

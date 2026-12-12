@@ -566,17 +566,18 @@ func _no_one_left_to_frame() -> void:
 		FabricationCheck.vet(w, n, e, func(): return [])
 		Evil._mark_fake(e)
 		n.info_log.append(e)
-		n.bluff_frame = {"sg": str(w.evil_plan.get("scapegoat", "")), "implicated": [a.id]}
+		var fr: String = Evil.EvilFrames.bluff_target(w, "magistrate")
+		n.bluff_frame = {fr: [a.id]}
 		if str(e.vet.outcome) != "ok":
 			continue
 		a.alive = false
 		w.public_event("demon_death", [a.id], "town")
 		_check(FabricationCheck.pointless(w, e), "both dead by the Demon: no one left to frame")
-		_check(Evil._keep_frame(w, n, _magistrate(a.id, s.greta.id, true), func(): return [{"entry": _magistrate(a.id, s.greta.id, false), "why": ""}], str(n.bluff_frame.sg)).is_empty(), "and no story left to keep about %s" % a.name)
+		_check(Evil._keep_frame(w, n, _magistrate(a.id, s.greta.id, true), func(): return [{"entry": _magistrate(a.id, s.greta.id, false), "why": ""}], fr).is_empty(), "and no story left to keep about %s" % a.name)
 		Evil.recheck_lies(w, n)
 		if str(n.info_log[0].vet.outcome) == "reworked":
 			changed += 1
 			_check(n.info_log[0].data.same == true, "the better lie points at neither")
-			_check(not (a.id in n.bluff_frame.implicated), "and its memory of the frame lets %s go" % a.name)
+			_check(not n.bluff_frame.values().any(func(v): return a.id in v), "and its memory of the frame lets %s go" % a.name)
 	print("  no one left to frame: changed in %d of 12 (insight 1)" % changed)
 	_check(changed > 0, "a sharp liar changes a lie with no one left to frame")

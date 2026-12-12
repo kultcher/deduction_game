@@ -273,8 +273,10 @@ func _sim() -> void:
 	check(named_self == 0, "nobody ever glimpses it as itself")
 	check(face_seen > 0, "people glimpse the stolen face (%d in 40 nights)" % face_seen)
 	check(off_face == 0, "alone on the streets, only the stolen face is seen")
+	# Two frames (Michael, Dec 11): it wears the Demon frame, or the scapegoat when there's none.
 	var sg: String = str(w.evil_plan.get("scapegoat", ""))
-	check(sg == "" or not w.by_id[sg].alive or faces.has(sg), "it wears the scapegoat")
+	var df: String = str(w.evil_plan.get("demon_frame", ""))
+	check((df != "" and faces.has(df)) or sg == "" or not w.by_id[sg].alive or faces.has(sg), "it wears evil's Demon frame (or its scapegoat)")
 	var nw = C.role_def("nightwatch")
 	check(w.night_face_of(cl.id) == w.changeling_face, "a Night Watch reads the face")
 	check(w.night_face_of("nobody") == "nobody" and nw != null, "anyone else looks like themselves")
@@ -299,8 +301,9 @@ func _rules() -> void:
 		if m != target:
 			m.suspicion[target.id] = 0.9
 	w.evil_plan["scapegoat"] = ""
+	w.evil_plan["demon_frame"] = ""
 	var pick: Dictionary = cdef.pick_face(w, cl)
-	check(str(pick.face) == target.id and str(pick.why) != "", "with no scapegoat, it wears the good soul the town suspects most, and says why (%s)" % [pick])
+	check(str(pick.face) == target.id and str(pick.why) != "", "with no frame, it wears the good soul the town suspects most, and says why (%s)" % [pick])
 	# A teammate is never worn, even as the scapegoat or the most suspected.
 	var mate = w.evil_team().filter(func(m): return m != cl)[0]
 	w.evil_plan["scapegoat"] = mate.id

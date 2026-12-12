@@ -11,8 +11,8 @@ disagree with this file, check the code anchors named here and fix whichever is 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
-memory: 11 December 2026, against `4810f503`. A Warden's saves (section 2): 12 December 2026,
-against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
+2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 
 ## Keeping this current
 
@@ -199,8 +199,10 @@ Recency is attention-only (`sim/recency.gd`):
   Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
   it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
 
-- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at under the
-  current scapegoat, so a new one doesn't clear them. It drops when the scapegoat changes, and
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
+  frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
+  one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
+  own), and
   ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
   changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
   are forgotten, and its good self's evidence is replaced to match.
@@ -366,3 +368,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-12 (#952):** On a night the player's ward stopped the Demon at the door a good Warden
   guarded, the Warden took the quiet night as its own save, trusted the protectee more and could
   tell them. → It remembers no save and earns nothing; the save is the ward's.
+- **2026-12-12 (two frames, step 1):** A liar's frame memory was one list under the scapegoat of
+  the time, dropped whenever the scapegoat changed. → It's kept per frame (Minion and Demon), and
+  changing one frame drops only that frame's memory.
