@@ -77,7 +77,7 @@ static func reading(w, n, rd: Dictionary, reader: String) -> Dictionary:
 ## words never tell a bluff from the truth.
 static func _owned(w, n, ba: Dictionary, reader: String) -> Dictionary:
 	if reader != "" and _pick(w, n, [true, false], ["marked_words", reader]):
-		ba["line"] = _mind().say_voiced(n, "confront_bluff_marked", "I carry the mark, %s. Your gift reads it as evil, but I'm not." % reader, {"reader": reader})
+		ba["line"] = _mind().say_voiced(n, "confront_bluff_marked", "Yes, %s's reading is true. I carry the Mark. I'm good, but your gifts see me as evil." % reader, {"reader": reader})
 	ba["done"] = true
 	return ba
 
@@ -103,16 +103,22 @@ static func sighting(w, n, nd: int, block: String, witness: String) -> Dictionar
 		w.dlog.think(n.id, "confront", "Seen out on night %d, when I was home: perhaps the %s." % [nd, "Changeling wore my face" if pick == "changeling" else "Confessor summoned me"])
 	return _line(n, "suggest_" + pick, slots)
 
+## The approved lines and plain forms (Michael, Dec 12; Herald's drafts).
 static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 	var M = _mind()
 	var reader: String = str(slots.get("reader", ""))
+	var night: String = str(slots.get("night", ""))
 	match kind:
 		"reader_lying":
-			return M.say_voiced(n, "confront_reader_lying", "%s is lying. Whatever they say they read, I'm not evil." % reader, slots)
+			return M.say_voiced(n, "confront_reader_lying", "%s is lying about that reading. Ask yourself why." % reader, slots)
 		"gift_turned":
-			return M.say_voiced(n, "confront_gift_turned", "%s's gift misled them, or something turned it. I'm not evil." % reader, slots)
+			return M.say_voiced(n, "confront_gift_turned", "I don't doubt %s believes it, but their gift has been turned against them." % reader, slots)
 		"suggest_changeling":
-			return M.say_voiced(n, "confront_suggest_changeling", "That wasn't me on %s %s. If there's a Changeling about, it wore my face." % [slots.get("block", ""), slots.get("night", "")], slots)
+			return M.say_voiced(n, "confront_suggest_changeling", "Whoever was on %s on %s, it wasn't me. Something wore my face." % [slots.get("block", ""), night], slots)
 		"suggest_confessor":
-			return M.say_voiced(n, "confront_suggest_confessor", "I was home %s, I'm sure of it. Unless the Confessor summoned me; no one remembers being called." % slots.get("night", ""), slots)
-	return M.say_voiced(n, "confront_deny", "That reading is wrong. I'm not evil.", slots)
+			return M.say_voiced(n, "confront_suggest_confessor", "If someone saw me out on %s, they saw the Confessor's work, not mine." % night, slots)
+	# The denial names the reader and the night; without both it can't, so it says less
+	# rather than leave a gap.
+	if reader == "" or night == "":
+		return M.say_voiced(n, "confront_deny_plain", "That reading is wrong. I'm not evil.", slots)
+	return M.say_voiced(n, "confront_deny", "No. Whatever %s says about %s, it isn't so." % [reader, night], slots)

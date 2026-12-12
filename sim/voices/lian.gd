@@ -365,6 +365,12 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Wrong. I was home on {night}. Find out what {liar} actually saw.", "Not me. Home on {night}. Check {liar}'s account against the others."],
 	"rebut_lied_about_me_private": ["It's a lie. I was home on {night}, and {liar} knows it. Use that.", "{liar} said that? False. Home on {night}. That tells you something about {liar}."],
 	"rebut_lied_about_me_private_unsure": ["Wrong, whatever the reason. I was home on {night}.", "I was home on {night}. Whether {liar} lied or erred, that's the fact."],
+	"confront_bluff_marked": ["Yes, I'm Marked. I'm good. Don't waste a vote on me."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s lying. Look at them, not me."],
+	"confront_gift_turned": ["{reader}'s gift is turned. Don't build on it."],
+	"confront_suggest_confessor": ["If I was seen on {night}, that's the Confessor. Not me."],
+	"confront_suggest_changeling": ["Not me on {block}. Something's wearing my face. Find it."],
+	"confront_deny": ["No. Whatever {reader} says about {night}, it's wrong."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}. I saw {subject} at {seen_block}. Don't build on {liar}'s claim."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'm fairly sure it was {seen_block}. Check it."],
 }

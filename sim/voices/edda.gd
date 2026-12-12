@@ -365,6 +365,12 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I don't know where {liar} got that. I was home on {night}.", "Someone was out, perhaps, but not me. I was home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} told the town {claim}? It's a lie. I was home on {night}.", "Well, that's a lie, and a poor one. I was home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I'll not guess at {liar}'s reasons. I was home on {night}; that's what I know.", "Wrong, whatever the reason. I was home on {night}."],
+	"confront_bluff_marked": ["Aye, {reader}'s reading is true. I carry the Mark. Good as ever underneath, mind."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s not telling you straight, love."],
+	"confront_gift_turned": ["{reader}'s honest enough, but their gift's been turned."],
+	"confront_suggest_confessor": ["If anyone saw me on {night}, that's the Confessor's doing."],
+	"confront_suggest_changeling": ["Weren't me on {block} that night, dear. Something borrowed my face."],
+	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}. I saw {subject} at {seen_block}, love, plain as day."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["I'd have said {subject} was at {seen_block} on {night}, not by {claim_block}."],
 }

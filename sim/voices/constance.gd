@@ -365,6 +365,12 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar}'s account does not match my own. On {night} I was at home.", "Whatever {liar} believes was seen, it was not I. I was at home on {night}."],
 	"rebut_lied_about_me_private": ["This is false. On {night} I was at home, and {liar} has no grounds to say otherwise.", "{liar} told the town {claim}? I was at home on {night}. That is a falsehood, plainly."],
 	"rebut_lied_about_me_private_unsure": ["I cannot account for {liar}'s statement. I can account for myself: I was at home on {night}.", "Mistaken or deliberate, the claim is wrong. I was at home on {night}."],
+	"confront_bluff_marked": ["{reader}'s reading is accurate, as far as it goes. I bear the Mark. I am good; the gifts mistake me."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s account is false. I would examine their motive."],
+	"confront_gift_turned": ["{reader} reports honestly, I expect, but the gift itself has been turned."],
+	"confront_suggest_confessor": ["Any sighting of me on {night} is the Confessor's doing, not my own."],
+	"confront_suggest_changeling": ["The figure on {block} on {night} wore my face. It was not I."],
+	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I saw {subject} at {seen_block} that night. Both cannot be true."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
 }

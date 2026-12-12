@@ -365,6 +365,12 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Whatever {liar} saw, it was not I. On {night} I was at home.", "I cannot speak to what {liar} saw. I can speak to where I was: at home, on {night}."],
 	"rebut_lied_about_me_private": ["The statement is false. On {night} I was at home, and {liar} knows as much.", "{liar} told the town {claim}? Then {liar} told it something untrue. I was at home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I will not ascribe a motive to {liar}. I will say only that I was at home on {night}.", "Whatever the cause of {liar}'s error, the claim is wrong. I was at home on {night}."],
+	"confront_bluff_marked": ["{reader}'s reading is correct. I bear the Mark. The gifts read me as evil; that is not the same as being so."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s reading is false. The question is why they'd report it."],
+	"confront_gift_turned": ["{reader} may report faithfully; the gift itself has been turned."],
+	"confront_suggest_confessor": ["A sighting of me on {night} is better explained by the Confessor than by me."],
+	"confront_suggest_changeling": ["The one seen on {block} on {night} wore my face. It was not I."],
+	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I observed {subject} at {seen_block} that night. One account is false."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. My own observation, which I hold firmly, puts {subject} at {seen_block}."],
 }
