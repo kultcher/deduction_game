@@ -157,6 +157,7 @@ test_playtest_89077
 test_playtest_90470
 test_playtest_release
 test_playtest_ui_nov22
+test_point_to_friend
 test_points_elsewhere
 test_poison_chance
 test_poison_outing

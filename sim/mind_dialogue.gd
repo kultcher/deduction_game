@@ -468,7 +468,36 @@ static func answer_opinion(w, n, t) -> Dictionary:
 		facts.append(load("res://sim/social.gd").readings_agree_fact(n, t, agree))
 	_second_hand_gift_note(w, n, t, lines, facts)
 	_meeting_note(w, n, t, lines, facts)
+	if opinion_key in ["opinion_unfamiliar", "opinion_fine"] and bond == "":
+		_point_to_friend(w, n, t, lines)
 	return {"lines": lines, "facts": facts}
+
+
+## Pointing the player to who knows more (BACKLOG, Michael, Nov 29): asked about someone it
+## hardly knows, the speaker names a living friend of theirs who would know more, once for each
+## subject. Bonds are town knowledge and said truthfully by both alignments. No roll: the
+## first friend by id, so it never moves anyone's draws.
+static func _point_to_friend(w, n, t, lines: Array) -> void:
+	var key: String = "player|point_to_friend:" + t.id
+	if n.told_to.has(key):
+		return
+	var friends: Array = []
+	for bond in w.town_relationships:
+		if bond.kind != "friend" or not (t.id in bond.people):
+			continue
+		var f: String = bond.people[1] if bond.people[0] == t.id else bond.people[0]
+		if f != n.id and w.by_id.has(f) and w.by_id[f].alive:
+			friends.append(f)
+	if friends.is_empty():
+		return
+	friends.sort()
+	var f = w.by_id[friends[0]]
+	n.told_to[key] = true
+	var line: Dictionary = say_voiced(n, "point_to_friend", "%s would know more about them than I would; they're close." % f.name,
+		{"friend": f.name, "subject": t.name})
+	line["relationship"] = {"kind": "friend", "people": [t.id, f.id], "told_by": n.id}
+	lines.append(line)
+	w.dlog.think(n.id, "point_to_friend", "Hardly knows %s; pointed the player to %s, their friend." % [t.name, f.name])
 
 ## Asked about someone, the speaker mentions the latest meeting of theirs it saw or heard of,
 ## from today or yesterday (BACKLOG item 3, Michael, Nov 18: meetings feed the gossip

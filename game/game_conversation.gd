@@ -1062,7 +1062,10 @@ static func _remember_spoken_relationship(g, line: Dictionary) -> void:
 	var bond: Dictionary = line.get("relationship", {})
 	var people: Array = bond.get("people", [])
 	var source: String = line.get("speaker", "")
-	if bond.get("kind", "") not in ["friend", "rival"] or people.size() != 2 or people[0] == people[1] or source not in people or not people.all(func(id): return g.w.by_id.has(id)):
+	# A third party's bond is recorded only when the speaker says so outright ("told_by": the
+	# pointer to who knows more, Michael, Nov 29).
+	var third: bool = str(bond.get("told_by", "")) == source and source != ""
+	if bond.get("kind", "") not in ["friend", "rival"] or people.size() != 2 or people[0] == people[1] or (source not in people and not third) or not people.all(func(id): return g.w.by_id.has(id)):
 		return
 	for known in g.known_relationships.values():
 		if known.kind == bond.kind and people.all(func(id): return id in known.people): return
@@ -1073,7 +1076,7 @@ static func _remember_spoken_relationship(g, line: Dictionary) -> void:
 		"text": g.w.by_id[source].name + ' says "' + line.text + '"'}
 	GameBoard.add_profile_receipt(g, {"kind": "bond", "subject": people.duplicate(), "bond_kind": bond.kind, "source": source,
 		"day": g.w.day, "phase": GameBoard._phase_now(g), "class": "circumstantial", "text": g.known_relationships[key].text})
-	g.w.dlog.add("player_learns_relationship", source, people[1] if people[0] == source else people[0], {"kind": bond.kind, "people": people, "how": "explicit speech"})
+	g.w.dlog.add("player_learns_relationship", source, people[0] if third else (people[1] if people[0] == source else people[0]), {"kind": bond.kind, "people": people, "how": "explicit speech"})
 
 
 static func known_relationship_notes(g, id: String) -> Array:

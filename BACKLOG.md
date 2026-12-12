@@ -561,6 +561,10 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+  - **Built (Beadle, Nov 30):** asked about someone it hardly knows ("seems all right" or "I
+    don't really know them"), an NPC names a living friend of theirs, once per subject; the
+    player's notes record the bond. Voice key `point_to_friend` (slots `friend`, `subject`) awaits
+    Herald's wording. Left: tie it to `known_haunts` once Lantern's friends PR lands.
 
 - **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
   executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
