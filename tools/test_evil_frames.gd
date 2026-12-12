@@ -313,6 +313,8 @@ func _check_brakes(w, sg: String, df: String, other_good: String, mate_id: Strin
 	EvilFrames.chance_override = {sg: hi, df: hi}
 	check(EvilFrames.all_braked(w) and EvilFrames.push_target(w) == "" and EvilFrames.plant_target(w) == "" and EvilFrames.frame_for(w, "seer_yes") == "", "both suspected plenty: evil accuses and plants against nobody")
 	check(EvilFrames.bluff_target(w, "seer") != "", "a made-up reading still has someone to aim at, then is swapped for one that spares the frames")
+	var face: String = str(load("res://sim/content.gd").role_def("changeling").pick_face(w, w.by_id[mate_id]).get("face", ""))
+	check(face != "" and face != sg and face != df, "both braked: the Changeling wears neither frame's face, its fallback too (Codex on #974; %s)" % face)
 	var mate = w.by_id[mate_id]
 	var framing: Dictionary = {"role": "seer", "day": w.day, "data": {"pair": [sg, other_good], "yes": true}}
 	var framing2: Dictionary = {"role": "seer", "day": w.day, "data": {"pair": [df, other_good], "yes": true}}

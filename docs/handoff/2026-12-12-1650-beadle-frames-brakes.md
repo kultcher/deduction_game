@@ -29,3 +29,9 @@
 
   25 of 30 keep their winner. Of the five that flip (1, 21 to good; 7, 12, 29 to evil), three had no brake noticed: the split of accusations between two voices changes play too. The brake itself is rare at 0.6: a frame reaches it in about a third of games, and evil notices about two times in three. 30 games is small: these are directions, not effects.
 - **Solver cost:** 4 passive games on seed 1: main 49 s per game-day, this branch 42 s per game-day (different games, so different lengths; nothing measurable).
+
+## After Codex
+
+- **One search for a swapped reading:** the night path searched the alternatives twice, and a second search could draw differently and come back empty. It now keeps the first result, as the backfill path does.
+- **The Changeling's fallback:** with both frames braked, the "good soul the town suspects most" fallback could still pick a braked frame. It now leaves out braked frames while there's anyone else. `test_evil_frames` 73/0 (a new Changeling check).
+- **Golden:** unchanged, identical to `baseline_57817fe` on all five seeds. Neither case comes up in them. Also passing: test_evil_play, test_changeling, test_meeting_flow, test_medium_night0_frame, test_frame_memory, test_frame_planter_fixes, test_storyteller_demon_frame, test_storyteller_frames.

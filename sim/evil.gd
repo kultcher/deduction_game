@@ -1399,8 +1399,10 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 		if not spares_df.is_empty():
 			entry = spares_df["entry"]
-		elif not _spare_braked(w, n, entry, alts_df).is_empty():
-			entry = _spare_braked(w, n, entry, alts_df)["entry"]
+		else:
+			var braked_alt: Dictionary = _spare_braked(w, n, entry, alts_df)
+			if not braked_alt.is_empty():
+				entry = braked_alt["entry"]
 		var vetted: Dictionary = FabricationCheck.vet(w, n, entry, alts_df, s)
 		entry = vetted["entry"]
 		if spares_df.get("held", false):

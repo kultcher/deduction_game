@@ -35,7 +35,11 @@ func pick_face(w, n) -> Dictionary:
 	var MM = load("res://sim/mind_meeting.gd")
 	var best: String = ""
 	var best_v: float = -1.0
+	# Not a frame evil has noticed the town already suspects plenty (the brakes), while there's another.
 	var goods: Array = w.living().filter(func(o): return o != n and not o.is_evil())
+	var unbraked: Array = goods.filter(func(o): return not EvilPlan.EvilFrames.braked(w, o.id))
+	if not unbraked.is_empty():
+		goods = unbraked
 	var unproven: Array = goods.filter(func(o): return not EvilPlan.proven_innocent(w, o.id))
 	for o in (goods if unproven.is_empty() else unproven):
 		var v: float = MM.town_view_of(w, o.id, [])
