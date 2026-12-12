@@ -68,7 +68,11 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - **Precedence:** the player's ward, then the Warden, then the Veteran, as the code already does.
     On a night the player's ward stopped the Demon at the same door, the Warden earns no credit,
     even in its own record. Beadle.
-  - **A kept Lookout** earns less than a ward, socially only, the amount from Beadle's measurement.
+  - **A kept Lookout** gives the NPC who asked half a quiet ward's rapport (0.025 against 0.05, a new
+    constant), once per promise, to the asker only, with no credibility. Lookout requests drop from
+    about one a day across the town to about one every two and a half days. Beadle measured 137
+    requests in 30 passive games: good askers named someone evil 81% of the time, evil askers 14%.
+    Beadle builds both.
 - **Herald's confront-a-secret lines** (seven, in 15 voices) are approved, with no separate line for
   an Unrequited soul on the beloved's block.
 - **The Priority work starts** once #913, #916 and #917 are merged. Sweeps and the golden prune are
