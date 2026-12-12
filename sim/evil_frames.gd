@@ -105,13 +105,18 @@ static func entry_frame_kind(e: Dictionary) -> String:
 
 ## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the
 ## swapping limit): "minion" for a told made-up Archivist reading naming them, "demon" for a told
-## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing).
+## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing). Told to
+## anyone counts, in private too (Codex on #955), as Evil._lie_committed has it.
 static func called_as(w, id: String) -> String:
 	var minion := false
 	var demon := false
+	var Evil = load("res://sim/evil.gd")
 	for m in w.evil_team():
-		for e in m.info_log:
-			if not e.get("fake", false) or not e.get("shared", false) or not id in Gifts.implicated(e):
+		for i in range(m.info_log.size()):
+			var e: Dictionary = m.info_log[i]
+			if not e.get("fake", false) or not id in Gifts.implicated(e):
+				continue
+			if not e.get("shared", false) and not Evil._lie_committed(m, i):
 				continue
 			match entry_frame_kind(e):
 				"minion":
@@ -134,6 +139,17 @@ static func clears_demon_frame(w, e: Dictionary) -> bool:
 	if d in Gifts.clears(e):
 		return true
 	var data: Dictionary = e.get("data", {})
+	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
+	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
+	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):
+		var lvl: String = str(data["level"])
+		var at: String = str(w.by_id[d].history.get(w.time_key(int(e.get("day", -1)), int(data.get("phase", 0))), ""))
+		var loc: String = str(data.get("loc", ""))
+		if at != "" and loc != "" and C.LOCATIONS.has(at) and C.LOCATIONS.has(loc):
+			if at == loc and lvl != "hot":
+				return true
+			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
+				return true
 	if str(e.get("role", "")) == "magistrate" and data.has("same"):
 		var pair: Array = [str(data.get("nominator", "")), str(data.get("nominee", ""))]
 		if d in pair:

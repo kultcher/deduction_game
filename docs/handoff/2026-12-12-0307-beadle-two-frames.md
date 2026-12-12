@@ -59,3 +59,8 @@
 - The Demon-frame rule is applied before the check on made-up readings, and that check only reworks a reading into one that also spares the frame. So the reading it tells is vetted.
 - Rechecks apply the rule too. An untold lie that now clears the moved frame is changed or kept quiet, and a quiet one is never released while it would clear it.
 - `test_evil_frames` has 5 new checks (33/0). 11 related suites pass. The capture is still identical to `baseline_4caecac`.
+
+**Codex fixes, round 2:**
+- Role locks now count a lie told to anyone, privately too (`Evil._lie_committed`).
+- An Augur Cold or Warm at the place where the Demon frame spent that part of the day counts as clearing them, and so does a Cold anywhere on that block.
+- `test_evil_frames` has 2 new checks. The capture is still identical to `baseline_4caecac`.

@@ -55,6 +55,14 @@ func _init() -> void:
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}), "a Magistrate's 'same side' between a good soul and the Demon frame would clear it")
 	check(not EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": false}}), "'different teams' there doesn't")
 	check(EvilFrames.clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": mate_id, "nominee": df, "same": false}}), "'different teams' beside one of evil's own would")
+	# An Augur's Cold where the Demon frame was that day clears them (Codex on #955).
+	var dfn = w.by_id[df]
+	var tk: String = w.time_key(1, 0)
+	var place_was = dfn.history.get(tk, "")
+	dfn.history[tk] = "tavern"
+	check(EvilFrames.clears_demon_frame(w, {"role": "augur", "day": 1, "data": {"level": "cold", "phase": 0, "loc": "tavern"}}), "an Augur's Cold at the place the Demon frame was would clear it")
+	check(not EvilFrames.clears_demon_frame(w, {"role": "augur", "day": 1, "data": {"level": "hot", "phase": 0, "loc": "tavern"}}), "a Hot there doesn't")
+	dfn.history[tk] = place_was
 	# A recheck (Codex on #955): an untold made-up Seer 'no' that now clears the Demon frame isn't
 	# volunteered as it stands: changed for one that spares them, or kept quiet.
 	var liar = w.evil_team()[0]
