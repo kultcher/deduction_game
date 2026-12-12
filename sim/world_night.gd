@@ -448,18 +448,25 @@ func _changeling_tour() -> void:
 	else:
 		dlog.add("changeling_tour", cl.id, "", {"why": why}, "%s walked every block in its own face (%s)." % [cl.name, why])
 
-## Who a walker looks like tonight: itself, or the Changeling's stolen face.
-func night_face_of(id: String) -> String:
-	return changeling_face if id == changeling_id and changeling_face != "" else id
+## Who a walker looks like tonight: itself, or the Changeling's stolen face. On its own block the
+## Changeling walks as itself and puts the stolen face on as it leaves its street, so its
+## neighbours can see it leave home (Michael, Dec 12). `block` is where it's seen; "" when the
+## caller doesn't know (the stolen face).
+func night_face_of(id: String, block: String = "") -> String:
+	if id != changeling_id or changeling_face == "":
+		return id
+	if block != "" and by_id.has(id) and block == by_id[id].home_block:
+		return id
+	return changeling_face
 
 func _night_sightings() -> void:
 	player_vigil_seen = []
 	for wk in night_walkers:
 		var wn = by_id[wk["id"]]
-		var shown = by_id[night_face_of(wn.id)]
+		var stolen = by_id[night_face_of(wn.id)]
 		var path: Array = wk.get("path", [wk["block"]])
 		for o in living():
-			if o == wn or o == shown:
+			if o == wn or o == stolen:
 				continue
 			# In a trance on the Confessor's summons, it remembers nothing of the night.
 			if o.summoned_nights.has(day) and not _walked_on_own(o):
@@ -475,6 +482,8 @@ func _night_sightings() -> void:
 					saw = chance(Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE)
 					where = o.home_block
 			if saw:
+				# The face it shows where it's seen: its own on its own block (Michael, Dec 12).
+				var shown = by_id[night_face_of(wn.id, where)]
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"
 				var detail = "leaving_home" if (how == "window" and where == wn.home_block and shown == wn) else "street"

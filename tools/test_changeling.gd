@@ -242,6 +242,7 @@ func _sim() -> void:
 	check(ScriptDef.status_of("changeling") == "ready" and "changeling" in ScriptDef.default_minions(), "it is on the Default script")
 	var faces: Dictionary = {}
 	var named_self: int = 0
+	var self_off_home: int = 0
 	var face_seen: int = 0
 	var off_face: int = 0
 	var vigil_block: String = cl.home_block
@@ -264,13 +265,18 @@ func _sim() -> void:
 					continue
 				if b.who == cl.id:
 					named_self += 1
-				if b.who == w.changeling_face:
+					if str(b.get("block", "")) != cl.home_block:
+						self_off_home += 1
+				if b.who == w.changeling_face and str(b.get("block", "")) != cl.home_block:
 					if b.has("really") and b.really != cl.id:
 						check(false, "a marked glimpse names the Changeling (%s)" % str(b.really))
 					face_seen += 1
-				elif not others_out:
+				elif not others_out and b.who != cl.id:
 					off_face += 1
-	check(named_self == 0, "nobody ever glimpses it as itself")
+	# On its own block it walks as itself and puts the stolen face on as it leaves its street, so its
+	# neighbours can see it leave home (Michael, Dec 12); anywhere else it's the stolen face.
+	check(self_off_home == 0, "nobody glimpses it as itself away from its own block")
+	check(named_self > 0, "its neighbours sometimes glimpse it as itself on its own block (%d in 40 nights)" % named_self)
 	check(face_seen > 0, "people glimpse the stolen face (%d in 40 nights)" % face_seen)
 	check(off_face == 0, "alone on the streets, only the stolen face is seen")
 	# Two frames (Michael, Dec 11): it wears the Demon frame, or the scapegoat when there's none.

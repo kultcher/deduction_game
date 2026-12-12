@@ -66,7 +66,7 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
 			# A face is named once: the Changeling wearing someone also out on this block
 			# reads as that one person (the judge's reading takes no repeats).
-			var shown: String = w.night_face_of(wk["id"])
+			var shown: String = w.night_face_of(wk["id"], watch_block)
 			var face: String = shown if shown != n.id else wk["id"]
 			if not (face in seen):
 				seen.append(face)

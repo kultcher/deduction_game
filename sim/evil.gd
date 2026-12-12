@@ -54,8 +54,9 @@ static func make_plan(w) -> Dictionary:
 	for mid in w.minion_ids:
 		bl[mid] = ordered[k % ordered.size()]
 		k += 1
-	# The Changeling's outings are seen in someone else's face, so it's never seen walking itself, and a
-	# town expects to see a real walker about: it prefers a gift that stays at home (Michael, Dec 10;
+	# The Changeling's outings are seen in someone else's face, so it's seen walking as itself only on
+	# its own street (Michael, Dec 12), and a town expects to see a real walker about: it prefers a
+	# gift that stays at home (Michael, Dec 10;
 	# playtest 73881, where Greta bluffed the Lamplighter; this replaces his Dec 6 preference for one
 	# that walks). It trades with a Minion that does walk in its own person, which suits both, or takes
 	# a bluff nobody holds. Never the Demon's, which is chosen first.
