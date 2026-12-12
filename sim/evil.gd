@@ -872,10 +872,13 @@ static func choose_kill_target(w) -> String:
 
 ## What each kill would prove (Michael, Dec 10; playtest 73881, note 8: killing Fenwick made the
 ## town trust the readings that closed the case). Of its top three targets, those within reach of the
-## first (no further behind than this could take off), the Demon asks how guilty its side would
-## look to the town if that one died tonight (FabricationCheck.after_death: only the readings
-## already shared, so it knows nothing the town doesn't), and marks each down
-## by how much worse that is than the kindest of them. Compared with each other, not with nobody
+## first (no further behind than this could take off), the Demon asks how likely the town would think
+## it is the Demon if that one died tonight (FabricationCheck.demon_after_death: only the readings
+## already shared, weighed as the town weighs them, so it knows nothing the town doesn't, not even
+## which readings evil broke), and marks each down by how much worse that is than the kindest of them.
+## Its own neck first (Michael, Dec 11): a death that clears a Minion but narrows the field onto the
+## Demon is a bad one, and one that firms up a reading clearing the Demon is a good one, a Minion's
+## exposure counting for nothing. Compared with each other, not with nobody
 ## dying, since any death narrows the search a little. Returns the best target.
 ##
 ## A third target out of reach isn't a kill it would make, so it's no yardstick either: measured
@@ -896,16 +899,12 @@ static func _weigh_kill_proof(w, scores: Dictionary, observed: Dictionary, best:
 	var cards: Array = FabricationCheck.public_cards(w)
 	if cards.is_empty():
 		return best
-	var team: Array = w.evil_team().filter(func(m): return m.alive).map(func(m): return m.id)
 	var guilt: Dictionary = {}
 	for id in top:
-		var seen: Dictionary = FabricationCheck.after_death(w, id, cards, team)
-		if seen.is_empty():
+		var seen: float = FabricationCheck.demon_after_death(w, id, cards, str(w.demon_id))
+		if seen < 0.0:
 			return best  # the public record fits no town at all: nothing to compare
-		var sum: float = 0.0
-		for m in team:
-			sum += float(seen[m]) * teammate_value(w, m) / Tuning.Evil.TEAMMATE_VALUE_DEMON
-		guilt[id] = sum
+		guilt[id] = seen
 	var kindest: float = guilt.values().min()
 	for id in top:
 		var off: float = snappedf(-most * minf((guilt[id] - kindest) / Tuning.Evil.KILL_PROOF_FULL, 1.0), 0.01)

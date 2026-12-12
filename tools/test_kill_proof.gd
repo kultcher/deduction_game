@@ -68,15 +68,14 @@ func _proof() -> void:
 	var quiet: Dictionary = _scores(s, 0.2)
 	check(Evil._weigh_kill_proof(w, quiet, {}, s.seer.id) == s.seer.id and quiet[s.seer.id].parts.is_empty(), "nothing shared, nothing to prove")
 	_speak(s)
-	var team: Array = w.evil_team().map(func(m): return m.id)
 	var cards: Array = FabricationCheck.public_cards(w)
 	var log_before: int = w.public_log.size()
-	var by_seer: Dictionary = FabricationCheck.after_death(w, s.seer.id, cards, team)
-	var by_lamp: Dictionary = FabricationCheck.after_death(w, s.lamp.id, cards, team)
-	print("the town's chance that the Demon is evil: %.3f if the Seer dies, %.3f if the Lamplighter does" % [by_seer[w.demon_id], by_lamp[w.demon_id]])
-	# A Seer nobody disputes is mostly believed already, so its murder adds little: 0.384 against
-	# 0.368 on CI. Enough to be no rounding error, and to mark it down below.
-	check(by_seer[w.demon_id] > by_lamp[w.demon_id] + 0.005, "the Seer's murder makes its reading of the Demon count for more")
+	var by_seer: float = FabricationCheck.demon_after_death(w, s.seer.id, cards, w.demon_id)
+	var by_lamp: float = FabricationCheck.demon_after_death(w, s.lamp.id, cards, w.demon_id)
+	print("the town's chance that the Demon is the Demon: %.3f if the Seer dies, %.3f if the Lamplighter does" % [by_seer, by_lamp])
+	# The Demon judges by its own neck alone (Michael, Dec 11): the Seer's murder makes its reading of
+	# the Demon count for more, so the Demon is likelier named.
+	check(by_seer > by_lamp + 0.005, "the Seer's murder makes its reading of the Demon count for more")
 	check(w.public_log.size() == log_before and s.seer.alive, "supposing a death changes nothing in the town")
 	var cunning: Dictionary = _scores(s, 0.2)
 	var pick: String = Evil._weigh_kill_proof(w, cunning, {}, s.seer.id)

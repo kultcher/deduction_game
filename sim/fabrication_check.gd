@@ -80,6 +80,19 @@ static func after_death(w, victim: String, cards: Array, ids: Array) -> Dictiona
 	return _posteriors(ReasonAttribution.public_view_from_world(w, victim), cards, ids)
 
 
+## How likely the town would think `demon` is the Demon if `victim` died tonight, on the readings
+## already shared, weighed as the town would weigh them (the same neutral listener, with its honest
+## doubt that a gift failed; nothing evil privately knows of poison or made-up readings): from the
+## joint judgement's worlds, summed by who leads the team (DemonCandidates). -1 if it can't be judged.
+static func demon_after_death(w, victim: String, cards: Array, demon: String) -> float:
+	var view: Dictionary = ReasonAttribution.public_view_from_world(w, victim)
+	view.cards = cards
+	var dc: Dictionary = load("res://workshop/demon_candidates.gd").of(view, CaseEval.neutral_listener(view), cards.map(func(c): return c.id))
+	if dc.is_empty() or not dc.has(demon):
+		return -1.0
+	return float(dc[demon].get("demon", 0.0))
+
+
 ## How far `entry`, told by `n`, would lift the town's chance that each of evil's living
 ## members is evil: {"lift", "who", "before", "after"}, or {} if it can't be judged.
 static func assess(w, n, entry: Dictionary, extra: Array = []) -> Dictionary:
