@@ -449,7 +449,7 @@ class Trust:
 	const CRED_WEIGHT_FORMAL = 1.0
 	const CRED_WEIGHT_STATEMENT = 0.35
 	const CRED_WEIGHT_BARE_NOMINATION = 1.0
-	## NEW (Muse #6, playtest 73881; Michael, Dec 11: "about a third"; value awaits his OK): how
+	## Muse #6, playtest 73881 (Michael, Dec 11: credibility by view, with a one-third floor): how
 	## much a claim's verdict counts with a listener who fully agreed with it when the player made
 	## it, against 1 for one who fully disagreed. The player proven wrong costs about a third as
 	## much with those who believed the same, and proven right earns a third as much with them.
