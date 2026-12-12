@@ -237,9 +237,15 @@ static func review_scapegoat(w) -> void:
 		w.dlog.think(w.demon_id, "scapegoat", "Evil keeps scapegoat %s (scores %s)." % [cur, str(table)], {"scores": table})
 	if not two:
 		return
+	# Never the scapegoat evil actually kept, including a fallback kept with no Minion candidate
+	# (Codex on #955: a lone good soul under a told Seer "yes" can lead the Demon frame's table).
+	var sg_now: String = str(w.evil_plan.get("scapegoat", ""))
+	if best_d != "" and best_d == sg_now:
+		best_d = _best_of(dt["raw"], sg_now)
 	if best_d != "" and best_d != cur_d:
 		w.evil_plan["demon_frame"] = best_d
-		_forget_frames(w, cur_d)
+		if cur_d != "":
+			_forget_frames(w, cur_d)
 		w.dlog.think(w.demon_id, "scapegoat", "Evil switches its Demon frame %s -> %s (scores %s)." % [cur_d, best_d, str(dt["totals"])], {"scores": dt["totals"], "from": cur_d, "to": best_d, "frame": "demon"})
 	elif best_d == "" and cur_d != "" and cur_d == str(w.evil_plan.get("scapegoat", "")):
 		_pick_demon_frame(w, "the Demon frame became the scapegoat")
@@ -1338,6 +1344,8 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		entry = vetted["entry"]
 		if spares_df.get("held", false):
 			vetted["outcome"] = "held"
+			# Held for the Demon frame alone: released once it no longer clears them (Codex on #955).
+			entry["frame_held"] = true
 		_mark_fake(entry)
 		why = named(w, why)
 		entry["why"] = "evil fabrication: " + why
@@ -1756,6 +1764,8 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	var held: bool = vetted["outcome"] == "held" or spares_df.get("held", false)
 	if held:
 		entry["quiet"] = true  # told when it comes out with the gift or is asked, not volunteered
+		if spares_df.get("held", false):
+			entry["frame_held"] = true  # released once it no longer clears the Demon frame (Codex on #955)
 	var night_label: String = "the first night's" if target_day == 0 else "night %d's" % target_day
 	entry["why"] = "evil fabrication: " + named(w, str(gen["why"])) + " (%s reading for a bluff taken up later)" % night_label
 	if held:

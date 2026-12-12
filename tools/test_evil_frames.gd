@@ -78,6 +78,27 @@ func _init() -> void:
 	w.evil_plan["scapegoat"] = sg_was
 	w.evil_plan["demon_frame"] = df_was
 	keeper.bluff_frame = bf_was
+	# The morning review never makes the Demon frame the scapegoat evil kept, even a fallback kept
+	# with no Minion candidate (Codex on #955: a lone good soul under a told Seer "yes").
+	var day_was: int = w.day
+	var alive_keep: Dictionary = {}
+	for x in w.living_good():
+		alive_keep[x.id] = true
+		if x.id != sg:
+			x.alive = false
+	w.day = maxi(2, w.day)
+	w.evil_plan["scapegoat"] = sg
+	w.evil_plan["demon_frame"] = ""
+	keeper.bluff_frame[sg] = ["kept"]
+	Evil.review_scapegoat(w)
+	check(str(w.evil_plan.get("demon_frame", "")) != str(w.evil_plan.get("scapegoat", "")), "the morning review keeps the Demon frame off the scapegoat with one good soul left (%s, %s)" % [str(w.evil_plan.get("demon_frame", "")), str(w.evil_plan.get("scapegoat", ""))])
+	check(keeper.bluff_frame.get(sg, []) == ["kept"] or str(w.evil_plan.get("scapegoat", "")) != sg, "and an empty Demon frame slot wipes no frame memory")
+	for id in alive_keep:
+		w.by_id[id].alive = true
+	w.day = day_was
+	w.evil_plan["scapegoat"] = sg_was
+	w.evil_plan["demon_frame"] = df_was
+	keeper.bluff_frame = bf_was
 	# An untold Medium relay that would clear the Demon frame is held at a recheck, though the
 	# assessor skips Medium readings, and spoken again once it no longer would (Codex on #955).
 	var relay: Dictionary = {"role": "medium", "day": w.day, "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "magistrate", "data": {"nominator": other_good, "nominee": df, "same": true}}}}, "text": "x", "fake": true, "shared": false, "true": false, "why": "evil fabrication: test", "vet": {"outcome": "ok", "record": "stale"}}
