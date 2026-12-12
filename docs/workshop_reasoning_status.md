@@ -13,6 +13,7 @@ disagree with this file, check the code anchors named here and fix whichever is 
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+The Psychologist pair (section 3): 12 December 2026, against `c3da8175`.
 
 ## Keeping this current
 
@@ -226,9 +227,17 @@ not change the evidence posterior or standing suspicion. In particular, the Town
 Exceptions, because they compile into another mechanism:
 
 - A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
-  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case. NPC
-  evaluations carry no answers, so Psychologist pair inference for NPCs remains the open
-  gap recorded in `BACKLOG.md`.
+  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case.
+- Without any answer, a Psychologist pair is weighed per world by every listener, NPCs included
+  (F25; Michael, Dec 12; `case_eval_classes.gd _psych_factors`, kernel kind 3). Where the
+  Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
+  but for the usual error, an evil one's only `PSYCH_UNTRUSTED_TRUE` (0.35) of the time. So
+  suspicion goes to whichever of the two likelier told it, and a pair naming two souls known good
+  doubts the Psychologist instead. A good speaker's gift reading can also be false at the deal's
+  broken-gift chance (poisoned or Delusional; option (b), Michael, Dec 12), so a pair of two
+  readings blames its speakers less than a pair of sightings. Speakers' alignment is read per
+  world; their broken gift by that deal-wide chance, not per world. The old rule, which ruled out every sound-Psychologist
+  world once both statements were cited, is gone.
 - An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
   mere answers. A valid citation can pull the cited claim into the case and change how the
   movement model reads the outing.
@@ -335,11 +344,14 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   on the cards explaining that the link is organisational rather than conditional.
 - **Full conditional Test-juror reporting** for a premise → card link remains later work in
   `BACKLOG.md`. It would need new juror machinery.
-- **Psychologist pair inference for NPCs** remains open in `BACKLOG.md`; explicit player
-  answers can fire it in a presented case, but NPC evaluations do not supply those answers.
 
 ## Change log
 
+- **2026-12-12 (F25, Psychologist pair):** A Psychologist's "one of these two was false" moved no
+  one's belief unless the player answered which one, and with both statements cited it simply
+  ruled the Psychologist out. → Every listener weighs it: suspicion goes to whichever named
+  speaker likelier lied (an evil speaker's statement holds 35% of the time), bystanders are
+  cleared a little, and a pair naming two souls known good casts doubt on the Psychologist.
 - **2026-12-12 (#959):** A player's claim proven wrong cost every listener the same credibility,
   even one who had doubted it all along. → Each claim remembers what that listener believed when
   it was made; proven wrong, it costs about a third as much with those who believed the same,

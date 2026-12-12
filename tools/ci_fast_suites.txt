@@ -172,6 +172,7 @@ test_press_night_case
 test_prior_mapping
 test_private_share_boost
 test_proven_good_never_evil
+test_psychologist_pair
 test_public_claims
 test_public_nights
 test_public_revisions
