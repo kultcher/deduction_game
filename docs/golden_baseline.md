@@ -48,7 +48,16 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
+### Current baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
+
+`tools/golden/baseline_e61290b/` is a local Linux capture of `claude/psychologist-pair` at `e61290b` (main `586d12b`, after #955, merged in), captured twice and identical at `--tol 0`. It is `baseline_0ae6a47` plus F25: every listener weighs a Psychologist's "one of these two statements was false" per world, with no answer needed. It replaces `baseline_e0a2f83`, #961's earlier capture.
+- **What diverged:** three seeds, each from its first refresh that reads a Psychologist's pair.
+  - **54875 (10 NPCs), from record 32 (day 1, Isolde's covered refresh):** the same hangings, Isolde (`changeling`, evil) on day 2 and Jory (`demon`) on day 3, a good win on day 3. Jory now votes against Isolde's hanging; the capture is 25 records longer.
+  - **900 (7 NPCs), from record 22 (day 1, Lian's refresh; Lian is the Psychologist):** before, no one hanged and the game was still running on day 4. Now Constance (`demon`) hangs on day 3, nominated by Lian: a good win on day 3.
+  - **98933 (10 NPCs), from record 56 (day 1, Merrin's refresh; Merrin is the Psychologist):** the same day-2 hanging of Isolde (`surveyor`, good). Merrin is no longer hanged on day 3; no one hangs on day 3, and the game is still running on day 4.
+- **Identical to `baseline_0ae6a47`:** 42 and 692.
+
+### Earlier baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
 
 `tools/golden/baseline_0ae6a47/` is a local Linux capture of `claude/beadle-two-frames` at `0ae6a47` (main `7c748c5`, after #966, #958, #967 and #959, merged in), captured twice and identical at `--tol 0`; a capture before #959 was merged in (main `4a47f62`) was identical too. It is `baseline_7892b03` plus two frames, step 1, with every Codex fix on #955: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame. It replaces `baseline_4caecac`, #955's earlier capture.
 - **What diverged:** every seed, from record 1 (the plan names a Demon frame, and the made-up first readings aim at the frames).
