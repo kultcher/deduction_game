@@ -199,14 +199,17 @@ static func _queue_reactions(w, st: Dictionary, s, facts: Array) -> void:
 					trigger = 3
 					subject = x
 					break
+		# A lie still unanswered gets it a turn, past the one-interjection limit (Codex on #761): it
+		# answers on the spot whatever it has already said, and whatever else the speaker did to it
+		# (a rival claim to its gift outranks being named; Codex on #763). A lie about someone it saw
+		# elsewhere is a trigger in itself, as being named is (Codex on #981).
+		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
+		if trigger == 0 and st.get("rebut", {}).get(l.id, []).any(func(r): return str(r.get("liar", "")) == s.id and r.has("other")):
+			trigger = 2
 		if trigger == 0:
 			continue
 		var idx: int = st["speakers"].find(l)
 		var yet: bool = idx >= st["i"]
-		# A lie about it still unanswered gets it a turn, past the one-interjection limit (Codex on
-		# #761): it answers on the spot whatever it has already said, and whatever else the
-		# speaker did to it (a rival claim to its gift outranks being named; Codex on #763).
-		var owed: bool = not st.get("rebut", {}).get(l.id, []).is_empty()
 		if not yet and not owed and (trigger == 3 or st["interjected"].has(l.id) or not st["spoke_ids"].has(l.id)):
 			continue
 		picks.append([trigger, l, yet])
@@ -250,7 +253,9 @@ static func _queue_rebuttals(w, st: Dictionary, s, facts: Array) -> void:
 				if o == s or o.id == subj or o.silenced:
 					continue
 				var cv: Dictionary = load("res://sim/social.gd").caught_lying_about_other(w, o, s.id, subj, nd0, str(named[0][2]), true)
-				if cv.is_empty():
+				# Spoken only where its own account lets it tell that sighting (the gate on any sighting
+				# told the town): never contradicting a home alibi it gave, evil or good (Codex on #981).
+				if cv.is_empty() or not _public_sighting_allowed(w, o, cv.get("seen", {})):
 					continue
 				if not st.has("rebut"):
 					st["rebut"] = {}

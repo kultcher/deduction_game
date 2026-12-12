@@ -712,7 +712,7 @@ static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int
 	var guilt: float = clampf(1.0 - honest, 0.0, 1.0)
 	if guilt <= 0.0:
 		return {}
-	return {"guilt": guilt, "seen_block": str(seen.get("block", ""))}
+	return {"guilt": guilt, "seen_block": str(seen.get("block", "")), "seen": seen}
 
 ## The catch itself: trust in the teller drops as for a lie about itself, once per teller, subject
 ## and night (hearsay first, upgraded when heard firsthand), and it's remembered. Returns the

@@ -39,8 +39,8 @@ func _init() -> void:
 	var t = goods[1]
 	var y = goods[2]
 	var blocks: Array = C.BLOCKS.keys()
-	var seen_b: String = str(blocks[0])
-	var claim_b: String = str(blocks[1])
+	var seen_b: String = str(l.home_block)  # a window glimpse is from its own street
+	var claim_b: String = str(blocks.filter(func(b): return str(b) != seen_b)[0])
 	l.beliefs.append({"kind": "saw", "who": y.id, "loc": "", "block": seen_b, "day": 1, "phase": C.NIGHT, "how": "window", "detail": "street"})
 	var sure: Dictionary = {"honest_share": 0.1, "face_share": 0.0, "walker_share": 0.0, "mistake_share": 0.1, "p_false": 0.9}
 	Social.other_share_override = func(_w, _l, _t, _s, _nd, _b, _seen): return sure
@@ -94,6 +94,23 @@ func _init() -> void:
 	lines.clear()
 	MindMeeting._rebut_lie_about_other(w, l, {"liar": t.id, "night": 1, "block": claim_b, "other": y.id, "seen_block": seen_b, "guilt": 0.9}, lines, facts)
 	check(lines.is_empty(), "once per liar, subject and night")
+	# Told at the meeting: the observer is queued to answer and moves up to speak (Codex on #981).
+	var t4 = w.living().filter(func(x): return x != l and x != y and x != t and not x.is_evil() and not (x.id in l.dialogue_memory.get("lied_about_other", []).map(func(r): return str(r.liar))))
+	if not t4.is_empty():
+		var teller = t4[0]
+		var fact: Dictionary = {"kind": "sighting", "subject": [y.id], "source": teller.id, "day": 1, "phase": C.NIGHT, "block": claim_b}
+		var st: Dictionary = {"i": 0, "speakers": w.living().filter(func(x): return x != teller), "reactive": {}, "interjected": {}, "spoke_ids": {}}
+		MindMeeting._queue_reactions(w, st, teller, [fact])
+		check(st.get("rebut", {}).has(l.id) and st["reactive"].has(l.id) and st["speakers"].find(l) < st["reactive"].size(), "told at the meeting, the observer is queued to answer and moves up among those reacting (%d of %d)" % [st["speakers"].find(l), st["reactive"].size()])
+		# Never against its own account: a street glimpse while its account says home (Codex on #981).
+		l.beliefs.append({"kind": "saw", "who": y.id, "loc": "", "block": claim_b if claim_b != str(blocks[2]) else str(blocks[3]), "day": 3, "phase": C.NIGHT, "how": "street", "detail": "street"})
+		var accts: Dictionary = l.dialogue_memory.get("night_accounts", {})
+		accts["3"] = {"kind": "alibi", "home": true}
+		l.dialogue_memory["night_accounts"] = accts
+		var fact3: Dictionary = {"kind": "sighting", "subject": [y.id], "source": teller.id, "day": 3, "phase": C.NIGHT, "block": str(blocks[2]) if claim_b != str(blocks[2]) else str(blocks[4])}
+		var st3: Dictionary = {"i": 0, "speakers": w.living().filter(func(x): return x != teller), "reactive": {}, "interjected": {}, "spoke_ids": {}}
+		MindMeeting._queue_rebuttals(w, st3, teller, [fact3])
+		check(not st3.get("rebut", {}).has(l.id), "a sighting its home alibi rules out stays unspoken")
 	Social.other_share_override = null
 	print("Lied about other: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
