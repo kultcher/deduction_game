@@ -22,6 +22,7 @@ func _init() -> void:
 	_evil_fakes_quiet_night()
 	_no_save_on_a_death_night()
 	_good_save_reason_to_claim()
+	_player_ward_takes_the_save()
 	print("Warden saves: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -88,3 +89,25 @@ func _good_save_reason_to_claim() -> void:
 	parts = {}
 	C.role_def("warden").score_public_claim(g.w, n, parts)
 	_check(is_equal_approx(float(parts.get("save_to_tell", 0.0)), Tuning.Roles.WARDEN.save_claim_bonus), "a save it believes in is a reason to come out")
+
+## Player Ward > Warden > Veteran (Michael, Dec 12): on a night the player's ward stopped the Demon
+## at the door a good Warden guarded, the Warden earns no credit, in its own record or anyone's.
+func _player_ward_takes_the_save() -> void:
+	var g = _game()
+	var wd = g.w.living_good().filter(func(m): return m.role != "warden")[0]
+	wd.role = "warden"
+	var t = g.w.living_good().filter(func(m): return m != wd)[0]
+	var before_trust: float = wd.npc_trust.get(t.id, 0.5)
+	g.w._warden_credit(wd, t.id, 3)
+	_check(wd.warden_saves.has("3"), "control: with no ward at the door, the Warden takes the quiet night as its save")
+	var g2 = _game()
+	var wd2 = g2.w.by_id[wd.id]
+	wd2.role = "warden"
+	g2.w.ward_saves.append({"target": t.id, "night": 3})
+	var n0: int = g2.w.dlog.entries.size()
+	g2.w._warden_credit(wd2, t.id, 3)
+	var logged: bool = g2.w.dlog.entries.slice(n0).any(func(e): return e["type"] == "warden_save_belief")
+	_check(not wd2.warden_saves.has("3") and not logged and is_equal_approx(wd2.npc_trust.get(t.id, 0.5), before_trust), "the player's ward stopped the Demon at the same door: the Warden earns nothing, not even in its own record")
+	var other = g2.w.living_good().filter(func(m): return m.id != wd2.id and m.id != t.id)[0]
+	g2.w._warden_credit(wd2, other.id, 3)
+	_check(wd2.warden_saves.has("3"), "a ward that saved someone at another door doesn't take this door's credit")
