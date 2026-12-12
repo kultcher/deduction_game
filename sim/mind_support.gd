@@ -166,9 +166,10 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			return {"move": "vouch", "side": "for", "claim": kc}
 	# Under the spell, an Unrequited never speaks against its beloved (Michael, Dec 4; Steward
 	# #695 A1): no reason of its own against them, no "I don't trust them". Speaking for them stays.
-	var spellbound: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id)
+	# Nor does a Martyr against someone it would die for (Michael, Dec 10).
+	var holds_tongue: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id)
 	# 3. Pile on: I suspect them, with a reason of my own the town hasn't heard today.
-	if not spellbound and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
+	if not holds_tongue and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
 		var p_parts: Dictionary = {"base": Tuning.Meeting.SUPPORT_PILE_ON_BASE,
 			"suspicion": (sus - Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP) * Tuning.Meeting.SUPPORT_PILE_ON_SLOPE,
 			"confidence": (MindMeeting.trait_of(s, "confidence") - 0.5) * Tuning.Meeting.ACCUSE_CONFIDENCE_SLOPE,
@@ -182,7 +183,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
 			return {"move": "vibes", "side": "for"}
 	# Having accused them at this meeting already, "I don't trust them" adds nothing (Michael, Dec 10).
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not spellbound and not MindMeeting.already_accused(w, s, d.id):
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not holds_tongue and not MindMeeting.already_accused(w, s, d.id):
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
 		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):
@@ -274,7 +275,8 @@ static func _counter_claim_ready(w, s, d) -> bool:
 		return false
 	# Under the spell, not even its own gift claimed by the beloved turns it on them (Codex on
 	# #745): no "they're lying". The spell breaking is what turns it.
-	if load("res://sim/burdens.gd").shields_beloved(s, d.id):
+	# Nor does a Martyr turn on someone it would die for (Codex on #913).
+	if load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id):
 		return false
 	return s.role == d.claimed_role and C.has_role_def(s.role)
 

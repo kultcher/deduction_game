@@ -20,6 +20,9 @@ Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Wri
 - **Traces stay as they are for now,** as "an interesting alternative to existing clue
   profiles".
 - **The weakness (3.1) isn't built yet.**
+- **Its bluff (Michael, Dec 10):** it prefers a gift that stays at home. It's never seen out as itself, and a
+  town expects to see a real walker about, so a walking bluff goes to a Minion that does walk in its own
+  person, where there is one. (From Dec 6 it had preferred one that walks.)
 - **A player declaration** to steer the town on whether a Changeling is about: options in
   [changeling_declaration.md](changeling_declaration.md).
 

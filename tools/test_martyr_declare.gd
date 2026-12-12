@@ -6,7 +6,8 @@
 ##   - evil bluffs it on a good condemned, once for the team, never on a teammate: one given the
 ##     Martyr as its bluff plans it and votes no so it can; one that has claimed nothing grabs
 ##     it on the spot, rarely;
-##   - one that means to declare votes no (lever (b), Michael, Nov 29);
+##   - one that means to declare votes no (lever (b), Michael, Nov 29), and doesn't speak against
+##     anyone it would die for (Michael, Dec 10), until its gift is used;
 ##   - the bar falls as the town shrinks.
 ##   godot --headless --path . --script res://tools/test_martyr_declare.gd
 extends SceneTree
@@ -18,9 +19,13 @@ const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const Evil = preload("res://sim/evil.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Mind = preload("res://sim/mind.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const MindSupport = preload("res://sim/mind_support.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 
 var checks = 0
 var fails = 0
@@ -69,6 +74,7 @@ func _init() -> void:
 	_failed_wording()
 	_evil_bluff()
 	_good_holds_vote()
+	_spares()
 	_bluffer_drops_old_cover()
 	_bar_falls()
 	_player_no_bump()
@@ -275,13 +281,17 @@ func _evil_bluff() -> void:
 			# Planned: its bluff is the Martyr.
 			w.evil_plan["bluffs"][e0.id] = "martyr"
 			planned_tries += 1
+			# The rate over ten rolls a deal, not one: at one each, 100 rolls sat at the tolerance's edge.
+			for i in range(10):
+				w.evil_plan["martyr_intent"] = {}
+				planned += int(MartyrDeclare.holds_vote(w, e0, s.c.id) == "bluff")
+			w.evil_plan["martyr_intent"] = {}
 			var holds: String = MartyrDeclare.holds_vote(w, e0, s.c.id)
 			var voted_yes: bool = Mind.vote(w, e0, s.c.id, "", false, "", 0)
 			w.meeting["results"] = [{"nominee": s.c.id, "by": "", "yes": [e0.id] if voted_yes else [], "no": [] if voted_yes else [e0.id]}]
 			w.end_meeting()
 			var decl: Dictionary = w.meeting.get("martyr_declared", {})
 			if holds == "bluff":
-				planned += 1
 				planned_ok = planned_ok and not voted_yes and str(decl.get("by", "")) == e0.id and not bool(decl.get("saved", true))
 			else:
 				planned_ok = planned_ok and str(decl.get("by", "")) != e0.id
@@ -311,9 +321,9 @@ func _evil_bluff() -> void:
 			s2.m.npc_trust[team[0].id] = 0.1
 			w2.end_meeting()
 			never_mate = never_mate and w2.meeting.get("martyr_declared", {}).is_empty()
-	var pp: float = float(planned) / maxf(1.0, float(planned_tries))
+	var pp: float = float(planned) / maxf(1.0, float(planned_tries * 10))
 	var pg: float = float(grabbed) / maxf(1.0, float(grab_tries))
-	print("planned (Martyr bluff): %d of %d (%.2f); grabbed on the spot: %d of %d (%.2f)" % [planned, planned_tries, pp, grabbed, grab_tries, pg])
+	print("planned (Martyr bluff): %d of %d (%.2f); grabbed on the spot: %d of %d (%.2f)" % [planned, planned_tries * 10, pp, grabbed, grab_tries, pg])
 	_check(planned_tries >= 80 and absf(pp - float(Tuning.Roles.MARTYR.bluff_chance)) < 0.1 and planned_ok, "one given the Martyr as its bluff plans it about bluff_chance of the time, votes no, and declares; nothing happens")
 	_check(grab_tries >= 80 and absf(pg - float(Tuning.Roles.MARTYR.grab_chance)) < 0.07 and once, "one that has claimed nothing grabs it on the spot about grab_chance of the time")
 	_check(never_mate, "evil never declares for a teammate, nor holds its vote for one")
@@ -327,6 +337,143 @@ func _good_holds_vote() -> void:
 	s.m.npc_trust[s.c.id] = 0.1
 	var holds2: String = MartyrDeclare.holds_vote(w, s.m, s.c.id)
 	_check(holds == "good" and not yes and holds2 == "", "a good Martyr that would declare for the nominee votes no; one that wouldn't doesn't hold its vote")
+
+## A good Martyr doesn't speak against someone it would die for (Michael, Dec 10; playtest 73881:
+## Agnes accused Odette, then voted no so as to be able to die for them). Late in the game it would
+## die for `c`, its top suspect, whom it still trusts; not for `x`, whom it doesn't trust. Once its
+## gift is used it accuses, nominates and votes like anyone else. At 50% or more it won't die for
+## either of its top two suspects, only for a third (Michael, Dec 10).
+func _spares() -> void:
+	var held := {"accuse": 0, "other": 0, "support": 0}
+	var used := {"accuse": 0, "support": 0}
+	var noms := {"held_c": 0, "held_x": 0, "used_c": 0}
+	var votes_ok := true
+	var top_ok := true
+	var beloved_ok := true
+	var counter_ok := true
+	var vigil_ok := true
+	var silenced_ok := true
+	var vote_block_ok := true
+	var block_noms := {"held_x": 0, "held_null": 0}
+	# Twelve 10-person deals with an evil team and enough good souls for the Martyr and its suspects.
+	var deals: Array = []
+	var from: int = FixtureSeeds.SEEDS_FROM
+	while deals.size() < 12:
+		var found: Dictionary = FixtureSeeds.search_deal(func(g): return {"ok": true} if g.w.evil_team().size() >= 2 and g.w.living_good().size() >= 4 else {}, 10, from)
+		if found.is_empty():
+			break
+		deals.append(int(found.seed))
+		from = int(found.seed) + 1
+	_check(deals.size() == 12, "(fixture) twelve deals for what a Martyr holds back")
+	for sd in deals:
+		for spent in [false, true]:
+			var s: Dictionary = _setup(sd)
+			var w = s.w
+			var m = s.m
+			var c = s.c
+			var x = w.living_good()[2]
+			var y = w.living().filter(func(o): return not o in [m, c, x])[0]
+			for o in w.living():
+				if not o in [m, c, x, y] and w.living().size() > 4:
+					o.alive = false
+			for o in w.living():
+				if o != m:
+					m.suspicion[o.id] = 0.05
+					m.npc_trust[o.id] = 0.9
+			m.suspicion[c.id] = 0.45
+			m.npc_trust[c.id] = 0.6
+			m.suspicion[x.id] = 0.42
+			m.npc_trust[x.id] = 0.2
+			m.traits["confidence"] = 1.0
+			m.traits["gossip"] = 1.0
+			w.meeting["block"] = ""
+			m.gift_used = spent
+			var nom = MindMeeting._good_nomination(w, m, w.meeting, "")
+			# Who it's surest of, and whether it's sure enough to nominate, also lean on the deal's mood.
+			if nom != null and spent:
+				noms.used_c += int(nom.nominee == c.id)
+			elif nom != null:
+				noms.held_c += int(nom.nominee == c.id)
+				noms.held_x += int(nom.nominee == x.id)
+			votes_ok = votes_ok and MartyrDeclare.holds_vote(w, m, c.id) == ("" if spent else "good") and MartyrDeclare.spares(w, m, c.id) == (not spent) and not MartyrDeclare.spares(w, m, x.id)
+			# Nor asks the player to keep a Lookout on them (Argon on #913).
+			var vs = VigilSuspect.top_suspect(w, m, 0.0)
+			vigil_ok = vigil_ok and (vs != null and (vs.id == c.id) == spent)
+			# Silenced, it can't declare tonight: nothing to hold back for.
+			m.silenced = true
+			silenced_ok = silenced_ok and not MartyrDeclare.spares(w, m, c.id)
+			m.silenced = false
+			# The one it would die for already on the block: that isn't who it would rather see hanged,
+			# so it still names another, and doesn't vote no on them for the block's sake.
+			if not spent:
+				w.meeting["block"] = c.id
+				var nom_b = MindMeeting._good_nomination(w, m, w.meeting, c.id)
+				block_noms.held_x += int(nom_b != null and nom_b.nominee == x.id)
+				block_noms.held_null += int(nom_b == null)
+				var keep_s: Dictionary = m.suspicion.duplicate()
+				var keep_t: Dictionary = m.npc_trust.duplicate()
+				var before: int = w.dlog.entries.size()
+				MindVote.vote(w, m, x.id, y.id, false, "", 0)
+				for i in range(before, w.dlog.entries.size()):
+					vote_block_ok = vote_block_ok and not str(w.dlog.entries[i].get("data", {})).contains("prefers_block")
+				m.suspicion = keep_s  # the vote thinks it over first: put back what the checks below set
+				m.npc_trust = keep_t
+				w.meeting["block"] = ""
+			# Two others suspected more: it would still die for c at 55%, so it says nothing against them.
+			m.suspicion[c.id] = 0.55
+			m.suspicion[x.id] = 0.8
+			m.suspicion[y.id] = 0.7
+			top_ok = top_ok and MartyrDeclare.spares(w, m, c.id) == (not spent)
+			# The nominee claiming its own gift doesn't change that.
+			c.claim_public = true
+			c.claimed_role = "martyr"
+			counter_ok = counter_ok and MindSupport._counter_claim_ready(w, m, c) == spent
+			c.claim_public = false
+			c.claimed_role = ""
+			for i in range(10):
+				var said: Dictionary = MindSupport._choose_good(w, m, c, {"for_ids": [], "accused": 0, "spoken": [], "nominator": "", "case_facts": []})
+				var tally: Dictionary = used if spent else held
+				tally["support"] += int(said.get("side", "") == "against")
+			# Either of the top two at 50% or more: no. Below that, the top suspect is no bar.
+			m.suspicion[y.id] = 0.05
+			m.suspicion[x.id] = 0.6
+			top_ok = top_ok and MartyrDeclare.top_suspect(w, m, c.id) and MartyrDeclare.top_suspect(w, m, x.id) and not MartyrDeclare.spares(w, m, c.id) and MartyrDeclare.holds_vote(w, m, c.id) == "" and not MartyrDeclare.good_declares(w, m, c)
+			m.suspicion[c.id] = 0.45
+			m.suspicion[x.id] = 0.42
+			top_ok = top_ok and not MartyrDeclare.top_suspect(w, m, c.id) and MartyrDeclare.good_declares(w, m, c)
+			# Its beloved, untrusted, is its first suspect and c its second: it accuses neither (Codex on #913).
+			if not spent:
+				m.secret_mod = "unrequited"
+				m.beloved = x.id
+				m.suspicion[x.id] = 0.48
+				var acc_b = MindMeeting._public_accusation(w, m)
+				beloved_ok = beloved_ok and (acc_b == null or not (c.id in acc_b.fact.subject or x.id in acc_b.fact.subject))
+				w.meeting["accusations"] = []
+				m.secret_mod = ""
+				m.beloved = ""
+				m.suspicion[x.id] = 0.42
+			var acc = MindMeeting._public_accusation(w, m)
+			if acc != null:
+				var of_c: bool = c.id in acc.fact.subject
+				if spent:
+					used["accuse"] += int(of_c)
+				else:
+					held["accuse" if of_c else "other"] += 1
+	print("a Martyr with someone it would die for as its top suspect: accused them %d, its next suspect %d, spoke against them %d; gift used: accused %d, spoke against %d" % [held.accuse, held.other, held.support, used.accuse, used.support])
+	_check(held.accuse == 0 and held.support == 0, "a Martyr doesn't accuse someone it would die for, or speak against them")
+	_check(held.other > 0, "it accuses its next suspect instead")
+	_check(used.accuse > 0 and used.support > 0, "once its gift is used it does both")
+	print("nominations over %d deals: the one it would die for %d, its next suspect %d; gift used: the first %d" % [deals.size(), noms.held_c, noms.held_x, noms.used_c])
+	_check(noms.held_c == 0 and noms.held_x > 0 and noms.used_c > 0, "it nominates its next suspect, never the one it would die for until its gift is used")
+	_check(top_ok, "it won't die for either of its top two suspects at 50% or more, but will for a third, or for a top suspect below that")
+	_check(counter_ok, "nor does it call them a liar over its own gift, until it's used")
+	_check(beloved_ok, "with its beloved its first suspect, it still doesn't accuse the next one if it would die for them")
+	_check(votes_ok, "nor does it hold its vote once its gift is used")
+	_check(vigil_ok, "it doesn't ask the player to keep a Lookout on someone it would die for, until its gift is used")
+	_check(silenced_ok, "a silenced Martyr spares no one: it can't declare tonight")
+	print("with the one it would die for on the block: nominates its next suspect %d, nobody %d" % [block_noms.held_x, block_noms.held_null])
+	_check(block_noms.held_x > 0, "with the one it would die for on the block, it still nominates its next suspect")
+	_check(vote_block_ok, "and its vote on another isn't held down by preferring the block")
 
 func _bar_falls() -> void:
 	var s: Dictionary = _setup(7005)

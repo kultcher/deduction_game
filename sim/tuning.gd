@@ -299,6 +299,9 @@ class Roles:
 	## condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and
 	## falls by a player-credibility bump when the player votes no (player_no_base at starting
 	## credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below).
+	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
+	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
+	## late, a near tie rules out both.
 	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
 	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
 	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
@@ -308,6 +311,8 @@ class Roles:
 		"sure_start": 0.60,
 		"sure_end": 0.40,
 		"spent_gift": 0.1,
+		"top_suspects": 2,
+		"suspect_from": 0.5,
 		"player_no_base": 0.03,
 		"player_no_max": 0.12,
 		"bluff_chance": 0.3,

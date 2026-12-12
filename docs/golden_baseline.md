@@ -48,7 +48,22 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, one stolen face a night, PR #911, with Codex's fixes): `baseline_433df08`
+### Current baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
+
+`tools/golden/baseline_3de2bf2/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `3de2bf2`, which is `972dfb8` with main merged in after #917 (the Demon-first kill-proof rule), captured twice and identical at `--tol 0`. #917 alone left golden unchanged, but together with #913 one seed moves.
+- **What diverged:** **98933 (10 NPCs), from record 22 (day 1):** the first night's kill moves to Bartholomew (`rumormonger`). Isolde (`surveyor`, good) hangs on day 2, as on main before #913, and Nisha (`seer`, good) hangs on day 3; Merrin and Odette die in the night.
+- **Identical to `baseline_972dfb8`:** 42, 54875, 692 and 900.
+
+### Earlier baseline (Dec 12, the Martyr's protection and the bluff review, PR #913): `baseline_972dfb8`
+
+`tools/golden/baseline_972dfb8/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `972dfb8` (main merged in), captured twice and identical at `--tol 0`. It is `baseline_433df08` plus #913: a declared Martyr the speaker spares is no longer the Lookout's top suspect, nor the block a voter falls back on, and a silenced Martyr spares no one.
+- **What diverged:**
+  - **900 (7 NPCs), from record 1:** the first night's kill moves (Lian, `psychologist`, instead of Jory). Main hanged Greta (`dowser`, good) on day 2; now no one hangs on day 2, Greta dies in the night, and Kiran (`changeling`, evil, bluffing Martyr) hangs on day 3.
+  - **54875 (10 NPCs):** the same day-2 hanging of Edda (`archivist`, good); main then hanged Isolde (`changeling`, evil) on day 3, and now no one hangs on day 3 and Hollis (`medium`) dies in the night instead of Lian (`martyr`).
+  - **98933 (10 NPCs):** main hanged Isolde (`surveyor`, good) on day 2; now no one hangs, and the night kills change (Merrin on night 2, Nisha on night 3).
+- **Identical to `baseline_433df08`:** 42 and 692.
+
+### Earlier baseline (Dec 12, one stolen face a night, PR #911, with Codex's fixes): `baseline_433df08`
 
 `tools/golden/baseline_433df08/` is a local Linux capture of `claude/vagabond-one-face` at `433df08`, captured twice and identical at `--tol 0`. It is `baseline_ff01c4c` plus the review fixes: a doubted admission, Unrequited claim or walking-gift claim explains a glimpse only as far as it's believed; only an innocent glimpsed that night keeps the whole face chance in source doubt.
 - **What diverged:** **692 (10 NPCs), from day 2:** suspicion shifts under 0.001 (the Poisoner reasoning now weighs a doubted walking-gift claim). The same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.

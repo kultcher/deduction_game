@@ -337,11 +337,25 @@ func _rules() -> void:
 	# A summons merges into that walk: still one.
 	w._summon(cl, cl.home_block)
 	check(w.night_walkers.filter(func(x): return x["id"] == cl.id).size() == 1, "a Confessor's summons adds no second walk")
-	# Its bluff: a gift that walks, when one is left after the Demon's.
-	var bl: String = str(w.evil_plan["bluffs"].get(cl.id, ""))
-	var demon_bl: String = str(w.evil_plan["bluffs"].get(w.demon_id, ""))
-	var walking_left: bool = w.bluffs.any(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false)) and str(r) != demon_bl)
-	check(bl != demon_bl and (not walking_left or bool(C.ROLES.get(bl, {}).get("night_walk", false))), "its bluff walks at night when one is free, never the Demon's (%s; Demon %s)" % [bl, demon_bl])
+	# Its bluff: a gift that stays at home (Michael, Dec 10). The plan made again over bluffs set here,
+	# in the order the deal hands them out: the Seer to the Demon, the Lamplighter to the Changeling.
+	var fellow = w.by_id[w.minion_ids.filter(func(id): return id != cl.id)[0]]
+	var was_role: String = fellow.role
+	w.bluffs = ["seer", "lamplighter", "sexton"]
+	w.minion_ids = [cl.id, fellow.id]
+	fellow.role = "poisoner"
+	var traded: Dictionary = Evil.make_plan(w)["bluffs"]
+	check(traded[cl.id] == "sexton" and traded[fellow.id] == "lamplighter" and traded[w.demon_id] == "seer", "it trades a walking bluff to a Minion that walks in its own person (%s)" % [traded])
+	fellow.role = "scion"
+	var kept: Dictionary = Evil.make_plan(w)["bluffs"]
+	check(kept[cl.id] == "lamplighter" and kept[fellow.id] == "sexton", "not to one that never walks, who'd be no better placed (%s)" % [kept])
+	w.minion_ids = [cl.id]
+	var alone: Dictionary = Evil.make_plan(w)["bluffs"]
+	check(alone[cl.id] == "sexton" and alone[w.demon_id] == "seer", "the only Minion takes a bluff nobody holds (%s)" % [alone])
+	w.bluffs = ["seer", "sexton", "lamplighter"]
+	check(Evil.make_plan(w)["bluffs"][cl.id] == "sexton", "a bluff that stays at home is kept")
+	w.minion_ids = [cl.id, fellow.id]
+	fellow.role = was_role
 
 
 func _view(minions: Array) -> Dictionary:
