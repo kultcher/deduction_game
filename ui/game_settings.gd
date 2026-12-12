@@ -13,13 +13,17 @@ const RESOLUTIONS := [
 	{"key": "1920x1080", "label": "1920 × 1080", "size": Vector2i(1920, 1080)},
 	{"key": "2560x1440", "label": "2560 × 1440", "size": Vector2i(2560, 1440)},
 ]
-# Capped at 100% so the logical viewport at 1920x1080 stays taller than main_layout.gd's fixed
-# minimum size (measured ~1446x1029 including 721px profile + 160px log + header/margins; Codex on #902).
+# Up to 125% (Michael, Dec 11): the town profile scrolls and the pinned script panel undocks
+# when the logical screen is short (main_layout.gd _fit_profile, main_roles.gd dock_fits), so
+# the layout's minimum (~1438x602) fits 1920x1080 / 1.25 = 1536x864. It was capped at 100%
+# while the profile held 721 px (Codex on #902).
 const UI_SCALES := [
 	{"value": 0.80, "label": "80% (Compact)"},
 	{"value": 0.85, "label": "85%"},
 	{"value": 0.90, "label": "90%"},
 	{"value": 1.0, "label": "100% (Default)"},
+	{"value": 1.10, "label": "110%"},
+	{"value": 1.25, "label": "125%"},
 ]
 ## Optional override for unit tests so headless runs can exercise settings persistence safely.
 static var _test_settings_path: String = ""

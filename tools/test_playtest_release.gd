@@ -137,13 +137,35 @@ func _run() -> void:
 	check(GameSettings.clamp_window_size(Vector2i(2560, 1440), Vector2i(1920, 1040)) == Vector2i(1920, 1040), "oversized resolution presets clamp to the usable screen")
 	check(is_equal_approx(GameSettings.normalize_ui_scale(0.91), 0.90), "UI scale snaps to supported presets")
 	var layout_root: Control = scene.get_children().filter(func(c): return c is VBoxContainer)[0]
+	# The layout's floor: the profile column at its shortest (it scrolls below that).
+	var pscroll: ScrollContainer = scene.profile.get_parent()
 	var min_sz: Vector2 = layout_root.get_combined_minimum_size() + Vector2(16, 16)
-	var all_scales_fit: bool = min_sz.y > 900.0
+	min_sz.y -= pscroll.custom_minimum_size.y - preload("res://ui/main_layout.gd").PROFILE_MIN_HEIGHT
+	var all_scales_fit: bool = true
 	for entry in GameSettings.UI_SCALES:
 		var s: float = float(entry.value)
 		if min_sz.x > 1920.0 / s or min_sz.y > 1080.0 / s:
 			all_scales_fit = false
 	check(all_scales_fit, "every offered UI scale keeps the town layout inside 1920x1080 (min=%.0fx%.0f)" % [min_sz.x, min_sz.y])
+	check(GameSettings.UI_SCALES.any(func(e): return is_equal_approx(float(e.value), 1.25)), "125% is offered now the layout gives way (Michael, Dec 11)")
+	# The profile scrolls only when the screen is short: full-height at 100% on 1920x1080,
+	# shorter (and scrolling) on the 1536x864 a 125% scale leaves.
+	var prev_size: Vector2i = root.size
+	var prev_csize: Vector2i = root.content_scale_size
+	root.content_scale_size = Vector2i.ZERO
+	var heights := {}
+	for sz in [Vector2i(1920, 1080), Vector2i(1536, 864)]:
+		root.size = sz
+		for i in 4:
+			await process_frame
+		heights[sz.y] = pscroll.size.y
+	check(pscroll.name == "ProfileScroll" and is_equal_approx(heights[1080], scene.profile.get_combined_minimum_size().y),
+		"at 100%% on 1920x1080 the profile shows whole (%.0f of %.0f)" % [heights[1080], scene.profile.get_combined_minimum_size().y])
+	check(heights[864] < heights[1080] and heights[864] >= 300.0, "on a 1536x864 logical screen the profile gives way and scrolls (%.0f)" % heights[864])
+	root.size = prev_size
+	root.content_scale_size = prev_csize
+	for i in 2:
+		await process_frame
 	var test_cfg := "user://test_settings_release.cfg"
 	GameSettings._test_settings_path = test_cfg
 	var prev_scale: float = root.content_scale_factor

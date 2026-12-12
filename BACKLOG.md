@@ -662,6 +662,11 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
 
   Until it's built, the scale stays at 80–100%. It's the route to the 720p and Deck readability in
   the item above. Build after the Vagabond PRs (#907, #912) clear. Owner Herald. [decided]
+  - **Status (Dec 12):** built in the Herald PR on `claude/ui-scale-layout`. Settings now offers
+    110% and 125%. The town profile scrolls only when the screen is short. A pinned script panel
+    that doesn't fit becomes its window. The script, Notes and Apparatus windows shrink to fit.
+    Checked at 1280×800 and 720p. The new-case screen, the reveal and the tutorial at 125% aren't
+    checked yet.
 - **Credits, licences and a visible version** (audit P1 item 9). Owners Herald, and Bailiff for
   the version. [decided: direction]
   - **Status (Dec 1):** the version shows in More and on the title screen (#624, #629), and the
