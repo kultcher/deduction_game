@@ -385,7 +385,11 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	var day: int = int(entry.get("day", -1))
 	var phase: String = ["morning", "afternoon", "evening", "night"][clampi(int(entry.get("phase", 3)), 0, 3)]
 	var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
-	var key: String = "%s:%s:%s:%d:%s:%s" % [str(entry.get("kind", "reading")), teller_id, role, day, phase, str(data) + str(entry.get("block", ""))]
+	# A sighting of someone else (entry.who) the listener's own knowledge contradicts (entry.known,
+	# SourceDoubt.sighting_false_share: Beadle's "caught lying about others"; Michael, Dec 12).
+	var who: String = str(entry.get("who", n.id))
+	var known: Dictionary = entry.get("known", {}) if entry.get("known") is Dictionary else {}
+	var key: String = "%s:%s:%s:%d:%s:%s" % [str(entry.get("kind", "reading")), teller_id, role, day, phase, str(data) + str(entry.get("block", "")) + ("" if known.is_empty() else who + str(known))]
 	if not plan.has("reading_false"):
 		plan["reading_false"] = {}
 	if plan.reading_false.has(key):
@@ -399,13 +403,13 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 	# the summons are in the judge's own honest share (SourceDoubt._sighting_false_share).
 	var sighting: bool = str(entry.get("kind", "")) == "sighting"
 	for c in plan.prepared.view.get("cards", []):
-		var same: bool = (str(c.get("kind", "")) == "sighting" and n.id in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day) if sighting \
+		var same: bool = (str(c.get("kind", "")) == "sighting" and who in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day and (known.is_empty() or str(c.get("block", "")) == str(entry.get("block", "")))) if sighting \
 			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and SourceDoubt.same_content(c.get("data", {}), data))
 		if same and str(c.get("source", "")) == teller_id and not c.has("relay_source") and not bool(c.get("quoted", false)):
 			card = c
 			break
 	if card.is_empty() and sighting:
-		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "sighting", "source": teller_id, "subject": n.id, "subjects": [n.id],
+		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "sighting", "source": teller_id, "subject": who, "subjects": [who],
 			"block": str(entry.get("block", "")), "night": day, "observed_at": {"day": day, "phase": "night"},
 			"hearing_weight": 1.0, "base_hearing_weight": 1.0, "known_lie": true}
 		judged = plan.duplicate()
@@ -464,6 +468,7 @@ static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Diction
 		if str(c.get("id", "")) == str(card.get("id", "")):
 			card = c
 			break
-	var out: Dictionary = SourceDoubt.reading_false_share(view, card, adjusted.listener)
+	var out: Dictionary = SourceDoubt.sighting_false_share(view, card, adjusted.listener, known) if sighting and not known.is_empty() \
+		else SourceDoubt.reading_false_share(view, card, adjusted.listener)
 	plan.reading_false[key] = out
 	return out
