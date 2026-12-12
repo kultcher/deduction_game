@@ -175,14 +175,15 @@ func ward_evidence():
 	other.silenced = true
 	var deliveries = g.workshop_deliveries.size()
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(other.trust, 0.35) and g.questions_left == 2, "private showing rewards even an evil/silenced listener and costs one question")
+	# Trust is the warded one's only; every listener takes the sigil as a claim proven right (Michael, Dec 12).
+	check(is_equal_approx(other.trust, 0.3) and str(other.claim_record.get(target.id, {}).get("type", "")) == "good" and g.questions_left == 2, "private showing counts for even an evil/silenced listener as a claim proven right, gives it no trust, and costs one question")
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(other.trust, 0.35), "repeated private showing cannot reward the same listener twice")
+	check(is_equal_approx(other.trust, 0.3) and other.claim_record.size() == 1, "repeated private showing changes nothing more")
 	g.state = "meeting"
 	g.presented_today = false
 	g.command("present %d" % sigil.n)
-	check(is_equal_approx(target.trust, 0.5) and is_equal_approx(other.trust, 0.35), "meeting showing grants protectee +0.20 total and skips previously rewarded listeners")
-	check(g.w.living().all(func(n): return n == target or is_equal_approx(n.trust, 0.35)), "every other living NPC receives +0.05 irrespective of alignment")
+	check(is_equal_approx(target.trust, 0.5) and is_equal_approx(other.trust, 0.3), "meeting showing grants protectee +0.20 total")
+	check(g.w.living().all(func(n): return n == target or (is_equal_approx(n.trust, 0.3) and str(n.claim_record.get(target.id, {}).get("type", "")) == "good")), "every other living NPC, either alignment, takes it as a claim proven right and no trust (Michael, Dec 12)")
 	check(not g.presented_today and g.shown_protection.has(int(sigil.n)) and sigil.learned.any(func(d): return d.public) and not sigil.private, "meeting showing leaves the day's floor free and makes the receipt public")
 	var trust_now: float = target.trust
 	g.command("present %d" % sigil.n)
