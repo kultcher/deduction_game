@@ -132,6 +132,7 @@ test_nav_crumbs
 test_new_case_memory
 test_new_case_scripts
 test_night0_fake_sightings
+test_nightwatch_same_face
 test_nightwatch_whole_list
 test_no_secret_worlds
 test_nomination_and_evil_tuning
@@ -224,6 +225,7 @@ test_storyteller_batch4
 test_storyteller_batch5
 test_storyteller_frames
 test_storyteller_lean
+test_storyteller_phantom_changeling
 test_storyteller_self_proving
 test_storyteller_steward_dec7
 test_street_sighting_claimed
@@ -258,6 +260,7 @@ test_warden_quiet_route
 test_warden_saves
 test_wave_once
 test_withdraw_ui
+test_withheld_cost
 test_wording_23973
 test_wording_89077
 test_workshop
@@ -297,5 +300,4 @@ test_workshop_ui_selection
 test_workshop_vote_and_alibi
 test_workshop_votes
 test_workshop_why
-test_withheld_cost
 test_would_vote

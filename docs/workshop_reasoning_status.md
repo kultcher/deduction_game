@@ -358,6 +358,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 - **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
   reading it changed before telling it. Before, it kept its story straight about people the town
   already knew were innocent.
+- **2026-12-12 (Night Watch same face):** A Night Watch list could name each face only once, so a
+  Changeling wearing someone also out on the block looked like that one person, and a list naming a
+  face twice was rejected outright. → The list names it twice, and the role check reads a repeated
+  face as a living Changeling out there that night: with none possible (not on the script, or no
+  living soul to hold it), a good watcher with a sound gift can't have told it.
 - **2026-12-12 (#952):** On a night the player's ward stopped the Demon at the door a good Warden
   guarded, the Warden took the quiet night as its own save, trusted the protectee more and could
   tell them. → It remembers no save and earns nothing; the save is the ward's.
