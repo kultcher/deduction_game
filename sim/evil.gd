@@ -53,32 +53,20 @@ static func make_plan(w) -> Dictionary:
 	for mid in w.minion_ids:
 		bl[mid] = ordered[k % ordered.size()]
 		k += 1
-	# The Changeling's outings are seen in someone else's face, so it's never seen walking itself, and a
-	# town expects to see a real walker about: it prefers a gift that stays at home (Michael, Dec 10;
-	# playtest 73881, where Greta bluffed the Lamplighter; this replaces his Dec 6 preference for one
-	# that walks). It trades with a Minion that does walk in its own person, which suits both, or takes
-	# a bluff nobody holds. Never the Demon's, which is chosen first.
-	for mid in w.minion_ids:
-		var had: String = str(bl[mid])
-		if str(w.by_id[mid].role) != "changeling" or not _walks(had):
-			continue
-		var takes: String = ""
-		var trades: String = ""
-		for other in w.minion_ids:
-			if other != mid and takes == "" and _walks(str(w.by_id[other].role)) and not _walks(str(bl[other])) and bl[other] != bl[d.id]:
-				takes = str(bl[other])
-				trades = other
-		# A forced bluff (custom games) is traded, never dropped.
-		if takes == "" and not had in forced_b:
-			for r in ordered:
-				if takes == "" and not _walks(str(r)) and not r in bl.values():
-					takes = str(r)
-		if takes == "":
-			continue
-		bl[mid] = takes
-		if trades != "":
-			bl[trades] = had
-		w.dlog.think(mid, "bluff", "Never seen out as itself: bluffs the %s, a gift that stays at home, not the %s." % [C.role_name(takes), C.role_name(had)], {"bluff": takes, "was": had, "traded_with": trades})
+	# The Changeling's bluff is chosen as any Minion's, with no lean either way (Michael, Dec 12: this
+	# replaces his Dec 10 preference for a gift that stays at home). Instead, when the pool holds
+	# only one gift that walks at night, the Demon takes it most of the time (DEMON_LONE_WALK_BLUFF;
+	# Michael, Dec 12). A forced bluff it was given first is kept.
+	var walkers: Array = ordered.filter(func(r): return _walks(str(r)))
+	if walkers.size() == 1 and str(bl[d.id]) != str(walkers[0]) and not str(bl[d.id]) in forced_b \
+			and w.chance(Tuning.Evil.DEMON_LONE_WALK_BLUFF):
+		var walk: String = str(walkers[0])
+		var had_d: String = str(bl[d.id])
+		for mid in w.minion_ids:
+			if str(bl[mid]) == walk:
+				bl[mid] = had_d
+		bl[d.id] = walk
+		w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night: the Demon bluffs the %s, not the %s." % [C.role_name(walk), C.role_name(had_d)], {"bluff": walk, "was": had_d})
 	var plan = {
 		"mood": mood,
 		"scapegoat": "",
