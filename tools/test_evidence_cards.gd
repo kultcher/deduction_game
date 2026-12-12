@@ -446,8 +446,12 @@ func _cite_provenance() -> void:
 
 
 ## Meeting-flow step 2: the nominee's defence moves.
+## Twenty deals, not ten (Dec 12): over ten, the direct median sat on two deals where hearing the
+## Seer moved the listener not at all, and Michael's bluff rule (#966) moved it from +0.017 to 0.
+const RELAY_DEALS := 20
+
 func _relay_unnamed() -> void:
-	# Over ten deals from the fixture range, not one seed (#804 moved seed 7340's into an outlier, where the listener's
+	# Over twenty deals from the fixture range, not one seed (#804 moved seed 7340's into an outlier, where the listener's
 	# whole picture shifted at once). In each: three good people with no reason of their own
 	# about the target before hearing anything. One hears the Seer's private reading and relays
 	# it to the second; the third hears it from the Seer.
@@ -469,7 +473,7 @@ func _relay_unnamed() -> void:
 			Mind.refresh_beliefs(rr[1], x, "test: before hearing the Seer")
 		var fr: Array = cands.filter(func(x): return Mind.reason_status(rr[1], x, rr[3].id)["kind"] == "none")
 		return {"r": rr, "fresh": fr} if fr.size() >= 3 else {}
-	while deals < 10:
+	while deals < RELAY_DEALS:
 		var found: Dictionary = FixtureSeeds.search_deal(eligible, 10, from, 5 * FixtureSeeds.SEEDS_COUNT)
 		if found.is_empty():
 			break
@@ -502,8 +506,8 @@ func _relay_unnamed() -> void:
 		var b2 = lis2.suspicion[t.id]
 		Mind.apply_info(w, lis2, seer, seer.info_log[0], Mind.heard_weight(lis2, seer))
 		direct_moves.append(lis2.suspicion[t.id] - b2)
-	if deals < 10:
-		_check(false, "ten deals with three good people who hold no reason about the target (found %d)" % deals)
+	if deals < RELAY_DEALS:
+		_check(false, "%d deals with three good people who hold no reason about the target (found %d)" % [RELAY_DEALS, deals])
 		return
 	_check(all_uncited, "a reading heard in private is a relay, not citable, and can't be quoted as is (%s)" % str(kinds))
 	_check(named_ok, "the gift is named, the person isn't: %s" % text)
@@ -511,8 +515,10 @@ func _relay_unnamed() -> void:
 	# chance can even fall), which would swamp a mean.
 	relayed_moves.sort()
 	direct_moves.sort()
-	var rel_med: float = (relayed_moves[4] + relayed_moves[5]) / 2.0
-	var dir_med: float = (direct_moves[4] + direct_moves[5]) / 2.0
+	var mid: int = RELAY_DEALS / 2
+	var rel_med: float = (relayed_moves[mid - 1] + relayed_moves[mid]) / 2.0
+	var dir_med: float = (direct_moves[mid - 1] + direct_moves[mid]) / 2.0
+	print("NOTE: relayed moves %s; direct moves %s" % [str(relayed_moves.map(func(x): return snappedf(x, 0.001))), str(direct_moves.map(func(x): return snappedf(x, 0.001)))])
 	_check(dir_med > 0.0 and rel_med < dir_med * 0.6, "typically much weaker than hearing it from the Seer (median %.3f vs %.3f over %d deals)" % [rel_med, dir_med, deals])
 
 
