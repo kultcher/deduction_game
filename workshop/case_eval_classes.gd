@@ -511,12 +511,12 @@ static func _psych_factors(view: Dictionary, cards: Array, case_data: Dictionary
 			continue
 		if challenges.has(card.id):
 			continue
-		# A complete answer (the false slot and why) explains the pair through the answer path: a
-		# lie as its own factor, a misreading by setting the speaker good. The factor would count
-		# it twice (Quill on #961). A slot picked with no reason yet explains nothing, so the
-		# factor stays (Codex on #961).
+		# An answer naming the false slot as a lie brings its own factor (case_graph.gd's
+		# psychologist_lie), which this one would double (Quill on #961). Any other answer (a slot
+		# alone, or "misled", which the theory fit scores but the posterior doesn't) adds no
+		# evidence of its own, so the pair keeps weighing (Codex on #961).
 		var ans: Dictionary = case_data.get("answers", {}).get(card.id, {})
-		if str(ans.get("false_slot", "")) in ["0", "1"] and str(ans.get("false_reason", "")) in ["misled", "lying"]:
+		if str(ans.get("false_slot", "")) in ["0", "1"] and str(ans.get("false_reason", "")) == "lying":
 			continue
 		var data: Dictionary = card.get("data", {}) if card.get("data") is Dictionary else {}
 		if str(data.get("mode", "")) != "pair" or not (data.get("statements") is Array) or data.statements.size() != 2:

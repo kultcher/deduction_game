@@ -80,5 +80,6 @@ func _init() -> void:
 	check(CEC._psych_factors(v, [pair], {}, true).size() == 1, "(fixture) an unanswered pair makes one factor")
 	check(CEC._psych_factors(v, [pair], {"answers": {"psy": {"false_slot": "0", "false_reason": "lying"}}}, true).is_empty(), "an answered pair makes none")
 	check(CEC._psych_factors(v, [pair], {"answers": {"psy": {"false_slot": "0"}}}, true).size() == 1, "a slot picked with no reason yet keeps it (Codex on #961)")
+	check(CEC._psych_factors(v, [pair], {"answers": {"psy": {"false_slot": "0", "false_reason": "misled"}}}, true).size() == 1, "so does an honest-mistake answer, which brings no factor of its own (Codex on #961)")
 	print("Psychologist pair: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
