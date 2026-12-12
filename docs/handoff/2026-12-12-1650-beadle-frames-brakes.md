@@ -48,3 +48,4 @@
   - The town-chance cache is also keyed on the count of public reading tellings, so a dead soul's reading told later is seen at once.
   - A dead holder's reading counts on a public telling alone, whatever its shared flag. A friend's relay after the death leaves it unshared, and a Medium's retrieval marks it shared untold.
   - `test_evil_frames` 79/0. Golden is unchanged, and the same suites pass.
+- **Codex, sixth round:** the brake check now also runs on a reading swapped to spare the Demon frame, unless that reading is held, in the night path and the backfill path. Golden is unchanged, and the same suites pass, plus the Augur ones.

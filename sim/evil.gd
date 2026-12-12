@@ -1400,7 +1400,8 @@ static func _make_fake_info_for_phase(w, day_only: bool) -> void:
 		var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 		if not spares_df.is_empty():
 			entry = spares_df["entry"]
-		else:
+		# The brakes, on the reading it will tell, a Demon-frame swap's too (Codex on #974).
+		if not spares_df.get("held", false):
 			var braked_alt: Dictionary = _spare_braked(w, n, entry, alts_df)
 			if not braked_alt.is_empty():
 				entry = braked_alt["entry"]
@@ -1874,7 +1875,7 @@ static func backfill_start_reading(w, n, role: String) -> void:
 	var spares_df: Dictionary = _spare_demon_frame(w, n, entry, alts_df)
 	if not spares_df.is_empty():
 		entry = spares_df["entry"]
-	else:
+	if not spares_df.get("held", false):
 		var braked_alt: Dictionary = _spare_braked(w, n, entry, alts_df)
 		if not braked_alt.is_empty():
 			entry = braked_alt["entry"]
