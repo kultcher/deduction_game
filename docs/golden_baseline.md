@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
+### Current baseline (Dec 12, the reveal's frames and Changeling faces): `baseline_8df049c`
+
+`tools/golden/baseline_8df049c/` is a local Linux capture of `claude/reveal-frames` at `8df049c` (main `71c2347` merged in), captured twice and identical at `--tol 0`. It is `baseline_6ea5186` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 3" and the like, where it said "evil's scapegoat" or "evil's demon frame" (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_6ea5186`.
+- **What diverged from `baseline_6ea5186`:** one seed, only in the end-of-game grimoire text.
+  - **900 (7 NPCs), record 191 (the game-over screen):** Odette, Lian and Jory's frame tags read as their history; the same good win on day 3.
+- **Identical to `baseline_6ea5186`:** 42, 54875, 692, 98933.
+
+### Earlier baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
 
 `tools/golden/baseline_6ea5186/` is a local Linux capture of `claude/beadle-caught-lying-others` at `6ea5186` (main `ba1817b`, with Lantern's #982, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere no walk of Y's could also pass less, and answers at the meeting; evil judges through its cover mind. It replaces `baseline_e4af915` (and #981's earlier captures `ad66cba` and `07f3bcd`).
 - **What diverged from `baseline_e4af915`:** two seeds, each with the same hangings and outcome: beliefs and trust move after a caught lie.
