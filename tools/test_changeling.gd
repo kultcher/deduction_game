@@ -447,6 +447,11 @@ func _one_face(on: Dictionary, off: Dictionary) -> void:
 	var claim: Dictionary = {"id": "cl", "kind": "claim", "source": "h", "subject": "h", "subjects": ["h"], "role": "lamplighter", "data": {}, "observed_at": {"day": 1}}
 	var walker: float = _prof(proven, both + [claim], "a")[0]
 	check(walker > after and walker <= before + 1e-12, "h claiming a gift that walks uses up less of the face (%.4f)" % walker)
+	# As far as that claim is believed, as the movement model weighs it (Codex on #911).
+	var unheard: float = _prof(proven, both + [claim.merged({"hearing_weight": 0.0}, true)], "a")[0]
+	check(absf(unheard - after) < 1e-6, "a walking-gift claim given no weight changes nothing (%.4f, %.4f)" % [unheard, after])
+	var half_claim: float = _prof(proven, both + [claim.merged({"hearing_weight": 0.5}, true)], "a")[0]
+	check(half_claim > after and half_claim < walker, "a half-believed one counts in part (%.4f)" % half_claim)
 	# A Medium has no hearth to visit until the night after the first kill (playtest 73881, where
 	# Bartholomew claimed it and was "seen" on the night of that kill).
 	var medium: Dictionary = claim.merged({"role": "medium"}, true)

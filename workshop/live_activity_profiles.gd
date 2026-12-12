@@ -218,17 +218,34 @@ static func mix_demon(walking: float, still: float, share: float) -> float:
 ## How often a good person is out on a night, as the movement model's good profile has it,
 ## from what the cards say they claim (ReadingChallenges._outing_poison_chance): its
 ## profile weights times each profile's walk rate (the C# kernel's BuildProfilePaths).
+## How far a good person's role claim is believed, as BuildProfileWeights reads it: by its hearing
+## weight (RoleHearing) once any card of theirs carries one, else in full; 0 with no claim.
+static func claim_strength(cards: Array, person: String, role: String) -> float:
+	if role == "":
+		return 0.0
+	if cards.any(func(c): return str(c.get("source", "")) == person and c.has("hearing_weight")):
+		return role_hearing(cards, person, role)
+	return 1.0
+
+## A good person with no claim: as likely out as the movement model's unclaimed profile.
+static func unclaimed_walk_chance() -> float:
+	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
+	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
+
 static func good_walk_chance(cards: Array, person: String) -> float:
 	var role: String = role_of(cards, person)
 	var gift: bool = bool(C.ROLES.get(role, {}).get("night_walk", false))
 	# With the secret errand retired, its share stays home, as in the movement model's own
 	# profiles (_without_errand): no generic "secret walker" allowance (Michael, Dec 4).
 	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
-	if role != "" and not gift:
-		return 0.9 * PROFILE_RATES.ordinary + 0.1 * secret
-	if gift:
-		return WALKER_CLAIM_HOME * PROFILE_RATES.ordinary + WALKER_CLAIM_GIFT * PROFILE_RATES.gift + WALKER_CLAIM_SECRET * secret
-	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
+	# Unclaimed, claimed, and between them as far as the claim is believed, as the C# kernel's
+	# BuildProfileWeights has it: with any heard card of theirs, the claim counts by its hearing
+	# weight (RoleHearing); with none, in full (Codex on #911).
+	var strength: float = claim_strength(cards, person, role)
+	var w_home: float = lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength) if role != "" else 0.75
+	var w_gift: float = lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength) if role != "" else 0.15
+	var w_secret: float = lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength) if role != "" else 0.1
+	return w_home * PROFILE_RATES.ordinary + w_gift * PROFILE_RATES.gift + w_secret * secret
 
 ## --- One stolen face a night (Michael, Dec 10; playtest 73881, Muse #8) ---
 ## The Changeling wears one face a night. A glimpse of someone the town has seen proven innocent,
@@ -283,8 +300,10 @@ static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictiona
 			continue
 		var walk: float = good_walk_chance(cards, who)
 		# A claimed gift that stayed in that night leaves them as likely out as anyone at home by theirs.
-		var still: float = 0.9 * PROFILE_RATES.ordinary + 0.1 * (PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary)
-		var idle_through: int = int(idle.get(role_of(cards, who), -1))
+		var who_role: String = role_of(cards, who)
+		# ... as far as the claim is believed; disbelieved, they're as likely out as anyone unclaimed (Codex on #911).
+		var still: float = lerpf(unclaimed_walk_chance(), 0.9 * PROFILE_RATES.ordinary + 0.1 * (PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary), claim_strength(cards, who, who_role))
+		var idle_through: int = int(idle.get(who_role, -1))
 		# Claiming the Unrequited is a reason to be out, on the nights the claim covers and before an
 		# announced spell break, which stops the visits (Codex on #911).
 		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
