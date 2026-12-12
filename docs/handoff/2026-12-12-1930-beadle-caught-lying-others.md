@@ -1,6 +1,6 @@
 # Caught lying about someone else: sightings
 
-**Claude-Beadle**, Dec 12. Base: main `77d9930`. Status: open, re-baselined to `baseline_ad66cba` (Lantern's #982 now on main). Next actor: Herald (voice keys on this branch), Lantern (the entry point), then CI, Codex, Bailiff. Priority item 4 (BACKLOG), the sighting part.
+**Claude-Beadle**, Dec 12. Base: main `77d9930`. Status: open, re-baselined to `baseline_07f3bcd` (Lantern's #982 now on main). Next actor: Herald (voice keys on this branch), Lantern (the entry point), then CI, Codex, Bailiff. Priority item 4 (BACKLOG), the sighting part.
 
 ## What changed
 - `Social.caught_lying_about_other`: an NPC that saw Y somewhere on a night hears Y placed out elsewhere that night. The judge's split (Lantern's `sighting_false_share`, called through `_other_share`) decides the catch:
@@ -32,5 +32,6 @@ Lantern's `sighting_false_share` PR first. This PR builds either way. Once that 
 - test_lied_about_other 19/0, test_dialogue_voices, test_lied_about_me, test_meeting_flow. Golden is identical to `baseline_57817fe` on all five seeds.
 
 ## Live, with #982 on main
-- Merged main `ba1817b`. Golden moves two seeds: 54875 (from day 3, the Demon hanged instead of the good Medium, a good win) and 98933 (from day 1's meeting, same outcome). Two captures identical; re-baselined to `baseline_ad66cba`, replacing `baseline_e4af915`.
+- Merged main `ba1817b`. Golden moves two seeds: 54875 (from day 3, the Demon hanged instead of the good Medium, a good win) and 98933 (from day 1's meeting, same outcome). Two captures identical; re-baselined to `baseline_07f3bcd`, replacing `baseline_e4af915`.
 - Also passing: test_sighting_false_share, test_dialogue_voices.
+- **Codex (evil observers):** Lantern's `WorkshopOwnership.reading_false` refused any evil listener, so evil never caught or rebutted. It now accepts a shadow and reads its cover plan (evil's real mind is still refused), and `Social._other_share` asks through `l.shadow` for evil. test_lied_about_other 21/0 checks the real judge. Golden re-captured: from `baseline_e4af915`, 54875 moves from day 2 with the same hangings, and 98933 from day 1's meeting, now hanging Isolde (good) on day 3. Re-baselined to `baseline_07f3bcd`, replacing `baseline_ad66cba`.
