@@ -100,7 +100,12 @@ static func bluff_target(w, role: String) -> String:
 	return t if t != "" else str(w.evil_plan.get("scapegoat", ""))
 
 ## Which frame a made-up reading speaks to: "demon", "minion" or "either" (by its gift's lie kind).
+## A Medium's relay of a reading speaks as the gift it relays (Codex on #955), as Gifts.implicated
+## reads it.
 static func entry_frame_kind(e: Dictionary) -> String:
+	var it: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return entry_frame_kind(it["entry"])
 	return str(LIE_KINDS.get(str(BLUFF_KINDS.get(str(e.get("role", "")), "evil_unspecified")), "either"))
 
 ## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the

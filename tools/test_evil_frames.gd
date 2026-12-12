@@ -110,6 +110,15 @@ func _init() -> void:
 	for id in alive_was:
 		w.by_id[id].alive = true
 	w.evil_plan = saved_plan
+	# A Medium's relay of a reading speaks as the gift it relays (Codex on #955): an Archivist's
+	# reading relayed is a Minion story, a Seer's "yes" a Demon one; a relayed sighting stays the
+	# Medium's own kind.
+	var arch_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "archivist", "data": {}}}}}
+	var seer_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "reading", "entry": {"role": "seer", "data": {"pair": [df, sg], "yes": true}}}}}
+	var sight_relay: Dictionary = {"role": "medium", "data": {"dead": "x", "item": {"type": "sighting", "who": df}}}
+	check(EvilFrames.entry_frame_kind(arch_relay) == EvilFrames.entry_frame_kind({"role": "archivist", "data": {}}) and EvilFrames.entry_frame_kind(arch_relay) == "minion", "a relayed Archivist reading is a Minion story (%s)" % EvilFrames.entry_frame_kind(arch_relay))
+	check(EvilFrames.entry_frame_kind(seer_relay) == "demon", "a relayed Seer 'yes' is a Demon story (%s)" % EvilFrames.entry_frame_kind(seer_relay))
+	check(EvilFrames.entry_frame_kind(sight_relay) == EvilFrames.entry_frame_kind({"role": "medium", "data": {}}), "a relayed sighting keeps the Medium's own kind")
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)
