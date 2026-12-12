@@ -156,7 +156,8 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			n.pressed_today = 0  # A new conversation they chose to initiate.
 			g.state = "talk"
 			g.moved = true
-			g.loc = n.loc
+			# An NPC at home is at the bare "home"; the player calls at that NPC's own door.
+			g.loc = "home_" + n.id if n.loc == "home" else n.loc
 			g.w.player_loc = g.loc
 			g.talk_with = n
 			Mind.Dialogue.begin_conversation(n.dialogue_memory)

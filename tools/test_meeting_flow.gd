@@ -674,7 +674,13 @@ func _test_bandwagon_pullback_vs_model_standout() -> void:
 		w.stances[a.id] = {"target": target.id, "day": w.day}
 	Mind.refresh_consensus(w, voter, target.id)
 	var chorus_p: float = float(voter.consensus_pressure.get(target.id, 0.0))
+	# A vote-formula check, like the standout below: hold the shared refresh so the voter stays
+	# uninformed. Without it the vote reconsiders through the voter's own beliefs, which follow
+	# the game's first night and moved this voter to 0.48 on the target when the evil bluff roll
+	# (DEMON_LONE_WALK_BLUFF) shifted the dice.
+	g._workshop_busy = true
 	_check(chorus_p < 0.17 and not Mind.vote(w, voter, target.id, accusers[0].id, false, "", 0), "3-voice bare bandwagon (%.3f) cannot stampede an uninformed voter over the 0.52 bar" % chorus_p)
+	g._workshop_busy = false
 
 	# Even 5 voices cap at CONSENSUS_CAP = 0.22.
 	for a in w.npcs:

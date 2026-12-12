@@ -56,17 +56,28 @@ static func make_plan(w) -> Dictionary:
 	# The Changeling's bluff is chosen as any Minion's, with no lean either way (Michael, Dec 12: this
 	# replaces his Dec 10 preference for a gift that stays at home). Instead, when the pool holds
 	# only one gift that walks at night, the Demon takes it most of the time (DEMON_LONE_WALK_BLUFF;
-	# Michael, Dec 12). A forced bluff it was given first is kept.
+	# Michael, Dec 12), whichever gift it was dealt first; otherwise it takes the first gift that
+	# stays at home. A forced bluff it was given first is kept.
 	var walkers: Array = ordered.filter(func(r): return _walks(str(r)))
-	if walkers.size() == 1 and str(bl[d.id]) != str(walkers[0]) and not str(bl[d.id]) in forced_b \
-			and w.chance(Tuning.Evil.DEMON_LONE_WALK_BLUFF):
+	if walkers.size() == 1 and not str(bl[d.id]) in forced_b:
 		var walk: String = str(walkers[0])
 		var had_d: String = str(bl[d.id])
-		for mid in w.minion_ids:
-			if str(bl[mid]) == walk:
-				bl[mid] = had_d
-		bl[d.id] = walk
-		w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night: the Demon bluffs the %s, not the %s." % [C.role_name(walk), C.role_name(had_d)], {"bluff": walk, "was": had_d})
+		var want: String = walk
+		if not w.chance(Tuning.Evil.DEMON_LONE_WALK_BLUFF):
+			want = ""
+			for r in ordered:
+				if str(r) != walk:
+					want = str(r)
+					break
+		if want != "" and want != had_d:
+			for mid in w.minion_ids:
+				if str(bl[mid]) == want:
+					bl[mid] = had_d
+			bl[d.id] = want
+			if want == walk:
+				w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night: the Demon bluffs the %s, not the %s." % [C.role_name(walk), C.role_name(had_d)], {"bluff": walk, "was": had_d})
+			else:
+				w.dlog.think(d.id, "bluff", "The only gift in the pool that walks at night would be too plain: the Demon bluffs the %s, not the %s." % [C.role_name(want), C.role_name(had_d)], {"bluff": want, "was": had_d})
 	var plan = {
 		"mood": mood,
 		"scapegoat": "",

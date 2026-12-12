@@ -358,6 +358,19 @@ func _rules() -> void:
 			took += 1
 			check(b2.values().count("lamplighter") == 1, "the gift it takes isn't left with a Minion too") if took == 1 else null
 	check(took >= 110 and took <= 150, "with one walking gift in the pool, the Demon bluffs it about two games in three (%d in 200)" % took)
+	# The same rate when the deal hands it the walking gift first: the rest of the time it takes the
+	# first gift that stays at home, and the Minion who held that one gets the walker.
+	w.bluffs = ["lamplighter", "seer", "clerk"]
+	var kept := 0
+	var leaked := 0
+	for k in range(200):
+		w.rng.seed = 9100 + k
+		var b3: Dictionary = Evil.make_plan(w)["bluffs"]
+		if b3[w.demon_id] == "lamplighter":
+			kept += 1
+		elif b3[w.demon_id] != "seer" or b3.values().count("lamplighter") != 1:
+			leaked += 1
+	check(kept >= 110 and kept <= 150 and leaked == 0, "dealt the walking gift first, the Demon keeps it about two games in three, else bluffs the Seer (%d in 200; %d odd)" % [kept, leaked])
 	w.minion_ids = [cl.id, fellow.id]
 	fellow.role = was_role
 
