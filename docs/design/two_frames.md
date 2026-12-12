@@ -58,6 +58,13 @@ was measured.
   Jory's on the third." (nights in its own face left out). Text grimoire: "framed as a Minion on
   days 1–2, then as the Demon from day 3", and "faces worn: Isolde (second night), Jory (third
   night)". These replace "evil's scapegoat" and "evil's demon frame" (Dec 11, below).
+- **Two small calls on the Changeling's line (Michael, Dec 12):**
+  - The night before the player arrived reads "on the night before you arrived", the game's
+    existing phrase.
+  - A face worn on consecutive nights is grouped. Card: "Wore Nisha's face on the night before you
+    arrived through the first night, and Constance's on the second to fourth nights." Grimoire:
+    "faces worn: Nisha (night before you arrived through the first night), Constance (second to
+    fourth nights)". A single night reads as approved above.
 
 - **A frame proven innocent is replaced the same evening,** not at the next morning's look, for
   both frames, as #910 already does for the scapegoat (Michael, Dec 11).

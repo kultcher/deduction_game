@@ -339,6 +339,13 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 			# word is priced by alignment in _observed.
 			named = [c.get("subject", "")]
 			tellers = [ri]
+		elif c.kind == "alibi" and ri < 0 and str(c.get("subject", "")) != str(c.get("source", "")):
+			# A witness's word on someone else's night ("Y was home", "I saw Y go in and never
+			# come out") is contested by its teller as a witness sighting is: an evil witness can
+			# vouch for anyone, so where it's evil the vouch says nothing (Codex on #993: before,
+			# a vouch held as hard fact whoever told it, so no contradiction could fall on its
+			# teller). The subject's own word stays priced by alignment in _observed.
+			named = [c.get("subject", "")]
 		elif c.kind == "report" and str(c.get("role", "")) == "nightwatch" and c.get("data") is Dictionary:
 			named = c.data.get("seen", [])
 		elif c.kind == "report" and str(c.get("role", "")) == "confessor" and c.get("data") is Dictionary \
@@ -397,6 +404,8 @@ static func _sighting_contests(view: Dictionary, ids: Array, env: Dictionary, ca
 				var movement: bool = c.kind == "sighting" or (c.kind == "report" and str(c.get("role", "")) in ["nightwatch", "confessor"]) or _monitor_nobody(c)
 				if c.kind == "alibi" and c.has("relay_source") and not c.get("quoted", false):
 					return not (rel in full_ids or (rel == cursed_id and _told_cursed(curse, c)))
+				if c.kind == "alibi" and not c.get("quoted", false) and str(c.get("subject", "")) != src:
+					return not (src in full_ids or (src == cursed_id and _told_cursed(curse, c)))  # a witness's vouch (Codex on #993)
 				return not (movement and (src in full_ids or rel in full_ids or ((src == cursed_id or rel == cursed_id) and _told_cursed(curse, c)))))
 			# Forced outings re-inferred from what's left.
 			var mv: Dictionary = _routes_dispatch(view, minus, {}, {}, false)

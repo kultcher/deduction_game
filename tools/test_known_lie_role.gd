@@ -26,7 +26,7 @@ func _init() -> void:
 	quit(1 if fails > 0 else 0)
 
 ## Plays a deal with a good Gravedigger, as the town would with no player, until it has read a
-## hanged good soul's role by the third day: {g, gd, b, role}, or {}.
+## hanged good soul's role, rightly, by the third day: {g, gd, b, role}, or {}.
 func _gravedigger_read(g) -> Dictionary:
 	var w = g.w
 	if not w.npcs.any(func(n): return n.role == "gravedigger" and not n.is_evil()):
@@ -40,7 +40,12 @@ func _gravedigger_read(g) -> Dictionary:
 					continue
 				for e in n.info_log:
 					var r: String = str(e.get("data", {}).get("role", ""))
-					if str(e.get("role", "")) == "gravedigger" and e.get("data", {}).has("executed") and r != "" and C.ROLES.get(r, {}).get("align", "good") == "good":
+					# Its reading must be right: one its broken gift got wrong is one its own judge may
+					# rightly doubt (seed 100029 on main after #963: Hollis read as the Martyr was the
+					# Medium, and a claim matching the wrong reading came out 0.78 false).
+					var ex = w.by_id.get(str(e.get("data", {}).get("executed", "")))
+					if str(e.get("role", "")) == "gravedigger" and e.get("data", {}).has("executed") and r != "" and C.ROLES.get(r, {}).get("align", "good") == "good" \
+							and ex != null and str(ex.role) == r:
 						return {"gd": n.id, "b": str(e.data.executed), "role": r}
 		var cmd: String = "look"
 		match g.state:

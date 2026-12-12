@@ -48,12 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the reveal's frames and Changeling faces): `baseline_255b914`
+### Current baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
 
-`tools/golden/baseline_255b914/` is a local Linux capture of `claude/reveal-frames` at `255b914` (main `71c2347` merged in; frames recorded at setup and whenever one is picked, Codex on #992), captured twice and identical at `--tol 0`. It replaces this PR's earlier captures `8df049c` and `b922880`. It is `baseline_6ea5186` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 3" and the like, where it said "evil's scapegoat" or "evil's demon frame" (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_6ea5186`.
-- **What diverged from `baseline_6ea5186`:** one seed, only in the end-of-game grimoire text.
-  - **900 (7 NPCs), record 191 (the game-over screen):** the frame tags read as each soul's history (Greta "framed as a Minion on day 1", Lian "framed as a Minion from day 1", Jory "framed as the Demon from day 1"); the same good win on day 3.
-- **Identical to `baseline_6ea5186`:** 42, 54875, 692, 98933.
+`tools/golden/baseline_40c774c/` is a local Linux capture of `claude/beadle-pair-reading-rebuttal` at `40c774c` (main `ee093ed`; the docs-only #983 and #984 since merged in), with Herald's voiced `rebut_reading_*` lines, and only readings that point toward evil at both of the pair answered (not a "no", not a Night Watch's passers-by; Codex on #986). Captured twice and identical at `--tol 0`. It replaces #986's first capture, `baseline_3c6172b`. It is `baseline_6ea5186` plus pair-reading rebuttals: a soul named in a public two-person reading, whose partner died to the Demon or is proven innocent, says so at the meeting, once per reading; evil answers too as cover, except against a teammate's reading. Spoken only: no new fact or case-board card. It replaces `baseline_6ea5186`.
+- **What diverged from `baseline_6ea5186`:** all five seeds, each where a rebuttal is first spoken, with the same hangings and outcome.
+  - **42 (7 NPCs), from day 3's meeting:** Agnes and Dorian each answer one of Merrin's two Seer readings (Nisha died to the Demon); no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2's meeting:** the Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+  - **692 (10 NPCs), from day 3:** Merrin and Odette answer Constance's and Fenwick's readings (Agnes died to the Demon); Hollis hangs on day 3; still running on day 4.
+  - **900 (7 NPCs), from day 3's meeting:** Jory answers Constance's reading (Odette died to the Demon); Constance hangs, a good win on day 3.
+  - **98933 (10 NPCs), from day 3's meeting:** no hangings; still running on day 4.
 
 ### Earlier baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
 
