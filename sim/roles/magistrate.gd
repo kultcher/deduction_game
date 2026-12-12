@@ -122,6 +122,12 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var st = w.storyteller
 	if n.gift_broken() and st != null and st.is_active():
 		same = st.broken_yes_no(w, "magistrate_broken", n, truth_same, _evil_answer(w, a, b), [a.id, b.id])
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): an answer that puts it on
+		# the good side beside the other party is turned (EvilFrames.clears_demon_frame).
+		if load("res://sim/evil_frames.gd").clears_demon_frame(w, {"role": "magistrate", "data": {"nominator": a.id, "nominee": b.id, "same": same}}):
+			same = not same
+			if same != truth_same:
+				st.note_reading(w, st.broken_cause(n), n, [a.id, b.id], same, truth_same)
 	elif n.gift_broken():
 		same = not truth_same
 	elif same != truth_same:

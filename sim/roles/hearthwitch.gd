@@ -29,7 +29,15 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var count: int = nb.filter(func(m): return w.registers_evil(m)).size()
 	var reported: int = count
 	if broken:
-		reported = w._other_than(count, 0, nb.size())
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): with it a neighbour and the
+		# Storyteller at work, never 0; with no other count left, the true one (the Dowser's A1).
+		var lo: int = 0
+		var st = w.storyteller
+		if st != null and st.is_active():
+			var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+			if df != "" and df in ids:
+				lo = 1
+		reported = w._other_than(count, lo, nb.size())
 	return {
 		"data": {"nbrs": ids, "count": reported},
 		"true": reported == count,

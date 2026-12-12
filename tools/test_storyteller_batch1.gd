@@ -132,10 +132,18 @@ func _init() -> void:
 	seer_holder.red_herring = goods.filter(func(m): return m != seer_holder)[0].id
 	var tally := func(mode: String) -> Dictionary:
 		_lean(w, mode)
-		var t: Dictionary = {"demon": 0, "demon_no": 0, "rh": 0, "rh_yes": 0, "plain": 0, "plain_wrong": 0}
+		var t: Dictionary = {"demon": 0, "demon_no": 0, "rh": 0, "rh_yes": 0, "plain": 0, "plain_wrong": 0, "frame": 0, "frame_yes": 0}
+		var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
 		for i in 600:
 			var e: Dictionary = seer_rd.generate_reading(w, seer_holder, {}, Mind)
 			var pair: Array = e.data.pair
+			# Evil's Demon frame in the pair: never cleared, whatever else is there (Michael,
+			# Dec 12), checked below; the lean's own rules are checked on the other pairs.
+			if df != "" and pair.has(df):
+				t.frame += 1
+				if e.data.yes:
+					t.frame_yes += 1
+				continue
 			if pair.has(w.demon_id):
 				t.demon += 1
 				if not e.data.yes:
@@ -151,6 +159,7 @@ func _init() -> void:
 		return t
 	var te: Dictionary = tally.call("evil")
 	_check(te.demon > 0 and te.demon_no == te.demon, "leaning evil, a broken Seer looking at the Demon reads No (%d of %d)" % [te.demon_no, te.demon])
+	_check(te.frame_yes == te.frame, "leaning evil, a broken Seer with the Demon frame in the pair reads Yes (%d of %d)" % [te.frame_yes, te.frame])
 	_check(te.rh > 0 and te.rh_yes == te.rh, "leaning evil, a broken Seer looking at the Red Herring or a Marked soul reads Yes (%d of %d)" % [te.rh_yes, te.rh])
 	_check(te.plain > 30 and absf(float(te.plain_wrong) / te.plain - Tuning.Storyteller.SEER_BROKEN_WRONG) < 0.12, "leaning evil, anyone else is wrong at the neutral rate (%d of %d)" % [te.plain_wrong, te.plain])
 	for mode in ["neutral", "good"]:
