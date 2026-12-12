@@ -221,6 +221,7 @@ test_storyteller_batch2
 test_storyteller_batch3
 test_storyteller_batch4
 test_storyteller_batch5
+test_storyteller_frames
 test_storyteller_lean
 test_storyteller_self_proving
 test_storyteller_steward_dec7

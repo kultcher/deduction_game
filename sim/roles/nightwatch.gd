@@ -95,7 +95,9 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 ## - the Demon walked tonight and the watch is elsewhere than the kill: the Demon, seen away
 ##   from the kill block (an alibi);
 ## - the watch is on the kill block: evil's Demon frame (EvilFrames; a murder-block sighting);
-## - otherwise: a good soul who stayed in.
+## - otherwise: evil's Minion frame, seen leaving home (EvilFrames; Michael, Dec 12, Q1), when it
+##   isn't also the Demon frame; with no Minion frame, a good soul who stayed in (Q2), never the
+##   Demon frame (no Demon frame away from the kill block).
 ## Arbitrary: any other soul who wasn't there, with the good who really passed.
 func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	var goods_there: Array = real.filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil())
@@ -108,18 +110,28 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 		if wk["id"] == w.demon_id:
 			demon_walked = true
 	var walker_ids: Array = w.night_walkers.map(func(wk): return wk["id"])
+	var EvilFrames = load("res://sim/evil_frames.gd")
+	var demon_frame: String = EvilFrames.frame(w, "demon")
 	var shown: Array = []  # who to add to the good really there, one option each
 	if demon_walked and kill_block != "" and watch_block != kill_block:
 		shown = [w.demon_id]
 	elif kill_block != "" and watch_block == kill_block:
 		# A sighting on the murder block goes to evil's Demon frame (two frames, section 3; the
 		# scapegoat until step 1).
-		var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting")
-		if sg != "" and sg != n.id and w.by_id.has(sg) and w.by_id[sg].alive and not w.by_id[sg].is_evil():
+		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting")
+		if _frameable(w, n, sg):
 			shown = [sg]
+	else:
+		# Off the kill block: the Minion frame, out walking (Q1), never the Demon frame. Until two
+		# frames' step 1 both frames are the scapegoat, so this waits for it.
+		var mf: String = EvilFrames.frame_for(w, "leaving_home_sighting")
+		if mf != demon_frame and _frameable(w, n, mf):
+			shown = [mf]
 	var plausible: Array = _with_goods(goods_there, shown, real)
 	if plausible.is_empty():
-		var home_goods: Array = w.living_good().filter(func(m): return m != n and not (m.id in walker_ids)).map(func(m): return m.id)
+		# Q2: no frame to show, today's choice: a good soul who stayed in, but not the Demon frame
+		# away from the kill block (Q1).
+		var home_goods: Array = w.living_good().filter(func(m): return m != n and not (m.id in walker_ids) and (m.id != demon_frame or watch_block == kill_block)).map(func(m): return m.id)
 		plausible = _with_goods(goods_there, home_goods, real)
 	# Arbitrary: any other soul who wasn't there, still with the good who really passed (Codex on
 	# #858: they're kept whichever way the Storyteller draws).
@@ -131,6 +143,11 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	# Nothing else to say (everyone else alive passed, and nobody stayed in): the good who passed,
 	# alone, when that isn't the truth (Codex on #858); else nobody.
 	return goods_there if not _same_souls(goods_there, real) else []
+
+
+## Whether `id` can be shown as a frame to watcher `n`: someone living and good, not the watcher.
+static func _frameable(w, n, id: String) -> bool:
+	return id != "" and id != n.id and w.by_id.has(id) and w.by_id[id].alive and not w.by_id[id].is_evil()
 
 
 ## One sighting list per soul in `shown`: the good really there, and that soul. Never the truth.

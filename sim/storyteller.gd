@@ -465,7 +465,12 @@ func registers_evil(w, reader, subject) -> bool:
 ## try hard to hide a real evil in a big crowd). Arbitrary ones are the other counts up to the
 ## town's evil (`cap`); beyond it only if nothing else is left. Off: `off_pick` (the reader's own
 ## earlier draw), so the world's stream is as before.
-func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable):
+##
+## `at_least` (A1; Michael, Dec 12): no count below it, so a broken Dowser with evil's Demon frame
+## in the group never reads 0 and clears it, at any group size. Truth + 1 (2, when the truth is 1)
+## stays among the plausible counts where the group and the town's evil allow it; with no count
+## left at or above it, today's choice.
+func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, off_pick: Callable, at_least: int = 0):
 	if mode == "off":
 		return off_pick.call()
 	var plausible: Array = []
@@ -484,6 +489,12 @@ func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, of
 			arbitrary.append(c)
 	if plausible.is_empty() and arbitrary.is_empty():
 		arbitrary = wild
+	if at_least > 0:
+		var p2: Array = plausible.filter(func(c): return c >= at_least)
+		var a2: Array = arbitrary.filter(func(c): return c >= at_least)
+		if not (p2.is_empty() and a2.is_empty()):
+			plausible = p2
+			arbitrary = a2
 	return choose_mistaken(w, kind, plausible, arbitrary, {"for": reader.id, "truth": truth})
 
 
