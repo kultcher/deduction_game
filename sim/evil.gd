@@ -915,6 +915,9 @@ static func choose_kill_target(w) -> String:
 		if total > best_s:
 			best_s = total
 			best = n.id
+	best = _weigh_kill_proof(w, scores, observed, best)
+	if best != "":
+		best_s = scores[best]["total"]
 	w.observe_ranked(d, "kill_ranking", observed, best, Tuning.Evil.KILL_NOISE)
 	# Now and then the demon does something nobody would predict: it passes over its top
 	# three and takes someone else.
@@ -935,6 +938,56 @@ static func choose_kill_target(w) -> String:
 		w.dlog.think(d.id, "evil_plan", "Asks the Poisoner to poison %s first, so the Veteran's gift fails tonight." % best)
 	plan["caution"] = plan.get("caution", 0.0) * Tuning.Evil.KILL_CAUTION_DECAY  # fades over the next nights
 	return best
+
+## What each kill would prove (Michael, Dec 10; playtest 73881, note 8: killing Fenwick made the
+## town trust the readings that closed the case). Of its top three targets, those within reach of the
+## first (no further behind than this could take off), the Demon asks how likely the town would think
+## it is the Demon if that one died tonight (FabricationCheck.demon_after_death: only the readings
+## already shared, weighed as the town weighs them, so it knows nothing the town doesn't, not even
+## which readings evil broke), and marks each down by how much worse that is than the kindest of them.
+## Its own neck first (Michael, Dec 11): a death that clears a Minion but narrows the field onto the
+## Demon is a bad one, and one that firms up a reading clearing the Demon is a good one, a Minion's
+## exposure counting for nothing. Compared with each other, not with nobody
+## dying, since any death narrows the search a little. Returns the best target.
+##
+## A third target out of reach isn't a kill it would make, so it's no yardstick either: measured
+## against a far kinder death, the first two could both lose the most there is to lose, and the
+## difference between them would vanish (Codex on #917 asked).
+##
+## Judged only when it could change the choice: something has been shared, and the runner-up is
+## within reach. A Demon that kills by day (the Hexer) doesn't choose its victim this way.
+static func _weigh_kill_proof(w, scores: Dictionary, observed: Dictionary, best: String) -> String:
+	if scores.size() < 2:
+		return best
+	var most: float = Tuning.Evil.KILL_PROOF_MAX * (1.0 if str(w.evil_plan.get("mood", "")) == "cunning" else Tuning.Evil.KILL_PROOF_HEEDLESS)
+	var order: Array = scores.keys()
+	order.sort_custom(func(x, y): return scores[x]["total"] > scores[y]["total"] or (scores[x]["total"] == scores[y]["total"] and x < y))
+	var top: Array = order.slice(0, 3).filter(func(x): return scores[x]["total"] > scores[order[0]]["total"] - most)
+	if top.size() < 2:
+		return best
+	var cards: Array = FabricationCheck.public_cards(w)
+	if cards.is_empty():
+		return best
+	var guilt: Dictionary = {}
+	for id in top:
+		var seen: float = FabricationCheck.demon_after_death(w, id, cards, str(w.demon_id))
+		if seen < 0.0:
+			return best  # the public record fits no town at all: nothing to compare
+		guilt[id] = seen
+	var kindest: float = guilt.values().min()
+	for id in top:
+		var off: float = snappedf(-most * minf((guilt[id] - kindest) / Tuning.Evil.KILL_PROOF_FULL, 1.0), 0.01)
+		if off != 0.0:
+			scores[id]["parts"]["what_it_proves"] = off
+			scores[id]["total"] = snappedf(scores[id]["total"] + off, 0.01)
+			if observed.has(id):
+				observed[id]["score"] += off
+				observed[id]["parts"]["what_it_proves"] = off
+	var pick: String = best
+	for id in top:
+		if scores[id]["total"] > scores[pick]["total"]:
+			pick = id
+	return pick
 
 static func _claimed_vets(w) -> Array:
 	return w.public_claims.filter(func(pc): return pc["role"] == "veteran").map(func(pc): return pc["who"])
