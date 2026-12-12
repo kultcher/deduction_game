@@ -12,7 +12,7 @@ disagree with this file, check the code anchors named here and fix whichever is 
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
 memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
-2026, against `761e4b84`.
+2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 
 ## Keeping this current
 
@@ -177,7 +177,14 @@ Recency is attention-only (`sim/recency.gd`):
   change; newly held cards are tested when they arrive.
 - Card-refresh days and the town topic persist as attention memory.
 - Alignment and secret claims made by the player persist in the credibility record until
-  retired or revised.
+  retired or revised. Each alignment claim also keeps what the listener believed of its
+  subject when the player made it: its connections chance that they're evil, from before a
+  presented case was taken in (`p_then`, `Credibility._snapshot`). A restated claim keeps the
+  first one. At dawn the claim's verdict is scaled by how far the listener disagreed then
+  (`Credibility.disagreement_factor`, from `CRED_AGREED_FLOOR` for full agreement to 1 for full
+  disagreement). An evil NPC's shadow keeps the snapshot its good self took, never its real
+  mind's (`MindShadow._shadow_sync`). A scorched sigil is recorded for every listener as a claim
+  proven right with no snapshot, so it counts in full (`Credibility.record_sigil`).
 - Each reading heard from someone else is judged once, for whether it confirms what the
   listener knows or strongly believes, and how well it did is remembered. A confirmation
   raises trust in its teller. When a Martyr's save later proves the reading before the town (a
@@ -333,6 +340,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-12 (#959):** A player's claim proven wrong cost every listener the same credibility,
+  even one who had doubted it all along. → Each claim remembers what that listener believed when
+  it was made; proven wrong, it costs about a third as much with those who believed the same,
+  and proven right earns about a third as much with those who already did. A scorched sigil is
+  now a claim proven right for every listener, in full; its trust goes to the warded one only.
 - **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
   not only a good person with nothing else to do that night. A Demon or Minion goes to the
   summons first and then acts, and so does a good person on a gift or an errand. Before, seeing

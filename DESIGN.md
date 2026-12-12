@@ -1005,7 +1005,12 @@ The player has two numbers with each NPC (`game/credibility.gd`):
   shared model's source trust for your cards and presentations, and in your vote, accuse
   and defend terms. It comes from your track record: the conclusions you argued to that
   NPC, checked each dawn against what they now believe from their own evidence (without
-  your presentations, so the check isn't circular).
+  your presentations, so the check isn't circular). Each conclusion keeps what that NPC
+  believed when you argued it (Muse #6, playtest 73881; Michael, Dec 11): proven wrong, it
+  costs about a third as much with someone who believed the same thing, and proven right, it
+  earns about a third as much with someone who already did. A scorched sigil, shown or
+  announced, counts for everyone as a claim proven right, in full; its trust goes to the
+  warded soul alone (Michael, Dec 12).
 - **Withdrawing and revising a case** (Michael, Nov 18). You can take back a filed case
   in public ("I take back case #N"): everyone who heard it drops the argument and keeps
   the cards it cited as their own. The board keeps the case, marked withdrawn, and it

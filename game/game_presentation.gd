@@ -535,8 +535,11 @@ static func _show_ward_context(g, card: Dictionary, listeners: Array) -> Diction
 				continue
 			heard.append(listener.id)
 			rewarded.append(listener.id)
-			var bonus: float = Tuning.Trust.WARD_SIGIL_BONUS + (Tuning.Trust.WARD_SIGIL_TARGET_BONUS if listener.id == card.target else 0.0)
-			Mind.set_trust(g.w, listener, listener.trust + bonus, "the Demonologist showed a scorched ward sigil")
+			# Trust for the warded one only; every listener takes it as a claim proven right
+			# (Michael, Dec 12; sim/ward_thanks.gd).
+			if listener.id == card.target:
+				Mind.set_trust(g.w, listener, listener.trust + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS, "the Demonologist showed a scorched ward sigil")
+			preload("res://game/credibility.gd").record_sigil(listener, str(card.target), g.w.day)
 		g.sigil_heard[card.n] = heard
 	var ward_night: int = int(card.get("night", card.get("day", -1)))
 	g.w.dlog.add("player_ward_context", "player", card.get("target", ""), {"card": card.n, "night": ward_night, "kind": str(card.get("kind", "")), "listeners": listeners.map(func(n): return n.id), "rewarded": rewarded, "public": public_show})
