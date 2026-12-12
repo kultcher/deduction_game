@@ -475,7 +475,9 @@ func _draw_edge_marks() -> void:
 		edge_marks.append({"rect": r, "ids": buckets[b]})
 		tips.append({"rect": r, "text": "%d card%s this way. Click to look." % [n, "" if n == 1 else "s"]})
 
-## Bring these cards into view, centred, keeping the zoom unless they won't fit.
+## Bring these cards into view, centred in the canvas clear of the floating tools column
+## (overlay_width), keeping the zoom unless they won't fit. Centring on the full canvas left a
+## card partly under the buttons (Michael, Dec 12; the gap Muse noted in docs/handoff/2026-12-08-0119-muse-ui-batch-2.md).
 func centre_on(ids: Array) -> void:
 	var bounds = Rect2()
 	var first = true
@@ -487,10 +489,10 @@ func centre_on(ids: Array) -> void:
 	if first:
 		return
 	if size.x > 0.0 and size.y > 0.0:
-		var fit: float = minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
+		var fit: float = minf((size.x - overlay_width - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
 		if fit < zoom:
 			zoom = clampf(fit, 0.35, 1.5)
-	pan = size / 2.0 - bounds.get_center() * zoom
+	pan = view_centre() - bounds.get_center() * zoom
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -619,7 +621,15 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		queue_redraw()
 
-func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = 0.0) -> void:
+## The middle of the canvas clear of the tools column, where fits and centring aim.
+func view_centre() -> Vector2:
+	return Vector2((size.x + overlay_width) / 2.0, size.y / 2.0)
+
+## left_offset < 0 (the default) keeps the fit clear of the tools column, so "All cards" and
+## "Fit case" don't park a card under the buttons either (Michael, Dec 12).
+func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = -1.0) -> void:
+	if left_offset < 0.0:
+		left_offset = overlay_width
 	var ids: Array = model.nodes.keys() if all_evidence else model.ancestors(model.selected)
 	var bounds = Rect2()
 	var first = true
