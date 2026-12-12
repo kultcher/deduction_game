@@ -367,4 +367,6 @@ const LINES = {
 	"rebut_lied_about_me_private_unsure": ["Perhaps {liar} needs better spectacles. I was home on {night}.", "Not me. I was home on {night}. I can't account for {liar}."],
 	"rebut_seen_elsewhere": ["{liar} has {subject} by {claim_block} on {night}. How strange; I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have said {seen_block}, but who listens to me."],
+	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. I saw {subject} out at {seen_block}. Someone's mistaken, and it isn't me."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I rather think I saw {subject} out at {seen_block} on {night}."],
 }

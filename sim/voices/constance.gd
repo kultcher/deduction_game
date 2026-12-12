@@ -367,4 +367,6 @@ const LINES = {
 	"rebut_lied_about_me_private_unsure": ["I cannot account for {liar}'s statement. I can account for myself: I was at home on {night}.", "Mistaken or deliberate, the claim is wrong. I was at home on {night}."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I saw {subject} at {seen_block} that night. Both cannot be true."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} states that {subject} was at home on {night}. I saw {subject} abroad at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I believe I saw {subject} at {seen_block} on {night}, contrary to {liar}'s account."],
 }

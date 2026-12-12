@@ -367,4 +367,6 @@ const LINES = {
 	"rebut_lied_about_me_private_unsure": ["I will not ascribe a motive to {liar}. I will say only that I was at home on {night}.", "Whatever the cause of {liar}'s error, the claim is wrong. I was at home on {night}."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I observed {subject} at {seen_block} that night. One account is false."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. My own observation, which I hold firmly, puts {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} asserts {subject} remained at home on {night}. I observed {subject} at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I believe, with fair confidence, that I saw {subject} at {seen_block} on {night}."],
 }
