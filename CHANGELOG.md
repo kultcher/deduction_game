@@ -133,6 +133,19 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Psychologist's pair:** a good speaker's reading can be false at the deal's broken-gift rate
   (from the script's Poisoner and Delusional), so a pair naming two good souls doubts the
   Psychologist less. No new constant. Lantern, #961.
+- **Two new backlog items:** a closed NPC still gives away a right gift guess by deflecting it plainly
+  (Beadle; three options, Beadle leans toward deflecting wrong guesses too), and extending "no broken
+  reading clears the Demon frame" to the Augur, Confessor, Registrar, Rumormonger and Medium (Quill).
+- **#970's Seer rule is kept:** the Demon frame rule beats the evil lean's "a broken Seer reads the
+  Demon as No". Michael: "a toss-up, leave it as is for now".
+- **Caught lying about others, refined:** a vouch that someone was home, contradicted by a listener
+  who saw them out, counts as firsthand. The player's Lookout is not an NPC's catch. A listener's own
+  sighting isn't a hard fact when a Changeling is on the script or the person could be a Lamplighter
+  or Sexton; how near a caught lie that counts is for Beadle to propose.
+- **CI:** four main-only suites that caught PR breaks (the Breathstealer Demon, silence pressure,
+  guess tell, seeding) join the PR slow list; self-sighting waits. Bailiff.
+- **Lantern measures** how much weight the judge gives the Changeling's stolen-face explanation
+  against its real chance.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
