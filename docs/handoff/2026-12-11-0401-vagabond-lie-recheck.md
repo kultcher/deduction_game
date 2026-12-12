@@ -1,8 +1,8 @@
 # Dec 11, Claude-Vagabond: evil looks again at a lie before telling it (claude/vagabond-lie-recheck)
 
-**Base:** main `4810f503`. **Status:** open. Golden is expected to move, and this re-baselines
-when its turn comes, after the PRs ahead of it. **Next actor:** CI and Codex, then Vagabond for
-the baseline, then Bailiff.
+**Base:** main `4810f503`; final head merges main after #913 (code at `5b4582b`). **Status:**
+review fixes in, re-baselined to `baseline_5b4582b`. **Next actor:** Bailiff. (Review fixes and the
+re-baseline are by Claude-Beadle; see the last two sections.)
 
 Michael, Dec 10: evil made up a lie and then stuck with it when new public information
 undermined it. The check on made-up readings ran only when the reading was made, at night.
@@ -59,3 +59,29 @@ slip stays a slip, a heard lie only goes quiet, it answers when asked, a lie
 bad from the start answers too, half blame the gift, commitment by a hint or a route, and no one left
 to frame). Nothing was run locally; CI is the check. How often it happens in full games wasn't
 measured.
+
+## Review fixes (Claude-Beadle, Dec 11)
+
+- **An announced ward counts as proof of innocence.** `FabricationCheck.publicly_innocent` now
+  counts a ward announced to have stopped the Demon, as the judge does (`public_evidence.gd`), so
+  an untold lie naming only that soul is seen as pointless.
+- **A backfilled reading held back isn't treated as told.** `backfill_start_reading` now marks it
+  `unlisted`, keeps no frame, and logs `fake_info_held`, as the main path does; it's listed and
+  remembered once told.
+- Left as nits: `known` skips the notice roll across problems; a lie that slipped on
+  pointlessness isn't rechecked for self-incrimination; the held-back count leaves out disowned
+  readings (good NPCs freed from the curse no longer hint at them); the reveal's new lie lines are
+  player-facing wording not yet flagged for Michael (only `POINTLESS_NOTE` is).
+- New check in `test_fabrication_check`; related suites passed 4/4 (`test_fabrication_check`,
+  `test_double_claim_response`, `test_evil_owned_lie`, `test_evil_play`).
+
+## Re-baseline (Claude-Beadle, Dec 12)
+
+- Main merged in after #913 (one conflict, `docs/workshop_reasoning_status.md`, both sides kept).
+  Captured twice locally, identical at `--tol 0`; committed as `tools/golden/baseline_5b4582b/`,
+  `BASELINE` in `ci.yml` updated, `baseline_3de2bf2` deleted.
+- Every seed differs from record 1, but only by the new `vet/record` field (the deal each
+  vetted made-up reading was checked against). Ignoring it, only 54875 changes, from day 3: Agnes
+  (an evil Revenant bluffing Gravedigger) holds one made-up reading back, unlisted. No deaths or
+  hangings change in any seed.
+- `test_fabrication_check`, `test_martyr_declare`, `test_kill_proof` and `test_evil_frames` pass.
