@@ -138,6 +138,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    whether B is truthful, then whether a false statement is a lie or a broken reading, a lie being
    more likely.
 
+   **Michael, Dec 12 (later):** an evil speaker's statement is true 0.35 of the time (a new
+   constant).
+
 3. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
 
    - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
@@ -232,6 +235,13 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    are approved; (c), indirect accusations such as a Dowser group, is open. The cost of a lie about
    others and the card weighting are follow-ups, open.
 
+   **Michael, Dec 12 (later):** a lie about others is caught only on first-hand knowledge (own
+   sighting, Lookout, a night together, own reading, public proof), at the same cost as a lie about
+   oneself; everything else is ordinary trust-weighed doubt. A window sighting can't be a misread,
+   so a listener whose window contradicts the lie reacts as the lied-about person would. The
+   rebuttal card is record-keeping only, not submittable to cases. Rebuttals of group readings are
+   still open.
+
 5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
 
    - **The Changeling (Minion)** (Michael, Nov 30; accepted for the backlog the same day). Each
@@ -279,6 +289,11 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    - **A new Storyteller trick:** plant a double sighting to suggest a Changeling when there isn't
      one.
    - **The reveal** lists the Changeling's faces by night.
+
+   **Michael, Dec 12 (later):** the Storyteller's phantom Changeling: an evil-lean share of 0.35
+   (about 0.1 on neutral), allowed when the real Changeling is dead, the Demon frame shown instead on
+   the murder block ([storyteller.md](docs/design/storyteller.md)). Still open: the Changeling
+   walking as itself on its own block.
 
 6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
 
@@ -331,6 +346,9 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    **Michael, Dec 12:** a kept Lookout earns a smaller flat credit than a kept ward. After a kept ward
    and a quiet night, rapport and credibility both rise. One anger line for both: "You promised to
    look here and didn't". The abilities-window item is dropped.
+
+   **Michael, Dec 12 (later):** Herald's anger line naming the block is approved. The ward
+   quiet-night credit is still open.
 
 8. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts.
 

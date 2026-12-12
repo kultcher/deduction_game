@@ -32,6 +32,24 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   quiet night lifts rapport and credibility; one anger line, "You promised to look here and
   didn't".
 - **The Psychologist's pair:** "possibly false" broadly approved, reasoned as a person would. Lantern.
+- **The Demon's weighing of what a kill would prove (#917)** now changes its kill about 1 night in 13,
+  accepted by Michael (its "full guilt" mark lowered from 0.3 to 0.08).
+- **Lies about others are caught only on first-hand knowledge:** the listener's own sighting,
+  Lookout, a night spent together, its own reading, or a public proof. A lie caught that way costs
+  the liar as much as a lie about the listener. Everything else stays ordinary doubt, weighed by
+  trust. A window sighting can't be a misreading, so a listener whose window contradicts the lie
+  reacts exactly as the person lied about would. Beadle, with Lantern.
+- **The rebuttal card** is for the record only, and can't be put in a case, like tavern gossip.
+- **The Psychologist:** an evil speaker's statement is taken to be true about a third of the time
+  (0.35, a new constant). Lantern.
+- **The phantom Changeling** (Storyteller): on an evil lean, about a third of the time (0.35) it
+  plants a double sighting suggesting a Changeling that isn't there; about 1 time in 10 on a
+  neutral lean. Allowed when the real Changeling is dead. On the murder block, it shows the Demon
+  frame instead. Quill.
+- **Herald's Lookout anger line**, naming the block, is approved.
+- **Still waiting on Michael:** the Demon-frame rule for groups of any size, the claimed-walker
+  preference, rebuttals of group readings, the Changeling walking as itself on its own block, the
+  ward quiet-night credit, and the confront-a-secret lines.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
   their own item, which Lantern is doing now.
 
