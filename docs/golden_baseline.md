@@ -48,11 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, two frames step 2: choosing from readings): `baseline_80ecad2`
+### Current baseline (Dec 12, two frames step 2: choosing from readings): `baseline_e3a2712`
 
-`tools/golden/baseline_80ecad2/` is a local Linux capture of `claude/beadle-frames-readings` at `80ecad2` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll.
-- **What diverged:** **42 (7 NPCs), from record 170 (day 3):** the two names in Nisha's Dowser group are listed the other way round (Fenwick before Isolde) after the frames are weighed differently; the outcome is the same: no hanging, Nisha and Dorian die in the night, and the game is still running on day 4.
-- **Identical to `baseline_4bd56d3`:** 54875, 692, 900 and 98933. On main before #971 the lean moved no seed at all.
+`tools/golden/baseline_e3a2712/` is a local Linux capture of `claude/beadle-frames-readings` at `e3a2712` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard (from its teller, a Medium, or a friend relaying it after a death) leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll; a Medium's copy isn't counted again. It replaces `baseline_80ecad2`, #972's earlier capture.
+- **What diverged:** four seeds, each with the same outcome. Evil weighs its frames differently, so beliefs and later choices move.
+  - **42 (7 NPCs), from day 2:** no hanging; Nisha and Dorian die in the night; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win.
+  - **900 (7 NPCs), from day 2:** Constance (`demon`) hangs on day 3, a good win.
+  - **98933 (10 NPCs), from day 4:** Isolde (`surveyor`, good) hangs on day 2; the same deaths.
+- **Identical to `baseline_4bd56d3`:** 692.
 
 ### Earlier baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
 
