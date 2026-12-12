@@ -89,7 +89,17 @@ func _run() -> void:
 	var id: String = ed.add_evidence(int(reading.n))
 	check(id != "" and canvas.fresh.has(id), "the added card glows")
 	var at: Vector2 = canvas._screen(canvas.world_rect(id)).get_center()
-	check(at.distance_to(canvas.size / 2.0) < 2.0, "and the view centres on it (%s vs %s)" % [str(at), str(canvas.size / 2.0)])
+	# Centred clear of the tools column, not under it (Michael, Dec 12).
+	check(at.distance_to(canvas.view_centre()) < 2.0, "and the view centres on it, clear of the tools (%s vs %s)" % [str(at), str(canvas.view_centre())])
+	var card_rect: Rect2 = canvas._screen(canvas.world_rect(id))
+	check(canvas.overlay_width <= 0.0 or card_rect.position.x >= canvas.overlay_width, "the centred card isn't under the tools column (left %.0f, column %.0f)" % [card_rect.position.x, canvas.overlay_width])
+	canvas.pan = Vector2(-5000, -5000)
+	canvas.fit_case(true)
+	var all_left: float = INF
+	for cid in canvas.model.nodes:
+		if not canvas.model.nodes[cid].has("merged"):
+			all_left = minf(all_left, canvas._screen(canvas.world_rect(cid)).position.x)
+	check(canvas.overlay_width <= 0.0 or all_left >= canvas.overlay_width - 1.0, "All cards leaves every card clear of the tools column (left %.0f, column %.0f)" % [all_left, canvas.overlay_width])
 	# Moving it ends the glow.
 	canvas.drag = id
 	var mv = InputEventMouseMotion.new()
@@ -99,7 +109,7 @@ func _run() -> void:
 	check(not canvas.fresh.has(id), "moving the card ends its glow")
 
 	# Off-screen cards: one marker per direction, with the cards it covers.
-	canvas.pan = canvas.size / 2.0 - canvas.world_rect(id).get_center() * canvas.zoom + Vector2(canvas.size.x * 3.0, 0)
+	canvas.pan = canvas.view_centre() - canvas.world_rect(id).get_center() * canvas.zoom + Vector2(canvas.size.x * 3.0, 0)
 	canvas.queue_redraw()
 	await process_frame
 	await process_frame
