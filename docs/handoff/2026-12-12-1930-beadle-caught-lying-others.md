@@ -1,6 +1,6 @@
 # Caught lying about someone else: sightings
 
-**Claude-Beadle**, Dec 12. Base: main `77d9930`. Status: open, zero golden drift (inert until Lantern's `SourceDoubt.sighting_false_share` lands). Next actor: Herald (voice keys on this branch), Lantern (the entry point), then CI, Codex, Bailiff. Priority item 4 (BACKLOG), the sighting part.
+**Claude-Beadle**, Dec 12. Base: main `77d9930`. Status: open, re-baselined to `baseline_ad66cba` (Lantern's #982 now on main). Next actor: Herald (voice keys on this branch), Lantern (the entry point), then CI, Codex, Bailiff. Priority item 4 (BACKLOG), the sighting part.
 
 ## What changed
 - `Social.caught_lying_about_other`: an NPC that saw Y somewhere on a night hears Y placed out elsewhere that night. The judge's split (Lantern's `sighting_false_share`, called through `_other_share`) decides the catch:
@@ -30,3 +30,7 @@ Lantern's `sighting_false_share` PR first. This PR builds either way. Once that 
 - **Lantern (#982, merges first):** the catch now calls `LieGuilt.reading_false(w, l, teller, {"kind": "sighting", ..., "known": {"kind": "seen", ...}})`, the listener's own judge. A real Lamplighter or Sexton, claimed or not, is skipped on this side; the judge's walker share covers a claimed one.
 - **Herald** added the voice keys (eda57702).
 - test_lied_about_other 19/0, test_dialogue_voices, test_lied_about_me, test_meeting_flow. Golden is identical to `baseline_57817fe` on all five seeds.
+
+## Live, with #982 on main
+- Merged main `ba1817b`. Golden moves two seeds: 54875 (from day 3, the Demon hanged instead of the good Medium, a good win) and 98933 (from day 1's meeting, same outcome). Two captures identical; re-baselined to `baseline_ad66cba`, replacing `baseline_e4af915`.
+- Also passing: test_sighting_false_share, test_dialogue_voices.

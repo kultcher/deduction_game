@@ -48,7 +48,15 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_e4af915`
+### Current baseline (Dec 12, caught lying about someone else, #981): `baseline_ad66cba`
+
+`tools/golden/baseline_ad66cba/` is a local Linux capture of `claude/beadle-caught-lying-others` at `ad66cba` (main `ba1817b`, with Lantern's #982 `SourceDoubt.sighting_false_share`, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere else less, and answers at the meeting. It replaces `baseline_e4af915`.
+- **What diverged:** two seeds.
+  - **54875 (10 NPCs), from day 3:** the Changeling Isolde still hangs on day 2. On day 3 the town hangs Jory (`demon`) instead of Hollis (`medium`, good): a good win on day 3, where the game was still running on day 4.
+  - **98933 (10 NPCs), from day 1's meeting:** a listener's trust moves after a caught lie; no hangings, still running on day 4, as before.
+- **Identical to `baseline_e4af915`:** 42, 692, 900.
+
+### Earlier baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_e4af915`
 
 `tools/golden/baseline_e4af915/` is a local Linux capture of `claude/changeling-walk-rate` at `e4af915` (main `77d9930`, after #971 and #974, merged in), captured twice and identical at `--tol 0`. It is `baseline_57817fe` plus the Changeling walk-rate split: on a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). It replaces `baseline_f24b74e`, #963's earlier capture.
 - **What diverged:** every seed, from record 1 (an evil shadow's first-day beliefs read the movement model).
