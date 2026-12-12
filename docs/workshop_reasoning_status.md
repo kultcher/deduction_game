@@ -223,8 +223,10 @@ Exceptions, because they compile into another mechanism:
   Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
   but for the usual error, an evil one's only `PSYCH_UNTRUSTED_TRUE` (0.35) of the time. So
   suspicion goes to whichever of the two likelier told it, and a pair naming two souls known good
-  doubts the Psychologist instead. The speakers are judged by alignment alone (a speaker's own
-  broken gift stays in the usual error). The old rule, which ruled out every sound-Psychologist
+  doubts the Psychologist instead. A good speaker's gift reading can also be false at the deal's
+  broken-gift chance (poisoned or Delusional; option (b), Michael, Dec 12), so a pair of two
+  readings blames its speakers less than a pair of sightings. Speakers' alignment is read per
+  world; their broken gift by that deal-wide chance, not per world. The old rule, which ruled out every sound-Psychologist
   world once both statements were cited, is gone.
 - An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
   mere answers. A valid citation can pull the cited claim into the case and change how the

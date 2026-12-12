@@ -73,6 +73,34 @@ func _init() -> void:
 	var halved: Dictionary = CaseEval.evaluate(v_doubt, cd, {"reading_reliability": {"psy": 0.5}})
 	check(absf(rejected.posterior - rejected.prior) < 0.005, "a reading the listener rejects moves no one (%.3f -> %.3f)" % [rejected.prior, rejected.posterior])
 	check(halved.posterior > halved.prior + 0.01 and halved.posterior < named.posterior - 0.01, "half doubted, it moves b part way (%.3f, against %.3f in full)" % [halved.posterior, named.posterior])
+	# Option (b) (Michael, Dec 12): a good speaker's gift reading can be false at the deal's
+	# broken-gift chance, with a Poisoner or Delusion on the script; a sighting can't.
+	var v_b: Dictionary = _view([pair])
+	v_b["script_minions"] = ["poisoner"]
+	v_b.world_options.modifiers = ["delusional"]
+	var reading_st: Dictionary = {"source": "b", "kind": "info", "role": "seer", "day": 1}
+	var sighting_st: Dictionary = {"source": "b", "kind": "sighting", "role": "", "day": 1}
+	var CEC0 = preload("res://workshop/case_eval_classes.gd")
+	var br: float = CEC0._psych_statement_broken(v_b, reading_st)
+	check(br > 0.0 and CEC0._psych_statement_broken(v_b, sighting_st) == 0.0, "a Seer reading can be broken (%.3f); a sighting can't" % br)
+	var v_none: Dictionary = _view([pair])
+	v_none["script_minions"] = ["brute"]
+	check(CEC0._psych_statement_broken(v_none, reading_st) == 0.0, "with no Poisoner or Delusion on the script, a reading can't be either")
+	# A broken reading can explain the pair without a lie, so a pair of two readings points at
+	# its speakers less than a pair of two sightings does, there.
+	var pr_read: Dictionary = pair.duplicate(true)
+	for st in pr_read.data.statements:
+		st["kind"] = "info"
+		st["role"] = "seer"
+		st["day"] = 1
+	var cd_b: Dictionary = Solver.empty_case()
+	cd_b.cards = ["psy"]
+	cd_b.conclusion = {"type": "evil", "target": "b", "at": "Original alignment"}
+	var vr: Dictionary = v_b.duplicate(true)
+	vr.cards = [pr_read]
+	var on_reads: Dictionary = CaseEval.evaluate(vr, cd_b)
+	var on_sights: Dictionary = CaseEval.evaluate(v_b.duplicate(true), cd_b)
+	check(on_reads.posterior < on_sights.posterior and on_reads.posterior > on_reads.prior, "a pair of readings still points at b, but less than a pair of sightings (%.3f against %.3f)" % [on_reads.posterior, on_sights.posterior])
 	# A player's answer naming the false slot weighs the reading through the answer path, so the
 	# factor steps aside rather than count it twice (Quill on #961).
 	var CEC = preload("res://workshop/case_eval_classes.gd")

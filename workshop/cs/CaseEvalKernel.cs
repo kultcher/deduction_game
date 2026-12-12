@@ -179,9 +179,11 @@ internal static class CaseEvalKernel
     /// alignment alone: the world classes key Delusion only for the case's tellers
     /// (RoleConstraintsKernel.CoarseMask), and a named speaker needn't be one, so a speaker's broken
     /// gift stays in the usual error rather than splitting classes the rest of the case never reads.</summary>
-    internal static double PsychStatementTrue(WorldEntry w, int speaker, bool convEvil, double err, double untrusted)
+    internal static double PsychStatementTrue(WorldEntry w, int speaker, bool convEvil, double err, double untrusted, double broken)
     {
-        return SolverKernel.EvilIndex(w, speaker, convEvil) ? untrusted : 1.0 - err;
+        // A good speaker's gift reading also fails at the deal's broken-gift chance (option (b),
+        // Michael, Dec 12): true only if the gift held and the usual error spared it.
+        return SolverKernel.EvilIndex(w, speaker, convEvil) ? untrusted : (1.0 - err) * (1.0 - broken);
     }
 
     /// <summary>The reading's chance in a world, with the Scion branch (Solver.augur_world_outcome_prob).</summary>
@@ -871,6 +873,9 @@ internal static class CaseEvalKernel
                 double pRefP = moveFactorDoubles[f * 2];
                 double untrusted = moveFactorSpecs[off + 2] / 1000000.0;
                 double errP = moveFactorDoubles[f * 2 + 1];
+                int brokenPacked = moveFactorSpecs[off + 3];
+                double brokenA = (brokenPacked & 0xFFFF) / 10000.0;
+                double brokenB = ((brokenPacked >> 16) & 0xFFFF) / 10000.0;
                 for (int c = 0; c < nc; c++)
                 {
                     long wRaw = worlds[rep[c]];
@@ -879,8 +884,8 @@ internal static class CaseEvalKernel
                     {
                         continue;
                     }
-                    double tA = PsychStatementTrue(w, pA, pConvEvil, errP, untrusted);
-                    double tB = PsychStatementTrue(w, pB, pConvEvil, errP, untrusted);
+                    double tA = PsychStatementTrue(w, pA, pConvEvil, errP, untrusted, brokenA);
+                    double tB = PsychStatementTrue(w, pB, pConvEvil, errP, untrusted, brokenB);
                     double pOut = 1.0 - tA * tB;
                     outBuf[c] *= (1.0 - errP) * (pOut / pRefP) + errP;
                 }
