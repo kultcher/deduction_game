@@ -119,7 +119,8 @@ func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
 	elif kill_block != "" and watch_block == kill_block:
 		# A sighting on the murder block goes to evil's Demon frame (two frames, section 3; the
 		# scapegoat until step 1).
-		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting")
+		# The Storyteller's rule: not braked (Michael, Dec 11, settling question C).
+		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting", true)
 		if _frameable(w, n, sg):
 			shown = [sg]
 	else:

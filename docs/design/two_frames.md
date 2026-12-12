@@ -209,7 +209,11 @@ Three steps, each its own PR, each moving golden:
    vote goes to the right one. The early and late push, the kill and the frame memory come with it.
 2. **Choosing from readings** (section 4). Built by Beadle (Dec 12): `Evil._reading_lean`, a
    "readings" part in the morning scores, `FRAME_READING_LEAN` 0.3.
-3. **The brakes** (section 6).
+3. **The brakes** (section 6). Built by Beadle (Dec 12): `EvilFrames.braked`, `brake` and
+   `town_chance` (FabricationCheck's neutral listener on the public cards, cached while the record
+   stands), `FRAME_PLENTY` 0.6, noticed on the Demon's Insight roll once a day per frame; braked
+   made-up readings swap to an alternative (`Evil._spare_braked`); a second evil voice turns to the
+   other frame (`MindMeeting._mate_accused_today`). The Storyteller's rules call `frame_for(..., true)`.
 
 It should wait for the open PRs that change the same code: 910 (proven-innocent scapegoats), 911 to
 913 (the Changeling), 915 (late sightings), 916 (second look at lies) and 917 (what a kill proves).
