@@ -18,8 +18,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   frame. The baseline numbers are approved (the Minion frame spared half as much at night, a
   reading's lean toward a frame, how much is "plenty"). The Storyteller isn't braked and its setup
   isn't aimed at frames. The reveal cards show the final frames; the text grimoire has the history.
-- **Caught lying:** evil rebuts only when its good cover would; public rebuttals in sure and unsure
-  tones approved; indirect accusations (a Dowser's group), the cost of a lie about others and the
+- **Caught lying:** evil rebuts only when its good cover would; rebuttal variants (a) and (b)
+  approved; (c), indirect accusations such as a Dowser's group, the cost of a lie about others and the
   card weighting stay open. Beadle.
 - **The Changeling:** its weakness is still open; Michael asks what happens when it's seen leaving
   its own home, and floats it showing as itself on its own block. The same face twice will be read
