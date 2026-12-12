@@ -11,6 +11,7 @@ const RevealFrames = preload("res://game/reveal_frames.gd")
 const GameScreens = preload("res://game/game_screens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -97,9 +98,14 @@ func _init() -> void:
 	# The wording of a history, on a real 10-soul world with its history replaced by a set one.
 	# Injected: only the phrasing is under test here, and a game that switches one soul from the
 	# Minion frame to the Demon frame on a chosen day can't be found reliably by seed.
-	var g2 = Game.new()
-	g2.detailed_logging = false
-	g2.new_case(7, 10)
+	# A real 10-soul deal with two frames, found the shared way (CLAUDE.md; Codex on #992).
+	var deal: Dictionary = FixtureSeeds.search_deal(func(g): return {"ok": true} if not EvilFrames.one_frame(g.w) and EvilFrames.frame(g.w, "minion") != "" and g.w.living_good().size() >= 3 else {}, 10)
+	check(not deal.is_empty(), "found a 10-soul deal with two frames and a Minion frame")
+	if deal.is_empty():
+		print("\n%d checks, %d failed" % [checks, fails])
+		quit(1)
+		return
+	var g2 = deal.g
 	var w2 = g2.w
 	var a: String = w2.npcs[0].id
 	var b: String = w2.npcs[1].id
@@ -110,11 +116,10 @@ func _init() -> void:
 	check(RevealFrames.card_line(w2, a) == RevealFrames.CARD_DEMON and RevealFrames.card_line(w2, b) == RevealFrames.CARD_MINION, "the card shows the last frame held, even one evil has moved on from")
 	# A frame proven innocent and replaced the same day keeps its record (Codex on #992): a real
 	# 10-soul world, its frames set and the first one proven innocent mid-day, as a Martyr's save would.
-	var g3 = Game.new()
-	g3.detailed_logging = false
-	g3.new_case(7, 10)
+	var g3 = FixtureSeeds.search_deal(func(g): return {"ok": true} if not EvilFrames.one_frame(g.w) and EvilFrames.frame(g.w, "minion") != "" and g.w.living_good().size() >= 3 else {}, 10).g
 	var w3 = g3.w
 	var first: String = EvilFrames.frame(w3, "minion")
+	check(first != "", "the deal has a Minion frame to replace")
 	if first != "":
 		Evil.record_frames(w3)
 		w3.by_id[first].alive = false   # out of the frames, as a soul hanged or proven innocent is
@@ -136,6 +141,9 @@ func _init() -> void:
 		w4.evil_plan["demon_frame"] = c if k == "demon" else ""
 		Evil.record_frames(w4)
 	check(RevealFrames.held(w4, c, 9) == "minion", "a move back to an earlier frame the same day is kept (%s)" % str(w4.evil_plan["frame_history"].get(9, [])))
+	# And the grimoire keeps the whole sequence, not just the day's last frame (Codex on #992).
+	var sp: Array = RevealFrames.spans(w4, c).filter(func(x): return x.from == 9)
+	check(sp.map(func(x): return x.kind) == ["minion", "demon", "minion"], "the grimoire's history keeps a switch within the day (%s)" % str(sp))
 	w4.day = day_before
 	w2.evil_plan["faces_worn"] = {1: a, 2: b}
 	check(RevealFrames.faces_card_line(w2) == "Wore %s's face on the first night, and %s's on the second." % [w2.by_id[a].name, w2.by_id[b].name], "two faces read as approved (\"%s\")" % RevealFrames.faces_card_line(w2))

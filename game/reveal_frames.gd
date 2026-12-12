@@ -43,21 +43,25 @@ static func last_frame(w, id: String) -> String:
 	return ""
 
 ## Runs of days `id` held one frame: [{"kind", "from", "to", "open"}], "open" when the run lasts
-## to the last recorded day.
+## to the last recorded day. Built from each day's entries in order, so a switch within a day
+## (Minion, then Demon, then Minion) shows as its own runs, never merged away (Codex on #992).
 static func spans(w, id: String) -> Array:
+	var fh: Dictionary = w.evil_plan.get("frame_history", {})
 	var days: Array = _days(w)
 	var out: Array = []
-	var prev_day: int = -99
 	for d in days:
-		var k: String = held(w, id, d)
-		if k == "":
-			prev_day = -99
+		var entries = fh.get(d, fh.get(str(d), []))
+		if not entries is Array:
 			continue
-		if not out.is_empty() and out[-1].kind == k and prev_day == d - 1:
-			out[-1].to = d
-		else:
-			out.append({"kind": k, "from": d, "to": d, "open": false})
-		prev_day = d
+		var mine: Array = entries.filter(func(e): return e is Dictionary and str(e.get("id", "")) == id)
+		if mine.is_empty():
+			continue
+		for e in mine:
+			var k: String = str(e.get("kind", ""))
+			if not out.is_empty() and out[-1].kind == k and out[-1].to >= d - 1:
+				out[-1].to = d
+			else:
+				out.append({"kind": k, "from": d, "to": d, "open": false})
 	if not out.is_empty() and not days.is_empty() and out[-1].to == days[-1]:
 		out[-1].open = true
 	return out
