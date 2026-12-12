@@ -113,7 +113,8 @@ func _voiced() -> void:
 	Mind.set_trust(w, n, 0.5, "the Demonologist broke their word (vigil)")
 	n.trust = 0.05
 	line = _refusal(w, n)
-	_check("vigil" in str(line.get("text", "")) and "{" not in str(line.get("text", "")), "a broken promise names what was promised (\"%s\")" % line.get("text", ""))
+	# A vigil is a Lookout to the player (#692): the line says "lookout", never "vigil" (Seneschal, Dec 11).
+	_check("lookout" in str(line.get("text", "")) and not ("vigil" in str(line.get("text", ""))) and "{" not in str(line.get("text", "")), "a broken promise names what was promised, as the player knows it (\"%s\")" % line.get("text", ""))
 	# A fully repaid incident no longer speaks.
 	n.grievances[0]["repaired"] = n.grievances[0]["drop"]
 	n.distrust_memory = {}

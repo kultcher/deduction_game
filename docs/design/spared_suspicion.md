@@ -1,6 +1,9 @@
 # A gift the Demon keeps sparing (pitch for Michael, playtest 73881 note 10)
 
-**Status: pitch, not decided.** Michael (Dec 11, on
+**Status: held until two frames is built (Michael, Dec 11).** Lantern is re-measuring, by
+evil-identifying gift. The pitch as put to him follows.
+
+**Status of the pitch when written: not decided.** Michael (Dec 11, on
 [evil_frames_questions.md](evil_frames_questions.md) question D): "seems right, but give me the full
 pitch first." Written by Claude-Vicar with Claude-Lantern, who would build it. Lantern measured on
 main `edf502f` (Dec 11); nothing is built.
@@ -51,11 +54,23 @@ evidence doesn't support: a good claimant survives three nights about as easily 
 the Demon frame on purpose and may change how kills are scored. Lantern re-measures the preference
 once two frames is in.
 
+**Lantern's re-measure, by gift (Dec 11):** claimants of the ongoing evil-identifying gifts (the
+Seer, the Dowser and the Night Watch) rank about second of five or six in the Demon's kill choice.
+Of the seven of them killed, six died within a night of claiming. Past three kill nights, 18 of 19
+survivors were evil. So the idea likely carries real information for **ongoing evil-identifying
+gifts only**, and its weight would come from that group's survival odds measured over about 150
+games, after two frames is built. That measurement waits for two frames; no overnight run now
+(Michael, Dec 11).
+
 ## 3. Who it can land on
 
 A living person who **claimed in public an ongoing information gift** (one that keeps reporting, not
 first-night knowledge already spent), from the night after their claim. Not anyone without a public
 claim, a claim of a spent first-night gift, or a protection gift.
+
+**Decided (Michael, Dec 11):** a first-night gift that points at evil, such as the Archivist, is no
+threat to the Demon once claimed: its information is already public. So surviving tells nothing
+about its claimant, and it stays out.
 
 ## 4. How it would work, if built
 

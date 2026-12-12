@@ -425,6 +425,8 @@ func _judge() -> void:
 	check(w_on[0] > w_off[0], "a Night Watch list may name the stolen face (%.4f against %.4f)" % [w_on[0], w_off[0]])
 	check(is_equal_approx(_prof(on, [watch, toll], "a")[0], _prof(off, [watch, toll], "a")[0]), "but not on a bell night")
 
+	_one_face(on, off)
+
 	var firsthand: Array = [_seen("a", "c", "hill")]
 	check(Activity._routes_cs(off, firsthand, {}, {}, false).nights["1"].forced_out.has("a"), "without one, a believed glimpse forces a night out")
 	check(not Activity._routes_cs(on, firsthand, {}, {}, false).nights.get("1", {"forced_out": []}).forced_out.has("a"), "with one, it doesn't")
@@ -438,6 +440,111 @@ func _judge() -> void:
 	# The face isn't a tuned share any more: the judge prices it (Michael, Dec 6), so the claim's
 	# own innocent share is the summons and a broken list only, on the script or off it.
 	check(is_zero_approx(SourceDoubt.innocent_share_of_claim(lied_on, card, "a")), "the face isn't a constant in the claim's innocent share")
+
+
+## One stolen face a night (Michael, Dec 10; playtest 73881): a glimpse of someone proven innocent
+## was probably the face, so the others seen that night were probably really there.
+func _one_face(on: Dictionary, off: Dictionary) -> void:
+	var save: Dictionary = {"kind": "martyr", "subjects": ["g", "h"], "by": "g", "at": {"day": 2, "phase": "evening"}}
+	var proven: Dictionary = on.duplicate()
+	proven["timeline"] = History.from_events([save])
+	check(Activity.face_innocents(proven) == ["g", "h"] and Activity.face_innocents(on).is_empty(), "a Martyr's save proves both (%s)" % [Activity.face_innocents(proven)])
+	var both: Array = [_seen("a", "c", "hill"), _seen("h", "c", "hill")]
+	var before: float = _prof(on, both, "a")[0]
+	var after: float = _prof(proven, both, "a")[0]
+	var sure: float = _prof(off, both, "a")[0]
+	check(after < before * 0.8 and after >= sure - 1e-12, "with h proven good, a's glimpse the same night is less likely the face (%.4f, was %.4f; %.4f with no Changeling)" % [after, before, sure])
+	check(is_equal_approx(_prof(proven, both, "h")[0], _prof(on, both, "h")[0]), "h's own glimpse may still be the face")
+	check(is_equal_approx(_prof(proven, [both[0]], "a")[0], before), "nothing changes with h not seen that night")
+	check(is_equal_approx(_prof(proven, [both[0], _seen("h", "c", "hill", 2)], "a")[0], before), "nor with h seen on another night")
+	# A proven soul with a gift that walks was probably just out; a doubted account says less.
+	var claim: Dictionary = {"id": "cl", "kind": "claim", "source": "h", "subject": "h", "subjects": ["h"], "role": "lamplighter", "data": {}, "observed_at": {"day": 1}}
+	var walker: float = _prof(proven, both + [claim], "a")[0]
+	check(walker > after and walker <= before + 1e-12, "h claiming a gift that walks uses up less of the face (%.4f)" % walker)
+	# As far as that claim is believed, as the movement model weighs it (Codex on #911).
+	var unheard: float = _prof(proven, both + [claim.merged({"hearing_weight": 0.0}, true)], "a")[0]
+	check(absf(unheard - after) < 1e-6, "a walking-gift claim given no weight changes nothing (%.4f, %.4f)" % [unheard, after])
+	var half_claim: float = _prof(proven, both + [claim.merged({"hearing_weight": 0.5}, true)], "a")[0]
+	check(half_claim > after and half_claim < walker, "a half-believed one counts in part (%.4f)" % half_claim)
+	# A Medium has no hearth to visit until the night after the first kill (playtest 73881, where
+	# Bartholomew claimed it and was "seen" on the night of that kill).
+	var medium: Dictionary = claim.merged({"role": "medium"}, true)
+	var first_kill: Dictionary = {"kind": "demon_death", "subjects": ["f"], "by": "town", "at": {"day": 1, "phase": "night"}}
+	var killed: Dictionary = on.duplicate()
+	killed["timeline"] = History.from_events([first_kill, save])
+	var idle: Dictionary = Activity.gift_idle_through(killed)
+	var everyone: Array = on.people.map(func(p): return p.id)
+	check(int(idle.medium) == 1 and int(Activity.gift_idle_through(proven).medium) > 99, "a Medium is idle through the night of the first kill (%s)" % [idle])
+	var night_of: float = float(Activity.face_used(both + [medium], everyone, ["h"], idle).get(1, 0.0))
+	var after_it: Array = [_seen("a", "c", "hill", 2), _seen("h", "c", "hill", 2), medium]
+	var next_night: float = float(Activity.face_used(after_it, everyone, ["h"], idle).get(2, 0.0))
+	check(night_of > next_night * 2.0 and next_night > 0.0, "so claiming it explains nothing that night, and much the next (%.1f, %.1f)" % [night_of, next_night])
+	# An Unrequited claim explains only the nights it covers, before its spell breaks (Codex on #911).
+	var pining: Dictionary = {"id": "un", "kind": "secret_claim", "source": "h", "subject": "h", "subjects": ["h"], "data": {"secret_kind": "unrequited"}, "applies": {"from": 0, "through": 3}, "observed_at": {"day": 3}}
+	var ids: Array = on.people.map(func(p): return p.id)
+	var used: Callable = func(c: Dictionary) -> float: return float(Activity.face_used(both + [c], ids, ["g", "h"]).get(1, 0.0))
+	var unexplained: float = float(Activity.face_used(both, ids, ["g", "h"]).get(1, 0.0))
+	check(used.call(pining) < unexplained, "h claiming the Unrequited uses up less of the face (%.1f, else %.1f)" % [used.call(pining), unexplained])
+	# As far as the claim is believed, as the movement model weighs it (Codex on #911).
+	check(is_equal_approx(used.call(pining.merged({"hearing_weight": 0.0}, true)), unexplained), "an Unrequited claim given no weight explains nothing")
+	var half_pining: float = used.call(pining.merged({"hearing_weight": 0.5}, true))
+	check(half_pining > used.call(pining) and half_pining < unexplained, "a half-believed one explains part (%.1f)" % half_pining)
+	check(is_equal_approx(used.call(pining.merged({"applies": {"from": 2, "through": 3}}, true)), unexplained), "not on a night the claim doesn't cover")
+	var ended: Dictionary = pining.merged({"data": {"secret_kind": "unrequited", "spell_broken": true}}, true)
+	check(is_equal_approx(used.call(ended.merged({"observed_at": {"day": 1}}, true)), unexplained), "nor once the spell broke")
+	check(is_equal_approx(used.call(ended), used.call(pining)), "a spell broken later still explains that night")
+	# Their own word that they were out explains the glimpse as far as it's believed (Codex on #911),
+	# and so does a Confessor's summons naming them.
+	var owned: Dictionary = {"id": "ad", "kind": "sighting", "source": "h", "subject": "h", "subjects": ["h"], "block": "hill", "night": 1, "admitted": true, "observed_at": {"day": 2}}
+	var summoned: Dictionary = {"id": "cf", "kind": "report", "source": "e", "role": "confessor", "night": 1, "data": {"target": "h"}, "observed_at": {"day": 2}}
+	for word in [owned, summoned]:
+		var none: float = used.call(word.merged({"hearing_weight": 0.0}, true))
+		var some: float = used.call(word.merged({"hearing_weight": 0.3}, true))
+		var full: float = used.call(word)
+		check(is_zero_approx(full) and is_equal_approx(none, unexplained), "h known to be out (%s): the glimpse uses up nothing if believed, all of it if not (%.1f, %.1f)" % [word.kind, full, none])
+		check(some > full and some < none, "and something between when half believed (%.2f)" % some)
+	var doubted: Dictionary = both[1].duplicate(true)
+	doubted["hearing_weight"] = 0.5
+	var soft: float = _prof(proven, [both[0], doubted], "a")[0]
+	check(soft > after and soft <= before + 1e-12, "so does a half-believed glimpse of h (%.4f)" % soft)
+	# Someone the Demon came for is proven the same way.
+	var warded: Dictionary = on.duplicate()
+	warded["timeline"] = History.from_events([{"kind": "ward_announced", "subjects": ["h"], "by": "h", "at": {"day": 3, "phase": "evening"}}])
+	check(is_equal_approx(_prof(warded, both, "a")[0], after), "someone who says the Demon came for them counts the same")
+	var taken: Dictionary = on.duplicate()
+	taken["timeline"] = History.from_events([{"kind": "demon_death", "subjects": ["h"], "by": "town", "at": {"day": 2, "phase": "night"}}])
+	check(Activity.face_innocents(taken) == ["h"], "and so does someone it killed")
+	var no_face: Dictionary = off.duplicate()
+	no_face["timeline"] = proven.timeline
+	check(is_equal_approx(_prof(no_face, both, "a")[0], sure), "no Changeling on the script: nothing changes")
+	# A Night Watch list's error is by person too, whoever else it names (Codex on #911). A good
+	# soul seen out on the hill by the watch: likelier real with h's glimpse accounted for, the same
+	# whether or not the list also names h, whose own allowance doesn't change.
+	var watch: Dictionary = {"id": "nw", "kind": "report", "source": "c", "role": "nightwatch", "night": 1, "block": "hill", "data": {"block": "hill", "seen": ["a"]}, "observed_at": {"day": 1}}
+	var both_named: Dictionary = watch.duplicate(true)
+	both_named.data.seen = ["a", "h"]
+	var l_before: float = _prof(on, [both[1], watch], "a")[0]
+	var l_after: float = _prof(proven, [both[1], watch], "a")[0]
+	check(l_after < l_before, "a watch list naming a counts for more too (%.4f, was %.4f)" % [l_after, l_before])
+	check(is_equal_approx(_prof(proven, [both[1], both_named], "a")[0], l_after), "whether or not it also names h")
+	check(absf(_prof(proven, [both[1], both_named], "h")[0] - _prof(on, [both[1], both_named], "h")[0]) < 1e-7, "h's own allowance on a list doesn't change")
+	check(absf(_prof(proven, [both[1], watch], "h")[0] - _prof(on, [both[1], watch], "h")[0]) < 1e-7, "nor when the list leaves h out")
+	# So is a glimpse naming several people, as a Night Watch list told on becomes
+	# (LiveAssessment._unattributed_report; Codex on #911), in whichever order it's heard.
+	var pair: Dictionary = _seen("a", "c", "hill")
+	pair["subjects"] = ["a", "h"]
+	check(is_equal_approx(_prof(proven, [pair], "a")[0], after), "a glimpse of a and h together allows a no more than one each (%.4f)" % _prof(proven, [pair], "a")[0])
+	check(absf(_prof(proven, [pair], "h")[0] - _prof(on, [pair], "h")[0]) < 1e-7, "and h keeps the whole chance")
+	var alone: Dictionary = _seen("a", "d", "hill")
+	check(is_equal_approx(_prof(proven, [pair, alone], "a")[0], _prof(proven, [alone, pair], "a")[0]), "the order of two glimpses of a doesn't matter")
+	# Source doubt reads the same chance for the person it's about.
+	var v: Dictionary = proven.duplicate()
+	v["cards"] = both
+	var whole: float = Activity.view_face_chance(v, 1)
+	check(Activity.view_face_chance(v, 1, "a") < whole and is_equal_approx(Activity.view_face_chance(v, 1, "h"), whole), "the view's own estimate agrees")
+	# g is proven too but wasn't glimpsed that night: it shares the rest, as the movement model packs
+	# it, rather than keeping the whole chance (Codex on #911).
+	check(Activity.view_face_chance(v, 1, "g") < whole and is_equal_approx(Activity.view_face_chance(v, 1, "g"), Activity.view_face_chance(v, 1, "a")), "an innocent not glimpsed that night shares the rest (%.4f, whole %.4f)" % [Activity.view_face_chance(v, 1, "g"), whole])
 
 
 ## One estimate of "this false sighting of me was the face, not a lie" (Michael, Dec 6): the
