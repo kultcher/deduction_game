@@ -10,6 +10,7 @@ const RevealPlan = preload("res://ui/reveal/reveal_plan.gd")
 const RevealFrames = preload("res://game/reveal_frames.gd")
 const GameScreens = preload("res://game/game_screens.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
+const Evil = preload("res://sim/evil.gd")
 
 var checks = 0
 var fails = 0
@@ -64,7 +65,7 @@ func _init() -> void:
 		# morning after, so every day played has an entry naming who held each frame that day.
 		var played: Array = range(1, w.day + 1)
 		check(played.all(func(d): return fh.has(d)), "every day played has a frame entry, the first included (%s of days %s)" % [str(fh.keys()), str(played)])
-		check(fh.values().all(func(e): return e is Dictionary and e.has("demon") and e.has("minion")), "each entry holds both frames")
+		check(fh.values().all(func(e): return e is Array and e.all(func(x): return x.kind in ["demon", "minion"] and w.by_id.has(x.id))), "each entry lists who held which frame")
 		var framed: Array = w.npcs.filter(func(n): return RevealFrames.last_frame(w, n.id) != "")
 		check(framed.all(func(n): return not n.is_evil() or n.turned), "only good souls are framed (%s)" % str(framed.map(func(n): return n.id)))
 		var n = framed[0]
@@ -103,10 +104,26 @@ func _init() -> void:
 	var a: String = w2.npcs[0].id
 	var b: String = w2.npcs[1].id
 	w2.day = 4
-	w2.evil_plan["frame_history"] = {1: {"demon": "", "minion": a}, 2: {"demon": "", "minion": a}, 3: {"demon": a, "minion": b}, 4: {"demon": a, "minion": ""}}
+	w2.evil_plan["frame_history"] = {1: [{"kind": "minion", "id": a}], 2: [{"kind": "minion", "id": a}], 3: [{"kind": "demon", "id": a}, {"kind": "minion", "id": b}], 4: [{"kind": "demon", "id": a}]}
 	check(RevealFrames.grimoire_line(w2, a) == "framed as a Minion on days 1–2, then as the Demon from day 3", "two stretches read as approved (\"%s\")" % RevealFrames.grimoire_line(w2, a))
 	check(RevealFrames.grimoire_line(w2, b) == "framed as a Minion on day 3", "a single closed day (\"%s\")" % RevealFrames.grimoire_line(w2, b))
 	check(RevealFrames.card_line(w2, a) == RevealFrames.CARD_DEMON and RevealFrames.card_line(w2, b) == RevealFrames.CARD_MINION, "the card shows the last frame held, even one evil has moved on from")
+	# A frame proven innocent and replaced the same day keeps its record (Codex on #992): a real
+	# 10-soul world, its frames set and the first one proven innocent mid-day, as a Martyr's save would.
+	var g3 = Game.new()
+	g3.detailed_logging = false
+	g3.new_case(7, 10)
+	var w3 = g3.w
+	var first: String = EvilFrames.frame(w3, "minion")
+	if first != "":
+		Evil.record_frames(w3)
+		w3.by_id[first].alive = false   # out of the frames, as a soul hanged or proven innocent is
+		w3.evil_plan["scapegoat"] = ""
+		Evil.ensure_scapegoat(w3)
+		Evil.record_frames(w3)
+		check(RevealFrames.last_frame(w3, first) == "minion", "a soul framed that morning and replaced the same day keeps its frame")
+		var now: String = EvilFrames.frame(w3, "minion")
+		check(now == "" or now == first or RevealFrames.last_frame(w3, now) == "minion", "and its replacement is recorded beside it")
 	w2.evil_plan["faces_worn"] = {1: a, 2: b}
 	check(RevealFrames.faces_card_line(w2) == "Wore %s's face on the first night, and %s's on the second." % [w2.by_id[a].name, w2.by_id[b].name], "two faces read as approved (\"%s\")" % RevealFrames.faces_card_line(w2))
 	check(RevealFrames.faces_grimoire_line(w2) == "faces worn: %s (first night), %s (second night)" % [w2.by_id[a].name, w2.by_id[b].name], "and in the grimoire")

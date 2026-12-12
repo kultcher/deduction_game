@@ -20,17 +20,17 @@ static func _days(w) -> Array:
 	days.sort()
 	return days
 
-## Which frame `id` held on `day`: "demon", "minion" or "".
+## Which frame `id` held on `day`: "demon", "minion" or "" (the later one, if it held both).
+## A day's entry lists the frames in the order evil held them (Evil.record_frames).
 static func held(w, id: String, day: int) -> String:
 	var fh: Dictionary = w.evil_plan.get("frame_history", {})
-	var e = fh.get(day, fh.get(str(day), {}))
-	if not e is Dictionary:
-		return ""
-	if str(e.get("demon", "")) == id:
-		return "demon"
-	if str(e.get("minion", "")) == id:
-		return "minion"
-	return ""
+	var entries = fh.get(day, fh.get(str(day), []))
+	var kind: String = ""
+	if entries is Array:
+		for e in entries:
+			if e is Dictionary and str(e.get("id", "")) == id:
+				kind = str(e.get("kind", ""))
+	return kind
 
 ## The last frame `id` ever held ("demon", "minion" or ""), even if evil later moved on: the
 ## frame that worked (say, they were hanged) is the one worth showing (Michael, Dec 12).

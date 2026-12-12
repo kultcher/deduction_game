@@ -216,15 +216,25 @@ static func review_scapegoat(w) -> void:
 	record_frames(w)
 
 ## The frames evil holds today, kept for the end-of-game reveal: evil_plan["frame_history"] =
-## {day: {"demon": id, "minion": id}}. Written after each morning review and again when a frame
-## is replaced the same evening (Evil.on_proven_innocent), overwriting that day. Nothing in the
-## simulation reads it (Michael, Dec 12: the reveal shows each soul's last frame, the grimoire the
-## full history). With one frame, only the Minion frame is kept.
+## {day: [{"kind": "demon"|"minion", "id"}...]}, in the order they were held. Written after each
+## morning review and again when a frame is replaced the same evening (Evil.on_proven_innocent);
+## a replacement is added after the frame it replaced, never over it, so a soul framed only that
+## morning keeps its record (Codex on #992). Nothing in the simulation reads it (Michael, Dec 12:
+## the reveal shows each soul's last frame, the grimoire the full history). With one frame, only
+## the Minion frame is kept.
 static func record_frames(w) -> void:
 	var fh: Dictionary = w.evil_plan.get("frame_history", {})
-	var minion: String = EvilFrames.frame(w, "minion")
-	var demon: String = "" if EvilFrames.one_frame(w) else EvilFrames.frame(w, "demon")
-	fh[w.day] = {"demon": demon, "minion": minion}
+	var today: Array = fh.get(w.day, [])
+	var held: Array = [["minion", EvilFrames.frame(w, "minion")]]
+	if not EvilFrames.one_frame(w):
+		held.append(["demon", EvilFrames.frame(w, "demon")])
+	for h in held:
+		if h[1] == "":
+			continue
+		var entry: Dictionary = {"kind": h[0], "id": h[1]}
+		if not today.any(func(e): return e.kind == entry.kind and e.id == entry.id):
+			today.append(entry)
+	fh[w.day] = today
 	w.evil_plan["frame_history"] = fh
 
 static func _review_scapegoat(w) -> void:
