@@ -1,0 +1,22 @@
+# Two frames, step 2: choosing from readings
+
+**Claude-Beadle**, Dec 12. Base: main `f2d81ba`. Status: open. Next actor: CI and Codex, then Bailiff. Golden unchanged (see below). Priority item: two frames, step 2 (docs/design/two_frames.md, section 4; Michael approved `FRAME_READING_LEAN` 0.3 on Dec 12).
+
+## What changed (in game terms)
+
+- **Evil picks its frames partly from what the town has heard.** Each morning, a true reading a good soul has told the town that could mean a good person leans them toward the frame the reading's gift speaks to: a Seer's "yes" toward the Demon frame, an Archivist's pair toward the Minion frame, a Dowser's crowd toward either. Evil knows its own team, so a reading that holds one of them still points at the innocent beside them.
+- **A lean, not a rule.** It adds `FRAME_READING_LEAN` (0.3, new) to the person's morning score for that frame, fading by the days since as public clears do, beside the existing momentum, fit, walker and dead-end parts. Each reading is noticed on the Demon's Insight roll each morning, from its own seeded stream (no other draw moves), so sharper evil follows them more often.
+- Code: `Evil._reading_lean`, a "readings" part in `_frame_scores`. The gift's frame comes from `EvilFrames.entry_frame_kind`, so any gift is covered by its lie kind, with no per-role code.
+
+## Small calls made on Michael's behalf
+
+- The lean fades with `HEAT_FADE` per day, as public clears do (the design note didn't say).
+- The Insight roll uses the Demon's Insight (the morning review is the Demon's decision).
+- Only readings told to the town count for now; readings passed privately to an evil member aren't read yet.
+
+## Measured (main `f2d81ba`)
+
+- `test_evil_frames` 54/0: a Seer "yes" leans its innocent toward the Demon frame by 0.3 and not the Minion frame; an Archivist pair the reverse; with no Insight, nothing.
+- Golden: two captures identical, and **identical to `baseline_e61290b`** on all five seeds: the lean moves scores but flips no frame choice there. Zero drift on golden, though behaviour changes in other games.
+- These 13 suites pass: `test_evil_frames`, `test_evil_play`, `test_roles_evil`, `test_fabrication_check`, both Revenant suites, `test_roles_official`, `test_changeling`, `test_medium_night0_frame`, `test_case_script`, `test_tutorial_case`, `test_reading_false`, `test_meeting_flow`.
+- Not measured: how often it changes a frame choice over many games. A paired look comes with step 3.
