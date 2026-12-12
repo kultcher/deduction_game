@@ -119,11 +119,10 @@ func _init() -> void:
 		Evil.record_frames(w3)
 		w3.by_id[first].alive = false   # out of the frames, as a soul hanged or proven innocent is
 		w3.evil_plan["scapegoat"] = ""
-		Evil.ensure_scapegoat(w3)
-		Evil.record_frames(w3)
+		Evil.ensure_scapegoat(w3)   # the pick records itself, as a hanged frame's night replacement does (Codex on #992)
 		check(RevealFrames.last_frame(w3, first) == "minion", "a soul framed that morning and replaced the same day keeps its frame")
 		var now: String = EvilFrames.frame(w3, "minion")
-		check(now == "" or now == first or RevealFrames.last_frame(w3, now) == "minion", "and its replacement is recorded beside it")
+		check(now != "" and now != first and RevealFrames.last_frame(w3, now) == "minion", "and its replacement is recorded beside it when picked, with no morning review (%s)" % now)
 	w2.evil_plan["faces_worn"] = {1: a, 2: b}
 	check(RevealFrames.faces_card_line(w2) == "Wore %s's face on the first night, and %s's on the second." % [w2.by_id[a].name, w2.by_id[b].name], "two faces read as approved (\"%s\")" % RevealFrames.faces_card_line(w2))
 	check(RevealFrames.faces_grimoire_line(w2) == "faces worn: %s (first night), %s (second night)" % [w2.by_id[a].name, w2.by_id[b].name], "and in the grimoire")

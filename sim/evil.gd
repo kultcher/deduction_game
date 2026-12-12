@@ -119,6 +119,7 @@ static func _pick_scapegoat(w, why: String) -> void:
 			w.evil_plan["demon_frame"] = ""
 			_forget_frames(w, was_sg)
 			w.dlog.think(w.demon_id, "scapegoat", "Evil makes %s, its Demon frame and the last good soul a frame can hold, its scapegoat (%s)." % [df, why])
+			record_frames(w)
 		return
 	var best = null
 	var best_s = -1.0
@@ -145,6 +146,9 @@ static func _pick_scapegoat(w, why: String) -> void:
 	if was != "" and was != best.id:
 		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as scapegoat (%s)." % [best.id, why])
+	# Every new frame is recorded the moment it's picked, wherever the pick happens (a hanged
+	# frame replaced that night, a frame the Revenant turned): Codex on #992.
+	record_frames(w)
 
 ## The Demon frame (two frames; Michael, Dec 11-12): someone living and good, not proven innocent,
 ## not the scapegoat, and not someone evil has called a Minion by role. A claimed night walker
@@ -180,6 +184,7 @@ static func _pick_demon_frame(w, why: String) -> void:
 	if was != "" and was != best.id:
 		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as its Demon frame (%s)." % [best.id, why], {"demon_frame": best.id})
+	record_frames(w)
 
 ## What makes someone a likely Demon in evil's story: seen out at night by evil, and a claimed
 ## gift that takes them out at night (Michael, Dec 12: a real claimed night walker where possible).
