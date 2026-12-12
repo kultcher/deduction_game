@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
+### Current baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
+
+`tools/golden/baseline_fde8ca0/` is a local Linux capture of `claude/storyteller-demon-frame-rest` at `fde8ca0` (main `ac27148`, after #986, merged in), captured twice and identical at `--tol 0`. It is `baseline_40c774c` plus the rest of Michael's Dec 12 rule: with the Storyteller at work, a broken Augur, Registrar, Rumormonger or Medium reading never clears evil's Demon frame. It replaces `baseline_40c774c`.
+- **What diverged from `baseline_40c774c`:** seed 692 only.
+  - **692 (10 NPCs), from the first night:** Lian's broken Rumormonger said "one of Constance and Odette is Delusional", and Odette (`sexton`, good) is the Demon frame. It now names Agnes. Before, Hollis (the Demon) hanged on day 3. Now Hollis hangs on day 2 and Odette on day 3; still running on day 4.
+- **Identical to `baseline_40c774c`:** 42, 54875, 900, 98933.
+
+### Earlier baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
 
 `tools/golden/baseline_40c774c/` is a local Linux capture of `claude/beadle-pair-reading-rebuttal` at `40c774c` (main `ee093ed`; the docs-only #983 and #984 since merged in), with Herald's voiced `rebut_reading_*` lines, and only readings that point toward evil at both of the pair answered (not a "no", not a Night Watch's passers-by; Codex on #986). Captured twice and identical at `--tol 0`. It replaces #986's first capture, `baseline_3c6172b`. It is `baseline_6ea5186` plus pair-reading rebuttals: a soul named in a public two-person reading, whose partner died to the Demon or is proven innocent, says so at the meeting, once per reading; evil answers too as cover, except against a teammate's reading. Spoken only: no new fact or case-board card. It replaces `baseline_6ea5186`.
 - **What diverged from `baseline_6ea5186`:** all five seeds, each where a rebuttal is first spoken, with the same hangings and outcome.
