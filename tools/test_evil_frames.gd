@@ -10,6 +10,7 @@ const FabricationCheck = preload("res://sim/fabrication_check.gd")
 const Seeds = preload("res://tools/fixture_seeds.gd")
 const EvilFrames = preload("res://sim/evil_frames.gd")
 const Evil = preload("res://sim/evil.gd")
+const Gifts = preload("res://sim/gifts.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
 var checks: int = 0
@@ -182,6 +183,64 @@ func _init() -> void:
 	check(EvilFrames.entry_frame_kind(arch_relay) == EvilFrames.entry_frame_kind({"role": "archivist", "data": {}}) and EvilFrames.entry_frame_kind(arch_relay) == "minion", "a relayed Archivist reading is a Minion story (%s)" % EvilFrames.entry_frame_kind(arch_relay))
 	check(EvilFrames.entry_frame_kind(seer_relay) == "demon", "a relayed Seer 'yes' is a Demon story (%s)" % EvilFrames.entry_frame_kind(seer_relay))
 	check(EvilFrames.entry_frame_kind(sight_relay) == EvilFrames.entry_frame_kind({"role": "medium", "data": {}}), "a relayed sighting keeps the Medium's own kind")
+	# Choosing from readings (step 2, Michael Dec 12): a true reading the town heard leans its
+	# innocent toward the frame its gift speaks to. Sharp evil (Insight 1) always notices. Read as
+	# what the one added reading changes, over whatever the deal's own readings already say.
+	var teller = w.living_good().filter(func(x): return x.id != df and x.id != sg)[0]
+	var innocent = w.living_good().filter(func(x): return x.id != df and x.id != sg and x.id != teller.id)[0]
+	var d0 = w.demon()
+	var ins_was = d0.traits.get("insight", 0.5)
+	d0.traits["insight"] = 1.0
+	var log_was: Array = teller.info_log.duplicate(true)
+	var base_d: float = Evil._reading_lean(w, innocent.id, "demon")
+	var base_m: float = Evil._reading_lean(w, innocent.id, "minion")
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
+	var unheard_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(unheard_d, 0.0), "a reading marked shared but never told the town leans nobody (Codex on #972: a Medium's retrieval)")
+	var plog_was: Array = w.public_log.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": {"role": "archivist", "src": innocent.id, "made": w.day}})
+	check(is_equal_approx(Evil._reading_lean(w, innocent.id, "demon") - base_d, 0.0), "another telling that names the same pair doesn't count as this reading heard (Codex on #972)")
+	var pair_before: Array = teller.info_log[-1]["data"]["pair"].duplicate()
+	Evil._reading_lean(w, innocent.id, "demon")
+	check(teller.info_log[-1]["data"]["pair"] == pair_before, "weighing a reading leaves it as it was (Codex on #972)")
+	w.public_log = plog_was.duplicate(true)
+	# A Medium's made-up relay credited to the teller, with the same gift and night but another
+	# pair, isn't the real reading heard (Codex on #972).
+	var fake_relay: Dictionary = {"role": "medium", "day": w.day, "data": {"dead": teller.id, "item": {"type": "reading", "entry": {"role": "seer", "day": w.day, "data": {"pair": [innocent.id, teller.id], "yes": true}, "fake": true}}}}
+	w.public_event("reading", Gifts.implicated(fake_relay["data"]["item"]["entry"]), teller.id, {"reading": Gifts.identity("x", fake_relay)})
+	check(is_equal_approx(Evil._reading_lean(w, innocent.id, "demon") - base_d, 0.0), "a fabricated relay with the teller's gift and night but another pair isn't this reading heard (Codex on #972)")
+	w.public_log = plog_was.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], teller.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var seer_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var seer_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
+	check(is_equal_approx(seer_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(seer_m, 0.0), "a Seer 'yes' on the Demon and an innocent leans the innocent toward the Demon frame, not the Minion frame (%+.2f, %+.2f)" % [seer_d, seer_m])
+	teller.info_log = log_was.duplicate(true)
+	teller.info_log.append({"role": "archivist", "day": w.day, "data": {"pair": [innocent.id, teller.id], "role": "poisoner"}, "text": "x", "shared": true, "true": true})
+	w.public_event("reading", [innocent.id, teller.id], teller.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var arch_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var arch_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
+	check(is_equal_approx(arch_m, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(arch_d, 0.0), "an Archivist pair leans only toward the Minion frame (%+.2f, %+.2f)" % [arch_m, arch_d])
+	d0.traits["insight"] = 0.0
+	teller.info_log = log_was.duplicate(true)
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": true, "true": true})
+	check(is_equal_approx(float(Evil._reading_lean(w, innocent.id, "demon")), 0.0), "evil with no Insight notices none of it")
+	# Told by a friend after the teller's death, the teller's own entry stays unshared but counts
+	# once the town has heard it; a Medium's copy of it doesn't count again (Codex on #972).
+	d0.traits["insight"] = 1.0
+	teller.info_log = log_was.duplicate(true)
+	w.public_log = plog_was.duplicate(true)
+	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": false, "true": true})
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": Gifts.identity(teller.id, teller.info_log[-1])})
+	var relayed_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	var medium = w.living_good().filter(func(x): return x.id != teller.id and x.id != innocent.id)[0]
+	var med_log: Array = medium.info_log.duplicate(true)
+	medium.info_log.append({"role": "medium", "day": w.day, "data": {"dead": teller.id, "item": {"type": "reading", "entry": teller.info_log[-1].duplicate(true)}}, "text": "x", "shared": true, "true": true})
+	var with_medium_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
+	check(is_equal_approx(relayed_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(with_medium_d, relayed_d), "a reading the town heard through a relay counts once, a Medium's copy not again (%+.2f, %+.2f)" % [relayed_d, with_medium_d])
+	medium.info_log = med_log
+	teller.info_log = log_was
+	w.public_log = plog_was
+	d0.traits["insight"] = ins_was
 	# The kill: the Demon frame spared as the scapegoat was, the Minion frame half as much.
 	var parts_d: Dictionary = _kill_parts(w, df)
 	var parts_m: Dictionary = _kill_parts(w, sg)

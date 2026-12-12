@@ -1251,6 +1251,12 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   word): the liar tells another of its gift's readings, or keeps that one quiet. Either frame
   proven innocent is replaced the same evening. Each liar's frame memory is kept per frame.
   A scripted case that fixes only the scapegoat keeps one frame, as before.
+  **Choosing from readings** (step 2): each morning, a true reading the town has heard that
+  could mean a good soul leans them toward the frame its gift speaks to: a Seer "yes" toward
+  the Demon frame, an Archivist pair toward the Minion frame, a Dowser's crowd toward either.
+  Evil knows its own team, so a reading that holds one of them still points at the innocent
+  beside them. It's a lean, not a rule (`FRAME_READING_LEAN`, fading as public clears do), and
+  evil notices each reading on the Demon's Insight roll, so sharper evil follows them more often.
 - **The Changeling's face** (Michael, Dec 12): it walks in its own face on its own block and puts
   on the stolen face as it leaves its street, so its neighbours can see it leave home. A window
   or watch on its home block sees the Changeling itself; anywhere else, the face it wears.

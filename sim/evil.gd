@@ -301,6 +301,9 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		fits[g.id] = lie_fit
 		if kind == "demon" and g.claim_public and bool(C.ROLES.get(g.claimed_role, {}).get("night_walk", false)):
 			parts["walker"] = Tuning.Evil.SCAPEGOAT_WALKER_FIT  # a claimed night walker (Michael, Dec 12)
+		var lean: float = _reading_lean(w, g.id, kind)
+		if lean > 0.0:
+			parts["readings"] = lean
 		var clears = 0.0
 		for e in w.public_log:
 			if e["kind"] == "clear" and g.id in e["subjects"]:
@@ -321,6 +324,59 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		table[g.id] = snappedf(total, 0.01)
 		raw[g.id] = total
 	return {"totals": table, "raw": raw, "fits": fits}
+
+## Choosing from readings (two frames, step 2; docs/design/two_frames.md, section 4): what the
+## town has heard that could mean `id` for this frame. Each true reading of a good soul's that the
+## town has heard (from them or relayed) that implicates `id`, of a gift that speaks to this frame's kind (or to either), adds
+## FRAME_READING_LEAN, faded by the days since. Evil knows its own team, so a reading that holds
+## one of them still points at the innocent beside them. It notices each reading on an Insight
+## roll (the Demon's), drawn from its own seeded stream so no other draw moves.
+static func _reading_lean(w, id: String, kind: String) -> float:
+	var d = w.demon()
+	var ins: float = clampf(float(d.traits.get("insight", 0.5)), 0.0, 1.0) if d != null else 0.5
+	var lean := 0.0
+	for t in w.npcs:
+		if t.is_evil():
+			continue
+		for i in range(t.info_log.size()):
+			var e: Dictionary = t.info_log[i]
+			if e.get("fake", false) or not id in Gifts.implicated(e):
+				continue
+			# A Medium's copy of a dead soul's reading is that reading again: counted once, as the
+			# original, at its own age (Codex on #972).
+			var it: Dictionary = e.get("data", {}).get("item", {})
+			if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading":
+				continue
+			# Heard by the town, whoever told it: its teller, a Medium, or a friend relaying it after
+			# a death (which leaves the teller's own entry unshared). The "shared" flag isn't proof:
+			# a Medium's retrieval sets it before anything is told (Codex on #972). A public
+			# "reading" naming the same people since the reading was made is.
+			if not _heard_publicly(w, t.id, e):
+				continue
+			var ek: String = EvilFrames.entry_frame_kind(e)
+			if ek != kind and ek != "either":
+				continue
+			var r := RandomNumberGenerator.new()
+			r.seed = hash([w.seed_value, "frame_reading", w.day, t.id, i, kind])
+			if r.randf() >= ins:
+				continue
+			lean += Tuning.Evil.FRAME_READING_LEAN * pow(HEAT_FADE, maxi(0, w.day - int(e.get("day", w.day))))
+	return lean
+
+## Whether the town has heard reading `e` (held by `teller_id`): a public "reading" telling of
+## that very reading, by its gift, who learned it and when, however it was told: by its holder,
+## through a Medium, or by a friend after a death (Codex on #972: naming the same people isn't
+## enough; an Archivist pair told aloud says nothing of a Seer's unspoken "yes" on that pair).
+static func _heard_publicly(w, teller_id: String, e: Dictionary) -> bool:
+	var want: Dictionary = Gifts.identity(teller_id, e)
+	for pe in w.public_log:
+		if str(pe.get("kind", "")) != "reading":
+			continue
+		var got = pe.get("data", {}).get("reading", null)
+		if got is Dictionary and str(got.get("role", "")) == want.role and str(got.get("src", "")) == want.src and int(got.get("made", -2)) == want.made \
+				and got.get("against", []) == want.against and got.get("for", []) == want.for:
+			return true
+	return false
 
 ## A delayed Demon (the Breathstealer prototype) walks from night 0, and the night that
 ## incriminates is its visit, the night before the death, at the mark's home (Michael, Dec 4).
