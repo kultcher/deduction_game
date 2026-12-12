@@ -453,7 +453,7 @@ static func _late_relay(w, n, lines: Array, facts: Array) -> void:
 				if l != n:
 					apply_info(w, l, src, e, C.RELAY_WEIGHT * heard_weight(l, n), n.id, false, true)
 			apply_info(w, n, src, e, Tuning.Meeting.LATE_RELAY_TELLER_MARK, "", false, true)
-			w.public_event("reading", Gifts.implicated(e), n.id)
+			w.public_event("reading", Gifts.implicated(e), n.id, {"reading": Gifts.identity(src_id, e)})
 			w.dlog.think(n.id, "relay", "Tells the town %s's private %s reading, heard before they died." % [src_id, e["role"]], {"src": src_id})
 			return
 
@@ -996,7 +996,7 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			var weights = {}
 			for x in implicated(e):
 				weights[x] = ReasonAttribution.score_reading_entry_in_world(w, n.id, e, x)["strength"]
-			w.public_event("reading", implicated(e), n.id, {"weights": weights})
+			w.public_event("reading", implicated(e), n.id, {"weights": weights, "reading": Gifts.identity(n.id, e)})
 			w.public_event("clear", Gifts.clears(e), n.id)
 			if str(e.get("role", n.claimed_role)) == "nightwatch":
 				var nw_day: int = int(e.get("day", -1))

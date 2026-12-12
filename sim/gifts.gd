@@ -25,6 +25,16 @@ const C = preload("res://sim/content.gd")
 static func group_of(d: Dictionary) -> Array:
 	return d.get("group", d.get("nbrs", []))
 
+## Which reading this is, for matching a public telling back to it: {"role", "src", "made"}: its
+## gift, the soul who first learned it, and the night or day it was learned. A Medium's relay of
+## a reading is the dead soul's reading (two frames, Codex on #972).
+static func identity(teller_id: String, e: Dictionary) -> Dictionary:
+	var d: Dictionary = e.get("data", {})
+	var it: Dictionary = d.get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return identity(str(d.get("dead", "")), it["entry"])
+	return {"role": str(e.get("role", "")), "src": teller_id, "made": int(e.get("day", -1))}
+
 ## People the reading points toward evil.
 static func implicated(e: Dictionary) -> Array:
 	var d: Dictionary = e.get("data", {})

@@ -351,7 +351,7 @@ static func _reading_lean(w, id: String, kind: String) -> float:
 			# a death (which leaves the teller's own entry unshared). The "shared" flag isn't proof:
 			# a Medium's retrieval sets it before anything is told (Codex on #972). A public
 			# "reading" naming the same people since the reading was made is.
-			if not _heard_publicly(w, e):
+			if not _heard_publicly(w, t.id, e):
 				continue
 			var ek: String = EvilFrames.entry_frame_kind(e)
 			if ek != kind and ek != "either":
@@ -363,18 +363,17 @@ static func _reading_lean(w, id: String, kind: String) -> float:
 			lean += Tuning.Evil.FRAME_READING_LEAN * pow(HEAT_FADE, maxi(0, w.day - int(e.get("day", w.day))))
 	return lean
 
-## Whether the town has heard reading `e`: a public "reading" event naming the same people,
-## logged on or after the day it was made.
-static func _heard_publicly(w, e: Dictionary) -> bool:
-	var who: Array = Gifts.implicated(e)
-	who.sort()
-	var made: int = int(e.get("day", 0))
+## Whether the town has heard reading `e` (held by `teller_id`): a public "reading" telling of
+## that very reading, by its gift, who learned it and when, however it was told: by its holder,
+## through a Medium, or by a friend after a death (Codex on #972: naming the same people isn't
+## enough; an Archivist pair told aloud says nothing of a Seer's unspoken "yes" on that pair).
+static func _heard_publicly(w, teller_id: String, e: Dictionary) -> bool:
+	var want: Dictionary = Gifts.identity(teller_id, e)
 	for pe in w.public_log:
-		if str(pe.get("kind", "")) != "reading" or int(pe.get("day", -1)) < made:
+		if str(pe.get("kind", "")) != "reading":
 			continue
-		var subs: Array = pe.get("subjects", []).duplicate()
-		subs.sort()
-		if subs == who:
+		var got = pe.get("data", {}).get("reading", null)
+		if got is Dictionary and str(got.get("role", "")) == want.role and str(got.get("src", "")) == want.src and int(got.get("made", -2)) == want.made:
 			return true
 	return false
 

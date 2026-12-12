@@ -197,13 +197,19 @@ func _init() -> void:
 	var unheard_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	check(is_equal_approx(unheard_d, 0.0), "a reading marked shared but never told the town leans nobody (Codex on #972: a Medium's retrieval)")
 	var plog_was: Array = w.public_log.duplicate(true)
-	w.public_event("reading", [w.demon_id, innocent.id], teller.id)
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": {"role": "archivist", "src": innocent.id, "made": w.day}})
+	check(is_equal_approx(Evil._reading_lean(w, innocent.id, "demon") - base_d, 0.0), "another telling that names the same pair doesn't count as this reading heard (Codex on #972)")
+	var pair_before: Array = teller.info_log[-1]["data"]["pair"].duplicate()
+	Evil._reading_lean(w, innocent.id, "demon")
+	check(teller.info_log[-1]["data"]["pair"] == pair_before, "weighing a reading leaves it as it was (Codex on #972)")
+	w.public_log = plog_was.duplicate(true)
+	w.public_event("reading", [w.demon_id, innocent.id], teller.id, {"reading": {"role": "seer", "src": teller.id, "made": w.day}})
 	var seer_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	var seer_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
 	check(is_equal_approx(seer_d, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(seer_m, 0.0), "a Seer 'yes' on the Demon and an innocent leans the innocent toward the Demon frame, not the Minion frame (%+.2f, %+.2f)" % [seer_d, seer_m])
 	teller.info_log = log_was.duplicate(true)
 	teller.info_log.append({"role": "archivist", "day": w.day, "data": {"pair": [innocent.id, teller.id], "role": "poisoner"}, "text": "x", "shared": true, "true": true})
-	w.public_event("reading", [innocent.id, teller.id], teller.id)
+	w.public_event("reading", [innocent.id, teller.id], teller.id, {"reading": {"role": "archivist", "src": teller.id, "made": w.day}})
 	var arch_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	var arch_m: float = Evil._reading_lean(w, innocent.id, "minion") - base_m
 	check(is_equal_approx(arch_m, Tuning.Evil.FRAME_READING_LEAN) and is_equal_approx(arch_d, 0.0), "an Archivist pair leans only toward the Minion frame (%+.2f, %+.2f)" % [arch_m, arch_d])
@@ -217,7 +223,7 @@ func _init() -> void:
 	teller.info_log = log_was.duplicate(true)
 	w.public_log = plog_was.duplicate(true)
 	teller.info_log.append({"role": "seer", "day": w.day, "data": {"pair": [w.demon_id, innocent.id], "yes": true}, "text": "x", "shared": false, "true": true})
-	w.public_event("reading", [w.demon_id, innocent.id], innocent.id)
+	w.public_event("reading", [w.demon_id, innocent.id], innocent.id, {"reading": {"role": "seer", "src": teller.id, "made": w.day}})
 	var relayed_d: float = Evil._reading_lean(w, innocent.id, "demon") - base_d
 	var medium = w.living_good().filter(func(x): return x.id != teller.id and x.id != innocent.id)[0]
 	var med_log: Array = medium.info_log.duplicate(true)
