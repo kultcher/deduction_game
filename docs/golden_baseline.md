@@ -48,7 +48,17 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 13, readings caught about others, #1000): `baseline_3c34b80`
+### Current baseline (Dec 13, spared suspicion): `baseline_c1ff768`
+
+`tools/golden/baseline_c1ff768/` is a local Linux capture of `claude/spared-suspicion` at `c1ff768` (main `1d3e1a3c`), captured twice and identical at `--tol 0`. It is `baseline_3c34b80` plus spared suspicion (Michael, Dec 13): a living soul who claimed a gift the Demon wants dead, passed over on a night it killed someone else, leans toward evil for every listener, by the gift's worth on the Demon's own kill list (`Connections.spared`). It replaces `baseline_3c34b80`.
+- **What diverged from `baseline_3c34b80`:** all five seeds, from the first refresh after the first Demon kill.
+  - **42 (7 NPCs):** beliefs move from the first night on; still no hangings, still running on day 4.
+  - **54875 (10 NPCs):** the Changeling Isolde still hangs on day 2. On day 3 the town hangs Agnes (the Revenant, evil, claiming the Gravedigger) instead of Hollis (`medium`, good); still running on day 4.
+  - **692 (10 NPCs):** Hollis (the Demon) still hangs on day 2. On day 3 the town hangs Constance (the Poisoner, claiming the Archivist) instead of Odette (`sexton`, good); still running on day 4.
+  - **900 (7 NPCs):** beliefs move; the same hanging of Constance and good win on day 3.
+  - **98933 (10 NPCs):** before, no one hanged. Now Agnes (the Poisoner, claiming the Dowser) hangs on day 2 and Merrin (`psychologist`, good) on day 3; still running on day 4.
+
+### Earlier baseline (Dec 13, readings caught about others, #1000): `baseline_3c34b80`
 
 `tools/golden/baseline_3c34b80/` is a local Linux capture of `claude/beadle-readings-about-others` at `3c34b80` (main `9bf6a16`, after #992 and #996, merged in), captured twice and identical at `--tol 0`. It is `baseline_b42fa7d` plus readings about others: a reading heard firsthand (in private, or told at the meeting) that names only others, and that the listener's own readings prove false by the "lied about me" gates, costs the teller trust. No rebuttal. It replaces `baseline_b42fa7d` (and #1000's earlier capture, `34a344a`).
 - **What diverged from `baseline_b42fa7d`:** one seed, with the same hangings and outcome.
