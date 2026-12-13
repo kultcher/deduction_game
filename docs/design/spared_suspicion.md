@@ -11,7 +11,7 @@
 - Both read the Demon's kill list and count only kill nights with a victim: evil through `Evil.kill_claim_value`, which may read the truth, and the judge through `Evil.public_claim_value`, from the claimed gift and the night alone (Codex on #1012).
 - **The Warden** (3.0 on the kill list but hunted on 22% of nights, a small sample) is left as is, to
   watch.
-- **Order:** Lantern builds first, then Beadle, then a measurement over about 120 games.
+- **Order:** Lantern builds first, then Beadle, then a measurement over about 120 games. **Built:** the judge half in #1012, evil's half in #1014 (Dec 13); the measurement is next.
 
 **Design direction (Michael, Dec 13): replicate the Clocktower table read.** Claimants of
 powerful ongoing gifts are usually killed by the Demon quickly, so one who survives several nights
