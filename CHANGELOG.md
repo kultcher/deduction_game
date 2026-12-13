@@ -184,7 +184,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Confronting a secret (#996):** Herald's small calls stand: Jory's Confessor line reads "Out on
   {night}? Confessor! Not me!", and the Unrequited bluff line is held back, since the game never uses
   it. The fallback denial for an unknown reader or night ("That reading is wrong. I'm not evil.")
-  will be voiced in all 15 voices; Herald drafts them for Michael.
+  will be voiced in all 15 voices; Herald's drafts were approved as written later that day.
 - **A testing RFC** from GPT Astra (Michael's request) is with the leads for review; Seneschal
   combines the reviews for Michael, then Astra builds the new test structure piece by piece.
 - **Argon's audit closes;** the old extra shift draw stays for good. Its remaining file splits become
