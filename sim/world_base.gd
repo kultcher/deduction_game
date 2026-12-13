@@ -140,9 +140,20 @@ func pick(arr: Array):
 func chance(p: float) -> bool:
 	return rng.randf() < p
 
+## Test RFC H1/H2 (Michael, Dec 13). Only shared-stream decisions pass this seam.
+## Always take the real draw first. Keyed, daily and Storyteller rolls stay independent.
+## Optional per-world callback, never installed in play or stored in a save.
+var decision_draw_override: Callable
+
+func decision_draw(n, topic: String, target: String = "", event: String = "") -> float:
+	var draw: float = rng.randf()
+	if decision_draw_override.is_valid():
+		return decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, event, draw, 0)
+	return draw
+
 ## The original single draw and comparison, with an observational decision record.
 func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: String = "", comparison: String = "<") -> bool:
-	var draw = rng.randf()
+	var draw := decision_draw(n, topic, target)
 	var yes = draw <= p if comparison == "<=" else draw < p
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		dlog.decision(n.id if n != null else "world", topic, "roll", yes,
@@ -152,6 +163,8 @@ func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: 
 func decision_pick(n, topic: String, options: Array, inputs: Dictionary = {}, target: String = ""):
 	if options.is_empty(): return null
 	var index = rng.randi_range(0, options.size() - 1)
+	if decision_draw_override.is_valid():
+		index = decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, "", index, options.size())
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		var weights = {}
 		var labels = {}
