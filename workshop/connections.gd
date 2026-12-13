@@ -141,6 +141,10 @@ const CASE_FLOOR: float = Tuning.Workshop.CONNECTIONS_CASE_FLOOR
 const WITHHELD_DEFER: float = Tuning.Workshop.WITHHELD_DEFER_FACTOR
 const WITHHELD_DEFLECT: float = Tuning.Workshop.WITHHELD_DEFLECT_FACTOR
 const WITHHELD_DAY_STEP: float = Tuning.Workshop.WITHHELD_DAY_STEP
+## Spared suspicion: the Demon passed over a claimant it wanted dead (spared).
+const SPARED_BETA: float = Tuning.Workshop.SPARED_THREAT_BETA
+const SPARED_CREDIT: float = Tuning.Workshop.SPARED_CREDIT
+const SPARED_CAP: float = Tuning.Workshop.SPARED_CAP
 ## A case the listener bought fades slower: up to CASE_FADE_BOUGHT a day (buy_in_rate).
 const CASE_FADE_BOUGHT: float = Tuning.Workshop.CONNECTIONS_CASE_FADE_BOUGHT
 const CASE_BUYIN_FULL: float = Tuning.Workshop.CONNECTIONS_CASE_BUYIN_FULL
@@ -1303,12 +1307,15 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var held_back: Dictionary = withheld(listener, int(core_state.get("day", -1)), others)
 	for p in held_back.lean:
 		total[p] += float(held_back.lean[p])
+	var passed_over: Dictionary = spared(listener, others)
+	for p in passed_over.lean:
+		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
 	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
-		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "judgements": run.judgements}
+		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements}
 
 
 ## Leave-one-out posterior for ReasonAttribution._connections_drop: holds the listener's
@@ -1548,6 +1555,10 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for p in held_lean:
 		if total.has(p):
 			total[p] += float(held_lean[p])
+	var spared_lean: Dictionary = spared(listener, others).lean if (verify_fresh or not full_result.has("spared")) else full_result.spared.get("lean", {})
+	for p in spared_lean:
+		if total.has(p):
+			total[p] += float(spared_lean[p])
 	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
 
 
@@ -1596,6 +1607,51 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 			continue
 		lean[cur.claimant] = float(lean.get(cur.claimant, 0.0)) + size
 		entries.append({"claimant": cur.claimant, "role": cur.role, "night": cur.night, "kind": cur.kind, "days": days, "lean": size})
+	return {"lean": lean, "entries": entries}
+
+
+## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): "the Demon killed V, not
+## X." For each night the Demon killed (`listener.spared`, game/workshop_bridge.gd spared_nights),
+## a living claimant X it wanted dead looks more likely evil by how much likelier the night's
+## pick was with X out of its choices (an evil X is never a choice) than in them: the Demon picks
+## in proportion to e^(SPARED_BETA x kill value), so the odds move by
+## 1 + (e^(SPARED_BETA x value_X) - 1) / (the sum of e^(SPARED_BETA x value) over the others alive).
+## Only the value above an ordinary soul's counts, so anyone worth nothing extra to the Demon
+## gets nothing: "the Demon never kills its own" is the baseline's already (victims are known
+## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
+## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
+## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
+static func spared(listener: Dictionary, others: Array) -> Dictionary:
+	var lean: Dictionary = {}
+	var entries: Array = []
+	var nights: Array = listener.get("spared", [])
+	if nights.is_empty() or SPARED_CREDIT <= 0.0:
+		return {"lean": lean, "entries": entries}
+	var self_id: String = str(listener.get("id", ""))
+	for x in others:
+		if x == self_id:
+			continue
+		var lift: float = 0.0
+		var count: int = 0
+		for night in nights:
+			var values: Dictionary = night.get("values", {})
+			var vx: float = float(values.get(x, 0.0))
+			if vx <= 0.0:
+				continue
+			var rest: float = 0.0
+			for o in values:
+				if o != x:
+					rest += exp(SPARED_BETA * float(values[o]))
+			if rest <= 0.0:
+				continue
+			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			count += 1
+		if count == 0:
+			continue
+		var size: float = minf(SPARED_CAP, SPARED_CREDIT * lift)
+		lean[x] = size
+		entries.append({"on": x, "nights": count, "lean": size})
 	return {"lean": lean, "entries": entries}
 
 
@@ -2035,6 +2091,9 @@ static func summary(result: Dictionary) -> Dictionary:
 	var held_back: Array = result.get("withheld", {}).get("entries", [])
 	if not held_back.is_empty():
 		short["withheld"] = held_back.map(func(e): return {"on": e.claimant, "kind": e.kind, "days": int(e.days), "lean": snappedf(float(e.lean), 0.001)})
+	var passed: Array = result.get("spared", {}).get("entries", [])
+	if not passed.is_empty():
+		short["spared"] = passed.map(func(e): return {"on": e.on, "nights": int(e.nights), "lean": snappedf(float(e.lean), 0.001)})
 	return short
 
 

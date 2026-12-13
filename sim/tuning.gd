@@ -1411,6 +1411,19 @@ class Workshop:
 	const WITHHELD_DEFER_FACTOR = 1.15
 	const WITHHELD_DEFLECT_FACTOR = 1.6
 	const WITHHELD_DAY_STEP = 1.25
+	## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): a living soul who
+	## claimed a gift the Demon wants dead, and whom it passed over on a night it killed someone
+	## else, looks a little more likely evil. Each such night, the judge reads how likely the
+	## Demon was to pick the victim with the claimant among its choices, against without them:
+	## the Demon picks in proportion to e^(BETA x the gift's kill value) (Evil.kill_claim_value),
+	## and only the value above an ordinary soul's counts, so a spent first-night gift, the
+	## Martyr or no claim adds nothing. BETA is fitted to how the Demon really picks (Beadle,
+	## Dec 13: 54 passive 10-NPC games, about 0.7 from each value group against the unclaimed).
+	## An NPC credits CREDIT of what that says, and at most CAP in log-odds over all nights, so
+	## a surviving Seer grows from about 30% to 39%, 49%, then 54% over three kill nights.
+	const SPARED_THREAT_BETA = 0.7
+	const SPARED_CREDIT = 0.4
+	const SPARED_CAP = 1.0
 	## Time a person spends at their own workplace, as a place they might have hexed, counts
 	## for less: nobody fouls their own workplace. A person's guess, set by feel (Michael,
 	## Nov 30, kept when the Hexer's other game-derived rates went).

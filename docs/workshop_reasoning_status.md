@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`.
 
 ## Keeping this current
 
@@ -130,6 +130,13 @@ Standing suspicion comes from `workshop/connections.gd`:
   A person settled by the public record or the listener's own knowledge stays settled.
 - Source doubt, hearing route, relay weight, and trust in a teller change a card's value
   before connections combine it. Those are evidence weights, not attention.
+- **Spared suspicion** (Michael, Dec 13): a living soul with a public claim the Demon wants dead,
+  passed over on a night it killed someone else, leans a little toward evil for every listener
+  (`Connections.spared`). The size follows the gift's worth on the Demon's own kill list
+  (`Evil.kill_claim_value`: Seer 4.0, Night Watch 4.5, ongoing info 3.0, Lamplighter 2.0, a spent
+  first-night gift or the Martyr 0), shrinks while other strong claimants are alive, skips nights
+  with no Demon death, and is credited at 0.4 and capped at 1.0 log-odds. In a typical 10-NPC
+  night a surviving Seer goes from about 30% to 39%, 49%, then 54%.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
 together; Hexer reads nights separately and day evidence together; no declaration reads
@@ -389,6 +396,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-13 (spared suspicion, Michael, Dec 13):** The judge read a Demon victim as proven
+  good and nothing more. → It also reads "the Demon killed V, not X": a surviving claimant of a gift
+  the Demon wants dead looks a little more likely evil each kill night, by the gift's kill-list
+  worth (a Seer about +0.35 to +0.5 log-odds a night, capped at 1.0). Verified with
+  `test_spared_suspicion` against `1d3e1a3c`.
 - **2026-12-13 (#1004, evil's alibi lie):** Evil only left a teammate out of its own night account.
   → A Minion on its Demon's block may make up seeing the Demon go in and never come out, on nights
   the Demon was out; its cover mind holds it as a real window glimpse. Verified against `main` after

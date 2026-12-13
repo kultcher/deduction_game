@@ -51,6 +51,7 @@ static func _consequences_eval(view: Dictionary, value: Dictionary, baseline: Di
 		weigher["trust"] = baseline.get("trust", 0.5)
 		weigher["insight"] = baseline.get("insight", 0.5)  # the core's joining bar (Connections.join_bar)
 		weigher["withheld"] = baseline.get("withheld", [])  # refusals it saw (Connections.withheld)
+		weigher["spared"] = baseline.get("spared", [])  # the Demon's kill nights (Connections.spared)
 		if baseline.has("player_credibility"):
 			weigher["player_credibility"] = baseline.player_credibility
 		connections = Connections.refresh(view, value, weigher, held.map(func(c): return c.id), baseline.get("connections", {}))

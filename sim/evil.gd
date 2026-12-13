@@ -1094,6 +1094,26 @@ static func claim_threat(w, n) -> float:
 		return 0.0
 	return float(table.get(r, Tuning.Evil.KILL_INFO_CLAIM))
 
+## What a living soul's public claim is worth to the Demon's kill, as choose_kill_target scores
+## it: claim_threat, plus the shared identifier bonus and the gift's own public-threat bonus (the
+## Registrar's), and nothing for a first-night gift once its knowledge is out (day 1 on). Shared
+## by the judge's spared-suspicion reading (Connections.spared) and evil's choice to keep such a
+## claimant as its Demon frame, so both read the same list (Lantern and Beadle; Michael, Dec 13).
+## The judge reads it as the town's own sense of whom the Demon wants dead: a public claim, which
+## is all it looks at. Sexton: evil's own belief about the bell, a small leak the town can't see.
+static func kill_claim_value(w, n) -> float:
+	var claim: float = claim_threat(w, n)
+	if claim == 0.0:
+		return 0.0
+	if n.claimed_role in C.INFO_ROLES and C.ROLES.get(n.claimed_role, {}).get("first_night", false) and w.day >= 1:
+		claim = Tuning.Evil.KILL_SPENT_INFO_CLAIM
+	if n.claimed_role in Tuning.Evil.KILL_IDENTIFIER_ROLES:
+		claim += Tuning.Evil.KILL_IDENTIFIER_BONUS
+	var cdef = C.role_def(n.claimed_role)
+	if cdef != null and cdef.public_threat_bonus != 0.0 and cdef.public_threat_key != "":
+		claim += cdef.public_threat_bonus
+	return claim
+
 static func choose_kill_target(w) -> String:
 	ensure_scapegoat(w)
 	var d = w.demon()
