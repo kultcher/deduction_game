@@ -12,33 +12,41 @@ Not yet run.
 ## Watch in the next sweeps (Michael, Dec 13)
 
 Sweeps stay on hold until Michael says. When they run, check these, against the reference figure
-where there is one. **Pending:** Bailiff is checking which of these the sweep already records.
+where there is one. Each item is tagged by what the sweep records today (Bailiff's check, main
+`fd2f0f5`, Dec 13):
+- **[recorded]**: in the report.
+- **[partial]**: in each game's record, but the report doesn't cross it the way the item needs.
+- **[logged]**: in the game's log, but the sweep doesn't collect it.
+- **[missing]**: not logged on its own.
 
 **Spared suspicion** (#1012, #1014)
-- How often evil's Demon frame is a surviving strong good claimant: reference 36% of days after one
-  survived kill night, 49% after two.
-- The Demon's pick rate per kill night, by claim value: reference strong 65%, mid 41%, never
+- **[missing]** How often evil's Demon frame is a surviving strong good claimant: reference 36% of
+  days after one survived kill night, 49% after two. (The spared part of the frame score isn't
+  logged on its own.)
+- **[logged]** The Demon's pick rate per kill night, by claim value: reference strong 65%, mid 41%, never
   claimed 8%. The Warden on its own: 3.0 on the kill list, picked 22% (a small sample).
-- Strong good claimants hanged: reference 3 of 67.
+- **[partial]** Strong good claimants hanged: reference 3 of 67.
 
 **Two frames** (#955, #972, #974)
-- Wrongful hangings per game, and the split between the Minion and Demon frames: reference 0.87 →
+- **[partial]** Wrongful hangings per game (recorded), and the split between the Minion and Demon
+  frames (not crossed): reference 0.87 →
   1.07 a game, and the Demon frame hanged 11 → 17 times in 30 games, after #974.
 
 **Town health**
-- Good's win rate: reference 39% in Beadle's 120 passive games.
-- The share of "unanimous but the nominee" votes: reference 9.6%.
+- **[recorded]** Good's win rate: reference 39% in Beadle's 120 passive games.
+- **[recorded]** The share of "unanimous but the nominee" votes: reference 9.6%.
 
 **New behaviours: check that each fires and stays rare**
-- Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
+- **[logged]** Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
   time.
-- Vouches, and vouches contested or caught (#993, #997).
-- Readings about others doubted (#985, #1000).
-- Confronting a secret (#996).
-- Evil's alibi lies (#1004).
+- **[logged]** Vouches, and vouches caught (#993, #997). There's no separate "contested" event.
+- **[logged]** Readings about others doubted (#985, #1000).
+- **[logged]** Confronting a secret (#996).
+- **[logged]** Evil's alibi lies (#1004).
 
 **Bluffs**
-- The Demon bluffing the only walking gift in the pool: target about 65% (#966).
+- **[partial]** The Demon bluffing the only walking gift in the pool (the bluff is recorded, the
+  pool isn't): target about 65% (#966).
 
 ## Running it
 
