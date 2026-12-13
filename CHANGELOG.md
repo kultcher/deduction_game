@@ -35,6 +35,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Demon's walking bluff. Sweeps stay on hold until Michael says. Most items aren't collected yet;
   Beadle extends the sweep's recorder and report so they are, before sweeps resume, and updates the
   list's tags in that PR.
+- **A refined test rule on seeds** (CLAUDE.md): a search may find a game's setup but never the
+  outcome under test; outcomes are driven through controlled inputs and scoped decision draws;
+  statistical tests may use a fixed, documented seed cohort with a stated rate and tolerance;
+  regression tests may keep the exact seed of the game they reproduce. No change in play.
 - **The test overhaul** (its first three pieces built the same day, above): GPT Astra builds it piece by piece from its testing RFC and the leads'
   combined review, both now design notes. Michael reverses his Dec 1 decision that main and the
   nightly run keep their own split of the suites, so full runs may go through the same picker as

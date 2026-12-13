@@ -146,7 +146,19 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   from someone who could really make them (the real holder, or an evil bluffer). Set claims
   with `FixtureSeeds.inject_claim`, and give its `deliberate` argument a reason when a good
   soul's claim is meant to be wrong. A test that must inject something the game can't produce
-  says so in a comment, with the reason. New suites are `tools/test_*.gd`; add any that runs in
+  says so in a comment, with the reason. Seeds and outcomes (Michael, Dec 13):
+  - **Scenario tests** find their deal with `tools/fixture_seeds.gd`, using bounded, setup-only
+    searches: a search finds the right cast or conditions, never the outcome under test.
+  - **Behavioural outcomes** are exercised deterministically, through controlled inputs and the
+    scoped decision draws (#1016), not by searching for a game where the outcome happened.
+  - **Statistical tests** may use a documented, fixed seed cohort, so populations stay comparable
+    across changes. The suite states the cohort, its size, the expected rate and tolerance, and
+    asserts that the eligible count is non-zero.
+  - **Historical regression tests** may keep a specific seed when reproducing that recorded game
+    is the point. The test cites the playtest or PR, and fails loudly if the deal no longer
+    reproduces.
+
+  New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
   is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
   and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
