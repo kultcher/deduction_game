@@ -657,6 +657,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   and colluding" rather than "two good souls vouching for each other against an evil frame". No
   special penalty; the existing catches apply. Beadle sends a short build plan (naming any new
   constant), then builds after confronting a secret (D20). Owner: **Beadle**. [decided]
+  *Built (Beadle, claude/beadle-alibi-lie, `Evil.alibi_lies`): no new constant.*
 
 ### Numbers
 

@@ -1911,6 +1911,43 @@ static func _stamp_fake(w, entry: Dictionary, bluff: String, day_only: bool) -> 
 
 ## Whether `bluff` cannot claim a window sighting on night `nd`: Monitor never sees from
 ## its window, and night-walking roles are out on night `nd` (never home at their window).
+## Evil's alibi lie (BACKLOG section 2, NPC behaviour 11; Michael, Dec 12): a Minion at home on its
+## Demon's block, on a night the Demon went out, may say it saw the Demon go in for the night and never
+## come out. A made-up window alibi, held as a belief (`fake`) that its cover mind takes as its own,
+## so it's told wherever a real one would be (a defence, an answer about the night). Only where it's
+## plausible: it shares the Demon's block (Michael, Dec 12), it was home that night, and no bluffed or
+## claimed gift of its own would have had it out or blind at its window (bluff_forbids_window, the
+## Monitor). Not when it glimpsed the Demon out itself, which would set its cover against itself.
+## Gated by its Insight weighted by the pressure on the Demon (town_view; Michael, Dec 12): no new
+## constant. A logged lie. Its own seeded draw, so it never moves the world's stream.
+static func alibi_lies(w, nd: int) -> void:
+	var d = w.demon()
+	if d == null or not d.alive or not str(d.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("night:"):
+		return
+	for m in w.living():
+		if not m.is_evil() or m == d or m.silenced or str(m.home_block) != str(d.home_block):
+			continue
+		if not str(m.history.get(w.time_key(nd, C.NIGHT), "home")).begins_with("home"):
+			continue
+		var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+		var claimed: String = str(m.claimed_role)
+		if "monitor" in [bluff, claimed] or bluff_forbids_window(bluff, nd) or bluff_forbids_window(claimed, nd):
+			continue
+		if m.beliefs.any(func(b): return str(b.get("who", "")) == d.id and int(b.get("day", -1)) == nd and int(b.get("phase", -1)) == C.NIGHT):
+			continue
+		var p: float = clampf(float(m.traits.get("insight", 0.5)) * town_view(w, d), 0.0, 1.0)
+		var r := RandomNumberGenerator.new()
+		r.seed = hash([w.seed_value, m.id, d.id, nd, "alibi_lie"])
+		var draw: float = r.randf()
+		w.dlog.decision(m.id, "alibi_lie", "roll", draw < p, {"mechanism": "probability", "probability": p, "draw": draw,
+			"insight": float(m.traits.get("insight", 0.5)), "demon_pressure": town_view(w, d)}, d.id)
+		if draw >= p:
+			continue
+		m.beliefs.append({"kind": "stayed_in", "who": d.id, "loc": "", "block": d.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "fake": true})
+		w.dlog.think(m.id, "lie", "Makes up seeing %s go in on night %d and never come out, though they were out: covering its Demon under pressure (p=%.2f)." % [d.name, nd, p],
+			{"lie": true, "why": "cover for its Demon", "subject": d.id, "night": nd, "p": p})
+		w.dlog.add("alibi_lie", m.id, d.id, {"night": nd, "p": snappedf(p, 0.001)}, "%s (evil) will say %s stayed in on night %d. [LIE]" % [m.name, d.name, nd])
+
 static func bluff_forbids_window(bluff: String, nd: int) -> bool:
 	if bluff == "monitor":
 		return true
