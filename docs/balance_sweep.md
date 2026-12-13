@@ -9,6 +9,37 @@ Sinners the next, each split 1 Friendly : 2 Balanced : 1 Spiteful across its cel
 `script` field makes that possible; the dispatch inputs are in "The alternating plan" below.
 Not yet run.
 
+## Watch in the next sweeps (Michael, Dec 13)
+
+Sweeps stay on hold until Michael says. When they run, check these, against the reference figure
+where there is one. **Pending:** Bailiff is checking which of these the sweep already records.
+
+**Spared suspicion** (#1012, #1014)
+- How often evil's Demon frame is a surviving strong good claimant: reference 36% of days after one
+  survived kill night, 49% after two.
+- The Demon's pick rate per kill night, by claim value: reference strong 65%, mid 41%, never
+  claimed 8%. The Warden on its own: 3.0 on the kill list, picked 22% (a small sample).
+- Strong good claimants hanged: reference 3 of 67.
+
+**Two frames** (#955, #972, #974)
+- Wrongful hangings per game, and the split between the Minion and Demon frames: reference 0.87 →
+  1.07 a game, and the Demon frame hanged 11 → 17 times in 30 games, after #974.
+
+**Town health**
+- Good's win rate: reference 39% in Beadle's 120 passive games.
+- The share of "unanimous but the nominee" votes: reference 9.6%.
+
+**New behaviours: check that each fires and stays rare**
+- Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
+  time.
+- Vouches, and vouches contested or caught (#993, #997).
+- Readings about others doubted (#985, #1000).
+- Confronting a secret (#996).
+- Evil's alibi lies (#1004).
+
+**Bluffs**
+- The Demon bluffing the only walking gift in the pool: target about 65% (#966).
+
 ## Running it
 
 Actions ▸ **Balance sweep** ▸ Run workflow (or `gh api
