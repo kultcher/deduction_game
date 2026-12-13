@@ -236,7 +236,8 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      (`Social.caught_lying_about_other`, `MindMeeting._rebut_lie_about_other`), live once
      Lantern's `SourceDoubt.sighting_false_share` lands. The pair readings' Demon-death and
      proven-innocent rebuttals (`MindMeeting._queue_pair_rebuttals`, `_rebut_pair_reading`).
-     **Still to build:** the vouch, and readings about others (Lantern's pre-filter is in, #985).
+     The vouch (#997) and readings about others (`Social._caught_reading_about_others`, on
+     Lantern's #985) are built too: item 4 is complete.
 
      Owner: **Beadle**, with **Lantern** for the judge helper.
 

@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 13, the reveal's frames and Changeling faces, #992): `baseline_b42fa7d`
+### Current baseline (Dec 13, readings caught about others, #1000): `baseline_3c34b80`
+
+`tools/golden/baseline_3c34b80/` is a local Linux capture of `claude/beadle-readings-about-others` at `3c34b80` (main `9bf6a16`, after #992 and #996, merged in), captured twice and identical at `--tol 0`. It is `baseline_b42fa7d` plus readings about others: a reading heard firsthand (in private, or told at the meeting) that names only others, and that the listener's own readings prove false by the "lied about me" gates, costs the teller trust. No rebuttal. It replaces `baseline_b42fa7d` (and #1000's earlier capture, `34a344a`).
+- **What diverged from `baseline_b42fa7d`:** one seed, with the same hangings and outcome.
+  - **54875 (10 NPCs), from day 3's meeting:** a reading told at the meeting is caught by a listener whose own readings speak to it; trust moves from there. The Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+- **Identical to `baseline_b42fa7d`:** 42, 692, 900, 98933.
+
+### Earlier baseline (Dec 13, the reveal's frames and Changeling faces, #992): `baseline_b42fa7d`
 
 `tools/golden/baseline_b42fa7d/` is a local Linux capture of `claude/reveal-frames` at `b42fa7d` (main `66636b7`, with #987 and #997, merged in), captured twice and identical at `--tol 0`. It is `baseline_fde8ca0` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 1" and the like, where it said "evil's scapegoat" or "evil's demon frame", and the Changeling's line lists the faces it wore (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, written at setup, whenever a frame is picked and after each morning review; `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_fde8ca0` (and #992's earlier captures `8df049c`, `b922880`, `255b914` and `c91cc31`).
 - **What diverged from `baseline_fde8ca0`:** one seed, only in the end-of-game grimoire text.

@@ -1151,6 +1151,10 @@ static func _go_public(w, n, lines: Array, facts: Array, share_readings: bool = 
 			var f_why_pub: String = ("lying" if n.is_evil() else "misled") if is_false_pub else ""
 			for l in w.living():
 				if l != n:
+					# Everyone else hears it firsthand too: a reading about others that its own
+					# readings prove false costs the teller trust (no rebuttal; Codex on #1000).
+					if not (l.id in Gifts.subjects(e)):
+						load("res://sim/social.gd").caught_lying(w, l, n.id, "reading", {"entry": e})
 					apply_info(w, l, n, e, heard_weight(l, n))
 					PsychRole.record_heard(w, l, n.id, pub_fact, is_false_pub, f_why_pub)
 		lines.append_array(info_lines(w, n, shared_this_turn, "town", not lines.is_empty(), "volunteer"))
