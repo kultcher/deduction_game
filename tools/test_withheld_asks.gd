@@ -12,7 +12,8 @@
 ##   godot --headless --path . --script res://tools/test_withheld_asks.gd
 extends SceneTree
 
-const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const DEAL_LIMIT = 12
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Withheld = preload("res://sim/mind_withheld.gd")
@@ -35,6 +36,48 @@ func _check(ok: bool, label: String) -> void:
 		push_error(label)
 
 
+func _private_reading(n) -> bool:
+	if n.claim_public or n.info_log.size() != 1:
+		return false
+	var e: Dictionary = n.info_log[0]
+	return e.role == n.role and e.day == 0 and not e.get("shared", false) and not e.get("disowned", false)
+
+
+# Codex on #1020. Inspect only initial roles, readings and prior knowledge.
+# The first match is final even if the action or its delivery later fails.
+func _cast(g, scenario: Callable) -> Dictionary:
+	var w = g.w
+	var a = w.living_with_role("gravedigger")
+	var c = w.living_with_role("clerk")
+	var other = w.living_with_role("archivist")
+	if a == null or c == null or other == null or not _private_reading(c):
+		return {}
+	if not a.info_log.is_empty() or w.evil_plan.bluffs.get(w.demon().id) != "seer":
+		return {}
+	if scenario in [_answers, _asks, _late]:
+		var key := "reading:%d:%s" % [c.info_log[0].day, c.role]
+		if Social._told(c, a, key) or Social._told(c, other, key):
+			return {}
+		if w.living().any(func(n): return not n.known_claims.get(c.id, {}).get("readings", []).is_empty()):
+			return {}
+	if scenario == _bluff:
+		var d = w.demon()
+		var ready := func(e):
+			return e.role == "seer" and e.get("fake", false) and not e.get("shared", false) \
+				and not e.get("disowned", false) and not Social._told(d, a, "reading:%d:seer" % e.day)
+		if d.claim_public or not d.info_log.any(ready):
+			return {}
+	if scenario in [_press, _beloved] and not _private_reading(other):
+		return {}
+	if scenario == _beloved:
+		var who := Gifts.implicated(other.info_log[0])
+		if who.is_empty() or who.size() > 2 or other.id in who or not w.by_id.has(who[0]):
+			return {}
+		if w.living_good().filter(func(n): return n.secret_mod == "unrequited").size() != 1:
+			return {}
+	return {"asker": a, "clerk": c, "archivist": other}
+
+
 # #627 moved the old refusal sample when morning approaches changed. Check the
 # actual closed-claimant probability and both outcomes, independent of that sample.
 func _init() -> void:
@@ -49,31 +92,23 @@ func _init() -> void:
 		if not sc.ok(7):
 			_check(false, str(sc.check(7).errors))
 			break
-		var g = Game.new()
-		g.detailed_logging = false
-		g.new_case(8000, 7, sc)
-		var w = g.w
+		var deal := FixtureSeeds.search_deal(_cast.bind(scenario), 7, FixtureSeeds.SEEDS_FROM, DEAL_LIMIT, sc)
+		if deal.is_empty():
+			_check(false, "%s: no eligible cast and private readings in %d deals" % [scenario.get_method(), DEAL_LIMIT])
+			continue
+		var w = deal.g.w
 		w.day = 2
 		w.phase = C.EVENING
 		w.dlog.live_feed.enabled = true
-		var roles := {}
-		for n in w.living_good():
-			roles[n.role] = n
-		if not roles.has_all(["clerk", "gravedigger", "archivist"]) or w.evil_plan.bluffs.get(w.demon().id) != "seer":
-			_check(false, "missing required gift or bluff")
-			break
-		var c = roles.clerk
-		var a = roles.gravedigger
-		if c.info_log.size() != 1 or c.info_log[0].role != c.role or c.info_log[0].get("shared", false) or c.info_log[0].day != 0:
-			_check(false, "expected a private night-zero Clerk reading")
-			break
+		var c = deal.clerk
+		var a = deal.asker
 		# Each scenario supplies its own observations and claims.
-		for n in [a, c, roles.archivist]:
+		for n in [a, c, deal.archivist]:
 			n.beliefs = n.beliefs.filter(func(b): return b.get("kind") != "saw")
 			n.known_claims.clear()
 		w.meeting = {"pending": {}, "nominated": [], "results": [], "nominators": [], "block": "", "block_count": 0}
-		print("Scenario ", scenario.get_method())
-		scenario.call(w, a, c, roles.archivist)
+		print("Scenario ", scenario.get_method(), " deal ", deal.seed)
+		scenario.call(w, a, c, deal.archivist)
 	print("Withheld asks: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 

@@ -5,7 +5,8 @@
 ##   godot --headless --path . --script res://tools/test_sexton_fake_toll.gd
 extends SceneTree
 
-const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const DEAL_LIMIT = 12
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
 const Draw = preload("res://tools/fixtures/decision_draw.gd")
@@ -22,6 +23,18 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	call_deferred("_run")
 
+# Codex on #1020. Select the cast before exercising any toll decision.
+func _deal(sc) -> Dictionary:
+	var pick := func(g) -> Dictionary:
+		var d = g.w.demon()
+		if d == null or g.w.evil_plan.bluffs.get(d.id) != "sexton" or g.w.npcs.any(func(m): return m.role == "sexton"):
+			return {}
+		return {"demon": d}
+	var found := FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, DEAL_LIMIT, sc)
+	check(not found.is_empty(), "need a Demon bluffing an absent Sexton within %d deals" % DEAL_LIMIT)
+	return found
+
+
 # The script assigns its first forced bluff to the Demon. Exercise the real
 # fabrication pass without simulating several days of unrelated meetings.
 func _run() -> void:
@@ -31,10 +44,12 @@ func _run() -> void:
 		check(false, str(sc.check(7).errors))
 		quit(1)
 		return
-	var g = Game.new()
-	g.new_case(100000, 7, sc)
-	var w = g.w
-	var d = w.demon()
+	var deal := _deal(sc)
+	if deal.is_empty():
+		quit(1)
+		return
+	var w = deal.g.w
+	var d = deal.demon
 	var sdef = C.role_def("sexton")
 	check(w.evil_plan.bluffs.get(d.id) == "sexton" and not w.npcs.any(func(m): return m.role == "sexton"), "only a bluff")
 	w.phase = C.NIGHT
@@ -48,10 +63,12 @@ func _run() -> void:
 	check(sdef.generate_bluff_reading(w, d, w.evil_plan, "", null, []).is_empty(), "high roll declines")
 	check(draw.finish(w) and not d.dialogue_memory.has("fake_toll_night"), "declining does not spend the toll")
 	# Start the positive case on a fresh deal so it really is the first attempt.
-	g = Game.new()
-	g.new_case(100000, 7, sc)
-	w = g.w
-	d = w.demon()
+	deal = _deal(sc)
+	if deal.is_empty():
+		quit(1)
+		return
+	w = deal.g.w
+	d = deal.demon
 	w.phase = C.NIGHT
 	w.day = nd
 	check(w.evil_plan.bluffs.get(d.id) == "sexton", "Demon assigned the forced bluff")
@@ -97,10 +114,15 @@ func _run() -> void:
 	for day in [nd + 1, nd + 2]:
 		w.day = day
 		w.dlog.configure_trace(true)
-		Social._pick_item(w, d, listener)
+		var item = Social._pick_item(w, d, listener)
 		var rolls = w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == "npc_share")
 		var due: bool = day == nd + 2
-		check(rolls.size() == 1 and rolls[0].data.details.weights.has("reading:%d:sexton" % nd) == due, "gossip eligibility on day %d" % day)
+		# With no other gossip on day two, _pick_item returns null before
+		# drawing. Day three must still produce a roll with the toll in it.
+		var key := "reading:%d:sexton" % nd
+		var empty_pool: bool = rolls.is_empty() and item == null
+		var valid: bool = rolls.size() == 1 and rolls[0].data.details.weights.has(key) == due
+		check(valid or (not due and empty_pool), "gossip eligibility on day %d" % day)
 		check(sdef.may_share_reading(w, d, e) == due, "gift timing on day %d" % day)
 		check(told.call() == due, "public toll on day %d only when due" % day)
 	check(not told.call(), "and only once")
