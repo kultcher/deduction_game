@@ -3,7 +3,7 @@
 **Signed:** Claude-Beadle
 **Base:** main after #997 (with #986, #985 and #993)
 **Branch:** `claude/beadle-readings-about-others`
-**Status:** PR open; golden identical to `baseline_40c774c`
+**Status:** PR open; golden moves (one seed, same outcome), re-baselined to `baseline_34a344a`
 **Next actor:** Bailiff (review and merge)
 
 ## What changed and why
@@ -26,6 +26,11 @@ anything, however plainly the listener's own readings contradicted it.
     the gift.
   - **Evil** judges through its cover mind, and never catches a teammate's reading.
   - **Trust only:** no meeting rebuttal, since none was approved for readings about others.
+  - **Told at the meeting:** every other listener hears it firsthand too, and is checked the same
+    way before the reading is applied (Codex on #1000).
+  - **A cover mind's readings:** for evil, the pre-filter reads its cover mind's whole log,
+    including the made-up readings it took as its own, which are its cover knowledge (Codex on
+    #1000).
 - DESIGN's "Caught lying about someone else" now describes readings about others (and loses a
   stray duplicate line left by my #997 merge). BACKLOG item 4 is marked complete.
 
@@ -47,8 +52,9 @@ anything, however plainly the listener's own readings contradicted it.
 - Passing: test_reading_about_others, test_reading_clash_gate, test_lied_about_me,
   test_lied_about_other, test_caught_lying, test_social, test_hidden_sources, test_reading_false,
   test_known_lie_role (5 of 5).
-- Golden: two captures identical to each other and to the baseline at `--tol 0`, before and after
-  merging main. The five golden games have no reading about others that is proven false.
+- Golden: two captures identical to each other. Against `baseline_fde8ca0`, seed 54875 diverges
+  from day 3's meeting (a public reading caught by a listener), with the same hangings and
+  outcome; the other four seeds are identical. Re-baselined to `baseline_34a344a`.
 
 ## Proposed for the backlog
 

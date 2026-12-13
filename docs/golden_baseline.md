@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
+### Current baseline (Dec 13, readings caught about others, #1000): `baseline_34a344a`
+
+`tools/golden/baseline_34a344a/` is a local Linux capture of `claude/beadle-readings-about-others` at `34a344a` (main after #987 merged in), captured twice and identical at `--tol 0`. It is `baseline_fde8ca0` plus readings about others: a reading heard firsthand (in private, or told at the meeting) that names only others, and that the listener's own readings prove false by the "lied about me" gates, costs the teller trust. No rebuttal. It replaces `baseline_fde8ca0`.
+- **What diverged from `baseline_fde8ca0`:** one seed, with the same hangings and outcome.
+  - **54875 (10 NPCs), from day 3's meeting:** a reading told at the meeting is caught by a listener whose own readings speak to it; trust moves from there. The Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+- **Identical to `baseline_fde8ca0`:** 42, 692, 900, 98933.
+
+### Earlier baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
 
 `tools/golden/baseline_fde8ca0/` is a local Linux capture of `claude/storyteller-demon-frame-rest` at `fde8ca0` (main `ac27148`, after #986, merged in), captured twice and identical at `--tol 0`. It is `baseline_40c774c` plus the rest of Michael's Dec 12 rule: with the Storyteller at work, a broken Augur, Registrar, Rumormonger or Medium reading never clears evil's Demon frame. It replaces `baseline_40c774c`.
 - **What diverged from `baseline_40c774c`:** seed 692 only.
