@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992.
 
 ## Keeping this current
 
@@ -216,6 +216,14 @@ Recency is attention-only (`sim/recency.gd`):
   under the same `caught_other:*` and `face_aside_other:*` keys, and answered on the spot
   (`MindSupport._vouch_caught`, `rebut_seen_out`).
 
+- **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
+  Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
+  never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
+  Demon. Only where its bluffed or claimed gift leaves it home and at its window, and not when it
+  glimpsed the Demon out itself. Its cover mind syncs beliefs from nights it was home, so the shadow
+  holds the made-up alibi as its own and tells it as a firsthand window alibi (a defence, an answer
+  about the night). Logged as a lie (`alibi_lie`).
+
 - **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
   frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
   one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
@@ -373,6 +381,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `BACKLOG.md`. It would need new juror machinery.
 
 ## Change log
+
+- **2026-12-13 (#1004, evil's alibi lie):** Evil only left a teammate out of its own night account.
+  → A Minion on its Demon's block may make up seeing the Demon go in and never come out, on nights
+  the Demon was out; its cover mind holds it as a real window glimpse. Verified against `main` after
+  #992 with `test_alibi_lie`.
 
 - **2026-12-12 (#997, the vouch):** A supporter's "Y went in and never came out" was taken as
   given by anyone who had seen Y out that night. → It's a lie about someone else they can catch,
