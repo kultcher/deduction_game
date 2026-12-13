@@ -111,6 +111,9 @@ jobs:
         shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
+      - name: Check runner termination and reporting
+        if: matrix.shard == 1
+        run: python3 tools/test_runner.py
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
@@ -146,13 +149,17 @@ jobs:
           echo "Suites: $picked"
       - name: Run suites
         if: steps.pick.outputs.suites != ''
-        run: python3 tools/run_gd_tests.py --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 ${{ steps.pick.outputs.suites }}
+        env:
+          CI_SHARD: ${{ matrix.shard }}
+        run: python3 tools/run_gd_tests.py --timings logs/test-run/timings.json --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 ${{ steps.pick.outputs.suites }}
       - name: Upload logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: suite-logs-${{ matrix.shard }}
-          path: logs/test-run/*.txt
+          path: |
+            logs/test-run/*.txt
+            logs/test-run/timings.json
           if-no-files-found: ignore
 
   golden:

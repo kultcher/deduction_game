@@ -1,5 +1,13 @@
 # A gift the Demon keeps sparing (pitch for Michael, playtest 73881 note 10)
 
+**Design direction (Michael, Dec 13): replicate the Clocktower table read.** Claimants of
+powerful ongoing gifts are usually killed by the Demon quickly, so one who survives several nights
+draws extra suspicion; a first-night-only gift surviving draws none. It scales with the gift's value
+on the Demon's kill list. **Tie-in with two frames:** evil may move its Demon frame onto such a
+claimant and deliberately spare them, a risk against a reward (the danger of leaving them alive
+against their value as a frame). Lantern plans the judge side and Beadle the evil side; the
+constants wait for Michael's approval of their plans.
+
 **Status: the measurement is cleared to start (Michael, Dec 12), now that two frames is built:**
 Lantern measures over about 150 games. Before that: held until two frames was built (Michael, Dec 11). Lantern is re-measuring, by
 evil-identifying gift. The pitch as put to him follows.
