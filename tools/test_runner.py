@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 
 from run_gd_tests import run_suite
@@ -39,8 +40,23 @@ for i in range(5):
         self.assertIn("PASS: 4", self.log.read_text())
 
     def test_stall(self):
-        self.assertEqual(self.probe("import time; print('SCRIPT ERROR: bad'); time.sleep(8)"), "timeout")
-        self.assertIn("stalled", self.log.read_text())
+        self.assertEqual(self.probe("import time; print('SCRIPT ERROR: bad'); time.sleep(8)"), "script_error")
+        self.assertIn("TIMEOUT: output stalled", self.log.read_text())
+
+    def test_silent_timeout(self):
+        self.assertEqual(self.probe("import time; time.sleep(8)", timeout=1), "timeout")
+        self.assertIn("TIMEOUT: suite timed out", self.log.read_text())
+
+    @unittest.skipUnless(os.name == "posix", "POSIX process group")
+    def test_cleanup_after_success(self):
+        self.assertEqual(self.probe("""
+import subprocess, sys
+subprocess.Popen([sys.executable, "-c", "import time; time.sleep(1); open('escaped','w'); print('late')"])
+print("finished")
+"""), "pass")
+        time.sleep(2)
+        self.assertFalse((self.root / "escaped").exists())
+        self.assertEqual(self.log.read_text().strip(), "finished")
 
     @unittest.skipUnless(os.name == "posix", "POSIX process group")
     def test_tree_and_checkpoint(self):
