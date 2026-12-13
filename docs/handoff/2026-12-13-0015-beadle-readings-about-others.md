@@ -3,7 +3,7 @@
 **Signed:** Claude-Beadle
 **Base:** main after #997 (with #986, #985 and #993)
 **Branch:** `claude/beadle-readings-about-others`
-**Status:** PR open; golden moves (one seed, same outcome), re-baselined to `baseline_34a344a`
+**Status:** PR open; golden moves (one seed, same outcome), re-baselined to `baseline_3c34b80`
 **Next actor:** Bailiff (review and merge)
 
 ## What changed and why
@@ -52,9 +52,9 @@ anything, however plainly the listener's own readings contradicted it.
 - Passing: test_reading_about_others, test_reading_clash_gate, test_lied_about_me,
   test_lied_about_other, test_caught_lying, test_social, test_hidden_sources, test_reading_false,
   test_known_lie_role (5 of 5).
-- Golden: two captures identical to each other. Against `baseline_fde8ca0`, seed 54875 diverges
+- Golden: two captures identical to each other. Against `baseline_b42fa7d` (after #992; #996 merged in too, capture unchanged), seed 54875 diverges
   from day 3's meeting (a public reading caught by a listener), with the same hangings and
-  outcome; the other four seeds are identical. Re-baselined to `baseline_34a344a`.
+  outcome; the other four seeds are identical. Re-baselined to `baseline_3c34b80`.
 
 ## Proposed for the backlog
 
