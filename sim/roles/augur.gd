@@ -204,6 +204,7 @@ func generate_reading(w, ag, ctx: Dictionary, _mind) -> Dictionary:
 	if broken_on_day(ag, w.day):
 		if st != null and st.is_active():
 			level = _broken_level(w, ag, seen, st)
+			level = _not_clearing(w, ag, level, str(seen.level), int(free.phase), str(free.loc))
 		else:
 			var others: Array = LEVELS.filter(func(l): return l != level)
 			level = others[w.rng.randi() % others.size()]
@@ -250,6 +251,22 @@ func _broken_level(w, ag, seen: Dictionary, st) -> String:
 		plausible = ["cold"]
 	var arbitrary: Array = others.filter(func(l): return not l in plausible)
 	return str(st.choose_mistaken(w, "augur_mistaken", plausible, arbitrary, {"for": ag.id, "level": healthy}))
+
+
+## No broken reading clears evil's Demon frame (Michael, Dec 12): a Cold or Warm where the frame
+## spent that part of the day (EvilFrames.clears_demon_frame) becomes the nearest level that
+## doesn't clear it, other than the healthy one: Warm, then Hot. With none left, the healthy level
+## (the fallback, as the Dowser's A1).
+func _not_clearing(w, ag, level: String, healthy: String, phase: int, loc: String) -> String:
+	var EF = load("res://sim/evil_frames.gd")
+	var probe := func(l: String) -> bool:
+		return EF.clears_demon_frame(w, {"role": "augur", "day": w.day, "data": {"level": l, "phase": phase, "loc": loc}})
+	if not probe.call(level):
+		return level
+	for l in ["warm", "hot"]:
+		if l != healthy and not probe.call(l):
+			return l
+	return healthy
 
 
 ## An evil Augur claimant's made-up reading for today, close to what a real Augur where it was

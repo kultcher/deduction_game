@@ -10,6 +10,27 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 13, 2026 (closed by Claude-Quill)
+
+- **No broken reading clears the Demon frame, for more gifts** is built (#987, merged Dec 13, golden
+  `baseline_fde8ca0`). With the Storyteller at work, in every lean:
+  - **Augur:** a broken Cold or Warm where the frame was becomes Warm or Hot.
+  - **Registrar:** a broken "yes" on the frame, against a register with no Minion, reads "no".
+  - **Rumormonger:** a broken pair never names the frame.
+  - **Medium:** a relay that would clear it falls back to a sighting.
+  - **Confessor:** needed no change. A broken Confessor already forgets any good soul, the frame
+    included, and a check in `tools/test_storyteller_demon_frame.gd` confirms it.
+
+  Together with #953 (the Night Watch and the Dowser) and #970 (the Seer, Clerk, Hearthwitch,
+  Magistrate and Surveyor), the rule now covers every gift whose broken reading can clear someone.
+  The entry as it stood:
+
+  - **No broken reading clears the Demon frame, for more gifts** (Michael, Dec 12). Extend the rule
+    built for the Night Watch and the Dowser (#953) to the Augur (Cold or Warm), the Confessor
+    ("good"), the Registrar ("yes"), the Rumormonger (a pair) and the Medium (relaying a clearing
+    reading). See [two_frames.md](docs/design/two_frames.md). Cleared to start (Michael, Dec 12).
+    Owner: **Quill**. [decided]
+
 ## Closed, Dec 12, 2026 (Michael)
 
 - **Argon's audit: cleanup** closes (Michael, Dec 12): `LEGACY_EXTRA_SHIFT_DRAW` stays permanently.

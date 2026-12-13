@@ -151,7 +151,152 @@ func _init() -> void:
 		_check(SurveyorDef.clears_demon_frame(w, blk, true) == all_good, "Surveyor parity: \"same\" clears exactly when the other residents are all good")
 		_check(SurveyorDef.clears_demon_frame(w, blk, false) == all_evil, "Surveyor parity: \"not the same\" clears exactly when the other residents are all evil")
 
-	# ---- 5. Off: the world's own draws, untouched (a broken Clerk may seat anyone).
+	# ---- 5. A broken Registrar never says "yes" on the Demon frame against a register with no
+	# Minion (the player asked them to check the frame; the register is three town roles).
+	var reg = others[0]
+	var town_roles: Array = w.case_script.town.filter(func(r): return r != "registrar")
+	_as_broken(reg, "registrar", func():
+		reg.registrar_roles = [str(df_soul.role)] + town_roles.filter(func(r): return r != str(df_soul.role)).slice(0, 2)
+		for mode in ["neutral", "evil", "good"]:
+			_lean(w, mode)
+			var yes_n: int = 0
+			var n_df: int = 0
+			for i in 300:
+				reg.gift_request = {"night": w.day, "role": "registrar", "targets": [df]}
+				reg.info_log = reg.info_log.filter(func(e): return e.get("role", "") != "registrar")
+				var e: Dictionary = C.role_def("registrar").generate_reading(w, reg, {}, Mind)
+				if e.is_empty() or str(e.data.get("target", "")) != df:
+					continue
+				n_df += 1
+				if bool(e.data.yes):
+					yes_n += 1
+			_check(n_df > 0 and yes_n == 0, "a broken Registrar on the Demon frame, %s: never \"yes\" (%d of %d)" % [mode, yes_n, n_df])
+		reg.registrar_roles = []
+		reg.gift_request = {})
+
+	# ---- 6. A broken Rumormonger never names the Demon frame in its pair.
+	var rum = others[1]
+	_as_broken(rum, "rumormonger", func():
+		for mode in ["neutral", "evil", "good"]:
+			_lean(w, mode)
+			var named: int = 0
+			for i in 300:
+				var e: Dictionary = C.role_def("rumormonger").generate_reading(w, rum, {}, Mind)
+				if df in e.data.pair:
+					named += 1
+			_check(named == 0, "a broken Rumormonger, %s: never names the Demon frame (%d)" % [mode, named]))
+
+	# ---- 7. A broken Confessor visiting the Demon frame forgets (it already did for any good soul).
+	var conf = others[0]
+	_as_broken(conf, "confessor", func():
+		for mode in ["neutral", "evil", "good"]:
+			_lean(w, mode)
+			var cleared: int = 0
+			for i in 200:
+				var e: Dictionary = C.role_def("confessor").generate_reading(w, conf, {"confessor_t": df}, Mind)
+				if not e.is_empty() and str(e.data.get("target", "")) == df:
+					cleared += 1
+			_check(cleared == 0, "a broken Confessor visiting the Demon frame, %s: never remembers them as good (%d)" % [mode, cleared]))
+
+	# ---- 8. A broken Augur never reads Cold or Warm where the Demon frame was (Warm or Hot when
+	# it was elsewhere on the block). Staged as test_storyteller_batch2: the Augur works the morning
+	# and spends day 2's afternoon at `here`; everyone else is on another block.
+	var ag = others[1]
+	var here: String = ""
+	var near: String = ""
+	var far: String = ""
+	for l1 in C.LOCATIONS.keys():
+		for l2 in C.LOCATIONS.keys():
+			if l1 != l2 and w.loc_block(l1) == w.loc_block(l2) and here == "":
+				here = l1
+				near = l2
+	for l3 in C.LOCATIONS.keys():
+		if w.loc_block(l3) != w.loc_block(here) and far == "":
+			far = l3
+	if here != "" and far != "":
+		var saved_phase = w.phase
+		var saved_work = ag.work_phases
+		w.phase = C.NIGHT
+		ag.work_phases = [C.MORNING]
+		var key: String = w.time_key(2, C.AFTERNOON)
+		var saved_hist: Dictionary = {}
+		for m in w.npcs:
+			saved_hist[m.id] = m.history.get(key, null)
+			m.history[key] = far
+		ag.history[key] = here
+		for case in [[here, ["cold", "warm"]], [near, ["cold"]]]:
+			df_soul.history[key] = case[0]
+			_as_broken(ag, "augur", func():
+				for mode in ["neutral", "evil", "good"]:
+					_lean(w, mode)
+					var bad: int = 0
+					for i in 300:
+						ag.info_log = ag.info_log.filter(func(e): return e.get("role", "") != "augur")
+						var e: Dictionary = C.role_def("augur").generate_reading(w, ag, {"night_start": true}, Mind)
+						if not e.is_empty() and str(e.data.level) in case[1]:
+							bad += 1
+					_check(bad == 0, "a broken Augur with the Demon frame %s, %s: never %s (%d)" % ["at the same place" if case[0] == here else "on the block", mode, " or ".join(PackedStringArray(case[1])), bad]))
+		for m in w.npcs:
+			if saved_hist[m.id] == null:
+				m.history.erase(key)
+			else:
+				m.history[key] = saved_hist[m.id]
+		ag.work_phases = saved_work
+		w.phase = saved_phase
+
+	# ---- 8b. A broken Medium's message (the evil-bluffer kind) never relays a reading that clears
+	# the Demon frame (Codex on #987: staged so the relay path is reached). The case: a good soul the
+	# Demon killed yesterday, who had claimed the Dowser in public, relayed as having found no evil
+	# around the Demon, whose neighbours on its block include the frame; the town has already heard
+	# a reading naming the Demon (the bluff's "implicated" case). Set by hand on this deal.
+	var demon = w.by_id[w.demon_id]
+	var block_goods: Array = w.living_good().filter(func(x): return x.home_block == demon.home_block)
+	var dead = null
+	for g in others:
+		if g.home_block != demon.home_block:
+			dead = g
+			break
+	var med = null
+	for g in others:
+		if g != dead and g.home_block != demon.home_block:
+			med = g
+	if dead != null and med != null and not block_goods.is_empty():
+		var saved: Dictionary = {"alive": dead.alive, "dd": dead.death_day, "cause": dead.death_cause,
+			"claim": dead.claimed_role, "public": dead.claim_public, "log": dead.info_log.duplicate(true), "df": w.evil_plan.get("demon_frame", "")}
+		dead.alive = false
+		dead.death_day = w.day - 1
+		dead.death_cause = "demon"
+		dead.claimed_role = "dowser"
+		dead.claim_public = true
+		dead.info_log = []
+		w.evil_plan["demon_frame"] = block_goods[0].id  # first of the Demon's good neighbours
+		w.public_log.push_back({"day": w.day - 1, "kind": "reading", "by": others[0].id, "subjects": [w.demon_id]})
+		var tally: Dictionary = {"readings": 0, "cleared": 0}
+		_as_broken(med, "medium", func():
+			for mode in ["neutral", "evil", "good"]:
+				_lean(w, mode)
+				for i in 300:
+					w.evil_plan["medium_frames"] = 0
+					var it: Dictionary = C.role_def("medium")._broken_item(w, med, dead, st)
+					if it.is_empty() or str(it.get("type", "")) != "reading":
+						continue
+					tally.readings += 1
+					if EvilFrames.clears_demon_frame(w, {"role": "medium", "data": {"item": it}}):
+						tally.cleared += 1)
+		_check(tally.readings > 0, "a broken Medium relays made-up readings in this staging (%d)" % tally.readings)
+		_check(tally.cleared == 0, "a broken Medium never relays a reading that clears the Demon frame (%d of %d)" % [tally.cleared, tally.readings])
+		w.public_log.pop_back()
+		w.evil_plan["demon_frame"] = saved.df
+		dead.alive = saved.alive
+		dead.death_day = saved.dd
+		dead.death_cause = saved.cause
+		dead.claimed_role = saved.claim
+		dead.claim_public = saved.public
+		dead.info_log = saved.log
+	else:
+		print("test_storyteller_demon_frame: no Medium staging on this deal")
+
+	# ---- 9. Off: the world's own draws, untouched (a broken Clerk may seat anyone).
 	st.mode = "off"
 	var off_reads: Array = []  # a lambda can't assign a captured local; it can append
 	_as_broken(clerk, "clerk", func():

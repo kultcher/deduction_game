@@ -506,7 +506,9 @@ func mistaken_count(w, kind: String, reader, truth: int, size: int, cap: int, of
 ## `evil_answer` when the gift gives one (it may be the truth: Michael's rule), else wrong at the
 ## same rate; never leaning good (an evil ability). Returns the answer heard, and keeps a wrong
 ## one for the reveal. Callers keep their own draw with the Storyteller off.
-func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: Array, ctx: Dictionary = {}) -> bool:
+## `record`: false when the caller may still change the answer and keeps the note itself (the
+## Registrar's Demon-frame guard; Codex on #987).
+func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: Array, ctx: Dictionary = {}, record: bool = true) -> bool:
 	var p_evil: float = Tuning.Storyteller.SEER_BROKEN_WRONG  # no answer of its own: as under neutral
 	if evil_answer != null:
 		p_evil = 1.0 if bool(evil_answer) != truth else 0.0
@@ -514,7 +516,7 @@ func broken_yes_no(w, kind: String, reader, truth: bool, evil_answer, subjects: 
 	c["for"] = reader.id
 	var wrong: bool = choose_chance(w, kind, Tuning.Storyteller.SEER_BROKEN_WRONG, true, c, false, true, p_evil)
 	var heard: bool = (not truth) if wrong else truth
-	if wrong:
+	if wrong and record:
 		note_reading(w, broken_cause(reader), reader, subjects, heard, truth)
 	return heard
 

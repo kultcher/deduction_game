@@ -42,7 +42,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     1. \* Tier 3 file splits (Argon's audit) `[decided]`
     2. A case-strength helper that names what would firm the case up `[decided: direction; not started, Michael, Nov 28]`
     3. "Spam all the evidence": does a kitchen-sink case solve the game for the player? `[tentative]`
-    4. No broken reading clears the Demon frame, for more gifts `[decided]`
   - [NPC behaviour](#npc-behaviour)
     1. Legwork that shapes the meeting `[open]`
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
@@ -543,12 +542,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Owner: **Quill** (cases, the Test juror), with **Lantern** measuring.
 
   [tentative]
-
-- **No broken reading clears the Demon frame, for more gifts** (Michael, Dec 12). Extend the rule
-  built for the Night Watch and the Dowser (#953) to the Augur (Cold or Warm), the Confessor
-  ("good"), the Registrar ("yes"), the Rumormonger (a pair) and the Medium (relaying a clearing
-  reading). See [two_frames.md](docs/design/two_frames.md). Cleared to start (Michael, Dec 12).
-  Owner: **Quill**. [decided]
 
 ### NPC behaviour
 

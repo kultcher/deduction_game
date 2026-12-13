@@ -155,6 +155,10 @@ func _broken_item(w, n, dead, st) -> Dictionary:
 	if fk.is_empty() or not bool(fk["item"].get("lie", false)):
 		return {}
 	var item: Dictionary = fk["item"].duplicate(true)
+	# No broken reading clears evil's Demon frame (Michael, Dec 12): a relayed reading that would
+	# falls back to the arbitrary message, a sighting, which clears nobody.
+	if load("res://sim/evil_frames.gd").clears_demon_frame(w, {"role": "medium", "data": {"item": item}}):
+		return {}
 	st.note_reading(w, st.broken_cause(n), n, [dead.id], item.get("type", ""), "")
 	return item
 
