@@ -14,6 +14,31 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Evil's bluffs:** the Changeling takes its bluff like any Minion, with no lean toward a gift that
   stays home. When the bluff pool holds only one gift that walks at night, the Demon takes it about
   two games in three (a new constant). Golden moved. #966
+- **Evil keeps two frames** (steps 1 to 3 of the two-frames note):
+  - **Step 1:** beside its scapegoat, now its Minion frame, evil keeps a Demon frame, never the same
+    person, preferring a good soul who claims a gift that walks at night or whom evil has seen out.
+    The morning review scores both. Golden moved. #955
+  - **Step 2:** a true reading the town has heard that could mean an innocent leans evil toward
+    framing them: a Seer's "yes" toward the Demon frame, an Archivist's pair toward the Minion frame,
+    a Dowser's crowd toward either. A lean, not a rule, and noticed by Insight. #972
+  - **Step 3, the brakes:** once the town suspects one frame plenty (60% likely evil, from what's
+    been said in public), evil's made-up readings, sightings, rumours and accusations go to the other
+    frame instead. Golden moved. #974
+- **The Changeling walks as itself on its own block,** putting on the stolen face as it leaves its
+  street, so its neighbours and a Night Watch on its block can see it leave home. #971
+- **Caught lying about someone else:** an NPC that saw someone on a night, and hears them placed out
+  elsewhere that night, has caught the teller lying, at the cost of a lie about itself, unless a
+  stolen face, a Lamplighter's round or a Sexton's toll could explain it. It rebuts at the meeting.
+  #981
+- **The vouch:** a supporter's "from my window I saw D go in, and they never came out" is caught as a
+  lie by anyone who saw D out that night off D's own block. #997
+- **Pair readings answered:** when a public reading names two people and one died to the Demon or
+  is proven innocent, the other says so at the meeting ("It isn't me, and Nisha died to the
+  Demon."), in sure or unsure tones. Evil answers as its cover would. #986
+- **A closed NPC deflects a wrong gift guess the same way as a right one,** sharing what it has heard
+  only when asked "have you heard of an X?". #990
+- **The Lookout:** keeping a Lookout an NPC asked for earns it half a quiet ward's rapport, and NPCs
+  ask about 2.5 times less often. #979
 
 ### Belief and evidence (Lantern, Quill)
 - **Credibility is tempered by each listener's own view** (playtest 73881, Muse #6): a claim proven
@@ -25,11 +50,33 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The phantom Changeling:** a broken Night Watch off the kill block may name a face twice when the
   script has a Changeling but none is alive: about 1 eligible watch in 3 leaning evil, 1 in 10
   neutral, never leaning good. #958
+- **The Psychologist's pair is weighed by every listener** without an answer: suspicion goes to
+  whichever speaker more likely lied, people it doesn't name are cleared a little, and a pair naming
+  two good souls casts doubt on the Psychologist only as far as the deal's broken gifts allow. #961
+- **The Changeling never walks as itself in the judge's eyes:** only a script's other walking
+  Minions count toward a glimpse being a Minion out walking (with a Poisoner, the rate roughly
+  halves); a Lookout or toll-night sighting of the Changeling keeps full weight. #963
+- **The judge's groundwork for caught lying:** one place that says how likely a contradicted
+  sighting or vouch is false, split by cause (a stolen face, a Lamplighter's round, a Sexton's toll,
+  an honest mistake), and a pre-filter that skips readings the listener's own can't contradict. No
+  new doubt or constant. #982, #985, #993
+- **No broken reading clears the Demon frame,** across the Seer, Clerk, Hearthwitch, Magistrate and
+  Surveyor (#970), then the Augur, Registrar, Rumormonger and Medium (#987). On seed 692 the Demon
+  now hangs on day 2 and the Demon frame on day 3. #970, #987
 
 ### Tests
 - **Main was failing from #913 to #968** (fixed seeds and fixture deals shifted under new dice
   rolls); three test-only PRs fixed it: larger samples, fixtures that fit the new deals, and checks
   matching the design. #964, #967, #968
+- **Main failed briefly twice more** (#971, #963 shifting fixed seeds); test-only fixes. #973, #991
+- **Five suites that only ran on main,** each of which caught a PR break, now run on every PR that
+  touches the simulation or judge (the slow list grows to about 16 minutes). #976
+
+### UI and code (Herald, Lantern)
+- **Every Workshop fit and centring keeps clear of the tools column,** so a card is never left
+  half under it. #989
+- **The judge's five largest files are split** along their seams, with no change in play (the rest
+  of Argon's audit). #995
 
 ### Decided, not yet built
 - **Evil's two frames, refined** (Beadle): evil's plants never clear its Demon frame, and it uses
