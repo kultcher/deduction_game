@@ -7,6 +7,7 @@ extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const World = preload("res://sim/world.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 ## Wording (Michael, Nov 21: approved).
 const LEAD_TIMELINE = "Here is how the town truly stood, one soul at a time."
@@ -217,7 +218,17 @@ static func key_moments(g, n) -> Array:
 	# A quiet poisoning is a footnote: after how they died, not before it.
 	if quiet.size() > 0 and misled.is_empty() and out.size() < MAX_MOMENTS:
 		out.append(MOMENT_POISONED_QUIET % _night(quiet[0]))
-	return out.slice(0, MAX_MOMENTS)
+	# Evil's frames and the Changeling's faces lead, so the slice to MAX_MOMENTS never drops
+	# them (Michael, Dec 12: the reveal shows them; Codex on #992).
+	var lead: Array = []
+	var framed: String = RevealFrames.card_line(w, n.id)
+	if framed != "":
+		lead.append(framed)
+	if n.role == "changeling":
+		var worn: String = RevealFrames.faces_card_line(w)
+		if worn != "":
+			lead.append(worn)
+	return (lead + out).slice(0, MAX_MOMENTS)
 
 
 ## Whether a log entry happened at night: Night, or Setup (day 0, the night before arrival).
