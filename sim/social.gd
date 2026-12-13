@@ -946,7 +946,9 @@ static func _caught_reading_about_others(w, target, teller_id: String, e: Dictio
 	var judge = target.shadow if target.is_evil() and target.shadow != null else target
 	if judge.is_evil() and not judge.is_shadow:
 		return false
-	var own: Array = judge.info_log.filter(func(x): return x is Dictionary and not x.get("fake", false))
+	# A real mind's own readings, its made-up ones left out; a cover mind's whole log, since the
+	# made-up readings it took as its own are its knowledge (Codex on #1000).
+	var own: Array = judge.info_log.filter(func(x): return x is Dictionary and (judge.is_shadow or not x.get("fake", false)))
 	var clash: Array = load("res://workshop/source_doubt.gd").reading_clash_people(own, e, target.id)
 	if clash.is_empty():
 		return false
