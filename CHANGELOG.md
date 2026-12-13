@@ -21,6 +21,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   such a claimant and spare them on purpose, weighing the danger of leaving them alive against their
   value as a frame. Lantern plans the judge side and Beadle the evil side; the numbers wait for
   Michael.
+  - **Approved later the same day, as proposed:** a surviving Seer, Dowser or Night Watch claimant
+    rises from about 30% to 39%, 49% and then 54%, the cap, over nights with a kill; first-night
+    gifts and the Martyr get nothing, and nights with no death count for nothing. Evil may make such
+    a claimant its Demon frame and spare them, but never one whose reading named the Demon. Five new
+    constants. The Warden is left as is, to watch. Lantern builds first, then Beadle, then about 120
+    games are measured.
 
 ## Dec 12, 2026
 

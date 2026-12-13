@@ -1,5 +1,18 @@
 # A gift the Demon keeps sparing (pitch for Michael, playtest 73881 note 10)
 
+**Approved (Michael, Dec 13), as Lantern and Beadle proposed:**
+- **Judge side (Lantern):** `SPARED_THREAT_BETA` 0.7 (the Demon's measured preference for valuable
+  claimants), `SPARED_CREDIT` 0.4 (NPCs credit part of the evidence, so suspicion grows over nights),
+  `SPARED_CAP` 1.0 log-odds. A surviving Seer, Dowser or Night Watch claimant goes about 30% → 39% →
+  49% → 54% (the cap) over kill nights. First-night gifts and the Martyr get nothing; nights with no
+  death count for nothing.
+- **Evil side (Beadle):** `SPARED_FRAME_LEAN` 0.15, `SPARED_FRAME_NIGHT_GROWTH` 0.25. Evil may make a
+  surviving strong claimant its Demon frame and spare them, never one whose reading named the Demon.
+- Both use `Evil.kill_claim_value` and count only kill nights with a victim.
+- **The Warden** (3.0 on the kill list but hunted on 22% of nights, a small sample) is left as is, to
+  watch.
+- **Order:** Lantern builds first, then Beadle, then a measurement over about 120 games.
+
 **Design direction (Michael, Dec 13): replicate the Clocktower table read.** Claimants of
 powerful ongoing gifts are usually killed by the Demon quickly, so one who survives several nights
 draws extra suspicion; a first-night-only gift surviving draws none. It scales with the gift's value
