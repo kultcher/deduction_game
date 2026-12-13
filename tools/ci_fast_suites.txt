@@ -226,6 +226,7 @@ test_social
 test_social_evidence_boundary
 test_social_trust
 test_soundtrack
+test_spared_suspicion
 test_state_digest
 test_storyteller_batch1
 test_storyteller_batch2

@@ -212,6 +212,9 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		if not n.is_evil():
 			input["own_burden"] = own_burden(n)
 			input.listener["withheld"] = withheld_seen(w, n)
+		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
+		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
+		input.listener["spared"] = spared_nights(w)
 	for belief in n.beliefs:
 		if belief.get("kind") != "saw":
 			continue
@@ -249,6 +252,33 @@ static func withheld_seen(w, n) -> Array:
 			shared_tick = int(r.shared_to[n.id])
 		out.append({"claimant": str(r.claimant), "role": str(claim.get("role", "")), "night": int(claim.get("day", -1)),
 			"day": int(r.get("day", 0)), "kind": str(r.get("kind", "")), "shared_day": shared_tick / 4 if shared_tick >= 0 else -1})
+	return out
+
+## The nights the Demon killed, each with what every soul alive that night was worth to its kill:
+## [{"night", "values": {id: value}}]. For Connections.spared (Michael, Dec 13). The worth is
+## Evil.public_claim_value of the gift the soul had claimed in public by that day (its latest
+## claim then; 0 without one): the role and the night only, so a past night never changes later
+## and no private state leaks in (Codex on #1012). A night with no Demon death (a ward, a failed
+## kill) says nothing about whom it chose, and is left out. Alive that night: still living, or
+## died later, or the night's own victim; a hanging on day n comes before night n.
+static func spared_nights(w) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for night in range(0, w.day + 1):
+		var victims: Array = w.npcs.filter(func(n): return not n.alive and str(n.death_cause) == "demon" and int(n.death_day) == night)
+		if victims.is_empty():
+			continue
+		var claimed: Dictionary = {}
+		for pc in w.public_claims:  # in the order made, so a later claim replaces an earlier one
+			if int(pc.get("day", 0)) <= night:
+				claimed[str(pc.get("who", ""))] = str(pc.get("role", ""))
+		var values: Dictionary = {}
+		for n in w.npcs:
+			var d: int = int(n.death_day)
+			if not (n.alive or d > night or (d == night and str(n.death_cause) == "demon")):
+				continue
+			values[n.id] = float(Evil.public_claim_value(claimed[n.id], night)) if claimed.has(n.id) else 0.0
+		out.append({"night": night, "values": values})
 	return out
 
 static func _reading(source: String, e: Dictionary) -> Dictionary:

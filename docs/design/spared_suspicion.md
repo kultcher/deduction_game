@@ -8,7 +8,7 @@
   death count for nothing.
 - **Evil side (Beadle):** `SPARED_FRAME_LEAN` 0.15, `SPARED_FRAME_NIGHT_GROWTH` 0.25. Evil may make a
   surviving strong claimant its Demon frame and spare them, never one whose reading named the Demon.
-- Both use `Evil.kill_claim_value` and count only kill nights with a victim.
+- Both read the Demon's kill list and count only kill nights with a victim: evil through `Evil.kill_claim_value`, which may read the truth, and the judge through `Evil.public_claim_value`, from the claimed gift and the night alone (Codex on #1012).
 - **The Warden** (3.0 on the kill list but hunted on 22% of nights, a small sample) is left as is, to
   watch.
 - **Order:** Lantern builds first, then Beadle, then a measurement over about 120 games.
@@ -21,9 +21,45 @@ claimant and deliberately spare them, a risk against a reward (the danger of lea
 against their value as a frame). Lantern plans the judge side and Beadle the evil side; the
 constants wait for Michael's approval of their plans.
 
-**Status: the measurement is cleared to start (Michael, Dec 12), now that two frames is built:**
-Lantern measures over about 150 games. Before that: held until two frames was built (Michael, Dec 11). Lantern is re-measuring, by
-evil-identifying gift. The pitch as put to him follows.
+**Status: approved and built (Michael, Dec 13).** The judge half is built (Lantern; see "Built"
+below). Evil's half, keeping a surviving strong claimant as its Demon frame, is Beadle's and
+follows. The pitch as first put to Michael comes after "Built", for the record.
+
+## Built (Michael, Dec 13)
+
+**Measured first** (Beadle, Dec 13; 54 passive 10-NPC games on main `eae068e`, nights with a Demon
+kill): the Demon picked a Seer, Dowser or Night Watch claimant on 63% of the nights they were
+alive, a Medium or Gravedigger 44%, a Lamplighter, Psychologist or Sexton 35%, a spent first-night
+gift 13%, and an unclaimed soul 9%. Non-claimants stayed at the 30% base evil share each night;
+claimants rose from 33% to 61% by the fifth.
+
+**How it reads** (`Connections.spared`, fed by `WorkshopBridge.spared_nights`): for each night the
+Demon killed someone, a living claimant X looks more likely evil by how much likelier the night's
+pick was with X out of the Demon's choices than in them. The Demon is taken to pick in proportion
+to e^(0.7 × the gift's worth on its kill list), the worth from `Evil.public_claim_value`: the same
+list as Beadle's `Evil.kill_claim_value`, from the claimed gift and the night alone, so no private
+state leaks in and a past night's worth never changes (Codex on #1012). Only worth above an ordinary soul's counts, so "the Demon never kills its
+own", which the judge already read, isn't counted twice. Nights with no Demon death are skipped.
+An NPC credits 0.4 of it, at most 1.0 log-odds in all.
+
+| Constant | Value | What it is |
+|---|---|---|
+| `SPARED_THREAT_BETA` | 0.7 | How strongly the Demon's pick follows a gift's worth (fitted: 0.67 to 0.83 across the value groups) |
+| `SPARED_CREDIT` | 0.4 | How much of that evidence an NPC credits |
+| `SPARED_CAP` | 1.0 | The most it can add, in log-odds |
+
+**In game terms:** a claimed Seer, Dowser or Night Watch who survives goes from about 30% to 39%,
+49%, then 54% over three kill nights (on a typical night with five ordinary souls and one
+low-value claimant alive; with only ordinary souls around it is a little more, about +0.5 log-odds
+a night). A Medium or Gravedigger about 35%, 40%, 46%, 51%; a Lamplighter 32%, 35%, 37%; a spent
+first-night gift or the Martyr nothing. Another strong claimant alive shares the risk and roughly
+halves it.
+
+**Watch:** the Warden is worth 3.0 on the kill list but was picked on only 22% of its nights (49
+nights, shared with the Veteran). The reading follows the list, so a surviving Warden may draw a
+little more than its real risk says (Michael, Dec 13: leave it and watch it).
+
+## The pitch (Dec 11)
 
 **Status of the pitch when written: not decided.** Michael (Dec 11, on
 [evil_frames_questions.md](evil_frames_questions.md) question D): "seems right, but give me the full

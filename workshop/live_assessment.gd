@@ -509,6 +509,9 @@ static func _listener(snapshot: Dictionary, cards: Array) -> Dictionary:
 	# The refusals to share a reading this listener saw (Connections.withheld).
 	if src.has("withheld"):
 		result["withheld"] = src.withheld.duplicate(true)
+	# The Demon's kill nights with each soul's worth to it (Connections.spared).
+	if src.has("spared"):
+		result["spared"] = src.spared.duplicate(true)
 	# The connections model's memory for this listener (workshop/connections.gd); only there
 	# for a real listener's capture (the Test juror and ghost listeners have none).
 	if src.has("connections"):
