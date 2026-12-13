@@ -252,6 +252,19 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 		return {}, 7, from)
 
 
+static func recast_firsthand(c: Dictionary, teller_id: String) -> void:
+	if str(c.get("kind", "")) != "sighting":
+		return
+	c.erase("relay_source")
+	c.erase("relay_role")
+	c.erase("relay_observed_at")
+	c["source"] = teller_id
+	# The relayer's word about the sighting alone: a relay says nothing of where the relayer
+	# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
+	# Nov 20; LiveActivity.teller_place_eligible).
+	c["places_teller"] = false
+
+
 ## What a teller's Medium relays do to the listener's chance of the teller being evil, under
 ## connections: {"with", "without"}, the teller's chance with every held card, and with the
 ## cards the teller relayed left out. Both from one refresh's own inputs (the jury's
@@ -265,17 +278,7 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 ## "doesn't clear its relayer". "sightings" and "readings" count each kind relayed.
 static func relay_effect(g, listener_id: String, teller_id: String) -> Dictionary:
 	var is_relay = func(c): return str(c.get("relay_source", "")) == teller_id
-	var recast = func(c: Dictionary) -> void:
-		if str(c.get("kind", "")) != "sighting":
-			return
-		c.erase("relay_source")
-		c.erase("relay_role")
-		c.erase("relay_observed_at")
-		c["source"] = teller_id
-		# The relayer's word about the sighting alone: a relay says nothing of where the relayer
-		# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
-		# Nov 20; LiveActivity.teller_place_eligible).
-		c["places_teller"] = false
+	var recast := recast_firsthand.bind(teller_id)
 	var eff: Dictionary = cards_effect(g, listener_id, [teller_id], is_relay, recast)
 	if eff.is_empty():
 		return {}
@@ -353,7 +356,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 				recast.call(c)
 		recast_r = Connections.refresh(view, plan.prepared.case, weigher, held, state)
 	Connections.cache_enabled = was_cache
-	var out: Dictionary = {"with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
+	var out: Dictionary = {"item_recast": {}, "with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
 	# The lean of the item (a night, say) that holds the dropped cards, with them and without:
 	# what the cards do inside the night they sit in, apart from how the core regroups.
 	var item_key: String = ""
@@ -361,7 +364,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 		if it.cards.any(func(id): return id in dropped):
 			item_key = str(it.key)
 	for id in ids:
-		for pair in [[with_, "item_with"], [without, "item_without"]]:
+		for pair in [[with_, "item_with"], [without, "item_without"], [recast_r, "item_recast"]]:
 			for it in pair[0].get("items", []):
 				if str(it.key) == item_key:
 					out[pair[1]][id] = float(it.get("lean", {}).get(id, 0.0))
