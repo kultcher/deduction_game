@@ -252,6 +252,7 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 		return {}, 7, from)
 
 
+## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.
 static func recast_firsthand(c: Dictionary, teller_id: String) -> void:
 	if str(c.get("kind", "")) != "sighting":
 		return

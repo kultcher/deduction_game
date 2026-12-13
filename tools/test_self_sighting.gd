@@ -88,22 +88,31 @@ func _scenario(kind: String) -> void:
 	var listener = found.listener
 	var label := "%s seed %d (%d deals), %s to %s" % [kind, found.seed, found.seed - Seeds.SEEDS_FROM + 1, teller.id, listener.id]
 	print(label)
+	var expected_id := ""
 	if relay:
 		check(w.evil_plan.bluffs.get(teller.id) == "medium", label + " planned bluff")
 		check(("changeling" in w.case_script.minions) == face, label + " script")
-		# Inject only the hearing. The evil plan produced the actual entry on night two.
-		Mind.apply_info(w, listener, teller, found.entry, Mind.heard_weight(listener, teller))
+		# Skip the conversation roll, but deliver the plan's own reading as Social.converse
+		# does so the listener hears the claim and the lie at the actual hearing weight.
+		var e: Dictionary = found.entry
+		expected_id = Mind.WorkshopLedger.reading(teller.id, e, teller.id).id
+		Social._deliver(w, teller, listener, {"kind": "reading", "entry": e, "about": "",
+			"from": teller.id, "key": "reading:%d:%s" % [e.day, e.role], "lie": true})
+		check(listener.known_claims.get(teller.id, {}).get("role") == "medium", label + " heard Medium claim")
 	else:
-		# No meeting ran. Inject the planter's own planned claim so it can tell a
-		# street story, then ask the same eligibility check the meeting uses.
+		# Skip the meeting agenda, but publish the bluff to the town and the listener's ledger.
 		var bluff: String = w.evil_plan.bluffs.get(teller.id, "")
-		if bluff == "" or Seeds.inject_claim(teller, bluff) != "" or not Seeds.Evil.street_story_fits(teller, found.entry):
+		load("res://sim/mind_meeting.gd")._go_public(w, teller, [], [], false)
+		check(w.public_claims.any(func(pc): return pc.who == teller.id and pc.role == bluff),
+			label + " claim reached the town")
+		check(listener.ledger.has(Mind.claim_eid(teller.id, bluff)), label + " listener heard the claim")
+		if bluff == "" or not Seeds.Evil.street_story_fits(teller, found.entry):
 			check(false, label + " illegal street story for " + bluff)
 			return
 		var report := Mind.sighting_report(w, teller, found.entry, 1)
 		Social.deliver_public_sighting(w, teller, report.fact)
 	var match_card := func(c):
-		return c.kind == "sighting" and str(c.get("relay_source" if relay else "source", "")) == teller.id \
+		return c.kind == "sighting" and (not relay or c.id == expected_id) and str(c.get("relay_source" if relay else "source", "")) == teller.id \
 			and listener.id in c.get("subjects", [c.get("subject", "")]) and Seeds._night_of(c) == 1
 	var firsthand := Seeds.recast_firsthand.bind(teller.id)
 	var eff := Seeds.cards_effect(found.g, listener.id, [teller.id], match_card, firsthand if relay else Callable())
@@ -113,9 +122,12 @@ func _scenario(kind: String) -> void:
 		return
 	var prior := float(eff.item_without.get(teller.id, 0.0))
 	var lift := float(eff.item_with[teller.id]) - prior
+	print("Night lift: %+.6f log-odds" % lift)
 	check(lift > 0, label + " raises suspicion within night one")
 	if relay:
 		check(eff.without[teller.id] >= 0.0 and eff.with[teller.id] > eff.without[teller.id], label + " raises overall suspicion")
+		# Lantern, #911: without Poisoner or Delusional, the relay has no extra honest
+		# explanation. Revisit if the judge ever weighs a lie by the dead source itself.
 		check(eff.item_recast.has(teller.id) and lift >= float(eff.item_recast[teller.id]) - prior - 0.000001,
 			label + " relayer answers for the sighting like a firsthand teller")
 

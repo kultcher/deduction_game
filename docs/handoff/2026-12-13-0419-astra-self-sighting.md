@@ -9,3 +9,9 @@
 **Measured** Godot 4.7.2 .NET on Linux. 18/18 passed, including a separate reversed run with an extra global RNG draw and cache verification. Two, one and three deals respectively. Temporary probes suppressing delivery failed all three cases. Replacing the measured night contribution with zero failed all three lift checks and both firsthand comparisons. Probes removed. No PR lane change. Await CI runtime and golden before drawing speed conclusions.
 
 A clean solo rerun exited zero in 19 seconds locally. test_relay_bluff also passed all three checks after sharing the recast helper.
+
+## Review update · Dec 13
+
+Lantern's street case now uses the meeting's _go_public and verifies the town record and listener's ledger before the sighting. Quill's relay cases now use Social._deliver with the planner's real reading. Both require a known Medium claim and match the original production receipt ID before recasting. The firsthand copy exists only for comparison. The scenarios still skip unrelated daytime activity and the decision to speak. The existing played-game suites named above cover spontaneous delivery.
+
+**Measured** Side by side with 3d12070 on Godot 4.7.2 .NET, the street lift on seed 100001 fell from +4.087718 to +3.145681 log-odds. Relay lifts were +4.575387 without Changeling and +1.308694 with it. The pilot passed 22/22 checks and test_relay_bluff passed 3/3. These are observations, not new thresholds.
