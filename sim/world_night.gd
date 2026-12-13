@@ -433,6 +433,11 @@ func _changeling_tour() -> void:
 	if face != "":
 		changeling_id = cl.id
 		changeling_face = face
+		# Kept for the end-of-game reveal, night by night; nothing in the simulation reads it
+		# (Michael, Dec 12). A night in its own face isn't recorded.
+		var worn: Dictionary = evil_plan.get("faces_worn", {})
+		worn[day] = face
+		evil_plan["faces_worn"] = worn
 	var desc: String = ("walking every block in %s's face" % by_id[face].name) if face != "" else "walking every block in its own face"
 	var own: Array = night_walkers.filter(func(wk): return wk["id"] == cl.id)
 	if own.is_empty():

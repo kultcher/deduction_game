@@ -48,7 +48,14 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
+### Current baseline (Dec 13, the reveal's frames and Changeling faces, #992): `baseline_b42fa7d`
+
+`tools/golden/baseline_b42fa7d/` is a local Linux capture of `claude/reveal-frames` at `b42fa7d` (main `66636b7`, with #987 and #997, merged in), captured twice and identical at `--tol 0`. It is `baseline_fde8ca0` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 1" and the like, where it said "evil's scapegoat" or "evil's demon frame", and the Changeling's line lists the faces it wore (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, written at setup, whenever a frame is picked and after each morning review; `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_fde8ca0` (and #992's earlier captures `8df049c`, `b922880`, `255b914` and `c91cc31`).
+- **What diverged from `baseline_fde8ca0`:** one seed, only in the end-of-game grimoire text.
+  - **900 (7 NPCs), record 191 (the game-over screen):** Odette "framed as a Minion on day 2", Lian "framed as a Minion from day 1", Greta "framed as a Minion on day 1", Jory "framed as the Demon from day 1", and the Changeling Kiran's "faces worn: Jory (night before you arrived through the second night)"; the same good win on day 3.
+- **Identical to `baseline_fde8ca0`:** 42, 54875, 692, 98933.
+
+### Earlier baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
 
 `tools/golden/baseline_fde8ca0/` is a local Linux capture of `claude/storyteller-demon-frame-rest` at `fde8ca0` (main `ac27148`, after #986, merged in), captured twice and identical at `--tol 0`. It is `baseline_40c774c` plus the rest of Michael's Dec 12 rule: with the Storyteller at work, a broken Augur, Registrar, Rumormonger or Medium reading never clears evil's Demon frame. It replaces `baseline_40c774c`.
 - **What diverged from `baseline_40c774c`:** seed 692 only.
