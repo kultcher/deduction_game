@@ -9,6 +9,7 @@
 # PR breaks; otherwise it runs on main and the nightly run only (Michael, Dec 1). CI balances
 # the shards by recorded time (tools/ci_pick_suites.py).
 test_agreement_trust
+test_alibi_lie
 test_anger_reasons
 test_anonymous_relay_model
 test_anonymous_sighting

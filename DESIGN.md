@@ -1266,6 +1266,13 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
   innocent before the town (a Martyr's save, or "the Demon came for me" after a ward held) is
   dropped at once and never picked, and the Changeling doesn't wear their face while there's
   another (Michael, Dec 10).
+- **An alibi lie for the Demon** (Michael, Dec 12; `Evil.alibi_lies`): a Minion at home on its
+  Demon's block, on a night the Demon went out, may make up seeing the Demon go in and never come
+  out, a window alibi its cover mind holds as its own and tells wherever a real one would be. Only
+  where it's plausible (the same block; home that night; no bluffed or claimed gift that would have
+  had it out or blind at its window; not when it glimpsed the Demon out itself), and on a roll of its
+  Insight times the pressure on the Demon. A logged lie with no special penalty: the usual catches
+  apply, the vouch's above all.
 - **Two frames** (Michael, Dec 11-12; [two_frames.md](docs/design/two_frames.md), step 1):
   the scapegoat is evil's **Minion frame**, and evil also keeps a **Demon frame**, never the
   same person. The Demon frame is picked from good souls not proven innocent, preferring a
