@@ -371,6 +371,7 @@ const LINES = {
 	"confront_suggest_confessor": ["If I was seen on {night}, you saw the Confessor. I was otherwise engaged."],
 	"confront_suggest_changeling": ["Someone wore my face on {block}. I'd have chosen a better night."],
 	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
+	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. So now it's me. How tidy. It's false."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}. I'm still not your villain."],
 	"rebut_reading_cleared": ["{liar}'s reading put me with {cleared}, and {cleared} is proven good. That leaves me. It's wrong."],

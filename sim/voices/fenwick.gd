@@ -390,6 +390,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
 	"confront_suggest_changeling": ["Whoever walked {block} on {night} wore my face like a costume. It wasn't me."],
 	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
+	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, a tragedy. I can't untangle {liar}'s reading, but I'm not the villain of it."],
 	"rebut_reading_cleared": ["{liar}'s reading cast me with {cleared}, and {cleared} is proven good. That leaves me holding the part, and it's a false one."],

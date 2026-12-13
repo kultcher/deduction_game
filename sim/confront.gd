@@ -122,7 +122,7 @@ static func _line(n, kind: String, slots: Dictionary) -> Dictionary:
 		"suggest_confessor":
 			return M.say_voiced(n, "confront_suggest_confessor", "If someone saw me out on %s, they saw the Confessor's work, not mine." % night, slots)
 	# The denial names the reader and the night; without both it can't, so it says less
-	# rather than leave a gap.
+	# rather than leave a gap, in each voice (Michael, Dec 12).
 	if reader == "" or night == "":
 		return M.say_voiced(n, "confront_deny_plain", "That reading is wrong. I'm not evil.", slots)
 	return M.say_voiced(n, "confront_deny", "No. Whatever %s says about %s, it isn't so." % [reader, night], slots)

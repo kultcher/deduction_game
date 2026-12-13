@@ -371,6 +371,7 @@ const LINES = {
 	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
 	"confront_suggest_changeling": ["Something wore my face on {block}! I shudder to think of it!"],
 	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
+	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, woe! But it isn't me, I swear!"],
 	"rebut_reading_cleared": ["{liar}'s reading named me with {cleared}, and {cleared} is proven good! So it falls on me! It's false!"],
