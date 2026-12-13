@@ -56,6 +56,7 @@ def run_suite(cmd, cwd, env, log, timeout, stall):
         tail = b""
         script_error = False
         reason = ""
+        stop_status = "timeout"
         try:
             while proc.poll() is None:
                 chunk = reader.read(65536)
@@ -67,10 +68,9 @@ def run_suite(cmd, cwd, env, log, timeout, stall):
                 if now - start >= timeout:
                     reason = "suite timed out"
                 elif script_error and stall and now - last >= stall:
+                    stop_status = "script_error"
                     reason = "output stalled after SCRIPT ERROR"
                 if reason:
-                    stop_tree(proc)
-                    output.write(("\nTIMEOUT: " + reason + "\n").encode())
                     break
                 if len(chunk) < 65536:
                     try:
@@ -78,11 +78,14 @@ def run_suite(cmd, cwd, env, log, timeout, stall):
                     except subprocess.TimeoutExpired:
                         pass
         finally:
-            if proc.poll() is None:
+            # On POSIX the process group can survive its leader and keep writing to the log.
+            if os.name == "posix" or proc.poll() is None:
                 stop_tree(proc)
+        if reason:
+            output.write(("\nTIMEOUT: " + reason + "\n").encode())
     text = log.read_text(encoding="utf-8", errors="replace")
     if reason:
-        status = "timeout"
+        status = stop_status
     elif re.search(r"(?m)^SCRIPT ERROR:", text):
         status = "script_error"
     elif FAILURE.search(text):
@@ -149,7 +152,8 @@ def main():
         seconds = time.monotonic() - started
         record.update(status=status, passed=status == "pass", exit_code=code, seconds=round(seconds, 1))
         checkpoint(args.timings, timings)
-        print(f"{status.upper()} {suite.stem} ({seconds:.1f}s)", flush=True)
+        label = status.upper() if status in ("pass", "timeout") else f"FAIL ({status})"
+        print(f"{label} {suite.stem} ({seconds:.1f}s)", flush=True)
         if status != "pass":
             failed.append(suite.stem)
     print(f"{len(suites) - len(failed)}/{len(suites)} suites passed; failures: {', '.join(failed) or 'none'}", flush=True)
