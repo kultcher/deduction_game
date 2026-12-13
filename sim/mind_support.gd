@@ -315,6 +315,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 					facts.append({"kind": "hint", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase,
 						"text": "%s hints at a private reason to believe %s is innocent." % [s.name, d.name]})
 				"alibi":
+					var rebut_facts: Array = []
 					for b in choice.get("beliefs", []):
 						var nd: int = int(b.day)
 						lines.append(_mind().say_voiced(s, "support_window_alibi", "From my window %s, I saw %s go in for the night, and they never came out." % [C.spoken_when(nd, w.day), d.name],
@@ -322,7 +323,10 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 						facts.append({"kind": "alibi", "subject": [d.id], "home": true, "witness": true, "day": nd, "phase": C.NIGHT, "source": s.id, "block": b.get("block", d.home_block),
 							"text": "%s says they saw %s go home for the night on night %d and not come out (from their window)." % [s.name, d.name, nd]})
 						s.told_to["town|alibi:%s:%d" % [d.id, nd]] = true
+						_vouch_caught(w, s, d, nd, lines, rebut_facts)
 					_town_hears(w, s, facts)
+					# The answers' own facts, heard as theirs (_rebut_lie_about_other), not again as s's.
+					facts.append_array(rebut_facts)
 			_stance_for(w, s, d)
 		"vouch":
 			var kc: Dictionary = choice.get("claim", {})
@@ -400,3 +404,20 @@ static func _town_hears(w, s, facts: Array) -> void:
 				continue
 			_mind().ledger_hear(w, l, eid, [], 0.5 + 0.5 * l.npc_trust.get(s.id, 0.5), [s.id, -1, "report"],
 				{"kind": "tell", "support": "alibi", "text": f.get("text", ""), "workshop_card": receipt, "workshop_teller": s.id, "workshop_public": true})
+
+
+## A window alibi for `d` on night `nd` told the town: anyone who saw `d` out that night has caught a
+## lie about someone else (the vouch; Michael, Dec 12), loses trust in `s` as for a lie about
+## itself, and answers on the spot where its own account lets it tell that sighting. Evil, as its
+## good self would: never about a teammate, never against one (Social.vouch_lie_guilt).
+static func _vouch_caught(w, s, d, nd: int, lines: Array, facts: Array) -> void:
+	var Social = load("res://sim/social.gd")
+	for o in w.living():
+		if o == s or o == d:
+			continue
+		var cv: Dictionary = Social.caught_lying_about_other(w, o, s.id, d.id, nd, "", true, true)
+		# Silence stops its answer, not its hearing: a silenced witness still trusts the supporter
+		# less (Codex on #997).
+		if cv.is_empty() or o.silenced or not MindMeeting._public_sighting_allowed(w, o, cv.get("seen", {})):
+			continue
+		MindMeeting._rebut_lie_about_other(w, o, {"liar": s.id, "other": d.id, "night": nd, "block": "", "seen_block": str(cv.seen_block), "guilt": float(cv.guilt), "vouch": true}, lines, facts)

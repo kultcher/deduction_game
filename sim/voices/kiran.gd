@@ -378,4 +378,6 @@ const LINES = {
 	"rebut_reading_cleared_unsure": ["{cleared}'s cleared. Lovely for {cleared}. Still not me."],
 	"rebut_seen_elsewhere": ["{liar} puts {subject} by {claim_block} on {night}. Odd, since I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. I'd have bet on {seen_block}, myself."],
+	"rebut_seen_out": ["{liar} says {subject} was tucked up at home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["Unless I dreamt it, {subject} was out at {seen_block} on {night}."],
 }

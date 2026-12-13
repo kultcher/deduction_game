@@ -378,4 +378,6 @@ const LINES = {
 	"rebut_reading_cleared_unsure": ["{cleared} is good, I'm glad of it. But I'm not evil. Truly."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was by {claim_block} on {night}, but I saw {subject} at {seen_block}. I'm sorry, I did."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["I think I saw {subject} at {seen_block} on {night}. Maybe it was dark, but I think so."],
+	"rebut_seen_out": ["{liar} says {subject} was home on {night}, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I'm almost sure I saw {subject} out at {seen_block} on {night}. I don't want to cause trouble."],
 }
