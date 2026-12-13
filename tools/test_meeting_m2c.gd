@@ -15,7 +15,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Game = preload("res://game/game.gd")
-const Mind = preload("res://sim/mind.gd")
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
@@ -209,16 +209,22 @@ func _test_vibes() -> void:
 	s.beliefs = []
 	s.known_claims = {}
 	var ctx: Dictionary = {"for_ids": [], "accused": 0, "spoken": [], "nominator": "player", "case_facts": []}
-	Mind.forced_decisions = {"support_vibes": true}
+	var warm_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "for")
 	s.suspicion[d.id] = 0.1
 	s.npc_trust[d.id] = 0.58
 	var warm: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(warm_draw.finish(g.w), "one roll for the nominee")
 	_check(warm.get("move", "") == "vibes" and warm.get("side", "") == "for", "someone on good terms with the nominee may speak up for them (%s)" % str(warm))
 	s.npc_trust[d.id] = 0.5
+	var indifferent := Draw.new(g.w, s.id, "support_vibes", null, d.id, "for", -1, false)
 	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "someone indifferent to them doesn't")
+	_check(indifferent.finish(g.w), "no support roll for indifferent")
 	s.suspicion[d.id] = 0.7
+	var cold_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "against")
 	var cold: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(cold_draw.finish(g.w), "one roll against the nominee")
 	_check(cold.get("move", "") == "vibes" and cold.get("side", "") == "against", "someone who suspects them may say so (%s)" % str(cold))
 	g.w.meeting["accusations"] = [{"by": s.id, "target": d.id}]
+	var accuser := Draw.new(g.w, s.id, "support_vibes", null, d.id, "against", -1, false)
 	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "but not after accusing them at this meeting")
-	Mind.forced_decisions = {}
+	_check(accuser.finish(g.w), "no support roll for accuser")

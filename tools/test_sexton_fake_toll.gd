@@ -9,7 +9,7 @@ const Game = preload("res://game/game.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const C = preload("res://sim/content.gd")
-const Mind = preload("res://sim/mind.gd")
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -35,7 +35,7 @@ func _step_to_night(g) -> void:
 
 ## The first fixture seed whose Demon gets the forced Sexton bluff, made to fake its toll on
 ## night 1 (Beadle, Dec 6): the toll is a nightly weighing, and waiting for one cost minutes of
-## play on some deals. The answer is forced for that one night only; the later nights run
+## play on some deals. Only that first draw is replaced after consumption; later nights run
 ## unforced, so the once-per-case guard is tested honestly. {g, n, night, seed}.
 func _faked() -> Dictionary:
 	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
@@ -54,9 +54,10 @@ func _faked() -> Dictionary:
 		_step_to_night(g)
 		if g.state == "over":
 			continue
-		Mind.forced_decisions["sexton_toll"] = true
+		var draw := Draw.new(g.w, d.id, "sexton_toll", 0.0, "", "", C.NIGHT)
 		g.command("sleep")
-		Mind.forced_decisions.erase("sexton_toll")
+		if not draw.finish(g.w):
+			return {}
 		var fn: int = int(d.dialogue_memory.get("fake_toll_night", -1))
 		if fn >= 0:
 			return {"g": g, "n": d, "night": fn, "seed": seed_v}
