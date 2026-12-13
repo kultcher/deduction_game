@@ -1,5 +1,5 @@
 # Seconds per suite on GitHub's Linux runners, from the nightly run of Nov 30 (run 46529663275).
-# tools/ci_pick_suites.py balances pull-request shards with these. Refresh from a nightly run's
+# tools/ci_pick_suites.py balances all shards with these. Refresh from a nightly run's
 # logs when the lists or suites change a lot; a missing suite counts as 15 s.
 test_agreement_trust 3.9
 test_anger_reasons 3.7

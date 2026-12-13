@@ -121,6 +121,9 @@ jobs:
         run: dotnet build Demonologist.csproj -c Debug --nologo -v q
       - name: Import project
         run: timeout 600 "${{ steps.godot.outputs.bin }}" --headless --path . --import > /dev/null 2>&1 || true
+      - name: Verify full and PR suite selection
+        if: matrix.shard == 1
+        run: python3 tools/test_picker.py
       - name: Pick this shard's suites
         id: pick
         shell: bash
@@ -134,25 +137,13 @@ jobs:
             : > "$RUNNER_TEMP/changed_suites.txt"
             for t in ${{ needs.changes.outputs.tests }}; do [[ -f "tools/$t.gd" ]] && echo "$t" >> "$RUNNER_TEMP/changed_suites.txt"; done
             lists+=("$RUNNER_TEMP/changed_suites.txt")
-            picked=$(python3 tools/ci_pick_suites.py --shard ${{ matrix.shard }} --shards 4 "${lists[@]}")
-            python3 tools/ci_pick_suites.py --shard 1 --shards 4 --summary "${lists[@]}" >> "$GITHUB_STEP_SUMMARY"
-            echo "suites=$picked" >> "$GITHUB_OUTPUT"
-            echo "Suites: $picked"
-            exit 0
           else
-            # Main and manual runs: every suite except test_meeting_stream, which gets shard 4
-            # alone. (test_trace was retired on Nov 4.)
-            mapfile -t all < <(ls tools/test_*.gd | xargs -n1 basename | sed 's/\.gd$//' | grep -v -x -e test_meeting_stream)
+            lists=(--full)
           fi
-          picked=()
-          for i in "${!all[@]}"; do
-            if (( i % 4 == ${{ matrix.shard }} - 1 )); then picked+=("${all[$i]}"); fi
-          done
-          if [[ "${{ github.event_name }}" != "pull_request" && "${{ matrix.shard }}" == "4" ]]; then
-            picked+=(test_meeting_stream)
-          fi
-          echo "suites=${picked[*]}" >> "$GITHUB_OUTPUT"
-          echo "Suites: ${picked[*]}"
+          picked=$(python3 tools/ci_pick_suites.py --shard ${{ matrix.shard }} --shards 4 "${lists[@]}")
+          python3 tools/ci_pick_suites.py --shard 1 --shards 4 --summary "${lists[@]}" >> "$GITHUB_STEP_SUMMARY"
+          echo "suites=$picked" >> "$GITHUB_OUTPUT"
+          echo "Suites: $picked"
       - name: Run suites
         if: steps.pick.outputs.suites != ''
         run: python3 tools/run_gd_tests.py --godot "${{ steps.godot.outputs.bin }}" --timeout 2400 ${{ steps.pick.outputs.suites }}
