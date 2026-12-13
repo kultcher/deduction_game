@@ -10,6 +10,18 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 13, 2026
+
+- **Tier 3 file splits** close: #995 merged as 94927f5 (Lantern, Dec 12). The entry as it stood:
+
+  - **Tier 3 file splits** (from Argon's audit, `docs/maintenance/bloat_and_obsolescence_audit_2026-11-19.md`;
+    Michael asked for the rest of the audit to be done, Dec 12). Split `workshop/jury.gd`,
+    `live_assessment.gd`, `shared_ledger.gd` and `reasoner.gd`, then `reason_attribution.gd` after
+    #917. `ui/case_workshop.gd` is dropped as already small. Held until now for the Connections purge.
+    Owner: **Lantern**. **Built** (Lantern, Dec 12, branch `claude/tier3-splits`): all five split
+    into inheritance chains with no change in behaviour, golden identical
+    (`docs/handoff/2026-12-12-2230-lantern-tier3-splits.md`). Closes when that PR merges. `[decided]`
+
 ## Closed, Dec 12, 2026 (Michael)
 
 - **Argon's audit: cleanup** closes (Michael, Dec 12): `LEGACY_EXTRA_SHIFT_DRAW` stays permanently.
