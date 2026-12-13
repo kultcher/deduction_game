@@ -1342,7 +1342,7 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
 
 - **Kill choice:** threat (public info claims, a Seer extra, readings implicating evil,
   hostility), opportunity (lives alone), temperament, minus penalties (preserve the
-  Demon frame while more than 4 live, and the scapegoat half as much (`MINION_FRAME_KILL_SPARE`); spared by Clemency; previous failures; a door the
+  Demon frame while more than 4 live, harder each kill night a strong claimant kept as that frame has survived (`SPARED_FRAME_NIGHT_GROWTH`, at most two nights, never a known accuser; spared suspicion, Michael Dec 13), and the scapegoat half as much (`MINION_FRAME_KILL_SPARE`); spared by Clemency; previous failures; a door the
   player promised to ward or a block they promised to watch). Noise only matters between
   close candidates. A claimed start-knowledge gift spent after night 0 scores nothing for
   its claim, and readings it has already shared no longer count as implicating evil

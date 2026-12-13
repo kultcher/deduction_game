@@ -22,8 +22,8 @@ against their value as a frame). Lantern plans the judge side and Beadle the evi
 constants wait for Michael's approval of their plans.
 
 **Status: approved and built (Michael, Dec 13).** The judge half is built (Lantern; see "Built"
-below). Evil's half, keeping a surviving strong claimant as its Demon frame, is Beadle's and
-follows. The pitch as first put to Michael comes after "Built", for the record.
+below), and evil's half (Beadle; see "Evil's half" below). The pitch as first put to Michael comes
+after "Built", for the record.
 
 ## Built (Michael, Dec 13)
 
@@ -54,6 +54,18 @@ low-value claimant alive; with only ordinary souls around it is a little more, a
 a night). A Medium or Gravedigger about 35%, 40%, 46%, 51%; a Lamplighter 32%, 35%, 37%; a spent
 first-night gift or the Martyr nothing. Another strong claimant alive shares the risk and roughly
 halves it.
+
+**Evil's half** (Beadle; `Evil.spared_frame_nights`, `Evil.spared_frame_lean`): evil counts the
+kill nights (a Demon victim) a living good claimant has survived since publicly claiming the gift
+they claim now, at most two, and only for a gift worth killing on its own list
+(`Evil.kill_claim_value`, which may read the truth). Each morning the Demon-frame score leans
+`SPARED_FRAME_LEAN` (0.15) × worth / 3.0 × those nights toward them: a Seer, Dowser or Night Watch
+claimant after two kill nights gains 0.4 to 0.45, a Medium or Gravedigger 0.3, a Lamplighter 0.2,
+beside the frame's other reasons (the town's heat, told lies that fit, readings). Kept as the Demon
+frame, they are spared at night harder by `SPARED_FRAME_NIGHT_GROWTH` (0.25) of the usual spare per
+such night: half as hard again after two. Never a claimant whose reading evil knows named the Demon
+(`intel_threat`): neither the lean nor the extra spare, since keeping its accuser alive is the risk
+that outweighs the frame.
 
 **Watch:** the Warden is worth 3.0 on the kill list but was picked on only 22% of its nights (49
 nights, shared with the Veteran). The reading follows the list, so a surviving Warden may draw a

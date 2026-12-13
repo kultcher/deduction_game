@@ -186,6 +186,41 @@ static func _pick_demon_frame(w, why: String) -> void:
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as its Demon frame (%s)." % [best.id, why], {"demon_frame": best.id})
 	record_frames(w)
 
+## Spared suspicion, evil's half (docs/design/spared_suspicion.md; Michael, Dec 13): how many kill
+## nights (nights the Demon killed someone) `g` has lived through since publicly claiming the gift
+## they claim now, at most 2, or 0 if that gift isn't worth killing to the Demon
+## (kill_claim_value). The more such nights a strong claimant survives, the more the town wonders
+## why the Demon spares them, and the better a Demon frame they make.
+static func spared_frame_nights(w, g) -> int:
+	if not g.claim_public or kill_claim_value(w, g) <= 0.0:
+		return 0
+	var since: int = -1
+	for pc in w.public_claims:
+		if str(pc.get("who", "")) == g.id and str(pc.get("role", "")) == g.claimed_role:
+			since = int(pc.get("day", 0))
+			break
+	if since < 0:
+		return 0
+	var nights := {}
+	for n in w.npcs:
+		var dd: int = int(n.death_day)
+		if not n.alive and str(n.death_cause) == "demon" and dd >= since and dd < w.day:
+			nights[dd] = true
+	return mini(nights.size(), 2)
+
+## The morning lean toward `g` as the Demon frame (spared suspicion; Michael, Dec 13):
+## SPARED_FRAME_LEAN x their worth on the kill list / 3.0 x the kill nights they've survived since
+## claiming (spared_frame_nights). Nothing for one whose reading evil knows named the Demon
+## (intel_threat): sparing them would leave the Demon's accuser alive.
+static func spared_frame_lean(w, g) -> float:
+	var d = w.demon()
+	if d == null or intel_threat(d, g.id) > 0.0:
+		return 0.0
+	var nights: int = spared_frame_nights(w, g)
+	if nights == 0:
+		return 0.0
+	return Tuning.Evil.SPARED_FRAME_LEAN * kill_claim_value(w, g) / 3.0 * nights
+
 ## What makes someone a likely Demon in evil's story: seen out at night by evil, and a claimed
 ## gift that takes them out at night (Michael, Dec 12: a real claimed night walker where possible).
 static func _demon_frame_lean(w, g) -> float:
@@ -337,6 +372,10 @@ static func _frame_scores(w, kind: String, cur: String) -> Dictionary:
 		fits[g.id] = lie_fit
 		if kind == "demon" and g.claim_public and bool(C.ROLES.get(g.claimed_role, {}).get("night_walk", false)):
 			parts["walker"] = Tuning.Evil.SCAPEGOAT_WALKER_FIT  # a claimed night walker (Michael, Dec 12)
+		if kind == "demon":
+			var sp: float = spared_frame_lean(w, g)
+			if sp > 0.0:
+				parts["spared_claimant"] = sp
 		var lean: float = _reading_lean(w, g.id, kind)
 		if lean > 0.0:
 			parts["readings"] = lean
@@ -1185,7 +1224,10 @@ static func choose_kill_target(w) -> String:
 				if n.id == plan["scapegoat"]:
 					parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
 			elif n.id == str(plan.get("demon_frame", "")):
-				parts["keep_demon_frame"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT
+				# Spared suspicion (Michael, Dec 13): a strong claimant kept as the Demon frame is
+				# spared harder each kill night they've survived, unless their reading named the Demon.
+				var grow: int = 0 if known > 0.0 else spared_frame_nights(w, n)
+				parts["keep_demon_frame"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * (1.0 + Tuning.Evil.SPARED_FRAME_NIGHT_GROWTH * grow)
 			elif n.id == plan["scapegoat"]:
 				parts["keep_scapegoat"] = Tuning.Evil.KILL_KEEP_SCAPEGOAT * Tuning.Evil.MINION_FRAME_KILL_SPARE
 		if n.id == str(plan.get("omen_holder", "")):

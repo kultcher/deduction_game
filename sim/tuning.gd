@@ -1238,6 +1238,14 @@ class Evil:
 	## (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's
 	## killed about half as readily as anyone else rather than hardly ever.
 	const MINION_FRAME_KILL_SPARE = 0.5
+	## Spared suspicion, evil's half (docs/design/spared_suspicion.md; Michael, Dec 13): a living
+	## good soul whose claimed gift is worth killing (Evil.kill_claim_value), passed over on kill
+	## nights since the claim, starts to look evil to the town. Each morning evil's Demon-frame
+	## score for them gains LEAN x their worth / 3.0 x those nights (at most 2), and the night
+	## spare on its Demon frame grows by NIGHT_GROWTH of KILL_KEEP_SCAPEGOAT per such night (at
+	## most 2): a risk against a reward. Never a claimant whose reading named the Demon.
+	const SPARED_FRAME_LEAN = 0.15
+	const SPARED_FRAME_NIGHT_GROWTH = 0.25
 	## Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good
 	## soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon
 	## frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears
