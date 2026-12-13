@@ -365,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I-I don't know what {liar} saw, but it wasn't me. I was home on {night}.", "Maybe that sounds defensive. Still, I was home on {night}, honestly."],
 	"rebut_lied_about_me_private": ["That's a lie. Sorry, but it is. I was home on {night}, and {liar} knows it.", "{liar} said that? I was home on {night}. I don't know how else to put it."],
 	"rebut_lied_about_me_private_unsure": ["I don't want to call {liar} a liar, but I was home on {night}.", "Maybe {liar} got it wrong? I really was home on {night}."],
+	"confront_bluff_marked": ["Yes, all right, {reader}'s right, I'm Marked. That sounds terrible, I know. I'm good."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s lying. Sorry, but they are."],
+	"confront_gift_turned": ["I don't think {reader}'s lying, exactly. I think their gift's been turned."],
+	"confront_suggest_confessor": ["If I was seen on {night}, that was the Confessor. Not me. Honestly."],
+	"confront_suggest_changeling": ["That wasn't me on {block} on {night}. Someone wore my face, which is a horrible sentence."],
+	"confront_deny": ["No. Sorry. Whatever {reader} says about {night}, it's wrong."],
+	"confront_deny_plain": ["That's, sorry, that's wrong. I'm not evil. Honestly."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["I know how this sounds. {liar}'s reading had me with {dead}, the Demon took {dead}, and that leaves me. It's wrong."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, so it looks bad for me, I know. It still isn't me."],
 	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, and {cleared}'s proven good, so it lands on me. Sorry, but it's wrong."],

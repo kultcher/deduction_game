@@ -365,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I wonder what {liar} thinks was seen. I was home on {night}.", "Not me, I'm afraid. Home on {night}. Perhaps {liar} could try again."],
 	"rebut_lied_about_me_private": ["{liar} said that? How interesting. It's a lie; I was home on {night}.", "And you believed it long enough to ask? I was home on {night}. {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["A mistake, maybe. Still, I was home on {night}.", "Wrong, I'm afraid. I was home on {night}. Ask {liar} what was really seen."],
+	"confront_bluff_marked": ["Caught, I'm afraid. {reader} reads true. Marked, yes, and good all the same."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s lying. The more interesting question is why."],
+	"confront_gift_turned": ["{reader}'s gift has been turned. Happens to the best of us."],
+	"confront_suggest_confessor": ["Seen out on {night}? Then you've met the Confessor, not me."],
+	"confront_suggest_changeling": ["Someone wore my face on {block}. Flattering, but it wasn't me."],
+	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_plain": ["A charming reading, and quite wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me with {dead}, and the Demon took {dead}. Which leaves me. Neat, and false."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}; I see the arithmetic. It's still wrong about me."],
 	"rebut_reading_cleared": ["{liar}'s reading had me with {cleared}, and {cleared}'s proven good. So it's me, apparently. It isn't."],

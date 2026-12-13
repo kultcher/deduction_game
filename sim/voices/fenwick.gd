@@ -384,6 +384,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar} tells a story I don't recognise. I was home on {night}.", "Whoever {liar} saw, it wasn't me. Home on {night}, I swear it."],
 	"rebut_lied_about_me_private": ["So that's the story {liar} is telling. It's false. I was home on {night}.", "Not even I'd embroider that far. I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say it. I was home on {night}.", "A mistake, perhaps. But it wasn't me. I was home on {night}."],
+	"confront_bluff_marked": ["A confession, then! {reader} reads true: I bear the Mark. A good man with a bad shadow, my friends."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} is spinning you a tale, my friend, and a poor one."],
+	"confront_gift_turned": ["{reader} believes every word, I'm sure. Their gift has simply been turned."],
+	"confront_suggest_confessor": ["Seen out on {night}? Then you saw the Confessor's handiwork, not mine."],
+	"confront_suggest_changeling": ["Whoever walked {block} on {night} wore my face like a costume. It wasn't me."],
+	"confront_deny": ["No, my friend. Whatever {reader} says about {night}, it never happened."],
+	"confront_deny_plain": ["A false reading, my friends! I'm no villain."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading cast me alongside {dead}, and the Demon took {dead}. So the finger swings to me, and it's a false one."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, a tragedy. I can't untangle {liar}'s reading, but I'm not the villain of it."],
 	"rebut_reading_cleared": ["{liar}'s reading cast me with {cleared}, and {cleared} is proven good. That leaves me holding the part, and it's a false one."],

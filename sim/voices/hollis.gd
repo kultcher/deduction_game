@@ -365,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Whatever {liar} saw, it was not I. On {night} I was at home.", "I cannot speak to what {liar} saw. I can speak to where I was: at home, on {night}."],
 	"rebut_lied_about_me_private": ["The statement is false. On {night} I was at home, and {liar} knows as much.", "{liar} told the town {claim}? Then {liar} told it something untrue. I was at home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I will not ascribe a motive to {liar}. I will say only that I was at home on {night}.", "Whatever the cause of {liar}'s error, the claim is wrong. I was at home on {night}."],
+	"confront_bluff_marked": ["{reader}'s reading is correct. I bear the Mark. The gifts read me as evil; that is not the same as being so."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s reading is false. The question is why they'd report it."],
+	"confront_gift_turned": ["{reader} may report faithfully; the gift itself has been turned."],
+	"confront_suggest_confessor": ["A sighting of me on {night} is better explained by the Confessor than by me."],
+	"confront_suggest_changeling": ["The one seen on {block} on {night} wore my face. It was not I."],
+	"confront_deny": ["That is not so, whatever {reader} says of {night}."],
+	"confront_deny_plain": ["The reading is in error. I am not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading included {dead} and me. The Demon killed {dead}; by elimination it now names me. The reading is false."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["I concede the elimination: with {dead} taken by the Demon, it points at me. I maintain it is wrong."],
 	"rebut_reading_cleared": ["{liar}'s reading included {cleared} and me. {cleared} is proven good, so it names me. It is false."],

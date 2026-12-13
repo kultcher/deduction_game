@@ -365,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Wasn't me. Home on {night}. Don't know what {liar} saw.", "Wrong person. I was home on {night}."],
 	"rebut_lied_about_me_private": ["That's a lie! Home on {night}. {liar} knows it.", "{liar} said that? False. Home all {night}."],
 	"rebut_lied_about_me_private_unsure": ["Must be a mix-up. I was home on {night}.", "Not me. Home on {night}. Ask {liar} again."],
+	"confront_bluff_marked": ["Yes! Marked! {reader}'s right! Still good, though!"],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s lying!"],
+	"confront_gift_turned": ["{reader}'s gift is turned! Has to be!"],
+	"confront_suggest_confessor": ["Out on {night}? Confessor! Not me!"],
+	"confront_suggest_changeling": ["Not me on {block}! Someone wore my face!"],
+	"confront_deny": ["No! Not true!"],
+	"confront_deny_plain": ["Wrong reading! Not evil!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Not me! Wrong!"],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["Demon took {dead}. Still not me!"],
 	"rebut_reading_cleared": ["{liar}'s reading had me and {cleared}. {cleared}'s good. Not me either! Wrong!"],

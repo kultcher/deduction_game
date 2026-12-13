@@ -1176,6 +1176,14 @@ been known to sleepwalk"; two claimants prove a liar.
   listener's own readings speak to someone it names (Lantern's pre-filter, #985), then by the judge
   with the "lied about me" proof gates; proven false, it costs the teller trust. No meeting
   rebuttal, and hearsay is never caught.
+- **Confronting a secret** (D20; Michael, Dec 12; `sim/confront.gd`): pressed in private with a
+  reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
+  anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
+  in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
+  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
+  is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
+  nothing in it tells good from evil.
 - **Answering a pair reading** (Michael, Dec 12): a soul named in a public reading of two, whose
   partner died to the Demon or is proven innocent, says so at the meeting, once per reading
   (`rebut_reading_demon_death`, `rebut_reading_cleared`). Evil answers as its good cover would,
