@@ -10,8 +10,27 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 13, 2026
 
+### NPC behaviour and belief (Lantern, Beadle)
+- **Spared suspicion, built:** a soul who claimed a gift the Demon wants dead, and whom the Demon
+  passed over on a night it killed someone else, looks a little more likely evil to every
+  listener: a surviving Seer, Dowser or Night Watch claimant goes from about 30% to 39%, 49%, then
+  54% (the cap) over three kill nights. First-night gifts and the Martyr draw nothing. (#1012)
+  Evil, for its part, leans toward making such a surviving claimant its Demon frame and sparing
+  them, never one whose reading named the Demon. (#1014) The ~120-game measurement comes next.
+  #1012, #1014
+
+### Tests and CI (Astra)
+- **The test overhaul's first three pieces:**
+  - suite logs and timings now survive a hung test, a timed-out suite is stopped cleanly, and a
+    stall after a script error is filed as a script error, not a timeout (#1006, #1010);
+  - full runs on main, nightly and by hand now share the PR picker, balanced by recorded suite
+    times; all 392 suites ran once each in a check run (#1007);
+  - the self-sighting checks now run on real night evidence and the real evil plan, instead of
+    searching passive games (#1008).
+  No change in play. #1006, #1007, #1008, #1010
+
 ### Decided, not yet built
-- **The test overhaul:** GPT Astra builds it piece by piece from its testing RFC and the leads'
+- **The test overhaul** (its first three pieces built the same day, above): GPT Astra builds it piece by piece from its testing RFC and the leads'
   combined review, both now design notes. Michael reverses his Dec 1 decision that main and the
   nightly run keep their own split of the suites, so full runs may go through the same picker as
   PRs. No change in play.
@@ -21,7 +40,7 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   such a claimant and spare them on purpose, weighing the danger of leaving them alive against their
   value as a frame. Lantern plans the judge side and Beadle the evil side; the numbers wait for
   Michael.
-  - **Approved later the same day, as proposed:** a surviving Seer, Dowser or Night Watch claimant
+  - **Approved later the same day, as proposed, and built (above):** a surviving Seer, Dowser or Night Watch claimant
     rises from about 30% to 39%, 49% and then 54%, the cap, over nights with a kill; first-night
     gifts and the Martyr get nothing, and nights with no death count for nothing. Evil may make such
     a claimant its Demon frame and spare them, but never one whose reading named the Demon. Five new
@@ -59,6 +78,16 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   only when asked "have you heard of an X?". #990
 - **The Lookout:** keeping a Lookout an NPC asked for earns it half a quiet ward's rapport, and NPCs
   ask about 2.5 times less often. #979
+- **Confronting a secret:** pressed in private with a reading that calls it evil, a good soul that
+  knows it's Marked mostly owns it (a closed one gives a plain denial); evil bluffs Marked on the
+  existing draw; a Changeling or Confessor guess gets its own answers. Herald's seven lines and the
+  15 fallback denials. #996
+- **Readings about others:** a heard reading that names only other people, and that the listener's
+  own readings prove false, now costs the teller trust as a lie about the listener would. That
+  completes "caught lying about others". #1000
+- **Evil's alibi lie:** a Minion on its Demon's block who stayed home while the Demon walked may make
+  up having seen the Demon go in for the night, and tell it at the Demon's defence. Never where its
+  bluffed gift would make it implausible. #1004
 
 ### Belief and evidence (Lantern, Quill)
 - **Credibility is tempered by each listener's own view** (playtest 73881, Muse #6): a claim proven
@@ -95,6 +124,12 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 ### UI and code (Herald, Lantern)
 - **Every Workshop fit and centring keeps clear of the tools column,** so a card is never left
   half under it. #989
+- **The reveal shows evil's frames and the Changeling's faces,** in the approved wording: each
+  soul's last frame on its card, the Changeling's faces by night, the full history in the text
+  grimoire. #992
+- **An unread voice line is removed** ("I'm not the X myself"), after the gift-guess change. #1005
+- **Two backlog items close:** the Tier 3 file splits, and no broken reading clearing the Demon
+  frame for more gifts (a broken Confessor needed no change). #1002, #1003
 - **The judge's five largest files are split** along their seams, with no change in play (the rest
   of Argon's audit). #995
 
