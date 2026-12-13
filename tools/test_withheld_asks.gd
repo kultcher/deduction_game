@@ -20,6 +20,10 @@ const MindCallOn = preload("res://sim/mind_call_on.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const Gifts = preload("res://sim/gifts.gd")
 
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
+const Social = preload("res://sim/social.gd")
+
 var checks = 0
 var fails = 0
 
@@ -30,385 +34,271 @@ func _check(ok: bool, label: String) -> void:
 		fails += 1
 		push_error(label)
 
-func _world(sd: int, day: int = 2):
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(sd, 10)
-	g.w.day = day
-	return g.w
 
-## A good first-night reader with an unshared reading, and a good asker who heard its claim
-## on day 1. [] when the deal has none.
-func _pair(w) -> Array:
-	var c = null
-	for m in w.living_good():
-		if C.has_role_def(m.role) and C.role_def(m.role).first_night and m.info_log.any(func(e): return not e.get("shared", false) and str(e.get("role", "")) == m.role):
-			c = m
-			break
-	if c == null:
-		return []
-	var a = w.living_good().filter(func(m): return m != c)[0]
-	a.known_claims[c.id] = {"role": c.role, "readings": [], "via": c.id, "first_claimed_day": 1}
-	return [a, c]
-
-func _closed(n) -> void:
-	n.traits["privacy"] = 1.0
-	n.pressure = 0.0
-
-func _shape_ok(r: Dictionary) -> bool:
-	return r.get("claim") is Dictionary and r.claim.has("day") and r.claim.has("role") and r.get("tick") is int and r.get("day") is int \
-		and r.get("venue", "") in ["private", "meeting"] and r.get("kind", "") in ["deferred", "deflected"] and r.get("reason", "x") in ["friend", "burden", "distrust", ""] \
-		and r.get("known_to") is Array and not r.has("shared_at")
-
+# #627 moved the old refusal sample when morning approaches changed. Check the
+# actual closed-claimant probability and both outcomes, independent of that sample.
 func _init() -> void:
-	_private_asks()
-	_private_answers()
-	_meeting_press()
-	_call_on_record()
-	_sightings()
-	_late_readings()
+	for scenario in [_asks, _answers, _bluff, _press, _beloved, _call_on, _sightings, _late]:
+		var sc = ScriptDef.default_script()
+		sc.forced = ["clerk", "archivist", "gravedigger"]
+		if scenario == _beloved:
+			sc.forced.append("unrequited")
+		else:
+			sc.secrets.erase("unrequited")
+		sc.forced_bluffs = ["seer"]
+		if not sc.ok(7):
+			_check(false, str(sc.check(7).errors))
+			break
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(8000, 7, sc)
+		var w = g.w
+		w.day = 2
+		w.phase = C.EVENING
+		w.dlog.live_feed.enabled = true
+		var roles := {}
+		for n in w.living_good():
+			roles[n.role] = n
+		if not roles.has_all(["clerk", "gravedigger", "archivist"]) or w.evil_plan.bluffs.get(w.demon().id) != "seer":
+			_check(false, "missing required gift or bluff")
+			break
+		var c = roles.clerk
+		var a = roles.gravedigger
+		if c.info_log.size() != 1 or c.info_log[0].role != c.role or c.info_log[0].get("shared", false) or c.info_log[0].day != 0:
+			_check(false, "expected a private night-zero Clerk reading")
+			break
+		# Each scenario supplies its own observations and claims.
+		for n in [a, c, roles.archivist]:
+			n.beliefs = n.beliefs.filter(func(b): return b.get("kind") != "saw")
+			n.known_claims.clear()
+		w.meeting = {"pending": {}, "nominated": [], "results": [], "nominators": [], "block": "", "block_count": 0}
+		print("Scenario ", scenario.get_method())
+		scenario.call(w, a, c, roles.archivist)
 	print("Withheld asks: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
-func _private_asks() -> void:
-	var asked := 0
-	var tries := 0
-	var twice := false
-	var expect := 0.0
-	for sd in range(8000, 8080):
-		var w = _world(sd)
-		var p: Array = _pair(w)
-		if p.is_empty():
-			continue
-		tries += 1
-		var a = p[0]
-		expect += Tuning.Social.ASK_PRIVATE_BASE + Tuning.Social.ASK_PRIVATE_WARY * clampf(a.suspicion.get(p[1].id, 0.0), 0.0, 1.0) + Tuning.Social.ASK_PRIVATE_INSIGHT * float(a.traits.get("insight", 0.5))
-		if Withheld.maybe_ask_private(w, a, p[1]):
-			asked += 1
-			twice = twice or Withheld.maybe_ask_private(w, a, p[1])
-	print("private asks: %d of %d owed pairs (expected about %.1f)" % [asked, tries, expect])
-	_check(tries >= 20 and asked > 0 and asked < tries, "a good NPC sometimes asks a claimant for the reading its gift owes")
-	_check(absf(asked - expect) <= maxf(6.0, expect * 0.6), "at about the approved rate")
-	_check(not twice, "at most once per pair per day")
-	# Not owed: claimed today, a reading already heard, a gift that reads after a hanging, an evil asker.
-	var bad := false
-	var cases := 0
-	for sd in range(8000, 8030):
-		var w = _world(sd)
-		var p: Array = _pair(w)
-		if p.is_empty():
-			continue
-		cases += 1
-		var a = p[0]
-		var c = p[1]
-		a.known_claims[c.id]["first_claimed_day"] = w.day
-		bad = bad or not Withheld.private_claim(w, a, c).is_empty()
-		a.known_claims[c.id]["first_claimed_day"] = 1
-		a.known_claims[c.id]["readings"] = [c.info_log[0]]
-		bad = bad or not Withheld.private_claim(w, a, c).is_empty()
-		a.known_claims[c.id] = {"role": "gravedigger", "readings": [], "via": c.id, "first_claimed_day": 1}
-		bad = bad or not Withheld.private_claim(w, a, c).is_empty()
-		var e = w.evil_team()[0]
-		e.known_claims[c.id] = {"role": c.role, "readings": [], "via": c.id, "first_claimed_day": 1}
-		bad = bad or not Withheld.private_claim(w, e, c).is_empty()
-	_check(cases >= 10 and not bad, "never for a claim made today, a reading already heard, a Gravedigger's claim, or by an evil asker")
 
-func _private_answers() -> void:
-	var refused := 0
-	var shape := true
-	var later_shared := 0
-	var shared_open := 0
-	var cases := 0
-	for sd in range(8100, 8260):
-		var w = _world(sd)
-		var p: Array = _pair(w)
-		if p.is_empty():
-			continue
-		var a = p[0]
-		var c = p[1]
-		cases += 1
-		_closed(c)
-		c.npc_trust[a.id] = 0.0
-		var claim: Dictionary = Withheld.private_claim(w, a, c)
-		var r0: Dictionary = Withheld.answer_private(w, c, a, claim)
-		if r0.outcome in ["deferred", "deflected"]:
-			refused += 1
-			var rec: Dictionary = w.withheld_refusals[-1]
-			shape = shape and _shape_ok(rec) and rec.venue == "private" and rec.known_to == [a.id] and rec.asker == a.id and rec.claimant == c.id and rec.claim.role == c.role
-			if r0.outcome == "deferred":
-				shape = shape and rec.reason != ""
-			# Open now: it tells the asker, and the refusal gets shared_at.
-			c.traits["privacy"] = 0.0
-			c.npc_trust[a.id] = 1.0
-			c.pressure = 1.0
-			var r1: Dictionary = Withheld.answer_private(w, c, a, claim)
-			if r1.outcome == "shared":
-				shared_open += 1
-				later_shared += int(rec.has("shared_at") and rec.shared_at is int and not a.known_claims[c.id]["readings"].is_empty())
-	print("closed claimants refused %d of %d; then answered %d (shared_at set %d)" % [refused, cases, shared_open, later_shared])
-	# About two in three (104 of 160 deals before #627, 106 after; 101 of 160 on the Storyteller's
-	# deal, Dec 6): "mostly" is more than three in five, on 160 deals (on 80 the Storyteller's deal
-	# came out 46, 57%, by chance alone).
-	_check(cases >= 20 and refused * 5 >= cases * 3, "a closed claimant that distrusts the asker mostly holds back")
-	_check(shape, "each private refusal is on the record: the asker alone knows of it, with its claim, kind and reason")
-	_check(shared_open >= 5 and later_shared == shared_open, "the reading told later reaches the asker, and the refusal gets shared_at")
-	# A bluffer with a made-up reading answers.
-	var bluffs := 0
-	var answered := 0
-	for sd in range(8200, 8240):
-		var w = _world(sd)
-		for e in w.evil_team():
-			var role: String = str(w.evil_plan["bluffs"].get(e.id, ""))
-			if role == "" or not C.has_role_def(role) or not C.role_def(role).first_night:
-				continue
-			var a = w.living_good()[0]
-			a.known_claims[e.id] = {"role": role, "readings": [], "via": e.id, "first_claimed_day": 1}
-			var claim: Dictionary = Withheld.private_claim(w, a, e)
-			if claim.is_empty():
-				continue
-			bluffs += 1
-			answered += int(Withheld.answer_private(w, e, a, claim).outcome == "shared")
-			break
-	print("bluffers asked: %d, answered with the made-up reading: %d" % [bluffs, answered])
-	_check(bluffs >= 5 and answered * 10 >= bluffs * 8, "a bluffer with a made-up reading answers")
+func _claim(a, c, role: String) -> void:
+	a.known_claims[c.id] = {"role": role, "readings": [], "via": c.id, "first_claimed_day": 1}
 
-## A public claimant on day 1 that gave no reading, a confident presser that suspects it.
-func _press_setup(w) -> Array:
-	var c = null
-	for m in w.living_good():
-		if C.has_role_def(m.role) and C.role_def(m.role).first_night:
-			c = m
-			break
-	if c == null:
-		return []
+
+func _probability(w, topic: String, expected: float) -> void:
+	var rolls = w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == topic)
+	_check(rolls.size() == 1 and is_equal_approx(rolls[0].data.details.probability, expected), "%s probability %.4f" % [topic, expected])
+
+
+func _blocked(w, a, c, label: String) -> void:
+	var draw := Draw.new(w, a.id, "ask_withheld_private", null, c.id, "", -1, false)
+	var asked := Withheld.maybe_ask_private(w, a, c)
+	_check(draw.finish(w) and not asked, label)
+
+
+func _asks(w, a, c, other) -> void:
+	_claim(a, c, c.role)
+	a.known_claims[c.id].first_claimed_day = w.day
+	_blocked(w, a, c, "today's claim")
+	a.known_claims[c.id].first_claimed_day = 1
+	a.known_claims[c.id].readings = [c.info_log[0]]
+	_blocked(w, a, c, "already heard")
+	_claim(a, c, "gravedigger")
+	_blocked(w, a, c, "no hanging")
+	_claim(w.demon(), c, c.role)
+	_blocked(w, w.demon(), c, "evil asker")
+	_claim(a, c, c.role)
+	a.traits.insight = 0.75
+	a.suspicion[c.id] = 0.4
+	var p: float = Tuning.Social.ASK_PRIVATE_BASE + 0.4 * Tuning.Social.ASK_PRIVATE_WARY + 0.75 * Tuning.Social.ASK_PRIVATE_INSIGHT
+	w.dlog.configure_trace(true)
+	var draw := Draw.new(w, a.id, "ask_withheld_private", p, c.id)
+	var asked := Withheld.maybe_ask_private(w, a, c)
+	_check(draw.finish(w) and not asked, "ask rejects equality")
+	_probability(w, "ask_withheld_private", p)
+	draw = Draw.new(w, a.id, "ask_withheld_private", p - 0.001, c.id)
+	Social.converse(w, a, c, "evening")
+	_check(draw.finish(w) and a.dialogue_memory.get("withheld_asked", {}).get(c.id) == w.day, "conversation asks below threshold")
+	# Hold knowledge constant so hearing the answer cannot mask a missing pair guard.
+	_claim(a, c, c.role)
+	_blocked(w, a, c, "same pair cannot ask twice")
+	_claim(other, c, c.role)
+	_check(not Withheld.private_claim(w, other, c).is_empty(), "another asker still eligible")
+	w.day += 1
+	_check(not Withheld.private_claim(w, a, c).is_empty(), "pair eligible tomorrow")
+
+
+func _record(w, asker: String, c, role: String, day: int, venue: String) -> Dictionary:
+	if w.withheld_refusals.size() != 1:
+		_check(false, "expected one %s refusal" % venue)
+		return {}
+	var r: Dictionary = w.withheld_refusals[0]
+	_check(r.claimant == c.id and r.asker == asker and r.claim == {"day": day, "role": role}
+		and r.day == w.day and r.tick == Withheld.tick(w) and r.venue == venue
+		and r.known_to == ([asker] if venue == "private" else ["public"]) and r.tick is int and not r.has("shared_at")
+		and ((r.kind == "deferred" and r.reason in ["distrust", "friend", "burden"]) or (r.kind == "deflected" and r.reason == "")), "refusal identity, reason and audience")
+	return r
+
+
+func _answers(w, a, c, other) -> void:
+	_claim(a, c, c.role)
+	c.traits.privacy = 1.0
+	c.npc_trust[a.id] = 0.0
+	c.pressure = 0.0
+	var claim := Withheld.private_claim(w, a, c)
+	var weight: float = Tuning.Social.SHARE_READING_PRESSURE_SCALE * Tuning.Meeting.CALL_ON_PRESSURE_BUMP
+	var p: float = weight / (weight + Tuning.Social.IDLE_CHAT_WEIGHT)
+	_check(p <= 0.4, "closed claimant refuses at least three times in five")
+	w.dlog.configure_trace(true)
+	var draw := Draw.new(w, c.id, "answer_withheld_private", p, a.id)
+	var answer := Withheld.answer_private(w, c, a, claim)
+	_check(draw.finish(w) and answer.outcome == "deferred" and answer.reason == "distrust", "closed claimant defers at equality")
+	_probability(w, "answer_withheld_private", p)
+	var rec := _record(w, a.id, c, c.role, c.info_log[0].day, "private")
+	_check(a.known_claims[c.id].readings.is_empty() and c.pressure == 0.0, "no delivery or lingering pressure")
+	c.traits.privacy = 0.0
+	c.npc_trust[a.id] = 1.0
+	c.pressure = 1.0
+	draw = Draw.new(w, c.id, "answer_withheld_private", 0.0, a.id)
+	answer = Withheld.answer_private(w, c, a, claim)
+	_check(draw.finish(w) and answer.outcome == "shared" and rec.get("shared_at") is int, "later answer closes refusal")
+	_check(a.known_claims[c.id].readings.size() == 1 and w.living().all(func(n): return n == a or n == c or n.known_claims.get(c.id, {}).get("readings", []).is_empty()), "only asker hears it")
+	_claim(other, c, c.role)
+	c.npc_trust[other.id] = 1.0
+	draw = Draw.new(w, c.id, "answer_withheld_private", 1.0, other.id)
+	answer = Withheld.answer_private(w, c, other, Withheld.private_claim(w, other, c))
+	_check(draw.finish(w) and answer.outcome == "deflected" and answer.reason == "", "no excuse for trusted asker")
+
+
+func _bluff(w, a, _c, _other) -> void:
+	var d = w.demon()
+	_claim(a, d, "seer")
+	var draw := Draw.new(w, d.id, "answer_withheld_private", null, a.id, "", -1, false)
+	var answer := Withheld.answer_private(w, d, a, Withheld.private_claim(w, a, d))
+	_check(draw.finish(w) and answer.outcome == "shared" and a.known_claims[d.id].readings.size() == 1
+		and a.known_claims[d.id].readings[0].role == "seer" and d.info_log.any(func(e): return e.role == "seer" and e.get("fake", false)), "bluffer gives its fabricated reading without willingness roll")
+
+
+func _public(w, a, c) -> void:
 	c.claim_public = true
 	c.claimed_role = c.role
 	w.public_claims.append({"day": 1, "who": c.id, "role": c.role})
-	for e in c.info_log:
-		e["shared"] = false
-	var n = w.living_good().filter(func(m): return m != c)[0]
-	n.traits["confidence"] = 1.0
-	n.suspicion[c.id] = 0.6
-	w.meeting = {"block": "", "block_count": 0, "nominated": [], "nominators": [], "results": [], "pending": {}}
-	return [n, c]
+	a.traits.confidence = Tuning.Meeting.PRESS_WITHHELD_CONFIDENCE_MIN
+	a.suspicion[c.id] = Tuning.Meeting.GOOD_ACCUSE_MIN_SUSP
 
-func _meeting_press() -> void:
-	var pressed := 0
-	var tries := 0
-	var twice := false
-	var lines_ok := true
-	var rec_ok := true
-	var refusals := 0
-	for sd in range(8300, 8380):
-		var w = _world(sd)
-		var p: Array = _press_setup(w)
-		if p.is_empty():
-			continue
-		tries += 1
-		var n = p[0]
-		var c = p[1]
-		_closed(c)
-		c.trust = 0.0
-		c.npc_trust[n.id] = 0.0
-		c.traits["composure"] = 1.0
-		var lines: Array = []
-		var facts: Array = []
-		var before: int = w.withheld_refusals.size()
-		if Withheld.meeting_press(w, n, lines, facts):
-			pressed += 1
-			lines_ok = lines_ok and lines.size() >= 2 and str(lines[0].get("speaker", "")) == n.id and lines.slice(1).all(func(l): return str(l.get("speaker", "")) == c.id)
-			var m2 = w.living_good().filter(func(m): return m != n and m != c)[0]
-			m2.traits["confidence"] = 1.0
-			m2.suspicion[c.id] = 0.6
-			twice = twice or Withheld.meeting_press(w, m2, [], [])
-	var want: float = Tuning.Meeting.PRESS_WITHHELD_SCALE
-	print("meeting presses: %d of %d (approved chance at full confidence %.2f)" % [pressed, tries, want])
-	_check(tries >= 30 and pressed > 0 and absf(float(pressed) / tries - want) < 0.15, "a confident NPC sometimes presses a suspected claimant that gave no reading, at about the approved rate")
-	_check(lines_ok, "the press is spoken by the presser, the answer by the claimant")
-	_check(not twice, "at most once per meeting")
-	# A public claimant holds a reading back only for a reason, here an Unrequited's: it names
-	# the one they love (burdens prototype). Pressed, it refuses, and that's on the record.
-	for sd in range(8300, 8500):
-		var w = _world(sd)
-		var p: Array = _press_setup(w)
-		if p.is_empty():
-			continue
-		var n = p[0]
-		var c = p[1]
-		if not MindCallOn._untold_sightings(w, c).is_empty() or not MindCallOn._untold_late(w, c).is_empty():
-			continue
-		var bel: String = ""
-		for e in c.info_log:
-			var who: Array = Gifts.implicated(e)
-			if not who.is_empty() and who.size() <= 2 and not (c.id in who):
-				bel = str(who[0])
-				break
-		if bel == "":
-			continue
-		c.secret_mod = "unrequited"
-		c.beloved = bel
-		n.traits["confidence"] = 1.0
-		var before: int = w.withheld_refusals.size()
-		var k: int = 0
-		while k < 20 and not Withheld.meeting_press(w, n, [], []):
-			k += 1
-		if w.withheld_refusals.size() > before:
-			refusals += 1
-			var rec: Dictionary = w.withheld_refusals[-1]
-			rec_ok = rec_ok and _shape_ok(rec) and rec.venue == "meeting" and rec.known_to == ["public"] and rec.asker == n.id and rec.claimant == c.id
-	print("Unrequited claimants pressed, refusals recorded: %d" % refusals)
-	_check(refusals >= 3 and rec_ok, "a refusal at the meeting is on the record as public, with the presser as the asker")
-	# Not when not confident enough, not suspected enough, or once a reading is out.
-	var bad := false
-	for sd in range(8300, 8330):
-		var w = _world(sd)
-		var p: Array = _press_setup(w)
-		if p.is_empty():
-			continue
-		p[0].traits["confidence"] = Tuning.Meeting.PRESS_WITHHELD_CONFIDENCE_MIN - 0.05
-		bad = bad or Withheld.meeting_press(w, p[0], [], [])
-		p[0].traits["confidence"] = 1.0
-		p[0].suspicion[p[1].id] = Tuning.Meeting.GOOD_ACCUSE_MIN_SUSP - 0.05
-		bad = bad or Withheld.meeting_press(w, p[0], [], [])
-	_check(not bad, "never below the confidence floor, or short of the accusing level of suspicion")
 
-func _call_on_record() -> void:
-	var recs := 0
-	var ok := true
-	var shared_ok := 0
-	for sd in range(8400, 8440):
-		var w = _world(sd)
-		var c = null
-		for m in w.living_good():
-			if not m.claim_public and m.info_log.any(func(e): return not e.get("shared", false)):
-				c = m
-				break
-		if c == null:
-			continue
-		_closed(c)
-		c.traits["composure"] = 1.0
-		c.traits["confidence"] = 0.0
-		c.traits["gossip"] = 0.0
-		c.trust = 0.0
-		var r: Dictionary = MindCallOn.respond(w, c)
-		if not r.outcome in ["deferred", "deflected"]:
-			continue
-		recs += 1
-		var rec: Dictionary = w.withheld_refusals[-1]
-		ok = ok and _shape_ok(rec) and rec.asker == "player" and rec.venue == "meeting" and rec.known_to == ["public"]
-		# The reading comes out before the town: the refusal gets shared_at.
-		c.claim_public = true
-		c.claimed_role = c.role
-		MindMeeting._public_disclosure(w, c, [], [])
-		shared_ok += int(rec.has("shared_at") or c.info_log.filter(func(e): return e.get("shared", false) and str(e.get("role", "")) == rec.claim.role and int(e.get("day", -1)) == rec.claim.day).is_empty())
-	print("Call on refusals recorded: %d; shared_at after going public: %d" % [recs, shared_ok])
-	_check(recs >= 5 and ok, "a refusal of the Demonologist's Call on is on the record, asker \"player\"")
-	_check(shared_ok == recs, "when the reading comes out before the town, the refusal gets shared_at")
+func _window(w, n) -> void:
+	n.beliefs.append({"kind": "saw", "day": 1, "phase": C.NIGHT, "who": w.demon().id,
+		"block": n.home_block, "loc": "", "how": "window", "detail": "leaving_home"})
 
-## Night sightings (Codex on #588): a sighting held back from a Call on gets shared_at once
-## volunteered; a pressed claimant's sighting reaches the town as the claimant's.
-func _sightings() -> void:
-	var recs := 0
-	var closed := 0
-	for sd in range(8500, 8580):
-		var w = _world(sd, 3)
-		var c = null
-		for m in w.living_good():
-			# Not an Unrequited under the spell: what it holds for its beloved stays held (#654).
-			if m.secret_mod == "unrequited":
-				continue
-			if not MindCallOn._untold_sightings(w, m).is_empty() and MindCallOn._unshared_readings(w, m).is_empty() and MindCallOn._untold_late(w, m).is_empty():
-				c = m
-				break
-		if c == null:
-			continue
-		_closed(c)
-		c.traits["gossip"] = 0.0
-		c.traits["confidence"] = 0.0
-		c.traits["composure"] = 1.0
-		c.trust = 0.0
-		var r: Dictionary = MindCallOn.respond(w, c)
-		if not r.outcome in ["deferred", "deflected"]:
-			continue
-		var rec: Dictionary = w.withheld_refusals[-1]
-		if str(rec.claim.role) != "":
-			continue
-		recs += 1
-		c.traits["gossip"] = 1.0
-		c.traits["confidence"] = 1.0
-		MindMeeting._volunteer_night_sightings(w, c, [], [], 5.0)
-		closed += int(rec.has("shared_at"))
-	print("sighting refusals at a Call on: %d; closed once volunteered: %d" % [recs, closed])
-	_check(recs >= 3 and closed == recs, "a night sighting held back from a Call on gets shared_at once volunteered")
-	var pressed := 0
-	var heard := 0
-	for sd in range(8600, 8700):
-		var w = _world(sd, 3)
-		var p: Array = _press_setup(w)
-		if p.is_empty():
-			continue
-		var n = p[0]
-		var c = p[1]
-		var seen: Array = MindCallOn._untold_sightings(w, c)
-		if seen.is_empty():
-			continue
-		c.traits["gossip"] = 1.0
-		c.traits["confidence"] = 1.0
-		var facts: Array = []
-		var k: int = 0
-		while k < 20 and not Withheld.meeting_press(w, n, [], facts):
-			k += 1
-		var sf: Array = facts.filter(func(f): return str(f.get("kind", "")) == "sighting" and str(f.get("source", "")) == c.id)
-		if sf.is_empty():
-			continue
-		pressed += 1
-		var key: String = "sighting:%s:%d" % [str(sf[0].subject[0]), int(sf[0].day)]
-		heard += int(w.living_good().any(func(l): return l != c and l != n and l.heard.has(key)))
-	print("pressed claimants who told a sighting: %d; heard by the town: %d" % [pressed, heard])
-	_check(pressed >= 3 and heard == pressed, "a pressed claimant's night sighting reaches the town as the claimant's")
 
-## A dead reader's reading, held back from a Call on by the one it told: the refusal gets
-## shared_at once that NPC relays it to the town (Codex on #588).
-func _late_readings() -> void:
-	var recs := 0
-	var closed := 0
-	for sd in range(8700, 8800):
-		var w = _world(sd, 3)
-		var src = null
-		for m in w.living_good():
-			if not m.info_log.is_empty():
-				src = m
-				break
-		if src == null:
-			continue
-		var e: Dictionary = src.info_log[0]
-		e["shared"] = false
-		var c = null
-		for m in w.living_good():
-			if m != src and m.secret_mod != "unrequited" and MindCallOn._unshared_readings(w, m).is_empty() and MindCallOn._untold_sightings(w, m).is_empty():
-				c = m
-				break
-		if c == null:
-			continue
-		src.alive = false
-		c.known_claims[src.id] = {"role": src.role, "readings": [e], "via": src.id, "first_claimed_day": 1}
-		_closed(c)
-		c.traits["composure"] = 1.0
-		c.trust = 0.0
-		c.npc_trust[src.id] = 0.0
-		var r: Dictionary = MindCallOn.respond(w, c)
-		if not r.outcome in ["deferred", "deflected"]:
-			continue
-		var rec: Dictionary = w.withheld_refusals[-1]
-		if rec.claim.role != str(e.get("role", "")) or rec.claim.day != int(e.get("day", -1)):
-			continue
-		recs += 1
-		c.traits["privacy"] = 0.0
-		c.npc_trust[src.id] = 1.0
-		for k in range(20):
-			MindMeeting._late_relay(w, c, [], [])
-			if c.told_to.has("town|late:%s:%d:%s" % [src.id, int(e.get("day", -1)), str(e.get("role", ""))]):
-				break
-		closed += int(rec.has("shared_at"))
-	print("late-reading refusals at a Call on: %d; closed once relayed: %d" % [recs, closed])
-	_check(recs >= 3 and closed == recs, "a dead reader's reading held back from a Call on gets shared_at once relayed")
+func _no_press(w, a, c, label: String) -> void:
+	var draw := Draw.new(w, a.id, "press_withheld", null, c.id, "", -1, false)
+	var pressed := Withheld.meeting_press(w, a, [], [])
+	_check(draw.finish(w) and not pressed, label)
+
+
+func _press(w, a, c, other) -> void:
+	_public(w, a, c)
+	a.traits.confidence -= 0.01
+	_no_press(w, a, c, "below confidence floor")
+	a.traits.confidence = Tuning.Meeting.PRESS_WITHHELD_CONFIDENCE_MIN
+	a.suspicion[c.id] -= 0.01
+	_no_press(w, a, c, "below suspicion floor")
+	a.suspicion[c.id] = Tuning.Meeting.GOOD_ACCUSE_MIN_SUSP
+	w.public_claims[-1].day = w.day
+	_no_press(w, a, c, "no press on day of claim")
+	w.public_claims[-1].day = 1
+	var p: float = Tuning.Meeting.PRESS_WITHHELD_SCALE * a.traits.confidence
+	w.dlog.configure_trace(true)
+	var draw := Draw.new(w, a.id, "press_withheld", p, c.id)
+	var pressed := Withheld.meeting_press(w, a, [], [])
+	_check(draw.finish(w) and not pressed, "press rejects equality")
+	_probability(w, "press_withheld", p)
+	_window(w, c)
+	c.traits.gossip = 1.0
+	c.traits.confidence = 1.0
+	_check(not other.heard.has("sighting:%s:1" % w.demon().id), "fresh sighting")
+	var lines := []
+	var facts := []
+	draw = Draw.new(w, a.id, "press_withheld", p - 0.001, c.id)
+	pressed = Withheld.meeting_press(w, a, lines, facts)
+	_check(draw.finish(w) and pressed and w.meeting.get("withheld_pressed") == a.id, "press at both eligibility floors")
+	_check(lines.size() >= 2 and lines[0].speaker == a.id and lines.slice(1).all(func(l): return l.speaker == c.id), "presser and claimant speak in order")
+	# #588. A bystander must hear it from the claimant, not the presser.
+	var key := "sighting:%s:1" % w.demon().id
+	_check(facts.any(func(f): return f.get("kind") == "sighting" and f.source == c.id and f.subject == [w.demon().id] and f.day == 1)
+		and other.heard.has(key), "claimant's sighting reaches a bystander")
+	# Use a second, still-owing claimant so disclosure cannot mask a broken cap.
+	_public(w, c, other)
+	_no_press(w, c, other, "no second press, even from another speaker")
+	w.meeting.erase("withheld_pressed")
+	draw = Draw.new(w, c.id, "press_withheld", 1.0, other.id)
+	pressed = Withheld.meeting_press(w, c, [], [])
+	_check(draw.finish(w) and not pressed, "same candidate eligible after meeting reset")
+
+
+func _beloved(w, a, _clerk, c) -> void:
+	if c.info_log.size() != 1 or c.info_log[0].role != c.role or c.info_log[0].get("shared", false):
+		_check(false, "expected one private Archivist reading")
+		return
+	var implicated := Gifts.implicated(c.info_log[0])
+	var carriers = w.living_good().filter(func(n): return n.secret_mod == "unrequited")
+	if carriers.size() != 1 or implicated.is_empty() or implicated.size() > 2 or c.id in implicated:
+		_check(false, "need one Unrequited and a narrow Archivist reading")
+		return
+	# Keep one burden in play. Place it on the Archivist with a named beloved.
+	carriers[0].secret_mod = ""
+	carriers[0].beloved = ""
+	c.secret_mod = "unrequited"
+	c.beloved = implicated[0]
+	_public(w, a, c)
+	var draw := Draw.new(w, a.id, "press_withheld", 0.0, c.id)
+	var pressed := Withheld.meeting_press(w, a, [], [])
+	_check(draw.finish(w) and pressed and not c.info_log[0].shared, "Unrequited protects the beloved")
+	_record(w, a.id, c, c.role, c.info_log[0].day, "meeting")
+
+
+func _quiet(n) -> void:
+	n.traits.privacy = 1.0
+	n.traits.composure = 1.0
+	n.traits.confidence = 0.0
+	n.traits.gossip = 0.0
+	n.trust = 0.0
+	n.pressure = 0.0
+
+
+func _call_on(w, _a, c, _other) -> void:
+	_quiet(c)
+	var draw := Draw.new(w, c.id, "claim", 1.0)
+	var answer := MindCallOn.respond(w, c)
+	_check(draw.finish(w) and answer.outcome in ["deferred", "deflected"], "declines player's Call on")
+	var rec := _record(w, "player", c, c.role, c.info_log[0].day, "meeting")
+	MindMeeting._public_disclosure(w, c, [], [])
+	_check(c.info_log[0].shared and rec.get("shared_at") is int, "public disclosure closes the player's refusal")
+
+
+func _sightings(w, a, _c, _other) -> void:
+	_quiet(a)
+	_window(w, a)
+	var answer := MindCallOn.respond(w, a)
+	_check(answer.outcome in ["deferred", "deflected"], "holds back a window sighting")
+	var rec := _record(w, "player", a, "", 1, "meeting")
+	a.traits.gossip = 1.0
+	a.traits.confidence = 1.0
+	var facts := []
+	MindMeeting._volunteer_night_sightings(w, a, [], facts)
+	_check(facts.size() == 1 and facts[0].kind == "sighting" and rec.get("shared_at") is int, "volunteering closes the sighting refusal")
+
+
+func _late(w, a, c, _other) -> void:
+	_claim(a, c, c.role)
+	var e: Dictionary = c.info_log[0]
+	a.known_claims[c.id].readings = [e]
+	c.alive = false
+	_quiet(a)
+	var draw := Draw.new(w, a.id, "late_relay", 1.0)
+	var answer := MindCallOn.respond(w, a)
+	_check(draw.finish(w) and answer.outcome in ["deferred", "deflected"], "holds back a dead reader's report")
+	var rec := _record(w, "player", a, c.role, e.day, "meeting")
+	draw = Draw.new(w, a.id, "late_relay", 0.0)
+	var facts := []
+	MindMeeting._late_relay(w, a, [], facts)
+	_check(draw.finish(w) and facts.size() == 1 and facts[0].via == a.id and rec.get("shared_at") is int, "relay closes the dead reader's refusal")

@@ -69,6 +69,11 @@ func _init() -> void:
 	fixture = Draw.new(w, a.id, "test", null, "", "", -1, false)
 	check(fixture.finish(w), "ineligible actor skips draw")
 
+	fixture = Draw.new(w, a.id, "test", 0.0)
+	var overlap := Draw.new(w, b.id, "ask", 1.0)
+	check(not overlap.finish(w) and overlap.problem == "overlapping draw fixtures", "overlap diagnosed")
+	check(w.decision_roll(a, "test", 0.5) and fixture.finish(w), "original expectation survives overlap")
+
 	# Negative controls. A stale, missed, repeated or mistargeted expectation must fail.
 	fixture = Draw.new(w, a.id, "test", 0.0)
 	check(not fixture.finish(w), "unused expectation")

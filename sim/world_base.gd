@@ -140,7 +140,7 @@ func pick(arr: Array):
 func chance(p: float) -> bool:
 	return rng.randf() < p
 
-## Test RFC H1/H2 (Michael, Dec 13). Only shared-stream decisions pass this seam.
+## Test RFC H1/H2 (Michael, Dec 13). Only decision_roll, decision_pick and Mind.decide use this hook.
 ## Always take the real draw first. Keyed, daily and Storyteller rolls stay independent.
 ## Optional per-world callback, never installed in play or stored in a save.
 var decision_draw_override: Callable

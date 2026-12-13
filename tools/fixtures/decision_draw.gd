@@ -42,6 +42,7 @@ func _replace(day: int, phase: int, actor: String, topic: String, target: String
 
 func finish(w) -> bool:
 	if w.decision_draw_override != _replace:
+		print("Draw fixture %s: %s" % [key, problem if problem != "" else "wrong world or detached callback"])
 		return false
 	w.decision_draw_override = Callable()
 	if seen != expected or not problem.is_empty():

@@ -1,6 +1,8 @@
 ## Deliberate seeding (reading_interpretation.md §1.7). Exercise actual decisions on a
 ## fixed cohort. #799 and #913 changed which readings reached the boosted sample.
 ## Never choose a deal by the outcome, or infer the boost from a handful of successes.
+## #913 moved the sample. Exact probability, draw and outcome checks cover the rule.
+## Four fault probes verified boost, trust equality, retry and source stripping (PR #1013).
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
