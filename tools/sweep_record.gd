@@ -300,6 +300,9 @@ static func _watch(w) -> Dictionary:
 			if str(e.get("id", "")) == id and not str(e.get("kind", "")) in kinds:
 				kinds.append(str(e.get("kind", "")))
 		return kinds
+	# A timeout ends in start_new_day after its day += 1, so that last day is never played
+	# (Codex on #1022).
+	var last_day: int = w.day - 1 if w.day > w.max_days else w.day
 	var strong := [0, 0]
 	var spared := {"0": [0, 0], "1": [0, 0], "2": [0, 0]}  # nights -> [claimant-days, Demon-framed]
 	for n in good:
@@ -312,7 +315,7 @@ static func _watch(w) -> Dictionary:
 		strong[0] += 1
 		if str(n.death_cause) == "executed":
 			strong[1] += 1
-		for d in range(cd + 1, w.day + 1):
+		for d in range(cd + 1, last_day + 1):
 			if not (n.alive or n.death_day >= d):
 				break
 			var nights: int = 0
@@ -329,7 +332,9 @@ static func _watch(w) -> Dictionary:
 	var wrongful := {"demon": 0, "minion": 0, "both": 0, "unframed": 0}
 	for ex in w.executions:
 		var p = w.by_id.get(ex.get("martyr_died", ex.get("id", "")))
-		if p == null or p.id in w.initial_evil_ids:
+		# Good when hanged, as autoplay's exec_good counts it: a soul the Revenant turned is a
+		# rightful hanging (Codex on #1022).
+		if p == null or p.is_evil():
 			continue
 		var kinds: Array = framed_as.call(p.id, int(ex.get("day", -1)))
 		var k: String = "both" if kinds.size() > 1 else (kinds[0] if kinds.size() == 1 else "unframed")

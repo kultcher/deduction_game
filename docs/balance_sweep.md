@@ -196,9 +196,10 @@ One JSON object per game. Flat fields:
     (`strong`, `mid`, `low`, `zero`, `warden`, `unclaimed`).
   - `strong_claimants`: `[good strong public claimants, hanged]`, worth taken at the first claim.
   - `spared_frame`: `{"0"|"1"|"2": [claimant-days, Demon-framed]}`. For each day a good strong
-    claimant was alive after its first public claim, the kill nights since the claim (capped at
+    claimant was alive after its first public claim (not the unplayed day a timeout ends on), the kill nights since the claim (capped at
     2), and whether `evil_plan.frame_history` held it as the Demon frame that day.
-  - `wrongful_by_frame`: good souls hanged (the Martyr who died in a substitution), by the frame
+  - `wrongful_by_frame`: souls good when hanged (the Martyr who died in a substitution; not one
+    the Revenant turned, as `exec_good` counts), by the frame
     held on them that day: `demon`, `minion`, `both`, `unframed`.
   - `bluff_pool`: the grimoire's dealt bluff `pool`, `pool_walkers`, the Demon's opening
     `demon_bluff`, and `demon_bluff_walks`.
