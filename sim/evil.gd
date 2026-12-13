@@ -119,6 +119,7 @@ static func _pick_scapegoat(w, why: String) -> void:
 			w.evil_plan["demon_frame"] = ""
 			_forget_frames(w, was_sg)
 			w.dlog.think(w.demon_id, "scapegoat", "Evil makes %s, its Demon frame and the last good soul a frame can hold, its scapegoat (%s)." % [df, why])
+			record_frames(w)
 		return
 	var best = null
 	var best_s = -1.0
@@ -145,6 +146,9 @@ static func _pick_scapegoat(w, why: String) -> void:
 	if was != "" and was != best.id:
 		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as scapegoat (%s)." % [best.id, why])
+	# Every new frame is recorded the moment it's picked, wherever the pick happens (a hanged
+	# frame replaced that night, a frame the Revenant turned): Codex on #992.
+	record_frames(w)
 
 ## The Demon frame (two frames; Michael, Dec 11-12): someone living and good, not proven innocent,
 ## not the scapegoat, and not someone evil has called a Minion by role. A claimed night walker
@@ -180,6 +184,7 @@ static func _pick_demon_frame(w, why: String) -> void:
 	if was != "" and was != best.id:
 		_forget_frames(w, was)
 	w.dlog.think(w.demon_id, "scapegoat", "Evil picks %s as its Demon frame (%s)." % [best.id, why], {"demon_frame": best.id})
+	record_frames(w)
 
 ## What makes someone a likely Demon in evil's story: seen out at night by evil, and a claimed
 ## gift that takes them out at night (Michael, Dec 12: a real claimed night walker where possible).
@@ -212,6 +217,37 @@ static func _demon_frame_lean(w, g) -> float:
 ## better (the Minion frame on a tie), and the other frame goes to the next best. Someone evil has
 ## called a Minion by role can't be the Demon frame, and the reverse.
 static func review_scapegoat(w) -> void:
+	_review_scapegoat(w)
+	record_frames(w)
+
+## The frames evil holds today, kept for the end-of-game reveal: evil_plan["frame_history"] =
+## {day: [{"kind": "demon"|"minion", "id"}...]}, in the order they were held. Written after each
+## morning review and again when a frame is replaced the same evening (Evil.on_proven_innocent);
+## a replacement is added after the frame it replaced, never over it, so a soul framed only that
+## morning keeps its record (Codex on #992). Nothing in the simulation reads it (Michael, Dec 12:
+## the reveal shows each soul's last frame, the grimoire the full history). With one frame, only
+## the Minion frame is kept.
+static func record_frames(w) -> void:
+	var fh: Dictionary = w.evil_plan.get("frame_history", {})
+	var today: Array = fh.get(w.day, [])
+	var held: Array = [["minion", EvilFrames.frame(w, "minion")]]
+	if not EvilFrames.one_frame(w):
+		held.append(["demon", EvilFrames.frame(w, "demon")])
+	for h in held:
+		if h[1] == "":
+			continue
+		# Skip only a repeat of this soul's latest frame today: a move back to an earlier frame
+		# (Minion, then Demon, then Minion) is a real change and is kept (Codex on #992).
+		var latest: String = ""
+		for e in today:
+			if e.id == h[1]:
+				latest = e.kind
+		if latest != h[0]:
+			today.append({"kind": h[0], "id": h[1]})
+	fh[w.day] = today
+	w.evil_plan["frame_history"] = fh
+
+static func _review_scapegoat(w) -> void:
 	ensure_scapegoat(w)
 	var cur: String = w.evil_plan.get("scapegoat", "")
 	if w.day < 2 or cur == "":
@@ -708,6 +744,7 @@ static func on_proven_innocent(w, id: String) -> void:
 			continue
 		fs_map[k] = false  # "nothing seen that night", not erased: erased, it could be made up anew
 		w.dlog.think(owner_id, "evil_plan", "Drops its untold night-%d frame on %s, now proven innocent." % [nd, w.by_id[id].name], {"dropped_frame": id, "day": nd})
+	record_frames(w)   # a frame replaced this evening shows in today's history entry
 
 ## Whether `m` has told anyone its sighting of `who` on night `nd` (an NPC, the player, the town).
 static func _frame_told(m, who: String, nd: int, blk: String) -> bool:

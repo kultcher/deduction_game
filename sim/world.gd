@@ -153,6 +153,9 @@ func setup(seed_in: int, npc_count: int = 7, on_cast_ready: Callable = Callable(
 
 	resolve_night()
 	day = 1
+	# The first day's frames, scripted overrides included, for the reveal's history; the morning
+	# review only starts on day 2 (Codex on #992). Record-only: nothing reads it in play.
+	Evil.record_frames(self)
 	phase = C.MORNING
 	start_phase()
 	dlog.end_action()
