@@ -302,7 +302,6 @@ const LINES = {
 	"meeting_note_anon": "Rumour has it {a} and {b} shared a scene at {place}, {when}.",
 	"role_query_heard_tier0": "A {role}? I've heard tell of one, but that's not my line to speak.",
 	"role_query_source_only": "Between us, {who} plays the {role}. What it's shown them, the script doesn't say.",
-	"role_query_not_me_leadin": "Alas, the {role} is not my part to play.",
 	"defence_pair_other": "{source}'s vision cast two players in shadow! Since I play on the side of the angels, look squarely at {other}!",
 	"defence_group_named": "{source}'s reading threw a shadow across a few of us! As I'm on the side of the angels, look squarely at {others}!",
 	"defence_group_others": "{source}'s reading threw a shadow across half the street! As I'm on the side of the angels, go hunting among the rest!",

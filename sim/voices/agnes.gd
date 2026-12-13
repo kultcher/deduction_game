@@ -284,7 +284,6 @@ const LINES = {
 	"meeting_note_anon": "I hear {a} and {b} were seen with their heads together at {place}, {when}.",
 	"role_query_heard_tier0": "Oh, I've heard of a {role}, but it's not my place to say more.",
 	"role_query_source_only": "Between us, dear, {who} is the {role}. What it's shown them, I couldn't tell you.",
-	"role_query_not_me_leadin": "Me? Oh no, dear, I'm not the {role}.",
 	"defence_pair_other": "{source} said evil lay with one of the two of us. Well, I know my own heart, so turn your eyes on {other}.",
 	"defence_group_named": "{source}'s reading fell on a few of us, dear. I know my own heart, so turn your eyes on {others}.",
 	"defence_group_others": "{source}'s reading fell on a whole handful of us, dear. I know my own heart, so look kindly among the rest.",

@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "A little bird says {a} and {b} were seen chatting at {place}, {when}.",
 	"role_query_heard_tier0": "A {role}? I've heard whispers, but that's not my card to play.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it's turned up for them, I couldn't say.",
-	"role_query_not_me_leadin": "Not my card, I'm afraid.",
 	"defence_pair_other": "{source} gave you a coin flip between two names. Since my side of the coin is clean, try looking at {other}.",
 	"defence_group_named": "{source} spread the odds across a few of us. Since my share is clean, try looking at {others}.",
 	"defence_group_others": "{source} spread the odds across a whole table of us. Since my share is clean, try the other seats.",

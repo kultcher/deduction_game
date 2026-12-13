@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I am informed that {a} and {b} were observed in conversation at {place}, {when}.",
 	"role_query_heard_tier0": "I have heard of a {role}, but it is not my place to elaborate.",
 	"role_query_source_only": "Between ourselves, {who} is the {role}. What it has disclosed to them, I cannot say.",
-	"role_query_not_me_leadin": "I am not the {role}.",
 	"defence_pair_other": "{source}'s reading implicated a pair; eliminating myself by direct knowledge leaves {other} as the necessary suspect.",
 	"defence_group_named": "{source}'s reading implicated a group; eliminating myself by direct knowledge leaves {others}.",
 	"defence_group_others": "{source}'s reading implicated a larger group; eliminating myself by direct knowledge leaves its remaining members.",
