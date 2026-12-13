@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}. Worth watching.",
 	"role_query_heard_tier0": "Heard of one. Not my place to say more.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it showed them, I couldn't say.",
-	"role_query_not_me_leadin": "I'm not the {role}.",
 	"defence_pair_other": "{source} said one of the two of us. Since it isn't me, stop wasting rope here and look at {other}.",
 	"defence_group_named": "{source}'s reading covers a few of us. It isn't me, so stop wasting rope here and look at {others}.",
 	"defence_group_others": "{source}'s reading covers a whole crowd. It isn't me, so stop wasting rope here and look at the rest.",

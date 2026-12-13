@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}! What could it mean?",
 	"role_query_heard_tier0": "I've heard of a {role}! But it's not my place to say—truly it isn't!",
 	"role_query_source_only": "Between us, {who} is the {role}! What it's shown them, heaven only knows.",
-	"role_query_not_me_leadin": "Me, the {role}? Heavens, no!",
 	"defence_pair_other": "{source} named two souls under shadow! My own soul is spotless, so turn your dreadful gaze upon {other}!",
 	"defence_group_named": "{source}'s reading cast a shadow over several souls! My own soul is spotless, so turn your dreadful gaze upon {others}!",
 	"defence_group_others": "{source}'s reading cast a shadow over a whole host of souls! My own is spotless, so turn your dreadful gaze upon the rest!",

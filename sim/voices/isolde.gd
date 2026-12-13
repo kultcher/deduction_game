@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}.",
 	"role_query_heard_tier0": "I've heard of one, but please—it isn't my place to say.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it's shown them, I don't know.",
-	"role_query_not_me_leadin": "Oh—no, I'm not the {role}.",
 	"defence_pair_other": "{source} said only that it was one of us two. Please believe it isn't me, and look instead toward {other}.",
 	"defence_group_named": "{source}'s reading only said it was one of us. Please believe it isn't me, and look instead toward {others}.",
 	"defence_group_others": "{source}'s reading only said it was one of many of us. Please believe it isn't me, and look gently among the others.",

@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I am given to understand that {a} and {b} were seen in conversation at {place}, {when}.",
 	"role_query_heard_tier0": "I have heard of a {role}, but it is not my place to say more.",
 	"role_query_source_only": "Between ourselves, {who} is the {role}. What it has shown them, I could not say.",
-	"role_query_not_me_leadin": "I am not the {role}.",
 	"defence_pair_other": "{source}'s testimony named two possibilities. Since my own hands are clean, your scrutiny belongs upon {other}.",
 	"defence_group_named": "{source}'s testimony spans several of us. My own hands are clean, so your scrutiny belongs upon {others}.",
 	"defence_group_others": "{source}'s testimony spans a number of us. My own hands are clean; let your scrutiny fall on the others it names.",
