@@ -50,7 +50,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
 
 ### Current baseline (Dec 13, spared suspicion): `baseline_c1ff768`
 
-`tools/golden/baseline_c1ff768/` is a local Linux capture of `claude/spared-suspicion` at `c1ff768` (main `1d3e1a3c`), captured twice and identical at `--tol 0`. It is `baseline_3c34b80` plus spared suspicion (Michael, Dec 13): a living soul who claimed a gift the Demon wants dead, passed over on a night it killed someone else, leans toward evil for every listener, by the gift's worth on the Demon's own kill list (`Connections.spared`). It replaces `baseline_3c34b80`.
+`tools/golden/baseline_c1ff768/` is a local Linux capture of `claude/spared-suspicion` at `c1ff768` (main `1d3e1a3c`), captured twice and identical at `--tol 0`. It is `baseline_3c34b80` plus spared suspicion (Michael, Dec 13): a living soul who claimed a gift the Demon wants dead, passed over on a night it killed someone else, leans toward evil for every listener, by the gift's worth on the Demon's own kill list (`Connections.spared`). It replaces `baseline_3c34b80`. Codex's fixes on #1012 (the judge values a claim from public facts and per night) left both fresh captures identical to it.
 - **What diverged from `baseline_3c34b80`:** all five seeds, from the first refresh after the first Demon kill.
   - **42 (7 NPCs):** beliefs move from the first night on; still no hangings, still running on day 4.
   - **54875 (10 NPCs):** the Changeling Isolde still hangs on day 2. On day 3 the town hangs Agnes (the Revenant, evil, claiming the Gravedigger) instead of Hollis (`medium`, good); still running on day 4.

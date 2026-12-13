@@ -1096,11 +1096,9 @@ static func claim_threat(w, n) -> float:
 
 ## What a living soul's public claim is worth to the Demon's kill, as choose_kill_target scores
 ## it: claim_threat, plus the shared identifier bonus and the gift's own public-threat bonus (the
-## Registrar's), and nothing for a first-night gift once its knowledge is out (day 1 on). Shared
-## by the judge's spared-suspicion reading (Connections.spared) and evil's choice to keep such a
-## claimant as its Demon frame, so both read the same list (Lantern and Beadle; Michael, Dec 13).
-## The judge reads it as the town's own sense of whom the Demon wants dead: a public claim, which
-## is all it looks at. Sexton: evil's own belief about the bell, a small leak the town can't see.
+## Registrar's), and nothing for a first-night gift once its knowledge is out (day 1 on). For
+## evil's choice to keep such a claimant as its Demon frame (Beadle; Michael, Dec 13), which may
+## read the truth. The judge reads the same list from public facts alone: public_claim_value.
 static func kill_claim_value(w, n) -> float:
 	var claim: float = claim_threat(w, n)
 	if claim == 0.0:
@@ -1110,6 +1108,28 @@ static func kill_claim_value(w, n) -> float:
 	if n.claimed_role in Tuning.Evil.KILL_IDENTIFIER_ROLES:
 		claim += Tuning.Evil.KILL_IDENTIFIER_BONUS
 	var cdef = C.role_def(n.claimed_role)
+	if cdef != null and cdef.public_threat_bonus != 0.0 and cdef.public_threat_key != "":
+		claim += cdef.public_threat_bonus
+	return claim
+
+## What a public claim of `role` is worth to the Demon's kill on night `night`, as the town can
+## tell from the public record alone, for the judge's spared-suspicion reading (Connections.spared;
+## Michael, Dec 13). The same list as kill_claim_value, but never the holder's private state (an
+## Executor's assignment) or evil's own beliefs (the Sexton's bell): two equal public accounts get
+## equal worth (Codex on #1012). A function of the role and the night only, so a past night's worth
+## never changes later (Codex on #1012).
+static func public_claim_value(role: String, night: int) -> float:
+	var table: Dictionary = Tuning.Evil.KILL_CLAIM_BY_ROLE
+	if not (role in C.INFO_ROLES or table.has(role)):
+		return 0.0
+	if role in C.INFO_ROLES and C.ROLES.get(role, {}).get("first_night", false) and night >= 1:
+		return Tuning.Evil.KILL_SPENT_INFO_CLAIM
+	var cdef = C.role_def(role)
+	if cdef != null and cdef.public_claim_spent(night):
+		return 0.0
+	var claim: float = float(table.get(role, Tuning.Evil.KILL_INFO_CLAIM))
+	if role in Tuning.Evil.KILL_IDENTIFIER_ROLES:
+		claim += Tuning.Evil.KILL_IDENTIFIER_BONUS
 	if cdef != null and cdef.public_threat_bonus != 0.0 and cdef.public_threat_key != "":
 		claim += cdef.public_threat_bonus
 	return claim

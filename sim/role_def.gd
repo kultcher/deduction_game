@@ -333,6 +333,14 @@ func kill_claim_spent(_w, _n) -> bool:
 	return false
 
 
+## The same, as the town can tell it from the public record alone on night `night`: only rules
+## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## turns on its private assignment, so the town can't tell, and it stays false.
+func public_claim_spent(_night: int) -> bool:
+	return false
+
+
 ## Whether poisoning a public claimant of this role tonight would stop anything (`Evil.gift_live_tonight`).
 func gift_live_tonight(w, _n) -> bool:
 	if first_night:

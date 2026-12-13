@@ -8,7 +8,7 @@
   death count for nothing.
 - **Evil side (Beadle):** `SPARED_FRAME_LEAN` 0.15, `SPARED_FRAME_NIGHT_GROWTH` 0.25. Evil may make a
   surviving strong claimant its Demon frame and spare them, never one whose reading named the Demon.
-- Both use `Evil.kill_claim_value` and count only kill nights with a victim.
+- Both read the Demon's kill list and count only kill nights with a victim: evil through `Evil.kill_claim_value`, which may read the truth, and the judge through `Evil.public_claim_value`, from the claimed gift and the night alone (Codex on #1012).
 - **The Warden** (3.0 on the kill list but hunted on 22% of nights, a small sample) is left as is, to
   watch.
 - **Order:** Lantern builds first, then Beadle, then a measurement over about 120 games.
@@ -36,8 +36,9 @@ claimants rose from 33% to 61% by the fifth.
 **How it reads** (`Connections.spared`, fed by `WorkshopBridge.spared_nights`): for each night the
 Demon killed someone, a living claimant X looks more likely evil by how much likelier the night's
 pick was with X out of the Demon's choices than in them. The Demon is taken to pick in proportion
-to e^(0.7 × the gift's worth on its kill list), the worth from `Evil.kill_claim_value` (shared
-with Beadle's half). Only worth above an ordinary soul's counts, so "the Demon never kills its
+to e^(0.7 × the gift's worth on its kill list), the worth from `Evil.public_claim_value`: the same
+list as Beadle's `Evil.kill_claim_value`, from the claimed gift and the night alone, so no private
+state leaks in and a past night's worth never changes (Codex on #1012). Only worth above an ordinary soul's counts, so "the Demon never kills its
 own", which the judge already read, isn't counted twice. Nights with no Demon death are skipped.
 An NPC credits 0.4 of it, at most 1.0 log-odds in all.
 

@@ -254,34 +254,30 @@ static func withheld_seen(w, n) -> Array:
 			"day": int(r.get("day", 0)), "kind": str(r.get("kind", "")), "shared_day": shared_tick / 4 if shared_tick >= 0 else -1})
 	return out
 
-## The nights the Demon killed, each with what every soul alive that night was worth to its kill
-## (Evil.kill_claim_value, from their public claim if it came on that day or before; 0 without):
-## [{"night", "values": {id: value}}]. For Connections.spared (Michael, Dec 13). A night with no
-## Demon death (a ward, a failed kill) says nothing about whom it chose, and is left out. Alive
-## that night: still living, or died later, or the night's own victim; a hanging on day n comes
-## before night n. Read from public facts: deaths are announced, claims made before the town.
+## The nights the Demon killed, each with what every soul alive that night was worth to its kill:
+## [{"night", "values": {id: value}}]. For Connections.spared (Michael, Dec 13). The worth is
+## Evil.public_claim_value of the gift the soul had claimed in public by that day (its latest
+## claim then; 0 without one): the role and the night only, so a past night never changes later
+## and no private state leaks in (Codex on #1012). A night with no Demon death (a ward, a failed
+## kill) says nothing about whom it chose, and is left out. Alive that night: still living, or
+## died later, or the night's own victim; a hanging on day n comes before night n.
 static func spared_nights(w) -> Array:
 	var Evil = load("res://sim/evil.gd")
-	var claim_day: Dictionary = {}
-	for pc in w.public_claims:
-		var who: String = str(pc.get("who", ""))
-		if not claim_day.has(who) or int(pc.get("day", 0)) < int(claim_day[who]):
-			claim_day[who] = int(pc.get("day", 0))
-	var worth: Dictionary = {}
-	for n in w.npcs:
-		if claim_day.has(n.id):
-			worth[n.id] = float(Evil.kill_claim_value(w, n))
 	var out: Array = []
 	for night in range(0, w.day + 1):
 		var victims: Array = w.npcs.filter(func(n): return not n.alive and str(n.death_cause) == "demon" and int(n.death_day) == night)
 		if victims.is_empty():
 			continue
+		var claimed: Dictionary = {}
+		for pc in w.public_claims:  # in the order made, so a later claim replaces an earlier one
+			if int(pc.get("day", 0)) <= night:
+				claimed[str(pc.get("who", ""))] = str(pc.get("role", ""))
 		var values: Dictionary = {}
 		for n in w.npcs:
 			var d: int = int(n.death_day)
 			if not (n.alive or d > night or (d == night and str(n.death_cause) == "demon")):
 				continue
-			values[n.id] = float(worth.get(n.id, 0.0)) if int(claim_day.get(n.id, 1 << 30)) <= night else 0.0
+			values[n.id] = float(Evil.public_claim_value(claimed[n.id], night)) if claimed.has(n.id) else 0.0
 		out.append({"night": night, "values": values})
 	return out
 

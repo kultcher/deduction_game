@@ -16,6 +16,10 @@ first-night gift surviving draws none.
   kill, as `choose_kill_target` scores it. That's `claim_threat`, plus the identifier bonus and
   the Registrar's bonus, and 0 for a first-night gift from day 1. It's shared with Beadle's half.
   `choose_kill_target` itself is unchanged.
+- **`Evil.public_claim_value(role, night)`** (sim/evil.gd), what the judge reads: the same
+  list from the claimed gift and the night alone, never the holder's private state, so a past
+  night's worth never changes. `RoleDef.public_claim_spent(night)` is false by default; the
+  Chronicler's is "after night 2" (Codex on #1012).
 - **`WorkshopBridge.spared_nights(w)`** (game/workshop_bridge.gd): the nights the Demon killed,
   each with every living soul's worth (0 before their public claim), from public deaths and
   claims. It goes into every listener's input as `listener.spared`.

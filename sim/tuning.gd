@@ -1415,7 +1415,7 @@ class Workshop:
 	## claimed a gift the Demon wants dead, and whom it passed over on a night it killed someone
 	## else, looks a little more likely evil. Each such night, the judge reads how likely the
 	## Demon was to pick the victim with the claimant among its choices, against without them:
-	## the Demon picks in proportion to e^(BETA x the gift's kill value) (Evil.kill_claim_value),
+	## the Demon picks in proportion to e^(BETA x the gift's kill value) (Evil.public_claim_value),
 	## and only the value above an ordinary soul's counts, so a spent first-night gift, the
 	## Martyr or no claim adds nothing. BETA is fitted to how the Demon really picks (Beadle,
 	## Dec 13: 54 passive 10-NPC games, about 0.7 from each value group against the unclaimed).

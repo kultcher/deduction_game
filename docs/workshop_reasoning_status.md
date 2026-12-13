@@ -133,7 +133,7 @@ Standing suspicion comes from `workshop/connections.gd`:
 - **Spared suspicion** (Michael, Dec 13): a living soul with a public claim the Demon wants dead,
   passed over on a night it killed someone else, leans a little toward evil for every listener
   (`Connections.spared`). The size follows the gift's worth on the Demon's own kill list
-  (`Evil.kill_claim_value`: Seer 4.0, Night Watch 4.5, ongoing info 3.0, Lamplighter 2.0, a spent
+  (`Evil.public_claim_value`, from the claimed gift and the night alone: Seer 4.0, Night Watch 4.5, ongoing info 3.0, Lamplighter 2.0, a spent
   first-night gift or the Martyr 0), shrinks while other strong claimants are alive, skips nights
   with no Demon death, and is credited at 0.4 and capped at 1.0 log-odds. In a typical 10-NPC
   night a surviving Seer goes from about 30% to 39%, 49%, then 54%.

@@ -1,7 +1,7 @@
 ## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): a living soul who claimed a
 ## gift the Demon wants dead, passed over on nights it killed someone else, looks a little more
 ## likely evil to good listeners (Connections.spared), by the gift's worth on the Demon's own kill
-## list (Evil.kill_claim_value), from the kill nights the town saw (WorkshopBridge.spared_nights).
+## list (Evil.public_claim_value; evil's own view is Evil.kill_claim_value), from the kill nights the town saw (WorkshopBridge.spared_nights).
 ##   - The worth follows the kill list: Seer 4.0, Night Watch 4.5, Medium 3.0, Lamplighter 2.0, a
 ##     first-night gift 0 once the day comes, the Martyr 0.
 ##   - The reading: grows with each kill night survived, up to the cap; nothing for a soul worth
@@ -29,6 +29,7 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	_kill_values()
+	_public_values()
 	_reading()
 	_in_game()
 	print("Spared suspicion: %d checks, %d failures" % [checks, fails])
@@ -55,6 +56,20 @@ func _kill_values() -> void:
 		Seeds.inject_claim(n, role)
 		var v: float = Evil.kill_claim_value(w, n)
 		check(before == 0.0 and is_equal_approx(v, float(want[role])), "the %s's claim is worth %.2f to the Demon on day %d (%.2f; %.2f unclaimed; seed %d)" % [role, want[role], w.day, v, before, int(found.seed)])
+
+
+## The judge's worth, from the claimed gift and the night alone (Codex on #1012): never the
+## holder's private state, and a past night's worth never changes.
+func _public_values() -> void:
+	var cases: Array = [["seer", 1, 4.0], ["seer", 5, 4.0], ["nightwatch", 2, 4.5], ["sexton", 2, 2.0],
+		["archivist", 1, 0.0], ["martyr", 2, 0.0], ["", 2, 0.0], ["chronicler", 2, 3.0], ["chronicler", 3, 0.0], ["executor", 4, 3.0]]
+	var ok: bool = true
+	var got: Array = []
+	for c in cases:
+		var v: float = Evil.public_claim_value(str(c[0]), int(c[1]))
+		got.append("%s night %d: %.2f" % [c[0], c[1], v])
+		ok = ok and is_equal_approx(v, float(c[2]))
+	check(ok, "the judge's worth follows the public list, night by night (%s)" % ", ".join(PackedStringArray(got)))
 
 
 ## The reading itself, on kill nights shaped as WorkshopBridge.spared_nights gives them.
@@ -95,8 +110,6 @@ func _in_game() -> void:
 		var w = g.w
 		var nights: Array = Bridge.spared_nights(w)
 		for n in w.living():
-			if Evil.kill_claim_value(w, n) < 3.0:
-				continue
 			if nights.any(func(k): return float(k.values.get(n.id, 0.0)) >= 3.0):
 				for l in w.living_good():
 					if l != n:
