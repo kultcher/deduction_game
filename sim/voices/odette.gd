@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I'm told {a} and {b} were seen talking at {place}, {when}. Fascinating, I'm sure.",
 	"role_query_heard_tier0": "I've heard of one. Saying more isn't my place.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it showed them, I couldn't tell you.",
-	"role_query_not_me_leadin": "I'm not the {role}, no.",
 	"defence_pair_other": "{source} said one of the two of us. As I happen to know I'm innocent, process of elimination points you to {other}.",
 	"defence_group_named": "{source}'s reading picked a few of us. As I happen to know I'm innocent, elimination points you to {others}.",
 	"defence_group_others": "{source}'s reading picked rather a lot of us. As I happen to know I'm innocent, elimination points you to everyone else it names.",
@@ -365,6 +364,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["Whoever {liar} saw, it wasn't me. I was home on {night}.", "I was home on {night}. I'm sure {liar} saw someone. Just not me."],
 	"rebut_lied_about_me_private": ["{liar} said that? How generous of {liar} to give me a night out. I was home on {night}.", "A lie, and not even a clever one. I was home on {night}."],
 	"rebut_lied_about_me_private_unsure": ["Perhaps {liar} needs better spectacles. I was home on {night}.", "Not me. I was home on {night}. I can't account for {liar}."],
+	"confront_bluff_marked": ["{reader}'s quite right. I carry the Mark. I'm good, for what that's worth."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} is lying. How refreshing to say so aloud."],
+	"confront_gift_turned": ["{reader}'s gift has been turned. I'd hate to be them."],
+	"confront_suggest_confessor": ["If I was seen on {night}, you saw the Confessor. I was otherwise engaged."],
+	"confront_suggest_changeling": ["Someone wore my face on {block}. I'd have chosen a better night."],
+	"confront_deny": ["No. Whatever {reader} says about {night}, it simply isn't so."],
+	"confront_deny_plain": ["That reading is wrong. I'm not evil, however disappointing that may be."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with {dead}, and the Demon took {dead}. So now it's me. How tidy. It's false."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}. I'm still not your villain."],
 	"rebut_reading_cleared": ["{liar}'s reading put me with {cleared}, and {cleared} is proven good. That leaves me. It's wrong."],

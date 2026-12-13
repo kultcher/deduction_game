@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "Heard {a} and {b} were talking at {place}, {when}.",
 	"role_query_heard_tier0": "Heard of one. Not my place to say.",
 	"role_query_source_only": "Between us: {who}'s the {role}. What it showed them, couldn't say.",
-	"role_query_not_me_leadin": "Not me.",
 	"defence_pair_other": "{source} said one of the two. It's not me, so look hard at {other}.",
 	"defence_group_named": "{source} read a few of us. Not me. Look at {others}.",
 	"defence_group_others": "{source} read a crowd of us. Not me. Look at the rest.",
@@ -365,6 +364,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["{liar}'s wrong. I was home on {night}.", "Don't know what {liar} saw. Wasn't me. Home all {night}."],
 	"rebut_lied_about_me_private": ["That's a lie. I was home on {night}, and {liar} knows it.", "{liar} said that? Then {liar} lied. I didn't stir on {night}."],
 	"rebut_lied_about_me_private_unsure": ["Wrong. Home on {night}. Can't say why {liar} thinks otherwise.", "Wasn't me. I was home on {night}."],
+	"confront_bluff_marked": ["Reading's true. I'm Marked. I'm still good."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s lying."],
+	"confront_gift_turned": ["{reader}'s gift is turned. Simple as that."],
+	"confront_suggest_confessor": ["Seen out on {night}? Confessor's work. Not mine."],
+	"confront_suggest_changeling": ["Wasn't me on {block}. Something wore my face."],
+	"confront_deny": ["No. Not so."],
+	"confront_deny_plain": ["Wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading had me and {dead}. Demon took {dead}. Leaves me. It's wrong."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["Demon took {dead}. Still not me. Can't say what {liar} saw."],
 	"rebut_reading_cleared": ["{liar}'s reading had me and {cleared}. {cleared}'s proven good. Leaves me. Wrong."],

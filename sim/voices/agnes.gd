@@ -284,7 +284,6 @@ const LINES = {
 	"meeting_note_anon": "I hear {a} and {b} were seen with their heads together at {place}, {when}.",
 	"role_query_heard_tier0": "Oh, I've heard of a {role}, but it's not my place to say more.",
 	"role_query_source_only": "Between us, dear, {who} is the {role}. What it's shown them, I couldn't tell you.",
-	"role_query_not_me_leadin": "Me? Oh no, dear, I'm not the {role}.",
 	"defence_pair_other": "{source} said evil lay with one of the two of us. Well, I know my own heart, so turn your eyes on {other}.",
 	"defence_group_named": "{source}'s reading fell on a few of us, dear. I know my own heart, so turn your eyes on {others}.",
 	"defence_group_others": "{source}'s reading fell on a whole handful of us, dear. I know my own heart, so look kindly among the rest.",
@@ -366,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I don't know why {liar} would say {claim}. I was home on {night}, truly.", "Perhaps {liar} saw someone else. It wasn't me; I was at home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} told the town {claim}? On {night} I was home, and {liar} knows that.", "That's a lie, and it hurts to read it. I never left my house on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say that, dear. I was home on {night}.", "Maybe {liar} was mistaken. But I was home on {night}; I'm certain of that."],
+	"confront_bluff_marked": ["It's true, what {reader} found. I carry the Mark. I'm good, I promise you, but the gifts don't see it."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} is telling you something false, and I'd like to know why."],
+	"confront_gift_turned": ["{reader} means well, I'm sure, but their gift has been turned."],
+	"confront_suggest_confessor": ["If I was seen out on {night}, that was the Confessor's doing, not mine."],
+	"confront_suggest_changeling": ["Something wore my face on {block} on {night}. I was home."],
+	"confront_deny": ["No, dear. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_plain": ["No, dear. That reading is wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading put me with poor {dead}, and the Demon took {dead}. So it points at me, and it's wrong."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["I don't understand {liar}'s reading. The Demon took {dead}, but it isn't me, I promise."],
 	"rebut_reading_cleared": ["{liar}'s reading put me with {cleared}, and {cleared} is proven good. That leaves me, and it simply isn't so."],

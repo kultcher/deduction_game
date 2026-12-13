@@ -2,6 +2,8 @@
 ## caught-out ladder (split from `sim/mind_dialogue.gd`).
 extends "res://sim/mind_dialogue_base.gd"
 
+const Confront = preload("res://sim/confront.gd")
+
 
 ## The player follows up on a hint ("what's your reason?"). They may still keep it back;
 ## if they tell, it comes out as their gift and the reading (as in answer_gift at full
@@ -191,7 +193,9 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_night", "subject": n.id}}
 		var witness_lying: Dictionary = _witness_lying(w, n, card, night, r)
 		if not witness_lying.is_empty():
-			lines.append(witness_lying)
+			# Or, where the script allows, a Changeling or Confessor guess (D20, sim/confront.gd).
+			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[_sighting_witness(card)].name)
+			lines.append(witness_lying if guess.is_empty() else guess)
 		lines.append_array(reb_after.call())
 		var pressed: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)
 		pressed["dialogue_exchange"] = {"action": "challenge_night", "subject": n.id}
@@ -211,15 +215,19 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			var pressed_multi: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)
 			pressed_multi["dialogue_exchange"] = {"action": "challenge_trace_case", "subject": n.id}
 			return pressed_multi
-	# A reading that calls them evil, answered privately by Marked (burdens prototype).
+	# A reading that calls them evil: confronting a secret (D20, Michael, Dec 12; sim/confront.gd).
+	# Owned (Marked, real or bluffed), the answer stands alone; a denial, an accusation of the
+	# reader or "their gift misled them" leads into the usual gift answer below.
 	if kind == "info" and about_me:
-		var ba: Dictionary = Burdens.answer_evil_reading(w, n, {"role": str(card.get("role", "")), "data": d}, false, "player", w.by_id[str(card.get("source", ""))].name if w.by_id.has(str(card.get("source", ""))) else "")
-		if not ba.is_empty():
-			_dialogue().on_question(w, n)
-			lines.append(ba["line"])
-			if not ba["fact"].is_empty():
-				facts.append(ba["fact"])
-			return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_gift", "subject": n.id}}
+		var reader: String = w.by_id[str(card.get("source", ""))].name if w.by_id.has(str(card.get("source", ""))) else ""
+		var cf: Dictionary = Confront.reading(w, n, {"role": str(card.get("role", "")), "data": d, "day": int(card.get("day", -1))}, reader)
+		if not cf.is_empty():
+			lines.append(cf["line"])
+			if cf.get("done", false):
+				_dialogue().on_question(w, n)
+				if not cf.get("fact", {}).is_empty():
+					facts.append(cf["fact"])
+				return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_gift", "subject": n.id}}
 	# Their gift: a true naming opens them up; otherwise pressure decides.
 	var bonus = 1 if naming_me and d.get("role", "") == mine else 0
 	var tier = mini(_dialogue()._target_tier(w, n) + bonus, 4)

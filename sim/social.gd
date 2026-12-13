@@ -871,7 +871,9 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
 		# listed roles, good ones included; any new gift stays out until it's added here.
-		if target.is_evil() or not (target.id in Gifts.subjects(e)):
+		if not (target.id in Gifts.subjects(e)):
+			return _caught_reading_about_others(w, target, teller_id, e, firsthand)
+		if target.is_evil():
 			return false
 		# Heard firsthand, it asks its own judge (Michael, Dec 6; LieGuilt.reading_false, Lantern's
 		# #771): how likely the reading is false in the worlds it still believes, the reading left
@@ -927,6 +929,49 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		target.dialogue_memory["lied_about_me"] = lied
 	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])
+	return true
+
+## Readings about others (BACKLOG Priority 4; Michael, Dec 12; Lantern's #985): a reading heard
+## firsthand that names only others is weighed only where the listener's own readings speak to
+## someone it names too (SourceDoubt.reading_clash_people); then the judge, as for a reading about
+## itself (LieGuilt.reading_false, which already holds its doubt in its own readings: a poisoned or
+## turned gift), with the same proof gates (LIE_PROVEN_MIN, LIE_PROVEN_LIFT). No extra discount.
+## Evil judges through its cover mind (its readings without the made-up ones), never a teammate's
+## reading. Trust only: no meeting rebuttal (none was approved for readings about others).
+static func _caught_reading_about_others(w, target, teller_id: String, e: Dictionary, firsthand: bool) -> bool:
+	if not firsthand:
+		return false
+	if target.is_evil() and w.by_id[teller_id].is_evil():
+		return false
+	var judge = target.shadow if target.is_evil() and target.shadow != null else target
+	if judge.is_evil() and not judge.is_shadow:
+		return false
+	# A real mind's own readings, its made-up ones left out; a cover mind's whole log, since the
+	# made-up readings it took as its own are its knowledge (Codex on #1000).
+	var own: Array = judge.info_log.filter(func(x): return x is Dictionary and (judge.is_shadow or not x.get("fake", false)))
+	var clash: Array = load("res://workshop/source_doubt.gd").reading_clash_people(own, e, target.id)
+	if clash.is_empty():
+		return false
+	var rf: Dictionary = load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, e)
+	if rf.is_empty() or float(rf.get("p_false", 0.0)) < Tuning.Social.LIE_PROVEN_MIN or _proof_lift(rf) < Tuning.Social.LIE_PROVEN_LIFT:
+		return false
+	var guilt: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+	var key: String = "caught:%s:reading_other:%d:%s" % [teller_id, int(e.get("day", -1)), str(e.get("role", ""))]
+	if target.dialogue_memory.has(key):
+		return false
+	target.dialogue_memory[key] = "firsthand"
+	var before: float = float(target.npc_trust.get(teller_id, 0.5))
+	var after: float = before - Tuning.Social.TRUST_ACCUSED_ME
+	if guilt > 0.0:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
+		var lied: Array = target.dialogue_memory.get("lied_about_other", [])
+		lied.append({"liar": teller_id, "subjects": clash.duplicate(), "night": int(e.get("day", -1)), "day": int(w.day), "kind": "reading", "role": str(e.get("role", ""))})
+		target.dialogue_memory["lied_about_other"] = lied
+	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	var names: String = ", ".join(PackedStringArray(clash.map(func(x): return w.by_id[x].name if w.by_id.has(x) else str(x))))
+	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying_reading_other",
+		"subjects": clash, "guilt": snappedf(guilt, 0.001), "p_false": snappedf(float(rf.get("p_false", 0.0)), 0.001)},
+		"%s trusts %s less: %s claimed a reading about %s that its own readings say is false." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, names])
 	return true
 
 static func gossip_bond(l, s, item: Dictionary) -> float:

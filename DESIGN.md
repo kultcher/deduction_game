@@ -1167,12 +1167,23 @@ been known to sleepwalk"; two claimants prove a liar.
   script, the roll "lied about me" uses decides whether it sets a stolen face aside: if not, no
   catch. A catch costs the teller what a lie about the listener would, and told at the meeting it
   answers at once (`rebut_seen_elsewhere`). Evil never turns on a teammate for it, nor speaks of a
-  teammate it saw. Readings about others wait on Lantern's pre-filter. **The vouch** (Michael,
+  teammate it saw. **The vouch** (Michael,
   Dec 12): told at a defence that someone stayed home on a night, an NPC that saw them out that
   night has caught a lie the same way (the judge's alibi check, Lantern #993; a glimpse on their own
   block may only have been them leaving home), loses trust in the teller, and answers on the spot
-  (`rebut_seen_out`) where its own account lets it tell that sighting.
-  teammate it saw. Readings about others wait on Lantern's pre-filter.
+  (`rebut_seen_out`) where its own account lets it tell that sighting. **Readings about others**
+  (Dec 12-13): a reading heard firsthand that names only others is weighed only where the
+  listener's own readings speak to someone it names (Lantern's pre-filter, #985), then by the judge
+  with the "lied about me" proof gates; proven false, it costs the teller trust. No meeting
+  rebuttal, and hearsay is never caught.
+- **Confronting a secret** (D20; Michael, Dec 12; `sim/confront.gd`): pressed in private with a
+  reading that calls them evil, a good soul that knows it's Marked mostly owns it (when it has told
+  anyone, or isn't wholly closed today), otherwise denies it; evil bluffs Marked on the usual draw,
+  in the same words, or says the reader is lying, their gift is turned, or simply denies it, each a
+  logged lie; any other good soul denies it or says the reader's gift misled them. Pressed with a
+  sighting it answers with "I was home", a Changeling or Confessor guess may replace "the witness
+  is lying" where the script allows one. A denial or a guess leads into the usual gift answer, so
+  nothing in it tells good from evil.
 - **Answering a pair reading** (Michael, Dec 12): a soul named in a public reading of two, whose
   partner died to the Demon or is proven innocent, says so at the meeting, once per reading
   (`rebut_reading_demon_death`, `rebut_reading_cleared`). Evil answers as its good cover would,

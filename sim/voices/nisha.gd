@@ -283,7 +283,6 @@ const LINES = {
 	"meeting_note_anon": "I heard {a} and {b} were seen talking at {place}, {when}.",
 	"role_query_heard_tier0": "I've heard of one, but it's not my place to say.",
 	"role_query_source_only": "Between us, {who} is the {role}. What it showed them, I couldn't say.",
-	"role_query_not_me_leadin": "I'm not the {role}.",
 	"defence_pair_other": "{source}'s reading names one of two. Since I know I'm good, it falls on {other}.",
 	"defence_group_named": "{source}'s reading names one of a few. Since I know I'm good, it falls on {others}.",
 	"defence_group_others": "{source}'s reading names one of several. Since I know I'm good, it falls on the others in it.",
@@ -365,6 +364,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I can't say what {liar} observed. I can say I was home on {night}.", "Separate what {liar} saw from who it was. It wasn't me. I was home on {night}."],
 	"rebut_lied_about_me_private": ["False. I was home on {night}. {liar} knows it, which makes it a lie, not an error.", "{liar} told the town {claim}? I was home on {night}. Weigh {liar}'s other claims accordingly."],
 	"rebut_lied_about_me_private_unsure": ["Error or lie, the claim is wrong. I was home on {night}.", "I won't guess at {liar}'s reason. The fact is I was home on {night}."],
+	"confront_bluff_marked": ["{reader}'s reading is true. I'm Marked. It reads me as evil, but I'm good."],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader}'s reading is false. Ask what they stand to gain."],
+	"confront_gift_turned": ["I think {reader} reports it honestly. Their gift has been turned."],
+	"confront_suggest_confessor": ["A sighting of me on {night} fits the Confessor better than it fits me."],
+	"confront_suggest_changeling": ["Whoever was on {block} on {night} wore my face. It wasn't me."],
+	"confront_deny": ["No. Whatever {reader} says about {night}, it isn't so."],
+	"confront_deny_plain": ["That reading is wrong. I'm not evil."],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named {dead} and me. The Demon took {dead}, so by elimination it names me. It's false."],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["With {dead} taken by the Demon, the reading points at me. I can't explain it, but it's wrong."],
 	"rebut_reading_cleared": ["{liar}'s reading named {cleared} and me. {cleared} is proven good, so it names me. It's false."],

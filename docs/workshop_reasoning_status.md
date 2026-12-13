@@ -223,6 +223,13 @@ Recency is attention-only (`sim/recency.gd`):
   glimpsed the Demon out itself. Its cover mind syncs beliefs from nights it was home, so the shadow
   holds the made-up alibi as its own and tells it as a firsthand window alibi (a defence, an answer
   about the night). Logged as a lie (`alibi_lie`).
+- **Readings caught about others** (`lied_about_other`, `kind: "reading"`; Michael, Dec 12): a
+  reading heard firsthand that names only others is weighed only where the listener's own readings
+  (its info_log without made-up entries; evil's cover mind's) speak to someone it names
+  (`SourceDoubt.reading_clash_people`, Lantern #985), then by the judge with the "lied about me"
+  proof gates (`LIE_PROVEN_MIN`, `LIE_PROVEN_LIFT`). Caught, it remembers the teller, the people
+  both speak to, the night and the gift, once per teller and reading (`caught:*:reading_other:*`).
+  Trust only: no meeting rebuttal. Hearsay is never caught (`Social._caught_reading_about_others`).
 
 - **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
   frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
@@ -386,6 +393,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   → A Minion on its Demon's block may make up seeing the Demon go in and never come out, on nights
   the Demon was out; its cover mind holds it as a real window glimpse. Verified against `main` after
   #992 with `test_alibi_lie`.
+- **2026-12-13 (readings about others):** A heard reading about others never cost its teller
+  anything, however plainly the listener's own readings contradicted it. → Where its own readings
+  speak to someone the reading names, the judge weighs it with the "lied about me" proof gates, and
+  a reading proven false costs the teller trust. Verified against `main` `ac27148` with
+  `test_reading_about_others` and `test_reading_clash_gate`.
 
 - **2026-12-12 (#997, the vouch):** A supporter's "Y went in and never came out" was taken as
   given by anyone who had seen Y out that night. → It's a lie about someone else they can catch,
