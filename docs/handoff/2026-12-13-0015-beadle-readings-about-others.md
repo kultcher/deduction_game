@@ -1,7 +1,7 @@
 # Readings caught about others (Beadle, Dec 13)
 
 **Signed:** Claude-Beadle
-**Base:** main `ac27148` (after #986, #985 and #993)
+**Base:** main after #997 (with #986, #985 and #993)
 **Branch:** `claude/beadle-readings-about-others`
 **Status:** PR open; golden identical to `baseline_40c774c`
 **Next actor:** Bailiff (review and merge)
@@ -26,8 +26,8 @@ anything, however plainly the listener's own readings contradicted it.
     the gift.
   - **Evil** judges through its cover mind, and never catches a teammate's reading.
   - **Trust only:** no meeting rebuttal, since none was approved for readings about others.
-- Not changed: DESIGN's "Readings about others wait on Lantern's pre-filter", because #997 edits the
-  same paragraph. I'll update it, and BACKLOG item 4's "Still to build", once #997 merges.
+- DESIGN's "Caught lying about someone else" now describes readings about others (and loses a
+  stray duplicate line left by my #997 merge). BACKLOG item 4 is marked complete.
 
 ## Measured
 
@@ -45,8 +45,8 @@ anything, however plainly the listener's own readings contradicted it.
   cleared both proof gates. Lantern's seed-100000 example (0.89 against a 0.67 base) falls just short
   of the 0.9 minimum.
 - Passing: test_reading_about_others, test_reading_clash_gate, test_lied_about_me,
-  test_lied_about_other, test_caught_lying, test_social, test_hidden_sources (see the PR for the
-  rest).
+  test_lied_about_other, test_caught_lying, test_social, test_hidden_sources, test_reading_false,
+  test_known_lie_role (5 of 5).
 - Golden: two captures identical to each other and to the baseline at `--tol 0`, before and after
   merging main. The five golden games have no reading about others that is proven false.
 
