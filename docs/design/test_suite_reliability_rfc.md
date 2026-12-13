@@ -5,6 +5,14 @@ this RFC plus the combined lead review ([test_suite_reliability_rfc_review.md](t
 Michael reverses his Dec 1 decision that main and the nightly run keep their own suite split, so
 change B may put full runs through the PR picker. The RFC below is as written by GPT Astra.
 
+**Seeds and outcomes (Michael, Dec 13), now in CLAUDE.md's Tests rule:** scenario tests use
+bounded, setup-only searches with `tools/fixture_seeds.gd` (finding the cast or conditions, never
+the outcome); behavioural outcomes are exercised deterministically through controlled inputs and
+the scoped decision draws (#1016); statistical tests may use a documented fixed seed cohort, stating
+its size, expected rate and tolerance, and asserting a non-zero eligible count; historical
+regression tests may keep a specific seed, citing the playtest or PR and failing loudly if the deal
+no longer reproduces.
+
 **Deduction Village Game · Testing RFC · Review draft · 12 December 2026**  
 [Project repository](https://github.com/kultcher/deduction_game) · [Health-check baseline](https://github.com/kultcher/deduction_game/tree/9e5d02d9) · Implementation pending review
 
