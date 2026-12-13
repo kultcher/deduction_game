@@ -8,6 +8,20 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 13, 2026
+
+### Decided, not yet built
+- **The test overhaul:** GPT Astra builds it piece by piece from its testing RFC and the leads'
+  combined review, both now design notes. Michael reverses his Dec 1 decision that main and the
+  nightly run keep their own split of the suites, so full runs may go through the same picker as
+  PRs. No change in play.
+- **Suspicion of a gift the Demon keeps sparing, direction set:** as at a Clocktower table, a claimant
+  of a powerful ongoing gift who survives several nights draws extra suspicion, scaled by the gift's
+  value to the Demon; a first-night gift surviving draws none. Evil may move its Demon frame onto
+  such a claimant and spare them on purpose, weighing the danger of leaving them alive against their
+  value as a frame. Lantern plans the judge side and Beadle the evil side; the numbers wait for
+  Michael.
+
 ## Dec 12, 2026
 
 ### NPC behaviour (Beadle)
