@@ -350,7 +350,8 @@ static func _watch(w) -> Dictionary:
 	# alibi lies. Confrontation lies are counted apart from the lies total.
 	var c := {"lookout_asks": 0, "lookout_asks_good": 0, "lookout_asks_good_on_evil": 0,
 		"vouches": 0, "exonerate_alibi": 0, "exonerate_other": 0, "vouch_catches": 0, "vouches_caught": 0,
-		"rebut_lie_other": 0, "readings_doubted": 0, "confronts": 0, "confront_lies": 0, "alibi_lies": 0}
+		"rebut_lie_other": 0, "readings_doubted": 0, "confronts": 0, "confront_honest": 0, "confront_lies": 0,
+		"confront_admissions": 0, "alibi_lies": 0}
 	var caught: Dictionary = {}
 	for e in w.dlog.entries:
 		var data: Dictionary = e.get("data", {})
@@ -364,12 +365,19 @@ static func _watch(w) -> Dictionary:
 							var t = w.by_id.get(str(data.get("suspect", "")))
 							if t != null and t.id in w.initial_evil_ids:
 								c.lookout_asks_good_on_evil += 1
+					# A confrontation (sim/confront.gd) ends in one of three logged answers: an honest
+					# denial or guess (`confront` think), an evil denial (a `lie` think carrying its
+					# `answer`; a podium denial has none), or an admission of the Mark, real or
+					# bluffed (a private `burden_claim` to the player, below). All three count.
 					"confront":
-						c.confronts += 1
+						c.confront_honest += 1
 					"lie":
-						# Confront's two lies carry its `answer` (sim/confront.gd); a podium denial doesn't.
 						if data.has("answer") and str(data.get("why", "")).begins_with("denying a"):
 							c.confront_lies += 1
+			"burden_claim":
+				if str(e.get("target", "")) == "player" and not bool(data.get("public", true)) \
+						and str(data.get("kind", "")) == "marked" and str(data.get("why", "")).begins_with("a reading that named"):
+					c.confront_admissions += 1
 			"supporter":
 				match str(data.get("move", "")):
 					"vouch":
@@ -392,6 +400,7 @@ static func _watch(w) -> Dictionary:
 			"alibi_lie":
 				c.alibi_lies += 1
 	c.vouches_caught = caught.size()
+	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
 	out["counts"] = c
 	return out
 

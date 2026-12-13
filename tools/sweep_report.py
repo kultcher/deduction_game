@@ -430,7 +430,8 @@ def watch_section(label, wt, out):
     out.append("- Vouches caught (someone saw the subject out): %d, in %d catches; lies about another rebutted at the meeting: %d."
                % (c.get("vouches_caught", 0), c.get("vouch_catches", 0), c.get("rebut_lie_other", 0)))
     out.append("- Readings about others doubted: %s." % per(c.get("readings_doubted", 0)))
-    out.append("- Confronting a secret: %s. Lies: %s, of which confrontation denials %s." % (per(c.get("confronts", 0)), per(c.get("lies", 0)), per(c.get("confront_lies", 0))))
+    out.append("- Confronting a secret: %s (%d honest answers, %d evil denials, %d admissions of the Mark). Lies: %s, of which confrontation denials %s."
+               % (per(c.get("confronts", 0)), c.get("confront_honest", 0), c.get("confront_lies", 0), c.get("confront_admissions", 0), per(c.get("lies", 0)), per(c.get("confront_lies", 0))))
     out.append("- Evil alibi lies: %s." % per(c.get("alibi_lies", 0)))
     lone = wt["demon_lone_walker"]
     out.append("\n**Bluffs**\n")

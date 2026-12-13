@@ -205,8 +205,11 @@ One JSON object per game. Flat fields:
   - `counts`: `lookout_asks`, `lookout_asks_good`, `lookout_asks_good_on_evil` (asker and suspect
     by alignment at case start), `vouches`, `exonerate_alibi`, `exonerate_other` (supporter moves),
     `vouch_catches` (listeners who caught a window alibi), `vouches_caught` (distinct liar, subject
-    and night), `rebut_lie_other`, `readings_doubted`, `confronts`, `confront_lies` (included in
-    `lies`), `alibi_lies`.
+    and night), `rebut_lie_other`, `readings_doubted`, `alibi_lies`, and `confronts`: every
+    confrontation answer, the sum of `confront_honest` (a good soul's denial or guess),
+    `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
+    player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
+    counted.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
