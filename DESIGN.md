@@ -1167,6 +1167,11 @@ been known to sleepwalk"; two claimants prove a liar.
   script, the roll "lied about me" uses decides whether it sets a stolen face aside: if not, no
   catch. A catch costs the teller what a lie about the listener would, and told at the meeting it
   answers at once (`rebut_seen_elsewhere`). Evil never turns on a teammate for it, nor speaks of a
+  teammate it saw. Readings about others wait on Lantern's pre-filter. **The vouch** (Michael,
+  Dec 12): told at a defence that someone stayed home on a night, an NPC that saw them out that
+  night has caught a lie the same way (the judge's alibi check, Lantern #993; a glimpse on their own
+  block may only have been them leaving home), loses trust in the teller, and answers on the spot
+  (`rebut_seen_out`) where its own account lets it tell that sighting.
   teammate it saw. Readings about others wait on Lantern's pre-filter.
 - **Answering a pair reading** (Michael, Dec 12): a soul named in a public reading of two, whose
   partner died to the Demon or is proven innocent, says so at the meeting, once per reading

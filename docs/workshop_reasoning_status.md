@@ -11,7 +11,8 @@ disagree with this file, check the code anchors named here and fix whichever is 
 **Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
 “Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
 at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
-memory: 12 December 2026, against `5676c2d3` (two frames). A Warden's saves (section 2): 12 December
+memory: 12 December 2026, against `5676c2d3` (two frames). Lies caught about someone else, with
+the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2`. A Warden's saves (section 2): 12 December
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
@@ -208,6 +209,12 @@ Recency is attention-only (`sim/recency.gd`):
   firsthand or hearsay) and its face-aside decision (`face_aside_other:*`). Built, but nothing is
   caught until Lantern's `SourceDoubt.sighting_false_share` is on main (`Social._other_share`
   returns {} without it).
+  **The vouch** (Michael, Dec 12): a supporter's window alibi at a defence ("Y went in and never
+  came out") against the listener's own glimpse of Y out that night is caught the same way
+  (`Social.vouch_lie_guilt`, the judge's alibi entry from Lantern's #993; a glimpse on Y's own
+  block may only have been Y leaving home), remembered in `lied_about_other` with `vouch: true`,
+  under the same `caught_other:*` and `face_aside_other:*` keys, and answered on the spot
+  (`MindSupport._vouch_caught`, `rebut_seen_out`).
 
 - **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
   frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
@@ -367,6 +374,11 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-12 (#997, the vouch):** A supporter's "Y went in and never came out" was taken as
+  given by anyone who had seen Y out that night. → It's a lie about someone else they can catch,
+  judged through Lantern's alibi entry (#993, which weighs the vouch against its teller), remembered
+  with `vouch: true` and answered on the spot. Verified against `main` `17bfb47` with #993 at
+  `d90e3e2`, with `test_vouch_caught` and `test_sighting_false_share`.
 - **2026-12-12 (#993, Codex on #993):** Another person's "Y was home" or "I saw Y go in" held as
   hard fact whoever said it, so an evil witness could vouch for a teammate at no risk, and a
   listener who saw Y out could only doubt its own eyes. → The vouch is weighed against its teller,

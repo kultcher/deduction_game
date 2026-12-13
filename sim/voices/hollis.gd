@@ -371,4 +371,6 @@ const LINES = {
 	"rebut_reading_cleared_unsure": ["{cleared} is proven good. That does not make {liar}'s reading correct about me."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I observed {subject} at {seen_block} that night. One account is false."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar} says {claim_block}. My own observation, which I hold firmly, puts {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} asserts {subject} remained at home on {night}. I observed {subject} at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I believe, with fair confidence, that I saw {subject} at {seen_block} on {night}."],
 }

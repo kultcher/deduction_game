@@ -371,4 +371,6 @@ const LINES = {
 	"rebut_reading_cleared_unsure": ["{cleared} is proven good. Even so, {liar}'s reading is mistaken about me."],
 	"rebut_seen_elsewhere": ["{liar} places {subject} by {claim_block} on {night}. I saw {subject} at {seen_block} that night. Both cannot be true."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["{liar}'s account puts {subject} by {claim_block}. My recollection puts {subject} at {seen_block}."],
+	"rebut_seen_out": ["{liar} states that {subject} was at home on {night}. I saw {subject} abroad at {seen_block}."],   # Michael, Dec 12
+	"rebut_seen_out_unsure": ["I believe I saw {subject} at {seen_block} on {night}, contrary to {liar}'s account."],
 }
