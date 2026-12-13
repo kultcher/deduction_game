@@ -366,6 +366,10 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["I don't know why {liar} would say {claim}. I was home on {night}, truly.", "Perhaps {liar} saw someone else. It wasn't me; I was at home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} told the town {claim}? On {night} I was home, and {liar} knows that.", "That's a lie, and it hurts to read it. I never left my house on {night}."],
 	"rebut_lied_about_me_private_unsure": ["I can't think why {liar} would say that, dear. I was home on {night}.", "Maybe {liar} was mistaken. But I was home on {night}; I'm certain of that."],
+	"rebut_reading_demon_death": ["{liar}'s reading put me with poor {dead}, and the Demon took {dead}. So it points at me, and it's wrong."],   # Michael, Dec 12
+	"rebut_reading_demon_death_unsure": ["I don't understand {liar}'s reading. The Demon took {dead}, but it isn't me, I promise."],
+	"rebut_reading_cleared": ["{liar}'s reading put me with {cleared}, and {cleared} is proven good. That leaves me, and it simply isn't so."],
+	"rebut_reading_cleared_unsure": ["{cleared} is proven good, I know. But {liar}'s reading is wrong about me."],
 	"rebut_seen_elsewhere": ["{liar} says {subject} was out by {claim_block} on {night}, but I saw {subject} at {seen_block} that night, dear."],   # Michael, Dec 12
 	"rebut_seen_elsewhere_unsure": ["I may be wrong, but I'm sure I saw {subject} at {seen_block} on {night}, not by {claim_block}."],
 }
