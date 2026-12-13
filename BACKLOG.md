@@ -380,7 +380,8 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
      (section 4), not Priority.
 
    **Michael, Dec 12 (part 4):** Herald's confront-a-secret lines (seven keys, 15 voices) are
-   approved, with no separate line for an Unrequited on their beloved's block.
+   approved, with no separate line for an Unrequited on their beloved's block. *Built (Beadle,
+   claude/beadle-confront-secret, `sim/confront.gd`).*
 
 7. **Lookout (Vigil) redesign: what's left** (section 4).
 

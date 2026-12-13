@@ -365,6 +365,13 @@ const LINES = {
 	"rebut_lied_about_me_unsure": ["It wasn't me, I swear it. I was home on {night}, with the shutters barred.", "I don't know what {liar} saw in that dark, but it wasn't me. Home on {night}."],
 	"rebut_lied_about_me_private": ["{liar} said that? Then the rot runs deeper than I feared. I was home on {night}.", "A lie! I was home on {night}, and {liar} knows it."],
 	"rebut_lied_about_me_private_unsure": ["Perhaps {liar} saw a shadow. Not me. I was home on {night}.", "Whatever walked that night, it wasn't me. I was home on {night}."],
+	"confront_bluff_marked": ["It's true! I carry the Mark! A curse upon me, but I'm good, I swear it!"],   # Michael, Dec 12
+	"confront_reader_lying": ["{reader} lies! I can see it in their eyes!"],
+	"confront_gift_turned": ["{reader}'s gift is turned! A dark sign, if ever there was one!"],
+	"confront_suggest_confessor": ["Seen on {night}? The Confessor's work, not mine!"],
+	"confront_suggest_changeling": ["Something wore my face on {block}! I shudder to think of it!"],
+	"confront_deny": ["No! Whatever {reader} says about {night}, it is false!"],
+	"confront_deny_plain": ["A false reading! I am not evil, I swear it!"],   # Michael, Dec 12
 	"rebut_reading_demon_death": ["{liar}'s reading named me with {dead}, and the Demon took {dead}! Now it points at me! A cruel falsehood!"],   # Michael, Dec 12
 	"rebut_reading_demon_death_unsure": ["The Demon took {dead}, woe! But it isn't me, I swear!"],
 	"rebut_reading_cleared": ["{liar}'s reading named me with {cleared}, and {cleared} is proven good! So it falls on me! It's false!"],
