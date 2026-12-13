@@ -91,6 +91,9 @@ func _init() -> void:
 
 	# ---- 2. A broken Augur (last night's poison, still on it at the start of the night).
 	a.poisoned = true
+	# No Demon frame here, so these are the lean's own rules: a frame where the Augur's crowd is
+	# is never cleared (Michael, Dec 12), checked in test_storyteller_demon_frame.
+	w.evil_plan["demon_frame"] = ""
 	# Nobody near: healthy Cold. Wrong 75% of the time under neutral and leaning good; leaning
 	# evil too (no Demon, no Marked soul), and then a Hot on the crowd when there is one.
 	for m in goods.slice(1, 3):
