@@ -21,7 +21,9 @@ who assessed the case (each "argument_stance" entry the command logged), into
 - its band (away, unchanged, partial or accept), on the same thresholds as the voiced stance;
 - the judge posterior before and after (`agency_judge.judge_rows`);
 - whether the reply carries the "movements favour that reading" tail;
-- a dry-run vote before and after (off until Beadle's dry vote has a no-refresh path).
+- whether the net move reaches ±3 or ±5 points, beside the stance thresholds (Lantern's side bands);
+- a dry-run vote before and after. These stay null while `DRY_VOTE_ON` is false: every dry vote runs
+  `reconsider`, which refreshes beliefs, so calling one mid-game would change the game.
 
 It flags the four mismatches I4 counts:
 
