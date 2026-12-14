@@ -6,7 +6,9 @@
 # the connections suites and meeting_flow cover what most PRs touch. Added Dec 12 (Michael), after
 # breaks reached main unseen: test_seeding caught #913; test_breathstealer_demon,
 # test_silence_pressure and test_guess_tell caught #966; test_double_claim_response caught #971.
-# About 16 minutes in all at main's Dec 12 times. Keep it sorted.
+# Dec 14: test_nomination_card moved here from the fast list (Herald: it caught breaks in the
+# nomination card's presentation path). About 14 minutes in all at the Dec 14 weights.
+# Keep it sorted.
 test_breathstealer_demon
 test_connections
 test_connections_cache
@@ -14,6 +16,7 @@ test_connections_core
 test_double_claim_response
 test_guess_tell
 test_meeting_flow
+test_nomination_card
 test_relay_bluff_games
 test_seeding
 test_shared_model
