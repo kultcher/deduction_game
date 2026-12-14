@@ -19,7 +19,8 @@ const MindVote = preload("res://sim/mind_vote.gd")
 static func evaluate_id(w, voter_id: String, nominee: String, nominator: String = "", player_yes = null) -> Dictionary:
 	return evaluate(w, w.by_id.get(voter_id), nominee, nominator, player_yes)
 
-## {yes, margin, parts, evil} for living voter `v` on `nominee`; `player_yes` declares the player's
+## {yes, margin, parts, evil[, early]} for living voter `v` on `nominee` (`early`: decided before
+## any scoring, margin null); `player_yes` declares the player's
 ## vote (null: undeclared, as in dry_margin). {} for a dead voter or the nominee.
 static func evaluate(w, v, nominee: String, nominator: String = "", player_yes = null) -> Dictionary:
 	if v == null or not v.alive or v.id == nominee:
@@ -39,6 +40,9 @@ static func evaluate(w, v, nominee: String, nominator: String = "", player_yes =
 			w.meeting[k] = "" if k == "block" else (0 if k == "block_count" else {})
 	if player_yes == false:
 		w.meeting["player_votes_no"] = true
+	# No stale entry from an earlier vote: a decision made before the scoring (a Martyr holding
+	# its declaration, a vote on oneself) writes no parts (Codex on #1031).
+	w.meeting["vote_parts"].erase(v.id)
 	var cast: bool = MindVote._vote_impl(w, v, nominee, nominator, player_yes == true, "", 0, 0)
 	var vp: Dictionary = w.meeting.get("vote_parts", {}).get(v.id, {}).duplicate(true)
 	var evil: bool = v.is_evil()
@@ -52,5 +56,6 @@ static func evaluate(w, v, nominee: String, nominator: String = "", player_yes =
 	if evil:
 		return {"yes": cast, "margin": float(vp["margin"]) if vp.has("margin") else null, "parts": vp.get("parts", {}), "evil": true}
 	if vp.is_empty():
-		return {}
+		# Decided before any scoring (a Martyr keeping its declaration open): a real ballot, no margin.
+		return {"yes": cast, "margin": null, "parts": {}, "evil": false, "early": true}
 	return {"yes": bool(vp.get("yes", false)), "margin": float(vp.get("margin", 0.0)), "parts": vp.get("parts", {}), "evil": false}

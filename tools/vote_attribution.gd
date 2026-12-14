@@ -1,8 +1,9 @@
 ## How each good vote was decided (narrowing and agency plan, step 1 · I3; Michael, Dec 14).
 ## Reads the finished game's log only: every `vote_tally` already carries each good voter's
 ## margin and its parts (`voter_parts`, sim/world_meeting.gd), the same terms MindVote weighs.
-## No draws, no decisions, nothing written back. An evil voter's own vote isn't there (its
-## good self's evaluation is, when it ran one), so rows cover voters good at case start.
+## No draws, no decisions, nothing written back. An evil voter's entry there is its shadow's
+## evaluation, not the ballot it cast, so rows cover only voters good at the time of the vote
+## (case-start alignment, then the Revenant's `turned` and the totem's `freed`; Codex on #1031).
 ##
 ## Per vote: the margin (score - need), the parts, whether it sat within CLOSE of the line,
 ## whether it was pivotal (one vote either way would have changed the tally's outcome), the
@@ -12,10 +13,9 @@
 extends RefCounted
 
 const CLOSE = 0.05
-## The terms MindVote adds to the score. The need is kept whole (its parts aren't in the tally).
-const TERMS = ["suspicion", "town_pressure", "shared_execution_priority", "player_votes_yes", "player_votes_no",
-	"prefers_block", "distrusts_nominator", "trusts_nominee", "resentment", "self_nomination", "revenant_curse",
-	"ill_omened_cost"]
+## Every recorded part is a term MindVote adds to the score (role terms such as a Gravedigger's
+## included), so all of them are read; the need is kept whole (its parts aren't in the tally).
+const NOT_TERMS = ["total", "need"]
 
 ## The tally's outcome for `count` yes votes (World.tally_votes).
 static func outcome(count: int, threshold: int, prev_block_count: int) -> String:
@@ -31,7 +31,11 @@ static func outcome(count: int, threshold: int, prev_block_count: int) -> String
 static func rows(w) -> Array:
 	var out: Array = []
 	var stances: Dictionary = {}  # "day|listener|target" -> latest stance that day
+	var turned: Dictionary = {}  # id -> evil now, as of this point in the log
 	for e in w.dlog.entries:
+		if e["type"] in ["turned", "freed"]:
+			turned[str(e.get("target", ""))] = e["type"] == "turned"
+			continue
 		if e["type"] == "argument_stance" and not bool(e["data"].get("evil", false)):
 			stances["%d|%s|%s" % [int(e["day"]), str(e["actor"]), str(e["target"])]] = str(e["data"].get("stance", ""))
 			continue
@@ -51,8 +55,13 @@ static func rows(w) -> Array:
 			# Only a vote actually cast counts: the voter is in the tally's yes or no list.
 			if not (vid in d.get("yes", []) or vid in d.get("no", [])):
 				continue
+			# Good at the time of the vote only: an evil voter's entry is its shadow's.
+			if bool(turned.get(str(vid), str(vid) in w.initial_evil_ids)):
+				continue
 			var flips: Array = []
-			for k in TERMS:
+			for k in parts:
+				if k in NOT_TERMS:
+					continue
 				var v: float = float(parts.get(k, 0.0))
 				if v == 0.0:
 					continue

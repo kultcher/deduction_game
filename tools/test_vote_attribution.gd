@@ -48,19 +48,28 @@ func _rows() -> void:
 		"bob": {"yes": false, "margin": -0.1, "parts": {"suspicion": 0.4, "prefers_block": -0.4}},
 		"dan": {"yes": false, "margin": -0.5, "parts": {"suspicion": 0.1, "distrusts_nominator": -0.15}},
 		"eve": {"yes": true, "margin": 0.2, "parts": {"suspicion": 0.7}}}})
+	w.initial_evil_ids = ["fay"]
+	# An evil voter's entry is its shadow's evaluation, not its ballot: left out. A role term
+	# (the Gravedigger's) is read like any other.
+	w.dlog.add("vote_tally", "world", "yan", {"nominee": "yan", "by": "cat", "count": 2, "threshold": 3, "prev_block_count": 0,
+		"outcome": "fails", "yes": ["fay", "gus"], "no": [], "voter_parts": {
+		"fay": {"yes": false, "margin": -0.2, "parts": {"suspicion": 0.2}},
+		"gus": {"yes": true, "margin": 0.05, "parts": {"suspicion": 0.4, "gravedigger_wants_hanging": 0.08}}}})
 	var rows: Array = VoteAttribution.rows(w)
 	var by := {}
 	for r in rows:
 		by[r.voter] = r
-	check(rows.size() == 4 and not by.has("eve"), "only votes actually cast are rows")
+	check(rows.size() == 5 and not by.has("eve"), "only votes actually cast are rows")
+	check(not by.has("fay"), "an evil voter's shadow entry is not a good vote")
+	check(by.gus.flips_alone.has("gravedigger_wants_hanging"), "a role's own vote term can decide a vote")
 	check(by.ann.close and by.ann.pivotal and by.ann.case_stance == "accept", "a close, pivotal yes after an accepted case")
 	check(by.ann.flips_alone.has("town_pressure") and by.ann.flips_alone.has("player_votes_yes") and by.ann.flips_alone.has("suspicion"), "each helping term alone flips a close yes")
 	check(by.cat.flips_alone == ["suspicion"] and by.cat.pivotal and not by.cat.close, "only suspicion flips a comfortable yes")
 	check(by.bob.flips_alone == ["prefers_block"] and by.bob.case_stance == "", "preferring the block alone holds a no; evil stances are ignored")
 	check(by.dan.flips_alone.is_empty() and not by.dan.pivotal, "a no that one more yes wouldn't change")
 	var s: Dictionary = VoteAttribution.summary(w)
-	check(s.votes == 4 and s.yes == 2 and s.close == 1 and s.after_case == 1 and s.after_case_yes == 1, "summary tallies")
-	check(int(s.flips_alone.get("suspicion", 0)) == 2 and int(s.pivotal_flips_alone.get("prefers_block", 0)) == 0, "summary term counts")
+	check(s.votes == 5 and s.yes == 3 and s.close == 1 and s.after_case == 1 and s.after_case_yes == 1, "summary tallies")
+	check(int(s.flips_alone.get("suspicion", 0)) == 3 and int(s.pivotal_flips_alone.get("prefers_block", 0)) == 0, "summary term counts")
 
 
 func _dry() -> void:
