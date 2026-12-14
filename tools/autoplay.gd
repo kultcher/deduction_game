@@ -25,6 +25,9 @@
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
 ## and flushes after each, so a killed run keeps what it finished. --sha tags the records.
 ## Both read finished state only: no world RNG draws, no decisions changed.
+## --probe res://tools/probes/x.gd[,...] runs read-only probes around each command (the agency
+## review's instrumentation, Michael, Dec 14; tools/probes/probe_out.gd), writing JSONL rows to
+## --probe-out (default res://logs/probe). Probes never change the game.
 ##
 ## --passive: a control player who does nothing (waits every phase, declines approaches,
 ## never nominates, votes no, sleeps). The town's win rate on its own: the floor.
@@ -76,6 +79,7 @@ const SweepRecord = preload("res://tools/sweep_record.gd")
 const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
+const ProbeOut = preload("res://tools/probes/probe_out.gd")
 
 ## Analyst decision thresholds on the juror's posterior P(evil) (bot policy, not game tuning).
 const TELL_P = 0.55
@@ -105,6 +109,8 @@ var no_present = false       # --no-present (Phase 0 silent-bot cell)
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
 var trace_enabled = false
+var probe_specs: String = ""  # --probe a.gd,b.gd: read-only agency probes (tools/probes/probe_out.gd)
+var probe_dir: String = ""    # --probe-out DIR (default res://logs/probe)
 var no_workshop_cases = false
 var no_hub = false
 var talked = {}
@@ -184,6 +190,10 @@ func _init() -> void:
 			quit(1)
 			return
 		jsonl.seek_end()
+	# Agency probes (tools/probes/probe_out.gd; Michael, Dec 14): read-only hooks around each command.
+	if args.has("probe"):
+		probe_specs = str(args["probe"])
+		probe_dir = str(args.get("probe-out", ""))
 	no_workshop_cases = args.has("no-workshop-cases")
 	no_hub = args.has("no-hub")
 	# The solver is C# only (Nov 4 cutover); --backend is accepted for old scripts and ignored.
@@ -307,6 +317,11 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	_mw_last_key = ""
 	ev_stats = EvidenceStats.new_acc()
 	_mw_sample()
+	var probes: Array = ProbeOut.load_probes(probe_specs) if probe_specs != "" else []
+	var probe_writer = ProbeOut.new(probe_dir, seed_v) if not probes.is_empty() else null
+	for p in probes:
+		if p.has_method("begin"):
+			p.begin(g, seed_v, probe_writer)
 	while g.state != "over" and guard < 600:
 		guard += 1
 		if g.state == "night" and recorded_day != g.w.day:
@@ -319,13 +334,24 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 			cmd = _unblocked(cmd)
 		_out("\n> " + cmd)
 		var action_kind = new_action_kind(g, cmd)
+		for p in probes:
+			if p.has_method("before"):
+				p.before(g, cmd, guard)
 		var reply: String = g.command(cmd)
+		for p in probes:
+			if p.has_method("after"):
+				p.after(g, cmd, reply, guard)
 		if action_kind != "" and not g.last_events.any(func(e): return e.k == "error"):
 			new_talk_counts[action_kind] += 1
 		_out(reply)
 		_mw_sample()
 		if "Cannot present" in reply:
 			blocked_cmds[cmd] = true # never retry a blocked presentation
+	for p in probes:
+		if p.has_method("finish"):
+			p.finish(g)
+	if probe_writer != null:
+		probe_writer.close()
 	last_commands = guard
 	last_guard = guard
 	var w = g.w
