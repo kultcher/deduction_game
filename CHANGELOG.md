@@ -8,6 +8,24 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 14, 2026
+
+### Tests and CI (Astra)
+- **The own-gift doubt test runs on real readings:** it uses real Dowser readings and a real
+  Poisoner instead of searching for games with a favourable verdict, about 8 seconds a run. No change
+  in play. #1025
+
+### Decided, not yet built
+- **NPC reasoning and player agency, open for review:** Astra's design review is now a design note
+  (`docs/design/npc_reasoning_player_agency_astra.md`). Michael finds its "unassigned suspicion"
+  angle worth exploring: like a Clocktower player, a villager may sense that three evils remain and
+  name only one. Narrowing by exclusion comes off hold for review and planning only; Lantern leads,
+  with Beadle, Quill and Herald, to propose experiments and a plan. Nothing is built until Michael
+  picks.
+- **Reasoning styles** (new backlog item, `[open]`, Lantern adds it): NPCs approach facts differently,
+  beyond Insight; an intuitive soul goes with the simplest story and with patterns ("this name keeps
+  coming up in evil readings"), an analytical one weighs all the data, including some narrowing.
+
 ## Dec 13, 2026
 
 ### NPC behaviour and belief (Lantern, Beadle)

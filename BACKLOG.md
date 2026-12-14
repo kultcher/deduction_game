@@ -35,7 +35,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. Burdens: what's left after landing `[open]`
   7. Lookout (Vigil) redesign: what's left `[decided: direction; amounts open]`
   8. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`
-  9. Limit NPC narrowing by exclusion `[open]`, on hold
+  9. Limit NPC narrowing by exclusion `[open]`, review and planning only (Dec 14)
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
@@ -456,7 +456,12 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    Argon's prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); sweep results on
    `sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype).
 
-   **Status: on hold** until the current slate of Priority work is finished (Michael, Dec 12).
+   **Status: review and planning only (Michael, Dec 14).** Off hold for the leads to review and
+   plan, not to build: Lantern leads, with Beadle, Quill and Herald, using Astra's design review
+   [docs/design/npc_reasoning_player_agency_astra.md](docs/design/npc_reasoning_player_agency_astra.md),
+   whose "unassigned suspicion" angle Michael finds worth exploring. The leads propose experiments
+   and a concrete plan; nothing is built until Michael picks. (It was on hold from Dec 12 until the
+   Priority slate finished.)
    Lantern reviewed Argon's prototype (Dec 12) and found it needs rebuilding:
    - direct readings (the Dowser, Hearthwitch, Chronicler, Gravedigger and Magistrate) are cut as
      if they were inference;
