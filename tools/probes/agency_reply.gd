@@ -18,8 +18,8 @@
 ##     vote_flip_unvoiced    the dry vote changed and nothing in the reply says so (no reply voices
 ##                           a vote intent today, so every flip counts)
 ##     moved_no_vote_change  accept or partial voiced, but the dry vote didn't change
-## Good listeners who answered without assessing get a row with assessed=false: repeat=true when they
-## spoke the repeat line, null when only a summarised chime shows (see after()).
+## A good listener who answered from the repeat cache (no assessment) gets a row with assessed=false and
+## repeat=true, when their own repeat line shows in the command's speech (see after()).
 ## Reads stored state only (tools/probes/probe_out.gd rules).
 extends RefCounted
 
@@ -101,30 +101,21 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 		target = str(e.target)
 		out.write("agency_reply", _row(g, seq, cmd, event, lid, str(e.target), e.data, fresh.get(lid, {})))
 	# A listener answered from the repeat cache (WorkshopPresentation._present's early return) logs
-	# no stance and leaves _workshop_repeats as it was (Codex on #1032). What does show is their
-	# answer in the command's speech: their own "my assessment is unchanged" line, or, when the
-	# town's answers were summarised (game/response_bundles.gd), only a short chime. So every good
-	# listener who spoke without assessing gets a row: repeat true for the repeat line, null
-	# (unknown) for a chime.
-	var spoke: Dictionary = {}
+	# no stance and leaves _workshop_repeats as it was (Codex on #1032). What still shows is their
+	# own "my assessment is unchanged" line in the command's speech, so only that canonical repeat
+	# statement makes a row. Any other speech (a summarised chime, a nominee's defence) can't be told
+	# from a repeat, so it makes none (Lantern and Codex on #1032). The case's subject never counts
+	# as a listener: on a nomination they defend themselves rather than hear the case.
+	var repeats: Dictionary = {}
 	for ev in g.last_events:
-		if str(ev.get("k", "")) != "speech":
+		if str(ev.get("k", "")) != "speech" or not (str(ev.get("statement", "")) in REPEAT_STATEMENTS):
 			continue
 		var sid: String = str(ev.get("speaker", ""))
-		if not _susp.has(sid) or seen.has(sid):
-			continue
-		var st: String = str(ev.get("statement", ""))
-		if st in REPEAT_STATEMENTS:
-			spoke[sid] = true
-		elif not spoke.has(sid):
-			spoke[sid] = null
-	# A command where nobody assessed and nobody gave the repeat line put no case to anyone (a
-	# nomination without a filed case: the nominee's defence is speech too), so it writes nothing.
-	if seen.is_empty() and not spoke.values().has(true):
-		spoke.clear()
-	for lid in spoke:
+		if _susp.has(sid) and not seen.has(sid) and sid != target:
+			repeats[sid] = true
+	for lid in repeats:
 		var row: Dictionary = out.key(g, seq, cmd, event)
-		row.merge({"listener": lid, "target": target, "assessed": false, "repeat": spoke[lid]})
+		row.merge({"listener": lid, "target": target, "assessed": false, "repeat": true})
 		out.write("agency_reply", row)
 	_susp.clear()
 
