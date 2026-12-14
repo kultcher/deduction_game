@@ -96,9 +96,11 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 	var data: Dictionary = e.get("data", {})
 	var snap: Dictionary = _snap[n.id]
 	var presentations: Dictionary = n.workshop_state.get("presentations", {})
-	# A presented case moves to the end of the stored cases (WorkshopPresentation._present); an
-	# unchanged repeat returns before storing, so it has no case of its own here.
-	var case_key: String = str(presentations.keys()[-1]) if not presentations.is_empty() and not bool(data.get("repeat", false)) else ""
+	# A presented case moves to the end of the stored cases (WorkshopPresentation._present). The
+	# cached repeat returns before storing and logs no stance, so it never reaches here; an assessed
+	# repeat (unchanged inputs, a new audience) stores the case and logs repeat: true, so the stored
+	# case is read for it too (Codex on #1032).
+	var case_key: String = str(presentations.keys()[-1]) if not presentations.is_empty() else ""
 	var snapshot: Dictionary = presentations.get(case_key, {}) if case_key != "" else {}
 	var private_ids: Array = snapshot.get("private_evidence", [])
 	var cards: Array = []
