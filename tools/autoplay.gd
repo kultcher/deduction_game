@@ -102,6 +102,8 @@ var g
 var transcript = false
 var passive = false
 var no_present = false       # --no-present (Phase 0 silent-bot cell)
+var stop_after_day: int = -1  # --stop-after-day D (mock, C5): end the run once day D's meeting is over
+var skip_present_day: int = -1  # --skip-present-day D (mock: forked meetings, C5): no meeting presentation on day D
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
 var trace_enabled = false
@@ -165,6 +167,8 @@ func _init() -> void:
 	Storyteller.mode_override = storyteller_mode
 	m4 = not args.has("pre-m4")
 	no_present = args.has("no-present")
+	skip_present_day = int(args.get("skip-present-day", "-1"))
+	stop_after_day = int(args.get("stop-after-day", "-1"))
 	present_and_vote = args.has("present-and-vote")
 	no_crosscheck = args.has("no-crosscheck")
 	no_declare = args.has("no-declare")
@@ -308,6 +312,8 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	ev_stats = EvidenceStats.new_acc()
 	_mw_sample()
 	while g.state != "over" and guard < 600:
+		if stop_after_day >= 0 and g.w.day > stop_after_day:
+			break
 		guard += 1
 		if g.state == "night" and recorded_day != g.w.day:
 			recorded_day = g.w.day
@@ -750,6 +756,11 @@ func _silence(cmd: String) -> String:
 	return cmd
 
 func _decide() -> String:
+	# Forked meetings (C5, mock): on the skipped day the bot does what --no-present does at the
+	# meeting, and nothing else changes, so the game is identical up to that presentation.
+	if skip_present_day >= 0 and not passive and g.state == "meeting" and g.w.day == skip_present_day:
+		var c: String = _decide_inner()
+		return ("done" if g.town_quiet else "wait") if c.begins_with("present ") else c
 	if passive or not (no_present or present_and_vote):
 		return _decide_inner()
 	for i in 4:
