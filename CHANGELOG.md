@@ -28,6 +28,14 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - the self-sighting checks now run on real night evidence and the real evil plan, instead of
     searching passive games (#1008).
   No change in play. #1006, #1007, #1008, #1010
+- **The overhaul's next pieces (phase D):**
+  - test decision draws are scoped to one game, and an override still uses up the real draw, so
+    forcing one decision no longer shifts every later roll in the game (#1016);
+  - the deliberate-seeding test checks 16 scripted games instead of searching for 80 lucky ones,
+    17 seconds locally (#1013);
+  - the evidence-pairing test no longer picks games for a favourable verdict (#1023);
+  - the Sexton's fake toll and withheld readings are exercised through the scoped draws (#1020).
+  No change in play. #1013, #1016, #1020, #1023
 
 ### Decided, not yet built
 - **A "watch in the next sweeps" list** in `docs/balance_sweep.md`, with reference figures: spared
