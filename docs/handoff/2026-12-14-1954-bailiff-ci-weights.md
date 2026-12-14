@@ -59,8 +59,22 @@ are medians.
 | test_call_on, test_shared_delusion | 9.5, 6.5 | 20.4, 14.8 | Suite files unchanged since Nov 30, so the game itself got slower |
 
 Several unconverted suites roughly doubled between the Dec 11 and Dec 13 nightly runs, across
-the sim/ merges of Dec 12 (#979–#997). Total suite time rose from about 118 to about 130 min, much of it in suites whose files didn't
-change. I didn't bisect it; speed is Argon's.
+the sim/ merges of Dec 12 (#979–#997): guess_tell, meeting_m2b, reading_trust, connections and
+call_on. Others fell by about as much, own_night_knowledge most of all. Taken together, the
+suites that existed on Dec 8 take about the same total time as before (−1 min, comparing the
+medians of the Dec 8–11 nightly runs with today's three dispatches). So there's no general
+slowdown to chase, only a few suites that grew.
+
+**The overhaul in totals** (medians, Dec 8–11 nightly runs against today's three dispatches):
+
+- **Total suite time:** 133 min for 372 suites, now 126 min for 395.
+- **The six conversions** saved 15 min between them: own_gift_doubt 275→4 s, withheld_asks
+  193→4 s, seeding 192→6 s, sexton_fake_toll 132→3 s, self_sighting 73→5 s and
+  connections_pairings 74→18 s.
+- **The 23 suites added since Dec 8** cost 10 min between them.
+- **Longest suites now:** known_lie_role (about 15–18 min alone, main only), delayed_demon_credit
+  (about 7 min), phase5_bot, connections_cache and reading_about_others (about 3 min each).
+  known_lie_role sets the floor for its shard.
 
 ## Proposed for the backlog
 
@@ -68,4 +82,7 @@ change. I didn't bisect it; speed is Argon's.
   but sits on `ci_fast_suites.txt`, so every PR pays three minutes for it. 17 more fast-list
   suites are over the 15 s line: vouch_caught 52 s, nomination_card 44 s, and 15 between 15
   and 25 s. Suggested tag `[open]`, with the owning leads deciding which move.
-- **Look at the Dec 12 slowdown** (Argon). See the paragraph above. Suggested tag `[open]`.
+- **Look at the two longest suites** (owning leads, with Argon for any speed work).
+  test_known_lie_role takes 15–18 min and test_delayed_demon_credit about 7. Neither was in the
+  overhaul's conversion list. known_lie_role alone fills about half of a 32-minute shard.
+  Suggested tag `[open]`.
