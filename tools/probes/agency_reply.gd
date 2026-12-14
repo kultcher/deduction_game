@@ -9,8 +9,7 @@
 ##   judge_before/after                        their judge posterior for the target (agency_judge.judge_rows)
 ##   lean_tail                                 the reply carries the "movements favour that reading" tail
 ##   vote_before/after                         a dry-run vote on the target (Beadle's tools/dry_vote.gd); null
-##                                             while DRY_VOTE_ON is false: every dry vote runs `reconsider`,
-##                                             which refreshes beliefs, so it waits for Beadle's no-refresh path
+##                                             until #1031 lands; margin_delta is the change in its margin
 ##   moved_3pt, moved_5pt                       whether |net move| reaches 3 or 5 points (Lantern's side bands)
 ##   flags                                     the four mismatches I4 counts:
 ##     lean_tail_on_reject   the tail favours the case while the voiced stance is reject
@@ -35,9 +34,10 @@ var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to 
 var _votes: Dictionary = {}     # listener -> {target: vote}
 var _has_dry: bool = false
 static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the probe parses without it
-## Off until the dry vote has a no-refresh path: a dry vote mid-game refreshes beliefs and the
-## game drifts (Beadle and Lantern, Dec 14).
-const DRY_VOTE_ON := false
+## On: DryVote.evaluate_id routes to MindVote.dry_vote, which skips reconsider and restores
+## everything it touches (Beadle, #1031). Without tools/dry_vote.gd the columns stay null. An
+## earlier dry vote refreshed beliefs, so the game drifted (Beadle and Lantern, Dec 14).
+const DRY_VOTE_ON := true
 
 
 func begin(_g, _seed: int, writer) -> void:
@@ -135,7 +135,7 @@ func _row(g, seq: int, cmd: String, lid: String, target: String, stance_data: Di
 		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
 		"band": _band(toward), "moved_3pt": absf(toward) >= 0.03, "moved_5pt": absf(toward) >= 0.05,
 		"judge_before": jb.get("posterior", null), "judge_after": ja.get("posterior", null),
-		"lean_tail": lean_tail, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "flags": flags})
+		"lean_tail": lean_tail, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "margin_delta": _margin_delta(vb, va), "flags": flags})
 	return row
 
 
@@ -169,3 +169,9 @@ static func _yes(v) -> bool:
 	if v is Dictionary:
 		return bool(v.get("yes", false))
 	return bool(v)
+
+
+static func _margin_delta(vb, va):
+	if vb is Dictionary and va is Dictionary and vb.get("margin") != null and va.get("margin") != null:
+		return snappedf(float(va.margin) - float(vb.margin), 0.0001)
+	return null
