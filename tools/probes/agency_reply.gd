@@ -140,7 +140,7 @@ func finish(_g) -> void:
 func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, stance_data: Dictionary, res: Dictionary) -> Dictionary:
 	var n = g.w.by_id[lid]
 	var dlg: Dictionary = res.get("dialogue", {})
-	var kind: String = _kind(res)
+	var kind: String = _kind(res, target)
 	var before: float = float(_susp[lid].get(target, 0.1))
 	var after: float = float(n.suspicion.get(target, 0.1))
 	var toward: float = WP.belief_toward(kind, before, after)
@@ -174,13 +174,27 @@ func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, 
 	return row
 
 
-## The case's conclusion type, from the assessment's scoped claims (default "evil").
-static func _kind(res: Dictionary) -> String:
-	for c in res.get("assessment", {}).get("claims", []):
-		var t: String = str(c.get("conclusion", {}).get("type", ""))
-		if t != "":
-			return t
+## The case's conclusion type: the headline claim's, as WorkshopPresentation._present takes it from the
+## presented root (Codex on #1032). assessment.claims is in argument-id order, not root first, so the
+## root is the claim nothing else feeds into (no parents; workshop/canvas_model.gd) about this
+## stance's target. Falls back to any parentless claim, then any claim about the target, then "evil".
+static func _kind(res: Dictionary, target: String) -> String:
+	var claims: Array = res.get("assessment", {}).get("claims", [])
+	var picks: Array = [
+		func(c): return c.get("parents", []).is_empty() and _claim_target(c) == target,
+		func(c): return c.get("parents", []).is_empty(),
+		func(c): return _claim_target(c) == target]
+	for pick in picks:
+		for c in claims:
+			var t: String = str(c.get("conclusion", {}).get("type", ""))
+			if t != "" and pick.call(c):
+				return t
 	return "evil"
+
+
+static func _claim_target(c: Dictionary) -> String:
+	var conc: Dictionary = c.get("conclusion", {})
+	return str(conc.get("target", conc.get("a", "")))
 
 
 ## Where the net move falls against the voiced-stance thresholds: away, unchanged, partial, accept.
