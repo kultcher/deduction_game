@@ -122,13 +122,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		items_hit[ik] = true
 		all_core = all_core and bool(c.in_core_before)
 	var joined_before: bool = not cards.is_empty() and ((items_hit.size() == 1 and not items_hit.has("")) or all_core)
-	var premises: Array = []
-	for a in snapshot.get("arguments", []):
-		if a.get("board_number", 0) == snapshot.get("root", 0):
-			continue
-		var cc: Dictionary = a.get("conclusion", {})
-		premises.append({"type": str(cc.get("type", "")), "a": str(cc.get("a", cc.get("target", ""))), "b": str(cc.get("b", "")),
-			"supports": a.get("supports", []).size()})
+	var premises: Array = _premises(snapshot)
 	var row: Dictionary = out.key(g, seq, cmd, "present")
 	row.merge({
 		"listener": n.id, "target": target, "signature": str(data.get("key", "")), "case_key": case_key,
@@ -141,6 +135,34 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 	out.write("agency_presentation", row)
 	if case_key != "":
 		_pending.append({"listener": n.id, "target": target, "key": case_key, "seq": seq, "refresh_done": false, "vote_done": false})
+
+
+## The case's intermediate claims: the links it asserts. A Workshop canvas case keeps its whole
+## graph in the root argument's `workshop_case` (WorkshopCanvas.file; its native supports are only
+## the evidence receipts), so its premises are that graph's arguments other than its
+## `argument_root` (Codex on #1032). Other cases: the snapshot's non-root arguments.
+static func _premises(snapshot: Dictionary) -> Array:
+	var out: Array = []
+	for a in snapshot.get("arguments", []):
+		var wc: Dictionary = a.get("workshop_case", {})
+		if wc.is_empty():
+			continue
+		for arg in wc.get("arguments", []):
+			if str(arg.get("id", "")) == str(wc.get("argument_root", "")):
+				continue
+			var cc: Dictionary = arg.get("case", {}).get("conclusion", {})
+			out.append({"id": str(arg.get("id", "")), "label": str(arg.get("label", "")), "type": str(cc.get("type", "")),
+				"a": str(cc.get("a", cc.get("target", ""))), "b": str(cc.get("b", "")),
+				"supports": arg.get("case", {}).get("cards", []).size(), "parents": arg.get("parents", []).duplicate()})
+	if not out.is_empty():
+		return out
+	for a in snapshot.get("arguments", []):
+		if a.get("board_number", 0) == snapshot.get("root", 0):
+			continue
+		var cc: Dictionary = a.get("conclusion", {})
+		out.append({"type": str(cc.get("type", "")), "a": str(cc.get("a", cc.get("target", ""))), "b": str(cc.get("b", "")),
+			"supports": a.get("supports", []).size()})
+	return out
 
 
 ## The stored case's part in the listener's judgement now, or {} if it isn't stored.
