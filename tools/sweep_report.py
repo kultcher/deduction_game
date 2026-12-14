@@ -176,8 +176,9 @@ def town_role_stats(games):
 
 
 def bluff_stats(games):
-    stats = defaultdict(lambda: {"picked": 0, "contested": 0, "executed": 0})
+    stats = defaultdict(lambda: {"picked": 0, "contested": 0, "executed": 0, "demon": 0})
     for r in games:
+        demons = set(r.get("demon_roles", []))
         for p in r.get("people", []):
             if not p.get("evil_at_start"):
                 continue
@@ -186,6 +187,8 @@ def bluff_stats(games):
                 continue
             s = stats[claim]
             s["picked"] += 1
+            if p.get("role") in demons:
+                s["demon"] += 1
             if p.get("claim_contested"):
                 s["contested"] += 1
             if p.get("executed_while_bluffing"):
@@ -355,6 +358,87 @@ def _teller_table(rows, out, min_n=1):
         out.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (k, cell(d.get("good")), cell(d.get("delusional")), cell(d.get("evil")), cell(d.get("public")), clears(d.get("good")), clears(d.get("evil")), on_self(d.get("good")), on_self(d.get("evil"))))
     out.append("")
 
+WATCH_BUCKETS = [("strong", "Strong claim (worth 4+)", "65%"), ("mid", "Mid claim (worth 3)", "41%"), ("low", "Low claim (worth 2)", ""),
+                 ("zero", "Claim worth nothing now (spent, Martyr, ...)", ""), ("warden", "The Warden", "22%"), ("unclaimed", "Never claimed", "8%")]
+
+
+def watch_stats(games):
+    """Sum each game's `watch` tallies (tools/sweep_record.gd _watch) over a cell."""
+    n = len(games)
+    kp = defaultdict(lambda: [0, 0])
+    spared = defaultdict(lambda: [0, 0])
+    wrong = defaultdict(int)
+    counts = defaultdict(int)
+    strong = [0, 0]
+    lone = [0, 0]
+    days = sum(r.get("days", 0) for r in games)
+    for r in games:
+        wt = r["watch"]
+        for b, (e, k) in wt.get("kill_pick", {}).items():
+            kp[b][0] += e
+            kp[b][1] += k
+        for b, (e, k) in wt.get("spared_frame", {}).items():
+            spared[b][0] += e
+            spared[b][1] += k
+        for b, c in wt.get("wrongful_by_frame", {}).items():
+            wrong[b] += c
+        for b, c in wt.get("counts", {}).items():
+            counts[b] += c
+        s = wt.get("strong_claimants", [0, 0])
+        strong[0] += s[0]
+        strong[1] += s[1]
+        bp = wt.get("bluff_pool", {})
+        if bp.get("pool_walkers", 0) == 1 and bp.get("demon_bluff"):
+            lone[0] += 1
+            lone[1] += 1 if bp.get("demon_bluff_walks") else 0
+    for f in ["lies", "vigils", "vigils_seen", "vigils_demon", "exec_good"]:
+        counts[f] = sum(r.get(f, 0) for r in games)
+    return {"games": n, "days": days, "kill_pick": dict(kp), "spared_frame": dict(spared), "wrongful_by_frame": dict(wrong),
+            "strong_claimants": strong, "demon_lone_walker": lone, "counts": dict(counts)}
+
+
+def watch_section(label, wt, out):
+    n, c = wt["games"], wt["counts"]
+    frac = lambda a, b: "%d of %d (%s)" % (a, b, pct(a / b)) if b else "– (none)"
+    per = lambda a: "%.2f a game" % (a / n) if n else "–"
+    out.append("### %s (n=%d)\n" % (label, n))
+    out.append("**Spared suspicion**\n")
+    out.append("| Demon frame on a surviving strong good claimant | Claimant-days | Framed | Reference |")
+    out.append("|---|---|---|---|")
+    for b, name, ref in [("0", "No kill night survived since the claim", ""), ("1", "One kill night survived", "36%"), ("2", "Two or more", "49%")]:
+        e, k = wt["spared_frame"].get(b, [0, 0])
+        out.append("| %s | %d | %s | %s |" % (name, e, pct(k / e) if e else "–", ref or "–"))
+    out.append("")
+    out.append("| The Demon's pick per kill night, living good | Exposed | Killed | Rate | Reference |")
+    out.append("|---|---|---|---|---|")
+    for b, name, ref in WATCH_BUCKETS:
+        e, k = wt["kill_pick"].get(b, [0, 0])
+        out.append("| %s | %d | %d | %s | %s |" % (name, e, k, pct(k / e) if e else "–", ref or "–"))
+    out.append("")
+    s = wt["strong_claimants"]
+    out.append("- Strong good claimants hanged: %s; reference 3 of 67 (4%%)." % frac(s[1], s[0]))
+    wf = wt["wrongful_by_frame"]
+    out.append("\n**Two frames**\n")
+    out.append("- Wrongful hangings: %s (reference 1.07 a game after #974). The frame evil held on the hanged that day: Demon %d, Minion %d, both %d, neither %d (reference: the Demon frame hanged 17 times in 30 games)."
+               % (per(c.get("exec_good", 0)), wf.get("demon", 0), wf.get("minion", 0), wf.get("both", 0), wf.get("unframed", 0)))
+    out.append("\n**New behaviours**\n")
+    days = wt["days"]
+    out.append("- Lookout asks: %d (%s a day across the town; reference about 0.4). Good askers naming evil: %s (reference 81%%)."
+               % (c.get("lookout_asks", 0), ("%.2f" % (c.get("lookout_asks", 0) / days)) if days else "–", frac(c.get("lookout_asks_good_on_evil", 0), c.get("lookout_asks_good", 0))))
+    out.append("- Lookouts kept by the player (bot cells only): %d; saw someone %d; saw the Demon %d." % (c.get("vigils", 0), c.get("vigils_seen", 0), c.get("vigils_demon", 0)))
+    out.append("- Vouches for a claim: %s; window alibis for the nominee: %s; other exonerations: %s." % (per(c.get("vouches", 0)), per(c.get("exonerate_alibi", 0)), per(c.get("exonerate_other", 0))))
+    out.append("- Vouches caught (someone saw the subject out): %d, in %d catches; lies about another rebutted at the meeting: %d."
+               % (c.get("vouches_caught", 0), c.get("vouch_catches", 0), c.get("rebut_lie_other", 0)))
+    out.append("- Readings about others doubted: %s." % per(c.get("readings_doubted", 0)))
+    out.append("- Confronting a secret: %s (%d honest answers, %d evil denials, %d admissions of the Mark). Lies: %s, of which confrontation denials %s."
+               % (per(c.get("confronts", 0)), c.get("confront_honest", 0), c.get("confront_lies", 0), c.get("confront_admissions", 0), per(c.get("lies", 0)), per(c.get("confront_lies", 0))))
+    out.append("- Evil alibi lies: %s." % per(c.get("alibi_lies", 0)))
+    lone = wt["demon_lone_walker"]
+    out.append("\n**Bluffs**\n")
+    out.append("- The Demon bluffing the only walking gift in its pool: %s (target about 65%%, #966)." % frac(lone[1], lone[0]))
+    out.append("")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl")
@@ -487,13 +571,13 @@ def main():
         bs = bluff_stats(g)
         if bs:
             out.append("**Evil bluffs claimed**\n")
-            out.append("| Bluff | Times claimed | Contested | Bluffer executed |")
-            out.append("|---|---|---|---|")
+            out.append("| Bluff | Times claimed | By the Demon | Contested | Bluffer executed |")
+            out.append("|---|---|---|---|---|")
             for role, s in sorted(bs.items(), key=lambda x: -x[1]["picked"]):
                 if s["picked"] < 10:
                     continue
-                out.append("| %s | %d | %s | %s |" % (role, s["picked"], pct(s["contested"] / s["picked"]),
-                                                    pct(s["executed"] / s["picked"])))
+                out.append("| %s | %d | %d | %s | %s |" % (role, s["picked"], s["demon"], pct(s["contested"] / s["picked"]),
+                                                         pct(s["executed"] / s["picked"])))
             out.append("")
 
         # pairs
@@ -549,6 +633,17 @@ def main():
                                                                             flips[1], pct(flips[1] / n), flips[2], flips[3]))
     out.append("")
 
+    # ---------------- the watch list
+    summary["watch"] = {}
+    watched_cells = [k for k in cells if any("watch" in r for r in by_cell[k])]
+    if watched_cells:
+        out.append("## Watch list (Michael, Dec 13)\n")
+        out.append("The items under \"Watch in the next sweeps\" in docs/balance_sweep.md, with the reference figure where there is one. "
+                   "Claim worth is the public record's (Evil.public_claim_value), the Warden kept apart. Records from before the watch are skipped.\n")
+        for k in watched_cells:
+            wt = watch_stats([r for r in by_cell[k] if "watch" in r])
+            summary["watch"][cell_label(k)] = wt
+            watch_section(cell_label(k), wt, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw

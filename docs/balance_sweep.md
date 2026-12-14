@@ -12,41 +12,44 @@ Not yet run.
 ## Watch in the next sweeps (Michael, Dec 13)
 
 Sweeps stay on hold until Michael says. When they run, check these, against the reference figure
-where there is one. Each item is tagged by what the sweep records today (Bailiff's check, main
-`fd2f0f5`, Dec 13):
-- **[recorded]**: in the report.
-- **[partial]**: in each game's record, but the report doesn't cross it the way the item needs.
-- **[logged]**: in the game's log, but the sweep doesn't collect it.
-- **[missing]**: not logged on its own.
+where there is one. Every item is now **[recorded]**: each game's record has a `watch` field
+(see the schema below), and the report has a "Watch list" section per cell (Beadle, Dec 13,
+after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
+- **Claim worth** is the public record's (`Evil.public_claim_value`: the role and the night only),
+  since the finished game no longer holds the live state evil's own value reads. Strong is worth
+  4 or more (the identifying gifts and the Night Watch), mid 3, low 2. A spent first-night gift,
+  a Martyr or a Veteran is worth nothing. The Warden is counted apart.
+- **Kill picks** count the Demon's actual kills, on nights it killed someone, against everyone good
+  alive that night: the same measure as the reference. A kill the Warden stopped isn't a pick.
 
 **Spared suspicion** (#1012, #1014)
-- **[missing]** How often evil's Demon frame is a surviving strong good claimant: reference 36% of
-  days after one survived kill night, 49% after two. (The spared part of the frame score isn't
-  logged on its own.)
-- **[logged]** The Demon's pick rate per kill night, by claim value: reference strong 65%, mid 41%, never
+- How often evil's Demon frame is a surviving strong good claimant, by kill nights survived since
+  the claim (0, 1, 2 or more): reference 36% of days after one, 49% after two.
+- The Demon's pick rate per kill night, by claim worth: reference strong 65%, mid 41%, never
   claimed 8%. The Warden on its own: 3.0 on the kill list, picked 22% (a small sample).
-- **[partial]** Strong good claimants hanged: reference 3 of 67.
+- Strong good claimants hanged: reference 3 of 67.
 
 **Two frames** (#955, #972, #974)
-- **[partial]** Wrongful hangings per game (recorded), and the split between the Minion and Demon
-  frames (not crossed): reference 0.87 →
-  1.07 a game, and the Demon frame hanged 11 → 17 times in 30 games, after #974.
+- Wrongful hangings per game, and the frame evil held on each hanged soul that day (Demon, Minion,
+  both or neither): reference 0.87 → 1.07 a game, and the Demon frame hanged 11 → 17 times in 30
+  games, after #974.
 
 **Town health**
-- **[recorded]** Good's win rate: reference 39% in Beadle's 120 passive games.
-- **[recorded]** The share of "unanimous but the nominee" votes: reference 9.6%.
+- Good's win rate: reference 39% in Beadle's 120 passive games.
+- The share of "unanimous but the nominee" votes: reference 9.6%.
 
 **New behaviours: check that each fires and stays rare**
-- **[logged]** Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
-  time.
-- **[logged]** Vouches, and vouches caught (#993, #997). There's no separate "contested" event.
-- **[logged]** Readings about others doubted (#985, #1000).
-- **[logged]** Confronting a secret (#996).
-- **[logged]** Evil's alibi lies (#1004).
+- Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
+  time. Lookouts the player kept are listed beside them (bot cells).
+- Vouches for a claim, window alibis for a nominee, and vouches caught (#993, #997), with the
+  meeting's rebuttals of a lie about another. There's no separate "contested" event.
+- Readings about others doubted (#985, #1000).
+- Confronting a secret (#996). Its lies are shown apart from the lies total.
+- Evil's alibi lies (#1004).
 
 **Bluffs**
-- **[partial]** The Demon bluffing the only walking gift in the pool (the bluff is recorded, the
-  pool isn't): target about 65% (#966).
+- The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
+  opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
 
 ## Running it
 
@@ -139,7 +142,8 @@ One JSON object per game. Flat fields:
   counters `exec_good`, `exec_evil`, `kills`, `lies`, `nominations`, `clemency`, `pairs`,
   `shares`, `evil_shares`, `approaches`, `deductions`, `arguments`, `workshop_cases`,
   `hub_cases`, `cross_cases`, `declarations`, `declarations_right` (the last three from the
-  Phase 5 bot, #137).
+  Phase 5 bot, #137), `vigils`, `vigils_seen`, `vigils_demon` (Lookouts the player kept, those
+  that saw someone, those that saw the Demon).
 - **From `case_summary`:** `demon_evidence_on_board`, `demon_evidence_reachable`
   (booleans), `nights`, `executions` (one row each), `demon_identified`,
   `both_identified`, `identified_but_lost`, `good_initial`, `good_surviving`,
@@ -186,6 +190,30 @@ One JSON object per game. Flat fields:
     `first_nominated_after` (the first day it was nominated after the hanging, or -1),
     `hanged` (hanged after the holder) and `survived`. The dawn sample is the first look at a
     new day, before any conversation an NPC opens at dawn.
+- **The watch list** (Michael, Dec 13; read-only): `watch` holds raw tallies the report sums.
+  - `kill_pick`: `{bucket: [exposed, killed]}`, per kill night (a night the Demon killed someone),
+    for each soul good that night and alive (a soul the Revenant turned is left out while evil, from
+    the `turned` and `freed` log entries), bucketed by the worth of its latest public claim by then
+    (`strong`, `mid`, `low`, `zero`, `warden`, `unclaimed`).
+  - `strong_claimants`: `[strong public claimants good at case start, hanged while good]`, worth
+    taken at the first claim.
+  - `spared_frame`: `{"0"|"1"|"2": [claimant-days, Demon-framed]}`. For each day a good strong
+    claimant was alive and good that morning after its first public claim (not the unplayed day a
+    timeout ends on), the kill nights since the claim (capped at
+    2), and whether `evil_plan.frame_history` held it as the Demon frame that day.
+  - `wrongful_by_frame`: souls good when hanged (the Martyr who died in a substitution; not one
+    the Revenant turned, as `exec_good` counts), by the frame
+    held on them that day: `demon`, `minion`, `both`, `unframed`.
+  - `bluff_pool`: the grimoire's dealt bluff `pool`, `pool_walkers`, the Demon's opening
+    `demon_bluff`, and `demon_bluff_walks`.
+  - `counts`: `lookout_asks`, `lookout_asks_good`, `lookout_asks_good_on_evil` (asker and suspect
+    by alignment at case start), `vouches`, `exonerate_alibi`, `exonerate_other` (supporter moves),
+    `vouch_catches` (listeners who caught a window alibi), `vouches_caught` (distinct liar, subject
+    and night), `rebut_lie_other`, `readings_doubted`, `alibi_lies`, and `confronts`: every
+    confrontation answer, the sum of `confront_honest` (a good soul's denial or guess),
+    `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
+    player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
+    counted.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,

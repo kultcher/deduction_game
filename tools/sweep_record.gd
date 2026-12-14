@@ -8,6 +8,7 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
 const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
+const Evil = preload("res://sim/evil.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -77,7 +78,7 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["days"] = w.day
 	for k in ["exec_good", "exec_evil", "kills", "lies", "nominations", "clemency", "pairs", "shares",
 			"evil_shares", "approaches", "deductions", "arguments", "workshop_cases", "hub_cases", "cross_cases",
-			"declarations", "declarations_right"]:
+			"declarations", "declarations_right", "vigils", "vigils_seen", "vigils_demon"]:
 		rec[k] = r.get(k, 0)
 	# ---- from case_summary
 	rec["demon_evidence_on_board"] = not summary.get("demon_evidence_on_board", []).is_empty()
@@ -224,6 +225,8 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	# ---- the Storyteller during play (sim/storyteller.gd): its mode, the nights by lean, and its
 	# choices by kind. Missing in records from before Phase 2.
 	rec["storyteller"] = w.storyteller.summary() if w.storyteller != null else {}
+	# ---- the watch list (docs/balance_sweep.md, "Watch in the next sweeps"; Michael, Dec 13).
+	rec["watch"] = _watch(w)
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)
@@ -231,6 +234,205 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["unprepared_refreshes"] = summary.get("unprepared_refreshes", 0)
 	rec["complete"] = summary.get("complete", w.game_over)
 	return rec
+
+## A public claim's worth to the Demon's kill, bucketed for the watch list. Uses the public
+## record's worth (Evil.public_claim_value: the role and the night only), since the finished game
+## no longer holds the live state Evil.kill_claim_value reads. The Warden is kept apart.
+static func claim_bucket(role: String, night: int) -> String:
+	if role == "":
+		return "unclaimed"
+	if role == "warden":
+		return "warden"
+	var v: float = Evil.public_claim_value(role, night)
+	if v >= 4.0:
+		return "strong"
+	if v >= 3.0:
+		return "mid"
+	if v > 0.0:
+		return "low"
+	return "zero"
+
+## The latest role `who` had claimed publicly by day `day` ("" if none).
+static func _claim_by(w, who: String, day: int) -> String:
+	var role: String = ""
+	for pc in w.public_claims:
+		if str(pc.get("who", "")) == who and int(pc.get("day", -1)) <= day:
+			role = str(pc.get("role", ""))
+	return role
+
+static func _first_claim(w, who: String) -> Dictionary:
+	for pc in w.public_claims:
+		if str(pc.get("who", "")) == who:
+			return pc
+	return {}
+
+## Alignment over time: the Revenant's curse turns a good soul evil at a hanging ("turned"), and
+## burning the totem frees it ("freed"). {id: [[day, phase index, evil]]}, in log order.
+static func _turns(w) -> Dictionary:
+	var out := {}
+	for e in w.dlog.entries:
+		if e["type"] in ["turned", "freed"]:
+			var id: String = str(e.get("target", ""))
+			if not out.has(id):
+				out[id] = []
+			out[id].append([int(e.get("day", -1)), maxi(0, C.PHASES.find(str(e.get("phase", "")))), e["type"] == "turned"])
+	return out
+
+## Was `id` evil at (day, phase index)? Its case-start alignment, then each turn or freeing up to then.
+static func _evil_at(w, turns: Dictionary, id: String, day: int, phase: int) -> bool:
+	var evil: bool = id in w.initial_evil_ids
+	for t in turns.get(id, []):
+		if t[0] < day or (t[0] == day and t[1] <= phase):
+			evil = t[2]
+	return evil
+
+## Counts for the watch list, from the finished game and its log only (no draws, no decisions).
+## Each is a raw tally so the report can sum across games.
+static func _watch(w) -> Dictionary:
+	var out := {}
+	# Good at case start; a soul the Revenant turned is left out of each sample while it's evil
+	# (Codex on #1022).
+	var good: Array = w.npcs.filter(func(n): return not n.id in w.initial_evil_ids)
+	var turns: Dictionary = _turns(w)
+	# Kill nights: nights the Demon killed someone. A night-n kill has death_day n.
+	var kill_nights: Dictionary = {}
+	for n in w.npcs:
+		if str(n.death_cause) == "demon" and n.death_day >= 0:
+			kill_nights[int(n.death_day)] = true
+	# (1) The Demon's pick per kill night, by the claim value of each living good soul that night.
+	var kill_pick := {}
+	for night in kill_nights:
+		for n in good:
+			var alive_then: bool = n.alive or n.death_day > night or (n.death_day == night and str(n.death_cause) == "demon")
+			if not alive_then or _evil_at(w, turns, n.id, night, C.NIGHT):
+				continue
+			var b: String = claim_bucket(_claim_by(w, n.id, night), night)
+			if not kill_pick.has(b):
+				kill_pick[b] = [0, 0]
+			kill_pick[b][0] += 1
+			if n.death_day == night and str(n.death_cause) == "demon":
+				kill_pick[b][1] += 1
+	out["kill_pick"] = kill_pick  # bucket -> [living good exposed, killed]
+	# (2) Strong good claimants: how many, how many hanged. (3) The spared frame: each day such a
+	# claimant is alive after claiming, by kill nights survived since the claim (0, 1, 2+), and
+	# whether evil held it as the Demon frame that day.
+	var fh: Dictionary = w.evil_plan.get("frame_history", {})
+	var framed_as := func(id: String, day: int) -> Array:
+		var kinds: Array = []
+		for e in fh.get(day, fh.get(str(day), [])):
+			if str(e.get("id", "")) == id and not str(e.get("kind", "")) in kinds:
+				kinds.append(str(e.get("kind", "")))
+		return kinds
+	# A timeout ends in start_new_day after its day += 1, so that last day is never played
+	# (Codex on #1022).
+	var last_day: int = w.day - 1 if w.day > w.max_days else w.day
+	var strong := [0, 0]
+	var spared := {"0": [0, 0], "1": [0, 0], "2": [0, 0]}  # nights -> [claimant-days, Demon-framed]
+	for n in good:
+		var pc: Dictionary = _first_claim(w, n.id)
+		if pc.is_empty():
+			continue
+		var cd: int = int(pc.get("day", -1))
+		if claim_bucket(str(pc.get("role", "")), cd) != "strong":
+			continue
+		strong[0] += 1
+		if str(n.death_cause) == "executed" and not n.is_evil():
+			strong[1] += 1
+		for d in range(cd + 1, last_day + 1):
+			if not (n.alive or n.death_day >= d):
+				break
+			if _evil_at(w, turns, n.id, d, C.MORNING):
+				continue
+			var nights: int = 0
+			for kn in kill_nights:
+				if cd <= kn and kn < d:
+					nights += 1
+			var key: String = str(mini(nights, 2))
+			spared[key][0] += 1
+			if "demon" in framed_as.call(n.id, d):
+				spared[key][1] += 1
+	out["strong_claimants"] = strong  # [good strong public claimants, hanged]
+	out["spared_frame"] = spared
+	# (4) Wrongful hangings by the frame evil held on the hanged soul that day.
+	var wrongful := {"demon": 0, "minion": 0, "both": 0, "unframed": 0}
+	for ex in w.executions:
+		var p = w.by_id.get(ex.get("martyr_died", ex.get("id", "")))
+		# Good when hanged, as autoplay's exec_good counts it: a soul the Revenant turned is a
+		# rightful hanging (Codex on #1022).
+		if p == null or p.is_evil():
+			continue
+		var kinds: Array = framed_as.call(p.id, int(ex.get("day", -1)))
+		var k: String = "both" if kinds.size() > 1 else (kinds[0] if kinds.size() == 1 else "unframed")
+		wrongful[k] = wrongful.get(k, 0) + 1
+	out["wrongful_by_frame"] = wrongful
+	# (5) The Demon's opening bluff against the dealt bluff pool (the grimoire's record).
+	var pool: Array = []
+	var demon_bluff: String = ""
+	for e in w.dlog.entries:
+		if e["type"] == "grimoire":
+			pool = e["data"].get("bluffs", [])
+			demon_bluff = str(e["data"].get("plan", {}).get("bluffs", {}).get(w.first_demon_id, ""))
+			break
+	var pool_walkers: Array = pool.filter(func(x): return _walks(str(x)))
+	out["bluff_pool"] = {"pool": pool, "pool_walkers": pool_walkers.size(), "demon_bluff": demon_bluff,
+		"demon_bluff_walks": demon_bluff != "" and _walks(demon_bluff)}
+	# (6) Logged behaviours: Lookout asks, vouches and catches, doubted readings, confrontations,
+	# alibi lies. Confrontation lies are counted apart from the lies total.
+	var c := {"lookout_asks": 0, "lookout_asks_good": 0, "lookout_asks_good_on_evil": 0,
+		"vouches": 0, "exonerate_alibi": 0, "exonerate_other": 0, "vouch_catches": 0, "vouches_caught": 0,
+		"rebut_lie_other": 0, "readings_doubted": 0, "confronts": 0, "confront_honest": 0, "confront_lies": 0,
+		"confront_admissions": 0, "alibi_lies": 0}
+	var caught: Dictionary = {}
+	for e in w.dlog.entries:
+		var data: Dictionary = e.get("data", {})
+		match e["type"]:
+			"think":
+				match str(data.get("topic", "")):
+					"lookout_ask":
+						c.lookout_asks += 1
+						if not str(e.get("actor", "")) in w.initial_evil_ids:
+							c.lookout_asks_good += 1
+							var t = w.by_id.get(str(data.get("suspect", "")))
+							if t != null and t.id in w.initial_evil_ids:
+								c.lookout_asks_good_on_evil += 1
+					# A confrontation (sim/confront.gd) ends in one of three logged answers: an honest
+					# denial or guess (`confront` think), an evil denial (a `lie` think carrying its
+					# `answer`; a podium denial has none), or an admission of the Mark, real or
+					# bluffed (a private `burden_claim` to the player, below). All three count.
+					"confront":
+						c.confront_honest += 1
+					"lie":
+						if data.has("answer") and str(data.get("why", "")).begins_with("denying a"):
+							c.confront_lies += 1
+			"burden_claim":
+				if str(e.get("target", "")) == "player" and not bool(data.get("public", true)) \
+						and str(data.get("kind", "")) == "marked" and str(data.get("why", "")).begins_with("a reading that named"):
+					c.confront_admissions += 1
+			"supporter":
+				match str(data.get("move", "")):
+					"vouch":
+						c.vouches += 1
+					"exonerate":
+						if str(data.get("how", "")) == "alibi":
+							c.exonerate_alibi += 1
+						else:
+							c.exonerate_other += 1
+			"npc_trust":
+				match str(data.get("why", "")):
+					"caught_lying_about_other":
+						if bool(data.get("vouch", false)):
+							c.vouch_catches += 1
+							caught["%s|%s|%s" % [e.get("target", ""), data.get("subject", ""), data.get("night", "")]] = true
+					"caught_lying_reading_other":
+						c.readings_doubted += 1
+			"rebut_lie_other":
+				c.rebut_lie_other += 1
+			"alibi_lie":
+				c.alibi_lies += 1
+	c.vouches_caught = caught.size()
+	c.confronts = c.confront_honest + c.confront_lies + c.confront_admissions
+	out["counts"] = c
+	return out
 
 ## Claims that answer something that named the claimer (Burdens.claim's `why`): a reading, a
 ## nomination, the town turning on them, or a sighting that caught them out.
