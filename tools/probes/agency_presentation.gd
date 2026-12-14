@@ -192,7 +192,16 @@ func _follow_ups(g, cmd: String, seq: int) -> void:
 		_last_tick = "%d:%d" % [int(g.w.day), int(g.w.phase)]
 		return
 	var tick: String = "%d:%d" % [int(g.w.day), int(g.w.phase)]
-	var is_vote: bool = Judge.event_of(cmd, _pre_state) == "vote"
+	# A ballot counts only once it was actually cast: a vote_tally entry appeared during this
+	# command. A ballot the game rejects (say "vote yes" before Proceed) leaves the follow-up
+	# waiting for the real one (Codex on #1032).
+	var is_vote: bool = false
+	if Judge.event_of(cmd, _pre_state) == "vote":
+		var entries: Array = g.w.dlog.entries
+		for i in range(_entries_before, entries.size()):
+			if str(entries[i].get("type", "")) == "vote_tally":
+				is_vote = true
+				break
 	var ticked: bool = tick != _last_tick
 	_last_tick = tick
 	var keep: Array = []
@@ -200,14 +209,15 @@ func _follow_ups(g, cmd: String, seq: int) -> void:
 		if int(p.seq) == seq:
 			keep.append(p)
 			continue
-		var kind: String = ""
+		# A ballot that also ends the phase is both follow-ups at once.
+		var kinds: Array = []
 		if ticked and not p.refresh_done:
-			kind = "refresh"
+			kinds.append("refresh")
 			p.refresh_done = true
-		elif is_vote and not p.vote_done:
-			kind = "vote"
+		if is_vote and not p.vote_done:
+			kinds.append("vote")
 			p.vote_done = true
-		if kind != "":
+		for kind in kinds:
 			var row: Dictionary = out.key(g, seq, cmd, "present_follow_" + kind)
 			var n = g.w.by_id.get(p.listener)
 			row.merge({"listener": p.listener, "target": p.target, "case_key": p.key, "presented_seq": p.seq,
