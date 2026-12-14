@@ -9,11 +9,14 @@
 ##                                             moved toward the claim (WorkshopPresentation.belief_toward)
 ##   judge_before/after                        their judge posterior for the target (agency_judge.judge_rows)
 ##   lean_tail                                 the reply carries the "movements favour that reading" tail
+##   spoken, bundled, lean_tail_seen           what the player saw of it: "full" (their own reply), "chime"
+##                                             (summarised into a short agreement; bundled=true), "none";
+##                                             the tail counts as seen only in a full reply
 ##   vote_before/after                         a dry-run vote on the target (Beadle's tools/dry_vote.gd); null
 ##                                             until #1031 lands; margin_delta is the change in its margin
 ##   moved_3pt, moved_5pt                       whether |net move| reaches 3 or 5 points (Lantern's side bands)
 ##   flags                                     the four mismatches I4 counts:
-##     lean_tail_on_reject   the tail favours the case while the voiced stance is reject
+##     lean_tail_on_reject   the tail, shown in full, favours the case while the voiced stance is reject
 ##     reject_moved_away     "reject" voiced for a belief that moved away (vs. one that stayed put)
 ##     vote_flip_unvoiced    the dry vote changed and nothing in the reply says so (no reply voices
 ##                           a vote intent today, so every flip counts)
@@ -35,6 +38,7 @@ var _judge: Dictionary = {}     # listener -> judge_rows
 var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to spot fresh ones)
 var _votes: Dictionary = {}     # listener -> {target: vote}
 var _has_dry: bool = false
+var _shown: Dictionary = {}  # listener -> {text, bundled}: their speech this command
 var _case_target: String = ""  # the presented card's subject, read before the command
 static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the probe parses without it
 ## On: DryVote.evaluate_id routes to MindVote.dry_vote, which skips reconsider and restores
@@ -85,6 +89,16 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 		if _repeats.has(rk) and is_same(_repeats[rk].get("result", {}), res):
 			continue
 		fresh[str(rk).split("|")[0].split(":")[0]] = res
+	# What the player actually saw from each listener: a summarised town answer
+	# (game/response_bundles.gd) shows most listeners as a short chime ("bundled"), not their own
+	# reply, so the reply columns say whether the words were shown (Codex on #1032).
+	_shown.clear()
+	for ev in g.last_events:
+		if str(ev.get("k", "")) == "speech":
+			var sp: String = str(ev.get("speaker", ""))
+			var was: Dictionary = _shown.get(sp, {"text": "", "bundled": true})
+			_shown[sp] = {"text": str(was.text) + " " + str(ev.get("text", "")),
+				"bundled": bool(was.bundled) and bool(ev.get("bundled", false))}
 	var entries: Array = g.w.dlog.entries
 	var seen: Dictionary = {}
 	# The presented card's subject, so repeat rows carry a target even when every listener took the
@@ -104,14 +118,15 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 	# no stance and leaves _workshop_repeats as it was (Codex on #1032). What still shows is their
 	# own "my assessment is unchanged" line in the command's speech, so only that canonical repeat
 	# statement makes a row. Any other speech (a summarised chime, a nominee's defence) can't be told
-	# from a repeat, so it makes none (Lantern and Codex on #1032). The case's subject never counts
-	# as a listener: on a nomination they defend themselves rather than hear the case.
+	# from a repeat, so it makes none (Lantern and Codex on #1032). On a nomination the nominee
+	# defends themselves rather than hearing the case, so they're left out there; in conversation
+	# the case's subject is the audience and counts (Codex on #1032).
 	var repeats: Dictionary = {}
 	for ev in g.last_events:
 		if str(ev.get("k", "")) != "speech" or not (str(ev.get("statement", "")) in REPEAT_STATEMENTS):
 			continue
 		var sid: String = str(ev.get("speaker", ""))
-		if _susp.has(sid) and not seen.has(sid) and sid != target:
+		if _susp.has(sid) and not seen.has(sid) and not (event == "nominate" and sid == target):
 			repeats[sid] = true
 	for lid in repeats:
 		var row: Dictionary = out.key(g, seq, cmd, event)
@@ -157,12 +172,16 @@ func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, 
 	var text: String = str(dlg.get("voiced_text", ""))
 	var tail_line: String = Dialogue.voice_line(lid, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof.")
 	var lean_tail: bool = tail_line != "" and text.contains(tail_line.substr(0, mini(28, tail_line.length())))
+	# What the player saw: the listener's own reply, a chime standing in for it, or nothing.
+	var shown: Dictionary = _shown.get(lid, {})
+	var spoken: String = "none" if shown.is_empty() else ("chime" if bool(shown.bundled) else "full")
+	var lean_tail_seen: bool = lean_tail and spoken == "full"
 	var jb: Dictionary = _judge.get(lid, {}).get(target, {})
 	var ja: Dictionary = Judge.judge_rows(g, lid).get(target, {})
 	var vb = _votes.get(lid, {}).get(target, null) if _has_dry else null
 	var va = _dry(g, n, target) if _has_dry and g.w.by_id.has(target) and target != lid else null
 	var flags: Array = []
-	if lean_tail and voiced == "reject":
+	if lean_tail_seen and voiced == "reject":
 		flags.append("lean_tail_on_reject")
 	if voiced == "reject" and toward <= -float(Tuning.Workshop.STANCE_MOVE.partial):
 		flags.append("reject_moved_away")
@@ -179,7 +198,7 @@ func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, 
 		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
 		"band": _band(toward), "moved_3pt": absf(toward) >= 0.03, "moved_5pt": absf(toward) >= 0.05,
 		"judge_before": jb.get("posterior", null), "judge_after": ja.get("posterior", null),
-		"lean_tail": lean_tail, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "margin_delta": _margin_delta(vb, va), "flags": flags})
+		"lean_tail": lean_tail, "spoken": spoken, "bundled": spoken == "chime", "lean_tail_seen": lean_tail_seen, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "margin_delta": _margin_delta(vb, va), "flags": flags})
 	return row
 
 
