@@ -1,6 +1,9 @@
 # Limiting NPC narrowing by exclusion: Michael's discussion with Argon
 
-**Status: on hold until the current slate of Priority work is finished (Michael, Dec 12).**
+**Status: review and planning only (Michael, Dec 14); on hold from Dec 12.** Lantern leads a review,
+with Beadle, Quill and Herald, alongside Astra's design review
+[npc_reasoning_player_agency_astra.md](npc_reasoning_player_agency_astra.md); they propose
+experiments and a plan, and nothing is built until Michael picks.
 Lantern reviewed Argon's prototype the same day and found it needs rebuilding; the findings and six
 open questions are in the backlog item. Backlog: Priority item 9, "Limit NPC narrowing by exclusion". Below is the
 discussion between Michael ("ME") and Argon, verbatim, including Argon's tool log. Argon's
