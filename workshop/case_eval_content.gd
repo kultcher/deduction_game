@@ -334,10 +334,23 @@ static func reading_hearing(card: Dictionary, listener: Dictionary) -> float:
 ## poison or Delusion), which goes to the role check instead (CaseEval._with_reading_doubt)
 ## so it isn't charged twice: the trust in its teller ("reading_teller_rel") and an accepted
 ## challenge, from DEFAULT_ERR (OWN_ERR for its own).
+## MOCK C1a arm (iv), never merges (Quill, Dec 14): a Dowser count heard from someone else is
+## strong evidence, not proof. DOWSER_SOFT_ERR=<p> sets its chance of being wrong despite a sober
+## good teller (default DEFAULT_ERR, 0.01); DOWSER_SOFT_ZERO_ONLY=1 limits it to a count of 0
+## (Michael: "the Dowser result clears too much"). The reader's own count is unchanged.
+static func _mock_dowser_soft(card: Dictionary, base_err: float, own_ids: Array) -> float:
+	var soft: String = OS.get_environment("DOWSER_SOFT_ERR")
+	if soft == "" or card.id in own_ids or str(card.get("role", "")) != "dowser" or str(card.get("kind", "")) != "report":
+		return base_err
+	if OS.get_environment("DOWSER_SOFT_ZERO_ONLY") == "1" and int(card.get("data", {}).get("count", -1)) != 0:
+		return base_err
+	return maxf(base_err, clampf(soft.to_float(), 0.0, 0.5))
+
+
 static func reading_error_gift(card: Dictionary, listener: Dictionary, own_ids: Array = []) -> float:
 	var r: float = float(listener.get("reading_teller_rel", {}).get(card.id, 1.0))
 	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
-	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR
+	var base_err: float = _mock_dowser_soft(card, OWN_ERR if card.id in own_ids else DEFAULT_ERR, own_ids)
 	return clampf(1.0 - clampf(r, 0.0, 1.0) * (1.0 - base_err), OWN_ERR, 1.0)
 
 ## The chance a reading is wrong despite a good, healthy source, for this listener:
@@ -356,5 +369,5 @@ static func reading_error(view: Dictionary, card: Dictionary, listener: Dictiona
 	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
 	if card.kind == "report" and TimeModel.disowned(view, card, listener.get("knowledge", {}).get("known_events", [])):
 		r = 0.0
-	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR
+	var base_err: float = _mock_dowser_soft(card, OWN_ERR if card.id in own_ids else DEFAULT_ERR, own_ids)
 	return clampf(1.0 - clampf(r, 0.0, 1.0) * (1.0 - base_err), OWN_ERR, 1.0)
