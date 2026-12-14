@@ -26,6 +26,7 @@ var _snap: Dictionary = {}
 var _entries_before: int = 0
 var _pending: Array = []   # [{listener, target, key, seq, refresh_done, vote_done}]
 var _last_tick: String = ""
+var _pre_state: String = ""   # g.state before the command, for Judge.event_of
 
 
 func begin(_g, _seed: int, writer) -> void:
@@ -35,6 +36,7 @@ func begin(_g, _seed: int, writer) -> void:
 
 
 func before(g, cmd: String, _seq: int) -> void:
+	_pre_state = str(g.state)
 	_snap = {}
 	_entries_before = g.w.dlog.entries.size()
 	if not _presents(cmd):
@@ -186,7 +188,7 @@ func _follow_ups(g, cmd: String, seq: int) -> void:
 		_last_tick = "%d:%d" % [int(g.w.day), int(g.w.phase)]
 		return
 	var tick: String = "%d:%d" % [int(g.w.day), int(g.w.phase)]
-	var is_vote: bool = Judge.event_of(cmd) == "vote"
+	var is_vote: bool = Judge.event_of(cmd, _pre_state) == "vote"
 	var ticked: bool = tick != _last_tick
 	_last_tick = tick
 	var keep: Array = []

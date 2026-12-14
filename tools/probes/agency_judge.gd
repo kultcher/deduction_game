@@ -25,14 +25,18 @@ func begin(g, _seed: int, writer) -> void:
 var _last_tick: String = ""
 
 
+var _ev: String = ""   # this command's event, classified on the state before it ran
+
+
 func before(g, cmd: String, seq: int) -> void:
-	var ev: String = event_of(cmd)
+	_ev = event_of(cmd, str(g.state))
+	var ev: String = _ev
 	if ev != "":
 		_rows(g, seq, cmd, ev + ":before")
 
 
 func after(g, cmd: String, _reply: String, seq: int) -> void:
-	var ev: String = event_of(cmd)
+	var ev: String = _ev
 	if ev != "":
 		_rows(g, seq, cmd, ev + ":after")
 	var tick: String = "%d:%d" % [int(g.w.day), int(g.w.phase)]
@@ -55,9 +59,17 @@ static func verb_of(cmd: String) -> String:
 	return cmd.strip_edges().get_slice(" ", 0).to_lower()
 
 
-## "present" (any of PRESENT_VERBS), "nominate", "vote" or "" for a command.
-static func event_of(cmd: String) -> String:
+## Ballot shorthands GameMeeting._nomination_command accepts; they are ballots only while a
+## nomination is open (state "nomination"), since "yes"/"no" answer other prompts too (Codex on #1032).
+const BALLOT_SHORTHANDS := ["yes", "no", "y", "n"]
+
+
+## "present" (any of PRESENT_VERBS), "nominate", "vote" or "" for a command. Pass the game's state
+## from before the command ran, so a ballot shorthand counts as a vote only during a nomination.
+static func event_of(cmd: String, state: String = "") -> String:
 	var v: String = verb_of(cmd)
+	if state == "nomination" and v in BALLOT_SHORTHANDS:
+		return "vote"
 	if v in PRESENT_VERBS:
 		return "present"
 	if v == "nominate":
