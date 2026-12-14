@@ -6,6 +6,8 @@
 # file is unchanged since that run's commit. Runs: 49368753745, 49360410635, 49350293868
 # (dispatches on 38d0696), 49189382934 (nightly, 95a54a1), 49067347010 (dispatch, 759349f).
 # Refresh again the same way after a big conversion or when shards drift past 25% of the mean.
+# test_known_lie_role and test_delayed_demon_credit: single Linux CI times from #1033, after
+# their conversion to the scripted case (Dec 14).
 test_agreement_trust 3.7
 test_alibi_lie 12.0
 test_anger_reasons 3.1
@@ -78,7 +80,7 @@ test_decision_draw 2.9
 test_decision_inspector 10.8
 test_defence_grounds 17.9
 test_defence_repeats 4.4
-test_delayed_demon_credit 397.7
+test_delayed_demon_credit 6.1
 test_deliberating_overlay 7.0
 test_delusional_reading 3.0
 test_demon_candidates 3.5
@@ -138,7 +140,7 @@ test_juror_own_reading 5.9
 test_kill_proof 30.7
 test_kill_score_roles 10.6
 test_kill_wheel 3.2
-test_known_lie_role 1093.1
+test_known_lie_role 4.0
 test_lamplighter_count_mix 4.9
 test_lie_face_confidence 3.4
 test_lie_severity 2.7
