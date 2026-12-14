@@ -1,0 +1,21 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+DELTA seed 100001 count 2 size 3: evil members +0.184, good members +0.148 (mean of 1)
+DELTA seed 100001 count 2 size 4: evil members +0.060, good members +0.052 (mean of 2)
+DELTA seed 100001 count 2 size 5: evil members +0.016, good members +0.010 (mean of 3)
+DELTA seed 100002 count 2 size 3: evil members +0.170, good members +0.167 (mean of 1)
+DELTA seed 100002 count 2 size 4: evil members +0.072, good members +0.062 (mean of 2)
+DELTA seed 100002 count 2 size 5: evil members +0.027, good members +0.019 (mean of 3)
+DELTA seed 100003 count 2 size 3: evil members +0.165, good members +0.165 (mean of 1)
+DELTA seed 100003 count 2 size 4: evil members +0.079, good members +0.069 (mean of 2)
+DELTA seed 100003 count 2 size 5: evil members +0.017, good members +0.013 (mean of 3)
+DELTA seed 100004 count 2 size 3: evil members +0.152, good members +0.158 (mean of 1)
+DELTA seed 100004 count 2 size 4: evil members +0.071, good members +0.066 (mean of 2)
+DELTA seed 100004 count 2 size 5: evil members +0.010, good members +0.010 (mean of 3)
+DELTA seed 100005 count 2 size 3: evil members +0.201, good members +0.215 (mean of 1)
+DELTA seed 100005 count 2 size 4: evil members +0.069, good members +0.083 (mean of 2)
+DELTA seed 100005 count 2 size 5: evil members +0.015, good members +0.020 (mean of 3)
+MODE exact, Poisoner yes, 5 deals
+MEAN count 2 size 3: evil members +0.174, good members +0.171
+MEAN count 2 size 4: evil members +0.070, good members +0.066
+MEAN count 2 size 5: evil members +0.017, good members +0.014

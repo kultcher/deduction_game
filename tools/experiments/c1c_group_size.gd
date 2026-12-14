@@ -18,10 +18,16 @@ const Caches = preload("res://workshop/caches.gd")
 const SIZES := [2, 3, 4, 5]
 const DEALS := 5
 var poison := false
+# Counts to read: 1 (one evil), 0 (none), and with --two, 2 (two evil; groups of 3 or more).
+var counts: Array = [1, 0]
 
 
 func _init() -> void:
 	poison = "--poison" in OS.get_cmdline_user_args()
+	if "--two" in OS.get_cmdline_user_args():
+		counts = [2]
+	if "--zero" in OS.get_cmdline_user_args():
+		counts = [0]
 	var make := func():
 		var sc = ScriptDef.default_script()
 		sc.forced = ["dowser"]
@@ -32,7 +38,9 @@ func _init() -> void:
 		sc.secrets = ["unrequited"]  # no Delusional or Marked: the count is the only doubt
 		return sc
 	# sums[content][size] = {m, good, n}
-	var sums: Dictionary = {1: {}, 0: {}}
+	var sums: Dictionary = {}
+	for c in counts:
+		sums[c] = {}
 	for c in sums:
 		for k in SIZES:
 			sums[c][k] = {"m": 0.0, "good": 0.0, "n": 0}
@@ -48,8 +56,10 @@ func _init() -> void:
 			continue
 		var ok := true
 		var got: Dictionary = {}
-		for c in [1, 0]:
+		for c in counts:
 			for k in SIZES:
+				if k <= c:
+					continue
 				var r := _run(int(probe.seed), make, c, k)
 				if r.is_empty():
 					ok = false
@@ -68,17 +78,29 @@ func _init() -> void:
 			for id in r.good_ids:
 				dg += r.rows[id].posterior - base.rows[id].posterior
 			dg /= max(1, r.good_ids.size())
-			var dm: float = (r.rows[r.m_id].posterior - base.rows[r.m_id].posterior) if c == 1 else 0.0
+			var dm := 0.0
+			for id in r.evil_ids:
+				dm += r.rows[id].posterior - base.rows[id].posterior
+			dm /= max(1, r.evil_ids.size())
 			sums[c][k].m += dm
 			sums[c][k].good += dg
 			sums[c][k].n += 1
-			print("DELTA seed %d count %d size %d: evil member %+.3f, good members %+.3f (mean of %d)" % [probe.seed, c, k, dm, dg, r.good_ids.size()])
+			if c == 0:
+				# How sure the listener is that the reading is true: each member's chance of being good,
+				# and the expected number of evil in the group (their summed chances; 0 if fully believed).
+				var sum_after := 0.0
+				var sum_before := 0.0
+				for id in r.good_ids:
+					sum_after += r.rows[id].posterior
+					sum_before += base.rows[id].posterior
+				print("ABS seed %d size %d: expected evil in group %.3f -> %.3f; Dowser's evil chance %.3f -> %.3f" % [probe.seed, k, sum_before, sum_after, base.rows[r.dw_id].posterior, r.rows[r.dw_id].posterior])
+			print("DELTA seed %d count %d size %d: evil members %+.3f, good members %+.3f (mean of %d)" % [probe.seed, c, k, dm, dg, r.good_ids.size()])
 	print("MODE %s, Poisoner %s, %d deals" % ["yes/no" if OS.get_environment("DOWSER_YESNO") == "1" else "exact", "yes" if poison else "no", deals])
-	for c in [1, 0]:
+	for c in counts:
 		for k in SIZES:
 			var s: Dictionary = sums[c][k]
 			if s.n > 0:
-				print("MEAN count %d size %d: evil member %+.3f, good members %+.3f" % [c, k, s.m / s.n, s.good / s.n])
+				print("MEAN count %d size %d: evil members %+.3f, good members %+.3f" % [c, k, s.m / s.n, s.good / s.n])
 	quit(0)
 
 
@@ -90,9 +112,9 @@ func _cast(w) -> Dictionary:
 		return {}
 	var evil: Array = w.evil_team().filter(func(e): return e.alive)
 	var good: Array = w.living_good().filter(func(p): return p != dw and not w.registers_evil(p))
-	if evil.is_empty() or good.size() < 6:
+	if evil.size() < 2 or good.size() < 6:
 		return {}
-	return {"dw": dw, "m": evil[0], "good": good.slice(0, 5), "l": good[5]}
+	return {"dw": dw, "m": evil[0], "m2": evil[1], "good": good.slice(0, 5), "l": good[5]}
 
 
 ## Deal the seed again and play one reading: count c (1: M plus k-1 good; 0: k good) over a group
@@ -106,7 +128,9 @@ func _run(seed: int, make: Callable, c: int, k: int) -> Dictionary:
 	var w = g.w
 	var dw = found.dw
 	var group: Array = []
-	if c == 1:
+	if c == 2:
+		group = [found.m, found.m2] + found.good.slice(0, k - 2)
+	elif c == 1:
 		group = [found.m] + found.good.slice(0, k - 1)
 	elif c == 0:
 		group = found.good.slice(0, k)
@@ -132,10 +156,11 @@ func _run(seed: int, make: Callable, c: int, k: int) -> Dictionary:
 	w.defer_beliefs = false
 	Mind.refresh_beliefs(w, found.l, " (c1c)")
 	var rows: Dictionary = Judge.judge_rows(g, found.l.id)
-	var ids: Array = [found.m.id] + found.good.map(func(p): return p.id)
+	var ids: Array = [found.m.id, found.m2.id, dw.id] + found.good.map(func(p): return p.id)
 	for id in ids:
 		if not rows.has(id):
 			print("  %s not judged" % id)
 			return {}
-	var good_ids: Array = group.filter(func(p): return p != found.m).map(func(p): return p.id)
-	return {"rows": rows, "m_id": found.m.id, "good_ids": good_ids}
+	var good_ids: Array = group.filter(func(p): return not p.is_evil()).map(func(p): return p.id)
+	var evil_ids: Array = group.filter(func(p): return p.is_evil()).map(func(p): return p.id)
+	return {"rows": rows, "m_id": found.m.id, "good_ids": good_ids, "evil_ids": evil_ids, "dw_id": dw.id}
