@@ -1196,7 +1196,39 @@ static func core(run: Dictionary, by_id: Dictionary, item_list: Array, values: D
 
 
 ## An item's value: {"lean": {id: log-odds}, "impossible": bool}.
+## MOCK (never merges; Michael via Seneschal, Dec 14, "the player brings the connection"):
+## MOCK_TELLER=split judges each of one teller's readings alone and adds them (unlinked, as
+## before 51795: the teller's doubt is counted once per reading); MOCK_TELLER=scaled does the
+## same but rescales the sum so its total size matches the joint judgement (unlinked, no
+## over-counting of how much the readings say in all, only of who they point at).
 static func value(run: Dictionary, item: Dictionary) -> Dictionary:
+	var mock: String = OS.get_environment("MOCK_TELLER")
+	if mock != "" and str(item.get("key", "")).begins_with("teller:") and item.ids.size() > 1:
+		var sum: Dictionary = {}
+		for id in item.ids:
+			var one: Dictionary = _value_impl(run, {"key": id, "ids": [id], "ctx": item.get("ctx", []), "kind": "card"})
+			if one.impossible:
+				return one
+			for p in one.lean:
+				sum[p] = float(sum.get(p, 0.0)) + float(one.lean[p])
+		if mock == "scaled":
+			var joint: Dictionary = _value_impl(run, item)
+			if joint.impossible:
+				return joint
+			var tj := 0.0
+			var ts := 0.0
+			for p in joint.lean:
+				tj += absf(float(joint.lean[p]))
+			for p in sum:
+				ts += absf(float(sum[p]))
+			if ts > 0.0:
+				for p in sum:
+					sum[p] = float(sum[p]) * tj / ts
+		return {"lean": sum, "impossible": false}
+	return _value_impl(run, item)
+
+
+static func _value_impl(run: Dictionary, item: Dictionary) -> Dictionary:
 	var ids: Array = item.ids
 	var outside: Array = item.get("ctx", []).filter(func(c): return c not in ids)
 	var full: Array = _union(ids, outside)

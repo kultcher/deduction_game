@@ -1,0 +1,6 @@
+size 2 today: Dowser evil 0.33 -> 0.33; each member evil 0.33 -> 0.09
+size 2 bluff: Dowser evil 0.33 -> 0.58; each member evil 0.33 -> 0.15
+size 3 today: Dowser evil 0.33 -> 0.33; each member evil 0.33 -> 0.09
+size 3 bluff: Dowser evil 0.33 -> 0.71; each member evil 0.33 -> 0.14
+size 5 today: Dowser evil 0.33 -> 0.33; each member evil 0.33 -> 0.09
+size 5 bluff: Dowser evil 0.33 -> 0.43; each member evil 0.33 -> 0.00

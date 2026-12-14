@@ -61,6 +61,11 @@ func _arm(npcs: int, poison: bool) -> void:
 		var dh: float = got.both.h.posterior - got.none.h.posterior
 		sum_m += dm
 		sum_h += dh
+		var rest_n: Array = [got.none.x.posterior, got.none.y.posterior] + ([got.none.z.posterior] if got.none.z.posterior >= 0.0 else [])
+		var rest_b: Array = [got.both.x.posterior, got.both.y.posterior] + ([got.both.z.posterior] if got.both.z.posterior >= 0.0 else [])
+		var mean := func(a: Array) -> float: return a.reduce(func(s, v): return s + v, 0.0) / max(1, a.size())
+		print("ABS %d NPCs, Poisoner %s, seed %d: none M %.3f H %.3f rest %.3f | both M %.3f H %.3f rest %.3f" % [npcs, "yes" if poison else "no", probe.seed,
+			got.none.m.posterior, got.none.h.posterior, mean.call(rest_n), got.both.m.posterior, got.both.h.posterior, mean.call(rest_b)])
 		print("DELTA %d NPCs, Poisoner %s, seed %d: M %+.2f (%.2f->%.2f)  H %+.2f (%.2f->%.2f)" % [npcs, "yes" if poison else "no", probe.seed,
 			dm, got.none.m.posterior, got.both.m.posterior, dh, got.none.h.posterior, got.both.h.posterior])
 	if deals > 0:

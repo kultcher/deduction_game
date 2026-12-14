@@ -1,0 +1,66 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+ABS 7 NPCs, Poisoner no, seed 100000: none M 0.285 H 0.353 rest 0.307 | both M 0.400 H 0.496 rest 0.224
+DELTA 7 NPCs, Poisoner no, seed 100000: M +0.11 (0.29->0.40)  H +0.14 (0.35->0.50)
+  setup: day 2 reading { "group": ["merrin", "edda"], "count": 1, "block": "square" }; group ["merrin(changeling EVIL alive regs)", "constance(martyr dead)", "edda(gravedigger alive)"]; secret mods ["constance:unrequited"]
+ABS 7 NPCs, Poisoner no, seed 100002: none M 0.379 H 0.017 rest 0.427 | both M 0.568 H 0.038 rest 0.208
+DELTA 7 NPCs, Poisoner no, seed 100002: M +0.19 (0.38->0.57)  H +0.02 (0.02->0.04)
+  setup: day 2 reading { "group": ["odette", "greta"], "count": 1, "block": "square" }; group ["odette(demon EVIL alive regs)", "jory(martyr dead)", "greta(archivist alive)"]; secret mods ["jory:unrequited"]
+ABS 7 NPCs, Poisoner no, seed 100004: none M 0.390 H 0.026 rest 0.466 | both M 0.624 H 0.073 rest 0.210
+DELTA 7 NPCs, Poisoner no, seed 100004: M +0.23 (0.39->0.62)  H +0.05 (0.03->0.07)
+ABS 7 NPCs, Poisoner no, seed 100005: none M 0.264 H 0.197 rest 0.428 | both M 0.350 H 0.335 rest 0.285
+DELTA 7 NPCs, Poisoner no, seed 100005: M +0.09 (0.26->0.35)  H +0.14 (0.20->0.34)
+  setup: day 2 reading { "group": ["hollis", "kiran"], "count": 1, "block": "square" }; group ["hollis(demon EVIL alive regs)", "nisha(clerk dead)", "kiran(seer alive)"]; secret mods ["nisha:unrequited"]
+  setup: day 2 reading { "group": ["kiran", "isolde"], "count": 1, "block": "square" }; group ["kiran(demon EVIL alive regs)", "isolde(rumormonger alive)", "constance(sexton dead)"]; secret mods ["nisha:unrequited"]
+  setup: day 2 reading { "group": ["merrin", "fenwick"], "count": 1, "block": "square" }; group ["fenwick(revenant EVIL alive regs)", "kiran(surveyor alive)", "nisha(lamplighter alive)"]; secret mods ["kiran:unrequited"]
+ABS 7 NPCs, Poisoner no, seed 100009: none M 0.085 H 0.348 rest 0.319 | both M 0.112 H 0.482 rest 0.287
+DELTA 7 NPCs, Poisoner no, seed 100009: M +0.03 (0.08->0.11)  H +0.13 (0.35->0.48)
+MEAN 7 NPCs, Poisoner no over 5 deals: M +0.130  H +0.097
+ABS 7 NPCs, Poisoner yes, seed 100000: none M 0.224 H 0.283 rest 0.246 | both M 0.246 H 0.351 rest 0.117
+DELTA 7 NPCs, Poisoner yes, seed 100000: M +0.02 (0.22->0.25)  H +0.07 (0.28->0.35)
+  setup: day 2 reading { "group": ["bart", "agnes"], "count": 1, "block": "square" }; group ["agnes(poisoner EVIL alive regs)", "hollis(rumormonger alive)", "edda(gravedigger alive)"]; secret mods ["bart:unrequited"]
+  setup: day 2 reading { "group": ["lian", "jory"], "count": 1, "block": "square" }; group ["jory(poisoner EVIL alive regs)", "lian(rumormonger alive)", "merrin(archivist dead)"]; secret mods ["hollis:unrequited"]
+ABS 7 NPCs, Poisoner yes, seed 100004: none M 0.253 H 0.055 rest 0.273 | both M 0.207 H 0.090 rest 0.195
+DELTA 7 NPCs, Poisoner yes, seed 100004: M -0.05 (0.25->0.21)  H +0.04 (0.06->0.09)
+  setup: day 2 reading { "group": ["nisha", "odette"], "count": 1, "block": "square" }; group ["odette(demon EVIL alive regs)", "fenwick(veteran alive)", "merrin(warden alive)"]; secret mods ["fenwick:unrequited"]
+  setup: day 2 reading { "group": ["hollis", "kiran"], "count": 1, "block": "square" }; group ["hollis(demon EVIL alive regs)", "nisha(clerk dead)", "kiran(seer alive)"]; secret mods ["nisha:unrequited"]
+  setup: day 2 reading { "group": ["edda", "isolde"], "count": 1, "block": "square" }; group ["isolde(poisoner EVIL alive regs)", "nisha(psychologist dead)", "edda(clerk alive)"]; secret mods ["constance:unrequited"]
+  setup: day 2 reading { "group": ["kiran", "greta", "fenwick"], "count": 0, "block": "square" }; group ["greta(poisoner EVIL alive regs)", "kiran(martyr alive)", "fenwick(clerk alive)"]; secret mods ["dorian:unrequited"]
+  setup: day 2 reading { "group": ["fenwick", "isolde"], "count": 1, "block": "square" }; group ["fenwick(poisoner EVIL alive regs)", "isolde(surveyor alive)", "kiran(rumormonger dead)"]; secret mods ["edda:unrequited"]
+ABS 7 NPCs, Poisoner yes, seed 100012: none M 0.288 H 0.017 rest 0.250 | both M 0.491 H 0.011 rest 0.166
+DELTA 7 NPCs, Poisoner yes, seed 100012: M +0.20 (0.29->0.49)  H -0.01 (0.02->0.01)
+  setup: day 2 reading { "group": ["greta", "nisha"], "count": 1, "block": "square" }; group ["nisha(poisoner EVIL alive regs)", "dorian(seer alive)", "constance(clerk alive)"]; secret mods ["greta:unrequited"]
+  setup: day 2 reading { "group": ["bart", "lian"], "count": 1, "block": "square" }; group ["bart(demon EVIL alive regs)", "lian(veteran alive)", "nisha(clerk dead)"]; secret mods ["odette:unrequited"]
+  setup: day 2 reading { "group": ["merrin", "agnes", "isolde"], "count": 0, "block": "square" }; group ["merrin(poisoner EVIL alive regs)", "agnes(rumormonger alive)", "isolde(lamplighter alive)"]; secret mods ["edda:unrequited"]
+  setup: day 2 reading { "group": ["bart", "edda"], "count": 1, "block": "square" }; group ["edda(poisoner EVIL alive regs)", "agnes(warden alive)", "kiran(surveyor alive)"]; secret mods ["bart:unrequited"]
+  setup: day 2 reading { "group": ["isolde", "edda"], "count": 1, "block": "square" }; group ["isolde(poisoner EVIL alive regs)", "edda(clerk alive)", "nisha(lamplighter dead)"]; secret mods ["jory:unrequited"]
+  setup: day 2 reading { "group": ["merrin", "fenwick", "odette"], "count": 2, "block": "square" }; group ["fenwick(poisoner EVIL alive regs)", "merrin(nightwatch alive)", "odette(rumormonger alive)"]; secret mods ["edda:unrequited"]
+  setup: day 2 reading { "group": ["lian", "jory", "bart"], "count": 2, "block": "square" }; group ["lian(poisoner EVIL alive regs)", "jory(sexton alive)", "bart(clerk alive)"]; secret mods ["jory:unrequited"]
+  setup: day 2 reading { "group": ["greta", "merrin"], "count": 1, "block": "square" }; group ["greta(poisoner EVIL alive regs)", "dorian(veteran alive)", "agnes(warden alive)"]; secret mods ["edda:unrequited"]
+ABS 7 NPCs, Poisoner yes, seed 100025: none M 0.358 H 0.343 rest 0.346 | both M 0.316 H 0.504 rest 0.298
+DELTA 7 NPCs, Poisoner yes, seed 100025: M -0.04 (0.36->0.32)  H +0.16 (0.34->0.50)
+ABS 7 NPCs, Poisoner yes, seed 100026: none M 0.222 H 0.457 rest 0.310 | both M 0.214 H 0.592 rest 0.295
+DELTA 7 NPCs, Poisoner yes, seed 100026: M -0.01 (0.22->0.21)  H +0.13 (0.46->0.59)
+MEAN 7 NPCs, Poisoner yes over 5 deals: M +0.026  H +0.079
+ABS 10 NPCs, Poisoner no, seed 100000: none M 0.408 H 0.386 rest 0.327 | both M 0.335 H 0.517 rest 0.276
+DELTA 10 NPCs, Poisoner no, seed 100000: M -0.07 (0.41->0.34)  H +0.13 (0.39->0.52)
+ABS 10 NPCs, Poisoner no, seed 100001: none M 0.295 H 0.602 rest 0.246 | both M 0.296 H 0.676 rest 0.208
+DELTA 10 NPCs, Poisoner no, seed 100001: M +0.00 (0.30->0.30)  H +0.07 (0.60->0.68)
+ABS 10 NPCs, Poisoner no, seed 100002: none M 0.359 H 0.221 rest 0.332 | both M 0.369 H 0.281 rest 0.297
+DELTA 10 NPCs, Poisoner no, seed 100002: M +0.01 (0.36->0.37)  H +0.06 (0.22->0.28)
+ABS 10 NPCs, Poisoner no, seed 100003: none M 0.470 H 0.278 rest 0.391 | both M 0.512 H 0.383 rest 0.304
+DELTA 10 NPCs, Poisoner no, seed 100003: M +0.04 (0.47->0.51)  H +0.11 (0.28->0.38)
+ABS 10 NPCs, Poisoner no, seed 100004: none M 0.389 H 0.355 rest 0.424 | both M 0.324 H 0.540 rest 0.337
+DELTA 10 NPCs, Poisoner no, seed 100004: M -0.06 (0.39->0.32)  H +0.18 (0.36->0.54)
+MEAN 10 NPCs, Poisoner no over 5 deals: M -0.017  H +0.111
+ABS 10 NPCs, Poisoner yes, seed 100001: none M 0.236 H 0.407 rest 0.436 | both M 0.180 H 0.640 rest 0.386
+DELTA 10 NPCs, Poisoner yes, seed 100001: M -0.06 (0.24->0.18)  H +0.23 (0.41->0.64)
+ABS 10 NPCs, Poisoner yes, seed 100002: none M 0.455 H 0.352 rest 0.352 | both M 0.420 H 0.413 rest 0.296
+DELTA 10 NPCs, Poisoner yes, seed 100002: M -0.03 (0.45->0.42)  H +0.06 (0.35->0.41)
+ABS 10 NPCs, Poisoner yes, seed 100003: none M 0.358 H 0.276 rest 0.346 | both M 0.397 H 0.377 rest 0.265
+DELTA 10 NPCs, Poisoner yes, seed 100003: M +0.04 (0.36->0.40)  H +0.10 (0.28->0.38)
+ABS 10 NPCs, Poisoner yes, seed 100004: none M 0.298 H 0.468 rest 0.421 | both M 0.248 H 0.601 rest 0.370
+DELTA 10 NPCs, Poisoner yes, seed 100004: M -0.05 (0.30->0.25)  H +0.13 (0.47->0.60)
+ABS 10 NPCs, Poisoner yes, seed 100005: none M 0.302 H 0.323 rest 0.451 | both M 0.269 H 0.499 rest 0.374
+DELTA 10 NPCs, Poisoner yes, seed 100005: M -0.03 (0.30->0.27)  H +0.18 (0.32->0.50)
+MEAN 10 NPCs, Poisoner yes over 5 deals: M -0.027  H +0.141
