@@ -9,6 +9,7 @@ const VoteShape = preload("res://tools/vote_shape.gd")
 const BreathStats = preload("res://tools/breath_stats.gd")
 const EvidenceStats = preload("res://tools/evidence_stats.gd")
 const Evil = preload("res://sim/evil.gd")
+const VoteAttribution = preload("res://tools/vote_attribution.gd")
 
 const SCHEMA = "sweep_v1"
 
@@ -227,6 +228,8 @@ static func build(g, ctx: Dictionary) -> Dictionary:
 	rec["storyteller"] = w.storyteller.summary() if w.storyteller != null else {}
 	# ---- the watch list (docs/balance_sweep.md, "Watch in the next sweeps"; Michael, Dec 13).
 	rec["watch"] = _watch(w)
+	# ---- how each good vote was decided (tools/vote_attribution.gd; narrowing plan I3, Dec 14).
+	rec["vote_attribution"] = VoteAttribution.summary(w)
 	# ---- health
 	rec["wall_s"] = ctx.get("wall_s", 0.0)
 	rec["guard"] = ctx.get("guard", 0)

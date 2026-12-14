@@ -214,6 +214,13 @@ One JSON object per game. Flat fields:
     `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
     player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
     counted.
+- **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
+  plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
+  from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),
+  `pivotal` (one vote either way would have changed the tally's outcome), `close_pivotal`,
+  `after_case` and `after_case_yes` (the voter heard a case about that nominee the same day), and
+  `flips_alone` / `pivotal_flips_alone`: per score term, the votes it flips on its own when removed.
+  The report's "How good votes were decided" section sums them per cell.
 - **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
   and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
   (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,

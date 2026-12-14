@@ -439,6 +439,38 @@ def watch_section(label, wt, out):
     out.append("")
 
 
+def vote_attribution_stats(games):
+    tot = defaultdict(int)
+    flips = defaultdict(int)
+    pflips = defaultdict(int)
+    for r in games:
+        va = r["vote_attribution"]
+        for f in ["votes", "yes", "close", "pivotal", "close_pivotal", "after_case", "after_case_yes"]:
+            tot[f] += va.get(f, 0)
+        for t, c in va.get("flips_alone", {}).items():
+            flips[t] += c
+        for t, c in va.get("pivotal_flips_alone", {}).items():
+            pflips[t] += c
+    return {"games": len(games), "totals": dict(tot), "flips_alone": dict(flips), "pivotal_flips_alone": dict(pflips)}
+
+
+def vote_attribution_section(label, va, out):
+    t = va["totals"]
+    v = t.get("votes", 0)
+    frac = lambda a, b: "%d (%s)" % (a, pct(a / b)) if b else "–"
+    out.append("### %s (n=%d games, %d good votes)\n" % (label, va["games"], v))
+    out.append("- Yes: %s. Close: %s. Pivotal: %s; close and pivotal: %s." % (frac(t.get("yes", 0), v), frac(t.get("close", 0), v),
+               frac(t.get("pivotal", 0), v), frac(t.get("close_pivotal", 0), v)))
+    out.append("- After a case about the nominee that day: %s votes, %s of them yes." % (t.get("after_case", 0), frac(t.get("after_case_yes", 0), t.get("after_case", 0))))
+    if va["flips_alone"]:
+        out.append("")
+        out.append("| Decided by (removing it alone flips the vote) | Votes | Pivotal votes |")
+        out.append("|---|---|---|")
+        for term, c in sorted(va["flips_alone"].items(), key=lambda x: -x[1]):
+            out.append("| %s | %d | %d |" % (term, c, va["pivotal_flips_alone"].get(term, 0)))
+    out.append("")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("jsonl")
@@ -644,6 +676,18 @@ def main():
             wt = watch_stats([r for r in by_cell[k] if "watch" in r])
             summary["watch"][cell_label(k)] = wt
             watch_section(cell_label(k), wt, out)
+    attributed = [k for k in cells if any("vote_attribution" in r for r in by_cell[k])]
+    if attributed:
+        out.append("## How good votes were decided\n")
+        out.append("Each good voter's margin (score minus need) from the vote tally's own parts (tools/vote_attribution.gd). "
+                   "Close: within 0.05 of the line. Pivotal: one vote either way would have changed the tally's outcome. "
+                   "\"Decided by\" counts the votes a single term flips on its own when removed (a vote can count under several). "
+                   "After a case: the voter heard a case about that nominee the same day.\n")
+        summary["vote_attribution"] = {}
+        for k in attributed:
+            va = vote_attribution_stats([r for r in by_cell[k] if "vote_attribution" in r])
+            summary["vote_attribution"][cell_label(k)] = va
+            vote_attribution_section(cell_label(k), va, out)
     # ---------------- the Marked watch
     mw = marked_watch(games)
     summary["marked_watch"] = mw
