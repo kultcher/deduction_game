@@ -25,28 +25,41 @@ func _init() -> void:
 	print("Known lie by role: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
 
-## Plays a deal with a good Gravedigger, as the town would with no player, until it has read a
-## hanged good soul's role, rightly, by the third day: {g, gd, b, role}, or {}.
-func _gravedigger_read(g) -> Dictionary:
-	var w = g.w
-	if not w.npcs.any(func(n): return n.role == "gravedigger" and not n.is_evil()):
+## A deal with a sober good Gravedigger, found with tools/fixture_seeds.gd by its setup alone
+## (Michael, Dec 13: bounded, setup-only searches; the outcome comes from the game). Day 1's
+## hanging of a good soul B is then fixed through the scripted-case route (sim/scripted_case.gd,
+## as the tutorial uses: one nomination, and just enough yes votes), and the night's kill and
+## poison are kept off the Gravedigger. Its own gift reads the hanged B on night 1: {g, gd, b, role}.
+func _gravedigger_read() -> Dictionary:
+	var pick := func(g):
+		var w = g.w
+		var gd = w.living_with_role("gravedigger")
+		# A plain Demon (a delayed one's night-0 visit, or a Hexer's day kill, could take the
+		# Gravedigger first) and no Martyr (it could hang in B's place). A Poisoner is kept off
+		# the Gravedigger below; a broken gift by a secret is ruled out by the reading check.
+		# A Gravedigger with no burden on its gift (a Delusional one reads wrong), and a B with no
+		# burden either (a Marked soul reads as evil; a hanged Ill-Omened poisons). B isn't the Clerk:
+		# the checks below have a Clerk's reading name B's role, and a second soul telling a Clerk's
+		# reading of the Clerk would be a known lie for that reason alone.
+		if gd == null or gd.is_evil() or str(gd.secret_mod) != "" or w.demon() == null or w.demon().role != "demon" or w.living_with_role("martyr") != null:
+			return {}
+		var plain: Array = w.living_good().filter(func(n): return n != gd and str(n.secret_mod) == "" and n.secret.is_empty() and n.role != "clerk")
+		var others: Array = w.living_good().filter(func(n): return n != gd and not (n in plain.slice(0, 1)))
+		if plain.is_empty() or others.size() < 2:
+			return {}
+		return {"gd": gd.id, "b": plain[0].id, "by": others[0].id, "spare": others[1].id}
+	var found: Dictionary = Seeds.search_deal(pick, 7, Seeds.SEEDS_FROM, 16)
+	if found.is_empty():
 		return {}
+	var g = found.g
+	var w = g.w
+	var voters: Array = w.living().map(func(n): return n.id)
+	w.scripted = {"nominations": {"1": [{"by": found.by, "nominee": found.b}]},
+		"votes": {"1": {found.b: {"want": "block", "voters": voters}}},
+		"kills": {1: found.spare}, "poison": {0: found.spare, 1: found.spare}}
 	var guard: int = 0
-	while g.state != "over" and guard < 600 and w.day <= 3:
+	while g.state != "over" and guard < 600 and w.day < 2:
 		guard += 1
-		if g.state == "day":
-			for n in w.living_good():
-				if n.role != "gravedigger":
-					continue
-				for e in n.info_log:
-					var r: String = str(e.get("data", {}).get("role", ""))
-					# Its reading must be right: one its broken gift got wrong is one its own judge may
-					# rightly doubt (seed 100029 on main after #963: Hollis read as the Martyr was the
-					# Medium, and a claim matching the wrong reading came out 0.78 false).
-					var ex = w.by_id.get(str(e.get("data", {}).get("executed", "")))
-					if str(e.get("role", "")) == "gravedigger" and e.get("data", {}).has("executed") and r != "" and C.ROLES.get(r, {}).get("align", "good") == "good" \
-							and ex != null and str(ex.role) == r:
-						return {"gd": n.id, "b": str(e.data.executed), "role": r}
 		var cmd: String = "look"
 		match g.state:
 			"approach": cmd = "decline"
@@ -56,11 +69,23 @@ func _gravedigger_read(g) -> Dictionary:
 			"nomination": cmd = "vote no" if w.meeting.pending.get("proceeded", false) else "hear"
 			"night": cmd = "sleep"
 		g.command(cmd)
+	var gd = w.by_id[found.gd]
+	var b = w.by_id[found.b]
+	if not gd.alive or b.alive or b.death_cause != "executed":
+		return {}
+	for e in gd.info_log:
+		var d: Dictionary = e.get("data", {})
+		# Its reading must be right: one its broken gift got wrong is one its own judge may rightly
+		# doubt (seed 100029 on main after #963: Hollis read as the Martyr was the Medium, and a
+		# claim matching the wrong reading came out 0.78 false).
+		if str(e.get("role", "")) == "gravedigger" and str(d.get("executed", "")) == b.id and str(d.get("role", "")) == str(b.role):
+			found["role"] = str(b.role)
+			return found
 	return {}
 
 func _main() -> void:
-	var found: Dictionary = Seeds.search_deal(func(g): return _gravedigger_read(g), 10, Seeds.SEEDS_FROM, 2 * Seeds.SEEDS_COUNT)
-	check(not found.is_empty(), "found a good Gravedigger who has read a hanged good soul's role")
+	var found: Dictionary = _gravedigger_read()
+	check(not found.is_empty(), "a good Gravedigger's own gift read day 1's hanged good soul rightly on night 1")
 	if found.is_empty():
 		return
 	var w = found.g.w
