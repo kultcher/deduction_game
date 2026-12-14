@@ -266,11 +266,34 @@ static func _first_claim(w, who: String) -> Dictionary:
 			return pc
 	return {}
 
+## Alignment over time: the Revenant's curse turns a good soul evil at a hanging ("turned"), and
+## burning the totem frees it ("freed"). {id: [[day, phase index, evil]]}, in log order.
+static func _turns(w) -> Dictionary:
+	var out := {}
+	for e in w.dlog.entries:
+		if e["type"] in ["turned", "freed"]:
+			var id: String = str(e.get("target", ""))
+			if not out.has(id):
+				out[id] = []
+			out[id].append([int(e.get("day", -1)), maxi(0, C.PHASES.find(str(e.get("phase", "")))), e["type"] == "turned"])
+	return out
+
+## Was `id` evil at (day, phase index)? Its case-start alignment, then each turn or freeing up to then.
+static func _evil_at(w, turns: Dictionary, id: String, day: int, phase: int) -> bool:
+	var evil: bool = id in w.initial_evil_ids
+	for t in turns.get(id, []):
+		if t[0] < day or (t[0] == day and t[1] <= phase):
+			evil = t[2]
+	return evil
+
 ## Counts for the watch list, from the finished game and its log only (no draws, no decisions).
 ## Each is a raw tally so the report can sum across games.
 static func _watch(w) -> Dictionary:
 	var out := {}
+	# Good at case start; a soul the Revenant turned is left out of each sample while it's evil
+	# (Codex on #1022).
 	var good: Array = w.npcs.filter(func(n): return not n.id in w.initial_evil_ids)
+	var turns: Dictionary = _turns(w)
 	# Kill nights: nights the Demon killed someone. A night-n kill has death_day n.
 	var kill_nights: Dictionary = {}
 	for n in w.npcs:
@@ -281,7 +304,7 @@ static func _watch(w) -> Dictionary:
 	for night in kill_nights:
 		for n in good:
 			var alive_then: bool = n.alive or n.death_day > night or (n.death_day == night and str(n.death_cause) == "demon")
-			if not alive_then:
+			if not alive_then or _evil_at(w, turns, n.id, night, C.NIGHT):
 				continue
 			var b: String = claim_bucket(_claim_by(w, n.id, night), night)
 			if not kill_pick.has(b):
@@ -313,11 +336,13 @@ static func _watch(w) -> Dictionary:
 		if claim_bucket(str(pc.get("role", "")), cd) != "strong":
 			continue
 		strong[0] += 1
-		if str(n.death_cause) == "executed":
+		if str(n.death_cause) == "executed" and not n.is_evil():
 			strong[1] += 1
 		for d in range(cd + 1, last_day + 1):
 			if not (n.alive or n.death_day >= d):
 				break
+			if _evil_at(w, turns, n.id, d, C.MORNING):
+				continue
 			var nights: int = 0
 			for kn in kill_nights:
 				if cd <= kn and kn < d:

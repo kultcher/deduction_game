@@ -192,11 +192,14 @@ One JSON object per game. Flat fields:
     new day, before any conversation an NPC opens at dawn.
 - **The watch list** (Michael, Dec 13; read-only): `watch` holds raw tallies the report sums.
   - `kill_pick`: `{bucket: [exposed, killed]}`, per kill night (a night the Demon killed someone),
-    for each good soul alive that night, bucketed by the worth of its latest public claim by then
+    for each soul good that night and alive (a soul the Revenant turned is left out while evil, from
+    the `turned` and `freed` log entries), bucketed by the worth of its latest public claim by then
     (`strong`, `mid`, `low`, `zero`, `warden`, `unclaimed`).
-  - `strong_claimants`: `[good strong public claimants, hanged]`, worth taken at the first claim.
+  - `strong_claimants`: `[strong public claimants good at case start, hanged while good]`, worth
+    taken at the first claim.
   - `spared_frame`: `{"0"|"1"|"2": [claimant-days, Demon-framed]}`. For each day a good strong
-    claimant was alive after its first public claim (not the unplayed day a timeout ends on), the kill nights since the claim (capped at
+    claimant was alive and good that morning after its first public claim (not the unplayed day a
+    timeout ends on), the kill nights since the claim (capped at
     2), and whether `evil_plan.frame_history` held it as the Demon frame that day.
   - `wrongful_by_frame`: souls good when hanged (the Martyr who died in a substitution; not one
     the Revenant turned, as `exec_good` counts), by the frame
