@@ -77,6 +77,10 @@ func _listener_state(g, n) -> Dictionary:
 		core_keys[str(k)] = true
 	var card_item: Dictionary = {}
 	for it in cx.get("items", []):
+		# The Hexer "day" overlay only adds the Hexer factor; its cards live in their night or
+		# Augur items, so mapping them here would mis-join them (Codex on #1032; as case_plan).
+		if str(it.get("kind", "")) == "day" or str(it.get("key", "")) == "day":
+			continue
 		for cid in it.get("cards", []):
 			card_item[str(cid)] = str(it.get("key", ""))
 	var state: Dictionary = n.workshop_state
