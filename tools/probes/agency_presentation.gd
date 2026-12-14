@@ -57,11 +57,9 @@ func finish(_g) -> void:
 	pass
 
 
-## A command that may put a case to listeners: a meeting presentation, a nomination with a case,
-## or the case at a nomination.
+## A command that may put a case to listeners, by any route (Judge.puts_case; Codex on #1032).
 static func _presents(cmd: String) -> bool:
-	var c: String = cmd.strip_edges()
-	return c.begins_with("present") or c.begins_with("nominate") or c.begins_with("case")
+	return Judge.puts_case(cmd)
 
 
 ## What the listener held, had been shown and had joined, before the command.

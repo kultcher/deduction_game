@@ -125,12 +125,9 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 	_susp.clear()
 
 
-## A command that may put a case to listeners: a presentation, the case at a nomination, or a
-## nomination with a filed case (GameMeeting._nominate runs GamePresentation.hear_town; Codex on
-## #1032). Judge.event_of still names the row's event ("present" or "nominate").
+## A command that may put a case to listeners, by any route (Judge.puts_case; Codex on #1032).
 static func presents(cmd: String) -> bool:
-	var c: String = cmd.strip_edges()
-	return c.begins_with("present") or c.begins_with("nominate") or c.begins_with("case ")
+	return Judge.puts_case(cmd)
 
 
 func finish(_g) -> void:

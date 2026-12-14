@@ -45,17 +45,34 @@ func finish(_g) -> void:
 	pass
 
 
-## "present" (present <n>, or case <n> during a nomination), "nominate", "vote" or "" for a command.
+## Verbs that put a case to a listener: "present" or "show" (meeting or conversation), "case"
+## (the case at a nomination, or in conversation), and the conversation shortcuts "convince" and
+## "argue", which run the same assessment (GameConversation._talk_command; Codex on #1032).
+const PRESENT_VERBS := ["present", "show", "case", "convince", "argue"]
+
+
+static func verb_of(cmd: String) -> String:
+	return cmd.strip_edges().get_slice(" ", 0).to_lower()
+
+
+## "present" (any of PRESENT_VERBS), "nominate", "vote" or "" for a command.
 static func event_of(cmd: String) -> String:
-	var c: String = cmd.strip_edges()
-	# "case <n>" presents a case during a nomination (GameMeeting._nomination_command; Codex on #1032).
-	if c.begins_with("present") or c.begins_with("case "):
+	var v: String = verb_of(cmd)
+	if v in PRESENT_VERBS:
 		return "present"
-	if c.begins_with("nominate"):
+	if v == "nominate":
 		return "nominate"
-	if c.begins_with("vote") or c == "clemency":
+	if v == "vote" or v == "clemency":
 		return "vote"
 	return ""
+
+
+## A command that may put a case to listeners: a presentation by any route, or a nomination
+## (GameMeeting._nominate runs GamePresentation.hear_town when the nominee has a filed case).
+## The one classifier every agency probe uses, so the routes stay in step (Codex on #1032).
+static func puts_case(cmd: String) -> bool:
+	var ev: String = event_of(cmd)
+	return ev == "present" or ev == "nominate"
 
 
 func _rows(g, seq: int, cmd: String, event: String) -> void:
