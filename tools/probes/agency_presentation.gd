@@ -20,6 +20,7 @@
 extends RefCounted
 
 const Judge = preload("res://tools/probes/agency_judge.gd")
+const Evidence = preload("res://workshop/live_evidence.gd")
 
 var out = null
 var _snap: Dictionary = {}
@@ -57,6 +58,18 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 
 func finish(_g) -> void:
 	pass
+
+
+## Whether the town has heard this evidence in public: the board card behind the fact says the
+## player heard it said to everyone (at a meeting, or the town's own announcement). The receipt's
+## "private" flag marks the listener's own knowledge, not this (Codex on #1032). False for a fact
+## with no board card.
+static func _heard_in_public(g, fact_id: String) -> bool:
+	for card in g.board:
+		if Evidence.normalize_card(card).id == fact_id:
+			if card.get("learned", []).any(func(d): return bool(d.get("public", false))):
+				return true
+	return false
 
 
 ## A command that may put a case to listeners, by any route (Judge.puts_case; Codex on #1032).
@@ -106,7 +119,6 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 	# case is read for it too (Codex on #1032).
 	var case_key: String = str(presentations.keys()[-1]) if not presentations.is_empty() else ""
 	var snapshot: Dictionary = presentations.get(case_key, {}) if case_key != "" else {}
-	var private_ids: Array = snapshot.get("private_evidence", [])
 	var cards: Array = []
 	for id in snapshot.get("selected", []):
 		var sid: String = str(id)
@@ -115,7 +127,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 			"id": sid,
 			"held_before": snap.held.has(sid),
 			"first_from_player": not snap.disclosed.has(sid),
-			"public": not (sid in private_ids),
+			"public": _heard_in_public(g, sid),
 			"refreshed_before": int(snap.refresh.get(sid, -1)),
 			"in_core_before": item_key != "" and snap.core_keys.has(item_key),
 		})
