@@ -1,6 +1,7 @@
 ## I4, the reply against the move (Herald; agency review step 1, Michael, Dec 14). Measurement only:
 ## no line changes (wording and presentation are on hold, Michael, Dec 14).
-## Around each `present` command, for every good listener who assessed the case (an
+## Around each command that puts a case to listeners (a presentation, the case at a nomination, or
+## a nomination with a filed case), for every good listener who assessed it (an
 ## "argument_stance" entry this command logged), one row with:
 ##   reply_key, voiced_stance, scoped_stance   what they said, and the scoped assessment behind it
 ##   kind, target                              the case's conclusion type and its subject
@@ -17,7 +18,8 @@
 ##     vote_flip_unvoiced    the dry vote changed and nothing in the reply says so (no reply voices
 ##                           a vote intent today, so every flip counts)
 ##     moved_no_vote_change  accept or partial voiced, but the dry vote didn't change
-## Listeners who answered from the repeat cache (no assessment) get a row with repeat=true.
+## Good listeners who answered without assessing get a row with assessed=false: repeat=true when they
+## spoke the repeat line, null when only a summarised chime shows (see after()).
 ## Reads stored state only (tools/probes/probe_out.gd rules).
 extends RefCounted
 
@@ -38,6 +40,10 @@ static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the pr
 ## everything it touches (Beadle, #1031). Without tools/dry_vote.gd the columns stay null. An
 ## earlier dry vote refreshed beliefs, so the game drifted (Beadle and Lantern, Dec 14).
 const DRY_VOTE_ON := true
+## The canonical repeat answers (WorkshopPresentation._present's repeat path); voiced lines keep
+## them as their statement.
+const REPEAT_STATEMENTS := ["I heard you say that at the meeting. My assessment is unchanged.",
+	"You've heard this from me already. My assessment is unchanged."]
 
 
 func begin(_g, _seed: int, writer) -> void:
@@ -48,7 +54,8 @@ func begin(_g, _seed: int, writer) -> void:
 
 
 func before(g, cmd: String, _seq: int) -> void:
-	if Judge.event_of(cmd) != "present":
+	_susp.clear()
+	if not presents(cmd):
 		return
 	_log_size = g.w.dlog.entries.size()
 	_susp.clear()
@@ -67,8 +74,9 @@ func before(g, cmd: String, _seq: int) -> void:
 
 
 func after(g, cmd: String, _reply: String, seq: int) -> void:
-	if Judge.event_of(cmd) != "present" or _susp.is_empty():
+	if not presents(cmd) or _susp.is_empty():
 		return
+	var event: String = Judge.event_of(cmd)
 	var fresh: Dictionary = {}  # listener -> latest fresh result this command
 	for rk in g._workshop_repeats:
 		var res = g._workshop_repeats[rk].get("result", {})
@@ -77,6 +85,7 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 		fresh[str(rk).split("|")[0].split(":")[0]] = res
 	var entries: Array = g.w.dlog.entries
 	var seen: Dictionary = {}
+	var target: String = ""
 	for i in range(_log_size, entries.size()):
 		var e: Dictionary = entries[i]
 		if e.type != "argument_stance" or bool(e.data.get("evil", false)):
@@ -85,24 +94,50 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 		if not _susp.has(lid) or seen.has(lid):
 			continue
 		seen[lid] = true
-		out.write("agency_reply", _row(g, seq, cmd, lid, str(e.target), e.data, fresh.get(lid, {})))
-	# Listeners whose answer came from the repeat cache log no stance: say so, so a count of
-	# presentations isn't short.
-	for lid in fresh:
-		if not seen.has(lid) and _susp.has(lid):
-			var res: Dictionary = fresh[lid]
-			var row: Dictionary = out.key(g, seq, cmd, "present")
-			row.merge({"listener": lid, "target": str(res.get("dialogue", {}).get("target_id", "")), "repeat": true,
-				"reply_key": str(res.get("dialogue", {}).get("voiced_reply_key", ""))})
-			out.write("agency_reply", row)
+		target = str(e.target)
+		out.write("agency_reply", _row(g, seq, cmd, event, lid, str(e.target), e.data, fresh.get(lid, {})))
+	# A listener answered from the repeat cache (WorkshopPresentation._present's early return) logs
+	# no stance and leaves _workshop_repeats as it was (Codex on #1032). What does show is their
+	# answer in the command's speech: their own "my assessment is unchanged" line, or, when the
+	# town's answers were summarised (game/response_bundles.gd), only a short chime. So every good
+	# listener who spoke without assessing gets a row: repeat true for the repeat line, null
+	# (unknown) for a chime.
+	var spoke: Dictionary = {}
+	for ev in g.last_events:
+		if str(ev.get("k", "")) != "speech":
+			continue
+		var sid: String = str(ev.get("speaker", ""))
+		if not _susp.has(sid) or seen.has(sid):
+			continue
+		var st: String = str(ev.get("statement", ""))
+		if st in REPEAT_STATEMENTS:
+			spoke[sid] = true
+		elif not spoke.has(sid):
+			spoke[sid] = null
+	# A command where nobody assessed and nobody gave the repeat line put no case to anyone (a
+	# nomination without a filed case: the nominee's defence is speech too), so it writes nothing.
+	if seen.is_empty() and not spoke.values().has(true):
+		spoke.clear()
+	for lid in spoke:
+		var row: Dictionary = out.key(g, seq, cmd, event)
+		row.merge({"listener": lid, "target": target, "assessed": false, "repeat": spoke[lid]})
+		out.write("agency_reply", row)
 	_susp.clear()
+
+
+## A command that may put a case to listeners: a presentation, the case at a nomination, or a
+## nomination with a filed case (GameMeeting._nominate runs GamePresentation.hear_town; Codex on
+## #1032). Judge.event_of still names the row's event ("present" or "nominate").
+static func presents(cmd: String) -> bool:
+	var c: String = cmd.strip_edges()
+	return c.begins_with("present") or c.begins_with("nominate") or c.begins_with("case ")
 
 
 func finish(_g) -> void:
 	pass
 
 
-func _row(g, seq: int, cmd: String, lid: String, target: String, stance_data: Dictionary, res: Dictionary) -> Dictionary:
+func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, stance_data: Dictionary, res: Dictionary) -> Dictionary:
 	var n = g.w.by_id[lid]
 	var dlg: Dictionary = res.get("dialogue", {})
 	var kind: String = _kind(res)
@@ -129,8 +164,8 @@ func _row(g, seq: int, cmd: String, lid: String, target: String, stance_data: Di
 			flags.append("vote_flip_unvoiced")
 		elif voiced in ["accept", "partial"]:
 			flags.append("moved_no_vote_change")
-	var row: Dictionary = out.key(g, seq, cmd, "present")
-	row.merge({"listener": lid, "target": target, "kind": kind, "repeat": bool(stance_data.get("repeat", false)),
+	var row: Dictionary = out.key(g, seq, cmd, event)
+	row.merge({"listener": lid, "target": target, "assessed": true, "kind": kind, "repeat": bool(stance_data.get("repeat", false)),
 		"reply_key": str(dlg.get("voiced_reply_key", "")), "voiced_stance": voiced, "scoped_stance": str(stance_data.get("scoped_stance", "")),
 		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
 		"band": _band(toward), "moved_3pt": absf(toward) >= 0.03, "moved_5pt": absf(toward) >= 0.05,
