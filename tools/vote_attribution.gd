@@ -1,0 +1,86 @@
+## How each good vote was decided (narrowing and agency plan, step 1 · I3; Michael, Dec 14).
+## Reads the finished game's log only: every `vote_tally` already carries each good voter's
+## margin and its parts (`voter_parts`, sim/world_meeting.gd), the same terms MindVote weighs.
+## No draws, no decisions, nothing written back. An evil voter's own vote isn't there (its
+## good self's evaluation is, when it ran one), so rows cover voters good at case start.
+##
+## Per vote: the margin (score - need), the parts, whether it sat within CLOSE of the line,
+## whether it was pivotal (one vote either way would have changed the tally's outcome), the
+## single terms whose removal alone would flip it, and the listener's stance on any case about
+## the nominee presented that day (`argument_stance`), so a vote can be joined to the case that
+## preceded it by (day, voter, nominee).
+extends RefCounted
+
+const CLOSE = 0.05
+## The terms MindVote adds to the score. The need is kept whole (its parts aren't in the tally).
+const TERMS = ["suspicion", "town_pressure", "shared_execution_priority", "player_votes_yes", "player_votes_no",
+	"prefers_block", "distrusts_nominator", "trusts_nominee", "resentment", "self_nomination", "revenant_curse",
+	"ill_omened_cost"]
+
+## The tally's outcome for `count` yes votes (World.tally_votes).
+static func outcome(count: int, threshold: int, prev_block_count: int) -> String:
+	if count < threshold:
+		return "fails"
+	if count > prev_block_count:
+		return "on_block"
+	if count == prev_block_count:
+		return "tie"
+	return "short_of_block"
+
+## One row per good vote, in log order.
+static func rows(w) -> Array:
+	var out: Array = []
+	var stances: Dictionary = {}  # "day|listener|target" -> latest stance that day
+	for e in w.dlog.entries:
+		if e["type"] == "argument_stance" and not bool(e["data"].get("evil", false)):
+			stances["%d|%s|%s" % [int(e["day"]), str(e["actor"]), str(e["target"])]] = str(e["data"].get("stance", ""))
+			continue
+		if e["type"] != "vote_tally":
+			continue
+		var d: Dictionary = e["data"]
+		var count: int = int(d.get("count", 0))
+		var thr: int = int(d.get("threshold", 0))
+		var prev: int = int(d.get("prev_block_count", 0))
+		var nominee: String = str(d.get("nominee", ""))
+		var parts_map: Dictionary = d.get("voter_parts", {})
+		for vid in parts_map:
+			var vp: Dictionary = parts_map[vid]
+			var yes: bool = bool(vp.get("yes", false))
+			var margin: float = float(vp.get("margin", 0.0))
+			var parts: Dictionary = vp.get("parts", {})
+			# Only a vote actually cast counts: the voter is in the tally's yes or no list.
+			if not (vid in d.get("yes", []) or vid in d.get("no", [])):
+				continue
+			var flips: Array = []
+			for k in TERMS:
+				var v: float = float(parts.get(k, 0.0))
+				if v == 0.0:
+					continue
+				# Removing a helping term sinks a yes; removing a hindering one lifts a no.
+				if (yes and v > 0.0 and margin - v < 0.0) or (not yes and v < 0.0 and margin - v >= 0.0):
+					flips.append(k)
+			var other: int = count - 1 if yes else count + 1
+			out.append({"day": int(e["day"]), "nominee": nominee, "nominator": str(d.get("by", "")), "voter": str(vid),
+				"yes": yes, "margin": margin, "parts": parts, "close": absf(margin) < CLOSE,
+				"pivotal": outcome(other, thr, prev) != outcome(count, thr, prev), "flips_alone": flips,
+				"outcome": str(d.get("outcome", "")), "case_stance": stances.get("%d|%s|%s" % [int(e["day"]), str(vid), nominee], "")})
+	return out
+
+## Raw tallies for a sweep record (summed across games by the report).
+static func summary(w) -> Dictionary:
+	var s := {"votes": 0, "yes": 0, "close": 0, "pivotal": 0, "close_pivotal": 0, "after_case": 0, "after_case_yes": 0,
+		"flips_alone": {}, "pivotal_flips_alone": {}}
+	for r in rows(w):
+		s.votes += 1
+		s.yes += int(r.yes)
+		s.close += int(r.close)
+		s.pivotal += int(r.pivotal)
+		s.close_pivotal += int(r.close and r.pivotal)
+		if r.case_stance != "":
+			s.after_case += 1
+			s.after_case_yes += int(r.yes)
+		for k in r.flips_alone:
+			s.flips_alone[k] = int(s.flips_alone.get(k, 0)) + 1
+			if r.pivotal:
+				s.pivotal_flips_alone[k] = int(s.pivotal_flips_alone.get(k, 0)) + 1
+	return s
