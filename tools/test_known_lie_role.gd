@@ -53,7 +53,9 @@ func _gravedigger_read() -> Dictionary:
 		return {}
 	var g = found.g
 	var w = g.w
-	var voters: Array = w.living().map(func(n): return n.id)
+	# Every living soul but the nominee votes yes; the nominee doesn't vote on
+	# its own hanging (Beadle on #1033).
+	var voters: Array = w.living().map(func(n): return n.id).filter(func(i): return i != found.b)
 	w.scripted = {"nominations": {"1": [{"by": found.by, "nominee": found.b}]},
 		"votes": {"1": {found.b: {"want": "block", "voters": voters}}},
 		"kills": {1: found.spare}, "poison": {0: found.spare, 1: found.spare}}

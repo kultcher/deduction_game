@@ -53,5 +53,9 @@ Gravedigger's reading was wrong, so the suite failed loudly instead of passing o
 - **The CI lists.** test_known_lie_role stays main-only, by standing decision. Both now run in
   well under 15 s, so either could join a PR list if its owner wants; that's for Beadle or Quill
   to say.
-- **Weights.** `tools/ci_suite_times.txt` still carries the old times. I'll set both from this
-  PR's Linux CI run in a follow-up commit.
+
+## Follow-up commit
+
+- **Weights.** `tools/ci_suite_times.txt` now carries this PR's Linux CI times: test_known_lie_role
+  4.0 s (was 1093.1), test_delayed_demon_credit 6.1 s (was 397.7).
+- **Beadle's nit.** The hanged soul is no longer in its own list of yes voters.
