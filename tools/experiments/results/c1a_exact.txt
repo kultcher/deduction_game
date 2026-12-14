@@ -1,0 +1,24 @@
+DELTA 7 NPCs, Poisoner no, seed 100000: M +0.11 (0.29->0.40)  H +0.14 (0.35->0.50)
+DELTA 7 NPCs, Poisoner no, seed 100002: M +0.19 (0.38->0.57)  H +0.02 (0.02->0.04)
+DELTA 7 NPCs, Poisoner no, seed 100004: M +0.23 (0.39->0.62)  H +0.05 (0.03->0.07)
+DELTA 7 NPCs, Poisoner no, seed 100005: M +0.09 (0.26->0.35)  H +0.14 (0.20->0.34)
+DELTA 7 NPCs, Poisoner no, seed 100009: M +0.03 (0.08->0.11)  H +0.13 (0.35->0.48)
+MEAN 7 NPCs, Poisoner no over 5 deals: M +0.130  H +0.097
+DELTA 7 NPCs, Poisoner yes, seed 100000: M +0.02 (0.22->0.25)  H +0.07 (0.28->0.35)
+DELTA 7 NPCs, Poisoner yes, seed 100004: M -0.05 (0.25->0.21)  H +0.04 (0.06->0.09)
+DELTA 7 NPCs, Poisoner yes, seed 100012: M +0.20 (0.29->0.49)  H -0.01 (0.02->0.01)
+DELTA 7 NPCs, Poisoner yes, seed 100025: M -0.04 (0.36->0.32)  H +0.16 (0.34->0.50)
+DELTA 7 NPCs, Poisoner yes, seed 100026: M -0.01 (0.22->0.21)  H +0.13 (0.46->0.59)
+MEAN 7 NPCs, Poisoner yes over 5 deals: M +0.026  H +0.079
+DELTA 10 NPCs, Poisoner no, seed 100000: M -0.07 (0.41->0.34)  H +0.13 (0.39->0.52)
+DELTA 10 NPCs, Poisoner no, seed 100001: M +0.00 (0.30->0.30)  H +0.07 (0.60->0.68)
+DELTA 10 NPCs, Poisoner no, seed 100002: M +0.01 (0.36->0.37)  H +0.06 (0.22->0.28)
+DELTA 10 NPCs, Poisoner no, seed 100003: M +0.04 (0.47->0.51)  H +0.11 (0.28->0.38)
+DELTA 10 NPCs, Poisoner no, seed 100004: M -0.06 (0.39->0.32)  H +0.18 (0.36->0.54)
+MEAN 10 NPCs, Poisoner no over 5 deals: M -0.017  H +0.111
+DELTA 10 NPCs, Poisoner yes, seed 100001: M -0.06 (0.24->0.18)  H +0.23 (0.41->0.64)
+DELTA 10 NPCs, Poisoner yes, seed 100002: M -0.03 (0.45->0.42)  H +0.06 (0.35->0.41)
+DELTA 10 NPCs, Poisoner yes, seed 100003: M +0.04 (0.36->0.40)  H +0.10 (0.28->0.38)
+DELTA 10 NPCs, Poisoner yes, seed 100004: M -0.05 (0.30->0.25)  H +0.13 (0.47->0.60)
+DELTA 10 NPCs, Poisoner yes, seed 100005: M -0.03 (0.30->0.27)  H +0.18 (0.32->0.50)
+MEAN 10 NPCs, Poisoner yes over 5 deals: M -0.027  H +0.141
