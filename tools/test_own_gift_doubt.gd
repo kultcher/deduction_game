@@ -9,6 +9,8 @@ const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const C = preload("res://sim/content.gd")
+const Social = preload("res://sim/social.gd")
+const Frames = preload("res://sim/evil_frames.gd")
 const Mind = preload("res://sim/mind.gd")
 const Caches = preload("res://workshop/caches.gd")
 
@@ -46,7 +48,7 @@ func _threshold() -> void:
 	check(SourceDoubt.doubts_own_gift(n) == [2, 3], "include equality and above in chronological order")
 
 
-func _deal(sc) -> Dictionary:
+func _deal(sc, seer: bool = false) -> Dictionary:
 	Caches.clear_all()
 	sc.secrets = ["unrequited"]  # isolate poison from Delusion, Marked and Ill-Omened
 	if not sc.ok(7):
@@ -55,6 +57,8 @@ func _deal(sc) -> Dictionary:
 	var pick := func(g):
 		var n = g.w.living_with_role("dowser")
 		if n == null or n.poisoned or not n.info_log.is_empty():
+			return {}
+		if seer and Frames.bluff_target(g.w, "seer") in ["", n.id]:
 			return {}
 		return {"reader": n}
 	var found := Seeds.search_deal(pick, 7, Seeds.SEEDS_FROM, 16, sc)
@@ -131,7 +135,8 @@ func _repeat_reading(clash: bool) -> void:
 	var r := _judge(deal, [1, 2, 3])
 	if r.is_empty():
 		return
-	check(r.nights == ([2] if clash else []), "only the contradictory reading crosses the trigger")
+	var margin: float = r.judged[2] - Tuning.Workshop.SELF_DOUBT_TRIGGER
+	check(r.nights == ([2] if clash else []), "only the contradictory reading crosses the trigger (day 2 margin %+.4f)" % margin)
 	for day in [1, 2, 3]:
 		var prior: float = r.prior.get(day, 0.0)
 		var rises: bool = clash and day == 2
@@ -148,29 +153,65 @@ func _seer(poison_possible: bool, clash: bool) -> void:
 	sc.forced_bluffs = ["seer", "archivist"]
 	if not poison_possible:
 		sc.minions.erase("poisoner")
-	var deal := _deal(sc)
+	var deal := _deal(sc, true)
 	if deal.is_empty():
 		return
 	var w = deal.g.w
 	var n = deal.reader
-	var pair: Array = w.living_good().filter(func(p): return p != n).slice(0, 2)
+	var teller = w.by_id.get(w.evil_plan.bluffs.find_key("seer"))
+	if teller == null or not teller.is_evil():
+		check(false, "need an evil Seer bluffer")
+		return
+	# A requested Seer pair gets a yes exactly when it includes the Demon
+	# frame. Choose the inputs before the night, never search for a verdict.
+	var frame = w.by_id[Frames.bluff_target(w, "seer")]
+	var others: Array = w.living_good().filter(func(p): return p != n and p != frame)
+	# Don't ask for a no that clears someone implicated by the night-zero bluff.
+	var fresh: Array = others.filter(func(p): return p.id not in teller.bluff_frame.get(frame.id, []))
+	if fresh.size() < 2:
+		check(false, "need two good subjects outside the previous frame")
+		return
+	var pair := [fresh[0], frame if clash else fresh[1]]
+	# Judge both reports together, before the zero shifts suspicion on its own.
+	w.defer_beliefs = true
 	w.phase = C.AFTERNOON
 	for p in w.npcs:
 		p.loc = "well" if p == n or p in pair else "smithy"
 	w._day_gifts()
-	var teller = w.by_id.get(w.evil_plan.bluffs.find_key("seer"))
-	if teller == null or not teller.is_evil() or n.info_log.size() != 1 or n.info_log[0].data.count != 0:
-		check(false, "need one real zero and an evil Seer bluffer")
+	if n.info_log.size() != 1 or n.info_log[0].data.count != 0:
+		check(false, "expected one real Dowser zero")
 		return
-	n.npc_trust[teller.id] = 1.0
-	var data := {"pair": n.info_log[0].data.group, "yes": clash}
-	Mind.apply_info(w, n, teller, {"day": 0, "phase": C.NIGHT, "role": "seer", "data": data, "text": "Seer"}, 1.0)
+	var ids: Array = n.info_log[0].data.group
+	# Exercise the role's requested-pair generator directly. The full night
+	# can rewrite a bluff or add unrelated sightings before the judge runs.
+	w.phase = C.NIGHT
+	var bluff: Dictionary = C.role_def("seer").generate_bluff_reading(w, teller, w.evil_plan, frame.id,
+		Seeds.Evil.mate(w, teller), ids.duplicate())
+	if bluff.is_empty():
+		check(false, "the planned Seer could not answer the request")
+		return
+	var e := Seeds.Evil._stamp_fake(w, bluff.entry, "seer", false)
+	Seeds.Evil._mark_fake(e)
+	e["why"] = "evil fabrication: " + bluff.why
+	teller.info_log.append(e)
+	Mind.update_from_own_info(w)
+	if e.data.yes != clash or e.data.pair.size() != 2 or not ids.all(func(id): return id in e.data.pair):
+		check(false, "expected the requested Seer bluff on %s, got %s" % [ids, e])
+		return
+	w.day += 1
+	w.phase = C.MORNING
+	teller.loc = n.loc
+	n.npc_trust[teller.id] = 0.8
+	var expected_id: String = Mind.WorkshopLedger.reading(teller.id, e, teller.id).id
+	Social._deliver(w, teller, n, {"kind": "reading", "entry": e, "about": "", "from": teller.id,
+		"key": "reading:%d:%s" % [e.day, e.role], "lie": true})
+	check(n.known_claims.get(teller.id, {}).get("role") == "seer", "the Dowser heard the Seer claim")
 	var r := _judge(deal, [1])
 	if r.is_empty():
 		return
 	var staged: Dictionary = n.get_meta(OwnGiftDoubt.META)
 	var heard := func(c):
-		return c.id in staged.held and c.kind == "report" and c.source == teller.id and c.role == "seer" and c.data.yes == clash
+		return c.id == expected_id and c.id in staged.held and c.kind == "report" and c.source == teller.id and c.role == "seer" and c.data.yes == clash
 	check(staged.view.cards.any(heard), "the judge holds the intended Seer report")
 	var prior: float = r.prior.get(1, 0.0)
 	if poison_possible:

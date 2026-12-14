@@ -18,3 +18,9 @@ Linux Godot 4.7.2 .NET. Five concurrent runs passed 30 checks each, median 7.58 
 The full checks also passed with the search start advanced by 3, 7 and 11. The Seer scenarios passed at 20 more starting points. Temporary faults changing the inclusive threshold to strict and weighing only the queried card caused one and five failures respectively. The no-break control stayed below 2% in both probes. No probes committed. No production changes or golden run.
 
 The old suite passed 5 checks in 359.66 s on this machine. Compare CI runs separately. A one-game smoke test of the incidence loop reached day four with no hit and counted the miss (0/1). The full 20-game study was not run.
+
+## #1025 review follow-up
+
+The Seer now generates its requested-pair bluff for the dealt evil plan. The fixture stamps and marks the entry through Evil, updates the cover mind, and uses Social._deliver at 0.8 trust. Require both the Seer claim and the exact held report ID. Keep the night isolated here because a full night can rework a bluff to protect an earlier story or add unrelated sightings. Defer the refresh until both reports arrive. The separate repeated-count cases still resolve two complete nights and print the trigger margin.
+
+The revised suite passed 33 checks in 12.49 s locally. With poison possible, the Seer challenge raised doubt from 5% to 6.56% and agreement lowered it to 3.65%. Without a legal break route the challenge left 0.84%. All three controls passed at five additional search starts (+3, +7, +11, +15, +20). Temporarily dropping delivery failed the role and ID checks in all three cases. Incidence scheduling remains a separate follow-up.
