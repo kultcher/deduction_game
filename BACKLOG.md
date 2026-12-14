@@ -69,6 +69,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   8. A case archive `[decided: direction]`
   9. Scoring system `[open]`
   10. Storyteller/director and solvability check `[open]`
+  11. Reasoning styles `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
   2. Credits, licences and a visible version `[decided: direction]`
@@ -807,6 +808,18 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   case can be solved, arbitrary plausible poisoned readings, and Storyteller-driven Medium visits
   ("I was called to Hollis's home to commune with his spirit" rather than visiting most-recent
   dead Demon victims first). `[open]`
+
+- **Reasoning styles** (Michael, Dec 14). Let different NPCs approach the facts differently, beyond
+  Insight. The core example is intuitive against analytical:
+  - **Intuitive:** Occam's razor and simple pattern matching ("this person's name keeps coming up in
+    evil reads").
+  - **Analytical:** weighs all the data, including some narrowing by elimination.
+
+  It relates to the narrowing and player-agency review
+  (`docs/design/npc_reasoning_player_agency_astra.md`, Astra, Dec 14), which suggests reasoning
+  styles by character wait until the shared behaviour is understood, and to Priority item 9,
+  "Limit NPC narrowing by exclusion". Owner: **Lantern** (the judge), with **Beadle** (how a style
+  shows in what NPCs say and vote). `[open]`
 
 ---
 
