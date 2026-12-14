@@ -7,7 +7,7 @@
 
 Michael gave a GO for steps 1 and 2 of the narrowing and agency plan on Dec 14: logging tools and
 mock branches only. My step-1 part is I3: the split of each vote margin, plus a one-listener dry-run
-vote. This PR is tools-only, and nothing under `sim/` changes.
+vote. Everything is tools except one zero-drift seam in `sim/mind_vote.gd` for the dry run.
 
 - **`tools/vote_attribution.gd`:** reads each finished game's `vote_tally` entries. Each tally
   already logs every good voter's margin and score terms (`voter_parts`), so no new logging was
@@ -20,9 +20,15 @@ vote. This PR is tools-only, and nothing under `sim/` changes.
     `argument_stance`.
 
   The join key with the judge-side record is (day, voter, nominee).
-- **`tools/dry_vote.gd`:** one good voter's vote on a nominee right now, with every part. The world's
-  random stream, log and meeting are restored afterwards, as `MindVote.dry_margin` does. As there,
-  the voter's beliefs refresh first. It is meant for probes and the forked-meeting comparison (C5).
+- **`MindVote.dry_vote` (sim) and its wrapper `tools/dry_vote.gd`:** one voter's vote on a nominee
+  right now, with every part. It is a zero-drift seam for probes. `_vote_impl` and `vote` gain an
+  optional `refresh := true`, which only the dry run passes false: no `reconsider` and no shadow,
+  so the voter's mind is left untouched. The random stream, log, meeting and evil's plan (its
+  cached Martyr intents) are restored. Play always refreshes, so golden is identical. For an evil
+  voter it gives the evil strategy's choice without the shadow override (margin null), and a
+  ballot decided before any scoring comes back as `early` (margin null). Lantern agreed this is a
+  zero-drift tools seam and so my call as owner of mind_vote. Whether the game's own `would_vote`
+  should stop refreshing is a separate question, which Lantern is putting to Michael.
 - **`tools/sweep_record.gd` / `tools/sweep_report.py`:** a `vote_attribution` field of raw tallies,
   and a report section, "How good votes were decided": per cell, the yes, close and pivotal shares,
   votes after a case, and which terms decide votes on their own.
@@ -33,7 +39,14 @@ vote. This PR is tools-only, and nothing under `sim/` changes.
 
 ## Measured
 
-- `test_vote_attribution`: 19 of 19 pass.
+- `test_vote_attribution`: 27 of 27 pass, including a check that a dry vote leaves the voter's
+  ledger, beliefs and suspicion untouched, with the game's own dry_margin as a control that does
+  change them.
+- The vote suites pass, 11 of 11: test_dialogue_fixes_accusations_votes, test_execution_aftermath,
+  test_lie_severity_votes, test_martyr_declare, test_meeting_m2d, test_readings_agree,
+  test_revenant_votes, test_symmetric_vote, test_vote_attribution, test_workshop_why and
+  test_would_vote.
+- Golden: one capture with the refresh seam, identical to `baseline_c1ff768` on all 5 seeds.
 - Two 7-NPC bot games, seeds 100000–100001, ran through the recorder and the report printed the new
   section:
   - 31 good votes; 13 of them pivotal, 1 close;
@@ -41,7 +54,7 @@ vote. This PR is tools-only, and nothing under `sim/` changes.
   - suspicion alone decided 7 votes.
 
   That's far too few games to read anything from.
-- No golden capture, since game logic is unchanged and CI's golden check still runs.
+
 
 ## Notes for Lantern
 

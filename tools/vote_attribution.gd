@@ -47,19 +47,25 @@ static func rows(w) -> Array:
 		var prev: int = int(d.get("prev_block_count", 0))
 		var nominee: String = str(d.get("nominee", ""))
 		var parts_map: Dictionary = d.get("voter_parts", {})
-		for vid in parts_map:
-			var vp: Dictionary = parts_map[vid]
-			var yes: bool = bool(vp.get("yes", false))
-			var margin: float = float(vp.get("margin", 0.0))
-			var parts: Dictionary = vp.get("parts", {})
-			# Only a vote actually cast counts: the voter is in the tally's yes or no list.
-			if not (vid in d.get("yes", []) or vid in d.get("no", [])):
-				continue
+		# The ballots actually cast: a good voter decided before any scoring (a Martyr holding
+		# its declaration open) has no parts but is still a vote (Codex on #1031).
+		var ballots: Array = []
+		for vid in d.get("yes", []):
+			ballots.append([str(vid), true])
+		for vid in d.get("no", []):
+			ballots.append([str(vid), false])
+		for b in ballots:
+			var vid: String = b[0]
+			var yes: bool = b[1]
 			# Good at the time of the vote only: an evil voter's entry is its shadow's.
-			if bool(turned.get(str(vid), str(vid) in w.initial_evil_ids)):
+			if bool(turned.get(vid, vid in w.initial_evil_ids)) or vid == nominee:
 				continue
+			var vp: Dictionary = parts_map.get(vid, {})
+			var early: bool = vp.is_empty()
+			var margin = null if early else float(vp.get("margin", 0.0))
+			var parts: Dictionary = vp.get("parts", {})
 			var flips: Array = []
-			for k in parts:
+			for k in ([] if early else parts.keys()):
 				if k in NOT_TERMS:
 					continue
 				var v: float = float(parts.get(k, 0.0))
@@ -70,18 +76,19 @@ static func rows(w) -> Array:
 					flips.append(k)
 			var other: int = count - 1 if yes else count + 1
 			out.append({"day": int(e["day"]), "nominee": nominee, "nominator": str(d.get("by", "")), "voter": str(vid),
-				"yes": yes, "margin": margin, "parts": parts, "close": absf(margin) < CLOSE,
+				"yes": yes, "margin": margin, "parts": parts, "close": not early and absf(margin) < CLOSE, "early": early,
 				"pivotal": outcome(other, thr, prev) != outcome(count, thr, prev), "flips_alone": flips,
 				"outcome": str(d.get("outcome", "")), "case_stance": stances.get("%d|%s|%s" % [int(e["day"]), str(vid), nominee], "")})
 	return out
 
 ## Raw tallies for a sweep record (summed across games by the report).
 static func summary(w) -> Dictionary:
-	var s := {"votes": 0, "yes": 0, "close": 0, "pivotal": 0, "close_pivotal": 0, "after_case": 0, "after_case_yes": 0,
+	var s := {"votes": 0, "yes": 0, "early": 0, "close": 0, "pivotal": 0, "close_pivotal": 0, "after_case": 0, "after_case_yes": 0,
 		"flips_alone": {}, "pivotal_flips_alone": {}}
 	for r in rows(w):
 		s.votes += 1
 		s.yes += int(r.yes)
+		s.early += int(r.early)
 		s.close += int(r.close)
 		s.pivotal += int(r.pivotal)
 		s.close_pivotal += int(r.close and r.pivotal)
