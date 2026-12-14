@@ -45,10 +45,11 @@ func finish(_g) -> void:
 	pass
 
 
-## "present", "nominate", "vote" or "" for a command.
+## "present" (present <n>, or case <n> during a nomination), "nominate", "vote" or "" for a command.
 static func event_of(cmd: String) -> String:
 	var c: String = cmd.strip_edges()
-	if c.begins_with("present"):
+	# "case <n>" presents a case during a nomination (GameMeeting._nomination_command; Codex on #1032).
+	if c.begins_with("present") or c.begins_with("case "):
 		return "present"
 	if c.begins_with("nominate"):
 		return "nominate"
