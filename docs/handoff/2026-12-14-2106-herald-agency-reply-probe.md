@@ -4,8 +4,8 @@
 - **Base:** `claude/agency-probes` 0f7fbbe (Lantern's harness and I1)
 - **Status:** probe committed on the shared branch. Tools only; no line changes (Michael, Dec 14:
   wording and presentation are on hold).
-- **Next actor:** Beadle adds `MindVote.dry_vote`. The probe calls it as
-  `dry_vote(w, voter, nominee)` and reads `yes` from a Dictionary result or a bool. Lantern opens the
+- **Next actor:** Beadle adds a no-refresh path to the dry vote. Then `DRY_VOTE_ON` turns on, and
+  the probe calls `tools/dry_vote.gd` `evaluate_id(w, voter_id, nominee)` (#1031). Lantern opens the
   PR and runs the 50 games.
 
 ## What changed and why
@@ -21,7 +21,7 @@ who assessed the case (each "argument_stance" entry the command logged), into
 - its band (away, unchanged, partial or accept), on the same thresholds as the voiced stance;
 - the judge posterior before and after (`agency_judge.judge_rows`);
 - whether the reply carries the "movements favour that reading" tail;
-- a dry-run vote before and after (null until Beadle's `dry_vote` exists).
+- a dry-run vote before and after (off until Beadle's dry vote has a no-refresh path).
 
 It flags the four mismatches I4 counts:
 
@@ -40,10 +40,11 @@ entries.
 
 ## Measured
 
-Zero drift on 3 bot games (`--seed 2 --games 3 --npcs 7 --transcript`), with and without the probe:
+Zero drift on 3 bot games (`--seed 2 --games 3 --npcs 7 --transcript`), with and without the probe,
+checked again with the I1 probe loaded too:
 
 - The transcripts are identical apart from the log-path lines.
 - All 256 dev-log `state_digest` lines match.
 - 32 rows written.
 
-The vote columns are untested until `dry_vote` lands.
+The vote columns are untested until the no-refresh path lands.

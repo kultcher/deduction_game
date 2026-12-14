@@ -8,8 +8,10 @@
 ##                                             moved toward the claim (WorkshopPresentation.belief_toward)
 ##   judge_before/after                        their judge posterior for the target (agency_judge.judge_rows)
 ##   lean_tail                                 the reply carries the "movements favour that reading" tail
-##   vote_before/after                         a dry-run vote on the target, when MindVote.dry_vote exists
-##                                             (Beadle's; null until then)
+##   vote_before/after                         a dry-run vote on the target (Beadle's tools/dry_vote.gd); null
+##                                             while DRY_VOTE_ON is false: every dry vote runs `reconsider`,
+##                                             which refreshes beliefs, so it waits for Beadle's no-refresh path
+##   moved_3pt, moved_5pt                       whether |net move| reaches 3 or 5 points (Lantern's side bands)
 ##   flags                                     the four mismatches I4 counts:
 ##     lean_tail_on_reject   the tail favours the case while the voiced stance is reject
 ##     reject_moved_away     "reject" voiced for a belief that moved away (vs. one that stayed put)
@@ -32,13 +34,17 @@ var _judge: Dictionary = {}     # listener -> judge_rows
 var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to spot fresh ones)
 var _votes: Dictionary = {}     # listener -> {target: vote}
 var _has_dry: bool = false
-static var _mv: Script = null  # sim/mind_vote.gd, held as a Script so dry_vote is looked up at run time
+static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the probe parses without it
+## Off until the dry vote has a no-refresh path: a dry vote mid-game refreshes beliefs and the
+## game drifts (Beadle and Lantern, Dec 14).
+const DRY_VOTE_ON := false
 
 
 func begin(_g, _seed: int, writer) -> void:
 	out = writer
-	_mv = load("res://sim/mind_vote.gd")
-	_has_dry = _mv.get_script_method_list().any(func(m): return str(m.name) == "dry_vote")
+	_has_dry = DRY_VOTE_ON and ResourceLoader.exists("res://tools/dry_vote.gd")
+	if _has_dry:
+		_dv = load("res://tools/dry_vote.gd")
 
 
 func before(g, cmd: String, _seq: int) -> void:
@@ -127,7 +133,7 @@ func _row(g, seq: int, cmd: String, lid: String, target: String, stance_data: Di
 	row.merge({"listener": lid, "target": target, "kind": kind, "repeat": bool(stance_data.get("repeat", false)),
 		"reply_key": str(dlg.get("voiced_reply_key", "")), "voiced_stance": voiced, "scoped_stance": str(stance_data.get("scoped_stance", "")),
 		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
-		"band": _band(toward),
+		"band": _band(toward), "moved_3pt": absf(toward) >= 0.03, "moved_5pt": absf(toward) >= 0.05,
 		"judge_before": jb.get("posterior", null), "judge_after": ja.get("posterior", null),
 		"lean_tail": lean_tail, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "flags": flags})
 	return row
@@ -154,9 +160,9 @@ static func _band(toward: float) -> String:
 	return "unchanged"
 
 
-## Beadle's per-voter dry run, once it exists; null otherwise. Must restore everything it touches.
+## Beadle's per-voter dry run ({yes, margin, parts, evil}). Must leave beliefs as it found them.
 static func _dry(g, n, nominee: String):
-	return _mv.call("dry_vote", g.w, n, nominee)
+	return _dv.call("evaluate_id", g.w, str(n.id), nominee)
 
 
 static func _yes(v) -> bool:
