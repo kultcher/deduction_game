@@ -1,0 +1,165 @@
+## I4, the reply against the move (Herald; agency review step 1, Michael, Dec 14). Measurement only:
+## no line changes (wording and presentation are on hold, Michael, Dec 14).
+## Around each `present` command, for every good listener who assessed the case (an
+## "argument_stance" entry this command logged), one row with:
+##   reply_key, voiced_stance, scoped_stance   what they said, and the scoped assessment behind it
+##   kind, target                              the case's conclusion type and its subject
+##   susp_before/after, toward                 their stored suspicion of the target, and how far it
+##                                             moved toward the claim (WorkshopPresentation.belief_toward)
+##   judge_before/after                        their judge posterior for the target (agency_judge.judge_rows)
+##   lean_tail                                 the reply carries the "movements favour that reading" tail
+##   vote_before/after                         a dry-run vote on the target, when MindVote.dry_vote exists
+##                                             (Beadle's; null until then)
+##   flags                                     the four mismatches I4 counts:
+##     lean_tail_on_reject   the tail favours the case while the voiced stance is reject
+##     reject_moved_away     "reject" voiced for a belief that moved away (vs. one that stayed put)
+##     vote_flip_unvoiced    the dry vote changed and nothing in the reply says so (no reply voices
+##                           a vote intent today, so every flip counts)
+##     moved_no_vote_change  accept or partial voiced, but the dry vote didn't change
+## Listeners who answered from the repeat cache (no assessment) get a row with repeat=true.
+## Reads stored state only (tools/probes/probe_out.gd rules).
+extends RefCounted
+
+const WP = preload("res://game/workshop_presentation.gd")
+const Judge = preload("res://tools/probes/agency_judge.gd")
+const Dialogue = preload("res://sim/dialogue.gd")
+const Tuning = preload("res://sim/tuning.gd")
+
+var out = null
+var _log_size: int = 0
+var _susp: Dictionary = {}      # listener -> suspicion copy
+var _judge: Dictionary = {}     # listener -> judge_rows
+var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to spot fresh ones)
+var _votes: Dictionary = {}     # listener -> {target: vote}
+var _has_dry: bool = false
+static var _mv: Script = null  # sim/mind_vote.gd, held as a Script so dry_vote is looked up at run time
+
+
+func begin(_g, _seed: int, writer) -> void:
+	out = writer
+	_mv = load("res://sim/mind_vote.gd")
+	_has_dry = _mv.get_script_method_list().any(func(m): return str(m.name) == "dry_vote")
+
+
+func before(g, cmd: String, _seq: int) -> void:
+	if Judge.event_of(cmd) != "present":
+		return
+	_log_size = g.w.dlog.entries.size()
+	_susp.clear()
+	_judge.clear()
+	_votes.clear()
+	_repeats = g._workshop_repeats.duplicate()  # shallow: values keep their identity
+	for n in g.w.living_good():
+		_susp[n.id] = n.suspicion.duplicate()
+		_judge[n.id] = Judge.judge_rows(g, n.id)
+		if _has_dry:
+			var v: Dictionary = {}
+			for m in g.w.living():
+				if m.id != n.id:
+					v[m.id] = _dry(g, n, m.id)
+			_votes[n.id] = v
+
+
+func after(g, cmd: String, _reply: String, seq: int) -> void:
+	if Judge.event_of(cmd) != "present" or _susp.is_empty():
+		return
+	var fresh: Dictionary = {}  # listener -> latest fresh result this command
+	for rk in g._workshop_repeats:
+		var res = g._workshop_repeats[rk].get("result", {})
+		if _repeats.has(rk) and is_same(_repeats[rk].get("result", {}), res):
+			continue
+		fresh[str(rk).split("|")[0].split(":")[0]] = res
+	var entries: Array = g.w.dlog.entries
+	var seen: Dictionary = {}
+	for i in range(_log_size, entries.size()):
+		var e: Dictionary = entries[i]
+		if e.type != "argument_stance" or bool(e.data.get("evil", false)):
+			continue
+		var lid: String = str(e.actor)
+		if not _susp.has(lid) or seen.has(lid):
+			continue
+		seen[lid] = true
+		out.write("agency_reply", _row(g, seq, cmd, lid, str(e.target), e.data, fresh.get(lid, {})))
+	# Listeners whose answer came from the repeat cache log no stance: say so, so a count of
+	# presentations isn't short.
+	for lid in fresh:
+		if not seen.has(lid) and _susp.has(lid):
+			var res: Dictionary = fresh[lid]
+			var row: Dictionary = out.key(g, seq, cmd, "present")
+			row.merge({"listener": lid, "target": str(res.get("dialogue", {}).get("target_id", "")), "repeat": true,
+				"reply_key": str(res.get("dialogue", {}).get("voiced_reply_key", ""))})
+			out.write("agency_reply", row)
+	_susp.clear()
+
+
+func finish(_g) -> void:
+	pass
+
+
+func _row(g, seq: int, cmd: String, lid: String, target: String, stance_data: Dictionary, res: Dictionary) -> Dictionary:
+	var n = g.w.by_id[lid]
+	var dlg: Dictionary = res.get("dialogue", {})
+	var kind: String = _kind(res)
+	var before: float = float(_susp[lid].get(target, 0.1))
+	var after: float = float(n.suspicion.get(target, 0.1))
+	var toward: float = WP.belief_toward(kind, before, after)
+	var voiced: String = str(stance_data.get("stance", ""))
+	var text: String = str(dlg.get("voiced_text", ""))
+	var tail_line: String = Dialogue.voice_line(lid, "present_move_trace_lean", "The movements favor that reading, though as circumstantial support rather than proof.")
+	var lean_tail: bool = tail_line != "" and text.contains(tail_line.substr(0, mini(28, tail_line.length())))
+	var jb: Dictionary = _judge.get(lid, {}).get(target, {})
+	var ja: Dictionary = Judge.judge_rows(g, lid).get(target, {})
+	var vb = _votes.get(lid, {}).get(target, null) if _has_dry else null
+	var va = _dry(g, n, target) if _has_dry and g.w.by_id.has(target) and target != lid else null
+	var flags: Array = []
+	if lean_tail and voiced == "reject":
+		flags.append("lean_tail_on_reject")
+	if voiced == "reject" and toward <= -float(Tuning.Workshop.STANCE_MOVE.partial):
+		flags.append("reject_moved_away")
+	var vote_changed = null
+	if vb != null and va != null:
+		vote_changed = _yes(vb) != _yes(va)
+		if vote_changed:
+			flags.append("vote_flip_unvoiced")
+		elif voiced in ["accept", "partial"]:
+			flags.append("moved_no_vote_change")
+	var row: Dictionary = out.key(g, seq, cmd, "present")
+	row.merge({"listener": lid, "target": target, "kind": kind, "repeat": bool(stance_data.get("repeat", false)),
+		"reply_key": str(dlg.get("voiced_reply_key", "")), "voiced_stance": voiced, "scoped_stance": str(stance_data.get("scoped_stance", "")),
+		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
+		"band": _band(toward),
+		"judge_before": jb.get("posterior", null), "judge_after": ja.get("posterior", null),
+		"lean_tail": lean_tail, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "flags": flags})
+	return row
+
+
+## The case's conclusion type, from the assessment's scoped claims (default "evil").
+static func _kind(res: Dictionary) -> String:
+	for c in res.get("assessment", {}).get("claims", []):
+		var t: String = str(c.get("conclusion", {}).get("type", ""))
+		if t != "":
+			return t
+	return "evil"
+
+
+## Where the net move falls against the voiced-stance thresholds: away, unchanged, partial, accept.
+static func _band(toward: float) -> String:
+	var mv: Dictionary = Tuning.Workshop.STANCE_MOVE
+	if toward >= float(mv.accept):
+		return "accept"
+	if toward >= float(mv.partial):
+		return "partial"
+	if toward <= -float(mv.partial):
+		return "away"
+	return "unchanged"
+
+
+## Beadle's per-voter dry run, once it exists; null otherwise. Must restore everything it touches.
+static func _dry(g, n, nominee: String):
+	return _mv.call("dry_vote", g.w, n, nominee)
+
+
+static func _yes(v) -> bool:
+	if v is Dictionary:
+		return bool(v.get("yes", false))
+	return bool(v)
