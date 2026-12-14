@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+DELTA seed 100001 count 1 size 2: evil member +0.113, good members +0.061 (mean of 1)
+DELTA seed 100001 count 1 size 3: evil member -0.029, good members -0.022 (mean of 2)
+DELTA seed 100001 count 1 size 4: evil member -0.062, good members -0.055 (mean of 3)
+DELTA seed 100001 count 1 size 5: evil member -0.090, good members -0.076 (mean of 4)
+DELTA seed 100001 count 0 size 2: evil member +0.000, good members -0.208 (mean of 2)
+DELTA seed 100001 count 0 size 3: evil member +0.000, good members -0.207 (mean of 3)
+DELTA seed 100001 count 0 size 4: evil member +0.000, good members -0.203 (mean of 4)
+DELTA seed 100001 count 0 size 5: evil member +0.000, good members -0.216 (mean of 5)
+DELTA seed 100002 count 1 size 2: evil member +0.076, good members +0.028 (mean of 1)
+DELTA seed 100002 count 1 size 3: evil member -0.023, good members -0.035 (mean of 2)
+DELTA seed 100002 count 1 size 4: evil member -0.065, good members -0.058 (mean of 3)
+DELTA seed 100002 count 1 size 5: evil member -0.113, good members -0.090 (mean of 4)
+DELTA seed 100002 count 0 size 2: evil member +0.000, good members -0.190 (mean of 2)
+DELTA seed 100002 count 0 size 3: evil member +0.000, good members -0.181 (mean of 3)
+DELTA seed 100002 count 0 size 4: evil member +0.000, good members -0.207 (mean of 4)
+DELTA seed 100002 count 0 size 5: evil member +0.000, good members -0.233 (mean of 5)
+DELTA seed 100003 count 1 size 2: evil member +0.068, good members +0.077 (mean of 1)
+DELTA seed 100003 count 1 size 3: evil member -0.004, good members -0.006 (mean of 2)
+DELTA seed 100003 count 1 size 4: evil member -0.059, good members -0.057 (mean of 3)
+DELTA seed 100003 count 1 size 5: evil member -0.093, good members -0.091 (mean of 4)
+DELTA seed 100003 count 0 size 2: evil member +0.000, good members -0.196 (mean of 2)
+DELTA seed 100003 count 0 size 3: evil member +0.000, good members -0.220 (mean of 3)
+DELTA seed 100003 count 0 size 4: evil member +0.000, good members -0.235 (mean of 4)
+DELTA seed 100003 count 0 size 5: evil member +0.000, good members -0.242 (mean of 5)
+DELTA seed 100004 count 1 size 2: evil member +0.021, good members +0.054 (mean of 1)
+DELTA seed 100004 count 1 size 3: evil member -0.030, good members -0.024 (mean of 2)
+DELTA seed 100004 count 1 size 4: evil member -0.078, good members -0.072 (mean of 3)
+DELTA seed 100004 count 1 size 5: evil member -0.111, good members -0.104 (mean of 4)
+DELTA seed 100004 count 0 size 2: evil member +0.000, good members -0.213 (mean of 2)
+DELTA seed 100004 count 0 size 3: evil member +0.000, good members -0.230 (mean of 3)
+DELTA seed 100004 count 0 size 4: evil member +0.000, good members -0.241 (mean of 4)
+DELTA seed 100004 count 0 size 5: evil member +0.000, good members -0.250 (mean of 5)
+DELTA seed 100005 count 1 size 2: evil member +0.076, good members +0.069 (mean of 1)
+DELTA seed 100005 count 1 size 3: evil member -0.045, good members -0.038 (mean of 2)
+DELTA seed 100005 count 1 size 4: evil member -0.085, good members -0.079 (mean of 3)
+DELTA seed 100005 count 1 size 5: evil member -0.124, good members -0.123 (mean of 4)
+DELTA seed 100005 count 0 size 2: evil member +0.000, good members -0.247 (mean of 2)
+DELTA seed 100005 count 0 size 3: evil member +0.000, good members -0.239 (mean of 3)
+DELTA seed 100005 count 0 size 4: evil member +0.000, good members -0.267 (mean of 4)
+DELTA seed 100005 count 0 size 5: evil member +0.000, good members -0.258 (mean of 5)
+MODE exact, Poisoner yes, 5 deals
+MEAN count 1 size 2: evil member +0.071, good members +0.058
+MEAN count 1 size 3: evil member -0.026, good members -0.025
+MEAN count 1 size 4: evil member -0.070, good members -0.064
+MEAN count 1 size 5: evil member -0.106, good members -0.097
+MEAN count 0 size 2: evil member +0.000, good members -0.211
+MEAN count 0 size 3: evil member +0.000, good members -0.215
+MEAN count 0 size 4: evil member +0.000, good members -0.230
+MEAN count 0 size 5: evil member +0.000, good members -0.240

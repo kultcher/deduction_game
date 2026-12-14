@@ -15,6 +15,8 @@ namespace Demonologist.Workshop;
 internal static class SolverKernel
 {
     public static readonly bool MockAtLeast = System.Environment.GetEnvironmentVariable("DOWSER_AT_LEAST") == "1";
+    // MOCK C1c, never merges: DOWSER_YESNO=1 reads a site count only as "none" (0) or "at least one".
+    public static readonly bool MockYesNo = System.Environment.GetEnvironmentVariable("DOWSER_YESNO") == "1";
 
     // Position codes matching workshop/solver.gd :: position_holds:
     public const int PosGood = 0;
@@ -480,7 +482,7 @@ internal static class SolverKernel
                     }
 
                     // MOCK C1a arm (ii), never merges: DOWSER_AT_LEAST=1 reads a site count as "at least".
-                    if (count == targetOrSecretCode || (!isSurveyor && MockAtLeast && count >= targetOrSecretCode))
+                    if (count == targetOrSecretCode || (!isSurveyor && MockAtLeast && count >= targetOrSecretCode) || (!isSurveyor && MockYesNo && targetOrSecretCode > 0 && count >= 1))
                     {
                         return true;
                     }

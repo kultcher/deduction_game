@@ -437,8 +437,8 @@ internal static class RoleConstraintsKernel
                 {
                     int cntGood = System.Numerics.BitOperations.PopCount((uint)(evilBits & groupMask));
                     int cntEvil = cntGood + 1;
-                    asGood = cntGood == targetOrSame || (SolverKernel.MockAtLeast && cntGood >= targetOrSame);
-                    asEvil = cntEvil == targetOrSame || (SolverKernel.MockAtLeast && cntEvil >= targetOrSame);
+                    asGood = cntGood == targetOrSame || (SolverKernel.MockAtLeast && cntGood >= targetOrSame) || (SolverKernel.MockYesNo && targetOrSame > 0 && cntGood >= 1);
+                    asEvil = cntEvil == targetOrSame || (SolverKernel.MockAtLeast && cntEvil >= targetOrSame) || (SolverKernel.MockYesNo && targetOrSame > 0 && cntEvil >= 1);
                 }
                 else if (mode == 1)
                 {

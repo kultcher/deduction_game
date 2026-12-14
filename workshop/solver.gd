@@ -1894,7 +1894,7 @@ static func _report_content_impl(view: Dictionary, world: Dictionary, card: Dict
 		else:
 			count = popcount(pos_mask & group_mask)
 		# MOCK C1a arm (ii), never merges: DOWSER_AT_LEAST=1 reads a site count as "at least".
-		if count == target_count or (not is_surveyor and OS.get_environment("DOWSER_AT_LEAST") == "1" and count >= target_count):
+		if count == target_count or (not is_surveyor and OS.get_environment("DOWSER_AT_LEAST") == "1" and count >= target_count) or (not is_surveyor and OS.get_environment("DOWSER_YESNO") == "1" and target_count > 0 and count >= 1):
 			return true
 	return false
 

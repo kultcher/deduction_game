@@ -1,0 +1,51 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+DELTA seed 100000 count 1 size 2: evil member +0.021, good members +0.098 (mean of 1)
+DELTA seed 100000 count 1 size 3: evil member -0.053, good members -0.042 (mean of 2)
+DELTA seed 100000 count 1 size 4: evil member -0.084, good members -0.069 (mean of 3)
+DELTA seed 100000 count 1 size 5: evil member -0.108, good members -0.104 (mean of 4)
+DELTA seed 100000 count 0 size 2: evil member +0.000, good members -0.282 (mean of 2)
+DELTA seed 100000 count 0 size 3: evil member +0.000, good members -0.226 (mean of 3)
+DELTA seed 100000 count 0 size 4: evil member +0.000, good members -0.240 (mean of 4)
+DELTA seed 100000 count 0 size 5: evil member +0.000, good members -0.240 (mean of 5)
+DELTA seed 100001 count 1 size 2: evil member +0.031, good members +0.109 (mean of 1)
+DELTA seed 100001 count 1 size 3: evil member -0.017, good members -0.000 (mean of 2)
+DELTA seed 100001 count 1 size 4: evil member -0.047, good members -0.043 (mean of 3)
+DELTA seed 100001 count 1 size 5: evil member -0.076, good members -0.080 (mean of 4)
+DELTA seed 100001 count 0 size 2: evil member +0.000, good members -0.214 (mean of 2)
+DELTA seed 100001 count 0 size 3: evil member +0.000, good members -0.207 (mean of 3)
+DELTA seed 100001 count 0 size 4: evil member +0.000, good members -0.219 (mean of 4)
+DELTA seed 100001 count 0 size 5: evil member +0.000, good members -0.241 (mean of 5)
+DELTA seed 100002 count 1 size 2: evil member +0.065, good members +0.147 (mean of 1)
+DELTA seed 100002 count 1 size 3: evil member -0.017, good members +0.001 (mean of 2)
+DELTA seed 100002 count 1 size 4: evil member -0.045, good members -0.049 (mean of 3)
+DELTA seed 100002 count 1 size 5: evil member -0.074, good members -0.096 (mean of 4)
+DELTA seed 100002 count 0 size 2: evil member +0.000, good members -0.234 (mean of 2)
+DELTA seed 100002 count 0 size 3: evil member +0.000, good members -0.228 (mean of 3)
+DELTA seed 100002 count 0 size 4: evil member +0.000, good members -0.247 (mean of 4)
+DELTA seed 100002 count 0 size 5: evil member +0.000, good members -0.268 (mean of 5)
+DELTA seed 100003 count 1 size 2: evil member +0.072, good members +0.082 (mean of 1)
+DELTA seed 100003 count 1 size 3: evil member -0.004, good members -0.007 (mean of 2)
+DELTA seed 100003 count 1 size 4: evil member -0.061, good members -0.060 (mean of 3)
+DELTA seed 100003 count 1 size 5: evil member -0.103, good members -0.092 (mean of 4)
+DELTA seed 100003 count 0 size 2: evil member +0.000, good members -0.209 (mean of 2)
+DELTA seed 100003 count 0 size 3: evil member +0.000, good members -0.229 (mean of 3)
+DELTA seed 100003 count 0 size 4: evil member +0.000, good members -0.221 (mean of 4)
+DELTA seed 100003 count 0 size 5: evil member +0.000, good members -0.231 (mean of 5)
+DELTA seed 100004 count 1 size 2: evil member +0.064, good members +0.055 (mean of 1)
+DELTA seed 100004 count 1 size 3: evil member -0.035, good members -0.037 (mean of 2)
+DELTA seed 100004 count 1 size 4: evil member -0.089, good members -0.089 (mean of 3)
+DELTA seed 100004 count 1 size 5: evil member -0.127, good members -0.119 (mean of 4)
+DELTA seed 100004 count 0 size 2: evil member +0.000, good members -0.238 (mean of 2)
+DELTA seed 100004 count 0 size 3: evil member +0.000, good members -0.255 (mean of 3)
+DELTA seed 100004 count 0 size 4: evil member +0.000, good members -0.251 (mean of 4)
+DELTA seed 100004 count 0 size 5: evil member +0.000, good members -0.257 (mean of 5)
+MODE exact, Poisoner no, 5 deals
+MEAN count 1 size 2: evil member +0.051, good members +0.098
+MEAN count 1 size 3: evil member -0.025, good members -0.017
+MEAN count 1 size 4: evil member -0.065, good members -0.062
+MEAN count 1 size 5: evil member -0.098, good members -0.098
+MEAN count 0 size 2: evil member +0.000, good members -0.235
+MEAN count 0 size 3: evil member +0.000, good members -0.229
+MEAN count 0 size 4: evil member +0.000, good members -0.236
+MEAN count 0 size 5: evil member +0.000, good members -0.247
