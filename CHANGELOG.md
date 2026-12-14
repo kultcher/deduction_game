@@ -36,13 +36,15 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   - the evidence-pairing test no longer picks games for a favourable verdict (#1023);
   - the Sexton's fake toll and withheld readings are exercised through the scoped draws (#1020).
   No change in play. #1013, #1016, #1020, #1023
+- **The sweep now records and reports every item on the watch list,** each beside its reference
+  figure, so the next sweep can check spared suspicion, the two frames, the town's health and the
+  new behaviours. Tooling only; sweeps stay on hold. Beadle. #1022
 
 ### Decided, not yet built
 - **A "watch in the next sweeps" list** in `docs/balance_sweep.md`, with reference figures: spared
   suspicion, two frames, the town's health, whether the new behaviours fire and stay rare, and the
-  Demon's walking bluff. Sweeps stay on hold until Michael says. Most items aren't collected yet;
-  Beadle extends the sweep's recorder and report so they are, before sweeps resume, and updates the
-  list's tags in that PR.
+  Demon's walking bluff. Sweeps stay on hold until Michael says. Beadle extended the sweep's recorder
+  and report the same evening so every item is collected (#1022, above).
 - **A refined test rule on seeds** (CLAUDE.md): a search may find a game's setup but never the
   outcome under test; outcomes are driven through controlled inputs and scoped decision draws;
   statistical tests may use a fixed, documented seed cohort with a stated rate and tolerance;
