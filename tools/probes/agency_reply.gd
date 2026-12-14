@@ -35,6 +35,7 @@ var _judge: Dictionary = {}     # listener -> judge_rows
 var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to spot fresh ones)
 var _votes: Dictionary = {}     # listener -> {target: vote}
 var _has_dry: bool = false
+var _case_target: String = ""  # the presented card's subject, read before the command
 static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the probe parses without it
 ## On: DryVote.evaluate_id routes to MindVote.dry_vote, which skips reconsider and restores
 ## everything it touches (Beadle, #1031). Without tools/dry_vote.gd the columns stay null. An
@@ -57,6 +58,7 @@ func before(g, cmd: String, _seq: int) -> void:
 	_susp.clear()
 	if not presents(cmd):
 		return
+	_case_target = case_target(g, cmd)
 	_log_size = g.w.dlog.entries.size()
 	_susp.clear()
 	_judge.clear()
@@ -85,7 +87,9 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 		fresh[str(rk).split("|")[0].split(":")[0]] = res
 	var entries: Array = g.w.dlog.entries
 	var seen: Dictionary = {}
-	var target: String = ""
+	# The presented card's subject, so repeat rows carry a target even when every listener took the
+	# cached-repeat path and no stance was logged (Codex on #1032); a logged stance overrides it.
+	var target: String = _case_target
 	for i in range(_log_size, entries.size()):
 		var e: Dictionary = entries[i]
 		if e.type != "argument_stance" or bool(e.data.get("evil", false)):
@@ -128,6 +132,23 @@ func after(g, cmd: String, _reply: String, seq: int) -> void:
 ## A command that may put a case to listeners, by any route (Judge.puts_case; Codex on #1032).
 static func presents(cmd: String) -> bool:
 	return Judge.puts_case(cmd)
+
+
+## The subject of the board card a command presents: the card number among its words (present 5,
+## case 5, convince 5, nominate bart 5), read from g.board as GamePresentation does. "" if none.
+static func case_target(g, cmd: String) -> String:
+	for word in cmd.strip_edges().split(" ", false):
+		if not word.is_valid_int():
+			continue
+		var num: int = int(word)
+		if num < 1 or num > g.board.size():
+			continue
+		var conc = g.board[num - 1].get("conclusion", {})
+		if conc is Dictionary:
+			var t: String = str(conc.get("a", conc.get("target", "")))
+			if t != "":
+				return t
+	return ""
 
 
 func finish(_g) -> void:
