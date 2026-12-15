@@ -128,7 +128,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				if OS.get_environment("MOCK_PROFILE_HELD") != "":
 					for pr in g.profile_receipts:
 						if str(pr.get("source", "")) == "town" and str(pr.get("kind", "")) in ["home", "work"]:
-							input.receipts.append({"card": pr.duplicate(true), "private": false})
+							input.receipts.append({"card": pr.duplicate(true), "private": true})  # held: only private receipts enter a mind's own facts (Shared._prepare_impl)
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
 	return Evidence.normalize(input)
 
