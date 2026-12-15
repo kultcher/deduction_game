@@ -5,6 +5,11 @@
 ##   public             the case's evidence didn't mark it private
 ##   refreshed_before   the day its recency was last reset for this listener (-1: never)
 ##   in_core_before     the card's item was already in the listener's core (judged together)
+##   attention_before   (mock/agency-act-attn) its item's attention before the case, 0..1; -1 none
+##   scope              public | local | private: home, work, bond and vote cards are common
+##                      knowledge (public), haunts local, anything else as the board says (Michael,
+##                      Dec 15; Lantern). Profile receipts live off the board, so `public` alone
+##                      reads them as private.
 ## and for the case:
 ##   joined_before      every card already sat in one item or in the core: the case adds nothing
 ##                      the listener hadn't counted (the "made" connection; Lantern, Dec 14)
@@ -18,6 +23,14 @@
 ##   case_strength      the case in itself: the neutral juror's likelihood ratio for its conclusion
 ##                      from its cards alone, off the player's board (Analyst.evaluate)
 ##   reject_reason      for a voiced reject: nothing_new, already (agreed before) or unmoved
+##   joint_vs_own       (Lantern, Dec 15) on the target: the stored case's joint lean (what its
+##                      cards say together beyond their own values) against the summed own lean of
+##                      the items holding its cards, before and after the case
+##   profile_pairing    (Lantern, Dec 15) trace-like items (kind unit or movement) whose own cards
+##                      the listener held before but whose context gained a profile card only now:
+##                      the item's lean on the target before and after. The part of the push that is
+##                      only the profile cards being new. Items whose own cards were new are counted
+##                      in `new_items` and not split.
 ## Then a follow-up row at the listener's next refresh (change of day or phase) and at the next
 ## vote: the target's posterior and the case's lean then, so "displaced" can be told from "never
 ## held". Reads stored state only (tools/probes/probe_out.gd rules): no refresh, roll or write.
@@ -101,13 +114,19 @@ func _listener_state(g, n) -> Dictionary:
 	for k in cx.get("core", {}).get("seed", []) + cx.get("core", {}).get("members", []):
 		core_keys[str(k)] = true
 	var card_item: Dictionary = {}
+	var card_attention: Dictionary = {}
+	var items: Dictionary = {}
 	for it in cx.get("items", []):
+		items[str(it.get("key", ""))] = {"kind": str(it.get("kind", "")), "cards": it.get("cards", []).duplicate(),
+			"ctx": it.get("ctx", []).duplicate(), "lean": it.get("lean", {}).duplicate()}
 		# The Hexer "day" overlay only adds the Hexer factor; its cards live in their night or
 		# Augur items, so mapping them here would mis-join them (Codex on #1032; as case_plan).
 		if str(it.get("kind", "")) == "day" or str(it.get("key", "")) == "day":
 			continue
 		for cid in it.get("cards", []):
 			card_item[str(cid)] = str(it.get("key", ""))
+			if it.has("attention"):
+				card_attention[str(cid)] = float(it.attention)
 	var state: Dictionary = n.workshop_state
 	return {
 		"held": held,
@@ -115,6 +134,8 @@ func _listener_state(g, n) -> Dictionary:
 		"refresh": state.get("card_refresh", {}).duplicate(),
 		"core_keys": core_keys,
 		"card_item": card_item,
+		"card_attention": card_attention,
+		"items": items,
 		"judge": Judge.judge_rows(g, n.id),
 	}
 
@@ -140,8 +161,13 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 			"held_before": snap.held.has(sid),
 			"first_from_player": not snap.disclosed.has(sid),
 			"public": _heard_in_public(g, sid),
+			"scope": _scope(g, sid, _context_kind(g, n.id, sid)),
 			"refreshed_before": int(snap.refresh.get(sid, -1)),
 			"in_core_before": item_key != "" and snap.core_keys.has(item_key),
+			# MOCK (agency lead pair, Michael Dec 15): the attention its item had in the listener's
+			# last belief refresh before the case; under 1 = drifted, 1 = attended (or own, or fresh);
+			# -1 when the item carries none (flags off, or the card not held).
+			"attention_before": snappedf(float(snap.card_attention.get(sid, -1.0)), 0.0001),
 		})
 	# Joined before (Lantern, Dec 14): every presented card sits in one item already, or in the
 	# core's items. A case then adds nothing beyond what the listener counted (Connections.cases).
@@ -162,11 +188,92 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		"cards": cards, "joined_before": joined_before, "premises": premises,
 		"case_entry": _case_entry(g, n.id, case_key, target),
 		"case_strength": _case_strength(g, snapshot, str(data.get("key", "")), target),
+		"joint_vs_own": _joint_vs_own(g, n.id, snap, case_key, target, snapshot.get("selected", [])),
+		"profile_pairing": _profile_pairing(g, n.id, snap, target),
 		"judge_before": snap.judge.get(target, {}), "judge_after": Judge.judge_rows(g, n.id).get(target, {}),
 	})
 	out.write("agency_presentation", row)
 	if case_key != "":
 		_pending.append({"listener": n.id, "target": target, "key": case_key, "seq": seq, "refresh_done": false, "vote_done": false})
+
+
+## The context kind of a held card in the listener's current view ("home", "work", "haunt",
+## "trait", "bond", "vote"), or "" for any other card.
+static func _context_kind(g, listener_id: String, card_id: String) -> String:
+	var view: Dictionary = g._workshop_plans.get(listener_id + ":good", {}).get("prepared", {}).get("view", {})
+	for c in view.get("cards", []):
+		if str(c.get("id", "")) == card_id:
+			return str(c.get("context_kind", "")) if str(c.get("kind", "")) == "context" else ""
+	return ""
+
+
+## public | local | private (Michael, Dec 15): homes, workplaces, bonds and vote records are common
+## knowledge; haunts are local; anything else is public only if the board says it was heard so.
+static func _scope(g, card_id: String, context_kind: String) -> String:
+	if context_kind in ["home", "work", "bond", "vote"]:
+		return "public"
+	if context_kind == "haunt":
+		return "local"
+	return "public" if _heard_in_public(g, card_id) else "private"
+
+
+## The items (by key) of a connections result that hold any of `ids` among their own cards.
+static func _items_holding(items: Dictionary, ids: Array) -> Array:
+	var want: Dictionary = {}
+	for id in ids:
+		want[str(id)] = true
+	var keys: Array = []
+	for k in items:
+		if str(items[k].kind) == "day" or str(k) == "day":
+			continue
+		if items[k].cards.any(func(c): return want.has(str(c))):
+			keys.append(k)
+	return keys
+
+
+static func _item_map(g, listener_id: String) -> Dictionary:
+	var cx: Dictionary = g._workshop_evaluations.get(listener_id + ":good", {}).get("proposal", {}).get("connections", {})
+	var items: Dictionary = {}
+	for it in cx.get("items", []):
+		items[str(it.get("key", ""))] = {"kind": str(it.get("kind", "")), "cards": it.get("cards", []).duplicate(),
+			"ctx": it.get("ctx", []).duplicate(), "lean": it.get("lean", {}).duplicate()}
+	return items
+
+
+## The stored case's joint lean on the target against its cards' items' own lean, before and after.
+static func _joint_vs_own(g, listener_id: String, snap: Dictionary, case_key: String, target: String, ids: Array) -> Dictionary:
+	var after: Dictionary = _item_map(g, listener_id)
+	var own_before: float = 0.0
+	for k in _items_holding(snap.items, ids):
+		own_before += float(snap.items[k].lean.get(target, 0.0))
+	var own_after: float = 0.0
+	var keys_after: Array = _items_holding(after, ids)
+	for k in keys_after:
+		own_after += float(after[k].lean.get(target, 0.0))
+	var entry: Dictionary = _case_entry(g, listener_id, case_key, target)
+	return {"joint": float(entry.get("lean_target", 0.0)), "own_before": snappedf(own_before, 0.0001),
+		"own_after": snappedf(own_after, 0.0001), "items": keys_after.size()}
+
+
+## Trace-like items whose own cards were held before but whose context gained a profile card now.
+static func _profile_pairing(g, listener_id: String, snap: Dictionary, target: String) -> Dictionary:
+	var after: Dictionary = _item_map(g, listener_id)
+	var gained: Array = []
+	var new_items: int = 0
+	for k in after:
+		var it: Dictionary = after[k]
+		if str(it.kind) not in ["unit", "movement"]:
+			continue
+		var new_ctx: Array = it.ctx.filter(func(c): return not snap.held.has(str(c)) and _context_kind(g, listener_id, str(c)) in ["home", "work", "bond", "haunt", "trait", "vote"])
+		if new_ctx.is_empty():
+			continue
+		if not it.cards.all(func(c): return snap.held.has(str(c))):
+			new_items += 1
+			continue
+		var before_lean: float = float(snap.items.get(k, {}).get("lean", {}).get(target, 0.0))
+		gained.append({"item": str(k), "kind": str(it.kind), "new_ctx": new_ctx.size(),
+			"before": snappedf(before_lean, 0.0001), "after": snappedf(float(it.lean.get(target, 0.0)), 0.0001)})
+	return {"held_items": gained, "new_items": new_items}
 
 
 ## Why a voiced "reject" is one (Lantern, Dec 14): the voiced stance is how far the belief moved
