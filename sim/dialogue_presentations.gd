@@ -100,6 +100,18 @@ static func _own_standouts(w, listener_id: String, suspicion_map: Dictionary, ex
 	var acc: String = ids[1] if ids.size() > 1 and second >= OWN_STANDOUT_MIN and second - third >= OWN_STANDOUT_GAP else ""
 	return {"demon_id": ids[0], "accomplice_id": acc}
 
+## Who a listener's "my stronger suspicion remains..." reply leaves out: the case's own subject,
+## and, for an evil listener voicing its good self, its own teammates. Naming them hands the town
+## the evil pair, most plainly at three alive (Coroner B4, seed 100027 day 5). The good self may
+## still name someone else, or nobody.
+static func _standout_exclusions(w, listener_id: String, stance_subject: String) -> Array:
+	var out: Array = [stance_subject]
+	if w.by_id.has(listener_id) and w.by_id[listener_id].is_evil():
+		for m in w.evil_team():
+			if m.id != listener_id:
+				out.append(m.id)
+	return out
+
 ## Extract at most two suspects from a rival world (top Demon + single highest-suspicion #2 evil).
 ## Never names a third evil member; promotes a living evil successor if the starting Demon died.
 static func _pick_rival_pair(w, listener_id: String, suspicion_map: Dictionary, alt: Dictionary, epoch: String) -> Dictionary:
@@ -300,7 +312,7 @@ static func render_workshop_reply(w, listener, root_conclusion: Dictionary, targ
 		# These lines say "my stronger suspicion remains...": the names must be the
 		# listener's own standouts, not the rival world's (playtest 13910: nine listeners
 		# all named the same rival-world Demon from near-flat suspicions).
-		var pair: Dictionary = _own_standouts(w, listener.id, listener.suspicion, [stance_subject])
+		var pair: Dictionary = _own_standouts(w, listener.id, listener.suspicion, _standout_exclusions(w, listener.id, stance_subject))
 		var demon_id: String = str(pair.get("demon_id", ""))
 		var acc_id: String = str(pair.get("accomplice_id", ""))
 		if believed_stance == "reject" and already_aligned:
