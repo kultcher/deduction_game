@@ -215,6 +215,9 @@ const LINES = {
 	"present_accept_solid": "Every thread ties off cleanly! A watertight third act; I'm wholly convinced.",
 	"present_accept_open": "Your telling fits the facts on stage and changes how I see {target}, even if a rival twist could still lurk in the wings.",
 	"present_partial": "A persuasive sketch on {target}! It moves me partway, though the finale still wants firmer proof.",
+	"present_partial_short": "You've given me pause about {target}! Though not, as yet, cause to send them to the gallows.",   # Michael, Dec 15
+	"present_partial_near": "So very nearly persuaded! One more scene, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It stirs me a little, but the curtain's a long way yet from falling on {target}.",   # Michael, Dec 15
 	"present_unmoved": "A neat bit of staging, yet those accounts don't shift my view of {target}.",
 	"present_already": "You're preaching to the converted on {target}; I'd already written them into that very part!",
 	"present_alt_accept": "Mind you, {demon} could still be our Demon with {accomplice} playing accomplice, yet your case rings true enough to change how I see {target}!",

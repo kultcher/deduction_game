@@ -70,6 +70,9 @@ const BATCH5_SLOTS = {
 	"present_accept_solid": {},
 	"present_accept_open": {"target": "Edda"},
 	"present_partial": {"target": "Edda"},
+	"present_partial_short": {"target": "Edda"},
+	"present_partial_near": {"target": "Edda"},
+	"present_partial_far": {"target": "Edda"},
 	"present_unmoved": {"target": "Edda"},
 	"present_already": {"target": "Edda"},
 	"present_alt_accept": {"demon": "Fenwick", "accomplice": "Odette", "target": "Edda"},
@@ -507,7 +510,7 @@ func _test_support_lines() -> void:
 func _test_voice_pack_completeness_and_symmetry() -> void:
 	var ref_keys: Array = Voices.VOICES["agnes"].keys()
 	ref_keys.sort()
-	_check(ref_keys.size() == 364, "Agnes voice pack contains all 364 keys (got %d; +1 nominate_withheld_revenant (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
+	_check(ref_keys.size() == 367, "Agnes voice pack contains all 367 keys (got %d; +1 nominate_withheld_revenant (Michael, Dec 15), +3 present_partial_short/near/far (Michael, Dec 15), -1 role_query_not_me_leadin (unread since #990), +7 confront, +2 rebut_seen_out, +4 rebut_reading, +2 rebut_seen_elsewhere, +1 anger_broke_lookout, +1 sighting_borrowed_face, -2 quarter trace keys, +4 rebut_lied_about_me, +4 chime, +3 seer_yes, +9 support)" % ref_keys.size())
 	for id in CAST_IDS:
 		var ks: Array = Voices.VOICES[id].keys().filter(func(k): return k != "target_epithets")
 		ks.sort()

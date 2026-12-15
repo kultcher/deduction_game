@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Annoyingly tidy. Put those accounts together and there's scarcely room left to argue.",
 	"present_accept_open": "Your theory hangs together well enough to shift my view of {target}, even if I haven't auditioned every rival suspect.",
 	"present_partial": "It's coherent enough to nudge me slightly on {target}, though I'm hardly ready to applaud.",
+	"present_partial_short": "It gives me pause about {target}, I'll grant you, but hardly cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me. One more flourish, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me a little, though I'm a long way yet from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "A spirited presentation, yet it leaves my view of {target} quite unchanged.",
 	"present_already": "Spare yourself the victory lap; I'd already reached that view of {target}.",
 	"present_alt_accept": "One can still make a perfectly good case that {demon} is the Demon and {accomplice} is rotten too; still, I'll admit this alters my view of {target}.",

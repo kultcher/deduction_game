@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Accounts line up. Can't argue with that.",
 	"present_accept_open": "Fits what I know. Changes how I see {target}, even if it isn't airtight.",
 	"present_partial": "Moves me a bit on {target}. Not all the way.",
+	"present_partial_short": "Gives me pause on {target}. Not enough to hang them.",   # Michael, Dec 15
+	"present_partial_near": "Nearly there on {target}. One more thing and I'd vote against them.",   # Michael, Dec 15
+	"present_partial_far": "Moves me a bit. Still a long way off voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Doesn't change my read on {target}.",
 	"present_already": "Already had {target} pegged there.",
 	"present_alt_accept": "Could still see {demon} as the Demon and {accomplice} in on it. Even so, changes how I see {target}.",

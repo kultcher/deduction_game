@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Every dreadful sign points the selfsame way! There is no denying it now; I am convinced!",
 	"present_accept_open": "Alas, your grim reckoning fits what I weighed and darkens my view of {target}, even if unseen perils remain!",
 	"present_partial": "Oh, that stirs fresh unease in me toward {target}, though I daren't call the matter sealed yet!",
+	"present_partial_short": "Oh, you've given me pause about {target}, but not yet cause to hang them!",   # Michael, Dec 15
+	"present_partial_near": "Oh, that very nearly persuades me! A little more, and I'd vote against {target}!",   # Michael, Dec 15
+	"present_partial_far": "It stirs me a little, but I'm a long way yet from voting against {target}!",   # Michael, Dec 15
 	"present_unmoved": "Even with all those whispers laid out, my sense of {target} remains unmoved!",
 	"present_already": "My poor nerves had already reached that very conclusion about {target}!",
 	"present_alt_accept": "True, {demon} may yet be the fiend with {accomplice} in league beside them, yet even so, my view of {target} has darkened!",

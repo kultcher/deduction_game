@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Taken together, those accounts admit of no reasonable doubt; I am persuaded.",
 	"present_accept_open": "Your account coheres with what I have weighed, and it alters my view of {target}, though I grant another reading isn't impossible.",
 	"present_partial": "There is coherence to your case regarding {target}, though its support does not yet command my full assent.",
+	"present_partial_short": "Your case gives me pause regarding {target}, though it does not yet furnish cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me. A little more, and I should vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me somewhat, yet I remain a considerable distance from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Those reports do not suffice to alter my judgment of {target}.",
 	"present_already": "I had already arrived at that assessment of {target} on my own.",
 	"present_alt_accept": "It remains plausible that {demon} is the Demon and {accomplice} evil as well; nonetheless, on balance, your case alters my view of {target}.",

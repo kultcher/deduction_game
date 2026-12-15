@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Oh, when you put every piece together like that, there's really no other way to read it; I'm convinced.",
 	"present_accept_open": "Okay, that actually fits what I've been turning over, and it changes how I see {target}, even if I haven't thought through every possibility.",
 	"present_partial": "That nudges me a little on {target}, honestly, I'm just nervous about treating it like proof yet.",
+	"present_partial_short": "That gives me pause about {target}, honestly, but not enough to hang anyone over.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me, honestly. A little more and I think I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It nudges me a little, but I'm a long way from voting against {target}, sorry.",   # Michael, Dec 15
 	"present_unmoved": "Sorry, even looking at those together, it still doesn't really shift me on {target}.",
 	"present_already": "Honestly, I'd already talked myself into that same worry about {target}.",
 	"present_alt_accept": "I keep worrying {demon} could still be the Demon with {accomplice} evil too, yet honestly, laying this out really does change how I see {target}.",
