@@ -215,16 +215,26 @@ jobs:
                   shard = os.path.basename(os.path.dirname(os.path.dirname(p)))
                   cell = re.sub(r"(_probe)?_\d+$", "", shard[len("sweep-"):] if shard.startswith("sweep-") else shard)
                   files.setdefault(m.group(1), []).append((cell, p))
+          # A game the shard killed for time can leave a half-written last row: skip and count it
+          # rather than lose the whole report (Codex on #1035).
+          bad = 0
           for name, paths in files.items():
               with gzip.open("report/probe_%s.jsonl.gz" % name, "wt", encoding="utf-8") as out:
                   for cell, p in paths:
-                      with open(p, encoding="utf-8") as fh:
-                          for line in fh:
-                              if line.strip():
+                      with open(p, encoding="utf-8", errors="replace") as fh:
+                          for n, line in enumerate(fh, 1):
+                              if not line.strip():
+                                  continue
+                              try:
                                   row = json.loads(line)
-                                  row["cell"] = cell
-                                  out.write(json.dumps(row) + "\n")
+                              except ValueError:
+                                  bad += 1
+                                  print("probe %s: unreadable row %d in %s (%s), skipped" % (name, n, os.path.basename(p), cell))
+                                  continue
+                              row["cell"] = cell
+                              out.write(json.dumps(row) + "\n")
               print("probe %s: %d games, cells %s" % (name, len(paths), sorted({c for c, _ in paths})))
+          print("probe rows skipped as unreadable: %d" % bad)
           PY
       # Upload before the push: the push step empties the checkout (report/ included).
       - name: Upload report

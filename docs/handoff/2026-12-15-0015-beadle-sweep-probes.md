@@ -16,6 +16,7 @@ The step-3 sweep (Michael, Dec 14: 10 NPCs, passive, bot and no_present, 450 mat
   - the collect job merges every shard's probe rows into `report/probe_<name>.jsonl.gz`, which goes in the report artifact and on the results branch;
   - each merged row gains `"cell"`, since cells share seeds and the probe key has no cell (Bailiff);
   - a cell with a probe gets `_probe` in its shard job name, so the same cell with and without probes doesn't collide on artifact names (Bailiff).
+  - a probe row that can't be read (a game the shard killed for time can leave a half-written last row) is skipped and counted, not left to abort the collect step and lose the whole report (Codex).
 - `docs/balance_sweep.md`: the `cells` row documents `probe`.
 
 ## Measured
