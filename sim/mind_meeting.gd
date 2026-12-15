@@ -1676,7 +1676,10 @@ static func _nomination_action_score(w, n, target_id: String) -> float:
 	return s
 
 static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: int):
-	var day_base: float = maxf(Tuning.Meeting.NOMINATION_FLOOR, Tuning.Meeting.NOMINATION_BASE - Tuning.Meeting.NOMINATION_DAY_SLOPE * w.day)
+	# MOCK (never merges): env NOM_THR_SHIFT moves a good nominator's bar, floor included, around
+	# the acting layer's softer suspicion (Beadle, Dec 15). Unset: 0.
+	var nom_shift: float = float(OS.get_environment("NOM_THR_SHIFT"))
+	var day_base: float = maxf(Tuning.Meeting.NOMINATION_FLOOR + nom_shift, Tuning.Meeting.NOMINATION_BASE + nom_shift - Tuning.Meeting.NOMINATION_DAY_SLOPE * w.day)
 	var conf_term: float = -Tuning.Meeting.NOMINATION_CONFIDENCE_SCALE * (trait_of(n, "confidence") - 0.5) * 2.0
 	var para_term: float = -Tuning.Meeting.NOMINATION_PARANOIA_SCALE * paranoia(w, n)
 	var thr: float = day_base + conf_term + para_term

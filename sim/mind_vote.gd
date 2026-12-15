@@ -128,7 +128,9 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	var early_need: float = Tuning.Meeting.VOTE_DAY1_PENALTY if w.day <= 1 else 0.0
 	var para_need: float = -Tuning.Meeting.VOTE_PARANOIA_WEIGHT * paranoia(w, v)
 	var urg_need: float = -Tuning.Meeting.VOTE_URGENCY_PER_DEATH * w.npcs.filter(func(m): return not m.alive).size()
-	var need: float = Tuning.Meeting.VOTE_BASE_NEED + conf_need + early_need + para_need + urg_need
+	# MOCK (never merges): env VOTE_NEED_SHIFT moves every voter's yes line, to
+	# re-place it around the acting layer's softer suspicion (Beadle, Dec 15). Unset: 0.
+	var need: float = Tuning.Meeting.VOTE_BASE_NEED + float(OS.get_environment("VOTE_NEED_SHIFT")) + conf_need + early_need + para_need + urg_need
 	if v.id == nominator and (block == "" or block == nominee or action_susp(v, nominee) > action_susp(v, block)) and s < need:
 		var commit_gap: float = (need - s) + Tuning.Meeting.VOTE_SELF_NOMINATION_MARGIN
 		parts["self_nomination"] = commit_gap
