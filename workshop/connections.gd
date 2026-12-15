@@ -1377,7 +1377,8 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
 	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
-		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements}
+		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
+		"judge_posterior": settled.get("judge_posterior", settled.posterior)}  # MOCK: the judge's own value beside the acting one
 
 
 ## Leave-one-out posterior for ReasonAttribution._connections_drop: holds the listener's
