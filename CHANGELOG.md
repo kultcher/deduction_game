@@ -8,6 +8,23 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 15, 2026
+
+### Tests and CI (Bailiff)
+- **A failed sweep can be re-collected from its pieces:** the step-3 sweep lost its final step to
+  a half-written probe row, the bug #1035 fixed after the run had started. The sweep can now
+  gather a finished run's games again without re-running them; this recovered all 1,350 games (4
+  ended in errors) and the three probe files. Tooling only. #1040
+
+### Decided, not yet built
+- **What a player's case should achieve, by its strength (the agency targets):**
+  - a strong case almost always moves at least one vote;
+  - a moderate case does about 60% of the time;
+  - a weak case about 20%.
+  Strength follows the badge the player reads. Strong, Damning and Conclusive count as strong, and
+  Negligible and Argues against as unsupported (small call by Herald and Lantern). These are
+  targets to measure against; nothing is built yet.
+
 ## Dec 14, 2026
 
 ### Tools for the narrowing and agency review (Lantern, Beadle, Quill, Herald)
@@ -22,6 +39,13 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   it, whether it was close or decided the tally, and which single term would have flipped it. A
   "dry vote" asks one voter how they'd vote right now without changing their mind, and the sweep
   reports it per cell. No change in play; golden identical. Beadle. #1031
+- **The probes go into the sweep and judge each case's strength:**
+  - the balance sweep can run the probes in every game, so the step-3 sweep's 1,350 games carry them
+    (#1035, Beadle);
+  - each presented case is graded on its own merit, how strongly a neutral juror reads its cards
+    (#1038, Quill), and by the badge the player saw, Weak, Moderate or Strong (#1039, Herald), so
+    the town's response can be measured against the case's strength.
+  No change in play. #1035, #1038, #1039
 
 ### Tests and CI (Astra, Bailiff)
 - **The own-gift doubt test runs on real readings:** it uses real Dowser readings and a real
@@ -50,6 +74,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Go for steps 1 and 2 of the narrowing and agency plan:** measuring tools and mock branches
   only. The probes and vote records above are step 1; nothing that changes play is built until
   Michael picks.
+- **The step-3 sweep:** 10-NPC towns, passive play, with the bot presenting cases and without,
+  450 matched seeds a cell, carrying the probes. It ran the same night; the run's results were
+  re-collected on Dec 15 (below).
 
 ## Dec 13, 2026
 

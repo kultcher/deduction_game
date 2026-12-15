@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "If those accounts stand accurate, the conclusion follows by strict necessity; I am persuaded.",
 	"present_accept_open": "Your reconstruction accords with the premises I weighed and alters my view of {target}, subject to untested alternatives.",
 	"present_partial": "The argument concerning {target} is internally coherent and shifts me modestly, though the evidentiary base remains incomplete.",
+	"present_partial_short": "The case gives me pause regarding {target}, but does not yet constitute cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly suffices. A little more evidence, and I would vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It shifts me modestly, but I remain a long way from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "The supplied accounts do not materially alter my assessment of {target}.",
 	"present_already": "I had already incorporated those considerations into my view of {target}.",
 	"present_alt_accept": "One may still posit {demon} as the Demon with {accomplice} also evil; nevertheless, the balance of evidence shifts my view of {target}.",

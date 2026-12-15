@@ -92,7 +92,9 @@ the next day. Run a suite by itself with
 still exit 0, so use the runner, which checks the text.
 
 The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
-(`GODOT=godot`) and the .NET 8 SDK.
+(`GODOT=/usr/local/bin/godot`) and the .NET 8 SDK. Give `run_gd_tests.py` the full path: it
+resolves `--godot` against the working directory, so a bare `godot` fails every suite as
+"infrastructure".
 
 ## Rules
 

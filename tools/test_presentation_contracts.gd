@@ -10,6 +10,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Canvas = preload("res://workshop/canvas_model.gd")
 const LiveCanvas = preload("res://game/workshop_canvas.gd")
 const Profiler = preload("res://workshop/profiler.gd")
+const WP = preload("res://game/workshop_presentation.gd")
 var checks = 0
 var fails = 0
 
@@ -17,6 +18,7 @@ func _init() -> void:
 	_reversible_totals()
 	_blocked_submission()
 	_revisions_and_repeats()
+	_bounded_stance()
 	print("Presentation contracts: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -159,6 +161,25 @@ func _revisions_and_repeats() -> void:
 	check(unchanged == _state(g), "the free repeat changes no beliefs, pressure, trust or RNG")
 	g.command("convince %d" % revised)
 	check(g.questions_left == 2, "a second repeat still costs a question")
+
+## The voiced stance reads suspicion bounded, as every consumer does (agency narrative check B5,
+## Dec 15). The stored vector is an exact, reversible sum and can sit below 0 once a case's earlier
+## effect is taken back (workshop/jury.gd); the controlled input sets such a stored value directly.
+func _bounded_stance() -> void:
+	var g = _clean()
+	var n = g.w.living_good()[0]
+	var t: String = g.w.living().filter(func(p): return p != n)[0].id
+	n.suspicion[t] = -0.11
+	check(WP.bounded_suspicion(n, t) == 0.0, "a stored suspicion below 0 reads as 0")
+	var before: float = WP.bounded_suspicion(n, t)
+	n.suspicion[t] = -0.05
+	var after: float = WP.bounded_suspicion(n, t)
+	check(WP.belief_stance("evil", -0.11, -0.05) == "accept", "read raw, -0.11 to -0.05 would voice agreement (the bug)")
+	check(WP.belief_stance("evil", before, after) == "reject", "bounded, a move that stays below 0 is no move toward the case")
+	n.suspicion[t] = 0.4
+	check(is_equal_approx(WP.bounded_suspicion(n, t), 0.4), "a suspicion in range reads unchanged")
+	n.suspicion[t] = 2.0
+	check(is_equal_approx(WP.bounded_suspicion(n, t), 1.5), "above the cap it reads at the cap, as Mind.susp")
 
 func check(ok: bool, label: String) -> void:
 	checks += 1
