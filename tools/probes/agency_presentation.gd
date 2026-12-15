@@ -13,7 +13,9 @@
 ##                      core), shared (items an earlier case of the player's already held), cards,
 ##                      and its lean on the target
 ##   judge_before/after the target's decomposition (Lantern's agency_judge.judge_rows)
-##   repeat, stance     from the presentation's own argument_stance record
+##   repeat, stance     from the presentation's own argument_stance record (stance: how far the
+##                      belief moved; scoped_stance: the assessment's own verdict)
+##   reject_reason      for a voiced reject: nothing_new, already (agreed before) or unmoved
 ## Then a follow-up row at the listener's next refresh (change of day or phase) and at the next
 ## vote: the target's posterior and the case's lean then, so "displaced" can be told from "never
 ## held". Reads stored state only (tools/probes/probe_out.gd rules): no refresh, roll or write.
@@ -21,6 +23,8 @@ extends RefCounted
 
 const Judge = preload("res://tools/probes/agency_judge.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
+const Shared = preload("res://workshop/shared_ledger.gd")
+const WP = preload("res://game/workshop_presentation.gd")
 
 var out = null
 var _snap: Dictionary = {}
@@ -104,6 +108,9 @@ func _listener_state(g, n) -> Dictionary:
 		"core_keys": core_keys,
 		"card_item": card_item,
 		"judge": Judge.judge_rows(g, n.id),
+		"suspicion": n.suspicion.duplicate(),
+		"facts": state.get("facts", []).duplicate(),
+		"rewarded": state.get("rewarded_facts", {}).duplicate(),
 	}
 
 
@@ -146,6 +153,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		"listener": n.id, "target": target, "signature": str(data.get("key", "")), "case_key": case_key,
 		"repeat": bool(data.get("repeat", false)), "stance": str(data.get("stance", "")),
 		"scoped_stance": str(data.get("scoped_stance", "")),
+		"reject_reason": _reject_reason(n, snap, snapshot, str(data.get("stance", ""))),
 		"cards": cards, "joined_before": joined_before, "premises": premises,
 		"case_entry": _case_entry(g, n.id, case_key, target),
 		"judge_before": snap.judge.get(target, {}), "judge_after": Judge.judge_rows(g, n.id).get(target, {}),
@@ -153,6 +161,34 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 	out.write("agency_presentation", row)
 	if case_key != "":
 		_pending.append({"listener": n.id, "target": target, "key": case_key, "seq": seq, "refresh_done": false, "vote_done": false})
+
+
+## Why a voiced "reject" is one (Lantern, Dec 14): the voiced stance is how far the belief moved
+## (WorkshopPresentation.belief_stance), so "reject" also covers a listener who agreed already.
+## The same three leads as WorkshopPresentation._belief_stance_text picks its line by:
+##   nothing_new  no fact the listener hadn't been given, and the belief didn't fall against the case
+##   already      the listener already held the claim (holds_claim on its suspicion before)
+##   unmoved      a real rejection: it didn't believe it and the case didn't move it
+## "" for any other stance, and for a claim that isn't about one person's alignment.
+static func _reject_reason(n, snap: Dictionary, snapshot: Dictionary, stance: String) -> String:
+	if stance != "reject" or snapshot.is_empty():
+		return ""
+	var root: Array = snapshot.get("arguments", []).filter(func(a): return a.board_number == snapshot.root)
+	if root.is_empty():
+		return ""
+	var kind: String = str(root[0].conclusion.get("type", ""))
+	var subject: String = str(root[0].conclusion.get("a", ""))
+	if kind not in ["evil", "demon", "suspicious", "good", "marked"] or subject == "":
+		return ""
+	var before: float = float(snap.suspicion.get(subject, 0.1))
+	var after: float = float(n.suspicion.get(subject, 0.1))
+	# fresh as WorkshopPresentation._present computes it, from the state before the case
+	var fresh: Array = Shared.endorsed_facts(snapshot, snapshot.root).filter(func(id): return id not in snap.facts and not snap.rewarded.has(id))
+	if fresh.is_empty() and WP.belief_toward(kind, before, after) > -WP.STANCE_MOVE.partial:
+		return "nothing_new"
+	if WP.holds_claim(kind, before):
+		return "already"
+	return "unmoved"
 
 
 ## The case's intermediate claims: the links it asserts. A Workshop canvas case keeps its whole
