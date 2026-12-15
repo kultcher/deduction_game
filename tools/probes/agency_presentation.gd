@@ -209,11 +209,33 @@ func _case_strength(g, snapshot: Dictionary, signature: String, target: String) 
 	var kind: String = str(root[0].conclusion.get("type", "")) if not root.is_empty() else ""
 	var ids: Array = snapshot.get("selected", [])
 	if kind in ["evil", "demon"] and target != "" and not ids.is_empty():
-		var ev: Dictionary = Analyst.evaluate(g, WorkshopCanvas.view(g), ids, {}, target, Analyst.new_state(1.0), kind)
+		var view: Dictionary = WorkshopCanvas.view(g)
+		var ev: Dictionary = Analyst.evaluate(g, view, ids, _case_profiles(view, ids), target, Analyst.new_state(1.0), kind)
 		if ev.get("ready", false):
 			out = {"lr": snappedf(float(ev.get("lr", 1.0)), 0.0001), "posterior": snappedf(float(ev.get("posterior", 0.0)), 0.0001),
 				"impossible": bool(ev.get("impossible", false)), "cards": ids.size()}
 	_strength[k] = out
+	return out
+
+
+## The profile facets (home and work, haunts, bonds) the case's selected receipts back, per person.
+## The canvas leaves profile receipts out of its evidence nodes, so Analyst.evaluate takes them
+## through its `profiles` argument instead; without this a case built on a home or a haunt would
+## be judged without it (Codex on #1038).
+static func _case_profiles(view: Dictionary, ids: Array) -> Dictionary:
+	var chosen: Dictionary = {}
+	for id in ids:
+		chosen[str(id)] = true
+	var out: Dictionary = {}
+	var facets_map: Dictionary = view.get("profile_facets", {})
+	for pid in facets_map:
+		var facets: Array = []
+		for f in Analyst.PROFILE_FACETS:
+			var info: Dictionary = facets_map[pid].get(f, {})
+			if info.get("unlocked", false) and info.get("receipt_ids", []).any(func(r): return chosen.has(str(r))):
+				facets.append(f)
+		if not facets.is_empty():
+			out[pid] = facets
 	return out
 
 
