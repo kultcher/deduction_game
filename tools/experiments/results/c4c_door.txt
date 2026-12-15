@@ -1,0 +1,270 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+seed 100000: M=constance X=edda Y=jory Seer=kiran witness=agnes victim=dorian (died on docks), sighting block market
+  new card fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d kind report: Kiran (as Seer, night 1): I looked at Constance and Edda: one of them reads as the Demon.
+  new card fact:9ed454501c03187ce4e47555ce8bcc8efec6e928070bee6af8845eb065d7a666 kind sighting: Agnes says they saw Constance on the Docks on night 1.
+    edda items: movement [-0.152, 0.0]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.138, 0.0]
+    jory items: movement [-0.18, -0.03]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.209, 0.177]
+    merrin items: movement [-0.051, -0.252]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.159, 0.161]
+    greta items: movement [-0.053, -0.236]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.166, 0.15]
+  B/door present 65 -> You take the floor: Case: Constance is evil (1 original reports). | Isolde: "That troubles me a little more about Constance, forgive me, though my heart isn't ready to call it certain." | Lian: "Maybe. Needs checking." | Greta: "Doesn't buy my vo
+  B/door present 66 -> You take the floor: Case: Constance is evil (1 original reports). | Isolde: "That troubles me a little more about Constance, forgive me, though my heart isn't ready to call it certain." | Lian: "Maybe. Needs checking." | Agnes: "I'm still most wo
+  B/door edda      held     0.616 -> 0.616  scoped reject
+  B/door jory      held     0.697 -> 0.697  scoped reject
+  B/door merrin    held     0.653 -> 0.653  scoped reject
+  B/door greta     held     0.494 -> 0.494  scoped reject
+  new card fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d kind report: Kiran (as Seer, night 1): I looked at Constance and Edda: one of them reads as the Demon.
+  new card fact:9ed454501c03187ce4e47555ce8bcc8efec6e928070bee6af8845eb065d7a666 kind sighting: Agnes says they saw Constance on the Docks on night 1.
+    edda items: movement [-0.152, 0.0]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.138, 0.0]
+    jory items: movement [-0.18, -0.03]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.209, 0.177]
+    merrin items: movement [-0.051, -0.252]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.159, 0.161]
+    greta items: movement [-0.053, -0.236]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.166, 0.15]
+  C/door present 65 -> You take the floor: Case: Constance is evil (2 original reports). | Agnes: "You've moved me a little on Constance, though I'm still more worried that Lian is the Demon. The night paths you've pieced together tip the scales toward your view, e
+  C/door edda      held     0.616 -> 0.650  scoped reject
+  C/door jory      held     0.697 -> 0.713  scoped reject
+  C/door merrin    held     0.653 -> 0.671  scoped reject
+  C/door greta     held     0.494 -> 0.510  scoped reject
+  new card fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d kind report: Kiran (as Seer, night 1): I looked at Constance and Edda: one of them reads as the Demon.
+  new card fact:447d2b54fb355ecbf0327a11b9b52b94e6bddeab26cf00952670df7369967256 kind sighting: Agnes says they saw Constance on the Market on night 1.
+    edda items: movement [-0.495, 0.0]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.138, 0.0]
+    jory items: movement [-0.493, 0.002]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.209, 0.177]
+    merrin items: movement [-0.352, -0.204]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.159, 0.161]
+    greta items: movement [-0.336, -0.195]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.166, 0.15]
+  B/mhouse present 65 -> You take the floor: Case: Constance is evil (1 original reports). | Isolde: "That troubles me a little more about Constance, forgive me, though my heart isn't ready to call it certain." | Lian: "Maybe. Needs checking." | Greta: "Doesn't buy my vo
+  B/mhouse present 66 -> You take the floor: Case: Constance is evil (1 original reports). | Isolde: "That troubles me a little more about Constance, forgive me, though my heart isn't ready to call it certain." | Lian: "Maybe. Needs checking." | Greta: "Doesn't buy my vo
+  B/mhouse edda      held     0.535 -> 0.535  scoped reject
+  B/mhouse jory      held     0.641 -> 0.641  scoped reject
+  B/mhouse merrin    held     0.584 -> 0.584  scoped reject
+  B/mhouse greta     held     0.425 -> 0.425  scoped reject
+  new card fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d kind report: Kiran (as Seer, night 1): I looked at Constance and Edda: one of them reads as the Demon.
+  new card fact:447d2b54fb355ecbf0327a11b9b52b94e6bddeab26cf00952670df7369967256 kind sighting: Agnes says they saw Constance on the Market on night 1.
+    edda items: movement [-0.495, 0.0]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.138, 0.0]
+    jory items: movement [-0.493, 0.002]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.209, 0.177]
+    merrin items: movement [-0.352, -0.204]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.159, 0.161]
+    greta items: movement [-0.336, -0.195]; fact:06a39033feb0f326f590e461c0119c5127e03efe5a581abc5fc9870b70b5207d [0.166, 0.15]
+  C/mhouse present 65 -> You take the floor: Case: Constance is evil (2 original reports). | Isolde: "That troubles me a little more about Constance, forgive me, though my heart isn't ready to call it certain." | Lian: "Maybe. Needs checking." | Edda: "Could be, but I'd 
+  C/mhouse edda      held     0.535 -> 0.565  scoped reject
+  C/mhouse jory      held     0.641 -> 0.656  scoped reject
+  C/mhouse merrin    held     0.584 -> 0.600  scoped reject
+  C/mhouse greta     held     0.425 -> 0.439  scoped reject
+seed 100001: M=nisha X=merrin Y=dorian Seer=edda witness=fenwick victim=constance (died on square), sighting block market
+  new card fact:9c8e43155e3435c24fcc318370ed424467603d136eef9d0b87d505d64616b5f7 kind report: Edda (as Seer, night 1): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:bba10ea773b3d888e6131c7862895cf383e4eb868b8862738c7d629bced29c01 kind sighting: Fenwick says they saw Nisha on the Square on night 1.
+  B/door present 76 -> You take the floor: Case: Nisha is evil (1 original reports). | Fenwick: "You're preaching to the converted on Nisha; I'd already written them into that very part!" | Merrin: "Alas, I feared as much already!" | Agnes: "I'd thought as much." | Edda:
+  B/door present 77 -> You take the floor: Case: Nisha is evil (1 original reports). | Greta: "Okay, that moves the needle a little on Nisha, just don't expect me to hang someone on half a case." | Agnes: "There are too many threads tangled together there for me to f
+  new card fact:9c8e43155e3435c24fcc318370ed424467603d136eef9d0b87d505d64616b5f7 kind report: Edda (as Seer, night 1): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:bba10ea773b3d888e6131c7862895cf383e4eb868b8862738c7d629bced29c01 kind sighting: Fenwick says they saw Nisha on the Square on night 1.
+  C/door present 76 -> You take the floor: Case: Nisha is evil (2 original reports). | Dorian: "Honestly, I'd already talked myself into that same worry about Nisha. Looking at the streets definitely makes your version feel likelier, even if it's still circumstanti
+  new card fact:9c8e43155e3435c24fcc318370ed424467603d136eef9d0b87d505d64616b5f7 kind report: Edda (as Seer, night 1): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:2b2625fa2d9438e85d801c1105a44bfc8e7cdf16e4c1ad947719dbef70899c98 kind sighting: Fenwick says they saw Nisha on the Market on night 1.
+  B/mhouse present 76 -> You take the floor: Case: Nisha is evil (1 original reports). | Fenwick: "You're preaching to the converted on Nisha; I'd already written them into that very part!" | Merrin: "Alas, I feared as much already!" | Agnes: "I'd thought as much." | Edda:
+  B/mhouse present 77 -> You take the floor: Case: Nisha is evil (1 original reports). | Greta: "Okay, that moves the needle a little on Nisha, just don't expect me to hang someone on half a case." | Agnes: "There are too many threads tangled together there for me to f
+  new card fact:9c8e43155e3435c24fcc318370ed424467603d136eef9d0b87d505d64616b5f7 kind report: Edda (as Seer, night 1): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:2b2625fa2d9438e85d801c1105a44bfc8e7cdf16e4c1ad947719dbef70899c98 kind sighting: Fenwick says they saw Nisha on the Market on night 1.
+  C/mhouse present 76 -> You take the floor: Case: Nisha is evil (2 original reports). | Agnes: "There are too many threads tangled together there for me to follow all at once, though I'm not saying you're wrong. The night paths you've pieced together tip the scales 
+seed 100002: M=merrin X=agnes Y=fenwick Seer=dorian witness=isolde victim=edda (died on square), sighting block docks
+  new card fact:51ae4a5585b5c35a995f2247979931728f9903ce8b3d30c5388bda2eb5be26ad kind report: Dorian (as Seer, night 1): I looked at Merrin and Agnes: one of them reads as the Demon.
+  new card fact:e22fc43d0076b112e803fdca5ad2960b87191a51857859562310186c3120ce66 kind accusation: Dorian publicly accused Agnes.
+  new card fact:db3b280b77c472744265af1dd8fd90c2d6c6512d96a5177dc2269979ab96015a kind sighting: Isolde says they saw Merrin on the Square on night 1.
+  setup: 3 new cards
+seed 100003: M=agnes X=merrin Y=greta Seer=jory witness=edda victim=fenwick (died on market), sighting block square
+  new card fact:30a07d10966f1ee43419dd15fe76d8a9aa621281a586ced5fc26ac44e93b465d kind report: Jory (as Seer, night 1): I looked at Agnes and Merrin: one of them reads as the Demon.
+  new card fact:a0076e59303036eb1e8ed5d7d3cb74139dd89a295d3753b38afe95d6c99c08ea kind sighting: Edda says they saw Agnes on the Market on night 1.
+    odette items: movement [-0.313, -0.442]; teller:jory:seer [0.432, 0.05]
+    lian items: movement [-0.09, -0.289]; teller:jory:seer [0.401, 0.091]
+    merrin items: movement [-0.126, 0.0]; teller:jory:seer [0.453, 0.0]
+    greta items: movement [-0.165, -0.189]; teller:jory:seer [0.289, 0.053]
+  B/door present 73 -> You take the floor: Case: Agnes is evil (1 original reports). | Hollis: "The argument concerning Agnes is internally coherent and shifts me modestly, though the evidentiary base remains incomplete." | Edda: "Save your breath on Agnes; I'd alrea
+  B/door present 74 -> You take the floor: Case: Agnes is evil (1 original reports). | Constance: "There is coherence to your case regarding Agnes, though its support does not yet command my full assent." | Edda: "Save your breath on Agnes; I'd already reckoned as mu
+  B/door odette    held     0.420 -> 0.420  scoped reject
+  B/door lian      held     0.484 -> 0.484  scoped reject
+  B/door merrin    held     0.472 -> 0.472  scoped reject
+  B/door greta     held     0.295 -> 0.295  scoped reject
+  new card fact:30a07d10966f1ee43419dd15fe76d8a9aa621281a586ced5fc26ac44e93b465d kind report: Jory (as Seer, night 1): I looked at Agnes and Merrin: one of them reads as the Demon.
+  new card fact:a0076e59303036eb1e8ed5d7d3cb74139dd89a295d3753b38afe95d6c99c08ea kind sighting: Edda says they saw Agnes on the Market on night 1.
+    odette items: movement [-0.313, -0.442]; teller:jory:seer [0.432, 0.05]
+    lian items: movement [-0.09, -0.289]; teller:jory:seer [0.401, 0.091]
+    merrin items: movement [-0.126, 0.0]; teller:jory:seer [0.453, 0.0]
+    greta items: movement [-0.165, -0.189]; teller:jory:seer [0.289, 0.053]
+  C/door present 73 -> You take the floor: Case: Agnes is evil (2 original reports). | Odette: "Color me mildly moved on Agnes, though I remain far more suspicious that Edda is the Demon. The street sightings give your theory the better odds, circumstantial though 
+  C/door odette    held     0.420 -> 0.459  scoped reject
+  C/door lian      held     0.484 -> 0.530  scoped reject
+  C/door merrin    held     0.472 -> 0.489  scoped reject
+  C/door greta     held     0.295 -> 0.321  scoped reject
+  new card fact:30a07d10966f1ee43419dd15fe76d8a9aa621281a586ced5fc26ac44e93b465d kind report: Jory (as Seer, night 1): I looked at Agnes and Merrin: one of them reads as the Demon.
+  new card fact:475830482d6b286c4512f898419dc6093deefae1096cfedec1a1992e48d3bb0b kind sighting: Edda says they saw Agnes on the Square on night 1.
+    odette items: movement [-0.542, -0.406]; teller:jory:seer [0.432, 0.05]
+    lian items: movement [-0.398, -0.226]; teller:jory:seer [0.401, 0.091]
+    merrin items: movement [-0.276, 0.0]; teller:jory:seer [0.453, 0.0]
+    greta items: movement [-0.425, -0.149]; teller:jory:seer [0.289, 0.053]
+  B/mhouse present 73 -> You take the floor: Case: Agnes is evil (1 original reports). | Hollis: "The argument concerning Agnes is internally coherent and shifts me modestly, though the evidentiary base remains incomplete." | Edda: "Way I read the pot, I'm still most s
+  B/mhouse present 74 -> You take the floor: Case: Agnes is evil (1 original reports). | Constance: "There is coherence to your case regarding Agnes, though its support does not yet command my full assent." | Merrin: "Other explanations fit as well as yours; it doesn't
+  B/mhouse odette    held     0.366 -> 0.366  scoped reject
+  B/mhouse lian      held     0.417 -> 0.417  scoped reject
+  B/mhouse merrin    held     0.436 -> 0.436  scoped reject
+  B/mhouse greta     held     0.245 -> 0.245  scoped reject
+  new card fact:30a07d10966f1ee43419dd15fe76d8a9aa621281a586ced5fc26ac44e93b465d kind report: Jory (as Seer, night 1): I looked at Agnes and Merrin: one of them reads as the Demon.
+  new card fact:475830482d6b286c4512f898419dc6093deefae1096cfedec1a1992e48d3bb0b kind sighting: Edda says they saw Agnes on the Square on night 1.
+    odette items: movement [-0.542, -0.406]; teller:jory:seer [0.432, 0.05]
+    lian items: movement [-0.398, -0.226]; teller:jory:seer [0.401, 0.091]
+    merrin items: movement [-0.276, 0.0]; teller:jory:seer [0.453, 0.0]
+    greta items: movement [-0.425, -0.149]; teller:jory:seer [0.289, 0.053]
+  C/mhouse present 73 -> You take the floor: Case: Agnes is evil (2 original reports). | Odette: "Color me mildly moved on Agnes, though I remain far more suspicious that Edda is the Demon. The street sightings give your theory the better odds, circumstantial though 
+  C/mhouse odette    held     0.366 -> 0.397  scoped reject
+  C/mhouse lian      held     0.417 -> 0.456  scoped reject
+  C/mhouse merrin    held     0.436 -> 0.452  scoped reject
+  C/mhouse greta     held     0.245 -> 0.266  scoped reject
+seed 100004: M=constance X=hollis Y=agnes Seer=dorian witness=lian victim=merrin (died on docks), sighting block square
+  new card fact:71a36ae5b92688e89e4913fd67fae2937bb74e30c40b5eab95469e5cd74ea2c8 kind report: Dorian (as Seer, night 1): I looked at Constance and Hollis: one of them reads as the Demon.
+  new card fact:be89cdb3f561765519508ed05f24d202a25cd874d772673cc7a88f3d9ae63974 kind sighting: Lian says they saw Constance on the Docks on night 1.
+    bart items: movement [-0.244, -0.475]; teller:dorian:seer [0.493, 0.188]
+  B/door present 75 -> You take the floor: Case: Constance is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Constance slightly, without closing the case." | Lian: "Already factored that in on Constance." | Kiran: "I wouldn't bet on it. Tr
+  B/door present 76 -> You take the floor: Case: Constance is evil (1 original reports). | Edda: "You've budged me a notch on Constance, though there's not quite enough flour in the bowl to settle it." | Nisha: "Maybe. I'm not sure all the pieces line up." | Lian: "Alr
+  B/door bart      joined   0.286 -> 0.286  scoped reject
+  new card fact:71a36ae5b92688e89e4913fd67fae2937bb74e30c40b5eab95469e5cd74ea2c8 kind report: Dorian (as Seer, night 1): I looked at Constance and Hollis: one of them reads as the Demon.
+  new card fact:be89cdb3f561765519508ed05f24d202a25cd874d772673cc7a88f3d9ae63974 kind sighting: Lian says they saw Constance on the Docks on night 1.
+    bart items: movement [-0.244, -0.475]; teller:dorian:seer [0.493, 0.188]
+  C/door present 75 -> You take the floor: Case: Constance is evil (2 original reports). | Hollis: "This tempers my view of Constance slightly, though I remain more inclined to judge Agnes the Demon and Lian evil as well. The movements, weighed together, tip the ba
+  C/door bart      joined   0.286 -> 0.286  scoped reject
+  new card fact:71a36ae5b92688e89e4913fd67fae2937bb74e30c40b5eab95469e5cd74ea2c8 kind report: Dorian (as Seer, night 1): I looked at Constance and Hollis: one of them reads as the Demon.
+  new card fact:e547e65c3b91221f05ec943acb3ff5326cd4bb68209c653f053b16a3e2d070ec kind sighting: Lian says they saw Constance on the Square on night 1.
+    bart items: movement [-0.294, -0.337]; teller:dorian:seer [0.493, 0.188]
+  B/mhouse present 75 -> You take the floor: Case: Constance is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Constance slightly, without closing the case." | Lian: "Already factored that in on Constance." | Kiran: "I wouldn't bet on it. Tr
+  B/mhouse present 76 -> You take the floor: Case: Constance is evil (1 original reports). | Edda: "You've budged me a notch on Constance, though there's not quite enough flour in the bowl to settle it." | Nisha: "Maybe. I'm not sure all the pieces line up." | Lian: "Alr
+  B/mhouse bart      joined   0.272 -> 0.272  scoped reject
+  new card fact:71a36ae5b92688e89e4913fd67fae2937bb74e30c40b5eab95469e5cd74ea2c8 kind report: Dorian (as Seer, night 1): I looked at Constance and Hollis: one of them reads as the Demon.
+  new card fact:e547e65c3b91221f05ec943acb3ff5326cd4bb68209c653f053b16a3e2d070ec kind sighting: Lian says they saw Constance on the Square on night 1.
+    bart items: movement [-0.294, -0.337]; teller:dorian:seer [0.493, 0.188]
+  C/mhouse present 75 -> You take the floor: Case: Constance is evil (2 original reports). | Hollis: "This tempers my view of Constance slightly, though I remain more inclined to judge Agnes the Demon and Lian evil as well. The movements, weighed together, tip the ba
+  C/mhouse bart      joined   0.272 -> 0.272  scoped reject
+seed 100005: M=odette X=nisha Y=hollis Seer=kiran witness=merrin victim=lian (died on market), sighting block docks
+  new card fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f kind report: Kiran (as Seer, night 1): I looked at Odette and Nisha: one of them reads as the Demon.
+  new card fact:cd591878bd3a0e2429d0c62e6cd2cda9ebc3b2966ee2fc1a4e65873f9aa39e28 kind sighting: Merrin says they saw Odette on the Market on night 1.
+    nisha items: movement [0.019, 0.0]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.155, 0.0]
+    hollis items: movement [0.971, 0.131]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.141, 0.14]
+    dorian items: movement [-0.185, -0.138]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.157, 0.145]
+    greta items: movement [-0.115, -0.317]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.138, 0.152]
+  B/door present 66 -> You take the floor: Case: Odette is evil (1 original reports). | Fenwick: "A persuasive sketch on Odette! It moves me partway, though the finale still wants firmer proof." | Merrin: "My poor nerves had already reached that very conclusion about
+  B/door present 67 -> You take the floor: Case: Odette is evil (1 original reports). | Dorian: "Sorry, I'm still way more suspicious that Bartholomew is the Demon. Looking at the streets definitely makes your version feel likelier, even if it's still circumstantia
+  B/door nisha     held     0.521 -> 0.521  scoped reject
+  B/door hollis    joined   0.568 -> 0.568  scoped reject
+  B/door dorian    held     0.464 -> 0.464  scoped partial
+  B/door greta     held     0.382 -> 0.382  scoped reject
+  new card fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f kind report: Kiran (as Seer, night 1): I looked at Odette and Nisha: one of them reads as the Demon.
+  new card fact:cd591878bd3a0e2429d0c62e6cd2cda9ebc3b2966ee2fc1a4e65873f9aa39e28 kind sighting: Merrin says they saw Odette on the Market on night 1.
+    nisha items: movement [0.019, 0.0]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.155, 0.0]
+    hollis items: movement [0.971, 0.131]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.141, 0.14]
+    dorian items: movement [-0.185, -0.138]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.157, 0.145]
+    greta items: movement [-0.115, -0.317]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.138, 0.152]
+  C/door present 66 -> You take the floor: Case: Odette is evil (2 original reports). | Dorian: "Okay, that nudges me a little on Odette, though I'm still more afraid Bartholomew is the Demon. Looking at the streets definitely makes your version feel likelier, even
+  C/door nisha     held     0.521 -> 0.544  scoped reject
+  C/door hollis    joined   0.568 -> 0.568  scoped reject
+  C/door dorian    held     0.464 -> 0.489  scoped accept
+  C/door greta     held     0.382 -> 0.407  scoped reject
+  new card fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f kind report: Kiran (as Seer, night 1): I looked at Odette and Nisha: one of them reads as the Demon.
+  new card fact:6f3324a990b34514ee428c574cf7661f7eaf658f0e5f6342bfc241d4639c123f kind sighting: Merrin says they saw Odette on the Docks on night 1.
+    nisha items: movement [-0.27, 0.0]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.155, 0.0]
+    hollis items: movement [0.66, 0.22]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.141, 0.14]
+    dorian items: movement [-0.579, -0.086]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.157, 0.145]
+    greta items: movement [-0.533, -0.267]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.138, 0.152]
+  B/mhouse present 66 -> You take the floor: Case: Odette is evil (1 original reports). | Fenwick: "A persuasive sketch on Odette! It moves me partway, though the finale still wants firmer proof." | Merrin: "No, my darkest suspicion still rests on Bartholomew as the De
+  B/mhouse present 67 -> You take the floor: Case: Odette is evil (1 original reports). | Dorian: "Sorry, I'm still way more suspicious that Bartholomew is the Demon. Looking at the streets definitely makes your version feel likelier, even if it's still circumstantia
+  B/mhouse nisha     held     0.420 -> 0.420  scoped reject
+  B/mhouse hollis    joined   0.471 -> 0.471  scoped reject
+  B/mhouse dorian    held     0.372 -> 0.372  scoped reject
+  B/mhouse greta     held     0.292 -> 0.292  scoped reject
+  new card fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f kind report: Kiran (as Seer, night 1): I looked at Odette and Nisha: one of them reads as the Demon.
+  new card fact:6f3324a990b34514ee428c574cf7661f7eaf658f0e5f6342bfc241d4639c123f kind sighting: Merrin says they saw Odette on the Docks on night 1.
+    nisha items: movement [-0.27, 0.0]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.155, 0.0]
+    hollis items: movement [0.66, 0.22]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.141, 0.14]
+    dorian items: movement [-0.579, -0.086]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.157, 0.145]
+    greta items: movement [-0.533, -0.267]; fact:9ed9d91aeebbe0ee36fc2be831cd763ac7ae56cecba20ca5f453bac376ff596f [0.138, 0.152]
+  C/mhouse present 66 -> You take the floor: Case: Odette is evil (2 original reports). | Fenwick: "A persuasive sketch on Odette! It moves me partway, though the finale still wants firmer proof." | Dorian: "Sorry, I'm still way more suspicious that Bartholomew is the 
+  C/mhouse nisha     held     0.420 -> 0.421  scoped reject
+  C/mhouse hollis    joined   0.471 -> 0.471  scoped reject
+  C/mhouse dorian    held     0.372 -> 0.370  scoped reject
+  C/mhouse greta     held     0.292 -> 0.291  scoped reject
+seed 100006: M=isolde X=fenwick Y=nisha Seer=dorian witness=greta victim=edda (died on market), sighting block square
+  new card fact:5ed6f4009ecb332c48dbaed22e5589deb886dd9d9247af9a21622e0861423ef1 kind report: Dorian (as Seer, night 1): I looked at Isolde and Fenwick: one of them reads as the Demon.
+  new card fact:6bd22f906c0793e5c1d2fa678a671c168b11ad31f65464ab5062cced19756cb3 kind sighting: Greta says they saw Isolde on the Market on night 1.
+  B/door present 68 -> You take the floor: Case: Isolde is evil (1 original reports). | Nisha: "The possibility of Odette as the Demon still stands, though the weight of it shifts my read on Isolde." | Kiran: "Smart money's on that bet." | Odette: "Possibly. I've heard
+  B/door present 69 -> You take the floor: Case: Isolde is evil (1 original reports). | Greta: "Look, Odette could still be the Demon, yet I won't lie: this does change how I look at Isolde. Who went where tilts things toward your read, even if it's still circumsta
+  new card fact:5ed6f4009ecb332c48dbaed22e5589deb886dd9d9247af9a21622e0861423ef1 kind report: Dorian (as Seer, night 1): I looked at Isolde and Fenwick: one of them reads as the Demon.
+  new card fact:6bd22f906c0793e5c1d2fa678a671c168b11ad31f65464ab5062cced19756cb3 kind sighting: Greta says they saw Isolde on the Market on night 1.
+  C/door present 68 -> You take the floor: Case: Isolde is evil (2 original reports). | Nisha: "The possibility of Odette as the Demon still stands, though the weight of it shifts my read on Isolde. Taken together, the movements tilt toward your account, though the
+  new card fact:5ed6f4009ecb332c48dbaed22e5589deb886dd9d9247af9a21622e0861423ef1 kind report: Dorian (as Seer, night 1): I looked at Isolde and Fenwick: one of them reads as the Demon.
+  new card fact:2a65072a29d6ff0cd02632ec4c2d714c1c582cfff0629d61f46baf95bef86c9d kind sighting: Greta says they saw Isolde on the Square on night 1.
+  B/mhouse present 68 -> You take the floor: Case: Isolde is evil (1 original reports). | Nisha: "The possibility of Odette as the Demon still stands, though the weight of it shifts my read on Isolde." | Kiran: "Smart money's on that bet." | Odette: "Possibly. I've heard
+  B/mhouse present 69 -> You take the floor: Case: Isolde is evil (1 original reports). | Hollis: "The argument concerning Isolde is internally coherent and shifts me modestly, though the evidentiary base remains incomplete." | Odette: "Possibly. I've heard tighter cas
+  new card fact:5ed6f4009ecb332c48dbaed22e5589deb886dd9d9247af9a21622e0861423ef1 kind report: Dorian (as Seer, night 1): I looked at Isolde and Fenwick: one of them reads as the Demon.
+  new card fact:2a65072a29d6ff0cd02632ec4c2d714c1c582cfff0629d61f46baf95bef86c9d kind sighting: Greta says they saw Isolde on the Square on night 1.
+  C/mhouse present 68 -> You take the floor: Case: Isolde is evil (2 original reports). | Odette: "It's coherent enough to nudge me slightly on Isolde, though I'm hardly ready to applaud." | Nisha: "That's already baked into my current read on Isolde. Taken together, t
+seed 100007: M=lian X=nisha Y=isolde Seer=constance witness=hollis victim=dorian (died on square), sighting block market
+  new card fact:7cd57b2b73f4d91504e66a4fe2e40d7a2b100fbcf274a4b1674f11b8814c3a0d kind report: Constance (as Seer, night 1): I looked at Lian and Nisha: one of them reads as the Demon.
+  new card fact:e5456f705e5627d76f7fc5f337b3d06f33782375a2d995a7293b9e5cef28435a kind sighting: Hollis says they saw Lian on the Square on night 1.
+    greta items: movement [-0.514, -0.872]; teller:constance:seer [0.359, 0.347]
+  B/door present 64 -> You take the floor: Case: Lian is evil (1 original reports). | Kiran: "You've nudged my odds on Lian a shade, though I'm keeping half my stake back for now." | Greta: "Doesn't buy my vote: I'm still looking hardest at Edda as the Demon, and Hol
+  B/door present 65 -> You take the floor: Case: Lian is evil (1 original reports). | Hollis: "I had already incorporated those considerations into my view of Lian. The movements, weighed together, tip the balance your way, though it remains circumstantial." | Kiran:
+  B/door greta     joined   0.316 -> 0.316  scoped reject
+  new card fact:7cd57b2b73f4d91504e66a4fe2e40d7a2b100fbcf274a4b1674f11b8814c3a0d kind report: Constance (as Seer, night 1): I looked at Lian and Nisha: one of them reads as the Demon.
+  new card fact:e5456f705e5627d76f7fc5f337b3d06f33782375a2d995a7293b9e5cef28435a kind sighting: Hollis says they saw Lian on the Square on night 1.
+    greta items: movement [-0.514, -0.872]; teller:constance:seer [0.359, 0.347]
+  C/door present 64 -> You take the floor: Case: Lian is evil (2 original reports). | Merrin: "That shifts my dread a fraction toward Lian, though I still fear most that Edda is the Demon and Hollis is wicked too! The shadowy paths tip the scales toward your tellin
+  C/door greta     joined   0.316 -> 0.316  scoped reject
+  new card fact:7cd57b2b73f4d91504e66a4fe2e40d7a2b100fbcf274a4b1674f11b8814c3a0d kind report: Constance (as Seer, night 1): I looked at Lian and Nisha: one of them reads as the Demon.
+  new card fact:8792cdd9e95374f519f55f440e5448524dc3ccb64dd96121f71ba0097c7ca373 kind sighting: Hollis says they saw Lian on the Market on night 1.
+    greta items: movement [-0.521, -0.869]; teller:constance:seer [0.359, 0.347]
+  B/mhouse present 64 -> You take the floor: Case: Lian is evil (1 original reports). | Kiran: "You've nudged my odds on Lian a shade, though I'm keeping half my stake back for now." | Greta: "Doesn't buy my vote: I'm still looking hardest at Edda as the Demon, and Hol
+  B/mhouse present 65 -> You take the floor: Case: Lian is evil (1 original reports). | Greta: "Doesn't buy my vote: I'm still looking hardest at Edda as the Demon, and Hollis is likely evil too. Who went where tilts things toward your read, even if it's still circum
+  B/mhouse greta     joined   0.306 -> 0.306  scoped reject
+  new card fact:7cd57b2b73f4d91504e66a4fe2e40d7a2b100fbcf274a4b1674f11b8814c3a0d kind report: Constance (as Seer, night 1): I looked at Lian and Nisha: one of them reads as the Demon.
+  new card fact:8792cdd9e95374f519f55f440e5448524dc3ccb64dd96121f71ba0097c7ca373 kind sighting: Hollis says they saw Lian on the Market on night 1.
+    greta items: movement [-0.521, -0.869]; teller:constance:seer [0.359, 0.347]
+  C/mhouse present 64 -> You take the floor: Case: Lian is evil (2 original reports). | Merrin: "That shifts my dread a fraction toward Lian, though I still fear most that Edda is the Demon and Hollis is wicked too! The shadowy paths tip the scales toward your tellin
+  C/mhouse greta     joined   0.306 -> 0.306  scoped reject
+seed 100008: M=odette X=greta Y=fenwick Seer=kiran witness=bart victim=lian (died on hill), sighting block docks
+  new card fact:6b56c9145834937aeb281fee0f0bcef7ef3cfc6c302472f9a13f45a7b8c910e0 kind report: Kiran (as Seer, night 1): I looked at Odette and Greta: one of them reads as the Demon.
+  new card fact:45a493856e603fa6718b23c50b810664b98cfb3441afd50f266301027e1d4c0b kind sighting: Bartholomew says they saw Odette on Chapel Hill on night 1.
+    dorian items: movement [-0.044, -0.391]; teller:kiran:seer [0.579, 0.001]
+    isolde items: movement [0.01, -0.146]; teller:kiran:seer [0.597, 0.001]
+  B/door present 73 -> You take the floor: Case: Odette is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Odette slightly, without closing the case." | Bartholomew: "Already had Odette pegged there." | Merrin: "No, no, this cannot be!" | Kir
+  B/door present 74 -> You take the floor: Case: Odette is evil (1 original reports). | Merrin: "Oh, that stirs fresh unease in me toward Odette, though I daren't call the matter sealed yet!" | Nisha: "Maybe. I'm not sure all the pieces line up." | Bartholomew: "Alread
+  B/door dorian    held     0.663 -> 0.663  scoped reject
+  B/door isolde    held     0.631 -> 0.631  scoped reject
+  new card fact:6b56c9145834937aeb281fee0f0bcef7ef3cfc6c302472f9a13f45a7b8c910e0 kind report: Kiran (as Seer, night 1): I looked at Odette and Greta: one of them reads as the Demon.
+  new card fact:45a493856e603fa6718b23c50b810664b98cfb3441afd50f266301027e1d4c0b kind sighting: Bartholomew says they saw Odette on Chapel Hill on night 1.
+    dorian items: movement [-0.044, -0.391]; teller:kiran:seer [0.579, 0.001]
+    isolde items: movement [0.01, -0.146]; teller:kiran:seer [0.597, 0.001]
+  C/door present 73 -> You take the floor: Case: Odette is evil (2 original reports). | Greta: "You've moved me an inch on Odette, though right now I still think Bartholomew is the Demon. Who went where tilts things toward your read, even if it's still circumstanti
+  C/door dorian    held     0.663 -> 0.712  scoped reject
+  C/door isolde    held     0.631 -> 0.663  scoped reject
+  new card fact:6b56c9145834937aeb281fee0f0bcef7ef3cfc6c302472f9a13f45a7b8c910e0 kind report: Kiran (as Seer, night 1): I looked at Odette and Greta: one of them reads as the Demon.
+  new card fact:c0ca2f76ebb134b07032333684316b146fdd3614d2ce14072e1bc7a4a3fc451b kind sighting: Bartholomew says they saw Odette on the Docks on night 1.
+    greta items: movement [-0.197, 0.0]; teller:kiran:seer [0.585, 0.0]
+    fenwick items: movement [-0.277, -0.148]; teller:kiran:seer [0.587, -0.008]
+    dorian items: movement [-0.547, -0.296]; teller:kiran:seer [0.579, 0.001]
+    isolde items: movement [-0.207, -0.11]; teller:kiran:seer [0.597, 0.001]
+  B/mhouse present 73 -> You take the floor: Case: Odette is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Odette slightly, without closing the case." | Bartholomew: "Still most suspicious Kiran is the Demon." | Merrin: "No, no, this cannot
+  B/mhouse present 74 -> You take the floor: Case: Odette is evil (1 original reports). | Merrin: "Oh, that stirs fresh unease in me toward Odette, though I daren't call the matter sealed yet!" | Nisha: "Maybe. I'm not sure all the pieces line up." | Isolde: "Forgive me,
+  B/mhouse greta     held     0.674 -> 0.674  scoped reject
+  B/mhouse fenwick   held     0.675 -> 0.675  scoped reject
+  B/mhouse dorian    held     0.547 -> 0.547  scoped reject
+  B/mhouse isolde    held     0.583 -> 0.583  scoped reject
+  new card fact:6b56c9145834937aeb281fee0f0bcef7ef3cfc6c302472f9a13f45a7b8c910e0 kind report: Kiran (as Seer, night 1): I looked at Odette and Greta: one of them reads as the Demon.
+  new card fact:c0ca2f76ebb134b07032333684316b146fdd3614d2ce14072e1bc7a4a3fc451b kind sighting: Bartholomew says they saw Odette on the Docks on night 1.
+    greta items: movement [-0.197, 0.0]; teller:kiran:seer [0.585, 0.0]
+    fenwick items: movement [-0.277, -0.148]; teller:kiran:seer [0.587, -0.008]
+    dorian items: movement [-0.547, -0.296]; teller:kiran:seer [0.579, 0.001]
+    isolde items: movement [-0.207, -0.11]; teller:kiran:seer [0.597, 0.001]
+  C/mhouse present 73 -> You take the floor: Case: Odette is evil (2 original reports). | Nisha: "A coherent account. It moves my read on Odette slightly, without closing the case." | Greta: "Doesn't buy my vote: I'm still looking hardest at Bartholomew as the Demon. W
+  C/mhouse greta     held     0.674 -> 0.675  scoped reject
+  C/mhouse fenwick   held     0.675 -> 0.676  scoped reject
+  C/mhouse dorian    held     0.547 -> 0.551  scoped reject
+  C/mhouse isolde    held     0.583 -> 0.584  scoped reject
+
+C4c over 8 deals (10 NPCs, day-2 meeting, listeners starting 0.2-0.7 on M). Change in the chance for M:
+arm        held, not joined       joined                 scoped verdict (rej/part/acc) 
+B/door     +0.000 (n=13)          +0.000 (n=3)           15 / 1 / 0                    
+C/door     +0.028 (n=13)          +0.000 (n=3)           15 / 0 / 1                    
+B/mhouse   +0.000 (n=15)          +0.000 (n=3)           18 / 0 / 0                    
+C/mhouse   +0.013 (n=15)          +0.000 (n=3)           18 / 0 / 0                    
