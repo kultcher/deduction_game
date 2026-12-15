@@ -1,0 +1,37 @@
+
+== base (/home/user/r1/base)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             127       +0.109                 35        16     46%      0.401               73/29/25
+moderate           251       +0.047                 43        13     30%      0.334              76/68/107
+weak               593       +0.017                 36         7     19%      0.059             68/114/411
+
+== added (/home/user/r4/added)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             134       +0.104                 51        18     35%      0.200               86/17/31
+moderate           249       +0.070                 59        25     42%      0.358              110/77/62
+weak               490       +0.034                 34        14     41%      0.235             80/145/265
+presented cards by attention before the case: {('moderate', 'attended'): 230, ('moderate', 'drifted'): 272, ('weak', 'attended'): 431, ('weak', 'drifted'): 530, ('strong', 'drifted'): 200, ('strong', 'attended'): 113, ('unsupported', 'drifted'): 33}
+by whether any held presented card had drifted (attention_before < 1):
+  strong    drifted        n=  71  mean shift +0.060  near  37  carried   7  19%
+  strong    attended       n=  33  mean shift +0.097  near   7  carried   4  57%
+  strong    no held cards  n=  30  mean shift +0.218  near   7  carried   7  100%
+  moderate  drifted        n= 127  mean shift +0.050  near  33  carried  11  33%
+  moderate  attended       n=  75  mean shift +0.044  near  19  carried   8  42%
+  moderate  no held cards  n=  47  mean shift +0.166  near   7  carried   6  86%
+  weak      drifted        n= 199  mean shift +0.039  near  14  carried   6  43%
+  weak      attended       n= 158  mean shift +0.013  near   9  carried   0  0%
+  weak      no held cards  n= 133  mean shift +0.053  near  11  carried   8  73%
+
+== final (/home/user/r5/final)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              85       +0.115                 23         9     39%      0.165               54/19/12
+moderate           243       +0.067                 51        25     49%      0.283              100/87/56
+weak               515       +0.036                 48        20     42%      0.336             91/169/255
+
+Carry distance of carried-over listeners, by band:
+added strong carried 18 median 0.112 p90 0.189 max 0.2
+added moderate carried 35 median 0.075 p90 0.221 max 0.358
+added weak carried 23 median 0.029 p90 0.085 max 0.235
+final strong carried 9 median 0.131 p90 0.165 max 0.165
+final moderate carried 31 median 0.056 p90 0.16 max 0.283
+final weak carried 30 median 0.033 p90 0.169 max 0.336
