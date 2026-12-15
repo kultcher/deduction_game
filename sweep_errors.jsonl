@@ -1,0 +1,4 @@
+{"seed": 100352, "cell": "10_no_present_1", "kind": "timeout", "count": 1, "lines": ["exit -9"]}
+{"seed": 100363, "cell": "10_no_present_1", "kind": "timeout", "count": 1, "lines": ["exit -9"]}
+{"seed": 100306, "cell": "10_no_present_1", "kind": "timeout", "count": 1, "lines": ["exit -9"]}
+{"seed": 100411, "cell": "10_bot_1", "kind": "timeout", "count": 1, "lines": ["exit -9"]}
