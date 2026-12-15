@@ -26,6 +26,11 @@
 ##   joint_vs_own       (Lantern, Dec 15) on the target: the stored case's joint lean (what its
 ##                      cards say together beyond their own values) against the summed own lean of
 ##                      the items holding its cards, before and after the case
+##   role (per card)    (Quill, Dec 15) disclosure: not held before; reminder: held but its item's
+##                      attention was under 1; in_view: held and fully attended (own, in the core,
+##                      or attention off, as on main)
+##   argument, mix      (Quill, Dec 15) argument: the case's joint lean on the target is at least
+##                      ARGUMENT_MIN in size; mix: counts of each role plus argument
 ##   profile_pairing    (Lantern, Dec 15) trace-like items (kind unit or movement) whose own cards
 ##                      the listener held before but whose context gained a profile card only now:
 ##                      the item's lean on the target before and after. The part of the push that is
@@ -44,6 +49,9 @@ const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
 const CanvasModel = preload("res://workshop/canvas_model.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
+
+## The joint lean (log-odds) at which a case counts as an argument (Quill's small call, Dec 15).
+const ARGUMENT_MIN = 0.1
 
 var out = null
 var _snap: Dictionary = {}
@@ -169,6 +177,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 			# -1 when the item carries none (flags off, or the card not held).
 			"attention_before": snappedf(float(snap.card_attention.get(sid, -1.0)), 0.0001),
 		})
+		cards[-1]["role"] = _role(cards[-1])
 	# Joined before (Lantern, Dec 14): every presented card sits in one item already, or in the
 	# core's items. A case then adds nothing beyond what the listener counted (Connections.cases).
 	var items_hit: Dictionary = {}
@@ -190,11 +199,31 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		"case_strength": _case_strength(g, snapshot, str(data.get("key", "")), target),
 		"joint_vs_own": _joint_vs_own(g, n.id, snap, case_key, target, snapshot.get("selected", [])),
 		"profile_pairing": _profile_pairing(g, n.id, snap, target),
+		"mix": _mix(cards, _case_entry(g, n.id, case_key, target)),
 		"judge_before": snap.judge.get(target, {}), "judge_after": Judge.judge_rows(g, n.id).get(target, {}),
 	})
 	out.write("agency_presentation", row)
 	if case_key != "":
 		_pending.append({"listener": n.id, "target": target, "key": case_key, "seq": seq, "refresh_done": false, "vote_done": false})
+
+
+## Quill's card role (Dec 15): disclosure, reminder or in_view.
+static func _role(c: Dictionary) -> String:
+	if not bool(c.held_before):
+		return "disclosure"
+	var att: float = float(c.attention_before)
+	if att >= 0.0 and att < 0.9999 and not bool(c.in_core_before):
+		return "reminder"
+	return "in_view"
+
+
+## Counts of each role, and whether the case's joint value makes it an argument (Quill, Dec 15).
+static func _mix(cards: Array, entry: Dictionary) -> Dictionary:
+	var m: Dictionary = {"disclosure": 0, "reminder": 0, "in_view": 0}
+	for c in cards:
+		m[c.role] += 1
+	m["argument"] = absf(float(entry.get("lean_target", 0.0))) >= ARGUMENT_MIN
+	return m
 
 
 ## The context kind of a held card in the listener's current view ("home", "work", "haunt",
