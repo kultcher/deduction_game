@@ -1,0 +1,46 @@
+
+== base (/home/user/r1/base)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             127       +0.109                 35        16     46%      0.401               73/29/25
+moderate           251       +0.047                 43        13     30%      0.334              76/68/107
+weak               593       +0.017                 36         7     19%      0.059             68/114/411
+
+== att (/home/user/r2/att)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              94       +0.134                 33        15     45%      0.395               66/11/17
+moderate           281       +0.075                 52        24     46%      0.329              126/72/83
+weak               509       +0.023                 30         6     20%      0.120             49/146/314
+presented cards by attention before the case: {('strong', 'drifted'): 114, ('strong', 'attended'): 147, ('moderate', 'drifted'): 342, ('moderate', 'attended'): 325, ('weak', 'attended'): 425, ('weak', 'drifted'): 456, ('unsupported', 'drifted'): 17}
+by whether any held presented card had drifted (attention_before < 1):
+  strong    drifted        n=  42  mean shift +0.077  near  14  carried   3  21%
+  strong    attended       n=  18  mean shift +0.004  near   6  carried   0  0%
+  strong    no held cards  n=  34  mean shift +0.271  near  13  carried  12  92%
+  moderate  drifted        n= 128  mean shift +0.060  near  26  carried   9  35%
+  moderate  attended       n=  92  mean shift +0.026  near  10  carried   2  20%
+  moderate  no held cards  n=  61  mean shift +0.181  near  16  carried  13  81%
+  weak      drifted        n= 195  mean shift +0.021  near  11  carried   5  45%
+  weak      attended       n= 196  mean shift +0.010  near  18  carried   0  0%
+  weak      no held cards  n= 118  mean shift +0.049  near   1  carried   1  100%
+
+== t07att (/home/user/r2/t07att)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             138       +0.089                 51        14     27%      0.200               79/26/33
+moderate           232       +0.065                 58        25     43%      0.323               92/67/73
+weak               535       +0.029                 35        11     31%      0.339             76/149/310
+presented cards by attention before the case: {('moderate', 'attended'): 197, ('moderate', 'drifted'): 271, ('weak', 'attended'): 490, ('weak', 'drifted'): 535, ('strong', 'drifted'): 180, ('strong', 'attended'): 121, ('unsupported', 'drifted'): 33}
+by whether any held presented card had drifted (attention_before < 1):
+  strong    drifted        n=  77  mean shift +0.051  near  38  carried   5  13%
+  strong    attended       n=  31  mean shift +0.068  near   6  carried   3  50%
+  strong    no held cards  n=  30  mean shift +0.206  near   7  carried   6  86%
+  moderate  drifted        n= 112  mean shift +0.044  near  29  carried  11  38%
+  moderate  attended       n=  68  mean shift +0.033  near  21  carried   7  33%
+  moderate  no held cards  n=  52  mean shift +0.153  near   8  carried   7  88%
+  weak      drifted        n= 222  mean shift +0.031  near  12  carried   2  17%
+  weak      attended       n= 177  mean shift +0.009  near  14  carried   1  7%
+  weak      no held cards  n= 136  mean shift +0.050  near   9  carried   8  89%
+
+== fix (/home/user/r2/fix)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              97       +0.148                 29        17     59%      0.320               64/10/23
+moderate           206       +0.092                 44        22     50%      0.327              102/53/51
+weak               555       +0.048                 35        10     29%      0.261            139/192/224
