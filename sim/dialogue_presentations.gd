@@ -443,7 +443,9 @@ const PARTIAL_NEAR_GAP = 0.05   # within this of the yes line: "very nearly pers
 const PARTIAL_FAR_GAP = 0.15    # further short than this: "a long way yet"
 
 static func _partial_key(ctype: String, targets: Array, vote_gap) -> String:
-	if vote_gap == null or ctype not in PARTIAL_VOTE_TYPES or targets.size() != 1 or float(vote_gap) >= 0.0:
+	# A filed case reaches here with no targets (its subject is the conclusion's); a direct
+	# accusation of several people has no one vote to speak of.
+	if vote_gap == null or ctype not in PARTIAL_VOTE_TYPES or targets.size() > 1 or float(vote_gap) >= 0.0:
 		return "present_partial"
 	var gap: float = -float(vote_gap)
 	if gap <= PARTIAL_NEAR_GAP:

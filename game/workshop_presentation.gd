@@ -470,11 +470,12 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 ## as they stand and restores the random stream, the log and the meeting, so nothing changes but
 ## the words.
 static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
-	if voiced_stance != "partial" or targets.size() != 1 or n.is_shadow or n.is_evil():
+	if voiced_stance != "partial" or targets.size() > 1 or n.is_shadow or n.is_evil():
 		return null
 	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
 		return null
-	var subject: String = str(targets[0])
+	# A filed case comes with no targets: its subject is the conclusion's.
+	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
 	var t = g.w.by_id.get(subject)
 	if t == null or not t.alive or subject == n.id:
 		return null

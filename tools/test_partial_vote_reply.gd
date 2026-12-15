@@ -33,6 +33,7 @@ func _init() -> void:
 	check(Presentations._partial_key("suspicious", ["x"], far) == "present_partial_far", "a long way short: far")
 	check(Presentations._partial_key("good", ["x"], far) == "present_partial", "a case for innocence: the plain partial reply")
 	check(Presentations._partial_key("evil", ["x", "y"], far) == "present_partial", "a case about two people: the plain partial reply")
+	check(Presentations._partial_key("evil", [], far) == "present_partial_far", "a filed case (no targets; its subject is the conclusion's): far")
 
 	# A real deal: a voiced good listener and someone else alive to accuse (setup-only search).
 	var found: Dictionary = FixtureSeeds.search_deal(func(g):
@@ -76,6 +77,7 @@ func _init() -> void:
 	check(gap == null or float(gap) < 0.0, "the gap is null (would vote yes) or below zero: %s" % str(gap))
 	check(w.rng.state == rng_before and listener.suspicion == susp_before and w.dlog.entries.size() == log_before,
 		"reading the gap leaves the random stream, the listener's suspicions and the log unchanged")
+	check(WP._partial_vote_gap(g, listener, conc, [], "partial") == gap, "a filed case (no targets) reads the conclusion's subject: %s" % str(WP._partial_vote_gap(g, listener, conc, [], "partial")))
 	check(WP._partial_vote_gap(g, listener, conc, [target.id], "accept") == null, "only a partial stance reads the vote")
 	check(WP._partial_vote_gap(g, listener, {"type": "good", "a": target.id}, [target.id], "partial") == null, "a case for innocence reads no vote")
 	_finish()
