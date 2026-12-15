@@ -28,6 +28,8 @@ extends RefCounted
 
 const WP = preload("res://game/workshop_presentation.gd")
 const Judge = preload("res://tools/probes/agency_judge.gd")
+const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Tuning = preload("res://sim/tuning.gd")
 
@@ -39,6 +41,7 @@ var _repeats: Dictionary = {}   # repeat_key -> result dictionary (identity, to 
 var _votes: Dictionary = {}     # listener -> {target: vote}
 var _has_dry: bool = false
 var _shown: Dictionary = {}  # listener -> {text, bundled}: their speech this command
+var _grade: Dictionary = {}  # the presented case's badge, read before the command
 var _case_target: String = ""  # the presented card's subject, read before the command
 static var _dv: Script = null  # tools/dry_vote.gd, loaded at run time so the probe parses without it
 ## On: DryVote.evaluate_id routes to MindVote.dry_vote, which skips reconsider and restores
@@ -63,6 +66,7 @@ func before(g, cmd: String, _seq: int) -> void:
 	if not presents(cmd):
 		return
 	_case_target = case_target(g, cmd)
+	_grade = case_grade(g, cmd)
 	_log_size = g.w.dlog.entries.size()
 	_susp.clear()
 	_judge.clear()
@@ -140,21 +144,74 @@ static func presents(cmd: String) -> bool:
 	return Judge.puts_case(cmd)
 
 
-## The subject of the board card a command presents: the card number among its words (present 5,
-## case 5, convince 5, nominate bart 5), read from g.board as GamePresentation does. "" if none.
+## The board card a command presents, by the game's own routing (Codex on #1039):
+## - nominate: as GameMeeting._player_nomination reads it. The last word "raw" means no case,
+##   "N" or "#N" picks card N, and otherwise the case on deck for the nominee
+##   (GameMeeting.on_deck_case).
+## - any other command: the first card number among its words ("#N" or "N").
+## {} if none.
+static func case_card(g, cmd: String) -> Dictionary:
+	var words: PackedStringArray = cmd.strip_edges().split(" ", false)
+	if words.is_empty():
+		return {}
+	if words[0] == "nominate":
+		var rest: PackedStringArray = words.slice(1)
+		if rest.is_empty():
+			return {}
+		var last: String = rest[-1].to_lower()
+		if rest.size() > 1 and last == "raw":
+			return {}
+		if rest.size() > 1 and last.trim_prefix("#").is_valid_int():
+			return _board_card(g, last.trim_prefix("#").to_int())
+		var n = g.find_npc(" ".join(rest))
+		return GameMeeting.on_deck_case(g, n.id) if n != null else {}
+	for word in words.slice(1):
+		var w: String = word.trim_prefix("#")
+		if w.is_valid_int():
+			var card: Dictionary = _board_card(g, w.to_int())
+			if not card.is_empty():
+				return card
+	return {}
+
+
+static func _board_card(g, num: int) -> Dictionary:
+	return g.board[num - 1] if num >= 1 and num <= g.board.size() else {}
+
+
+## The subject of the card a command presents (case_card), "" if none.
 static func case_target(g, cmd: String) -> String:
-	for word in cmd.strip_edges().split(" ", false):
-		if not word.is_valid_int():
-			continue
-		var num: int = int(word)
-		if num < 1 or num > g.board.size():
-			continue
-		var conc = g.board[num - 1].get("conclusion", {})
-		if conc is Dictionary:
-			var t: String = str(conc.get("a", conc.get("target", "")))
-			if t != "":
-				return t
-	return ""
+	var conc = case_card(g, cmd).get("conclusion", {})
+	return str(conc.get("a", conc.get("target", ""))) if conc is Dictionary else ""
+
+
+## The badge the player saw on the presented case, as the Workshop computes it (WorkshopCanvas
+## .test_juror on the card's workshop case; Michael, Dec 15: agency targets by case strength).
+## band maps the badge onto Michael's words (Lantern and Herald, Dec 15): Strong, Damning or
+## Conclusive = strong, Moderate = moderate, Weak = weak; Negligible and Argues against =
+## unsupported. {} for a card with no workshop case (a flat deduction) or one the juror can't weigh.
+static func case_grade(g, cmd: String) -> Dictionary:
+	var card: Dictionary = case_card(g, cmd)
+	if not card.has("workshop_case"):
+		return {}
+	var r: Dictionary = WorkshopCanvas.test_juror(g, card.workshop_case)
+	if not r.get("ready", false):
+		return {}
+	var cat: String = str(r.get("category", ""))
+	# The chip's label, as ui/workshop_canvas_view.gd STRENGTH_TEXT has it.
+	var text: String = {"contradicts": "Argues against", "none": "Negligible", "weak": "Weak", "moderate": "Moderate", "strong": "Strong"}.get(cat, cat)
+	if cat == "damning":
+		# The chip as ui/workshop_canvas_view.gd top_tier() shows it: Damning on a premise
+		# naming someone that doesn't clear them, Conclusive on good / not the Demon, else Strong.
+		var conc: Dictionary = card.workshop_case.get("conclusion", {})
+		var ctype: String = str(conc.get("type", ""))
+		if str(conc.get("target", "")) != "" and ctype not in WorkshopCanvas.PREMISE_CLEARS:
+			text = "Damning"
+		elif ctype in ["good", "notdemon"]:
+			text = "Conclusive"
+		else:
+			text = "Strong"
+	var band: String = {"damning": "strong", "strong": "strong", "moderate": "moderate", "weak": "weak"}.get(cat, "unsupported")
+	return {"case_grade": cat, "case_badge": text, "case_band": band, "case_lr": snappedf(float(r.get("lr", 0.0)), 0.0001)}
 
 
 func finish(_g) -> void:
@@ -198,6 +255,7 @@ func _row(g, seq: int, cmd: String, event: String, lid: String, target: String, 
 		"susp_before": snappedf(before, 0.0001), "susp_after": snappedf(after, 0.0001), "toward": snappedf(toward, 0.0001),
 		"band": _band(toward), "moved_3pt": absf(toward) >= 0.03, "moved_5pt": absf(toward) >= 0.05,
 		"judge_before": jb.get("posterior", null), "judge_after": ja.get("posterior", null),
+		"case_grade": _grade.get("case_grade", null), "case_badge": _grade.get("case_badge", null), "case_band": _grade.get("case_band", null), "case_lr": _grade.get("case_lr", null),
 		"lean_tail": lean_tail, "spoken": spoken, "bundled": spoken == "chime", "lean_tail_seen": lean_tail_seen, "vote_before": vb, "vote_after": va, "vote_changed": vote_changed, "margin_delta": _margin_delta(vb, va), "flags": flags})
 	return row
 
