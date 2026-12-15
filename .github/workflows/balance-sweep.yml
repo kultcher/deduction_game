@@ -26,6 +26,9 @@ on:
       ref:
         description: "Branch, tag or sha to sweep (blank: the dispatched ref)"
         default: ""
+      collect_from_run:
+        description: "Re-collect only: an earlier sweep's run id. Plays nothing; merges that run's shard artifacts with this ref's collect step (blank: a normal sweep)"
+        default: ""
 
 permissions:
   contents: read
@@ -37,6 +40,7 @@ env:
 
 jobs:
   plan:
+    if: inputs.collect_from_run == ''
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -184,14 +188,27 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # pushes the results to sweep-results/run-<id> (artifact storage can be unreachable)
+      actions: read     # collect_from_run: reads another run's artifacts
+    env:
+      # The run whose shards are merged: this one, or an earlier sweep re-collected (step 3, Dec 15:
+      # run 49431041463's collect stopped on a cut-off probe row before the fix in #1035).
+      SOURCE_RUN: ${{ inputs.collect_from_run || github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
-      - uses: actions/download-artifact@v4
+      - if: inputs.collect_from_run == ''
+        uses: actions/download-artifact@v4
         with:
           pattern: sweep-*
           path: parts
+      - if: inputs.collect_from_run != ''
+        uses: actions/download-artifact@v4
+        with:
+          pattern: sweep-*
+          path: parts
+          run-id: ${{ inputs.collect_from_run }}
+          github-token: ${{ github.token }}
       - name: Merge and report
         run: |
           mkdir -p report
@@ -250,7 +267,7 @@ jobs:
           retention-days: 90
       - name: Push results branch
         run: |
-          branch="sweep-results/run-${{ github.run_id }}"
+          branch="sweep-results/run-$SOURCE_RUN"
           sha="$(git rev-parse HEAD)"
           mkdir -p "$RUNNER_TEMP/res" && cp report/sweep_report.md report/sweep_summary.json report/sweep_merged.jsonl.gz report/sweep_errors.jsonl "$RUNNER_TEMP/res/"
           cp report/probe_*.jsonl.gz "$RUNNER_TEMP/res/" 2>/dev/null || true
@@ -260,8 +277,8 @@ jobs:
           git rm -rq --cached .
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp "$RUNNER_TEMP"/res/* .
-          printf 'Balance sweep run %s on %s. See docs/balance_sweep.md on main.\n' "${{ github.run_id }}" "$sha" > README.md
+          printf 'Balance sweep run %s, collected by run %s on %s. See docs/balance_sweep.md on main.\n' "$SOURCE_RUN" "${{ github.run_id }}" "$sha" > README.md
           git add -A
-          git commit -qm "Balance sweep results, run ${{ github.run_id }} ($sha)"
+          git commit -qm "Balance sweep results, run $SOURCE_RUN ($sha)"
           git push -q origin "$branch"
           echo "Pushed $branch"

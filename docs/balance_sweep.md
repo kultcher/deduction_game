@@ -66,6 +66,7 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
 | `ref` | dispatched ref | What to sweep. |
+| `collect_from_run` | blank | Re-collect only: an earlier sweep's run id. Nothing is planned or played; the collect job (from `ref`) merges that run's shard artifacts, writes the report and pushes `sweep-results/run-<that id>`. For a collect that failed or predates a fix; shard artifacts are kept 30 days. |
 
 The **plan** job splits each cell into seed ranges sized to `target_hours`. Each
 **shard** job builds the game and runs `tools/sweep_shard.py`: four `autoplay.gd`
