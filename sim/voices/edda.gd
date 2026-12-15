@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Lay all that on the table and it bakes right through; you've convinced me.",
 	"present_accept_open": "That hangs together tidy enough, and it shifts me on {target}, even if there's still a crumb of room for doubt.",
 	"present_partial": "You've budged me a notch on {target}, though there's not quite enough flour in the bowl to settle it.",
+	"present_partial_short": "You've given me pause on {target}, but that's not dough enough to hang them with.",   # Michael, Dec 15
+	"present_partial_near": "That's very nearly risen. A little more, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me a pinch, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Turn those reports how you like, they don't change my mind on {target}.",
 	"present_already": "Save your breath on {target}; I'd already reckoned as much myself.",
 	"present_alt_accept": "Now, {demon} could still be our Demon with {accomplice} mixed up in it too, yet on the whole this still shifts me on {target}.",

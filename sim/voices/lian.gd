@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Every account cross-checks. That locks it in for me.",
 	"present_accept_open": "Fits the facts I weighed and shifts my read on {target}, though I haven't cleared every other angle yet.",
 	"present_partial": "Moves {target} partway up the board for me, still short of confirmed.",
+	"present_partial_short": "Gives me pause on {target}. Not cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "Close. A little more and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "Moves me slightly. Still a long way from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Those reports don't change my assessment of {target}.",
 	"present_already": "Already factored that in on {target}.",
 	"present_alt_accept": "{demon} as the Demon with {accomplice} evil too still fits the order of events, though on weight of evidence this shifts my read on {target}.",

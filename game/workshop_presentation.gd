@@ -406,7 +406,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem)
 	else:
-		spoken_line = Presentations.render_workshop_reply(g.w, n, root.conclusion, targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem)
+		spoken_line = Presentations.render_workshop_reply(g.w, n, root.conclusion, targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance))
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
@@ -462,6 +462,26 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"dialogue": descriptor, "workshop": true, "assessment": assessment}
 	g._workshop_repeats[repeat_key] = {"input": state.discussion[signature], "result": result.duplicate(true)}
 	return result
+
+## For a listener the case moved only partway: how far its vote to hang the case's one subject
+## still falls short, right after the case (MindVote.dry_vote's margin, below zero), or null when
+## it would vote yes, the vote can't be read, or the case isn't an accusation of one person. Picks
+## the partial reply that says the vote hasn't moved (Michael, Dec 15). The dry vote reads beliefs
+## as they stand and restores the random stream, the log and the meeting, so nothing changes but
+## the words.
+static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
+	if voiced_stance != "partial" or targets.size() != 1 or n.is_shadow or n.is_evil():
+		return null
+	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
+		return null
+	var subject: String = str(targets[0])
+	var t = g.w.by_id.get(subject)
+	if t == null or not t.alive or subject == n.id:
+		return null
+	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
+	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
+		return null
+	return float(dv.margin)
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).

@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Across the premises I checked, every other possibility falls; I'm convinced.",
 	"present_accept_open": "Your account fits every premise I tested and shifts my read on {target}, though I haven't run down every other possibility.",
 	"present_partial": "A coherent account. It moves my read on {target} slightly, without closing the case.",
+	"present_partial_short": "It gives me pause about {target}, but not yet cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me. One more sound point, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It moves me slightly, but I'm a long way from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Those reports don't shift my read on {target}.",
 	"present_already": "That's already baked into my current read on {target}.",
 	"present_alt_accept": "The possibility of {demon} as the Demon and {accomplice} evil too still stands, though the weight of it shifts my read on {target}.",
