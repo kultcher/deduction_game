@@ -1253,6 +1253,22 @@ static func mock_attention(listener: Dictionary, by_id: Dictionary, it: Dictiona
 	return floor_v + (1.0 - floor_v) * exp(-float(best_age) * k)
 
 
+## MOCK (never merges): with ACT_CITED set, whether any of the item's cards was brought up
+## again today (Recency's card_refresh is today).
+static func mock_cited_today(listener: Dictionary, it: Dictionary) -> bool:
+	if OS.get_environment("ACT_CITED") == "":
+		return false
+	var rec: Dictionary = listener.get("recency", {})
+	if rec.is_empty():
+		return false
+	var today: int = int(rec.get("today", 0))
+	var refresh: Dictionary = rec.get("card_refresh", {})
+	for id in it.get("ids", []):
+		if int(refresh.get(str(id), -1)) >= today:
+			return true
+	return false
+
+
 ## MOCK (never merges): how much of an item the listener counted before today's case: 0 when
 ## none of its cards was held before today (new to them), else its attention from the day each
 ## held card was learned or last brought up before today (1 with attention off). Approximate: a
@@ -1389,7 +1405,11 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			entry["impossible"] = true
 		for p in v.lean:
 			total[p] += float(v.lean[p])
-		if not mock_case_cards.is_empty() and not v.impossible and it.ids.any(func(id): return mock_case_cards.has(str(id))):
+		# ACT_CITED (Michael, Dec 15, remedy 1): a card anyone brought up again today (a
+		# presentation, a nomination's or an accusation's stated reasons, evil voicing a frame
+		# included; Recency.refresh_cards) counts like a presented case's card.
+		var mock_cited: bool = mock_cited_today(listener, it)
+		if (mock_cited or (not mock_case_cards.is_empty() and it.ids.any(func(id): return mock_case_cards.has(str(id))))) and not v.impossible:
 			# ACT_CASE_CARDS=added: only what the case adds above what the listener already
 			# counted escapes the squash (Quill, Dec 15: a weak case of faded held cards was
 			# counted twice, restored by attention and then exempt in full).
