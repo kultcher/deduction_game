@@ -1,0 +1,12 @@
+('10_bot_1', 0.5, 'redistributed') rows 25902; top suspect changes 6.8%; top suspect evil 60.3% -> 60.1%; mean change evil -0.004 good +0.002; sum deficit 0.00
+('10_bot_1', 0.5, 'unassigned') rows 25902; top suspect changes 6.8%; top suspect evil 60.3% -> 60.1%; mean change evil +0.001 good +0.006; sum deficit -0.04
+('10_bot_1', 1.0, 'redistributed') rows 25902; top suspect changes 15.2%; top suspect evil 60.3% -> 59.5%; mean change evil -0.009 good +0.005; sum deficit 0.00
+('10_bot_1', 1.0, 'unassigned') rows 25902; top suspect changes 15.2%; top suspect evil 60.3% -> 59.5%; mean change evil +0.001 good +0.016; sum deficit -0.10
+('10_no_present_1', 0.5, 'redistributed') rows 25951; top suspect changes 7.4%; top suspect evil 59.5% -> 59.2%; mean change evil -0.004 good +0.002; sum deficit 0.00
+('10_no_present_1', 0.5, 'unassigned') rows 25951; top suspect changes 7.4%; top suspect evil 59.5% -> 59.2%; mean change evil -0.000 good +0.006; sum deficit -0.03
+('10_no_present_1', 1.0, 'redistributed') rows 25951; top suspect changes 15.5%; top suspect evil 59.5% -> 58.7%; mean change evil -0.010 good +0.005; sum deficit 0.00
+('10_no_present_1', 1.0, 'unassigned') rows 25951; top suspect changes 15.5%; top suspect evil 59.5% -> 58.7%; mean change evil -0.000 good +0.015; sum deficit -0.09
+('10_passive_1', 0.5, 'redistributed') rows 25304; top suspect changes 7.3%; top suspect evil 61.5% -> 61.2%; mean change evil -0.004 good +0.002; sum deficit 0.00
+('10_passive_1', 0.5, 'unassigned') rows 25304; top suspect changes 7.3%; top suspect evil 61.5% -> 61.2%; mean change evil -0.000 good +0.006; sum deficit -0.03
+('10_passive_1', 1.0, 'redistributed') rows 25304; top suspect changes 15.5%; top suspect evil 61.5% -> 60.5%; mean change evil -0.010 good +0.005; sum deficit 0.00
+('10_passive_1', 1.0, 'unassigned') rows 25304; top suspect changes 15.5%; top suspect evil 61.5% -> 60.5%; mean change evil -0.001 good +0.014; sum deficit -0.08

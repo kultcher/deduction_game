@@ -1,0 +1,24 @@
+A. reach: listener rows 8633 Counter({'evil': 8633})
+ shift: median 0.003, deciles [0.0, 0.0, 0.0, 0.0, 0.003, 0.015, 0.029, 0.058, 0.14], max 0.836
+ share moving <0.005: 49%, 0.005-0.02: 16%, 0.02-0.05: 13%, 0.05-0.10: 8%, >=0.10: 14%
+ away moves <-0.02: 63
+ start 0.00-0.05 below line: 748 listeners, carried 186 (25%)
+ start 0.05-0.15 below line: 848 listeners, carried 157 (19%)
+ start 0.15-0.25 below line: 971 listeners, carried 113 (12%)
+ start 0.25-0.50 below line: 1722 listeners, carried 44 (3%)
+ start 0.50-9.00 below line: 219 listeners, carried 3 (1%)
+ flips 503; reach (furthest carried) 0.579; 90th pct of carried distance 0.243
+ margin per belief move (median) 1.15 over 4575
+B. joined 8633 of 8633
+  barely <0.02 {'(not reject: accept)': 729, 'already': 444, 'unmoved': 889, '(not reject: partial)': 303, 'nothing_new': 2910, '(not reject: reject)': 391}
+  barely <0.02 all cards held {'False': 2133, 'True': 3533}
+  barely <0.02 joined_before=False {'n': 3341}
+  barely <0.02 joined_before=True {'n': 2325}
+  moved>=0.05 {'(not reject: accept)': 1447, '(not reject: partial)': 417, 'nothing_new': 1, 'unmoved': 3, 'already': 1}
+  moved>=0.05 all cards held {'False': 1859, 'True': 10}
+  moved>=0.05 joined_before=False {'n': 1869}
+  small 0.02-0.05 {'(not reject: partial)': 960, 'unmoved': 37, '(not reject: accept)': 66, 'already': 27, 'nothing_new': 8}
+  small 0.02-0.05 all cards held {'False': 1070, 'True': 28}
+  small 0.02-0.05 joined_before=False {'n': 1095}
+  small 0.02-0.05 joined_before=True {'n': 3}
+ misses within 0.25: 2111 {('belief <2pt', 'unmoved'): 392, ('belief moved', 'accept'): 132, ('belief <2pt', 'partial'): 36, ('belief <2pt', 'accept'): 127, ('belief <2pt', 'nothing_new'): 1110, ('belief moved', 'partial'): 276, ('belief <2pt', 'already'): 13, ('belief <2pt', 'reject'): 7, ('belief moved', 'unmoved'): 10, ('belief moved', 'reject'): 3, ('belief moved', 'already'): 5}
