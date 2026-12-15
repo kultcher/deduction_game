@@ -15,6 +15,8 @@
 ##   judge_before/after the target's decomposition (Lantern's agency_judge.judge_rows)
 ##   repeat, stance     from the presentation's own argument_stance record (stance: how far the
 ##                      belief moved; scoped_stance: the assessment's own verdict)
+##   case_strength      the case in itself: the neutral juror's likelihood ratio for its conclusion
+##                      from its cards alone, off the player's board (Analyst.evaluate)
 ##   reject_reason      for a voiced reject: nothing_new, already (agreed before) or unmoved
 ## Then a follow-up row at the listener's next refresh (change of day or phase) and at the next
 ## vote: the target's posterior and the case's lean then, so "displaced" can be told from "never
@@ -24,13 +26,19 @@ extends RefCounted
 const Judge = preload("res://tools/probes/agency_judge.gd")
 const Evidence = preload("res://workshop/live_evidence.gd")
 const WP = preload("res://game/workshop_presentation.gd")
+const Analyst = preload("res://tools/analyst.gd")
+const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
+const CanvasModel = preload("res://workshop/canvas_model.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
 
 var out = null
 var _snap: Dictionary = {}
 var _entries_before: int = 0
 var _pending: Array = []   # [{listener, target, key, seq, refresh_done, vote_done}]
 var _last_tick: String = ""
-var _pre_state: String = ""   # g.state before the command, for Judge.event_of
+var _pre_state: String = ""
+var _strength: Dictionary = {}   # signature|target -> the case's strength, once per command   # g.state before the command, for Judge.event_of
 
 
 func begin(_g, _seed: int, writer) -> void:
@@ -42,6 +50,7 @@ func begin(_g, _seed: int, writer) -> void:
 func before(g, cmd: String, _seq: int) -> void:
 	_pre_state = str(g.state)
 	_snap = {}
+	_strength = {}
 	_entries_before = g.w.dlog.entries.size()
 	if not _presents(cmd):
 		return
@@ -152,6 +161,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		"reject_reason": _reject_reason(snapshot, data),
 		"cards": cards, "joined_before": joined_before, "premises": premises,
 		"case_entry": _case_entry(g, n.id, case_key, target),
+		"case_strength": _case_strength(g, snapshot, str(data.get("key", "")), target),
 		"judge_before": snap.judge.get(target, {}), "judge_after": Judge.judge_rows(g, n.id).get(target, {}),
 	})
 	out.write("agency_presentation", row)
@@ -185,6 +195,72 @@ static func _reject_reason(snapshot: Dictionary, data: Dictionary) -> String:
 	if WP.holds_claim(kind, before):
 		return "already"
 	return "unmoved"
+
+
+## How strong the case is in itself, apart from who hears it (Quill's proposal for the step-3
+## strong / moderate / weak classes; Michael, Dec 15): the neutral juror's likelihood ratio for
+## the case's conclusion from its cards alone, read off the player's board
+## (the analyst bot's juror, as Analyst.evaluate builds it; see _juror). Judged jointly, so whatever the cards
+## say together counts. {lr, posterior, impossible, cards}, or {} when the juror can't read the
+## case or its conclusion isn't "evil" or "demon". Once per case per command.
+func _case_strength(g, snapshot: Dictionary, signature: String, target: String) -> Dictionary:
+	var k: String = signature + "|" + target
+	if _strength.has(k):
+		return _strength[k]
+	var out: Dictionary = {}
+	var root: Array = snapshot.get("arguments", []).filter(func(a): return a.board_number == snapshot.get("root", -1))
+	var kind: String = str(root[0].conclusion.get("type", "")) if not root.is_empty() else ""
+	var ids: Array = snapshot.get("selected", [])
+	if kind in ["evil", "demon"] and target != "" and not ids.is_empty():
+		var ev: Dictionary = _juror(g, WorkshopCanvas.view(g), ids, target, kind)
+		if ev.get("ready", false):
+			out = {"lr": snappedf(float(ev.get("lr", 1.0)), 0.0001), "posterior": snappedf(float(ev.get("posterior", 0.0)), 0.0001),
+				"impossible": bool(ev.get("impossible", false)), "cards": ids.size()}
+	_strength[k] = out
+	return out
+
+
+## The neutral juror on exactly the case's cards: Analyst.evaluate's model and assessment, with
+## the case's profile receipts (home and work, haunts, bonds) included as profile nodes, since the
+## canvas keeps them out of its evidence nodes (Codex on #1038), and each node cut down to the
+## receipts the case selected, so a haunt learned after the case was filed doesn't count toward it
+## (Codex on #1038). {ready, impossible, lr, posterior}.
+static func _juror(g, view: Dictionary, ids: Array, target: String, kind: String) -> Dictionary:
+	var chosen: Dictionary = {}
+	for id in ids:
+		chosen[str(id)] = true
+	var model = CanvasModel.new(view)
+	var root: String = model.selected
+	model.nodes[root].conclusion = {"type": kind, "target": target, "at": view.alignment_epoch}
+	for cid in ids:
+		var node: String = "e:" + str(cid)
+		if model.nodes.has(node) and not model.nodes[node].has("merged"):
+			model.connect_cards(node, root)
+	var facets_map: Dictionary = view.get("profile_facets", {})
+	for pid in facets_map:
+		var facets: Array = []
+		for f in Analyst.PROFILE_FACETS:
+			var info: Dictionary = facets_map[pid].get(f, {})
+			if info.get("unlocked", false) and info.get("receipt_ids", []).any(func(r): return chosen.has(str(r))):
+				facets.append(f)
+		if facets.is_empty():
+			continue
+		var pnode: String = model.add_profile_info(pid, facets)
+		model.nodes[pnode]["receipt_ids"] = model.nodes[pnode].get("receipt_ids", []).filter(func(r): return chosen.has(str(r)))
+		model.connect_cards(pnode, root)
+	var compiled: Dictionary = model.compile(root)
+	if compiled.get("cards", []).is_empty():
+		return {"ready": false}
+	var input = WorkshopCanvas.snapshot(g, compiled)
+	input.private_evidence = []
+	input.evidence = input.evidence.filter(func(e): return e.id in input.selected)
+	input.listener = {"id": "ghost", "name": "Analyst", "trust": 0.5, "confidence": 0.5,
+		"insight": 0.5, "npc_trust": {}, "suspicion": {}, "source_doubt": {}, "own_gift": ""}
+	var prepared = Assess.prepare(input)
+	if not prepared.ready:
+		return {"ready": false}
+	var ev: Dictionary = CaseEval.evaluate(prepared.view, prepared.case)
+	return {"ready": true, "impossible": ev.impossible, "lr": float(ev.get("lr", 1.0)), "posterior": float(ev.get("posterior", 0.0))}
 
 
 ## The case's intermediate claims: the links it asserts. A Workshop canvas case keeps its whole
