@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "When you set all of those accounts together, I can't look past them anymore; I believe you're right.",
 	"present_accept_open": "What you've shown fits together, and it changes how I see {target}, though I still pray we haven't missed another answer.",
 	"present_partial": "That troubles me a little more about {target}, forgive me, though my heart isn't ready to call it certain.",
+	"present_partial_short": "You've given me pause about {target}, forgive me, but not yet cause to hang them.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly persuades me. A little more, and I'd vote against {target}, heaven help me.",   # Michael, Dec 15
+	"present_partial_far": "It moves me a little, but I'm still a long way from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "I've listened carefully, yet those reports still don't bring me to change my view of {target}.",
 	"present_already": "I'm afraid I had already come to that same heavy thought about {target}.",
 	"present_alt_accept": "I still fear {demon} could be the Demon and {accomplice} caught up in evil too, yet even so, what you've shown changes how I see {target}.",

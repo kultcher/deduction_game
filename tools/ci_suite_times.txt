@@ -206,6 +206,7 @@ test_own_route_knowledge 2.9
 test_pacing 7.3
 test_pair_reading_rebuttal 20.1
 test_paper_puppet 3.1
+test_partial_vote_reply 5.0
 test_peer_role_gossip 4.5
 test_phase5_bot 197.8
 test_place_icons 4.0

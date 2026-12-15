@@ -196,6 +196,9 @@ const LINES = {
 	"present_accept_solid": "Every card on the felt backs your call; I'd put my whole stack on it.",
 	"present_accept_open": "Strong hand. It shifts my odds on {target}, even if there's still an outside draw left in the deck.",
 	"present_partial": "You've nudged my odds on {target} a shade, though I'm keeping half my stake back for now.",
+	"present_partial_short": "You've given me pause on {target}, but that's no cause to hang them on these odds.",   # Michael, Dec 15
+	"present_partial_near": "That very nearly tips it. Raise the stakes a little, and I'd vote against {target}.",   # Michael, Dec 15
+	"present_partial_far": "It shifts my odds a hair, but I'm a long way yet from voting against {target}.",   # Michael, Dec 15
 	"present_unmoved": "Neat pitch, only those cards don't move my line on {target}.",
 	"present_already": "I already had my money down on that read of {target}.",
 	"present_alt_accept": "There's still a live read where {demon} is the Demon and {accomplice} is dirty too; even so, the smart money shifts my view on {target}.",
