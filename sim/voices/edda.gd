@@ -379,4 +379,5 @@ const LINES = {
 	"rebut_seen_elsewhere_unsure": ["I'd have said {subject} was at {seen_block} on {night}, not by {claim_block}."],
 	"rebut_seen_out": ["{liar} says {subject} kept home on {night}. Not so. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm fairly sure that was {subject} out at {seen_block} on {night}."],
+	"nominate_withheld_revenant": ["I'd put {want} forward, but they could be the Revenant, and hanging them would turn one of us. That's a batch I'll not spoil."],   # Michael, Dec 15
 }

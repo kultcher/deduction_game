@@ -1814,8 +1814,8 @@ static func curse_remark(w, by: String = "") -> Dictionary:
 	var speaker = w.by_id[x["by"]]
 	var want_name: String = w.by_id[x["want"]].name
 	w.dlog.think(speaker.id, "curse_remark", "Would nominate %s, but fears they are the Revenant." % want_name, {"want": x["want"]})
-	# Placeholder wording: Herald drafts the line for Michael (Dec 15).
-	return say_voiced(speaker, "nominate_withheld_revenant", "I would nominate %s, but I fear they are the Revenant." % want_name, {"want": want_name})
+	# Approved wording (Michael, Dec 15: line A, softened to "could"); per-voice lines in sim/voices.
+	return say_voiced(speaker, "nominate_withheld_revenant", "I would name %s, but I fear they could be the Revenant, and their hanging would turn one of us." % want_name, {"want": want_name})
 
 
 ## Once a meeting, when nobody else nominates: one who wanted someone else hanged says so
