@@ -62,14 +62,16 @@ static func _factors_dispatch(view: Dictionary, cards: Array, value: Dictionary)
 	# depended on whether CaseEval's own cache had run this compile before (seed 692, Beadle's
 	# #662: Agnes on Bart moved ~1e-17 with CaseEval.cache_enabled; Lantern, Nov 30).
 	input.append(cards.map(func(c): return str(c.get("id", ""))))
-	var key = hash(input)
-	if cache.has(key) and cache[key].input == input:
-		return cache[key].result
+	var key: String = SolverBackend.cache_key(input)
+	if cache.has(key):
+		var hit: Array = cache[key]
+		SolverBackend.lru_touch(cache, key, hit)
+		return hit
 	var result: Array = _factors_cs(view, cards, observations)
 	_ensure_factor_handle(result[0])
-	if cache.size() >= 2048:
+	if cache.size() >= 512:
 		SolverBackend.evict_half(cache)
-	cache[key] = {"input": input.duplicate(true), "result": result}
+	cache[key] = result
 	return result
 
 static func score(world: Dictionary, factor: Dictionary) -> float:

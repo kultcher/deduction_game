@@ -475,13 +475,15 @@ static func _routes_dispatch(view: Dictionary, cards: Array, answers: Dictionary
 	# proven innocent stay out of this key (Argon on #911).
 	var input = [people_homes, deaths, person_roles, _route_cache_cards(cards, answers, strict_reports, has_changeling, ids), route_knowledge, strict_reports, has_changeling,
 		summon_reach(view)]  # the Confessor's summons opens three-block routes (#914)
-	var key = hash(input)
-	if route_cache.has(key) and route_cache[key].input == input:
-		return route_cache[key].result
+	var key: String = SolverBackend.cache_key(input)
+	if route_cache.has(key):
+		var hit: Dictionary = route_cache[key]
+		SolverBackend.lru_touch(route_cache, key, hit)
+		return hit
 	var result: Dictionary = _routes_cs(view, cards, answers, knowledge, strict_reports)
-	if route_cache.size() >= 4096:
+	if route_cache.size() >= 1024:
 		SolverBackend.evict_half(route_cache)
-	route_cache[key] = {"input": input.duplicate(true), "result": result}
+	route_cache[key] = result
 	return result
 
 static func _routes_cs(view: Dictionary, cards: Array, answers: Dictionary, knowledge: Dictionary, strict_reports: bool) -> Dictionary:
