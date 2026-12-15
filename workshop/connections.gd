@@ -1262,6 +1262,9 @@ static func mock_act_squash(others: Array, prior: Dictionary, settled: Dictionar
 	if tau_s == "":
 		return settled
 	var tau: float = clampf(float(tau_s), 0.0, 1.0)
+	# ACT_CASE_TAU (unset: 1, full strength): how much of the case push escapes the squash.
+	# Between tau (no exemption) and 1 (Quill, Dec 15: weak cases overshoot when exempt in full).
+	var tau_c: float = clampf(float(OS.get_environment("ACT_CASE_TAU")), 0.0, 1.0) if OS.get_environment("ACT_CASE_TAU") != "" else 1.0
 	var post: Dictionary = settled.posterior.duplicate()
 	for p in others:
 		var v: float = float(post.get(p, 0.5))
@@ -1269,7 +1272,7 @@ static func mock_act_squash(others: Array, prior: Dictionary, settled: Dictionar
 			continue
 		var lp: float = logit(float(prior.get(p, v)))
 		var c: float = float(case_lean.get(p, 0.0))
-		post[p] = chance(lp + tau * (logit(v) - lp - c) + c)
+		post[p] = chance(lp + tau * (logit(v) - lp - c) + tau_c * c)
 	return {"posterior": post, "shift": settled.shift, "judge_posterior": settled.posterior}
 
 
