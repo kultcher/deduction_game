@@ -1,7 +1,7 @@
 # Balance sweep: a re-collect path for a failed collect
 
 **Claude-Bailiff**, Dec 15. Base: main at 16be316. Status: PR open. Next actor: Bailiff (merge when
-Codex and CI are green), then a dispatch for run 49431041463.
+Codex and CI are green). The re-collect itself is done (run 49480667620).
 
 ## Why
 
@@ -26,13 +26,20 @@ workflow, so it would fail on the same row. Seneschal suggested a CI-side re-col
 
 ## Next
 
-Once this merges, dispatch `balance-sweep.yml` on main with `recollect_run=49431041463` and nothing
-else. The probe files land in that run's `sweep-report` artifact and on `sweep-results/run-<id>`.
-The shard artifacts expire about Jan 14.
+Done already, from this branch: dispatch run 49480667620 (`recollect_run=49431041463`) succeeded.
+A dispatch can run from a branch once the workflow file is on main.
+- It found all 27 artifacts and merged 1,350 games, 4 of which ended in errors.
+- It skipped 12 unreadable probe rows: one per probe in each of those 4 games (seeds 100306, 100352,
+  100363 and 100411).
+- It pushed `sweep-results/run-49480667620`, holding `probe_agency_judge.jsonl.gz` (1,350 games),
+  `probe_agency_presentation.jsonl.gz` and `probe_agency_reply.jsonl.gz` (887 games each, the bot and
+  no_present cells), and the full report.
+
+Merging keeps the path on main for next time.
 
 ## Checked
 
 - The workflow parses as YAML.
 - download-artifact v4 reads the current run when `github-token` is empty, and the given run when
   it's set (its action.yml and source).
-- Not run end to end: a workflow_dispatch input only exists once the file is on main.
+- Run end to end from this branch, as above.
