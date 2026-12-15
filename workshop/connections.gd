@@ -1320,6 +1320,16 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# judgements, and a centred value there would turn the suppressed part into a false
 	# interaction that the core (in full) or a case would add back (Codex on #246).
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
+	# MOCK (agency lead pair; never merges): with ACT_CASE_CARDS set, items holding a card a
+	# stored case presented count outside the acting squash, so a presented case's cards count
+	# in full and not only what the case adds beyond them (Quill, Dec 15: round 1 halved a
+	# strong case's push). Attention still ages them, which is the case push's decay.
+	var mock_case_cards: Dictionary = {}
+	var mock_case_items: Dictionary = {}
+	if OS.get_environment("ACT_CASE_CARDS") != "":
+		for cs in core_state.get("cases", []):
+			for id in cs.get("cards", []):
+				mock_case_cards[str(id)] = true
 	for it in item_list:
 		var v: Dictionary = value(run, it)
 		values[it.key] = v
@@ -1345,6 +1355,9 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			entry["impossible"] = true
 		for p in v.lean:
 			total[p] += float(v.lean[p])
+		if not mock_case_cards.is_empty() and not v.impossible and it.ids.any(func(id): return mock_case_cards.has(str(id))):
+			for p in v.lean:
+				mock_case_items[p] = float(mock_case_items.get(p, 0.0)) + float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
@@ -1372,7 +1385,10 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in passed_over.lean:
 		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
-	settled = mock_act_squash(others, run.prior, settled, own.proved, told.lean)
+	var mock_full: Dictionary = told.lean.duplicate()
+	for p in mock_case_items:
+		mock_full[p] = float(mock_full.get(p, 0.0)) + float(mock_case_items[p])
+	settled = mock_act_squash(others, run.prior, settled, own.proved, mock_full)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
