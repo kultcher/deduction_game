@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -1219,6 +1220,59 @@ static func value(run: Dictionary, item: Dictionary) -> Dictionary:
 	return {"lean": out, "impossible": false}
 
 
+## MOCK (never merges; agency lead pair, Michael via Seneschal Dec 15). Env ATTN_FLOOR (unset:
+## off): an item's lean counts by the listener's attention to it, floor + (1 - floor) *
+## exp(-age * k), age the days since its newest card was learned or brought up again (Recency's
+## card_refresh), k from ATTN_K_LOW at Insight 0 to ATTN_K_HIGH at Insight 1. Items holding the
+## listener's own readings count in full; so does the core (it isn't an item).
+static func mock_attention(listener: Dictionary, by_id: Dictionary, it: Dictionary) -> float:
+	var floor_s: String = OS.get_environment("ATTN_FLOOR")
+	if floor_s == "":
+		return 1.0
+	var floor_v: float = clampf(float(floor_s), 0.0, 1.0)
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	var rec: Dictionary = listener.get("recency", {})
+	if rec.is_empty():
+		return 1.0
+	var today: int = int(rec.get("today", 0))
+	var refresh: Dictionary = rec.get("card_refresh", {})
+	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+	var k_low: float = float(OS.get_environment("ATTN_K_LOW")) if OS.get_environment("ATTN_K_LOW") != "" else 0.7
+	var k_high: float = float(OS.get_environment("ATTN_K_HIGH")) if OS.get_environment("ATTN_K_HIGH") != "" else 0.2
+	var k: float = lerpf(k_low, k_high, insight)
+	var best_age: int = 1 << 30
+	for id in it.get("ids", []):
+		if id in own:
+			return 1.0
+		var c: Dictionary = by_id.get(id, {})
+		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
+		var refreshed: int = int(refresh.get(str(id), -1))
+		best_age = mini(best_age, maxi(0, today - maxi(learned, refreshed)))
+	if best_age >= 1 << 29:
+		return 1.0
+	return floor_v + (1.0 - floor_v) * exp(-float(best_age) * k)
+
+
+## MOCK (never merges): env ACT_SQUASH = tau (unset: off). What the listener acts on: pulled
+## toward its own prior in log-odds, prior + tau * (judge - prior - case push) + case push, so
+## presented cases count in full. Proved and settled people keep the judge's value. The result
+## no longer sums to the evil count (Michael, Dec 15: "loosen the perfect solver math").
+static func mock_act_squash(others: Array, prior: Dictionary, settled: Dictionary, proved: Dictionary, case_lean: Dictionary) -> Dictionary:
+	var tau_s: String = OS.get_environment("ACT_SQUASH")
+	if tau_s == "":
+		return settled
+	var tau: float = clampf(float(tau_s), 0.0, 1.0)
+	var post: Dictionary = settled.posterior.duplicate()
+	for p in others:
+		var v: float = float(post.get(p, 0.5))
+		if proved.has(p) or v <= FIXED or v >= 1.0 - FIXED:
+			continue
+		var lp: float = logit(float(prior.get(p, v)))
+		var c: float = float(case_lean.get(p, 0.0))
+		post[p] = chance(lp + tau * (logit(v) - lp - c) + c)
+	return {"posterior": post, "shift": settled.shift, "judge_posterior": settled.posterior}
+
+
 ## One belief refresh under connections: everyone's chance of being evil from the cards in
 ## `held` (ids, the listener's held cards with the ones it rejects from its own knowledge
 ## already taken out). `listener` is the evaluator's listener (Jury._eval_listener) with no
@@ -1279,7 +1333,14 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			for p in v.lean:
 				centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 			v = {"lean": centred, "impossible": false}
-		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
+		# MOCK (agency lead pair, Michael Dec 15; never merges): attention limits what counts.
+		var att: float = mock_attention(listener, by_id, it)
+		if att < 1.0 and not v.impossible:
+			var scaled: Dictionary = {}
+			for p in v.lean:
+				scaled[p] = float(v.lean[p]) * att
+			v = {"lean": scaled, "impossible": false}
+		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean, "attention": att}
 		if v.impossible:
 			entry["impossible"] = true
 		for p in v.lean:
@@ -1311,6 +1372,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in passed_over.lean:
 		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
+	settled = mock_act_squash(others, run.prior, settled, own.proved, told.lean)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)

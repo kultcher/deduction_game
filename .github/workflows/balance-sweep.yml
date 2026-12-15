@@ -26,6 +26,9 @@ on:
       ref:
         description: "Branch, tag or sha to sweep (blank: the dispatched ref)"
         default: ""
+      mock_env:
+        description: "MOCK branches only (never merges): space-separated NAME=value settings exported to every shard, e.g. ACT_SQUASH=0.7 ATTN_FLOOR=0.5"
+        default: ""
       recollect_run:
         description: "Re-collect only: the run id of an earlier sweep whose collect failed. Skips planning and shards, downloads that run's shard artifacts and runs this ref's collect step on them (the other inputs are ignored)"
         default: ""
@@ -106,7 +109,7 @@ jobs:
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 18
+      max-parallel: 6  # MOCK: three variant runs at once stay within 18 (Seneschal, Dec 15)
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
@@ -136,7 +139,10 @@ jobs:
           PROCS: ${{ matrix.procs }}
           GAMES_PER_PROC: ${{ matrix.games_per_proc }}
           PROBE: ${{ matrix.probe }}
+          MOCK_ENV: ${{ inputs.mock_env }}
         run: |
+          # MOCK (never merges): variant settings for the agency lead pair (Michael, Dec 15).
+          if [ -n "$MOCK_ENV" ]; then export $MOCK_ENV; echo "mock env: $MOCK_ENV"; fi
           # Only pass --force-demon when a cell asks for it, so refs from before the flag still run.
           FORCE_ARGS=()
           if [ -n "$FORCE_DEMON" ]; then FORCE_ARGS=(--force-demon "$FORCE_DEMON"); fi
