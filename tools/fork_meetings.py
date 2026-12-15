@@ -77,7 +77,29 @@ def compare(a_ev, b_ev, day, seed, good_ids):
             "outcomes_with": {n: by_a[n]["outcome"] for n in by_a}, "outcomes_without": {n: by_b[n]["outcome"] for n in by_b},
             "common": common, "voter_flips": voter_flips,
             "mean_margin_delta": (sum(margin_deltas) / len(margin_deltas)) if margin_deltas else None,
-            "votes_compared": len(margin_deltas)}
+            "votes_compared": len(margin_deltas),
+            # Step 3 (Lantern): who nominated whom in each run, each ballot as cast, and per nominator
+            # what they nominated with and without the case, so rows join to I4 by seed/day/nominator.
+            "nominations_detail_with": [_nom(t) for t in ta], "nominations_detail_without": [_nom(t) for t in tb],
+            "nominator_changes": _nominator_changes(ta, tb)}
+
+
+def _nom(t):
+    return {"nominee": t["nominee"], "by": t.get("by", ""), "outcome": t.get("outcome", ""),
+            "yes": list(t.get("yes", [])), "no": list(t.get("no", []))}
+
+
+def _nominator_changes(ta, tb):
+    wa, wb = defaultdict(list), defaultdict(list)
+    for t in ta:
+        wa[t.get("by", "")].append(t["nominee"])
+    for t in tb:
+        wb[t.get("by", "")].append(t["nominee"])
+    out = []
+    for who in sorted(set(wa) | set(wb)):
+        if wa.get(who, []) != wb.get(who, []):
+            out.append({"nominator": who, "with": wa.get(who, []), "without": wb.get(who, [])})
+    return out
 
 
 def main():
