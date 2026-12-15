@@ -62,6 +62,7 @@ class Worker:
         self.results = os.path.join(out_dir, "results_%s_%d.jsonl" % (self.cell, first))
         self.errors_path = os.path.join(out_dir, "errors_%s_%d.jsonl" % (self.cell, first))
         self.flag_dir = os.path.join(out_dir, "flagged")
+        self.out_dir = out_dir
         self.log_root = tempfile.mkdtemp(prefix="sweep_logs_%d_" % idx)
         self.walls = []
         self.done = set()
@@ -151,6 +152,10 @@ class Worker:
                 cmd += ["--force-demon", self.a.force_demon]
             if getattr(self.a, "storyteller", ""):
                 cmd += ["--storyteller", self.a.storyteller]
+            if getattr(self.a, "probe", ""):
+                # Read-only agency probes (tools/probes/probe_out.gd; Michael, Dec 14): rows go to
+                # <out>/probe/<probe>_<seed>.jsonl and never change the game or its record.
+                cmd += ["--probe", self.a.probe, "--probe-out", os.path.join(os.path.abspath(self.out_dir), "probe")]
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
                                     errors="replace")
             current = None
@@ -262,6 +267,8 @@ def main():
     ap.add_argument("--script", default="dynamic", choices=["dynamic", "default"],
                     help="dynamic: deal each case from ScriptBuilder.dynamic (the sweep's usual); "
                     "default: The Usual Sinners, the curated script; its records' mode ends _sinners")
+    ap.add_argument("--probe", default="",
+                    help="comma-separated read-only probe scripts (autoplay --probe), e.g. res://tools/probes/agency_reply.gd")
     ap.add_argument("--insight", type=float, default=1.0)
     ap.add_argument("--seeds", required=True, help="first:last (last exclusive)")
     ap.add_argument("--procs", type=int, default=4)
