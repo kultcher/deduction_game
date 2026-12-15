@@ -85,7 +85,7 @@ jobs:
               for i in range(k):
                   a = seed0 + i * size; b = min(seed0 + games, a + size)
                   if a < b:
-                      name = "%d_%s_%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), a)
+                      name = "%d_%s_%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_probe" if probe else ""), a)
                       shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "storyteller": st, "script": script, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
           if len(shards) > int(os.environ["MAX_SHARDS"]):
               raise SystemExit("%d shards exceed max_shards; raise target_hours or lower games" % len(shards))
@@ -204,19 +204,27 @@ jobs:
           echo "===== sweep_report.md ====="; cat report/sweep_report.md
           gzip -k report/sweep_merged.jsonl
           # Agency probe rows (cells with "probe"): one gzipped file per probe, every shard's seeds.
+          # Cells share seeds, so each row gains "cell": the shard's name without its first seed
+          # (and without "_probe"), as the artifact directory sweep-<name> carries it.
           python3 - <<'PY'
-          import glob, gzip, os, re
+          import glob, gzip, json, os, re
           files = {}
           for p in sorted(glob.glob("parts/*/probe/*.jsonl")):
               m = re.match(r"(.+)_(\d+)\.jsonl$", os.path.basename(p))
               if m:
-                  files.setdefault(m.group(1), []).append(p)
+                  shard = os.path.basename(os.path.dirname(os.path.dirname(p)))
+                  cell = re.sub(r"(_probe)?_\d+$", "", shard[len("sweep-"):] if shard.startswith("sweep-") else shard)
+                  files.setdefault(m.group(1), []).append((cell, p))
           for name, paths in files.items():
               with gzip.open("report/probe_%s.jsonl.gz" % name, "wt", encoding="utf-8") as out:
-                  for p in paths:
+                  for cell, p in paths:
                       with open(p, encoding="utf-8") as fh:
-                          out.write(fh.read())
-              print("probe %s: %d games" % (name, len(paths)))
+                          for line in fh:
+                              if line.strip():
+                                  row = json.loads(line)
+                                  row["cell"] = cell
+                                  out.write(json.dumps(row) + "\n")
+              print("probe %s: %d games, cells %s" % (name, len(paths), sorted({c for c, _ in paths})))
           PY
       # Upload before the push: the push step empties the checkout (report/ included).
       - name: Upload report

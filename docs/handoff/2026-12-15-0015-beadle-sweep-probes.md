@@ -13,7 +13,9 @@ The step-3 sweep (Michael, Dec 14: 10 NPCs, passive, bot and no_present, 450 mat
 - `balance-sweep.yml`:
   - a cell may carry a `"probe"` field, which goes into the matrix and the shard step;
   - a ref whose `sweep_shard.py` lacks `--probe` fails the shard rather than sweeping without the probes;
-  - the collect job merges every shard's probe rows into `report/probe_<name>.jsonl.gz`, which goes in the report artifact and on the results branch.
+  - the collect job merges every shard's probe rows into `report/probe_<name>.jsonl.gz`, which goes in the report artifact and on the results branch;
+  - each merged row gains `"cell"`, since cells share seeds and the probe key has no cell (Bailiff);
+  - a cell with a probe gets `_probe` in its shard job name, so the same cell with and without probes doesn't collide on artifact names (Bailiff).
 - `docs/balance_sweep.md`: the `cells` row documents `probe`.
 
 ## Measured
