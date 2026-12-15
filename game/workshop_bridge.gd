@@ -123,6 +123,12 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				input.issues.append({"code": "cover_unavailable", "fact": "", "detail": listener_id})
 			else:
 				_listener(input, n, now, g.w)
+				# MOCK (never merges; Michael, Dec 15, sizing only): MOCK_PROFILE_HELD gives every
+				# mind the town's home and work receipts, as common knowledge from the start.
+				if OS.get_environment("MOCK_PROFILE_HELD") != "":
+					for pr in g.profile_receipts:
+						if str(pr.get("source", "")) == "town" and str(pr.get("kind", "")) in ["home", "work"]:
+							input.receipts.append({"card": pr.duplicate(true), "private": false})
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
 	return Evidence.normalize(input)
 
