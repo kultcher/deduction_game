@@ -5,7 +5,8 @@
 ## What changed
 
 `tools/probes/agency_presentation.gd` now writes `reject_reason` on each `present` row. It's a
-tools-only change: the probe reads state and nothing else, and game code is untouched.
+logging-only change: the probe reads state and nothing else, and the one game-code edit adds
+fields to a log entry (below).
 
 The voiced stance (`stance`) measures how far the listener's belief moved toward the case
 (`WorkshopPresentation.belief_stance`). So a listener who already agreed and didn't move logs
@@ -23,11 +24,17 @@ The field is `""` when the stance isn't "reject", and when the claim isn't about
 `scoped_stance`, the assessment's own verdict, has been on the row since the first I2 commit. The
 header comment now explains both fields.
 
-To support this, the snapshot taken before each command now also keeps the listener's suspicion,
-its `facts` and its `rewarded_facts`. `fresh` is computed from these exactly as `_present` computes it.
+The probe classifies each reject from the values the stance itself was read from. A later refresh
+in the same command (the trust cost, a smear's backlash) can move the belief again, so the probe
+can't take the belief after the command (Codex on #1036). So `game/workshop_presentation.gd` now
+adds `belief_before`, `belief_after` and `nothing_new` to the `argument_stance` log entry, whenever
+the voiced stance was read from the belief. It only writes the log: nothing reads it back, and golden
+capture doesn't read the dev log.
 
 ## Measured
 
+- **Golden:** identical to `baseline_c1ff768` at `--tol 0` on every seed.
+- **Suites:** test_workshop_presentation and test_presentation_contracts pass.
 - **Zero drift:** on 3 bot games (`--seed 2 --games 3 --npcs 7 --transcript`), the transcripts
   are identical with and without the probe (1,895 lines).
 - **On those games:** 37 presentation rows. 11 accept and 5 partial. Of the 21 voiced rejects,
