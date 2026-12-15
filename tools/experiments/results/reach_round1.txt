@@ -1,0 +1,18 @@
+
+== base (/home/user/r1/base)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             127       +0.109                 35        16     46%      0.401               73/29/25
+moderate           251       +0.047                 43        13     30%      0.334              76/68/107
+weak               593       +0.017                 36         7     19%      0.059             68/114/411
+
+== t07 (/home/user/r1/t07)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             103       +0.062                 32         9     28%      0.192               59/18/26
+moderate           294       +0.050                 72        24     33%      0.321             102/70/122
+weak               576       +0.021                 34        11     32%      0.086             59/137/380
+
+== t05 (/home/user/r1/t05)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             123       +0.049                 44         9     20%      0.098               60/28/35
+moderate           295       +0.040                 71        18     25%      0.183              99/69/127
+weak               527       +0.019                 22         7     32%      0.175             39/169/319
