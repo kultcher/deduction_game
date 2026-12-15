@@ -1,0 +1,29 @@
+
+== base (/home/user/r1/base)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             127       +0.109                 35        16     46%      0.401               73/29/25
+moderate           251       +0.047                 43        13     30%      0.334              76/68/107
+weak               593       +0.017                 36         7     19%      0.059             68/114/411
+
+== fix (/home/user/r2/fix)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              97       +0.148                 29        17     59%      0.320               64/10/23
+moderate           206       +0.092                 44        22     50%      0.327              102/53/51
+weak               555       +0.048                 35        10     29%      0.261            139/192/224
+
+== tau85 (/home/user/r3/tau85)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             138       +0.108                 49        19     39%      0.200               91/33/14
+moderate           232       +0.077                 48        24     50%      0.325              111/66/55
+weak               455       +0.044                 30        10     33%      0.236            103/174/178
+presented cards by attention before the case: {('moderate', 'attended'): 307, ('moderate', 'drifted'): 244, ('strong', 'drifted'): 255, ('strong', 'attended'): 165, ('weak', 'attended'): 346, ('weak', 'drifted'): 458, ('unsupported', 'drifted'): 25}
+by whether any held presented card had drifted (attention_before < 1):
+  strong    drifted        n=  83  mean shift +0.060  near  34  carried   8  24%
+  strong    attended       n=  31  mean shift +0.117  near   9  carried   5  56%
+  strong    no held cards  n=  24  mean shift +0.260  near   6  carried   6  100%
+  moderate  drifted        n= 108  mean shift +0.055  near  24  carried   9  38%
+  moderate  attended       n=  83  mean shift +0.053  near  19  carried  11  58%
+  moderate  no held cards  n=  41  mean shift +0.182  near   5  carried   4  80%
+  weak      drifted        n= 193  mean shift +0.051  near  11  carried   3  27%
+  weak      attended       n= 148  mean shift +0.022  near  11  carried   2  18%
+  weak      no held cards  n= 114  mean shift +0.059  near   8  carried   5  62%
