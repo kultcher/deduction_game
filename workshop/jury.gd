@@ -48,6 +48,9 @@ static func _refresh_impl(view: Dictionary, case_data: Dictionary, listener: Dic
 		old_effects = {old.target: {"applied": old.applied}}
 	var before: Dictionary = listener.suspicion.duplicate(true)
 	var baseline = listener.duplicate(true)
+	# Taking back the earlier effect exactly, without a clamp: the stored suspicion is an exact,
+	# reversible sum and may go below 0; consumers read it bounded (Mind.susp,
+	# WorkshopPresentation.bounded_suspicion; agency narrative check B5, Dec 15).
 	for person in old_effects:
 		baseline.suspicion[person] = snappedf(baseline.suspicion.get(person, 0.1) - old_effects[person].applied, 0.000000001)
 	baseline.ledger = {}
@@ -92,6 +95,9 @@ static func _evaluate(view: Dictionary, case_data: Dictionary, listener: Diction
 	# Retract the ENTIRE previous vector before evaluating any conclusion. Every
 	# projection sees this same snapshot, including source credibility and priors.
 	var baseline = listener.duplicate(true)
+	# Taking back the earlier effect exactly, without a clamp: the stored suspicion is an exact,
+	# reversible sum and may go below 0; consumers read it bounded (Mind.susp,
+	# WorkshopPresentation.bounded_suspicion; agency narrative check B5, Dec 15).
 	for person in old_effects:
 		baseline.suspicion[person] = snappedf(baseline.suspicion.get(person, 0.1) - old_effects[person].applied, 0.000000001)
 	baseline.ledger = {}

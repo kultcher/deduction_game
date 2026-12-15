@@ -155,7 +155,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			state.disclosures[id].public = true
 	# What they say follows what the case did to their belief (see _belief_stance_text).
 	var stance_subject: String = headline.conclusion.get("a", "")
-	var stance_before: float = n.suspicion.get(stance_subject, 0.1)
+	var stance_before: float = bounded_suspicion(n, stance_subject)
 	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
 	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
 	var initial_span = Profiler.open("initial_refresh")
@@ -265,7 +265,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var fell: bool = false  # the case moved their belief away from the claim
 	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
 	if not repeated and text == assessment.response and stance_subject != "" and g.w.by_id.has(stance_subject):
-		var after_susp: float = n.suspicion.get(stance_subject, 0.1)
+		var after_susp: float = bounded_suspicion(n, stance_subject)
 		stance_after = after_susp
 		already_aligned = holds_claim(headline.conclusion.type, stance_before)
 		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
@@ -572,6 +572,15 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 	var shift: float = Connections.common_shift(scores, total)
 	return Connections.chance(scores[open.find(target_id)] + shift)
 
+## The belief a stance is read from: the listener's stored suspicion bounded as every consumer
+## sees it (Mind.susp). The stored vector is an exact, reversible sum and may sit below 0 when a
+## case's earlier effect is taken back (workshop/jury.gd), so a move from -0.11 to -0.05 read raw
+## would count as 6 points toward evil though the belief stayed at 0 (agency narrative check B5,
+## Coroner, Dec 15). Unlike Mind.susp, a Workshop "public good" listener's view isn't zeroed here:
+## the stance is about what the case did to their belief.
+static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
+	return clampf(float(n.suspicion.get(subject, missing)), 0.0, Tuning.Mind.MAX_SUSPICION)
+
 ## How far the belief moved toward the claim (negative: away from it).
 static func belief_toward(kind: String, before: float, after: float) -> float:
 	return (before - after) if kind in ["good", "marked"] else (after - before)
@@ -599,7 +608,7 @@ static func belief_stance(kind: String, before: float, after: float) -> String:
 static func _belief_stance_text(g, n, kind: String, subject: String, before: float, scoped: String, text: String, nothing_new: bool = false) -> String:
 	if kind not in ["evil", "demon", "suspicious", "good", "marked"]:
 		return text  # lie calls and the like say nothing about one person's alignment
-	var after: float = n.suspicion.get(subject, 0.1)
+	var after: float = bounded_suspicion(n, subject)
 	var believed: String = belief_stance(kind, before, after)
 	g.w.dlog.trace_event("stance_from_belief", n.id, subject, {"kind": kind, "before": before, "after": after,
 		"scoped": scoped, "believed": believed}, "The voiced stance follows the belief refresh; the scoped reply gives the reasons.")
