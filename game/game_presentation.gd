@@ -617,9 +617,10 @@ static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue:
 		if progress.is_valid():
 			await progress.call(n.name)
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
-		var before: float = float(mind.suspicion.get(target, 0.0))
+		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
+		var before: float = WP.bounded_suspicion(mind, target, 0.0)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
-		var after: float = float(mind.suspicion.get(target, 0.0))
+		var after: float = WP.bounded_suspicion(mind, target, 0.0)
 		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
