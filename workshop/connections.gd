@@ -1253,6 +1253,37 @@ static func mock_attention(listener: Dictionary, by_id: Dictionary, it: Dictiona
 	return floor_v + (1.0 - floor_v) * exp(-float(best_age) * k)
 
 
+## MOCK (never merges): how much of an item the listener counted before today's case: 0 when
+## none of its cards was held before today (new to them), else its attention from the day each
+## held card was learned or last brought up before today (1 with attention off). Approximate: a
+## card refreshed today by the case loses its earlier refresh day, so the learned day stands in.
+static func mock_counted_before(listener: Dictionary, by_id: Dictionary, it: Dictionary) -> float:
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	var rec: Dictionary = listener.get("recency", {})
+	var today: int = int(rec.get("today", 0))
+	var refresh: Dictionary = rec.get("card_refresh", {})
+	var floor_s: String = OS.get_environment("ATTN_FLOOR")
+	var best: float = 0.0
+	for id in it.get("ids", []):
+		if id in own:
+			return 1.0
+		var c: Dictionary = by_id.get(id, {})
+		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
+		if learned >= today:
+			continue
+		if floor_s == "" or rec.is_empty():
+			return 1.0
+		var refreshed: int = int(refresh.get(str(id), -1))
+		var last: int = maxi(learned, refreshed if refreshed < today else -1)
+		var floor_v: float = clampf(float(floor_s), 0.0, 1.0)
+		var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+		var k_low: float = float(OS.get_environment("ATTN_K_LOW")) if OS.get_environment("ATTN_K_LOW") != "" else 0.7
+		var k_high: float = float(OS.get_environment("ATTN_K_HIGH")) if OS.get_environment("ATTN_K_HIGH") != "" else 0.2
+		var k: float = lerpf(k_low, k_high, insight)
+		best = maxf(best, floor_v + (1.0 - floor_v) * exp(-float(today - last) * k))
+	return best
+
+
 ## MOCK (never merges): env ACT_SQUASH = tau (unset: off). What the listener acts on: pulled
 ## toward its own prior in log-odds, prior + tau * (judge - prior - case push) + case push, so
 ## presented cases count in full. Proved and settled people keep the judge's value. The result
@@ -1359,8 +1390,12 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		for p in v.lean:
 			total[p] += float(v.lean[p])
 		if not mock_case_cards.is_empty() and not v.impossible and it.ids.any(func(id): return mock_case_cards.has(str(id))):
+			# ACT_CASE_CARDS=added: only what the case adds above what the listener already
+			# counted escapes the squash (Quill, Dec 15: a weak case of faded held cards was
+			# counted twice, restored by attention and then exempt in full).
+			var share: float = 1.0 - mock_counted_before(listener, by_id, it) if OS.get_environment("ACT_CASE_CARDS") == "added" else 1.0
 			for p in v.lean:
-				mock_case_items[p] = float(mock_case_items.get(p, 0.0)) + float(v.lean[p])
+				mock_case_items[p] = float(mock_case_items.get(p, 0.0)) + share * float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
