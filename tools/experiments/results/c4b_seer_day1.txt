@@ -1,0 +1,218 @@
+Godot Engine v4.7.2.stable.mono.official.ed1daf0bf - https://godotengine.org
+
+  nisha public: [["claim", false, "Nisha publicly claims to be the Seer."], ["info", false, "Nisha (as Seer, night 0): I looked at Greta and Edda: one of them reads as the Demon."]]
+  hollis public: [["claim", false, "Hollis publicly claims to be the Dowser."], ["info", false, "Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta."]]
+  new card fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c kind report: Nisha (as Seer, the night before you arrived): I looked at Greta and Edda: one of them reads as the Demon.
+  new card fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157 kind report: Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta.
+seed 100007: M=greta H=kiran X/Y/Z=["edda", "isolde", "constance"] U=merrin Dowser=hollis
+  nisha public: [["claim", false, "Nisha publicly claims to be the Seer."], ["info", false, "Nisha (as Seer, night 0): I looked at Greta and Edda: one of them reads as the Demon."]]
+  hollis public: [["claim", false, "Hollis publicly claims to be the Dowser."], ["info", false, "Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta."]]
+  new card fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c kind report: Nisha (as Seer, the night before you arrived): I looked at Greta and Edda: one of them reads as the Demon.
+  new card fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157 kind report: Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta.
+    edda items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+    isolde items ["teller:nisha:seer", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, true] held [true, true]
+    constance items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+  present 35 -> You take the floor: Case: Greta is evil (1 original reports). | Dorian: "That nudges me a little on Greta, honestly, I'm just nervous about treating it like proof yet." | Lian: "Maybe. Needs checking." | Isolde: "I've listened carefully, yet those reports still don't bring me to change my view of Greta." | 
+  present 36 -> You take the floor: Case: Greta is evil (1 original reports). | Hollis: "If those accounts stand accurate, the conclusion follows by strict necessity; I am persuaded." | Lian: "Maybe. Needs checking." | Dorian: "Probably? Sorry, some doubts." | Constance: "Other explanations fit as well as yours; it doesn't
+  B edda      held     0.416 -> 0.416  stance reject
+  B isolde    held     0.671 -> 0.671  stance reject
+  B constance held     0.576 -> 0.576  stance reject
+  nisha public: [["claim", false, "Nisha publicly claims to be the Seer."], ["info", false, "Nisha (as Seer, night 0): I looked at Greta and Edda: one of them reads as the Demon."]]
+  hollis public: [["claim", false, "Hollis publicly claims to be the Dowser."], ["info", false, "Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta."]]
+  new card fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c kind report: Nisha (as Seer, the night before you arrived): I looked at Greta and Edda: one of them reads as the Demon.
+  new card fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157 kind report: Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta.
+    edda items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+    isolde items ["teller:nisha:seer", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, true] held [true, true]
+    constance items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+  present 35 -> You take the floor: Case: Greta is evil (2 original reports). | Dorian: "That nudges me a little on Greta, honestly, I'm just nervous about treating it like proof yet." | Lian: "Maybe. Needs checking." | Hollis: "I had already incorporated those considerations into my view of Greta." | Kiran: "Smart money's
+  C edda      held     0.416 -> 0.419  stance reject
+  C isolde    held     0.671 -> 0.664  stance reject
+  C constance held     0.576 -> 0.579  stance reject
+  nisha public: [["claim", false, "Nisha publicly claims to be the Seer."], ["info", false, "Nisha (as Seer, night 0): I looked at Greta and Edda: one of them reads as the Demon."]]
+  hollis public: [["claim", false, "Hollis publicly claims to be the Dowser."], ["info", false, "Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta."]]
+  new card fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c kind report: Nisha (as Seer, the night before you arrived): I looked at Greta and Edda: one of them reads as the Demon.
+  new card fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157 kind report: Hollis (as Dowser, day 1): on the Square I sensed 1 evil among Kiran and Greta.
+    edda items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+    isolde items ["teller:nisha:seer", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, true] held [true, true]
+    constance items ["fact:771c151ab365c24d75c9e2538b05d275140f67c38720e7f3468233937037181c", "fact:030309a1e387c23ee1c4b4b6bae5e057112742cee6a4e6c0fea532151194b157"] core [false, false] held [true, true]
+  present 35 -> You take the floor: Case: Merrin is evil (2 original reports). | Dorian: "Other explanations fit as well as yours; it doesn't settle it for me." | Kiran: "I wouldn't bet on it. Try Greta." | Nisha: "It doesn't follow. Consider Greta." | Edda: "That won't wash with me." | Isolde: "Please, I don't think so. I f
+  F edda      held     0.314 -> 0.314  stance reject
+  F isolde    held     0.363 -> 0.366  stance reject
+  F constance held     0.085 -> 0.086  stance reject
+  dorian public: [["claim", false, "Dorian publicly claims to be the Seer."], ["info", false, "Dorian (as Seer, night 0): I looked at Bartholomew and Constance: one of them reads as the Demon."]]
+  greta public: [["claim", false, "Greta publicly claims to be the Dowser."], ["info", false, "Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew."]]
+  new card fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979 kind report: Dorian (as Seer, the night before you arrived): I looked at Bartholomew and Constance: one of them reads as the Demon.
+  new card fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6 kind report: Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew.
+seed 100014: M=bart H=agnes X/Y/Z=["constance", "isolde", "lian"] U=odette Dowser=greta
+  dorian public: [["claim", false, "Dorian publicly claims to be the Seer."], ["info", false, "Dorian (as Seer, night 0): I looked at Bartholomew and Constance: one of them reads as the Demon."]]
+  greta public: [["claim", false, "Greta publicly claims to be the Dowser."], ["info", false, "Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew."]]
+  new card fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979 kind report: Dorian (as Seer, the night before you arrived): I looked at Bartholomew and Constance: one of them reads as the Demon.
+  new card fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6 kind report: Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew.
+    constance items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    isolde items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    lian items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+  present 31 -> You take the floor: Case: Bartholomew is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Bartholomew slightly, without closing the case." | Kiran: "Tempting, but I'd hedge." | Agnes: "You don't need to sell me on Bartholomew; I'd already come to that view myself." | Greta: "I co
+  present 32 -> You take the floor: Case: Bartholomew is evil (1 original reports). | Greta: "All right, those accounts lock together tight. Even I can't poke a hole in that." | Nisha: "Maybe. I'm not sure all the pieces line up." | Kiran: "Tempting, but I'd hedge." | Agnes: "You don't need to sell me on Bartholomew; I'd a
+  B constance held     0.389 -> 0.389  stance reject
+  B isolde    held     0.303 -> 0.303  stance reject
+  B lian      held     0.485 -> 0.485  stance reject
+  dorian public: [["claim", false, "Dorian publicly claims to be the Seer."], ["info", false, "Dorian (as Seer, night 0): I looked at Bartholomew and Constance: one of them reads as the Demon."]]
+  greta public: [["claim", false, "Greta publicly claims to be the Dowser."], ["info", false, "Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew."]]
+  new card fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979 kind report: Dorian (as Seer, the night before you arrived): I looked at Bartholomew and Constance: one of them reads as the Demon.
+  new card fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6 kind report: Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew.
+    constance items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    isolde items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    lian items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+  present 31 -> You take the floor: Case: Bartholomew is evil (2 original reports). | Nisha: "A coherent account. It moves my read on Bartholomew slightly, without closing the case." | Kiran: "Tempting, but I'd hedge." | Greta: "I already had Bartholomew marked down for that before you walked over." | Dorian: "Sorry, I jus
+  C constance held     0.389 -> 0.392  stance reject
+  C isolde    held     0.303 -> 0.306  stance reject
+  C lian      held     0.485 -> 0.488  stance reject
+  dorian public: [["claim", false, "Dorian publicly claims to be the Seer."], ["info", false, "Dorian (as Seer, night 0): I looked at Bartholomew and Constance: one of them reads as the Demon."]]
+  greta public: [["claim", false, "Greta publicly claims to be the Dowser."], ["info", false, "Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew."]]
+  new card fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979 kind report: Dorian (as Seer, the night before you arrived): I looked at Bartholomew and Constance: one of them reads as the Demon.
+  new card fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6 kind report: Greta (as Dowser, day 1): on the Square I sensed 1 evil among Agnes and Bartholomew.
+    constance items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    isolde items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+    lian items ["fact:aa29bcf265d7256943328c1d529a0cdd567f9f360f9465dbbff60ad30a344979", "fact:02176ae53cad51d9125421229604a2ad88ef2ad80e5651e2a845c906a959b3c6"] core [false, false] held [true, true]
+  present 31 -> You take the floor: Case: Odette is evil (2 original reports). | Nisha: "Other explanations fit as well as yours; it doesn't settle it for me." | Greta: "You've not convinced me. Watch Bartholomew." | Dorian: "Sorry, no. I keep coming to Bartholomew." | Agnes: "I can't see it. I fear Bartholomew." | Kiran: "I
+  F constance held     0.368 -> 0.368  stance reject
+  F isolde    held     0.338 -> 0.338  stance reject
+  F lian      held     0.060 -> 0.060  stance reject
+  kiran public: [["claim", false, "Kiran publicly claims to be the Seer."], ["info", false, "Kiran (as Seer, night 0): I looked at Agnes and Greta: one of them reads as the Demon."], ["accusation", false, "Kiran publicly accused Agnes."]]
+  nisha public: []
+  new card fact:6f61c2dca33dcfea1e9d6272df52c6c1acfa4c714b20893bb2116c60ba51bd79 kind report: Kiran (as Seer, the night before you arrived): I looked at Agnes and Greta: one of them reads as the Demon.
+  new card fact:59156ffde63d9c6390d89345e3a02414e777011e69f88b493db309458ac65f80 kind accusation: Kiran publicly accused Agnes.
+  setup: 1 new reading cards
+  odette public: [["claim", false, "Odette publicly claims to be the Seer."], ["info", false, "Odette (as Seer, night 0): I looked at Kiran and Nisha: one of them reads as the Demon."]]
+  fenwick public: [["claim", false, "Fenwick publicly claims to be the Dowser."], ["info", false, "Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran."]]
+  new card fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab kind report: Odette (as Seer, the night before you arrived): I looked at Kiran and Nisha: one of them reads as the Demon.
+  new card fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4 kind report: Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran.
+seed 100028: M=kiran H=lian X/Y/Z=["nisha", "hollis", "edda"] U=agnes Dowser=fenwick
+  odette public: [["claim", false, "Odette publicly claims to be the Seer."], ["info", false, "Odette (as Seer, night 0): I looked at Kiran and Nisha: one of them reads as the Demon."]]
+  fenwick public: [["claim", false, "Fenwick publicly claims to be the Dowser."], ["info", false, "Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran."]]
+  new card fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab kind report: Odette (as Seer, the night before you arrived): I looked at Kiran and Nisha: one of them reads as the Demon.
+  new card fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4 kind report: Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran.
+    nisha items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [true, true] held [true, true]
+    hollis items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, false] held [true, true]
+    edda items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, true] held [true, true]
+  present 38 -> You take the floor: Case: Kiran is evil (1 original reports). | Bartholomew: "Moves me a bit on Kiran. Not all the way." | Lian: "Already factored that in on Kiran." | Fenwick: "Pretty tale! I'd cast Bartholomew instead." | Odette: "Unmoved. Bartholomew interests me more." | Dorian: "Sorry, I just don't see i
+  present 39 -> You take the floor: Case: Kiran is evil (1 original reports). | Bartholomew: "Moves me a bit on Kiran. Not all the way." | Dorian: "Probably? Sorry, some doubts." | Lian: "Already factored that in on Kiran." | Fenwick: "Pretty tale! I'd cast Bartholomew instead." | Odette: "Unmoved. Bartholomew interests me m
+  B nisha     joined   0.537 -> 0.537  stance reject
+  B hollis    held     0.343 -> 0.343  stance reject
+  B edda      held     0.297 -> 0.297  stance reject
+  odette public: [["claim", false, "Odette publicly claims to be the Seer."], ["info", false, "Odette (as Seer, night 0): I looked at Kiran and Nisha: one of them reads as the Demon."]]
+  fenwick public: [["claim", false, "Fenwick publicly claims to be the Dowser."], ["info", false, "Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran."]]
+  new card fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab kind report: Odette (as Seer, the night before you arrived): I looked at Kiran and Nisha: one of them reads as the Demon.
+  new card fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4 kind report: Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran.
+    nisha items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [true, true] held [true, true]
+    hollis items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, false] held [true, true]
+    edda items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, true] held [true, true]
+  present 38 -> You take the floor: Case: Kiran is evil (2 original reports). | Lian: "Moves Kiran partway up the board for me, still short of confirmed." | Bartholomew: "Maybe. Not sure." | Fenwick: "For my coin, I still suspect Bartholomew is the Demon of this piece, and Lian is likely evil too!" | Odette: "Unmoved. Bart
+  C nisha     joined   0.537 -> 0.537  stance reject
+  C hollis    held     0.343 -> 0.346  stance reject
+  C edda      held     0.297 -> 0.307  stance reject
+  odette public: [["claim", false, "Odette publicly claims to be the Seer."], ["info", false, "Odette (as Seer, night 0): I looked at Kiran and Nisha: one of them reads as the Demon."]]
+  fenwick public: [["claim", false, "Fenwick publicly claims to be the Dowser."], ["info", false, "Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran."]]
+  new card fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab kind report: Odette (as Seer, the night before you arrived): I looked at Kiran and Nisha: one of them reads as the Demon.
+  new card fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4 kind report: Fenwick (as Dowser, day 1): on the Square I sensed 1 evil among Lian and Kiran.
+    nisha items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [true, true] held [true, true]
+    hollis items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, false] held [true, true]
+    edda items ["fact:c3c0e4995da113086a395e34dda6ac58bdaa6e5ef2451ec4fc09335b4332b1ab", "fact:db0b8051293499ba6d3f9a372f2d15b164aa6f17e35c89013287c50c1b8ce9c4"] core [false, true] held [true, true]
+  present 38 -> You take the floor: Case: Agnes is evil (2 original reports). | Edda: "Turn those reports how you like, they don't change my mind on Agnes." | Fenwick: "Pretty tale! I'd cast Bartholomew instead." | Lian: "Doesn't hold. Look at Bartholomew." | Odette: "Unmoved. Bartholomew interests me more." | Dorian: "Sorry
+  F nisha     joined   0.069 -> 0.069  stance reject
+  F hollis    held     0.105 -> 0.105  stance reject
+  F edda      held     0.263 -> 0.262  stance reject
+  agnes public: [["info", false, "Agnes (as Seer, night 0): I looked at Hollis and Edda: one of them reads as the Demon."]]
+  constance public: [["claim", false, "Constance publicly claims to be the Dowser."], ["info", false, "Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis."]]
+  new card fact:5d783da02a1f80dcb891f90cf7ed632ef887e39e1087f2ddc3cd9fd42982ed05 kind report: Agnes (as Seer, the night before you arrived): I looked at Hollis and Edda: one of them reads as the Demon.
+  new card fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a kind report: Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis.
+seed 100034: M=hollis H=isolde X/Y/Z=["edda", "kiran", "jory"] U=bart Dowser=constance
+  agnes public: [["info", false, "Agnes (as Seer, night 0): I looked at Hollis and Edda: one of them reads as the Demon."]]
+  constance public: [["claim", false, "Constance publicly claims to be the Dowser."], ["info", false, "Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis."]]
+  new card fact:5d783da02a1f80dcb891f90cf7ed632ef887e39e1087f2ddc3cd9fd42982ed05 kind report: Agnes (as Seer, the night before you arrived): I looked at Hollis and Edda: one of them reads as the Demon.
+  new card fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a kind report: Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis.
+    edda items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    kiran items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    jory items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+  present 26 -> You take the floor: Case: Hollis is evil (1 original reports). | Nisha: "A coherent account. It moves my read on Hollis slightly, without closing the case." | Odette: "Possibly. I've heard tighter cases." | Edda: "Way I read the pot, I'm still most suspicious Nisha is the Demon, and Bartholomew is likely 
+  present 27 -> You take the floor: Case: Hollis is evil (1 original reports). | Odette: "It's coherent enough to nudge me slightly on Hollis, though I'm hardly ready to applaud." | Constance: "Those reports do not suffice to alter my judgment of Hollis." | Isolde: "I'm afraid I thought so too." | Edda: "That won't wash. I
+  B edda      held     0.518 -> 0.518  stance reject
+  B kiran     held     0.578 -> 0.578  stance reject
+  B jory      held     0.413 -> 0.413  stance reject
+  agnes public: [["info", false, "Agnes (as Seer, night 0): I looked at Hollis and Edda: one of them reads as the Demon."]]
+  constance public: [["claim", false, "Constance publicly claims to be the Dowser."], ["info", false, "Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis."]]
+  new card fact:5d783da02a1f80dcb891f90cf7ed632ef887e39e1087f2ddc3cd9fd42982ed05 kind report: Agnes (as Seer, the night before you arrived): I looked at Hollis and Edda: one of them reads as the Demon.
+  new card fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a kind report: Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis.
+    edda items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    kiran items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    jory items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+  present 26 -> You take the floor: Case: Hollis is evil (2 original reports). | Nisha: "A coherent account. It moves my read on Hollis slightly, without closing the case." | Odette: "Possibly. I've heard tighter cases." | Constance: "Those reports do not suffice to alter my judgment of Hollis." | Isolde: "I'm afraid I tho
+  C edda      held     0.518 -> 0.520  stance reject
+  C kiran     held     0.578 -> 0.582  stance reject
+  C jory      held     0.413 -> 0.417  stance reject
+  agnes public: [["info", false, "Agnes (as Seer, night 0): I looked at Hollis and Edda: one of them reads as the Demon."]]
+  constance public: [["claim", false, "Constance publicly claims to be the Dowser."], ["info", false, "Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis."]]
+  new card fact:5d783da02a1f80dcb891f90cf7ed632ef887e39e1087f2ddc3cd9fd42982ed05 kind report: Agnes (as Seer, the night before you arrived): I looked at Hollis and Edda: one of them reads as the Demon.
+  new card fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a kind report: Constance (as Dowser, day 1): on the Square I sensed 1 evil among Isolde and Hollis.
+    edda items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    kiran items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+    jory items ["teller:agnes:seer", "fact:8f8460e4b7eece710739911da47fee94045884b55cc4a4bbf239cdfb9d615b5a"] core [false, false] held [true, true]
+  present 26 -> You take the floor: Case: Bartholomew is evil (2 original reports). | Hollis: "Those accounts still permit Isolde as the Demon; I remain unpersuaded." | Odette: "You're joking, right?" | Constance: "Not warranted. I look to Hollis." | Isolde: "Please, I don't think so. I fear Hollis." | Edda: "That won't wash
+  F edda      held     0.559 -> 0.563  stance reject
+  F kiran     held     0.402 -> 0.406  stance reject
+  F jory      held     0.163 -> 0.166  stance reject
+  merrin public: [["info", false, "Merrin (as Seer, night 0): I looked at Greta and Bartholomew: one of them reads as the Demon."]]
+  fenwick public: []
+  new card fact:e383c036afdcff1ff31d5b0f144ac466c259a8e664577a0afb6cc4bb2b708829 kind report: Merrin (as Seer, the night before you arrived): I looked at Greta and Bartholomew: one of them reads as the Demon.
+  setup: 1 new reading cards
+  bart public: [["info", false, "Bartholomew (as Seer, night 0): I looked at Nisha and Merrin: one of them reads as the Demon."]]
+  fenwick public: [["info", false, "Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian."]]
+  new card fact:23cac7a82fca239ff364672d6d45512141d00128de721b7497c72e0c76ffbb9b kind report: Bartholomew (as Seer, the night before you arrived): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:76bf70a69721d4b9a51ecb9730fcce8c18d4b1eed0d61b92c12ad7638ffb6968 kind report: Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian.
+seed 100061: M=nisha H=dorian X/Y/Z=["merrin", "hollis", "agnes"] U=odette Dowser=fenwick
+  bart public: [["info", false, "Bartholomew (as Seer, night 0): I looked at Nisha and Merrin: one of them reads as the Demon."]]
+  fenwick public: [["info", false, "Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian."]]
+  new card fact:23cac7a82fca239ff364672d6d45512141d00128de721b7497c72e0c76ffbb9b kind report: Bartholomew (as Seer, the night before you arrived): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:76bf70a69721d4b9a51ecb9730fcce8c18d4b1eed0d61b92c12ad7638ffb6968 kind report: Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian.
+    merrin items ["teller:bart:seer", "teller:fenwick:dowser"] core [false, false] held [true, true]
+    hollis items ["teller:bart:seer", "teller:fenwick:dowser"] core [true, true] held [true, true]
+  present 46 -> You take the floor: Case: Nisha is evil (1 original reports). | Greta: "Okay, that moves the needle a little on Nisha, just don't expect me to hang someone on half a case." | Hollis: "Those accounts still permit Isolde as the Demon, with Agnes likely evil as well; I remain unpersuaded." | Dorian: "I thoug
+  present 47 -> You take the floor: Case: Nisha is evil (1 original reports). | Dorian: "I keep worrying Isolde could still be the Demon, yet honestly, laying this out really does change how I see Nisha." | Greta: "Maybe. I've questions yet." | Isolde: "Perhaps... but please, let's be sure." | Agnes: "You don't need to sel
+  B merrin    held     0.353 -> 0.353  stance reject
+  B hollis    joined   0.496 -> 0.496  stance reject
+  bart public: [["info", false, "Bartholomew (as Seer, night 0): I looked at Nisha and Merrin: one of them reads as the Demon."]]
+  fenwick public: [["info", false, "Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian."]]
+  new card fact:23cac7a82fca239ff364672d6d45512141d00128de721b7497c72e0c76ffbb9b kind report: Bartholomew (as Seer, the night before you arrived): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:76bf70a69721d4b9a51ecb9730fcce8c18d4b1eed0d61b92c12ad7638ffb6968 kind report: Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian.
+    merrin items ["teller:bart:seer", "teller:fenwick:dowser"] core [false, false] held [true, true]
+    hollis items ["teller:bart:seer", "teller:fenwick:dowser"] core [true, true] held [true, true]
+  present 46 -> You take the floor: Case: Nisha is evil (2 original reports). | Dorian: "I keep worrying Isolde could still be the Demon, yet honestly, laying this out really does change how I see Nisha." | Greta: "Maybe. I've questions yet." | Agnes: "You don't need to sell me on Nisha; I'd already come to that view mys
+  C merrin    held     0.353 -> 0.358  stance reject
+  C hollis    joined   0.496 -> 0.496  stance reject
+  bart public: [["info", false, "Bartholomew (as Seer, night 0): I looked at Nisha and Merrin: one of them reads as the Demon."]]
+  fenwick public: [["info", false, "Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian."]]
+  new card fact:23cac7a82fca239ff364672d6d45512141d00128de721b7497c72e0c76ffbb9b kind report: Bartholomew (as Seer, the night before you arrived): I looked at Nisha and Merrin: one of them reads as the Demon.
+  new card fact:76bf70a69721d4b9a51ecb9730fcce8c18d4b1eed0d61b92c12ad7638ffb6968 kind report: Fenwick (as Dowser, day 1): on the Docks I sensed 1 evil among Nisha and Dorian.
+    merrin items ["teller:bart:seer", "teller:fenwick:dowser"] core [false, false] held [true, true]
+    hollis items ["teller:bart:seer", "teller:fenwick:dowser"] core [true, true] held [true, true]
+  present 46 -> You take the floor: Case: Odette is evil (2 original reports). | Greta: "You've moved me an inch on Odette, though right now I still think Nisha is the Demon and Isolde is likely evil too." | Agnes: "Perhaps, but I'm not sure." | Isolde: "Forgive me, those same accounts still fit my fear that Nisha is the
+  F merrin    held     0.306 -> 0.307  stance reject
+  F hollis    joined   0.201 -> 0.201  stance reject
+
+C4b over 5 deals (10 NPCs, day-2 meeting, the Dowser's overlap public). Mean change in the listener's chance for the argued person:
+arm  unheld                 held                   joined                 partial               
+B    -                      +0.000 (n=12)          +0.000 (n=2)           -                     
+C    -                      +0.003 (n=12)          +0.000 (n=2)           -                     
+F    -                      +0.001 (n=12)          +0.000 (n=2)           -                     
+
+Held or joined, by the listener's voiced stance (how far its belief moved; the best in the arm):
+arm  reject                 partial                accept                 (none)                
+B    +0.000 (n=14)          -                      -                      -                     
+C    +0.003 (n=14)          -                      -                      -                     
+F    +0.001 (n=14)          -                      -                      -                     
+
+Held or joined, by the assessment's own verdict (scoped_stance):
+arm  reject                 partial                accept                 (none)                
+B    +0.000 (n=12)          +0.000 (n=2)           -                      -                     
+C    +0.004 (n=9)           +0.001 (n=5)           -                      -                     
+F    +0.001 (n=14)          -                      -                      -                     
