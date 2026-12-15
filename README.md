@@ -322,6 +322,10 @@ sim/social.gd     NPC-to-NPC exchanges, peer gift talk, agreement trust, confirm
                   tavern (gossip, the town's mood) in social_tavern.gd: one inheritance chain
                   over sim/social_base.gd, so Social's functions are unchanged
 sim/evil.gd       evil team AI: plan, bluffs, scapegoat, kill/poison choice, fabrications
+sim/evil_frames.gd  evil's two frames (who its story names as the Demon and as a Minion) and
+                  which frame each kind of lie goes to; the one place callers ask
+sim/borrowed_face.gd  a witness saying aloud that the Changeling may have worn someone's face
+sim/confront.gd   how someone answers when the player confronts them with a secret
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
 sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
@@ -342,6 +346,14 @@ workshop/         the shared case judge: case_eval.gd (possible worlds), connect
                   reading_confirm.gd (does a reading confirm what the listener knows),
                   circumstantial.gd (the hub), chronology.gd (curse epochs),
                   canvas_model.gd (the board's case model), solver_backend.gd
+workshop/jury_base.gd, jury_target.gd, jury_consequences.gd
+workshop/reason_attribution_base.gd, _whys.gd, _loo.gd, _scoring.gd
+workshop/shared_ledger_facts.gd, shared_ledger_evaluate.gd
+workshop/live_assessment_validity.gd, live_assessment_cards.gd
+workshop/reasoner_search.gd
+                  the parts of Jury, ReasonAttribution, SharedLedger, LiveAssessment and
+                  Reasoner (#995): each is one inheritance chain under the file that keeps
+                  the class's name, so its functions are unchanged
 workshop/live_activity_base.gd, live_activity_profiles.gd, live_activity_pack.gd,
    live_activity_factors.gd
                   LiveActivity's constants, movement inputs and per-person profiles, the C#
@@ -361,6 +373,7 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
 game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
 sim/build_info.gd, addons/build_stamp/
                   version and commit: git in a checkout, the export's stamp in a build
@@ -375,6 +388,7 @@ ui/paper_puppet.gd, puppet_portrait.gd, puppets/
                   paper-puppet portraits (a rig per character) in the conversation view
 ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
 ui/deliberating_overlay.gd  the progress card shown while a slow command runs
+ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
 ui/tutorial_steps.gd, tutorial_text.gd
                   the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
                   is the case itself)
