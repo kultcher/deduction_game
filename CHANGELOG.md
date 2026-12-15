@@ -10,10 +10,31 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 14, 2026
 
-### Tests and CI (Astra)
+### Tools for the narrowing and agency review (Lantern, Beadle, Quill, Herald)
+- **Probes that watch the reasoning without touching it:** a shared harness runs read-only probes
+  in bot games or over a playtest log. They record:
+  - **(I1)** where each good listener's suspicion of each person comes from, including the spillover
+    from readings that don't name them;
+  - **(I2)** what each listener already knew when a case was presented to them;
+  - **(I4)** whether each reply matched how far the listener actually moved.
+  Bot games come out identical with and without the probes. No change in play. #1032
+- **How each good vote was decided:** a tool records each good vote's margin and the terms behind
+  it, whether it was close or decided the tally, and which single term would have flipped it. A
+  "dry vote" asks one voter how they'd vote right now without changing their mind, and the sweep
+  reports it per cell. No change in play; golden identical. Beadle. #1031
+
+### Tests and CI (Astra, Bailiff)
 - **The own-gift doubt test runs on real readings:** it uses real Dowser readings and a real
   Poisoner instead of searching for games with a favourable verdict, about 8 seconds a run. No change
   in play. #1025
+- **The test overhaul's last pieces:**
+  - CI's suite timings are refreshed, so the slowest shard of a full run finishes within about 10%
+    of the others, down from up to 31% (#1028);
+  - the two slowest suites now build their case from a setup-only deal, taking seconds instead of
+    10–18 minutes (#1033);
+  - nine suites taking 20 seconds or more move off the per-PR fast list, saving about 7 minutes of
+    suite time on every PR (#1034).
+  No change in play. #1028, #1033, #1034
 
 ### Decided, not yet built
 - **NPC reasoning and player agency, open for review:** Astra's design review is now a design note
@@ -25,6 +46,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Reasoning styles** (new backlog item, `[open]`, Lantern adds it): NPCs approach facts differently,
   beyond Insight; an intuitive soul goes with the simplest story and with patterns ("this name keeps
   coming up in evil readings"), an analytical one weighs all the data, including some narrowing.
+  Lantern added it the same day (section 4, with Beadle). #1030
+- **Go for steps 1 and 2 of the narrowing and agency plan:** measuring tools and mock branches
+  only. The probes and vote records above are step 1; nothing that changes play is built until
+  Michael picks.
 
 ## Dec 13, 2026
 

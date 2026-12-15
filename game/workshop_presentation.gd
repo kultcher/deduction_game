@@ -263,8 +263,10 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var voiced_stance: String = assessment.stance
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
+	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
 	if not repeated and text == assessment.response and stance_subject != "" and g.w.by_id.has(stance_subject):
 		var after_susp: float = n.suspicion.get(stance_subject, 0.1)
+		stance_after = after_susp
 		already_aligned = holds_claim(headline.conclusion.type, stance_before)
 		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
 		if headline.conclusion.type in ["evil", "demon", "suspicious", "good", "marked"]:
@@ -431,8 +433,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"quoted": state.get("quoted", []), "trust_before": trust_before, "trust_after": n.trust,
 		"pressure_delta": n.pressure - pressure_before, "requested": state.requested,
 		"circumstantial_requested": state.get("circumstantial_requested", {})}, "One assessment controls supported presentation and shared belief ownership.")
-	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
-		"evil": false, "repeat": repeated, "model": "shared"})
+	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
+		"evil": false, "repeat": repeated, "model": "shared"}
+	if stance_after >= 0.0:
+		# The values the voiced stance was read from, before later refreshes in this command (the
+		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
+		# them (Codex on #1036). Log only; nothing reads it back.
+		stance_data.merge({"belief_before": stance_before, "belief_after": stance_after, "nothing_new": fresh.is_empty()})
+	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), stance_data)
 	# A public case they said they accepted: if they then vote no on that person, they say
 	# why (meeting plan M2d, vote resistance lines).
 	var ctype: String = str(root.conclusion.get("type", ""))
