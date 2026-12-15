@@ -26,6 +26,9 @@ on:
       ref:
         description: "Branch, tag or sha to sweep (blank: the dispatched ref)"
         default: ""
+      recollect_run:
+        description: "Re-collect only: the run id of an earlier sweep whose collect failed. Skips planning and shards, downloads that run's shard artifacts and runs this ref's collect step on them (the other inputs are ignored)"
+        default: ""
 
 permissions:
   contents: read
@@ -37,6 +40,7 @@ env:
 
 jobs:
   plan:
+    if: inputs.recollect_run == ''
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -184,14 +188,21 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # pushes the results to sweep-results/run-<id> (artifact storage can be unreachable)
+      actions: read     # a re-collect reads another run's artifacts
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+      # A re-collect (recollect_run) downloads an earlier run's shard artifacts: run 49431041463's
+      # collect failed on a half-written probe row before #1035's fix, and a re-run of the job
+      # keeps the workflow it was dispatched with (Seneschal, Dec 15). With no token the action
+      # reads the current run, as before.
       - uses: actions/download-artifact@v4
         with:
           pattern: sweep-*
           path: parts
+          run-id: ${{ inputs.recollect_run || github.run_id }}
+          github-token: ${{ inputs.recollect_run != '' && github.token || '' }}
       - name: Merge and report
         run: |
           mkdir -p report
@@ -249,6 +260,8 @@ jobs:
             report/probe_*.jsonl.gz
           retention-days: 90
       - name: Push results branch
+        env:
+          RECOLLECT: ${{ inputs.recollect_run }}
         run: |
           branch="sweep-results/run-${{ github.run_id }}"
           sha="$(git rev-parse HEAD)"
@@ -261,6 +274,7 @@ jobs:
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp "$RUNNER_TEMP"/res/* .
           printf 'Balance sweep run %s on %s. See docs/balance_sweep.md on main.\n' "${{ github.run_id }}" "$sha" > README.md
+          if [ -n "$RECOLLECT" ]; then printf 'Re-collected from the shard artifacts of run %s.\n' "$RECOLLECT" >> README.md; fi
           git add -A
           git commit -qm "Balance sweep results, run ${{ github.run_id }} ($sha)"
           git push -q origin "$branch"

@@ -66,6 +66,7 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
 | `ref` | dispatched ref | What to sweep. |
+| `recollect_run` | blank | Re-collect only: the id of an earlier run whose collect job failed. Planning and shards are skipped; the collect job downloads that run's shard artifacts (they're kept 30 days) and runs the dispatched ref's collect step on them, then uploads the report and pushes `sweep-results/run-<this run>` as usual. A re-run of the failed job wouldn't help, since it keeps the workflow it was dispatched with. Dispatch from `main` with only this input set. |
 
 The **plan** job splits each cell into seed ranges sized to `target_hours`. Each
 **shard** job builds the game and runs `tools/sweep_shard.py`: four `autoplay.gd`
