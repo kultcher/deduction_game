@@ -28,6 +28,9 @@ const Evidence = preload("res://workshop/live_evidence.gd")
 const WP = preload("res://game/workshop_presentation.gd")
 const Analyst = preload("res://tools/analyst.gd")
 const WorkshopCanvas = preload("res://game/workshop_canvas.gd")
+const CanvasModel = preload("res://workshop/canvas_model.gd")
+const Assess = preload("res://workshop/live_assessment.gd")
+const CaseEval = preload("res://workshop/case_eval.gd")
 
 var out = null
 var _snap: Dictionary = {}
@@ -197,7 +200,7 @@ static func _reject_reason(snapshot: Dictionary, data: Dictionary) -> String:
 ## How strong the case is in itself, apart from who hears it (Quill's proposal for the step-3
 ## strong / moderate / weak classes; Michael, Dec 15): the neutral juror's likelihood ratio for
 ## the case's conclusion from its cards alone, read off the player's board
-## (Analyst.evaluate, the tool the analyst bot and C4 use). Judged jointly, so whatever the cards
+## (the analyst bot's juror, as Analyst.evaluate builds it; see _juror). Judged jointly, so whatever the cards
 ## say together counts. {lr, posterior, impossible, cards}, or {} when the juror can't read the
 ## case or its conclusion isn't "evil" or "demon". Once per case per command.
 func _case_strength(g, snapshot: Dictionary, signature: String, target: String) -> Dictionary:
@@ -209,8 +212,7 @@ func _case_strength(g, snapshot: Dictionary, signature: String, target: String) 
 	var kind: String = str(root[0].conclusion.get("type", "")) if not root.is_empty() else ""
 	var ids: Array = snapshot.get("selected", [])
 	if kind in ["evil", "demon"] and target != "" and not ids.is_empty():
-		var view: Dictionary = WorkshopCanvas.view(g)
-		var ev: Dictionary = Analyst.evaluate(g, view, ids, _case_profiles(view, ids), target, Analyst.new_state(1.0), kind)
+		var ev: Dictionary = _juror(g, WorkshopCanvas.view(g), ids, target, kind)
 		if ev.get("ready", false):
 			out = {"lr": snappedf(float(ev.get("lr", 1.0)), 0.0001), "posterior": snappedf(float(ev.get("posterior", 0.0)), 0.0001),
 				"impossible": bool(ev.get("impossible", false)), "cards": ids.size()}
@@ -218,15 +220,22 @@ func _case_strength(g, snapshot: Dictionary, signature: String, target: String) 
 	return out
 
 
-## The profile facets (home and work, haunts, bonds) the case's selected receipts back, per person.
-## The canvas leaves profile receipts out of its evidence nodes, so Analyst.evaluate takes them
-## through its `profiles` argument instead; without this a case built on a home or a haunt would
-## be judged without it (Codex on #1038).
-static func _case_profiles(view: Dictionary, ids: Array) -> Dictionary:
+## The neutral juror on exactly the case's cards: Analyst.evaluate's model and assessment, with
+## the case's profile receipts (home and work, haunts, bonds) included as profile nodes, since the
+## canvas keeps them out of its evidence nodes (Codex on #1038), and each node cut down to the
+## receipts the case selected, so a haunt learned after the case was filed doesn't count toward it
+## (Codex on #1038). {ready, impossible, lr, posterior}.
+static func _juror(g, view: Dictionary, ids: Array, target: String, kind: String) -> Dictionary:
 	var chosen: Dictionary = {}
 	for id in ids:
 		chosen[str(id)] = true
-	var out: Dictionary = {}
+	var model = CanvasModel.new(view)
+	var root: String = model.selected
+	model.nodes[root].conclusion = {"type": kind, "target": target, "at": view.alignment_epoch}
+	for cid in ids:
+		var node: String = "e:" + str(cid)
+		if model.nodes.has(node) and not model.nodes[node].has("merged"):
+			model.connect_cards(node, root)
 	var facets_map: Dictionary = view.get("profile_facets", {})
 	for pid in facets_map:
 		var facets: Array = []
@@ -234,9 +243,24 @@ static func _case_profiles(view: Dictionary, ids: Array) -> Dictionary:
 			var info: Dictionary = facets_map[pid].get(f, {})
 			if info.get("unlocked", false) and info.get("receipt_ids", []).any(func(r): return chosen.has(str(r))):
 				facets.append(f)
-		if not facets.is_empty():
-			out[pid] = facets
-	return out
+		if facets.is_empty():
+			continue
+		var pnode: String = model.add_profile_info(pid, facets)
+		model.nodes[pnode]["receipt_ids"] = model.nodes[pnode].get("receipt_ids", []).filter(func(r): return chosen.has(str(r)))
+		model.connect_cards(pnode, root)
+	var compiled: Dictionary = model.compile(root)
+	if compiled.get("cards", []).is_empty():
+		return {"ready": false}
+	var input = WorkshopCanvas.snapshot(g, compiled)
+	input.private_evidence = []
+	input.evidence = input.evidence.filter(func(e): return e.id in input.selected)
+	input.listener = {"id": "ghost", "name": "Analyst", "trust": 0.5, "confidence": 0.5,
+		"insight": 0.5, "npc_trust": {}, "suspicion": {}, "source_doubt": {}, "own_gift": ""}
+	var prepared = Assess.prepare(input)
+	if not prepared.ready:
+		return {"ready": false}
+	var ev: Dictionary = CaseEval.evaluate(prepared.view, prepared.case)
+	return {"ready": true, "impossible": ev.impossible, "lr": float(ev.get("lr", 1.0)), "posterior": float(ev.get("posterior", 0.0))}
 
 
 ## The case's intermediate claims: the links it asserts. A Workshop canvas case keeps its whole
