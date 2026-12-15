@@ -134,12 +134,14 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		parts["self_nomination"] = commit_gap
 		s += commit_gap
 	var yes = s >= need
-	# They'd hang them, but take them for the Revenant while its totem may stand (Michael, Dec 6):
-	# the rope would curse one of the town, so they hold back, and say why.
-	if yes and revenant_curse_feared(w, v, nominee):
-		parts["revenant_curse"] = -(s - need) - 0.01
-		s = need - 0.01
-		yes = false
+	# They take the nominee for the Revenant while its totem may stand: the rope would curse one
+	# of the town. A cost on the vote, not a veto (Michael, Dec 15: replaces the Dec 6 absolute
+	# veto): a voter only moderately sure holds back, and says why; a very sure one still votes yes.
+	var curse_cost: float = revenant_fear_cost(w, v, nominee)
+	if curse_cost > 0.0:
+		parts["revenant_curse"] = -curse_cost
+		s -= curse_cost
+		yes = s >= need
 	var exact_parts: Dictionary = parts.duplicate()
 	exact_parts["suspicion"] = susp(v, nominee) # pressure is reported separately
 	w.dlog.decision(v.id, "vote", "evaluation", yes, {"parts": exact_parts,
@@ -159,6 +161,20 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if w.meeting.has("vote_parts"):
 		w.meeting["vote_parts"][v.id] = {"parts": exact_parts, "margin": s - need, "yes": yes}
 	return yes
+
+## What fearing the Revenant's curse costs `v`'s case for hanging `nominee` (Michael, Dec 15:
+## replaces the Dec 6 absolute veto): Meeting.REVENANT_CURSE_FEAR while `v` fears it, else 0. The
+## fear gives way when the rope would win: at four or fewer alive, the town's last days, or when
+## `v` takes the nominee for the Demon (its Demon chance more likely than not). The vote and a
+## good nomination both weigh it, so a nominator never calls for a hanging it would refuse.
+static func revenant_fear_cost(w, v, nominee: String) -> float:
+	if not revenant_curse_feared(w, v, nominee):
+		return 0.0
+	if w.living().size() <= 4:
+		return 0.0
+	if float(load("res://workshop/demon_candidates.gd").demon_chances_of_npc(v).get(nominee, 0.0)) >= 0.5:
+		return 0.0
+	return Tuning.Meeting.REVENANT_CURSE_FEAR
 
 ## Whether `v` holds back from hanging `nominee` for fear of the Revenant's curse (Michael, Dec 6):
 ## the Revenant is on the script, `v` takes the nominee for it, and no totem has been burned today

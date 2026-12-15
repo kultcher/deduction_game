@@ -509,6 +509,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `EVIL_VOTE_NONPIVOTAL_TEAMMATE` | `0.55` |  | `sim/mind_vote.gd` |
 | `EVIL_VOTE_SCION_COVER_MULT` | `0.70` |  | `sim/mind_vote.gd` |
 | `VOTE_BASE_NEED` | `0.52` | Voting threshold & player ballot leverage | `game/workshop_why.gd`, `sim/mind_vote.gd` |
+| `REVENANT_CURSE_FEAR` | `0.30` | How far fearing the nominee is the Revenant pulls a good vote down (Michael, Dec 15: replaces the Dec 6 absolute veto). A voter less than this sure past its line holds back, for the curse; a surer one still votes to hang. Lifted at four or fewer alive, or when the voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs the same cost against its nominating bar. | `sim/mind_vote.gd` |
 | `VOTE_CONFIDENCE_SCALE` | `0.12` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_DAY1_PENALTY` | `0.1` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_PARANOIA_WEIGHT` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |

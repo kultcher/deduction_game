@@ -1,6 +1,8 @@
-## Revenant votes (Michael, Dec 6): a townsperson who would hang someone but takes them for the
-## Revenant (a reading naming the Revenant among a group with them) holds back while its totem may
-## stand, and says why; once the Demonologist has burned a totem today, it votes as it would.
+## Revenant votes (Michael, Dec 6; Dec 15): a townsperson who would hang someone but takes them for
+## the Revenant (a reading naming the Revenant among a group with them) weighs the curse against its
+## case while the totem may stand. Only moderately sure, it holds back and says why; very sure, it
+## still votes to hang. The fear gives way at four or fewer alive, and once the Demonologist has
+## burned a totem today. A nominator weighs the same fear: it says so and names its next suspect.
 ##   godot --headless --path . --script res://tools/test_revenant_votes.gd
 extends SceneTree
 
@@ -8,6 +10,8 @@ const Game = preload("res://game/game.gd")
 const MindVote = preload("res://sim/mind_vote.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const GameBoard = preload("res://game/game_board.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 var checks := 0
 var fails := 0
@@ -35,10 +39,19 @@ func _init() -> void:
 	var x = goods[2]
 	for m in w.living():
 		v.suspicion[m.id] = 0.1
-	v.suspicion[t.id] = 0.97
 	w.meeting = {"block": "", "block_count": 0, "nominated": [t.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
-	var plain: bool = MindVote.vote(w, v, t.id, "player", true, "", 0)
-	check(plain, "without a Revenant reading, it votes to hang %s" % t.name)
+	# Only moderately sure: the lowest suspicion at which it would hang t a little past its line.
+	var plain: bool = false
+	var sure_margin: float = 0.0
+	for k in range(30, 100):
+		v.suspicion[t.id] = float(k) / 100.0
+		w.meeting["vote_parts"] = {}
+		plain = MindVote.vote(w, v, t.id, "player", true, "", 0)
+		sure_margin = float(w.meeting["vote_parts"][v.id]["margin"])
+		# A little past the line, so a refreshed belief's small drift keeps it there.
+		if plain and sure_margin >= 0.1:
+			break
+	check(plain and sure_margin < Tuning.Meeting.REVENANT_CURSE_FEAR, "without a Revenant reading, it votes to hang %s (margin %.2f)" % [t.name, sure_margin])
 	# An Archivist's reading: one of t and x is the Revenant.
 	v.info_log.append({"day": 0, "phase": 3, "role": "archivist", "data": {"pair": [t.id, x.id], "role": "revenant"}, "text": "test", "shared": false})
 	check(MindVote.takes_for_revenant(v, t.id) and not MindVote.takes_for_revenant(v, goods[3].id), "a reading naming the Revenant among them makes it take them for it; not someone else")
@@ -48,10 +61,45 @@ func _init() -> void:
 	var res: Dictionary = {"nominee": t.id, "no": [v.id], "yes": [], "voter_parts": w.meeting["vote_parts"], "by": "player", "threshold": 4, "count": 2, "outcome": "failed"}
 	var lines: Array = MindVote.vote_resistance_lines(w, res)
 	check(lines.any(func(l): return "Revenant" in str(l.get("statement", "")) and t.name in str(l.get("statement", ""))), "and says why (%s)" % str(lines.map(func(l): return l.get("statement", ""))))
+	# Very sure, it braves the curse (Michael, Dec 15: the fear is a cost, not a veto).
+	var moderate: float = float(v.suspicion[t.id])
+	v.suspicion[t.id] = 1.0
+	w.meeting["vote_parts"] = {}
+	var brave: bool = MindVote.vote(w, v, t.id, "player", true, "", 0)
+	var brave_margin: float = float(w.meeting["vote_parts"][v.id]["margin"])
+	check(brave and w.meeting["vote_parts"][v.id]["parts"].has("revenant_curse"), "very sure, it votes to hang them despite the curse (margin %.2f after the fear)" % brave_margin)
+	v.suspicion[t.id] = moderate
+	# A good nominator weighs the same fear: it says so and names its next suspect (B1).
+	var y = goods[3]
+	v.suspicion[y.id] = moderate + 0.1
+	v.suspicion[t.id] = moderate + 0.15
+	var m2: Dictionary = {"block": "", "block_count": 0, "nominated": [], "nominators": [], "results": [], "pending": {}, "vote_parts": {}}
+	w.meeting = m2
+	var pick = MindMeeting._good_nomination(w, v, m2, "")
+	var wished: bool = m2.get("curse_wishes", []).any(func(e): return e["by"] == v.id and e["want"] == t.id)
+	check(wished and (pick == null or pick["nominee"] != t.id), "a nominator who fears %s is the Revenant passes them over (%s)" % [t.name, str(pick)])
+	var remark: Dictionary = MindMeeting.curse_remark(w, v.id)
+	check(t.name in str(remark.get("statement", remark.get("text", ""))) and "Revenant" in str(remark.get("statement", remark.get("text", ""))), "and says so (%s)" % str(remark.get("statement", "")))
+	check(MindMeeting.curse_remark(w, v.id).is_empty(), "once a meeting")
+	w.meeting = {"block": "", "block_count": 0, "nominated": [t.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
+	v.suspicion[t.id] = moderate
+	v.suspicion[y.id] = 0.1
+	# The rope would win: at four or fewer alive the fear gives way.
+	var alive_before: Array = w.living()
+	var spare: Array = alive_before.filter(func(m): return m != v and m != t and m != x)
+	var killed: Array = []
+	while w.living().size() > 4 and not spare.is_empty():
+		var d = spare.pop_back()
+		d.alive = false
+		killed.append(d)
+	check(MindVote.revenant_fear_cost(w, v, t.id) == 0.0 and MindVote.vote(w, v, t.id, "player", true, "", 0), "at four alive the fear gives way, and it votes to hang them")
+	for d in killed:
+		d.alive = true
 	# The Demonologist burned a totem today: the town hears of it, and it votes as it would.
 	w.totem_burned_day = w.day
 	w.meeting["vote_parts"] = {}
-	check(MindVote.vote(w, v, t.id, "player", true, "", 0), "with a totem burned today, it votes to hang them")
+	var burned_yes: bool = MindVote.vote(w, v, t.id, "player", true, "", 0)
+	check(burned_yes, "with a totem burned today, it votes to hang them (%s)" % str(w.meeting["vote_parts"].get(v.id, {})))
 	# A heard reading counts as its own does.
 	var v2 = goods[3]
 	for m in w.living():
