@@ -3,7 +3,8 @@
 Per presented card, from the agency_presentation row:
   disclosure  the listener didn't hold it before the case (held_before false)
   reminder    held, but its item had faded (0 <= attention_before < 1)
-  in_view     held and fully attended (attention_before 1, or -1 with attention off)
+  in_view     held and fully attended (attention_before 1, or -1 with attention off), or in the
+              listener's core
 Per row: argument = |joint_vs_own.joint| >= ARG (the stored case's joint value on the target, in
 log-odds; what the cards say together beyond their own values). Mix:
   "disclosure" (any card new), else "reminder" (any faded), else "in view"; plus "+argument".
@@ -43,7 +44,9 @@ def mix_of(r):
             roles["disclosure"] += 1
         else:
             a = c.get("attention_before", -1)
-            roles["reminder" if a is not None and 0 <= a < 0.999 else "in_view"] += 1
+            # A card in the listener's core counts as in view (as the probe's own `role`, Lantern).
+            faded = a is not None and 0 <= a < 0.999 and not c.get("in_core_before")
+            roles["reminder" if faded else "in_view"] += 1
     j = (r.get("joint_vs_own") or {}).get("joint")
     arg = None if j is None else abs(float(j)) >= ARG
     base = "disclosure" if roles["disclosure"] else "reminder" if roles["reminder"] else "in view"
