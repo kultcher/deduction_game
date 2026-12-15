@@ -5,6 +5,7 @@
 ##   public             the case's evidence didn't mark it private
 ##   refreshed_before   the day its recency was last reset for this listener (-1: never)
 ##   in_core_before     the card's item was already in the listener's core (judged together)
+##   attention_before   (mock/agency-act-attn) its item's attention before the case, 0..1; -1 none
 ## and for the case:
 ##   joined_before      every card already sat in one item or in the core: the case adds nothing
 ##                      the listener hadn't counted (the "made" connection; Lantern, Dec 14)
@@ -101,6 +102,7 @@ func _listener_state(g, n) -> Dictionary:
 	for k in cx.get("core", {}).get("seed", []) + cx.get("core", {}).get("members", []):
 		core_keys[str(k)] = true
 	var card_item: Dictionary = {}
+	var card_attention: Dictionary = {}
 	for it in cx.get("items", []):
 		# The Hexer "day" overlay only adds the Hexer factor; its cards live in their night or
 		# Augur items, so mapping them here would mis-join them (Codex on #1032; as case_plan).
@@ -108,6 +110,8 @@ func _listener_state(g, n) -> Dictionary:
 			continue
 		for cid in it.get("cards", []):
 			card_item[str(cid)] = str(it.get("key", ""))
+			if it.has("attention"):
+				card_attention[str(cid)] = float(it.attention)
 	var state: Dictionary = n.workshop_state
 	return {
 		"held": held,
@@ -115,6 +119,7 @@ func _listener_state(g, n) -> Dictionary:
 		"refresh": state.get("card_refresh", {}).duplicate(),
 		"core_keys": core_keys,
 		"card_item": card_item,
+		"card_attention": card_attention,
 		"judge": Judge.judge_rows(g, n.id),
 	}
 
@@ -142,6 +147,10 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 			"public": _heard_in_public(g, sid),
 			"refreshed_before": int(snap.refresh.get(sid, -1)),
 			"in_core_before": item_key != "" and snap.core_keys.has(item_key),
+			# MOCK (agency lead pair, Michael Dec 15): the attention its item had in the listener's
+			# last belief refresh before the case; under 1 = drifted, 1 = attended (or own, or fresh);
+			# -1 when the item carries none (flags off, or the card not held).
+			"attention_before": snappedf(float(snap.card_attention.get(sid, -1.0)), 0.0001),
 		})
 	# Joined before (Lantern, Dec 14): every presented card sits in one item already, or in the
 	# core's items. A case then adds nothing beyond what the listener counted (Connections.cases).
