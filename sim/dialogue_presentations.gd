@@ -101,15 +101,14 @@ static func _own_standouts(w, listener_id: String, suspicion_map: Dictionary, ex
 	return {"demon_id": ids[0], "accomplice_id": acc}
 
 ## Who a listener's "my stronger suspicion remains..." reply leaves out: the case's own subject,
-## and, for an evil listener voicing its good self, its own teammates. Naming them hands the town
-## the evil pair, most plainly at three alive (Coroner B4, seed 100027 day 5). The good self may
-## still name someone else, or nobody.
+## and, for a Minion voicing its good self, its own Demon (Michael, Dec 15: a Demon bussing its
+## Minion in a reply is fine; a Minion never names its own Demon here). Evil voices its good
+## self's reply when the stances agree, and that self's standouts can include the Demon. The good
+## self may still name its next suspect, or nobody.
 static func _standout_exclusions(w, listener_id: String, stance_subject: String) -> Array:
 	var out: Array = [stance_subject]
-	if w.by_id.has(listener_id) and w.by_id[listener_id].is_evil():
-		for m in w.evil_team():
-			if m.id != listener_id:
-				out.append(m.id)
+	if w.by_id.has(listener_id) and w.by_id[listener_id].is_evil() and listener_id != w.demon_id and w.by_id.has(w.demon_id):
+		out.append(w.demon_id)
 	return out
 
 ## Extract at most two suspects from a rival world (top Demon + single highest-suspicion #2 evil).

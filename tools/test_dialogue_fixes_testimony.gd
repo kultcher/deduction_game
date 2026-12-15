@@ -13,6 +13,7 @@ const RecentSightings = preload("res://game/recent_sightings.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks = 0
 var fails = 0
@@ -34,6 +35,7 @@ func _init() -> void:
 	_own_standouts()
 	_meeting_echo()
 	_own_sightings_left_out()
+	_minion_spares_demon()
 	print("Playtest 13910 dialogue: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -177,21 +179,29 @@ func _own_standouts() -> void:
 	pick = Presentations._own_standouts(w, me.id, sharp)
 	_check(pick["demon_id"] == others[0].id and pick["accomplice_id"] == others[1].id, "two clear standouts are named")
 	_check(Presentations._own_standouts(w, me.id, sharp, [others[0].id])["demon_id"] == others[1].id, "the case's own subject is excluded")
-	# Coroner B4: an evil listener voicing its good self never names its own teammates.
 	_check(Presentations._standout_exclusions(w, me.id, "x") == ["x"], "a good listener excludes only the case's subject")
-	var team: Array = w.evil_team()
-	if team.size() >= 2:
-		var ev = team[0]
-		var mate = team[1]
-		var excl: Array = Presentations._standout_exclusions(w, ev.id, "x")
-		_check(mate.id in excl and not ev.id in excl, "an evil listener excludes its teammates")
-		var hot := {}
-		for p in w.living():
-			hot[p.id] = 0.2
-		hot[mate.id] = 0.6
-		_check(Presentations._own_standouts(w, ev.id, hot, excl)["demon_id"] != mate.id, "an evil listener never offers its teammate as the Demon")
-	else:
-		_check(false, "the deal has two evil souls to test with")
+
+## Michael, Dec 15: in a case reply, a Minion never names its own Demon among its standouts;
+## the Demon may still name its Minions (bussing is fine).
+func _minion_spares_demon() -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		var w = g.w
+		var minions: Array = w.evil_team().filter(func(m): return m.id != w.demon_id)
+		return {"minion": minions[0]} if not minions.is_empty() and w.by_id.has(w.demon_id) else {}, 10)
+	_check(not found.is_empty(), "a deal with a Minion and a Demon")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var minion = found.minion
+	var demon = w.by_id[w.demon_id]
+	var excl: Array = Presentations._standout_exclusions(w, minion.id, "x")
+	_check(demon.id in excl and "x" in excl, "a Minion leaves its Demon out (seed %d)" % found.seed)
+	var hot := {}
+	for p in w.living():
+		hot[p.id] = 0.2
+	hot[demon.id] = 0.7
+	_check(Presentations._own_standouts(w, minion.id, hot, excl)["demon_id"] != demon.id, "a Minion never offers its Demon, even as its hottest suspicion")
+	_check(not minion.id in Presentations._standout_exclusions(w, demon.id, "x"), "the Demon may still name its Minion")
 
 ## 15: a reason or "X is lying" already said at this meeting is pointed back to.
 func _meeting_echo() -> void:
