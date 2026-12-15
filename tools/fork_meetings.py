@@ -112,15 +112,28 @@ def main():
     s0, s1 = (int(x) for x in a.seeds.split(":"))
     os.makedirs(a.out, exist_ok=True)
     rows_path = os.path.join(a.out, "forks.jsonl")
+    # Resume: skip forks already written, and reuse a finished A log (a killed run leaves both behind).
+    done = set()
+    if os.path.exists(rows_path):
+        done = {(r["seed"], r["day"]) for r in (json.loads(l) for l in open(rows_path, encoding="utf-8") if l.strip())}
     with open(rows_path, "a", encoding="utf-8") as fh:
         for seed in range(s0, s1):
-            a_ev = run(a.godot, seed, a.npcs, os.path.join(a.out, "A_%d" % seed), [])
+            a_path = os.path.join(a.out, "A_%d" % seed, "active", "case_%d.jsonl" % seed)
+            a_ev = None
+            if os.path.exists(a_path):
+                a_ev = [json.loads(l) for l in open(a_path, encoding="utf-8") if l.strip()]
+                if not a_ev or a_ev[-1]["type"] != "case_summary":
+                    a_ev = None
+            if a_ev is None:
+                a_ev = run(a.godot, seed, a.npcs, os.path.join(a.out, "A_%d" % seed), [])
             if a_ev is None:
                 print("seed %d: no log" % seed, flush=True)
                 continue
             grim = next((e for e in a_ev if e["type"] == "grimoire"), None)
             good_ids = {p["id"] for p in grim["data"]["npcs"] if p.get("align") == "good"} if grim else set()
             for day in meeting_presents(a_ev):
+                if (seed, day) in done:
+                    continue
                 b_ev = run(a.godot, seed, a.npcs, os.path.join(a.out, "B_%d_%d" % (seed, day)),
                            ["--skip-present-day", str(day), "--stop-after-day", str(day)])
                 if b_ev is None:
