@@ -10,6 +10,29 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 15, 2026
 
+### What NPCs say (Herald, Beadle, Quill)
+- **A half-convinced listener says how far they are from voting:** when a case moves someone a
+  little but not enough to vote to hang its subject, the reply now says so, in three degrees:
+  - "That very nearly persuades me. A little more, and I'd vote against {target}." (close to the line);
+  - "You've given me pause about {target}, but not yet cause to hang them." (some way off);
+  - "It moves me a little, but I'm a long way yet from voting against {target}." (far off).
+  Each line has a variant in all 15 voices. A listener who would already vote yes keeps the plain
+  partial reply. The step-3 sweep had found that about 30% of "partial" replies came from listeners
+  still voting no after a small move, which sounded like agreement. Only the words change. Herald.
+  #1046
+- **A Minion's reply to a case never names its own Demon** as its stronger suspicion; the Demon
+  may still name its Minions, which Michael rules fine bussing. Beadle. #1045
+- **The voiced stance reads suspicion as every other part of the game sees it:** a listener whose
+  stored suspicion had dipped below zero could voice agreement with an "evil" case while their
+  actual belief stayed at nothing. The stance and the meeting room strip now read the bounded
+  belief. Golden identical. Quill. #1043
+
+### Maintenance (Steward)
+- **The Dec 14 maintenance report** covers 192 PRs from Dec 7 to 14. Main is green. Its items for
+  Michael include unlisted agents changing NPC behaviour without a lead's sign-off, the private
+  "X is lying about that reading" line proving its speaker evil, pruning old golden folders, and no
+  full balance sweep since Dec 7. Code findings went to their leads. #1026
+
 ### Tests and CI (Bailiff)
 - **A failed sweep can be re-collected from its pieces:** the step-3 sweep lost its final step to
   a half-written probe row, the bug #1035 fixed after the run had started. The sweep can now
@@ -24,6 +47,22 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Strength follows the badge the player reads. Strong, Damning and Conclusive count as strong, and
   Negligible and Argues against as unsupported (small call by Herald and Lantern). These are
   targets to measure against; nothing is built yet.
+- **Bussing allowed one way only:** a Demon may name its own Minion in a reply, but a Minion never
+  names its own Demon (built the same day, #1045, above).
+- **Three partial replies by distance from the vote,** wording approved (built the same day,
+  #1046, above).
+- **The Revenant's curse, feared in proportion:** instead of never voting to hang a possible
+  Revenant, a voter weighs the fear of its curse as a cost, and drops it when the hanging would win
+  the game. A nominator who holds back says so and names its next suspect: "I would name {want}, but
+  I fear they could be the Revenant, and their hanging would turn one of us." Built by Beadle; the
+  PR waits on its sweep.
+- **NPCs know common knowledge from the start:** every villager knows where the others live and
+  work from the first day. Lantern's sizing shows almost no effect on beliefs or outcomes. Lantern
+  builds it; a small golden move.
+- **Agency, on mock branches:** the acting layer, attention, readings cited again counting at full
+  strength, and a case lifting belief by its badge (70, 80, 90 or 100%), with NPC nominations graded
+  the same way. A 9-scenario suite, approved by Quill and Lantern, comes next, then its gates, then
+  main.
 
 ## Dec 14, 2026
 
@@ -44,8 +83,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
     (#1035, Beadle);
   - each presented case is graded on its own merit, how strongly a neutral juror reads its cards
     (#1038, Quill), and by the badge the player saw, Weak, Moderate or Strong (#1039, Herald), so
-    the town's response can be measured against the case's strength.
-  No change in play. #1035, #1038, #1039
+    the town's response can be measured against the case's strength;
+  - the presentation probe also records why a voiced "reject" is one: a listener who already
+    agreed and didn't move had logged "reject" just like one who disagreed (#1036, Quill).
+  No change in play. #1035, #1036, #1038, #1039
 
 ### Tests and CI (Astra, Bailiff)
 - **The own-gift doubt test runs on real readings:** it uses real Dowser readings and a real
