@@ -27,7 +27,7 @@ const Seeds = preload("res://tools/fixture_seeds.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 
 const NPCS = 10
-const DEALS = 3
+const DEALS = 3  # the full suite; the slow list's cut-down overrides _deals()
 
 var checks: int = 0
 var fails: int = 0
@@ -38,6 +38,11 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		fails += 1
 		push_error("FAIL: " + label)
+
+
+## How many deals to measure: DEALS here, 1 in the slow list's cut-down (tools/test_agency_*_quick.gd).
+func _deals() -> int:
+	return DEALS
 
 
 func _init() -> void:
@@ -55,7 +60,7 @@ func _init() -> void:
 func _run() -> void:
 	var used: int = 0
 	var s: int = Seeds.SEEDS_FROM
-	while used < DEALS and s < Seeds.SEEDS_FROM + 40:
+	while used < _deals() and s < Seeds.SEEDS_FROM + 40:
 		if _deal(s):
 			used += 1
 		s += 1

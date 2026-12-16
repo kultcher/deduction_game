@@ -2,7 +2,7 @@
 
 - **Base:** `claude/agency-acting-layer` at 0a6684c2 (Lantern's acting layer), on `claude/agency-scenario-suite`, for Lantern to merge into the acting-layer PR.
 - **Status:** all ten suites pass both arms locally. Each suite runs once with `Connections.acting_layer` off (today's judge, with the branch's vote bars) and once on, in one process, and restores the layer to true before quitting.
-- **Next actor:** Lantern merges this into the acting-layer PR. Seneschal decides which lists the suites go on (see below).
+- **Next actor:** Lantern merges this into the acting-layer PR. Bailiff checks the slow-list total (see Lists).
 
 ## What it is
 
@@ -32,7 +32,15 @@ Michael asked on Dec 15 for a fixed scenario suite that answers the agency quest
 
 ## Lists
 
-None of the suites is near the fast list's 15 s. All run on main and nightly. For the slow list, a cut-down version (one deal, both arms) of s1 (about 70 s) and s6 (about 2 min) would guard the two invariants most likely to break quietly: new and held end equal, and a repeat earns nothing. That's for Seneschal to decide.
+All ten full suites run on main and nightly only (Seneschal, Dec 16). None is near the fast list's 15 s.
+
+Two one-deal cut-downs are on `tools/ci_slow_suites.txt` (Seneschal, Dec 16):
+- `test_agency_s1_quick` (77.6 s through `run_gd_tests.py` locally): new and held end equal.
+- `test_agency_s6_quick` (94.2 s): an unchanged repeat earns nothing.
+
+Both run both rules. They subclass the full suites, which now read their deal count from `_deals()`.
+
+**For Bailiff, the slow-list budget:** the cut-downs add about 3 minutes (about 172 s locally; GitHub's runners may differ). The list was 831 s by `tools/ci_suite_times.txt`, so it comes to about 17 minutes against the 15-minute budget. The cut-downs have no entry in `ci_suite_times.txt` yet: the shard balancer counts a missing suite as 15 s until the next refresh.
 
 ## Proposed for the backlog
 
