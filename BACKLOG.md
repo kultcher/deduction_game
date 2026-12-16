@@ -52,7 +52,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     7. Augur chime-ins `[open]`
     8. A "your story changed" press at the podium `[open]`
     9. Answering an accusing reading at the podium `[open]`
-    10. \* Revenant curse fear, scaled `[decided]`
   - [Numbers](#numbers)
     1. Window sightings rise as the town grows watchful `[tentative]`
     2. Revisit the Storyteller's good-lean trigger `[tentative]`
@@ -86,7 +85,6 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Gift doubt for readings the judge doesn't check `[open]`
   2. Persistence Confidence: a working theory that colours new evidence `[tentative]`
   3. "Not being seen out" as evidence `[deferred, Michael, Nov 28]`
-  4. NPCs know common knowledge from the start `[decided]`
 - [Tabled](#tabled)
 - [Closed](#closed)
 
@@ -501,16 +499,6 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   podium press: the gift press only asks for what its own gift has shown. Owner: **Beadle**.
   [open]
 
-- **Revenant curse fear, scaled** (Michael, Dec 15). Replaces the Dec 6 absolute veto on voting to
-  hang a possible Revenant. The fear of its curse becomes a scaled cost on the vote (a new constant,
-  `REVENANT_CURSE_FEAR`, 0.30), lifted at four or fewer alive or when the voter takes the nominee
-  for the Demon. A nominator who holds back
-  for that fear says so and names its next suspect instead, in Michael's approved line: "I would name
-  {want}, but I fear they could be the Revenant, and their hanging would turn one of us." (15
-  voices). Related: "Revenant seeks execution" under smarter evil (Priority 3). Owner: **Beadle**,
-  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR #1052
-  (Beadle, Dec 16).*
-
 ### Numbers
 
 - **Window sightings rise as the town grows watchful** (Michael, Dec 6, via Seneschal; from the
@@ -833,12 +821,6 @@ Tier 3 file splits, which closed on Dec 13 when #995 merged (BACKLOG_COMPLETED.m
   hub, since it's hard to confirm and subject to chance. From
   [reading_interpretation.md](docs/design/reading_interpretation.md) section 1.3. Owner
   Lantern. **[deferred, Michael, Nov 28]**
-- **NPCs know common knowledge from the start** (Michael, Dec 15). Every mind holds the town's home
-  and work cards from the first day, as any villager would know where their neighbours live and
-  work. Lantern's sizing on the agency mock branch (`MOCK_PROFILE_HELD`) shows almost no effect on
-  golden's beliefs or outcomes; a 300-seed and a 50-seed check are still running. Expect a small
-  golden move. Owner: **Lantern**. `[decided]`
-
 ## Tabled
 
 Kept for the record and a later look; not on the active list (Michael, Nov 18).

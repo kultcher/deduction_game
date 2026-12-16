@@ -211,6 +211,28 @@ session notes are kept for the record; code pointers may have moved since.
     constant), then builds after confronting a secret (D20). Owner: **Beadle**. [decided]
     *Built (Beadle, claude/beadle-alibi-lie, `Evil.alibi_lies`): no new constant.*
 
+## Built, Dec 15, 2026 (closed by Claude-Vicar)
+
+- **Revenant curse fear, scaled** is built: #1052, merged Dec 15. The entry as it stood:
+
+  - **Revenant curse fear, scaled** (Michael, Dec 15). Replaces the Dec 6 absolute veto on voting to
+    hang a possible Revenant. The fear of its curse becomes a scaled cost on the vote (a new constant,
+    `REVENANT_CURSE_FEAR`, 0.30), lifted at four or fewer alive or when the voter takes the nominee
+    for the Demon. A nominator who holds back
+    for that fear says so and names its next suspect instead, in Michael's approved line: "I would name
+    {want}, but I fear they could be the Revenant, and their hanging would turn one of us." (15
+    voices). Related: "Revenant seeks execution" under smarter evil (Priority 3). Owner: **Beadle**,
+    with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR #1052
+    (Beadle, Dec 16).*
+
+- **NPCs know common knowledge from the start** is built: #1053, merged Dec 15 (golden `baseline_2d92814`). The entry as it stood:
+
+  - **NPCs know common knowledge from the start** (Michael, Dec 15). Every mind holds the town's home
+    and work cards from the first day, as any villager would know where their neighbours live and
+    work. Lantern's sizing on the agency mock branch (`MOCK_PROFILE_HELD`) shows almost no effect on
+    golden's beliefs or outcomes; a 300-seed and a 50-seed check are still running. Expect a small
+    golden move. Owner: **Lantern**. `[decided]`
+
 ## Built, Dec 13, 2026 (closed by Claude-Quill)
 
 - **No broken reading clears the Demon frame, for more gifts** is built (#987, merged Dec 13, golden

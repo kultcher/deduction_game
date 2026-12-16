@@ -8,7 +8,40 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 16, 2026
+
+### What NPCs say (Herald)
+- **An evil villager speaking through its cover uses the half-convinced replies too** ("A little
+  more, and I'd vote against…"), chosen just as a good villager's would be. Before, only good
+  villagers had them, which set evil apart in exactly the moments the lines cover (Michael, Dec 16).
+  #1056
+
+### Tests, CI and speed (Argon, Beadle, Lantern)
+- **The Workshop's reasoning caches are bounded,** so a long case no longer holds hundreds of
+  megabytes of stale entries. Zero drift. Argon. #1047
+- **Two test fixes:** a defence test now uses a real block of the town (#1055); two suites that
+  counted a mind's facts leave out the town's common knowledge, fixing main's red run after #1053
+  (#1057). No change in play. #1055, #1057
+
 ## Dec 15, 2026
+
+### NPC behaviour and belief (Beadle, Lantern)
+- **The Revenant's curse is feared in proportion:** a good voter who thinks a nominee may be the
+  Revenant no longer refuses outright to hang them. The fear weighs on the vote: a voter only
+  moderately sure votes no and says why, a very sure one votes to hang anyway. The fear lapses at
+  four or fewer alive, or when the voter thinks the nominee is more likely than not the Demon. A
+  nominator held back by it says so, once a meeting: "I would name {want}, but I fear they could be
+  the Revenant, and their hanging would turn one of us." (15 voices).
+  - Over 150 paired seeds a cell, votes the curse decided fell by about four fifths (101 to 22
+    bot, 107 to 28 passive).
+  - The Revenant is hanged a little more often (28 to 33 of 79 Revenant games, bot).
+  - Good wins hold or rise slightly (63.3% to 64.0% bot, 32.7% to 35.3% passive).
+  Golden identical. Beadle. #1052
+- **NPCs know common knowledge from the start:** every villager holds the town's home and work
+  cards from the first day, outside the limit on how much they keep in mind. Golden's beliefs and
+  every line are unchanged; over 300 passive seeds nothing measurable moved. One small effect: a
+  location trace weighs less against a suspect when someone else is known to work at one of its
+  places. Golden re-baselined (stored facts only). Lantern. #1053
 
 ### What NPCs say (Herald, Beadle, Quill)
 - **A half-convinced listener says how far they are from voting:** when a case moves someone a
@@ -40,6 +73,9 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   ended in errors) and the three probe files. Tooling only. #1040
 
 ### Decided, not yet built
+- **Evaluate lowering the naming floor after the agency move** (new backlog item, Beadle): the
+  agency work lowers the bar for nominating to 0.32; check whether a defender naming a suspect, and
+  a good villager warming to an accuser, should follow it down from 0.40. #1054
 - **What a player's case should achieve, by its strength (the agency targets):**
   - a strong case almost always moves at least one vote;
   - a moderate case does about 60% of the time;
@@ -51,14 +87,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   names its own Demon (built the same day, #1045, above).
 - **Three partial replies by distance from the vote,** wording approved (built the same day,
   #1046, above).
-- **The Revenant's curse, feared in proportion:** instead of never voting to hang a possible
-  Revenant, a voter weighs the fear of its curse as a cost, and drops it when the hanging would win
-  the game. A nominator who holds back says so and names its next suspect: "I would name {want}, but
-  I fear they could be the Revenant, and their hanging would turn one of us." Built by Beadle; the
-  PR waits on its sweep.
-- **NPCs know common knowledge from the start:** every villager knows where the others live and
-  work from the first day. Lantern's sizing shows almost no effect on beliefs or outcomes. Lantern
-  builds it; a small golden move.
+- **The Revenant's curse, feared in proportion,** and **NPCs know common knowledge from the
+  start:** both built the same night (#1052, #1053, above).
 - **Agency, on mock branches:** the acting layer, attention, readings cited again counting at full
   strength, and a case lifting belief by its badge (70, 80, 90 or 100%), with NPC nominations graded
   the same way. A 9-scenario suite, approved by Quill and Lantern, comes next, then its gates, then
