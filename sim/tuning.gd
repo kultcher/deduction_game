@@ -912,9 +912,11 @@ class Meeting:
 	const DEFENCE_PLEA_RELIEF = -0.02
 
 	## Nomination threshold, evil counter-nominations & failed-vote cooloff
-	const NOMINATION_BASE = 0.65
+	## BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits
+	## nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main).
+	const NOMINATION_BASE = 0.57
 	const NOMINATION_DAY_SLOPE = 0.05
-	const NOMINATION_FLOOR = 0.40
+	const NOMINATION_FLOOR = 0.32
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
@@ -937,7 +939,8 @@ class Meeting:
 	const EVIL_VOTE_SCION_COVER_MULT = 0.70
 
 	## Voting threshold & player ballot leverage
-	const VOTE_BASE_NEED = 0.52
+	## Was 0.52: lowered with the acting layer (Beadle's vote side; Michael, Dec 16: to main).
+	const VOTE_BASE_NEED = 0.45
 	const VOTE_CONFIDENCE_SCALE = 0.12
 	const VOTE_DAY1_PENALTY = 0.1
 	const VOTE_PARANOIA_WEIGHT = 0.20
@@ -1407,6 +1410,27 @@ class Workshop:
 	## presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade).
 	const CONNECTIONS_CASE_FADE_BOUGHT = 0.9
 	const CONNECTIONS_CASE_BUYIN_FULL = 0.7
+	## The acting layer (Michael, Dec 15: acting layer and attention). What an NPC acts on is
+	## the judge's value pulled back toward its prior: in log-odds, prior + ACT_SQUASH * (judge
+	## - prior), so the full deduction counts at this share. Proved and settled people keep the
+	## judge's value. What a stored case lifts escapes it (CONNECTIONS_LIFT_*).
+	const CONNECTIONS_ACT_SQUASH = 0.7
+	## Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are
+	## in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its
+	## newest card was learned or brought up again (a presentation, a nomination's or an
+	## accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to
+	## ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full.
+	const CONNECTIONS_ATTENTION_FLOOR = 0.5
+	const CONNECTIONS_ATTENTION_DECAY_DULL = 0.7
+	const CONNECTIONS_ATTENTION_DECAY_SHARP = 0.2
+	## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
+	## citation): a stored case's cards count at this share of their own value instead of
+	## ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the
+	## player saw it; an NPC nomination graded on its cited cards). Weak, moderate, and strong
+	## or damning; no badge or contradicts: no lift. It fades by CONNECTIONS_CASE_FADE a day.
+	const CONNECTIONS_LIFT_WEAK = 0.8
+	const CONNECTIONS_LIFT_MODERATE = 0.9
+	const CONNECTIONS_LIFT_STRONG = 1.0
 	## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): a claimant
 	## asked for the reading its gift owes, who holds it back, looks a little more suspicious
 	## to whoever saw the refusal (the asker in private, everyone at the meeting). A fixed

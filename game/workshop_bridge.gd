@@ -125,6 +125,11 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				_listener(input, n, now, g.w)
 				_town_profile(g, input)
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
+				# Each stored nomination carries the badge of the nominator's claim, for its lift
+				# (Michael, Dec 16: nominations graded; game/case_lift.gd).
+				if input.listener.has("connections"):
+					for e in input.listener.connections.get("nominations", []):
+						e["lift_cat"] = preload("res://game/case_lift.gd").nomination_cat(g, e)
 	return Evidence.normalize(input)
 
 static func _collect(g, number, numbers: Array, arguments: Array, issues: Array, path: Array) -> void:

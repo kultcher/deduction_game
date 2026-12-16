@@ -82,6 +82,7 @@
 ## game stores the memory in the NPC's workshop_state.connections; caching is a later step).
 extends RefCounted
 
+const Recency = preload("res://sim/recency.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const CaseEval = preload("res://workshop/case_eval.gd")
 const Solver = preload("res://workshop/solver.gd")
@@ -119,6 +120,10 @@ static var buy_in: bool = true
 ## Premise centring, option B (Michael, Nov 18). Off for measuring and for tests that check
 ## a case's arithmetic on chosen numbers.
 static var premise_centring: bool = true
+## The acting layer (attention, the squash and the lift; Michael, Dec 15). Off, a refresh's
+## posterior is the judge's own value, for tests that check a judgement's arithmetic on chosen
+## numbers. The judge's value is always returned beside it as judge_posterior.
+static var acting_layer: bool = true
 ## Developer capture (off): one record per judgement a refresh makes, for measuring what a
 ## cache would save. {"listener", "section" (baseline, items, core, cases), "key" (the set
 ## judged), "cards", "usec", "result" (a hash of the chances it gave)}. Read-only; the
@@ -148,6 +153,14 @@ const SPARED_CAP: float = Tuning.Workshop.SPARED_CAP
 ## A case the listener bought fades slower: up to CASE_FADE_BOUGHT a day (buy_in_rate).
 const CASE_FADE_BOUGHT: float = Tuning.Workshop.CONNECTIONS_CASE_FADE_BOUGHT
 const CASE_BUYIN_FULL: float = Tuning.Workshop.CONNECTIONS_CASE_BUYIN_FULL
+## The acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge):
+## act_squash, attention, lift_shares.
+const ACT_SQUASH: float = Tuning.Workshop.CONNECTIONS_ACT_SQUASH
+const ATTENTION_FLOOR: float = Tuning.Workshop.CONNECTIONS_ATTENTION_FLOOR
+const ATTENTION_DECAY_DULL: float = Tuning.Workshop.CONNECTIONS_ATTENTION_DECAY_DULL
+const ATTENTION_DECAY_SHARP: float = Tuning.Workshop.CONNECTIONS_ATTENTION_DECAY_SHARP
+const LIFT_LEVELS: Dictionary = {"weak": Tuning.Workshop.CONNECTIONS_LIFT_WEAK, "moderate": Tuning.Workshop.CONNECTIONS_LIFT_MODERATE,
+	"strong": Tuning.Workshop.CONNECTIONS_LIFT_STRONG, "damning": Tuning.Workshop.CONNECTIONS_LIFT_STRONG}
 
 const ReadingChallenges = preload("res://workshop/reading_challenges.gd")
 
@@ -1219,6 +1232,80 @@ static func value(run: Dictionary, item: Dictionary) -> Dictionary:
 	return {"lean": out, "impossible": false}
 
 
+## Attention (Michael, Dec 15: acting layer and attention): how much of an item's lean the
+## listener counts, ATTENTION_FLOOR + (1 - floor) * exp(-age * decay), age the days since its
+## newest card was learned or brought up again (Recency's card_refresh: a presentation, or a
+## nomination's or accusation's stated reasons), decay from ATTENTION_DECAY_DULL at Insight 0 to
+## ATTENTION_DECAY_SHARP at Insight 1. An item holding one of the listener's own readings counts
+## in full; so does the core (it isn't an item). 1 with no recency (a listener built without a
+## game, e.g. a fixture) or with the acting layer off.
+static func attention(listener: Dictionary, by_id: Dictionary, it: Dictionary) -> float:
+	if not acting_layer:
+		return 1.0
+	var rec: Dictionary = listener.get("recency", {})
+	if rec.is_empty():
+		return 1.0
+	var own: Array = listener.get("knowledge", {}).get("own_reports", [])
+	var today: int = int(rec.get("today", 0))
+	var refresh: Dictionary = rec.get("card_refresh", {})
+	var insight: float = clampf(float(listener.get("insight", 0.5)), 0.0, 1.0)
+	var k: float = lerpf(ATTENTION_DECAY_DULL, ATTENTION_DECAY_SHARP, insight)
+	var best_age: int = 1 << 30
+	for id in it.get("ids", []):
+		if id in own:
+			return 1.0
+		var c: Dictionary = by_id.get(id, {})
+		var learned: int = Recency._day(c.get("learned_at", null), Recency._day(c.get("observed_at", null), today))
+		var refreshed: int = int(refresh.get(str(id), -1))
+		best_age = mini(best_age, maxi(0, today - maxi(learned, refreshed)))
+	if best_age >= 1 << 29:
+		return 1.0
+	return ATTENTION_FLOOR + (1.0 - ATTENTION_FLOOR) * exp(-float(best_age) * k)
+
+
+## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
+## citation): per card id, the fraction of its own value a stored case puts outside the acting
+## squash. A case's badge (its lift_cat, the Test juror's category: CaseLift) gives its cards a
+## share L of their value (LIFT_LEVELS; none or contradicts: ACT_SQUASH, no lift), as the
+## fraction (L - squash) / (1 - squash), fading by CASE_FADE a day since the case was stored.
+## Overlapping cases take the largest. No presenter trust. A citation with no graded case (a
+## meeting accusation, a relay) only refreshes attention. {} when nothing lifts.
+static func lift_shares(core_state: Dictionary) -> Dictionary:
+	if not acting_layer or ACT_SQUASH >= 1.0:
+		return {}
+	var day: int = int(core_state.get("day", -1))
+	var out: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		var l: float = float(LIFT_LEVELS.get(str(cs.get("lift_cat", "")), ACT_SQUASH))
+		if l <= ACT_SQUASH:
+			continue
+		var f: float = pow(CASE_FADE, maxi(0, day - int(cs.get("day", day))))
+		var e: float = (l - ACT_SQUASH) / (1.0 - ACT_SQUASH) * f
+		for id in cs.get("cards", []):
+			out[str(id)] = maxf(float(out.get(str(id), 0.0)), e)
+	return out
+
+
+## The acting squash (Michael, Dec 15: "loosen the perfect solver math"): what the listener
+## acts on, pulled toward its own prior in log-odds, prior + ACT_SQUASH * (judge - prior - lifted)
+## + lifted, where lifted is the stored cases' push and the lifted share of their cards' items,
+## so a lifted case counts at its badge's share. Proved and settled people keep the judge's
+## value. The result no longer sums to the evil count. The judge's own value is kept as
+## judge_posterior.
+static func act_squash(others: Array, prior: Dictionary, settled: Dictionary, proved: Dictionary, lifted: Dictionary) -> Dictionary:
+	if not acting_layer:
+		return {"posterior": settled.posterior, "shift": settled.shift, "judge_posterior": settled.posterior}
+	var post: Dictionary = settled.posterior.duplicate()
+	for p in others:
+		var v: float = float(post.get(p, 0.5))
+		if proved.has(p) or v <= FIXED or v >= 1.0 - FIXED:
+			continue
+		var lp: float = logit(float(prior.get(p, v)))
+		var c: float = float(lifted.get(p, 0.0))
+		post[p] = chance(lp + ACT_SQUASH * (logit(v) - lp - c) + c)
+	return {"posterior": post, "shift": settled.shift, "judge_posterior": settled.posterior}
+
+
 ## One belief refresh under connections: everyone's chance of being evil from the cards in
 ## `held` (ids, the listener's held cards with the ones it rejects from its own knowledge
 ## already taken out). `listener` is the evaluator's listener (Jury._eval_listener) with no
@@ -1266,6 +1353,10 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# judgements, and a centred value there would turn the suppressed part into a false
 	# interaction that the core (in full) or a case would add back (Codex on #246).
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
+	# The lift (Michael, Dec 16): per card, the share a stored case's badge puts outside the
+	# acting squash; `lifted` gathers each person's lifted lean for act_squash.
+	var lift: Dictionary = lift_shares(core_state)
+	var lifted: Dictionary = {}
 	for it in item_list:
 		var v: Dictionary = value(run, it)
 		values[it.key] = v
@@ -1279,11 +1370,29 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			for p in v.lean:
 				centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 			v = {"lean": centred, "impossible": false}
-		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean}
+		# Attention (Michael, Dec 15): an item counts by how fresh its cards are in the listener's mind.
+		var att: float = attention(listener, by_id, it)
+		if att < 1.0 and not v.impossible:
+			var scaled: Dictionary = {}
+			for p in v.lean:
+				scaled[p] = float(v.lean[p]) * att
+			v = {"lean": scaled, "impossible": false}
+		var entry: Dictionary = {"key": it.key, "kind": it.kind, "cards": it.ids, "ctx": it.ctx, "lean": v.lean, "attention": att}
 		if v.impossible:
 			entry["impossible"] = true
 		for p in v.lean:
 			total[p] += float(v.lean[p])
+		# A stored case's badge lifts its cards' items out of the squash (Michael, Dec 16). A card
+		# brought up again with no graded case behind it only refreshed attention, above (Quill,
+		# Dec 16, scenario 8: an exemption for every citation put Negligible cases at full strength).
+		if not lift.is_empty() and not v.impossible:
+			var lift_share: float = 0.0
+			for id in it.ids:
+				lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
+			entry["lift"] = lift_share  # the fraction of this item's value outside the squash
+			if lift_share > 0.0:
+				for p in v.lean:
+					lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(v.lean[p])
 		entries.append(entry)
 	Profiler.close(part)
 	# The core: what the listener's own knowledge and the cards tied to it say together,
@@ -1311,11 +1420,17 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in passed_over.lean:
 		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
+	# The acting layer (Michael, Dec 15): what the listener acts on is the judge's value squashed
+	# toward its prior, except the stored cases' own push and what their badges lift, in full.
+	for p in told.lean:
+		lifted[p] = float(lifted.get(p, 0.0)) + float(told.lean[p])
+	settled = act_squash(others, run.prior, settled, own.proved, lifted)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
 	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
-		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements}
+		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements,
+		"judge_posterior": settled.judge_posterior}
 
 
 ## Leave-one-out posterior for ReasonAttribution._connections_drop: holds the listener's
@@ -1410,6 +1525,10 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
 	var values_wo: Dictionary = {}
 	var brought_deferred: Array = []
+	# The acting layer, as refresh applies it (attention per item, the lift, act_squash), so the
+	# leave-one-out posterior compares like with like against the refresh's acting posterior.
+	var lift: Dictionary = lift_shares(core_state)
+	var lifted: Dictionary = {}
 	run["section"] = "items"
 	for it in item_list_wo:
 		var nk: String = str(it.key)
@@ -1418,8 +1537,19 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			var old_lean: Dictionary = old_entry.get("lean", {})
 			for p in old_lean:
 				total[p] += float(old_lean[p])
+			var old_lift: float = float(old_entry.get("lift", 0.0))
+			if old_lift > 0.0:
+				for p in old_lean:
+					lifted[p] = float(lifted.get(p, 0.0)) + old_lift * float(old_lean[p])
 			if brought.is_empty() or it.ids.is_empty() or not it.ids.all(func(id): return brought.has(id)):
-				values_wo[nk] = {"lean": old_lean, "impossible": bool(old_entry.get("impossible", false))}
+				# The entry's lean is scaled by attention; the core and the cases subtract the raw value.
+				var raw: Dictionary = old_lean
+				var old_att: float = float(old_entry.get("attention", 1.0))
+				if old_att < 1.0 and old_att > 0.0:
+					raw = {}
+					for p in old_lean:
+						raw[p] = float(old_lean[p]) / old_att
+				values_wo[nk] = {"lean": raw, "impossible": bool(old_entry.get("impossible", false))}
 			else:
 				brought_deferred.append(it)
 		else:
@@ -1436,8 +1566,21 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				for p in lean_used:
 					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
 				lean_used = centred
+			var att: float = attention(listener, by_id, it)
+			if att < 1.0 and not v.impossible:
+				var scaled: Dictionary = {}
+				for p in lean_used:
+					scaled[p] = float(lean_used[p]) * att
+				lean_used = scaled
 			for p in lean_used:
 				total[p] += float(lean_used[p])
+			if not lift.is_empty() and not v.impossible:
+				var lift_share: float = 0.0
+				for id in it.ids:
+					lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
+				if lift_share > 0.0:
+					for p in lean_used:
+						lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(lean_used[p])
 
 	# Fixed-membership core: recompute firsthand proofs and seeds; drop core if no seed
 	# remains; keep rest of a former seed as an ordinary member if cid was its only firsthand card.
@@ -1559,7 +1702,10 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for p in spared_lean:
 		if total.has(p):
 			total[p] += float(spared_lean[p])
-	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
+	for p in cases_lean:
+		lifted[p] = float(lifted.get(p, 0.0)) + float(cases_lean[p])
+	var proved_wo: Dictionary = core_wo.get("proved", {})
+	return act_squash(others, run.prior, combine(others, run.baseline, total, proved_wo), proved_wo, lifted).posterior
 
 
 ## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): the cost, in
