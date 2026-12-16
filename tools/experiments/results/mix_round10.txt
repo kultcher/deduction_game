@@ -1,0 +1,22 @@
+
+== main (/home/user/r10/main)
+mix                      band           n  mean shift     below line   carried
+disclosure               all         1602      +0.059            758 135 (18%)
+disclosure               strong       277      +0.116             91  44 (48%)
+disclosure               moderate     437      +0.079            192  55 (29%)
+disclosure               weak         888      +0.031            475   36 (8%)
+in view                  all         1170      +0.001            672    0 (0%)
+in view                  strong        84      +0.002             21    0 (0%)
+in view                  moderate     339      +0.002            131    0 (0%)
+in view                  weak         747      +0.000            520    0 (0%)
+
+== branch (/home/user/r10/branch)
+mix                      band           n  mean shift     below line   carried
+disclosure               all         1587      +0.089            717 199 (28%)
+disclosure               strong       275      +0.177            121  64 (53%)
+disclosure               moderate     499      +0.114            203  92 (45%)
+disclosure               weak         813      +0.045            393  43 (11%)
+in view                  all         1011      +0.021            645   26 (4%)
+in view                  strong        63      +0.023             18   2 (11%)
+in view                  moderate     248      +0.031            120  14 (12%)
+in view                  weak         700      +0.017            507   10 (2%)

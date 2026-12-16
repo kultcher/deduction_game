@@ -1,0 +1,20 @@
+
+== main (/home/user/r10/main)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             361       +0.089                 57        36     63%      0.401              233/62/66
+moderate           776       +0.045                123        42     34%      0.256            256/146/374
+weak              1635       +0.017                 75        30     40%      0.173           117/332/1186
+
+== branch (/home/user/r10/branch)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong             338       +0.148                 91        62     68%      0.366              244/45/49
+moderate           747       +0.087                125        88     70%      0.318            353/196/198
+weak              1513       +0.032                 65        28     43%      0.241            219/537/757
+
+Carry distance of carried-over listeners, by band:
+main strong carried 44 median 0.129 p90 0.292 max 0.401
+main moderate carried 55 median 0.0652 p90 0.193 max 0.256
+main weak carried 36 median 0.024 p90 0.112 max 0.173
+branch strong carried 66 median 0.131 p90 0.249 max 0.366
+branch moderate carried 106 median 0.0653 p90 0.187 max 0.318
+branch weak carried 53 median 0.0482 p90 0.0956 max 0.241
