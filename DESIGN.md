@@ -1695,7 +1695,31 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 
 ---
 
+## Ongoing priorities
+
+Ensure that these remain true (Michael, Dec 16):
+
+- **The player has enough influence** without being handed the case.
+- **A stated reason makes a vote understandable.**
+- **New gifts and Burdens stay explainable** under the same evidence rules.
+- **Speed and memory stay within acceptable ranges.**
+- **NPCs don't out-deduce the player,** while keeping their own proactive agency.
+- **Metagame thinking stays reasonable,** for NPCs and the judge alike. NPCs can lean on how
+  games are likely to play out, but they shouldn't know the exact mechanical or Storyteller
+  odds of things happening.
+
 ## Roadmap
+
+In order (Michael, Dec 16):
+
+1. Live external playtesting.
+2. Smarter evil.
+3. More roles.
+4. NPC questions.
+5. Good NPCs' lies.
+6. Full Storyteller integration.
+7. Adding sound.
+8. Portrait animations.
 
 `BACKLOG.md` and its companion files are the live queue, not this overview. The previous
 roadmaps and before/after measurements are historical.
