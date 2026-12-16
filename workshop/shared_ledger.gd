@@ -160,7 +160,8 @@ static func _prepare_impl(current: Dictionary, presentations: Dictionary, ledger
 			# A "suspicious" premise hedges, so the whole case counts at half weight.
 			stored_cases.append({"key": "case:" + str(key), "presenter": "player", "day": int(presented.get("now", {}).get("day", -1)),
 				"cards": own_cards, "type": _root_type(presented), "target": str(premise[0]) if not premise.is_empty() else "", "targets": premise.duplicate(),
-				"suspicious": _root_type(presented) == "suspicious" and not str(key).begins_with("direct:"), "challenges": own_challenges})
+				"suspicious": _root_type(presented) == "suspicious" and not str(key).begins_with("direct:"), "challenges": own_challenges,
+				"lift_cat": str(presented.get("lift_cat", ""))})  # MOCK (ACT_LIFT; never merges)
 	if with_cases:
 		input.listener.connections["cases"] = input.listener.connections.get("nominations", []).duplicate(true) + stored_cases
 		input.listener.connections["brought"] = brought_by_premise(owners, stored_cases)
