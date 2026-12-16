@@ -161,7 +161,9 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
 - **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
   moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. The case's own joint
   push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
-  stored. The badge is the Test juror's category on the case: the one the player saw for a
+  stored. The badge is the Test juror's category on the case, graded on the acting value, so it says
+  how hard the case will land rather than the bare deduction (Michael, Dec 16; about 1 case in 4
+  shows one badge weaker than the judge alone would give, none stronger): the one the player saw for a
   presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
   cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
