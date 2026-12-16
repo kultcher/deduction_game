@@ -1,0 +1,32 @@
+{
+ "cells": {},
+ "games": 0,
+ "failed": 0,
+ "shas": [],
+ "effects": {},
+ "watch": {},
+ "marked_watch": {
+  "marked_games": 0,
+  "with_evil_claim": 0,
+  "holder_never_hanged": 0,
+  "holder_never_hanged_all": 0,
+  "after_holder": {
+   "demon": [],
+   "minion": []
+  }
+ },
+ "evidence_impact": {
+  "games": 0,
+  "kinds": [],
+  "combos": [],
+  "cases": [],
+  "kinds_once": [],
+  "by_teller_once": []
+ },
+ "health": {
+  "stuck": [],
+  "failed": [],
+  "missing": {},
+  "error_games": 0
+ }
+}
