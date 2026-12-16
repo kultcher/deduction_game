@@ -117,7 +117,7 @@ func _init() -> void:
 				var cx: Dictionary = ins[9] if ins.size() >= 10 else {}
 				if not cx.is_empty() and cid in cx.get("held", []):
 					# The belief model itself, as the attribution measures it (Nov 18).
-					p_full = float(cx.result.posterior.get(pid, 0.0))
+					p_full = float(cx.result.get("judge_posterior", cx.result.posterior).get(pid, 0.0))  # the judge's scale, as the attribution measures it
 					p_wo = float(Connections.drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid).get(pid, 0.0))
 				else:
 					var wo_case: Dictionary = base_case.duplicate(true)

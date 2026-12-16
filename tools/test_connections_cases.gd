@@ -39,6 +39,9 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	# These checks are the judge's arithmetic: the acting layer (attention, the squash and the
+	# lift; Michael, Dec 15 and 16) moves what an NPC acts on off these sums, and has its own checks.
+	Connections.acting_layer = false
 	# This suite checks a case's arithmetic on chosen numbers; premise centring (option B)
 	# rescales what a case's cards say on bystanders, and has its own suite
 	# (test_premise_centring).

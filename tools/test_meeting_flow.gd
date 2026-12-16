@@ -718,8 +718,11 @@ func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 	voter.traits["composure"] = 0.5
 	voter.cleared.clear()
 	voter.workshop_state.clear()
+	# Lukewarm: the same distance under the base yes-line as 0.40 was under 0.52, so the check
+	# keeps its meaning when the acting layer lowered the line (0.45; Michael, Dec 16).
+	var lukewarm: float = Tuning.Meeting.VOTE_BASE_NEED - 0.12
 	for m in w.npcs:
-		voter.suspicion[m.id] = 0.40
+		voter.suspicion[m.id] = lukewarm
 		voter.npc_trust[m.id] = 0.50
 
 	# With 3 dead at mid composure: paranoia = 0.07 * 3 * 0.7 = 0.147.
@@ -729,7 +732,7 @@ func _test_death_spiral_pullback_and_threshold_parts_parity() -> void:
 	voter.consensus_pressure.clear()
 	g._workshop_busy = true # threshold formula only; keep the fixture suspicions exact
 	var panic_yes: bool = Mind.vote(w, voter, target.id, "player", false, "", 0)
-	_check(not panic_yes, "3 deaths in a 10-NPC game no longer drop the vote bar below 0.40 on lukewarm suspects")
+	_check(not panic_yes, "3 deaths in a 10-NPC game no longer drop the vote bar below a lukewarm suspicion (%.2f)" % lukewarm)
 
 	var evals: Array = w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == "vote" and ev.data.stage == "evaluation" and ev.actor == voter.id)
 	_check(not evals.is_empty(), "recorded structured vote evaluation with dead villagers")

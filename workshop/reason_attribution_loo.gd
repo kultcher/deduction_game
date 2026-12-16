@@ -203,7 +203,9 @@ static func _connections_drop(ctx: Dictionary, cid: String, pid: String, pr0: Di
 		ctx["cx_run_memo"] = run_memo
 		memo[cid] = Cn.drop_card_posterior(cx.view, cx.value, cx.weigher, cx.held, cx.state, cx.result, cid, run_memo)
 		ctx["cx_memo"] = memo
-	var full_p: float = float(cx.result.posterior.get(pid, -1.0))
+	# The judge's scale on both sides (Connections.drop_card_posterior; the acting layer, Michael,
+	# Dec 15, squashes only what the NPC acts on).
+	var full_p: float = float(cx.result.get("judge_posterior", cx.result.posterior).get(pid, -1.0))
 	var wo_p: float = float(memo[cid].get(pid, -1.0))
 	if full_p < 0.0 or wo_p < 0.0:
 		return null

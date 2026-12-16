@@ -79,7 +79,7 @@ static func _day_whereabouts_defence(w, d, items: Array, case_backed: bool) -> D
 		var suspect = null
 		for x in present:
 			var heat: float = Evil.town_view(w, x) if d.is_evil() else susp(d, x.id)
-			if heat >= Tuning.Meeting.NOMINATION_FLOOR and (suspect == null or heat > (Evil.town_view(w, suspect) if d.is_evil() else susp(d, suspect.id))):
+			if heat >= Tuning.Meeting.SUSPECT_NAMING_FLOOR and (suspect == null or heat > (Evil.town_view(w, suspect) if d.is_evil() else susp(d, suspect.id))):
 				suspect = x
 		if suspect != null:
 			slots["suspect"] = suspect.name

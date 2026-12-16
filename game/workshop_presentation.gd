@@ -119,6 +119,8 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var key = str(card.n) if direction == "deduction" else "direct:%s:%s:%s" % [origin, direction, ",".join(PackedStringArray(target_ids))]
 	var previous: Dictionary = state.get("presentations", {}).duplicate(true)
 	var proposals: Dictionary = previous.duplicate(true)
+	# The badge the case's lift reads (Michael, Dec 16: lift by badge; game/case_lift.gd).
+	snapshot["lift_cat"] = preload("res://game/case_lift.gd").presentation_cat(g, card)
 	# Re-presenting moves the case to the end: the stored cases' order is the order they were
 	# last presented, and the connections model's replacement rule reads it (Codex on #150).
 	proposals.erase(key)

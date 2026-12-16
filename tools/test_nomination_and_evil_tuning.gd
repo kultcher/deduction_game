@@ -46,13 +46,16 @@ func _test_baseline_slope_and_confidence_scaling() -> void:
 	w.day = 1
 	w.meeting = {"block": "", "nominated": []}
 	n.traits["confidence"] = 0.5
-	# Day 1 at 0.5 confidence and 0 dead -> threshold = 0.65 - 0.05 = 0.60
-	n.suspicion[target.id] = 0.58
-	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "Day 1 mid-confidence NPC holds fire at 0.58 (< 0.60 threshold)")
-	# Raising confidence to 0.90 lowers threshold by 0.20 * (0.4 * 2.0) = 0.16 -> 0.44!
+	# Day 1 at 0.5 confidence and 0 dead -> threshold = BASE - SLOPE (0.52 since the acting layer
+	# lowered the base to 0.57; Michael, Dec 16). The suspicion sits just under it.
+	var day1_thr: float = Tuning.Meeting.NOMINATION_BASE - Tuning.Meeting.NOMINATION_DAY_SLOPE
+	var held: float = day1_thr - 0.02
+	n.suspicion[target.id] = held
+	_check(Mind._good_nomination(w, n, w.meeting, "") == null, "Day 1 mid-confidence NPC holds fire at %.2f (< %.2f threshold)" % [held, day1_thr])
+	# Raising confidence to 0.90 lowers threshold by 0.20 * (0.4 * 2.0) = 0.16
 	n.traits["confidence"] = 0.90
 	var bold_nom = Mind._good_nomination(w, n, w.meeting, "")
-	_check(bold_nom != null and bold_nom["nominee"] == target.id, "Day 1 high-confidence (0.90) NPC nominates at 0.58 (threshold 0.44)")
+	_check(bold_nom != null and bold_nom["nominee"] == target.id, "Day 1 high-confidence (0.90) NPC nominates at %.2f (threshold %.2f)" % [held, day1_thr - 0.16])
 
 	# Verify threshold_parts sum matches threshold exactly across days
 	n.traits["confidence"] = 0.65

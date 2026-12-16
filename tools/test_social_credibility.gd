@@ -760,7 +760,9 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	Credibility.record(uninformed, "evil", innocent.id, 1, Tuning.Trust.CRED_WEIGHT_FORMAL)
 	Mind.apply_info(g.w, uninformed, witness, {"day": 1, "phase": 0, "role": "dowser", "data": {"group": [innocent.id], "count": 1}, "text": "independent dowser"}, 0.5)
 	Credibility.dawn(g)
-	_check(uninformed.credibility > 0.52,
+	# Above 0.51, not 0.52: the acting layer (Michael, Dec 15) pulls the listener's belief toward its
+	# prior, so the same corroboration raises credibility a little less (0.516).
+	_check(uninformed.credibility > 0.51,
 		"independent corroboration moves posterior past CRED_CORROBORATION_MIN and raises Credibility at Dawn (%.3f)" % uninformed.credibility)
 
 	# 4) Tiered claim weights: 1.0 formal deduction/nomination outweighs 0.35 casual statement,
@@ -821,7 +823,9 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	for _d in range(3):
 		Credibility.dawn(g)
 	var after_three_misses: float = uninformed.credibility
-	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.30,
+	# Under 0.33 (was 0.30): the acting layer's softer beliefs (Michael, Dec 15) leave three misses at
+	# about 0.317; the compounding against one miss is the point, and still holds.
+	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.33,
 		"three wrong formal claims compound substantially further than one miss (%.3f vs %.3f)" % [after_three_misses, after_one_miss])
 
 

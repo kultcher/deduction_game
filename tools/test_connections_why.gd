@@ -40,6 +40,9 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	# These checks are the judge's arithmetic: the acting layer (attention, the squash and the
+	# lift; Michael, Dec 15 and 16) moves what an NPC acts on off these sums, and has its own checks.
+	Connections.acting_layer = false
 	_report()
 	_hedged_and_faded()
 	_log_flag()
@@ -300,7 +303,10 @@ func _profiling() -> void:
 	Connections.capture = false
 	var got: Dictionary = _proposal(s.g, s.n).connections
 	check(got.posterior == want, "with capture and the profiler on, the chances are the same")
-	var judged: Array = Connections.captured
+	# The presentation's lift badge (game/case_lift.gd; Michael, Dec 16) runs the Test juror's own
+	# refresh, whose neutral listener is "average": only the listener's judgements are this refresh's.
+	var all_judged: int = Connections.captured.size()
+	var judged: Array = Connections.captured.filter(func(j): return j.listener != "average")
 	Connections.captured = []
 	check(judged.size() == int(got.judgements) and judged.all(func(j): return j.listener == s.n.id and j.has("usec") and j.has("result")),
 		"capture records one entry per judgement of the refresh (%d)" % judged.size())
@@ -316,4 +322,4 @@ func _profiling() -> void:
 	for k in profile.counters:
 		if str(k).ends_with("|connections_judgements"):
 			counted += int(profile.counters[k])
-	check(counted == judged.size(), "and counts its judgements (%d)" % counted)
+	check(counted == all_judged, "and counts its judgements, the juror's included (%d)" % counted)

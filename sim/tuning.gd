@@ -912,9 +912,16 @@ class Meeting:
 	const DEFENCE_PLEA_RELIEF = -0.02
 
 	## Nomination threshold, evil counter-nominations & failed-vote cooloff
-	const NOMINATION_BASE = 0.65
+	## BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits
+	## nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main).
+	const NOMINATION_BASE = 0.57
 	const NOMINATION_DAY_SLOPE = 0.05
-	const NOMINATION_FLOOR = 0.40
+	const NOMINATION_FLOOR = 0.32
+	## Suspicion enough to name someone outside a nomination: a day-defence's suspect, or warming
+	## to whoever accuses them (Michael, Dec 16: keeps the defend/agree bars at their gated value,
+	## the pre-agency floor, when NOMINATION_FLOOR fell; whether to lower them is a separate
+	## backlog item).
+	const SUSPECT_NAMING_FLOOR = 0.40
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
@@ -937,7 +944,8 @@ class Meeting:
 	const EVIL_VOTE_SCION_COVER_MULT = 0.70
 
 	## Voting threshold & player ballot leverage
-	const VOTE_BASE_NEED = 0.52
+	## Was 0.52: lowered with the acting layer (Beadle's vote side; Michael, Dec 16: to main).
+	const VOTE_BASE_NEED = 0.45
 	## How far fearing the nominee is the Revenant pulls a good vote down (Michael, Dec 15:
 	## replaces the Dec 6 absolute veto). A voter less than this sure past its line holds back,
 	## for the curse; a surer one still votes to hang. Lifted at four or fewer alive, or when the
@@ -1413,6 +1421,27 @@ class Workshop:
 	## presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade).
 	const CONNECTIONS_CASE_FADE_BOUGHT = 0.9
 	const CONNECTIONS_CASE_BUYIN_FULL = 0.7
+	## The acting layer (Michael, Dec 15: acting layer and attention). What an NPC acts on is
+	## the judge's value pulled back toward its prior: in log-odds, prior + ACT_SQUASH * (judge
+	## - prior), so the full deduction counts at this share. Proved and settled people keep the
+	## judge's value. What a stored case lifts escapes it (CONNECTIONS_LIFT_*).
+	const CONNECTIONS_ACT_SQUASH = 0.7
+	## Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are
+	## in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its
+	## newest card was learned or brought up again (a presentation, a nomination's or an
+	## accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to
+	## ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full.
+	const CONNECTIONS_ATTENTION_FLOOR = 0.5
+	const CONNECTIONS_ATTENTION_DECAY_DULL = 0.7
+	const CONNECTIONS_ATTENTION_DECAY_SHARP = 0.2
+	## The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded
+	## citation): a stored case's cards count at this share of their own value instead of
+	## ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the
+	## player saw it; an NPC nomination graded on its cited cards). Weak, moderate, and strong
+	## or damning; no badge or contradicts: no lift. It fades by CONNECTIONS_CASE_FADE a day.
+	const CONNECTIONS_LIFT_WEAK = 0.8
+	const CONNECTIONS_LIFT_MODERATE = 0.9
+	const CONNECTIONS_LIFT_STRONG = 1.0
 	## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): a claimant
 	## asked for the reading its gift owes, who holds it back, looks a little more suspicious
 	## to whoever saw the refusal (the asker in private, everyone at the meeting). A fixed
@@ -1603,13 +1632,17 @@ class Workshop:
 	const EXECUTION_PRIORITY_TOP_BONUS = 0.10
 
 	## Shared-model suspicion attribution (`workshop/reason_attribution.gd`)
+	## A suspect gets stated reasons once the acting value, or the judge's own value from the same
+	## baseline, moves them this far (ReasonAttribution; the judge's since the acting layer, Dec 16).
 	const REASON_MIN_SUSPECT_REQUESTED = 0.025
 	const REASON_MIN_ITEM_CONTRIB = 0.03
 	const REASON_MAX_PER_TARGET = 6
 	const REASON_LOO_MIN_SHIFT = 0.08
 	const REASON_LOO_COVERED_SHARE = 0.5
 	const REASON_LOO_MAX_OTHER_CARDS = 6
-	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.01
+	## Was 0.01: scaled by the acting squash (0.7) with the acting layer, as
+	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
+	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)

@@ -242,6 +242,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 		return "A case presentation is still being assessed."
 	# Each case starts from empty shared-model memo tables (and picks up tuning changes).
 	WorkshopCaches.clear_all()
+	preload("res://game/case_lift.gd").clear_cache()  # a case's lift badges (Michael, Dec 16)
 	workshop_draft = {}
 	public_presentations = {}
 	public_citations = {}

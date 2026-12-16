@@ -1061,12 +1061,12 @@ static func agreement_trust(w, l, ally_id: String, why: String) -> void:
 	w.dlog.add("npc_trust", l.id, ally_id, {"to": snappedf(l.npc_trust[ally_id], 0.001), "agreement": why}, "%s %s" % [ally_id, why])
 
 ## Someone nominated or accused `target_id` in front of the town: every good NPC who already
-## suspects them about as much as it takes to nominate (Meeting.NOMINATION_FLOOR) agrees.
+## suspects them enough to name them (Meeting.SUSPECT_NAMING_FLOOR) agrees.
 static func backing_trust(w, target_id: String, backer_id: String, why: String) -> void:
 	for l in w.living():
 		if l.id == target_id or l.id == backer_id:
 			continue
-		if Mind.susp(l, target_id) >= Tuning.Meeting.NOMINATION_FLOOR:
+		if Mind.susp(l, target_id) >= Tuning.Meeting.SUSPECT_NAMING_FLOOR:
 			agreement_trust(w, l, backer_id, why)
 
 ## After a vote: each good voter warms to those who voted the same way (a no vote is how one

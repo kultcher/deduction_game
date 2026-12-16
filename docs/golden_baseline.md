@@ -48,7 +48,18 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 16, common-knowledge homes and work): `baseline_2d92814`
+### Current baseline (Dec 16, the acting layer): `baseline_e12cf0a`
+
+`tools/golden/baseline_e12cf0a/` is a local Linux capture of `claude/agency-acting-layer` at `e12cf0a` (main `505ddbb8`, after #1047, #1055 and #1056, merged in), captured twice and identical at `--tol 0`. It is `baseline_2d92814` plus the acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a deduction from others' cards counts by how fresh it is in the listener's mind, what an NPC acts on is the judge's value pulled 30% back toward its prior, and a stored case's cards escape that by its Test-juror badge. The vote side moved with it (`VOTE_BASE_NEED` 0.45, `NOMINATION_BASE` 0.57, `NOMINATION_FLOOR` 0.32; the defence and agreement bars keep 0.40 as `SUSPECT_NAMING_FLOOR`). Reasons are measured on the judge's scale (the leave-one-out, and a suspect's reasons gated on the judge's move as well as the acting one), and `REASON_CIRCUMSTANTIAL_MIN_APPLIED` is 0.007. #1047, #1052, #1055 and #1056 left golden as it was. It replaces `baseline_2d92814` (and this PR's earlier capture, `ec12e14`).
+- **Fidelity:** before the reason changes, with the defence and agreement bars at the new floor (as the mock had them), this code captured identical at `--tol 0` to the gated mock (`mock/agency-act-attn-votes` with its env flags and #1053 merged) on all five seeds.
+- **What diverged from `baseline_2d92814`:** all five seeds, from the first refresh: every listener's suspicion moves (the squash and attention), and the stored refresh items carry `attention` and `lift`.
+  - **42 (7 NPCs):** beliefs move; still no hangings, still running on day 4.
+  - **54875 (10 NPCs):** the Changeling Isolde still hangs on day 2 (nominated by Odette, not Greta). On day 3 the town hangs Jory, the Demon, where it hanged Agnes (the Revenant); good wins on day 3, where the game ran to day 4.
+  - **692 (10 NPCs):** day 2 now ends with no hanging, where Hollis (the Demon) hanged; Hollis hangs on day 3 instead, and Constance (the Poisoner) is no longer hanged; still running on day 4.
+  - **900 (7 NPCs):** no hanging, where Constance hanged on day 3 for a good win; still running on day 4.
+  - **98933 (10 NPCs):** Isolde (`surveyor`, good) hangs on day 3, where Agnes (the Poisoner) hanged on day 2 and Merrin (`psychologist`, good) on day 3; still running on day 4.
+
+### Previous baseline (Dec 16, common-knowledge homes and work): `baseline_2d92814` (replaced Dec 16)
 
 `tools/golden/baseline_2d92814/` is a local Linux capture of `claude/common-knowledge-homes` at `2d92814` (main `fb20b592`), captured twice and identical at `--tol 0`. It is `baseline_c1ff768` plus common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): every mind holds the town's home and work cards, built from each person's current home and workplace, and they sit outside a bounded listener's card budget (background, not evidence competing for attention). It replaces `baseline_c1ff768`.
 - **Behaviour is identical on all five seeds.** Every belief refresh has the same suspicion for every listener and target, every command the same reply text, and the same nominations, votes, hangings and outcomes as `baseline_c1ff768`.
@@ -56,7 +67,7 @@ delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7)
 - **Outcomes, unchanged:** 42 no hangings, running on day 4; 54875 Isolde (day 2), Agnes (day 3); 692 Hollis (day 2), Constance (day 3); 900 Constance (day 3), good wins; 98933 Agnes (day 2), Merrin (day 3).
 - (An earlier capture on this PR, before the cards were kept out of the budget, also changed one line on 98933: Hollis cited the Surveyor's reading and where Agnes lives instead of Lian's sighting. With the cards outside the budget that line is back as it was.)
 
-### Previous baseline (Dec 13, spared suspicion): `baseline_c1ff768` (replaced Dec 16)
+### Earlier baseline (Dec 13, spared suspicion): `baseline_c1ff768` (replaced Dec 16)
 
 `tools/golden/baseline_c1ff768/` is a local Linux capture of `claude/spared-suspicion` at `c1ff768` (main `1d3e1a3c`), captured twice and identical at `--tol 0`. It is `baseline_3c34b80` plus spared suspicion (Michael, Dec 13): a living soul who claimed a gift the Demon wants dead, passed over on a night it killed someone else, leans toward evil for every listener, by the gift's worth on the Demon's own kill list (`Connections.spared`). It replaces `baseline_3c34b80`. Codex's fixes on #1012 (the judge values a claim from public facts and per night) left both fresh captures identical to it.
 - **What diverged from `baseline_3c34b80`:** all five seeds, from the first refresh after the first Demon kill.

@@ -28,6 +28,9 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	# The judge's own helper on chosen numbers: the acting layer (Michael, Dec 15 and 16) changes the
+	# listener's suspicion that feeds these priors, and has its own checks.
+	preload("res://workshop/connections.gd").acting_layer = false
 	_main()
 	_vouch()
 	print("Sighting false share: %d checks, %d failures" % [checks, fails])

@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.
 
 ## Keeping this current
 
@@ -38,9 +38,11 @@ would give. A pure refactor with identical behaviour needs no entry.
    “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
    together” creates a group reading challenge. “Was turned” mainly changes the scoped
    question the listener answers.
-2. **Attention is not belief.** Every held card counts in standing belief. Insight,
-   salience, and recency limit what a bounded listener attends to when explaining or
-   judging a presented case; they do not remove cards from belief.
+2. **Attention now reaches belief, but never removes a card.** Every held card still counts,
+   but a deduction from others' cards counts by how fresh it is in the listener's mind (half
+   at the least), and what an NPC acts on is the judge's value pulled back toward its prior,
+   except what a graded case lifts (the acting layer, Michael, Dec 15 and 16). Insight,
+   salience and recency still bound what the scoped pass explains or judges.
 3. **Card answers are mostly the player's theory.** They affect theory fit and whether a
    reply is conditional. They do not add evidence or condition standing suspicion. The
    Psychologist false-statement answer and outing explanations are exceptions because they
@@ -111,7 +113,8 @@ and judged agreement at least 0.6 earns +0.02 rapport; agreement at or below −
 
 Standing suspicion comes from `workshop/connections.gd`:
 
-- Every held card counts at its single-card value. Nothing expires from the held set.
+- Every held card counts at its single-card value, scaled by **attention** (below). Nothing
+  expires from the held set.
 - Built-in pairings are weighed together: a night's movement cards, an Augur day, a
   Psychologist reading with its statements, a trace with profile context, one teller's
   readings of one gift, and a double claim.
@@ -126,8 +129,10 @@ Standing suspicion comes from `workshop/connections.gd`:
   one replaces it; otherwise the shared part adds nothing new.
 - Role claims, confessed secrets, and profile cards are **context**. They explain other
   cards without joining sets together, and their own standalone lean is subtracted.
-- One normalising shift keeps total evil probability in line with the script's evil count.
-  A person settled by the public record or the listener's own knowledge stays settled.
+- One normalising shift keeps the judge's total evil probability in line with the script's
+  evil count. A person settled by the public record or the listener's own knowledge stays
+  settled. The judge's value is returned as `judge_posterior`; what the NPC acts on is the
+  acting value below, which no longer sums to the evil count.
 - Source doubt, hearing route, relay weight, and trust in a teller change a card's value
   before connections combine it. Those are evidence weights, not attention.
 - **Spared suspicion** (Michael, Dec 13): a living soul with a public claim the Demon wants dead,
@@ -137,6 +142,35 @@ Standing suspicion comes from `workshop/connections.gd`:
   first-night gift or the Martyr 0), shrinks while other strong claimants are alive, skips nights
   with no Demon death, and is credited at 0.4 and capped at 1.0 log-odds. In a typical 10-NPC
   night a surviving Seer goes from about 30% to 39%, 49%, then 54%.
+
+#### The acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge)
+
+What an NPC acts on (suspicion, nominations, votes, what it says) is no longer the judge's
+exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tuning.gd`,
+`CONNECTIONS_ACT_SQUASH`, `CONNECTIONS_ATTENTION_*`, `CONNECTIONS_LIFT_*`):
+
+- **Attention.** An item made of others' cards counts at floor + (1 − floor) × e^(−days ×
+  decay): floor 0.5, decay 0.7 a day at Insight 0 down to 0.2 at Insight 1, days since its
+  newest card was learned or brought up again (presented, or cited as a nomination's or
+  accusation's reasons; Recency's `card_refresh`). A day-old card counts about three quarters
+  for a dull NPC and nine tenths for a sharp one; an old one, half. Items holding the
+  listener's own readings count in full, and so does the core. Without a game's recency (a
+  fixture listener) everything counts in full.
+- **The squash.** The acting value is the prior plus 0.7 of the judge's move in log-odds. Proved
+  and settled people keep the judge's value.
+- **The lift.** A stored case's cards count at their badge's share instead of 0.7: weak 0.8,
+  moderate 0.9, strong or damning 1.0; no badge or contradicts, no lift. The case's own joint
+  push counts in full, as before. The lift fades by the case fade (0.5) a day since it was
+  stored. The badge is the Test juror's category on the case: the one the player saw for a
+  presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
+  cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
+  (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
+- Stated reasons are measured on the judge's scale: the leave-one-out behind them
+  (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
+  to both), and a suspect gets reasons when the judge's move from the same baseline reaches the
+  bar, as well as the acting move. Under the squash alone a Seer's own reading had lost its stated
+  reason. An incident's circumstantial push is measured on the acting value; its bar is 0.007.
+- `Connections.acting_layer` (on) turns it off for tests that check a judgement's arithmetic.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
 together; Hexer reads nights separately and day evidence together; no declaration reads
@@ -176,8 +210,9 @@ Recency is attention-only (`sim/recency.gd`):
 - The town topic adds salience to cards naming or coming from that person. Nomination adds
   1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
   following day. The salience bonus is 1.5 × topic weight.
-- Recency can change what an NPC cites, explains, or says in the scoped reply. It does not
-  change the card's standing-belief weight.
+- Recency can change what an NPC cites, explains, or says in the scoped reply. Card age
+  also sets the item's **attention** in standing belief (the acting layer, above), on its
+  own curve; the salience terms here don't reach belief.
 
 ### Memory that persists
 
@@ -479,3 +514,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   case or tell brought it. → Every mind holds the town's home and work cards from setup, outside the
   attention budget. On golden's five seeds no suspicion, line, vote or hanging changes; only stored
   facts do. Verified against `main` `fb20b592` with `test_common_knowledge_homes`.
+- **2026-12-16 (the acting layer, Michael, Dec 15 and 16):** NPCs acted on the judge's exact deduction,
+  and every held card counted in full forever. → A deduction from others' cards counts by how fresh it
+  is in the listener's mind (half at the least); what an NPC acts on is pulled 30% back toward its
+  prior; a stored case's cards escape that by its Test-juror badge (weak, moderate, strong). A citation
+  with no graded case only refreshes attention. Vote bars lowered to match (0.45 yes line, 0.57/0.32
+  nomination bar). Golden moves on all five seeds (`baseline_e12cf0a`). Stated reasons are measured on the judge's scale. Verified against `main`
+  `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.

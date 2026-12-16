@@ -852,6 +852,65 @@ public claim in their ledgers.
   beliefs and so what they choose to reveal. In the tutorial, Greta kept her Gravedigger reading,
   and the town no longer backed the case on Dorian.
 
+## The acting layer: attention, the squash and the lift (Michael, Dec 15 and 16)
+
+The connections model above is the **judge**: an exact deduction over the cards a listener holds.
+Since the agency move it is no longer what an NPC acts on. NPCs simulate a human mind, and the
+exact deduction let every listener track a fine chain of reasoning in full, forever, and put the
+town's beliefs where a player's argument rarely moved them (the agency lead pair, Dec 14–16:
+`docs/design/npc_reasoning_player_agency_astra.md`, Quill's scenario suite). Michael, Dec 15: "loosen the perfect
+solver math". `Connections.refresh` now returns two values:
+
+- `judge_posterior`: the judge's value, as before (one shift to the evil count; proved and settled
+  people fixed).
+- `posterior`: the **acting value**, which suspicion, nominations, votes and speech read.
+
+How the acting value differs (constants in `sim/tuning.gd`):
+
+1. **Attention** (`Connections.attention`). An item of others' cards counts at
+   `ATTENTION_FLOOR + (1 - floor) * exp(-days * decay)`: floor 0.5; decay 0.7 a day at Insight 0
+   down to 0.2 at Insight 1; days since the item's newest card was learned or brought up again
+   (Recency's `card_refresh`: a presentation, or a nomination's or accusation's stated reasons,
+   evil voicing a frame included). The listener's own readings and the core count in full.
+   This is the judge's item lean scaled before combining, so it moves the judge's value too; it
+   is the one part that does.
+2. **The squash** (`Connections.act_squash`). In log-odds, `prior + ACT_SQUASH * (judge - prior -
+   lifted) + lifted`, ACT_SQUASH 0.7. Proved and settled people keep the judge's value. The result
+   no longer sums to the evil count.
+3. **The lift** (`Connections.lift_shares`). `lifted` holds every stored case's own joint push
+   (in full, as before) and, for each item holding a card a case cited, the share
+   `(L - 0.7) / 0.3` of its lean, L by the case's badge: weak 0.8, moderate 0.9, strong or damning
+   1.0; none or contradicts, no lift. It fades by `CASE_FADE` a day since the case was stored;
+   overlapping cases take the largest. No presenter trust: the badge already is the case's
+   strength. The badge is the Test juror's category: on a player's presentation, the one the
+   player saw (`snapshot.lift_cat`, through `SharedLedger` into the stored case); on an NPC
+   nomination, the juror's grade of the nominator's claim against its target from its cited
+   cards on the case board (`game/case_lift.gd`, set in `WorkshopBridge.capture`). A citation
+   with no graded case behind it, such as a meeting accusation or a relay, only refreshes
+   attention (Michael, Dec 16: "no lift for an ungraded citation"; Quill's scenario 8 found an
+   exemption for every citation put Negligible cases at full strength).
+
+The vote side moved with it, since acting suspicion sits nearer the prior: `VOTE_BASE_NEED`
+0.52 → 0.45, `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32 (Beadle). Naming a
+companion in a day defence and warming to a nominator one already suspects (`backing_trust`)
+used the nomination floor; they keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`
+(Michael, Dec 16), so they stay where they were gated; lowering them is a backlog item.
+
+**Who reads which.** Everything that reads `Mind.susp` or the refresh's `posterior` reads the
+acting value: suspicion, nominations, votes, speech, and the Test juror's neutral listener (`Jury.refresh` →
+`jury_consequences`), so the Workshop badge is graded on what a listener would act on, as in
+every measured run. Reason attribution measures on the judge's scale: its leave-one-out
+(`drop_card_posterior`) compares `judge_posterior` with the judge's value without the card, and a
+suspect gets reasons when the judge's move reaches `REASON_MIN_SUSPECT_REQUESTED` as well as the
+acting move; the squash only sets how far the NPC acts on them. `judge_posterior` is there for that
+and any check that needs the exact deduction. `Connections.acting_layer = false` gives the judge's value everywhere, for tests of
+a judgement's arithmetic.
+
+**What it did** (the gate pairs, 10 NPCs; final figures in the PR and handoff entry): a Strong
+case carries a listener it reaches far more often (Quill's round 9: 44% → 68%; Moderate 55% →
+62%; Weak 25% → 20%), while the town's own momentum (meetings with no hanging, nominations,
+unanimous votes, good's passive wins) stays near where it was.
+
 ## Known issues
 
 ### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)

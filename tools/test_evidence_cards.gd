@@ -492,7 +492,11 @@ func _relay_unnamed() -> void:
 		var rs = Mind.reason_status(w, n, t.id)
 		kinds.append(rs["kind"])
 		# shared_private: a joint reason built partly on the relay; still not citable as is.
-		all_uncited = all_uncited and rs["kind"] in ["relay", "none", "shared_private"] and Mind.citable_reason(w, n, t.id, "town") == ""
+		# private: the listener's own reading (taken with the others) once the relay lifts the target
+		# over the reason bar (the acting layer's smaller moves lowered that bar; Dec 16). Never the
+		# relayed reading itself.
+		var own_reason: bool = rs["kind"] == "private" and str(rs.get("eid", "")).begins_with("info:%s:" % n.id)
+		all_uncited = all_uncited and (rs["kind"] in ["relay", "none", "shared_private"] or own_reason) and Mind.citable_reason(w, n, t.id, "town") == ""
 		var lis = fresh[1]
 		var before = lis.suspicion[t.id]
 		var lines: Array = []

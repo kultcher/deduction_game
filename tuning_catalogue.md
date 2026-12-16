@@ -489,9 +489,10 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `DEFENCE_LYING_RELIEF` | `-0.05` |  | `sim/mind_defence.gd` |
 | `DEFENCE_MISLED_RELIEF` | `-0.06` |  | `sim/mind_defence.gd` |
 | `DEFENCE_PLEA_RELIEF` | `-0.02` |  | `sim/mind_defence.gd` |
-| `NOMINATION_BASE` | `0.65` | Nomination threshold, evil counter-nominations & failed-vote cooloff | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `NOMINATION_BASE` | `0.57` | Nomination threshold, evil counter-nominations & failed-vote cooloff BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_DAY_SLOPE` | `0.05` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_FLOOR` | `0.40` |  | `game/workshop_why.gd`, `sim/mind_defence.gd`, `sim/mind_meeting.gd`, `sim/social.gd`, `tools/autoplay.gd` |
+| `NOMINATION_FLOOR` | `0.32` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `SUSPECT_NAMING_FLOOR` | `0.40` | Suspicion enough to name someone outside a nomination: a day-defence's suspect, or warming to whoever accuses them (Michael, Dec 16: keeps the defend/agree bars at their gated value, the pre-agency floor, when NOMINATION_FLOOR fell; whether to lower them is a separate backlog item). | `sim/mind_defence.gd`, `sim/social.gd` |
 | `NOMINATION_SETTLED_SHARE` | `0.8` | After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7). | `sim/mind_meeting.gd` |
 | `NOMINATION_SETTLED_DAMP` | `0.3` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
@@ -508,7 +509,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `EVIL_VOTE_LANDSLIDE_PIVOT` | `0.20` |  | `sim/mind_vote.gd` |
 | `EVIL_VOTE_NONPIVOTAL_TEAMMATE` | `0.55` |  | `sim/mind_vote.gd` |
 | `EVIL_VOTE_SCION_COVER_MULT` | `0.70` |  | `sim/mind_vote.gd` |
-| `VOTE_BASE_NEED` | `0.52` | Voting threshold & player ballot leverage | `game/workshop_why.gd`, `sim/mind_vote.gd` |
+| `VOTE_BASE_NEED` | `0.45` | Voting threshold & player ballot leverage Was 0.52: lowered with the acting layer (Beadle's vote side; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `REVENANT_CURSE_FEAR` | `0.30` | How far fearing the nominee is the Revenant pulls a good vote down (Michael, Dec 15: replaces the Dec 6 absolute veto). A voter less than this sure past its line holds back, for the curse; a surer one still votes to hang. Lifted at four or fewer alive, or when the voter takes the nominee for the Demon (MindVote.revenant_fear_cost). A good nominator weighs the same cost against its nominating bar. | `sim/mind_vote.gd` |
 | `VOTE_CONFIDENCE_SCALE` | `0.12` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
 | `VOTE_DAY1_PENALTY` | `0.1` |  | `game/workshop_why.gd`, `sim/mind_vote.gd` |
@@ -768,6 +769,13 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `CONNECTIONS_CASE_FLOOR` | `0.05` |  | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_FADE_BOUGHT` | `0.9` | Buy-in (Michael, Nov 13): a case a listener bought fades slower. It keeps between CASE_FADE and CASE_FADE_BOUGHT of its weight a day, by how far it moves that listener: the largest move its cards make together on anyone, at the listener's trust in the presenter, against CASE_BUYIN_FULL log-odds (at or over it, the slowest fade). | `workshop/connections.gd` |
 | `CONNECTIONS_CASE_BUYIN_FULL` | `0.7` |  | `workshop/connections.gd` |
+| `CONNECTIONS_ACT_SQUASH` | `0.7` | The acting layer (Michael, Dec 15: acting layer and attention). What an NPC acts on is the judge's value pulled back toward its prior: in log-odds, prior + ACT_SQUASH * (judge - prior), so the full deduction counts at this share. Proved and settled people keep the judge's value. What a stored case lifts escapes it (CONNECTIONS_LIFT_*). | `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_FLOOR` | `0.5` | Attention (Michael, Dec 15): a deduction from others' cards counts by how fresh they are in the listener's mind, ATTENTION_FLOOR + (1 - floor) * exp(-days * decay), days since its newest card was learned or brought up again (a presentation, a nomination's or an accusation's stated reasons). The decay runs from ATTENTION_DECAY_DULL at Insight 0 to ATTENTION_DECAY_SHARP at Insight 1. Its own readings and the core count in full. | `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_DECAY_DULL` | `0.7` |  | `workshop/connections.gd` |
+| `CONNECTIONS_ATTENTION_DECAY_SHARP` | `0.2` |  | `workshop/connections.gd` |
+| `CONNECTIONS_LIFT_WEAK` | `0.8` | The lift (Michael, Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a stored case's cards count at this share of their own value instead of ACT_SQUASH's, by the Test juror's badge on the case (a player's presentation as the player saw it; an NPC nomination graded on its cited cards). Weak, moderate, and strong or damning; no badge or contradicts: no lift. It fades by CONNECTIONS_CASE_FADE a day. | `workshop/connections.gd` |
+| `CONNECTIONS_LIFT_MODERATE` | `0.9` |  | `workshop/connections.gd` |
+| `CONNECTIONS_LIFT_STRONG` | `1.0` |  | `workshop/connections.gd` |
 | `WITHHELD_DEFER_FACTOR` | `1.15` | Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): a claimant asked for the reading its gift owes, who holds it back, looks a little more suspicious to whoever saw the refusal (the asker in private, everyone at the meeting). A fixed cost, the same whatever the claimant's alignment: odds of DEFER_FACTOR for a refusal with a reason (a friend, a burden, distrust of the asker), DEFLECT_FACTOR for a bare one, each growing DAY_STEP-fold in log-odds for every further day the reading stays out. One cost per withheld reading, the strongest seen, at the listener's distrust of the claimant (typical trust counts it as is, full trust cancels it, none doubles it). Once the reading comes out it stops growing, and a deferral's cost is lifted. | `workshop/connections.gd` |
 | `WITHHELD_DEFLECT_FACTOR` | `1.6` |  | `workshop/connections.gd` |
 | `WITHHELD_DAY_STEP` | `1.25` |  | `workshop/connections.gd` |
@@ -827,13 +835,13 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `STANCE_PARTIAL` | `0.35` |  | `workshop/consequences.gd`, `workshop/jury_target.gd` |
 | `EXECUTION_PRIORITY_TOP_MARGIN` | `0.12` |  | `workshop/shared_ledger_evaluate.gd` |
 | `EXECUTION_PRIORITY_TOP_BONUS` | `0.10` |  | `workshop/shared_ledger_evaluate.gd` |
-| `REASON_MIN_SUSPECT_REQUESTED` | `0.025` | Shared-model suspicion attribution (`workshop/reason_attribution.gd`) | `workshop/reason_attribution_base.gd` |
+| `REASON_MIN_SUSPECT_REQUESTED` | `0.025` | Shared-model suspicion attribution (`workshop/reason_attribution.gd`) A suspect gets stated reasons once the acting value, or the judge's own value from the same baseline, moves them this far (ReasonAttribution; the judge's since the acting layer, Dec 16). | `workshop/reason_attribution_base.gd` |
 | `REASON_MIN_ITEM_CONTRIB` | `0.03` |  | `game/workshop_canvas.gd`, `workshop/reason_attribution_base.gd` |
 | `REASON_MAX_PER_TARGET` | `6` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_LOO_MIN_SHIFT` | `0.08` |  | `workshop/reason_attribution.gd` |
 | `REASON_LOO_COVERED_SHARE` | `0.5` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
-| `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.01` |  | `workshop/reason_attribution.gd` |
+| `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.007` | Was 0.01: scaled by the acting squash (0.7) with the acting layer, as REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on. | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
 | `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |
