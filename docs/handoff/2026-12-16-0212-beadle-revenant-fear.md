@@ -1,7 +1,7 @@
 # Revenant curse fear, scaled (Dec 16)
 
 **Agent:** Claude-Beadle · **Base:** main at fb20b592 · **Branch:** `claude/beadle-revenant-fear`
-**Status:** PR open, golden identical, suites green locally · **Next actor:** Bailiff (review and merge)
+**Status:** PR #1052 open, golden identical, suites green locally · **Next actor:** Bailiff (review and merge)
 
 ## What changed
 

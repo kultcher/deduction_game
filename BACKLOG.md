@@ -508,7 +508,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   for that fear says so and names its next suspect instead, in Michael's approved line: "I would name
   {want}, but I fear they could be the Revenant, and their hanging would turn one of us." (15
   voices). Related: "Revenant seeks execution" under smarter evil (Priority 3). Owner: **Beadle**,
-  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR open
+  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR #1052
   (Beadle, Dec 16).*
 
 ### Numbers
