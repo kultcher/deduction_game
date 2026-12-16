@@ -12,6 +12,8 @@ const Presentations = preload("res://sim/dialogue_presentations.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const Voices = preload("res://sim/dialogue_voices.gd")
 const WP = preload("res://game/workshop_presentation.gd")
+const Mind = preload("res://sim/mind.gd")
+const MindVote = preload("res://sim/mind_vote.gd")
 var checks = 0
 var fails = 0
 
@@ -80,7 +82,47 @@ func _init() -> void:
 	check(WP._partial_vote_gap(g, listener, conc, [], "partial") == gap, "a filed case (no targets) reads the conclusion's subject: %s" % str(WP._partial_vote_gap(g, listener, conc, [], "partial")))
 	check(WP._partial_vote_gap(g, listener, conc, [target.id], "accept") == null, "only a partial stance reads the vote")
 	check(WP._partial_vote_gap(g, listener, {"type": "good", "a": target.id}, [target.id], "partial") == null, "a case for innocence reads no vote")
+	_cover_check()
 	_finish()
+
+## An evil listener speaking through its cover (its shadow, its good self) uses the same lines,
+## from its good self's vote, so cover stays seamless (Michael, Dec 16: evil speaking through
+## cover uses the same partial-move replies). A real deal with a voiced evil NPC (setup-only search).
+func _cover_check() -> void:
+	var found: Dictionary = FixtureSeeds.search_deal(func(g):
+		for n in g.w.living():
+			if n.is_evil() and Dialogue.has_voice(n.id):
+				return {"evil": n}
+		return {}, 10)
+	check(not found.is_empty(), "found a deal with a voiced evil NPC")
+	if found.is_empty():
+		return
+	var g = found.g
+	var w = g.w
+	var ev = found.evil
+	var gaps: Array = []
+	var bare_none: bool = true
+	for t in w.living():
+		if t.id == ev.id:
+			continue
+		var conc: Dictionary = {"type": "evil", "a": t.id, "at": "Original alignment"}
+		bare_none = bare_none and WP._partial_vote_gap(g, ev, conc, [t.id], "partial") == null
+		Mind.shadow_eval(w, ev, func(sh):
+			var rng_before = w.rng.state
+			var susp_before: Dictionary = sh.suspicion.duplicate(true)
+			var gap = WP._partial_vote_gap(g, sh, conc, [t.id], "partial")
+			var dv: Dictionary = MindVote.dry_vote(w, sh, t.id)
+			var want = null if (dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null) else float(dv.margin)
+			gaps.append({"t": t.id, "gap": gap, "want": want, "still": w.rng.state == rng_before and sh.suspicion == susp_before}))
+	check(bare_none, "the bare evil mind (not speaking through cover) reads no gap")
+	check(not gaps.is_empty() and gaps.all(func(x): return x.gap == x.want), "through cover, the gap is the good self's dry-vote margin, as for a good listener: %s" % str(gaps))
+	check(gaps.any(func(x): return x.gap != null), "at least one subject the good self wouldn't vote to hang, so a cover line can be chosen")
+	check(gaps.all(func(x): return x.still), "reading the gap through cover leaves the random stream and the good self's suspicions unchanged")
+	# The line the cover speaks is the same one a good listener with that gap would speak.
+	var one: Dictionary = gaps.filter(func(x): return x.gap != null)[0] if gaps.any(func(x): return x.gap != null) else {}
+	if not one.is_empty():
+		var key: String = Presentations._partial_key("evil", [], one.gap)
+		check(key in ["present_partial_near", "present_partial_short", "present_partial_far"], "the cover's line is a partial-move line: %s" % key)
 
 func _finish() -> void:
 	print("\n%d checks, %d failures" % [checks, fails])
