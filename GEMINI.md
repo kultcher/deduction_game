@@ -1,4 +1,4 @@
-# Demonologist: notes for Argon
+# No Saints at Sundown: notes for Argon
 
 A single-player social deduction game (Blood on the Clocktower-inspired) in Godot 4.7.2
 .NET, GDScript with the case judge's kernel in C#. Michael is the designer and sole
@@ -21,11 +21,11 @@ them directly.
    `docs/workshop_reasoning_status.md` for the current status of premises, attention and
    memory, card answers, solver assumptions, and interlinked premises,
    `TUNING_NARRATIVE.md` for how the systems push on each other. `README.md` has the code
-   map and dev-log format. Tuning numbers live in `sim/tuning.gd`.
+   map and dev-log format. Shared gameplay tuning lives in `sim/tuning.gd`.
 
 ## Collaborating with the Claude team
 
-The rest of the team runs as Claude Code sessions (signed `Claude-<Name>`). Sessions
+The standing design and integration leads run as Claude Code sessions (signed `Claude-<Name>`). Sessions
 don't share memory: **handoff entries in `docs/handoff/` and PRs are how everyone
 coordinates**, not Michael relaying. Leaving out a handoff entry or skipping a lead's
 review breaks their workflow.
@@ -37,12 +37,12 @@ review breaks their workflow.
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`). | **Must review** any Argon change that alters what NPCs believe (not just speed). Name Lantern as a next actor in the handoff entry. |
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). | Reviews Argon changes to NPC behaviour. |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. | Reviews Argon changes to evidence/challenge mechanics. |
-| **Herald** | UI, case board, Workshop UI, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding/tutorials. | Coordinates any player-facing strings or UI hooks. |
+| **Herald** | UI, case board, Workshop UI, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. | Coordinates any player-facing strings or UI hooks. |
 | **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), animation, art pipeline. Presentation only. | Keeps shaders cheap; performance belongs to Argon. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, `docs/design/` proposals. Writes no game code. | Records Michael's design decisions. |
 | **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Changes no game code. | Routes bugs and balance findings. |
 | **Tally** (on request) | Balance sweeps and analysis. | Shares sweep analysis context. |
-| **Steward** (scheduled) | Maintenance sweeps (`docs/maintenance/<date>.md`). | Flags doc/code hygiene issues. |
+| **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`; Michael, Dec 16: the Thursday run is off). | Flags doc/code hygiene issues. |
 
 - **Argon's lane:** performance work belongs to Argon (`argon/<topic>` branches); Claude
   sessions stay off performance work. Speed changes must be **zero drift** (golden
@@ -65,18 +65,18 @@ $GODOT = "C:\Users\kultc\OneDrive\Desktop\Godot\Godot_v4.7.2-stable_mono_win64_c
 dotnet build Demonologist.csproj -c Debug --nologo -v q           # after pulling, switching branches, or editing C#
 & $GODOT --headless --path . --import                             # after adding any file or asset
 python tools/run_gd_tests.py --godot $GODOT test_beliefs test_codex_fixes   # named suites
-python tools/run_gd_tests.py --godot $GODOT --timeout 2400        # all ~155 suites, ~40 min
+python tools/run_gd_tests.py --godot $GODOT --timeout 2400        # all local suites (timeout is per suite)
 & $GODOT --headless --path . --script tools/golden_capture.gd -- --out <scratch_dir>
 python tools/golden_diff.py tools/golden/<CI BASELINE dir> <scratch_dir> --tol 0 --ignore engine
 & $GODOT --headless --path . --script tools/autoplay.gd -- --seed 1 --games 5 --npcs 10 --passive
 python tools/tuning_index.py                                      # after editing sim/tuning.gd (keeps tuning_catalogue.md in sync)
 ```
 
-- PR CI takes a lane from the changed files (Dec 1; see `AGENTS.md` and `ci.yml`'s header):
-  docs (only `.md`: nothing runs); presentation (only `ui/`, `assets/`, `fonts/`, `addons/`,
-  `.md` and test scripts: the fast list, no golden); code (anything else: the fast list and
+- PR CI takes a lane from the changed files (Dec 1; see `AGENTS.md` and `.github/workflows/ci.yml`):
+  docs (only `.md`: classification only); presentation (only `ui/`, `assets/`, `fonts/`, `addons/`,
+  `.md`, `tools/test_*.gd` and their `.uid` files, and `tools/ci_fast_suites.txt`: the fast list, no golden); code (anything else: the fast list and
   golden); belief (anything under `sim/`, `workshop/` or `game/`: the fast list, the slow list
-  and golden). Every PR also runs the suites it changes. Main and nightly runs execute
+  and golden). Test-running lanes also run the suites it changes. Main and nightly runs execute
   everything.
 - Some suites print failures and still exit 0; check the text or use `tools/run_gd_tests.py`.
 - PowerShell 5.1 notes: use `;` instead of `&&`, and pass multi-line PR bodies via
@@ -114,7 +114,7 @@ python tools/tuning_index.py                                      # after editin
 - **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
   card answers, solver assumptions, or interlinked premises updates
   `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.
-- **Docs-only PRs** (only `.md` files) skip CI; Bailiff still reviews and merges them.
+- **Docs-only PRs** (only `.md` files) skip the suites and golden; Bailiff still reviews and merges them.
   Don't mix unrelated docs changes into a code PR waiting in the golden queue.
 - **Git hygiene:**
   - Branch names: `argon/<topic>` (`mock/<topic>` for throwaway experiments that must
@@ -123,7 +123,8 @@ python tools/tuning_index.py                                      # after editin
     and never self-merge.
   - Stage only the files belonging to the PR. Never commit `tools/_probe*` scripts,
     scratch files, or unrelated local dirty files (e.g. `project.godot`).
-- **Tests:** use `tools/fixture_seeds.gd` instead of hard-coding a deal seed. New suites
+- **Tests:** Follow `CLAUDE.md`'s Tests rule for setup-only fixture searches, scoped decision draws,
+  fixed statistical cohorts and historical regressions. New suites
   are `tools/test_*.gd`; add fast ones (< ~15s) to `tools/ci_fast_suites.txt` in
   alphabetical order, or slower belief/behaviour suites to `tools/ci_slow_suites.txt`.
 - **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour
@@ -153,8 +154,8 @@ python tools/tuning_index.py                                      # after editin
 - **Don't frame "the good team was right" as the goal.** Sometimes good needs to be wrong
   so the player can lead it. Say what changed, not whether it's good.
 - **Flag and hold any change that would undo behaviour he set explicitly,** or ask first.
-- **Sweeps aren't a merge gate.** Balance sweeps run overnight (`balance-sweep.yml`,
-  `docs/balance_sweep.md`) when asked. Tuning is by feel; balance targets in `DESIGN.md`
+- **Sweeps aren't a merge gate.** Follow the dispatch status in `docs/balance_sweep.md`;
+  don't resume paused sweeps without Michael's go-ahead. Tuning is by feel; balance targets in `DESIGN.md`
   are loose guides.
 - Michael refers to items by backlog or triage number, playtests by seed, PRs by number.
 
@@ -177,7 +178,10 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern ones (data, variable, constraint) aren't;
   nights are spoken as ordinals ("the second night").
-- The 10-NPC town is the default; the 7-NPC town is for tutorials and early games.
-- The core loop is settled and fun; work now is refinement and expansion. Onboarding and
-  tutorials come after mechanics settle.
+- The 7-NPC town is the starting size and the introductory experience: the guided tutorial
+  and early cases. The 10-NPC town is the core experience, where most games are played
+  (Michael, Dec 16; refines Nov 16).
+- The core loop is settled and fun; the work now is refinement and expansion. The guided
+  tutorial's beats are set. It needs polish, and a recheck that it still plays out correctly
+  after recent changes (Michael, Dec 16).
 - C# is the only solver; there is no GDScript fallback.

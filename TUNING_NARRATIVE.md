@@ -1,21 +1,21 @@
 # How the town thinks, in plain language
 
-A plain-English account of how Demonologist's social and evidence systems work and push
-on each other. It replaces the October 20 narrative, which described the legacy belief
-system (templates, ledger effects, honesty discounts) retired between Nov 1 and Nov 3.
+How No Saints at Sundown's social and evidence systems push on one another. Use
+[DESIGN.md](DESIGN.md) for rules and design intent, [the belief model](docs/belief_model.md)
+for the deduction details, and [the tuning catalogue](tuning_catalogue.md) for knob
+ownership. The current code wins if prose and implementation disagree.
 
-**Checked against** `main` at `e54c2fd` (Nov 4, 2026), with the belief model (sections 4
-and 6) rewritten on Nov 16 for the connections model, which is on in play from that day,
-and the Nov 13–16 behaviour changes folded in where they touch this text (the
-Breathstealer's hunt, the Hexer, the approach scene, the Dowser bluff, the kill score).
-Other numbers weren't re-checked line by line. They come from `sim/tuning.gd`, where every
-tuning value lives; [tuning_catalogue.md](tuning_catalogue.md) says where each one is used
-in code. When the two disagree, `sim/tuning.gd` is right.
+**Refresh baseline:** main at `9fa3d92` (Dec 16, 2026). This pass focuses on the
+links between evidence, what the town acts on, case presentation and votes; older
+worked examples outside those paths are explanatory, not a line-by-line tuning audit.
 
 **Reading the numbers.** Throughout, **low / mid / high** for a trait means **0.2 / 0.5 /
 0.8**. Suspicion, rapport and trust are internal scales, not probabilities: a suspicion of
 0.6 is "quite suspicious", not "60% likely to be evil". Worked figures are illustrations
 calculated from the formulas, not measurements from play.
+
+For tuning declarations that look unused in the generated index, see the
+[tuning usage audit](docs/tuning_usage_audit.md) before removing anything.
 
 ---
 
@@ -43,8 +43,8 @@ On top of those, each NPC tracks things that change during the case:
   with them. It's earned by being right, not by being pleasant.
 - **Trust in each other NPC** (0 to 1): friendships and rivalries. This tilts how they
   read evidence about that person, and who they talk to.
-- **Suspicion of each other NPC** (0 to 1.5): the belief that drives what they say and how
-  they act.
+- **Suspicion of each other NPC** (0 to 1.5): the personalized acting score that feeds
+  speech and decisions, not the judge's estimate or a vote prediction.
 - **Pressure** (from 0, no fixed ceiling): accusations, nominations and presses pile it on;
   it decays by 40% each night. Pressure loosens tongues.
 - **Paranoia**: 0.07 per death so far, reduced by up to 60% for a composed NPC. It lowers
@@ -70,14 +70,19 @@ in.
   clamped to 0.1–0.9. Privacy no longer lowers starting rapport: it does its work later,
   at disclosure.
 - **Trust between NPCs** starts at 0.5 ± 0.05. Friends (rolled per pair) get +0.25,
-  rivals −0.25; Secret Lovers trust each other at 0.9.
+  rivals −0.25. The Unrequited starts with high trust in their beloved.
 - **Suspicion** starts at a flat **0.1** of everyone. Friendships and rivalries don't
   touch it directly: they live in trust, and trust enters belief through the prior
   (section 4).
 - **Credibility** starts at 0.5 for everyone.
 
-So on Day 1 nobody suspects anyone in particular. What separates people is who likes
-whom, and what each NPC knows from their own gift.
+Before evidence, the ordinary starting suspicion is intentionally flat. The deal,
+relationships and first-night readings soon separate the listeners' views. The
+**Storyteller** scores legal deals and selects among legal, plausible reading outcomes
+for participating gifts. Balanced reads the town on the early nights; Friendly and
+Spiteful keep a side preference. It can shape uncertainty that the rules permit, but
+doesn't feed its private rationale into the judge. See [Storyteller](docs/design/storyteller.md)
+and the script section of the design reference.
 
 ---
 
@@ -89,7 +94,7 @@ Rapport moves in small steps. The common ones:
 | --- | --- |
 | A civil conversation | +0.04, less for the private (down to +0.02 at full Privacy) |
 | First time they share their gift with you | +0.03 |
-| You offer a ward or vigil | +0.03 on the offer, +0.06 when kept, −0.15 when broken |
+| You offer a ward or Lookout | +0.03 on the offer, +0.06 when kept, −0.15 when broken |
 | Your ward saves someone (the sigil on the door) | +0.05 with the town, +0.15 with the one saved |
 | You keep a secret they confided | about +0.03 to +0.07 the first night (more for the private), halving each night after |
 | More than 3 questions in a day | up to −0.08 per extra question (more for the private, less for the composed) |
@@ -125,7 +130,10 @@ Each NPC keeps a ledger of **receipts**: what they actually heard or witnessed, 
 the underlying fact. Jory's night-1 Seer reading is one fact, whether Jory told them, a
 friend passed it on, or it came up at the meeting. Hearing it again adds a new disclosure
 to the same receipt, never extra weight. Receipts cover role claims, readings, relayed
-sightings and testimony, defences, silences and Demon deaths.
+sightings and testimony, defences, silences and Demon deaths. Every mind starts with the
+public home and workplace cards too; asking around is not required for an NPC to know
+where someone lives or works. That doesn't give them private haunts or proof someone
+was at either address on a particular night.
 
 ### Possible worlds
 
@@ -193,9 +201,40 @@ chances in pieces (`workshop/connections.gd`; the full design is `docs/belief_mo
 So a town connects little by itself: most of what the player adds is putting cards
 together for them. NPCs still read every card, and their own readings still bite.
 
+### The judge and the acting value
+
+An NPC no longer acts directly on the town-sized distribution above. Think of a listener
+as having the same receipts after a few days, but not keeping the whole argument equally
+fresh or fully acting on its implications:
+
+1. **Attention:** an item made from other people's cards fades toward half strength, faster
+   for lower Insight. The item's newest learned or refreshed card sets its age. Own readings
+   and the core stay at full attention. A presentation or stated reasons in a nomination or
+   accusation can refresh a card without adding another receipt. This happens before the
+   judge combines the pieces, so both values reflect attention.
+2. **Squash:** the acting value keeps 70% of the unlifted distance from the prior in log-odds.
+   Proved and settled people keep the judge's value. The acting distribution does not have
+   to sum to the number of evil; the judge's does. This is not “70% suspicion” or a percentage
+   chance to vote.
+3. **Lift:** a stored case's own joint push is exempt from the squash. A graded case also
+   protects a share of the evidence items it cites: weak restores their acting multiplier to
+   0.8, moderate 0.9, strong or damning 1.0 at full lift. The badge-based lift fades after
+   filing; overlapping lifts use the largest share, not the sum. Presenter trust scales the
+   stored joint push, not the badge-based lift. The player's Workshop badge supplies the
+   grade; NPC nominations can earn one from their cited board cards. Ungraded citations
+   can refresh attention, but do not buy that lift.
+
+A reminder can therefore make a *larger change* late in a case because more attention was
+lost, without giving the evidence a higher ceiling or creating new evidence. Compare the
+level reached and the change from the listener's pre-presentation baseline separately.
+That distinction also matters in test logs: leave-one-out reason attribution compares on
+the judge's scale; suspicion, nominations, votes, speech and the Test Juror's neutral
+listener use the acting value.
+
 ### From posterior to suspicion
 
-The change in suspicion is the shift from prior to posterior, scaled down and personalised:
+The evidence contribution to suspicion comes from the shift from prior to **acting**
+posterior, scaled down and personalised:
 
 1. **The shift** is how far the posterior moved toward certainty, as a share of the room
    left (a move from 0.2 to 0.6 is half of the way to 1).
@@ -209,14 +248,16 @@ The change in suspicion is the shift from prior to posterior, scaled down and pe
 (The earlier model also had a headline nudge for the less sharp; it's off under
 connections.)
 
-A refresh with no new evidence changes nothing, and two NPCs accusing each other can't
-spiral: everything is recomputed from the receipts each time, not added on top.
+A repeat refresh on the same inputs does not compound suspicion: the evidence contribution
+is recomputed instead of added on top. Aging, a card refresh, or changed source/context can
+move the result without a newly discovered fact.
 
 ### Insight: how much they cite
 
-Insight sets an **attention budget** for reasons: a low-Insight NPC (below 0.34) cites
-from at most 4 cards, a middling one 8, a sharp one 12. Under the connections model this
-decides only what an NPC can explain and cite, not what it believes.
+Insight has distinct jobs: how much outside material connects to the core, how quickly
+shared evidence loses attention, and how many cards a listener can draw from when giving
+reasons (4 / 8 / 12 by Insight tier). The citation limit does not delete cards from the
+ledger or turn off the underlying evidence.
 
 In the earlier model (removed in purge phase 3, Nov 18) the budget also limited belief: cards outside it
 didn't count for that NPC, and duller NPCs took strong readings at their word ("one of
@@ -284,8 +325,9 @@ player with high rapport and low credibility is liked and ignored.
 In the Case Workshop you pick a **premise** (someone is evil, the Demon, a minion, lied,
 was misled, and so on), add **cards**, click their **answers** (which of the Seer pair,
 which blocks), and add **challenges** (misled, lying, unlikely). A neutral **test juror**
-(public facts, default trust) labels the case's strength while you build: doesn't support,
-weakly, moderately, strongly. It also tells you when a card clashes, which card weakened
+(public facts, default trust) labels how hard the case lands on a neutral **acting** listener while you build. It isn't
+an omniscient correctness rating, a guarantee for a specific villager, or a forecast of
+how many votes you'll move. It also tells you when a card clashes, which card weakened
 the case and who it brought in, what the case mostly raises suspicion of, and when an
 assumption isn't doing any work.
 
@@ -308,13 +350,15 @@ reply** reads just the case to decide what they say about it.
 
 What matters for play:
 
-- **What a case adds is the connection.** Cards the listener already held count anyway;
-  the case adds what they say *together*, scaled by trust in you, fading over the days.
-  So a case of public cards the town already connected adds little, and the Workshop
-  says so ("No new info").
-- **Replies match beliefs.** The stance they voice comes from how far the refresh actually
-  moved the subject (0.06 or more: they accept; 0.02: partly; less: they reject), and not
-  in a direction the belief didn't go. The scoped reply only supplies the reasons.
+- **What a case adds:** knowledge the listener did not have, a fresh look at cited cards,
+  the joint push from reading them together, and badge-based lift. A case may use only
+  public cards and still help the town act on them. "No new info" is not "no influence."
+- **Replies match acting suspicion, not the vote.** The stance follows the actual change
+  in the direction argued; the scoped read supplies reasons. For eligible single-target
+  partial replies where the vote is still short, a dry vote can distinguish being close
+  from needing much more. It does not cast a ballot or advance the random stream. An
+  evil listener speaking through cover can say the same things, from its good self's vote;
+  the line is not an alignment tell or a promise about evil's real ballot.
 - **The premise doesn't steer the belief.** If your case says "Isolde is evil" but the
   cards point at Dorian, Dorian rises, because it reads the evidence, not your framing.
   People the case doesn't touch don't move at all. The preview's collateral warning ("this
@@ -325,8 +369,9 @@ What matters for play:
   once per filing. With a nomination on top (+0.4) that reaches the point where someone
   hiding a gift breaks.
 
-Re-presenting evidence they already hold adds nothing: the receipts are the same. Citing a
-case or card that's already public is free, and says so.
+Re-presenting held evidence does not duplicate receipts. It can refresh attention or renew
+a case's joint push and lift where those have faded; a repeat with nothing left to refresh
+isn't a way to stack persuasion.
 
 Speech the Workshop doesn't judge (asking them to protect or spare someone, a bare belief
 with no evidence) gets a social reply: agreement from half their rapport and half how far
@@ -376,7 +421,7 @@ drops afterwards, they withhold *new* readings and say so.
 Some refusals come out as fear ("If I say what I am, I'll be dead by morning"), likelier as
 deaths mount and for the skittish, at the same odds for evil hiding behind a bluff, so it
 isn't a tell. A fearful NPC who trusts you at least 0.45 may instead ask for your ward or a
-vigil on their block in exchange for their gift. Once you've kept a promise to watch over
+Lookout on someone they suspect in exchange for their gift. Once you've kept a promise to watch over
 them, their fear is halved.
 
 ### Questions, fatigue and pressing
@@ -400,12 +445,12 @@ Asked where they were at night:
   (`HIDDEN_GIFT_DECLINE_BIAS` -0.4: about a 17% lie at neutral Confidence and Privacy).
 - A good NPC out for a secret either confesses, lies or stonewalls. Confessing gets likelier
   with rapport (around 0.6 and up), pressure and low Privacy; Confidence decides lying
-  boldly versus stonewalling. The Sleepwalker honestly says "home".
+  boldly versus stonewalling. The Unrequited can admit the visit and name the beloved.
 - A rattled NPC who claims home may let slip what they saw elsewhere (more likely at low
   Composure and high pressure): a catchable contradiction.
 - Direct questions about who they saw at night get an answer 95% of the time.
 - Caught out by a sighting, a good walker owns the earlier "home" story ("So yes: I was
-  out…"). The real Sleepwalker (under pressure) and evil bluffers can claim sleepwalking.
+  out…"). Evil can bluff an Unrequited visit. The old Sleepwalker excuse is retired.
 
 ### Opinions and gossip about others
 
@@ -440,7 +485,7 @@ taken, private NPCs (Privacy above 0.45) are less inclined to add their own.
 ### Defences
 
 A nominee answers the case against them with one or two moves: reveal a walking gift to
-explain a sighting, confess a secret (good only), the sleepwalk excuse, or against a
+explain a sighting, confess a Burden or explain an Unrequited visit, or against a
 reading, "red herring", "it's the other one in the pair", "they're lying" (if confident)
 or "they were misled". Reveals, confessions and challenges enter listeners' ledgers as
 claims and challenges the model weighs; pleas are just speech and barely move anyone.
@@ -457,9 +502,9 @@ faces (`declare walker` / `declare hexer`, once a day). NPCs don't judge it: the
 evidence as if it were true (section 4). The first call is free; each change costs 0.1
 credibility with everyone. A script with one kind starts declared.
 
-## 9. Nominations and votes: the action layer
+## 9. Nominations and votes: turning suspicion into a decision
 
-Belief isn't action. When NPCs nominate or vote, three things are added to suspicion:
+Even acting suspicion is not a vote. Other influences enter the decision score:
 
 - **Crowd pressure:** each accuser at the meetings adds pressure toward their target,
   weighted by how much the listener trusts them (0.09 for the first voice, about half that
@@ -477,9 +522,9 @@ Belief isn't action. When NPCs nominate or vote, three things are added to suspi
 
 A good NPC nominates the top candidate whose action score clears a bar:
 
-> bar = max(0.40, 0.65 − 0.05 × day) − 0.2 × (Confidence − 0.5) × 2 − 0.5 × paranoia
+> bar = max(0.32, 0.57 − 0.05 × day) − 0.2 × (Confidence − 0.5) × 2 − 0.5 × paranoia
 
-So Day 1 needs about 0.60 from a middling NPC, Day 3 about 0.50, Day 5 the floor of 0.40,
+So Day 1 needs about 0.52 from a middling NPC, Day 3 about 0.42, Day 5 the base floor of 0.32,
 lower still for the confident and as deaths mount. After a failed vote, renominating the
 same person the next day is harder (more so for the same nominator), easing late in the
 game.
@@ -497,20 +542,29 @@ Each voter adds up:
 
 They vote yes if the total reaches their **need**:
 
-> need = 0.52 − 0.12 × (Confidence − 0.5) × 2 + 0.1 (on Day 1) − 0.2 × paranoia − 0.02 × deaths
+> need = 0.45 − 0.12 × (Confidence − 0.5) × 2 + 0.1 (on Day 1) − 0.2 × paranoia − 0.02 × deaths
 
 | Voter | Day 1, no deaths | Day 4, 3 deaths (mid Composure) |
 | --- | --- | --- |
-| Low Confidence | 0.69 | 0.50 |
-| Mid Confidence | 0.62 | 0.43 |
-| High Confidence | 0.55 | 0.36 |
+| Low Confidence | 0.62 | 0.43 |
+| Mid Confidence | 0.55 | 0.36 |
+| High Confidence | 0.48 | 0.29 |
 
 A nominator always backs their own nomination (unless they'd rather keep someone else on
 the block). The nominee needs half the voters, rounded up, you included.
 
-The gap that playtests keep hitting: an NPC can accept a case (their suspicion moved
-0.06+) and still sit well under 0.5, so they vote no. That's the "agreement has to reach the
-vote" backlog item, and the reason for execution priority.
+**Revenant fear is a cost, not a veto.** A good mind that takes someone for a
+Revenant subtracts 0.30 when weighing the nomination or vote while the curse is feared.
+A strong enough case can overcome it; otherwise the NPC may say that fear stopped them
+and, when nominating, consider the next candidate. This fear does not apply at four or
+fewer alive, when a totem was burned that day, or when the mind takes them for the Demon.
+A voter need not privately know the true role: a role-in-group reading can prompt the
+fear. Evil may instead want a curse-ready teammate hanged.
+
+A case can land without flipping a vote. Watch the pre/post suspicion movement separately
+from the vote margin: the same shift matters more to someone already close. The agency
+change creates room for players to make a difference; it does not make the badge or a
+favorable reply a vote guarantee.
 
 ---
 
@@ -592,8 +646,10 @@ survival beats cover.
 Evil picks a scapegoat at setup (people the Demon knows walk at night, people it distrusts,
 public Warden or Veteran claimants) and re-picks each morning from Day 2 on momentum
 (public heat plus its good selves' suspicion), fit (fake readings and sightings already
-naming them), dead ends (public clears) and a cost for switching. Evil rides the town's
-own mistakes, so misdirecting the town can matter.
+naming them), dead ends (public clears) and a cost for switching. Evil distinguishes the
+Minion scapegoat from the Demon frame when choosing whom to keep alive; a surviving strong
+claimant may be especially useful as the Demon frame. Evil rides the town's own mistakes,
+so misdirecting the town can matter.
 
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
@@ -627,28 +683,33 @@ been turned.
 no longer count as implicating evil),
 +2 for readings implicating evil, hostility, +0.7 for living alone, +1.5 from temperament
 (vengeful toward the distrusted, cunning toward the scapegoat's block, hungry at random),
-−4 to keep the scapegoat alive while more than four live, −1.5 for someone spared by
-Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door, and −6 / −4
-for a vigil or ward **you promised** an evil NPC (the team shares it). Random noise only
+a penalty to keep the Demon frame alive while more than four live (half as large for the
+Minion scapegoat), −1.5 for someone spared by Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door, and a penalty for a Ward **you promised** an evil NPC (the team shares it). A promised
+Lookout does not deter the Demon. Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
+
+A strong, public information claimant left alive through plausible kill opportunities can
+become more suspicious without anyone learning a new reading. That is soft survival
+inference, not proof: what the player can observe is the claimant surviving, not why the
+Demon spared them. The kill scorer can lean into this by protecting a strong claimant
+already in the Demon-frame slot more for up to two eligible nights, not if the target is
+a known accuser. See [Spared suspicion](docs/design/spared_suspicion.md) for the gates.
 
 Then it asks what each of its top three deaths would prove, leaving out any too far behind to
 win. A murder all but clears its victim,
 so the town believes that person's readings more. A victim whose readings point at evil costs
 the Demon, and one whose mistaken reading shields a Minion suits it. The kindest of those
 deaths loses nothing. Another loses up to 3 points, all of it when the town would think the
-Demon 30 points likelier to be evil (a Minion counts for half). A vengeful or hungry Demon
+Demon 8 points likelier to be the Demon. Minion suspicion is not part of this score. A vengeful or hungry Demon
 weighs it by half. It knows only the readings the town has heard.
 
 **The Poisoner** skips gifts poisoning can't stop tonight (−3.5), favours a suspected
-Warden when the Demon is going for someone prominent (+2.5), and avoids a promised vigil
-block (−4.5).
+Warden when the Demon is going for someone prominent, and can disable a known Veteran.
 
-**The Breathstealer** (by day) hunts until it has silenced someone that day: in a free
-phase it goes to its preferred target's workplace (60%), or where the good people it could
-silence are working, or the tavern in the evening. It silences on about 90% of days. The
-town reads "who was near each silencing" from the presence record, and a silenced person
-is a little likelier good (×0.66 on the odds).
+**The Breathstealer** is an experimental delayed Demon, not the old daytime Minion.
+Its successful night visit silences the victim the next day and kills them the following
+night. A Ward, Warden or Veteran is checked against the visit; evidence at the death
+scene is dated to that earlier visit. A quiet night can credit the previous night's guard.
 
 **The Hexer** (an experimental Demon) never walks at night. It hexes a public place it's
 standing in once a day, likelier as the day goes on, at busy places with threats, less at
@@ -663,8 +724,10 @@ likely by the evening. That night one good regular of the place dies.
 
 The movement model's rates, used for every sighting's likelihood: a good person with no
 walking gift is out about 5% of nights; on a walking-gift duty, always; with a night
-secret (Lovers, Sleepwalker), about 55%; a minion about 25%; the Demon, on a kill night,
-goes to the victim's home by the direct way (no detour, as in the live sim).
+outing such as an Unrequited visit, the role-specific model allows another reason to be
+out. A walking Demon ordinarily goes straight to the victim's home; a Confessor summons
+can add a detour. The Changeling adds a real walk with a borrowed face, not a second
+real walker for Lookout or the Monitor.
 
 In the live sim, a walker on the street is seen by someone else out on their route 50% of
 the time, from a home window 15%, and a neighbour notices someone stayed in 20% of the
@@ -683,10 +746,13 @@ Being seen on a block away from the murder argues strongly the other way: the De
 somewhere to be. A Confessor on the script softens that, if the block holds the person's
 workplace or a haunt.
 
-### Vigils
+### Lookout
 
-Your vigil sees walkers **arriving** on the block (and anyone doing the full lamp round),
-not people passing through. It's unlimited and free, so it's still strong.
+Your Lookout sees **residents leaving home** on the chosen block, not people arriving
+or passing through. The Lamplighter and Sexton only count at their own homes; the
+Changeling is logged as the actual walker, not as the disguise a witness might see.
+It has no use cap but spends the night's action. An empty Lookout rules out a resident
+leaving home that night, not a visitor arriving from elsewhere.
 
 ### Traces and drops
 
@@ -696,8 +762,8 @@ trace that matches someone's known haunts or workplace is 3:1 evidence; one that
 contradicts them argues against. When another walker passed the cottage, 45% of scenes
 carry a second trace from the passer, and the model scores both assignments together.
 
-Walkers drop things on their route (the Demon 35% of nights, others 15%): mostly home-block
-materials, sometimes (12%) a personal item that puts its owner out that night.
+Personal and material drops are retired. Searching still finds scene traces, Revenant
+totems and a place's regulars.
 
 ---
 
@@ -707,15 +773,16 @@ These are the places where small numbers compound:
 
 1. **Night sightings.** One sighting of a non-walker on a kill night is a big ratio, and
    a night's cards are always read together. Hidden night walkers (an unclaimed
-   Lamplighter, Warden or Sleepwalker) get hanged for it. With both demon types on the
+   Lamplighter, Warden or Unrequited) get hanged for it. With both demon types on the
    script and no declaration, each night is read alone, so sightings carry less.
 2. **What the town connects for itself.** Under connections an NPC weighs together only
    its own knowledge and what bears on it, plus the cases it's heard. Everything else the
    player has to put together, so a case that combines public cards is where the
    player's edge lies.
 3. **Agreement versus action.** Belief moves in small steps (0.45 × shift, trust-scaled),
-   while the vote need sits around 0.45–0.6. A town can agree with a case for days and
-   never hang anyone. Execution priority and late urgency narrow the gap.
+   while the ballot compares an acting score plus vote-specific modifiers with a separate bar.
+   Attention refresh and lift help arguments land, but momentum, the current block,
+   late urgency and role risks can still separate agreement from a yes.
 4. **Relationships in the prior.** Trust halves or doubles the starting odds, so evidence
    against a well-liked NPC lands softer, and a rival gets hanged on less.
 5. **Privacy on Day 1.** With no rapport built yet, middling and private NPCs hint or
@@ -731,8 +798,10 @@ These are the places where small numbers compound:
 
 ## 14. Where to look
 
-- **`sim/tuning.gd`**: every number, in nine classes (`Setup`, `Roles`, `Mind`, `Trust`,
-  `Social`, `Meeting`, `Dialogue`, `Evil`, `Workshop`) plus `Presentation`.
+- **`sim/tuning.gd`**: named tuning values; check their consumers before treating a knob
+  as active or assuming it controls every path.
+- **`workshop/connections.gd` and `game/case_lift.gd`**: judge versus acting value and
+  what earns lift. **`sim/mind_vote.gd`**: the actual vote parts and threshold.
 - **[tuning_catalogue.md](tuning_catalogue.md)**: which code uses each number.
 - **The decision inspector** (Debug ▸ Rolls): every roll with its parts, live.
 - **The dev log** (`logs/`): `suspicion` entries show every change with its cause, and
