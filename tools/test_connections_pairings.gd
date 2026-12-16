@@ -36,6 +36,9 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	# These checks are the judge's arithmetic: the acting layer (attention, the squash and the
+	# lift; Michael, Dec 15 and 16) moves what an NPC acts on off these sums, and has its own checks.
+	Connections.acting_layer = false
 	var original_row := Connections.force_row
 	var original_type := LiveActivity.declared_demon_type
 	var original_contests := LiveActivity.sighter_contests_enabled
