@@ -899,7 +899,10 @@ used the nomination floor; they keep 0.40 under their own constant, `SUSPECT_NAM
 **Who reads which.** Everything that reads `Mind.susp` or the refresh's `posterior` reads the
 acting value: suspicion, nominations, votes, speech, and the Test juror's neutral listener (`Jury.refresh` →
 `jury_consequences`), so the Workshop badge is graded on what a listener would act on, as in
-every measured run. Reason attribution measures on the judge's scale: its leave-one-out
+every measured run. Michael kept it that way (Dec 16: the badge grades how hard a case will land,
+not the bare deduction). Measured on 23 bot presentations (10 NPCs, seeds 100000–100009), 6 show
+one badge weaker than the judge's own value would give (2 of 5 Strong show Moderate, 4 of 7
+Moderate show Weak) and none stronger; the lift reads the same badge. Reason attribution measures on the judge's scale: its leave-one-out
 (`drop_card_posterior`) compares `judge_posterior` with the judge's value without the card, and a
 suspect gets reasons when the judge's move reaches `REASON_MIN_SUSPECT_REQUESTED` as well as the
 acting move; the squash only sets how far the NPC acts on them. `judge_posterior` is there for that
