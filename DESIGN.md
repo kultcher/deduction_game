@@ -23,7 +23,9 @@ agreed, not built yet. **[tentative]** = a proposal awaiting design or tuning re
   what's built, settled or closed.
 - `TUNING_NARRATIVE.md`: a plain-English account of how the social and evidence systems
   interact. `tuning_catalogue.md`: the code-level companion (where each number lives).
-  Shared gameplay tuning lives in `sim/tuning.gd`; the catalogue points to its consumers.
+  Shared gameplay tuning lives in `sim/tuning.gd`. The generated catalogue is a starting
+  point for finding consumers; see [the tuning usage audit](docs/tuning_usage_audit.md) for
+  the Dec 16 removal candidates and indirect usages the index misses.
 - `docs/belief_model.md`: the connections belief model (design, in-game spec, results).
 - `docs/archive/demon_types_plan.md`: the walking Demon and the Hexer, and the declaration.
 - `docs/archive/evidence_catalog.md` (and its `_code` and `_measured` companions): what every
@@ -214,8 +216,8 @@ it means the game must teach its own way of thinking and make evidence very read
   live Burden mechanic.
 - **Lookout sees who leaves** (Michael, Nov 17 and 19): on one block, you see its
   residents leaving their homes, not arrivals or passers-by. The Lamplighter and Sexton
-  count only on their own home block. An empty Lookout speaks to those residents that
-  night; it doesn't establish that no one visited the block. Unlike a window glimpse,
+  count only on their own home block. An empty Lookout clears that block's residents of
+  leaving home that night; it doesn't establish that no one visited the block. Unlike a window glimpse,
   a Lookout records the Changeling as the real walker, not the face it wore
   (`sim/content.gd`, `sim/roles/changeling.gd`).
 
@@ -378,8 +380,9 @@ As at a Clocktower table, a Storyteller shapes the case within the rules: it dea
     **Impartial** (no Storyteller, the old random draws) is internal, for tests, tutorials and
     sweeps; the player doesn't see it. Settings saved before the rename still load
     (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
-- **Open:** a solvability check, using the same world enumeration
-  (BACKLOG, "Storyteller/director and solvability check"). **[open]** The Storyteller today
+- **Open:** a solvability check, using the same world enumeration, and Medium visits the
+  Storyteller directs ("I was called to Hollis's home") (BACKLOG, "Storyteller/director and
+  solvability check"). **[open]** The Storyteller today
   doesn't guarantee a unique or solvable case.
 
 ### Good gifts (22)
@@ -1493,13 +1496,10 @@ final-day **Séance** vote. **[watch]**
 
 ### The trial in practice
 
-The meeting is streamed rather than a single action: opening testimony, the floor, and
-then each nomination's reasons, defence, optional podium press, supporters, player's
-case or Clemency, and vote. Selected NPCs can explain why they still voted no or why they
-voted against their own lean. Those explanations are not a second vote. The nomination
-and its outcome go on one Process card. See `game/game_meeting.gd`,
-`sim/mind_podium.gd`, `sim/mind_support.gd` and `sim/mind_vote.gd`; the original
-milestone plan is in `docs/archive/meeting_flow_plan.md`.
+The decided trial structure (`docs/archive/meeting_flow_plan.md`, M2–M4) is in play:
+the nominator's case, defence, optional podium press, supporters, the player's case or
+Clemency, and the vote, with last words if the nominee hangs. The nomination and its
+outcome go on one Process card.
 
 **Watch:** late urgency should make the town willing to act without producing random
 lynchings. Good NPCs creating a final-day tie is left as is, as social dynamics working as

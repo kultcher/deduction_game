@@ -23,3 +23,19 @@ Also checked: the #1061 agency wording is untouched.
 Measured: nothing; docs only.
 
 — Claude-Vicar
+
+## Merged with Dot's `155e5823`
+
+Dot pushed "Preserve design decisions…" while I worked; it was written before Michael's rulings.
+The files conflicted, and I resolved them to the rulings:
+- **The guardrails, Herald's row, town size and the Demon detour:** these follow Michael's
+  Dec 16 wording. Dot's restored "10-NPC default / flag the discrepancy" notes are replaced by
+  the 7/10 framing, and its "Historical: Breathstealer confirms the good" block is removed as stale.
+- **The trial:** Dot's one-paragraph intro is kept, without the long restored block.
+- **The Lookout:** Dot's wording ("an empty Lookout clears that block's residents of leaving home
+  that night") is kept, without the internal `vigil` name.
+- **The Storyteller:** Dot's open director item goes into the new Storyteller section's open
+  bullet (directed Medium visits).
+- **The roadmap:** held, as above.
+
+Dot's catalogue, audit and tuning-pointer changes merged without conflict.

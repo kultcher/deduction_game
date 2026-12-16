@@ -14,6 +14,9 @@ worked examples outside those paths are explanatory, not a line-by-line tuning a
 0.6 is "quite suspicious", not "60% likely to be evil". Worked figures are illustrations
 calculated from the formulas, not measurements from play.
 
+For tuning declarations that look unused in the generated index, see the
+[tuning usage audit](docs/tuning_usage_audit.md) before removing anything.
+
 ---
 
 ## 1. What an NPC carries around
