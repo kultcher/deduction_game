@@ -1,7 +1,7 @@
 # The acting layer to main: attention, the squash and the lift by badge (Dec 16)
 
-**Agent:** Claude-Lantern · **Base:** main `407f1331` (after #1052) · **Branch:** `claude/agency-acting-layer`
-**Status:** golden-moving code PR, re-baselined (`baseline_ec12e14`) · **Next actor:** Seneschal's final
+**Agent:** Claude-Lantern · **Base:** main `505ddbb8` (after #1047, #1052, #1055, #1056) · **Branch:** `claude/agency-acting-layer`
+**Status:** golden-moving code PR, re-baselined (`baseline_e12cf0a`) · **Next actor:** Seneschal's final
 gate (passive 300 and bot 150, main against this branch), then Codex, Beadle's review of the vote side,
 and Bailiff (golden-moving check and merge). Tell Vicar when it lands (DESIGN.md and CHANGELOG).
 
@@ -23,9 +23,14 @@ constants are in `sim/tuning.gd` and nothing reads the environment.
   badge is the Test juror's category: on a presentation the one the player saw, and on an NPC
   nomination the juror's grade of the nominator's claim from its cited cards (`game/case_lift.gd`).
   A citation with no graded case behind it only refreshes attention.
-- **Reason attribution**: `drop_card_posterior` (the leave-one-out behind stated reasons) applies the
-  same layer, so it compares like with like against the acting posterior. This is the one deliberate
-  change from what was gated: the mock compared a squashed posterior against an unsquashed one.
+- **Reasons on the judge's scale** (the deliberate change from what was gated): the leave-one-out
+  behind stated reasons compares `judge_posterior` with the judge's value without the card, where the
+  mock mixed the acting value with an unsquashed one; and a suspect gets reasons when the judge's move
+  from the same baseline reaches `REASON_MIN_SUSPECT_REQUESTED` (0.025, unchanged) as well as the
+  acting move. CI's full run showed why: under the squash a Seer's own unshared reading had lost its
+  stated reason (on main it requested 0.032 to 0.046 on its target; on the branch 0.015 to 0.020), and
+  a defender then fell back to "I know I'm not evil". `REASON_CIRCUMSTANTIAL_MIN_APPLIED` 0.01 → 0.007
+  (×0.7): an incident's applied push is measured on the acting value, and a shielding vote fell under it.
 - **Vote side** (Beadle's, carried here as constants): `VOTE_BASE_NEED` 0.52 → 0.45,
   `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32. The new
   `Meeting.SUSPECT_NAMING_FLOOR` = 0.40 (Michael, Dec 16) keeps the day-defence and agreement bars at
@@ -53,10 +58,15 @@ constants are in `sim/tuning.gd` and nothing reads the environment.
 - **Fidelity:** with the reason-attribution change backed out and the defence and agreement bars at
   the new floor (as the mock had them), the branch captured identical at `--tol 0` to the gated mock
   (`mock/agency-act-attn-votes` with its env flags and #1053 merged in) on all five golden seeds.
-- **Golden:** captured twice at `ec12e14`, identical. Every seed diverges from the first refresh. For
+- **Golden:** captured twice at `e12cf0a`, identical. Every seed diverges from the first refresh. For
   each seed's outcome, see `docs/golden_baseline.md`.
-- **Suites, run locally:** `test_beliefs`, `test_connections_cache`, `test_joint_reasons` and
-  `test_codex_fixes` pass. CI's full run on the branch is in progress.
+- **Suites:** CI's full run at `0a6684c` failed 20 suites; each passes locally now. Judge-arithmetic
+  suites (`test_connections`, `_cases`, `_pairings`, `_why`, `test_prior_mapping`,
+  `test_role_check_doubt`, `test_reading_lie`, `test_sighting_false_share`) run with
+  `Connections.acting_layer` off; vote-bar tests follow the constants; behaviour tests take the
+  layer's smaller moves, a new day's aging, and the badge juror's own refresh into account;
+  `test_attention_0b` and `test_workshop_live_canvas` were failing on main from #1053 (the town's
+  home and work cards counted as hearsay and canvas facts) and are fixed here.
 - **Gates:** the gated mock pair (passive 300, bot 50; in the ACT_LIFT report) holds momentum near
   baseline. The final gate on this branch is Seneschal's (passive 300, bot 150, with the agency
   probes); its results go in the PR.

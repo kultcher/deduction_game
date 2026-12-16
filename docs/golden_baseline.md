@@ -48,16 +48,16 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 16, the acting layer): `baseline_ec12e14`
+### Current baseline (Dec 16, the acting layer): `baseline_e12cf0a`
 
-`tools/golden/baseline_ec12e14/` is a local Linux capture of `claude/agency-acting-layer` at `ec12e14` (main `407f1331`, after #1052, merged in), captured twice and identical at `--tol 0`. It is `baseline_2d92814` plus the acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a deduction from others' cards counts by how fresh it is in the listener's mind, what an NPC acts on is the judge's value pulled 30% back toward its prior, and a stored case's cards escape that by its Test-juror badge. The vote side moved with it (`VOTE_BASE_NEED` 0.45, `NOMINATION_BASE` 0.57, `NOMINATION_FLOOR` 0.32; the defence and agreement bars keep 0.40 as `SUSPECT_NAMING_FLOOR`). #1052 (Revenant fear) left golden as it was. It replaces `baseline_2d92814`.
-- **Fidelity:** with the two deliberate differences backed out (reason attribution's leave-one-out posterior on the acting layer, and the defence and agreement bars at the new nomination floor before `SUSPECT_NAMING_FLOOR` existed), this code captured identical at `--tol 0` to the gated mock (`mock/agency-act-attn-votes` with its env flags and #1053 merged) on all five seeds.
+`tools/golden/baseline_e12cf0a/` is a local Linux capture of `claude/agency-acting-layer` at `e12cf0a` (main `505ddbb8`, after #1047, #1055 and #1056, merged in), captured twice and identical at `--tol 0`. It is `baseline_2d92814` plus the acting layer (Michael, Dec 15: acting layer and attention; Dec 16: lift by badge, nominations graded, no lift for an ungraded citation): a deduction from others' cards counts by how fresh it is in the listener's mind, what an NPC acts on is the judge's value pulled 30% back toward its prior, and a stored case's cards escape that by its Test-juror badge. The vote side moved with it (`VOTE_BASE_NEED` 0.45, `NOMINATION_BASE` 0.57, `NOMINATION_FLOOR` 0.32; the defence and agreement bars keep 0.40 as `SUSPECT_NAMING_FLOOR`). Reasons are measured on the judge's scale (the leave-one-out, and a suspect's reasons gated on the judge's move as well as the acting one), and `REASON_CIRCUMSTANTIAL_MIN_APPLIED` is 0.007. #1047, #1052, #1055 and #1056 left golden as it was. It replaces `baseline_2d92814` (and this PR's earlier capture, `ec12e14`).
+- **Fidelity:** before the reason changes, with the defence and agreement bars at the new floor (as the mock had them), this code captured identical at `--tol 0` to the gated mock (`mock/agency-act-attn-votes` with its env flags and #1053 merged) on all five seeds.
 - **What diverged from `baseline_2d92814`:** all five seeds, from the first refresh: every listener's suspicion moves (the squash and attention), and the stored refresh items carry `attention` and `lift`.
   - **42 (7 NPCs):** beliefs move; still no hangings, still running on day 4.
   - **54875 (10 NPCs):** the Changeling Isolde still hangs on day 2 (nominated by Odette, not Greta). On day 3 the town hangs Jory, the Demon, where it hanged Agnes (the Revenant); good wins on day 3, where the game ran to day 4.
   - **692 (10 NPCs):** day 2 now ends with no hanging, where Hollis (the Demon) hanged; Hollis hangs on day 3 instead, and Constance (the Poisoner) is no longer hanged; still running on day 4.
   - **900 (7 NPCs):** no hanging, where Constance hanged on day 3 for a good win; still running on day 4.
-  - **98933 (10 NPCs):** no hangings, where Agnes (the Poisoner) hanged on day 2 and Merrin (`psychologist`, good) on day 3; still running on day 4.
+  - **98933 (10 NPCs):** Isolde (`surveyor`, good) hangs on day 3, where Agnes (the Poisoner) hanged on day 2 and Merrin (`psychologist`, good) on day 3; still running on day 4.
 
 ### Previous baseline (Dec 16, common-knowledge homes and work): `baseline_2d92814` (replaced Dec 16)
 

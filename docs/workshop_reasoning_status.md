@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `407f1331` with `claude/agency-acting-layer` at `ec12e14`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.
 
 ## Keeping this current
 
@@ -165,8 +165,11 @@ exact deduction. Three parts, all in `Connections.refresh` (constants in `sim/tu
   presentation, and for an NPC nomination the juror's grade of the nominator's claim from its
   cited cards on the case board (`game/case_lift.gd`). A citation with no graded case behind it
   (a meeting accusation, a relay) only refreshes attention and gets no lift (Michael, Dec 16).
-- The leave-one-out posterior behind stated reasons (`drop_card_posterior`) applies the same
-  layer, so a card's share in a reason is measured on the acting value.
+- Stated reasons are measured on the judge's scale: the leave-one-out behind them
+  (`drop_card_posterior`) compares the judge's value with and without a card (attention applied
+  to both), and a suspect gets reasons when the judge's move from the same baseline reaches the
+  bar, as well as the acting move. Under the squash alone a Seer's own reading had lost its stated
+  reason. An incident's circumstantial push is measured on the acting value; its bar is 0.007.
 - `Connections.acting_layer` (on) turns it off for tests that check a judgement's arithmetic.
 
 The Demon-type declaration changes movement grouping: Walker reads nights and traces
@@ -516,5 +519,5 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   is in the listener's mind (half at the least); what an NPC acts on is pulled 30% back toward its
   prior; a stored case's cards escape that by its Test-juror badge (weak, moderate, strong). A citation
   with no graded case only refreshes attention. Vote bars lowered to match (0.45 yes line, 0.57/0.32
-  nomination bar). Golden moves on all five seeds (`baseline_ec12e14`). Verified against `main`
-  `407f1331` with `claude/agency-acting-layer` at `ec12e14`.
+  nomination bar). Golden moves on all five seeds (`baseline_e12cf0a`). Stated reasons are measured on the judge's scale. Verified against `main`
+  `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.

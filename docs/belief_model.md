@@ -897,11 +897,13 @@ used the nomination floor; they keep 0.40 under their own constant, `SUSPECT_NAM
 (Michael, Dec 16), so they stay where they were gated; lowering them is a backlog item.
 
 **Who reads which.** Everything that reads `Mind.susp` or the refresh's `posterior` reads the
-acting value: suspicion, nominations, votes, speech, reason attribution (whose leave-one-out
-posterior applies the same layer), and the Test juror's neutral listener (`Jury.refresh` →
+acting value: suspicion, nominations, votes, speech, and the Test juror's neutral listener (`Jury.refresh` →
 `jury_consequences`), so the Workshop badge is graded on what a listener would act on, as in
-every measured run. `judge_posterior` is there for tools and any check that needs the exact
-deduction. `Connections.acting_layer = false` gives the judge's value everywhere, for tests of
+every measured run. Reason attribution measures on the judge's scale: its leave-one-out
+(`drop_card_posterior`) compares `judge_posterior` with the judge's value without the card, and a
+suspect gets reasons when the judge's move reaches `REASON_MIN_SUSPECT_REQUESTED` as well as the
+acting move; the squash only sets how far the NPC acts on them. `judge_posterior` is there for that
+and any check that needs the exact deduction. `Connections.acting_layer = false` gives the judge's value everywhere, for tests of
 a judgement's arithmetic.
 
 **What it did** (the gate pairs, 10 NPCs; final figures in the PR and handoff entry): a Strong
