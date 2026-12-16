@@ -38,12 +38,13 @@ static func _subset_fits(view: Dictionary, cc: Dictionary, cards: Array, knowled
 		card_sig.append([c.get("id", ""), c.get("kind", ""), c.get("source", ""), c.get("role", ""), c.get("hearing_weight", 1.0), c.has("relay_source"), c.get("quoted", false)])
 	var live: bool = Domain.live(view)
 	var neutral_ref: Array = [cc.key, cc.rep, "ra_neutral", live, card_sig]
-	var neutral_key: int = hash(neutral_ref)
-	if not _fits_cache.has(neutral_key) or _fits_cache[neutral_key].ref != neutral_ref:
-		if _fits_cache.size() >= 2048:
+	var neutral_key: String = SolverBackend.cache_key(neutral_ref)
+	if not _fits_cache.has(neutral_key):
+		if _fits_cache.size() >= 512:
 			SolverBackend.evict_half(_fits_cache)
-		_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": CaseEval._fits_over(view, cc, cards, {}, range(nc))}
-	var neutral: PackedFloat64Array = _fits_cache[neutral_key].out
+		_fits_cache[neutral_key] = CaseEval._fits_over(view, cc, cards, {}, range(nc))
+	var neutral: PackedFloat64Array = _fits_cache[neutral_key]
+	SolverBackend.lru_touch(_fits_cache, neutral_key, neutral)
 	var personal: Dictionary = {
 		"self": knowledge.get("self", ""),
 		"own_role": knowledge.get("own_role", ""),
@@ -54,18 +55,19 @@ static func _subset_fits(view: Dictionary, cc: Dictionary, cards: Array, knowled
 	var fits: PackedFloat64Array = neutral
 	if personal.own_role != "" or not personal.own_outings.is_empty() or not personal.get("public_roles", {}).is_empty():
 		var p_ref: Array = [cc.key, cc.rep, "ra_personal", live, card_sig, personal]
-		var p_key: int = hash(p_ref)
-		if not _fits_cache.has(p_key) or _fits_cache[p_key].ref != p_ref:
-			if _fits_cache.size() >= 2048:
+		var p_key: String = SolverBackend.cache_key(p_ref)
+		if not _fits_cache.has(p_key):
+			if _fits_cache.size() >= 512:
 				SolverBackend.evict_half(_fits_cache)
 				if not _fits_cache.has(neutral_key):
-					_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral}
+					_fits_cache[neutral_key] = neutral
 			var open: Array = []
 			for c_idx in range(nc):
 				if neutral[c_idx] > 0.0:
 					open.append(c_idx)
-			_fits_cache[p_key] = {"ref": p_ref.duplicate(true), "out": CaseEval._fits_over(view, cc, cards, personal, open)}
-		fits = _fits_cache[p_key].out
+			_fits_cache[p_key] = CaseEval._fits_over(view, cc, cards, personal, open)
+		fits = _fits_cache[p_key]
+		SolverBackend.lru_touch(_fits_cache, p_key, fits)
 	return _apply_curse_good(view, cc, fits, knowledge)
 
 

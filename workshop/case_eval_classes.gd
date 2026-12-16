@@ -7,9 +7,10 @@ const ScriptDefRef = preload("res://sim/script_def.gd")
 
 static var _cc_handles: Dictionary = {}
 static var _cc_handles_epoch: int = -1
-## Bumped whenever the C# compiled cases are dropped (context epoch, the 32-entry cap).
+static var _cc_movement_epoch: int = -1
+## Bumped whenever the C# compiled cases are dropped (context epoch, movement epoch, or cache cap).
 ## Each compiled case carries its own handle and the generation it was made in, so a case
-## held across a clear, or one whose 32-bit key hash collides with another's, can never
+## held across a clear, or one whose key collides with another's, can never
 ## reach a different case's C# entry (seed 101032: IndexOutOfRange in ComputeClassLikeCore).
 static var _cc_generation: int = 0
 
@@ -18,10 +19,15 @@ static func _ensure_cc_epoch() -> void:
 	if b == null:
 		return
 	var ep: int = int(b.GetContextEpoch())
-	if ep != _cc_handles_epoch:
+	var mep: int = int(b.GetMovementEpoch())
+	if ep != _cc_handles_epoch or mep != _cc_movement_epoch:
+		if mep != _cc_movement_epoch and ep == _cc_handles_epoch:
+			# MovementFactors cleared mid-case: existing _compiled entries hold stale MoveFactorSpecs handles.
+			_compiled.clear()
 		_cc_handles.clear()
 		_cc_generation += 1
 		_cc_handles_epoch = ep
+		_cc_movement_epoch = mep
 
 ## The C# handle for this compiled case, or -1 when it isn't (or no longer) registered.
 static func _handle_for(cc: Dictionary) -> int:
@@ -137,10 +143,17 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
 	if not view.get("own_burden", {}).is_empty():
 		key_input.append(["own_burden", view.own_burden])
-	var key = hash(key_input)
-	if cache_enabled and _compiled.has(key) and _compiled[key].input == key_input:
-		return _compiled[key]
-	if _compiled.size() >= 4096:
+	# Flush any deferred movement-arena clear at compile entry, before any compiled-case
+	# or factor handles are taken (Bailiff on #1047).
+	var flushed: bool = Movement.Live.flush_pending_factor_clear()
+	if cache_enabled or flushed:
+		_ensure_cc_epoch()
+	var key: String = SolverBackend.cache_key(key_input)
+	if cache_enabled and _compiled.has(key):
+		var cc_hit: Dictionary = _compiled[key]
+		SolverBackend.lru_touch(_compiled, key, cc_hit)
+		return cc_hit
+	if _compiled.size() >= 768:
 		_compiled.clear()
 		_cc_handles.clear()
 		_cc_generation += 1
@@ -196,12 +209,12 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 
 	var movement_ok: bool = _movement_ok(view, cards, live)
 	var q_arr: Array = reports.map(func(c): return chance_content(view, c))
-	var out: Dictionary = _compile_classes_cs(view, universe, key_input, key, conclusion, cards, reports, tables, valids, dead, premise, live, movement, movement_ok, tests, q_arr, own_tellers, known.any(func(c): return _is_forgot_place(c)))
+	var out: Dictionary = _compile_classes_cs(view, universe, key, key, conclusion, cards, reports, tables, valids, dead, premise, live, movement, movement_ok, tests, q_arr, own_tellers, known.any(func(c): return _is_forgot_place(c)))
 	if cache_enabled:
 		_compiled[key] = out
 	return out
 
-static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Array, key: int, conclusion: Dictionary, cards: Array, reports: Array, tables: Array, valids: Array, dead: PackedByteArray, premise: PackedByteArray, live: bool, movement: Array, movement_ok: bool, tests: Array, q_arr: Array, own_tellers: int = 0, own_forgot: bool = false) -> Dictionary:
+static func _compile_classes_cs(view: Dictionary, universe: Array, key_fp: String, key: String, conclusion: Dictionary, cards: Array, reports: Array, tables: Array, valids: Array, dead: PackedByteArray, premise: PackedByteArray, live: bool, movement: Array, movement_ok: bool, tests: Array, q_arr: Array, own_tellers: int = 0, own_forgot: bool = false) -> Dictionary:
 	_ensure_cc_epoch()
 	var u_key: String = Solver._universe_key(view)
 	var u_handle: int = SolverBackend.get_universe_handle(u_key, universe)
@@ -413,7 +426,7 @@ static func _compile_classes_cs(view: Dictionary, universe: Array, key_input: Ar
 	var count: PackedFloat64Array = raw_doubles.slice(0, nc)
 	var move: PackedFloat64Array = raw_doubles.slice(nc, 2 * nc)
 
-	var out = {"input": key_input, "key": key, "reports": reports, "tables": tables, "valids": valids, "move": move,
+	var out = {"input": key_fp, "key": key, "reports": reports, "tables": tables, "valids": valids, "move": move,
 		"movement": movement.map(func(f): return f.label), "factors": movement, "tests": tests, "test_hold": test_hold, "group": group, "group_bits": group_bits, "movement_ok": movement_ok,
 		"q": q_arr, "q_dyn": q_dyn, "team": team, "rep": rep, "count": count,
 		"premise": prem, "dead": is_dead, "states": states, "class_of": class_of, "k": k,
@@ -751,17 +764,17 @@ static func _own_counts(view: Dictionary, cc: Dictionary, own: Array, knowledge:
 	var d_prior: float = own_delusion_prior(view, knowledge) if ob_me >= 0 else -1.0
 	if own.is_empty() and ob_me < 0:
 		return {"states": 1, "counts": cc.count, "of": PackedInt32Array(), "codes": [PackedByteArray()], "weights": PackedFloat64Array([1.0])}
-	# Keyed by the exact compiled case (its input and C# registration), not only a hash.
 	var ref: Array = [cc.input, cc.get("cs_gen", -1), cc.get("cs_handle", -1), own.map(func(c): return c.get("fact_id", c.id)), ob_me, ob_mod, d_prior]
-	var key = hash(ref)
-	if cache_enabled and _own_cache.has(key) and _own_cache[key].get("_ref", []) == ref:
-		return _own_cache[key]
-	if _own_cache.size() > 1024:
-		_own_cache.clear()
+	var key: String = SolverBackend.cache_key(ref)
+	if cache_enabled and _own_cache.has(key):
+		var own_hit: Dictionary = _own_cache[key]
+		SolverBackend.lru_touch(_own_cache, key, own_hit)
+		return own_hit
+	if _own_cache.size() >= 256:
+		SolverBackend.evict_half(_own_cache)
 	var tables: Array = own.map(func(c): return Solver.report_table(view, c))
 	var valids: Array = own.map(func(c): return _valid_table(view, c))
 	var out: Dictionary = _own_counts_cs(view, cc, own, tables, valids, ob_me, ob_mod, d_prior)
-	out["_ref"] = ref
 	if cache_enabled:
 		_own_cache[key] = out
 	return out
@@ -1048,8 +1061,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 		# reading the weights are exact whatever its doubt.
 		for e in doubted:
 			e[1] = minf(float(e[1]), 1.0 - 1e-6)
-	var drf_key: int = 0
-	var drf_ref: Array = []
+	var drf_key: String = ""
 	if cache_enabled:
 		var live: bool = Domain.live(view)
 		var own_forgot_sig: Array = []
@@ -1070,7 +1082,7 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			drf_tl["events"] = drf_tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 		var needs_haunts: bool = not own_forgot_sig.is_empty() or cards.any(func(c): return _is_forgot_place(c))
 		var doubted_sig: Array = doubted.map(func(e): return [e[0].id, e[1]])
-		drf_ref = [
+		var drf_ref: Array = [
 			cc.key, cc.rep, cc.k,
 			Solver._universe_key(view), view.people, drf_tl,
 			view.get("live_activity", false), live, view.get("world_options", {}),
@@ -1080,10 +1092,12 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			cards, personal_sig, doubted_sig, fits,
 			Movement.Live.summon_reach(view),
 		]
-		drf_key = hash(drf_ref)
-		if _doubted_fits_cache.has(drf_key) and _doubted_fits_cache[drf_key].ref == drf_ref:
-			parts.append_array(_doubted_fits_cache[drf_key].parts)
-			return _doubted_fits_cache[drf_key].out
+		drf_key = SolverBackend.cache_key(drf_ref)
+		if _doubted_fits_cache.has(drf_key):
+			var drf_hit: Dictionary = _doubted_fits_cache[drf_key]
+			SolverBackend.lru_touch(_doubted_fits_cache, drf_key, drf_hit)
+			parts.append_array(drf_hit.parts)
+			return drf_hit.out
 	# The chance that every doubted reading is genuine, and each one's chance of being the
 	# only broken one.
 	var all_sound: float = 1.0
@@ -1137,9 +1151,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			own_parts.append([card_ids[d], blended.slice((1 + d) * nc, (2 + d) * nc)])
 		parts.append_array(own_parts)
 		if cache_enabled:
-			if _doubted_fits_cache.size() >= 4096:
+			if _doubted_fits_cache.size() >= 1024:
 				SolverBackend.evict_half(_doubted_fits_cache)
-			_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts}
+			_doubted_fits_cache[drf_key] = {"out": out, "parts": own_parts}
 		return out
 
 	var out := PackedFloat64Array()
@@ -1191,9 +1205,9 @@ static func _doubted_role_fits(view: Dictionary, cc: Dictionary, cards: Array, k
 			pt[1] = sh
 	parts.append_array(own_parts)
 	if cache_enabled:
-		if _doubted_fits_cache.size() >= 4096:
+		if _doubted_fits_cache.size() >= 1024:
 			SolverBackend.evict_half(_doubted_fits_cache)
-		_doubted_fits_cache[drf_key] = {"ref": drf_ref.duplicate(true), "out": out, "parts": own_parts}
+		_doubted_fits_cache[drf_key] = {"out": out, "parts": own_parts}
 	return out
 
 ## A Warden's guard on a quiet night sets the Demon's route only as far as the listener
@@ -1274,9 +1288,11 @@ static func _bare_world_fits(view: Dictionary, personal: Dictionary, u_neutral: 
 	var live: bool = Domain.live(view)
 	var route_tl: Dictionary = view.get("timeline", {}) if not live else {}
 	var ref: Array = [u_key, view.people, route_tl, view.get("live_activity", false), live, personal]
-	var key: int = hash(ref)
-	if cache_enabled and _bare_fits_cache.has(key) and _bare_fits_cache[key].ref == ref:
-		return _bare_fits_cache[key].out
+	var key: String = SolverBackend.cache_key(ref)
+	if cache_enabled and _bare_fits_cache.has(key):
+		var bare_hit: PackedFloat64Array = _bare_fits_cache[key]
+		SolverBackend.lru_touch(_bare_fits_cache, key, bare_hit)
+		return bare_hit
 	var universe: Array = Solver.universe(view)
 	var base_u_handle: int = SolverBackend.get_universe_handle(u_key, universe)
 	var out: PackedFloat64Array
@@ -1298,9 +1314,9 @@ static func _bare_world_fits(view: Dictionary, personal: Dictionary, u_neutral: 
 			for x in range(open_u.size()):
 				out[open_u[x]] = sub_t[x]
 	if cache_enabled:
-		if _bare_fits_cache.size() >= 1024:
+		if _bare_fits_cache.size() >= 512:
 			SolverBackend.evict_half(_bare_fits_cache)
-		_bare_fits_cache[key] = {"ref": ref, "out": out}
+		_bare_fits_cache[key] = out
 	return out
 
 static func _slice_by_rep(u_arr: PackedFloat64Array, rep: PackedInt32Array) -> PackedFloat64Array:
@@ -1377,17 +1393,18 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 	# can differ while the meeting mask (in the class representatives) doesn't (Codex on #659).
 	if cards.any(func(c): return _is_forgot_place(c)):
 		base_fit_ref.append(view.get("regular_haunts", {}))
-	var base_fit_key: int = hash(base_fit_ref)
-	var neutral_ref: Array = [base_fit_ref, "neutral"]
-	var neutral_key: int = hash(neutral_ref)
+	var base_fit_fp: String = SolverBackend.cache_key(base_fit_ref)
+	var neutral_key: String = base_fit_fp + "|N"
 	var w_all := PackedFloat64Array()
 	var neutral: PackedFloat64Array
 	var u_neutral := PackedFloat64Array()
 	if bare:
 		u_neutral = _bare_world_fits(view, {})
-	if cache_enabled and _fits_cache.has(neutral_key) and _fits_cache[neutral_key].ref == neutral_ref:
-		neutral = _fits_cache[neutral_key].out
-		w_all = _fits_cache[neutral_key].get("w_all", PackedFloat64Array())
+	if cache_enabled and _fits_cache.has(neutral_key):
+		var n_hit: Dictionary = _fits_cache[neutral_key]
+		SolverBackend.lru_touch(_fits_cache, neutral_key, n_hit)
+		neutral = n_hit.out
+		w_all = n_hit.get("w_all", PackedFloat64Array())
 	else:
 		if bare:
 			neutral = _slice_by_rep(u_neutral, cc.rep)
@@ -1402,12 +1419,12 @@ static func _class_fits_base(view: Dictionary, cc: Dictionary, cards: Array, kno
 				w_all = Solver.Roles.bluff_weights(view, reps, role_cards, cc_reps_handle, PackedInt32Array())
 			neutral = _fits_over(view, cc, role_cards, {}, range(nc), w_all)
 		if cache_enabled:
-			if _fits_cache.size() >= 8192:
+			if _fits_cache.size() >= 2048:
 				SolverBackend.evict_half(_fits_cache)
-			_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral, "w_all": w_all}
+			_fits_cache[neutral_key] = {"out": neutral, "w_all": w_all}
 	if personal.own_role == "" and personal.own_outings.is_empty() and personal.get("public_roles", {}).is_empty():
 		return neutral
-	var fits: PackedFloat64Array = _personal_fits(view, cc, role_cards, personal, neutral, neutral_key, neutral_ref, bare, base_fit_key, base_fit_ref, u_neutral, w_all)
+	var fits: PackedFloat64Array = _personal_fits(view, cc, role_cards, personal, neutral, neutral_key, bare, base_fit_fp, u_neutral, w_all)
 	return fits
 
 static var use_cc_reps_handle: bool = true
@@ -1419,12 +1436,13 @@ static func _cc_reps_handle(u_key: String, universe: Array, rep: PackedInt32Arra
 	var sub_key: String = "cc_reps:%d:%d" % [rep.size(), hash([u_key, rep])]
 	return SolverBackend.get_sub_universe_handle(sub_key, base_u_handle, rep)
 
-static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, personal: Dictionary, neutral: PackedFloat64Array, neutral_key: int, neutral_ref: Array, bare: bool, base_fit_key: int, base_fit_ref: Array, u_neutral: PackedFloat64Array = PackedFloat64Array(), w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
+static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, personal: Dictionary, neutral: PackedFloat64Array, neutral_key: String, bare: bool, base_fit_fp: String, u_neutral: PackedFloat64Array = PackedFloat64Array(), w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:
 	var live: bool = Domain.live(view)
-	var key: int = hash([base_fit_key, personal, live, bare])
-	var ref: Array = [base_fit_ref, personal, live, bare]
-	if cache_enabled and _fits_cache.has(key) and _fits_cache[key].ref == ref:
-		return _fits_cache[key].out
+	var key: String = SolverBackend.cache_key([base_fit_fp, personal, live, bare])
+	if cache_enabled and _fits_cache.has(key):
+		var p_hit: PackedFloat64Array = _fits_cache[key]
+		SolverBackend.lru_touch(_fits_cache, key, p_hit)
+		return p_hit
 	var out: PackedFloat64Array
 	if bare:
 		var u_pers: PackedFloat64Array = _bare_world_fits(view, personal, u_neutral)
@@ -1445,11 +1463,11 @@ static func _personal_fits(view: Dictionary, cc: Dictionary, cards: Array, perso
 			w_all = Solver.Roles.bluff_weights(view, reps, cards, cc_reps_handle, PackedInt32Array())
 		out = _fits_over(view, cc, cards, personal, open, w_all)
 	if cache_enabled:
-		if _fits_cache.size() >= 8192:
+		if _fits_cache.size() >= 2048:
 			SolverBackend.evict_half(_fits_cache)
 			if not _fits_cache.has(neutral_key):
-				_fits_cache[neutral_key] = {"ref": neutral_ref.duplicate(true), "out": neutral, "w_all": w_all}
-		_fits_cache[key] = {"ref": ref.duplicate(true), "out": out}
+				_fits_cache[neutral_key] = {"out": neutral, "w_all": w_all}
+		_fits_cache[key] = out
 	return out
 
 static func _fits_over(view: Dictionary, cc: Dictionary, cards: Array, knowledge: Dictionary, classes, w_all: PackedFloat64Array = PackedFloat64Array()) -> PackedFloat64Array:

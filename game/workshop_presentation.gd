@@ -472,7 +472,11 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 ## as they stand and restores the random stream, the log and the meeting, so nothing changes but
 ## the words.
 static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
-	if voiced_stance != "partial" or targets.size() > 1 or n.is_shadow or n.is_evil():
+	# An evil listener speaking through its cover reaches here as its shadow (its good self), and
+	# uses the same lines, from the good self's vote (Michael, Dec 16: evil speaking through cover
+	# uses the same partial-move replies). Only a bare evil mind, which never voices a good reply,
+	# is left out.
+	if voiced_stance != "partial" or targets.size() > 1 or (n.is_evil() and not n.is_shadow):
 		return null
 	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
 		return null
