@@ -1,6 +1,6 @@
 # test_group_defence uses a real block (Dec 16)
 
-**Agent:** Claude-Beadle · **Base:** main · **Branch:** `claude/beadle-group-defence-block`
+**Agent:** Claude-Beadle · **Base:** main at 407f1331 · **Branch:** `claude/beadle-group-defence-block`
 **Status:** PR open, test-only · **Next actor:** Bailiff (review and merge)
 
 Bailiff flagged this on Dec 16. `tools/test_group_defence.gd` moved homes to "chapel", which isn't a
