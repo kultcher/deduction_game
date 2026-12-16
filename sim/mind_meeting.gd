@@ -1747,7 +1747,7 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "revenant_curse_fear",
 				"score": s, "curse_cost": curse_cost, "threshold": thr}, t.id, trace_id)
 			if s >= settled_thr:
-				_note_curse_wish(m, n.id, t.id, s)
+				_note_curse_wish(m, n.id, t.id, block, s)
 			continue
 		# Held back only by the settled block, after every other gate: one who'd rather hang whoever
 		# is on the block, or who waits on a same-day lie, wouldn't have nominated anyway, so it
@@ -1781,13 +1781,17 @@ static func _note_settled_wish(m: Dictionary, by: String, want: String, block: S
 
 
 ## A good nominator that would have named `want` but for fearing they're the Revenant (Michael,
-## Dec 15): kept so it can say so, once a meeting each (curse_remark).
-static func _note_curse_wish(m: Dictionary, by: String, want: String, score: float) -> void:
+## Dec 15): kept so it can say so, once a meeting each (curse_remark). Tied to the block it was
+## weighed against: a new block means a new reckoning (Codex on #1052).
+static func _note_curse_wish(m: Dictionary, by: String, want: String, block: String, score: float) -> void:
 	if not m.has("curse_wishes"):
 		m["curse_wishes"] = []
-	if m["curse_wishes"].any(func(x): return x["by"] == by and x["want"] == want):
-		return
-	m["curse_wishes"].append({"by": by, "want": want, "score": score, "said": false})
+	for x in m["curse_wishes"]:
+		if x["by"] == by and x["want"] == want:
+			x["block"] = block
+			x["score"] = score
+			return
+	m["curse_wishes"].append({"by": by, "want": want, "block": block, "score": score, "said": false})
 
 
 ## What a nominator held back by the Revenant's curse says (Michael, Dec 15), once a meeting each:
@@ -1806,6 +1810,10 @@ static func curse_remark(w, by: String = "") -> Dictionary:
 			continue
 		# Someone else already named them: the curse no longer keeps them from a vote (Codex on #1052).
 		if wt.id in m.get("nominated", []) or wt.id == str(m.get("block", "")):
+			continue
+		# Weighed against an earlier block: whoever is on it now may be one it would rather see
+		# hanged, so the curse may no longer be what holds it back (Codex on #1052).
+		if str(x.get("block", "")) != str(m.get("block", "")):
 			continue
 		if n.is_evil() and Evil.is_teammate(w, n, wt.id):
 			continue

@@ -96,6 +96,10 @@ func _init() -> void:
 		e["said"] = false
 	m2["nominated"].append(t.id)
 	check(MindMeeting.curse_remark(w).is_empty(), "not once another has nominated them")
+	m2["nominated"].erase(t.id)
+	m2["block"] = goods[3].id
+	check(MindMeeting.curse_remark(w).is_empty(), "nor once the block has changed since it weighed them")
+	m2["block"] = ""
 	# Content with whoever is on the block, it wouldn't have named them anyway: no wish to voice.
 	var m3: Dictionary = {"block": x.id, "block_count": 1, "nominated": [x.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
 	v.suspicion[x.id] = 1.0
