@@ -1632,7 +1632,10 @@ class Workshop:
 	const EXECUTION_PRIORITY_TOP_BONUS = 0.10
 
 	## Shared-model suspicion attribution (`workshop/reason_attribution.gd`)
-	const REASON_MIN_SUSPECT_REQUESTED = 0.025
+	## A suspect gets stated reasons once the acting value moves them this far. Was 0.025: scaled by
+	## the acting squash (0.7) when the acting layer came in, so a suspect whose judge move earned
+	## reasons still does (an unshared Seer yes had lost its reason; Michael, Dec 15 acting layer).
+	const REASON_MIN_SUSPECT_REQUESTED = 0.0175
 	const REASON_MIN_ITEM_CONTRIB = 0.03
 	const REASON_MAX_PER_TARGET = 6
 	const REASON_LOO_MIN_SHIFT = 0.08

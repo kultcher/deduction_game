@@ -1442,7 +1442,8 @@ static func drop_card_posterior(view: Dictionary, case_data: Dictionary, listene
 	var core_res: Dictionary = full_result.get("core", {})
 	if full_result.is_empty() or bool(full_result.get("impossible", false)) or not full_result.has("posterior") \
 			or not full_result.has("baseline") or bool(core_res.get("impossible", false)) or not core_res.has("firsthand"):
-		return refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state).get("posterior", {})
+		var wo: Dictionary = refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state)
+		return wo.get("judge_posterior", wo.get("posterior", {}))
 	var settled_post: Dictionary = _drop_card_fixed_core(view, case_data, listener, held, core_state, full_result, cid, shared_memo, false)
 	if cache_verify:
 		var prev_cache: bool = cache_enabled
@@ -1525,10 +1526,9 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
 	var values_wo: Dictionary = {}
 	var brought_deferred: Array = []
-	# The acting layer, as refresh applies it (attention per item, the lift, act_squash), so the
-	# leave-one-out posterior compares like with like against the refresh's acting posterior.
-	var lift: Dictionary = lift_shares(core_state)
-	var lifted: Dictionary = {}
+	# Reasons are measured on the judge's scale (against the refresh's judge_posterior), with the
+	# attention refresh applied to each item, so a card's share of a reason is measured like with
+	# like and the reason thresholds keep their meaning; the squash only sets how far an NPC acts.
 	run["section"] = "items"
 	for it in item_list_wo:
 		var nk: String = str(it.key)
@@ -1537,10 +1537,6 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 			var old_lean: Dictionary = old_entry.get("lean", {})
 			for p in old_lean:
 				total[p] += float(old_lean[p])
-			var old_lift: float = float(old_entry.get("lift", 0.0))
-			if old_lift > 0.0:
-				for p in old_lean:
-					lifted[p] = float(lifted.get(p, 0.0)) + old_lift * float(old_lean[p])
 			if brought.is_empty() or it.ids.is_empty() or not it.ids.all(func(id): return brought.has(id)):
 				# The entry's lean is scaled by attention; the core and the cases subtract the raw value.
 				var raw: Dictionary = old_lean
@@ -1574,13 +1570,6 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 				lean_used = scaled
 			for p in lean_used:
 				total[p] += float(lean_used[p])
-			if not lift.is_empty() and not v.impossible:
-				var lift_share: float = 0.0
-				for id in it.ids:
-					lift_share = maxf(lift_share, float(lift.get(str(id), 0.0)))
-				if lift_share > 0.0:
-					for p in lean_used:
-						lifted[p] = float(lifted.get(p, 0.0)) + lift_share * float(lean_used[p])
 
 	# Fixed-membership core: recompute firsthand proofs and seeds; drop core if no seed
 	# remains; keep rest of a former seed as an ordinary member if cid was its only firsthand card.
@@ -1702,10 +1691,7 @@ static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, liste
 	for p in spared_lean:
 		if total.has(p):
 			total[p] += float(spared_lean[p])
-	for p in cases_lean:
-		lifted[p] = float(lifted.get(p, 0.0)) + float(cases_lean[p])
-	var proved_wo: Dictionary = core_wo.get("proved", {})
-	return act_squash(others, run.prior, combine(others, run.baseline, total, proved_wo), proved_wo, lifted).posterior
+	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
 
 
 ## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): the cost, in
