@@ -90,14 +90,13 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 	input.append(missed_triggers(view, key_cards))
 	input.append(_non_curse_executed_mask(view, ids))
 	input.append(Activity.summon_reach(view))  # the routes it's built on (Codex on #914)
-	var key = hash(input)
-	if not cache.has(key) or cache[key].input != input:
-		if cache.size() >= 2048:
+	var key: String = SolverBackend.cache_key(input)
+	if not cache.has(key):
+		if cache.size() >= 512:
 			cache.clear()
 			bridge.RoleClearMemos()
 		var slot: int = int(bridge.RoleCreateMemo())
 		cache[key] = {
-			"input": input.duplicate(true),
 			"slot": slot,
 			"populated": false,
 			"marked_mask": marked_mask(ids, key_cards),
@@ -1178,15 +1177,17 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 			declared.append(1 << i)
 		if use_bw_cache:
 			var bw_ref: Array = ["simple", u_handle, sub_indices, declared]
-			var bw_key: int = hash(bw_ref)
-			if _bluff_weights_cache.has(bw_key) and _bluff_weights_cache[bw_key].ref == bw_ref:
-				return _bluff_weights_cache[bw_key].out
+			var bw_key: String = SolverBackend.cache_key(bw_ref)
+			if _bluff_weights_cache.has(bw_key):
+				var bw_hit: PackedFloat64Array = _bluff_weights_cache[bw_key]
+				SolverBackend.lru_touch(_bluff_weights_cache, bw_key, bw_hit)
+				return bw_hit
 			var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 			SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
 			var bw_res: PackedFloat64Array = SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
-			if _bluff_weights_cache.size() >= 4096:
+			if _bluff_weights_cache.size() >= 1024:
 				SolverBackend.evict_half(_bluff_weights_cache)
-			_bluff_weights_cache[bw_key] = {"ref": bw_ref, "out": bw_res}
+			_bluff_weights_cache[bw_key] = bw_res
 			return bw_res
 		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
@@ -1219,9 +1220,11 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		curse_until = int(curse.get("until", 0))
 	if use_bw_cache:
 		var temp_ref: Array = ["temp", u_handle, sub_indices, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, burdens]
-		var temp_key: int = hash(temp_ref)
-		if _bluff_weights_cache.has(temp_key) and _bluff_weights_cache[temp_key].ref == temp_ref:
-			return _bluff_weights_cache[temp_key].out
+		var temp_key: String = SolverBackend.cache_key(temp_ref)
+		if _bluff_weights_cache.has(temp_key):
+			var t_hit: PackedFloat64Array = _bluff_weights_cache[temp_key]
+			SolverBackend.lru_touch(_bluff_weights_cache, temp_key, t_hit)
+			return t_hit
 		var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
 		var t_res: PackedFloat64Array
@@ -1239,9 +1242,9 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 			t_res = SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
 				u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
 			)
-		if _bluff_weights_cache.size() >= 4096:
+		if _bluff_weights_cache.size() >= 1024:
 			SolverBackend.evict_half(_bluff_weights_cache)
-		_bluff_weights_cache[temp_key] = {"ref": temp_ref.duplicate(true), "out": t_res}
+		_bluff_weights_cache[temp_key] = t_res
 		return t_res
 	var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
