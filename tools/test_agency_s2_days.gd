@@ -1,0 +1,149 @@
+## Agency scenario 2 (engineered; Seneschal, Dec 16: an organic version only found Negligible cases,
+## which can't test the timing fix: a Strong case should land at the same level on any day). The
+## same public cards, presented as a case on day 1, 2, 3, 4 or 5.
+## Inorganic, by design (Michael: inorganic setups are fine where a situation is hard to find in
+## play):
+##   - the case is made first: at the day-1 meeting a private gift holder (S.confidant) goes public
+##     with their readings through the meeting's own path (MindMeeting._go_public), so the town hears
+##     them; the player builds a two-card case around them (S.told_case) and strengthens it with the
+##     two board cards that raise it most (S.strengthen). Strong or Moderate only (the setup search
+##     is on the badge, never on how anyone reacts; Strong is rare: 1 in the first 19 deals).
+##   - executions are held until the presentation (S.hold_executions: no NPC nominates): a Strong
+##     case's target is otherwise hanged within about two days (scenario 2b). Night kills still
+##     happen, and attention and the cards still fade as in play.
+## Each presentation day is its own replay of the deal (deterministic from the seed).
+## Measured: the mean change in good listeners' suspicion of the target (not the holder).
+##   today: a later day moves listeners no more than day 1 (day k <= day 1 + 0.01) and not backward
+##   (>= -0.01). (Measured: a Strong case's public cards still move the town +0.037 on days 1-2,
+##   about nothing from day 3; seed 100014.)
+##   under the lift: at least as much as today's judge on the same deal and day (when the layer-off
+##   run found the deal), never backward (>= -0.005), and from day 3 on at least 0.4 of day 1's move.
+##   The acting layer weakens nothing on day k (the presentation refreshes the cited cards, and
+##   the lift fades from the day the case is stored, day k); the residual decline is the judge's:
+##   by then the listener holds more cards and the same ones add less (Lantern, Dec 16; today's arm
+##   shows it, a Strong case falling to about 0 from day 3). Measured on seed 100014: +0.108,
+##   +0.072, +0.049, +0.053, +0.049.
+extends SceneTree
+
+const S = preload("res://tools/agency_scenarios.gd")
+const Connections = preload("res://workshop/connections.gd")
+const CaseLift = preload("res://game/case_lift.gd")
+const Seeds = preload("res://tools/fixture_seeds.gd")
+const MindMeeting = preload("res://sim/mind_meeting.gd")
+const GameBoard = preload("res://game/game_board.gd")
+const Caches = preload("res://workshop/caches.gd")
+
+const NPCS = 10
+const DEALS = 3
+const SEARCH = 40
+const LAST_DAY = 5
+const BADGES = ["strong", "moderate"]
+
+var today: Dictionary = {}  # seed -> today's move by day, from the layer-off run
+var checks: int = 0
+var fails: int = 0
+
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		fails += 1
+		push_error("FAIL: " + label)
+
+
+func _init() -> void:
+	# Both rules in one run (Lantern, Dec 16): today's judge with the acting layer off, then the
+	# acting layer on (Connections.acting_layer, restored after).
+	for layer in [false, true]:
+		Connections.acting_layer = layer
+		Caches.clear_all()
+		CaseLift.clear_cache()
+		_run()
+	Connections.acting_layer = true
+	quit(1 if fails else 0)
+
+
+func _run() -> void:
+	var used: int = 0
+	var s: int = Seeds.SEEDS_FROM
+	while used < DEALS and s < Seeds.SEEDS_FROM + SEARCH:
+		if _deal(s):
+			used += 1
+		s += 1
+	check(used > 0, "found at least one deal with a Strong or Moderate case")
+	print("Agency S2 (days 1-%d, lift %s): %d deals, %d checks, %d failures" % [LAST_DAY, S.lift_on(), used, checks, fails])
+
+
+func _deal(seed_v: int) -> bool:
+	var moved: Array = []
+	moved.resize(LAST_DAY)
+	var info: Dictionary = {}
+	# The last day first: it's the replay most likely to lose the target to a night kill.
+	for k in [LAST_DAY] + range(1, LAST_DAY):
+		var r = _replay(seed_v, k)
+		if r == null:
+			return false
+		moved[k - 1] = r.mean
+		info = r
+	print("  seed %d: target %s, badge %s; mean change by day %s" % [seed_v, info.target, info.badge,
+		str(moved.map(func(x): return snappedf(x, 0.0001)))])
+	if not S.lift_on():
+		today[seed_v] = moved.duplicate()
+	elif today.has(seed_v):
+		for i in moved.size():
+			check(moved[i] >= today[seed_v][i] - 0.005, "seed %d: day %d moves at least as much as today's judge (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], today[seed_v][i]])
+	for i in moved.size():
+		if S.lift_on():
+			check(moved[i] >= -0.005, "seed %d: day %d doesn't move listeners backward (%+.4f)" % [seed_v, i + 1, moved[i]])
+			if i >= 2:
+				check(moved[i] >= 0.4 * moved[0] - 0.005, "seed %d: day %d keeps at least 0.4 of day 1's move (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
+		else:
+			check(moved[i] >= -0.01, "seed %d: day %d doesn't move listeners backward (%+.4f)" % [seed_v, i + 1, moved[i]])
+			check(moved[i] <= moved[0] + 0.01, "seed %d: day %d moves no more than day 1 (%+.4f vs %+.4f)" % [seed_v, i + 1, moved[i], moved[0]])
+	return true
+
+
+## One replay: the holder goes public, the case is filed, executions are held, the deal is played to
+## day k's meeting and the case presented. {mean, target, badge}, or null when the deal doesn't fit.
+func _replay(seed_v: int, k: int):
+	Caches.clear_all()
+	var g = Seeds.play_to_meeting(seed_v, 1, NPCS)
+	if g == null:
+		return null
+	var holder = S.confidant(g)
+	if holder == null:
+		return null
+	var before: Dictionary = S.board_ids(g)
+	var facts: Array = []
+	MindMeeting._go_public(g.w, holder, [], facts, true)
+	GameBoard._facts(g, facts)
+	var told: Array = S.new_cards(g, before)
+	if told.is_empty():
+		return null
+	var c: Dictionary = S.told_case(g, told, 2, [holder.id])
+	if c.is_empty() or c.ids.size() < 2:
+		return null
+	var ids: Array = S.strengthen(g, c.ids, c.target)
+	if ids.size() < 4:
+		return null
+	var filed: Dictionary = S.file_case(g, ids, c.target)
+	if int(filed.num) <= 0:
+		return null
+	var badge: String = S.badge(g, filed.compiled)
+	if not (badge in BADGES):
+		if k == LAST_DAY:
+			print("  (seed %d: the case is %s)" % [seed_v, badge])
+		return null
+	if k > 1:
+		S.hold_executions(g, range(1, k))
+		if not S.advance_to_meeting(g, k):
+			print("  (seed %d: the game ended before day %d)" % [seed_v, k])
+			return null
+	if not g.w.by_id[c.target].alive:
+		print("  (seed %d: %s died before day %d, %s)" % [seed_v, c.target, k, g.w.by_id[c.target].death_cause])
+		return null
+	var lids: Array = S.listeners(g, [holder.id, c.target])
+	if lids.is_empty():
+		return null
+	var r: Dictionary = S.present(g, filed.num, c.target, lids)
+	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "target": c.target, "badge": badge}
