@@ -5,6 +5,10 @@
 ##   public             the case's evidence didn't mark it private
 ##   refreshed_before   the day its recency was last reset for this listener (-1: never)
 ##   in_core_before     the card's item was already in the listener's core (judged together)
+##   attention_before   its item's attention in the listener's last refresh before the case, 0..1
+##                      (Connections.attention: under 1, the card had faded; 1, attended, own or
+##                      fresh); -1 when the card wasn't in an item (not held). With the acting layer
+##                      off every item reads 1. (Quill, Dec 15; Michael, Dec 16)
 ## and for the case:
 ##   joined_before      every card already sat in one item or in the core: the case adds nothing
 ##                      the listener hadn't counted (the "made" connection; Lantern, Dec 14)
@@ -18,6 +22,12 @@
 ##   case_strength      the case in itself: the neutral juror's likelihood ratio for its conclusion
 ##                      from its cards alone, off the player's board (Analyst.evaluate)
 ##   reject_reason      for a voiced reject: nothing_new, already (agreed before) or unmoved
+##   joint_vs_own       on the target (Lantern, Dec 15; Michael, Dec 16): the stored case's joint
+##                      lean after the command (joint: what its cards say together beyond their own
+##                      values) and the same case key's before it (joint_before, so a
+##                      re-presentation's joint isn't counted as new), against the summed own lean
+##                      of the items holding its cards, before and after (own_before, own_after;
+##                      items: how many hold them after)
 ## Then a follow-up row at the listener's next refresh (change of day or phase) and at the next
 ## vote: the target's posterior and the case's lean then, so "displaced" can be told from "never
 ## held". Reads stored state only (tools/probes/probe_out.gd rules): no refresh, roll or write.
@@ -101,6 +111,7 @@ func _listener_state(g, n) -> Dictionary:
 	for k in cx.get("core", {}).get("seed", []) + cx.get("core", {}).get("members", []):
 		core_keys[str(k)] = true
 	var card_item: Dictionary = {}
+	var card_attention: Dictionary = {}
 	for it in cx.get("items", []):
 		# The Hexer "day" overlay only adds the Hexer factor; its cards live in their night or
 		# Augur items, so mapping them here would mis-join them (Codex on #1032; as case_plan).
@@ -108,8 +119,15 @@ func _listener_state(g, n) -> Dictionary:
 			continue
 		for cid in it.get("cards", []):
 			card_item[str(cid)] = str(it.get("key", ""))
+			card_attention[str(cid)] = float(it.get("attention", 1.0))
+	var case_leans: Dictionary = {}
+	for entry in cx.get("cases", {}).get("entries", []):
+		case_leans[str(entry.get("key", ""))] = entry.get("lean", {}).duplicate()
 	var state: Dictionary = n.workshop_state
 	return {
+		"items": _item_map(cx),
+		"case_leans": case_leans,
+		"card_attention": card_attention,
 		"held": held,
 		"disclosed": state.get("disclosures", {}).duplicate(true),
 		"refresh": state.get("card_refresh", {}).duplicate(),
@@ -142,6 +160,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 			"public": _heard_in_public(g, sid),
 			"refreshed_before": int(snap.refresh.get(sid, -1)),
 			"in_core_before": item_key != "" and snap.core_keys.has(item_key),
+			"attention_before": snappedf(float(snap.card_attention.get(sid, -1.0)), 0.0001),
 		})
 	# Joined before (Lantern, Dec 14): every presented card sits in one item already, or in the
 	# core's items. A case then adds nothing beyond what the listener counted (Connections.cases).
@@ -162,6 +181,7 @@ func _presentation_row(g, cmd: String, seq: int, e: Dictionary) -> void:
 		"cards": cards, "joined_before": joined_before, "premises": premises,
 		"case_entry": _case_entry(g, n.id, case_key, target),
 		"case_strength": _case_strength(g, snapshot, str(data.get("key", "")), target),
+		"joint_vs_own": _joint_vs_own(g, n.id, snap, case_key, target, snapshot.get("selected", [])),
 		"judge_before": snap.judge.get(target, {}), "judge_after": Judge.judge_rows(g, n.id).get(target, {}),
 	})
 	out.write("agency_presentation", row)
@@ -289,6 +309,48 @@ static func _premises(snapshot: Dictionary) -> Array:
 		out.append({"type": str(cc.get("type", "")), "a": str(cc.get("a", cc.get("target", ""))), "b": str(cc.get("b", "")),
 			"supports": a.get("supports", []).size()})
 	return out
+
+
+## A connections result's items by key: kind, own cards and lean.
+static func _item_map(cx: Dictionary) -> Dictionary:
+	var items: Dictionary = {}
+	for it in cx.get("items", []):
+		items[str(it.get("key", ""))] = {"kind": str(it.get("kind", "")), "cards": it.get("cards", []).duplicate(),
+			"lean": it.get("lean", {}).duplicate()}
+	return items
+
+
+## The keys of the items holding any of `ids` among their own cards (not the Hexer day overlay,
+## whose cards live in their own items; as _listener_state).
+static func _items_holding(items: Dictionary, ids: Array) -> Array:
+	var want: Dictionary = {}
+	for id in ids:
+		want[str(id)] = true
+	var keys: Array = []
+	for k in items:
+		if str(items[k].kind) == "day" or str(k) == "day":
+			continue
+		if items[k].cards.any(func(c): return want.has(str(c))):
+			keys.append(k)
+	return keys
+
+
+## The stored case's joint lean on the target against its cards' items' own lean, before and after
+## the command (Lantern, Dec 15).
+static func _joint_vs_own(g, listener_id: String, snap: Dictionary, case_key: String, target: String, ids: Array) -> Dictionary:
+	var after: Dictionary = _item_map(g._workshop_evaluations.get(listener_id + ":good", {}).get("proposal", {}).get("connections", {}))
+	var own_before: float = 0.0
+	for k in _items_holding(snap.items, ids):
+		own_before += float(snap.items[k].lean.get(target, 0.0))
+	var own_after: float = 0.0
+	var keys_after: Array = _items_holding(after, ids)
+	for k in keys_after:
+		own_after += float(after[k].lean.get(target, 0.0))
+	var entry: Dictionary = _case_entry(g, listener_id, case_key, target)
+	# The judge keys a stored case "case:<presentation key>" (workshop/shared_ledger.gd).
+	var before_lean: Dictionary = snap.case_leans.get(case_key, snap.case_leans.get("case:" + case_key, {}))
+	return {"joint": float(entry.get("lean_target", 0.0)), "joint_before": snappedf(float(before_lean.get(target, 0.0)), 0.0001),
+		"own_before": snappedf(own_before, 0.0001), "own_after": snappedf(own_after, 0.0001), "items": keys_after.size()}
 
 
 ## The stored case's part in the listener's judgement now, or {} if it isn't stored.
