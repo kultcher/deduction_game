@@ -123,6 +123,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				input.issues.append({"code": "cover_unavailable", "fact": "", "detail": listener_id})
 			else:
 				_listener(input, n, now, g.w)
+				_town_profile(g, input)
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
 	return Evidence.normalize(input)
 
@@ -170,6 +171,16 @@ static func _lean(n) -> Dictionary:
 	for id in belief:
 		belief[id] = belief[id] - mean
 	return belief
+
+## Common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): every mind
+## holds the town's home and work cards (GameBoard._home_cards) from setup, as its own receipts,
+## so a reading about a block or a workplace can be paired with who lives or works there
+## without a case bringing the card. Bonds are not included (who knows which relationships is
+## still open).
+static func _town_profile(g, input: Dictionary) -> void:
+	for card in g.profile_receipts:
+		if str(card.get("source", "")) == "town" and str(card.get("kind", "")) in ["home", "work"]:
+			input.receipts.append({"card": card.duplicate(true), "private": true})
 
 static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	# "trust" is how far the shared model takes the player's word: credibility, not rapport.
