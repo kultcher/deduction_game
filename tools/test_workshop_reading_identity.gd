@@ -84,8 +84,17 @@ func _live(size: int) -> void:
 	duplicate.weight = 0.2
 	observer.ledger[coarse] = duplicate
 	Mind.refresh_beliefs(g.w, observer, "old/new exact ownership")
-	check(observer.workshop_state.active and observer.workshop_state.owned.has(coarse) and observer.workshop_state.facts.size() == 3, "an exactly identified old record can coexist with new records without duplicating a fact")
+	check(observer.workshop_state.active and observer.workshop_state.owned.has(coarse) and _without_town(g, observer.workshop_state.facts).size() == 3, "an exactly identified old record can coexist with new records without duplicating a fact")
 	check(once.keys().all(func(id): return is_equal_approx(once[id], observer.workshop_state.requested.get(id, INF))), "a weaker duplicate path cannot reduce the strongest complete reading hearing")
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). The count above is of readings, so leave those out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func check(ok: bool, label: String) -> void:
 	checks += 1

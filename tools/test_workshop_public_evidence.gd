@@ -242,13 +242,17 @@ func _martyr_ownership(size: int) -> void:
 		var listener = n.shadow if n.is_evil() else n
 		check(listener.workshop_state.active and listener.workshop_state.owned.has("martyr:2"), "public Martyr proof is owned for " + n.id)
 		check(listener.ledger["martyr:2"].effects.is_empty(), "Martyr proof ledger entry carries empty effects for " + n.id)
-		check(listener.workshop_state.facts.size() == 1 and listener.workshop_state.owners.values()[0] == ["public"], "uncited proof has one automatic public receipt for " + n.id)
+		# Besides the town's home and work cards every mind holds (Michael, Dec 15: NPCs know
+		# common knowledge from the start), the proof is its one receipt, owned as public.
+		var facts: Array = listener.workshop_state.facts
+		var public_facts: Array = facts.filter(func(id): return listener.workshop_state.owners.get(id, []) == ["public"])
+		check(public_facts.size() == 1 and facts.size() == 1 + 2 * g.w.npcs.size(), "uncited proof has one automatic public receipt for " + n.id)
 		check([actor.id, saved.id].all(func(person): return person == listener.id or (is_zero_approx(Mind.susp(listener, person)) and is_zero_approx(listener.suspicion[person]) and is_equal_approx(listener.workshop_state.outside[person], 2.4))), "a witnessed proof clears even saturated baselines without destroying them for " + n.id)
 	var before = observer.suspicion.duplicate(true)
 	var number = GameBoard.add_card(g, {"kind": "martyr", "source": "player", "subject": [actor.id, saved.id], "martyr": actor.id, "saved": saved.id,
 		"day": 2, "phase": 2, "text": "The same witnessed substitution in the notebook"})
 	Mind.refresh_beliefs(g.w, observer, "proof on board")
-	check(_close(before, observer.suspicion) and observer.workshop_state.facts.size() == 1, "World proof and notebook prose share one receipt and one effect")
+	check(_close(before, observer.suspicion) and observer.workshop_state.facts.size() == 1 + 2 * g.w.npcs.size(), "World proof and notebook prose share one receipt and one effect (beside the town's home and work cards)")
 	Mind.adjust(g.w, observer, saved.id, 0.12, "independent addition", "", false)
 	check(is_zero_approx(Mind.susp(observer, saved.id)), "readers retain public certainty while independent changes remain reversible")
 	Mind.refresh_beliefs(g.w, observer, "new independent baseline")

@@ -3,6 +3,8 @@ const GamePresentation = preload("res://game/game_presentation.gd")
 const Game = preload("res://game/game.gd")
 const Mind = preload("res://sim/mind.gd")
 const Shared = preload("res://workshop/shared_ledger.gd")
+const GameBoard = preload("res://game/game_board.gd")
+const Reasoner = preload("res://workshop/reasoner.gd")
 var checks = 0
 var fails = 0
 
@@ -42,11 +44,14 @@ func _live(size: int) -> void:
 	Mind.apply_info(g.w, observer, source, entry, 0.25, teller.id, true)
 	var input = GamePresentation.workshop_snapshot(g, [], observer.id)
 	var plan = Shared.prepare(input, {}, observer.ledger)
-	check(plan.ready and plan.prepared.view.cards[0].get("testimony_only", false), "an unresolved anonymous reading is weak teller testimony")
+	# The view also holds the town's home and work cards (Michael, Dec 15: NPCs know common
+	# knowledge from the start); the reading is the one card left without them.
+	var heard: Array = plan.prepared.view.cards.filter(func(c): return not Reasoner.common_knowledge(c))
+	check(plan.ready and heard.size() == 1 and heard[0].get("testimony_only", false), "an unresolved anonymous reading is weak teller testimony")
 	# An unnamed hearing is kept under its content, never its reader's id (Michael, Nov 28).
 	var a_eid: String = Mind.anon_reading_eid(entry)
 	check(observer.ledger.has(a_eid) and not observer.ledger.has(eid) and not a_eid.contains(source.id), "an anonymous hearing is keyed without the hidden reader's id")
-	check(observer.workshop_state.active and observer.workshop_state.owned.has(a_eid) and plan.prepared.view.cards[0].source == teller.id, "ownership judges only the known teller, not a hidden original identity")
+	check(observer.workshop_state.active and observer.workshop_state.owned.has(a_eid) and heard[0].source == teller.id, "ownership judges only the known teller, not a hidden original identity")
 	check(input.listener.known_claims.is_empty(), "an anonymous gift-holder does not become a named role claim")
 	var weight: float = observer.ledger[a_eid].weight
 	Mind.acknowledge_reading(g.w, observer, source, entry, teller.id)
@@ -54,7 +59,7 @@ func _live(size: int) -> void:
 	var named = Shared.reading(source.id, entry, teller.id)
 	check(receipts.size() == 1 and receipts.has(named.id) and not receipts.has(anonymous.id), "an explicit public acknowledgement binds precisely the anonymous telling")
 	check(receipts[named.id].provenance_paths.any(func(path): return path.origin_certainty == "anonymous") and receipts[named.id].provenance_paths.any(func(path): return path.origin_certainty == "public_acknowledgement"), "one fact retains the anonymous and acknowledged routes")
-	check(observer.workshop_state.active and observer.workshop_state.owned.has(eid) and observer.workshop_state.facts.size() == 1, "the resolved reading acquires one shared owner")
+	check(observer.workshop_state.active and observer.workshop_state.owned.has(eid) and _without_town(g, observer.workshop_state.facts).size() == 1, "the resolved reading acquires one shared owner")
 	check(observer.ledger[eid].weight == weight and observer.ledger[eid].effects.is_empty(), "binding grants no weight bonus and keeps ledger effects empty")
 	check(g.w.rng.state == rng, "recording or acknowledging provenance draws no RNG")
 	var once = observer.suspicion.duplicate(true)
@@ -103,6 +108,15 @@ func _live(size: int) -> void:
 		var listener = n.shadow if n.is_evil() else n
 		var learned: Dictionary = listener.ledger[eid].meta.workshop_receipts
 		check(not learned.has(anonymous.id) and learned.has(named.id) and listener.workshop_state.active, "actual acknowledgement resolves the receipt for " + n.id)
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). The count above is of readings, so leave those out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func check(ok: bool, label: String) -> void:
 	checks += 1
