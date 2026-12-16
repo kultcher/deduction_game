@@ -727,7 +727,8 @@ static func new_action_kind(game, command: String) -> String:
 	if command in ["yes", "no", "accept", "decline"]:
 		if game.state == "approach" and game.approach.get("agenda") == "protect": return "answer_protection"
 		if game.state == "talk" and not game.pending_request.is_empty():
-			if game.pending_request.kind == "question": return "answer_question"
+			# A declined NPC question isn't one of the counted actions (NEW_ACTIONS), so the reports keep their columns.
+			if game.pending_request.kind == "question": return ""
 			return "answer_confidence" if game.pending_request.kind == "confidence" else "answer_protection"
 	if game.state == "night":
 		if command == "ward " + str(game.offer.get("ward", "")): return "keep_ward"
