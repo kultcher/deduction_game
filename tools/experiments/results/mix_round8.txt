@@ -1,0 +1,24 @@
+
+== run (/home/user/r8/run)
+mix                      band           n  mean shift     below line   carried
+disclosure               all          427      +0.064            212  38 (18%)
+disclosure               strong        52      +0.142             30  11 (37%)
+disclosure               moderate     139      +0.076             61  14 (23%)
+disclosure               weak         236      +0.040            121  13 (11%)
+disclosure +argument     all          111      +0.114             56  23 (41%)
+disclosure +argument     strong        19      +0.165             10   4 (40%)
+disclosure +argument     moderate      33      +0.112             17   9 (53%)
+disclosure +argument     weak          59      +0.099             29  10 (34%)
+in view                  all          174      +0.006            110    0 (0%)
+in view                  strong         8      +0.000              4    0 (0%)
+in view                  moderate      44      +0.007             19    0 (0%)
+in view                  weak         122      +0.006             87    0 (0%)
+in view +argument        all           11      +0.000              0         -
+in view +argument        moderate       1      +0.000              0         -
+in view +argument        weak          10      +0.000              0         -
+reminder                 all          123      +0.024             88    0 (0%)
+reminder                 moderate      28      +0.036             12    0 (0%)
+reminder                 weak          95      +0.020             76    0 (0%)
+reminder +argument       all           12      +0.048              8   1 (12%)
+reminder +argument       moderate       3      +0.026              1    0 (0%)
+reminder +argument       weak           9      +0.055              7   1 (14%)
