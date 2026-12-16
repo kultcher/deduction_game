@@ -47,6 +47,11 @@ static func prepare(view: Dictionary, value: Dictionary, listener: Dictionary) -
 		preparations[key] = {"inputs": inputs.duplicate(true), "result": result.duplicate(true)}
 	return result
 
+## A town home or work card (WorkshopBridge._town_profile): common knowledge, not evidence that
+## competes for attention.
+static func common_knowledge(card: Dictionary) -> bool:
+	return str(card.get("kind", "")) == "context" and str(card.get("source", "")) == "town" and str(card.get("context_kind", "")) in ["home", "work"]
+
 static func _prepare(view: Dictionary, value: Dictionary, listener: Dictionary) -> Dictionary:
 	var full = Graph.compile_case(view, value)
 	var limits = profile(listener.get("insight", 0.5))
@@ -94,7 +99,7 @@ static func _prepare(view: Dictionary, value: Dictionary, listener: Dictionary) 
 	# Step 0b: in a focused pass (a presentation, and the belief update after one) the
 	# listener's own gift readings are pinned outside the budget, like outside presentations.
 	var pinned: Array = _own_readings(view, personal, presented, listener).filter(func(id): return id in all_card_ids) if focused and bounded else []
-	var ranked: Array = cards.filter(func(c): return (c.id in keep or c.id in bg_ids) and c.id not in presented and c.id not in pinned and (focused or c.id not in personal))
+	var ranked: Array = cards.filter(func(c): return (c.id in keep or c.id in bg_ids) and c.id not in presented and c.id not in pinned and (focused or c.id not in personal) and not common_knowledge(c))
 	ranked.sort_custom(func(a, b):
 		var x = _salience(a, focus, listener, Domain.live(view))
 		var y = _salience(b, focus, listener, Domain.live(view))
@@ -109,6 +114,12 @@ static func _prepare(view: Dictionary, value: Dictionary, listener: Dictionary) 
 	# like a presented card: always in view, outside the budget.
 	for c in cards:
 		if c.get("player_word", false) and c.id not in keep:
+			keep.append(c.id)
+	# Common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): the town's
+	# home and work cards are background every mind holds, always in view and outside the card
+	# budget, so they never push a reading or sighting out of attention.
+	for c in cards:
+		if common_knowledge(c) and c.id not in keep:
 			keep.append(c.id)
 	# Never attend to a challenged report, disputed alibi, or explained outing while
 	# dropping the linked card that disproves or explains it.

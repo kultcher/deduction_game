@@ -40,6 +40,7 @@ test_caught_out_ladder
 test_changeling
 test_changeling_walk_rate
 test_codex_fixes
+test_common_knowledge_homes
 test_confessed_night
 test_confessor_rework
 test_connections_cases

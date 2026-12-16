@@ -204,7 +204,11 @@ func _test_grief_resentments() -> void:
 	# 4. Action-only contribution in nomination score and vote score (exact sum parity).
 	var nom_score_nominator: float = MindMeeting._nomination_action_score(w, mourner_no, nominator.id)
 	var nom_score_bystander: float = MindMeeting._nomination_action_score(w, mourner_no, gd_reader.id)
-	_check(is_equal_approx(nom_score_nominator - nom_score_bystander, res_nom_day2),
+	# Exact sum parity, net of each target's own acting suspicion: the shared solve's execution
+	# priority can differ by a hair between the two (it did once every mind held the town's home
+	# and work cards; Michael, Dec 15), and resentment must add on top of whatever that is.
+	var acting_gap: float = MindMeeting.action_susp(mourner_no, nominator.id) - MindMeeting.action_susp(mourner_no, gd_reader.id)
+	_check(is_equal_approx(nom_score_nominator - nom_score_bystander - acting_gap, res_nom_day2),
 		"resentment adds directly to mourner's own nomination action score (+%.3f)" % (nom_score_nominator - nom_score_bystander))
 
 	w.meeting["block"] = ""
