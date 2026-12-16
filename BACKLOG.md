@@ -36,7 +36,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   6. ~~Burdens: what's left after landing~~: built (#954, #996)
   7. ~~Lookout (Vigil) redesign: what's left~~: built
   8. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`, held
-  9. Narrowing by exclusion and player agency `[decided: experiments]` *, on mock branches
+  9. Narrowing by exclusion and player agency `[decided: experiments]`: merged in #1059; one question open, by feel
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
   - [Cases and the Workshop](#cases-and-the-workshop)
@@ -304,7 +304,15 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 9. **Narrowing by exclusion and player agency** (Michael, Dec 12; widened Dec 14–15). Formerly
    "Limit NPC narrowing by exclusion".
 
-   **Status (Dec 16): built on mock branches, heading for main.** Michael gave a go for steps 1 and 2
+   **Status (Dec 16, later): merged in #1059** (golden `baseline_e12cf0a`): the acting layer,
+   attention, and the lift by badge (80% Weak, 90% Moderate, full for Strong and above), with NPC
+   nominations graded the same way, lower vote and nomination bars, and Quill's ten scenario
+   suites. The badge stays as built: it grades how hard a case will land (Michael, Dec 16). **Still
+   open, by feel once Michael has played:** whether good's rise with an active player (64% to 71%
+   with the bot) is too much; if he decides nothing, it stays as is. Lowering the suspect-naming floor
+   is Beadle's item under Numbers.
+
+   **Earlier status (Dec 16): built on mock branches, heading for main.** Michael gave a go for steps 1 and 2
    on Dec 14 (measuring tools and mock branches), and set the agency targets by case strength on
    Dec 15: a strong case almost always moves at least one vote, a moderate one about 60% of the
    time, a weak one about 20%.

@@ -10,6 +10,34 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 16, 2026
 
+### NPC belief and the player's agency (Lantern, Quill, Beadle)
+- **NPCs reason like people, not perfect solvers, and the player's cases carry further**
+  (Michael, Dec 15–16). One change, built on mock branches over three days and merged whole:
+  - **Acting on a softened belief:** NPCs act on a belief pulled toward each person's
+    starting suspicion, about 70% of what the full deduction says. Proved and settled people
+    are exempt. The full deduction stays underneath and drives the reasons NPCs give.
+  - **Attention:** NPCs stop weighing old cards they haven't heard about lately, down to half
+    at most; a dull NPC forgets faster than a sharp one. Citing a card, in a case, a
+    nomination or an accusation, brings it back. Their own readings never fade.
+  - **Lift by badge:** a cited card counts at more of its full strength the stronger the
+    case's badge: 80% for Weak, 90% for Moderate, all of it for Strong and above. The lift
+    halves each day as the case fades. NPC nominations are graded the same way.
+  - **The Workshop badge grades how hard the case will land:** about 1 case in 4 shows one
+    grade weaker than the deduction alone would earn.
+  - **Lower bars to vote and nominate,** to match the softer beliefs. Defenders naming a
+    suspect keep the old bar.
+  - **In play** (10 NPCs, paired seeds):
+    - With no player cases (294 seeds), nothing measurable moved: good wins 35.7% to 33.3%,
+      and every momentum measure stayed within its band.
+    - With the bot player (149 seeds), good wins rose from 64% to 71%, and the town hangs
+      about one innocent fewer every 6 games.
+    - A case carries a listener just under the vote line 64% of the time, up from 44%;
+      moderate cases carry them 70% of the time, up from 34%.
+    - Whether that is too much help for an active player is Michael's call, by feel.
+  - **Ten scenario suites** guard the rules; two cut-down ones run on the slow list. Golden
+    re-baselined (`baseline_e12cf0a`); four of its five seeds end differently.
+  Lantern, with Quill (scenario suite) and Beadle (the voting side). #1059
+
 ### What NPCs say (Herald)
 - **An evil villager speaking through its cover uses the half-convinced replies too** ("A little
   more, and I'd vote against…"), chosen just as a good villager's would be. Before, only good
@@ -90,9 +118,8 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The Revenant's curse, feared in proportion,** and **NPCs know common knowledge from the
   start:** both built the same night (#1052, #1053, above).
 - **Agency, on mock branches:** the acting layer, attention, readings cited again counting at full
-  strength, and a case lifting belief by its badge (70, 80, 90 or 100%), with NPC nominations graded
-  the same way. A 9-scenario suite, approved by Quill and Lantern, comes next, then its gates, then
-  main.
+  strength, and a case lifting belief by its badge, with NPC nominations graded the same way.
+  Merged on Dec 16 with the lift set at 80, 90 and 100% by badge (#1059, Dec 16).
 
 ## Dec 14, 2026
 
