@@ -8,7 +8,11 @@
 # test_silence_pressure and test_guess_tell caught #966; test_double_claim_response caught #971.
 # Dec 14: test_nomination_card moved here from the fast list (Herald: it caught breaks in the
 # nomination card's presentation path). About 14 minutes in all at the Dec 14 weights.
+# Dec 16: the agency scenario suite's one-deal cut-downs, test_agency_s1_quick and
+# test_agency_s6_quick (Seneschal), about 3 minutes together; the full suites run on main and nightly.
 # Keep it sorted.
+test_agency_s1_quick
+test_agency_s6_quick
 test_breathstealer_demon
 test_connections
 test_connections_cache
