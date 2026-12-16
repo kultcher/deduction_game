@@ -46,6 +46,12 @@ static func _attribute_refresh_impl(
 		return {}
 	var self_id: String = str(listener.get("id", ""))
 	var suspect_ids: Array = []
+	# The judge's own move from the same baseline, beside the acting one: the acting layer
+	# (Michael, Dec 15) squashes what the NPC acts on, and a suspect the judge's deduction moves
+	# far enough still gets its reasons (an unshared Seer yes had lost its stated reason).
+	var cx_res: Dictionary = cx.get("result", {})
+	var judge_post: Dictionary = cx_res.get("judge_posterior", {})
+	var judge_prior: Dictionary = cx_res.get("prior", {})
 	for person in view.get("people", []):
 		var pid: String = str(person.get("id", ""))
 		if pid == "" or pid == self_id or not effects.has(pid):
@@ -53,7 +59,8 @@ static func _attribute_refresh_impl(
 		var eff: Dictionary = effects[pid]
 		var req: float = float(eff.get("requested", 0.0))
 		var chg: float = float(eff.get("evil_change", 0.0))
-		if req >= MIN_SUSPECT_REQUESTED or (req > 0.005 and chg >= 0.05):
+		var judge_req: float = float(judge_post.get(pid, 0.0)) - float(judge_prior.get(pid, 0.0)) if judge_post.has(pid) and judge_prior.has(pid) else req
+		if req >= MIN_SUSPECT_REQUESTED or judge_req >= MIN_SUSPECT_REQUESTED or (req > 0.005 and chg >= 0.05):
 			suspect_ids.append(pid)
 	if suspect_ids.is_empty():
 		return {}
