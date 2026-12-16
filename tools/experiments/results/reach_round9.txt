@@ -1,0 +1,31 @@
+
+== final07 (/home/user/r6/final07)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              79       +0.122                 25        11     44%      0.324               53/16/10
+moderate           249       +0.070                 42        23     55%      0.353              107/82/60
+weak               507       +0.036                 44        11     25%      0.306             89/166/252
+
+== lift (/home/user/r9/lift)
+band         listeners   mean shift  near (below, <=d)   carried   share   farthest    voiced acc/part/rej
+strong              61       +0.176                 22        15     68%      0.366                 50/4/7
+moderate           244       +0.095                 40        25     62%      0.289              142/59/43
+weak               524       +0.037                 44         9     20%      0.214            103/162/259
+presented cards by attention before the case: {('moderate', 'attended'): 240, ('moderate', 'drifted'): 355, ('weak', 'attended'): 487, ('weak', 'drifted'): 544, ('strong', 'attended'): 45, ('strong', 'drifted'): 58, ('unsupported', 'drifted'): 49, ('unsupported', 'attended'): 8}
+by whether any held presented card had drifted (attention_before < 1):
+  strong    drifted        n=  26  mean shift +0.178  near  12  carried   9  75%
+  strong    attended       n=  16  mean shift +0.091  near   5  carried   2  40%
+  strong    no held cards  n=  19  mean shift +0.244  near   5  carried   4  80%
+  moderate  drifted        n= 106  mean shift +0.066  near  21  carried   8  38%
+  moderate  attended       n=  86  mean shift +0.074  near  10  carried   9  90%
+  moderate  no held cards  n=  52  mean shift +0.188  near   9  carried   8  89%
+  weak      drifted        n= 236  mean shift +0.040  near  21  carried   3  14%
+  weak      attended       n= 173  mean shift +0.021  near  17  carried   3  18%
+  weak      no held cards  n= 115  mean shift +0.056  near   6  carried   3  50%
+
+Carry distance of carried-over listeners, by band:
+final07 strong carried 12 median 0.119 p90 0.229 max 0.324
+final07 moderate carried 27 median 0.0532 p90 0.172 max 0.353
+final07 weak carried 21 median 0.0436 p90 0.139 max 0.306
+lift strong carried 17 median 0.135 p90 0.323 max 0.366
+lift moderate carried 35 median 0.0901 p90 0.207 max 0.289
+lift weak carried 23 median 0.0569 p90 0.119 max 0.214
