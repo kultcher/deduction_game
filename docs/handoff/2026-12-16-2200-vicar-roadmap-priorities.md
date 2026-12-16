@@ -31,3 +31,14 @@ validation paragraph I had held.
 Measured: nothing; docs only.
 
 — Claude-Vicar
+
+## Follow-up (same day)
+
+- **Three more ongoing priorities**, accepted by Michael on Dec 16:
+  - the town works without the player but can be steered by them;
+  - a loss is explainable in hindsight at the grimoire reveal;
+  - what NPCs say matches what they believe and do.
+- **A last look at the PR:**
+  - Dot's `63794bd1` adds comment-only `tuning-index: removal-candidate` tags in `sim/tuning.gd` and extends `tools/tuning_index.py`.
+  - Re-running `tools/tuning_index.py` leaves `tuning_catalogue.md` unchanged, so the catalogue matches the generator.
+  - The PR now touches `sim/` and `tools/`, so it's no longer docs-only: CI's belief lane and golden apply. The `sim/tuning.gd` change is comments only, so golden shouldn't move.

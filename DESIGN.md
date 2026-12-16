@@ -1707,6 +1707,12 @@ Ensure that these remain true (Michael, Dec 16):
 - **Metagame thinking stays reasonable,** for NPCs and the judge alike. NPCs can lean on how
   games are likely to play out, but they shouldn't know the exact mechanical or Storyteller
   odds of things happening.
+- **The town works without the player but can be steered by them.** It still hangs on most
+  days and doesn't turn into sheep, and a player's case can change the outcome.
+- **A loss is explainable in hindsight.** At the grimoire reveal, the player can see how the
+  case could have been solved and why the town went wrong.
+- **What NPCs say matches what they believe and do.** Stated reasons, votes and reactions
+  agree, and every lie has a logged reason.
 
 ## Roadmap
 
