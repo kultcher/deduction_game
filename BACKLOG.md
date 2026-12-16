@@ -266,10 +266,11 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    **Built (Dec 11–13):** one stolen face a night (#911), a witness asking who wore a proven
    innocent's face (#912), the Night Watch's same face twice (#957), the Storyteller's phantom
    Changeling (#958), the Changeling never walking as itself off its own block (#963), the Demon's
-   walking bluff (#966), C14 (#971), and its faces on the reveal (#992). **Still open:** wearing the
-   Demon's face on purpose (Priority 3, held), whether the town connects a proven-good soul's night
-   sighting to the Changeling (playtest 73881), the solver risk under Changeling scripts, and the
-   player's declaration (on hold since Dec 6).
+   walking bluff (#966), C14 (#971), and its faces on the reveal (#992). The town connecting a
+   proven-good soul's night sighting to the Changeling (playtest 73881) is built too: Michael's
+   Dec 10 one-stolen-face rule in the judge's face model (#911). **Still open:** the solver risk
+   under Changeling scripts, the player's declaration (on hold since Dec 6), and wearing the
+   Demon's face on purpose (Priority 3, held).
 
 6. **Burdens: what's left after landing:** built (#954, #996); moved to BACKLOG_COMPLETED.md (Dec 16). New burdens are "Additional burdens" (section 4); the confidentiality promise stays deferred.
 
