@@ -14,8 +14,9 @@
 ## So the copies differ only in whether the cards had faded for the listener.
 ## Measured: that listener's suspicion of the case's target before and after.
 ##   today (no attention): the two copies move the listener alike (within 0.01)
-##   under the lift: the faded cards move the listener at least as much as the fresh ones
-##   (faded >= fresh - 0.005); the gap is reported
+##   under the lift: both copies end at the same belief (within 0.01), and the faded cards move the
+##   listener at least as far (|faded| >= |fresh| - 0.005). Measured on the mock: seed 100003, faded
+##   0.181 -> 0.208, fresh 0.198 -> 0.208.
 extends SceneTree
 
 const S = preload("res://tools/agency_scenarios.gd")
@@ -66,7 +67,10 @@ func _deal(seed_v: int) -> bool:
 	print("  seed %d: listener %s, target %s, %d cards at attention %s, badge %s; faded %.3f -> %.3f (%+.3f), fresh %.3f -> %.3f (%+.3f)" % [
 		seed_v, faded.a, faded.target, faded.n, str(faded.att), faded.badge, faded.before, faded.after, df, fresh.before, fresh.after, dr])
 	if S.lift_on():
-		check(df >= dr - 0.005, "seed %d: the faded cards move the listener at least as much as fresh ones (%+.3f vs %+.3f)" % [seed_v, df, dr])
+		# Presenting resets the cards' age, so both end at the same belief; the faded copy gets there
+		# from further away (by about (1 - attention) times the cards' lean).
+		check(absf(faded.after - fresh.after) <= 0.01, "seed %d: faded and fresh end at the same belief (%.3f vs %.3f)" % [seed_v, faded.after, fresh.after])
+		check(absf(df) >= absf(dr) - 0.005, "seed %d: the faded cards move the listener at least as far as fresh ones (%+.3f vs %+.3f)" % [seed_v, df, dr])
 	else:
 		check(absf(df - dr) <= 0.01, "seed %d: without attention, faded and fresh move the listener alike (%+.3f vs %+.3f)" % [seed_v, df, dr])
 	return true
