@@ -286,3 +286,14 @@ static func _lr(g, view: Dictionary, ids: Array, target: String) -> float:
 	if not ev.get("ready", false) or ev.get("impossible", true):
 		return 0.0
 	return float(ev.lr)
+
+
+## Inorganic control: no NPC nominates on the given days (so no one is executed by the town),
+## through the scripted case's nomination hook (sim/scripted_case.gd: a scripted day with no
+## nominations left). Every other scripted hook stays as in an ordinary case, since each reads only
+## its own key; the Storyteller's mode was settled at the deal. Night kills still happen.
+static func hold_executions(g, days: Array) -> void:
+	var noms: Dictionary = g.w.scripted.get("nominations", {})
+	for d in days:
+		noms[str(d)] = []
+	g.w.scripted["nominations"] = noms
