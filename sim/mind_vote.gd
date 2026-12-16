@@ -425,7 +425,11 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		var grant: Dictionary = v.dialogue_memory.get("granted_lies", {}).get(nominee, {})
 		var lie: bool = int(grant.get("day", -1)) == w.day and not mind.workshop_state.get("withdrawn", {}).has(str(grant.get("key", "")))
 		var agree: Dictionary = load("res://sim/social.gd").readings_agree_record(v, nominee)
-		var curse: bool = parts_map.get(vid, {}).get("parts", {}).has("revenant_curse")
+		# The curse is its reason only when it turned a yes into this no: lifting the cost would
+		# have carried the vote (Codex on #1052). A voter short of the line anyway says its own reason.
+		var vp: Dictionary = parts_map.get(vid, {})
+		var curse_cost: float = -float(vp.get("parts", {}).get("revenant_curse", 0.0))
+		var curse: bool = curse_cost > 0.0 and float(vp.get("margin", -INF)) + curse_cost >= 0.0
 		if curse:
 			out.append(_resistance_line(w, v, t, "vote_no_revenant_curse", res))
 			picked.append(vid)

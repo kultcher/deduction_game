@@ -61,6 +61,16 @@ func _init() -> void:
 	var res: Dictionary = {"nominee": t.id, "no": [v.id], "yes": [], "voter_parts": w.meeting["vote_parts"], "by": "player", "threshold": 4, "count": 2, "outcome": "failed"}
 	var lines: Array = MindVote.vote_resistance_lines(w, res)
 	check(lines.any(func(l): return "Revenant" in str(l.get("statement", "")) and t.name in str(l.get("statement", ""))), "and says why (%s)" % str(lines.map(func(l): return l.get("statement", ""))))
+	# Short of its line even without the curse: the curse isn't its reason, so it doesn't say so
+	# (Codex on #1052).
+	var moderate_s: float = float(v.suspicion[t.id])
+	v.suspicion[t.id] = 0.1
+	w.meeting["vote_parts"] = {}
+	var cold: bool = MindVote.vote(w, v, t.id, "player", true, "", 0)
+	var cold_res: Dictionary = {"nominee": t.id, "no": [v.id], "yes": [], "voter_parts": w.meeting["vote_parts"], "by": "player", "threshold": 4, "count": 2, "outcome": "failed"}
+	var cold_lines: Array = MindVote.vote_resistance_lines(w, cold_res)
+	check(not cold and not cold_lines.any(func(l): return "Revenant" in str(l.get("statement", ""))), "short of its line anyway, it doesn't blame the curse (%s)" % str(cold_lines.map(func(l): return l.get("statement", ""))))
+	v.suspicion[t.id] = moderate_s
 	# Very sure, it braves the curse (Michael, Dec 15: the fear is a cost, not a veto).
 	var moderate: float = float(v.suspicion[t.id])
 	v.suspicion[t.id] = 1.0
@@ -81,6 +91,13 @@ func _init() -> void:
 	var remark: Dictionary = MindMeeting.curse_remark(w, v.id)
 	check(t.name in str(remark.get("statement", remark.get("text", ""))) and "Revenant" in str(remark.get("statement", remark.get("text", ""))), "and says so (%s)" % str(remark.get("statement", "")))
 	check(MindMeeting.curse_remark(w, v.id).is_empty(), "once a meeting")
+	# Content with whoever is on the block, it wouldn't have named them anyway: no wish to voice.
+	var m3: Dictionary = {"block": x.id, "block_count": 1, "nominated": [x.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
+	v.suspicion[x.id] = 1.0
+	w.meeting = m3
+	var pick3 = MindMeeting._good_nomination(w, v, m3, x.id)
+	check(pick3 == null and m3.get("curse_wishes", []).is_empty(), "preferring the one on the block, it records no curse wish (Codex on #1052)")
+	v.suspicion[x.id] = 0.1
 	w.meeting = {"block": "", "block_count": 0, "nominated": [t.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
 	v.suspicion[t.id] = moderate
 	v.suspicion[y.id] = 0.1

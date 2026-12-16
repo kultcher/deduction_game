@@ -1717,15 +1717,6 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			"threshold_parts": {"day_base": day_base, "confidence": conf_term, "paranoia": para_term}}, t.id, trace_id)
 		if s < thr:
 			continue
-		# It would nominate them, but fears they're the Revenant: the same cost its vote would weigh
-		# (Michael, Dec 15), so it never calls for a hanging it would then refuse. Too unsure to brave
-		# the curse, it says so and looks to its next suspect, who must clear its bar on their own.
-		var curse_cost: float = _vote().revenant_fear_cost(w, n, t.id)
-		if curse_cost > 0.0 and s - curse_cost < thr:
-			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "revenant_curse_fear",
-				"score": s, "curse_cost": curse_cost, "threshold": thr}, t.id, trace_id)
-			_note_curse_wish(m, n.id, t.id, s)
-			continue
 		# Lied about only today (lied_about_me.md §5): it rebuts now and nominates the liar today
 		# only if the town already leans against them; otherwise from the next meeting on, once its
 		# rebuttal and gossip have had time to work. The normal threshold still applies.
@@ -1746,6 +1737,18 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block
+		# It would nominate them, but fears they're the Revenant: the same cost its vote would weigh
+		# (Michael, Dec 15), so it never calls for a hanging it would then refuse. Too unsure to brave
+		# the curse, it looks to its next suspect, who must clear its bar on their own. It says so
+		# only when the curse alone held it back: after the lie and block gates, and not when the
+		# settled block would have stopped it anyway (Codex on #1052).
+		var curse_cost: float = _vote().revenant_fear_cost(w, n, t.id)
+		if curse_cost > 0.0 and s - curse_cost < thr:
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "revenant_curse_fear",
+				"score": s, "curse_cost": curse_cost, "threshold": thr}, t.id, trace_id)
+			if s >= settled_thr:
+				_note_curse_wish(m, n.id, t.id, s)
+			continue
 		# Held back only by the settled block, after every other gate: one who'd rather hang whoever
 		# is on the block, or who waits on a same-day lie, wouldn't have nominated anyway, so it
 		# mustn't say it wants someone else hanged (Codex on #854).
