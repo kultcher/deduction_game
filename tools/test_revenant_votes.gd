@@ -91,6 +91,11 @@ func _init() -> void:
 	var remark: Dictionary = MindMeeting.curse_remark(w, v.id)
 	check(t.name in str(remark.get("statement", remark.get("text", ""))) and "Revenant" in str(remark.get("statement", remark.get("text", ""))), "and says so (%s)" % str(remark.get("statement", "")))
 	check(MindMeeting.curse_remark(w, v.id).is_empty(), "once a meeting")
+	# Once someone else has named them, the wish is stale: nothing to say (Codex on #1052).
+	for e in m2["curse_wishes"]:
+		e["said"] = false
+	m2["nominated"].append(t.id)
+	check(MindMeeting.curse_remark(w).is_empty(), "not once another has nominated them")
 	# Content with whoever is on the block, it wouldn't have named them anyway: no wish to voice.
 	var m3: Dictionary = {"block": x.id, "block_count": 1, "nominated": [x.id], "nominators": ["player"], "results": [], "pending": {}, "vote_parts": {}}
 	v.suspicion[x.id] = 1.0

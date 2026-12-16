@@ -1804,6 +1804,9 @@ static func curse_remark(w, by: String = "") -> Dictionary:
 		var wt = w.by_id.get(x["want"], null)
 		if n == null or not n.alive or n.silenced or wt == null or not wt.alive:
 			continue
+		# Someone else already named them: the curse no longer keeps them from a vote (Codex on #1052).
+		if wt.id in m.get("nominated", []) or wt.id == str(m.get("block", "")):
+			continue
 		if n.is_evil() and Evil.is_teammate(w, n, wt.id):
 			continue
 		wishes.append(x)
