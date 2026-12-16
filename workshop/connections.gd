@@ -1253,6 +1253,30 @@ static func mock_attention(listener: Dictionary, by_id: Dictionary, it: Dictiona
 	return floor_v + (1.0 - floor_v) * exp(-float(best_age) * k)
 
 
+## MOCK (never merges; Michael, Dec 15): with ACT_LIFT, the share of each cited card's own
+## value that escapes the acting squash, per card id: a stored case lifts its cards' squash
+## share from tau toward its badge's L (none and contradicts: tau, weak 0.8, moderate 0.9,
+## strong and damning 1.0), fading by CASE_FADE a day since it was stored; overlapping cases
+## take the largest. Returned as the fraction of the value put outside the squash,
+## (share - tau) / (1 - tau). No presenter trust. {} when ACT_LIFT is off or nothing lifts.
+static func mock_lift_shares(core_state: Dictionary) -> Dictionary:
+	if OS.get_environment("ACT_LIFT") == "" or OS.get_environment("ACT_SQUASH") == "":
+		return {}
+	var tau: float = clampf(float(OS.get_environment("ACT_SQUASH")), 0.0, 0.999)
+	var levels: Dictionary = {"weak": 0.8, "moderate": 0.9, "strong": 1.0, "damning": 1.0}
+	var day: int = int(core_state.get("day", -1))
+	var out: Dictionary = {}
+	for cs in core_state.get("cases", []):
+		var l: float = float(levels.get(str(cs.get("lift_cat", "")), tau))
+		if l <= tau:
+			continue
+		var f: float = pow(CASE_FADE, maxi(0, day - int(cs.get("day", day))))
+		var e: float = (l - tau) / (1.0 - tau) * f
+		for id in cs.get("cards", []):
+			out[str(id)] = maxf(float(out.get(str(id), 0.0)), e)
+	return out
+
+
 ## MOCK (never merges): with ACT_CITED set, whether any of the item's cards was brought up
 ## again today (Recency's card_refresh is today).
 static func mock_cited_today(listener: Dictionary, it: Dictionary) -> bool:
@@ -1376,6 +1400,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	# strong case's push). Attention still ages them, which is the case push's decay.
 	var mock_case_cards: Dictionary = {}
 	var mock_case_items: Dictionary = {}
+	var mock_lift: Dictionary = mock_lift_shares(core_state)
 	if OS.get_environment("ACT_CASE_CARDS") != "":
 		for cs in core_state.get("cases", []):
 			for id in cs.get("cards", []):
@@ -1408,8 +1433,16 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 		# ACT_CITED (Michael, Dec 15, remedy 1): a card anyone brought up again today (a
 		# presentation, a nomination's or an accusation's stated reasons, evil voicing a frame
 		# included; Recency.refresh_cards) counts like a presented case's card.
-		var mock_cited: bool = mock_cited_today(listener, it)
-		if (mock_cited or (not mock_case_cards.is_empty() and it.ids.any(func(id): return mock_case_cards.has(str(id))))) and not v.impossible:
+		if not mock_lift.is_empty() and not v.impossible:
+			var lift_share: float = 0.0
+			for id in it.ids:
+				lift_share = maxf(lift_share, float(mock_lift.get(str(id), 0.0)))
+			entry["lift"] = lift_share  # MOCK: the fraction of this item's value outside the squash
+			if lift_share > 0.0:
+				for p in v.lean:
+					mock_case_items[p] = float(mock_case_items.get(p, 0.0)) + lift_share * float(v.lean[p])
+		var mock_cited: bool = mock_lift.is_empty() and mock_cited_today(listener, it)
+		if mock_lift.is_empty() and (mock_cited or (not mock_case_cards.is_empty() and it.ids.any(func(id): return mock_case_cards.has(str(id))))) and not v.impossible:
 			# ACT_CASE_CARDS=added: only what the case adds above what the listener already
 			# counted escapes the squash (Quill, Dec 15: a weak case of faded held cards was
 			# counted twice, restored by attention and then exempt in full).

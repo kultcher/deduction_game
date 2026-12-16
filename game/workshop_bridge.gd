@@ -123,7 +123,18 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				input.issues.append({"code": "cover_unavailable", "fact": "", "detail": listener_id})
 			else:
 				_listener(input, n, now, g.w)
+				# MOCK (never merges; Michael, Dec 15, sizing only): MOCK_PROFILE_HELD gives every
+				# mind the town's home and work receipts, as common knowledge from the start.
+				if OS.get_environment("MOCK_PROFILE_HELD") != "":
+					for pr in g.profile_receipts:
+						if str(pr.get("source", "")) == "town" and str(pr.get("kind", "")) in ["home", "work"]:
+							input.receipts.append({"card": pr.duplicate(true), "private": true})  # held: only private receipts enter a mind's own facts (Shared._prepare_impl)
 				input.listener["recency"] = preload("res://sim/recency.gd").snapshot(g.w, n)
+				# MOCK (ACT_LIFT; Michael, Dec 15): each stored nomination carries the badge of the
+				# nominator's claim, for its lift.
+				if preload("res://game/mock_lift.gd").on() and input.listener.has("connections"):
+					for e in input.listener.connections.get("nominations", []):
+						e["lift_cat"] = preload("res://game/mock_lift.gd").nomination_cat(g, e)
 	return Evidence.normalize(input)
 
 static func _collect(g, number, numbers: Array, arguments: Array, issues: Array, path: Array) -> void:
