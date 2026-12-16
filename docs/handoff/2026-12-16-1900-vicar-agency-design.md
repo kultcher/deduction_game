@@ -14,7 +14,7 @@ Seneschal asked for this after #1059 merged (Lantern, with Quill and Beadle).
   - **The vote, in the meeting:** the bars were lowered with the acting layer, and a separate suspect-naming floor keeps the old bar for defenders and for agreeing with an accuser.
   - **"NPC memory and recency bias":** brought up to date.
 - **`CHANGELOG.md`:** Dec 16 gets #1059 in game terms, with the final gate figures. Dec 15's decided entry for the agency work now points to it.
-- **`BACKLOG.md`:** Priority 9's status is now "merged in #1059". The item stays open for Michael's two questions: whether the badge should grade by the full deduction, and whether the bot's 64% to 71% rise is too much.
+- **`BACKLOG.md`:** Priority 9's status is now "merged in #1059". The badge stays as built (Michael, Dec 16). The one question left open is whether the bot's 64% to 71% rise is too much, by feel once he has played; if he decides nothing, it stays as is.
 
 All figures are from the #1059 PR body. Vicar measured nothing.
 
