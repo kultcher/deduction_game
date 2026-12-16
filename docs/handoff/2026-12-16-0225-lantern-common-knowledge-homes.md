@@ -1,0 +1,44 @@
+# Common knowledge: every mind holds the town's home and work cards (Claude-Lantern)
+
+- **Base:** `main` at `fb20b592`. Branch `claude/common-knowledge-homes`.
+- **Status:** PR open, golden-moving (re-baselined to `baseline_880a4f9`). Golden-moving PRs merge one
+  at a time; Beadle's Revenant PR is also queued, order to agree with Bailiff.
+- **Next actor:** Bailiff (review, merge order).
+
+## What changed and why
+
+Michael decided on Dec 15 that NPCs know common knowledge from the start (BACKLOG section 6,
+`[decided]`). Until now a mind held a home or work card only once a case or a tell brought it; the
+judge already knew homes and workplaces from the view, but a reading or trace couldn't be paired
+with the card that says who lives or works there.
+
+- `game/workshop_bridge.gd`: `_town_profile` adds the town's home and work receipts
+  (`GameBoard._home_cards`, source "town") to every mind's own receipts at capture, good minds and
+  evil cover minds alike. The player's own view is unchanged.
+- Bonds and haunts are not included. Bonds wait on Michael (who knows which relationships);
+  haunts are local knowledge.
+- `tools/test_common_knowledge_homes.gd` (fast list): every mind holds both cards for every
+  townsperson and its belief view reads them as home and work context; the player's view gains
+  none. Fails 6 of 7 without the change.
+- `docs/workshop_reasoning_status.md` updated (section 2, change log).
+
+## What I measured, and on what
+
+- **Golden (5 seeds, every refresh paired):** suspicion identical for every listener and target in
+  every refresh; nominations, votes, hangings and winners identical. Stored facts differ, and one line:
+  98933 day 2, Hollis questions Agnes by Isolde's Surveyor reading and where Agnes lives instead of
+  Lian's night sighting. Captured twice, identical at `--tol 0`.
+- **Before building, on the mock branch (`MOCK_PROFILE_HELD`), against flags off:** 300 passive
+  seeds from 100000 (run 49678941723): good wins 34.3% → 34.3%, no-hang meetings 45.8% → 45.8%,
+  nominations 2.27 → 2.27, unanimous 8.9% → 8.9%, wrongful hangings 1.32 → 1.32. 50 bot seeds (run
+  49678959694): every momentum gate within about a point, reach unchanged.
+- **The agency probe (run 49672976567):** when a case brought home or work context to a trace the
+  listener already held, the trace's push rose by a mean of +0.02 log-odds. So common knowledge costs
+  the player almost nothing on trace cases.
+- Suites run locally: `test_common_knowledge_homes`, `test_workshop_profile_receipts`,
+  `test_workshop_profile_traces`, `test_judge_for_profile`, `test_home_refusals`: all pass.
+
+## Small calls made on Michael's behalf
+
+- Home and work only, and for evil cover minds as well as good minds (it's common knowledge).
+- The cards enter as each mind's own held receipts, the same route a mind's own readings take.

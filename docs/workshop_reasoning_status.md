@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`.
 
 ## Keeping this current
 
@@ -182,6 +182,10 @@ Recency is attention-only (`sim/recency.gd`):
 ### Memory that persists
 
 - Held cards persist.
+- Every mind holds the town's home and work cards from setup (common knowledge;
+  `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
+  who lives or works there without a case bringing the card. Bonds and haunts are not
+  included. The player's own view still gets profile receipts only as it unlocks them.
 - Stored-case joint weight fades; brought cards and the premise-centring lens persist
   until the listener holds the card another way.
 - Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
@@ -469,3 +473,8 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   remembered (`lied_about_other`) and answered at the meeting, judged by Lantern's
   `sighting_false_share` (pending on main: until it lands nothing is caught). Verified against
   `main` `77d9930` with `test_lied_about_other`.
+- **2026-12-16 (common knowledge, Michael, Dec 15):** A mind held a home or work card only once a
+  case or tell brought it. → Every mind holds the town's home and work cards from setup. On golden's
+  five seeds no suspicion, vote or hanging changes; one NPC line does (98933, day 2: Hollis
+  questions Agnes by the Surveyor's reading and where Agnes lives). Verified against `main`
+  `fb20b592` with `test_common_knowledge_homes`.
