@@ -51,6 +51,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   names its own Demon (built the same day, #1045, above).
 - **Three partial replies by distance from the vote,** wording approved (built the same day,
   #1046, above).
+- **The Revenant's curse, feared in proportion:** instead of never voting to hang a possible
+  Revenant, a voter weighs the fear of its curse as a cost, and drops it when the hanging would win
+  the game. A nominator who holds back says so and names its next suspect: "I would name {want}, but
+  I fear they could be the Revenant, and their hanging would turn one of us." Built by Beadle; the
+  PR waits on its sweep.
+- **NPCs know common knowledge from the start:** every villager knows where the others live and
+  work from the first day. Lantern's sizing shows almost no effect on beliefs or outcomes. Lantern
+  builds it; a small golden move.
+- **Agency, on mock branches:** the acting layer, attention, readings cited again counting at full
+  strength, and a case lifting belief by its badge (70, 80, 90 or 100%), with NPC nominations graded
+  the same way. A 9-scenario suite, approved by Quill and Lantern, comes next, then its gates, then
+  main.
 
 ## Dec 14, 2026
 
@@ -71,8 +83,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
     (#1035, Beadle);
   - each presented case is graded on its own merit, how strongly a neutral juror reads its cards
     (#1038, Quill), and by the badge the player saw, Weak, Moderate or Strong (#1039, Herald), so
-    the town's response can be measured against the case's strength.
-  No change in play. #1035, #1038, #1039
+    the town's response can be measured against the case's strength;
+  - the presentation probe also records why a voiced "reject" is one: a listener who already
+    agreed and didn't move had logged "reject" just like one who disagreed (#1036, Quill).
+  No change in play. #1035, #1036, #1038, #1039
 
 ### Tests and CI (Astra, Bailiff)
 - **The own-gift doubt test runs on real readings:** it uses real Dowser readings and a real
