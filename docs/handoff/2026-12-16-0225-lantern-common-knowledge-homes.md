@@ -25,6 +25,18 @@ with the card that says who lives or works there.
 - Two existing tests counted a mind's facts and now count the town cards too
   (`test_workshop_public_evidence`); `test_execution_aftermath`'s exact-parity check is now net of
   each target's acting suspicion, which the shared solve's execution priority moved by 0.005.
+- Tests that count, index or list a mind's facts, owners, view cards or attended cards now leave the
+  town cards out (helpers `_without_town` / `Reasoner.common_knowledge`): `test_mechanics_relays`,
+  `test_workshop_live_cognition`, `test_workshop_ownership`, `test_workshop_reading_identity`,
+  `test_presentation_contracts`, `test_workshop_presentation`, `test_workshop_provenance`. With the town
+  cards excluded each passes unchanged, so relays, ownership and provenance behave as before.
+- **One real behaviour change, in a fixture:** `test_workshop_regressions`' hub voice check (seed 2502)
+  puts a farthing at "the Bakery or the Tavern" against a Bakery worker, and the deal's Merrin works at
+  the Tavern. Knowing that from the start, the listener now has two candidates for the trace, the hub's
+  stage-1 gate drops to zero and the reply becomes the thin-association pushback. That is what common
+  knowledge implies, so the fixture (which already hand-sets workplaces) now gives nobody else a job
+  at either place; the check is still "a grounded hub lands". In play: a location trace weighs less
+  against a suspect when someone else is known to work at one of its places.
 - Bonds and haunts are not included. Bonds wait on Michael (who knows which relationships);
   haunts are local knowledge.
 - `tools/test_common_knowledge_homes.gd` (fast list): every mind holds both cards for every
@@ -47,7 +59,9 @@ with the card that says who lives or works there.
   the player almost nothing on trace cases.
 - Suites run locally: `test_common_knowledge_homes`, `test_workshop_profile_receipts`,
   `test_workshop_profile_traces`, `test_judge_for_profile`, `test_home_refusals`,
-  `test_execution_aftermath`, `test_meeting_flow`, `test_workshop_public_evidence`: all pass.
+  `test_execution_aftermath`, `test_meeting_flow`, `test_workshop_public_evidence`, plus the seven
+  above and `test_workshop_regressions`, `test_beliefs`, `test_mechanics_defences`,
+  `test_workshop_reading_challenges`, `test_shared_model`: all pass.
 
 ## Small calls made on Michael's behalf
 

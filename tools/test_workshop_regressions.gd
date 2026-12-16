@@ -793,6 +793,14 @@ func _test_live_voiced_trace_and_hub_delivery() -> void:
 	listener.traits["gossip"] = 0.9
 	target.work = "bakery"
 	target.haunts = ["tavern", "graveyard"]
+	# Every mind knows the town's workplaces (Michael, Dec 15: NPCs know common knowledge from the
+	# start), so a second known worker at the Bakery or the Tavern is a second candidate for the
+	# farthing and the hub rightly stops landing. This check is about the voiced line of a hub that
+	# lands, so nobody else works at either place in this hand-set town.
+	var elsewhere: Array = C.LOCATIONS.keys().filter(func(loc): return loc not in ["bakery", "tavern"])
+	for p in g.w.npcs:
+		if p != listener and p != target and p.work in ["bakery", "tavern"]:
+			p.work = elsewhere[0]
 	var trace_card = {
 		"n": 1, "kind": "trace", "source": "evidence", "day": 1, "phase": C.EVENING, "crime_night": 1,
 		"victim": victim.id, "scene": "scene_" + victim.id, "scene_block": victim.home_block,

@@ -44,7 +44,7 @@ func _init() -> void:
 	GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
 	var presented = n.suspicion.duplicate(true)
 	check(n.workshop_state.active, "a supported deduction keeps joint ownership active")
-	check(n.workshop_state.facts.size() == 1, "a raw reading and its case share one original fact")
+	check(_without_town(g, n.workshop_state.facts).size() == 1, "a raw reading and its case share one original fact")
 	# Trust rewards and pressure remain native social effects. Hold social inputs
 	# fixed while checking ownership across repetition and venues.
 	var fixed_trust = n.trust
@@ -58,11 +58,11 @@ func _init() -> void:
 	n.trust = fixed_trust
 	Mind.refresh_beliefs(g.w, n, "shared roots")
 	check(_close(presented, n.suspicion), "a second case sharing the report adds no second award")
-	check(n.workshop_state.owners.values()[0].size() >= 3, "shared provenance retains raw and both case paths")
+	check(n.workshop_state.owners[_without_town(g, n.workshop_state.owners.keys())[0]].size() >= 3, "shared provenance retains raw and both case paths")
 	g.workshop_retract(ded, n.id)
-	check(n.workshop_state.active and n.workshop_state.facts.size() == 1, "withdrawing one case preserves another endorsement and independently learned evidence")
+	check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1, "withdrawing one case preserves another endorsement and independently learned evidence")
 	g.workshop_retract(other_ded, n.id)
-	check(n.workshop_state.active and n.workshop_state.facts.size() == 1, "withdrawing both cases still retains the independently learned report")
+	check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1, "withdrawing both cases still retains the independently learned report")
 	check(_close(presented, n.suspicion), "intermediate claim labels never create extra evidence bonuses")
 	var before_doubt = n.workshop_state.requested.duplicate(true)
 	Mind.ledger_hear(g.w, n, "arg:doubt", [["disc:" + source.id + ":1", 0.8, false, "uncertain interval", ""]], 1.0, [], {"kind": "arg", "conclusion": {"type": "misled", "a": source.id, "night": 1}})
@@ -79,9 +79,9 @@ func _init() -> void:
 	n.workshop_state = {}
 	n.suspicion = native_before.duplicate(true)
 	GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
-	check(n.workshop_state.active and n.workshop_state.facts.size() == 1, "player-only evidence can acquire one owner")
+	check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1, "player-only evidence can acquire one owner")
 	g.workshop_retract(ded, n.id)
-	check(n.workshop_state.active and n.workshop_state.facts.is_empty(), "withdrawing the sole endorsement removes its exclusive evidence")
+	check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).is_empty(), "withdrawing the sole endorsement removes its exclusive evidence")
 	check(_close(n.suspicion, native_before), "sole-case retraction withdraws the old argument effect too")
 	# Clamp boundary belongs to the new layer, not its independent baseline.
 	GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
@@ -168,14 +168,14 @@ func _advanced() -> void:
 		var ded = GameBoard.file_deduction(g, {"type": "evil", "a": target.id}, [card])
 		GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
 		check(n.workshop_state.active, "%d-person town supports a shared presentation" % size)
-		var previous_fact: String = n.workshop_state.facts[0]
+		var previous_fact: String = _without_town(g, n.workshop_state.facts)[0]
 		var other = GameBoard.add_card(g, {"kind": "info", "source": source.id, "day": 2, "phase": 0, "role": "dowser", "data": {"group": [source.id, target.id], "count": 0}, "text": "Later report"})
 		g.board[ded - 1].supports = [other]
 		GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
-		check(n.workshop_state.active and n.workshop_state.facts.size() == 1 and previous_fact not in n.workshop_state.facts and n.workshop_state.facts[0] == Shared.Evidence.normalize_card(g.board[other - 1]).id, "re-presenting a revised case replaces its exclusive old evidence in a %d-person town even when bounded conviction is unresolved" % size)
+		check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1 and previous_fact not in n.workshop_state.facts and _without_town(g, n.workshop_state.facts)[0] == Shared.Evidence.normalize_card(g.board[other - 1]).id, "re-presenting a revised case replaces its exclusive old evidence in a %d-person town even when bounded conviction is unresolved" % size)
 		# The report itself can also be learned independently after presentation.
 		Mind.apply_info(g.w, n, source, {"day": 2, "phase": 0, "role": "dowser", "data": g.board[other - 1].data}, 0.6)
-		check(n.workshop_state.active and n.workshop_state.facts.size() == 1, "later independent learning joins the same shared fact")
+		check(n.workshop_state.active and _without_town(g, n.workshop_state.facts).size() == 1, "later independent learning joins the same shared fact")
 		Mind.hear_claim(g.w, n, target.id, "medium", 0.5, "public")
 		Mind.ledger_hear(g.w, n, "arg:good:" + target.id, [], 0.4, [], {"kind": "arg", "conclusion": {"type": "good", "a": target.id}})
 		check(n.protect_pref.get(target.id, 0.0) > 0 and n.believed_roles.get(target.id) == "medium", "shared ownership preserves metadata-derived preferences and role beliefs")
@@ -234,7 +234,7 @@ func _advanced() -> void:
 				wide_input.private_evidence.append(added.id)
 			# CaseEval has no 64-state budget: a wide union is assessed whole, never truncated.
 			var wide_plan = Shared.prepare(wide_input, {}, n.ledger)
-			check(wide_plan.ready and wide_plan.facts.size() >= 10, "wide unions are assessed whole without truncating supplied reports")
+			check(wide_plan.ready and _without_town(g, wide_plan.facts).size() >= 10, "wide unions are assessed whole without truncating supplied reports")
 			# A conversion can be restored before any conversation creates a cover.
 			# Restoration re-hears the mind's own gift claim, so hold it before the snapshot too.
 			# (No bare "curse" public event: without its execution and vote the shared model
@@ -246,6 +246,16 @@ func _advanced() -> void:
 			check(n.shadow == null and n.workshop_state.get("active", false), "turning before any conversation preserves pre-turn state cleanly")
 			g.w.free_turned()
 			check(not n.is_evil() and n.workshop_state.get("active", false) and _close(n.suspicion, pre_turn_susp), "freed soul restores pre-turn snapshot cleanly without an artificial 0.25 cap")
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). These checks are about the case's own evidence, so
+## leave those fact ids out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func _state(g) -> String:
 	var rows: Array = []

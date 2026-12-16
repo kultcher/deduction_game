@@ -114,7 +114,7 @@ func _insight() -> void:
 			var revised = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
 			check(not revised.repeated and revised.assessment.reasoning.profile == "High" and n.workshop_state.reasoning.profile == "High", "a changed live trait invalidates both assessment caches and repetition status")
 		g.workshop_retract(number, n.id)
-		check(n.workshop_state.facts.is_empty() and _close(n.suspicion, n.workshop_state.outside), "sole-case retraction removes all persuasion even while theory memory remains")
+		check(_without_town(g, n.workshop_state.facts).is_empty() and _close(n.suspicion, n.workshop_state.outside), "sole-case retraction removes all persuasion even while theory memory remains")
 	check(results[0].assessment.reasoning.limited and results[0].assessment.reasoning.status != "entailed_in_attention", "low Insight cannot borrow the complete referee proof")
 	check(results[2].assessment.reasoning.status == "entailed_in_attention" and results[2].agreement > results[0].agreement, "high Insight can establish the implication missed by the low profile")
 
@@ -134,8 +134,8 @@ func _attention() -> void:
 	var r = GamePresentation._evaluate_deduction(g, n, g.board[number - 1], 1.0, false)
 	check(r.get("workshop", false), "seven legal receipts fit the unchanged workload capability gate")
 	# Premises step 0b: the listener's own reading is pinned outside the budget, beside the case.
-	check(r.assessment.reasoning.considered.size() == cards.size() + 1 and own_id in r.assessment.reasoning.considered, "all six presented cards are read, and the listener's own reading stays in view")
-	check(n.workshop_state.reasoning.considered.size() == cards.size() + 1, "applied union reserves the same presented roots (plus the pinned own reading)")
+	check(_without_town(g, r.assessment.reasoning.considered).size() == cards.size() + 1 and own_id in r.assessment.reasoning.considered, "all six presented cards are read, and the listener's own reading stays in view")
+	check(_without_town(g, n.workshop_state.reasoning.considered).size() == cards.size() + 1, "applied union reserves the same presented roots (plus the pinned own reading)")
 	var thought = n.workshop_state.theories.duplicate(true)
 	var beliefs = n.suspicion.duplicate(true)
 	for i in range(3):
@@ -143,7 +143,17 @@ func _attention() -> void:
 	check(n.workshop_state.theories == thought and _close(beliefs, n.suspicion), "automatic refresh cannot accumulate theory commitment")
 	# Known testimony from other people is not firsthand gift experience.
 	Mind.apply_info(g.w, n, p[1], {"role": "dowser", "day": 1, "phase": 0, "data": {"group": [p[3].id], "count": 0}}, 1.0)
-	check(n.workshop_state.reasoning.considered.size() == cards.size() + 1, "independently learning an already presented report does not create a second attention slot")
+	check(_without_town(g, n.workshop_state.reasoning.considered).size() == cards.size() + 1, "independently learning an already presented report does not create a second attention slot")
+
+## Every mind holds the town's home and work cards as common knowledge, always in view and
+## outside the card budget (Michael, Dec 15: NPCs know common knowledge from the start). The
+## checks here are about the case's evidence, so leave those fact ids out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func _cover_and_fallback() -> void:
 	var g = _game()
