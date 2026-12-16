@@ -1441,8 +1441,11 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 			if lift_share > 0.0:
 				for p in v.lean:
 					mock_case_items[p] = float(mock_case_items.get(p, 0.0)) + lift_share * float(v.lean[p])
-		var mock_cited: bool = mock_lift.is_empty() and mock_cited_today(listener, it)
-		if mock_lift.is_empty() and (mock_cited or (not mock_case_cards.is_empty() and it.ids.any(func(id): return mock_case_cards.has(str(id))))) and not v.impossible:
+		# Under ACT_LIFT the badge is the only lift: an uncased citation refreshes attention but isn't
+		# exempt (Quill, Dec 16, scenario 8: the old fallback put Negligible cases at 100%).
+		var lift_on: bool = OS.get_environment("ACT_LIFT") != ""
+		var mock_cited: bool = not lift_on and mock_cited_today(listener, it)
+		if not lift_on and (mock_cited or (not mock_case_cards.is_empty() and it.ids.any(func(id): return mock_case_cards.has(str(id))))) and not v.impossible:
 			# ACT_CASE_CARDS=added: only what the case adds above what the listener already
 			# counted escapes the squash (Quill, Dec 15: a weak case of faded held cards was
 			# counted twice, restored by attention and then exempt in full).
