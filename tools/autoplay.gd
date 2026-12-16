@@ -684,6 +684,8 @@ static func new_talk_option(game, used: Dictionary) -> String:
 	var n = game.talk_with
 	if n.silenced: return ""
 	if not game.pending_request.is_empty():
+		# NPC questions (docs/design/npc_questions.md): the bot declines in stage 1 (Michael, Dec 16).
+		if game.pending_request.kind == "question": return "decline"
 		if game.pending_request.kind == "confidence": return "yes"
 		var kind: String = game.pending_request.get("what", "vigil")
 		return "yes" if game.offer.is_empty() and (kind != "ward" or game.w.tools.ward > 0) else "no"
@@ -725,6 +727,7 @@ static func new_action_kind(game, command: String) -> String:
 	if command in ["yes", "no", "accept", "decline"]:
 		if game.state == "approach" and game.approach.get("agenda") == "protect": return "answer_protection"
 		if game.state == "talk" and not game.pending_request.is_empty():
+			if game.pending_request.kind == "question": return "answer_question"
 			return "answer_confidence" if game.pending_request.kind == "confidence" else "answer_protection"
 	if game.state == "night":
 		if command == "ward " + str(game.offer.get("ward", "")): return "keep_ward"

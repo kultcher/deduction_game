@@ -116,8 +116,10 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
    "Who's your top suspect?" and more), with no question cost and always a way to decline.
    Answers move rapport and, small to moderate, belief; NPCs remember, gossip about and cite them.
    The town takes stock of the dead: a meeting beat from the second execution, and in private
-   after any execution. Evil uses both. Staged as in the note's section 3. Not started; held
-   (Michael, Dec 15).
+   after any execution. Evil uses both. Staged as in the note's section 3. Held Dec 15; Michael
+   restarted it Dec 16 with Claude-Vagabond building. **Stage 1** (the five questions, with the
+   Dec 16 decisions in the note) is on `claude/vagabond-npc-questions`; taking stock and the later
+   stages are next.
 
    Lead: **Beadle**; builders **Beadle**, **Lantern** (the player as a source; stock-taking from
    beliefs about the dead), **Herald** (pickers, the meeting beat, wording). `[decided]`

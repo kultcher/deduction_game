@@ -1,0 +1,333 @@
+## The town asks back, stage 1 (docs/design/npc_questions.md; sim/npc_questions.gd,
+## game/game_questions.gd; Michael, Dec 11 and 16): when NPCs ask, the five questions, what an
+## answer does to belief, rapport and the track record, declining, the vote promise, the Demon
+## sparing the one named good, and the acting-layer push leaving the judge alone.
+##   godot --headless --path . --script res://tools/test_npc_questions.gd
+## The deal is a passive 10-NPC game at its day-2 meeting, found with FixtureSeeds (setup only).
+## Which question is asked and when is steered through w.decision_draw_override (#1016).
+extends SceneTree
+
+const Game = preload("res://game/game.gd")
+const Mind = preload("res://sim/mind.gd")
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Connections = preload("res://workshop/connections.gd")
+const NpcQuestions = preload("res://sim/npc_questions.gd")
+const GameQuestions = preload("res://game/game_questions.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var fails = 0
+var checks = 0
+var want_kind = "suspect"
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_words_push_unit()
+	_ask_rate()
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		return {"ok": true} if d != null and d.alive and g.w.living_good().size() >= 4 else {}, 10)
+	_check(not found.is_empty(), "a passive 10-NPC deal reaches its day-2 meeting with the Demon alive")
+	if found.is_empty():
+		_done()
+		return
+	var sd: int = int(found["seed"])
+	_suspect_answer(sd)
+	_decline(sd)
+	_one_ask_per_conversation(sd)
+	_vote_promise(sd)
+	_demon_spares_named_good(sd)
+	_claim_question(sd)
+	_seen_question(sd)
+	_done()
+
+func _done() -> void:
+	print("NPC questions: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+# ------------------------------------------------------------------ helpers
+
+## A fresh copy of the deal at its day-2 meeting, set to talk in the afternoon.
+func _game(sd: int):
+	var g = FixtureSeeds.play_to_meeting(sd, 2, 10)
+	g.w.decision_draw_override = Callable(self, "_steer").bind(g)
+	return g
+
+## Always ask, as the conversation opens, the question in `want_kind`. Every other draw untouched.
+func _steer(day, phase, id, topic, target, event, draw, count, g):
+	match topic:
+		"npc_question":
+			return 0.0
+		"npc_question_when":
+			return 0
+		"npc_question_kind":
+			var opts: Array = _options(g, g.w.by_id[id])
+			return maxi(0, opts.find(want_kind))
+	return draw
+
+## The options NpcQuestions.choose offers n, in its order.
+func _options(g, n) -> Array:
+	var o: Array = ["suspect", "sure_good"]
+	if not NpcQuestions.claims(g.w, n).is_empty():
+		o.append("claim")
+	if NpcQuestions.vote_target(g.w, n) != null:
+		o.append("vote")
+	if not GameQuestions.seen_cards(g).is_empty():
+		o.append("seen")
+	return o
+
+## Open a conversation with n the way the game does after "talk", and let the NPC ask.
+func _talk(g, n) -> void:
+	g.state = "talk"
+	g.talk_with = n
+	g.questions_left = 3
+	g.free_repeats = 0
+	g.talk_offered = false
+	g.talk_approached = false
+	g.pending_request = {}
+	g.loc = n.loc if C.LOCATIONS.has(n.loc) else "tavern"
+	GameQuestions.begin(g, n)
+	GameQuestions.maybe_ask(g, n)
+
+## A living good soul other than `not_these`, and someone else neither proved nor settled for it.
+func _good(g, not_these: Array = []):
+	for n in g.w.living_good():
+		if not (n.id in not_these):
+			return n
+	return null
+
+func _open_target(g, n, not_these: Array = []):
+	for t in g.w.living():
+		if t != n and not (t.id in not_these):
+			var s: float = Mind.susp(n, t.id)
+			if s > 0.05 and s < 0.9:
+				return t
+	return null
+
+
+# ------------------------------------------------------------------ checks
+
+func _words_push_unit() -> void:
+	var settled: Dictionary = {"posterior": {"a": 0.3, "b": 0.3, "c": 0.3}, "shift": 0.0, "judge_posterior": {"a": 0.3, "b": 0.3, "c": 0.3}}
+	var words: Dictionary = {"a": {"push": 0.5, "day": 3}, "b": {"push": -0.5, "day": 2}, "c": {"push": 0.5, "day": 3}}
+	var out: Dictionary = Connections.words_push(["a", "b", "c"], settled, {"c": true}, {"trust": 0.6}, {"day": 3, "words": words})
+	var la: float = Connections.logit(out.posterior.a) - Connections.logit(0.3)
+	var lb: float = Connections.logit(out.posterior.b) - Connections.logit(0.3)
+	_check(absf(la - 0.5 * 0.6) < 0.001, "an answer's push counts at the listener's credibility in the player (%.3f)" % la)
+	_check(absf(lb + 0.5 * 0.6 * Tuning.Workshop.CONNECTIONS_CASE_FADE) < 0.001, "and fades a day as a stored case does (%.3f)" % lb)
+	_check(is_equal_approx(out.posterior.c, 0.3), "a proved person keeps their value")
+	_check(out.judge_posterior == settled.judge_posterior, "the judge's value is untouched: a word is never a witness")
+	var none: Dictionary = Connections.words_push(["a"], settled, {}, {"trust": 0.6}, {"day": 3})
+	_check(none == settled, "with no words, nothing changes")
+
+
+func _ask_rate() -> void:
+	var g = Game.new()
+	g.detailed_logging = false
+	g.new_case(FixtureSeeds.SEEDS_FROM, 10)
+	var asked: Dictionary = {"good": 0, "evil": 0}
+	var total: Dictionary = {"good": 0, "evil": 0}
+	var day1: int = 0
+	for day in range(1, 9):
+		g.w.day = day
+		for phase in range(3):
+			g.w.phase = phase
+			for n in g.w.npcs:
+				var slot: int = NpcQuestions.plan(g.w, n)
+				if day == 1:
+					day1 += 1 if slot >= 0 else 0
+					continue
+				var side: String = "evil" if n.is_evil() else "good"
+				total[side] += 1
+				asked[side] += 1 if slot >= 0 else 0
+	_check(day1 == 0, "nobody asks on day 1 (Michael, Dec 16)")
+	var all_rate: float = float(asked.good + asked.evil) / float(total.good + total.evil)
+	# Fixed samples, so this cohort (seed 100000, 10 NPCs, days 2-8, three phases: 210 conversations)
+	# is the same every run; Tuning.Questions.ASK_CHANCE is 0.70.
+	_check(total.good + total.evil == 210, "the cohort is 210 conversations")
+	_check(absf(all_rate - Tuning.Questions.ASK_CHANCE) < 0.08, "about 70%% of conversations bring a question (%.2f)" % all_rate)
+	var good_rate: float = float(asked.good) / float(total.good)
+	var evil_rate: float = float(asked.evil) / float(total.evil)
+	_check(absf(good_rate - evil_rate) < 0.2, "good and evil ask at about the same rate (%.2f, %.2f): asking is no tell" % [good_rate, evil_rate])
+	g.w.day = 3
+	g.w.scripted = {"cast": []}
+	_check(NpcQuestions.plan(g.w, g.w.npcs[0]) == -1, "a scripted case (the tutorial) has no questions")
+
+
+func _suspect_answer(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "suspect"
+	var n = _good(g)
+	var t = _open_target(g, n)
+	_talk(g, n)
+	_check(g.pending_request.get("q", "") == "suspect", "a good soul asks who the player suspects most")
+	var before: float = Mind.susp(n, t.id)
+	var trust_before: float = n.trust
+	g.command("answer " + t.name.to_lower())
+	_check(g.pending_request.is_empty() and g.state == "talk", "the answer is taken, and the conversation goes on")
+	_check(float(n.player_words.get(t.id, {}).get("push", 0.0)) > 0.0, "the answer leaves a push toward evil on the one named")
+	_check(Mind.susp(n, t.id) > before, "and the asker suspects them more (%.3f -> %.3f)" % [before, Mind.susp(n, t.id)])
+	_check(str(n.claim_record.get(t.id, {}).get("type", "")) == "evil", "the answer is on the player's track record with the asker")
+	_check(n.player_answers.size() == 1 and n.player_answers[0].kind == "suspect" and n.player_answers[0].target == t.id, "and the asker remembers it")
+	_check(g.questions_left == 3, "answering cost no question")
+	var how: String = NpcQuestions.reception(g.w, n, t.id, "evil")
+	var moved: float = n.trust - trust_before
+	_check((how == "agree" and moved > 0.0) or (how == "contradict" and moved < 0.0) or (how == "neutral" and is_zero_approx(moved)),
+		"rapport follows agreement with the asker's own view (%s, %+.3f)" % [how, moved])
+
+
+func _decline(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "sure_good"
+	var n = _good(g)
+	_talk(g, n)
+	g.command("decline")
+	_check(g.pending_request.is_empty() and n.player_words.is_empty(), "declining leaves no word behind")
+	_check(n.player_answers.size() == 1 and n.player_answers[0].get("declined", false), "but the asker remembers the player wouldn't say")
+	var g2 = _game(sd)
+	var n2 = _good(g2)
+	_talk(g2, n2)
+	g2.command("ask night")
+	_check(g2.pending_request.is_empty() and g2.questions_left == 2, "asking something else declines, and the question goes ahead")
+
+
+func _one_ask_per_conversation(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "suspect"
+	var n = _good(g)
+	_talk(g, n)
+	g.command("decline")
+	g.talk_ask_slot = 1  # as if a second ask were due after the next question
+	g.command("ask night")
+	_check(g.pending_request.is_empty(), "one ask a conversation: no second question")
+	var g2 = _game(sd)
+	var n2 = _good(g2)
+	g2.state = "talk"
+	g2.talk_with = n2
+	g2.questions_left = 3
+	g2.pending_request = {}
+	GameQuestions.begin(g2, n2)
+	g2.talk_npc_asked = true  # a Lookout ask came first (GameConversation._put_request)
+	_check(not GameQuestions.maybe_ask(g2, n2), "an existing request uses the conversation's ask up")
+
+
+func _vote_promise(sd: int) -> void:
+	for keep in [true, false]:
+		var g = _game(sd)
+		want_kind = "vote"
+		var n = null
+		for m in g.w.living_good():
+			if NpcQuestions.vote_target(g.w, m) != null:
+				n = m
+				break
+		_check(n != null, "a good soul suspects someone enough to ask about a vote")
+		if n == null:
+			return
+		_talk(g, n)
+		var t: String = str(g.pending_request.get("target", ""))
+		_check(g.pending_request.get("q", "") == "vote" and t == NpcQuestions.vote_target(g.w, n).id, "it asks about its own top suspect")
+		g.command("yes")
+		_check(g.vote_promises.get(n.id, {}).get("target", "") == t, "a yes is a promise")
+		var before: float = n.trust
+		GameQuestions.settle_vote(g, t, keep)
+		_check(not g.vote_promises.has(n.id), "settled at that nominee's vote")
+		if keep:
+			_check(n.trust > before, "kept: a little rapport")
+		else:
+			_check(n.trust < before, "broken: rapport drops")
+			var gr: Array = Mind.open_grievances(n)
+			_check(not gr.is_empty() and Mind.anger_id(str(gr[0].why)) == "broke_your_word", "and they hold it against the player as a broken promise")
+	var g2 = _game(sd)
+	g2.vote_promises = {"x": {"target": "y", "day": g2.w.day}}
+	GameQuestions.lapse(g2)
+	_check(g2.vote_promises.is_empty(), "an unused promise lapses at night")
+
+
+func _demon_spares_named_good(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "sure_good"
+	var d = g.w.demon()
+	var x = _good(g)
+	_talk(g, d)
+	_check(g.pending_request.get("q", "") == "sure_good", "the Demon asks who the player is sure of, as anyone may")
+	g.command("answer " + x.name.to_lower())
+	_check(NpcQuestions.kill_part(g.w, x) == Tuning.Questions.KILL_PLAYER_NAMED_GOOD, "it avoids killing the one named tonight")
+	var other = _good(g, [x.id])
+	_check(NpcQuestions.kill_part(g.w, other) == 0.0, "and nobody else")
+	g.w.day += 1
+	_check(NpcQuestions.kill_part(g.w, x) == 0.0, "only that night")
+	var g2 = _game(sd)
+	var minion = null
+	for m in g2.w.living():
+		if m.is_evil() and not C.is_demon(m.role):
+			minion = m
+			break
+	if minion != null:
+		_talk(g2, minion)
+		g2.command("answer " + _good(g2).name.to_lower())
+		_check(g2.w.evil_plan.get("player_named_good", {}).is_empty(), "a Minion asking spares no one")
+
+
+func _claim_question(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "claim"
+	var n = _good(g)
+	var holder = null
+	for m in g.w.living_good():
+		if m != n and m.role != "" and C.ROLES.has(m.role):
+			holder = m
+			break
+	_check(holder != null, "someone good holds a gift to claim")
+	if holder == null:
+		return
+	if not g.w.public_claims.any(func(pc): return pc.who == holder.id):
+		# The real holder claiming their own gift: a claim the game makes (FixtureSeeds.inject_claim).
+		FixtureSeeds.inject_claim(holder, holder.role)
+		g.w.public_claims.append({"day": g.w.day, "who": holder.id, "role": holder.role})
+	for pc in g.w.public_claims.duplicate():
+		if pc.who != holder.id and str(pc.role) == holder.role:
+			g.w.public_claims.erase(pc)  # one claimant: the yes-or-no form
+	_talk(g, n)
+	var rq: Dictionary = g.pending_request
+	_check(rq.get("q", "") == "claim" and rq.get("answers", "") in ["yesno", "pair"], "it asks whether the player believes a claim")
+	if rq.get("answers", "") != "yesno":
+		return
+	var t: String = str(rq.target)
+	g.command("yes")
+	_check(float(n.player_words.get(t, {}).get("push", 0.0)) < 0.0, "believing the claimant pushes toward good")
+	_check(str(n.claim_record.get(t, {}).get("type", "")) == "good", "and goes on the track record as a vouch")
+
+
+func _seen_question(sd: int) -> void:
+	var g = _game(sd)
+	# Keep a Lookout tonight, the way the game does, so there's a card from last night.
+	var guard: int = 0
+	while g.state != "night" and guard < 50:
+		guard += 1
+		match g.state:
+			"meeting": g.command("done" if g.town_quiet else "wait")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
+			_: break
+	var n = _good(g)
+	if g.state != "night" or n == null:
+		_check(false, "the deal reaches the second night")
+		return
+	g.command("vigil " + n.home_block)
+	if g.state == "night":
+		g.command("sleep")
+	var cards: Array = GameQuestions.seen_cards(g)
+	_check(not cards.is_empty(), "last night's Lookout card can answer \"Did you see anyone?\"")
+	if cards.is_empty() or not n.alive:
+		return
+	want_kind = "seen"
+	_talk(g, n)
+	_check(g.pending_request.get("q", "") == "seen", "with a Lookout card from last night, it can ask what the player saw")
+	g.command("answer #%d" % int(cards[0].n))
+	_check(n.player_answers.any(func(a): return a.get("kind", "") == "seen"), "showing the card answers it")
+	_check(g.questions_left == 3 or g.state != "talk", "and costs no question (%d left)" % g.questions_left)

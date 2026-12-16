@@ -16,6 +16,7 @@ const Social = preload("res://sim/social.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const RecentSightings = preload("res://game/recent_sightings.gd")
 const VigilSuspect = preload("res://sim/vigil_suspect.gd")
+const GameQuestions = preload("res://game/game_questions.gd")
 
 
 ## BACKLOG "A whereabouts contradiction gets an irrelevant gift refusal" (78148; Quill, with
@@ -178,7 +179,9 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			else:
 				g._line(Mind.greeting_line(g.w, n, greeting_context(g, n), false))
 			g._prompt(_talk_options(g, n))
+			GameQuestions.begin(g, n)
 			_maybe_lookout_ask(g, n)
+			GameQuestions.maybe_ask(g, n)
 		"decline", "no", "n":
 			g.state = "day"
 			g.w.dlog.add("approach_declined", "player", n.id)
@@ -626,6 +629,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	_remember_dialogue_exchange(g, n, verb, rest, r)
 	if r.has("request") and not (r["request"]["kind"] == "protect" and _promised_to(g, n)):
 		g.pending_request = r["request"]
+		g.talk_npc_asked = true  # one NPC-initiated ask a conversation (Michael, Dec 16)
 		g.w.dlog.add("npc_request", n.id, "player", {"kind": g.pending_request["kind"]})
 		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a lookout on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
 		g._prompt("(They ask you to %s. 'yes' or 'no': answering is free.)" % what)
@@ -641,6 +645,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		_close_conversation(g)
 	else:
 		g._prompt("(%d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
+		g.talk_player_asks += 1
+		GameQuestions.maybe_ask(g, n)
 
 
 ## Yes or no to what they just asked of you (free). Any other command is a no, and goes ahead.
@@ -672,6 +678,8 @@ static func _answer_request(g, n, verb: String, rest: String) -> bool:
 
 
 static func _answer_request_now(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
+	if rq.get("kind", "") == "question":
+		return GameQuestions.answer(g, n, rq, verb, rest)
 	var yes: bool = verb in ["yes", "y", "agree", "accept"] or (verb == "promise" and rest.strip_edges() == "")
 	var no: bool = verb in ["no", "n", "refuse", "decline"]
 	g.w.dlog.add("npc_request_answer", "player", n.id, {"kind": rq["kind"], "yes": yes, "implicit": not (yes or no)})
@@ -831,6 +839,7 @@ static func _offer_lookout(g, n) -> void:
 static func _put_request(g, n, rq: Dictionary) -> void:
 	g._line(rq["line"])
 	g.pending_request = rq
+	g.talk_npc_asked = true  # one NPC-initiated ask a conversation (Michael, Dec 16)
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": rq["kind"], "suspect": rq.get("suspect", "")})
 	var t = g.w.by_id[rq["suspect"]]
 	var rem: String = (" %d question%s left" % [g.questions_left, "" if g.questions_left == 1 else "s"]) if g.questions_left > 0 else ""
@@ -898,6 +907,7 @@ static func _settle_offers(g) -> void:
 		g.protect_pending.erase(n.id)
 		g.w.dlog.add("player_offer_settled", "player", n.id, {"what": p[2], "kept": p[1]})
 	g.offer = {}
+	GameQuestions.lapse(g)  # today's vote promises lapse with the day
 
 
 ## Asked about someone, a talker may add where that person tends to be off work: one or

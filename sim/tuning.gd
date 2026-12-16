@@ -1122,6 +1122,41 @@ class Dialogue:
 	const CASE_TRUST_AT = 0.6
 
 
+# ---------------------------------------------------------------- 7b. NPCs ask the player (sim/npc_questions.gd)
+## The town asks back, stage 1 (docs/design/npc_questions.md; Michael, Dec 11 and 16).
+class Questions:
+	## The share of conversations in which the NPC asks the player one question (Michael, Dec 16:
+	## "around 70%", since on some days the player has only one conversation). One ask at most a
+	## conversation, the existing requests included.
+	const ASK_CHANCE = 0.70
+	## No questions before this day: on day 1 the player has too little to answer with (Michael, Dec 16).
+	const FIRST_DAY = 2
+	## How far an answer pushes the asker's acting suspicion of the person it names, in log-odds at
+	## full credibility in the player. It's scaled by that credibility and fades as a stored case does
+	## (Connections.words_push). The judge is untouched (Michael, Dec 16). Michael set the meeting's
+	## accusation and defence as the baseline. These sit below a Weak case's lift: a word alone is
+	## never strong.
+	const WORD_SUSPECT = 0.5       # "Who's your top suspect?": toward evil
+	const WORD_SURE_GOOD = 0.5     # "Anyone you're sure is good?": toward good
+	const WORD_CLAIM = 0.35        # "Do you believe X's claim?": vouching (good) or doubting (evil)
+	const WORD_VOTE = 0.3          # "Would you vote for X?": a yes leans evil
+	## Rapport: an answer that agrees with what the asker already thinks warms them; one that
+	## contradicts it costs a little. Being named as someone the player is sure of counts as agreeing.
+	const AGREE_BONUS = 0.02
+	const CONTRADICT_DROP = 0.03
+	## Agreeing: the named person is among the asker's two highest acting suspicions and at least
+	## this suspected. Contradicting: below CONTRADICT_BELOW, or someone the asker trusts at
+	## CONTRADICT_FRIEND or more.
+	const AGREE_MIN_SUSP = 0.35
+	const CONTRADICT_BELOW = 0.15
+	const CONTRADICT_FRIEND = 0.7
+	## "Would you vote for X?" is asked about the asker's top acting suspect, at least this suspected.
+	const VOTE_MIN_SUSP = 0.32
+	## The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a
+	## kill there would tell the player who asked (Michael, Dec 16). A kill-score part.
+	const KILL_PLAYER_NAMED_GOOD = -1.5
+
+
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison
 class Evil:
 	const EVIL_HINT_CHANCE = 0.3

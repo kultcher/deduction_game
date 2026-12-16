@@ -326,6 +326,34 @@ static func day(m, w) -> void:
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
 
+## The answers to an NPC's question (docs/design/npc_questions.md; game/game_questions.gd). Wording
+## drafted for Michael's approval (Dec 16).
+static func question_buttons(m, n, rq: Dictionary) -> void:
+	var by: Dictionary = m.g.w.by_id
+	var tid: String = str(rq.get("target", ""))
+	var oid: String = str(rq.get("other", ""))
+	match str(rq.get("answers", "")):
+		"person":
+			var title: String = "Your top suspect" if rq.get("q", "") == "suspect" else "Someone you're sure is good"
+			var pb = m._button(m.actions, "Name someone…  ▸ (free)", func(): pass, C.npc_color(n.id))
+			pb.pressed.connect(func(): Pickers.people(m, pb, title, func(id): m._run("answer " + id), func(_p): true))
+		"yesno":
+			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
+			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name
+			m._button(m.actions, yes_lbl + " (free)", func(): m._run("answer yes"), C.npc_color(tid))
+			m._button(m.actions, no_lbl + " (free)", func(): m._run("answer no"))
+			m._button(m.actions, "I'm not sure (free)", func(): m._run("answer unsure"))
+		"pair":
+			m._button(m.actions, "I believe %s (free)" % by[tid].name, func(): m._run("answer " + tid), C.npc_color(tid))
+			m._button(m.actions, "I believe %s (free)" % by[oid].name, func(): m._run("answer " + oid), C.npc_color(oid))
+			m._button(m.actions, "I can't say which (free)", func(): m._run("answer neither"))
+		"card":
+			for c in rq.get("cards", []):
+				var num: int = int(c.n)
+				m._button(m.actions, "Tell them what your Lookout saw (#%d) (free)" % num, func(): m._run("answer #%d" % num), C.npc_color(n.id))
+	m._button(m.actions, "I'd rather not say (free)", func(): m._run("decline"))
+
+
 static func talk(m, w) -> void:
 	var n = m.g.talk_with
 	var end_request: bool = not m.g.pending_request.is_empty() and m.g.questions_left <= 0
@@ -333,7 +361,9 @@ static func talk(m, w) -> void:
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
 		var sid: String = str(rq.get("suspect", ""))
-		if rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
+		if rq["kind"] == "question":
+			question_buttons(m, n, rq)
+		elif rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
 			# A Lookout on someone they suspect (Michael, Nov 29; wording approved).
 			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))
 			m._button(m.actions, LOOKOUT_DECLINE, func(): m._run("no"))

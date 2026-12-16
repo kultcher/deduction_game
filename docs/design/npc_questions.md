@@ -1,6 +1,8 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
-**Status: decided by Michael (Dec 11), including the proposals in section 3. Nothing built.**
+**Status: decided by Michael (Dec 11), including the proposals in section 3. Stage 1 (the five
+questions) built by Claude-Vagabond on `claude/vagabond-npc-questions` (Dec 16); taking stock and the
+later stages not built.**
 Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
 
 Two features that strengthen each other:
@@ -39,6 +41,36 @@ Two features that strengthen each other:
 
 **For later:** after "I think X is evil", the asker can ask "Why?" and the player can present a case
 to them directly.
+
+## Decided for the build (Michael with Claude-Vagabond, Dec 16)
+
+Settled before stage 1 was built. Where these differ from the sections below, these stand.
+
+- **Equal asking across alignments.** Every question is asked at the same rate whatever the asker's
+  alignment, including "Who's your top suspect?" and "Is there anyone you're sure is good?". Only
+  what the asker does with the answer depends on alignment. This replaces the table's "evil often" and
+  "the Demon especially", which would have made the questions a tell.
+- **How an answer counts in belief:** a push on the asker's acting suspicion of the person named
+  (`docs/belief_model.md`, the acting layer), scaled by the asker's credibility in the player and fading
+  day by day as a stored case does. The judge's deduction is untouched, so the player's word is never
+  a witness that proves anything. The size varies by question, with the meeting's accusation and
+  defence as the baseline (Michael).
+- **"Did you see anyone last night?":** the player answers with one of their own Lookout cards from
+  last night, or declines. No made-up sightings.
+- **"Would you vote for X?":** "Yes" promises a vote to hang X if X is nominated that day; the promise
+  lapses if nobody nominates X. "No" promises nothing. Breaking it angers the asker only.
+- **"Is there anyone you're sure is good?" from the Demon:** evil already knows who's good, and killing
+  the person the player named would be a tell, so the Demon avoids killing them that night (Michael).
+  This replaces "a target for tonight" in the table.
+- **Answers are recorded from stage 1,** so stage 3 only adds gossip and citation.
+- **One NPC-initiated ask per conversation,** the existing requests (confidence, protection, a Lookout)
+  included; those come first.
+- **Frequency: about 70% of conversations** (Michael), not half, because on some days the player has
+  only one conversation.
+- **No questions on day 1** in stage 1. Each question also needs something to be about: a public claim,
+  a suspect the asker holds, a Lookout card from last night.
+- **Taking stock** (stage 2) lifts the Nov 10 "no opinion of the dead" for the executed only.
+- **The autoplay bot declines** in stage 1; an answering policy comes later, for sweeps.
 
 ## 1. Taking stock
 

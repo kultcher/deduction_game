@@ -503,6 +503,8 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
 				Credibility.record_public(g, "evil", t.id, Tuning.Trust.CRED_WEIGHT_STATEMENT)
+			# Promises to vote to hang them, made when someone asked (docs/design/npc_questions.md).
+			preload("res://game/game_questions.gd").settle_vote(g, t.id, res["player_yes"])
 			var yes_names: Array = res["yes"].map(func(i): return g.w.by_id[i].name)
 			if res["player_yes"]:
 				yes_names.append("you")

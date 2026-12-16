@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`.
 
 ## Keeping this current
 
@@ -225,6 +225,13 @@ Recency is attention-only (`sim/recency.gd`):
   current home and workplace, and they sit outside a bounded listener's card budget (background,
   not evidence competing for attention; `Reasoner.common_knowledge`). Bonds and haunts are not
   included. The player's own view still gets profile receipts only as it unlocks them.
+- The player's answers to an NPC's questions persist on that NPC (`player_answers`), and each
+  answer that names someone leaves a push on the asker's acting suspicion of them (`player_words`,
+  the latest per person), at its credibility in the player and fading by `CASE_FADE` a day. It
+  touches the acting value only, after the squash (`Connections.words_push`), never the judge, and
+  not a proved or settled person. An evil asker's cover mind shares both (`MindShadow._shadow_sync`).
+  Each answer is also a statement-weight claim on the credibility record. Stage 1 of
+  `docs/design/npc_questions.md`; nothing relays or cites the answers yet.
 - Stored-case joint weight fades; brought cards and the premise-centring lens persist
   until the listener holds the card another way.
 - Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
@@ -523,3 +530,9 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   with no graded case only refreshes attention. Vote bars lowered to match (0.45 yes line, 0.57/0.32
   nomination bar). Golden moves on all five seeds (`baseline_e12cf0a`). Stated reasons are measured on the judge's scale. Verified against `main`
   `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`.
+- **2026-12-16 (NPCs ask the player, stage 1; Claude-Vagabond):** the player's bare word never entered
+  NPC belief. → In about 70% of conversations from day 2, the NPC asks one of five questions (top
+  suspect, sure-good, a claim, a vote, last night's Lookout). An answer naming someone pushes the
+  asker's acting suspicion of them a little (at most half a log-odds at full credibility, fading by
+  half a day; the judge untouched) and goes on the credibility record as a statement. Golden unchanged:
+  the passive player never talks. Verified against `main` `29b4c628` with `test_npc_questions`.

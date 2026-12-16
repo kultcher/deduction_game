@@ -90,6 +90,13 @@ var _testimony = {}   # streamed testimony in progress (Mind.testimony_start sta
 ## Something the person you're talking to asked of you (free to answer): {kind, npc, ...}
 ## kind "confidence" (keep it quiet) or "protect" (a ward or vigil tonight).
 var pending_request = {}
+## The town asks back (game/game_questions.gd): this conversation's NPC-initiated ask is used up,
+## how many questions the player has asked in it, and after how many the NPC asks its own (-1: none).
+var talk_npc_asked = false
+var talk_player_asks = 0
+var talk_ask_slot = -1
+## "Yes, I'd vote to hang them": asker id -> {target, day}, settled at that nominee's vote.
+var vote_promises = {}
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]

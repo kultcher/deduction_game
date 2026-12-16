@@ -134,6 +134,11 @@ var hearsay: Array = []      # facts heard from other NPCs: {kind, about, from (
 var known_claims = {}        # npc id -> {role, readings: [entries], via}
 var known_secrets = {}       # owner id -> who told them (owner id if confided directly)
 var player_cases: Array = [] # cards the player used to make a case to them
+## The town asks back (docs/design/npc_questions.md): what the player said when this NPC asked,
+## [{day, kind, answer, target, other}], and the acting-suspicion push each answer left,
+## {person id: {"push": signed log-odds at full credibility, "day": int}} (the latest per person).
+var player_answers: Array = []
+var player_words: Dictionary = {}
 var lied_nights: Array = []  # nights they said they were home when they weren't (good NPCs hiding a gift or secret; evil hiding its work)
 var told_to = {}             # "listener|key" -> true: what they've already told whom
 var dialogue_memory = {}     # presentation only: delivered statements / variant counts per audience

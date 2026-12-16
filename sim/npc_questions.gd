@@ -1,0 +1,320 @@
+## The town asks back, stage 1 (docs/design/npc_questions.md; Michael, Dec 11 and 16): in about
+## 70% of conversations from day 2, the NPC asks the player one question, at the start or after one
+## of the player's questions. Answering is free and the player can always decline.
+##
+## The five stage-1 questions:
+## - **suspect:** "Who do you suspect most?" (a person)
+## - **sure_good:** "Is there anyone you're sure is good?" (a person)
+## - **claim:** "Do you believe X is the Seer?" (yes, no, unsure), or with a counter-claim, "X and Y
+##   both say so: which do you believe?" (one of them, or neither)
+## - **vote:** "If X is nominated, would you vote to hang them?" (yes, no, unsure), about the asker's
+##   own top suspect. A yes is a promise, settled at the vote (game/game_questions.gd).
+## - **seen:** "Did you see anyone out last night?", only when the player kept a Lookout last night;
+##   the answer is that Lookout card, shown as a free presentation.
+##
+## Every alignment asks every question at the same rate (Michael, Dec 16), so asking is never a tell;
+## only what an evil asker does with the answer differs, and that is logged with its reason.
+##
+## An answer that names someone leaves a push on the asker's acting suspicion of them
+## (`player_words`, read by Connections.words_push), at the asker's credibility in the player and
+## fading as a stored case does. It warms the asker when it agrees with what they think, cools them
+## a little when it contradicts it, and is recorded (`player_answers`) for gossip and citation later.
+##
+## Draws are fixed samples keyed by NPC, day and phase (no game RNG), so a question never moves the
+## dice. `w.decision_draw_override` can steer them, for tests (Michael, Dec 13).
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Q = Tuning.Questions
+const Burdens = preload("res://sim/burdens.gd")
+
+const KINDS = ["suspect", "sure_good", "claim", "vote", "seen"]
+
+# Loaded lazily: mind.gd reaches the game through modules that would make a preload a cycle.
+static func _mind():
+	return load("res://sim/mind.gd")
+
+static func _evil():
+	return load("res://sim/evil.gd")
+
+
+# ------------------------------------------------------------------ draws
+
+## A fixed sample in [0, 1) for this NPC, day, phase and topic; the test hook may replace it.
+static func _draw(w, n, topic: String, salt: int) -> float:
+	var d: float = load("res://sim/mind_dialogue.gd")._day_roll(n.id, w.day, salt ^ (int(w.phase) * 0x1F1F))
+	if w.decision_draw_override.is_valid():
+		d = float(w.decision_draw_override.call(w.day, w.phase, n.id, topic, "", "", d, 0))
+	return d
+
+## A fixed choice of one of `count` options; the test hook may replace it.
+static func _pick(w, n, topic: String, salt: int, count: int) -> int:
+	var index: int = clampi(int(_draw(w, n, topic + ":raw", salt) * count), 0, count - 1)
+	if w.decision_draw_override.is_valid():
+		index = clampi(int(w.decision_draw_override.call(w.day, w.phase, n.id, topic, "", "", index, count)), 0, count - 1)
+	return index
+
+
+# ------------------------------------------------------------------ who asks, and when
+
+## Will n ask the player something in this conversation, and after how many of the player's own
+## questions (0: as it opens, 1 or 2: after the first or second)? -1: no question this time.
+static func plan(w, n) -> int:
+	if n == null or not n.alive or n.silenced or w.day < Q.FIRST_DAY or not w.scripted.is_empty():
+		return -1  # nor in a scripted case: the tutorial asks its own questions
+	var draw: float = _draw(w, n, "npc_question", 0x5A11)
+	var asks: bool = draw < Q.ASK_CHANCE
+	w.observe_decision(n, "npc_question", asks, {"mechanism": "fixed sample per conversation (not a fresh RNG draw)",
+		"inputs": {"day": w.day, "phase": w.phase}, "probability": Q.ASK_CHANCE, "draw": draw, "threshold": Q.ASK_CHANCE, "comparison": "<"})
+	if not asks:
+		return -1
+	return _pick(w, n, "npc_question_when", 0x5A12, 3)
+
+
+## How much n suspects t: its cover mind's acting suspicion, for evil (as a Lookout ask reads it).
+static func level(w, n, t_id: String) -> float:
+	if n.is_evil():
+		if n.shadow != null:
+			return _mind().susp(n.shadow, t_id)
+		return _evil().town_view(w, w.by_id[t_id])
+	return _mind().susp(n, t_id)
+
+
+## The people n could ask about or be told about: the living, but not n.
+static func _others(w, n) -> Array:
+	return w.living().filter(func(t): return t != n)
+
+
+## The public claims n could ask about: {who, role, rival} for each living claimant but n, where
+## rival is someone else living who claims the same gift ("" if none). Latest claim per person.
+static func claims(w, n) -> Array:
+	var latest: Dictionary = {}
+	for pc in w.public_claims:
+		var who: String = str(pc.get("who", ""))
+		if who == n.id or not w.by_id.has(who) or not w.by_id[who].alive:
+			continue
+		latest[who] = str(pc.get("role", ""))
+	var out: Array = []
+	var ids: Array = latest.keys()
+	ids.sort()
+	for who in ids:
+		var role: String = latest[who]
+		if not C.ROLES.has(role):
+			continue
+		var rival: String = ""
+		for other in ids:
+			if other != who and latest[other] == role:
+				rival = other
+				break
+		out.append({"who": who, "role": role, "rival": rival})
+	return out
+
+
+## The one "Would you vote for X?" asks about: n's top acting suspect, at VOTE_MIN_SUSP or more.
+## Evil asks about whom its good self suspects, but never a teammate; nor does anyone ask about a
+## beloved it shields or someone it would die for.
+static func vote_target(w, n):
+	var best = null
+	var best_s: float = Q.VOTE_MIN_SUSP
+	for t in _others(w, n):
+		if n.is_evil() and _evil().is_teammate(w, n, t.id):
+			continue
+		if Burdens.shields_beloved(n, t.id) or load("res://sim/martyr_declare.gd").spares(w, n, t.id):
+			continue
+		var s: float = level(w, n, t.id)
+		if s >= best_s:
+			best = t
+			best_s = s
+	return best
+
+
+## The question n asks now, as a pending request, or {} when it has none to ask.
+## `seen_cards`: the player's Lookout cards from last night, [{n, text}], from the game.
+static func choose(w, n, seen_cards: Array = []) -> Dictionary:
+	var options: Array = ["suspect", "sure_good"]
+	var cl: Array = claims(w, n)
+	if not cl.is_empty():
+		options.append("claim")
+	var vt = vote_target(w, n)
+	if vt != null:
+		options.append("vote")
+	if not seen_cards.is_empty():
+		options.append("seen")
+	var kind: String = options[_pick(w, n, "npc_question_kind", 0x5A13, options.size())]
+	var rq: Dictionary = {"kind": "question", "q": kind, "npc": n.id, "target": "", "other": "", "role": "", "cards": []}
+	match kind:
+		"suspect":
+			rq["answers"] = "person"
+			rq["line"] = _mind().say_voiced(n, "question_suspect", "You've been asking about all of us. Who do you suspect most, if I may ask?")
+		"sure_good":
+			rq["answers"] = "person"
+			rq["line"] = _mind().say_voiced(n, "question_sure_good", "Is there anyone here you're sure is good? I'd like to know whom I can lean on.")
+		"claim":
+			# A contested claim first, when there is one: the player's word weighs most there.
+			var contested: Array = cl.filter(func(c): return c.rival != "")
+			var pool: Array = contested if not contested.is_empty() else cl
+			var c: Dictionary = pool[_pick(w, n, "npc_question_claim", 0x5A14, pool.size())]
+			rq["target"] = c.who
+			rq["role"] = c.role
+			var t = w.by_id[c.who]
+			if c.rival != "":
+				rq["other"] = c.rival
+				rq["answers"] = "pair"
+				rq["line"] = _mind().say_voiced(n, "question_claim_pair", "%s and %s both say they're the %s. Which of them do you believe?" % [t.name, w.by_id[c.rival].name, C.role_name(c.role)],
+					{"target": t.name, "other": w.by_id[c.rival].name, "role": C.role_name(c.role)})
+			else:
+				rq["answers"] = "yesno"
+				rq["line"] = _mind().say_voiced(n, "question_claim", "%s says they're the %s. Do you believe it?" % [t.name, C.role_name(c.role)],
+					{"target": t.name, "role": C.role_name(c.role)})
+		"vote":
+			rq["target"] = vt.id
+			rq["answers"] = "yesno"
+			rq["line"] = _mind().say_voiced(n, "question_vote", "If %s is nominated tonight, would you vote to hang them?" % vt.name, {"target": vt.name})
+		"seen":
+			rq["answers"] = "card"
+			rq["cards"] = seen_cards.duplicate(true)
+			rq["line"] = _mind().say_voiced(n, "question_seen", "You kept watch last night, didn't you? Did you see anyone out?")
+	rq["decline"] = {"lines": [_mind().say_voiced(n, "question_declined", "Fair enough. Keep it to yourself, then.")], "facts": []}
+	w.dlog.think(n.id, "npc_question", "Asks the Demonologist: %s" % rq["line"]["statement"],
+		{"q": kind, "target": rq["target"], "other": rq["other"], "role": rq["role"]})
+	return rq
+
+
+# ------------------------------------------------------------------ answers
+
+## How the asker takes the player naming t as `direction` ("evil" or "good"): "agree", "neutral" or
+## "contradict", from what it already thinks of t.
+static func reception(w, n, t_id: String, direction: String) -> String:
+	if t_id == n.id:
+		return "contradict" if direction == "evil" else "agree"  # named as the suspect, or as someone sure
+	var s: float = level(w, n, t_id)
+	var ranked: Array = _others(w, n).map(func(t): return t.id)
+	ranked.sort_custom(func(a, b): return level(w, n, a) > level(w, n, b))
+	var top_two: bool = ranked.slice(0, 2).has(t_id)
+	var suspected: bool = s >= Q.AGREE_MIN_SUSP and top_two
+	var cleared: bool = s < Q.CONTRADICT_BELOW or float(n.npc_trust.get(t_id, 0.5)) >= Q.CONTRADICT_FRIEND
+	if direction == "evil":
+		return "agree" if suspected else ("contradict" if cleared else "neutral")
+	return "agree" if cleared and not suspected else ("contradict" if suspected else "neutral")
+
+
+## The push an answer leaves on n's acting suspicion of t (signed log-odds at full credibility).
+## The latest word about a person replaces an earlier one. None on the asker itself.
+static func _word(w, n, t_id: String, push: float) -> void:
+	if t_id == "" or t_id == n.id or push == 0.0:
+		return
+	n.player_words[t_id] = {"push": push, "day": int(w.day)}
+
+
+static func _rapport(w, n, how: String, why: String) -> void:
+	if how == "agree":
+		_mind().set_trust(w, n, n.trust + Q.AGREE_BONUS, "the Demonologist agreed with me (%s)" % why)
+	elif how == "contradict":
+		_mind().set_trust(w, n, n.trust - Q.CONTRADICT_DROP, "the Demonologist disagreed with me (%s)" % why)
+
+
+## The player's answer to rq. `answer`: {"id": person} (person and pair; "" for neither), {"yes": 1,
+## 0 or -1} (yes, no, unsure), or {"card": n} (seen, handled by the game as a presentation).
+## Returns {"lines", "facts", "claims": [[direction, person]] for the player's track record,
+## "promise": person or ""}.
+static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
+	var q: String = str(rq.get("q", ""))
+	var lines: Array = []
+	var claims_made: Array = []
+	var promise: String = ""
+	var target: String = str(ans.get("id", rq.get("target", "")))
+	var record: Dictionary = {"day": int(w.day), "kind": q, "target": target}
+	match q:
+		"suspect", "sure_good":
+			var direction: String = "evil" if q == "suspect" else "good"
+			var how: String = reception(w, n, target, direction)
+			_word(w, n, target, Q.WORD_SUSPECT if q == "suspect" else -Q.WORD_SURE_GOOD)
+			_rapport(w, n, how, "%s %s" % [q, target])
+			claims_made.append([direction, target])
+			lines.append(_reply(w, n, q, how, target))
+			if q == "sure_good" and n.is_evil() and C.is_demon(n.role) and target != n.id:
+				# The Demon already knows who's good; killing the one the player just named would tell
+				# the player who asked (Michael, Dec 16). It spares them tonight.
+				w.evil_plan["player_named_good"] = {"id": target, "night": int(w.day)}
+				w.dlog.think(n.id, "evil_use", "The Demonologist named %s as sure to be good. Killing them tonight would point back at me, so I'll leave them be." % w.by_id[target].name,
+					{"use": "spare_named_good", "target": target})
+			elif q == "suspect" and n.is_evil() and target != n.id and _evil().is_teammate(w, n, target):
+				w.dlog.think(n.id, "evil_use", "The Demonologist suspects my teammate %s most. Worth knowing." % w.by_id[target].name,
+					{"use": "player_suspects_teammate", "target": target})
+		"claim":
+			if rq.get("answers", "") == "pair":
+				var other: String = str(rq.get("other", ""))
+				record["other"] = other
+				if target == "":
+					lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
+				else:
+					var doubted: String = other if target == str(rq.get("target", "")) else str(rq.get("target", ""))
+					record["doubted"] = doubted
+					_word(w, n, target, -Q.WORD_CLAIM)
+					_word(w, n, doubted, Q.WORD_CLAIM)
+					var how: String = reception(w, n, target, "good")
+					_rapport(w, n, how, "claim %s over %s" % [target, doubted])
+					claims_made.append(["good", target])
+					claims_made.append(["evil", doubted])
+					lines.append(_reply(w, n, "claim", how, target))
+			else:
+				var yes: int = int(ans.get("yes", 0))
+				record["answer"] = yes
+				if yes == 0:
+					lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
+				else:
+					var direction: String = "good" if yes > 0 else "evil"
+					_word(w, n, target, -Q.WORD_CLAIM if yes > 0 else Q.WORD_CLAIM)
+					var how: String = reception(w, n, target, direction)
+					_rapport(w, n, how, "claim %s" % target)
+					claims_made.append([direction, target])
+					lines.append(_reply(w, n, "claim", how, target))
+		"vote":
+			var yes: int = int(ans.get("yes", 0))
+			record["answer"] = yes
+			if yes > 0:
+				_word(w, n, target, Q.WORD_VOTE)
+				_rapport(w, n, "agree", "vote %s" % target)
+				claims_made.append(["evil", target])
+				promise = target
+				lines.append(_mind().say_voiced(n, "question_reply_vote_yes", "Good. I'll hold you to that.", {"target": w.by_id[target].name}))
+			elif yes < 0:
+				_rapport(w, n, "contradict", "vote %s" % target)
+				lines.append(_mind().say_voiced(n, "question_reply_vote_no", "I see. You'd want more than I have, then.", {"target": w.by_id[target].name}))
+			else:
+				lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
+			if n.is_evil() and yes != 0:
+				w.dlog.think(n.id, "evil_use", "The Demonologist %s vote to hang %s." % ["would" if yes > 0 else "wouldn't", w.by_id[target].name],
+					{"use": "vote_intent", "target": target, "yes": yes})
+		"seen":
+			record["card"] = int(ans.get("card", 0))
+			_rapport(w, n, "agree", "shared a sighting")
+	n.player_answers.append(record)
+	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
+	if not n.player_words.is_empty():
+		_mind().refresh_beliefs(w, n, " (the Demonologist's answer)")
+	return {"lines": lines, "facts": [], "claims": claims_made, "promise": promise}
+
+
+## The asker's reply to a named answer.
+static func _reply(w, n, q: String, how: String, target: String) -> Dictionary:
+	var name: String = w.by_id[target].name if w.by_id.has(target) else ""
+	if target == n.id:
+		if q == "sure_good":
+			return _mind().say_voiced(n, "question_reply_named_me_good", "Me? That's kind of you. I won't forget it.")
+		return _mind().say_voiced(n, "question_reply_named_me", "Me? You can't mean that.")
+	match how:
+		"agree":
+			return _mind().say_voiced(n, "question_reply_agree", "I thought the same of %s." % name, {"target": name})
+		"contradict":
+			return _mind().say_voiced(n, "question_reply_contradict", "%s? I can't see it myself." % name, {"target": name})
+	return _mind().say_voiced(n, "question_reply_neutral", "Hm. I'll bear that in mind.", {"target": name})
+
+
+## The kill-score part for the Demon tonight: it spares the one the player named as sure to be good
+## when the Demon asked, that day (Michael, Dec 16). 0 otherwise.
+static func kill_part(w, n) -> float:
+	var named: Dictionary = w.evil_plan.get("player_named_good", {})
+	if str(named.get("id", "")) == n.id and int(named.get("night", -1)) == int(w.day):
+		return Q.KILL_PLAYER_NAMED_GOOD
+	return 0.0
