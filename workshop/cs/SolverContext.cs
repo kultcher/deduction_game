@@ -367,5 +367,19 @@ internal static class SolverContext
     public static CaseEvalKernel.CompiledCaseEntry? GetCompiledCase(int handle) =>
         (handle >= 0 && handle < CompiledCases.Count) ? CompiledCases[handle] : null;
 
-    public static void ClearCompiledCases() => CompiledCases.Clear();
+    public static void ClearCompiledCases()
+    {
+        CompiledCases.Clear();
+        CompiledCases.TrimExcess();
+        PresenceWeights.Clear();
+        PresenceWeights.TrimExcess();
+    }
+
+    public static void ClearMovementFactors()
+    {
+        MovementFactors.Clear();
+        MovementFactors.TrimExcess();
+        // CompiledCases hold MovementFactors indices inside MoveFactorSpecs; keep them consistent.
+        ClearCompiledCases();
+    }
 }

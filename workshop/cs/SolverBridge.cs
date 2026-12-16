@@ -7,6 +7,7 @@ namespace Demonologist.Workshop;
 public partial class SolverBridge : RefCounted
 {
     private static long _contextEpoch = 0;
+    private static long _movementEpoch = 0;
 
     // Transient buffers for multi-array CompileOwnCounts unpack without extra allocations:
     private static int[] _lastOwnOf = Array.Empty<int>();
@@ -21,6 +22,7 @@ public partial class SolverBridge : RefCounted
     public static void ClearContext()
     {
         _contextEpoch++;
+        _movementEpoch++;
         _lastOwnOf = Array.Empty<int>();
         _lastOwnFlatCodes = Array.Empty<byte>();
         _lastOwnCounts = Array.Empty<double>();
@@ -36,6 +38,7 @@ public partial class SolverBridge : RefCounted
     }
 
     public static long GetContextEpoch() => _contextEpoch;
+    public static long GetMovementEpoch() => _movementEpoch;
     public static int GetCachedUniverseCount() => SolverContext.CachedUniverseCount;
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
@@ -76,6 +79,12 @@ public partial class SolverBridge : RefCounted
 
     public static void ClearCompiledCases() =>
         SolverContext.ClearCompiledCases();
+
+    public static void ClearMovementFactors()
+    {
+        _movementEpoch++;
+        SolverContext.ClearMovementFactors();
+    }
 
     // --- Bit-Exact Numerical Helpers (Slice C0 / C0b Math Audit) ---
 

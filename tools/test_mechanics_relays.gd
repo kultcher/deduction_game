@@ -6,6 +6,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Assess = preload("res://workshop/live_assessment.gd")
 const Solver = preload("res://workshop/solver.gd")
 const Eval = preload("res://workshop/case_eval.gd")
+const Reasoner = preload("res://workshop/reasoner.gd")
 var checks = 0
 var fails = 0
 
@@ -31,7 +32,9 @@ func _init() -> void:
 	var entry = {"role": "surveyor", "day": 0, "phase": 3, "data": {"count": 2}, "text": "An unnamed Surveyor counted two.", "shared": false}
 	Mind.apply_info(g.w, listener, original, entry, 0.3, teller.id, true)
 	var plan = Shared.prepare(GamePresentation.workshop_snapshot(g, [], listener.id), {}, listener.ledger)
-	var cards: Array = plan.prepared.view.cards
+	# Every mind also holds the town's home and work cards (Michael, Dec 15: NPCs know common
+	# knowledge from the start); this test is about the relayed reading, so leave those out.
+	var cards: Array = plan.prepared.view.cards.filter(func(c): return not Reasoner.common_knowledge(c))
 	check(plan.ready and cards.size() == 1 and cards[0].source == teller.id and cards[0].get("testimony_only", false), "unnamed reading is an account by the known teller")
 	check(plan.prepared.listener.reading_reliability[cards[0].id] <= Assess.C.RELAY_WEIGHT and plan.prepared.listener.reading_reliability[cards[0].id] > 0.0, "account keeps the existing reduced relay weight")
 	var result = Eval.evaluate(plan.prepared.view, plan.prepared.case, plan.prepared.listener)

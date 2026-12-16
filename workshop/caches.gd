@@ -31,6 +31,7 @@ static func clear_all() -> void:
 	CaseEval._compiled.clear()
 	CaseEval._cc_handles.clear()
 	CaseEval._cc_handles_epoch = -1
+	CaseEval._cc_movement_epoch = -1
 	CaseEval._cc_generation += 1
 	CaseEval._coarse_cache.clear()
 	CaseEval._own_cache.clear()
@@ -54,6 +55,7 @@ static func clear_all() -> void:
 	LiveActivity._mru_handle = -1
 	LiveActivity._mru_norm = 0
 	LiveActivity._mru_epoch = -1
+	LiveActivity._factor_clear_pending = false
 	LiveActivity._env_cache.clear()
 	ReadingChallenges.cache.clear()
 	ReadingChallenges.fraction_cache.clear()

@@ -18,6 +18,21 @@ static var _stage_stack: Array = []
 static var _boundary_calls: Dictionary = {}
 static var _boundary_pack_usec: Dictionary = {}
 
+static var _cache_hasher: HashingContext = null
+
+## Compact 256-bit digest for memo cache keys so entries don't retain 100 KB+ deep copies of inputs.
+static func cache_key(val) -> String:
+	if _cache_hasher == null:
+		_cache_hasher = HashingContext.new()
+	_cache_hasher.start(HashingContext.HASH_SHA256)
+	_cache_hasher.update(var_to_bytes(val))
+	return Marshalls.raw_to_base64(_cache_hasher.finish())
+
+## Refresh insertion order on hit so evict_half() drops the least-recently-used entries.
+static func lru_touch(cache: Dictionary, key, value) -> void:
+	cache.erase(key)
+	cache[key] = value
+
 ## Evict the oldest half of entries from an insertion-ordered Dictionary cache
 ## rather than clearing the entire working set on a size cliff.
 static func evict_half(cache: Dictionary) -> void:

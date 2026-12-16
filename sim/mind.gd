@@ -793,6 +793,9 @@ static func next_nomination(w):
 static func settled_remark(w) -> Dictionary:
 	return MindMeeting.settled_remark(w)
 
+static func curse_remark(w, by: String = "") -> Dictionary:
+	return MindMeeting.curse_remark(w, by)
+
 static func case_against(w, n, t_id: String, limit: int = 3) -> Array:
 	return MindNomination.case_against(w, n, t_id, limit)
 

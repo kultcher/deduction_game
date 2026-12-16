@@ -47,7 +47,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
     3. A gift-holder seeks protection before revealing `[decided: direction]`
     4. Good NPCs lie tactically `[open]`
-    5. Pointing the player to who knows more `[decided]`, not started (parked Dec 10)
+    5. Pointing the player to who knows more `[decided]`, built in #686, held by Michael
     6. Augur bluff tuning `[open]`
     7. Augur chime-ins `[open]`
     8. A "your story changed" press at the podium `[open]`
@@ -464,10 +464,12 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
-  - **Built (Beadle, Nov 30):** asked about someone it hardly knows ("seems all right" or "I
-    don't really know them"), an NPC names a living friend of theirs, once per subject; the
-    player's notes record the bond. Voice key `point_to_friend` (slots `friend`, `subject`) awaits
-    Herald's wording. Held for Michael's wording (Dec 16). Left: tie it to `known_haunts`.
+  **Built and held:** Beadle's PR #686 (open since Nov 30) builds it; Michael has deliberately held
+  that PR. (Corrected Dec 16: the "not started" note of #1050 was wrong.)
+  - **What it does:** asked about someone it hardly knows ("seems all right" or "I don't really
+    know them"), an NPC names a living friend of theirs, once per subject; the player's notes
+    record the bond. Voice key `point_to_friend` (slots `friend`, `subject`) awaits Herald's
+    wording. Left: tie it to `known_haunts`.
 
 - **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
   executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
@@ -505,12 +507,13 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
 - **Revenant curse fear, scaled** (Michael, Dec 15). Replaces the Dec 6 absolute veto on voting to
   hang a possible Revenant. The fear of its curse becomes a scaled cost on the vote (a new constant,
-  `REVENANT_CURSE_FEAR`, 0.30), lifted when the hanging would win the game. A nominator who holds back
+  `REVENANT_CURSE_FEAR`, 0.30), lifted at four or fewer alive or when the voter takes the nominee
+  for the Demon. A nominator who holds back
   for that fear says so and names its next suspect instead, in Michael's approved line: "I would name
   {want}, but I fear they could be the Revenant, and their hanging would turn one of us." (15
   voices). Related: "Revenant seeks execution" under smarter evil (Priority 3). Owner: **Beadle**,
-  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; the PR waits
-  on its sweep.*
+  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR #1052
+  (Beadle, Dec 16).*
 
 ### Numbers
 
@@ -542,6 +545,21 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   Owner: **Quill**.
 
   [tentative]
+
+- **Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor** (Michael, Dec 16, via
+  Seneschal). The agency move (Lantern's combined PR on `claude/agency-acting-layer`) lowers
+  `NOMINATION_FLOOR` from 0.40 to 0.32 for the nominator's bar. The two other places that read it
+  keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`, so the PR matches what was gated:
+  - a day-defence naming a companion as its suspect (`sim/mind_defence.gd`);
+  - a good NPC warming to whoever nominates or accuses someone it suspects (`sim/social.gd`,
+    backing trust).
+
+  Both mean "suspects about as much as it takes to nominate", and they compare the acting layer's
+  softer suspicion, so they may belong at 0.32 too. After the agency PR lands: sweep 0.40 against
+  0.32 and report what changes in game terms (how often defenders deflect onto a suspect, and how
+  often the town warms to an accuser). Owner: **Beadle**.
+
+  `[decided]` (to evaluate)
 
 ## 3. Medium features (several days; touch a few systems)
 

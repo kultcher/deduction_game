@@ -134,7 +134,7 @@ func _revisions_and_repeats() -> void:
 	check(revised > original and g.board[original - 1].superseded_by == revised and g.board[revised - 1].revises == original, "revisions preserve both historical card numbers")
 	check(n.suspicion == beliefs and n.workshop_state.presentations.has(str(original)), "filing alone leaves the listener on the version actually heard")
 	GamePresentation._evaluate_deduction(g, n, g.board[revised - 1], 1.0, true)
-	check(n.workshop_state.facts.size() == 2 and n.workshop_state.requested.get(fixture.target.id, 0.0) >= effect, "new corroboration counts in full without demoting the old support")
+	check(_without_town(g, n.workshop_state.facts).size() == 2 and n.workshop_state.requested.get(fixture.target.id, 0.0) >= effect, "new corroboration counts in full without demoting the old support")
 	var control = _revision_fixture()
 	control.canvas.connect_cards(control.a, control.canvas.selected)
 	control.canvas.connect_cards(control.b, control.canvas.selected)
@@ -180,6 +180,16 @@ func _bounded_stance() -> void:
 	check(is_equal_approx(WP.bounded_suspicion(n, t), 0.4), "a suspicion in range reads unchanged")
 	n.suspicion[t] = 2.0
 	check(is_equal_approx(WP.bounded_suspicion(n, t), 1.5), "above the cap it reads at the cap, as Mind.susp")
+
+## Every mind holds the town's home and work cards as common knowledge (Michael, Dec 15: NPCs
+## know common knowledge from the start). The fact counts here are of the case's evidence, so
+## leave those out.
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Shared.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
 
 func check(ok: bool, label: String) -> void:
 	checks += 1

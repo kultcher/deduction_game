@@ -3,6 +3,8 @@
 ## handles (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
+static var _factor_handle_cap: int = 1024
+static var _factor_clear_pending: bool = false
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -643,6 +645,23 @@ static func _append_scene_packed(n: int, st: Dictionary, meta_ints: PackedInt32A
 			for v in cc:
 				meta_doubles.append(float(v))
 
+## Deferred mid-case clear for the C# movement/case arenas (Bailiff on #1047):
+## called only at a compile boundary where no compiled-case or factor handles are live.
+static func flush_pending_factor_clear() -> bool:
+	if not _factor_clear_pending:
+		return false
+	_factor_clear_pending = false
+	_factor_handles.clear()
+	_mru_factor = null
+	_mru_handle = -1
+	_mru_norm = 0
+	_mru_epoch = -1
+	var b = SolverBackend._bridge()
+	if b != null:
+		b.ClearMovementFactors()
+	return true
+
+
 ## `norm`: the scale the kernel scores this factor on, when it is the broken branch of a
 ## mixed list or count, or sits under one (0: its own). AttachListMix's SetListNorm writes the
 ## sound branch's scale into the broken branch's compiled factor and everything under it, so
@@ -652,13 +671,17 @@ static func _append_scene_packed(n: int, st: Dictionary, meta_ints: PackedInt32A
 ## rewrote that factor's scale, and whichever mix attached last decided how it scored, so
 ## beliefs depended on judgement order and the caches changed them (Lantern, Nov 19; Quill's
 ## seed-900 cache parity). Correctness, not speed.
-static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
+static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int = 0) -> int:
 	var bridge = SolverBackend._bridge()
 	var epoch: int = int(bridge.GetContextEpoch())
 	if _mru_epoch == epoch and _mru_factor != null and is_same(_mru_factor, factor) and _mru_norm == norm:
 		return _mru_handle
 	if _mru_epoch != epoch:
 		_factor_handles.clear()
+		_mru_factor = null
+		_mru_handle = -1
+		_mru_norm = 0
+		_factor_clear_pending = false
 		_mru_epoch = epoch
 	var day_share: float = float(factor.get("day_demon_share", 0.0))
 	var mix_key: String = str(factor.get("list_mix", {}).get("key", ""))
@@ -667,15 +690,12 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 	# Its own scale: what a broken branch under it is normed to (unless an outer mix norms
 	# this one, whose scale then reaches everything under it: SetListNorm runs outermost last).
 	var own_scale: int = fkey
-	if norm != 0:
-		fkey = hash([fkey, norm])
-	if _factor_handles.has(fkey):
-		var hit: Dictionary = _factor_handles[fkey]
-		if hit.factor == factor and int(hit.get("norm", 0)) == norm:
-			_mru_factor = factor
-			_mru_handle = int(hit.handle)
-			_mru_norm = norm
-			return _mru_handle
+	var hkey: String = SolverBackend.cache_key([factor, norm])
+	if _factor_handles.has(hkey):
+		_mru_factor = factor
+		_mru_handle = int(_factor_handles[hkey])
+		_mru_norm = norm
+		return _mru_handle
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var profs: Array = factor.get("profiles", [])
@@ -853,15 +873,17 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0) -> int:
 	if not mix.is_empty():
 		# The sound branch keeps this factor's scale; the broken branch takes the sound
 		# branch's (SetListNorm), or an outer mix's when this factor is itself normed.
-		var next_h: int = _ensure_factor_handle(mix.next, norm)
-		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale)
+		var next_h: int = _ensure_factor_handle(mix.next, norm, depth + 1)
+		var alt_h: int = _ensure_factor_handle(mix.alt, norm if norm != 0 else own_scale, depth + 1)
 		if mix.get("count", false):
 			bridge.LiveAttachCountMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, bool(mix.get("sound_zero", false)), int(mix.get("omen", 0)))
 		else:
 			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
-	if _factor_handles.size() >= 2048:
-		_factor_handles.clear()
-	_factor_handles[fkey] = {"factor": factor, "handle": h, "norm": norm}
+	_factor_handles[hkey] = h
+	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
+	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.
+	if depth == 0 and _factor_handles.size() >= _factor_handle_cap:
+		_factor_clear_pending = true
 	_mru_factor = factor
 	_mru_handle = h
 	_mru_norm = norm
