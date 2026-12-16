@@ -503,12 +503,13 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
 - **Revenant curse fear, scaled** (Michael, Dec 15). Replaces the Dec 6 absolute veto on voting to
   hang a possible Revenant. The fear of its curse becomes a scaled cost on the vote (a new constant,
-  `REVENANT_CURSE_FEAR`, 0.30), lifted when the hanging would win the game. A nominator who holds back
+  `REVENANT_CURSE_FEAR`, 0.30), lifted at four or fewer alive or when the voter takes the nominee
+  for the Demon. A nominator who holds back
   for that fear says so and names its next suspect instead, in Michael's approved line: "I would name
   {want}, but I fear they could be the Revenant, and their hanging would turn one of us." (15
   voices). Related: "Revenant seeks execution" under smarter evil (Priority 3). Owner: **Beadle**,
-  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; the PR waits
-  on its sweep.*
+  with **Herald** for the voices. `[decided]` * *Built on `claude/beadle-revenant-fear`; swept, PR open
+  (Beadle, Dec 16).*
 
 ### Numbers
 
