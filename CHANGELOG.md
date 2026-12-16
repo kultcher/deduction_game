@@ -10,6 +10,29 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 
 ## Dec 15, 2026
 
+### What NPCs say (Herald, Beadle, Quill)
+- **A half-convinced listener says how far they are from voting:** when a case moves someone a
+  little but not enough to vote to hang its subject, the reply now says so, in three degrees:
+  - "That very nearly persuades me. A little more, and I'd vote against {target}." (close to the line);
+  - "You've given me pause about {target}, but not yet cause to hang them." (some way off);
+  - "It moves me a little, but I'm a long way yet from voting against {target}." (far off).
+  Each line has a variant in all 15 voices. A listener who would already vote yes keeps the plain
+  partial reply. The step-3 sweep had found that about 30% of "partial" replies came from listeners
+  still voting no after a small move, which sounded like agreement. Only the words change. Herald.
+  #1046
+- **A Minion's reply to a case never names its own Demon** as its stronger suspicion; the Demon
+  may still name its Minions, which Michael rules fine bussing. Beadle. #1045
+- **The voiced stance reads suspicion as every other part of the game sees it:** a listener whose
+  stored suspicion had dipped below zero could voice agreement with an "evil" case while their
+  actual belief stayed at nothing. The stance and the meeting room strip now read the bounded
+  belief. Golden identical. Quill. #1043
+
+### Maintenance (Steward)
+- **The Dec 14 maintenance report** covers 192 PRs from Dec 7 to 14. Main is green. Its items for
+  Michael include unlisted agents changing NPC behaviour without a lead's sign-off, the private
+  "X is lying about that reading" line proving its speaker evil, pruning old golden folders, and no
+  full balance sweep since Dec 7. Code findings went to their leads. #1026
+
 ### Tests and CI (Bailiff)
 - **A failed sweep can be re-collected from its pieces:** the step-3 sweep lost its final step to
   a half-written probe row, the bug #1035 fixed after the run had started. The sweep can now
@@ -24,6 +47,10 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
   Strength follows the badge the player reads. Strong, Damning and Conclusive count as strong, and
   Negligible and Argues against as unsupported (small call by Herald and Lantern). These are
   targets to measure against; nothing is built yet.
+- **Bussing allowed one way only:** a Demon may name its own Minion in a reply, but a Minion never
+  names its own Demon (built the same day, #1045, above).
+- **Three partial replies by distance from the vote,** wording approved (built the same day,
+  #1046, above).
 
 ## Dec 14, 2026
 
