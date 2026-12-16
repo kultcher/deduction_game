@@ -31,25 +31,34 @@ static func presentation_cat(g, card: Dictionary) -> String:
 
 static func nomination_cat(g, e: Dictionary) -> String:
 	var k: String = "n:%s:%d:%d" % [str(e.get("key", "")), int(e.get("day", -1)), hash(e.get("cards", []))]
-	if _cache.has(k):
-		return _cache[k]
+	# A grade made before every cited card reached the board (a nomination that discloses a private
+	# reading is graded by the listeners' refresh before GameMeeting puts its facts on the board) is
+	# kept only while the board is unchanged; once more cards arrive it's graded again (Codex on
+	# #1059).
+	var hit: Dictionary = _cache.get(k, {})
+	if not hit.is_empty() and (bool(hit.complete) or int(hit.board) == g.board.size()):
+		return str(hit.cat)
 	var cat: String = ""
+	var complete: bool = false
 	var target: String = str(e.get("target", ""))
 	if target != "" and not e.get("cards", []).is_empty():
 		var view: Dictionary = WorkshopCanvas.view(g)
 		var model = CanvasModel.new(view)
 		var root: String = model.selected
 		model.nodes[root].conclusion = {"type": str(e.get("type", "evil")), "target": target, "at": view.alignment_epoch}
-		var linked: bool = false
+		var linked: int = 0
 		for cid in e.get("cards", []):
 			var node: String = "e:" + str(cid)
 			if model.nodes.has(node) and not model.nodes[node].has("merged"):
 				model.connect_cards(node, root)
-				linked = true
-		if linked:
+				linked += 1
+		complete = linked == e.get("cards", []).size()
+		if linked > 0:
 			var value: Dictionary = model.compile(root)
 			if not value.get("cards", []).is_empty():
 				var r: Dictionary = WorkshopCanvas.test_juror(g, value)
 				cat = str(r.get("category", "")) if r.get("ready", false) else ""
-	_cache[k] = cat
+	else:
+		complete = true
+	_cache[k] = {"cat": cat, "complete": complete, "board": g.board.size()}
 	return cat
