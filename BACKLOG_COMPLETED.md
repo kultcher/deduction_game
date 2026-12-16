@@ -38,7 +38,7 @@ session notes are kept for the record; code pointers may have moved since.
      **Michael, Dec 12 (later):** an evil speaker's statement is true 0.35 of the time (a new
      constant).
 
-- **Caught lying about others, and the public rebuttal of a false reading** (Priority 4) is built: the sighting catch and its meeting rebuttal (#981, on Lantern's #982), the vouch (#993, #997), readings about others (#1000, on Lantern's #985), and the pair readings' Demon-death and proven-innocent rebuttals (#986). Group and pair readings get no automatic rebuttal, by Michael's Dec 12 decision. The entry as it stood:
+- **Caught lying about others, and the public rebuttal of a false reading** (Priority 4) is built: the sighting catch and its meeting rebuttal (#981, on Lantern's #982), the vouch (#993, #997), readings about others (#1000, on Lantern's #985), and the pair readings' Demon-death and proven-innocent rebuttals (#986). A reading that names a group gets no automatic rebuttal, by Michael's Dec 12 decision. The entry as it stood:
 
   4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
 
