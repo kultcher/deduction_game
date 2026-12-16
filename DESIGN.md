@@ -796,6 +796,10 @@ The red-string board (**More > Case Workshop**; `ui/live_case_workshop.gd`):
   the town pressing the teller as the liar, not as a change in the subject's odds. The juror
   weighs the public claims of everyone the case names (#159). The cut points are being re-set
   from the case slate (docs/case_slate/).
+  **The badge grades how hard the case will land** (Michael, Dec 16): the juror reads the
+  softened belief NPCs act on (see the shared judge), so about 1 case in 4 shows one grade
+  weaker than the deduction alone would earn, never stronger. The same badge sets the case's
+  lift with every listener.
 - **"No new info"** (#154, `WorkshopCanvas.town_note`): beside the strength chip, a note
   when the case would add little for the town: every card is already public and together
   they add little, an earlier public case of yours today already holds them, or the public
@@ -873,19 +877,35 @@ player's case; it doesn't search for theories.**
     holds every card of an older one of yours takes its place; otherwise shared cards add
     nothing again (#150). A challenge acts only inside its case. Presenting again restores
     the weight.
+  - **Lift by badge** (Michael, Dec 16; #1059): a stored case's cards escape the acting
+    softening (below) by the badge the case earns: 80% of their full strength for Weak, 90%
+    for Moderate, all of it for Strong and above. A player's presentation carries the badge
+    the player saw; an NPC's nomination is graded on its cited cards; a citation with no
+    graded case behind it (a meeting accusation, a relay) gets no lift and only refreshes
+    attention. The lift halves each day as the case fades.
   - **The declaration** decides how movement is read: before one, each night alone;
     Walker, all nights as one movement connection; Hexer, each night alone plus the
     Hexer's day connection.
   - **Combining:** each card once, each connection only its interaction, then one common
     shift so P(evil) sums to the evil count.
-  - **Attention** (Insight's card budget, recency) now only picks what an NPC cites and
-    explains. Insight also sets how readily an NPC connects what it hears to what it
+  - **Attention** (Michael, Dec 15: "loosen the perfect solver math"; #1059): a deduction
+    from other people's cards counts by how fresh those cards are in the listener's mind.
+    An old card it hasn't heard about lately fades, to half weight at the least: a dull NPC
+    holds a day-old card at about three quarters, a sharp one at nine tenths. Presenting a
+    card, or citing it as the reason for a nomination or accusation, brings it back to full
+    weight. An NPC's own readings never fade. Insight's card budget and recency also pick
+    what an NPC cites and explains. Insight also sets how readily an NPC connects what it hears to what it
     knows firsthand: a sharp NPC links more cards to its own readings and nights, a dull
     one only the glaring ones. It never connects public cards that don't touch its own
     knowledge; that's the player's job. The headline reading, which let a dull NPC take a strong
     reading at its word, was removed in purge phase 6a (Nov 20). The earlier model, where
     attention bounded belief, was removed in purge phase 3 (Nov 18); it's on the branch
     `archive/legacy-belief-final`.
+- **Acting on a softened belief** (Michael, Dec 15; #1059): what an NPC acts on (votes,
+  nominations, its voiced stance) is its starting suspicion plus 70% of the judge's move,
+  in log-odds. People proved or settled keep the judge's full value. The full deduction
+  stays underneath: it is what stated reasons are measured on, so an NPC still explains
+  itself by what the cards prove. Design and spec: `docs/belief_model.md`, the acting layer.
 - **Suspicion change** = 0.45 × the shift from prior to posterior, scaled by how far the
   listener trusts the source of the evidence, then by **directional Confidence**: the
   `1.4 − 0.8 × Confidence` factor applies only to moves against the listener's lean (their
@@ -1203,7 +1223,8 @@ been known to sleepwalk"; two claimants prove a liar.
 - **NPC-to-NPC credibility** (liking versus believing): tabled (Michael, Nov 18). NPC
   relationships are already hard to read, and a second number would dilute them.
 - **NPC memory and recency bias:** built under the connections model; attention and recency
-  pick what an NPC cites (closed Nov 18, Michael).
+  pick what an NPC cites (closed Nov 18, Michael), and since Dec 16 (#1059) also fade old
+  cards' weight in its deductions until they're cited again.
 
 **Social retuning** **[tentative]** (candidates for one unified retuning proposal; details
 in BACKLOG): Privacy without compounding trust penalties; evidence building NPC-to-NPC
@@ -1429,7 +1450,10 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      the player's own vote (scaled by credibility) + modifiers (relationship, a suspected
      nominator, a spare preference, a preference for whoever is already on the block, role
      reluctance) to a need: a base, lower for the confident, higher on Day 1, lower with
-     paranoia and with each death. A nominator commits to their own nomination. Evil votes
+     paranoia and with each death. The vote's base need and the nomination bar and floor
+     were lowered with the acting layer (Dec 16, #1059), since NPCs now act on a softened
+     belief; a defender naming a suspect, and a good soul warming to an accuser, keep the old
+     bar through a separate suspect-naming floor. A nominator commits to their own nomination. Evil votes
      react to the running count.
 5. **On the block:** reaching half the voters (rounded up, the player included) puts the
    nominee on the block. A later nomination with more votes replaces them; a tie at the
