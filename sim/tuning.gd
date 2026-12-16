@@ -917,6 +917,11 @@ class Meeting:
 	const NOMINATION_BASE = 0.57
 	const NOMINATION_DAY_SLOPE = 0.05
 	const NOMINATION_FLOOR = 0.32
+	## Suspicion enough to name someone outside a nomination: a day-defence's suspect, or warming
+	## to whoever accuses them (Michael, Dec 16: keeps the defend/agree bars at their gated value,
+	## the pre-agency floor, when NOMINATION_FLOOR fell; whether to lower them is a separate
+	## backlog item).
+	const SUSPECT_NAMING_FLOOR = 0.40
 	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
 	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
 	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never

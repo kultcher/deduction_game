@@ -491,7 +491,8 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `DEFENCE_PLEA_RELIEF` | `-0.02` |  | `sim/mind_defence.gd` |
 | `NOMINATION_BASE` | `0.57` | Nomination threshold, evil counter-nominations & failed-vote cooloff BASE and FLOOR were 0.65 and 0.40: lowered with the acting layer, whose suspicion sits nearer the prior (Beadle's vote side, Dec 15-16; Michael, Dec 16: to main). | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
 | `NOMINATION_DAY_SLOPE` | `0.05` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
-| `NOMINATION_FLOOR` | `0.32` |  | `game/workshop_why.gd`, `sim/mind_defence.gd`, `sim/mind_meeting.gd`, `sim/social.gd`, `tools/autoplay.gd` |
+| `NOMINATION_FLOOR` | `0.32` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |
+| `SUSPECT_NAMING_FLOOR` | `0.40` | Suspicion enough to name someone outside a nomination: a day-defence's suspect, or warming to whoever accuses them (Michael, Dec 16: keeps the defend/agree bars at their gated value, the pre-agency floor, when NOMINATION_FLOOR fell; whether to lower them is a separate backlog item). | `sim/mind_defence.gd`, `sim/social.gd` |
 | `NOMINATION_SETTLED_SHARE` | `0.8` | After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7). | `sim/mind_meeting.gd` |
 | `NOMINATION_SETTLED_DAMP` | `0.3` |  | `sim/mind_meeting.gd` |
 | `NOMINATION_CONFIDENCE_SCALE` | `0.20` |  | `game/workshop_why.gd`, `sim/mind_meeting.gd`, `tools/autoplay.gd` |

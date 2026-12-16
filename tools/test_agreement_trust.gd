@@ -67,7 +67,7 @@ func _backing() -> void:
 	var target = goods[3]
 	l.npc_trust = {}
 	other.npc_trust = {}
-	l.suspicion[target.id] = Tuning.Meeting.NOMINATION_FLOOR + 0.1
+	l.suspicion[target.id] = Tuning.Meeting.SUSPECT_NAMING_FLOOR + 0.1
 	other.suspicion[target.id] = 0.05
 	var target_before: float = float(target.npc_trust.get(accuser.id, 0.5))
 	Social.backing_trust(w, target.id, accuser.id, "accused %s, whom I suspect too" % target.id)

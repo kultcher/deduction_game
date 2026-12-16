@@ -67,7 +67,7 @@ func _cases() -> void:
 	var cards: Array = r.get("facts", [])
 	_check(cards.size() == 3 and cards.all(func(f): return f.kind == "sighting" and int(f.day) == 1 and int(f.phase) == C.AFTERNOON), "a sighting card for the defender and each person named (%d)" % cards.size())
 	# Someone it suspects was there: it points at them.
-	d.suspicion[b.id] = Tuning.Meeting.NOMINATION_FLOOR + 0.1
+	d.suspicion[b.id] = Tuning.Meeting.SUSPECT_NAMING_FLOOR + 0.1
 	var r2: Dictionary = MindDefence._day_whereabouts_defence(w, d, _place(w, d, [a, b]), false)
 	_check(b.name in _text(r2) and not (a.name in _text(r2)), "with a suspect there, it points at them (%s)" % _text(r2))
 	var c2: Array = r2.facts.filter(func(f): return not f.get("self_report", false)).map(func(f): return f.subject[0])
