@@ -56,7 +56,12 @@ static func _home_cards(g) -> void:
 ## The town's home and work cards for one person, as they stand now: the player's setup receipts,
 ## and every mind's common knowledge (WorkshopBridge._town_profile; Michael, Dec 15).
 static func town_profile_cards(g, n) -> Array:
-	return [{
+	var cards: Array = []
+	# A home or workplace that isn't part of this town (a hand-set fixture) gives no card rather
+	# than a card no one can read: the judge would reject it, and naming it would crash.
+	var home_ok: bool = str(n.home_block) in C.BLOCKS
+	var work_ok: bool = str(n.work) in C.LOCATIONS and C.loc_block(str(n.work)) in C.BLOCKS
+	var both: Array = [{
 			"kind": "home",
 			"subject": [n.id],
 			"block": n.home_block,
@@ -64,20 +69,25 @@ static func town_profile_cards(g, n) -> Array:
 			"phase": 0,
 			"source": "town",
 			"class": "concrete",
-			"text": "%s lives on %s." % [n.name, C.block_name(n.home_block)],
+			"text": "%s lives on %s." % [n.name, C.block_name(n.home_block)] if home_ok else "",
 		}, {
 			"kind": "work",
 			"subject": [n.id],
 			"loc": n.work,
-			"block": g.w.loc_block(n.work),
+			"block": g.w.loc_block(n.work) if work_ok else "",
 			"work_phases": n.work_phases.duplicate(),
 			"occupation": n.occupation,
 			"day": 0,
 			"phase": 0,
 			"source": "town",
 			"class": "concrete",
-			"text": "%s works %s at %s." % [n.name, C.phase_list(n.work_phases), g.w.loc_name(n.work)],
+			"text": "%s works %s at %s." % [n.name, C.phase_list(n.work_phases), g.w.loc_name(n.work)] if work_ok else "",
 		}]
+	if home_ok:
+		cards.append(both[0])
+	if work_ok:
+		cards.append(both[1])
+	return cards
 
 
 static func add_profile_receipt(g, fact: Dictionary) -> int:
