@@ -24,8 +24,9 @@
 ##                      from its cards alone, off the player's board (Analyst.evaluate)
 ##   reject_reason      for a voiced reject: nothing_new, already (agreed before) or unmoved
 ##   joint_vs_own       (Lantern, Dec 15) on the target: the stored case's joint lean (what its
-##                      cards say together beyond their own values) against the summed own lean of
-##                      the items holding its cards, before and after the case
+##                      cards say together beyond their own values; joint_before: the same case
+##                      key's before the command, so a re-presentation's joint isn't counted as new)
+##                      against the summed own lean of the items holding its cards, before and after
 ##   role (per card)    (Quill, Dec 15) disclosure: not held before; reminder: held but its item's
 ##                      attention was under 1; in_view: held and fully attended (own, in the core,
 ##                      or attention off, as on main)
@@ -135,8 +136,12 @@ func _listener_state(g, n) -> Dictionary:
 			card_item[str(cid)] = str(it.get("key", ""))
 			if it.has("attention"):
 				card_attention[str(cid)] = float(it.attention)
+	var case_leans: Dictionary = {}
+	for entry in cx.get("cases", {}).get("entries", []):
+		case_leans[str(entry.get("key", ""))] = entry.get("lean", {}).duplicate()
 	var state: Dictionary = n.workshop_state
 	return {
+		"case_leans": case_leans,
 		"held": held,
 		"disclosed": state.get("disclosures", {}).duplicate(true),
 		"refresh": state.get("card_refresh", {}).duplicate(),
@@ -280,7 +285,8 @@ static func _joint_vs_own(g, listener_id: String, snap: Dictionary, case_key: St
 	for k in keys_after:
 		own_after += float(after[k].lean.get(target, 0.0))
 	var entry: Dictionary = _case_entry(g, listener_id, case_key, target)
-	return {"joint": float(entry.get("lean_target", 0.0)), "own_before": snappedf(own_before, 0.0001),
+	var before_lean: Dictionary = snap.case_leans.get(case_key, snap.case_leans.get("case:" + case_key, {}))
+	return {"joint": float(entry.get("lean_target", 0.0)), "joint_before": snappedf(float(before_lean.get(target, 0.0)), 0.0001), "own_before": snappedf(own_before, 0.0001),
 		"own_after": snappedf(own_after, 0.0001), "items": keys_after.size()}
 
 
