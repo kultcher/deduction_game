@@ -541,6 +541,21 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [tentative]
 
+- **Evaluate lowering `SUSPECT_NAMING_FLOOR` to the new nomination floor** (Michael, Dec 16, via
+  Seneschal). The agency move (Lantern's combined PR on `claude/agency-acting-layer`) lowers
+  `NOMINATION_FLOOR` from 0.40 to 0.32 for the nominator's bar. The two other places that read it
+  keep 0.40 under their own constant, `SUSPECT_NAMING_FLOOR`, so the PR matches what was gated:
+  - a day-defence naming a companion as its suspect (`sim/mind_defence.gd`);
+  - a good NPC warming to whoever nominates or accuses someone it suspects (`sim/social.gd`,
+    backing trust).
+
+  Both mean "suspects about as much as it takes to nominate", and they compare the acting layer's
+  softer suspicion, so they may belong at 0.32 too. After the agency PR lands: sweep 0.40 against
+  0.32 and report what changes in game terms (how often defenders deflect onto a suspect, and how
+  often the town warms to an accuser). Owner: **Beadle**.
+
+  `[decided]` (to evaluate)
+
 ## 3. Medium features (several days; touch a few systems)
 
 - **Expanded dialogue and trust management** (Oct 20; design candidates; reworded Nov 18).
