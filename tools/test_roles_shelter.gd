@@ -181,6 +181,9 @@ func _test_veteran() -> void:
 	v.secret_mod = ""
 	v.poisoned = false
 	w.day = 1
+	# A guarded Veteran: the guard holds first, and the Veteran keeps its one survival (Michael, Dec 6).
+	_check(w.attack_outcome(v, {v.id: "warden"}) == "protected_warden" and not v.vet_used,
+		"a Warden guarding the Veteran takes the save; the Veteran's own survival is kept")
 	_check(w.attack_outcome(v, {}) == "veteran", "the Veteran's first attack fails")
 	w.demon().night_path = C.route(w.demon().home_block, v.home_block)
 	w._veteran_survives(v)

@@ -4,11 +4,14 @@ extends RefCounted
 
 const UITheme = preload("res://ui/theme.gd")
 
-static func message(in_case: bool) -> String:
+static func message(in_case: bool, kind: String = "quit") -> String:
+	if kind == "main_menu":
+		return "Return to the main menu? This case isn't saved."   # DRAFT (Michael, Dec 6)
 	return "Leave Hollowmere? This case isn't saved." if in_case else "Quit No Saints at Sundown?"
 
-## Opens the question over `host`. Asking again while it's open does nothing.
-static func request(host: Control, in_case: bool) -> void:
+## Opens the question over `host`. Asking again while it's open does nothing. `kind` is "quit"
+## (the game closes) or "main_menu" (`on_yes` runs instead: back to the title screen).
+static func request(host: Control, in_case: bool, kind: String = "quit", on_yes: Callable = Callable()) -> void:
 	if host.get_node_or_null("QuitConfirm") != null:
 		return
 	var popup := PopupPanel.new()
@@ -19,7 +22,7 @@ static func request(host: Control, in_case: bool) -> void:
 	box.custom_minimum_size.x = 380
 	popup.add_child(box)
 	var text := Label.new()
-	text.text = message(in_case)
+	text.text = message(in_case, kind)
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text.custom_minimum_size.x = 380   # a set width, or the wrapped label measures one word per line
 	text.add_theme_font_size_override("font_size", 22)
@@ -34,12 +37,17 @@ static func request(host: Control, in_case: bool) -> void:
 	row.add_child(stay)
 	var quit := Button.new()
 	quit.name = "Quit"
-	quit.text = "Quit"
+	quit.text = "Main Menu" if kind == "main_menu" else "Quit"
 	quit.add_theme_font_size_override("font_size", 20)
 	row.add_child(quit)
 	host.add_child(popup)
 	stay.pressed.connect(func(): popup.hide())
-	quit.pressed.connect(func(): host.get_tree().quit())
+	if kind == "main_menu" and on_yes.is_valid():
+		quit.pressed.connect(func():
+			popup.hide()
+			on_yes.call())
+	else:
+		quit.pressed.connect(func(): host.get_tree().quit())
 	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
 	popup.popup_centered()
 	stay.grab_focus()

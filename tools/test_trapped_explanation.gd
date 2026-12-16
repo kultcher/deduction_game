@@ -5,6 +5,7 @@
 extends SceneTree
 const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Mind = preload("res://sim/mind.gd")
 const MindDialogue = preload("res://sim/mind_dialogue.gd")
 const MindPress = preload("res://sim/mind_press.gd")
@@ -47,21 +48,21 @@ func _helper() -> void:
 	var g = _game()
 	var w = g.w
 	var n = w.living_good().filter(func(x): return not preload("res://sim/content.gd").ROLES[x.role].get("night_walk", false))[0]
-	_out(g, n)
-	n.secret = {"kind": "errand", "text": "tends a sick aunt", "me": "was tending my sick aunt"}
+	var at: String = _out(g, n)
+	FixtureSeeds.make_unrequited(w, n, at)
 	var r: Dictionary = MindPress.trapped_explanation(w, n, 1)
 	_check(r.get("lines", []).size() == 1 and r.get("facts", []).any(func(f): return f.get("kind", "") == "secret"), "a good NPC with a secret errand explains the night (%s)" % str(r.get("lines", [])))
 	# Asked about the night again (the confession roll aside): the owned account stands, not
 	# the home alibi it replaced (Codex on #261).
 	n.dialogue_memory["night_accounts"] = {"1": {"kind": "alibi", "home": true, "source": n.id, "subject": [n.id], "day": 1, "phase": 3}}
-	n.secret = {"kind": "errand", "text": "tends a sick aunt", "me": "was tending my sick aunt"}
+	FixtureSeeds.make_unrequited(w, n, at)
 	MindPress.trapped_explanation(w, n, 1)
 	n.secret = {}
+	n.secret_mod = ""
 	var again: Dictionary = MindAnswers.answer_night(w, n, 1)
 	var home_again: bool = again.get("facts", []).any(func(f): return f.get("kind", "") == "alibi" and bool(f.get("home", false)))
 	var out_again: bool = again.get("facts", []).any(func(f): return f.get("kind", "") == "alibi" and not bool(f.get("home", true)))
 	_check(out_again and not home_again, "asked again after explaining, it keeps to being out, not home (%s)" % str(again.get("facts", []).map(func(f): return f.get("text", ""))))
-	n.secret = {}
 	n.dialogue_memory["night_accounts"] = {}
 	_check(MindPress.trapped_explanation(w, n, 1).is_empty(), "with no honest reason to give, nothing follows")
 	var e = w.evil_team()[0]
@@ -72,13 +73,12 @@ func _presented(open: bool) -> void:
 	var g = _game()
 	var w = g.w
 	var n = w.living_good().filter(func(x): return not preload("res://sim/content.gd").ROLES[x.role].get("night_walk", false))[0]
-	n.secret = {"kind": "errand", "text": "tends a sick aunt", "me": "was tending my sick aunt"}
-	n.secret_mod = ""
 	n.traits.privacy = 0.0 if open else 1.0
 	n.traits.composure = 0.0 if open else 1.0
 	n.trust = 1.0 if open else 0.0
 	n.pressure = 1.0 if open else 0.0
 	var block: String = _out(g, n)
+	FixtureSeeds.make_unrequited(w, n, block)
 	var others = w.npcs.filter(func(p): return p != n)
 	var alibi = GameBoard.add_card(g, {"kind": "alibi", "subject": [n.id], "source": n.id, "day": 1, "phase": 3, "home": true, "text": "I stayed home."})
 	var sight = GameBoard.add_card(g, {"kind": "sighting", "subject": [n.id], "source": "player", "day": 1, "phase": 3, "block": block, "text": "Seen away from home."})

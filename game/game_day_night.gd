@@ -208,6 +208,10 @@ static func _day_command(g, verb: String, rest: String) -> void:
 			if g.w.town_hall_uses_left <= 0:
 				g._err("You have already consulted the Town Hall records %d times this case." % Tuning.Setup.TOWN_HALL_USES_PER_CASE)
 				return
+			if not g.w.town_hall_open_today():
+				# Once a day (Michael, Dec 6; his wording, approved Dec 7).
+				g._err("You have already been through the Town Hall's records today. Come back tomorrow.")
+				return
 			var th: Dictionary = g.w.consult_town_hall()
 			if th.is_empty():
 				g._err("Nothing further can be gleaned from the Town Hall ledgers.")
@@ -292,7 +296,7 @@ static func _observe(g) -> void:
 		g._narr("This is where %s was killed. ('search' to examine it.)" % g.w.by_id[g.w.scenes[l]["victim"]].name)
 	var acts = "Actions: talk <name> | search%s | wait" % (" | gossip" if (l == "tavern" and g.w.phase == C.EVENING) else "")
 	if l == "town_hall":
-		var rec_opt: String = ("records (%d left) | " % g.w.town_hall_uses_left) if (g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_uses_left > 0) else ""
+		var rec_opt: String = ("records (%d left) | " % g.w.town_hall_uses_left) if (g.w.phase in [C.MORNING, C.AFTERNOON] and g.w.town_hall_open_today()) else ""
 		acts = "Actions: %swait" % rec_opt
 	elif l.begins_with("home_"):
 		acts = "Actions: talk <name> | wait"
@@ -345,12 +349,14 @@ static func _search(g) -> void:
 		var scene_traces: Array = sc.get("traces", [])
 		if scene_traces.is_empty():
 			var tb: String = sc.get("trace_block", sc["block"])
-			g._narr("Near the body you find %s. Whoever did this most likely spent the evening of day %d on %s." % [C.BLOCKS[tb]["trace"], sc["day"], C.block_name(tb)])
+			# The evening the trace speaks of: the death's, or a delayed death's visit day.
+			var td: int = int(sc.get("trace_day", sc["day"]))
+			g._narr("Near the body you find %s. Whoever did this most likely spent the evening of day %d on %s." % [C.BLOCKS[tb]["trace"], td, C.block_name(tb)])
 			g.w.dlog.add("player_search", "player", sc["victim"], {"trace_block": tb, "trace_true": sc.get("trace_true", true)}, sc.get("why", ""))
-			GameBoard._facts(g, [{"kind": "trace", "subject": [], "block": tb, "source": "evidence", "day": sc["day"], "phase": C.EVENING,
+			GameBoard._facts(g, [{"kind": "trace", "subject": [], "block": tb, "source": "evidence", "day": td, "phase": C.EVENING,
 				"scene": l, "scene_block": sc.block, "victim": sc.victim, "crime_night": sc.day, "material": tb,
 				"text": "Trace at %s's death scene: the killer most likely spent the evening of day %d on %s." %
-					[g.w.by_id[sc["victim"]].name, sc["day"], C.block_name(tb)]}])
+					[g.w.by_id[sc["victim"]].name, td, C.block_name(tb)]}])
 			return
 		var new_cards: Array = []
 		for tr in scene_traces:
@@ -360,7 +366,7 @@ static func _search(g) -> void:
 				"subject": [],
 				"block": sc["block"],
 				"source": "evidence",
-				"day": sc["day"],
+				"day": int(tr.get("trace_day", sc["day"])),
 				"phase": C.EVENING,
 				"scene": l,
 				"scene_block": sc["block"],
@@ -543,20 +549,20 @@ static func _night_command(g, verb: String, rest: String) -> void:
 			GameBoard._facts(g, [{"kind": "ward", "source": "player", "subject": [n.id], "target": n.id, "loc": "home_" + n.id, "block": n.home_block, "night": g.w.day, "day": g.w.day, "phase": C.NIGHT, "private": true,
 				"text": "Night %d: you spent your ward on %s's door on %s." % [g.w.day, n.name, C.block_name(n.home_block)]}])
 			_resolve_night(g)
-		"vigil", "watch":
+		"vigil", "lookout", "watch":
 			var b = g.find_block(rest)
 			if b == "":
 				g._err("Watch which block? (square, market, docks, hill)")
 				return
 			g.w.player_vigil = b
-			g._narr("You keep a cold vigil on %s." % C.block_name(b))
+			g._narr("You keep a cold lookout on %s." % C.block_name(b))
 			_resolve_night(g)
 		"sleep", "wait", "pass":
 			g.w.player_vigil = ""
 			g._narr("You sleep uneasily.")
 			_resolve_night(g)
 		_:
-			g._err("At night: %svigil <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
+			g._err("At night: %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 
 
 static func _resolve_night(g) -> void:
@@ -581,12 +587,12 @@ static func _resolve_night(g) -> void:
 		if g.w.player_vigil_seen.is_empty():
 			g._narr("You kept watch over %s all night. Nobody stirred." % C.block_name(vig))
 			GameBoard._facts(g, [{"kind": "vigil", "subject": [], "block": vig, "source": "player", "day": g.w.day, "phase": C.NIGHT,
-				"text": "Night %d vigil on %s: nobody stirred." % [g.w.day, C.block_name(vig)]}])
+				"text": "Night %d lookout on %s: nobody stirred." % [g.w.day, C.block_name(vig)]}])
 		else:
 			var names: Array = g.w.player_vigil_seen.map(func(i): return g.w.by_id[i].name)
 			g._narr("You kept watch over %s. In the night, %s went out." % [C.block_name(vig), ", ".join(PackedStringArray(names))])
 			GameBoard._facts(g, [{"kind": "sighting", "subject": g.w.player_vigil_seen.duplicate(), "block": vig, "source": "player",
-				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d vigil on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))]}])
+				"day": g.w.day, "phase": C.NIGHT, "vigil": true, "text": "Night %d lookout on %s: you saw %s go out." % [g.w.day, C.block_name(vig), ", ".join(PackedStringArray(names))]}])
 	g.w.player_vigil = ""
 	if g.w.game_over:
 		return
@@ -645,6 +651,12 @@ static func _morning_report(g) -> void:
 				[v.name, v.occupation, C.block_name(v.home_block)])
 			GameBoard._facts(g, [{"kind": "death", "subject": [id], "block": v.home_block, "source": "player", "night": g.w.day - 1,
 				"text": "%s was killed by the Demon on night %d (home on %s)." % [v.name, g.w.day - 1, C.block_name(v.home_block)]}])
+	for n in g.w.living():
+		if n.silenced and n.silence_day == g.w.day:
+			g._narr("%s woke with no voice and cannot speak today." % n.name)
+			g._headline("silenced", "%s's voice has been stolen" % n.name, "They can still vote, but cannot speak today")
+			GameBoard._facts(g, [{"kind": "silenced", "subject": [n.id], "source": "player", "day": g.w.day, "phase": C.MORNING,
+				"text": "Day %d: %s's voice was stolen in the night (silenced; can still vote)." % [g.w.day, n.name]}])
 	for save in g.w.ward_saves:
 		if save.night == g.w.day - 1:
 			var held = "Your ward held at %s's door last night." % g.w.by_id[save.target].name

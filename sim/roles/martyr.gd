@@ -20,6 +20,7 @@ func _init() -> void:
 	marked_registers = true
 	evening_or_night = true
 	min_gift_day = 1
+	proves_itself = true
 
 
 func gift_live_tonight(w, _n) -> bool:
@@ -30,14 +31,10 @@ func implicated(d: Dictionary) -> Array:
 	return [d["target"]] if d.get("evil", false) else []
 
 
-func clears(d: Dictionary) -> Array:
-	return [d["target"]] if d.get("chosen", false) else []
-
-
+## Its only reading is a failed declaration ({target, evil}, sim/martyr_declare.gd): the
+## condemned it declared for was still hanged, so evil, or the gift failed. It clears no one.
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
-	if d.get("evil", false):
-		return "%s: evil" % nm.call(d.get("target", ""))
-	return "Chose %s" % nm.call(d.get("target", ""))
+	return "%s: evil" % nm.call(d.get("target", ""))
 
 
 func on_substitute_execution(w, mart, saved, res: Dictionary, mind) -> void:
@@ -46,7 +43,9 @@ func on_substitute_execution(w, mart, saved, res: Dictionary, mind) -> void:
 	mart.death_cause = "martyr"
 	mart.loc = "dead"
 	mart.gift_used = true
-	w.executed_today = ""
+	# The Martyr's hanging counts as the day's execution, for the Gravedigger and the Sexton
+	# alike (Michael, playtest 73881, note 7).
+	w.executed_today = mart.id
 	w.executions.append({
 		"day": w.day,
 		"id": mart.id,

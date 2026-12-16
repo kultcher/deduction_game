@@ -733,7 +733,6 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 	if not nodes.has(root) or nodes[root].kind != "premise" or nodes[root].conclusion.is_empty():
 		return result
 	result.conclusion = nodes[root].conclusion.duplicate(true)
-	result.positions = nodes[root].positions.duplicate(true)
 	result.faults = nodes[root].get("faults", {}).duplicate(true)
 	var all = ancestors(root)
 	var direct: Array = []
@@ -742,11 +741,7 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			continue
 		if nodes[edge.from].kind == "premise":
 			var branch = ancestors(edge.from)
-			var line = {"id": edge.from, "label": title(edge.from), "relation": "supports", "cards": _evidence(branch), "positions": {}, "answers": {}, "assumption_sets": []}
-			for id in branch:
-				if nodes[id].kind == "premise":
-					if nodes[id].conclusion.get("at", result.conclusion.at) == result.conclusion.at:
-						line.assumption_sets.append(nodes[id].positions.duplicate(true))
+			var line = {"id": edge.from, "label": title(edge.from), "relation": "supports", "cards": _evidence(branch), "positions": {}, "answers": {}}
 			if not nodes[edge.from].conclusion.is_empty():
 				line["conclusion"] = nodes[edge.from].conclusion.duplicate(true)
 			result.lines.append(line)
@@ -754,14 +749,6 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			direct.append_array(ancestors(edge.from))
 	if not direct.is_empty():
 		var direct_line: Dictionary = {"id": "direct", "label": "Direct supporting evidence", "relation": "supports", "cards": _evidence(direct), "positions": {}, "answers": {}}
-		# A premise a card's line runs through ("given", triage 5.1) carries its assumptions
-		# with that line, as a premise linked straight to the root does (Codex on #159).
-		var given_sets: Array = []
-		for id in direct:
-			if nodes.has(id) and nodes[id].kind == "premise" and not nodes[id].positions.is_empty() and nodes[id].conclusion.get("at", result.conclusion.at) == result.conclusion.at:
-				given_sets.append(nodes[id].positions.duplicate(true))
-		if not given_sets.is_empty():
-			direct_line["assumption_sets"] = given_sets
 		result.lines.append(direct_line)
 	result.cards = _evidence(all)
 	for id in all:
@@ -786,8 +773,6 @@ func compile(root: String, include_arguments: bool = true) -> Dictionary:
 			result.reading_challenges[node.card] = {"mode": node.mode, "supports": _evidence(ancestors(id)).filter(func(card): return card != node.card)}
 			if node.has("attribution"):
 				result.reading_challenges[node.card]["attribution"] = node.attribution
-		if node.kind == "premise" and not node.positions.is_empty() and node.conclusion.get("at", result.conclusion.at) != result.conclusion.at:
-			result.temporal_positions.append({"at": node.conclusion.at, "positions": node.positions.duplicate(true)})
 	for edge in links:
 		if edge.kind == "contradicts" and edge.from in all and edge.to in all and not result.disputes.has(edge.dispute):
 			result.disputes.append(edge.dispute.duplicate(true))

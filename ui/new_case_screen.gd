@@ -1,5 +1,7 @@
 ## The New Case screen, at launch and from More ▸ New case: Town Population (7 / 10) →
-## Script (Default / Dynamic / Load… / Custom…) → Start. Remembers the last town size and
+## Script (The Usual Sinners / Dynamic open their preview, whose Play starts the case; Custom;
+## Load from File…) → The Storyteller (Friendly / Balanced / Spiteful) → Start. Remembers the
+## last town size, Storyteller and
 ## script between runs (user://settings.cfg, [new_case]): Default, Dynamic (the mode: each
 ## case number deals its own), or the custom or loaded script itself.
 extends Control
@@ -13,6 +15,8 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const PlaytestMarks = preload("res://ui/playtest_marks.gd")
 const CaseScriptEditor = preload("res://ui/script_editor.gd")
+const Roles = preload("res://ui/main_roles.gd")
+const Storyteller = preload("res://sim/storyteller.gd")
 
 enum Pick { DEFAULT, LOAD, CUSTOM, DYNAMIC }
 
@@ -33,7 +37,20 @@ var marks_btn: Button
 var marks_label: Label
 var sheet: PanelContainer
 var size_opt: OptionButton
-var script_opt: OptionButton
+## The script choice, as buttons (Michael, Dec 7): one pressed at a time.
+var usual_btn: Button
+var dynamic_btn: Button
+var custom_btn: Button
+var load_btn: Button
+## The Storyteller setting for the next case (Michael, Dec 7): one of
+## Storyteller.PLAYER_SETTINGS. Impartial is internal and never offered here.
+var storyteller: String = Storyteller.DEFAULT_SETTING
+var storyteller_btns: Dictionary = {}
+## Preview: the script sheet as a popup, with Back and Play (and Reroll for Dynamic).
+var preview: Control
+var preview_box: VBoxContainer
+var preview_play: Button
+var preview_dynamic: bool = false
 var script_label: Label
 var notes: Label
 var warn_label: Label
@@ -94,33 +111,46 @@ func _init() -> void:
 	v.add_child(seed_row)
 
 	v.add_child(_label("Script", 18, UITheme.color("ink")))
-	script_opt = OptionButton.new()
-	script_opt.add_item("Default", Pick.DEFAULT)
-	script_opt.add_item("Dynamic (built from every role)", Pick.DYNAMIC)
-	script_opt.add_item("Load from file…", Pick.LOAD)
-	script_opt.add_item("Custom…", Pick.CUSTOM)
-	script_opt.item_selected.connect(_on_script_pick)
-	var pick_row = HBoxContainer.new()
-	pick_row.add_theme_constant_override("separation", 8)
-	script_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pick_row.add_child(script_opt)
+	var picks := ButtonGroup.new()
+	# The name opens its preview, and the preview is the way into the case (Michael, Dec 7).
+	usual_btn = _pick_button(ScriptDef.DEFAULT_NAME, picks, func(): open_preview(false))
+	usual_btn.tooltip_text = PREVIEW_TIP
+	v.add_child(_pick_row([usual_btn]))
+	dynamic_btn = _pick_button("Dynamic", picks, func(): open_preview(true))
+	dynamic_btn.tooltip_text = DYNAMIC_TIP
+	v.add_child(_pick_row([dynamic_btn]))
+	custom_btn = _pick_button("Custom", picks, func(): _on_script_pick(Pick.CUSTOM))
+	custom_btn.tooltip_text = CUSTOM_TIP
+	load_btn = Button.new()
+	load_btn.text = "Load from File..."
+	load_btn.tooltip_text = LOAD_TIP
+	load_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	load_btn.pressed.connect(func(): _on_script_pick(Pick.LOAD))
+	v.add_child(_pick_row([custom_btn, load_btn]))
+	# The Storyteller (Michael, Dec 7): a row under the script, Balanced pressed by default.
+	v.add_child(_label("The Storyteller", 18, UITheme.color("ink")))
+	var st_group := ButtonGroup.new()
+	var st_row: Array = []
+	for key in Storyteller.PLAYER_SETTINGS:
+		var k: String = key
+		var b := _pick_button(STORYTELLER_NAMES[k], st_group, func():
+			storyteller = k
+			_refresh())
+		b.name = "Storyteller_" + k
+		b.tooltip_text = STORYTELLER_TIPS[k]
+		storyteller_btns[k] = b
+		st_row.append(b)
+	v.add_child(_pick_row(st_row))
+	# Reroll lives on Dynamic's preview now (Michael, Dec 7).
 	reroll_btn = Button.new()
 	reroll_btn.text = "Reroll"
-	reroll_btn.tooltip_text = "Deal another case: a new case number, and the dynamic script built from it."
+	reroll_btn.tooltip_text = REROLL_TIP
 	reroll_btn.pressed.connect(func():
 		case_seed = fresh_seed()
 		_roll_dynamic()
-		_refresh())
-	pick_row.add_child(reroll_btn)
-	var edit_btn = Button.new()
-	edit_btn.text = "Edit…"
-	edit_btn.tooltip_text = "Open this script in the editor (it becomes a custom script)."
-	edit_btn.pressed.connect(func():
-		sheet.hide()
-		editor.edit(chosen)
-		editor.show())
-	pick_row.add_child(edit_btn)
-	v.add_child(pick_row)
+		_refresh()
+		if preview != null and preview.visible:
+			_fill_preview())
 	var marks_row = HBoxContainer.new()
 	marks_row.add_theme_constant_override("separation", 8)
 	marks_btn = Button.new()
@@ -189,6 +219,8 @@ func _init() -> void:
 		_refresh())
 	add_child(marks_panel)
 
+	_build_preview()
+
 	load_dialog = FileDialog.new()
 	load_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	load_dialog.access = FileDialog.ACCESS_USERDATA
@@ -213,6 +245,9 @@ func load_last() -> void:
 	if cfg.load(settings_path) != OK:
 		return
 	var n: int = int(cfg.get_value("new_case", "town_size", count))
+	var st: String = Storyteller.setting_key(str(cfg.get_value("new_case", "storyteller", storyteller)))
+	if st in Storyteller.PLAYER_SETTINGS:
+		storyteller = st
 	if C.SETUPS.has(n):
 		count = n
 	match str(cfg.get_value("new_case", "script", "default")):
@@ -233,6 +268,7 @@ func save_last() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(settings_path)
 	cfg.set_value("new_case", "town_size", count)
+	cfg.set_value("new_case", "storyteller", storyteller)
 	var kind: String = "dynamic" if dynamic_mode else ("default" if chosen.is_default() else "custom")
 	cfg.set_value("new_case", "script", kind)
 	if kind == "custom":
@@ -245,13 +281,18 @@ func save_last() -> void:
 ## can_cancel: false when there is nothing to go back to. debug_on shows the playtest marks and
 ## applies them to dynamic scripts. from_title: opened from the title screen, so Back returns
 ## there and no case is abandoned (playtest release, Nov 29).
+## Opened from the title screen: Back returns there, even with a case behind it (Codex on #809).
+var opened_from_title: bool = false
+
 func open(can_cancel: bool, debug_on: bool = false, from_title: bool = false) -> void:
 	debug = debug_on
+	opened_from_title = from_title
 	cancel_btn.visible = can_cancel or from_title
 	cancel_btn.text = "Back" if from_title else "Back to the case"
 	warn_label.visible = can_cancel and not from_title
 	editor.hide()
 	marks_panel.hide()
+	preview.hide()
 	sheet.show()
 	if dynamic_mode:
 		_roll_dynamic()
@@ -273,8 +314,8 @@ func _roll_dynamic() -> void:
 	chosen = ScriptBuilder.dynamic(opts)
 
 
-func _on_script_pick(i: int) -> void:
-	match script_opt.get_item_id(i):
+func _on_script_pick(pick: int) -> void:
+	match pick:
 		Pick.DEFAULT:
 			dynamic_mode = false
 			chosen = ScriptDef.default_script()
@@ -307,9 +348,12 @@ func _refresh() -> void:
 		if int(size_opt.get_item_metadata(i)) == count:
 			size_opt.select(i)
 	var pick: int = Pick.DYNAMIC if dynamic_mode else (Pick.DEFAULT if chosen.is_default() else Pick.CUSTOM)
-	script_opt.select(script_opt.get_item_index(pick))
-	reroll_btn.visible = dynamic_mode
+	usual_btn.set_pressed_no_signal(pick == Pick.DEFAULT)
+	dynamic_btn.set_pressed_no_signal(pick == Pick.DYNAMIC)
+	custom_btn.set_pressed_no_signal(pick == Pick.CUSTOM)
 	seed_spin.set_value_no_signal(case_seed)
+	for k in storyteller_btns:
+		storyteller_btns[k].set_pressed_no_signal(k == storyteller)
 	marks_btn.get_parent().visible = debug
 	var ms: String = marks_panel.summary()
 	marks_label.text = ("Marks apply to dynamic scripts. " + ms) if ms != "" else "No playtest marks."
@@ -334,3 +378,125 @@ func _label(t: String, size: int, col: Color) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", col)
 	return l
+
+
+## Tooltips (approved, Michael, Dec 7).
+const DYNAMIC_TIP = "A fresh script each case, built from every gift, minion and demon."
+const CUSTOM_TIP = "Choose the roles yourself."
+const LOAD_TIP = "Play a script saved from the editor."
+const REROLL_TIP = "Deal another case: a new case number, and the dynamic script built from it."
+const PREVIEW_TIP = "See this script's roles before you play."
+## The Storyteller's names and tooltips (Michael, Dec 7: approved; Balanced in his words).
+const STORYTELLER_NAMES = {"friendly": "Friendly", "balanced": "Balanced", "spiteful": "Spiteful"}
+const STORYTELLER_TIPS = {
+	"friendly": "The Storyteller is on the town's side: its close calls go good's way, all case long.",
+	"balanced": "The Storyteller presents a curated but fair challenge, ensuring evil isn't too easily defeated but helping good if they are struggling.",
+	"spiteful": "The Storyteller is against the town: its close calls go evil's way, all case long.",
+}
+
+
+func _pick_button(text: String, group: ButtonGroup, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	b.button_group = group
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.pressed.connect(on_press)
+	return b
+
+
+func _pick_row(buttons: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	for b in buttons:
+		row.add_child(b)
+	return row
+
+
+## The script sheet as a popup over the screen, as Roles shows it in play, with the script's
+## name on top; Back closes it, Play starts the case with this script as shown.
+func _build_preview() -> void:
+	preview = Control.new()
+	preview.name = "ScriptPreview"
+	preview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preview.mouse_filter = Control.MOUSE_FILTER_STOP
+	preview.hide()
+	add_child(preview)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.04, 0.07, 0.6)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preview.add_child(dim)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UITheme.panel("paper"))
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.offset_left = 80
+	panel.offset_right = -80
+	panel.offset_top = 30
+	panel.offset_bottom = -30
+	preview.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(scroll)
+	preview_box = VBoxContainer.new()
+	preview_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	preview_box.add_theme_constant_override("separation", 10)
+	scroll.add_child(preview_box)
+	var foot := HBoxContainer.new()
+	foot.alignment = BoxContainer.ALIGNMENT_END
+	foot.add_theme_constant_override("separation", 8)
+	v.add_child(foot)
+	var back := Button.new()
+	back.text = "Back"
+	back.pressed.connect(close_preview)
+	foot.add_child(back)
+	foot.add_child(reroll_btn)
+	preview_play = Button.new()
+	preview_play.text = "Play"
+	preview_play.custom_minimum_size.x = 120
+	preview_play.pressed.connect(_play_preview)
+	foot.add_child(preview_play)
+
+
+## Preview The Usual Sinners, or Dynamic (as the current case number deals it).
+func open_preview(dynamic: bool) -> void:
+	preview_dynamic = dynamic
+	if dynamic:
+		dynamic_mode = true
+		_roll_dynamic()
+	else:
+		dynamic_mode = false
+		chosen = ScriptDef.default_script()
+	_refresh()
+	_fill_preview()
+	# The setup underneath hides while the preview is up, so neither the mouse nor the keyboard
+	# can change the choice behind the sheet (Codex on #815).
+	sheet.hide()
+	preview.show()
+	if not preview_play.disabled:
+		preview_play.grab_focus()
+
+
+func close_preview() -> void:
+	preview.hide()
+	sheet.show()
+
+
+func _fill_preview() -> void:
+	for ch in preview_box.get_children():
+		preview_box.remove_child(ch)
+		ch.queue_free()
+	var minions: int = int(C.SETUPS.get(count, {"minions": 1}).minions)
+	Roles.build_sheet(preview_box, chosen, count, minions, null, false)
+	reroll_btn.visible = preview_dynamic
+	preview_play.disabled = start_btn.disabled
+
+
+func _play_preview() -> void:
+	if start_btn.disabled:
+		return
+	close_preview()
+	start_btn.pressed.emit()

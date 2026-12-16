@@ -123,12 +123,20 @@ func _test_day_pane(scene) -> void:
 	_check(scene.map.zoom_block == "" and _labels(scene).any(func(t): return t.begins_with("Examine ")), "Back returns to the town view")
 	var someone = g.w.living().filter(func(n): return g.can_see_ui(n) and n.busy_with == "")
 	if not someone.is_empty():
-		# Before you've committed to a block, its people aren't clickable: a click looks closer at
-		# their block and offers nobody for a talk (Michael, Nov 29).
-		scene._on_map_clicked("npc", someone[0].id)
+		# Item 1 (Dec 1): clicking a person on a zoomed-in block selects their
+		# profile and offers "Talk to <name>" — the same walk-to-talk the Townsfolk
+		# list offers (it asks first, then walks you over and talks). The click
+		# itself moves nobody, starts no conversation, and doesn't zoom: the block
+		# is already the one you're looking at.
 		var their_block: String = g.w.loc_block(someone[0].loc)
-		_check(not g.moved and scene.map.zoom_block == their_block and not _labels(scene).any(func(t): return t.begins_with("Talk to ")),
-			"a person clicked before committing zooms to their block and isn't offered for a talk")
+		_press(scene, "Examine " + C.block_name(their_block))
+		_check(scene.map.zoom_block == their_block, "examining their block zooms in (%s)" % their_block)
+		scene._on_map_clicked("npc", someone[0].id)
+		labels = _labels(scene)
+		_check(scene.profile.current() == someone[0].id and scene._day_pick == someone[0].id,
+			"clicking a person selects their profile (%s)" % someone[0].name)
+		_check(not g.moved and scene.map.zoom_block == their_block and labels.any(func(t): return t == "Talk to " + someone[0].name),
+			"and offers Talk to %s without moving or zooming (%s)" % [someone[0].name, str(labels)])
 		_press(scene, "Back to town view")
 	_press(scene, "Examine " + C.block_name(b0))
 	_press(scene, "Visit " + C.block_name(b0))
@@ -236,8 +244,8 @@ func _test_reading_holds_phase(scene) -> void:
 	_check(scene._phase_held and not scene.inspect_pages.is_empty(), "and the records page is up, holding the phase")
 	_check(scene.day_label.text == label_before, "the clock still shows the morning (%s)" % scene.day_label.text)
 	_check(scene.cast_list._frozen != null, "the townsfolk list holds its lines")
-	# A command from the menus (the cast in text, say) waits too: it would clear the page (Codex, #369).
-	scene._run("cast")
+	# A command from the menus (the log, say) waits too: it would clear the page (Codex, #369).
+	scene._run("log")
 	_check(scene._phase_held and not scene.inspect_pages.is_empty(), "a menu command doesn't clear the page or strand the hold")
 	scene._inspect_next()
 	scene.finish_streaming()
@@ -365,7 +373,7 @@ func _test_traces_before_meeting(scene) -> void:
 				"approach": scene._run("decline")
 				"talk": scene._run("bye")
 				"meeting": scene._run("done" if g.town_quiet else "wait")
-				"nomination": scene._run("vote no")
+				"nomination": scene._run("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 				"night": scene._run("sleep")
 				"over": break
 				_: scene._run("wait")

@@ -2,6 +2,8 @@
 ## caught-out ladder (split from `sim/mind_dialogue.gd`).
 extends "res://sim/mind_dialogue_base.gd"
 
+const Confront = preload("res://sim/confront.gd")
+
 
 ## The player follows up on a hint ("what's your reason?"). They may still keep it back;
 ## if they tell, it comes out as their gift and the reading (as in answer_gift at full
@@ -145,8 +147,10 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		return pressed
 	if night >= 0:
 		# Shown someone's sighting of a night it spent at home, it knows that person lied about it.
-		if kind == "sighting" and str(card.get("source", "")) != "player":
-			load("res://sim/social.gd").caught_lying(w, n, str(card.get("source", "")), "sighting", {"day": int(night)})
+		# The card is a real receipt from the board: it lands at full strength on its original
+		# witness (relay_source), never on whoever passed it on (lied_about_me.md 3b).
+		if kind == "sighting" and _sighting_witness(card) != "player":
+			load("res://sim/social.gd").caught_lying(w, n, _sighting_witness(card), "sighting", {"day": int(night)})
 		# Shown a sighting of themselves, they may add what the death record says of that night
 		# (BACKLOG "Explicit night-sighting rebuttals"): after whatever else they answer, speech
 		# only, to the Demonologist alone (no one else hears it, so no ledger entry).
@@ -189,7 +193,9 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_night", "subject": n.id}}
 		var witness_lying: Dictionary = _witness_lying(w, n, card, night, r)
 		if not witness_lying.is_empty():
-			lines.append(witness_lying)
+			# Or, where the script allows, a Changeling or Confessor guess (D20, sim/confront.gd).
+			var guess: Dictionary = Confront.sighting(w, n, int(night), str(card.get("block", "")), w.by_id[_sighting_witness(card)].name)
+			lines.append(witness_lying if guess.is_empty() else guess)
 		lines.append_array(reb_after.call())
 		var pressed: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)
 		pressed["dialogue_exchange"] = {"action": "challenge_night", "subject": n.id}
@@ -209,15 +215,19 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 			var pressed_multi: Dictionary = _challenged(n, {"lines": lines, "facts": facts}, card)
 			pressed_multi["dialogue_exchange"] = {"action": "challenge_trace_case", "subject": n.id}
 			return pressed_multi
-	# A reading that calls them evil, answered privately by Marked (burdens prototype).
+	# A reading that calls them evil: confronting a secret (D20, Michael, Dec 12; sim/confront.gd).
+	# Owned (Marked, real or bluffed), the answer stands alone; a denial, an accusation of the
+	# reader or "their gift misled them" leads into the usual gift answer below.
 	if kind == "info" and about_me:
-		var ba: Dictionary = Burdens.answer_evil_reading(w, n, {"role": str(card.get("role", "")), "data": d}, false, "player", w.by_id[str(card.get("source", ""))].name if w.by_id.has(str(card.get("source", ""))) else "")
-		if not ba.is_empty():
-			_dialogue().on_question(w, n)
-			lines.append(ba["line"])
-			if not ba["fact"].is_empty():
-				facts.append(ba["fact"])
-			return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_gift", "subject": n.id}}
+		var reader: String = w.by_id[str(card.get("source", ""))].name if w.by_id.has(str(card.get("source", ""))) else ""
+		var cf: Dictionary = Confront.reading(w, n, {"role": str(card.get("role", "")), "data": d, "day": int(card.get("day", -1))}, reader)
+		if not cf.is_empty():
+			lines.append(cf["line"])
+			if cf.get("done", false):
+				_dialogue().on_question(w, n)
+				if not cf.get("fact", {}).is_empty():
+					facts.append(cf["fact"])
+				return {"lines": lines, "facts": facts, "dialogue_exchange": {"action": "challenge_gift", "subject": n.id}}
 	# Their gift: a true naming opens them up; otherwise pressure decides.
 	var bonus = 1 if naming_me and d.get("role", "") == mine else 0
 	var tier = mini(_dialogue()._target_tier(w, n) + bonus, 4)
@@ -411,11 +421,20 @@ static func _note_press(n, night: int) -> void:
 ## witness a liar, with Confidence over the same gate. Evil uses it freely; a good NPC says it
 ## only if it really was home (one who knows the sighting is true doesn't). A line only: it
 ## adds no doubt of the witness. {} when it doesn't apply.
+## Who saw it, on a sighting card: the original witness of a relayed sighting (relay_source),
+## else its source. (A Medium's relayed reading has the fields the other way round; it isn't a
+## sighting and never comes here: Argon's note on lied_about_me.md.)
+static func _sighting_witness(card: Dictionary) -> String:
+	return str(card.get("relay_source", card.get("source", "")))
+
+
+## Shown a sighting of itself on a night it says it spent at home, it calls the witness a liar,
+## always (lied_about_me.md 3b): its confidence sets only how hard it says it. Evil does the
+## same wherever its account says home, so the outrage is never a tell.
 static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary) -> Dictionary:
-	# The meeting defence's Confidence gate (MindMeeting, "is lying, and you should ask...").
-	if str(card.get("kind", "")) != "sighting" or trait_of(n, "confidence") <= 0.6:
+	if str(card.get("kind", "")) != "sighting":
 		return {}
-	var src: String = str(card.get("relay_source", card.get("source", "")))
+	var src: String = _sighting_witness(card)
 	if src == "" or src == n.id or not w.by_id.has(src):
 		return {}
 	if not reply.get("facts", []).any(func(f): return f.get("kind", "") == "alibi" and f.get("home", false) and f.get("source", "") == n.id):
@@ -425,7 +444,17 @@ static func _witness_lying(w, n, card: Dictionary, night: int, reply: Dictionary
 	var witness = w.by_id[src]
 	if n.is_evil() and str(n.history.get(w.time_key(night, C.NIGHT), "home")).begins_with("night:"):
 		w.dlog.think(n.id, "lie", "Called %s a liar for seeing it out on night %d." % [witness.name, night], {"lie": true, "why": "denying a true sighting of its night's work"})
-	return say_voiced(n, "press_witness_lying", "%s is lying about seeing me." % witness.name, {"witness": witness.name})
+	# Herald's lines, approved by Michael (Dec 5): {claim} in the speaker's first person without
+	# the night, {night} the spoken ordinal. The unsure line when it can't tell a lie from a
+	# slip (an honest mistake at least as likely as a lie, LieGuilt) or isn't a confident soul.
+	var guilt: float = load("res://sim/lie_guilt.gd").guilt(w, n, src, {"kind": "sighting", "night": night})
+	var sure: bool = trait_of(n, "confidence") > 0.6 and (guilt >= 0.5 or n.is_evil())
+	var blk: String = str(card.get("block", ""))
+	var slots: Dictionary = {"liar": witness.name, "night": C.ordinal_night(night),
+		"claim": ("I was out on %s" % C.block_name(blk)) if blk != "" else "I was out"}
+	if sure:
+		return say_voiced(n, "rebut_lied_about_me_private", "%s is lying about seeing me. I was home %s." % [witness.name, C.spoken_when(night, w.day)], slots)
+	return say_voiced(n, "rebut_lied_about_me_private_unsure", "I was home %s. I don't know why %s would say otherwise." % [C.spoken_when(night, w.day), witness.name], slots)
 
 ## Whether n has named its gift (or evil its bluff): publicly, or privately to the player
 ## (`max_tier` 3, as the roles' duty checks read it; Codex on #368).

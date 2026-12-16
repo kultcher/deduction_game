@@ -44,9 +44,12 @@ func _run(size: int) -> void:
 	check(social_before == g.w.npcs.map(func(n): return [Evil.public_hostility(g.w, n), Evil.public_heat(g.w, n), Evil.exposure(g.w, n)]), "the aggregate receipt does not duplicate nomination/voter hostility or heat")
 	g.w.public_log = with_receipt
 	g.w.public_log[-1].data["private_victim"] = "not-public"
-	var number = GameBoard.add_card(g, {"kind": "vote", "source": "player", "subject": tally.yes + [nominee.id], "day": 2, "phase": 2,
-		"nominee": nominee.id, "by": nominator.id, "yes": tally.yes.duplicate(), "no": tally.no.duplicate(), "player_yes": tally.player_yes,
-		"count": tally.count, "threshold": tally.threshold, "outcome": tally.outcome, "text": "The public vote tally"})
+	# The nomination card the meeting files (game/game_meeting.gd nomination_card): the nominee,
+	# the nominator and every voter are its subjects.
+	var number = GameBoard.add_card(g, preload("res://game/game_meeting.gd").nomination_card(g, nominee.id, nominator.id, tally.yes, tally.no,
+		"yes" if tally.player_yes else "no", tally.count, tally.threshold, tally.outcome))
+	var raw0: Dictionary = g.board[number - 1]
+	check(raw0.kind == "nomination" and nominee.id in raw0.subject and nominator.id in raw0.subject and tally.no.all(func(p): return p in raw0.subject) and tally.yes.all(func(p): return p in raw0.subject), "a nomination card's subjects are the nominee, the nominator and every voter, for and against")
 	var raw: Dictionary = g.board[number - 1]
 	var fact = Evidence.normalize_card(raw)
 	var rng = g.w.rng.state
@@ -64,10 +67,13 @@ func _run(size: int) -> void:
 		var heard = GamePresentation._evaluate_deduction(g, n, g.board[ded - 1], 1.0, false)
 		var listener = n.shadow if n.is_evil() else n
 		check(heard.get("workshop", false) and fact.id in listener.workshop_state.facts, "strict public-vote presentation retains its receipt for " + n.id)
+	var settled = raw.duplicate(true)
+	settled["outcome"] = "hanged"
+	check(Evidence.normalize_card(settled).id == fact.id, "the day's outcome, filled when the meeting closes, leaves the card's evidence identity alone")
 	var missing = input.duplicate(true)
 	missing.public_events = []
 	check(Assess.activity_card(fact, missing).is_empty(), "a card cannot invent an unannounced public vote")
-	for changes in [{"nominee": "outsider"}, {"count": tally.count + 1}, {"by": "outsider"}, {"yes": tally.yes + ["outsider"]}, {"no": tally.no + [tally.no[0] if not tally.no.is_empty() else nominator.id]}, {"player_yes": "no"}, {"phase": 3}, {"day": 1}, {"outcome": "invented"}]:
+	for changes in [{"nominee": "outsider"}, {"count": tally.count + 1}, {"nominator": "outsider"}, {"yes": tally.yes + ["outsider"]}, {"no": tally.no + [tally.no[0] if not tally.no.is_empty() else nominator.id]}, {"player_vote": "maybe"}, {"subject": raw0.subject.filter(func(p): return p not in tally.no) if not tally.no.is_empty() else [nominee.id]}, {"phase": 3}, {"day": 1}, {"vote_outcome": "invented"}]:
 		var bad = raw.duplicate(true)
 		bad.erase("when")
 		bad.merge(changes, true)

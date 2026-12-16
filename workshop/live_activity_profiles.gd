@@ -3,10 +3,31 @@
 ## and the GDScript single-person likelihood, crossing and trace readings (split from
 ## `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_base.gd"
+const PublicEvidence = preload("res://workshop/public_evidence.gd")
 static var demon_route_cache = {}
 
 static func relevant(cards: Array) -> Array:
-	return cards.filter(func(c): return c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+	return cards.filter(func(c): return c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "confessor"]))
+
+## A person's own "home" counts only on a contested night (Michael, Nov 30, the game-knowledge
+## rates' 1b): with nothing else that night that could place anyone out (an unquoted sighting,
+## vigil, trace or night-walker's report), "I was home" is what everyone says and weighs
+## nothing. A witness's word for someone else, the listener's own knowledge and quoted cards
+## are left as they are.
+static func contested_alibis(cards: Array) -> Array:
+	var contested: Dictionary = {}
+	for c in relevant(cards):
+		if c.kind in ["alibi", "refusal"] or c.get("quoted", false):
+			continue
+		contested[int(c.get("night", -1))] = true
+	return cards.filter(func(c): return not (c.get("kind", "") == "alibi" and not c.get("known_self", false) \
+		and not c.get("quoted", false) and str(c.get("source", "")) == str(c.get("subject", "")) \
+		and not contested.has(int(c.get("night", -1)))))
+
+## A whereabouts refusal that keeps its night (LiveAssessment; REFUSAL_ANSWER_WEIGHT): an answer
+## about that night in the movement model. A gift refusal keeps no night and stays out.
+static func is_night_refusal(c: Dictionary) -> bool:
+	return c.get("kind", "") == "refusal" and int(c.get("night", -1)) >= 0 and c.has("answer_weight")
 
 ## Everything routes() and factors() read from a card list: the movement-relevant
 ## cards, relayed cards (in order) and each person's claimed role. Two listeners who
@@ -18,7 +39,7 @@ static func movement_inputs(view: Dictionary, cards: Array, knowledge: Dictionar
 		var role: String = role_of(cards, person.id, knowledge)
 		roles.append([role, role_hearing(cards, person.id, role)] if weighted else role)
 	var has_struct_trace: bool = include_context and cards.any(func(x): return x.kind == "trace" and x.get("data", {}).has("family"))
-	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "evening", "trace", "coverage", "alibi"] or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
+	return [cards.filter(func(c): return c.has("relay_source") or c.kind in ["sighting", "trace", "coverage", "alibi"] or is_night_refusal(c) or (include_context and c.kind == "secret_claim") or (has_struct_trace and ((c.kind == "context" and c.get("context_kind", "") in ["home", "work", "haunt", "bond"]) or c.kind == "location")) or (c.kind == "report" and c.role in ["nightwatch", "warden", "lamplighter", "veteran", "medium", "monitor", "sexton", "confessor"])), roles] \
 		+ ([float(view.confessor_share), view.get("regular_haunts", {})] if float(view.get("confessor_share", 0.0)) > 0.0 else [])
 
 static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) -> String:
@@ -31,14 +52,6 @@ static func role_of(cards: Array, person: String, knowledge: Dictionary = {}) ->
 			return card.role
 	return ""
 
-## Whether the person's own (unquoted) Sexton report says it tolled on this night.
-static func sexton_tolled(cards: Array, person: String, night: int) -> bool:
-	for card in cards:
-		if card.get("kind", "") == "report" and str(card.get("role", "")) == "sexton" and not card.get("quoted", false) \
-				and str(card.get("source", "")) == person and int(card.get("data", {}).get("night", card.get("night", -1))) == night:
-			return true
-	return false
-
 static func role_hearing(cards: Array, person: String, role: String) -> float:
 	var strength = 0.0
 	for card in cards:
@@ -47,60 +60,6 @@ static func role_hearing(cards: Array, person: String, role: String) -> float:
 	return strength
 
 # --- Routes & Paths ---
-
-static func _paths(view: Dictionary, person: Dictionary, night: int, cards: Array, knowledge: Dictionary, strict_reports: bool = true) -> Array:
-	if not History.alive_at_night(view, person.id, night):
-		return [[]]
-	var role = role_of(cards, person.id, knowledge)
-	var paths: Array = [[]]
-	for block in C.BLOCKS:
-		paths.append(C.route(person.home, block))
-	if role in ["", "lamplighter"] or (role == "sexton" and sexton_tolled(cards, person.id, night)):
-		paths.append(C.BLOCKS.keys())
-	var result: Array = []
-	for path in paths:
-		var out: bool = not path.is_empty()
-		if knowledge.get("self") == person.id and knowledge.get("own_outings", {}).has(str(night)) and out != knowledge.own_outings[str(night)]:
-			continue
-		var okay = true
-		for card in cards:
-			if strict_reports and card.has("relay_source") and not card.get("quoted", false) and card.relay_source == person.id and card.relay_observed_at.day == night:
-				var hearth: String = view.people.filter(func(p): return p.id == card.source)[0].home
-				okay = okay and out and path.back() == hearth
-			if card.get("night", -1) != night or card.get("quoted", false):
-				continue
-			if card.kind == "sighting" and (card.get("hearing_weight", 1.0) < 1.0 or card.get("admitted", false)):
-				continue  # (an admitted outing is only the teller's word: no hard route)
-			if card.kind == "sighting" and person.id in card.get("subjects", [card.get("subject", "")]):
-				okay = okay and out and (card.block == "" or (C.vigil_sees_path(card.block, path, str(person.get("home", ""))) if card.get("complete", false) else card.block in path))
-				if card.has("guard_claim"):
-					okay = okay and out and path.back() == card.block
-			elif card.kind == "sighting" and card.get("complete", false) and person.id not in card.get("excluded", []):
-				# Logical consistency; the probabilistic score uses VIGIL_MISS instead.
-				okay = okay and not C.vigil_sees_path(card.block, path, str(person.get("home", "")))
-			elif card.kind == "alibi" and card.subject == person.id and not card.get("known_self", false):
-				okay = okay and not out
-			elif card.kind == "coverage" and person.id not in card.get("excluded", []):
-				okay = okay and not C.vigil_sees_path(card.block, path, str(person.get("home", "")))
-			elif card.kind == "report" and card.role == "nightwatch":
-				if strict_reports and card.source == person.id:
-					okay = okay and out and path.back() == card.data.block
-				elif strict_reports and not card.get("duty_only", false):
-					okay = okay and ((card.data.block in path) == (person.id in card.data.seen))
-			elif strict_reports and card.kind == "report" and card.role == "monitor" and card.source != person.id and not card.get("duty_only", false) and not card.get("data", {}).get("walked", false):
-				# "No one walked by my house": nobody else's route crossed the Monitor's block.
-				okay = okay and not (card.data.block in path)
-			elif strict_reports and card.kind == "report" and card.role == "warden" and card.source == person.id:
-				okay = okay and out and path.back() == card.get("block", "")
-			elif strict_reports and card.kind == "report" and card.role == "medium" and card.source == person.id:
-				okay = okay and out and path.back() == card.data.get("block", card.get("block", ""))
-			elif strict_reports and card.kind == "report" and card.role == "lamplighter" and card.source == person.id:
-				okay = okay and path.size() == C.BLOCKS.size()
-			if not okay:
-				break
-		if okay:
-			result.append(path)
-	return result
 
 ## The listener's known home nights (view.own_home) as movement cards: one soft alibi a
 ## night ("I know I was home"), doubted only by its self-doubt (FlagKnownSelf). They exist
@@ -126,227 +85,10 @@ static func own_home_cards(view: Dictionary) -> Array:
 	out.sort_custom(func(a, b): return a.night < b.night)
 	return out
 
-static func _likelihood_gd(view: Dictionary, cards: Array, person: Dictionary, alignment: String) -> float:
-	var relevant_cards = relevant(cards)
-	var nights: Array = []
-	for card in relevant_cards:
-		if card.get("night", -1) >= 0 and card.night not in nights:
-			nights.append(card.night)
-	var role = role_of(cards, person.id)
-	var gift: bool = C.ROLES.get(role, {}).get("night_walk", false)
-	var profiles: Array = [{"kind": alignment, "weight": 1.0}] if alignment not in ["good", "converted"] else [
-		{"kind": "ordinary", "weight": WALKER_CLAIM_HOME if gift else 0.75},
-		{"kind": "gift", "weight": WALKER_CLAIM_GIFT if gift else 0.15}, {"kind": "secret", "weight": WALKER_CLAIM_SECRET if gift else 0.1}]
-	if alignment in ["good", "converted"] and role != "" and not gift:
-		profiles = [{"kind": "ordinary", "weight": 0.9}, {"kind": "secret", "weight": 0.1}]
-	if alignment in ["good", "converted"] and role != "" and cards.any(func(c): return c.get("source", "") == person.id and c.has("hearing_weight")):
-		var strength: float = role_hearing(cards, person.id, role)
-		profiles = [{"kind": "ordinary", "weight": lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength)}, {"kind": "gift", "weight": lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength)}, {"kind": "secret", "weight": lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength)}]
-	if alignment in ["good", "converted"] and not secret_errand:
-		profiles = _without_errand(profiles)
-	var reports_by_night: Array = []
-	for night in nights:
-		var reports: Array = []
-		var incidents: Array = []
-		for card in relevant_cards:
-			if card.night != night:
-				continue
-			var incident: String = _alibi_incident(card) if card.kind == "alibi" else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
-			if incident in incidents:
-				continue
-			incidents.append(incident)
-			reports.append(card)
-		reports_by_night.append(reports)
-	var total = 0.0
-	for profile in profiles:
-		var tables: Array = []
-		for n in range(nights.size()):
-			var night = nights[n]
-			var current: String = alignment
-			if alignment == "converted":
-				var curse: Dictionary = view.chronology.curse
-				current = "minion" if night * 4 + 3 >= curse.from and night * 4 + 3 < curse.until else "good"
-			var paths: Array = _profile_paths(view, person, night, "minion" if alignment == "converted" and current == "minion" else profile.kind, cards)
-			var by_evening: Array = []
-			for evening in C.BLOCKS:
-				var products = PackedFloat64Array()
-				for path in paths:
-					var p: float = path.weight
-					for card in reports_by_night[n]:
-						p *= _observed(card, person.id, evening, path.path, current, view, night, cards, alignment, bool(path.get("summoned", false)))
-					products.append(p)
-				by_evening.append(products)
-			tables.append(by_evening)
-		for haunt in C.BLOCKS:
-			var weight: float = profile.weight / C.BLOCKS.size()
-			for n in range(nights.size()):
-				var sum = 0.0
-				var e: int = 0
-				for evening in C.BLOCKS:
-					var evening_p: float = 0.7 if evening == haunt else 0.1
-					for p in tables[n][e]:
-						sum += evening_p * p
-					e += 1
-				weight *= sum
-			total += weight
-	return total
-
 ## Whether the script deals Unrequited (burdens prototype): the movement model then scores a
 ## good holder on their own column, in the worlds where they hold it.
 static func deals_unrequited(view: Dictionary) -> bool:
 	return "unrequited" in view.get("world_options", {}).get("modifiers", [])
-
-## A good person's movement likelihood as the Unrequited holder (C#:
-## LiveActivityKernel.UnrequitedLikelihood, which the kernel uses; this is the mirror the
-## suites check it against). Their good profiles, with the ordinary one also visiting the
-## beloved every night (UNREQUITED_VISIT_CHANCE = 1.0; sim/burdens.gd unrequited_visit),
-## forward over nights 0 to the last night a card is about. A visit is the way to the beloved's
-## block (including a same-block walk, which still counts as out, or Chapel Hill once the
-## beloved is dead). The beloved: the one their own Unrequited claim names, else anyone else.
-static func _unrequited_likelihood_gd(view: Dictionary, cards: Array, person: Dictionary) -> float:
-	var q: float = Tuning.Burden.UNREQUITED_VISIT_CHANCE
-	var relevant_cards = relevant(cards)
-	var nights: Array = []
-	for card in relevant_cards:
-		if card.get("night", -1) >= 0 and card.night not in nights:
-			nights.append(card.night)
-	var role = role_of(cards, person.id)
-	var gift: bool = C.ROLES.get(role, {}).get("night_walk", false)
-	var profiles: Array = [{"kind": "ordinary", "weight": WALKER_CLAIM_HOME if gift else 0.75},
-		{"kind": "gift", "weight": WALKER_CLAIM_GIFT if gift else 0.15}, {"kind": "secret", "weight": WALKER_CLAIM_SECRET if gift else 0.1}]
-	if role != "" and not gift:
-		profiles = [{"kind": "ordinary", "weight": 0.9}, {"kind": "secret", "weight": 0.1}]
-	if role != "" and cards.any(func(c): return c.get("source", "") == person.id and c.has("hearing_weight")):
-		var strength: float = role_hearing(cards, person.id, role)
-		profiles = [{"kind": "ordinary", "weight": lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength)}, {"kind": "gift", "weight": lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength)}, {"kind": "secret", "weight": lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength)}]
-	if not secret_errand:
-		profiles = _without_errand(profiles)
-	var reports_by_night: Array = []
-	for night in nights:
-		var reports: Array = []
-		var incidents: Array = []
-		for card in relevant_cards:
-			if card.night != night:
-				continue
-			var incident: String = _alibi_incident(card) if card.kind == "alibi" else (("trace:%s:%d" % [str(card.data.get("scene", "")), int(card.data.get("slot", 0))]) if card.kind == "trace" else card.id)
-			if incident in incidents:
-				continue
-			incidents.append(incident)
-			reports.append(card)
-		reports_by_night.append(reports)
-	var named: String = ""
-	for card in cards:
-		if card.get("kind", "") == "secret_claim" and not card.get("quoted", false) and claim_walks(card) and str(card.get("source", "")) == person.id \
-				and str(card.get("subject", "")) == person.id and str(card.get("data", {}).get("beloved", "")) in ids_of_view(view) and str(card.data.beloved) != person.id:
-			named = str(card.data.beloved)
-			break
-	var beloveds: Array = [named] if named != "" else view.people.filter(func(p): return p.id != person.id).map(func(p): return p.id)
-	# An announced spell break stops the visits from that meeting's night on (as the kernel).
-	var break_night: int = 1 << 30
-	for card in cards:
-		if card.get("kind", "") == "secret_claim" and not card.get("quoted", false) and str(card.get("source", "")) == person.id \
-				and str(card.get("subject", "")) == person.id and bool(card.get("data", {}).get("spell_broken", false)):
-			var bd: int = int(card.get("observed_at", {}).get("day", -1))
-			if bd >= 0:
-				break_night = mini(break_night, bd)
-	var max_night: int = -1
-	for night in nights:
-		max_night = maxi(max_night, int(night))
-	var total: float = 0.0
-	for profile in profiles:
-		var visits: bool = profile.kind == "ordinary"
-		var ord: Array = []
-		var vis: Array = []
-		for n in range(nights.size()):
-			var night: int = nights[n]
-			var paths: Array = _profile_paths(view, person, night, profile.kind, cards, visits)
-			var by_e: Array = []
-			for evening in C.BLOCKS:
-				var sum: float = 0.0
-				for path in paths:
-					var pv: float = path.weight
-					for card in reports_by_night[n]:
-						pv *= _observed(card, person.id, evening, path.path, "good", view, night, cards, "good", bool(path.get("summoned", false)))
-					sum += pv
-				by_e.append(sum)
-			ord.append(by_e)
-			if not visits:
-				vis.append([])
-				continue
-			var per_b: Array = []
-			for b_id in beloveds:
-				var b: Dictionary = view.people.filter(func(p): return p.id == b_id)[0]
-				var path: Array = []
-				if not History.alive_at_night(view, person.id, night):
-					path = []
-				elif not History.alive_at_night(view, b_id, night):
-					path = C.route(person.home, "hill")
-				else:
-					path = C.route(person.home, b.home)
-				var by_e_v: Array = []
-				for evening in C.BLOCKS:
-					var pv: float = 1.0
-					for card in reports_by_night[n]:
-						pv *= _observed(card, person.id, evening, path, "good", view, night, cards, "good")
-					by_e_v.append(pv)
-				per_b.append(by_e_v)
-			vis.append(per_b)
-		for haunt in C.BLOCKS:
-			var w0: float = profile.weight / C.BLOCKS.size()
-			var fo_n: Array = []
-			for n in range(nights.size()):
-				var sum: float = 0.0
-				var e: int = 0
-				for evening in C.BLOCKS:
-					sum += (0.7 if evening == haunt else 0.1) * float(ord[n][e])
-					e += 1
-				fo_n.append(sum)
-			if not visits:
-				var weight: float = w0
-				for n in range(nights.size()):
-					weight *= float(fo_n[n])
-				total += weight
-				continue
-			var acc: float = 0.0
-			for bi in range(beloveds.size()):
-				var s_n: float = 1.0
-				var s_v: float = 0.0
-				var s_m: float = 0.0
-				for night in range(max_night + 1):
-					var n: int = nights.find(night)
-					var fo: float = 1.0
-					var fv: float = 1.0
-					if n >= 0:
-						fo = float(fo_n[n])
-						fv = 0.0
-						var e: int = 0
-						for evening in C.BLOCKS:
-							fv += (0.7 if evening == haunt else 0.1) * float(vis[n][bi][e])
-							e += 1
-					if night >= break_night:
-						s_n = (s_n + s_v + s_m) * fo
-						s_v = 0.0
-						s_m = 0.0
-						continue
-					if role == "sexton" and sexton_tolled(cards, person.id, night):
-						# The toll walk first, then no visit; a due visit stays due (as the kernel).
-						var t_m: float = (s_v + s_m) * fo
-						s_n = s_n * fo
-						s_v = 0.0
-						s_m = t_m
-						continue
-					var nn: float = s_n * (1.0 - q) * fo
-					var nv: float = (s_n * q + s_v * q + s_m) * fv
-					var nm: float = s_v * (1.0 - q) * fo
-					s_n = nn
-					s_v = nv
-					s_m = nm
-				acc += s_n + s_v + s_m
-			total += w0 * acc / beloveds.size()
-	return total
-
-static func ids_of_view(view: Dictionary) -> Array:
-	return view.people.map(func(p): return p.id)
 
 ## The share of the script's possible demons that never walk at night (the day-killer,
 ## docs/demon_types_plan.md). 0 on every script the game deals today, which leaves every
@@ -361,6 +103,87 @@ static func has_day_evidence(cards: Array) -> bool:
 ## the view as `declared_demon_type`; this static stands in for it in developer experiments
 ## (tools/measure_evidence.gd --declare), where it overrides the view's. Empty in play.
 static var declared_demon_type: String = ""
+
+## The share of the script's Demon types that visit by night and kill the night after (the
+## Breathstealer): the chance the Demon walked on night 0, and the Warden guarded then. 0 with
+## none on the script or an unknown script.
+static func delayed_demon_share(view: Dictionary) -> float:
+	var demons: Array = view.get("script_demons", [])
+	if demons.is_empty():
+		return 0.0
+	# In thousandths, as the C# kernel receives it, so both models read the same rate.
+	return roundf(1000.0 * float(demons.filter(func(d): return C.is_delayed_demon(str(d))).size()) / float(demons.size())) / 1000.0
+
+static func is_delayed_demon(view: Dictionary) -> bool:
+	return delayed_demon_share(view) > 0.0
+
+## The nights a Warden's guard is judged against: {"landed": {"night:id": true}, the doors the
+## Demon reached on a night; "busy": {night: true}, the nights it walked}. With no delayed Demon
+## possible, a Demon death or attack on that night, as before. With one, the visit night as
+## demon_visits reads it: a silencing on day d is a visit on night d-1 that landed, and a mark
+## dying of an earlier visit isn't a visit at all. A guard on the night of that death can't save
+## them (World.resolve_night kills the mark directly, past any guard; Beadle, Dec 7), so it
+## isn't a failed guard, and a guard on the night of the visit is.
+static func guard_nights(view: Dictionary) -> Dictionary:
+	var landed: Dictionary = {}
+	var busy: Dictionary = {}
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var delayed: bool = is_delayed_demon(view)
+	var silenced_on: Dictionary = {}
+	if delayed:
+		for e in events:
+			if str(e.get("kind", "")) == "silenced":
+				for v in e.get("subjects", []):
+					silenced_on["%d:%s" % [int(e.get("at", {}).get("day", -1)), str(v)]] = true
+	for e in events:
+		var ek: String = str(e.get("kind", ""))
+		var d: int = int(e.get("at", {}).get("day", -1))
+		if ek == "demon_attack":
+			busy[d] = true
+		elif ek == "demon_death":
+			if not delayed:
+				busy[d] = true
+			for v in e.get("subjects", []):
+				if delayed and silenced_on.has("%d:%s" % [d, str(v)]):
+					continue
+				landed["%d:%s" % [d, str(v)]] = true
+				busy[d] = true
+		elif ek == "silenced" and delayed and d >= 1:
+			for v in e.get("subjects", []):
+				landed["%d:%s" % [d - 1, str(v)]] = true
+			busy[d - 1] = true
+	return {"landed": landed, "busy": busy}
+
+## With a delayed Demon possible, the Demon's visits read from the events, whatever the
+## script's mix: a silencing on day d is a visit on night d-1; an attack on day d is a visit
+## that night; a death on day d is a visit that night unless its victim was silenced that day
+## (a mark dying of an earlier visit, with no walk). [[night, victim id], ...], the first of
+## each night, in event order.
+static func demon_visits(view: Dictionary) -> Array:
+	var events: Array = view.get("timeline", {}).get("events", [])
+	var silenced_on: Dictionary = {}
+	for e in events:
+		if str(e.get("kind", "")) == "silenced":
+			for v in e.get("subjects", []):
+				silenced_on["%d:%s" % [int(e.get("at", {}).get("day", -1)), str(v)]] = true
+	var out: Array = []
+	var seen: Dictionary = {}
+	for e in events:
+		var ek: String = str(e.get("kind", ""))
+		var d: int = int(e.get("at", {}).get("day", -1))
+		var subs: Array = e.get("subjects", [])
+		var victim: String = str(subs[0]) if not subs.is_empty() else ""
+		var visit: int = -1
+		if ek == "silenced" and d >= 1:
+			visit = d - 1
+		elif ek == "demon_attack" and d >= 0:
+			visit = d
+		elif ek == "demon_death" and d >= 0 and not silenced_on.has("%d:%s" % [d, victim]):
+			visit = d
+		if visit >= 0 and not seen.has(visit):
+			seen[visit] = true
+			out.append([visit, victim])
+	return out
 
 static func day_demon_share(view: Dictionary) -> float:
 	var declared: String = declared_demon_type
@@ -393,73 +216,197 @@ static func mix_demon(walking: float, still: float, share: float) -> float:
 	return walking * (1.0 - share) + still * share
 
 ## How often a good person is out on a night, as the movement model's good profile has it,
-## from what the cards say they claim (ReadingChallenges._outing_poison_chance): its profile
-## weights (_likelihood_gd) times each profile's walk rate (_profile_paths).
+## from what the cards say they claim (ReadingChallenges._outing_poison_chance): its
+## profile weights times each profile's walk rate (the C# kernel's BuildProfilePaths).
+## How far a good person's role claim is believed, as BuildProfileWeights reads it: by its hearing
+## weight (RoleHearing) once any card of theirs carries one, else in full; 0 with no claim.
+static func claim_strength(cards: Array, person: String, role: String) -> float:
+	if role == "":
+		return 0.0
+	if cards.any(func(c): return str(c.get("source", "")) == person and c.has("hearing_weight")):
+		return role_hearing(cards, person, role)
+	return 1.0
+
+## A good person with no claim: as likely out as the movement model's unclaimed profile.
+static func unclaimed_walk_chance() -> float:
+	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
+	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * secret
+
 static func good_walk_chance(cards: Array, person: String) -> float:
 	var role: String = role_of(cards, person)
 	var gift: bool = bool(C.ROLES.get(role, {}).get("night_walk", false))
-	if role != "" and not gift:
-		return 0.9 * PROFILE_RATES.ordinary + 0.1 * PROFILE_RATES.secret
-	if gift:
-		return WALKER_CLAIM_HOME * PROFILE_RATES.ordinary + WALKER_CLAIM_GIFT * PROFILE_RATES.gift + WALKER_CLAIM_SECRET * PROFILE_RATES.secret
-	return 0.75 * PROFILE_RATES.ordinary + 0.15 * PROFILE_RATES.gift + 0.1 * PROFILE_RATES.secret
+	# With the secret errand retired, its share stays home, as in the movement model's own
+	# profiles (_without_errand): no generic "secret walker" allowance (Michael, Dec 4).
+	var secret: float = PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary
+	# Unclaimed, claimed, and between them as far as the claim is believed, as the C# kernel's
+	# BuildProfileWeights has it: with any heard card of theirs, the claim counts by its hearing
+	# weight (RoleHearing); with none, in full (Codex on #911).
+	var strength: float = claim_strength(cards, person, role)
+	var w_home: float = lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength) if role != "" else 0.75
+	var w_gift: float = lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength) if role != "" else 0.15
+	var w_secret: float = lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength) if role != "" else 0.1
+	return w_home * PROFILE_RATES.ordinary + w_gift * PROFILE_RATES.gift + w_secret * secret
+
+## --- One stolen face a night (Michael, Dec 10; playtest 73881, Muse #8) ---
+## The Changeling wears one face a night. A glimpse of someone the town has seen proven innocent,
+## with no reason to be out, was probably that face, so everyone else seen that night was
+## probably really there. Publicly proven only: a Martyr's save, or the Demon having come for
+## them. Never one the Revenant's curse may have turned since.
+
+## The innocent people `view`'s public record proves, in a fixed order. Empty with no Changeling.
+static func face_innocents(view: Dictionary) -> Array:
+	if changeling_share(view) <= 0.0:
+		return []
+	var events: Array = view.get("timeline", {}).get("events", [])
+	if events.is_empty():
+		return []
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	var out: Array = PublicEvidence.known_good(events, ids)
+	for p in PublicEvidence.demon_victims(events, ids):
+		if p not in out:
+			out.append(p)
+	var turned: Array = view.get("chronology", {}).get("curse", {}).get("yes_voters", [])
+	out = out.filter(func(p): return p not in turned)
+	out.sort()
+	return out
+
+## How far glimpses of `innocents` use up each night's one face: {night: the sum over them of
+## 1/q - 1}, where q is the chance of that glimpse were it really them: out on that block on
+## some errand, or the account no more than words (1 - its hearing weight). One glimpse each a
+## night, the best heard: two witnesses to one face are one face.
+## A gift that walks explains a glimpse only on a night it goes out: `idle` is gift_idle_through.
+## A night they're publicly known to have been out (their own "I was out", or a Confessor's
+## summons naming them) explains the glimpse, so it uses up nothing (Argon on #911), as far as that
+## word is believed: one given no weight explains nothing (its hearing weight; Codex on #911).
+## `glimpsed`, when given, gets {night: [the innocents whose glimpse counted]}.
+static func face_used(cards: Array, ids: Array, innocents: Array, idle: Dictionary = {}, glimpsed: Dictionary = {}) -> Dictionary:
+	var out: Dictionary = {}
+	for who in innocents:
+		var heard: Dictionary = {}
+		var known_out: Dictionary = {}
+		for c in cards:
+			var subs: Array = c.get("subjects", [c.get("subject", "")])
+			var night_c: int = int(c.get("night", -1))
+			var weight_c: float = clampf(float(c.get("hearing_weight", 1.0)), 0.0, 1.0)
+			if face_eligible(c, ids) and who in subs:
+				heard[night_c] = maxf(float(heard.get(night_c, 0.0)), weight_c)
+			elif bool(c.get("quoted", false)):
+				continue
+			elif str(c.get("kind", "")) == "sighting" and bool(c.get("admitted", false)) and who in subs:
+				known_out[night_c] = maxf(float(known_out.get(night_c, 0.0)), weight_c)
+			elif str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "confessor" and str(c.get("data", {}).get("target", "")) == who:
+				known_out[night_c] = maxf(float(known_out.get(night_c, 0.0)), weight_c)
+		if heard.is_empty():
+			continue
+		var walk: float = good_walk_chance(cards, who)
+		# A claimed gift that stayed in that night leaves them as likely out as anyone at home by theirs.
+		var who_role: String = role_of(cards, who)
+		# ... as far as the claim is believed; disbelieved, they're as likely out as anyone unclaimed (Codex on #911).
+		var still: float = lerpf(unclaimed_walk_chance(), 0.9 * PROFILE_RATES.ordinary + 0.1 * (PROFILE_RATES.secret if secret_errand else PROFILE_RATES.ordinary), claim_strength(cards, who, who_role))
+		var idle_through: int = int(idle.get(who_role, -1))
+		# Claiming the Unrequited is a reason to be out, on the nights the claim covers and before an
+		# announced spell break, which stops the visits (Codex on #911).
+		var errands: Array = cards.filter(func(c): return str(c.get("kind", "")) == "secret_claim" and not bool(c.get("quoted", false)) and claim_walks(c) and str(c.get("subject", c.get("source", ""))) == who)
+		for night in heard:
+			var broken: bool = errands.any(func(c): return bool(c.get("data", {}).get("spell_broken", false)) and night >= int(c.get("observed_at", {}).get("day", -1)))
+			# As far as the claim is believed: from the ordinary rate at no weight to the secret one at
+			# full, as the C# kernel's BuildProfilePaths has it (Codex on #911).
+			var visit_rate: float = 0.0
+			if not broken:
+				for ec in errands:
+					if night >= int(ec.get("applies", {}).get("from", 0)) and night <= int(ec.get("applies", {}).get("through", night)):
+						visit_rate = maxf(visit_rate, lerpf(PROFILE_RATES.ordinary, PROFILE_RATES.secret, clampf(float(ec.get("hearing_weight", 1.0)), 0.0, 1.0)))
+			var base: float = still if night <= idle_through else walk
+			# Visits add a reason to be out to whatever gift they have, never take one away (Argon on #911).
+			var there: float = maxf(base, visit_rate) / float(C.BLOCKS.size())
+			var q: float = heard[night] * there + (1.0 - heard[night])
+			var told_out: float = float(known_out.get(night, 0.0))
+			q = told_out + (1.0 - told_out) * q
+			if q >= 1.0:
+				continue  # wholly explained, or not heard at all
+			out[night] = float(out.get(night, 0.0)) + 1.0 / maxf(q, 0.001) - 1.0
+			if not glimpsed.has(night):
+				glimpsed[night] = []
+			glimpsed[night].append(who)
+	return out
+
+## The last night each walking gift had no errand yet, {role: night}; one not listed walks from the
+## first. As the movement model has it (the C# kernel's BuildProfilePaths): the Medium has no hearth
+## to visit until the night after the Demon's first kill, the Confessor starts on night 1, and so does
+## the Warden but with a delayed Demon possible. In playtest 73881 Bartholomew claimed the Medium, and
+## was "seen" on the night of the first kill.
+static func gift_idle_through(view: Dictionary) -> Dictionary:
+	var first_kill: int = 2147483647
+	for ev in view.get("timeline", {}).get("events", []):
+		if str(ev.get("kind", "")) == "demon_death":
+			first_kill = mini(first_kill, int(ev.get("at", {}).get("day", 2147483647)))
+	return {"medium": first_kill, "confessor": 0, "warden": -1 if delayed_demon_share(view) > 0.0 else 0}
+
+## The face chance `fc` left for anyone else seen on a night whose glimpses of the innocent came
+## to `used` (face_used): Bayes over whose face was worn, each as likely beforehand.
+static func face_left(fc: float, used: float) -> float:
+	return fc / (1.0 + fc * used)
+
+## The chance a stolen face explains one glimpse of a person on `night`, from the view alone
+## (the rules-only estimate the movement model packs: _pack_activity_cards' face_chance): the
+## Changeling's share over the living others that night, and none on a night a Sexton's toll is
+## claimed, when it walks in its own face. Source doubt reads it (SourceDoubt.derive), so a
+## glimpse the movement model allows as a face isn't written off as a caught lie first. With
+## `person`, theirs: less when the night's one face was probably someone proven innocent.
+static func view_face_chance(view: Dictionary, night: int, person: String = "") -> float:
+	var share: float = changeling_share(view)
+	if share <= 0.0 or night < 0:
+		return 0.0
+	for c in view.get("cards", []):
+		if str(c.get("kind", "")) == "report" and str(c.get("role", "")) == "sexton" and not bool(c.get("quoted", false)) \
+				and int(c.get("night", c.get("data", {}).get("night", -1))) == night:
+			return 0.0
+	var d_map: Dictionary = view.get("timeline", {}).get("deaths", {})
+	var deaths := PackedInt32Array()
+	for p in view.get("people", []):
+		deaths.append(int(d_map.get(str(p.get("id", "")), 2147483647)))
+	var fc: float = face_chance(share, deaths, night)
+	var innocents: Array = face_innocents(view) if person != "" else []
+	if innocents.is_empty():
+		return fc
+	var ids: Array = view.get("people", []).map(func(p): return str(p.get("id", "")))
+	# Only an innocent glimpsed that night keeps the whole chance, as the movement model packs it
+	# (_pack_activity_cards' glimpsed mask); an innocent not glimpsed shares the rest (Codex on #911).
+	var glimpsed: Dictionary = {}
+	var used: float = float(face_used(view.get("cards", []), ids, innocents, gift_idle_through(view), glimpsed).get(night, 0.0))
+	if person in glimpsed.get(night, []):
+		return fc
+	return face_left(fc, used)
 
 ## Each profile's chance of being out on a night (the C# kernel's BuildProfilePaths has the same).
-const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
+## A minion's chance of being out on a night, from the public script (Michael, Nov 30: what a
+## person would reason, not the game's own rates): the night-walking share of the script's
+## minion roles walks, and any other minion goes out like anyone else
+## (w/M + (1 - w/M) * the ordinary rate). In thousandths, as the C# kernel receives it. An
+## unknown script keeps PROFILE_RATES.minion.
+static func minion_walk_rate(view: Dictionary) -> float:
+	var mins: Array = view.get("script_minions", [])
+	if mins.is_empty():
+		return PROFILE_RATES.minion
+	var w: float = float(mins.filter(func(r): return bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
 
-static func _profile_paths(view: Dictionary, person: Dictionary, night: int, profile: String, cards: Array, skip_claim_bump: bool = false) -> Array:
-	var rates = {"demon": 1.0 if night > 0 else 0.0, "minion": PROFILE_RATES.minion, "gift": PROFILE_RATES.gift, "secret": PROFILE_RATES.secret, "ordinary": PROFILE_RATES.ordinary}
-	var rate: float = rates[profile]
-	if profile == "gift" and night < 1 and role_of(cards, person.id) == "warden":
-		rate = 0.0  # no guard on night 0 (triage 7.1): a night-0 outing isn't the Warden's gift
-	if profile == "ordinary" and not skip_claim_bump:
-		for card in cards:
-			if card.kind == "secret_claim" and not card.get("quoted", false) and card.subject == person.id and night >= card.applies.from and night <= card.applies.through \
-					and (secret_errand or claim_walks(card)):
-				rate = maxf(rate, lerpf(float(rates.ordinary), float(rates.secret), float(card.get("hearing_weight", 1.0))))
-	if not History.alive_at_night(view, person.id, night):
-		return [{"path": [], "weight": 1.0}]
-	# A good Sexton walks every block on the night it says it tolled (Michael, Nov 21).
-	if profile in ["gift", "secret", "ordinary"] and role_of(cards, person.id) == "sexton" and sexton_tolled(cards, person.id, night):
-		return [{"path": C.BLOCKS.keys(), "weight": 1.0}]
-	var destinations: Array = C.BLOCKS.keys()
-	if profile == "gift":
-		var role = role_of(cards, person.id)
-		if role == "medium":
-			# Demon victims' hearths only, not the hanged.
-			var victims: Array = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind == "demon_death").map(func(e): return e.subjects[0] if not e.subjects.is_empty() else "")
-			destinations = view.people.filter(func(p): return p.id in victims and not History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
-		elif role == "warden":
-			destinations = view.people.filter(func(p): return p.id != person.id and History.alive_at_night(view, p.id, night)).map(func(p): return p.home)
-		if destinations.is_empty():
-			rate = 0.0
-	if profile == "demon":
-		var scenes: Array = view.get("timeline", {}).get("events", []).filter(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == night)
-		if not scenes.is_empty():
-			var victim: String = scenes[0].subjects[0]
-			destinations = view.people.filter(func(p): return p.id == victim).map(func(p): return p.home)
-	var result: Array = [{"path": [], "weight": 1.0 - rate}]
-	var unknown_lamp: bool = profile == "gift" and role_of(cards, person.id) == ""
-	if unknown_lamp:
-		result.append({"path": C.BLOCKS.keys(), "weight": rate * 0.1})
-	for destination in destinations:
-		var path: Array = C.BLOCKS.keys() if profile == "gift" and role_of(cards, person.id) == "lamplighter" else C.route(person.home, destination)
-		var weight: float = rate * (0.9 if unknown_lamp else 1.0) / maxf(destinations.size(), 1)
-		if profile == "demon":
-			for route in demon_routes(person.home, destination):
-				result.append({"path": route.path, "weight": weight * route.weight})
-		else:
-			result.append({"path": path, "weight": weight})
-	# The Confessor's summons (summon_share): a good person may be walked to the meeting place's
-	# block, believing it stayed home (its own word on the night stays sincere: "summoned").
-	if profile == "ordinary":
-		var s_sum: float = summon_share(view, night)
-		if s_sum > 0.0:
-			for r_e in result:
-				r_e.weight *= 1.0 - s_sum
-			for bw in summon_blocks(view, person):
-				result.append({"path": C.route(person.home, str(bw[0])), "weight": s_sum * float(bw[1]), "summoned": true})
-	return result
+## A minion's chance of being out on a night as itself, in its own face (Michael, Dec 12, option
+## (a); Codex on #963): as minion_walk_rate, but the Changeling, which walks in someone else's face,
+## goes out as itself like anyone else. The movement model splits a minion's walks by these two:
+## out in its own face, or out disguised, which a glimpse that may be a stolen face can't see
+## (LiveActivity.cs, PathSpec.Disguised) but a Vigil, a trace or a toll night still can. The
+## stolen-face explanation (changeling_share) counts the disguised share. A claim of a gift that
+## keeps its holder home is already weighed by the claim's own profile (an honest holder out 1
+## night in 20, good_walk_chance), so being seen out adds nothing more (Michael, Dec 12, Muse #7).
+static func minion_walk_rate_as_itself(view: Dictionary) -> float:
+	var mins: Array = view.get("script_minions", [])
+	if mins.is_empty() or not ("changeling" in mins):
+		return minion_walk_rate(view)
+	var w: float = float(mins.filter(func(r): return str(r) != "changeling" and bool(C.ROLES.get(str(r), {}).get("night_walk", false))).size()) / float(mins.size())
+	return roundf(1000.0 * (w + (1.0 - w) * PROFILE_RATES.ordinary)) / 1000.0
+
+const PROFILE_RATES = {"minion": 0.25, "gift": 1.0, "secret": 0.55, "ordinary": 0.05}
 
 static func demon_routes(home: String, destination: String) -> Array:
 	var key: String = home + ":" + destination
@@ -503,52 +450,6 @@ static func relationships(view: Dictionary, cards: Array) -> Array:
 			var person: Dictionary = view.people.filter(func(p): return p.id == id)[0]
 			result.append("Scattered sightings: %s's movements fit the claimed %s gift. This is corroboration, not proof of that identity." % [person.name, C.role_name(role)])
 	return result
-
-static func _crossing_probability_gd(view: Dictionary, cards: Array, person: Dictionary, night: int, alignment: String, scene_block: String) -> float:
-	if not History.alive_at_night(view, person.id, night) or scene_block == "":
-		return 0.0
-	var role: String = role_of(cards, person.id)
-	var gift: bool = C.ROLES.get(role, {}).get("night_walk", false)
-	var profiles: Array = [{"kind": alignment, "weight": 1.0}] if alignment not in ["good", "converted"] else [
-		{"kind": "ordinary", "weight": WALKER_CLAIM_HOME if gift else 0.75},
-		{"kind": "gift", "weight": WALKER_CLAIM_GIFT if gift else 0.15}, {"kind": "secret", "weight": WALKER_CLAIM_SECRET if gift else 0.1}]
-	if alignment in ["good", "converted"] and role != "" and not gift:
-		profiles = [{"kind": "ordinary", "weight": 0.9}, {"kind": "secret", "weight": 0.1}]
-	if alignment in ["good", "converted"] and role != "" and cards.any(func(c): return c.get("source", "") == person.id and c.has("hearing_weight")):
-		var strength: float = role_hearing(cards, person.id, role)
-		profiles = [{"kind": "ordinary", "weight": lerpf(0.75, WALKER_CLAIM_HOME if gift else 0.9, strength)}, {"kind": "gift", "weight": lerpf(0.15, WALKER_CLAIM_GIFT if gift else 0.0, strength)}, {"kind": "secret", "weight": lerpf(0.1, WALKER_CLAIM_SECRET if gift else 0.1, strength)}]
-	if alignment in ["good", "converted"] and not secret_errand:
-		profiles = _without_errand(profiles)
-	var night_obs: Array = []
-	var seen_inc: Array = []
-	for c in relevant(cards):
-		if c.get("night", -1) != night or c.kind == "trace" or (c.get("quoted", false) and c.kind != "alibi"):
-			continue
-		var inc: String = _alibi_incident(c) if c.kind == "alibi" else c.id
-		if inc not in seen_inc:
-			seen_inc.append(inc)
-			night_obs.append(c)
-	var current: String = alignment
-	if alignment == "converted" and view.get("chronology", {}).has("curse"):
-		var curse: Dictionary = view.chronology.curse
-		current = "minion" if night * 4 + 3 >= curse.from and night * 4 + 3 < curse.until else "good"
-	var num_cross: float = 0.0
-	var den_all: float = 0.0
-	for prof in profiles:
-		var pkind: String = "minion" if alignment == "converted" and current == "minion" else prof.kind
-		var paths: Array = _profile_paths(view, person, night, pkind, cards)
-		for evening in C.BLOCKS:
-			var ev_p: float = 0.25
-			for path_entry in paths:
-				var w_p: float = float(prof.weight) * ev_p * float(path_entry.weight)
-				for obs in night_obs:
-					w_p *= _observed(obs, person.id, evening, path_entry.path, current, view, night, cards, alignment, bool(path_entry.get("summoned", false)))
-				den_all += w_p
-				if not path_entry.path.is_empty() and scene_block in path_entry.path:
-					num_cross += w_p
-	if den_all <= 1e-20:
-		return 0.0
-	return clampf(num_cross / den_all, 0.0, 1.0)
 
 static func evaluate_trace_for_person(view: Dictionary, cards: Array, trace_card: Dictionary, person_id: String) -> Dictionary:
 	if not SolverBackend.profiling_enabled:
@@ -596,40 +497,6 @@ static func _evaluate_trace_for_person_impl(view: Dictionary, cards: Array, trac
 		if haunts.size() < 2:
 			missing_parts.append("%d haunt%s unknown/uncited" % [2 - haunts.size(), "s" if 2 - haunts.size() > 1 else ""])
 		return {"state": "unknown", "weight": unk_w, "missing": ", ".join(PackedStringArray(missing_parts)), "reason": ""}
-	elif fam == "quarter":
-		var hb: String = d.get("home_block", "")
-		var eb: String = d.get("evening_block", "")
-		var cited_home: String = ""
-		var evening_blocks: Array = []
-		for c in cards:
-			if c.get("quoted", false):
-				continue
-			if c.get("kind", "") == "context" and c.get("subject", "") == person_id:
-				if c.get("context_kind", "") == "home":
-					cited_home = c.get("block", c.get("data", {}).get("block", ""))
-				elif c.get("context_kind", "") == "work":
-					var phases: Array = c.get("data", {}).get("work_phases", [])
-					var wloc: String = c.get("data", {}).get("loc", "")
-					if C.EVENING in phases and C.LOCATIONS.has(wloc):
-						var wb: String = C.LOCATIONS[wloc]["block"]
-						if wb not in evening_blocks:
-							evening_blocks.append(wb)
-			elif c.get("kind", "") == "evening" and c.get("night", -1) == night and person_id in c.get("subjects", [c.get("subject", "")]):
-				var sb: String = c.get("block", "")
-				if sb != "" and sb not in evening_blocks:
-					evening_blocks.append(sb)
-		if cited_home != "" and cited_home == hb:
-			return {"state": "matches", "weight": match_w, "missing": "", "reason": "lives on " + C.block_name(hb)}
-		if eb in evening_blocks:
-			return {"state": "matches", "weight": match_w, "missing": "", "reason": "on %s on evening %d" % [C.block_name(eb), night]}
-		if cited_home != "" and cited_home != hb and not evening_blocks.is_empty() and not (eb in evening_blocks):
-			return {"state": "contradicts", "weight": contra_w, "missing": "", "reason": "lives elsewhere and spent evening %d off %s" % [night, C.block_name(eb)]}
-		var q_missing: Array = []
-		if cited_home == "":
-			q_missing.append("home uncited")
-		if evening_blocks.is_empty():
-			q_missing.append("evening %d unknown" % night)
-		return {"state": "unknown", "weight": unk_w, "missing": ", ".join(PackedStringArray(q_missing)), "reason": ""}
 	elif fam == "connection":
 		var victim: String = d.get("victim", "")
 		var vblock: String = d.get("victim_block", d.get("scene_block", ""))
@@ -677,6 +544,8 @@ static func _evaluate_trace_for_person_impl(view: Dictionary, cards: Array, trac
 ## so keeping only whichever came first would change beliefs with card order (#124 review).
 static func _alibi_incident(card: Dictionary) -> String:
 	var subject: String = str(card.get("subject", ""))
+	if card.get("kind", "") == "refusal":
+		return "refusal:" + subject  # one refusal per night counts once, however often it's told
 	if card.get("known_self", false):
 		return "alibi:" + subject + ":known"  # the listener's own knowledge, not a told alibi
 	return "alibi:" + subject + (":self" if str(card.get("source", "")) == subject else "")
@@ -742,116 +611,6 @@ static func teller_told_cursed(curse: Dictionary, card: Dictionary) -> bool:
 	return time >= int(curse.get("from", 0)) and time < int(curse.get("until", 0))
 
 
-## A person's home block from the view, or "" (C.vigil_sees_path then reads the path).
-static func _home_of(view: Dictionary, person: String) -> String:
-	for p in view.get("people", []):
-		if str(p.get("id", "")) == person:
-			return str(p.get("home", ""))
-	return ""
-
-static func _observed(card: Dictionary, person: String, evening: String, path: Array, alignment: String, view: Dictionary, night: int, all_cards: Array = [], base_alignment: String = "", summoned: bool = false) -> float:
-	if card.get("quoted", false) and card.kind != "alibi":
-		return 1.0
-	var out: bool = not path.is_empty()
-	match card.kind:
-		"sighting":
-			if str(card.get("source", "")) == person and teller_place_eligible(card, view.get("people", []).map(func(p): return str(p.get("id", "")))):
-				# A sighting places its teller (LiveActivity.teller_place; FlagTellerAt in C#).
-				if alignment != "good" or (base_alignment == "converted" and teller_told_cursed(view.get("chronology", {}).get("curse", {}), card)):
-					return 1.0
-				var home: String = _home_of(view, person)
-				var lamp: bool = path.size() > 2
-				var fits: bool = (not out or path.back() == card.block or lamp) if card.block == home \
-					else (out and (card.block in path if lamp else path.back() == card.block))
-				return 1.0 if fits else 1.0 - float(card.get("hearing_weight", 1.0))
-			if person in card.get("subjects", [card.get("subject", "")]):
-				var matches_block: bool = card.block == "" or (C.vigil_sees_path(card.block, path, _home_of(view, person)) if card.get("complete", false) else card.block in path)
-				var hw: float = float(card.get("hearing_weight", 1.0))
-				if card.get("admitted", false) and alignment != "good":
-					# An evil teller owns the outing but may lie about where (Codex on #372): a
-					# place it truly went, or one picked among the blocks. No one admits a night
-					# out they didn't take. Weighed, like any sighting, by how far the listener
-					# credits hearing it.
-					var told: float = 0.0
-					if out:
-						told = 1.0 if matches_block else 1.0 / float(C.BLOCKS.size())
-					return hw * told + (1.0 - hw)
-				return 1.0 if out and matches_block else 1.0 - hw
-			if card.get("complete", false) and person not in card.get("excluded", []):
-				return 1.0 if not C.vigil_sees_path(card.block, path, _home_of(view, person)) else VIGIL_MISS
-		"evening":
-			if person in card.get("subjects", [card.get("subject", "")]):
-				# Heard at relay weight when passed on (Codex on #602); a firsthand card weighs 1.
-				return 1.0 if card.block == evening else 1.0 - float(card.get("hearing_weight", 1.0))
-		"coverage":
-			if person not in card.get("excluded", []):
-				return 1.0 if not C.vigil_sees_path(card.block, path, _home_of(view, person)) else VIGIL_MISS
-		"alibi":
-			if card.get("known_self", false):
-				if card.subject != person:
-					return 1.0
-				if card.has("route"):
-					# "I know where I walked": out on exactly those blocks (FlagKnownRoute in C#).
-					var walked: Dictionary = {}
-					for b in path:
-						walked[b] = true
-					var known: Dictionary = {}
-					for b in card.route:
-						known[b] = true
-					return 1.0 if out and walked.keys().all(func(b): return known.has(b)) and known.keys().all(func(b): return walked.has(b)) else float(card.get("self_doubt", 0.0))
-				# "I know I was home": only its tiny self-doubt leaves room for being out, and a
-				# summons, which it wouldn't remember (the Confessor rework).
-				return 1.0 if (not out or summoned) else float(card.get("self_doubt", 0.0))
-			if card.subject == person:
-				# Someone else's word on a person's night (a witness) stays hard.
-				if not card.get("quoted", false) and card.get("source", "") != person:
-					return 1.0 if not out else 0.0
-				# A person's own word on their night. The good mostly tell the truth, but one
-				# out on a hidden gift or a secret (or a Sleepwalker) may still say "home"
-				# (GOOD_OWN_ALIBI_OUT, Nov 17); an evil subject may be covering a night out,
-				# priced like a relayed alibi.
-				if not card.get("quoted", false) and alignment == "good":
-					# A summoned good person sincerely believes it stayed home (the Confessor rework).
-					if summoned:
-						return 1.0
-					# out_rate: higher while an excuse for a caught lie stands (LiveAssessment._mark_excuses).
-					return 1.0 if not out else float(card.get("out_rate", GOOD_OWN_ALIBI_OUT))
-				return (0.7 if alignment != "good" else 0.3) if out else 0.9
-		"report":
-			if card.role == "warden" and card.source == person:
-				return (1.0 if out and path.back() == card.block else 0.0) if alignment == "good" else 1.0
-			if card.role == "medium" and card.source == person:
-				return (1.0 if out and path.back() == card.data.get("block", card.get("block", "")) else 0.0) if alignment == "good" else 1.0
-			if card.role == "lamplighter" and card.source == person and card.get("duty_only", false):
-				return (1.0 if path.size() == C.BLOCKS.size() else 0.0) if alignment == "good" else 1.0
-			if card.role == "confessor" and C.LOCATIONS.has(str(card.get("data", {}).get("loc", ""))):
-				# The Confessor rework: it walked to the meeting place's block, and the good soul it
-				# names was there (a summons walks home to that block).
-				var cf_b: String = C.loc_block(str(card.data.loc))
-				if card.source == person:
-					return (1.0 if out and path.back() == cf_b else 0.0) if alignment == "good" else 1.0
-				if bool(card.data.get("good", false)) and str(card.data.get("target", "")) == person:
-					var cf_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-					return (1.0 - cf_err) if cf_b in path else cf_err
-				return 1.0
-			if card.role == "monitor" and card.source != person and not card.get("duty_only", false) and not card.get("data", {}).get("walked", false):
-				var mon_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-				return mon_err if (card.data.block in path) else (1.0 - mon_err)
-			if card.role == "nightwatch":
-				if card.source == person:
-					return (1.0 if out and path.back() == card.data.block else 0.0) if alignment == "good" else 1.0
-				if card.get("duty_only", false):
-					return 1.0
-				var nw_err: float = clampf(float(card.get("report_error", Tuning.Workshop.NIGHTWATCH_REPORT_ERROR)), 0.02, 0.45)
-				return (1.0 - nw_err) if ((card.data.block in path) == (person in card.data.seen)) else nw_err
-		"trace":
-			if alignment == "demon":
-				if card.get("data", {}).has("family"):
-					return 1.0
-				return (0.6 if card.data.material == evening else 0.0) + 0.4 / C.BLOCKS.size()
-	return 1.0
-
-
 ## Exact GDScript mirror of LiveActivityKernel.MonitorWalkedProb (for kernel-vs-mirror parity
 ## and the sum-to-1 invariant). Computes:
 ##   sum_{p != src} c[p] * E[1 / (1 + K_{-p})] * match(p, R | world),
@@ -914,7 +673,7 @@ static func monitor_walked_prob_gd(mt: Dictionary, world: Dictionary, day_type: 
 	var role_kind: int = int(mt.get("role_kind", -1))
 	var target_good_idx: int = int(mt.get("target_good_idx", -1))
 	var night_cursed: bool = bool(mt.get("night_cursed", false))
-	var marked_evil_chance: float = float(mt.get("marked_evil_chance", Tuning.Setup.MARKED_EVIL_CHANCE))
+	var marked_evil_chance: float = float(mt.get("marked_evil_chance", Tuning.Setup.MARKED_CHECK_CHANCE))
 
 	var dp: Array = []
 	dp.resize(n)
@@ -1020,10 +779,16 @@ static func monitor_walked_score_gd(mt: Dictionary, world: Dictionary, day_type:
 	if script_roles <= 0:
 		return 1.0
 	var p_walk: float = monitor_walked_prob_gd(mt, world, day_type)
-	var p_nobody: float = monitor_nobody_prob_gd(mt, world, day_type)
-	var q: float = 0.6 / float(script_roles)
-	var p_broken: float = (p_nobody / float(script_roles) + 0.6 * maxf(0.0, 1.0 - p_nobody - p_walk) / float(script_roles - 1)) if script_roles > 1 else (p_nobody / float(script_roles))
-	var broken_ratio: float = p_broken / q
+	var q: float = float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE) / float(script_roles)
+	# "No one walked" (A8, Michael, Dec 7): an evil or broken Monitor says it the rest of the
+	# time (1 - MONITOR_BROKEN_WALKED_CHANCE), so an honest one's is weighed by pNobody over that
+	# (LiveActivityKernel).
+	if bool(mt.get("nobody", false)):
+		p_walk = monitor_nobody_prob_gd(mt, world, day_type)
+		q = 1.0 - float(Tuning.Roles.MONITOR_BROKEN_WALKED_CHANCE)
+	# A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30: not
+	# the sim's exact pattern of mistakes), so its branch is neutral.
+	var broken_ratio: float = 1.0
 
 	var mod: String = str(world.get("modifier", ""))
 	var holders: int = int(world.get("holders", 0))

@@ -10,8 +10,36 @@ const Chronology = preload("res://workshop/chronology.gd")
 const VIGIL_MISS = Tuning.Workshop.VIGIL_MISS
 const GOOD_OWN_ALIBI_OUT = Tuning.Workshop.GOOD_OWN_ALIBI_OUT
 
+## The chance this case dealt a Changeling (docs/design/changeling.md): the minions a town
+## deals over the script's minion list; 0 when it isn't on the list. Public: the script.
+## A view with "face_off" (SourceDoubt's face_share) reads no stolen face at all; every cache that
+## reads this keys on that flag too.
+static func changeling_share(view: Dictionary) -> float:
+	var minions: Array = view.get("script_minions", [])
+	if not "changeling" in minions or bool(view.get("face_off", false)):
+		return 0.0
+	return clampf(float(maxi(0, int(view.get("evil_count", 2)) - 1)) / float(minions.size()), 0.0, 1.0)
+
+## Whether a card is a glimpse a stolen face could explain: someone's word of a person seen out,
+## not a Vigil's door list, a person's own admission, a claimed guard, or inferred evidence.
+static func face_eligible(card: Dictionary, ids: Array) -> bool:
+	if str(card.get("kind", "")) != "sighting" or bool(card.get("quoted", false)) or bool(card.get("complete", false)) \
+			or bool(card.get("admitted", false)) or card.has("guard_claim") or bool(card.get("duty_only", false)):
+		return false
+	return str(card.get("source", "")) in ids
+
+## The chance a given person's face was the one worn on a given night, or 0 for no Changeling.
+static func face_chance(share: float, deaths: PackedInt32Array, night: int) -> float:
+	if share <= 0.0:
+		return 0.0
+	var living: int = 0
+	for d in deaths:
+		if d > night:
+			living += 1
+	return clampf(share / float(maxi(1, living - 1)), 0.0, 1.0)
+
 ## The Confessor's summons (docs/design/confessor_rework.md): on a script that can deal a
-## Confessor, each night from the first a good person may be the one it summons, about one in
+## Confessor, each night from the first anyone, evil too, may be the one it summons, about one in
 ## those it may pick (the living less itself and last night's pick; Beadle's prior, Nov 28),
 ## times the chance a Confessor is dealt. The summoned walks to the meeting place's block and
 ## sincerely believes it stayed home. 0 off such scripts and on night 0.
@@ -22,6 +50,14 @@ static func summon_share(view: Dictionary, night: int) -> float:
 	var living: int = view.get("people", []).filter(func(p): return History.alive_at_night(view, str(p.get("id", "")), night)).size()
 	return share / float(maxi(1, living - 2))
 
+## What the route check reads of the summons, for the key of anything that keeps its answer or a
+## role fit built on it (Codex on #914): the blocks each person could be called to, [] on scripts
+## without a Confessor. The odds don't matter to it, only which places are possible.
+static func summon_reach(view: Dictionary) -> Array:
+	if float(view.get("confessor_share", 0.0)) <= 0.0:
+		return []
+	return view.get("people", []).map(func(p): return summon_blocks(view, p).map(func(bw): return bw[0]))
+
 ## Where a summons takes `person`: [[block, weight]...] summing to 1. The workplace's block at
 ## Tuning.Roles.CONFESSOR_SUMMON_WORKPLACE, else each of the two haunts equally; a haunt the
 ## view doesn't know (view.regular_haunts) is any block alike.
@@ -30,19 +66,28 @@ static func summon_blocks(view: Dictionary, person: Dictionary) -> Array:
 	var out: Dictionary = {}
 	var work: String = str(person.get("work", ""))
 	var known: Array = view.get("regular_haunts", {}).get(str(person.get("id", "")), [])
+	var h_cnt: int = int(person.get("haunt_count", 2))
+	var active_haunts: int = mini(2, maxi(0, h_cnt))
 	if not C.LOCATIONS.has(work):
 		p_work = 0.0
+	elif active_haunts == 0:
+		p_work = 1.0
 	if p_work > 0.0:
 		var wb: String = C.loc_block(work)
 		out[wb] = float(out.get(wb, 0.0)) + p_work
-	for h_i in range(2):
-		var hw: float = (1.0 - p_work) / 2.0
-		if h_i < known.size() and C.LOCATIONS.has(str(known[h_i])):
-			var hb: String = C.loc_block(str(known[h_i]))
-			out[hb] = float(out.get(hb, 0.0)) + hw
-		else:
-			for b in C.BLOCKS:
-				out[b] = float(out.get(b, 0.0)) + hw / float(C.BLOCKS.size())
+	if active_haunts == 0 and p_work <= 0.0:
+		var hb_home: String = str(person.get("home", ""))
+		if hb_home != "":
+			out[hb_home] = float(out.get(hb_home, 0.0)) + 1.0
+	elif active_haunts > 0:
+		var hw: float = (1.0 - p_work) / float(active_haunts)
+		for h_i in range(active_haunts):
+			if h_i < known.size() and C.LOCATIONS.has(str(known[h_i])):
+				var hb: String = C.loc_block(str(known[h_i]))
+				out[hb] = float(out.get(hb, 0.0)) + hw
+			else:
+				for b in C.BLOCKS:
+					out[b] = float(out.get(b, 0.0)) + hw / float(C.BLOCKS.size())
 	var result: Array = []
 	for b in C.BLOCKS:
 		if float(out.get(b, 0.0)) > 0.0:

@@ -141,6 +141,10 @@ const CASE_FLOOR: float = Tuning.Workshop.CONNECTIONS_CASE_FLOOR
 const WITHHELD_DEFER: float = Tuning.Workshop.WITHHELD_DEFER_FACTOR
 const WITHHELD_DEFLECT: float = Tuning.Workshop.WITHHELD_DEFLECT_FACTOR
 const WITHHELD_DAY_STEP: float = Tuning.Workshop.WITHHELD_DAY_STEP
+## Spared suspicion: the Demon passed over a claimant it wanted dead (spared).
+const SPARED_BETA: float = Tuning.Workshop.SPARED_THREAT_BETA
+const SPARED_CREDIT: float = Tuning.Workshop.SPARED_CREDIT
+const SPARED_CAP: float = Tuning.Workshop.SPARED_CAP
 ## A case the listener bought fades slower: up to CASE_FADE_BOUGHT a day (buy_in_rate).
 const CASE_FADE_BOUGHT: float = Tuning.Workshop.CONNECTIONS_CASE_FADE_BOUGHT
 const CASE_BUYIN_FULL: float = Tuning.Workshop.CONNECTIONS_CASE_BUYIN_FULL
@@ -157,7 +161,7 @@ const LIST_KEYS: Array = ["lines", "derived", "arguments", "circumstantial", "te
 const MAP_KEYS: Array = ["positions", "answers", "reasons", "citations", "faults", "challenges", "reading_challenges"]
 
 const CONTEXT_KINDS: Array = ["claim", "secret_claim", "context"]
-const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "evening"]
+const NIGHT_KINDS: Array = ["sighting", "alibi", "coverage", "refusal"]  # a refusal only with its night (is_night)
 ## Reports read with their night's movement cards. A Warden's guard is one: on a quiet night
 ## it says the Demon came to the guarded door (LiveActivity._quiet_guards), which only means
 ## something beside who was seen near that block that night. Alone it moved no one (Quill,
@@ -319,6 +323,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 	who_base["knowledge"] = known
 	var has_burden := false
 	var has_nw_ll := false
+	var has_sexton := false
 	var card_bcode: Array = []
 	card_bcode.resize(n_cards)
 	var card_is_nw_ll: Array = []
@@ -333,6 +338,8 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		card_is_nw_ll[i] = is_nl
 		if is_nl:
 			has_nw_ll = true
+		if str(c.get("role", "")) == "sexton":
+			has_sexton = true
 	var card_bkey: Array = []
 	var card_bfactor: Array = []
 	var card_bmissed: Array = []
@@ -399,6 +406,7 @@ static func _prepare_key_ctx(view: Dictionary, bare: Dictionary, listener: Dicti
 		"who_base": who_base,
 		"all_heard": listener.get("reading_reliability", {}),
 		"has_burden": has_burden,
+		"has_sexton": has_sexton,
 		"card_bcode": card_bcode,
 		"card_bkey": card_bkey,
 		"card_bfactor": card_bfactor,
@@ -472,6 +480,21 @@ static func _judge_key_fast(ctx: Dictionary, template_case: Dictionary, listener
 
 
 static func _mix_key_fast(ctx: Dictionary, idxs: Array, cards: Array, listener: Dictionary) -> int:
+	var k: int = _mix_key_fast_inner(ctx, idxs, cards, listener)
+	if not ctx.get("has_sexton", false):
+		return k
+	return _with_sexton_silence(k, ctx.view, cards)
+
+## A claimed Sexton's silence (RoleConstraints.sexton_silence_factors) reads every card the
+## listener holds (a toll told outside the judged ones) and the day, which the rest of the key
+## leaves out, so it is keyed itself (Codex on #755).
+static func _with_sexton_silence(k: int, view: Dictionary, cards: Array) -> int:
+	if not cards.any(func(c): return str(c.get("role", "")) == "sexton"):
+		return k
+	var sx: Array = Solver.Roles.sexton_silence_factors(view, cards)
+	return k if sx.is_empty() else hash([k, sx])
+
+static func _mix_key_fast_inner(ctx: Dictionary, idxs: Array, cards: Array, listener: Dictionary) -> int:
 	var has_b: bool = ctx.has_burden
 	var has_nl: bool = ctx.has_nw_ll
 	if not has_b and not has_nl:
@@ -548,6 +571,9 @@ static func _mix_key_fast(ctx: Dictionary, idxs: Array, cards: Array, listener: 
 ## view, which the rest of the key leaves out (Lantern, Nov 19; the Lamplighter fix (b)). Exact
 ## whatever the chance reads; only makes the key finer, so lists stay as they were.
 static func _mix_key(view: Dictionary, listener: Dictionary, cards: Array) -> int:
+	return _with_sexton_silence(_mix_key_inner(view, listener, cards), view, cards)
+
+static func _mix_key_inner(view: Dictionary, listener: Dictionary, cards: Array) -> int:
 	# A claimed burden's weight reads every card the listener holds (the earliest telling, and
 	# whether an evil reading came first: RoleConstraints.burden_claim_factors), not only the
 	# judged ones, so it is keyed itself (Argon on #507).
@@ -604,12 +630,9 @@ static func _slim(ev: Dictionary) -> Dictionary:
 
 static func _judge(view: Dictionary, template_case: Dictionary, listener: Dictionary, ids: Array, hex: bool = false) -> Dictionary:
 	var was: bool = LiveActivity.hex_factor_enabled
-	var bare: bool = DayPresence.bare_reads_view
 	LiveActivity.hex_factor_enabled = hex
-	DayPresence.bare_reads_view = false  # the baseline is no cards at all (day_presence.gd)
 	var ev: Dictionary = CaseEval.evaluate(view, case_for(template_case, ids), listener)
 	LiveActivity.hex_factor_enabled = was
-	DayPresence.bare_reads_view = bare
 	return ev
 
 
@@ -758,6 +781,85 @@ static func items(by_id: Dictionary, held: Array, people: Array, row_name: Strin
 				for x in ids:
 					placed[x] = true
 				out.append({"key": "psychologist:" + id, "ids": ids, "ctx": [], "kind": "unit"})
+	# Town Hall records ("exactly one of these two gifts is in play"), read together with any
+	# held claims (and unplaced non-night reports) of those gifts. Just like a double claim
+	# below, a Town Hall record says nothing alone and a single role claim says nothing alone;
+	# together — with other non-night/non-trace cards naming those claimants as context —
+	# clearing one claimant (e.g. a Demon victim) falsifies the other's claim.
+	var th_ids: Array = []
+	for id in held:
+		if by_id[id].kind == "town_hall" and not placed.has(id):
+			th_ids.append(id)
+	if not th_ids.is_empty():
+		# Group Town Hall cards that share a role into connected components so chained
+		# records (e.g. [A, B] and [B, C]) are judged together.
+		var th_groups: Array = []
+		for th_id in th_ids:
+			var th_roles: Array = by_id[th_id].get("data", {}).get("roles", by_id[th_id].get("roles", []))
+			var rset: Dictionary = {}
+			for r in th_roles:
+				if str(r) != "":
+					rset[str(r)] = true
+			if rset.is_empty():
+				continue
+			var merged_idx: Array = []
+			for gi in range(th_groups.size()):
+				var overlap: bool = false
+				for r in rset:
+					if th_groups[gi].roles.has(r):
+						overlap = true
+						break
+				if overlap:
+					merged_idx.append(gi)
+			if merged_idx.is_empty():
+				th_groups.append({"th": [th_id], "roles": rset})
+			else:
+				var base_g: Dictionary = th_groups[merged_idx[0]]
+				base_g.th.append(th_id)
+				for r in rset:
+					base_g.roles[r] = true
+				for mi in range(merged_idx.size() - 1, 0, -1):
+					var other_g: Dictionary = th_groups[merged_idx[mi]]
+					base_g.th.append_array(other_g.th)
+					for r in other_g.roles:
+						base_g.roles[r] = true
+					th_groups.remove_at(merged_idx[mi])
+		for grp in th_groups:
+			var rset: Dictionary = grp.roles
+			var ids: Array = grp.th.duplicate()
+			var claimants: Dictionary = {}
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if not placed.has(id) and c.kind == "claim" and rset.has(str(c.get("role", ""))):
+					ids.append(id)
+					var src: String = str(c.get("source", ""))
+					if src != "":
+						claimants[src] = true
+			# Include unplaced non-night reports declaring any of these roles (whether or not
+			# a separate claim card was also held), matching the double-claim rule below.
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if not placed.has(id) and not is_night.call(c) and c.kind == "report" and rset.has(str(c.get("role", ""))) and not c.get("testimony_only", false) and id not in ids:
+					ids.append(id)
+					var src: String = str(c.get("source", ""))
+					if src != "":
+						claimants[src] = true
+			if claimants.is_empty():
+				continue
+			for id in ids:
+				placed[id] = true
+			var declares_th := func(c: Dictionary) -> bool:
+				return c.kind == "report" and rset.has(str(c.get("role", ""))) and claimants.has(str(c.get("source", "")))
+			var ctx: Array = []
+			for id in held:
+				var c: Dictionary = by_id[id]
+				if id in ids or is_night.call(c) or c.kind in TRACE_KINDS or declares_th.call(c):
+					continue
+				if not names_memo.has(id):
+					names_memo[id] = _names(by_id, [id], people)
+				if names_memo[id].any(func(p): return claimants.has(p)):
+					ctx.append(id)
+			out.append({"key": "town_hall:" + str(grp.th[0]), "ids": ids, "ctx": ctx, "kind": "unit"})
 	# Two or more people claiming one gift, read together (Michael, Nov 16): the judge knows
 	# how many can hold it, so the claims say together what neither says alone (at least one
 	# claimant lies). Every other held card naming a claimant is context, so what else is
@@ -1205,146 +1307,28 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	var held_back: Dictionary = withheld(listener, int(core_state.get("day", -1)), others)
 	for p in held_back.lean:
 		total[p] += float(held_back.lean[p])
+	var passed_over: Dictionary = spared(listener, others)
+	for p in passed_over.lean:
+		total[p] += float(passed_over.lean[p])
 	var settled: Dictionary = combine(others, baseline, total, own.proved)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)
 	return {"prior": run.prior, "baseline": baseline, "posterior": settled.posterior, "shift": settled.shift, "row": run.row, "impossible": false,
-		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "judgements": run.judgements}
+		"items": entries, "core": own, "core_memory": memory, "cases": told, "withheld": held_back, "spared": passed_over, "judgements": run.judgements}
 
 
-## Leave-one-out posterior for ReasonAttribution._connections_drop: skips re-running
-## core/cases when dropping `cid` touches neither any core item (cards or context), nor
-## any firsthand seed card, nor any stored case (or non-always-on item sharing cards with
-## one), and leaves core membership/structure intact. Falls back to refresh() otherwise.
-static func drop_card_posterior(view: Dictionary, case_data: Dictionary, listener: Dictionary, held: Array, core_state: Dictionary, full_result: Dictionary, cid: String) -> Dictionary:
-	var fallback := func() -> Dictionary:
-		return refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state).get("posterior", {})
-	if full_result.is_empty() or bool(full_result.get("impossible", false)) or not full_result.has("posterior") or not full_result.has("baseline"):
-		return fallback.call()
+## Leave-one-out posterior for ReasonAttribution._connections_drop: holds the listener's
+## existing core membership fixed (updating firsthand proofs and `together` without `cid`,
+## dropping the core when no seed remains, and keeping a seed's rest as a member if `cid`
+## was its only firsthand card). Reuses unchanged items, baseline, core (when untouched),
+## and unaffected stored cases. Never touches `core_memory` or `Connections.refresh`.
+static func drop_card_posterior(view: Dictionary, case_data: Dictionary, listener: Dictionary, held: Array, core_state: Dictionary, full_result: Dictionary, cid: String, shared_memo: Dictionary = {}) -> Dictionary:
 	var core_res: Dictionary = full_result.get("core", {})
-	if bool(core_res.get("impossible", false)):
-		return fallback.call()
-	if cid in core_res.get("firsthand", []):
-		return fallback.call()
-	var core_keys: Array = core_res.get("seed", []) + core_res.get("members", [])
-	var old_items: Array = full_result.get("items", [])
-	for it in old_items:
-		if str(it.get("key", "")) in core_keys:
-			if cid in it.get("cards", []) or cid in it.get("ctx", []):
-				return fallback.call()
-	var case_list: Array = core_state.get("cases", [])
-	var case_cards: Dictionary = {}
-	for cs in case_list:
-		if cid in cs.get("cards", []) or cs.get("challenges", {}).has(cid):
-			return fallback.call()
-		for ccid in cs.get("cards", []):
-			case_cards[str(ccid)] = true
-	if not case_cards.is_empty():
-		for it in old_items:
-			if str(it.get("kind", "")) in ALWAYS_ON:
-				continue
-			var touches_case: bool = false
-			for ic in it.get("cards", []):
-				if case_cards.has(str(ic)):
-					touches_case = true
-					break
-			if touches_case and (cid in it.get("cards", []) or cid in it.get("ctx", [])):
-				return fallback.call()
-	var people: Array = Solver.person_ids(view)
-	var self_id: String = str(listener.get("id", ""))
-	var others: Array = people.filter(func(p): return p != self_id)
-	if others.is_empty():
-		return full_result.get("posterior", {}).duplicate()
-	var by_id: Dictionary = {}
-	for c in view.cards:
-		by_id[c.id] = c
-	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
-	ids_wo.sort()
-	var row_name: String = str(full_result.get("row", row(view)))
-	var item_list_wo: Array = items(by_id, ids_wo, people, row_name)
-	var old_by_key: Dictionary = {}
-	for it in old_items:
-		old_by_key[str(it.get("key", ""))] = it
-	var new_by_key: Dictionary = {}
-	for it in item_list_wo:
-		new_by_key[str(it.key)] = it
-	var same_item := func(it_new: Dictionary, it_old: Dictionary) -> bool:
-		return str(it_old.get("kind", "")) == str(it_new.kind) and it_old.get("cards", []) == it_new.ids and it_old.get("ctx", []) == it_new.ctx
-	for k in core_keys:
-		if not new_by_key.has(k) or not old_by_key.has(k) or not same_item.call(new_by_key[k], old_by_key[k]):
-			return fallback.call()
-	if not case_cards.is_empty():
-		for it in old_items:
-			if str(it.get("kind", "")) in ALWAYS_ON:
-				continue
-			var touches_case: bool = false
-			for ic in it.get("cards", []):
-				if case_cards.has(str(ic)):
-					touches_case = true
-					break
-			if touches_case:
-				var ok_k: String = str(it.get("key", ""))
-				if not new_by_key.has(ok_k) or not same_item.call(new_by_key[ok_k], it):
-					return fallback.call()
-	if not core_res.get("seed", []).is_empty():
-		for it in item_list_wo:
-			var nk: String = str(it.key)
-			if not old_by_key.has(nk) or not same_item.call(it, old_by_key[nk]):
-				if str(it.kind) not in ALWAYS_ON:
-					return fallback.call()
-	var total: Dictionary = {}
-	for p in others:
-		total[p] = 0.0
-	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
-	var run: Dictionary = {}
-	for it in item_list_wo:
-		var nk: String = str(it.key)
-		if old_by_key.has(nk) and same_item.call(it, old_by_key[nk]):
-			var old_lean: Dictionary = old_by_key[nk].get("lean", {})
-			for p in old_lean:
-				total[p] += float(old_lean[p])
-		else:
-			if run.is_empty():
-				run = {
-					"view": view,
-					"listener": listener,
-					"people": people,
-					"others": others,
-					"memo": {},
-					"judgements": 0,
-					"prior": full_result.get("prior", {}),
-					"baseline": full_result.get("baseline", {}),
-					"impossible": false,
-					"row": row_name,
-					"bare": template(case_data, others[0]),
-				}
-				run["key_ctx"] = _prepare_key_ctx(view, run.bare, listener)
-				run["section"] = "items"
-			var v: Dictionary = value(run, it)
-			if not brought.is_empty() and not v.impossible and not it.ids.is_empty() and it.ids.all(func(id): return brought.has(id)):
-				var aimed: Array = []
-				for id in it.ids:
-					for t in brought[id]:
-						if t not in aimed:
-							aimed.append(t)
-				var centred: Dictionary = {}
-				for p in v.lean:
-					centred[p] = float(v.lean[p]) * (1.0 if p in aimed else PREMISE_SHARE)
-				v = {"lean": centred, "impossible": false}
-			for p in v.lean:
-				total[p] += float(v.lean[p])
-	var core_lean: Dictionary = core_res.get("lean", {})
-	for p in core_lean:
-		total[p] += float(core_lean[p])
-	var cases_lean: Dictionary = full_result.get("cases", {}).get("lean", {})
-	for p in cases_lean:
-		total[p] += float(cases_lean[p])
-	var held_lean: Dictionary = full_result.get("withheld", {}).get("lean", {})
-	for p in held_lean:
-		if total.has(p):
-			total[p] += float(held_lean[p])
-	var settled: Dictionary = combine(others, full_result.baseline, total, core_res.get("proved", {}))
+	if full_result.is_empty() or bool(full_result.get("impossible", false)) or not full_result.has("posterior") \
+			or not full_result.has("baseline") or bool(core_res.get("impossible", false)) or not core_res.has("firsthand"):
+		return refresh(view, case_data, listener, held.filter(func(id): return id != cid), core_state).get("posterior", {})
+	var settled_post: Dictionary = _drop_card_fixed_core(view, case_data, listener, held, core_state, full_result, cid, shared_memo, false)
 	if cache_verify:
 		var prev_cache: bool = cache_enabled
 		var prev_verify: bool = cache_verify
@@ -1353,21 +1337,229 @@ static func drop_card_posterior(view: Dictionary, case_data: Dictionary, listene
 		cache_enabled = false
 		cache_verify = false
 		capture = false
-		var ref_post: Dictionary = fallback.call()
+		var ref_post: Dictionary = _drop_card_fixed_core(view, case_data, listener, held, core_state, full_result, cid, {}, true)
 		cache_enabled = prev_cache
 		cache_verify = prev_verify
 		capture = prev_capture
 		cache_stats = prev_stats
-		var diff: bool = settled.posterior.size() != ref_post.size()
+		var diff: bool = settled_post.size() != ref_post.size()
 		if not diff:
-			for p in settled.posterior:
-				if not ref_post.has(p) or absf(float(settled.posterior[p]) - float(ref_post[p])) > 1e-12:
+			for p in settled_post:
+				if not ref_post.has(p) or absf(float(settled_post[p]) - float(ref_post[p])) > 1e-12:
 					diff = true
 					break
 		if diff:
 			cache_stats.wrong += 1
-			push_warning("Connections.drop_card_posterior differs from full refresh (%s)" % cid)
-	return settled.posterior
+			push_warning("Connections.drop_card_posterior differs from fixed-membership reference (%s)" % cid)
+	return settled_post
+
+
+static func _drop_card_fixed_core(view: Dictionary, case_data: Dictionary, listener: Dictionary, held: Array, core_state: Dictionary, full_result: Dictionary, cid: String, shared_memo: Dictionary, verify_fresh: bool) -> Dictionary:
+	var people: Array = Solver.person_ids(view)
+	var self_id: String = str(listener.get("id", ""))
+	var others: Array = people.filter(func(p): return p != self_id)
+	if others.is_empty():
+		return full_result.get("posterior", {}).duplicate()
+	var run: Dictionary
+	if verify_fresh:
+		run = begin(view, case_data, listener)
+		if run.impossible:
+			return full_result.get("prior", {}).duplicate()
+	else:
+		var bare: Dictionary = shared_memo.get("_bare", {})
+		if bare.is_empty():
+			bare = template(case_data, others[0])
+			shared_memo["_bare"] = bare
+		var key_ctx: Dictionary = shared_memo.get("_key_ctx", {})
+		if key_ctx.is_empty():
+			key_ctx = _prepare_key_ctx(view, bare, listener)
+			shared_memo["_key_ctx"] = key_ctx
+		run = {
+			"view": view,
+			"listener": listener,
+			"people": people,
+			"others": others,
+			"memo": shared_memo,
+			"judgements": 0,
+			"prior": full_result.get("prior", {}),
+			"baseline": full_result.get("baseline", {}),
+			"impossible": false,
+			"row": str(full_result.get("row", row(view))),
+			"bare": bare,
+			"key_ctx": key_ctx,
+		}
+	var by_id: Dictionary = {}
+	for c in view.cards:
+		by_id[c.id] = c
+	var ids_wo: Array = held.filter(func(id): return id != cid and by_id.has(id))
+	ids_wo.sort()
+	var item_list_wo: Array = items(by_id, ids_wo, people, run.row)
+	var old_items: Array = full_result.get("items", [])
+	var old_by_key: Dictionary = {}
+	for it in old_items:
+		old_by_key[str(it.get("key", ""))] = it
+	var new_by_key: Dictionary = {}
+	for it in item_list_wo:
+		new_by_key[str(it.key)] = it
+	var same_item := func(it_new: Dictionary, it_old: Dictionary) -> bool:
+		return str(it_old.get("kind", "")) == str(it_new.kind) and it_old.get("cards", []) == it_new.ids and it_old.get("ctx", []) == it_new.ctx
+
+	var total: Dictionary = {}
+	for p in others:
+		total[p] = 0.0
+	var brought: Dictionary = core_state.get("brought", {}) if premise_centring else {}
+	var values_wo: Dictionary = {}
+	var brought_deferred: Array = []
+	run["section"] = "items"
+	for it in item_list_wo:
+		var nk: String = str(it.key)
+		if not verify_fresh and old_by_key.has(nk) and same_item.call(it, old_by_key[nk]):
+			var old_entry: Dictionary = old_by_key[nk]
+			var old_lean: Dictionary = old_entry.get("lean", {})
+			for p in old_lean:
+				total[p] += float(old_lean[p])
+			if brought.is_empty() or it.ids.is_empty() or not it.ids.all(func(id): return brought.has(id)):
+				values_wo[nk] = {"lean": old_lean, "impossible": bool(old_entry.get("impossible", false))}
+			else:
+				brought_deferred.append(it)
+		else:
+			var v: Dictionary = value(run, it)
+			values_wo[nk] = v
+			var lean_used: Dictionary = v.lean
+			if not brought.is_empty() and not v.impossible and not it.ids.is_empty() and it.ids.all(func(id): return brought.has(id)):
+				var aimed: Array = []
+				for id in it.ids:
+					for t in brought[id]:
+						if t not in aimed:
+							aimed.append(t)
+				var centred: Dictionary = {}
+				for p in lean_used:
+					centred[p] = float(lean_used[p]) * (1.0 if p in aimed else PREMISE_SHARE)
+				lean_used = centred
+			for p in lean_used:
+				total[p] += float(lean_used[p])
+
+	# Fixed-membership core: recompute firsthand proofs and seeds; drop core if no seed
+	# remains; keep rest of a former seed as an ordinary member if cid was its only firsthand card.
+	var core_res: Dictionary = full_result.get("core", {})
+	var first_wo: Array = firsthand(by_id, ids_wo, listener)
+	var seeds_wo: Array = seed_keys(item_list_wo, first_wo)
+	var core_wo: Dictionary
+	var core_reused: bool = false
+	if seeds_wo.is_empty():
+		core_wo = _no_core(seeds_wo, first_wo)
+	else:
+		var keep_set: Dictionary = {}
+		for k in core_res.get("seed", []):
+			var ks: String = str(k)
+			if new_by_key.has(ks) and str(new_by_key[ks].kind) not in ALWAYS_ON and ks not in seeds_wo:
+				keep_set[ks] = true
+		for k in core_res.get("members", []):
+			var ks: String = str(k)
+			if new_by_key.has(ks) and str(new_by_key[ks].kind) not in ALWAYS_ON and ks not in seeds_wo:
+				keep_set[ks] = true
+		var members_wo: Array = []
+		for it in item_list_wo:
+			if keep_set.has(str(it.key)):
+				members_wo.append(str(it.key))
+		var core_keys_wo: Array = seeds_wo + members_wo
+		var can_reuse_core: bool = not verify_fresh and first_wo == core_res.get("firsthand", []) \
+			and seeds_wo == core_res.get("seed", []) and members_wo == core_res.get("members", [])
+		if can_reuse_core:
+			for k in core_keys_wo:
+				if not old_by_key.has(k) or not same_item.call(new_by_key[k], old_by_key[k]):
+					can_reuse_core = false
+					break
+		if can_reuse_core:
+			core_wo = core_res
+			core_reused = true
+		else:
+			run["section"] = "core"
+			for bit in brought_deferred:
+				var bkey: String = str(bit.key)
+				if bkey in core_keys_wo and not values_wo.has(bkey):
+					values_wo[bkey] = value(run, bit)
+			core_wo = _no_core(seeds_wo, first_wo)
+			core_wo["members"] = members_wo
+			core_wo["rebuilt"] = false
+			var own_wo: Dictionary = lean(run, first_wo)
+			if not own_wo.impossible:
+				for p in others:
+					var settled: bool = run.baseline[p] <= FIXED or run.baseline[p] >= 1.0 - FIXED
+					if not settled and (own_wo.chance[p] <= FIXED or own_wo.chance[p] >= 1.0 - FIXED):
+						core_wo.proved[p] = own_wo.chance[p]
+			var seed_set_wo: Dictionary = pool(seeds_wo.map(func(k): return new_by_key[k]))
+			var seed_value_wo: Dictionary = set_value(run, seed_set_wo.ids, seed_set_wo.ctx)
+			if seed_value_wo.impossible:
+				core_wo.impossible = true
+			else:
+				var all_wo: Dictionary = pool(core_keys_wo.map(func(k): return new_by_key[k]))
+				core_wo.cards = all_wo.ids.size()
+				if core_keys_wo.size() >= 2:
+					var together_wo: Dictionary = set_value(run, all_wo.ids, all_wo.ctx)
+					if together_wo.impossible:
+						core_wo.impossible = true
+					else:
+						for p in others:
+							var beyond: float = float(together_wo.lean.get(p, 0.0))
+							for k in core_keys_wo:
+								beyond -= float(values_wo[k].lean.get(p, 0.0))
+							if not is_zero_approx(beyond):
+								core_wo.lean[p] = beyond
+	var core_lean: Dictionary = core_wo.get("lean", {})
+	for p in core_lean:
+		total[p] += float(core_lean[p])
+
+	# Stored cases: reuse when core and all case-touching items/challenges are untouched.
+	var case_list: Array = core_state.get("cases", [])
+	var cases_lean: Dictionary = {}
+	if not case_list.is_empty():
+		var can_reuse_cases: bool = core_reused and not verify_fresh and full_result.has("cases")
+		var case_cards: Dictionary = {}
+		if can_reuse_cases:
+			for cs in case_list:
+				if cid in cs.get("cards", []) or cs.get("challenges", {}).has(cid):
+					can_reuse_cases = false
+					break
+				for ccid in cs.get("cards", []):
+					case_cards[str(ccid)] = true
+		if can_reuse_cases and not case_cards.is_empty():
+			for it_old in old_items:
+				if str(it_old.get("kind", "")) in ALWAYS_ON:
+					continue
+				var touches_case: bool = false
+				for ic in it_old.get("cards", []):
+					if case_cards.has(str(ic)):
+						touches_case = true
+						break
+				if touches_case:
+					var ok_k: String = str(it_old.get("key", ""))
+					if not new_by_key.has(ok_k) or not same_item.call(new_by_key[ok_k], it_old):
+						can_reuse_cases = false
+						break
+		if can_reuse_cases:
+			cases_lean = full_result.cases.get("lean", {})
+		else:
+			for bit in brought_deferred:
+				var bkey2: String = str(bit.key)
+				if not values_wo.has(bkey2):
+					values_wo[bkey2] = value(run, bit)
+			run["by_id"] = by_id
+			run["section"] = "cases"
+			cases_lean = cases(run, item_list_wo, values_wo, core_wo, case_list, int(core_state.get("day", -1))).get("lean", {})
+	for p in cases_lean:
+		total[p] += float(cases_lean[p])
+
+	var day_num: int = int(core_state.get("day", -1))
+	var held_lean: Dictionary = withheld(listener, day_num, others).lean if (verify_fresh or not full_result.has("withheld")) else full_result.withheld.get("lean", {})
+	for p in held_lean:
+		if total.has(p):
+			total[p] += float(held_lean[p])
+	var spared_lean: Dictionary = spared(listener, others).lean if (verify_fresh or not full_result.has("spared")) else full_result.spared.get("lean", {})
+	for p in spared_lean:
+		if total.has(p):
+			total[p] += float(spared_lean[p])
+	return combine(others, run.baseline, total, core_wo.get("proved", {})).posterior
 
 
 ## Withheld readings (docs/design/withheld_readings.md §4; Michael, Nov 28): the cost, in
@@ -1415,6 +1607,51 @@ static func withheld(listener: Dictionary, day: int, others: Array) -> Dictionar
 			continue
 		lean[cur.claimant] = float(lean.get(cur.claimant, 0.0)) + size
 		entries.append({"claimant": cur.claimant, "role": cur.role, "night": cur.night, "kind": cur.kind, "days": days, "lean": size})
+	return {"lean": lean, "entries": entries}
+
+
+## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): "the Demon killed V, not
+## X." For each night the Demon killed (`listener.spared`, game/workshop_bridge.gd spared_nights),
+## a living claimant X it wanted dead looks more likely evil by how much likelier the night's
+## pick was with X out of its choices (an evil X is never a choice) than in them: the Demon picks
+## in proportion to e^(SPARED_BETA x kill value), so the odds move by
+## 1 + (e^(SPARED_BETA x value_X) - 1) / (the sum of e^(SPARED_BETA x value) over the others alive).
+## Only the value above an ordinary soul's counts, so anyone worth nothing extra to the Demon
+## gets nothing: "the Demon never kills its own" is the baseline's already (victims are known
+## good), and isn't counted twice. Another strong claimant alive shares the risk and shrinks it.
+## The listener credits SPARED_CREDIT of the summed log-odds, at most SPARED_CAP. Who the town
+## suspects or the Warden guards isn't read: the Demon's own list is (Warden: watch, Dec 13).
+## Returns {"lean": {id: log-odds}, "entries": [{on, nights, lean}]}.
+static func spared(listener: Dictionary, others: Array) -> Dictionary:
+	var lean: Dictionary = {}
+	var entries: Array = []
+	var nights: Array = listener.get("spared", [])
+	if nights.is_empty() or SPARED_CREDIT <= 0.0:
+		return {"lean": lean, "entries": entries}
+	var self_id: String = str(listener.get("id", ""))
+	for x in others:
+		if x == self_id:
+			continue
+		var lift: float = 0.0
+		var count: int = 0
+		for night in nights:
+			var values: Dictionary = night.get("values", {})
+			var vx: float = float(values.get(x, 0.0))
+			if vx <= 0.0:
+				continue
+			var rest: float = 0.0
+			for o in values:
+				if o != x:
+					rest += exp(SPARED_BETA * float(values[o]))
+			if rest <= 0.0:
+				continue
+			lift += log(1.0 + (exp(SPARED_BETA * vx) - 1.0) / rest)
+			count += 1
+		if count == 0:
+			continue
+		var size: float = minf(SPARED_CAP, SPARED_CREDIT * lift)
+		lean[x] = size
+		entries.append({"on": x, "nights": count, "lean": size})
 	return {"lean": lean, "entries": entries}
 
 
@@ -1854,6 +2091,9 @@ static func summary(result: Dictionary) -> Dictionary:
 	var held_back: Array = result.get("withheld", {}).get("entries", [])
 	if not held_back.is_empty():
 		short["withheld"] = held_back.map(func(e): return {"on": e.claimant, "kind": e.kind, "days": int(e.days), "lean": snappedf(float(e.lean), 0.001)})
+	var passed: Array = result.get("spared", {}).get("entries", [])
+	if not passed.is_empty():
+		short["spared"] = passed.map(func(e): return {"on": e.on, "nights": int(e.nights), "lean": snappedf(float(e.lean), 0.001)})
 	return short
 
 

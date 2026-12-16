@@ -373,6 +373,14 @@ voice lines are in `sim/voices/<character>.gd`. The generic fallbacks, passed by
 - **What it says:** only that the speaker doubts what their gift showed. It never names poison, Delusion or a night, because an honest holder can't know which, and a liar gains nothing from saying more.
 - **One line per voice, no slots.** The shared fallback is "Something seems off about my readings. I fear something has turned my gift."
 
+### 8.4 Who was wearing their face? (`sighting_borrowed_face`; wording settled by Michael, Dec 10)
+
+- **When:** right after a witness tells you or the town of seeing someone out at night who has since been proven innocent (a Martyr's save, the Demon's victim, or "the Demon came for me"). Once per witness for each night. `sim/borrowed_face.gd` decides it.
+- **Only when it fits:** a Changeling is on the script, the witness knows of no Sexton's toll that night, and of no secret, Confessor's summons or admission that explains the outing. The witness must also know the person's claimed gift, and that it stayed in that night: someone who never claimed may have been a secret walker (Michael, Dec 10). A Medium, for one, stays in until the night after the first kill. Never once a Revenant's curse is about, and never for someone seen leaving their own house.
+- **What it says:** the second half only, since the sighting line comes first. It must never suggest that an ordinary good soul might simply take a walk (Michael, Dec 10).
+- **Evil says it on the same terms,** so the line never proves its speaker good. It carries no card and changes nobody's beliefs.
+- **One line per voice, slot `{name}`.** The shared fallback is "But {name}'s proven good. So who was that, wearing their face?"
+
 ## 9. Calibration suite: same intent, fifteen voices
 
 These are **style sketches** for a voice-comparison lab, not assertions about any specific live case. Each of the following has the same approved semantic payload: **“I stayed home last night.”** Decorative lines can be dropped if inappropriate to a given context.

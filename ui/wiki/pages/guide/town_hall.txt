@@ -1,0 +1,5 @@
+You can visit the Town Hall in the morning or afternoon and spend the phase there to use its ability. If you do, you are shown 2 Roles, exactly one of which is in play. An “in play” Role means one that is on the Script and was assigned to a character. If both of the listed Roles are claimed during the case, then you can be certain that one of them is lying.
+
+This can only be done once per day, and a total of 3 times per case.
+
+The Town Hall is not a standard workplace and characters are never found there.

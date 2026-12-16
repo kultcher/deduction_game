@@ -1,0 +1,21 @@
+You’ll rarely catch Evil in a single lie. They work as a team across the whole case, so look for patterns in their behavior.
+
+# They back each other up
+
+When three accounts fit together a little too neatly, each one relying on the others and none resting on anything you saw yourself, treat them as one claim, not three. Ask what each story would be worth on its own.
+
+# They pick a scapegoat
+
+Evil needs the town to hang someone who isn’t the Demon, and it needs that hanging to feel justified. So they pick a target early, usually someone whose Gift can’t easily clear them, and build a case against them a little at a time: a reading that names them, a sighting that puts them out at night, a nomination that gives the town something to vote on.
+
+Watch for a nomination that follows a suspiciously convenient reading, or a witness who only ever speaks against the same person. And watch who benefits: if hanging this person would end the argument about someone else, ask who that someone else is.
+
+# They defend each other quietly
+
+Evil rarely defends its own in the open, since a loud defense draws attention. Watch the votes instead. A nomination that fails by one vote, with the Demon’s friends among the No votes, is a lead.
+
+It works the other way too. Evil will happily vote to hang a Minion it can spare if that keeps the Demon safe, so a correct execution doesn’t prove the voters are Good.
+
+# They bluff to fit
+
+Evil’s bluffs are chosen to suit them: a Poisoner might claim to be a [Psychologist](role:psychologist), a Demon a [Clerk](role:clerk), a Scion a [Martyr](role:martyr). A good bluff explains what they were seen doing or vouches for a teammate. Judge a claim by what backs it up, not by how confidently it’s told. The Script and the [Town Hall](guide:town_hall) can also tell you which claims are possible in the first place.

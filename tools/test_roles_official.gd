@@ -280,13 +280,14 @@ func _test_chronicler_sim_and_workshop() -> void:
 	_check(trio.size() == 3 and chr.id not in trio and orig_minion.id in trio and mk.id in trio and trio.any(func(x): return x in [ord1.id, ord2.id, ord3.id]),
 		"Chronicler Night-2 reading never names self, places Marked in secret slot, and reads case-start Minion/folk across death, Scion, and curse")
 	# Revenant + Night Watch regression: turning evil's scapegoat immediately re-picks a new
-	# living good scapegoat (dropping old frames), and Night Watch bluff never names self in seen.
+	# living good scapegoat, dropping the turned one's frame memory (per frame since two frames;
+	# the other frame's story is kept: Codex on #955), and Night Watch bluff never names self in seen.
 	w.evil_plan["scapegoat"] = ord2.id
-	orig_minion.bluff_frame = {"sg": ord2.id, "implicated": [ord2.id]}
+	orig_minion.bluff_frame = {ord2.id: [ord2.id], "other_frame": ["kept"]}
 	w.turn_evil(ord2, "test turned scapegoat")
 	var new_sg: String = str(w.evil_plan.get("scapegoat", ""))
-	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and orig_minion.bluff_frame.is_empty(),
-		"turn_evil immediately re-picks a living good scapegoat and drops old frames when the scapegoat turns evil")
+	_check(new_sg != "" and new_sg != ord2.id and w.by_id[new_sg].alive and not w.by_id[new_sg].is_evil() and not orig_minion.bluff_frame.has(ord2.id) and orig_minion.bluff_frame.get("other_frame", []) == ["kept"],
+		"turn_evil immediately re-picks a living good scapegoat and drops the turned one's frame memory, keeping the other frame's (%s)" % str(orig_minion.bluff_frame))
 	var nw_bluff: Dictionary = C.role_def("nightwatch").generate_bluff_reading(w, ord2, w.evil_plan, ord2.id, null, [])
 	_check(not (ord2.id in nw_bluff.get("entry", {}).get("data", {}).get("seen", [])),
 		"Night Watch bluff reading never names self in seen")
@@ -522,6 +523,20 @@ func _test_registrar_sim() -> void:
 	_check(str(n1_read.get("data", {}).get("target", "")) == target_good.id and bool(n1_read.get("data", {}).get("yes", false)) == true,
 		"Registrar checks requested target on Night 1 and returns Yes when target holds a slate role")
 
+	# Delusional Registrar keeps >= 1 in-play role on the Night 0 slate too (no all-out-of-play exception):
+	var del_ok: bool = true
+	for dsd in range(9500, 9515):
+		var g_del = Game.new()
+		g_del.detailed_logging = false
+		g_del.new_case(dsd, 7, sc)
+		var w_del = g_del.w
+		var rg_del = w_del.npc_with_role("registrar")
+		rg_del.secret_mod = "delusional"
+		var d_slate: Array = C.role_def("registrar").draw_slate(w_del, true)
+		var d_has_ip: bool = d_slate.any(func(r): return (r in w_del.initial_good_roles) or w_del.npcs.any(func(p): return p.role == r))
+		del_ok = del_ok and d_slate.size() == 3 and d_has_ip
+	_check(del_ok, "Delusional Registrar draw_slate still guarantees >=1 in-play role on Night 0")
+
 	# Marked never triggers false Yes on a 3-good-role slate, and triggers ~50% on a Minion slate:
 	target_good.secret_mod = "marked"
 	var non_match_good: Array = ["archivist", "clerk", "dowser", "gravedigger", "seer", "warden"].filter(func(r): return r != target_good.role).slice(0, 3)
@@ -542,8 +557,15 @@ func _test_registrar_sim() -> void:
 		var rd_wm: Dictionary = C.role_def("registrar").generate_reading(w_req, rg_req, {}, Mind)
 		if bool(rd_wm.get("data", {}).get("yes", false)):
 			false_yes_with_minion += 1
-	_check(false_yes_with_minion >= 8 and false_yes_with_minion <= 32,
-		"Marked target triggers ~50%% false Yes when a Minion role is on the Registrar slate (%d/40)" % false_yes_with_minion)
+	# Batch 3 (Michael, Dec 6): the Storyteller's per-lean Marked rate (65% neutral, 80% leaning
+	# evil, 50% leaning good); the world's own 50% with it off. Within 9 of 40 (about three
+	# standard deviations).
+	var st_req = w_req.storyteller
+	var m_rate: float = Tuning.Setup.MARKED_EVIL_CHANCE
+	if st_req != null and st_req.is_active():
+		m_rate = {"evil": Tuning.Storyteller.MARKED_CHECK_EVIL, "good": Tuning.Storyteller.MARKED_CHECK_GOOD}.get(str(st_req.lean), Tuning.Setup.MARKED_CHECK_CHANCE)
+	_check(absf(false_yes_with_minion - 40.0 * m_rate) <= 9.0,
+		"Marked target triggers a false Yes at the Marked rate when a Minion role is on the Registrar slate (%d/40, expect %.0f)" % [false_yes_with_minion, 40.0 * m_rate])
 
 
 func _test_registrar_workshop_and_parity() -> void:
@@ -684,7 +706,44 @@ func _run() -> void:
 	archivist.data.pair = ["g", "d"]
 	check(Solver.Roles.fits(view, world, [archivist], knowledge), "named minion plus good candidate fits Archivist")
 	archivist.data.pair = ["d", "e"]
-	check(not Solver.Roles.fits(view, world, [archivist], knowledge), "two good candidates cannot satisfy Archivist")
+	check(Solver.Roles.fits(view, world, [archivist], knowledge), "Marked good candidate (e) satisfies Archivist via Marked registration")
+	# Priced from the sim's own numbers (Michael, Dec 4): picked p/(k+1) against a real Minion's
+	# (1-p)/k + p/(k+1), then naming a role a Minion holds c/k + (1-c)/S of the time.
+	var w_true: float = Solver.Roles.fit_weight(view, world, [archivist.duplicate(true).merged({"data": {"pair": ["g", "d"], "role": archivist.data.role}}, true)], knowledge)
+	var w_mk: float = Solver.Roles.fit_weight(view, world, [archivist], knowledge)
+	var mk_p: float = Tuning.Setup.MARKED_CHECK_CHANCE
+	var mk_c: float = float(Tuning.Roles.ARCHIVIST.marked_real_role_chance)
+	var mk_s: int = view.get("script_minions", []).size()
+	print("  archivist Marked weight %.4f (a real Minion's pair %.4f)" % [w_mk, w_true])
+	check(w_mk > 0.0 and w_mk < 0.5 * w_true, "a Marked-explained Archivist pair weighs well under a real Minion's pair (%.4f vs %.4f; p=%.2f c=%.2f S=%d)" % [w_mk, w_true, mk_p, mk_c, mk_s])
+	var s_arch_mk = Solver.solve(view, [archivist], {"c": "good", "d": "good", "e": "good"}, {}, knowledge)
+	check(not s_arch_mk.worlds.is_empty() and s_arch_mk.worlds.any(func(w2): return int(w2.marked) in [3, 4] and (int(w2.evil) & ((1 << 3) | (1 << 4))) == 0), "Solver.solve accepts Archivist pair explained by Marked villager when neither is evil")
+	archivist.data.pair = ["b", "d"]
+	check(not Solver.Roles.fits(view, world, [archivist], knowledge), "two unmarked good candidates cannot satisfy Archivist")
+	var self_mk_world: Dictionary = world.duplicate(true)
+	self_mk_world.marked = 2
+	self_mk_world.holders = 4
+	archivist.data.pair = ["c", "d"]
+	check(not Solver.Roles.fits(view, self_mk_world, [archivist], knowledge), "Marked Archivist source cannot explain its own pair via Marked registration")
+	# Archivist sim Marked registration regression:
+	var g_am = Game.new()
+	g_am.detailed_logging = false
+	g_am.new_case(9601, 7)
+	var w_am = g_am.w
+	var ar_n = w_am.living_good()[0]
+	var mk_n = w_am.living_good()[1]
+	ar_n.secret_mod = ""
+	for gn in w_am.living_good():
+		if gn != ar_n:
+			gn.secret_mod = ""
+	mk_n.secret_mod = "marked"
+	var ar_marked_hits: int = 0
+	for _ai in range(80):
+		var rd_ar: Dictionary = C.role_def("archivist").generate_reading(w_am, ar_n, {}, Mind)
+		var p_ar: Array = rd_ar.get("data", {}).get("pair", [])
+		if mk_n.id in p_ar and not p_ar.any(func(pid): return pid in w_am.minion_ids):
+			ar_marked_hits += 1
+	check(C.role_def("archivist").marked_registers and ar_marked_hits > 0, "Archivist marked_registers=true and healthy Archivist can falsely peg Marked villager as Minion (%d/80)" % ar_marked_hits)
 	var no = report("no", "a", "seer", {"pair": ["g", "b"], "yes": false})
 	check(Solver.Roles.fits(view, world, [no], knowledge), "healthy Seer negative permits a minion")
 	no.data.pair = ["f", "b"]

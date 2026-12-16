@@ -82,7 +82,7 @@ func _test_presence_in_play() -> void:
 		tries += 1
 		g.command("done" if g.town_quiet else "wait")
 		if g.state not in ["meeting", "night"]:
-			g.command("no")
+			g.command(("no" if g.w.meeting.pending.get("proceeded", false) else "hear") if g.state == "nomination" else "no")
 	_check(g.state == "night", "the scripted day reaches the night")
 	g.command("vigil hill")
 	var cells: Dictionary = _cells(g)

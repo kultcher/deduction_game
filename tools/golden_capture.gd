@@ -138,6 +138,6 @@ func _passive_command(g) -> String:
 		"approach": return "decline"
 		"talk": return "bye"
 		"meeting": return "done" if g.town_quiet else "wait"
-		"nomination": return "vote no"
+		"nomination": return "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 		"night": return "sleep"
 	return "look"

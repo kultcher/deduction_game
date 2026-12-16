@@ -62,6 +62,10 @@ internal static class RoleConstraintsKernel
     /// A reading inside a hanged Ill-Omened claimant's window (burdens prototype); header[14]
     /// holds those claimants.
     public const int FlagOmenWindow = 1 << 18;
+    /// A Night Watch list naming one face twice (Michael, Dec 12): a living Changeling was out on
+    /// that block that night. Slot 11 holds who may be it (alive that night, the script dealing
+    /// one), slot 15 the Changeling's role id.
+    public const int FlagSameFace = 1 << 17;
     /// A burden claim after a missed forced trigger (role_constraints.gd missed_forced_trigger;
     /// Michael, Nov 22): the claimant let the trigger pass unclaimed, so they don't hold it.
     public const int FlagMissedTrigger = 1 << 19;
@@ -204,30 +208,32 @@ internal static class RoleConstraintsKernel
     /// reasonCode: 0 = "", 1 = "demon", 2 = "red_herring", 3 = "marked".
     /// Preserves exact ascending r_bit summation order and final division.
     /// </summary>
-    /// The chance a Marked person registers as the Demon to the Seer (Tuning.Setup.MARKED_DEMON_CHANCE,
-    /// injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the bridge loads).
-    private static double _markedDemonChance = double.NaN;
+    /// The judge's chance a Marked person registers to a gift that checks them: as the Demon to the
+    /// Seer and the Augur, as evil to the Gravedigger and Executor (Tuning.Setup.MARKED_CHECK_CHANCE;
+    /// Michael, Dec 6). Injected from sim/tuning.gd via SolverBridge.ConfigureTuning() when the
+    /// bridge loads.
+    private static double _markedCheckChance = double.NaN;
 
-    public static bool IsTuningConfigured => !double.IsNaN(_markedDemonChance);
+    public static bool IsTuningConfigured => !double.IsNaN(_markedCheckChance);
 
-    public static double MarkedDemonChance
+    public static double MarkedCheckChance
     {
         get
         {
-            if (double.IsNaN(_markedDemonChance))
+            if (double.IsNaN(_markedCheckChance))
                 throw new InvalidOperationException(
-                    "RoleConstraintsKernel.MarkedDemonChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
-            return _markedDemonChance;
+                    "RoleConstraintsKernel.MarkedCheckChance was read before SolverBridge.ConfigureTuning() initialized it from sim/tuning.gd.");
+            return _markedCheckChance;
         }
         set
         {
             if (double.IsNaN(value) || double.IsInfinity(value))
-                throw new ArgumentOutOfRangeException(nameof(value), "MarkedDemonChance must be finite.");
-            _markedDemonChance = value;
+                throw new ArgumentOutOfRangeException(nameof(value), "MarkedCheckChance must be finite.");
+            _markedCheckChance = value;
         }
     }
 
-    internal static void ClearTuningForTest() => _markedDemonChance = double.NaN;
+    internal static void ClearTuningForTest() => _markedCheckChance = double.NaN;
 
     public static double SeerRhWeight(int candidatesMask, int demon, int marked, ReadOnlySpan<int> readingInts) =>
         SeerRhWeight(candidatesMask, demon, marked, readingInts, ReadOnlySpan<int>.Empty);
@@ -271,7 +277,7 @@ internal static class RoleConstraintsKernel
                     }
                     if ((pair & markedBit) != 0)
                     {
-                        w *= 1.0 - MarkedDemonChance;
+                        w *= 1.0 - MarkedCheckChance;
                     }
                 }
                 else
@@ -307,7 +313,7 @@ internal static class RoleConstraintsKernel
                         }
                         if (!demonIn && !rhIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                     }
                     else
@@ -318,7 +324,7 @@ internal static class RoleConstraintsKernel
                         }
                         else if (markedIn)
                         {
-                            w *= MarkedDemonChance;
+                            w *= MarkedCheckChance;
                         }
                         else
                         {
@@ -474,6 +480,145 @@ internal static class RoleConstraintsKernel
         return outWeights;
     }
 
+    /// <summary>
+    /// Vectorised forgotten-Confessor place weight pass over packedWorlds (1:1 port of
+    /// CaseEval._confessor_weight + Solver.confessor_forgot_weight).
+    /// cardSpecs layout (8 ints per card):
+    ///   [0] srcIdx
+    ///   [1] relIdx (-1 if no relay_source)
+    ///   [2] flags: bit0=testimonyOnly, bit1=convEvilAtObs, bit2=srcIsSelf, bit3=relIsSelf, bit4=hasMeetMask
+    ///   [3] omenMask: bitmask of card.omen_claimants
+    ///   [4] meetMask: Solver.confessor_meet_mask (when hasMeetMask)
+    ///   [5] sharesOffset: start index in sharesBuf
+    ///   [6] sharesLen: number of people in sharesBuf slice
+    ///   [7] nLocs: C.LOCATIONS.size()
+    /// </summary>
+    public static double[] ConfessorForgotWeights(
+        long[] packedWorlds,
+        int[] cardSpecs,
+        double[] sharesBuf,
+        double markedEvilChance)
+    {
+        int uLen = packedWorlds.Length;
+        double[] outWeights = new double[uLen];
+        if (uLen == 0)
+        {
+            return outWeights;
+        }
+        int nCards = cardSpecs.Length / 8;
+        if (nCards == 0)
+        {
+            Array.Fill(outWeights, 1.0);
+            return outWeights;
+        }
+
+        for (int i = 0; i < uLen; i++)
+        {
+            var w = new WorldEntry(packedWorlds[i]);
+            int evil = w.Evil;
+            int marked = w.Marked;
+            int markedBit = marked >= 0 ? (1 << marked) : 0;
+            bool hasConv = w.HasConverted;
+            int convBit = hasConv ? (1 << w.ConvertedRaw) : 0;
+            int mod = w.EffectiveModifier;
+            int holders = w.Holders;
+            double weight = 1.0;
+
+            for (int c = 0; c < nCards; c++)
+            {
+                int off = c * 8;
+                int srcIdx = cardSpecs[off];
+                int relIdx = cardSpecs[off + 1];
+                int flags = cardSpecs[off + 2];
+                bool testimonyOnly = (flags & 1) != 0;
+                bool convEvilAtObs = (flags & 2) != 0;
+                bool srcIsSelf = (flags & 4) != 0;
+                bool relIsSelf = (flags & 8) != 0;
+                bool hasMeetMask = (flags & 16) != 0;
+                bool isLive = (flags & 32) != 0;
+                bool convEvilAtStmt = (flags & 64) != 0;
+
+                int evilAtObs = convEvilAtObs ? (evil | convBit) : evil;
+                // 1. Solver.source_valid (world-dependent part; gift_time & observer_alive pre-checked when live && !testimonyOnly):
+                if (testimonyOnly)
+                {
+                    int evilAtStmt = convEvilAtStmt ? (evil | convBit) : evil;
+                    if (srcIdx >= 0 && (evilAtStmt & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                }
+                else
+                {
+                    if (srcIdx >= 0 && (evilAtObs & (1 << srcIdx)) != 0)
+                    {
+                        continue;
+                    }
+                    if (isLive && !WorldDomainKernel.Healthy(packedWorlds[i], srcIdx))
+                    {
+                        continue;
+                    }
+                }
+                // 2. Delusional / Ill-Omened reader skip:
+                if (srcIdx >= 0 && !srcIsSelf && mod == WorldEntry.ModDelusional && (holders & (1 << srcIdx)) != 0)
+                {
+                    continue;
+                }
+                if (mod == WorldEntry.ModIllOmened && (holders & cardSpecs[off + 3]) != 0)
+                {
+                    continue;
+                }
+                // 3. Solver._report_content for forgotten Confessor:
+                if (hasMeetMask)
+                {
+                    int srcBit = srcIdx >= 0 ? (1 << srcIdx) : 0;
+                    int cand = cardSpecs[off + 4] & ~srcBit;
+                    int regMask = evilAtObs | markedBit;
+                    if ((cand & regMask) == 0)
+                    {
+                        continue;
+                    }
+                }
+                // 4. Medium relay check:
+                if (relIdx >= 0)
+                {
+                    int relBit = 1 << relIdx;
+                    if ((evil & relBit) != 0)
+                    {
+                        continue;
+                    }
+                    if (!relIsSelf && mod == WorldEntry.ModDelusional && (holders & relBit) != 0)
+                    {
+                        continue;
+                    }
+                }
+                // 5. Solver.confessor_forgot_weight:
+                int sOff = cardSpecs[off + 5];
+                int sLen = cardSpecs[off + 6];
+                int nLocs = cardSpecs[off + 7];
+                double reg = 0.0;
+                double at = 0.0;
+                for (int p = 0; p < sLen; p++)
+                {
+                    double sh = sharesBuf[sOff + p];
+                    if (sh < 0.0)
+                    {
+                        continue;
+                    }
+                    double r = (evilAtObs & (1 << p)) != 0 ? 1.0 : (p == marked ? markedEvilChance : 0.0);
+                    reg += r;
+                    at += r * sh;
+                }
+                if (reg > 0.0)
+                {
+                    weight *= (at / reg) * (double)nLocs;
+                }
+            }
+            outWeights[i] = weight;
+        }
+        return outWeights;
+    }
+
     public static double[] TryLookupMemo(int memoSlot, int people, long[] packedWorlds, int markedMask, int mediums)
     {
         var entry = SolverContext.GetRoleConstraintMemo(memoSlot);
@@ -500,6 +645,99 @@ internal static class RoleConstraintsKernel
                 return Array.Empty<double>();
             }
             outWeights[i] = val;
+        }
+        return outWeights;
+    }
+
+    /// <summary>
+    /// Vectorised relayed Seer Red Herring consistency pass for CaseEval._fits_over
+    /// (Performance Audit Item 7, Argon). Each card spec is 4 ints:
+    ///   [0] srcIdx, [1] convEvilAtStmt (0/1), [2] yesInt (0/1), [3] pairMask.
+    /// </summary>
+    public static double[] RelayedSeerWeights(
+        long[] packedWorlds,
+        int[] cardSpecs,
+        int allMask,
+        double defaultErr)
+    {
+        int uLen = packedWorlds.Length;
+        double[] outWeights = new double[uLen];
+        if (uLen == 0)
+        {
+            return outWeights;
+        }
+        int nCards = cardSpecs.Length / 4;
+        if (nCards == 0)
+        {
+            Array.Fill(outWeights, 1.0);
+            return outWeights;
+        }
+
+        Span<int> readingsStack = stackalloc int[128];
+        List<int>? readingsOverflow = null;
+
+        for (int i = 0; i < uLen; i++)
+        {
+            var w = new WorldEntry(packedWorlds[i]);
+            int evil = w.Evil;
+            int conv = w.ConvertedOrMinusOne;
+            int convBit = conv >= 0 ? (1 << conv) : 0;
+            int evilConv = evil | convBit;
+            int candMask = allMask & ~evil;
+            int demon = w.DemonOrMinusOne;
+            int marked = w.Marked;
+
+            int validCount = 0;
+            readingsOverflow?.Clear();
+
+            for (int c = 0; c < nCards; c++)
+            {
+                int off = c * 4;
+                int srcIdx = cardSpecs[off];
+                int evilAtStmt = cardSpecs[off + 1] != 0 ? evilConv : evil;
+                if (srcIdx >= 0 && (evilAtStmt & (1 << srcIdx)) != 0)
+                {
+                    continue;
+                }
+                int yesInt = cardSpecs[off + 2];
+                int pairMask = cardSpecs[off + 3];
+                if (readingsOverflow == null && (validCount + 1) * 4 <= readingsStack.Length)
+                {
+                    int b = validCount * 4;
+                    readingsStack[b] = yesInt;
+                    readingsStack[b + 1] = pairMask;
+                    readingsStack[b + 2] = pairMask;
+                    readingsStack[b + 3] = 0;
+                }
+                else
+                {
+                    if (readingsOverflow == null)
+                    {
+                        readingsOverflow = new List<int>((validCount + 4) * 4);
+                        for (int k = 0; k < validCount * 4; k++)
+                        {
+                            readingsOverflow.Add(readingsStack[k]);
+                        }
+                    }
+                    readingsOverflow.Add(yesInt);
+                    readingsOverflow.Add(pairMask);
+                    readingsOverflow.Add(pairMask);
+                    readingsOverflow.Add(0);
+                }
+                validCount++;
+            }
+
+            if (validCount == 0)
+            {
+                outWeights[i] = 1.0;
+                continue;
+            }
+
+            ReadOnlySpan<int> readingsSpan = readingsOverflow != null
+                ? System.Runtime.InteropServices.CollectionsMarshal.AsSpan(readingsOverflow)
+                : readingsStack.Slice(0, validCount * 4);
+            double rhW = SeerRhWeight(candMask, demon, marked, readingsSpan, ReadOnlySpan<int>.Empty);
+            outWeights[i] = rhW > 0.0 ? rhW : defaultErr;
         }
         return outWeights;
     }
@@ -643,6 +881,14 @@ internal static class RoleConstraintsKernel
         bool routesOkay = headerInts[10] != 0;
         // The Minion roles on the script (0: unknown), for the Seer's Scion odds below.
         int scriptMinionCount = headerInts.Length > 15 ? headerInts[15] : 0;
+        // People executed without triggering a Revenant curse (0 if curse fired or Revenant off-script).
+        int nonCurseExecMask = headerInts.Length > 16 ? headerInts[16] : 0;
+        double nonCurseRevWeight = headerInts.Length > 17 ? (headerInts[17] / 1000.0) : 1.0;
+        // A Marked soul's chance of registering evil to the Archivist (Tuning.Setup.MARKED_CHECK_CHANCE;
+        // the Gravedigger and Executor read MarkedCheckChance directly), and the Archivist's chance
+        // of then naming a real Minion's role (sim/roles/archivist.gd).
+        double markedEvil = headerInts.Length > 18 ? (headerInts[18] / 1000.0) : 0.5;
+        double archMarkedRealRole = headerInts.Length > 19 ? (headerInts[19] / 1000.0) : 0.75;
 
         // 2. Medium relay source health, alive_at_night, and duplicate visit checks (lines 144-153)
         if (relayMediumSourceIndices.Length > 0)
@@ -721,10 +967,6 @@ internal static class RoleConstraintsKernel
                 continue;
             }
             int roleId = cardInts[off + 5];
-            if (roleId == RoleMartyr && (flags & FlagMartyrEvil) != 0 && (flags & FlagMartyrExecutedOk) == 0)
-            {
-                return 0.0;
-            }
             if (roleId == RoleSexton)
             {
                 int dataNight = cardInts[off + 10];
@@ -780,6 +1022,8 @@ internal static class RoleConstraintsKernel
         int good = all & ~evil;
         int minions = demon >= 0 ? (evil & ~(1 << demon)) : evil;
 
+        double markedRoleWeight = 1.0;
+
         int maxRolesCap = Math.Max(64, (publicRolesInts.Length / 2) + baseCardCount * 2 + 8);
         Span<int> assignRoles = maxRolesCap <= 128 ? stackalloc int[128] : new int[maxRolesCap];
         Span<int> assignMasks = maxRolesCap <= 128 ? stackalloc int[128] : new int[maxRolesCap];
@@ -820,12 +1064,16 @@ internal static class RoleConstraintsKernel
         int seerShiftedTo = 0;
         int veteranNight = -1;
         int martyrTargetToken = 0;
+        bool martyrMarkedWeighed = false;
         int executorTargetToken = 0;
         bool hasRegistrar = false;
         Span<int> regRoles = stackalloc int[3];
         int regMinionBits = 0;
         int regNoMask = 0;
         int regYesMask = 0;
+        // The nights a Registrar checked this world's Marked soul and was told "yes": each is its
+        // own registration (Codex on #797), while regYesTargets holds each target once.
+        long regMarkedYesNights = 0;
         Span<int> regYesTargets = stackalloc int[32];
         int regYesCount = 0;
 
@@ -1037,9 +1285,23 @@ internal static class RoleConstraintsKernel
             // hanged claimant truly held Ill-Omened.
             bool omenReader = live && !contentOnly && (flags & FlagOmenWindow) != 0
                 && world.EffectiveModifier == WorldEntry.ModIllOmened && (world.Holders & headerInts[14]) != 0;
-            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran)
+            // A Registrar's night-0 slate is always valid, healthy or not (#729): only its
+            // night-1+ yes/no checks can be wrong, so a broken Registrar's card keeps its slate
+            // and skips the check (Michael, Dec 4).
+            bool registrarSlateOnly = (deludedReader || omenReader) && roleId == RoleRegistrar;
+            if ((deludedReader || omenReader) && roleId != RoleMartyr && roleId != RoleExecutor && roleId != RoleVeteran && roleId != RoleRegistrar)
             {
                 continue;
+            }
+
+            // The same face twice on a Night Watch list: some Minion alive that night holds the
+            // Changeling, or the list can't hold as told (FlagSameFace). Checked after the
+            // Delusional and fallen-omen exemptions: a broken watcher's list says anything, so a
+            // repeat there needs no Changeling (shared Delusion doubt, Michael, Nov 22; Codex, #957).
+            if (roleId == RoleNightwatch && (flags & FlagSameFace) != 0
+                && !AssignRole(assignRoles, assignMasks, ref assignCount, cardInts[off + 15], cardInts[off + 11] & minions))
+            {
+                return 0.0;
             }
 
             if ((flags & FlagRoleInGroup) != 0)
@@ -1068,8 +1330,13 @@ internal static class RoleConstraintsKernel
                 bool evilRole = (flags & FlagReadRoleEvil) != 0;
                 // A Marked target registering evil lets an honest reader get this result, but it doesn't make
                 // it true: the content-only mask (graded challenges) skips the exception (Codex, #142).
-                if (!contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
+                if (groupMode != 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && (groupMask & (1 << world.Marked)) != 0)
                 {
+                    // A Marked soul "may register as evil" (the rules text): the judge reads a
+                    // Gravedigger's check of one soul at Tuning.Setup.MARKED_CHECK_CHANCE, "more often
+                    // than not, but by no means a guarantee" (Michael, Dec 6). Not the sim's own
+                    // rate (GRAVEDIGGER.marked_evil_chance), which no player can know.
+                    markedRoleWeight *= MarkedCheckChance;
                     continue;
                 }
 
@@ -1114,9 +1381,38 @@ internal static class RoleConstraintsKernel
                         }
                     }
                 }
-                else if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                else
                 {
-                    return 0.0;
+                    bool markedInPair = groupMode == 0 && !contentOnly && (flags & FlagMarkedRegisters) != 0 && evilRole && world.Marked >= 0 && world.Marked != source && (groupMask & (1 << world.Marked)) != 0;
+                    int savedCount = assignCount;
+                    int savedIdx = -1;
+                    int savedMask = 0;
+                    if (markedInPair)
+                    {
+                        for (int ai = 0; ai < assignCount; ai++)
+                        {
+                            if (assignRoles[ai] == readRoleId)
+                            {
+                                savedIdx = ai;
+                                savedMask = assignMasks[ai];
+                                break;
+                            }
+                        }
+                    }
+                    if (!AssignRole(assignRoles, assignMasks, ref assignCount, readRoleId, groupMask & poolMask))
+                    {
+                        if (markedInPair)
+                        {
+                            assignCount = savedCount;
+                            if (savedIdx >= 0)
+                            {
+                                assignMasks[savedIdx] = savedMask;
+                            }
+                            markedRoleWeight *= ArchivistMarkedWeight(minions, readRoleId, assignRoles, assignMasks, assignCount, scriptMinionCount, markedEvil, archMarkedRealRole);
+                            continue;
+                        }
+                        return 0.0;
+                    }
                 }
             }
             else if (roleId == RoleExecutor)
@@ -1142,7 +1438,7 @@ internal static class RoleConstraintsKernel
                     {
                         return 0.0;
                     }
-                    if (deludedReader)
+                    if (deludedReader || omenReader)
                     {
                         continue;
                     }
@@ -1150,6 +1446,7 @@ internal static class RoleConstraintsKernel
                     bool exEvilRole = (flags & FlagReadRoleEvil) != 0;
                     if (!contentOnly && exEvilRole && world.Marked >= 0 && world.Marked == eTarget)
                     {
+                        markedRoleWeight *= MarkedCheckChance; // as the Gravedigger (Michael, Dec 6)
                         continue;
                     }
                     if (exRoleId == RoleDemon)
@@ -1219,7 +1516,7 @@ internal static class RoleConstraintsKernel
                         return 0.0;
                     }
                 }
-                if ((regMeta & (1 << 3)) != 0)
+                if ((regMeta & (1 << 3)) != 0 && !registrarSlateOnly)
                 {
                     int rTarget = cardInts[off + 16];
                     if (rTarget < 0 || rTarget == source)
@@ -1228,6 +1525,11 @@ internal static class RoleConstraintsKernel
                     }
                     if ((regMeta & (1 << 4)) != 0)
                     {
+                        int rNight = cardInts[off + 9];
+                        if (rTarget == world.Marked && rNight >= 0 && rNight < 64)
+                        {
+                            regMarkedYesNights |= 1L << rNight;
+                        }
                         if ((regYesMask & (1 << rTarget)) == 0)
                         {
                             if (regYesCount >= regYesTargets.Length)
@@ -1261,17 +1563,32 @@ internal static class RoleConstraintsKernel
                     return 0.0;
                 }
                 martyrTargetToken = mToken;
-                if ((flags & FlagMartyrEvil) != 0 && !deludedReader)
+                if ((flags & FlagMartyrEvil) != 0)
                 {
-                    int target = cardInts[off + 16];
-                    // A condemned the Revenant turned evil registers evil at a hanging inside
-                    // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
-                    int hangTick = cardInts[off + 20];
-                    bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
-                        && hangTick >= curseFrom && hangTick < curseUntil;
-                    if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                    if ((flags & FlagMartyrExecutedOk) == 0)
                     {
                         return 0.0;
+                    }
+                    if (!deludedReader && !omenReader)
+                    {
+                        int target = cardInts[off + 16];
+                        // A condemned the Revenant turned evil registers evil at a hanging inside
+                        // the curse (slot 20: the hanging's tick, or -1; Codex, #183).
+                        int hangTick = cardInts[off + 20];
+                        bool turnedAtHang = target >= 0 && hangTick >= 0 && hasCurse && worldConverted == target
+                            && hangTick >= curseFrom && hangTick < curseUntil;
+                        if (target < 0 || ((evil & (1 << target)) == 0 && !turnedAtHang && (contentOnly || world.Marked != target)))
+                        {
+                            return 0.0;
+                        }
+                        // A good Marked target "registers as evil" to the Martyr at the judge's
+                        // Marked check chance, as every reader (Michael, Dec 6); one declaration
+                        // weighs once however many cards carry it.
+                        if ((evil & (1 << target)) == 0 && !turnedAtHang && !martyrMarkedWeighed)
+                        {
+                            markedRoleWeight *= MarkedCheckChance;
+                            martyrMarkedWeighed = true;
+                        }
                     }
                 }
             }
@@ -1441,9 +1758,67 @@ internal static class RoleConstraintsKernel
             }
         }
 
+        double finalWeight = seerWeight * markedRoleWeight;
+        bool checkNonCurseRev = nonCurseExecMask != 0 && nonCurseRevWeight < 1.0;
+        int revAssignIdx = -1;
+        if (checkNonCurseRev)
+        {
+            for (int a = 0; a < assignCount; a++)
+            {
+                if (assignRoles[a] == RoleRevenant)
+                {
+                    revAssignIdx = a;
+                    break;
+                }
+            }
+        }
+
         if (hasRegistrar)
         {
-            bool regOk = RegistrarMatches(
+            bool regHasRev = checkNonCurseRev && (revAssignIdx >= 0 || regRoles[0] == RoleRevenant || regRoles[1] == RoleRevenant || regRoles[2] == RoleRevenant);
+            if (regHasRev)
+            {
+                double cleanOk = RegistrarWeight(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    regRoles,
+                    regMinionBits,
+                    regNoMask,
+                    regYesTargets.Slice(0, regYesCount),
+                    world.Marked,
+                    evil,
+                    good,
+                    minions,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
+                    nonCurseExecMask);
+                if (cleanOk >= 1.0)
+                {
+                    return finalWeight;
+                }
+                double fallbackOk = RegistrarWeight(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    regRoles,
+                    regMinionBits,
+                    regNoMask,
+                    regYesTargets.Slice(0, regYesCount),
+                    world.Marked,
+                    evil,
+                    good,
+                    minions,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    regMarkedYesNights,
+                    0);
+                return finalWeight * Math.Max(cleanOk, fallbackOk * nonCurseRevWeight);
+            }
+            double regOk = RegistrarWeight(
                 assignRoles,
                 assignMasks,
                 assignCount,
@@ -1457,13 +1832,71 @@ internal static class RoleConstraintsKernel
                 minions,
                 thR0Stack.Slice(0, thCount),
                 thR1Stack.Slice(0, thCount),
-                thPickStack.Slice(0, thCount));
-            return regOk ? seerWeight : 0.0;
+                thPickStack.Slice(0, thCount),
+                regMarkedYesNights,
+                0);
+            return finalWeight * regOk;
+        }
+
+        if (checkNonCurseRev && revAssignIdx >= 0 && (assignMasks[revAssignIdx] & nonCurseExecMask) != 0)
+        {
+            int fullRevMask = assignMasks[revAssignIdx];
+            int cleanRevMask = fullRevMask & ~nonCurseExecMask;
+            if (cleanRevMask != 0)
+            {
+                assignMasks[revAssignIdx] = cleanRevMask;
+                bool cleanOk;
+                if (thCount == 0)
+                {
+                    cleanOk = Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0);
+                }
+                else
+                {
+                    Span<int> forbiddenClean = stackalloc int[16];
+                    cleanOk = TownHallMatches(
+                        assignRoles,
+                        assignMasks,
+                        assignCount,
+                        thR0Stack.Slice(0, thCount),
+                        thR1Stack.Slice(0, thCount),
+                        thPickStack.Slice(0, thCount),
+                        0,
+                        good,
+                        forbiddenClean,
+                        0);
+                }
+                assignMasks[revAssignIdx] = fullRevMask;
+                if (cleanOk)
+                {
+                    return finalWeight;
+                }
+            }
+            bool fallbackOk;
+            if (thCount == 0)
+            {
+                fallbackOk = Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0);
+            }
+            else
+            {
+                Span<int> forbiddenFallback = stackalloc int[16];
+                fallbackOk = TownHallMatches(
+                    assignRoles,
+                    assignMasks,
+                    assignCount,
+                    thR0Stack.Slice(0, thCount),
+                    thR1Stack.Slice(0, thCount),
+                    thPickStack.Slice(0, thCount),
+                    0,
+                    good,
+                    forbiddenFallback,
+                    0);
+            }
+            return fallbackOk ? finalWeight * nonCurseRevWeight : 0.0;
         }
 
         if (thCount == 0)
         {
-            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? seerWeight : 0.0;
+            return Matching(assignMasks.Slice(0, assignCount), assignCount - 1, 0) ? finalWeight : 0.0;
         }
         Span<int> forbiddenRoles = stackalloc int[16];
         bool thOk = TownHallMatches(
@@ -1477,7 +1910,59 @@ internal static class RoleConstraintsKernel
             good,
             forbiddenRoles,
             0);
-        return thOk ? seerWeight : 0.0;
+        return thOk ? finalWeight : 0.0;
+    }
+
+    /// <summary>
+    /// RegistrarMatches as a weight. A "yes" on a good Marked soul with a Minion on the slate may
+    /// be the Marked registering, at the judge's Marked check chance per such yes (Michael,
+    /// Dec 6), and is only needed where no real holder fits: 1 when the slate's roles fit as
+    /// told, else MarkedCheckChance^k (k: the nights the Marked soul was told "yes") when they fit through it.
+    /// </summary>
+    private static double RegistrarWeight(
+        ReadOnlySpan<int> curRoles,
+        ReadOnlySpan<int> curMasks,
+        int curCount,
+        ReadOnlySpan<int> regRoles,
+        int regMinionBits,
+        int regNoMask,
+        ReadOnlySpan<int> regYesTargets,
+        int marked,
+        int evil,
+        int good,
+        int minions,
+        ReadOnlySpan<int> thR0,
+        ReadOnlySpan<int> thR1,
+        ReadOnlySpan<int> thPick,
+        long markedYesNights,
+        int revExcludeMask = 0)
+    {
+        int markedYes = 0;
+        if (marked >= 0 && regMinionBits != 0 && (evil & (1 << marked)) == 0 && regYesTargets.IndexOf(marked) >= 0)
+        {
+            markedYes = Math.Max(1, System.Numerics.BitOperations.PopCount((ulong)markedYesNights));
+        }
+        if (markedYes == 0)
+        {
+            return RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+                marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask) ? 1.0 : 0.0;
+        }
+        if (RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            -1, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 1.0;
+        }
+        if (!RegistrarMatches(curRoles, curMasks, curCount, regRoles, regMinionBits, regNoMask, regYesTargets,
+            marked, evil, good, minions, thR0, thR1, thPick, revExcludeMask))
+        {
+            return 0.0;
+        }
+        double w = 1.0;
+        for (int i = 0; i < markedYes; i++)
+        {
+            w *= MarkedCheckChance;
+        }
+        return w;
     }
 
     private static bool RegistrarMatches(
@@ -1494,18 +1979,38 @@ internal static class RoleConstraintsKernel
         int minions,
         ReadOnlySpan<int> thR0,
         ReadOnlySpan<int> thR1,
-        ReadOnlySpan<int> thPick)
+        ReadOnlySpan<int> thPick,
+        int revExcludeMask = 0)
     {
         Span<int> baseRoles = stackalloc int[Math.Max(1, curCount)];
         Span<int> baseMasks = stackalloc int[Math.Max(1, curCount)];
         curRoles.Slice(0, curCount).CopyTo(baseRoles);
         curMasks.Slice(0, curCount).CopyTo(baseMasks);
 
+        if (revExcludeMask != 0)
+        {
+            for (int a = 0; a < curCount; a++)
+            {
+                if (baseRoles[a] == RoleRevenant)
+                {
+                    baseMasks[a] &= ~revExcludeMask;
+                    if (baseMasks[a] == 0)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
         Span<int> basePools = stackalloc int[3];
         for (int k = 0; k < 3; k++)
         {
             int rk = regRoles[k];
             basePools[k] = (((regMinionBits & (1 << k)) != 0) ? minions : good) & ~regNoMask;
+            if (revExcludeMask != 0 && rk == RoleRevenant)
+            {
+                basePools[k] &= ~revExcludeMask;
+            }
             for (int a = 0; a < curCount; a++)
             {
                 if (baseRoles[a] == rk)
@@ -1792,6 +2297,36 @@ internal static class RoleConstraintsKernel
             }
         }
         return false;
+    }
+
+    /// How likely an honest Archivist names this Minion role on a pair holding the Marked and no
+    /// Minion with that role, against a pair holding the Minion itself (sim/roles/archivist.gd).
+    /// With k Minions, the Marked joins the pick pool when it registers evil (p): picked p/(k+1)
+    /// of the time, where a real Minion is picked (1-p)/k + p/(k+1). Picked, the Marked names a
+    /// real Minion's role with chance c (this role, 1 in k, if a Minion can hold it), and
+    /// otherwise any of the script's S Minion roles.
+    private static double ArchivistMarkedWeight(int minions, int readRoleId, Span<int> roles, Span<int> masks, int count,
+        int scriptMinionCount, double p, double c)
+    {
+        int k = System.Numerics.BitOperations.PopCount((uint)minions);
+        double scriptShare = scriptMinionCount > 0 ? 1.0 / scriptMinionCount : 0.0;
+        if (k == 0)
+        {
+            return p * scriptShare;
+        }
+        int holders = minions;
+        for (int i = 0; i < count; i++)
+        {
+            if (roles[i] == readRoleId)
+            {
+                holders &= masks[i];
+                break;
+            }
+        }
+        double roleShare = (holders != 0 ? c / k : 0.0) + (1.0 - c) * scriptShare;
+        double picked = p / (k + 1);
+        double realPicked = (1.0 - p) / k + picked;
+        return picked * roleShare / realPicked;
     }
 
     private static bool AssignRole(Span<int> roles, Span<int> masks, ref int count, int roleId, int candidates)

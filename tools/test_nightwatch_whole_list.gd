@@ -4,11 +4,13 @@
 ## sound against broken by fit (LiveActivity._list_mix), so a list that wrongly names the
 ## listener is kept and counts against its watcher, and a broken list clears nobody. The void
 ## rule stays only where neither secret is on the script.
-## Built by hand on seed 692's 7-NPC deal (a Poisoner and Delusional on the script), no play.
+## Built by hand on seed 692's 7-NPC deal from the Default script without the Changeling (a
+## Poisoner and Delusional on the script), no play.
 ##   godot --headless --path . --script res://tools/test_nightwatch_whole_list.gd
 extends SceneTree
 
 const Game = preload("res://game/game.gd")
+const ScriptDef = preload("res://sim/script_def.gd")
 const Mind = preload("res://sim/mind.gd")
 const SourceDoubt = preload("res://workshop/source_doubt.gd")
 
@@ -27,10 +29,20 @@ func check(ok: bool, label: String) -> void:
 ## "other" names only the other; "" gives no list. Returns the listener's chances of the
 ## watcher and the other being evil, its honest doubt of the watcher's night, and whether the
 ## list reached the movement model.
+## A list naming someone who was home may be the Changeling wearing their face, so on a script
+## with a Changeling it isn't shown wrong at all. This suite is about a list that is, so it
+## deals from the Default script without the Changeling.
+func _no_changeling_script():
+	var sc = ScriptDef.default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	return sc
+
+
 func _town(seen: String) -> Dictionary:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(692, 7)
+	g.new_case(692, 7, _no_changeling_script())
 	var w = g.w
 	var goods: Array = w.living_good()
 	var watchers: Array = goods.filter(func(n): return n.role == "nightwatch")
@@ -72,7 +84,7 @@ func _town(seen: String) -> Dictionary:
 func _three_lists() -> Dictionary:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(692, 7)
+	g.new_case(692, 7, _no_changeling_script())
 	var w = g.w
 	var goods: Array = w.living_good()
 	var watcher = goods[0]

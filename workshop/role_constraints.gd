@@ -7,7 +7,9 @@ const History = preload("res://workshop/live_history.gd")
 const Chronology = preload("res://workshop/chronology.gd")
 const Domain = preload("res://workshop/world_domain.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
+const SextonRole = preload("res://sim/roles/sexton.gd")
 static var cache: Dictionary = {}
+static var _bluff_weights_cache: Dictionary = {}
 static var cache_epoch: int = -1
 static var reuse = true
 
@@ -21,15 +23,73 @@ static func _hard_timeline(view: Dictionary) -> Dictionary:
 	copy["events"] = tl.events.filter(func(e): return str(e.get("kind", "")) not in SOFT_EVENTS)
 	return copy
 
+## Bitmask of people who were executed without triggering a Revenant curse.
+## Empty when a curse already fired (Revenant is pinned to curse.executed) or when
+## Revenant is known not to be on the script.
+static func _non_curse_executed_mask(view: Dictionary, ids: Array) -> int:
+	if view.get("chronology", {}).has("curse"):
+		return 0
+	var s_minions: Array = view.get("script_minions", [])
+	if not s_minions.is_empty() and "revenant" not in s_minions:
+		return 0
+	var execs: Dictionary = view.get("timeline", {}).get("executions", {})
+	if execs.is_empty():
+		return 0
+	var mask: int = 0
+	for day_key in execs:
+		for person in execs[day_key]:
+			var idx: int = ids.find(str(person))
+			if idx >= 0:
+				mask |= 1 << idx
+	return mask
+
+const _LISTENER_ONLY_CARD_KEYS: Array = [
+	"hearing_weight", "base_hearing_weight", "route_trust",
+	"broken_chance", "count_mix", "accuracy_origin", "route_origin",
+	"self_doubt", "report_error", "out_rate", "answer_weight",
+]
+
+## Normalizes cards for RoleConstraints._get_cache_entry by stripping listener-specific
+## floats/metadata not read by fits_weights / LiveActivity.routes so listeners share memos.
+static func _role_cache_cards(cards: Array) -> Array:
+	var out: Array = []
+	for c in cards:
+		var strip: bool = false
+		for k in _LISTENER_ONLY_CARD_KEYS:
+			if c.has(k):
+				strip = true
+				break
+		if not strip:
+			out.append(c)
+			continue
+		var copy: Dictionary = c.duplicate()
+		var kind_s: String = str(c.get("kind", ""))
+		for k in _LISTENER_ONLY_CARD_KEYS:
+			if k == "hearing_weight" and kind_s == "sighting":
+				continue
+			if k == "answer_weight" and kind_s == "refusal":
+				continue
+			copy.erase(k)
+		if kind_s == "sighting" and copy.has("hearing_weight"):
+			copy["hearing_weight"] = 0.0 if float(copy["hearing_weight"]) < 1.0 else 1.0
+		if kind_s == "refusal" and copy.has("answer_weight"):
+			copy["answer_weight"] = 1.0
+		out.append(copy)
+	return out
+
 static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowledge: Dictionary, answers: Dictionary, bluffs: bool) -> Dictionary:
 	var bridge = SolverBackend._bridge()
 	var ep: int = int(bridge.GetContextEpoch())
 	if cache_epoch != ep:
 		cache.clear()
+		_bluff_weights_cache.clear()
 		cache_epoch = ep
-	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs]
+	var key_cards: Array = _role_cache_cards(cards)
+	var input = [view.people, _hard_timeline(view), view.get("chronology", {}), view.get("live_activity", false), key_cards, knowledge.get("self"), knowledge.get("own_role"), knowledge.get("own_outings", {}), answers, knowledge.get("public_roles", {}), bluffs, view.get("script_minions", []).size(), Activity.changeling_share(view) > 0.0]
 	# A missed forced trigger reads nominations, which the hard timeline leaves out.
-	input.append(missed_triggers(view, cards))
+	input.append(missed_triggers(view, key_cards))
+	input.append(_non_curse_executed_mask(view, ids))
+	input.append(Activity.summon_reach(view))  # the routes it's built on (Codex on #914)
 	var key = hash(input)
 	if not cache.has(key) or cache[key].input != input:
 		if cache.size() >= 2048:
@@ -40,8 +100,8 @@ static func _get_cache_entry(view: Dictionary, ids: Array, cards: Array, knowled
 			"input": input.duplicate(true),
 			"slot": slot,
 			"populated": false,
-			"marked_mask": marked_mask(ids, cards),
-			"mediums": relay_mediums(ids, cards),
+			"marked_mask": marked_mask(ids, key_cards),
+			"mediums": relay_mediums(ids, key_cards),
 		}
 	return cache[key]
 
@@ -233,6 +293,9 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 	for oc in cards:
 		omen_all |= omen_mask(ids, oc)
 
+	var non_curse_exec: int = _non_curse_executed_mask(view, ids)
+	var non_curse_rev_milli: int = int(round(Tuning.Workshop.REVENANT_NON_CURSE_WEIGHT * 1000.0))
+
 	var header := PackedInt32Array([
 		ids.size(),
 		1 if bluffs else 0,
@@ -250,6 +313,13 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 		mediums_mask,
 		omen_all,  # the hanged Ill-Omened claimants whose windows cover these cards
 		view.get("script_minions", []).size(),  # the Seer's Scion odds (0: unknown script)
+		non_curse_exec,
+		non_curse_rev_milli,
+		# A Marked soul's chance of registering evil to the Archivist (the judge's Marked check
+		# chance; the Gravedigger and Executor read it in C#), and the Archivist's chance of then
+		# naming a real Minion's role (sim/roles/archivist.gd), in thousandths.
+		int(round(Tuning.Setup.MARKED_CHECK_CHANCE * 1000.0)),
+		int(round(float(Tuning.Roles.ARCHIVIST.marked_real_role_chance) * 1000.0)),
 	])
 
 	var events: Array = view.get("timeline", {}).get("events", [])
@@ -336,16 +406,33 @@ static func _eval_cs_weights(view: Dictionary, ids: Array, universe: Array, u_ha
 				var sx_night: int = int(data.get("night", -1))
 				if sx_night >= 1:
 					flags |= (1 << 12)
+			elif role_str == "nightwatch":
+				# The same face named twice on one block (Michael, Dec 12: read it literally): a
+				# living Changeling was out there that night. Who may hold it, in slot 11: anyone
+				# alive that night, if the script can deal one; nobody, so the list can't hold as
+				# told, if it can't (RoleConstraints, FlagSameFace).
+				var nw_seen: Array = data.get("seen", []) if data.get("seen") is Array else []
+				var nw_unique: Dictionary = {}
+				for nw_p in nw_seen:
+					nw_unique[str(nw_p)] = true
+				if nw_unique.size() < nw_seen.size():
+					flags |= (1 << 17)
+					var cl_mask: int = 0
+					var script_minions: Array = view.get("script_minions", [])
+					if script_minions.is_empty() or "changeling" in script_minions:
+						for nw_i in range(ids.size()):
+							if History.alive_at_night(view, str(ids[nw_i]), c_night):
+								cl_mask |= (1 << nw_i)
+					card_ints[off + 11] = cl_mask
+					card_ints[off + 15] = _intern_role(role_map, "changeling")
 			elif role_str == "veteran":
 				var vet_mask: int = 0
 				var demon_ev_v: bool = events.any(func(e): return e.kind in ["demon_death", "demon_attack"] and e.at.day == c_night)
 				if not demon_ev_v and not view.people.is_empty():
-					var v_src_home: String = view.people[src_idx].home if src_idx >= 0 else view.people[-1].home
 					var blk: String = str(data.get("block", ""))
+					# The Veteran learns the block the attacker came from: the Demon's home (Michael, Dec 8).
 					for d_i in range(ids.size()):
-						var d_routes: Array = Activity.demon_routes(view.people[d_i].home, v_src_home)
-						var fits_app: bool = d_routes.any(func(rt): return (rt.path[rt.path.size() - 2] if rt.path.size() >= 2 else v_src_home) == blk)
-						if fits_app:
+						if view.people[d_i].home == blk:
 							vet_mask |= (1 << d_i)
 				card_ints[off + 11] = vet_mask
 
@@ -622,7 +709,7 @@ static func marked_mask(ids: Array, cards: Array) -> int:
 
 static func seer_flag(cards: Array) -> bool:
 	# Counting readings a Marked person sways read world.marked too (Solver.marked_counts).
-	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "gravedigger", "martyr", "augur", "executor", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
+	return cards.any(func(c): return not c.get("quoted", false) and (c.get("role") in ["seer", "archivist", "gravedigger", "martyr", "augur", "executor", "registrar", "dowser", "hearthwitch", "surveyor", "magistrate"]
 		or (burden_claims_bind and c.get("kind", "") == "secret_claim" and str(c.get("data", {}).get("secret_kind", "")) == "marked")))
 
 ## Packs [source, relayer, stmt_tick, forbidden_bits] quads for every claim card with
@@ -876,6 +963,86 @@ static func burden_claim_factors(view: Dictionary, cards: Array) -> Array:
 		if not reactive and factor < 0.0:
 			factor = _deal_share(view, who, kind)
 		out.append([who, factor if burden_factor_override < 0.0 else burden_factor_override, Chronology.tick(Chronology.statement_time(card)), reactive])
+	# A claimed Sexton who never told of a toll, in the same channel (a factor on the worlds
+	# where the claimant is evil), so the role check and its cache keys read it.
+	out.append_array(sexton_silence_factors(view, cards))
+	return out
+
+## The town grows doubtful of a Sexton that never tolls (Michael, Nov 30, BACKLOG "Sexton
+## bluffs"; option (a), Dec 4). A real Sexton tolls once, deciding each night from what anyone
+## can see (Sexton.toll_parts_for: the living, the dead, a hanging that day), and tells the town
+## at a meeting once the bell has worn off (from the second morning after). So a listener
+## expects a claimed Sexton who lived to tell (to the meeting two days after each night) through
+## nights 1 .. day - 3 to have told of a
+## toll by now with chance 1 - P, P the product over those nights of (1 - that night's chance).
+## A claimant who hasn't told of one is weighed by it: the worlds where they're evil take 1 / P
+## (an evil bluffer may say anything), which is P on the worlds where they're the real Sexton.
+## No new constant: the chances are the sim's own toll weighing, read from the public record.
+## [who, factor, statement tick, false] per claimant, as burden_claim_factors.
+static func sexton_silence_factors(view: Dictionary, cards: Array) -> Array:
+	var out: Array = []
+	var day: int = int(view.get("day", 0))
+	if day < 4 or not view.get("live_activity", false):
+		return out
+	var town: Array = view.get("script_town", [])
+	if not town.is_empty() and not "sexton" in town:
+		return out
+	var ids: Array = ids_of(view)
+	var told: Dictionary = {}
+	for c in view.get("cards", []) + cards:
+		if str(c.get("role", "")) == "sexton" and str(c.get("kind", "")) == "report" and not c.get("quoted", false):
+			told[str(c.get("source", ""))] = true
+	var first_tick: Dictionary = {}
+	for c in cards:
+		if str(c.get("role", "")) != "sexton" or str(c.get("kind", "")) not in ["claim", "report"] \
+				or c.get("quoted", false) or c.get("inferred", false) or c.get("testimony_only", false):
+			continue
+		var src: String = str(c.get("source", ""))
+		if ids.find(src) < 0 or told.has(src):
+			continue
+		var t: int = Chronology.tick(Chronology.statement_time(c))
+		first_tick[src] = t if not first_tick.has(src) else mini(int(first_tick[src]), t)
+	if first_tick.is_empty():
+		return out
+	var tl: Dictionary = view.get("timeline", {})
+	var deaths: Dictionary = tl.get("deaths", {})
+	var executions: Dictionary = tl.get("executions", {})
+	var n_people: int = ids.size()
+	var slope: float = Tuning.Mind.SIGMOID_SLOPE
+	var srcs: Array = first_tick.keys()
+	srcs.sort()
+	for src in srcs:
+		var silenced: Dictionary = {}
+		for e in tl.get("events", []):
+			if str(e.get("kind", "")) == "silenced" and src in e.get("subjects", []):
+				silenced[int(e.get("at", {}).get("day", -1))] = true
+		var p_none: float = 1.0
+		for night in range(1, day - 2):
+			# A toll on this night is told at a meeting from day night + 2 on. The night counts
+			# only once such a meeting has passed with the claimant alive and free to speak: dead
+			# by then, or silenced at every one so far, they had no chance to tell (Codex on #755).
+			var spoke: bool = false
+			for m in range(night + 2, day):
+				if int(deaths.get(src, 2147483647)) <= m:
+					break
+				if not silenced.has(m):
+					spoke = true
+					break
+			if not spoke:
+				if int(deaths.get(src, 2147483647)) <= night + 2:
+					break
+				continue
+			var living: int = 0
+			for pid in ids:
+				if int(deaths.get(pid, 2147483647)) > night:
+					living += 1
+			var parts: Dictionary = SextonRole.toll_parts_for(living, n_people - living, not executions.get(str(night), []).is_empty())
+			var total: float = 0.0
+			for k in parts:
+				total += float(parts[k])
+			p_none *= 1.0 - 1.0 / (1.0 + exp(-total * slope))
+		if p_none < 1.0 - 1e-9 and p_none > 0.0:
+			out.append([ids.find(src), 1.0 / p_none, int(first_tick[src]), false])
 	return out
 
 ## The hangings after a Seer reading's night that a Scion's rise could follow: [hanged index,
@@ -983,6 +1150,14 @@ static func _bluff_weights_dispatch(view: Dictionary, universe: Array, cards: Ar
 	return _bluff_weights_cs(view, universe, cards, u_handle, sub_indices)
 
 static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u_handle: int, sub_indices: PackedInt32Array) -> PackedFloat64Array:
+	var use_bw_cache: bool = reuse and u_handle >= 0
+	if use_bw_cache:
+		var bridge = SolverBackend._bridge()
+		var ep: int = int(bridge.GetContextEpoch())
+		if cache_epoch != ep:
+			cache.clear()
+			_bluff_weights_cache.clear()
+			cache_epoch = ep
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var fallback_worlds: PackedInt64Array = SolverBackend.pack_worlds(universe) if u_handle < 0 else PackedInt64Array()
 	var ids: Array = view.people.map(func(p): return p.id)
@@ -1001,6 +1176,18 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 				continue
 			seen[key] = true
 			declared.append(1 << i)
+		if use_bw_cache:
+			var bw_ref: Array = ["simple", u_handle, sub_indices, declared]
+			var bw_key: int = hash(bw_ref)
+			if _bluff_weights_cache.has(bw_key) and _bluff_weights_cache[bw_key].ref == bw_ref:
+				return _bluff_weights_cache[bw_key].out
+			var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+			SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
+			var bw_res: PackedFloat64Array = SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
+			if _bluff_weights_cache.size() >= 4096:
+				SolverBackend.evict_half(_bluff_weights_cache)
+			_bluff_weights_cache[bw_key] = {"ref": bw_ref, "out": bw_res}
+			return bw_res
 		var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights", pack_u)
 		return SolverBackend._bridge().RoleBluffWeightsSimpleByHandle(u_handle, sub_indices, fallback_worlds, declared, BLUFF_WEIGHT)
@@ -1030,6 +1217,32 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 		var curse: Dictionary = view.chronology.curse
 		curse_from = int(curse.get("from", 0))
 		curse_until = int(curse.get("until", 0))
+	if use_bw_cache:
+		var temp_ref: Array = ["temp", u_handle, sub_indices, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, burdens]
+		var temp_key: int = hash(temp_ref)
+		if _bluff_weights_cache.has(temp_key) and _bluff_weights_cache[temp_key].ref == temp_ref:
+			return _bluff_weights_cache[temp_key].out
+		var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
+		SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
+		var t_res: PackedFloat64Array
+		if not burdens.is_empty():
+			var factors := PackedFloat64Array()
+			for d in range(d_count):
+				factors.append(lerpf(1.0, BLUFF_WEIGHT, h_weights[d]))
+			for b in burdens:
+				who.append(int(b[0]))
+				factors.append(float(b[1]))
+				stmt_ticks.append(int(b[2]))
+			t_res = SolverBackend._bridge().RoleBluffWeightsFactorsByHandle(
+				u_handle, sub_indices, fallback_worlds, who, factors, stmt_ticks, has_curse, curse_from, curse_until)
+		else:
+			t_res = SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
+				u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
+			)
+		if _bluff_weights_cache.size() >= 4096:
+			SolverBackend.evict_half(_bluff_weights_cache)
+		_bluff_weights_cache[temp_key] = {"ref": temp_ref.duplicate(true), "out": t_res}
+		return t_res
 	var pack_u2: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("RoleConstraints.bluff_weights_temporal", pack_u2)
 	if not burdens.is_empty():
@@ -1045,4 +1258,3 @@ static func _bluff_weights_cs(view: Dictionary, universe: Array, cards: Array, u
 	return SolverBackend._bridge().RoleBluffWeightsTemporalByHandle(
 		u_handle, sub_indices, fallback_worlds, who, h_weights, stmt_ticks, has_curse, curse_from, curse_until, BLUFF_WEIGHT
 	)
-

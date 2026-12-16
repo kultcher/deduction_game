@@ -77,7 +77,7 @@ func _init() -> void:
 	var foot = HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	root.add_child(foot)
-	_button(foot, "Reset to Default", func(): edit(ScriptDef.default_script()))
+	_button(foot, "Reset to " + ScriptDef.DEFAULT_NAME, func(): edit(ScriptDef.default_script()))
 	_button(foot, "Randomize", func():
 		var sd: int = randi() % 1000000 + 1
 		edit(ScriptBuilder.dynamic({"seed": sd, "name": "Dynamic #%d" % sd}))).tooltip_text = "Build a dynamic script from every role: the deal's guarantees with spares, the suggested tags, the rest at random."

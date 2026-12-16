@@ -1,0 +1,5 @@
+Once the meeting ends, either with or without an execution, the Night Phase begins. Characters return to their homes and you, as the Demonologist, may have [abilities](guide:apparatus) you can use to gather information or protect the town.
+
+You always have the ability to use [Lookout](mechanic:vigil) during the Night Phase.
+
+Things happen in a set order each night: night-walkers set out, Gifts give their readings, then the Demon kills. That means a reading from the night someone died was taken while they were still alive.

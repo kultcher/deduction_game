@@ -75,7 +75,9 @@ func _evening_conversation() -> void:
 	var victim = others[2]
 	GameBoard.add_card(g, {"kind": "death", "source": "player", "subject": [victim.id], "night": 1, "text": "Public death"})
 	var trace = GameBoard.add_card(g, {"kind": "trace", "source": "evidence", "subject": [], "day": 1, "phase": 2,
-		"material": "market", "block": "market", "scene": "scene_" + victim.id, "scene_block": victim.home_block,
+		"trace_family": "locations", "trace_subtype": "token", "trace_slot": 0, "scene_trace_count": 1,
+		"trace_key": "locations:bakery:tavern", "locs": ["bakery", "tavern"],
+		"block": victim.home_block, "scene": "scene_" + victim.id, "scene_block": victim.home_block,
 		"victim": victim.id, "crime_night": 1, "text": "Market scene trace"})
 	var conversation = GameBoard.add_card(g, {"kind": "conversation", "source": "player", "subject": [target.id, partner.id],
 		"day": 1, "phase": 2, "block": "market", "loc": "bakery", "text": "Evening conversation at the bakery"})

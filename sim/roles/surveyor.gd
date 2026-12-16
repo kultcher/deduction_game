@@ -54,23 +54,61 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var eligible: Array = _eligible_blocks(w, n)
 	if eligible.is_empty():
 		return {}
-	var blk: String = w.pick(eligible)
+	var st = w.storyteller
+	var active: bool = st != null and st.is_active()
+	var blk: String
+	if broken and active:
+		# A broken Surveyor's block is the Storyteller's (Michael, Dec 7): leaning evil, an all-good
+		# block, read as not sharing an alignment.
+		blk = str(st.choose(w, "surveyor_broken_block", eligible, func(b): return 1.0 if w.npcs.filter(func(m): return m.home_block == b).all(func(m): return not m.is_evil()) else 0.0, {"for": n.id}, false, true))
+	else:
+		blk = w.pick(eligible)
 	var res: Array = w.npcs.filter(func(m): return m.home_block == blk)
-	var reg_evil_cnt: int = res.filter(func(m): return w.registers_evil(m)).size()
+	# Batch 3 (Michael, Dec 6-7): a Marked resident registers at the Storyteller's per-lean rate; a
+	# broken answer is wrong three times in four (leaning evil: "not the same" on an all-good
+	# block, else the wrong answer). Off: always the opposite, as before.
+	var reg_evil_cnt: int = res.filter(func(m): return st.registers_evil(w, n, m) if st != null else w.registers_evil(m)).size()
 	var true_evil_cnt: int = res.filter(func(m): return m.is_evil()).size()
 	var same: bool = (reg_evil_cnt == 0 or reg_evil_cnt == res.size())
 	var truth_same: bool = (true_evil_cnt == 0 or true_evil_cnt == res.size())
 	var swhy: String = ""
-	if broken:
+	var subjects: Array = res.map(func(m): return m.id)
+	if broken and active:
+		var all_good: bool = true_evil_cnt == 0
+		same = st.broken_yes_no(w, "surveyor_broken", n, truth_same, false if all_good else (not truth_same), subjects, {"block": blk})
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): a parity answer that puts
+		# it on the good side, by its neighbours' alignments, is turned.
+		if clears_demon_frame(w, blk, same):
+			same = not same
+			if same != truth_same:
+				st.note_reading(w, st.broken_cause(n), n, subjects, same, truth_same)
+	elif broken:
 		same = not truth_same
 	elif same != truth_same:
 		swhy = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", n, subjects, same, truth_same)
 	return {
 		"data": {"block": blk, "same": same},
 		"true": same == truth_same,
 		"why": swhy,
 		"text": _spoken_text(blk, same),
 	}
+
+
+## Whether a parity reading of `blk` would clear evil's Demon frame living there (Michael, Dec 12;
+## Beadle's EvilFrames.clears_demon_frame doesn't read parity): "same" when every other resident
+## is good, or "not the same" when every other resident is evil, puts the frame on the good side.
+static func clears_demon_frame(w, blk: String, same: bool) -> bool:
+	var df: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+	if df == "" or not w.by_id.has(df) or w.by_id[df].home_block != blk:
+		return false
+	var others: Array = w.npcs.filter(func(m): return m.home_block == blk and m.id != df)
+	if others.is_empty():
+		return false
+	if same:
+		return others.all(func(m): return not m.is_evil())
+	return others.all(func(m): return m.is_evil())
 
 
 func generate_bluff_reading(w, n, _plan: Dictionary, s: String, mate, _asked: Array) -> Dictionary:

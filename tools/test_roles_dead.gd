@@ -7,6 +7,7 @@ const GameBoard = preload("res://game/game_board.gd")
 const Game = preload("res://game/game.gd")
 const World = preload("res://sim/world.gd")
 const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
 const Canvas = preload("res://workshop/canvas_model.gd")
 const Live = preload("res://game/workshop_canvas.gd")
@@ -671,8 +672,18 @@ func _test_executor_sim() -> void:
 	_check(ex2.executor_resolved and p_entry.get("data", {}).get("role", "") != ch2.role and not bool(p_entry.get("true", true)),
 		"Executor poisoned the night before Morning learns a corrupted off-script-safe false role")
 
-	# Marked charge reads as an evil role ~30% of the time:
+	# A Marked charge reads as an evil role at the Storyteller's Marked rate for its lean (batch 1,
+	# Michael Dec 6: 65% neutral, 80% leaning evil, 50% leaning good), and at the world's own
+	# GRAVEDIGGER_MARKED_EVIL_CHANCE (30%) with the Storyteller off. The check was written for the
+	# 30% alone, before the Storyteller took the Executor's Marked check (#799).
+	for st_mode in ["", "off"]:
+		_marked_executor_rate(sc, st_mode)
+
+func _marked_executor_rate(sc, st_mode: String) -> void:
+	var ST = preload("res://sim/storyteller.gd")
+	ST.mode_override = st_mode
 	var marked_evil_hits: int = 0
+	var expect: float = 0.0
 	for sd in range(9310, 9350):
 		var gm = Game.new()
 		gm.detailed_logging = false
@@ -694,8 +705,16 @@ func _test_executor_sim() -> void:
 		var r_out: String = str(exm.info_log.back().get("data", {}).get("role", ""))
 		if C.ROLES.get(r_out, {}).get("align") == "evil":
 			marked_evil_hits += 1
-	_check(marked_evil_hits >= 3 and marked_evil_hits <= 28,
-		"Marked Executor charge registers as an evil role ~30%% of the time (%d/40)" % marked_evil_hits)
+		var st = wm.storyteller
+		if st == null or not st.is_active():
+			expect += Tuning.Roles.GRAVEDIGGER.marked_evil_chance
+		else:
+			expect += {"evil": Tuning.Storyteller.MARKED_CHECK_EVIL, "good": Tuning.Storyteller.MARKED_CHECK_GOOD}.get(str(st.lean), Tuning.Setup.MARKED_CHECK_CHANCE)
+	ST.mode_override = ""
+	print("Marked Executor charge (%s): %d/40 evil, expect %.1f" % [st_mode if st_mode != "" else "balanced", marked_evil_hits, expect])
+	# 40 draws: a standard deviation of about 3, so 9 is three of them.
+	_check(absf(marked_evil_hits - expect) <= 9.0,
+		"Marked Executor charge registers as an evil role at its rate (%s: %d/40, expect %.1f)" % ["Storyteller off" if st_mode == "off" else "by the Storyteller's lean", marked_evil_hits, expect])
 
 
 func _test_executor_workshop_and_parity() -> void:

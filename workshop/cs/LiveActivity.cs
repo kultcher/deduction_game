@@ -36,7 +36,6 @@ internal static class LiveActivityKernel
     // Card kind codes (slot 0):
     public const int KindOther = 0;
     public const int KindSighting = 1;
-    public const int KindEvening = 2;
     public const int KindTrace = 3;
     public const int KindCoverage = 4;
 
@@ -46,6 +45,7 @@ internal static class LiveActivityKernel
     private static double _walkerClaimGift = double.NaN;
     private static double _walkerClaimHome = double.NaN;
     private static double _walkerClaimSecret = double.NaN;
+    private static double _monitorBrokenWalkedChance = double.NaN;
 
     private static double RequireTuning(double value, string name)
     {
@@ -59,12 +59,14 @@ internal static class LiveActivityKernel
     public static double WalkerClaimGift => RequireTuning(_walkerClaimGift, nameof(WalkerClaimGift));
     public static double WalkerClaimHome => RequireTuning(_walkerClaimHome, nameof(WalkerClaimHome));
     public static double WalkerClaimSecret => RequireTuning(_walkerClaimSecret, nameof(WalkerClaimSecret));
+    public static double MonitorBrokenWalkedChance => RequireTuning(_monitorBrokenWalkedChance, nameof(MonitorBrokenWalkedChance));
 
     public static bool IsTuningConfigured =>
         !double.IsNaN(_vigilMiss) && !double.IsNaN(_walkerClaimGift)
-        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret);
+        && !double.IsNaN(_walkerClaimHome) && !double.IsNaN(_walkerClaimSecret)
+        && !double.IsNaN(_monitorBrokenWalkedChance);
 
-    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret)
+    public static void ConfigureTuning(double vigilMiss, double walkerClaimGift, double walkerClaimHome, double walkerClaimSecret, double monitorBrokenWalkedChance)
     {
         if (double.IsNaN(vigilMiss) || double.IsInfinity(vigilMiss))
             throw new ArgumentOutOfRangeException(nameof(vigilMiss), "VigilMiss must be finite.");
@@ -74,10 +76,13 @@ internal static class LiveActivityKernel
             throw new ArgumentOutOfRangeException(nameof(walkerClaimHome), "WalkerClaimHome must be finite.");
         if (double.IsNaN(walkerClaimSecret) || double.IsInfinity(walkerClaimSecret))
             throw new ArgumentOutOfRangeException(nameof(walkerClaimSecret), "WalkerClaimSecret must be finite.");
+        if (double.IsNaN(monitorBrokenWalkedChance) || double.IsInfinity(monitorBrokenWalkedChance))
+            throw new ArgumentOutOfRangeException(nameof(monitorBrokenWalkedChance), "MonitorBrokenWalkedChance must be finite.");
         _vigilMiss = vigilMiss;
         _walkerClaimGift = walkerClaimGift;
         _walkerClaimHome = walkerClaimHome;
         _walkerClaimSecret = walkerClaimSecret;
+        _monitorBrokenWalkedChance = monitorBrokenWalkedChance;
     }
 
     internal static void ClearTuningForTest()
@@ -86,6 +91,7 @@ internal static class LiveActivityKernel
         _walkerClaimGift = double.NaN;
         _walkerClaimHome = double.NaN;
         _walkerClaimSecret = double.NaN;
+        _monitorBrokenWalkedChance = double.NaN;
     }
     public const int KindAlibi = 5;
     // 6 was KindDropped (drops removed, Nov 19).
@@ -93,9 +99,13 @@ internal static class LiveActivityKernel
     public const int KindClaim = 8;
     public const int KindSecretClaim = 9;
     /// <summary>The Confessor's summons, one per person after the real cards (night -1):
-    /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: none or unknown);
+    /// [3] person, [10] workplace block, [11]/[12] known haunt blocks (-1: unknown haunt, -2: no haunt in slot);
     /// doubles: the chance a Confessor is dealt, the workplace chance. The path builder only.</summary>
     public const int KindSummon = 10;
+    /// <summary>A refusal to say where one was on a night (REFUSAL_ANSWER_WEIGHT, Michael, Nov 30):
+    /// [3] the refuser; doubles: the answer weight (the power on its likelihood), the good
+    /// out-rate. At home it shows nothing; out, it reads like the refuser's own "home".</summary>
+    public const int KindRefusal = 11;
 
     // Card flag bits (slot 1):
     public const int FlagQuoted = 1 << 0;
@@ -129,6 +139,24 @@ internal static class LiveActivityKernel
     /// The listener's own night out (live_activity_profiles.gd own_home_cards): the blocks it
     /// walked, as a mask in slot 17 (reading-note gap 2).
     public const int FlagKnownRoute = 1 << 16;
+    /// A glimpse a Changeling's stolen face could explain (live_activity_pack.gd); slot 2 of its
+    /// doubles is the chance that person's face was the one worn that night. One face a night
+    /// explains every glimpse of it that night, so it applies once per path: each contradicting
+    /// glimpse's "says nothing" share (1 - hearing weight) is combined in _faceProd, and the path
+    /// is weighed fc + (1 - fc) * _faceProd once at the end (FaceClose), whatever the card order
+    /// (Codex on #780).
+    public const int FlagMayBeFace = 1 << 17;
+    [System.ThreadStatic] private static double _faceProd;
+    [System.ThreadStatic] private static double _faceChance;
+    private static void FaceReset() { _faceProd = 1.0; _faceChance = -1.0; }
+    /// A glimpse's face chance, or a Night Watch list's error, for one person. Those proven innocent
+    /// keep the whole chance of being the stolen face, which is less for everyone else on a night
+    /// they were glimpsed (live_activity_pack.gd; Codex on #911): who in the mask in slot 18, and
+    /// their own figure, in billionths, in slot 19.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static double ChanceFor(int cardIdx, int off, int personBit, int[] cardInts, double[] cardDoubles) =>
+        (cardInts[off + 18] & personBit) != 0 ? cardInts[off + 19] * 1e-9 : cardDoubles[cardIdx * 2 + 1];
+    private static double FaceClose() => _faceChance < 0.0 ? 1.0 : _faceChance + (1.0 - _faceChance) * _faceProd;
 
     /// The generic secret errand (every good person ~10% likely to walk on an errand): retired
     /// with the flavour secrets (Michael, Nov 21); the switch is for measuring it.
@@ -179,9 +207,16 @@ internal static class LiveActivityKernel
         /// <summary>A Confessor's summons: the walker believes it stayed home (its own word
         /// on the night, and the listener's own memory, stay sincere).</summary>
         public readonly bool Summoned;
+        /// <summary>The blocks of the walker's own errand, which is all it remembers: BlockMask
+        /// without a summons on the way.</summary>
+        public readonly int OwnMask;
+        /// <summary>A minion out in someone else's face (the Changeling; Michael, Dec 12, option (a);
+        /// Codex on #963): a glimpse that may be a stolen face can't see it as itself, but a Vigil, a
+        /// trace or a toll-night sighting still can.</summary>
+        public readonly bool Disguised;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false)
+        public PathSpec(int blockMask, int firstBlock, int lastBlock, bool isLampTour, double weight = 1.0, bool summoned = false, int ownMask = -1, bool disguised = false)
         {
             BlockMask = blockMask;
             FirstBlock = firstBlock;
@@ -189,10 +224,20 @@ internal static class LiveActivityKernel
             IsLampTour = isLampTour;
             Weight = weight;
             Summoned = summoned;
+            OwnMask = ownMask >= 0 ? ownMask : blockMask;
+            Disguised = disguised;
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned);
+        public PathSpec WithWeight(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, Disguised);
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public PathSpec AsDisguised(double weight) => new(BlockMask, FirstBlock, LastBlock, IsLampTour, weight, Summoned, OwnMask, true);
+
+        /// <summary>This walk with the Confessor's summons on `block` first: home, the meeting
+        /// place, then its own errand. It remembers only the errand.</summary>
+        public PathSpec Via(int block, double weight = 1.0) =>
+            new(BlockMask | (1 << block), FirstBlock, LastBlock, IsLampTour, weight, false, OwnMask, Disguised);
 
         public bool Out
         {
@@ -350,6 +395,7 @@ internal static class LiveActivityKernel
         public bool ToldCursed;
         public bool NightCursed;
         public bool DemonRoleMatchesActual;
+        public bool Nobody;              // "no one walked by my house" (A8): scored by pNobody
         public double BrokenChance;
         public double HearingWeight;
         public double MarkedEvilChance;
@@ -420,10 +466,10 @@ internal static class LiveActivityKernel
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool IsRelevantCard(int kind, int moveRoleCode) =>
         kind == KindSighting
-        || kind == KindEvening
         || kind == KindTrace
         || kind == KindCoverage
         || kind == KindAlibi
+        || kind == KindRefusal
         || (kind == KindReport && ((moveRoleCode >= MoveRoleNightwatch && moveRoleCode <= MoveRoleMedium) || moveRoleCode == MoveRoleMonitor || moveRoleCode == MoveRoleConfessor));
 
     /// <summary>
@@ -544,7 +590,7 @@ internal static class LiveActivityKernel
                 continue;
             }
             int night = cardInts[off + 9];
-            if (night >= 0 && kind != KindEvening && kind != KindTrace && !nightsOrder.Contains(night))
+            if (night >= 0 && kind != KindTrace && !nightsOrder.Contains(night))
             {
                 nightsOrder.Add(night);
             }
@@ -575,7 +621,8 @@ internal static class LiveActivityKernel
             personMoveRole[i] = RoleOf(i, selfIdx, ownMoveRoleCode, ownRoleToken, ownRoleNightWalk, cardInts, cardCount).MoveRoleCode;
         }
 
-        Span<PathSpec> candBuf = stackalloc PathSpec[6];
+        Span<PathSpec> candBuf = stackalloc PathSpec[6 + BlockCount * BlockCount];
+        Span<double> summonAt = stackalloc double[BlockCount];
         var personOptions = new List<PathSpec>[n];
         for (int i = 0; i < n; i++)
         {
@@ -612,6 +659,24 @@ internal static class LiveActivityKernel
                     {
                         candBuf[5] = PathSpec.LampTour(home);
                         candCount = 6;
+                    }
+                    // A walk of its own with the Confessor's summons first can reach a third block
+                    // (World._summon), so two sightings there needn't conflict, nor make it the
+                    // Lamplighter. The Confessor itself is never called. An errand on the walker's
+                    // own block counts too (home, the summons, home: a Warden guarding a neighbour).
+                    if (roleCode != MoveRoleConfessor
+                        && SummonChance(i, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount, summonAt) > 0.0)
+                    {
+                        for (int d = 0; d < BlockCount; d++)
+                        {
+                            for (int b = 0; b < BlockCount; b++)
+                            {
+                                if (b != home && b != d && summonAt[b] > 0.0)
+                                {
+                                    candBuf[candCount++] = candBuf[1 + d].Via(b);
+                                }
+                            }
+                        }
                     }
 
                     int ownOutConstraint = -1; // -1 = none, 0 = false, 1 = true
@@ -657,7 +722,7 @@ internal static class LiveActivityKernel
                             }
 
                             int kind = cardInts[off];
-                            if (kind == KindSighting && (cardDoubles[c * 2] < 1.0 || (flags & FlagAdmitted) != 0))
+                            if (kind == KindSighting && (cardDoubles[c * 2] < 1.0 || (flags & (FlagAdmitted | FlagMayBeFace)) != 0))
                             {
                                 if (!pathOk) break;
                                 continue;
@@ -957,12 +1022,30 @@ internal static class LiveActivityKernel
         int cardCount,
         bool skipClaimBump = false)
     {
+        // The leading pairs (live_activity_pack.gd): (-3, the minion night-walk rate in
+        // thousandths), then, with a delayed Demon possible, (-2, its share in thousandths); its
+        // visits follow as (-(night + 10), victim).
+        double minionRate = 0.25;
+        double minionItselfRate = -1.0;
+        double delayedShare = 0.0;
+        for (int h = 0; h + 1 < demonAttackEvents.Length && demonAttackEvents[h] > -10 && demonAttackEvents[h] < 0; h += 2)
+        {
+            if (demonAttackEvents[h] == -3) minionRate = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -4) minionItselfRate = demonAttackEvents[h + 1] / 1000.0;
+            else if (demonAttackEvents[h] == -2) delayedShare = demonAttackEvents[h + 1] / 1000.0;
+        }
+        // The share of a minion's walks in its own face (the rest disguised): 1 without a Changeling.
+        double itselfShare = (profKind == ProfMinion && minionItselfRate >= 0.0 && minionRate > 0.0)
+            ? Math.Clamp(minionItselfRate / minionRate, 0.0, 1.0) : 1.0;
+        bool delayedDemon = delayedShare > 0.0;
         double rate = profKind switch
         {
-            ProfDemon => night > 0 ? 1.0 : 0.0,
-            ProfMinion => 0.25,
-            // The Warden has no guard on night 0 (triage 7.1), so a night-0 outing isn't its gift.
-            ProfGift => roleCode == MoveRoleWarden && night < 1 ? 0.0 : 1.0,
+            ProfDemon => night > 0 ? 1.0 : delayedShare,
+            // From the public script (live_activity_pack.gd's leading (-3, thousandths)).
+            ProfMinion => minionRate,
+            // The Confessor (and the Warden, except against a delayed Demon) has no gift on night 0
+            // (min_gift_day = 1), so a night-0 outing isn't their gift.
+            ProfGift => night < 1 ? (roleCode == MoveRoleConfessor ? 0.0 : (roleCode == MoveRoleWarden ? delayedShare : 1.0)) : 1.0,
             ProfSecret => 0.55,
             _ => 0.05
         };
@@ -1050,10 +1133,11 @@ internal static class LiveActivityKernel
         }
         else if (profKind == ProfDemon)
         {
+            int matchKey = delayedDemon ? -(night + 10) : night;
             bool foundScene = false;
             for (int e = 0; e + 1 < demonAttackEvents.Length; e += 2)
             {
-                if (demonAttackEvents[e] == night)
+                if (demonAttackEvents[e] == matchKey)
                 {
                     foundScene = true;
                     int victimIdx = demonAttackEvents[e + 1];
@@ -1082,6 +1166,40 @@ internal static class LiveActivityKernel
             destCount = 4;
         }
 
+        // Condition an honest walker's gift destination on its own report for this night
+        // (weight 1.0 rather than 1/N across all valid blocks), so naming one block doesn't
+        // self-convict an honest Warden, Night Watch, Medium, or Confessor while still
+        // requiring the reported block to be in the gift's valid destination pool.
+        if (profKind == ProfGift && destCount > 0
+            && (roleCode == MoveRoleWarden || roleCode == MoveRoleNightwatch || roleCode == MoveRoleMedium || roleCode == MoveRoleConfessor))
+        {
+            int blkSlot = roleCode == MoveRoleWarden ? 10 : 11;
+            int repDest = -1;
+            for (int c = 0; c < cardCount; c++)
+            {
+                int off = c * CardStride;
+                if (cardInts[off] == KindReport && (cardInts[off + 1] & FlagQuoted) == 0
+                    && cardInts[off + 7] == roleCode && cardInts[off + 2] == personIdx
+                    && cardInts[off + 9] == night && cardInts[off + blkSlot] >= 0)
+                {
+                    repDest = cardInts[off + blkSlot];
+                    break;
+                }
+            }
+            if (repDest >= 0)
+            {
+                for (int di = 0; di < destCount; di++)
+                {
+                    if (destStack[di] == repDest)
+                    {
+                        destStack[0] = repDest;
+                        destCount = 1;
+                        break;
+                    }
+                }
+            }
+        }
+
         result.Add(PathSpec.StayHome(1.0 - rate));
         bool unknownLamp = profKind == ProfGift && roleCode == MoveRoleEmpty;
         int home = personHomes[personIdx];
@@ -1106,78 +1224,169 @@ internal static class LiveActivityKernel
                 PathSpec path = (profKind == ProfGift && roleCode == MoveRoleLamplighter)
                     ? PathSpec.LampTour(home, baseWeight)
                     : PathSpec.Route(home, dest, baseWeight);
-                result.Add(path);
+                if (itselfShare < 1.0)
+                {
+                    // Out in its own face, or in another's (Michael, Dec 12, option (a)).
+                    result.Add(path.WithWeight(baseWeight * itselfShare));
+                    result.Add(path.AsDisguised(baseWeight * (1.0 - itselfShare)));
+                }
+                else
+                {
+                    result.Add(path);
+                }
             }
         }
 
-        // The Confessor's summons (LiveActivityBase.summon_share / summon_blocks): a good person
-        // may be walked to the meeting place's block, believing it stayed home.
-        if (profKind == ProfOrdinary && night >= 1)
+        // The real Confessor does the calling, so its gift's own walk is never interrupted.
+        if (!(profKind == ProfGift && roleCode == MoveRoleConfessor))
         {
-            for (int c = 0; c < cardCount; c++)
+            AddSummons(result, personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// The chance the Confessor summoned this person on this night, with where the summons took
+    /// them in `blockWeights` (summing to 1; LiveActivityBase.summon_share / summon_blocks). 0 off
+    /// scripts that can deal a Confessor, on night 0, and for the dead.
+    /// </summary>
+    private static double SummonChance(
+        int personIdx,
+        int night,
+        int home,
+        int[] personDeathBeforeNight,
+        int[] cardInts,
+        double[] cardDoubles,
+        int cardCount,
+        Span<double> blockWeights)
+    {
+        blockWeights.Clear();
+        if (night < 1 || night >= personDeathBeforeNight[personIdx])
+        {
+            return 0.0;
+        }
+        for (int c = 0; c < cardCount; c++)
+        {
+            int off = c * CardStride;
+            if (cardInts[off] != KindSummon || cardInts[off + 3] != personIdx)
             {
-                int off = c * CardStride;
-                if (cardInts[off] != KindSummon || cardInts[off + 3] != personIdx)
+                continue;
+            }
+            double share = cardDoubles[c * 2];
+            int living = 0;
+            for (int p = 0; p < personDeathBeforeNight.Length; p++)
+            {
+                if (night < personDeathBeforeNight[p])
                 {
-                    continue;
+                    living++;
                 }
-                double share = cardDoubles[c * 2];
-                int living = 0;
-                for (int p = 0; p < nPeople; p++)
-                {
-                    if (night < personDeathBeforeNight[p])
-                    {
-                        living++;
-                    }
-                }
-                double sSum = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
-                if (sSum <= 0.0)
-                {
-                    break;
-                }
-                for (int i = 0; i < result.Count; i++)
-                {
-                    result[i] = result[i].WithWeight(result[i].Weight * (1.0 - sSum));
-                }
-                Span<double> bw = stackalloc double[BlockCount];
-                double pWork = cardDoubles[c * 2 + 1];
-                int workBlk = cardInts[off + 10];
-                if (workBlk < 0)
-                {
-                    pWork = 0.0;
-                }
-                if (pWork > 0.0)
-                {
-                    bw[workBlk] += pWork;
-                }
+            }
+            double chance = share <= 0.0 ? 0.0 : share / Math.Max(1, living - 2);
+            if (chance <= 0.0)
+            {
+                return 0.0;
+            }
+            double pWork = cardDoubles[c * 2 + 1];
+            int workBlk = cardInts[off + 10];
+            int activeHaunts = 0;
+            for (int h = 0; h < 2; h++)
+            {
+                if (cardInts[off + 11 + h] != -2)
+                    activeHaunts++;
+            }
+            if (workBlk < 0)
+                pWork = 0.0;
+            else if (activeHaunts == 0)
+                pWork = 1.0;
+            if (pWork > 0.0)
+                blockWeights[workBlk] += pWork;
+            if (activeHaunts == 0 && workBlk < 0)
+            {
+                // Neither workplace nor haunts: sim summons at the summoned's own home block.
+                blockWeights[home] += 1.0;
+            }
+            else if (activeHaunts > 0)
+            {
+                double hw = (1.0 - pWork) / activeHaunts;
                 for (int h = 0; h < 2; h++)
                 {
-                    double hw = (1.0 - pWork) / 2.0;
                     int hb = cardInts[off + 11 + h];
+                    if (hb == -2)
+                        continue;
                     if (hb >= 0)
                     {
-                        bw[hb] += hw;
+                        blockWeights[hb] += hw;
                     }
                     else
                     {
                         for (int b = 0; b < BlockCount; b++)
                         {
-                            bw[b] += hw / BlockCount;
+                            blockWeights[b] += hw / BlockCount;
                         }
                     }
                 }
-                for (int b = 0; b < BlockCount; b++)
-                {
-                    if (bw[b] > 0.0)
-                    {
-                        result.Add(new PathSpec((1 << home) | (1 << b), home, b, false, sSum * bw[b], true));
-                    }
-                }
-                break;
             }
+            return chance;
         }
+        return 0.0;
+    }
 
-        return result;
+    /// <summary>
+    /// The Confessor's summons over a night's paths: anyone may be called, the Demon and its
+    /// Minions too (Michael, Nov 28: "an evil person summoned still acts that night"; Dec 10). One
+    /// with no walk of its own is walked to the meeting place believing it stayed home; one with a
+    /// walk goes to the meeting place first, then on (World._summon), so it can be seen on a third
+    /// block. Until Dec 10 only good people with nothing else to do could be called here, so a
+    /// sighting on a third block all but cleared a summoned Demon.
+    /// </summary>
+    private static void AddSummons(
+        List<PathSpec> paths,
+        int personIdx,
+        int night,
+        int home,
+        int[] personDeathBeforeNight,
+        int[] cardInts,
+        double[] cardDoubles,
+        int cardCount)
+    {
+        Span<double> bw = stackalloc double[BlockCount];
+        double chance = SummonChance(personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount, bw);
+        if (chance <= 0.0)
+        {
+            return;
+        }
+        int own = paths.Count;
+        for (int i = 0; i < own; i++)
+        {
+            PathSpec path = paths[i];
+            if (path.Weight <= 0.0)
+            {
+                continue;
+            }
+            double called = path.Weight * chance;
+            double kept = path.Weight - called;
+            for (int b = 0; b < BlockCount; b++)
+            {
+                if (bw[b] <= 0.0)
+                {
+                    continue;
+                }
+                if (!path.Out)
+                {
+                    paths.Add(new PathSpec((1 << home) | (1 << b), home, b, false, called * bw[b], true));
+                }
+                else if (path.HasBlock(b))
+                {
+                    kept += called * bw[b];  // the meeting place is on its way: nothing more to see
+                }
+                else
+                {
+                    paths.Add(path.Via(b, called * bw[b]));
+                }
+            }
+            paths[i] = path.WithWeight(kept);
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1220,6 +1429,12 @@ internal static class LiveActivityKernel
                 }
                 if ((cardInts[off + 4] & personBit) != 0)
                 {
+                    // A glimpse that may be a stolen face can't see a disguised walk as this person
+                    // (Michael, Dec 12, option (a); Codex on #963); a Vigil or toll night still can.
+                    if (path.Disguised && (flags & FlagMayBeFace) != 0)
+                    {
+                        isOut = false;
+                    }
                     int blk = cardInts[off + 10];
                     bool complete = (flags & FlagComplete) != 0;
                     bool matchesBlock = (blk == -1) || (complete ? path.VigilSees(blk) : path.HasBlock(blk));
@@ -1232,20 +1447,17 @@ internal static class LiveActivityKernel
                         double told = !isOut ? 0.0 : (matchesBlock ? 1.0 : 1.0 / BlockCount);
                         return hw * told + (1.0 - hw);
                     }
+                    if (!(isOut && matchesBlock) && (flags & FlagMayBeFace) != 0)
+                    {
+                        _faceProd *= 1.0 - cardDoubles[cardIdx * 2];
+                        _faceChance = ChanceFor(cardIdx, off, personBit, cardInts, cardDoubles);
+                        return 1.0;
+                    }
                     return (isOut && matchesBlock) ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
                 }
                 if ((flags & FlagComplete) != 0 && (cardInts[off + 5] & personBit) == 0)
                 {
                     return !path.VigilSees(cardInts[off + 10]) ? 1.0 : VigilMiss;
-                }
-                return 1.0;
-            }
-            case KindEvening:
-            {
-                if ((cardInts[off + 4] & personBit) != 0)
-                {
-                    // Heard at relay weight when passed on (Codex on #602); a firsthand card packs 1.
-                    return cardInts[off + 10] == eveningBlock ? 1.0 : (1.0 - cardDoubles[cardIdx * 2]);
                 }
                 return 1.0;
             }
@@ -1267,8 +1479,9 @@ internal static class LiveActivityKernel
                     }
                     if ((flags & FlagKnownRoute) != 0)
                     {
-                        // "I know where I walked": out on exactly those blocks.
-                        return isOut && path.BlockMask == cardInts[off + 17] ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
+                        // "I know where I walked": out on exactly those blocks, but for a summons
+                        // on the way, which it wouldn't remember.
+                        return isOut && path.OwnMask == cardInts[off + 17] ? 1.0 : 1.0 - cardDoubles[cardIdx * 2];
                     }
                     // "I know I was home": only its tiny self-doubt leaves room for being out,
                     // and a summons, which it wouldn't remember (the Confessor rework).
@@ -1293,9 +1506,24 @@ internal static class LiveActivityKernel
                         // for a caught lie stands (LiveAssessment._mark_excuses, packed second).
                         return !isOut ? 1.0 : cardDoubles[cardIdx * 2 + 1];
                     }
-                    return isOut ? (currentAlign != AlignGood ? 0.7 : 0.3) : 0.9;
+                    // Anyone at home says "home"; one out who is evil says it too (it's hiding
+                    // something); a good person out, told on by another, rarely would (Michael,
+                    // Nov 30: what a person would reason, not the game's own rates).
+                    return isOut ? (currentAlign != AlignGood ? 1.0 : 0.3) : 1.0;
                 }
                 return 1.0;
+            }
+            case KindRefusal:
+            {
+                // At home the good and the evil refuse alike; out, it reads like their own
+                // "home" (the good at the card's out-rate; the evil always would), at the card's power.
+                // A summoned good person believes it stayed home (LiveActivity._observed).
+                if (cardInts[off + 3] != personIdx || !isOut || (path.Summoned && currentAlign == AlignGood))
+                {
+                    return 1.0;
+                }
+                double refusalBase = currentAlign == AlignGood ? cardDoubles[cardIdx * 2 + 1] : 1.0;
+                return Math.Pow(refusalBase, cardDoubles[cardIdx * 2]);
             }
             case KindReport:
             {
@@ -1350,7 +1578,7 @@ internal static class LiveActivityKernel
                     {
                         return 1.0;
                     }
-                    double nwErr = cardDoubles[cardIdx * 2 + 1];
+                    double nwErr = ChanceFor(cardIdx, off, personBit, cardInts, cardDoubles);
                     bool inPath = path.HasBlock(blk);
                     bool inSeen = (cardInts[off + 6] & personBit) != 0;
                     return (inPath == inSeen) ? (1.0 - nwErr) : nwErr;
@@ -1359,14 +1587,6 @@ internal static class LiveActivityKernel
             }
             case KindTrace:
             {
-                if (currentAlign == AlignDemon)
-                {
-                    if ((flags & FlagTraceHasFamily) != 0)
-                    {
-                        return 1.0;
-                    }
-                    return (cardInts[off + 11] == eveningBlock ? 0.6 : 0.0) + (0.4 / BlockCount);
-                }
                 return 1.0;
             }
             default:
@@ -1614,8 +1834,10 @@ internal static class LiveActivityKernel
                     for (int pi = 0; pi < paths.Count; pi++)
                     {
                         double pv = paths[pi].Weight;
+                        FaceReset();
                         for (int ci = 0; ci < nightCards.Length; ci++)
                             pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, paths[pi], AlignGood, AlignGood);
+                        pv *= FaceClose();
                         sum += pv;
                     }
                     ord[n][e] = sum;
@@ -1629,13 +1851,22 @@ internal static class LiveActivityKernel
                     PathSpec path = night >= personDeathBeforeNight[personIdx] ? PathSpec.StayHome(1.0)
                         : night >= personDeathBeforeNight[b] ? PathSpec.Route(home, BlockHill, 1.0)
                         : PathSpec.Route(home, personHomes[b], 1.0);
+                    var visitPaths = new List<PathSpec>(4) { path };
+                    AddSummons(visitPaths, personIdx, night, home, personDeathBeforeNight, cardInts, cardDoubles, cardCount);
                     vis[n][bi] = new double[BlockCount];
                     for (int e = 0; e < BlockCount; e++)
                     {
-                        double pv = 1.0;
-                        for (int ci = 0; ci < nightCards.Length; ci++)
-                            pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, AlignGood, AlignGood);
-                        vis[n][bi][e] = pv;
+                        double sum = 0.0;
+                        for (int pi = 0; pi < visitPaths.Count; pi++)
+                        {
+                            double pv = visitPaths[pi].Weight;
+                            FaceReset();
+                            for (int ci = 0; ci < nightCards.Length; ci++)
+                                pv *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, visitPaths[pi], AlignGood, AlignGood);
+                            pv *= FaceClose();
+                            sum += pv;
+                        }
+                        vis[n][bi][e] = sum;
                     }
                 }
             }
@@ -1801,10 +2032,12 @@ internal static class LiveActivityKernel
                     {
                         PathSpec path = paths[pi];
                         double p = path.Weight;
+                        FaceReset();
                         for (int ci = 0; ci < nightCards.Length; ci++)
                         {
                             p *= Observed(nightCards[ci], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
                         }
+                        p *= FaceClose();
                         products[pi] = p;
                     }
                     tables[n][e] = products;
@@ -1957,6 +2190,8 @@ internal static class LiveActivityKernel
     /// Computes Monitor crossing probabilities for ALL N people on (night, blockCode) in one call.
     /// Stride is 4 doubles per person (good, minion, demon, converted) if includeConverted is true,
     /// else 3 (good, minion, demon).
+    /// <paramref name="excludeNobodySrc"/> (>= 0): leave out that teller's own "no one walked" report
+    /// on this block, so a report weighed by these crossings isn't conditioned on itself (Codex on #829).
     /// </summary>
     public static double[] ComputeMonitorCrossings(
         int night,
@@ -1969,7 +2204,8 @@ internal static class LiveActivityKernel
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles)
+        double[] cardDoubles,
+        int excludeNobodySrc = -1)
     {
         int nPeople = personHomes.Length;
         int stride = includeConverted ? 4 : 3;
@@ -1992,6 +2228,11 @@ internal static class LiveActivityKernel
             }
             int flags = cardInts[off + 1];
             if (cardInts[off + 9] != night || kind == KindTrace || ((flags & FlagQuoted) != 0 && kind != KindAlibi))
+            {
+                continue;
+            }
+            if (excludeNobodySrc >= 0 && kind == KindReport && roleCode == MoveRoleMonitor
+                && cardInts[off + 2] == excludeNobodySrc && cardInts[off + 17] == 0 && cardInts[off + 11] == blockCode)
             {
                 continue;
             }
@@ -2077,10 +2318,12 @@ internal static class LiveActivityKernel
                 {
                     PathSpec path = paths[pi];
                     double wP = profW * evP * path.Weight;
+                    FaceReset();
                     for (int oi = 0; oi < obsArr.Length; oi++)
                     {
                         wP *= Observed(obsArr[oi], cardInts, cardDoubles, personIdx, e, path, currentAlign, alignCode);
                     }
+                    wP *= FaceClose();
                     denAll += wP;
                     if (path.Out && path.HasBlock(sceneBlockCode))
                     {
@@ -2372,6 +2615,7 @@ internal static class LiveActivityKernel
             bool nightCursed = (flags & 2) != 0;
             bool hasConv = (flags & 4) != 0;
             bool demonRoleMatchesActual = (flags & 8) != 0;
+            bool nobody = (flags & 16) != 0;
 
             var claimed = new int[n];
             for (int p = 0; p < n; p++)
@@ -2400,6 +2644,7 @@ internal static class LiveActivityKernel
                 ToldCursed = toldCursed,
                 NightCursed = nightCursed,
                 DemonRoleMatchesActual = demonRoleMatchesActual,
+                Nobody = nobody,
                 BrokenChance = brokenChance,
                 HearingWeight = hearingWeight,
                 MarkedEvilChance = markedEvilChance,
@@ -2587,15 +2832,20 @@ internal static class LiveActivityKernel
                 continue;
             int demonOverride = (priorDemon >= 0 && mt.Night < priorUntil) ? priorDemon : -1;
             var (pWalk, pNobody) = MonitorWalkedAndNobodyProb(mt, world, dayType, demonOverride);
-            // Evil baseline for naming a specific role: q = 0.6 / S.
-            // Broken Monitor (sim/roles/monitor.gd:80-93) depends on the world:
-            //   - if nobody crossed, always says "walked" with uniform 1/S;
-            //   - if someone crossed, 60% says "walked" uniform over the S-1 roles other than the picked crosser's.
-            double q = 0.6 / scriptRoles;
-            double pBroken = scriptRoles > 1
-                ? (pNobody / scriptRoles + 0.6 * Math.Max(0.0, 1.0 - pNobody - pWalk) / (scriptRoles - 1))
-                : (pNobody / scriptRoles);
-            double brokenRatio = pBroken / q;
+            // Evil/broken baseline for naming a specific role: q = MonitorBrokenWalkedChance / S.
+            // A broken Monitor says anything plausible, as a broken Dowser does (Michael, Nov 30:
+            // not the sim's exact pattern of mistakes), so its branch is neutral.
+            double q = MonitorBrokenWalkedChance / scriptRoles;
+            // "No one walked" (A8, Michael, Dec 7): an evil or broken Monitor says it the rest of
+            // the time (1 - MonitorBrokenWalkedChance), so an honest one's is weighed by pNobody
+            // over that.
+            double pSaid = pWalk;
+            if (mt.Nobody)
+            {
+                pSaid = pNobody;
+                q = 1.0 - MonitorBrokenWalkedChance;
+            }
+            double brokenRatio = 1.0;
 
             bool delusionalTeller = world.Marked != src
                 && world.EffectiveModifier == WorldEntry.ModDelusional
@@ -2612,7 +2862,7 @@ internal static class LiveActivityKernel
             else
             {
                 double b = mt.BrokenChance;
-                rawRatio = (1.0 - b) * (pWalk / q) + b * brokenRatio;
+                rawRatio = (1.0 - b) * (pSaid / q) + b * brokenRatio;
             }
             double ratio = mt.HearingWeight * rawRatio + (1.0 - mt.HearingWeight);
             prod *= Math.Max(ratio, GdFloor1e30);

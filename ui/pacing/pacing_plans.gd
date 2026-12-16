@@ -20,6 +20,9 @@ const C = preload("res://sim/content.gd")
 const EXEC_ABOVE = "%s was condemned and hanged at dusk..."
 const EXEC_BELOW = "... but evil still lurks in Hollowmere."
 const MARTYR_ABOVE = "%s died at the gallows in %s's place..."
+## A Martyr declared and the condemned hanged anyway (Michael, Dec 7: approved as written).
+## The same whether it was a bluff, a failed gift, or the condemned was evil.
+const MARTYR_FAILED_ABOVE = "%s offered to die in %s's place, but %s was hanged all the same..."
 const NIGHT_HEAD = "A Demon stalks Hollowmere in the night..."
 const KILL_BELOW = "... and %s met a grim end at the hand of the fiend."
 const QUIET_BELOW = "... but by mettle or miracle, no one died at the hand of the fiend."
@@ -35,8 +38,9 @@ const WHITE = Color("efe6d2")
 const BEAT = 0.9
 
 ## The execution after a meeting, or [] when nobody hanged. `martyr` is the meeting's martyr
-## record ({martyr, saved}) when one died in another's place.
-static func execution(w, executed: String, martyr: Dictionary = {}) -> Array:
+## record ({martyr, saved}) when one died in another's place; `failed_by` is whoever declared
+## as the Martyr for the condemned when nothing came of it.
+static func execution(w, executed: String, martyr: Dictionary = {}, failed_by: String = "") -> Array:
 	if executed == "" or not w.by_id.has(executed):
 		return []
 	var dead: String = executed
@@ -44,6 +48,8 @@ static func execution(w, executed: String, martyr: Dictionary = {}) -> Array:
 	if not martyr.is_empty() and w.by_id.has(str(martyr.get("martyr", ""))):
 		dead = str(martyr.martyr)
 		above = MARTYR_ABOVE % [_named(w, dead), _named(w, str(martyr.get("saved", executed)))]
+	elif failed_by != "" and w.by_id.has(failed_by):
+		above = MARTYR_FAILED_ABOVE % [_named(w, failed_by), _named(w, executed), _named(w, executed)]
 	return [
 		{"type": "fade", "to": 1.0},
 		{"type": "portrait", "id": dead},

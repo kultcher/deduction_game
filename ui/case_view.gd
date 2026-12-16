@@ -7,7 +7,10 @@ signal changed
 signal notes_requested
 signal roles_requested
 signal workshop_requested(number: int)
+signal manual_requested(id: String)
 
+const TextTerms = preload("res://ui/text_terms.gd")
+const WikiPages = preload("res://ui/wiki/wiki_pages.gd")
 const C = preload("res://sim/content.gd")
 const Deduction = preload("res://sim/deduction.gd")
 const CardList = preload("res://ui/card_list.gd")
@@ -73,6 +76,9 @@ var filter_bar: HBoxContainer
 var clear_btn: Button
 var card_menu: PopupMenu
 var _context_card = 0
+var _card_terms := TextTerms.new()
+var _manual_actions: Dictionary = {}
+const MANUAL_ACTION_START = 100
 enum CardAction { HIDE, DELETE, UNPIN, WORKSHOP }
 
 
@@ -281,6 +287,7 @@ func build(font: Font) -> void:
 	profile.custom_minimum_size = Vector2(300, 0)
 	profile.build()
 	profile.card_context_requested.connect(show_card_menu)
+	profile.manual_requested.connect(manual_requested.emit)
 	profile.profile_workshop_requested.connect(func(pid: String, facet: String): open_workshop_profile(pid, facet))
 	profile.changed.connect(func():
 		theory_label.text = _theory_text()
@@ -376,23 +383,54 @@ func show_card_menu(num: int, at: Vector2i) -> void:
 	state.select_card(num)
 	var card: Dictionary = g.board[num - 1]
 	card_menu.clear()
+	var tut_m = g.get_meta("tutorial") if g.has_meta("tutorial") else null
+	var gate_m: String = tut_m.board_gate() if tut_m != null and is_instance_valid(tut_m) else ""
 	if card.kind != "deduction" and not card.get("tavern_gossip", false) and card.get("workshop_usable", true):
 		card_menu.add_item("Add to Case Workshop", CardAction.WORKSHOP)
+		if gate_m != "" and tut_m.allow_workshop_card(num) != "":
+			card_menu.set_item_disabled(card_menu.item_count - 1, true)
 	card_menu.add_item("Unhide" if card.get("hidden", false) else "Hide", CardAction.HIDE)
+	if gate_m != "":
+		card_menu.set_item_disabled(card_menu.item_count - 1, true)
 	if card.get("kind", "") == "deduction":
 		if card.get("pins", {}).has(board.board_view()):
 			card_menu.add_item("Unpin from board", CardAction.UNPIN)
 		card_menu.add_separator()
 		card_menu.add_item("Delete deduction", CardAction.DELETE)
+	_add_card_manual_actions(card)
 	card_menu.popup(Rect2i(at, Vector2i.ZERO))
+
+func _add_card_manual_actions(card: Dictionary) -> void:
+	_manual_actions.clear()
+	var shown: Dictionary = {}
+	var text: String = card.get("text", "")
+	for hit in _card_terms.find_matches(text, {"role_context": card.get("kind", "") == "claim"}):
+		var id: String = hit.id
+		if not WikiPages.has_term_page(id) or shown.has(id):
+			continue
+		if shown.is_empty():
+			card_menu.add_separator()
+		var action := MANUAL_ACTION_START + shown.size()
+		card_menu.add_item("Diabologue: " + _card_terms.lookup(id).label, action)
+		_manual_actions[action] = id
+		shown[id] = true
 
 func _on_card_action(action: int) -> void:
 	var num = _context_card
 	preload("res://ui/column_menus.gd").close(card_menu)
 	if g == null or num < 1 or num > g.board.size() or g.board[num - 1].get("deleted", false):
 		return
+	if _manual_actions.has(action):
+		manual_requested.emit(_manual_actions[action])
+		return
 	match action:
 		CardAction.WORKSHOP:
+			var tut_act = g.get_meta("tutorial") if g.has_meta("tutorial") else null
+			if tut_act != null and is_instance_valid(tut_act):
+				var why_act: String = tut_act.allow_workshop_card(num)
+				if why_act != "":
+					status_label.text = why_act
+					return
 			if not visible:
 				workshop_requested.emit(num)
 			else:
@@ -528,6 +566,10 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 	if workshop != null and workshop.fullscreen:
 		workshop.set_fullscreen(false)
 	else:
+		var tut = g.get_meta("tutorial") if g != null and g.has_meta("tutorial") else null
+		if tut != null and is_instance_valid(tut) and tut.board_gate() != "":
+			get_viewport().set_input_as_handled()
+			return
 		visible = false
 	get_viewport().set_input_as_handled()
 
@@ -659,6 +701,10 @@ func _refresh_board() -> void:
 	board.rebuild()
 	tray.queue_redraw()
 	_update_day_label()
+	if g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			tut.decorate_case_board()
 
 func _refresh_chips(shown: int) -> void:
 	status_label.text = state.status_text(g, shown)
@@ -694,6 +740,13 @@ func _sync_board_cover() -> void:
 func add_to_workshop(num: int) -> void:
 	if g == null or num < 1 or num > g.board.size() or g.board[num - 1].kind == "deduction":
 		return
+	if g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			var why: String = tut.allow_workshop_card(num)
+			if why != "":
+				status_label.text = why
+				return
 	if g.board[num - 1].get("tavern_gossip", false) or not g.board[num - 1].get("workshop_usable", true):
 		status_label.text = "Card #%d is an unattributed tavern rumour and cannot be used in the Case Workshop." % num
 		return

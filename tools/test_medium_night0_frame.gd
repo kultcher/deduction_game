@@ -32,7 +32,9 @@ func _frames(death_day: int, want_night: int) -> void:
 		var w = g.w
 		var n = w.minion()
 		var s: String = w.evil_plan["scapegoat"]
-		var dd = w.living_good().filter(func(x): return x.id != s and x.home_block != w.by_id[s].home_block)[0]
+		# Two frames: a sighting near the death is the day's plant, so it names the Demon frame.
+		var f: String = Evil.EvilFrames.plant_target(w)
+		var dd = w.living_good().filter(func(x): return x.id != s and x.id != f and x.home_block != w.by_id[f].home_block)[0]
 		dd.alive = false
 		dd.death_cause = "demon"
 		dd.death_day = death_day
@@ -42,8 +44,8 @@ func _frames(death_day: int, want_night: int) -> void:
 		w.rng.seed = sd
 		var r: Dictionary = Evil._fake_medium_item(w, n, dd, s)
 		var it: Dictionary = r.get("item", {})
-		if str(it.get("type", "")) == "sighting" and str(it.get("who", "")) == s:
+		if str(it.get("type", "")) == "sighting" and str(it.get("who", "")) == f:
 			frames += 1
-			_check(int(it.get("night", -1)) == want_night, "victim of night %d: the scapegoat frame names night %d (got %d)" % [death_day, want_night, int(it.get("night", -1))])
-	print("  victim of night %d: %d frames of the scapegoat in 60 draws" % [death_day, frames])
+			_check(int(it.get("night", -1)) == want_night, "victim of night %d: the frame names night %d (got %d)" % [death_day, want_night, int(it.get("night", -1))])
+	print("  victim of night %d: %d frames in 60 draws" % [death_day, frames])
 	_check(frames > 0, "victim of night %d: the frame comes up at all" % death_day)

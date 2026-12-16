@@ -1,20 +1,34 @@
-## Summarised meeting answers (Michael, Nov 19). After a case is presented at the meeting,
-## listeners whose answers match are shown together: a representative speaks in full, and the
-## others appear as small portraits with a short agreement line. The log keeps every answer.
+## Summarised meeting answers (Michael, Nov 19; capped Dec 6). After a case is presented, at most
+## MAX_FULL answers are said in full, the target's included. Everyone else has a word in the
+## room strip (Michael, Dec 9, playtest 73881): a small portrait and a short line saying where
+## they stand on the case itself, under a heading that names the case. They used to agree with
+## the speaker they sat under, which read wrongly when that speaker turned on someone else or
+## turned the case down. The text log shows the same: a chime-in is logged as said, and the full
+## answer it stands in for isn't.
 ##
-## Two answers match when they share the stance (accept / partial / reject), the kind of reply
-## (the voice pool key it was drawn from), whom the reply names as evil besides the target (two
-## answers pointing at different suspects don't agree), and how far the case moved them on its
-## target, in four bands. The target, anyone with more than one line or a fact of their own, and any answer
-## with no reply kind speak alone.
+## Who speaks in full: answers are grouped by stance (accept, partial, reject). With room, each
+## stance group has one full speaker; without, the lowest stance keeps its own and the rest
+## share one. A group's full speaker is its strongest agreer (Michael, Dec 6).
 extends RefCounted
 
 const Dialogue = preload("res://sim/dialogue.gd")
+const C = preload("res://sim/content.gd")
 
-## Most small portraits in one row; the rest are counted ("+2 more").
-const MAX_SHOWN = 5
+## Answers said in full, the target's included (Michael, Dec 6).
+const MAX_FULL = 3
+const STANCE_RANK = {"accept": 2, "partial": 1, "reject": 0}
+const BAND_RANK = {"fell": 0, "still": 1, "rose": 2, "rose_lot": 3}
+## Where someone stands on the case, in the order the strip shows them.
+const ROOM_KINDS = ["convinced", "already", "partly", "unconvinced"]
+## The strip's lines in each voice (chime_already, chime_partly, chime_unconvinced, chime_other;
+## wording by Michael, Dec 9), and these for anyone without one. {name}: whom they name instead.
+const CHIME_PARTLY = "Perhaps, but I still have some doubts."
+const CHIME_ALREADY = "I thought as much already."
+const CHIME_UNCONVINCED = "I'm not convinced."
+const CHIME_OTHER = "I'm not convinced. I think it's {name}."
 
-## How far the case moved a listener on its target, in points out of 100 (Michael, Nov 19).
+## How far the case moved a listener toward its claim, in points out of 100 (Michael, Nov 19).
+## The caller passes movement toward the claim, so a clearing case counts falling suspicion.
 static func movement_band(delta: float) -> String:
 	var pts: float = delta * 100.0
 	if pts >= 15.0:
@@ -25,58 +39,130 @@ static func movement_band(delta: float) -> String:
 		return "still"
 	return "fell"
 
-## entries: [{id, name, lines, facts, agreement, stance, reply_key, delta, trust, seat}] in seat
-## order. Returns the lines to speak, in order: each a speech dictionary, the representative's
-## carrying "agree" (and "agree_more" past MAX_SHOWN), the bundled members' own lines marked
-## "bundled", and {"facts": [...]} entries where a solo speaker added cards.
-static func arrange(entries: Array, target: String) -> Array:
-	var groups: Dictionary = {}
-	var order: Array = []
-	var solo: Array = []
+## entries: [{id, name, lines, facts, agreement, stance, delta, trust, seat, held, holds}] in
+## seat order; held and holds: whether they believed the case's claim before it and after.
+## heading: what the room strip says the room is judging.
+## Returns what to say, in order: each full answer's lines, each chime-in as its own speech line
+## marked "bundled", and {"facts": [...]} entries for cards anyone's answer added. The first full
+## line carries "room" ({heading, people}), and the later ones "room_hold", so the strip stays up
+## through the whole answer to the case.
+static func arrange(entries: Array, target: String, heading: String = "") -> Array:
 	var last: Array = []
+	var others: Array = []
 	for e in entries:
 		if e.lines.is_empty():
 			continue
-		var line: Dictionary = e.lines[0] if e.lines[0] is Dictionary else {}
-		var reply: String = str(line.get("reply_key", ""))
 		if e.id == target:
 			last.append(e)
-		elif e.lines.size() != 1 or not e.facts.is_empty() or reply == "" or line.is_empty():
-			solo.append(e)
 		else:
-			var key: String = "%s|%s|%s|%s" % [e.stance, reply, movement_band(float(e.delta)), ",".join(PackedStringArray(line.get("reply_named", [])))]
-			if not groups.has(key):
-				groups[key] = []
-				order.append(key)
-			groups[key].append(e)
-	# Most agreeing first; a stable sort keeps seat order among equals.
-	var bundles: Array = order.map(func(k): return groups[k])
-	bundles.sort_custom(func(a, b): return _mean(a) > _mean(b))
+			others.append(e)
 	var out: Array = []
-	for b in bundles:
-		if b.size() == 1:
-			out.append_array(_spoken(b[0]))
-			continue
-		var rep: Dictionary = _representative(b)
-		var others: Array = b.filter(func(e): return e != rep)
-		var said: Dictionary = (rep.lines[0] as Dictionary).duplicate()
-		var agree: Array = []
-		for i in range(others.size()):
-			var o: Dictionary = others[i]
-			if i < MAX_SHOWN:
-				agree.append({"speaker": o.id, "name": o.name, "text": agreement_line(o.id, i),
-					"own": str((o.lines[0] as Dictionary).get("text", ""))})
-		said["agree"] = agree
-		if others.size() > MAX_SHOWN:
-			said["agree_more"] = others.size() - MAX_SHOWN
-		out.append(said)
-		for o in others:
-			var own: Dictionary = (o.lines[0] as Dictionary).duplicate()
-			own["bundled"] = true
-			out.append(own)
-	for e in solo + last:
+	var facts: Array = []
+	var room: Array = []
+	if not others.is_empty():
+		var slots: int = maxi(1, MAX_FULL - last.size())
+		# Stance groups, highest first; without room, the lowest keeps its own and the rest share.
+		var ranks: Array = []
+		for e in others:
+			var r: int = _rank(e)
+			if not ranks.has(r):
+				ranks.append(r)
+		ranks.sort()
+		ranks.reverse()
+		var groups: Array = []
+		if ranks.size() <= slots:
+			for r in ranks:
+				groups.append(others.filter(func(e): return _rank(e) == r))
+		else:
+			var low: int = ranks.back()
+			groups.append(others.filter(func(e): return _rank(e) != low))
+			groups.append(others.filter(func(e): return _rank(e) == low))
+		for b in groups:
+			var rep: Dictionary = _representative(b)
+			var rest: Array = b.filter(func(e): return e != rep)
+			var spoken: Array = rep.lines.duplicate()
+			var chimes: Array = []
+			for o in rest:
+				var said: String = chime(o, room.size(), target)
+				chimes.append({"speaker": o.id, "name": o.name, "text": said, "statement": said, "bundled": true})
+				room.append({"speaker": o.id, "name": o.name, "text": said, "own": said, "kind": room_kind(o)})
+				if not o.facts.is_empty():
+					facts.append_array(o.facts)
+			out.append_array(spoken)
+			out.append_array(chimes)
+			if not rep.facts.is_empty():
+				facts.append_array(rep.facts)
+	if not facts.is_empty():
+		out.append({"facts": facts})
+	for e in last:
 		out.append_array(_spoken(e))
+	return _with_room(out, room, heading)
+
+## Hangs the strip on the first full line and holds it through the others.
+static func _with_room(said: Array, room: Array, heading: String) -> Array:
+	if room.is_empty():
+		return said
+	var people: Array = []
+	for k in ROOM_KINDS:
+		people.append_array(room.filter(func(p): return p.kind == k))
+	var out: Array = []
+	var placed: bool = false
+	for line in said:
+		if not (line is Dictionary and line.has("speaker") and not line.get("bundled", false)):
+			out.append(line)
+			continue
+		var held: Dictionary = line.duplicate()
+		if placed:
+			held["room_hold"] = true
+		else:
+			held["room"] = {"heading": heading, "people": people}
+			placed = true
+		out.append(held)
 	return out
+
+static func _rank(e: Dictionary) -> int:
+	return int(STANCE_RANK.get(str(e.get("stance", "")), 1))
+
+## Where someone stands on the case: their voiced stance only says how far it moved them, so
+## someone who believed it all along reads "reject" (playtest 73881, day 2: the "rejecting" town
+## voted 7 to 3 to hang Bart). What they believe after it settles that.
+static func room_kind(e: Dictionary) -> String:
+	var still: bool = movement_band(float(e.get("delta", 0.0))) == "still"
+	var fell: bool = movement_band(float(e.get("delta", 0.0))) == "fell"
+	var held: bool = bool(e.get("held", false))
+	if str(e.get("stance", "")) == "accept":
+		return "already" if held and still else "convinced"
+	if bool(e.get("holds", false)):
+		if fell:
+			return "partly"
+		return "already" if held else "convinced"
+	return "partly" if str(e.get("stance", "")) == "partial" else "unconvinced"
+
+## A chime-in: a short line on the case in the speaker's voice. Someone unconvinced says whom
+## they suspect instead, when that's someone other than the case's target.
+static func chime(o: Dictionary, i: int, target: String = "") -> String:
+	match room_kind(o):
+		"already":
+			return Dialogue.voice_line(o.id, "chime_already", CHIME_ALREADY)
+		"partly":
+			return Dialogue.voice_line(o.id, "chime_partly", CHIME_PARTLY)
+		"unconvinced":
+			for s in _suspects(o):
+				if str(s) != target:
+					var who: String = _cast_name(str(s))
+					return Dialogue.voice_line(o.id, "chime_other", CHIME_OTHER.replace("{name}", who), {"name": who})
+			return Dialogue.voice_line(o.id, "chime_unconvinced", CHIME_UNCONVINCED)
+	return agreement_line(o.id, i)
+
+static func _cast_name(id: String) -> String:
+	for p in C.CAST:
+		if str(p["id"]) == id:
+			return str(p["name"])
+	return id.capitalize()
+
+static func _suspects(e: Dictionary) -> Array:
+	var line = e.lines[0] if not e.lines.is_empty() else {}
+	return Array(line.get("reply_suspects", [])) if line is Dictionary else []
 
 static func _spoken(e: Dictionary) -> Array:
 	var out: Array = e.lines.duplicate()
@@ -84,21 +170,20 @@ static func _spoken(e: Dictionary) -> Array:
 		out.append({"facts": e.facts})
 	return out
 
-static func _mean(b: Array) -> float:
-	var total: float = 0.0
-	for e in b:
-		total += float(e.agreement)
-	return total / maxf(1.0, float(b.size()))
-
-## The member whose agreement is closest to the bundle's middle; ties go to the higher trust in
-## the player, then seat order.
+## The group's strongest agreer (Michael, Dec 6): the highest voiced stance first (a shared
+## group mixes accepting and partial answers, and an evil listener's agreement score needn't
+## match its stance; Codex on #806), then agreement, then trust in the player, then seat order.
 static func _representative(b: Array) -> Dictionary:
-	var mid: float = _mean(b)
 	var best: Dictionary = b[0]
 	for e in b:
-		var d: float = absf(float(e.agreement) - mid)
-		var bd: float = absf(float(best.agreement) - mid)
-		if d < bd - 0.0001 or (absf(d - bd) <= 0.0001 and (float(e.trust) > float(best.trust) + 0.0001 or (absf(float(e.trust) - float(best.trust)) <= 0.0001 and int(e.seat) < int(best.seat)))):
+		var sr: int = _rank(e) - _rank(best)
+		if sr > 0:
+			best = e
+			continue
+		if sr < 0:
+			continue
+		var d: float = float(e.agreement) - float(best.agreement)
+		if d > 0.0001 or (absf(d) <= 0.0001 and (float(e.trust) > float(best.trust) + 0.0001 or (absf(float(e.trust) - float(best.trust)) <= 0.0001 and int(e.seat) < int(best.seat)))):
 			best = e
 	return best
 

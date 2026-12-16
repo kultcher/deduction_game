@@ -33,8 +33,7 @@ the script editor), then Start. **More ▸ New case** brings it back. Everything
 with the mouse; the typed prompt still works as a fallback.
 
 - **Title bar:** day and phase, **Town** / **Case board** / **Notes** / **Roles** /
-  **Help**, the case seed, **New case**, **More ▾** (text cast and timeline, card sidebar,
-  dev log), **Debug** and **Rolls** (the live decision inspector, see
+  **Help**, the case seed, **New case**, **More ▾** (card sidebar, dev log), **Debug** and **Rolls** (the live decision inspector, see
   [docs/DECISION_INSPECTOR.md](docs/DECISION_INSPECTOR.md)).
 - **The town screen:** the painted map (top left), the townsfolk list (portrait, colour,
   claim icon, your pencilled guess, where they are when you can see them; the dead greyed),
@@ -155,7 +154,7 @@ You get one action per phase. `help` lists every command in the current build.
 
 | When | Commands |
 |---|---|
-| Any time | `look`, `map`, `cast`, `profile <name>`, `board [filter]`, `timeline [filter]`, `theory`, `roles` (or `script`), `tools`, `help`, `log`, `fallbacks` (dev: anything the shared model couldn't read) |
+| Any time | `look`, `map`, `profile <name>`, `board [filter]`, `theory`, `roles` (or `script`), `tools`, `help`, `log`, `fallbacks` (dev: anything the shared model couldn't read) |
 | Day phase | `go <place / block / person>`, optionally one more `go` within the same block, then one action: `talk <name>`, `search`, `gossip` (the tavern, evening only), `records` (the Town Hall, morning or afternoon, 3 a case), `wait` |
 | Talking (3 questions) | `ask gift`, `ask are <gift>`, `ask night`, `ask seen <today / morning / afternoon / evening / yesterday [phase]>` (not the phase you're in: you can see that yourself), `ask about <name or gift>`, `ask why`, `ask check / guard / watch / register <name or block>` (ask a gift-holder who told you their gift to use it tonight), `present <card#> [for/against <name>]`, `offer ward` / `offer vigil` (free), `apologise`, `bye` |
 | Approached | `accept` (talk now; uses the phase) or `decline`; for a protection request, `yes` or `no`. Nothing else moves on until you answer |
@@ -294,12 +293,15 @@ sim/content.gd    static data: map, places, occupations and shifts, cast pool wi
 sim/tuning.gd     every tuning number, in one place (see tuning_catalogue.md)
 sim/role_def.gd, role_registry.gd, roles/*.gd
                   one definition per role: readings, bluffs, disclosure and claim terms
+                  (roles/changeling.gd also carries the Changeling's night hooks)
 sim/script_def.gd, script_builder.gd
                   case scripts (which roles may be in play), checks and the builder
 sim/gifts.gd      what each reading says in general terms (who it points at, clears, names)
 sim/deduction.gd  the conclusion vocabulary, assertions and filing checks for cases
 sim/npc.gd        one NPC's state (receipts, suspicion, rapport, credibility, claims)
-sim/world.gd      case setup and the deal, schedules and the day phases; World's state and
+sim/storyteller_deal.gd  the deal: every case is dealt here (soft-scored legal deals)
+sim/storyteller.gd  the Storyteller's nightly lean, which role code asks when it has a choice
+sim/world.gd      case setup, schedules and the day phases; World's state and
                   helpers are in world_base.gd, the meeting, votes and executions in
                   world_meeting.gd, and the night (kills, sightings, traces, gifts) in
                   world_night.gd: one inheritance chain, so World's methods are unchanged
@@ -320,7 +322,12 @@ sim/social.gd     NPC-to-NPC exchanges, peer gift talk, agreement trust, confirm
                   tavern (gossip, the town's mood) in social_tavern.gd: one inheritance chain
                   over sim/social_base.gd, so Social's functions are unchanged
 sim/evil.gd       evil team AI: plan, bluffs, scapegoat, kill/poison choice, fabrications
+sim/evil_frames.gd  evil's two frames (who its story names as the Demon and as a Minion) and
+                  which frame each kind of lie goes to; the one place callers ask
+sim/borrowed_face.gd  a witness saying aloud that the Changeling may have worn someone's face
+sim/confront.gd   how someone answers when the player confronts them with a secret
 sim/fabrication_check.gd  whether a fabricated reading would point the town at its teller
+sim/lie_guilt.gd  how sure an NPC is that a claim about itself was a lie, not an honest slip
 sim/presentation_reply.gd  replies to speech the Workshop doesn't judge; evil's mask
 sim/dialogue.gd, dialogue_voices.gd, dialogue_decisions.gd, dialogue_presentations.gd
                   dialogue composer: words decided statements in a character's voice
@@ -339,6 +346,14 @@ workshop/         the shared case judge: case_eval.gd (possible worlds), connect
                   reading_confirm.gd (does a reading confirm what the listener knows),
                   circumstantial.gd (the hub), chronology.gd (curse epochs),
                   canvas_model.gd (the board's case model), solver_backend.gd
+workshop/jury_base.gd, jury_target.gd, jury_consequences.gd
+workshop/reason_attribution_base.gd, _whys.gd, _loo.gd, _scoring.gd
+workshop/shared_ledger_facts.gd, shared_ledger_evaluate.gd
+workshop/live_assessment_validity.gd, live_assessment_cards.gd
+workshop/reasoner_search.gd
+                  the parts of Jury, ReasonAttribution, SharedLedger, LiveAssessment and
+                  Reasoner (#995): each is one inheritance chain under the file that keeps
+                  the class's name, so its functions are unchanged
 workshop/live_activity_base.gd, live_activity_profiles.gd, live_activity_pack.gd,
    live_activity_factors.gd
                   LiveActivity's constants, movement inputs and per-person profiles, the C#
@@ -358,6 +373,7 @@ game/workshop_*.gd, credibility.gd
 game/card_model.gd     card times, views, rows and markers
 game/board_model.gd    case board layout as data
 game/case_metrics.gd   post-case outcome and identification analysis
+game/reveal_frames.gd  what the end-of-game reveal says about evil's frames and the Changeling's faces
 game/release_smoke.gd  `-- --smoke-test`: an exported build plays one case and quits (autoload)
 sim/build_info.gd, addons/build_stamp/
                   version and commit: git in a checkout, the export's stamp in a build
@@ -368,6 +384,14 @@ ui/main_layout.gd, main_actions.gd, main_pickers.gd, main_roles.gd
 ui/new_case_screen.gd, script_editor.gd   the New Case screen and the script editor
 ui/map_view.gd    painted map            ui/meeting_view.gd  meeting circle
 ui/day_conversation_view.gd  conversations with VN portraits
+ui/paper_puppet.gd, puppet_portrait.gd, puppets/
+                  paper-puppet portraits (a rig per character) in the conversation view
+ui/main_toolkit.gd  the player's own abilities window (the Ward, Clemency, the Lookout)
+ui/deliberating_overlay.gd  the progress card shown while a slow command runs
+ui/case_notes_store.gd  the player's free-form notes, saved per case (number, town size, script)
+ui/tutorial_steps.gd, tutorial_text.gd
+                  the guided first case's steps, and the narrator's words (sim/tutorial_case.gd
+                  is the case itself)
 ui/soundtrack.gd  background music (autoload `Soundtrack`; silent in headless runs)
 ui/live_case_workshop.gd, workshop_drawer.gd  the Case Workshop board
 ui/case_view.gd   full-screen case board, with board_view.gd, case_state.gd,

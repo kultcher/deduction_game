@@ -11,12 +11,15 @@ const CaseState = preload("res://ui/case_state.gd")
 const UITheme = preload("res://ui/theme.gd")
 const CardList = preload("res://ui/card_list.gd")
 const Mind = preload("res://sim/mind.gd")
+const Psychologist = preload("res://sim/roles/psychologist.gd")
 
 var fails = 0
 
 func _init() -> void:
 	_test_canonical_time()
 	_test_merge_disclosures()
+	_test_gossip_upgrade_clears_rumour_flags()
+	_test_psychologist_day_role_summary()
 	_test_revision_labels()
 	_test_dated_observations_and_public_confidence()
 	_test_views_and_markers()
@@ -91,7 +94,7 @@ func _test_views_and_markers() -> void:
 	var mw: Array = CardModel.place_markers(watch)
 	_check(mw.size() == 2 and mw[0]["mark"] == "ability" and mw[0]["block"] == "docks", "a Night Watch report also places who passed (ability markers)")
 	_check(CardModel.place_markers(saw)[0]["mark"] == "solid" and CardModel.place_markers(heard)[0]["mark"] == "hollow", "your sightings are solid, reported ones hollow")
-	_check(CardModel.view_of({"kind": "vote"}) == "process" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are process; deductions are theories")
+	_check(CardModel.view_of({"kind": "nomination"}) == "process" and CardModel.view_of({"kind": "deduction"}) == "theory", "votes are process; deductions are theories")
 
 ## Statements rows are the people a card is about; Process puts a vote on the nominee and
 ## each yes voter.
@@ -102,7 +105,7 @@ func _test_layout_rows() -> void:
 	w.phase = C.EVENING
 	var ids: Array = w.npcs.map(func(n): return n.id)
 	var seer = GameBoard.add_card(g, {"kind": "info", "role": "seer", "day": 1, "source": ids[0], "data": {"pair": [ids[1], ids[2]], "yes": true}, "text": "seer"})
-	var vote = GameBoard.add_card(g, {"kind": "vote", "subject": [ids[3], ids[4], ids[1]], "nominee": ids[1], "by": ids[2], "yes": [ids[3], ids[4]], "day": 2, "phase": C.EVENING, "outcome": "on_block", "source": "player", "text": "vote"})
+	var vote = GameBoard.add_card(g, {"kind": "nomination", "subject": [ids[1], ids[2], ids[3], ids[4], ids[5]], "nominee": ids[1], "nominator": ids[2], "yes": [ids[3], ids[4]], "no": [ids[5]], "player_vote": "no", "day": 2, "phase": C.EVENING, "vote_outcome": "on_block", "source": "player", "text": "vote"})
 	var st: Dictionary = BoardModel.layout(g.board, "statements", _ctx(g))
 	var rows_seer: Array = st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["row"])
 	print("Seer reading rows: %s at %s" % [rows_seer, st["items"].filter(func(it): return it["card"] == seer).map(func(it): return it["col"])])
@@ -114,6 +117,22 @@ func _test_layout_rows() -> void:
 			marks[it["row"]] = it["mark"]
 	print("vote marks: %s" % marks)
 	_check(marks.get(ids[1], "") == "nominated" and marks.get(ids[3], "") == "voted_yes" and marks.get(ids[4], "") == "voted_yes", "a vote marks the nominee and each yes voter")
+	# The no votes and the nominator have their rows too (Michael, Dec 7).
+	_check(marks.get(ids[5], "") == "voted_no" and marks.get(ids[2], "") == "nominator", "a no voter and the nominator each have the card on their row (%s)" % marks)
+	var names := {}
+	for n in w.npcs:
+		names[n.id] = n.name
+	var face: String = CardModel.short_text(g.board[vote - 1], names)
+	_check(face == "%s nominated %s: 2 for, 2 against (on the block)" % [names[ids[2]], names[ids[1]]], "the card's face: who nominated whom, for and against (your no counted), and how it stands (%s)" % face)
+	g.board[vote - 1]["outcome"] = "hanged"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with("(hanged)"), "once the meeting closes, how it ended (%s)" % face)
+	g.board[vote - 1]["outcome"] = "spared"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with("(on the block; a Martyr died instead)"), "the Martyr case says what happened, not \"spared\" (%s)" % face)
+	g.board[vote - 1]["vote_outcome"] = "struck"
+	face = CardModel.short_text(g.board[vote - 1], names)
+	_check(face.ends_with(": granted Clemency"), "a Clemency card, though settled as spared, says Clemency, not the Martyr (Codex on #825) (%s)" % face)
 	_check(st["cols"][0]["label"] == "N0" and st["cols"][-1]["label"] == "D2E", "columns run from night 0 to now")
 
 ## Places by place: a "+n" for the people a sighting saw at a block but couldn't make out
@@ -279,6 +298,53 @@ func _test_private_scope_hook() -> void:
 	_check(CardModel.disclosure_scope(card) == "public", "said to the town later: public (one card, two disclosures)")
 	var own: Dictionary = g.board[0]
 	_check(CardModel.disclosure_scope(own) == "", "your own observations and setup facts have no scope")
+
+func _test_gossip_upgrade_clears_rumour_flags() -> void:
+	var g = _game(8106)
+	var a = g.w.npcs[0]
+	var b = g.w.npcs[1]
+	var c = g.w.npcs[2]
+	var gossip_n: int = GameBoard.add_card(g, {
+		"kind": "info", "role": "clerk", "day": 0,
+		"source": "rumour", "anonymous": true, "tavern_gossip": true,
+		"workshop_usable": false, "pressable": false, "class": "speech",
+		"subject": [b.id, c.id],
+		"data": {"pair": [b.id, c.id], "role": "archivist"},
+		"text": "Rumour says the Clerk saw the Archivist among %s and %s." % [b.name, c.name],
+	})
+	var upgraded_n: int = GameBoard.add_card(g, {
+		"kind": "info", "role": "clerk", "day": 0,
+		"source": a.id, "subject": [b.id, c.id],
+		"data": {"pair": [b.id, c.id], "role": "archivist"},
+		"text": "%s says they are the Clerk and saw the Archivist among %s and %s." % [a.name, b.name, c.name],
+	})
+	_check(upgraded_n == gossip_n, "named reading upgrades the anonymous gossip card in place")
+	var card: Dictionary = g.board[upgraded_n - 1]
+	_check(not card.get("anonymous", false), "upgraded card is no longer anonymous")
+	_check(not card.get("tavern_gossip", false), "upgraded card drops tavern_gossip flag")
+	_check(card.get("workshop_usable", true), "upgraded card is workshop_usable")
+	_check(card.get("pressable", true), "upgraded card is pressable")
+	_check(card.get("source", "") == a.id, "upgraded card attributes the named reader")
+
+func _test_psychologist_day_role_summary() -> void:
+	var g = _game(8107)
+	var a = g.w.npcs[0]
+	var augur_rec: Dictionary = Psychologist.build_statement_record(g.w, a.id, {
+		"kind": "info", "role": "augur", "day": 3, "phase": C.EVENING,
+		"source": a.id, "subject": [a.id],
+		"data": {"level": "warm", "phase": 0, "loc": "chapel"},
+		"text": "Warm at the chapel.",
+	}, false)
+	var seer_rec: Dictionary = Psychologist.build_statement_record(g.w, a.id, {
+		"kind": "info", "role": "seer", "day": 2, "phase": C.NIGHT,
+		"source": a.id, "subject": [g.w.npcs[1].id, g.w.npcs[2].id],
+		"data": {"pair": [g.w.npcs[1].id, g.w.npcs[2].id], "seen": true},
+		"text": "One of them is the Demon.",
+	}, false)
+	var aug_sum: String = str(augur_rec.get("public_stmt", {}).get("summary", ""))
+	var seer_sum: String = str(seer_rec.get("public_stmt", {}).get("summary", ""))
+	_check("(day 3)" in aug_sum and not "(night 3)" in aug_sum, "day-timed Augur summary uses day N, not night N (%s)" % aug_sum)
+	_check("(night 2)" in seer_sum, "night-timed Seer summary keeps night N (%s)" % seer_sum)
 
 func _check(ok: bool, what: String) -> void:
 	print(("PASS " if ok else "FAIL ") + what)

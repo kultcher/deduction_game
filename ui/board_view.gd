@@ -385,8 +385,10 @@ func _draw_card_item(it: Dictionary, row: String, col: String, k: int) -> void:
 		match it["mark"]:
 			"nominated":
 				chip = UITheme.color("red")
-			"voted_yes":
+			"voted_yes", "nominator":
 				chip = UITheme.color("paper_dim")
+			"voted_no":
+				chip = UITheme.color("paper").darkened(0.15)
 		if card.get("kind", "") in ["death", "execution"]:
 			chip = Color(0.25, 0.22, 0.24)
 		draw_rect(r, chip * fade)
@@ -417,8 +419,14 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 	var residents: String = residents_line(card, g.w)
 	if residents != "" and not text.contains("\n"):
 		text += "\n" + residents
-	if it["mark"] == "voted_yes":
-		text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
+	# A voter's or nominator's own copy of a nomination card (wording approved, Michael, Dec 7).
+	match it["mark"]:
+		"voted_yes":
+			text = "Voted to hang %s" % names.get(card.get("nominee", ""), "?")
+		"voted_no":
+			text = "Voted against hanging %s" % names.get(card.get("nominee", ""), "?")
+		"nominator":
+			text = "Nominated %s" % names.get(card.get("nominee", ""), "?")
 	# The card text, 2px up from 13.5 once Dumbledor was in (Michael, Nov 29).
 	var fs = UITheme.card_size(clampf(15.5 * zoom, 14, 30))
 	var small = UITheme.card_size(clampf(10.0 * zoom, 9, 20))

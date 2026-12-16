@@ -33,6 +33,7 @@ static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_
 		return age >= 0 and age < 3 and not Mind.sighting_is_here(w, b, target.id) and not seen_myself)
 	candidates.sort_custom(func(a, b): return a["day"] * 4 + a["phase"] > b["day"] * 4 + b["phase"])
 	var groups: Array = []
+	var told: Array = []
 	var frames = {}
 	for b in candidates:
 		var key: int = b["day"] * 4 + b["phase"]
@@ -43,6 +44,7 @@ static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_
 			var report = Mind.sighting_report(w, speaker, b, b["day"])
 			Mind._add_observation(groups, report.observation)
 			reply["facts"].append(report["fact"])
+			told.append(b)
 		else:
 			var place: String = w.loc_name(b["loc"]) if b.get("loc", "") != "" else C.block_name(b["block"])
 			var when_s: String = "%s %s" % ["this" if b["day"] == w.day else "yesterday", C.PHASES[b["phase"]].to_lower()]
@@ -58,6 +60,7 @@ static func append_to(w, speaker, target, reply: Dictionary, board: Array, lead_
 	if lead_key != "":
 		reply.lines.append(Mind.say_voiced(speaker, lead_key, "I don't know if this will help your investigation, but here's where I last saw %s:" % target.name, {"subject": target.name}))
 	reply.lines.append_array(Mind._observation_lines(speaker, groups, "player", "answer", true))
+	reply.lines.append_array(load("res://sim/borrowed_face.gd").after(w, speaker, told))
 
 static func _night_candidates(w, speaker, target, board: Array) -> Array:
 	var result: Array = []

@@ -2,6 +2,10 @@
 ## Merged from: test_backlog_batch2, test_claude_batch, test_fixes, test_phase2_bug_sweep, test_phase3_credibility_and_trust, test_phase4_1_reveal_and_rumor_pacing, test_phase4_3_framing_and_vigil_physics, test_playtest_followups, test_playtest_regressions, test_social_phase2.
 extends SceneTree
 
+## These fixtures test credibility, not burdens: the deal holds none, so the Storyteller's choice
+## of burden doesn't reach the checks (Dec 6).
+const NO_BURDENS = {"no_burdens": true}
+
 const GamePresentation = preload("res://game/game_presentation.gd")
 const GameConversation = preload("res://game/game_conversation.gd")
 const GameBoard = preload("res://game/game_board.gd")
@@ -130,7 +134,7 @@ func _run_playtest_regressions() -> void:
 func _run_social_phase2() -> void:
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(4, 10)
+	g.new_case(4, 10, null, NO_BURDENS)
 	var w = g.w
 	var n = w.living_good()[0]
 	# Disclosure mood: one sample per NPC per day, no world RNG.
@@ -148,6 +152,12 @@ func _run_social_phase2() -> void:
 	Mind.end_of_day_trust(w)
 	var second: float = n.trust - mid
 	_check(first > 0.0 and absf(second - first * Tuning.Trust.SECRET_KEPT_DECAY) < 0.001, "the second night's secret-keeping gain is half the first (%.3f, %.3f)" % [first, second])
+	# Told to the town, there's nothing left to keep (playtest 73881).
+	n.secret_public = true
+	var told: float = n.trust
+	Mind.end_of_day_trust(w)
+	_check(is_equal_approx(n.trust, told), "a secret they told the town themselves earns no secret-keeping trust")
+	n.secret_public = false
 	# Gossip bond.
 	var l = w.living_good()[1]
 	var s = w.living_good()[2]
@@ -183,15 +193,25 @@ func fresh():
 	var g = Game.new()
 	g.detailed_logging = false
 	g.log_dir = "user://batch2_tests"
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	return g
 
 
 func _neutral_opinion() -> void:
 	var g = fresh()
 	var w = g.w
-	var n = w.living_good()[0]
-	var t = w.living_good()[1]
+	# A speaker and a subject with no bond between them (#804 reshuffled the deal so the first two
+	# good people are friends, and a friend gets the friend line, not the neutral one).
+	var n = null
+	var t = null
+	for a in w.living_good():
+		for b in w.living_good():
+			if a != b and n == null and not (b.id in a.friends) and not (b.id in a.rivals) and not (a.id in b.friends):
+				n = a
+				t = b
+	if n == null:
+		check(false, "a good speaker and subject with no bond")
+		return
 	n.traits.gossip = 1.0
 	n.traits.insight = 1.0
 	n.npc_trust[t.id] = 0.5
@@ -283,7 +303,9 @@ func _distrust() -> void:
 			var night = Mind.answer_night(w, n, 1)
 			if night.facts.any(func(f): return f.kind == "refusal"):
 				stonewalled = true
-				check(night.lines.any(func(line): return line is Dictionary and line.get("statement", line.text) == "You're an outsider, I'm not sure I can trust you." and "outsider" in line.text.to_lower() and "trust you" in line.text.to_lower()), "a whereabouts refusal uses the safe outsider fallback")
+				# The statement is the approved fallback; each voice words it its own way ("I'm not
+				# in the habit of trusting strangers"), so the spoken text need only name the outsider.
+				check(night.lines.any(func(line): return line is Dictionary and line.get("statement", line.text) == "You're an outsider, I'm not sure I can trust you." and "outsider" in line.text.to_lower()), "a whereabouts refusal uses the safe outsider fallback")
 				break
 		check(stonewalled, "whereabouts fixture exercises a refusal for both alignments")
 		var lines: Array = []
@@ -344,7 +366,7 @@ func _relationships() -> void:
 	GameConversation._maybe_tell_relationships(g, source, b, r)
 	GameConversation._maybe_tell_relationships(g, source, a, r)
 	check(r.lines.size() == 2 and w.rng.state == state, "reverse and repeated questions cannot rediscover a known bond")
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	check(g.known_relationships.is_empty(), "a new case resets learned relationship notes")
 	# Re-run only public setup, then apply a secret modifier: the snapshot must
 	# retain exactly the rolled bonds despite subsequent secret friendship edits.
@@ -359,7 +381,7 @@ func _relationships() -> void:
 func _game(sd: int, size: int = 10):
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(sd, size)
+	g.new_case(sd, size, null, NO_BURDENS)
 	return g
 
 
@@ -405,7 +427,7 @@ func _offers() -> void:
 func claude_batch__game(sd: int):
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(sd, 7)
+	g.new_case(sd, 7, null, NO_BURDENS)
 	return g
 
 
@@ -470,7 +492,7 @@ func _victims_were_sincere() -> void:
 func _test_2_1_no_gossip_cutoffs() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(92974, 7)
+	g.new_case(92974, 7, null, NO_BURDENS)
 	var n = g.w.living_good()[0]
 	var other = g.w.living_good()[1]
 	n.traits["gossip"] = 0.05
@@ -494,7 +516,7 @@ func _test_2_1_no_gossip_cutoffs() -> void:
 func _test_2_3_gravedigger_credence_gate() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(97930, 10)
+	g.new_case(97930, 10, null, NO_BURDENS)
 	var goods: Array = g.w.living_good()
 	var listener = goods[0]
 	var ex_villager = goods[1]
@@ -521,7 +543,7 @@ func _test_2_3_gravedigger_credence_gate() -> void:
 func _test_2_4_warden_credit_alternatives() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	var w = g.w
 	var warden = w.living_good()[0]
 	var target = w.living_good()[1]
@@ -545,7 +567,7 @@ func _test_2_4_warden_credit_alternatives() -> void:
 func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(97931, 10)
+	g.new_case(97931, 10, null, NO_BURDENS)
 	var goods: Array = g.w.living_good()
 	var high_conf = goods[0]
 	var low_conf = goods[1]
@@ -561,10 +583,19 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 		listener.ledger.clear()
 		listener.workshop_state.clear()
 		listener.traits.insight = 0.85
+		# Alike but for Confidence: no bonds or claims of their own from the deal either.
+		listener.friends = []
+		listener.rivals = []
+		listener.known_claims = {}
+		listener.trust = 0.7  # the same trust in the Demonologist who presents
+		listener.beliefs = []  # nor what each happened to see or hear before the case
+		listener.hearsay = []
 		for id in listener.suspicion:
 			listener.suspicion[id] = Tuning.Setup.INITIAL_SUSPICION_BASE
 		for id in listener.npc_trust:
 			listener.npc_trust[id] = 0.85
+	# Alike in every other trait too (the deal gives each its own personality).
+	low_conf.traits = high_conf.traits.duplicate()
 	high_conf.traits.confidence = 0.95
 	low_conf.traits.confidence = 0.10
 
@@ -625,7 +656,7 @@ func _test_3_1_delta_confidence_and_proof_retraction_overrides() -> void:
 func _test_3_2_per_card_source_trust_non_dilution_and_non_laundering() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(92974, 7)
+	g.new_case(92974, 7, null, NO_BURDENS)
 	var goods: Array = g.w.living_good()
 	var seer = goods[0]
 	var rumor_teller = goods[1]
@@ -688,7 +719,7 @@ func _test_3_2_per_card_source_trust_non_dilution_and_non_laundering() -> void:
 func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(97930, 10)
+	g.new_case(97930, 10, null, NO_BURDENS)
 	var goods: Array = g.w.living_good()
 	var uninformed = goods[0]
 	var suspect = goods[1]
@@ -764,6 +795,35 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 	_check(uninformed.credibility > c_equal_test + 0.03,
 		"0.35 casual statement mistake docks Credibility substantially less than a 1.0 formal claim mistake (%.3f vs %.3f)" % [uninformed.credibility, c_equal_test])
 
+	# 5) Bayesian prior weight (CRED_PRIOR_WEIGHT): one wrong formal claim dampens to mild
+	# skepticism even across multiple dawns, while repeated misses compound toward distrust.
+	uninformed.claim_record = {
+		victim.id: {"type": "evil", "day": 1, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+	}
+	uninformed.credibility = 0.5
+	for _d in range(3):
+		Credibility.dawn(g)
+	var after_one_miss: float = uninformed.credibility
+	_check(after_one_miss < 0.45 and after_one_miss > 0.34,
+		"a single wrong formal claim stays in mild skepticism across 3 dawns (%.3f)" % after_one_miss)
+
+	var victim2 = goods[5]
+	var victim3 = goods[6]
+	g.w.public_event("demon_death", [victim2.id], "town")
+	g.w.public_event("demon_death", [victim3.id], "town")
+	Mind.refresh_beliefs(g.w, uninformed, "additional demon deaths")
+	uninformed.claim_record = {
+		victim.id: {"type": "evil", "day": 1, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+		victim2.id: {"type": "evil", "day": 2, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+		victim3.id: {"type": "evil", "day": 3, "weight": Tuning.Trust.CRED_WEIGHT_FORMAL},
+	}
+	uninformed.credibility = 0.5
+	for _d in range(3):
+		Credibility.dawn(g)
+	var after_three_misses: float = uninformed.credibility
+	_check(after_three_misses < after_one_miss - 0.06 and after_three_misses < 0.30,
+		"three wrong formal claims compound substantially further than one miss (%.3f vs %.3f)" % [after_three_misses, after_one_miss])
+
 
 # ---- test_phase4_1_reveal_and_rumor_pacing
 
@@ -771,7 +831,7 @@ func _test_3_3_non_circular_credibility_dawn_and_tiered_weights() -> void:
 func _test_knob3_zero_walker_daytime_rumor_fuel() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(97930, 7)
+	g.new_case(97930, 7, null, NO_BURDENS)
 	var w = g.w
 	var goods: Array = w.living_good()
 	var speaker = goods[0]
@@ -869,7 +929,7 @@ func _test_knob3_zero_walker_daytime_rumor_fuel() -> void:
 func _test_single_witness_provenance_and_discount_collapse() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(44814, 10)
+	g.new_case(44814, 10, null, NO_BURDENS)
 	var w = g.w
 	w.day = 2
 	var planter = w.evil_team()[0]
@@ -941,7 +1001,7 @@ func playtest_followups__fresh():
 	var g = Game.new()
 	g.detailed_logging = false
 	g.log_dir = "user://followup_tests"
-	g.new_case(4242, 10)
+	g.new_case(4242, 10, null, NO_BURDENS)
 	return g
 
 
@@ -984,7 +1044,7 @@ func spoken_relationships():
 func playtest_regressions__game():
 	var g = Game.new()
 	g.log_dir = "user://test_logs"
-	g.new_case(25923, 10)
+	g.new_case(25923, 10, null, NO_BURDENS)
 	return g
 
 

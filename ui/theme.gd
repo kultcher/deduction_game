@@ -84,13 +84,18 @@ static func _remember(cache: Dictionary, key, value, cap: int) -> void:
 
 ## A texture from assets (path relative to res://assets/, no extension), or null. Loads the
 ## imported resource when there is one, else the PNG directly (headless runs, fresh art).
-static func tex(rel: String, scale: float = 1.0):
-	var key = "%s@%.3f" % [rel, scale]
+## `box`: when given, the image is fitted inside that box (never enlarged) and padded with
+## transparency to exactly the box, so every icon in a PopupMenu is the same size and its
+## rows come out even (workshop dropdowns, Dec 1).
+const PORTRAIT_MENU_BOX = Vector2i(40, 40)
+const ROLE_MENU_BOX = Vector2i(24, 24)
+static func tex(rel: String, scale: float = 1.0, box: Vector2i = Vector2i.ZERO):
+	var key = "%s@%.3f@%dx%d" % [rel, scale, box.x, box.y]
 	if _cache.has(key):
 		return _cache[key]
 	var path = "res://assets/" + rel + ".png"
 	var t = null
-	if scale == 1.0 and ResourceLoader.exists(path):
+	if scale == 1.0 and box == Vector2i.ZERO and ResourceLoader.exists(path):
 		t = load(path)
 	if t == null:
 		var img: Image = null
@@ -105,9 +110,23 @@ static func tex(rel: String, scale: float = 1.0):
 				img.decompress()
 			if scale != 1.0:
 				img.resize(maxi(1, int(img.get_width() * scale)), maxi(1, int(img.get_height() * scale)), Image.INTERPOLATE_LANCZOS)
+			if box.x > 0 and box.y > 0:
+				img = _fit_in_box(img, box)
 			t = ImageTexture.create_from_image(img)
 	_remember(_cache, key, t, TEX_CACHE_MAX)
 	return t
+
+## Fit `img` inside `box` (never enlarging), centred on a transparent pad of exactly
+## `box`. The returned image is always the box size, whatever the source art was.
+static func _fit_in_box(img: Image, box: Vector2i) -> Image:
+	var fit: float = minf(minf(float(box.x) / float(img.get_width()), float(box.y) / float(img.get_height())), 1.0)
+	if fit < 1.0:
+		img.resize(maxi(1, int(img.get_width() * fit)), maxi(1, int(img.get_height() * fit)), Image.INTERPOLATE_LANCZOS)
+	if img.get_format() != Image.FORMAT_RGBA8:
+		img.convert(Image.FORMAT_RGBA8)
+	var padded: Image = Image.create(box.x, box.y, false, Image.FORMAT_RGBA8)
+	padded.blit_rect(img, Rect2i(Vector2i.ZERO, img.get_size()), Vector2i((box.x - img.get_width()) / 2, (box.y - img.get_height()) / 2))
+	return padded
 
 ## A nine-slice box from a piece of art, scaled so it's `height` pixels tall (0 = native),
 ## with corner margins given in pixels of the scaled art. Null if the art is missing.

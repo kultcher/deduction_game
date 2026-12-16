@@ -63,9 +63,21 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var seen: Array = []
 	for wk in w.night_walkers:
 		if watch_block in wk.get("path", [wk["block"]]) and wk["id"] != n.id:
-			seen.append(wk["id"])
+			# The watch sees a face: the Changeling's stolen one, unless it's the watcher's own.
+			# The Changeling wearing someone also out on this block is that face seen twice, and
+			# the watch says so (Michael, Dec 12: read it literally). Each walker shows one face,
+			# so only that pair can repeat a name.
+			var shown: String = w.night_face_of(wk["id"], watch_block)
+			var face: String = shown if shown != n.id else wk["id"]
+			if seen.count(face) < 2:
+				seen.append(face)
 	var real: Array = seen.duplicate()
-	if broken:
+	var st = w.storyteller
+	if broken and st != null and st.is_active():
+		seen = _broken_seen(w, n, watch_block, real, st)
+		if not _same_souls(seen, real):
+			st.note_reading(w, st.broken_cause(n), n, seen, seen, real)
+	elif broken:
 		seen = []
 		var innocent = w.pick(w.living().filter(func(m): return m != n and not (m.id in real)))
 		if innocent:
@@ -73,9 +85,134 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	return {
 		"data": {"block": watch_block, "seen": seen},
 		"true": seen == real,
-		"text": "I watched %s: %s" % [content().block_name(watch_block),
-			("I saw " + w._names(seen) + " out") if not seen.is_empty() else "nobody stirred"],
+		"text": ("I watched %s: %s" % [content().block_name(watch_block),
+			("I saw " + _seen_names(w, seen)) if not seen.is_empty() else "nobody stirred"]) + _changeling_tag(w, seen),
 	}
+
+
+## A broken watch's sightings (Storyteller batch 4; Michael, Dec 7). Never the true list.
+## Plausible, what an evil Storyteller would show, keeping any good who really passed (it's
+## more credible):
+## - the Demon walked tonight and the watch is elsewhere than the kill: the Demon, seen away
+##   from the kill block (an alibi);
+## - the watch is on the kill block: evil's Demon frame (EvilFrames; a murder-block sighting);
+## - otherwise: evil's Minion frame, seen leaving home (EvilFrames; Michael, Dec 12, Q1), when it
+##   isn't also the Demon frame; with no Minion frame, a good soul who stayed in (Q2), never the
+##   Demon frame (no Demon frame away from the kill block).
+## Arbitrary: any other soul who wasn't there, with the good who really passed.
+func _broken_seen(w, n, watch_block: String, real: Array, st) -> Array:
+	var goods_there: Array = real.filter(func(id): return w.by_id.has(id) and not w.by_id[id].is_evil())
+	var kill_block: String = ""
+	var demon_walked: bool = false
+	var hunter = w.night_killer()
+	for wk in w.night_walkers:
+		if hunter != null and wk["id"] == hunter.id:
+			kill_block = str(wk["block"])
+		if wk["id"] == w.demon_id:
+			demon_walked = true
+	var walker_ids: Array = w.night_walkers.map(func(wk): return wk["id"])
+	var EvilFrames = load("res://sim/evil_frames.gd")
+	var demon_frame: String = EvilFrames.frame(w, "demon")
+	var shown: Array = []  # who to add to the good really there, one option each
+	if demon_walked and kill_block != "" and watch_block != kill_block:
+		shown = [w.demon_id]
+	elif kill_block != "" and watch_block == kill_block:
+		# A sighting on the murder block goes to evil's Demon frame (two frames, section 3; the
+		# scapegoat until step 1).
+		# The Storyteller's rule: not braked (Michael, Dec 11, settling question C).
+		var sg: String = EvilFrames.frame_for(w, "murder_block_sighting", true)
+		if _frameable(w, n, sg):
+			shown = [sg]
+	else:
+		# Off the kill block: the Minion frame, out walking (Q1), never the Demon frame. Asked for
+		# by name, not as a leaving-home lie, which goes to the Demon frame from five alive (two
+		# frames' push_target). Until step 1 both frames are the scapegoat, so this waits for it.
+		var mf: String = EvilFrames.frame(w, "minion")
+		if mf != demon_frame and _frameable(w, n, mf):
+			shown = [mf]
+	if watch_block != kill_block:
+		var phantom: Array = _phantom_changeling(w, n, watch_block, goods_there, real, demon_frame, st)
+		if not phantom.is_empty():
+			return phantom
+	var plausible: Array = _with_goods(goods_there, shown, real)
+	if plausible.is_empty():
+		# Q2: no frame to show, today's choice: a good soul who stayed in, but not the Demon frame
+		# away from the kill block (Q1).
+		var home_goods: Array = w.living_good().filter(func(m): return m != n and not (m.id in walker_ids) and (m.id != demon_frame or watch_block == kill_block)).map(func(m): return m.id)
+		plausible = _with_goods(goods_there, home_goods, real)
+	# Arbitrary: any other soul who wasn't there, still with the good who really passed (Codex on
+	# #858: they're kept whichever way the Storyteller draws).
+	var others: Array = w.living().filter(func(m): return m != n and not (m.id in real)).map(func(m): return m.id)
+	var arbitrary: Array = _with_goods(goods_there, others, real).filter(func(o): return not (o in plausible))
+	var picked = st.choose_mistaken(w, "nightwatch_broken", plausible, arbitrary, {"for": n.id, "block": watch_block, "truth": real})
+	if picked != null:
+		return picked
+	# Nothing else to say (everyone else alive passed, and nobody stayed in): the good who passed,
+	# alone, when that isn't the truth (Codex on #858); else nobody.
+	return goods_there if not _same_souls(goods_there, real) else []
+
+
+## A phantom Changeling (C16; Michael, Dec 12): one face named twice, as if a Changeling wore it,
+## when the script has a Changeling and none is alive (a dealt one that died counts). Away from the
+## kill block only (on it, the Demon frame wins). Leaning evil at PHANTOM_CHANGELING_SHARE, neutral
+## at PHANTOM_CHANGELING_NEUTRAL_SHARE, never leaning good. The face doubled: a good soul who really
+## passed (one true sighting and a copy is the most credible), else evil's Minion frame out
+## walking; never the Demon frame (a doubled Demon frame says a Changeling wore it, half clearing
+## it). Returns the sightings, or [] for none.
+func _phantom_changeling(w, n, watch_block: String, goods_there: Array, real: Array, demon_frame: String, st) -> Array:
+	if w.living_with_role("changeling") != null:
+		return []  # a real Changeling: the tell exists, and a fake one would only confirm it
+	var ScriptDef = load("res://sim/script_def.gd")
+	var minions: Array = w.case_script.minions if w.case_script != null else ScriptDef.default_minions()
+	if not ("changeling" in minions):
+		return []  # off the script the tell is impossible, and would give the broken gift away
+	var face: String = ""
+	for id in goods_there:
+		if id != demon_frame and id != n.id:
+			face = id
+			break
+	if face == "":
+		var mf: String = load("res://sim/evil_frames.gd").frame(w, "minion")
+		if mf != demon_frame and _frameable(w, n, mf):
+			face = mf
+	if face == "":
+		return []
+	var tune = Tuning.Storyteller
+	if not st.choose_chance(w, "nightwatch_phantom_changeling", tune.PHANTOM_CHANGELING_NEUTRAL_SHARE, true,
+			{"for": n.id, "block": watch_block, "face": face, "truth": real}, false, false,
+			tune.PHANTOM_CHANGELING_SHARE, 0.0):
+		return []
+	var out: Array = goods_there.duplicate()
+	if not (face in out):
+		out.append(face)
+	out.append(face)
+	return out
+
+
+## Whether `id` can be shown as a frame to watcher `n`: someone living and good, not the watcher.
+static func _frameable(w, n, id: String) -> bool:
+	return id != "" and id != n.id and w.by_id.has(id) and w.by_id[id].alive and not w.by_id[id].is_evil()
+
+
+## One sighting list per soul in `shown`: the good really there, and that soul. Never the truth.
+static func _with_goods(goods_there: Array, shown: Array, real: Array) -> Array:
+	var out: Array = []
+	for id in shown:
+		var opt: Array = goods_there.duplicate()
+		if not (id in opt):
+			opt.append(id)
+		if not _same_souls(opt, real) and not (opt in out):
+			out.append(opt)
+	return out
+
+
+## Whether two sighting lists name the same souls, in any order (Codex on #858: the hunter is
+## listed before the good who passed, so order alone can't tell a list from the truth).
+## Counted with repeats (C16): a face named twice isn't the same list as that face and another.
+static func _same_souls(a: Array, b: Array) -> bool:
+	if a.size() != b.size():
+		return false
+	return a.all(func(x): return a.count(x) == b.count(x))
 
 
 func generate_bluff_reading(w, n, plan: Dictionary, s: String, _mate, asked: Array) -> Dictionary:
@@ -193,3 +330,41 @@ func pressed_night_line(_w, _n, fact: Dictionary, _night: int, when: String, alt
 
 func pressed_night_slots(_w, _n, fact: Dictionary, _night: int, when: String, block_name_fn: Callable) -> Dictionary:
 	return {"block": block_name_fn.call(fact.get("block", "")), "when": when}
+
+
+## After a face seen twice, the watcher draws the conclusion, only with the Changeling on the
+## script (Michael, Dec 12: Herald's tag (A)). Text only; the reading's data is unchanged:
+## "One of those wasn't really Isolde. A Changeling, I'd wager." for one name doubled, and
+## "Not all of those were who they seemed. A Changeling, I'd wager." for two or more.
+static func _changeling_tag(w, seen: Array) -> String:
+	if w.case_script == null or not ("changeling" in w.case_script.minions):
+		return ""
+	var twice: Array = []
+	for id in seen:
+		if seen.count(id) > 1 and not (id in twice):
+			twice.append(id)
+	if twice.is_empty():
+		return ""
+	if twice.size() == 1:
+		return ". One of those wasn't really %s. A Changeling, I'd wager." % w._names(twice)
+	return ". Not all of those were who they seemed. A Changeling, I'd wager."
+
+
+## The names a watch tells and "out", a face seen twice said with "twice" after the list:
+## "Isolde out twice", "Jory and Isolde out, Isolde twice", "Jory and Isolde out, both twice".
+## It says only what was seen, not "two places at once" (Herald's draft for Michael, Dec 12;
+## Beadle caught "Isolde and Isolde" on #957).
+static func _seen_names(w, seen: Array) -> String:
+	var order: Array = []
+	for id in seen:
+		if not (id in order):
+			order.append(id)
+	var listed: String = w._names(order) + " out"
+	var twice: Array = order.filter(func(id): return seen.count(id) > 1)
+	if twice.is_empty():
+		return listed
+	if order.size() == 1:
+		return listed + " twice"
+	if twice.size() == order.size():
+		return listed + (", both twice" if order.size() == 2 else ", all twice")
+	return listed + ", " + w._names(twice) + " twice"

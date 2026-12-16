@@ -23,6 +23,9 @@ const TraceTooltip = preload("res://ui/trace_tooltip.gd")
 var model
 var zoom = 0.85
 var pan = Vector2(50, 10)
+## Screen px from the canvas's left edge to the end of the floating tools column
+## (Dec 7): the drag-out-to-remove label is drawn clear of it. 0 when no column floats.
+var overlay_width := 0.0
 var linking = ""
 var hit: Dictionary = {}
 var drag = ""
@@ -47,7 +50,7 @@ var _right_from = null
 var edge_marks: Array = []
 var fields: Dictionary = {}   # id -> [{rect, field}] clickable fields, in screen space
 var tips: Array = []          # [{rect, text}] tooltips for drawn badges and fields
-var answer_buttons: Dictionary = {}   # id -> screen rect of the card's Details/Assume button
+var answer_buttons: Dictionary = {}   # id -> screen rect of the card's Details button
 var badges: Dictionary = {}   # id -> {category, text, reason, ready, issues} from the test juror
 var clashing: Dictionary = {} # card ids the test juror says clash with the chosen explanation
 var detail_label: Callable    # (node) -> {text, icon}: the premise's extra field, if any
@@ -82,17 +85,6 @@ func body(id: String) -> Array:
 		var result: Array = ["%d incoming connections" % count, "Select this premise to present its case."]
 		if (model.view.has("chronology") or model.view.get("live", false)) and not node.conclusion.is_empty():
 			result.append("At: " + node.conclusion.at)
-		# Where each assumption comes from: this premise (yours), or a supporting premise.
-		for person in node.positions:
-			result.append("Assume %s: %s (yours)" % [Solver.person_name(model.view, person), node.positions[person]])
-		if not node.conclusion.is_empty():
-			var shown: Dictionary = node.positions.duplicate()
-			for line in model.compile(id).get("lines", []):
-				for positions in [line.get("positions", {})] + line.get("assumption_sets", []):
-					for person in positions:
-						if not shown.has(person):
-							shown[person] = positions[person]
-							result.append("Assume %s: %s (from \"%s\")" % [Solver.person_name(model.view, person), positions[person], line.label])
 		return result
 	if node.kind == "contradiction":
 		var home = Solver.card_by_id(model.view, node.dispute.challenged)
@@ -156,7 +148,7 @@ func _lines(text_value: String, width: float, fs: int) -> Array:
 
 func world_rect(id: String) -> Rect2:
 	if model.nodes[id].kind == "premise":
-		return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, PREMISE_H + (24.0 if not model.nodes[id].positions.is_empty() else 0.0)))
+		return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, PREMISE_H))
 	if model.nodes[id].kind == "profile_info":
 		return Rect2(Vector2(model.nodes[id].at[0], model.nodes[id].at[1]), Vector2(WIDTH, CardLayout.profile_layout(self, id).h))
 	if model.nodes[id].kind == "circumstantial":
@@ -240,7 +232,7 @@ func _draw() -> void:
 		draw_rect(br, Color("7fc4ff"), false, 1.5)
 	if drag_out:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(10, size.y)), Color(0.85, 0.3, 0.25, 0.9))
-		draw_string(font, Vector2(18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
+		draw_string(font, Vector2(overlay_width + 18, 30), "Release to remove from the Workshop", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.75, 0.7))
 
 func _draw_card(id: String, rect: Rect2) -> void:
 	var node: Dictionary = model.nodes[id]
@@ -355,8 +347,6 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 				notes.append(badge.raises_text)
 			for gl in badge.get("guard_lines", []):
 				notes.append(gl)
-			for who in badge.get("idle", []):
-				notes.append("Assuming %s %s isn't changing anything in this case." % [Solver.person_name(model.view, who), node.positions.get(who, "")])
 			notes.append("As an average townsperson would take it, hearing these cards from you: not how any one person will react.")
 			tip = "\n".join(PackedStringArray(notes))
 		var cw: float = font.get_string_size(chip_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 18
@@ -403,28 +393,10 @@ func _draw_premise(id: String, rect: Rect2) -> void:
 		_caret(extra)
 		fields[id].append({"rect": extra, "field": detail.get("field", "detail")})
 		tips.append({"rect": extra, "text": detail.get("tip", "Click to choose.")})
-	# Assumptions: small portraits with their assumed alignment.
-	var y: float = 196.0
-	if not node.positions.is_empty():
-		var ax: float = 16.0
-		for pid in node.positions:
-			var c: Vector2 = rect.position + Vector2(ax + 11, y + 11) * zoom
-			_draw_face(pid, c, 10 * zoom)
-			var mark: String = {"good": "G", "evil": "E", "marked": "M"}.get(node.positions[pid], "?")
-			draw_string(font, c + Vector2(13, 6) * zoom, mark, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(13), ink)
-			tips.append({"rect": Rect2(c - Vector2(11, 11) * zoom, Vector2(36, 22) * zoom), "text": "Assumed %s: %s" % [Solver.person_name(model.view, pid), node.positions[pid]]})
-			ax += 40.0
-			if ax > WIDTH - 40:
-				break
-		y += 24.0
-	var answer = _answer_rect(rect)
-	answer_buttons[id] = answer
+	# No Details entry for a premise: the fields on the card are the editor.
 	var link = _link_rect(rect)
-	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), answer)
 	draw_style_box(CanvasSkin.flat(Color("f1e9d6"), Color("8c795c"), 1, 3, 0), link)
-	draw_string(font, answer.position + Vector2(9, 20) * zoom, "Assume…", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
 	draw_string(font, link.position + Vector2(19, 20) * zoom, "Link", HORIZONTAL_ALIGNMENT_LEFT, -1, _fs(15), ink)
-	tips.append({"rect": answer, "text": "Assumptions for this line of argument: who you take as good, evil or Marked. Hypotheses, not facts."})
 
 func _fs(base: int) -> int:
 	return maxi(1, roundi(base * zoom))
@@ -503,7 +475,9 @@ func _draw_edge_marks() -> void:
 		edge_marks.append({"rect": r, "ids": buckets[b]})
 		tips.append({"rect": r, "text": "%d card%s this way. Click to look." % [n, "" if n == 1 else "s"]})
 
-## Bring these cards into view, centred, keeping the zoom unless they won't fit.
+## Bring these cards into view, centred in the canvas clear of the floating tools column
+## (overlay_width), keeping the zoom unless they won't fit. Centring on the full canvas left a
+## card partly under the buttons (Michael, Dec 12; the gap Muse noted in docs/handoff/2026-12-08-0119-muse-ui-batch-2.md).
 func centre_on(ids: Array) -> void:
 	var bounds = Rect2()
 	var first = true
@@ -515,10 +489,10 @@ func centre_on(ids: Array) -> void:
 	if first:
 		return
 	if size.x > 0.0 and size.y > 0.0:
-		var fit: float = minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
+		var fit: float = minf((size.x - overlay_width - 100) / bounds.size.x, (size.y - 60) / bounds.size.y)
 		if fit < zoom:
 			zoom = clampf(fit, 0.35, 1.5)
-	pan = size / 2.0 - bounds.get_center() * zoom
+	pan = view_centre() - bounds.get_center() * zoom
 	queue_redraw()
 
 func _gui_input(event: InputEvent) -> void:
@@ -647,7 +621,15 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 		queue_redraw()
 
-func fit_case(all_evidence: bool = false) -> void:
+## The middle of the canvas clear of the tools column, where fits and centring aim.
+func view_centre() -> Vector2:
+	return Vector2((size.x + overlay_width) / 2.0, size.y / 2.0)
+
+## left_offset < 0 (the default) keeps the fit clear of the tools column, so "All cards" and
+## "Fit case" don't park a card under the buttons either (Michael, Dec 12).
+func fit_case(all_evidence: bool = false, max_zoom: float = 1.1, left_offset: float = -1.0) -> void:
+	if left_offset < 0.0:
+		left_offset = overlay_width
 	var ids: Array = model.nodes.keys() if all_evidence else model.ancestors(model.selected)
 	var bounds = Rect2()
 	var first = true
@@ -657,9 +639,20 @@ func fit_case(all_evidence: bool = false) -> void:
 		bounds = world_rect(id) if first else bounds.merge(world_rect(id))
 		first = false
 	if not first:
-		zoom = clampf(minf((size.x - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, 1.1)
-		pan = (size - bounds.size * zoom) / 2 - bounds.position * zoom
+		zoom = clampf(minf((size.x - left_offset - 100) / bounds.size.x, (size.y - 60) / bounds.size.y), 0.35, max_zoom)
+		pan = Vector2((size.x + left_offset - bounds.size.x * zoom) / 2.0 - bounds.position.x * zoom, (size.y - bounds.size.y * zoom) / 2.0 - bounds.position.y * zoom)
 	queue_redraw()
+
+## First open of a fresh case (Michael, Dec 7): fit like fit_case, but allow zooming
+## in to INITIAL_ZOOM — the shared 1.1 cap left the premise card too small to read
+## on the half-width sheet (it landed ~0.73x). The shared cap is untouched, so the
+## "All cards" / "Fit case" buttons still fit at most 1.1x. The fit also centres on
+## the canvas clear of the floating tools column (left_offset), so the premise
+## doesn't park underneath the buttons with its title clipped.
+const INITIAL_ZOOM = 1.25
+
+func fit_case_initial() -> void:
+	fit_case(false, INITIAL_ZOOM, overlay_width)
 
 func _can_drop_data(_at: Vector2, data) -> bool:
 	return data is Dictionary and data.has("cards")

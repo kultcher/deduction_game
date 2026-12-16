@@ -164,7 +164,15 @@ func _cover_and_fallback() -> void:
 	var real_before = [evil.suspicion.duplicate(true), evil.intel.duplicate(true)]
 	GamePresentation._evaluate_deduction(g, evil, g.board[number - 1], 1.0, true)
 	check(evil.shadow.workshop_state.get("active", false) and GamePresentation.workshop_snapshot(g, [number], evil.id).listener.reasoning_mode == "bounded", "evil's cover receives the bounded native profile")
-	check(real_before == [evil.suspicion, evil.intel] and not evil.workshop_state.has("theories"), "cover cognition never changes the real evil mind or supplies evil intelligence")
+	# Hearing the player accuse a teammate is real intel the evil mind keeps (PresentationReply._evil),
+	# not cover cognition, so it's left out here; the deal decides whether the case names one.
+	var no_heard = func(intel: Dictionary) -> Dictionary:
+		var out: Dictionary = {}
+		for k in intel:
+			if str(intel[k].get("kind", "")) != "player_suspects":
+				out[k] = intel[k]
+		return out
+	check(real_before[0] == evil.suspicion and no_heard.call(real_before[1]) == no_heard.call(evil.intel) and not evil.workshop_state.has("theories"), "cover cognition never changes the real evil mind or supplies evil intelligence")
 	g.new_case(692, 7)
 	check(g.w.npcs.all(func(p): return p.workshop_state.get("presentations", {}).is_empty() and p.workshop_state.get("discussion", {}).is_empty()), "new case clears prior presentations")
 

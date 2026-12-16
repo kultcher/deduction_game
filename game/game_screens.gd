@@ -17,6 +17,7 @@ const Mind = preload("res://sim/mind.gd")
 const Deduction = preload("res://sim/deduction.gd")
 const Evil = preload("res://sim/evil.gd")
 const CaseMetrics = preload("res://game/case_metrics.gd")
+const RevealFrames = preload("res://game/reveal_frames.gd")
 
 
 static func _intro(g) -> void:
@@ -24,14 +25,12 @@ static func _intro(g) -> void:
 	g._narr("You arrive in the village of Hollowmere at dawn. A Demon wears the skin of one of its people,")
 	g._narr("and %s serve%s it. Find the host and see them hanged before the town falls." % ["a minion" if g.w.minion_ids.size() == 1 else "%d minions" % g.w.minion_ids.size(), "s" if g.w.minion_ids.size() == 1 else ""])
 	g._narr("")
-	g._screen(_cast(g))
-	g._narr("")
 	g._narr("Type 'roles' for the gifts that may be in play, 'help' for commands.")
 
 
 static func _help(g) -> String:
 	return """Commands
-  Anytime : look | map | cast | profile <name> | board [filter] | timeline [filter] | roles | tools | help | log | fallbacks
+  Anytime : look | map | profile <name> | board [filter] | roles | tools | help | log | fallbacks
             filters: person, block, location, kind, class, d2 / n1, or any text
   Case    : build cases in the Case Workshop; present them at the meeting
             hide <#> | unhide <#> | showhidden | delete <#> (your own deductions only)
@@ -45,7 +44,7 @@ static func _help(g) -> String:
               (ask someone who disclosed that gift to use it on these targets tonight)
             apologise <number> (repair a grievance; enter apologise alone to list them)
             yes | no (answer a pending request for confidence or protection; promising is free)
-            offer ward | offer vigil  (promise your ward on their door, or a vigil on their block, tonight;
+            offer ward | offer lookout  (promise your ward on their door, or a lookout on someone they suspect, tonight;
               costs no question; keep it and they'll trust you more, break it and they'll trust you less)
             present <card#> [for|against <name>]   (uses a question) - about them: you press them
               to answer it; a deduction: you argue it; a card about someone else: a case against
@@ -54,7 +53,7 @@ static func _help(g) -> String:
   Meeting : present <deduction#> (once) | nominate <name> | wait | done (close, once the town is quiet)
   Voting  : case <card#> (your one statement) | press | hear | clemency (once per case) | vote yes | vote no
   Approach: someone may ask for a word at the start of a phase: accept (uses the phase) | decline
-  Night   : ward <name> (once per case) | vigil <block> | sleep
+  Night   : ward <name> (once per case) | lookout <block> | sleep
 Each day phase (morning, afternoon, evening) allows one action. A conversation allows 3 questions.
 Your vote counts too: with ten living townsfolk there are 11 voters, including you.
 Workers can always be found at work during their shift. Others may be busy talking with each other.
@@ -79,7 +78,7 @@ static func _look(g) -> void:
 			GameMeeting._show_nomination(g)
 		"night":
 			g._narr(GameDayNight._night_homes(g))
-			g._narr("Night falls. %svigil <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
+			g._narr("Night falls. %slookout <block> | sleep" % ("ward <name> | " if g.w.tools["ward"] > 0 else ""))
 		_:
 			g._narr("The case is over.")
 
@@ -181,25 +180,6 @@ static func _map(g) -> String:
 	return "\n".join(out)
 
 
-static func _cast(g) -> String:
-	var out = PackedStringArray()
-	out.append("The townsfolk:")
-	for n in g.w.npcs:
-		var status = "" if n.alive else "  [%s]" % _death_text(n)
-		var claim = ""
-		if n.claim_public:
-			claim = "  claims: %s" % C.role_name(n.claimed_role)
-		elif n.max_tier >= 3:
-			claim = "  told you: %s" % C.role_name(n.claimed_role)
-		elif n.max_tier == 2 and _hinted(g, n) != "":
-			claim = "  hinted: %s" % _hinted(g, n)
-		elif n.claimed_role == "none":
-			claim = "  told you: no gift"
-		out.append("  %-12s %-13s works %s at %s; lives on %s.%s%s" % [n.name, n.occupation, C.phase_list(n.work_phases),
-			g.w.loc_name(n.work), C.block_name(n.home_block), status, claim])
-	return "\n".join(out)
-
-
 static func _profile(g, token: String) -> String:
 	var n = g.find_npc(token, true)
 	if n == null:
@@ -250,6 +230,8 @@ static func _script(g) -> String:
 	out.append(C.DEMON_NIGHT_RULE)
 	for r in sc.minions:
 		out.append("  %-12s %s" % [C.role_name(r), C.ROLES[r]["desc"]])
+	if sc.secrets.is_empty():
+		return "\n".join(out)
 	out.append("Burdens: %s in play, on top of a gift:" % ("one" if sc.secrets_in_play == 1 else str(sc.secrets_in_play)))
 	for k in sc.secrets:
 		out.append("  %-12s %s%s" % [C.secret_name(k), "Hidden: " if k in ScriptDefRef.HIDDEN_SECRETS else "", C.SECRET_MODS[k]["desc"]])
@@ -257,7 +239,7 @@ static func _script(g) -> String:
 
 
 static func _tools(g) -> String:
-	return "Your tools: Ward (shield one person from the Demon for a night) x%d; Clemency (spare a nominee) x%d; Vigil (watch a block at night) unlimited." % [g.w.tools["ward"], g.w.tools["clemency"]]
+	return "Your tools: Ward (shield one person from the Demon for a night) x%d; Clemency (spare a nominee) x%d; Lookout (watch a block at night) unlimited." % [g.w.tools["ward"], g.w.tools["clemency"]]
 
 
 static func _board(g, filter: String) -> String:
@@ -307,8 +289,15 @@ static func _grimoire(g) -> String:
 			extra.append("turned evil by the Revenant on day %d%s" % [tday, "" if n.turned else ", freed when the totem burned"])
 		if n.is_evil() and not n.turned and g.w.evil_plan.get("bluffs", {}).has(n.id):
 			extra.append("bluffed %s" % C.role_name(g.w.evil_plan["bluffs"][n.id]))
-		if n.id == g.w.evil_plan.get("scapegoat", ""):
-			extra.append("evil's scapegoat")
+		# Evil's frames, day by day, and the Changeling's faces by night (Michael, Dec 12; these
+		# replace "evil's scapegoat" and "evil's demon frame").
+		var framed: String = RevealFrames.grimoire_line(g.w, n.id)
+		if framed != "":
+			extra.append(framed)
+		if n.role == "changeling":
+			var worn: String = RevealFrames.faces_grimoire_line(g.w)
+			if worn != "":
+				extra.append(worn)
 		if not n.secret.is_empty():
 			extra.append("secret: " + n.secret["text"])
 		if n.secret_mod != "":

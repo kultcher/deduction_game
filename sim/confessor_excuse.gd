@@ -186,7 +186,7 @@ static func answer(w, d, nd: int, block: String) -> Dictionary:
 	elif not bool(_reading_of(c, nd).get("shared", true)):
 		# Already public but that night's reading untold: it tells it now, by the usual claim path,
 		# since the answer itself carries no weight (Codex on #643).
-		_meeting()._go_public(w, c, lines, facts)
+		_meeting()._go_public(w, c, lines, facts, true, true, true)
 	var when: String = C.spoken_when(nd, w.day)
 	var place: String = C.loc_name(str(a["loc"])) if str(a["loc"]) != "" else C.block_name(block)
 	match str(a["kind"]):

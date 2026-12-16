@@ -174,7 +174,8 @@ func _workshop_side(sd: int) -> void:
 	check(ed.context_menu.get_item_tooltip(at) == "Take back the lie: the reading was wrong, but honestly told.", "an unheard case's tooltip names no case")
 	ed.context_menu.hide()
 
-	# Heard: the tooltip names the case, and after the switch Present says it replaces it.
+	# Heard: the tooltip names the case, and after the switch the draft is a revision
+	# of it (presenting is by typed command now, so there is no Present button text).
 	GamePresentation._evaluate_deduction(g, goods[1], g.board[a - 1], 1.0)
 	g.state = "meeting"
 	ed._context(mod)
@@ -186,7 +187,7 @@ func _workshop_side(sd: int) -> void:
 	ed.board.selected = premise
 	ed._edit()
 	await process_frame
-	check(ed.revision_of() == a and ed.present_button.text == "Present the revision (replaces case #%d)" % a, "Present reads \"%s\"" % ed.present_button.text)
+	check(ed.revision_of() == a, "the taken-back lie leaves a revision of case #%d to present" % a)
 	ed._context(mod)
 	check(ed.context_menu.get_item_index(ed.TAKE_BACK_LIE) < 0, "a Mistaken call no longer offers it")
 	ed.context_menu.hide()

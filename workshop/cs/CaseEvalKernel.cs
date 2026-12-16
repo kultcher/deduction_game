@@ -34,6 +34,7 @@ internal static class CaseEvalKernel
         public readonly double[] Move;
         public readonly bool MovementOk;
         public readonly double[] Q;
+        public readonly byte[] QDynamic;
 
         public CompiledCaseEntry(
             int universeHandle,
@@ -52,7 +53,8 @@ internal static class CaseEvalKernel
             int numTests,
             double[] move,
             bool movementOk,
-            double[] q)
+            double[] q,
+            byte[] qDynamic)
         {
             UniverseHandle = universeHandle;
             NPeople = nPeople;
@@ -71,6 +73,7 @@ internal static class CaseEvalKernel
             Move = move;
             MovementOk = movementOk;
             Q = q;
+            QDynamic = qDynamic;
         }
     }
 
@@ -130,7 +133,7 @@ internal static class CaseEvalKernel
     {
         double noHot = 1.0;
         double cold = 1.0;
-        double reg = RoleConstraintsKernel.MarkedDemonChance;
+        double reg = RoleConstraintsKernel.MarkedCheckChance;
         for (int j = 0; j < nPeople; j++)
         {
             if (j == srcIdx)
@@ -169,6 +172,18 @@ internal static class CaseEvalKernel
             1 => Math.Max(0.0, noHot - cold),
             _ => 1.0 - noHot
         };
+    }
+
+    /// <summary>A Psychologist-named statement's chance of being true in a world: a good speaker's
+    /// holds but for the usual error, an evil one's at the untrusted rate (Michael, Dec 12). By
+    /// alignment alone: the world classes key Delusion only for the case's tellers
+    /// (RoleConstraintsKernel.CoarseMask), and a named speaker needn't be one, so a speaker's broken
+    /// gift stays in the usual error rather than splitting classes the rest of the case never reads.</summary>
+    internal static double PsychStatementTrue(WorldEntry w, int speaker, bool convEvil, double untrusted, double fail)
+    {
+        // A good speaker's statement fails at `fail`: the usual error and, for a gift reading, the
+        // deal's broken-gift chance (option (b), Michael, Dec 12), folded in by the packer.
+        return SolverKernel.EvilIndex(w, speaker, convEvil) ? untrusted : 1.0 - fail;
     }
 
     /// <summary>The reading's chance in a world, with the Scion branch (Solver.augur_world_outcome_prob).</summary>
@@ -288,6 +303,7 @@ internal static class CaseEvalKernel
         byte[] flatTables,
         byte[] flatValids,
         double[] q,
+        byte[] qDyn,
         int[] testTargetSpecs,
         int[] moveFactorSpecs,
         double[] moveFactorDoubles,
@@ -371,7 +387,19 @@ internal static class CaseEvalKernel
                 }
             }
         }
-        bool hasForbidden = isLive && rolesOn && forbiddenSpecs.Length > 0;
+        // A leading marker quad [-2, -2, k, 0] says the next k quads are the background's own
+        // (a presented case's public claims, read by the baseline fit) and the rest the case's
+        // (its cited cards plus the background). Classes then split on each, so worlds the two
+        // fits read differently never share a representative (Codex on #814). Without the
+        // marker the array is the case's alone, as before.
+        int[] bgSpecs = null;
+        if (forbiddenSpecs.Length >= 4 && forbiddenSpecs[0] == -2 && forbiddenSpecs[1] == -2)
+        {
+            int bgLen = forbiddenSpecs[2] * 4;
+            bgSpecs = forbiddenSpecs[4..(4 + bgLen)];
+            forbiddenSpecs = forbiddenSpecs[(4 + bgLen)..];
+        }
+        bool hasForbidden = isLive && rolesOn && (forbiddenSpecs.Length > 0 || (bgSpecs != null && bgSpecs.Length > 0));
 
         long[] worlds = SolverContext.ResolveWorlds(universeHandle, Array.Empty<int>(), fallbackWorlds);
         int n = worlds.Length;
@@ -494,7 +522,16 @@ internal static class CaseEvalKernel
             {
                 long hit = RoleConstraintsKernel.HasForbiddenPair(
                     new WorldEntry(worlds[i]), forbiddenSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
-                rms[i] = rms[i] * 2L + hit;
+                if (bgSpecs != null)
+                {
+                    long bgHit = RoleConstraintsKernel.HasForbiddenPair(
+                        new WorldEntry(worlds[i]), bgSpecs, isLive, false, hasCurse, curseFrom, curseUntil) ? 1L : 0L;
+                    rms[i] = rms[i] * 4L + bgHit * 2L + hit;
+                }
+                else
+                {
+                    rms[i] = rms[i] * 2L + hit;
+                }
             }
         }
 
@@ -637,6 +674,8 @@ internal static class CaseEvalKernel
         int[] finalGroupBits = plainBits ? ixTeams : groupBitsList!.ToArray();
         double[] qCopy = new double[q.Length];
         Array.Copy(q, qCopy, q.Length);
+        byte[] qDynCopy = new byte[qDyn.Length];
+        Array.Copy(qDyn, qDynCopy, qDyn.Length);
 
         var entry = new CompiledCaseEntry(
             universeHandle,
@@ -655,7 +694,8 @@ internal static class CaseEvalKernel
             mTests,
             move,
             movementOk,
-            qCopy);
+            qCopy,
+            qDynCopy);
 
         return SolverContext.RegisterCompiledCase(entry);
     }
@@ -760,27 +800,6 @@ internal static class CaseEvalKernel
         return cId;
     }
 
-    /// <summary>
-    /// Breathstealer by presence (workshop/day_presence.gd breath_score): the mean weight of
-    /// the world's minions (evil, not the Demon), mixed with err.
-    /// </summary>
-    public static double PresenceScore(long packedWorld, double[] weights, double err)
-    {
-        var w = new WorldEntry(packedWorld);
-        int evilBits = w.Evil;
-        int dIdx = w.DemonOrMinusOne;
-        double s = 0.0;
-        int k = 0;
-        for (int j = 0; j < weights.Length; j++)
-        {
-            if ((evilBits & (1 << j)) != 0 && j != dIdx)
-            {
-                s += weights[j];
-                k++;
-            }
-        }
-        return (1.0 - err) * (k > 0 ? s / k : 0.0) + err;
-    }
 
     private static double[] ComputeClassMovementScores(
         long[] worlds,
@@ -811,17 +830,6 @@ internal static class CaseEvalKernel
                 continue;
             }
 
-            if (kind == 3)
-            {
-                double[] weights = SolverContext.GetPresenceWeights(moveFactorSpecs[off + 1]);
-                double err = moveFactorDoubles[f * 2];
-                for (int c = 0; c < nc; c++)
-                {
-                    outBuf[c] *= PresenceScore(worlds[rep[c]], weights, err);
-                }
-                continue;
-            }
-
             if (kind == 2)
             {
                 int packedFlags = moveFactorSpecs[off + 1];
@@ -847,6 +855,48 @@ internal static class CaseEvalKernel
                         ? zeroMult
                         : ((1.0 - defaultErr) * (pOut / pRef) + defaultErr);
                     outBuf[c] *= mult;
+                }
+                continue;
+            }
+
+            if (kind == 3)
+            {
+                // The Psychologist's pair (case_eval_classes.gd _psych_factors; Michael, Dec 12):
+                // in a world where it reads soundly, 1 - tA * tB, weighed against p_ref like the
+                // Augur's reading; an evil or broken Psychologist's pair says nothing.
+                int packedP = moveFactorSpecs[off + 1];
+                int pSrc = packedP & 0xFF;
+                int pA = (packedP >> 8) & 0xFF;
+                int pB = (packedP >> 16) & 0xFF;
+                bool pConvEvil = ((packedP >> 24) & 1) != 0;
+                bool pIsLive = ((packedP >> 25) & 1) != 0;
+                double pRefP = moveFactorDoubles[f * 2];
+                double untrusted = (moveFactorSpecs[off + 2] & 0xFFFFF) / 1000000.0;
+                int pRelay = ((moveFactorSpecs[off + 2] >> 20) & 0xFF) - 1;
+                bool aConv = ((packedP >> 26) & 1) != 0;
+                bool bConv = ((packedP >> 27) & 1) != 0;
+                bool relayConv = ((packedP >> 28) & 1) != 0;
+                double errP = moveFactorDoubles[f * 2 + 1];
+                int brokenPacked = moveFactorSpecs[off + 3];
+                double brokenA = (brokenPacked & 0xFFFF) / 10000.0;  // A's fail chance as good
+                double brokenB = ((brokenPacked >> 16) & 0xFFFF) / 10000.0;
+                for (int c = 0; c < nc; c++)
+                {
+                    long wRaw = worlds[rep[c]];
+                    var w = new WorldEntry(wRaw);
+                    if (SolverKernel.EvilIndex(w, pSrc, pConvEvil) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pSrc)))
+                    {
+                        continue;
+                    }
+                    // A relaying Medium evil or broken at the relay may have made it up (Codex on #961).
+                    if (pRelay >= 0 && (SolverKernel.EvilIndex(w, pRelay, relayConv) || (pIsLive && !WorldDomainKernel.Healthy(wRaw, pRelay))))
+                    {
+                        continue;
+                    }
+                    double tA = PsychStatementTrue(w, pA, aConv, untrusted, brokenA);
+                    double tB = PsychStatementTrue(w, pB, bConv, untrusted, brokenB);
+                    double pOut = 1.0 - tA * tB;
+                    outBuf[c] *= (1.0 - errP) * (pOut / pRefP) + errP;
                 }
                 continue;
             }
@@ -1334,7 +1384,10 @@ internal static class CaseEvalKernel
         double[] routeCredits,
         double[] testLog2Ratios,
         double biasFactor,
-        double[] ownStateWeights)
+        double[] ownStateWeights,
+        int[] brokenPartIndices,
+        double[] brokenPartShares,
+        double[] postFitsMult)
     {
         // evalInts layout (9 ints):
         //  [0] ns (own states count)
@@ -1398,10 +1451,9 @@ internal static class CaseEvalKernel
         double lrWeak = tuningDoubles[1];
         double lrModerate = tuningDoubles[2];
         double lrStrong = tuningDoubles[3];
+        double qFloor = tuningDoubles.Length > 4 ? tuningDoubles[4] : 0.01;
 
-        // 1. Case & own-state likelihoods:
-        double[] caseLike = ComputeClassLikeCore(nc, k, cc.States, cc.Dead, cc.Q, caseErrs, -1);
-
+        // 1. Own-state & test-factor likelihoods (needed before listener-weighted q):
         double[] ownLike = new double[ns];
         for (int o = 0; o < ns; o++)
         {
@@ -1416,7 +1468,6 @@ internal static class CaseEvalKernel
             ownLike[o] = ownStateWeights.Length == ns ? v * ownStateWeights[o] : v;
         }
 
-        // 2. Test-factor likelihoods:
         int mTests = cc.NumTests;
         double[] testLike = new double[nc];
         Array.Fill(testLike, 1.0);
@@ -1438,18 +1489,141 @@ internal static class CaseEvalKernel
             }
         }
 
+        // 2. Listener-weighted q (Lantern's fix on #676): for table-checked reports, weigh
+        //    the chance a bluff fits across the worlds the listener still holds possible
+        //    (weighted by prior, fitsBefore, movement/deaths, test factors, and own readings).
+        int[] team = cc.Team;
+        double[] move = cc.Move;
+        bool movementOk = cc.MovementOk;
+        double[] effQ = new double[k];
+        bool anyDyn = false;
+        if (cc.QDynamic != null && cc.QDynamic.Length == k)
+        {
+            for (int j = 0; j < k; j++)
+            {
+                if (cc.QDynamic[j] != 0)
+                {
+                    anyDyn = true;
+                    break;
+                }
+            }
+        }
+        if (anyDyn)
+        {
+            double[] preWeight = new double[nc];
+            for (int c = 0; c < nc; c++)
+            {
+                if (cc.Dead[c] != 0)
+                {
+                    continue;
+                }
+                double moveC = movementOk ? move[c] : 0.0;
+                double baseC = teamPrior[team[c]] * fitsBefore[c] * moveC * testLike[c];
+                if (baseC <= 0.0)
+                {
+                    continue;
+                }
+                double ownW = 0.0;
+                int rowBase = c * ns;
+                for (int o = 0; o < ns; o++)
+                {
+                    ownW += counts[rowBase + o] * ownLike[o];
+                }
+                preWeight[c] = baseC * ownW;
+            }
+            for (int j = 0; j < k; j++)
+            {
+                if (cc.QDynamic![j] != 0)
+                {
+                    double wValid = 0.0;
+                    double wHold = 0.0;
+                    for (int c = 0; c < nc; c++)
+                    {
+                        byte st = cc.States[c * k + j];
+                        if (st == 2)
+                        {
+                            continue;
+                        }
+                        double wc = preWeight[c];
+                        wValid += wc;
+                        if (st == 0)
+                        {
+                            wHold += wc;
+                        }
+                    }
+                    effQ[j] = wValid > 0.0 ? GodotClamp(wHold / wValid, qFloor, 1.0) : cc.Q[j];
+                }
+                else
+                {
+                    effQ[j] = cc.Q[j];
+                }
+            }
+        }
+        else
+        {
+            Array.Copy(cc.Q, effQ, k);
+        }
+
+        double[] activeFits = fits;
+        if (brokenPartIndices.Length > 0 || postFitsMult.Length == nc)
+        {
+            double[] adjFits = (double[])fits.Clone();
+            if (brokenPartIndices.Length > 0)
+            {
+                int nParts = brokenPartIndices.Length;
+                if (brokenPartShares.Length != nParts * nc)
+                {
+                    throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: brokenPartShares length mismatch (nParts={nParts}, nc={nc}, len={brokenPartShares.Length})");
+                }
+                byte[] stArr = cc.States;
+                for (int pi = 0; pi < nParts; pi++)
+                {
+                    int j = brokenPartIndices[pi];
+                    if (j < 0 || j >= k)
+                    {
+                        continue;
+                    }
+                    double e = GodotClamp(caseErrs[j], 1e-9, 1.0);
+                    double q = GodotClamp(effQ[j], qFloor, 1.0);
+                    int shOff = pi * nc;
+                    for (int x = 0; x < nc; x++)
+                    {
+                        double sh = brokenPartShares[shOff + x];
+                        if (sh <= 0.0)
+                        {
+                            continue;
+                        }
+                        byte st = stArr[x * k + j];
+                        double factor = st == 0 ? ((1.0 - e) + e * q) : (st == 1 ? e * q : q);
+                        adjFits[x] = GodotMax(adjFits[x] + sh * (q / GodotMax(factor, 1e-12) - 1.0), 0.0);
+                    }
+                }
+            }
+            if (postFitsMult.Length == nc)
+            {
+                for (int x = 0; x < nc; x++)
+                {
+                    adjFits[x] *= postFitsMult[x];
+                }
+            }
+            else if (postFitsMult.Length != 0)
+            {
+                throw new ArgumentException($"CaseEvalKernel.EvaluatePosterior: postFitsMult length mismatch (nc={nc}, len={postFitsMult.Length})");
+            }
+            activeFits = adjFits;
+        }
+
+        double[] caseLike = ComputeClassLikeCore(nc, k, cc.States, cc.Dead, effQ, caseErrs, -1);
+
         // 3. Base & posterior class-state weights:
         int totalCells = nc * ns;
         double[] baseArr = new double[totalCells];
         double[] postArr = new double[totalCells];
-        int[] team = cc.Team;
-        double[] move = cc.Move;
-        bool movementOk = cc.MovementOk;
 
         for (int c = 0; c < nc; c++)
         {
             double tp = teamPrior[team[c]];
-            double w0 = tp * fits[c];
+            double w0 = tp * activeFits[c];
             double fb = fitsBefore[c];
             double cl = caseLike[c];
             double moveC = movementOk ? move[c] : 0.0;
@@ -1539,7 +1713,7 @@ internal static class CaseEvalKernel
         for (int j = 0; j < k; j++)
         {
             double err = caseErrs[j];
-            double qj = cc.Q[j];
+            double qj = effQ[j];
             accurate[j] = (1.0 - err) / GodotMax((1.0 - err) + err * qj, 1e-12);
         }
         for (int j = 0; j < ko; j++)
@@ -1632,7 +1806,7 @@ internal static class CaseEvalKernel
                     double[] wTmp = new double[totalCells];
                     for (int skip = 0; skip < k; skip++)
                     {
-                        double[] likeSkip = ComputeClassLikeCore(nc, k, states, dead, cc.Q, caseErrs, skip);
+                        double[] likeSkip = ComputeClassLikeCore(nc, k, states, dead, effQ, caseErrs, skip);
                         for (int idx = 0; idx < totalCells; idx++)
                         {
                             wTmp[idx] = baseArr[idx] * likeSkip[idx / ns];
@@ -1697,5 +1871,73 @@ internal static class CaseEvalKernel
         }
 
         return outBuf;
+    }
+
+    /// <summary>
+    /// Vectorized blend + normalization for _doubted_role_fits: returns flat double[(1 + nD) * nc]
+    /// holding out[0..nc-1] followed by share_d[0..nc-1] for each doubted reading d.
+    /// </summary>
+    public static double[] BlendDoubtedFits(
+        int ccHandle,
+        double[] fits,
+        double allSound,
+        double[] aloneBrokens,
+        double[] contentPs,
+        int[] rIndices,
+        double[] flatAlts,
+        double total)
+    {
+        var cc = SolverContext.GetCompiledCase(ccHandle)
+            ?? throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: invalid ccHandle {ccHandle}");
+        int nc = fits.Length;
+        int k = cc.K;
+        int nD = aloneBrokens.Length;
+        if (cc.Team.Length != nc)
+        {
+            throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: fits length ({nc}) != cc nc ({cc.Team.Length})");
+        }
+        if (contentPs.Length != nD || rIndices.Length != nD || flatAlts.Length != nD * nc)
+        {
+            throw new ArgumentException($"CaseEvalKernel.BlendDoubtedFits: input length mismatch (nD={nD}, nc={nc})");
+        }
+
+        double[] result = new double[(1 + nD) * nc];
+        for (int c = 0; c < nc; c++)
+        {
+            result[c] = allSound * fits[c];
+        }
+
+        byte[] states = cc.States;
+        for (int d = 0; d < nD; d++)
+        {
+            double ab = aloneBrokens[d];
+            double cp = contentPs[d];
+            int rIdx = rIndices[d];
+            int altOff = d * nc;
+            int shOff = (1 + d) * nc;
+            for (int c = 0; c < nc; c++)
+            {
+                double altC = flatAlts[altOff + c];
+                double sh = ab * cp * altC;
+                result[shOff + c] = sh;
+                if (rIdx >= 0 && fits[c] == 0.0 && states[c * k + rIdx] == 1)
+                {
+                    result[c] += allSound * altC + sh;
+                }
+                else
+                {
+                    result[c] += sh;
+                }
+            }
+        }
+
+        if (total < 1.0 - 1e-12 && total > 0.0)
+        {
+            for (int i = 0; i < result.Length; i++)
+            {
+                result[i] /= total;
+            }
+        }
+        return result;
     }
 }

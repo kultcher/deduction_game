@@ -27,14 +27,15 @@ func _init() -> void:
 	print("Too-clean bluffs: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
-## A fresh case, day 1 evening, with every history slot for the day cleared to home.
+## A fresh case, the night of day 1 (when the Augur, and so its bluffer, learns of the day;
+## Michael, Dec 7), with every history slot for the day cleared to home.
 func _world(seed: int):
 	var g = Game.new()
 	g.detailed_logging = false
 	g.new_case(seed, 10)
 	var w = g.w
 	w.day = 1
-	w.phase = C.EVENING
+	w.phase = C.NIGHT
 	for m in w.npcs:
 		for ph in [C.MORNING, C.AFTERNOON]:
 			m.history[w.time_key(1, ph)] = "home:" + m.home_block

@@ -87,15 +87,26 @@ func _in_play() -> void:
 	# lifts someone below it (Jury.poisoner_floor): take the first person off the reader's
 	# block the listener doesn't already suspect past it (the burdens deal moved 9503's game,
 	# and its first such person sat at 0.315 either way).
+	# Searched over seeds too (Breathstealer Demon on #804: 9503's deal changed again and none
+	# of its six people sat below 0.2), so a deal change moves the fixture, not the check.
 	var off: Dictionary = {}
 	var on: Dictionary = {}
-	for pick in range(6):
-		off = _played(false, pick)
-		on = _played(true, pick)
-		if off.is_empty() or on.is_empty():
-			return
-		if float(off["suspicion"].get(str(off["x"]), 0.0)) < 0.2:
+	var found: bool = false
+	for seed_v in range(9503, 9503 + 12):
+		for pick in range(6):
+			off = _played(false, pick, seed_v)
+			if off.is_empty():
+				break
+			if float(off["suspicion"].get(str(off["x"]), 0.0)) < 0.2:
+				on = _played(true, pick, seed_v)
+				found = true
+				break
+		if found:
 			break
+	check(found and not on.is_empty(), "a deal has someone off the reader's block the listener doesn't already suspect past 0.2")
+	if not found or on.is_empty():
+		return
+	print("seed %d" % int(off["seed"]))
 	var x: String = str(on["x"])
 	var s_off: Dictionary = off["suspicion"]
 	var s_on: Dictionary = on["suspicion"]
@@ -104,14 +115,19 @@ func _in_play() -> void:
 	var moved: Array = s_on.keys().filter(func(p): return p != x and absf(float(s_on[p]) - float(s_off.get(p, 0.0))) > 1e-9)
 	check(moved.is_empty(), "nobody else moves, the reading's pair included: R's readings aren't discounted twice (%s)" % str(moved))
 
-func _played(nudge: bool, pick: int = 0) -> Dictionary:
+func _played(nudge: bool, pick: int = 0, seed_v: int = 9503) -> Dictionary:
 	var Game = load("res://game/game.gd")
 	var Mind = load("res://sim/mind.gd")
 	var C = load("res://sim/content.gd")
 	RC.self_doubt_poisoner = nudge
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(9503, 10)
+	# Off the Changeling: a street sighting may be its stolen face, which moves this deal's
+	# suspicions and isn't what this nudge is about.
+	var sc = load("res://sim/script_def.gd").default_script()
+	sc.minions.erase("changeling")
+	sc.forced = sc.forced.filter(func(r): return r != "changeling")
+	g.new_case(seed_v, 10, sc)
 	var w = g.w
 	if w.case_script != null and not ("poisoner" in w.case_script.minions):
 		w.case_script.minions.append("poisoner")
@@ -122,7 +138,6 @@ func _played(nudge: bool, pick: int = 0) -> Dictionary:
 	var others: Array = w.living().filter(func(n): return n != r and n != l)
 	var xs: Array = others.filter(func(n): return n.home_block != r.home_block)
 	if xs.is_empty():
-		check(false, "the town has someone living off the reader's block")
 		return {}
 	var x = xs[mini(pick, xs.size() - 1)]
 	var pair: Array = others.filter(func(n): return n != x).slice(0, 2).map(func(n): return n.id)
@@ -135,4 +150,4 @@ func _played(nudge: bool, pick: int = 0) -> Dictionary:
 	l.suspicion[r.id] = 0.0
 	Mind.refresh_beliefs(w, l, "test: the reader's self-doubt heard")
 	RC.self_doubt_poisoner = true
-	return {"x": x.id, "suspicion": l.suspicion.duplicate()}
+	return {"x": x.id, "suspicion": l.suspicion.duplicate(), "seed": seed_v}

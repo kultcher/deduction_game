@@ -88,7 +88,7 @@ static func respond(w, n, asker_id: String = "player") -> Dictionary:
 	# "say it before the town?" decision, pushed a little.
 	if not held.is_empty():
 		if n.claim_public or M._public_claim_decision(w, n, bump) != "":
-			M._public_disclosure(w, n, lines, facts)
+			M._public_disclosure(w, n, lines, facts, true, true, true)
 	M._late_relay(w, n, lines, facts)
 	M._volunteer_night_sightings(w, n, lines, facts, bump)
 	var still: Array = _unshared_readings(w, n)

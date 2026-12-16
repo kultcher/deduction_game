@@ -1,0 +1,18 @@
+**Premises** are the core of your argument — what you’re trying to prove to the town. For each Premise, you select the character you’re proving something about and what you’re attempting to prove, such as “Hollis is Evil” or “Isolde is Good.”
+
+Here’s what each Premise suggests:
+**is Evil**: Attempts to prove that the character is Evil: either a Demon or a Minion.
+**is Suspicious: **Puts [pressure](guide:glossary) on someone without necessarily declaring that they are Evil.
+**is Good**: Attempts to prove that the character is Good.
+**is the Demon: **Attempts to prove that this character is the Demon. This mostly only matters in a later-game situation where you need to ensure that the Demon, not a Minion, is executed.
+**is not the Demon: **Inverse of the above.
+**Holds a Hidden Burden: **Attempts to prove that the character holds a Hidden Burden, such as [Delusional](secret:delusional), to explain away suspicion or discount their readings.
+**Is Marked: **Attempts to prove that the character is Marked, to explain away Evil readings about them, such as from the [Dowser](role:dowser) or [Seer](role:seer).
+**Was Turned: **Attempts to prove that the character was turned Evil by the [Revenant](role:revenant)’s curse.
+**Has Readings That Don’t Fit Together: **Attempts to prove that the character’s readings can’t all be true.
+
+Your Premise tells the town what the case is about, so they can respond to your claim and not just the cards. It also decides where the evidence counts: the cards weigh most heavily on the people the case is about, and less on everyone else.
+
+# Town Hall records
+
+A [Town Hall](guide:town_hall) record tells you that one of two Roles is in play. Bring one into a case and you’ll be asked which Role you believe it is. Your answer becomes a Premise of its own: if the Medium is in play, the Psychologist isn’t, so anyone claiming to be the Psychologist is lying.

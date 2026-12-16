@@ -8,15 +8,29 @@ const C = preload("res://sim/content.gd")
 const Mind = preload("res://sim/mind.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
-const LiveWorkshopFields = preload("res://ui/live_workshop_fields.gd")
+## Draft wording (Michael, Dec 9).
+const NO_CASE_NOTE = "You have no cases naming this person. File one in the Case Workshop."
 const Pickers = preload("res://ui/main_pickers.gd")
+## A Lookout request on a suspect: agree or decline (Michael, Nov 29, approved).
+const LOOKOUT_AGREE = "Watch %s tonight"
+const LOOKOUT_DECLINE = "Not tonight"
+## Above the night buttons: Ward and Lookout exclude each other (Michael, Dec 7).
+const NIGHT_HEADING = "Choose one night action"
 
 ## The approach's choices: in the VN's controls once the approacher is speaking.
 static func approach(m, w) -> void:
 	match m.g.approach.get("agenda", ""):
 		"protect":
-			var pk: String = Mind.protection_kind(w, m.g.approach["npc"])
-			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else "a vigil tonight"), func(): m._run("yes"))
+			var pk: String = str(m.g.approach.get("what", ""))
+			if pk == "":
+				pk = Mind.protection_kind(w, m.g.approach["npc"])
+			var lookout_lbl: String = "a lookout tonight"
+			if pk == "vigil":
+				var psid: String = str(m.g.approach.get("suspect", ""))
+				if psid != "" and w.by_id.has(psid):
+					var psus = w.by_id[psid]
+					lookout_lbl = "a lookout on %s (%s) tonight" % [psus.name, C.block_name(psus.home_block)]
+			m._button(m.actions, "Promise it: %s (free)" % ("your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if pk == "ward" else lookout_lbl), func(): m._run("yes"))
 			m._button(m.actions, "Say no", func(): m._run("no"))
 		"divulge":
 			m._button(m.actions, "Keep talking (uses this phase)", func(): m._run("accept"))
@@ -126,7 +140,7 @@ static func _build(m) -> void:
 			# meeting and the trust follows from that (Beadle, #639; Michael, Nov 29).
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
-				m._button(m.actions, "Present a deduction to everyone…", func(): Pickers.card(m, "Present a deduction to the meeting",
+				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",
 					func(c): return c["kind"] == "deduction", func(num, _x): m._run("present %d" % num), false))
 			# Call on someone to share what they haven't said (withheld readings, Michael, Nov 22).
 			var call = m._button(m.actions, "Call on…", func(): pass)
@@ -135,9 +149,12 @@ static func _build(m) -> void:
 				call.tooltip_text = GameMeeting.CALLED_ALREADY
 			call.pressed.connect(func(): Pickers.people(m, call, "Call on whom?", func(id): m._run("call " + id), func(n): return GameMeeting.call_on_rejection(m.g, n) == ""))
 			# Take back a filed case in public (BACKLOG "Believable public revisions", Nov 18).
-			if m.g.board.any(Pickers.withdrawable):
-				m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
-					Pickers.withdrawable, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+			var taking: Callable = func(c): return Pickers.can_take_back(m.g, c)
+			var take_back = m._button(m.actions, "Take back a case…", func(): Pickers.card(m, "Take back a case in public",
+				taking, func(num, _x): Pickers.confirm_withdraw(m, num), false))
+			if not m.g.board.any(taking):
+				take_back.disabled = true
+				take_back.tooltip_text = "You haven't presented a case yet."
 			if Declaration.blocked(w) == "":
 				# The demon-type declaration: its own action, once a day (game/demon_declaration.gd).
 				for kind in Declaration.TYPES:
@@ -158,36 +175,45 @@ static func _build(m) -> void:
 		"nomination":
 			var nm: Dictionary = w.meeting["pending"]
 			m.action_title.text = "Vote on %s" % w.by_id[nm["nominee"]].name
-			m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
-			m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
-			if not nm.get("supporters_done", false):
-				# Steps 3-4 first (meeting plan M2c/M2d): press them, or let the town speak.
-				if nm.get("press", "") == "open":
-					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
-					pr.tooltip_text = "One public question before the town weighs in. Voting without pressing skips it."
-					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
-				var hear = m._button(m.actions, "Hear the town", func(): m._run("hear"))
-				hear.tooltip_text = "Let bystanders speak for or against them; then it's your turn."
-			elif not m.g.statement_used:
-				# Option (b), Michael, Nov 19: one filed case about the nominee, judged as at the podium.
+			if nm.get("proceeded", false):
+				# After Proceed (or Present, or auto-Proceed): the vote, and Clemency.
+				m._button(m.actions, "Vote to execute", func(): m._run("vote yes"))
+				m._button(m.actions, "Vote to spare", func(): m._run("vote no"))
+			else:
+				# Phase 1 (Dec 1 rework): Present, Press and Proceed from the start; the
+				# vote buttons wait until Proceed. Present is always shown but disabled
+				# once a case is on this nomination (statement_used); a case presented
+				# from the floor today does not disable it (separate budget).
 				var nominee: String = nm["nominee"]
 				var cases: Array = GameMeeting.nomination_cases(m.g, nominee)
+				# Always the picker, live even with no case filed (Michael, Dec 9, replacing the
+				# Workshop shortcut of Nov 22: nothing could be presented from there; playtest 73881, note 1).
 				var put = m._button(m.actions, "Present a case about them…", func():
-					if cases.is_empty():
-						# No filed case yet: open the Workshop with "<nominee> is evil" ready, as the
-						# nomination menu does (Michael's playtest, Nov 22: it was greyed out).
-						m._open_live_workshop()
-						LiveWorkshopFields.prefill_premise(m.case_view.workshop.editor, nominee, "evil")
-						return
 					Pickers.card(m, "Present a case about %s" % w.by_id[nominee].name,
-						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false))
-				put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else "You have no filed case about them. Build one in the Workshop."
+						func(c): return GameMeeting.nomination_case_rejection(m.g, c, nominee) == "", func(num, _x): m._run("case %d" % num), false,
+						false, NO_CASE_NOTE if cases.is_empty() else ""))
+				if m.g.statement_used:
+					put.disabled = true
+					put.tooltip_text = "You've already put a case on this nomination."
+				else:
+					put.tooltip_text = "Put one filed case about them to the town before the vote. It doesn't use your Present." if not cases.is_empty() else NO_CASE_NOTE
+				if nm.get("press", "") == "open":
+					var pr = m._button(m.actions, "Press them before the town…", func(): pass)
+					pr.tooltip_text = "One public question before the town weighs in."
+					pr.pressed.connect(func(): Pickers.press_menu(m, pr, nm["nominee"]))
+				var proceed = m._button(m.actions, "Proceed", func(): m._run("hear"))
+				proceed.tooltip_text = "The town has spoken; move on to the vote." if nm.get("supporters_done", false) else "Let bystanders speak for or against them; then vote."
 			# From the start of the nomination, as the prompt says (Michael, Nov 27); it waited for
-			# "Hear the town" (playtest, Nov 30).
+			# Proceed (playtest, Nov 30).
 			if w.tools["clemency"] > 0 and nm["by"] != "player":
 				m._button(m.actions, "Invoke Clemency (once per case)", func(): m._run("clemency"))
 		"night":
 			m.action_title.text = "Night %d: your night work" % w.day
+			# Ward and Lookout exclude each other (Michael, Dec 7).
+			var one := Label.new()
+			one.name = "NightActionHeading"
+			one.text = NIGHT_HEADING
+			m.actions.add_child(one)
 			# Tonight's promises first, so keeping your word is one click.
 			if m.g.offer.has("ward") and w.tools["ward"] > 0:
 				var wid: String = m.g.offer["ward"]
@@ -196,15 +222,15 @@ static func _build(m) -> void:
 			for id in m.g.offer.get("vigil", {}):
 				vblocks[m.g.offer["vigil"][id]] = true
 			for vb in vblocks:
-				m._button(m.actions, "Keep your word: vigil on %s" % C.block_name(vb), func(): m._run("vigil " + vb))
+				m._button(m.actions, "Keep your word: lookout on %s" % C.block_name(vb), func(): m._run("lookout " + vb))
 			if not m.g.offer.is_empty():
 				hint(m, "You promised %s." % m.g.offer_text())
 			if m.map.selected_block != "":
-				m._button(m.actions, "Keep vigil on %s" % C.block_name(m.map.selected_block), func(): m._run("vigil " + m.map.selected_block))
+				m._button(m.actions, "Keep a lookout on %s" % C.block_name(m.map.selected_block), func(): m._run("lookout " + m.map.selected_block))
 			if m._ward_target != "" and w.tools["ward"] > 0 and w.by_id[m._ward_target].alive:
 				m._button(m.actions, "Ward %s's door (%s)" % [w.by_id[m._ward_target].name, Pickers.ward_remaining(m)], func(): Pickers.confirm_ward(m, m._ward_target), C.npc_color(m._ward_target))
-			var vig = m._button(m.actions, "Keep vigil on…", func(): pass)
-			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "vigil " + b, null])))
+			var vig = m._button(m.actions, "Keep a lookout on…", func(): pass)
+			vig.pressed.connect(func(): Pickers.list(m, vig, "Watch which block?", C.BLOCKS.keys().map(func(b): return [C.block_name(b), "lookout " + b, null])))
 			if w.tools["ward"] > 0:
 				var wd = m._button(m.actions, "Ward someone… (%s)" % Pickers.ward_remaining(m), func(): pass)
 				wd.pressed.connect(func(): Pickers.people(m, wd, "Ward whom?", func(id): Pickers.confirm_ward(m, id), func(n): return n.alive))
@@ -294,20 +320,34 @@ static func day(m, w) -> void:
 		if th_left <= 0:
 			th_lbl = "Check the Town Hall records (0 left)"
 		var th_btn = m._button(m.actions, th_lbl, func(): m._run("records"))
-		th_btn.disabled = (not th_open) or th_left <= 0
+		th_btn.disabled = (not th_open) or not w.town_hall_open_today()
+		if th_left > 0 and not w.town_hall_open_today():
+			th_btn.tooltip_text = m.TOWN_HALL_READ_TODAY
 	m._button(m.actions, "Wait", func(): m._run("wait"))
 	hint(m, "You can still step to the other spot on this block (click it on the map).")
 
 static func talk(m, w) -> void:
 	var n = m.g.talk_with
-	m.action_title.text = "Talking with %s · %d question%s left" % [n.name, m.g.questions_left, "" if m.g.questions_left == 1 else "s"]
+	var end_request: bool = not m.g.pending_request.is_empty() and m.g.questions_left <= 0
+	m.action_title.text = ("Talking with %s" % n.name) if end_request else ("Talking with %s · %d question%s left" % [n.name, m.g.questions_left, "" if m.g.questions_left == 1 else "s"])
 	if not m.g.pending_request.is_empty():
 		var rq: Dictionary = m.g.pending_request
-		var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
-			"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else "Promise a vigil on %s tonight" % C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block))
-		m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
-		m._button(m.actions, "Say no (free)", func(): m._run("no"))
-		hint(m, "Anything else you do counts as no.")
+		var sid: String = str(rq.get("suspect", ""))
+		if rq["kind"] == "lookout" and m.g.w.by_id.has(sid):
+			# A Lookout on someone they suspect (Michael, Nov 29; wording approved).
+			m._button(m.actions, LOOKOUT_AGREE % m.g.w.by_id[sid].name, func(): m._run("yes"), C.npc_color(sid))
+			m._button(m.actions, LOOKOUT_DECLINE, func(): m._run("no"))
+		else:
+			var blk_lbl: String = C.block_name(str(rq.get("block", "")) if str(rq.get("block", "")) != "" else n.home_block)
+			var vigil_ask: String = "Promise a lookout on %s (%s) tonight" % [m.g.w.by_id[sid].name, blk_lbl] if sid != "" and m.g.w.by_id.has(sid) else "Promise a lookout on %s tonight" % blk_lbl
+			var ask: String = "Promise to keep it quiet" if rq["kind"] == "confidence" else (
+				"Promise your ward on their door (%s; promise does not spend it)" % Pickers.ward_remaining(m) if rq.get("what", "") == "ward" else vigil_ask)
+			m._button(m.actions, ask + " (free)", func(): m._run("yes"), C.npc_color(n.id))
+			m._button(m.actions, "Say no (free)", func(): m._run("no"))
+		if not end_request:
+			hint(m, "Anything else you do counts as no.")
+	if end_request:
+		return
 	# Silenced: they can't answer, so no questions are offered (playtest 52102, seq 747); they
 	# can still read a card, take an offer, and be left.
 	if n.silenced:
@@ -332,7 +372,7 @@ static func talk(m, w) -> void:
 			m._button(m.actions, "Ask why they suspect %s" % w.by_id[k].name, func(): m._run("ask why"), C.npc_color(k))
 			break
 	m._button(m.actions, "Present a card…", func(): Pickers.card(m, "Present a card to %s" % n.name,
-		func(c): return not c.get("tavern_gossip", false) and c.get("pressable", true) and c.get("workshop_usable", true),
+		func(c): return Pickers.reacts_to(n, c),
 		func(num, extra): m._run(("present %d" % num) + extra), false, true))
 	m._button(m.actions, "Leave", func(): m._run("bye"))
 

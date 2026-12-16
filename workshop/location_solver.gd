@@ -31,6 +31,10 @@ static func questions(view: Dictionary) -> Array:
 		var d: int = int(e.get("at", {}).get("day", -1))
 		if d < 1 or kind not in ["demon_death", "silenced"]:
 			continue
+		# A silencing is a daytime hunt only for the Minion Breathstealer; the Demon's comes of
+		# the night before, which the day's whereabouts can't place (Codex on #804).
+		if kind == "silenced" and not C.is_minion("breathstealer"):
+			continue
 		for v in e.get("subjects", []):
 			var q: Dictionary = {"kind": "kill" if kind == "demon_death" else "silence", "day": d, "victim": str(v)}
 			var k: String = key(q)

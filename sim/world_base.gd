@@ -26,6 +26,7 @@ var defer_beliefs = false
 var pending_beliefs: Array = []
 var workshop_present: Callable
 var workshop_roots: Callable # Read-only resolution of a relayed board case.
+var workshop_reading_false: Callable # a heard reading the listener may know is false (LieGuilt.reading_false)
 var detailed_logging = false    # opt-in in-memory trace for tests/tools; off in normal play
 var trace_build = ""            # optional caller-supplied git/build identifier
 var trace_tuning = ""           # optional caller-supplied tuning identifier
@@ -54,6 +55,8 @@ var deaths_last_night: Array = []
 var executed_today = ""
 var executions: Array = []          # {day, id, nominator, yes, player_yes, player_nominated}
 var night_walkers: Array = []       # last night: {id, block, path, why}
+var changeling_id: String = ""      # who walked in a stolen face last night, or ""
+var changeling_face: String = ""    # whose face it wore
 var town_relationships: Array = [] # Rolled public bonds, captured before secret Lovers add a friendship.
 var public_claims: Array = []       # {day, who, role}
 var withheld_refusals: Array = []   # refusals to give an owed reading (sim/mind_withheld.gd has the shape)
@@ -63,10 +66,13 @@ var meeting_arguments = []          # recency: [{day, target}] the player argued
 var suspicious_pressure = {}        # premises step 2: "target|cards" -> {sum, count, applied, venue, heard}
 var totem = {}                      # the Revenant's hidden totem: {loc, day, owner} or {}
 var totem_at_dawn = false           # a totem was in play when the day began (no new one today)
+var totem_burned_day: int = -1      # the day the Demonologist last burned a totem: the town hears of it (Michael, Dec 6)
 var curse = {}                      # the Revenant's curse: {victim, day} while someone is turned
 var sexton_tolled_night = -1        # night the Sexton tolled the church bell
 var sexton_suppression_night = -1   # night during which minions are suppressed
 var scion_rose = ""                 # the Scion who became the demon, if any
+var scion_rose_day: int = -1        # the day it rose (at that evening's hanging)
+var scion_rose_from: String = ""     # the Demon it replaced
 ## Everything said or done in public (what evil, and anyone, can know without being told).
 var public_log: Array = []          # {day, kind, subjects, by}
 
@@ -86,11 +92,17 @@ var burden_holder_id: String = ""       # the burden's holder ("" if none); secr
 var burden_claims: Dictionary = {}  # burden kind -> who has claimed it, in order (burdens prototype)
 var omen_restated: Dictionary = {} # id -> day it restated Ill-Omened as the nominee (burdens prototype)
 var omen_unclaimed: Dictionary = {} # id -> day it was first nominated, able to speak, without claiming Ill-Omened
+var breath_marks: Dictionary = {}   # night -> id a delayed Demon (Breathstealer) marked that night
+var breath_visitors: Dictionary = {}  # marked id -> {by, night}: who visited them and when (their death scene is that walk's)
 var omen_nights: Array = []        # the Ill-Omened's fallen omens: {executed, day, night} (burdens prototype)
 var burden_told: Dictionary = {}    # "owner|listener" -> {day, phase} of the owner's first private telling (burdens prototype)
 var town_hall_uses_left: int = Tuning.Setup.TOWN_HALL_USES_PER_CASE
 var town_hall_shown_roles: Array = []
+## The day the records were last consulted: once a day (Michael, Dec 6), -1 before the first.
+var town_hall_day: int = -1
 var _town_hall_rng: RandomNumberGenerator = null
+var storyteller = null           # the Storyteller during play (sim/storyteller.gd), made at setup
+var storyteller_setting: String = "balanced"  # the player's Storyteller setting (Storyteller.SETTINGS), fixed for the case
 var player_ward = ""
 var ward_saves: Array = [] # Player-only aftermath, recorded only when their sigil stops an attack.
 var ward_nights: Dictionary = {} # night -> the NPC the Demonologist warded (its thanks at the next meeting)
@@ -128,9 +140,20 @@ func pick(arr: Array):
 func chance(p: float) -> bool:
 	return rng.randf() < p
 
+## Test RFC H1/H2 (Michael, Dec 13). Only decision_roll, decision_pick and Mind.decide use this hook.
+## Always take the real draw first. Keyed, daily and Storyteller rolls stay independent.
+## Optional per-world callback, never installed in play or stored in a save.
+var decision_draw_override: Callable
+
+func decision_draw(n, topic: String, target: String = "", event: String = "") -> float:
+	var draw: float = rng.randf()
+	if decision_draw_override.is_valid():
+		return decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, event, draw, 0)
+	return draw
+
 ## The original single draw and comparison, with an observational decision record.
 func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: String = "", comparison: String = "<") -> bool:
-	var draw = rng.randf()
+	var draw := decision_draw(n, topic, target)
 	var yes = draw <= p if comparison == "<=" else draw < p
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		dlog.decision(n.id if n != null else "world", topic, "roll", yes,
@@ -140,6 +163,8 @@ func decision_roll(n, topic: String, p: float, inputs: Dictionary = {}, target: 
 func decision_pick(n, topic: String, options: Array, inputs: Dictionary = {}, target: String = ""):
 	if options.is_empty(): return null
 	var index = rng.randi_range(0, options.size() - 1)
+	if decision_draw_override.is_valid():
+		index = decision_draw_override.call(day, phase, n.id if n != null else "world", topic, target, "", index, options.size())
 	if dlog.live_feed != null and dlog.live_feed.enabled:
 		var weights = {}
 		var labels = {}
@@ -284,10 +309,15 @@ func locations_on(block: String) -> Array:
 func player_locations_on(block: String) -> Array:
 	return player_locations().filter(func(l): return loc_block(l) == block)
 
+## Whether the records can be consulted today: uses left this case, and not yet today.
+func town_hall_open_today() -> bool:
+	return town_hall_uses_left > 0 and town_hall_day != day
+
+
 ## Consult Town Hall census records: returns {roles: [r0, r1], in_play: r_in, uses_left: int}
 ## using a dedicated deterministic RNG stream so passive simulation RNG is never perturbed.
 func consult_town_hall() -> Dictionary:
-	if town_hall_uses_left <= 0:
+	if not town_hall_open_today():
 		return {}
 	if _town_hall_rng == null:
 		_town_hall_rng = RandomNumberGenerator.new()
@@ -296,15 +326,45 @@ func consult_town_hall() -> Dictionary:
 	var out_pool: Array = case_script.town.filter(func(r): return not (r in initial_good_roles) and not (r in town_hall_shown_roles))
 	if in_pool.is_empty() or out_pool.is_empty():
 		return {}
-	var r_in: String = in_pool[_town_hall_rng.randi_range(0, in_pool.size() - 1)]
-	var r_out: String = out_pool[_town_hall_rng.randi_range(0, out_pool.size() - 1)]
-	var pair: Array = [r_in, r_out] if _town_hall_rng.randi_range(0, 1) == 0 else [r_out, r_in]
+	var pair: Array = ScriptedCase.town_hall_pair(self, Tuning.Setup.TOWN_HALL_USES_PER_CASE - town_hall_uses_left)
+	var r_in: String
+	var r_out: String
+	if pair.size() == 2:
+		r_in = pair[0] if pair[0] in initial_good_roles else pair[1]
+		r_out = pair[1] if r_in == pair[0] else pair[0]
+	else:
+		r_in = in_pool[_town_hall_rng.randi_range(0, in_pool.size() - 1)]
+		# Leaning evil, the record never clears a role evil is bluffing (Michael, Dec 8), when there's
+		# another to show. The draw stays the Town Hall's own, one roll as before.
+		var bluffed: Array = town_hall_bluff_roles()
+		var safe_out: Array = out_pool.filter(func(r): return not (r in bluffed))
+		if not safe_out.is_empty() and safe_out.size() < out_pool.size() and storyteller != null \
+				and storyteller.leans_evil(self, "town_hall_out", {"bluffs": bluffed.filter(func(r): return r in out_pool)}):
+			out_pool = safe_out
+		r_out = out_pool[_town_hall_rng.randi_range(0, out_pool.size() - 1)]
+		pair = [r_in, r_out] if _town_hall_rng.randi_range(0, 1) == 0 else [r_out, r_in]
 	town_hall_shown_roles.append(r_in)
 	town_hall_shown_roles.append(r_out)
 	town_hall_uses_left -= 1
+	town_hall_day = day
 	dlog.add("town_hall", "player", "", {"roles": pair.duplicate(), "in_play": r_in, "uses_left": town_hall_uses_left},
 		"Town Hall records: %s vs %s (in play: %s; %d left)." % [r_in, r_out, r_in, town_hall_uses_left])
 	return {"roles": pair, "in_play": r_in, "uses_left": town_hall_uses_left}
+
+## The roles evil is bluffing or holds in reserve to bluff: the Demon's bluffs and the roles its
+## living team was given to bluff or has claimed in public. The Town Hall's evil lean keeps these
+## out of its "not in play" side.
+func town_hall_bluff_roles() -> Array:
+	var out: Array = bluffs.duplicate()
+	for e in evil_team():
+		if not e.alive:
+			continue
+		var b: String = str(evil_plan.get("bluffs", {}).get(e.id, ""))
+		if b != "" and not (b in out):
+			out.append(b)
+		if e.claim_public and str(e.claimed_role) != "" and not (str(e.claimed_role) in out):
+			out.append(str(e.claimed_role))
+	return out
 
 func npcs_at(l: String) -> Array:
 	return npcs.filter(func(n): return n.alive and n.loc == l)
@@ -335,6 +395,10 @@ func _names(ids: Array) -> String:
 	if names.size() == 2:
 		return "%s and %s" % names
 	return ", ".join(PackedStringArray(names))
+
+## Whether a Martyr's save proved this soul good before the town (playtest 73881, Michael's note 4).
+func proven_good(id: String) -> bool:
+	return public_log.any(func(e): return e["kind"] == "martyr_declared" and id in e["subjects"] and e.get("data", {}).get("saved", false))
 
 func public_event(kind: String, subjects: Array, by: String, data: Dictionary = {}) -> void:
 	if subjects.is_empty():

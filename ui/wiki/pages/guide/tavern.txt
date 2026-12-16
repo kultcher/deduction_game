@@ -1,0 +1,5 @@
+You can visit the Tavern in the evening and spend the phase there to listen to the gossip. Doing so will cause you to learn several pieces of information.
+
+This can include random useful facts about the town, such as where characters’ Haunts are, as well as potentially any piece of information that was told privately between characters. Note that information heard this way is considered an unsourced rumor and cannot be used in the Case Workshop. Lastly, listening to the gossip will also inform you how the people in town feel about you: whether they like you and how much they trust your judgement.
+
+The Tavern is also a standard workplace and you will often find characters here, especially in the evening. However, if you choose to listen to the gossip, you cannot also talk to any characters during that phase.

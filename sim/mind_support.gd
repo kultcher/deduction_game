@@ -116,6 +116,7 @@ static func _doubting_friend(w, s, d, ctx: Dictionary) -> bool:
 static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	if not s.is_evil():
 		return _choose_good(w, s, d, ctx)
+	Evil.recheck_lies(w, s)
 	var sh = _mind().shadow_eval(w, s, func(sh): return _choose_good(w, sh, d, ctx))
 	var shadow_choice: Dictionary = sh if sh is Dictionary else {}
 	var dang: float = danger(w, s, d, ctx)
@@ -129,7 +130,7 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 		if shadow_choice.get("side", "") != "for" and _mind().evil_override(w, s, "support", stakes, 1.0, "speak up for teammate %s" % d.id):
 			return {"move": "vibes", "side": "for"}
 		return shadow_choice
-	if d.id == str(w.evil_plan.get("scapegoat", "")) and shadow_choice.get("side", "") != "against":
+	if Evil.EvilFrames.is_frame(w, d.id) and shadow_choice.get("side", "") != "against":
 		var push: float = Tuning.Meeting.SUPPORT_EVIL_PILE_STAKES * dang
 		if _mind().evil_override(w, s, "support", push, 1.0, "pile onto scapegoat %s" % d.id):
 			return {"move": "pile_on", "side": "against"}
@@ -143,7 +144,7 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 	var sus: float = MindMeeting.susp(s, d.id)
 	var trust: float = float(s.npc_trust.get(d.id, 0.5))
 	# 1. Exonerate: a reading that clears them, or a window alibi on a night they're accused of.
-	var clearing: Array = clearing_readings(s, d)
+	var clearing: Array = clearing_readings(s, d, w)
 	if not clearing.is_empty():
 		var parts: Dictionary = exonerate_parts(w, s, d, true, dang)
 		var why: String = "Reveal what clears %s (danger %.2f)?" % [d.id, dang]
@@ -164,8 +165,12 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 			"trust": (trust - 0.5) * Tuning.Meeting.SUPPORT_TRUST_SLOPE * dang}
 		if _mind().decide(w, s, "support_vouch", v_parts, "Vouch for %s's early claim?" % d.id):
 			return {"move": "vouch", "side": "for", "claim": kc}
+	# Under the spell, an Unrequited never speaks against its beloved (Michael, Dec 4; Steward
+	# #695 A1): no reason of its own against them, no "I don't trust them". Speaking for them stays.
+	# Nor does a Martyr against someone it would die for (Michael, Dec 10).
+	var holds_tongue: bool = load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id)
 	# 3. Pile on: I suspect them, with a reason of my own the town hasn't heard today.
-	if sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
+	if not holds_tongue and sus >= Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP and _has_own_reason(w, s, d, ctx):
 		var p_parts: Dictionary = {"base": Tuning.Meeting.SUPPORT_PILE_ON_BASE,
 			"suspicion": (sus - Tuning.Meeting.SUPPORT_PILE_ON_MIN_SUSP) * Tuning.Meeting.SUPPORT_PILE_ON_SLOPE,
 			"confidence": (MindMeeting.trait_of(s, "confidence") - 0.5) * Tuning.Meeting.ACCUSE_CONFIDENCE_SLOPE,
@@ -176,12 +181,13 @@ static func _choose_good(w, s, d, ctx: Dictionary) -> Dictionary:
 	var gossip: float = MindMeeting.trait_of(s, "gossip")
 	if trust >= Tuning.Meeting.VIBES_TRUST_MIN and sus < Tuning.Meeting.VOUCH_MAX_SUSP:
 		var f_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "trust": (trust - Tuning.Meeting.VIBES_TRUST_MIN) * 4.0 * dang, "gossip": (gossip - 0.5)}
-		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id):
+		if _mind().decide(w, s, "support_vibes", f_parts, "Speak up for %s?" % d.id, d.id, "for"):
 			return {"move": "vibes", "side": "for"}
-	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN:
+	# Having accused them at this meeting already, "I don't trust them" adds nothing (Michael, Dec 10).
+	elif sus >= Tuning.Meeting.VIBES_SUSP_MIN and not holds_tongue and not MindMeeting.already_accused(w, s, d.id):
 		var g_parts: Dictionary = {"base": Tuning.Meeting.VIBES_BASE, "suspicion": (sus - Tuning.Meeting.VIBES_SUSP_MIN) * 3.0, "gossip": (gossip - 0.5),
 			"heard_against": -0.3 * int(ctx.get("accused", 0))}
-		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id):
+		if _mind().decide(w, s, "support_vibes", g_parts, "Say I don't trust %s?" % d.id, d.id, "against"):
 			return {"move": "vibes", "side": "against"}
 	return {}
 
@@ -236,10 +242,12 @@ static func protect_value(w, s, d) -> Dictionary:
 
 
 ## Unshared readings of `s` that speak for `d`.
-static func clearing_readings(s, d) -> Array:
+static func clearing_readings(s, d, w = null) -> Array:
+	if w != null and load("res://sim/scripted_case.gd").holds_readings(w, s):
+		return []
 	var out: Array = []
 	for e in s.info_log:
-		if e.get("shared", false) or e.get("disowned", false):
+		if e.get("shared", false) or e.get("disowned", false) or e.get("quiet", false):
 			continue
 		if d.id in Gifts.clears(e):
 			out.append(e)
@@ -265,6 +273,11 @@ static func window_alibis(w, s, d, ctx: Dictionary) -> Array:
 
 static func _counter_claim_ready(w, s, d) -> bool:
 	if s.is_evil() or s.claim_public or not d.claim_public or d.claimed_role == "":
+		return false
+	# Under the spell, not even its own gift claimed by the beloved turns it on them (Codex on
+	# #745): no "they're lying". The spell breaking is what turns it.
+	# Nor does a Martyr turn on someone it would die for (Codex on #913).
+	if load("res://sim/burdens.gd").shields_beloved(s, d.id) or load("res://sim/martyr_declare.gd").spares(w, s, d.id):
 		return false
 	return s.role == d.claimed_role and C.has_role_def(s.role)
 
@@ -302,6 +315,7 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 					facts.append({"kind": "hint", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase,
 						"text": "%s hints at a private reason to believe %s is innocent." % [s.name, d.name]})
 				"alibi":
+					var rebut_facts: Array = []
 					for b in choice.get("beliefs", []):
 						var nd: int = int(b.day)
 						lines.append(_mind().say_voiced(s, "support_window_alibi", "From my window %s, I saw %s go in for the night, and they never came out." % [C.spoken_when(nd, w.day), d.name],
@@ -309,7 +323,10 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 						facts.append({"kind": "alibi", "subject": [d.id], "home": true, "witness": true, "day": nd, "phase": C.NIGHT, "source": s.id, "block": b.get("block", d.home_block),
 							"text": "%s says they saw %s go home for the night on night %d and not come out (from their window)." % [s.name, d.name, nd]})
 						s.told_to["town|alibi:%s:%d" % [d.id, nd]] = true
+						_vouch_caught(w, s, d, nd, lines, rebut_facts)
 					_town_hears(w, s, facts)
+					# The answers' own facts, heard as theirs (_rebut_lie_about_other), not again as s's.
+					facts.append_array(rebut_facts)
 			_stance_for(w, s, d)
 		"vouch":
 			var kc: Dictionary = choice.get("claim", {})
@@ -339,7 +356,8 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 					facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase, "text": "%s speaks up for %s." % [s.name, d.name]})
 				_stance_for(w, s, d)
 			else:
-				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s has never sat right with me." % d.name, {"target": d.name}))
+				# A present unease, not lifelong distrust: the Demon took its host only recently (Michael, Dec 10).
+				lines.append(_mind().say_voiced(s, "support_vibes_against", "Something about %s doesn't sit right with me." % d.name, {"target": d.name}))
 				facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "against", "day": w.day, "phase": w.phase, "text": "%s distrusts %s." % [s.name, d.name]})
 				_stance_against(w, s, d)
 	var side: String = choice.get("side", "")
@@ -386,3 +404,20 @@ static func _town_hears(w, s, facts: Array) -> void:
 				continue
 			_mind().ledger_hear(w, l, eid, [], 0.5 + 0.5 * l.npc_trust.get(s.id, 0.5), [s.id, -1, "report"],
 				{"kind": "tell", "support": "alibi", "text": f.get("text", ""), "workshop_card": receipt, "workshop_teller": s.id, "workshop_public": true})
+
+
+## A window alibi for `d` on night `nd` told the town: anyone who saw `d` out that night has caught a
+## lie about someone else (the vouch; Michael, Dec 12), loses trust in `s` as for a lie about
+## itself, and answers on the spot where its own account lets it tell that sighting. Evil, as its
+## good self would: never about a teammate, never against one (Social.vouch_lie_guilt).
+static func _vouch_caught(w, s, d, nd: int, lines: Array, facts: Array) -> void:
+	var Social = load("res://sim/social.gd")
+	for o in w.living():
+		if o == s or o == d:
+			continue
+		var cv: Dictionary = Social.caught_lying_about_other(w, o, s.id, d.id, nd, "", true, true)
+		# Silence stops its answer, not its hearing: a silenced witness still trusts the supporter
+		# less (Codex on #997).
+		if cv.is_empty() or o.silenced or not MindMeeting._public_sighting_allowed(w, o, cv.get("seen", {})):
+			continue
+		MindMeeting._rebut_lie_about_other(w, o, {"liar": s.id, "other": d.id, "night": nd, "block": "", "seen_block": str(cv.seen_block), "guilt": float(cv.guilt), "vouch": true}, lines, facts)

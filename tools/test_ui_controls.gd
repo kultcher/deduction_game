@@ -8,6 +8,7 @@ const GameConversation = preload("res://game/game_conversation.gd")
 const MainRoles = preload("res://ui/main_roles.gd")
 
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Game = preload("res://game/game.gd")
 const Overlay = preload("res://ui/headline_overlay.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -392,9 +393,9 @@ func inspect_then_talk():
 	var cards = g.board.size()
 	scene._on_map_clicked("npc", n.id)
 	check(g.state == "day" and not g.moved and g.w.phase == phase and g.loc == loc and g.w.rng.state == rng and g.board.size() == cards, "map portrait inspection spends no movement, action, question, card or RNG")
-	# Before you've committed to a block, its people aren't clickable on the map: the click looks
-	# closer at their block, picks nobody, and leaves the townsfolk's highlight alone (Michael, Nov 29).
-	check(scene._day_pick == "" and scene.map.zoom_block == g.w.loc_block(n.loc) and scene.map.selected_npc == "" and scene.cast_list.selected == "", "a map portrait click before committing only looks at the block")
+	# Before you've committed to a block, a click on someone on the map opens their profile, which
+	# is free and read-only (Michael, Dec 1, #715; it used to only look closer at the block, Nov 29).
+	check(scene._day_pick == n.id and not g.moved, "a map portrait click before committing opens their profile without moving")
 	scene._on_town_person_clicked(n.id)
 	scene._on_town_person_clicked(n.id)
 	check(g.state == "day" and not g.moved and g.w.rng.state == rng, "cast portrait selection also stays informational")
@@ -446,7 +447,7 @@ func new_actions_help():
 	var rng = g.w.rng.state
 	var st0: String = g.state  # a seed may open on an approach; help must leave it as it was
 	var text = GameScreens._help(g)
-	for action in ["offer ward", "offer vigil", "apologise <number>", "yes | no", "ask check <name>", "ask guard <name>", "ask watch <block>", "ask about <gift>", "ward or scorched-sigil card#"]:
+	for action in ["offer ward", "offer lookout", "apologise <number>", "yes | no", "ask check <name>", "ask guard <name>", "ask watch <block>", "ask about <gift>", "ward or scorched-sigil card#"]:
 		check(action in text, "help documents newer action: " + action)
 	check("pending request" in text and "disclosed that gift" in text and "privately or at the meeting" in text, "help explains the action contexts")
 	check(g.w.rng.state == rng and g.state == st0, "help is read-only")
@@ -472,14 +473,15 @@ func night_home_listing():
 func grimoire_modifiers():
 	var g = backlog_batch4__fresh()
 	var n = g.w.living_good()[0]
-	n.secret = {"kind": "test", "text": "keeps a private diary"}
+	FixtureSeeds.make_unrequited(g.w, n)
+	var secret_text: String = str(n.secret["text"])
 	var rng = g.w.rng.state
 	var st1: String = g.state
 	for mod in C.SECRET_MOD_LIST:
 		n.secret_mod = mod
 		var lines = Array(GameScreens._grimoire(g).split("\n"))
 		var row = lines.filter(func(line): return line.strip_edges().begins_with(n.name + " "))[0]
-		check("secret modifier: " + C.secret_name(mod) in row and "keeps a private diary" in row, "grimoire shows personal secret and modifier together: " + mod)
+		check("secret modifier: " + C.secret_name(mod) in row and secret_text in row, "grimoire shows personal secret and modifier together: " + mod)
 	n.secret_mod = ""
 	check(not Array(GameScreens._grimoire(g).split("\n")).filter(func(line): return line.strip_edges().begins_with(n.name + " "))[0].contains("secret modifier:"), "no invented modifier is printed for an unmodified NPC")
 	check(g.w.rng.state == rng and g.state == st1, "developer summary formatting does not change the game")
@@ -545,6 +547,14 @@ func presentation_options():
 	MainRoles.open(scene)
 	scene.roles_pin.button_pressed = false
 	check(not scene.roles_pinned and scene.roles_win.visible and content.get_parent() == scene.roles_window_box and _roles_columns(scene.roles_box) == [2], "unpin restores the two-column Roles window")
+	MainRoles.toggle(scene)
+	check(not scene.roles_showing and not scene.roles_win.visible, "clicking Roles again puts the window away")
+	MainRoles.toggle(scene)
+	check(scene.roles_showing and scene.roles_win.visible, "clicking Roles once more brings it back")
+	scene._toggle_notes()
+	check(scene.notes_win.visible, "Notes opens from its button")
+	scene._toggle_notes()
+	check(not scene.notes_win.visible, "clicking Notes again puts the window away")
 	check(g.w.rng.state == rng and g.w.phase == phase and JSON.stringify(g.board) == cards, "Roles layout, navigation and toggles change no game data or RNG")
 	var fresh_scene = load("res://ui/main.tscn").instantiate()
 	check(not fresh_scene.roles_pinned, "pin preference is session-only and defaults off in a new UI")
@@ -640,7 +650,7 @@ func _summary() -> void:
 	var s = CaseMetrics.summarize(w, {"guesses": {first: {"guess": "demon", "confidence": 3}}}, false, g.board)
 	var row: Dictionary = s["executions"][0]
 	_check(row["id"] == saved.id and row.get("martyr_died", "") == mart.id and row["nominator"] == "player", "a Martyr's death is recorded against the nomination it answered")
-	_check(s["executions_good"] == 1, "...and counts as a good death at the gallows")
+	_check(s["martyr_saves"] == 1 and s["executions_good"] == 0, "...and counts as a save, not a wrongful execution (playtest 73881)")
 	_check(s["demon_identified"], "naming the demon the case started with counts, after a Scion takes over")
 
 
@@ -762,6 +772,19 @@ func playtest_followups__headlines():
 	overlay.enqueue({"kind": "phase", "text": "Afternoon"})
 	await settle()
 	check(not overlay.subtitle.visible and absf(overlay.title.get_global_rect().get_center().y - root.size.y / 2.0) <= 1.0, "a headline without a subtitle centers its visible text")
+	# Every headline kind centres on the map rect while the map is showing.
+	var map_rect := Rect2(40, 60, 400, 300)
+	overlay.center_rect_provider = func(): return map_rect
+	for kind in ["dawn", "death", "execution", "ending"]:
+		overlay.clear()
+		overlay.enqueue({"kind": kind, "text": "Headline"})
+		await settle()
+		check(overlay.title.get_global_rect().get_center().distance_to(map_rect.get_center()) <= 1.0, "a %s headline centres on the map" % kind)
+	overlay.center_rect_provider = func(): return Rect2()
+	overlay.clear()
+	overlay.enqueue({"kind": "death", "text": "Someone died"})
+	await settle()
+	check(overlay.title.get_global_rect().get_center().distance_to(Vector2(root.size) / 2.0) <= 1.0, "with no map rect a headline stays centred on the screen")
 	overlay.free()
 
 

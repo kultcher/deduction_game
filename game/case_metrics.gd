@@ -55,6 +55,8 @@ static func named_guesses(guesses: Dictionary, role: String) -> Array:
 ## living good townsperson they told holds it (Codex, #202)
 ## (playtest 89077: Edda's Night Watch reading, learned the night she was killed, with no
 ## Medium alive, was listed).
+## The Medium only visits the Demon's victims, and a broken gift reads nothing true, so that
+## route needs both (playtest 73881: Merrin's reading, with Bartholomew poisoned, was listed).
 ## Descriptive only: it says what existed, not that the player should have found it.
 static func demon_evidence(w, board: Array) -> Dictionary:
 	var d: String = w.demon_id
@@ -73,12 +75,14 @@ static func demon_evidence(w, board: Array) -> Dictionary:
 			elif c.get("block", "") == w.loc_block(dn.history.get(w.time_key(c.get("day", -1), 2), "home:" + dn.home_block)):
 				on_board.append(c["n"])
 	var reachable: Array = []
-	var medium_alive: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil())
+	# Whole for the rest of the case: a Delusional Medium never reads true, but poison lasts a night,
+	# and the Medium visits the hearths again once it wears off (Seneschal's review of #897).
+	var medium_whole: bool = w.npcs.any(func(m): return m.alive and m.role == "medium" and not m.is_evil() and m.secret_mod != "delusional")
 	for n in w.npcs:
 		if n.is_evil():
 			continue
 		# A dead witness's evidence: through a living Medium, or a living townsperson they told.
-		var gone: bool = not n.alive and not medium_alive
+		var gone: bool = not n.alive and not (medium_whole and n.death_cause == "demon")
 		for e in n.info_log:
 			if not e.get("true", true):
 				continue
@@ -171,6 +175,7 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 	var survivors = w.living_good().size()
 	var executions: Array = []
 	var wrongful = 0
+	var martyr_saves = 0
 	var backed_wrongful = 0
 	var opposed_wrongful = 0
 	var mixed_wrongful = 0
@@ -197,7 +202,10 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 		if ex.get("martyr", false):
 			row["martyr_died"] = died.id
 		executions.append(row)
-		if not died.is_evil():
+		# The nominee lived and the Martyr chose the rope: a save, not a wrongful execution (playtest 73881).
+		if ex.get("martyr", false):
+			martyr_saves += 1
+		elif not died.is_evil():
 			wrongful += 1
 			if stance == "backed":
 				backed_wrongful += 1
@@ -229,8 +237,8 @@ static func summarize(w, snapshot: Dictionary, spoiled: bool, board: Array = [],
 		"both_identified": demon_correct and minion_correct, "identified_but_lost": demon_correct and w.game_over and not saved,
 		"good_initial": goods.size(), "good_surviving": survivors,
 		"good_survival_fraction": float(survivors) / maxi(1, goods.size()),
-		"executions_total": executions.size(), "executions_good": wrongful, "executions_evil": executions.size() - wrongful,
-		"wrongful_execution_fraction": float(wrongful) / executions.size() if not executions.is_empty() else null,
+		"executions_total": executions.size() - martyr_saves, "martyr_saves": martyr_saves, "executions_good": wrongful, "executions_evil": executions.size() - martyr_saves - wrongful,
+		"wrongful_execution_fraction": float(wrongful) / (executions.size() - martyr_saves) if executions.size() > martyr_saves else null,
 		"wrongful_backed": backed_wrongful, "wrongful_opposed": opposed_wrongful, "wrongful_mixed": mixed_wrongful,
 		"executions": executions, "exchanges": exchange_stats(w)}
 

@@ -105,7 +105,7 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 			dead.told_to["medium|guard:" + str(k)] = true
 			return {"type": "guard", "who": dead.warden_log[k], "night": int(k), "lie": dead.is_evil()}
 	if dead.is_evil():
-		var sg: String = w.evil_plan.get("scapegoat", "")
+		var sg: String = load("res://sim/evil_frames.gd").push_target(w)
 		if sg != "" and w.by_id[sg].alive and not dead.told_to.has("medium|cover"):
 			dead.told_to["medium|cover"] = true
 			return {"type": "suspicion", "about": sg, "lie": true}
@@ -121,6 +121,46 @@ func medium_item(w, m, dead, broken: bool, mind) -> Dictionary:
 			return {"type": "suspicion", "about": best}
 	# No untold knowledge remains. A revisit must not invent or repeat a home alibi.
 	return {"type": "nothing", "lie": false}
+
+
+## A broken Medium's message under an active Storyteller (batch 4; Michael, Dec 7): plausible is
+## what the dead would say were they an evil bluffer, by an evil Medium bluff's own rules
+## (Evil._fake_medium_item, about evil's Demon frame, or the town's most suspected good soul when
+## evil has none), when that is a falsehood; arbitrary is a random soul's sighting, as before.
+## {} for the arbitrary one.
+## Evil's own tally of its Medium frames is left as it was: this frame isn't evil's doing.
+func _broken_item(w, n, dead, st) -> Dictionary:
+	var pick = st.choose_mistaken(w, "medium_broken", ["bluffer"], ["arbitrary"], {"for": n.id, "dead": dead.id})
+	if str(pick) != "bluffer":
+		return {}
+	# Its frame is a sighting near the victim's hearth on their last night, on the murder block, so
+	# evil's Demon frame (two frames, section 3; the scapegoat until step 1). Evil._fake_medium_item
+	# routes each kind of message to its own frame once two frames are built.
+	# The Storyteller's rule: not braked (Michael, Dec 11, settling question C; Codex on #974).
+	var sg: String = load("res://sim/evil_frames.gd").frame_for(w, "murder_block_sighting", true)
+	if sg == "" or not w.by_id.has(sg) or not w.by_id[sg].alive or w.by_id[sg].is_evil():
+		sg = ""
+		for id in st.town_rank(w):
+			if id != n.id and not w.by_id[id].is_evil():
+				sg = id
+				break
+	if sg == "":
+		return {}
+	var frames = w.evil_plan.get("medium_frames", 0)
+	var fk: Dictionary = _evil()._fake_medium_item(w, n, dead, sg, true)
+	w.evil_plan["medium_frames"] = frames
+	# Only a falsehood: the bluff's rules also offer true messages (nothing new to tell, the dead's
+	# open distrust, a night at home), which a broken gift must never give (Codex on #858). Those
+	# fall back to the arbitrary message.
+	if fk.is_empty() or not bool(fk["item"].get("lie", false)):
+		return {}
+	var item: Dictionary = fk["item"].duplicate(true)
+	# No broken reading clears evil's Demon frame (Michael, Dec 12): a relayed reading that would
+	# falls back to the arbitrary message, a sighting, which clears nobody.
+	if load("res://sim/evil_frames.gd").clears_demon_frame(w, {"role": "medium", "data": {"item": item}}):
+		return {}
+	st.note_reading(w, st.broken_cause(n), n, [dead.id], item.get("type", ""), "")
+	return item
 
 
 func medium_text(w, dead, it: Dictionary) -> String:
@@ -147,7 +187,12 @@ func generate_reading(w, n, ctx: Dictionary, mind) -> Dictionary:
 		return {}
 	var broken: bool = n.gift_broken()
 	var dead = w.by_id[medium_t]
-	var item: Dictionary = medium_item(w, n, dead, broken, mind)
+	var st = w.storyteller
+	var item: Dictionary = {}
+	if broken and st != null and st.is_active():
+		item = _broken_item(w, n, dead, st)
+	if item.is_empty():
+		item = medium_item(w, n, dead, broken, mind)
 	return {
 		"data": {"dead": medium_t, "item": item},
 		"true": not broken and not item.get("lie", false),

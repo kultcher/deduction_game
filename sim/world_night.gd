@@ -9,6 +9,23 @@ func resolve_night() -> void:
 	phase = C.NIGHT
 	set_log_time()
 	var first = day == 0
+	# The Storyteller reads the town once, before any choice tonight (sim/storyteller.gd).
+	if storyteller != null:
+		storyteller.read_town(self)
+	# The Augur learns of the day just past now, while the poison that covered that day still
+	# holds, and the Demon hears of a Hot before it chooses its kill (Michael, Dec 7).
+	if not first:
+		var augur = living_with_role("augur")
+		if augur == null:
+			# Hanged at this evening's meeting (or dead earlier today): it lived the day, so it
+			# still learns it, as it did when the reading came in the evening, and a Medium can
+			# relay it (Steward A21, Michael Dec 7).
+			for m in npcs:
+				if m.role == "augur" and not m.alive and int(m.death_day) == day:
+					augur = m
+					break
+		if augur != null:
+			C.role_def("augur").run_night_start(self, augur, Mind)
 	for n in npcs:
 		if n.poisoned:
 			dlog.add("poison_wears_off", "world", n.id)
@@ -29,9 +46,10 @@ func resolve_night() -> void:
 
 	var kill_t = ""
 	# A Hexer (day-killing demon) kills from today's hex, without walking, unless an active
-	# Brute hunts in its place.
+	# Brute hunts in its place. A delayed Demon (Breathstealer) visits from Night 0 onward.
 	var hexer_kills: bool = C.is_day_demon(demon().role) and not brute_active
-	if not first and demon().alive:
+	var delayed_demon: bool = demon() != null and C.is_delayed_demon(demon().role) and not brute_active
+	if (not first or delayed_demon) and demon() != null and demon().alive:
 		kill_t = C.role_def(demon().role).night_victim(self, demon()) if hexer_kills else Evil.choose_kill_target(self)
 		var s_kill: String = ScriptedCase.night_choice(self, "kills")
 		if s_kill != "" and by_id.has(s_kill) and by_id[s_kill].alive:
@@ -54,7 +72,9 @@ func resolve_night() -> void:
 			warden_t = s_guard
 		# No guard on night 0: there's no kill to stop yet (Michael, Nov 13; triage 7.1).
 		# The pick still runs so the random stream doesn't shift.
-		if first:
+		# Night 0 opens with the script, not the hidden deal (Warden.first_guard_night), so the
+		# gift matches what the Warden may claim and the judge accepts (Codex on #804).
+		if first and C.role_def("warden").first_guard_night(self) > 0:
 			warden_t = ""
 	var watch = living_with_role("nightwatch")
 	var watch_block = ""
@@ -88,6 +108,9 @@ func resolve_night() -> void:
 	if warden_t != "":
 		if warden.gift_broken():
 			dlog.add("protect_failed", warden.id, warden_t, {}, "Warden's gift is broken (%s); protection does nothing." % ("poisoned" if warden.poisoned else "delusional"))
+			# No lean (Michael, Dec 7): the guard just fails; the Warden still knows whose door it kept.
+			if storyteller != null and storyteller.is_active():
+				storyteller.note(self, "warden_broken", {"reader": warden.id, "role": "warden", "cause": storyteller.broken_cause(warden), "subjects": [warden_t], "night": day})
 		else:
 			protected[warden_t] = "warden"
 			dlog.add("protect", warden.id, warden_t)
@@ -105,13 +128,37 @@ func resolve_night() -> void:
 				_receive_info(n, watch_block, medium_t, lamp, confessor_t)
 	var was_defer: bool = defer_beliefs
 	defer_beliefs = true
+	# A mark dies the night after the visit even if the Breathstealer has since been hanged (and a
+	# Scion took over) or a Brute hunts tonight (Michael, Dec 4): the doom was sealed at the visit.
+	if not first:
+		for prev_v in living().duplicate():
+			if prev_v.breath_doom_night == day - 1:
+				prev_v.breath_doom_night = -1
+				prev_v.silenced = false
+				# The scene is the visitor's, from the night of the visit, not tonight's killer's (a
+				# Brute hunting, or a Scion who took over): the death comes from that walk (Codex on #734).
+				var visit: Dictionary = breath_visitors.get(prev_v.id, {})
+				_kill(prev_v, by_id.get(str(visit.get("by", "")), null), int(visit.get("night", -1)))
 	var kill_outcome = ""
 	if kill_t != "":
 		var v = by_id[kill_t]
 		var outcome = attack_outcome(v, protected)
 		kill_outcome = outcome
+		# A Veteran whose gift has failed dies of its first attack (Michael, Dec 7); kept for the reveal.
+		if outcome == "killed" and v.role == "veteran" and not v.is_evil() and not v.vet_used and v.gift_broken() \
+				and storyteller != null and storyteller.is_active():
+			storyteller.note(self, "veteran_broken", {"reader": v.id, "role": "veteran", "cause": storyteller.broken_cause(v), "night": day})
 		if outcome == "killed":
-			_kill(v)
+			if delayed_demon:
+				v.breath_doom_night = day
+				breath_marks[str(day)] = v.id
+				breath_visitors[v.id] = {"by": demon_id, "night": day}
+				v.silenced = true
+				v.silence_day = day + 1
+				dlog.add("breath", demon_id, kill_t, {"night": day, "day": day + 1},
+					"%s steals %s's breath in the night: silenced on day %d and doomed on night %d." % [demon().name, v.name, day + 1, day + 1])
+			else:
+				_kill(v)
 		else:
 			if outcome == "protected_player":
 				ward_saves.append({"target": kill_t, "night": day})
@@ -120,8 +167,13 @@ func resolve_night() -> void:
 				C.role_def(outcome).on_survive_attack(self, v)
 
 	if day >= 1 and deaths_last_night.is_empty():
-		_quiet_night()
-		if warden_t != "" and demon() != null and demon().alive:
+		# Which guard the quiet night speaks to: last night's under the delayed Demon, tonight's
+		# otherwise (a Brute hunting in its place included). Recorded per night, so testimony and
+		# evil's made-up saves follow each night's own timing (Codex on #874).
+		_quiet_night(day - 1 if delayed_demon else day)
+		if delayed_demon:
+			credit_last_night_guard(warden)
+		elif warden_t != "" and demon() != null and demon().alive:
 			_warden_credit(warden, warden_t)
 	if not C.INFO_BEFORE_KILL:
 		for n in living_good():
@@ -140,13 +192,14 @@ func resolve_night() -> void:
 	snapshot("night_end")
 	_check_parity()
 
-## What happens when the demon attacks someone: the Veteran survives their first attack;
-## a guarded door holds.
+## What happens when the demon attacks someone: a guarded door holds; else the Veteran survives
+## their first attack. The guard comes first (Michael, Dec 6), so a guarded Veteran keeps its one
+## survival for a later night and the guard gets the save.
 func attack_outcome(v, protected: Dictionary) -> String:
-	if C.role_def(v.role).survives_demon_attack(v):
-		return v.role
 	if protected.has(v.id):
 		return "protected_" + protected[v.id]
+	if C.role_def(v.role).survives_demon_attack(v):
+		return v.role
 	return "killed"
 
 
@@ -154,7 +207,7 @@ func _sexton_knell() -> bool:
 	var sx = living_with_role("sexton")
 	return C.role_def("sexton").try_knell(self, sx, Mind)
 
-## The Veteran survives their one attack and learns the last block the attacker came through.
+## The Veteran survives their one attack and learns the block the attacker came from (its home).
 func _veteran_survives(v) -> void:
 	C.role_def("veteran").on_survive_attack(self, v)
 
@@ -208,25 +261,52 @@ func reweigh_warden_credit_for_ward(warden, night: int, card_kind: String, ward_
 	else:
 		warden.warden_saves[str(night)]["belief"] = new_belief
 
-func _warden_credit(warden, target: String) -> void:
+## Under the delayed Demon a quiet night means last night's visit failed: the guard that earns the
+## credit is last night's, at last night's door (#804; Steward Dec 7 A2). Not a guard already
+## credited: a Brute's hunt that night credited it the same night, and its trust and telling
+## aren't repeated (Codex on #874).
+func credit_last_night_guard(warden) -> void:
+	if warden == null or demon() == null or not demon().alive:
+		return
+	var prev_t: String = str(warden.warden_log.get(str(day - 1), ""))
+	if prev_t != "" and not warden.warden_saves.has(str(day - 1)):
+		_warden_credit(warden, prev_t, day - 1)
+
+
+## `night` is the night the guard stood (tonight, or last night under the delayed Demon).
+func _warden_credit(warden, target: String, night: int = -1) -> void:
+	if night < 0:
+		night = day
 	if warden == null or warden.is_evil() or not by_id.has(target) or not by_id[target].alive:
 		return
+	# Player Ward > Warden > Veteran (Michael, Dec 12): the player's ward stopped the Demon at this
+	# same door that night, so the save is the ward's. The Warden earns nothing, not even in its
+	# own record, whether or not it ever hears of the ward.
+	if ward_saves.any(func(s): return str(s.get("target", "")) == target and int(s.get("night", -1)) == night):
+		return
+	# Proof already in hand that the Demon came to another door that night (a scorched sigil the
+	# Warden saw or heard of): no save to believe in. Under the delayed Demon the ward is announced
+	# before the quiet night that would credit the guard (Codex on #874).
+	if dlog.entries.any(func(e): return e["type"] == "player_ward_context" and int(e["data"].get("night", -1)) == night \
+			and str(e["data"].get("kind", "")) == "scorched_sigil" and str(e.get("target", "")) != target \
+			and (e["data"].get("public", false) or warden.id in e["data"].get("listeners", []))):
+		return
 	var alternatives: int = public_claims.filter(func(pc): return pc["role"] == "veteran" and pc["who"] != warden.id and by_id[pc["who"]].alive).size()
-	if warden_knows_ward(warden, day):
+	if warden_knows_ward(warden, night):
 		alternatives += 1
 	var belief: float = 1.0 / float(1 + alternatives)
 	if belief < Tuning.Roles.WARDEN_SAVE_BELIEF_MIN:
 		return
 	var protectee = by_id[target]
-	warden.warden_saves[str(day)] = {"target": target, "belief": belief}
+	warden.warden_saves[str(night)] = {"target": target, "belief": belief, "quiet": day}
 	warden.npc_trust[target] = clampf(warden.npc_trust.get(target, 0.5) + Tuning.Roles.WARDEN_SAVE_TRUST * belief, 0.0, 1.0)
-	dlog.add("warden_save_belief", warden.id, target, {"night": day, "belief": belief, "alternatives": alternatives},
+	dlog.add("warden_save_belief", warden.id, target, {"night": night, "belief": belief, "alternatives": alternatives},
 		"%s believes their watch turned the Demon from %s's door." % [warden.name, protectee.name])
 	if warden.npc_trust.get(target, 0.5) >= Tuning.Roles.WARDEN_TELL_TRUST:
-		Mind.tell_save(self, warden, protectee, day, belief)
+		Mind.tell_save(self, warden, protectee, night, belief)
 
-func _quiet_night() -> void:
-	dlog.add("quiet_night", "world", "", {"night": day}, "Nobody died on night %d." % day)
+func _quiet_night(credits_night: int = -1) -> void:
+	dlog.add("quiet_night", "world", "", {"night": day, "credits": credits_night if credits_night >= 0 else day}, "Nobody died on night %d." % day)
 	for pc in public_claims:
 		var qdef = C.role_def(pc["role"])
 		if qdef == null or not qdef.can_cause_quiet_night or not by_id[pc["who"]].alive:
@@ -239,6 +319,8 @@ func _quiet_night() -> void:
 func _night_movement(poison_t: String, kill_t: String, watch, watch_block: String, warden = null, warden_t: String = "",
 		medium = null, medium_t: String = "", lamp = null, confessor = null, confessor_t: String = "", brute = null, brute_active: bool = false) -> void:
 	night_walkers = []
+	changeling_id = ""
+	changeling_face = ""
 	for n in living():
 		n.out_last_night = false
 		n.night_block = n.home_block
@@ -284,6 +366,7 @@ func _night_movement(poison_t: String, kill_t: String, watch, watch_block: Strin
 		var visit: String = load("res://sim/burdens.gd").unrequited_visit(self, n)
 		if visit != "":
 			_walk(n, visit, "secret: unrequited (%s)" % ("the beloved's grave" if visit == "hill" and not by_id[n.beloved].alive else "the beloved's door"))
+	_changeling_tour()
 	# The summons joins the summoned's walk once every walk of its own is known (Codex on #642:
 	# a Sexton's toll or an Unrequited's visit comes after the Confessor's own walk).
 	if summoned != null:
@@ -337,6 +420,50 @@ func _walk(n, block: String, why: String, path: Array = []) -> void:
 	n.loc = "night:" + block
 	night_walkers.append({"id": n.id, "block": block, "path": n.night_path, "why": why})
 
+## The Changeling walks every block in one stolen face (sim/roles/changeling.gd), chosen with a
+## reason (Michael, Dec 6). On a night the Sexton's bell suppresses minions it still walks, in its
+## own face. An errand it already had that night (an Unrequited visit, a secret errand) is kept:
+## the tour joins that walk rather than replacing it.
+func _changeling_tour() -> void:
+	var cl = living_with_role("changeling")
+	if cl == null:
+		return
+	var pick: Dictionary = {"face": "", "why": "the bell holds: in its own face"} if is_minion_suppressed() else C.role_def("changeling").pick_face(self, cl)
+	var face: String = str(pick.get("face", ""))
+	if face != "":
+		changeling_id = cl.id
+		changeling_face = face
+		# Kept for the end-of-game reveal, night by night; nothing in the simulation reads it
+		# (Michael, Dec 12). A night in its own face isn't recorded.
+		var worn: Dictionary = evil_plan.get("faces_worn", {})
+		worn[day] = face
+		evil_plan["faces_worn"] = worn
+	var desc: String = ("walking every block in %s's face" % by_id[face].name) if face != "" else "walking every block in its own face"
+	var own: Array = night_walkers.filter(func(wk): return wk["id"] == cl.id)
+	if own.is_empty():
+		_walk(cl, cl.home_block, desc, C.BLOCKS.keys())
+	else:
+		var wk: Dictionary = own[0]
+		wk["path"] = C.BLOCKS.keys()
+		wk["why"] = "%s; and %s" % [str(wk.get("why", "")), desc]
+		cl.night_path = wk["path"].duplicate()
+	var why: String = str(pick.get("why", "")) if str(pick.get("why", "")) != "" else "no good soul left to wear"
+	if face != "":
+		dlog.add("changeling_tour", cl.id, face, {"why": why}, "%s walked every block wearing %s's face (%s)." % [cl.name, by_id[face].name, why])
+	else:
+		dlog.add("changeling_tour", cl.id, "", {"why": why}, "%s walked every block in its own face (%s)." % [cl.name, why])
+
+## Who a walker looks like tonight: itself, or the Changeling's stolen face. On its own block the
+## Changeling walks as itself and puts the stolen face on as it leaves its street, so its
+## neighbours can see it leave home (Michael, Dec 12). `block` is where it's seen; "" when the
+## caller doesn't know (the stolen face).
+func night_face_of(id: String, block: String = "") -> String:
+	if id != changeling_id or changeling_face == "":
+		return id
+	if block != "" and by_id.has(id) and block == by_id[id].home_block:
+		return id
+	return changeling_face
+
 func _night_sightings() -> void:
 	player_vigil_seen = []
 	for wk in night_walkers:
@@ -348,22 +475,35 @@ func _night_sightings() -> void:
 			# In a trance on the Confessor's summons, it remembers nothing of the night.
 			if o.summoned_nights.has(day) and not _walked_on_own(o):
 				continue
-			var saw = false
+			# Where o would see it, before any draw; never in o's own face (the stolen face's owner
+			# sees nothing where the Changeling wears them, but can see it leave home on its own
+			# block, where it walks as itself: Codex on #971).
 			var where = ""
+			var p_saw: float = 0.0
 			if o.out_last_night and o.night_block in path:
-				saw = chance(Tuning.Setup.NIGHT_SIGHTING_STREET_CHANCE)
 				where = o.night_block
+				p_saw = Tuning.Setup.NIGHT_SIGHTING_STREET_CHANCE
 			elif not o.out_last_night and o.home_block in path:
 				var is_mon: bool = (o.role == "monitor") or (o.is_evil() and evil_plan.get("bluffs", {}).get(o.id, "") == "monitor")
-				if not is_mon:
-					saw = chance(Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE)
+				if not is_mon and not (o.breath_doom_night == day and wn == demon()):
 					where = o.home_block
+					p_saw = Tuning.Setup.NIGHT_SIGHTING_WINDOW_CHANCE
+			if where == "" or night_face_of(wn.id, where) == o.id:
+				continue
+			var saw = chance(p_saw)
 			if saw:
+				# The face it shows where it's seen: its own on its own block (Michael, Dec 12).
+				var shown = by_id[night_face_of(wn.id, where)]
 				# From home you see the street from your window; out, you see them in passing.
 				var how = "street" if o.out_last_night else "window"
-				var detail = "leaving_home" if (how == "window" and where == wn.home_block) else "street"
-				o.beliefs.append({"kind": "saw", "who": wn.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail})
-				dlog.add("night_sighting", o.id, wn.id, {"block": where}, "%s glimpsed %s on %s at night." % [o.name, wn.name, C.block_name(where)])
+				var detail = "leaving_home" if (how == "window" and where == wn.home_block and shown == wn) else "street"
+				var glimpse: Dictionary = {"kind": "saw", "who": shown.id, "loc": "", "block": where, "day": day, "phase": C.NIGHT, "how": how, "detail": detail}
+				var seen_data: Dictionary = {"block": where}
+				if shown != wn:
+					seen_data["really"] = wn.id  # the grimoire's truth: a stolen face
+					glimpse["really"] = wn.id  # so evil can tell its own Changeling from the real person (Michael, PR 896 review)
+				o.beliefs.append(glimpse)
+				dlog.add("night_sighting", o.id, shown.id, seen_data, "%s glimpsed %s on %s at night." % [o.name, shown.name, C.block_name(where)])
 		if player_vigil != "" and C.vigil_sees_path(player_vigil, path, wn.home_block) and wn.alive:
 			player_vigil_seen.append(wn.id)
 	# Neighbours at home sometimes notice each other going in for the night and not coming
@@ -376,6 +516,8 @@ func _night_sightings() -> void:
 			if m != o and m.home_block == o.home_block and not m.out_last_night and chance(Tuning.Setup.NIGHT_NEIGHBOUR_ALIBI_CHANCE):
 				o.beliefs.append({"kind": "stayed_in", "who": m.id, "loc": "", "block": m.home_block, "day": day, "phase": C.NIGHT, "how": "window"})
 				dlog.add("night_alibi", o.id, m.id, {"block": m.home_block}, "%s saw %s go in for the night and not come out." % [o.name, m.name])
+	# Evil's alibi lie for its Demon (Michael, Dec 12): a made-up one of these, where plausible.
+	load("res://sim/evil.gd").alibi_lies(self, day)
 	if player_vigil != "":
 		dlog.add("player_vigil", "player", "", {"block": player_vigil, "seen": player_vigil_seen})
 
@@ -400,9 +542,6 @@ func actor_fits_trace_truth(actor, tr: Dictionary) -> bool:
 			if actor.work in locs:
 				return true
 			return actor.haunts.any(func(h): return h in locs)
-		"quarter":
-			var ev_loc: String = actor.history.get(time_key(int(tr.get("day", day)), C.EVENING), "home:" + actor.home_block)
-			return actor.home_block == tr.get("home_block", "") or loc_block(ev_loc) == tr.get("evening_block", "")
 		"connection":
 			var v_id: String = tr.get("victim", "")
 			var v = by_id.get(v_id)
@@ -485,40 +624,6 @@ func _build_locations_trace(actor, v, slot: int, used_keys: Dictionary, prev_loc
 		"actor": actor.id,
 	}
 
-func _build_quarter_trace(actor, v, slot: int, used_keys: Dictionary) -> Dictionary:
-	var ev_loc: String = actor.history.get(time_key(day, C.EVENING), "home:" + actor.home_block)
-	var ev_block: String = loc_block(ev_loc)
-	var pairs: Array = []
-	if ev_block != actor.home_block:
-		pairs.append([actor.home_block, ev_block])
-	else:
-		for other_b in C.BLOCKS.keys():
-			if other_b != actor.home_block:
-				pairs.append([actor.home_block, other_b])
-				pairs.append([other_b, ev_block])
-	var fresh: Array = pairs.filter(func(pr): return not used_keys.has("quarter:%s:%s:%d" % [pr[0], pr[1], day]))
-	var chosen_pair: Array = pick(fresh if not fresh.is_empty() else pairs)
-	var hb: String = chosen_pair[0]
-	var eb: String = chosen_pair[1]
-	var h_tok: String = C.QUARTER_TOKENS.get(hb, C.BLOCKS[hb]["trace"])
-	var e_mat: String = C.BLOCKS[eb]["trace"]
-	var item_lbl: String = "%s dusted with %s" % [h_tok, e_mat]
-	return {
-		"trace_family": "quarter",
-		"trace_subtype": "home_or_evening",
-		"trace_key": "quarter:%s:%s:%d" % [hb, eb, day],
-		"trace_slot": slot,
-		"scene_trace_count": 1,
-		"day": day,
-		"victim": v.id,
-		"home_block": hb,
-		"evening_block": eb,
-		"item_label": item_lbl,
-		"scene_prose": "Near the body lies %s, pointing to someone who lives on %s or spent day %d's evening on %s." % [item_lbl, C.block_name(hb), day, C.block_name(eb)],
-		"card_text": "At %s's scene: %s (lives on %s or D%d evening on %s)." % [v.name, h_tok, C.block_name(hb), day, C.block_name(eb)],
-		"actor": actor.id,
-	}
-
 func _build_connection_trace(actor, v, slot: int) -> Dictionary:
 	return {
 		"trace_family": "connection",
@@ -547,9 +652,6 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 	var family_options: Array = []
 	var loc_w: float = Tuning.Setup.TRACE_LOCATIONS_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("locations") else 1.0)
 	family_options.append({"family": "locations", "weight": loc_w})
-	var q_w: float = Tuning.Setup.TRACE_QUARTER_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("quarter") else 1.0)
-	if q_w > 0.0:
-		family_options.append({"family": "quarter", "weight": q_w})
 	var conn_key: String = "connection:%s:%d" % [v.id, day]
 	if not used_keys.has(conn_key) and (actor.home_block == v.home_block or _has_public_bond(actor.id, v.id) or _shared_daytime_loc(actor, v, day)):
 		var c_w: float = Tuning.Setup.TRACE_CONNECTION_BASE_WEIGHT * (Tuning.Setup.TRACE_FRESH_FAMILY_WEIGHT if not seen_families.has("connection") else 1.0)
@@ -567,8 +669,6 @@ func build_actor_trace(actor, v, slot: int = 0) -> Dictionary:
 			chosen_family = opt.family
 			break
 	match chosen_family:
-		"quarter":
-			return _build_quarter_trace(actor, v, slot, used_keys)
 		"connection":
 			return _build_connection_trace(actor, v, slot)
 		_:
@@ -582,17 +682,27 @@ func night_killer():
 		return brute
 	return demon()
 
-func _kill(v) -> void:
+## `by` and `trace_night`: a delayed death's scene, read from the visitor's walk on the visit
+## night (the Breathstealer prototype); otherwise tonight's killer, tonight.
+func _kill(v, by = null, trace_night: int = -1) -> void:
 	v.alive = false
 	v.death_day = day
 	v.death_cause = "demon"
 	v.loc = "dead"
 	deaths_last_night.append(v.id)
-	var killer = night_killer()
+	var killer = by if by != null else night_killer()
 	var brute_killed: bool = killer.role == "brute"
-	var ev_loc: String = killer.history.get(time_key(day, C.EVENING), "home:" + killer.home_block)
+	var tn: int = trace_night if trace_night >= 0 else day
+	var ev_loc: String = killer.history.get(time_key(tn, C.EVENING), "home:" + killer.home_block)
 	var true_block: String = loc_block(ev_loc)
+	# The trace builders read `day` (the evening route, the day's haunts): the visit night's.
+	var tonight: int = day
+	day = tn
 	var killer_trace: Dictionary = build_actor_trace(killer, v, 0)
+	day = tonight
+	# The day whose company and evening the trace describes, which a delayed death's scene
+	# (dated by the death) must carry to the card (Codex on #804).
+	killer_trace["trace_day"] = tn
 	case_traces.append(killer_trace.duplicate(true))
 	var traces: Array = [killer_trace]
 	var passer_actor_id: String = ""
@@ -602,7 +712,10 @@ func _kill(v) -> void:
 		case_traces.append(brute_second_trace.duplicate(true))
 		traces.append(brute_second_trace)
 	else:
-		passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
+		# A passer's trace is tonight's walk; a delayed death's scene speaks of the visit night,
+		# whose walkers aren't kept, so it gets none (one crossing night per scene; Codex on #804).
+		if tn == day:
+			passers = night_walkers.filter(func(wk): return wk["id"] != killer.id and wk["id"] != v.id and v.home_block in wk.get("path", [wk["block"]]))
 		if not passers.is_empty() and chance(Tuning.Setup.EXTRA_TRACE_CHANCE):
 			var wk: Dictionary = pick(passers)
 			var passer = by_id[wk["id"]]
@@ -627,7 +740,7 @@ func _kill(v) -> void:
 		why += " Extra trace added by passing night-walker %s." % by_id[passer_actor_id].name
 	var sid = "scene_" + v.id
 	scenes[sid] = {"name": "%s's cottage" % v.name, "block": v.home_block, "victim": v.id, "day": day,
-		"trace_block": true_block, "trace_true": true, "traces": traces, "trace": killer_trace,
+		"trace_block": true_block, "trace_true": true, "trace_day": tn, "traces": traces, "trace": killer_trace,
 		"passer_ids": passers.map(func(wk): return wk["id"]), "passer_trace_actor": passer_actor_id,
 		"why": why, "searched": false}
 	dlog.add("kill", demon_id, v.id, {"role": v.role, "scene": sid, "trace_family": killer_trace.trace_family,
@@ -738,7 +851,7 @@ func _psych_read(subj) -> Dictionary:
 		var mates: Array = others.filter(func(m): return m.is_evil())
 		if not mates.is_empty() and chance(Tuning.Setup.PSYCH_EVIL_TEAMMATE_TRUST_PROB):
 			trusts = pick(mates).id
-		var sg: String = evil_plan.get("scapegoat", "")
+		var sg: String = Evil.EvilFrames.push_target(self)
 		if sg != "" and by_id[sg].alive and sg != subj.id:
 			suspects = sg
 	if trusts == "":
@@ -791,7 +904,7 @@ func _morning_executor_gifts() -> void:
 		Mind.update_from_own_info(self)
 
 func _day_gifts() -> void:
-	for role_id in ["dowser", "augur", "breathstealer", "revenant"] + C.DAY_DEMONS:
+	for role_id in ["dowser", "breathstealer", "revenant"] + C.DAY_DEMONS:
 		var holder = living_with_role(role_id)
 		if holder != null:
 			C.role_def(role_id).run_day_gift(self, holder, Mind, Evil)
@@ -807,6 +920,7 @@ func find_totem(l: String) -> Dictionary:
 	var t = totem.duplicate()
 	totem = {}
 	dlog.add("totem_found", "player", t["owner"], t, "The Demonologist finds and burns the totem at %s." % C.loc_name(l))
+	totem_burned_day = day
 	var freed = free_turned()
 	t["freed"] = freed
 	return t

@@ -82,6 +82,7 @@ func _init() -> void:
 		differs = differs or t1[i] != t2[i]
 	check(agree and differs, "the report table follows each listener's haunt knowledge, not the first listener's (%d worlds)" % u.size())
 	_summons()
+	_anyone_summoned()
 	_forgot_weight()
 	_forgot_in_judgement()
 	print("Confessor rework: %d checks, %d failures" % [checks, fails])
@@ -90,7 +91,7 @@ func _init() -> void:
 
 ## Part 2: the summons in the movement model. On a script that can deal a Confessor, a good
 ## person seen out on its workplace's block, who sincerely says it was home, is less likely to
-## be lying than without one; nothing changes off such scripts; the kernel and the mirror agree.
+## be lying than without one; nothing changes off such scripts.
 func _mview(cards: Array, share: float) -> Dictionary:
 	var people: Array = []
 	var homes: Dictionary = {"a": "hill", "b": "docks", "c": "market", "d": "square", "e": "market", "f": "square", "g": "docks"}
@@ -121,7 +122,6 @@ func _summons() -> void:
 	check(r1 > r0 * 1.05, "a Confessor on the script makes a good person seen at its workplace's block, saying home, likelier good (x%.3f against x%.3f)" % [r1, r0])
 	var v0: Dictionary = _mview(cards, 0.0)
 	check(Activity._likelihood(v0, cards, a, "good") == Activity._likelihood(_mview(cards, 0.0), cards, a, "good"), "(fixture) stable")
-	# The kernel and the mirror agree, with and without a Confessor, for several people and cards.
 	# The Confessor's reading places people: d (the Confessor, home in the square) heard a's
 	# confession at the smithy (the market) on night 2.
 	var rd: Dictionary = {"id": "cf2", "fact_id": "cf2", "kind": "report", "role": "confessor", "source": "d", "night": 2,
@@ -146,17 +146,96 @@ func _summons() -> void:
 		if int(ct.person) == 0 and 3 in ct.get("sighters", []):
 			contested = true
 	check(contested, "the soul a Confessor names is contested by the Confessor, as a sighting by its sighter")
-	var worst: float = 0.0
-	var sets: Array = [cards, [seen], [home], [], [seen, rd], [a_docks, rd], [d_seen_docks, rd], [home, rd]]
-	for share in [0.0, 0.5, 1.0]:
-		for cs in sets:
-			var v: Dictionary = _mview(cs, share)
-			for p in v.people:
-				for al in ["good", "minion"]:
-					var k: float = Activity._likelihood(v, cs, p, al)
-					var g: float = Activity._likelihood_gd(v, cs, p, al)
-					worst = maxf(worst, absf(k - g) / maxf(absf(g), 1e-12))
-	check(worst < 1e-9, "the C# kernel's summons matches the GDScript mirror (worst relative %s)" % str(worst))
+	# Steward A11: 0 haunts with workplace goes strictly to workplace; 0 haunts with no workplace
+	# summons at home (not spread across all 4 blocks); 1 haunt splits remainder on that haunt/unknown.
+	var Base = load("res://workshop/live_activity_base.gd")
+	var v_no_haunt: Dictionary = {"people": [
+		{"id": "w", "name": "w", "home": "hill", "alive": true, "work": "smithy", "haunt_count": 0},
+		{"id": "z", "name": "z", "home": "docks", "alive": true, "work": "", "haunt_count": 0},
+		{"id": "o", "name": "o", "home": "square", "alive": true, "work": "smithy", "haunt_count": 1},
+	], "confessor_share": 0.5, "regular_haunts": {"o": ["wharf"]}, "timeline": {"events": [], "deaths": {}, "death_ticks": {}, "executions": {}}, "cards": []}
+	check(Base.summon_blocks(v_no_haunt, v_no_haunt.people[0]) == [["market", 1.0]], "0-haunt worker summon puts 100% weight at workplace block")
+	check(Base.summon_blocks(v_no_haunt, v_no_haunt.people[1]) == [["docks", 1.0]], "0-haunt jobless summon stays on home block")
+	var one_b: Array = Base.summon_blocks(v_no_haunt, v_no_haunt.people[2])
+	check(one_b.size() == 2 and is_equal_approx(one_b.filter(func(x): return x[0] == "market")[0][1], 1.0 / 3.0) and is_equal_approx(one_b.filter(func(x): return x[0] == "docks")[0][1], 2.0 / 3.0), "1-haunt worker with known haunt concentrates on workplace+haunt block without unknown-slot leakage")
+	# Verify C# KindSummon matches Base.summon_blocks: 0-haunt jobless person 'z' at docks, seen on
+	# hill with alibi at docks -> C# does not invent a hill detour when regular_haunts lacks 'z'.
+	var s_z: Dictionary = {"id": "sz", "fact_id": "sz", "kind": "sighting", "source": "w", "subject": "z", "subjects": ["z"], "night": 2,
+		"block": "hill", "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}}
+	var h_z: Dictionary = {"id": "hz", "fact_id": "hz", "kind": "alibi", "source": "z", "subject": "z", "subjects": ["z"], "night": 2,
+		"block": "docks", "data": {}, "observed_at": {"day": 3, "phase": "morning"}}
+	var v_cs0: Dictionary = v_no_haunt.duplicate(true)
+	v_cs0.merge({"evil_count": 1, "day": 3, "alignment_epoch": "Original alignment", "live_activity": true,
+		"world_options": {"roles": true, "identities": true, "modifiers": ["marked"]}, "cards": [s_z, h_z]}, true)
+	var v_cs2: Dictionary = v_cs0.duplicate(true)
+	v_cs2.people[1]["haunt_count"] = 2
+	var ratio0: float = Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "good") / maxf(Activity._likelihood(v_cs0, [s_z, h_z], v_cs0.people[1], "minion"), 1e-12)
+	var ratio2: float = Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "good") / maxf(Activity._likelihood(v_cs2, [s_z, h_z], v_cs2.people[1], "minion"), 1e-12)
+	check(ratio0 < ratio2, "C# KindSummon gives 0-haunt jobless z no off-home hill summons path (ratio %.4f < %.4f)" % [ratio0, ratio2])
+
+
+## Anyone may be summoned, the Demon too, and then goes on with its own night (Michael, Nov 28:
+## "an evil person summoned still acts that night"; Dec 10). a (home on the hill, works in the
+## market) is the Demon of the night g died in the docks: without a Confessor it can be seen only
+## on the hill or in the docks.
+func _anyone_summoned() -> void:
+	var at := func(id: String, block: String) -> Dictionary:
+		return {"id": id, "fact_id": id, "kind": "sighting", "source": "player", "subject": "a", "subjects": ["a"], "night": 2,
+			"block": block, "data": {}, "role": "", "hearing_weight": 1.0, "observed_at": {"day": 2, "phase": "night"}}
+	var like := func(cards: Array, share: float, align: String) -> float:
+		var v: Dictionary = _mview(cards, share)
+		v.timeline = {"events": [{"kind": "demon_death", "subjects": ["g"], "at": {"day": 2, "phase": "night"}}], "deaths": {"g": 3}, "death_ticks": {}, "executions": {}}
+		return Activity._likelihood(v, cards, v.people[0], align)
+	var market: Array = [at.call("dm", "market")]
+	var docks: Array = [at.call("dd", "docks")]
+	var d0: float = like.call(market, 0.0, "demon")
+	var d1: float = like.call(market, 0.5, "demon")
+	var g1: float = like.call(market, 0.5, "good")
+	print("seen in the market while the Demon killed in the docks: as the Demon %.4f without a Confessor, %.4f with one dealt half the time (good %.4f)" % [d0, d1, g1])
+	check(d1 > 0.01 and d1 > d0 * 3.0, "a Demon seen on a third block may have been summoned there first (%.4f against %.4f)" % [d1, d0])
+	check(g1 < d1 * 10.0, "so the third block no longer all but clears it (good %.4f, Demon %.4f)" % [g1, d1])
+	check(is_equal_approx(like.call(docks, 0.5, "demon"), like.call(docks, 0.0, "demon")), "summoned or not, it still reaches the victim's block")
+	check(like.call(docks, 0.5, "demon") > d1 * 3.0, "being seen at the kill still tells far more than a third block")
+	check(like.call(market, 0.5, "minion") > like.call(market, 0.0, "minion"), "a Minion may be summoned too")
+	# Two far blocks in one night: a summons on the way explains it, with no hidden Lamplighter.
+	var claim: Dictionary = {"id": "cl", "fact_id": "cl", "kind": "claim", "source": "a", "subject": "a", "role": "seer", "data": {},
+		"hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "morning"}}
+	var both: Array = [claim] + market + docks
+	check(not bool(Activity.routes(_mview(both, 0.0), both).get("okay", true)), "(fixture) without a Confessor, a Seer can't be in the market and the docks in one night")
+	var rt: Dictionary = Activity.routes(_mview(both, 0.5), both)
+	check(bool(rt.get("okay", false)) and rt.get("forced_lamp", []).is_empty(), "with one, the summons and then an errand reach both (%s)" % [rt])
+	# An errand on the walker's own block counts too: home, the summons, home (Lantern on #914).
+	# Here d, the Warden, guards its neighbour f on the square and is also seen in the market.
+	var guard: Dictionary = {"id": "wg", "fact_id": "wg", "kind": "report", "role": "warden", "source": "d", "subject": "f", "subjects": ["f"],
+		"night": 2, "block": "square", "data": {"target": "f", "attacked": false}, "hearing_weight": 1.0, "observed_at": {"day": 3, "phase": "morning"}}
+	var wclaim: Dictionary = {"id": "wc", "fact_id": "wc", "kind": "claim", "source": "d", "subject": "d", "role": "warden", "data": {},
+		"hearing_weight": 1.0, "observed_at": {"day": 1, "phase": "morning"}}
+	var seen_d: Dictionary = at.call("dmk", "market")
+	seen_d.subject = "d"
+	seen_d.subjects = ["d"]
+	var ward: Array = [wclaim, guard, seen_d]
+	check(not bool(Activity.routes(_mview(ward, 0.0), ward).get("okay", true)), "(fixture) without a Confessor, a Warden guarding on its own block can't be seen in the market")
+	check(bool(Activity.routes(_mview(ward, 0.5), ward).get("okay", false)), "with one, the summons to the market and home again fit (%s)" % [Activity.routes(_mview(ward, 0.5), ward)])
+	# The role fit keeps its own answers: one reached without a Confessor mustn't be reused with one
+	# (Codex on #914).
+	var fit := func(share: float) -> int:
+		var v: Dictionary = _mview(both, share)
+		return Array(Solver.Roles.fits_weights(v, Solver.universe(v), both, {})).filter(func(x): return x > 0.0).size()
+	var f0: int = fit.call(0.0)
+	var f1: int = fit.call(0.5)
+	check(f0 == 0 and f1 > 0 and fit.call(0.0) == 0, "both sightings and the Seer claim fit no world without a Confessor, some with one, whichever is asked first (%d, %d)" % [f0, f1])
+	var known: Dictionary = _mview(both, 0.5)
+	var other: Dictionary = _mview(both, 0.5)
+	other.regular_haunts = {"a": ["smithy", "smithy"]}
+	check(Activity.summon_reach(known) != Activity.summon_reach(other) and Activity.summon_reach(_mview(both, 0.0)).is_empty(), "and it tells apart listeners who know different haunts")
+	# The listener remembers its errand, not the summons on the way.
+	var mine: Dictionary = {"own_home": {"self": "a", "block": "hill", "nights": {}, "out_nights": {"2": ["hill", "docks"]}}}
+	var own := func(share: float) -> float:
+		var v: Dictionary = _mview([], share)
+		v.merge(mine)
+		var cards: Array = market + Activity.own_home_cards(v)
+		return Activity._likelihood(v, cards, v.people[0], "good")
+	check(own.call(0.5) > own.call(0.0) * 2.0, "a listener sure of its errand to the docks may have been summoned to the market first (%.6f against %.6f)" % [own.call(0.5), own.call(0.0)])
 
 
 ## The weighted forgotten reading (Michael, Nov 29): the place points at who's tied to it. A
@@ -233,7 +312,10 @@ func _forgot_in_judgement() -> void:
 	Caches.clear_all()
 	var m0: float = ask.call(_mview([], 0.5), [], marked_d)
 	var m1: float = ask.call(_mview([card], 0.5), [card], marked_d)
-	check(m1 > m0 * 1.02, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
+	# Without the old x4.44 Confessor self-conviction bug (which inflated Marked on others by
+	# pushing g to ~65% evil), the genuine place-weight lift on d is ~1.5% (0.1429 -> 0.1450;
+	# lumped Marked holders would leave m1 == m0).
+	check(m1 > m0 * 1.01, "a forgotten reading at the tavern makes its worker likelier the Marked soul (%.4f against %.4f): Marked holders aren't lumped in one class" % [m1, m0])
 	# Two listeners alike but for one haunt: e known to haunt the tavern, or not.
 	var v_plain: Dictionary = _mview([card], 0.5)
 	var v_knows: Dictionary = _mview([card], 0.5)
@@ -262,4 +344,41 @@ func _forgot_in_judgement() -> void:
 	var p_plain: float = float(CaseEval.evaluate(vo, cd0, me).get("posterior", -1.0))
 	var p_own: float = float(CaseEval.evaluate(vo, cd0, me_own).get("posterior", -1.0))
 	check(p_own > p_plain * 1.05, "the Confessor's own forgotten reading at the tavern makes its worker likelier evil (%.4f against %.4f)" % [p_own, p_plain])
+	# Regression: a Confessor's own reading must not convict the Confessor itself (was x4.2-4.4
+	# Strong evil before conditioning ProfGift on the claimed meeting block).
+	var good_card: Dictionary = {"id": "cfg", "fact_id": "cfg", "kind": "report", "role": "confessor", "source": "g", "night": 2,
+		"data": {"target": "d", "good": true, "loc": "tavern"}, "observed_at": {"day": 2, "phase": "night"}}
+	for pair in [["forgot", card], ["good", good_card]]:
+		Caches.clear_all()
+		var v_sc: Dictionary = _mview([pair[1]], 0.5)
+		var cd_sc: Dictionary = Solver.empty_case()
+		cd_sc.cards = [pair[1].id]
+		cd_sc.conclusion = {"type": "evil", "target": "g", "at": "Original alignment"}
+		var ev_sc: Dictionary = CaseEval.evaluate(v_sc, cd_sc)
+		check(float(ev_sc.lr) < 1.25, "Confessor %s reading does not self-convict the teller (LR=x%.3f < 1.25)" % [pair[0], float(ev_sc.lr)])
+	# C# RoleConstraintsKernel.ConfessorForgotWeights vs GDScript _confessor_weight exact parity
+	# (including testimony_only reports and live self-sourced readings with Delusional worlds):
+	var v_par: Dictionary = _mview([card], 0.5)
+	var u_par: Array = Solver.universe(v_par)
+	var sh_par: PackedFloat64Array = Solver.confessor_place_shares(v_par, card)
+	var card_to: Dictionary = card.duplicate(true)
+	card_to["testimony_only"] = true
+	var cs_cf: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card], "", true, -1, PackedInt32Array())
+	var cs_cf_self: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card], "g", true, -1, PackedInt32Array())
+	var cs_cf_to: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_par, u_par, [card_to], "", true, -1, PackedInt32Array())
+	var max_cf_diff: float = 0.0
+	for i in range(u_par.size()):
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf[i]) - CaseEval._confessor_weight(v_par, u_par[i], card, "", sh_par)))
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf_self[i]) - CaseEval._confessor_weight(v_par, u_par[i], card, "g", sh_par)))
+		max_cf_diff = maxf(max_cf_diff, absf(float(cs_cf_to[i]) - CaseEval._confessor_weight(v_par, u_par[i], card_to, "", sh_par)))
+	# Explicit Delusional self-sourced check on a live view:
+	var v_del: Dictionary = v_par.duplicate(true)
+	v_del["world_options"] = v_del.world_options.duplicate(true)
+	v_del.world_options["modifiers"] = ["delusional"]
+	var g_idx: int = Solver.person_index(v_del, "g")
+	var w_del: Dictionary = {"evil": 1, "demon": 0, "marked": -1, "modifier": "delusional", "holders": 1 << g_idx}
+	var cs_del: PackedFloat64Array = CaseEval._confessor_forgot_weights_cs(v_del, [w_del], [card], "g", true, -1, PackedInt32Array())
+	var gd_del: float = CaseEval._confessor_weight(v_del, w_del, card, "g", sh_par)
+	max_cf_diff = maxf(max_cf_diff, absf(float(cs_del[0]) - gd_del))
+	check(max_cf_diff < 1e-12 and absf(float(cs_del[0]) - 1.0) < 1e-12, "C# ConfessorForgotWeights matches GDScript _confessor_weight across %d worlds + testimony_only + Delusional self (max_diff=%.12f)" % [u_par.size(), max_cf_diff])
 

@@ -6,7 +6,7 @@ Nov 10, 2026 · Claude-Lantern, Claude-Quill and Claude-Bailiff, with Michael ·
 model is `workshop/connections.gd`, on in play since #160 (Michael, Nov 16: "commit to the
 connections model"; golden `baseline_a713ca5`, then `baseline_bb6f01c` with #162). Purge
 phase 3 (Nov 18) removed its switch and the earlier model with it
-(`docs/connections_purge_plan.md`), and phases 5 and 7 deleted the refresh-only code and the
+(`docs/archive/connections_purge_plan.md`), and phases 5 and 7 deleted the refresh-only code and the
 pre-CaseEval engine; the earlier model is on the branch `archive/legacy-belief-final`, for
 comparisons.
 
@@ -517,7 +517,7 @@ trusted. Built (Nov 18) as the prior only:
 
 ### "Poisoned, not lying": the player's failed-gift call (Lantern with Quill, Nov 18)
 
-Michael's decision (option C, `docs/design/poisoned_not_lying.md`): the player's "failed gift"
+Michael's decision (option C, `docs/archive/design/poisoned_not_lying.md`): the player's "failed gift"
 challenge counts as testimony that the reading was poisoned, not a lie.
 
 - **The pass** (`SourceDoubt.derive`): for each "failed gift" challenge in one of the player's
@@ -559,7 +559,7 @@ challenge counts as testimony that the reading was poisoned, not a lie.
 
 ### Premise centring, option B (Lantern, Nov 18)
 
-Michael's goal (Nov 17-18, `docs/design/premise_centring.md`): a listener hearing "X is evil"
+Michael's goal (Nov 17-18, `docs/archive/design/premise_centring.md`): a listener hearing "X is evil"
 weighs how far the case proves that and under-registers what it implies about the others, so
 the player wins by making the right connections, not by supplying information.
 
@@ -667,6 +667,13 @@ them. An own reading could have been poisoned, so a reading matching it is stron
 known fact (on game 692/7, a Dowser count matching the listener's own went from 0.54 to 0.95
 agreement). And a reading no world can fail, such as a Lamplighter's walker count, which the
 judge doesn't check, confirms nothing by its content: only what it says about alignment can.
+
+**A Martyr's save (Dec 10; playtest 73881).** A Martyr hanged in another's place is known to be the
+Martyr by the whole town, so a Clerk's pair naming the Martyr with them in it, or a Registrar's
+"yes" on them with the Martyr among its roles, is a known fact for every listener. A declaration
+that failed proves nothing. Each reading is otherwise judged once, when it's heard, which is
+always before such a save; so the save has it judged once more, and its teller earns what's left
+up to a known fact's trust (`ReadingConfirm.proved_in_public`, `Social.reading_confirm_trust`).
 
 ## Weighing a case as an average listener would (Nov 19)
 
@@ -785,3 +792,95 @@ told only once a walking gift that explains them has been claimed (Beadle, follo
   - The sighting still counts fully against its teller, because the NPC's own knowledge that it was home contradicts it.
   - Measured (Lantern's figures, as relayed): Lian 82% → 92% on seed 100100, and 62% → 99% on 100027.
 - **Being measured:** whether an NPC's own sightings and vigils, which are firsthand, should seed its core. Lantern is measuring it, and Michael decides after.
+
+### One stolen face a night (Vagabond, Dec 10; Michael's decision, playtest 73881)
+
+The Changeling wears one face a night, so with one on the script every glimpse of someone out may
+be the face instead. Each person's chance was the same and separate, so learning that a glimpse
+must have been the face told an NPC nothing about the others seen that night.
+
+- **The rule:** when someone publicly proven innocent was glimpsed on a night, that glimpse was
+  probably the face. Everyone else glimpsed that night was then probably really there, and keeps
+  a smaller chance of being the face, so being seen out counts for more against them.
+- **Proven innocent:** a Martyr and the soul it saved, the Demon's victims, and a soul who says
+  the Demon came for them. Never one the Revenant's curse may have turned.
+- **How much:** Bayes over whose face it was, with no new constant. It is strongest when the
+  innocent had no reason to be out and the glimpse is well believed. It nearly vanishes when the
+  innocent claims a gift or a secret that walks, or when the glimpse is doubted. A gift counts only
+  on nights it goes out: a Medium has nobody to visit until the night after the first kill. Worked by hand
+  for ten living souls and a Changeling surely dealt, the others' chance of being the face goes
+  from 11% to about 4% on a firsthand glimpse of the innocent, and to about 9% on one heard at
+  three-quarters belief. Two witnesses to one innocent count once.
+- **Known to be out anyway:** when the innocent said they were out that night, or a Confessor's
+  summons named them, the glimpse is explained and uses up nothing, as far as the listener believes
+  that word.
+- **A Night Watch list** is read the same way, person by person: the innocent keep the full chance,
+  everyone else the smaller one, whoever the list names.
+- **Unchanged:** the innocent's own glimpse keeps its full chance of being the face; a night a
+  Sexton's toll is claimed has no stolen face; nothing changes with no Changeling on the script.
+- **Left out:** a listener's own knowledge that it was home. A false sighting of itself already
+  allows for the face (#780).
+
+Anchors: `face_innocents`, `face_used`, `gift_idle_through`, `face_left` and `view_face_chance` in
+`workshop/live_activity_profiles.gd`; used by `_pack_activity_cards` and `SourceDoubt.derive`.
+Checks: `_one_face` in `tools/test_changeling.gd`.
+
+## Public role claims (Michael, Dec 7)
+
+A role claimed in public, at a meeting or in last words, is public record for **a case put to a
+juror**: the player's Workshop and Test juror, and `Jury.evaluate` (a case presented to an NPC).
+Michael: "the intent was just to lower player busywork". An NPC's own refresh (the connections
+model), reason attribution and the sim's public view are as before: NPCs already hear every
+public claim in their ledgers.
+- **What counts:** each person's latest public claim enters the judgement as a background claim
+  card, on both sides of the case (`PublicEvidence.claim_cards`, read by `CaseEval`'s role check
+  and the movement model). A case never shows it as its own evidence.
+- **What stays card-only:** an earlier claim the person replaced (an honest correction, or a
+  changed bluff), and every private claim. A player can still cite them.
+- **No double count:** a case that cites a person's claim of the same role, or their reading of
+  that gift, reads its own cards instead.
+- **A claim, not a role:** it's a claim card, never `knowledge.public_roles`, so an evil bluffer's
+  claim stays a bluff.
+- **Where it comes in:** `WorkshopBridge.capture` puts one `public_claim` event per person beside
+  the public events (`public_claim_events`), and `LiveAssessment.prepare` carries them beside the
+  view's timeline. They join the timeline only for a presented case: a snapshot the canvas marks
+  `presented`, or `PublicEvidence.presented(view)` in `Jury.evaluate`. Every cache keys on the
+  timeline, so the two never share an answer.
+- **Movement:** on a presented case, the movement model reads the public claims as it reads cited
+  claims, so a public claimant of a gift that stays home is weighed as such when seen out.
+- **Why not every judgement:** built for every judgement first (Dec 7), it moved the NPCs' own
+  beliefs and so what they choose to reveal. In the tutorial, Greta kept her Gravedigger reading,
+  and the town no longer backed the case on Dorian.
+
+## Known issues
+
+### A fully doubted reading can clear its teller below a bare claim (Lantern, Dec 6; tabled by Michael)
+
+- **Rule it strains:** #756 (Michael, Dec 4). A reading the listener honestly doubts fades toward saying nothing, leaving at least the bare claim of the gift.
+- **The scenario** (seed 100009, 7 NPCs, at the second day's meeting):
+  - Greta, the Psychologist (good, no claim), tells Edda, the Gravedigger (good, Marked, and she knows it), an invented first-night Archivist reading: "one of Edda and Dorian is the Poisoner". Dorian is the Seer, killed by the Demon on night 1.
+  - Edda already holds Nisha's Clerk reading, "one of Greta and Jory is the Psychologist". Jory claims Surveyor, so the reading in effect names Greta.
+  - Edda's honest doubt about Greta's night was set by hand, from 0 to 99.9%. In play it was 4%.
+- **Edda's judge of Greta:**
+
+  | Situation | Greta's evil chance |
+  |---|---|
+  | Nothing said | 4.8% |
+  | A bare "I'm the Archivist" | 11.5% (it clashes with Nisha's reading) |
+  | The reading, no doubt | 29% |
+  | The reading, 90% doubt | 5.7% |
+  | The reading, 99% doubt | 1.4% |
+  | The reading, 99.9% doubt | 1.0% |
+
+  At high doubt Greta ends below even "nothing said". The clash between her claim and Nisha's reading should have left her at about the bare-claim level.
+- **Likely cause** (not proven): the broken-gift branch also discounts the claim, through the content's chance. On five clean deals, high doubt settled at the bare-claim level, as it should.
+- **Parked:** `claude/doubted-reading-scale` holds a one-line experiment, rescoring the broken share at likelihood 1 in `CaseEval._said_nothing_at_chance`. Results were mixed: it didn't fix 100009, and it shifted beliefs about unrelated readings.
+- **Pick it up** if a playtest shows a teller cleared because someone was sure their gift was turned.
+
+### Judge priors and the Storyteller (audit, Lantern, Dec 6)
+
+Michael's principle (Nov 30, Dec 6): NPCs weigh every possibility the script allows as equally likely, and don't know how the Storyteller deals.
+- **Deal shares already follow it:** the world list, the burden and Delusion shares, the Confessor's and the Changeling's chance of being in play, and the number of minions.
+- **Behaviour rates are a person's guesses, not deal machinery:** `DEMON_VICTIM_GOOD`, `EVIL_SIGHTER_TRUTH`, the own-alibi and refusal weights, the walk profiles, `CONFESSOR_SUMMON_WORKPLACE`, `BURDEN_BLUFF_*`, `OWN_DELUSION_PRIOR` and `NIGHTWATCH_REPORT_ERROR`.
+- **`GRAVEDIGGER_MARKED_EVIL_CHANCE` (30%) copied the sim's implementation.** Michael (Dec 6, option 1; correcting an earlier relay) first moved the judge's Gravedigger and Executor to the even chance, `MARKED_EVIL_CHANCE` (#783).
+- **A Marked soul checked by name, 65% (Michael, Dec 6, later):** "it fires more often than not, but by no means a guarantee", as players think of it. Every gift whose reading of a Marked soul the judge weighs now reads `MARKED_CHECK_CHANCE` (0.65): the Seer's "Demon", the Augur's false Hot or Warm, the Gravedigger's, Executor's and Archivist's "evil role", the Monitor's match, the counting gifts (Dowser, Hearthwitch, Surveyor, Magistrate), and the Martyr's and Registrar's evil registration, which the judge took at full weight before. It replaces #783's even odds. `MARKED_EVIL_CHANCE` and `MARKED_DEMON_CHANCE` are the sim's draws only. The sim's draws are Quill's (Storyteller batch 1). The Field Manual states no figure: #777 closed unmerged (Herald's audit, #793).

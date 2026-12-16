@@ -1,7 +1,30 @@
 # The Changeling: a Minion who walks in other people's faces (design note)
 
-**Status: an exploration with Michael (Nov 30, 2026). Nothing is decided or built, and it isn't
-on the backlog.** Written by Claude-Vicar.
+**Status: promoted to ready (Michael, Dec 6, 2026).** The Changeling takes the fourth
+Default Minion slot, so it's dealt in normal games; the Dec 6 sweep showed it plays like an
+ordinary Minion. The player declaration ([changeling_declaration.md](changeling_declaration.md))
+stays on hold. It began as an exploration with Michael (Nov 30), on the backlog as "The
+Changeling (Minion)", with a playable mock (#769, `mock/changeling`, Dec 6). Written by Claude-Vicar.
+
+**Decided for the mock (Michael, Dec 6):** the most aggressive model, to test first.
+- **One face a night,** probably the scapegoat's, worn on every block. This replaces one face
+  per block.
+- **Witnesses wonder aloud (Michael, Dec 10):** one who tells of seeing someone since proven
+  innocent asks who was wearing their face (`docs/DIALOGUE_DESIGN.md`, section 8).
+  - **The town reasons from it (Michael, Dec 10):** a glimpse of someone proven innocent was
+    probably the face, so the others seen that night were probably really there
+    (`docs/belief_model.md`, "One stolen face a night").
+- **No limits on whose face or how often:** the "never the Demon's face" suggestion (section 4)
+  and "a face only once" are both off.
+- **It walks on night 0 too.**
+- **Traces stay as they are for now,** as "an interesting alternative to existing clue
+  profiles".
+- **The weakness (3.1) isn't built yet.**
+- **Its bluff (Michael, Dec 10):** it prefers a gift that stays at home. It's never seen out as itself, and a
+  town expects to see a real walker about, so a walking bluff goes to a Minion that does walk in its own
+  person, where there is one. (From Dec 6 it had preferred one that walks.)
+- **A player declaration** to steer the town on whether a Changeling is about: options in
+  [changeling_declaration.md](changeling_declaration.md).
 
 ## 1. The idea (Michael)
 
@@ -81,19 +104,36 @@ rather than forbidding it.
   - **the Lamplighter** counts it once, while the sightings imply several walkers. The mismatch
     with the night's claims becomes a clue;
   - **the Night Watch** sees a face, so a healthy Night Watch can be wrong without being
-    poisoned. That needs a line in the reading guide;
+    poisoned. That needs a line in the reading guide. When the Changeling wears someone also out
+    on the watched block, the list names that face twice, and the judge reads it as a living
+    Changeling out there that night (Michael, Dec 12: read it literally);
   - **the Monitor and the Augur** read the real person, so they cut through the disguise. If a
     new threat should arrive with its answer (progression.md), the Monitor is close to being
     one already.
 - **The Vigil** sees doors, so it sees real people leave. That keeps "a Vigil is always true",
   which the tutorial teaches.
 
+## 5a. Michael's notes (Nov 30)
+
+1. **The solver risk.** Think very carefully about how it affects the judge when it's on a
+   script. It changes how NPCs read someone seen out at night when they shouldn't be. One risk
+   is the judge deciding "it's probably the Changeling", so that every night sighting becomes
+   meaningless. That would also give a walking Demon a lot of cover. Any design has to keep a
+   sighting worth something. The weakness in 3.1 helps here: a false sighting traces back to
+   someone, rather than only casting doubt.
+2. **Lies about oneself.** Michael wants a much stronger reaction when an NPC hears a lie about
+   itself that it knows is false, such as "I saw you out" when it was home. With a Changeling
+   on the script, that reaction has to soften, since a good soul could genuinely be mistaken
+   about another good soul's night. The stronger reaction is its own change. The Changeling
+   only sets a condition on it.
+
 ## 6. Open for Michael
 
 1. **The weakness:** 3.1 (a), (b) or the middle path, with or without 3.2.
 2. **Whose faces:** teammates or not.
 3. **Every night, or by choice.**
-4. **Whether it goes on the backlog,** and as which tag.
+4. ~~**Whether it goes on the backlog**~~: yes, `[open]`, owners Beadle and Lantern (Michael,
+   Nov 30).
 
 ## 7. Who would build it
 

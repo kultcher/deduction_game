@@ -54,9 +54,9 @@ func _run() -> void:
 		var tally = {"nominee": target.id, "nominator": "player", "yes": yes, "no": no, "player_yes": false,
 			"count": yes.size(), "threshold": g.w.vote_threshold(), "outcome": "fails"}
 		g.w.public_log.append({"day": 1, "kind": "vote", "subjects": [target.id], "by": "town", "data": tally})
-		context.append(GameBoard.add_card(g, {"kind": "vote", "source": "player", "subject": yes + [target.id], "day": 1, "phase": 2,
-			"nominee": target.id, "by": "player", "yes": yes, "no": no, "player_yes": false, "count": tally.count,
-			"threshold": tally.threshold, "outcome": tally.outcome, "text": "Benchmark public vote"}))
+		context.append(GameBoard.add_card(g, {"kind": "nomination", "source": "player", "subject": [target.id] + yes + no, "day": 1, "phase": 2,
+			"nominee": target.id, "nominator": "player", "yes": yes, "no": no, "player_vote": "no", "count": tally.count,
+			"threshold": tally.threshold, "vote_outcome": tally.outcome, "text": "Benchmark public vote"}))
 	if "--outing" in args or "--private-errand" in args:
 		g.w.day = 2
 		context.append(GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [target.id], "day": 1, "phase": 3, "block": "market", "text": "Benchmark night outing"}))

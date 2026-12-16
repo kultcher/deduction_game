@@ -265,6 +265,8 @@ static func protection_line(n, kind: String, w = null) -> Dictionary:
 	var who: String = t.name if t != null else ""
 	var why: String = VigilSuspect.why_for(w, n, t) if t != null else ""
 	var fb: String = "I don't trust %s. Keep watch over %s tonight and see if they go out, and I'll tell you what I am." % [who, blk_name] if t != null else "Watch over %s tonight, and I'll tell you what I am. I daren't otherwise." % blk_name
+	if t == null:
+		return say_voiced(n, "request_vigil_fallback", fb, {"block": blk_name})
 	return say_voiced(n, "request_vigil", fb, {"block": blk_name, "name": who, "why": why})
 
 ## Where the fear refusal would come, a frightened NPC who trusts the player enough may ask
@@ -352,7 +354,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 				var stakes = Evil.teammate_value(w, t.id) * (0.3 + Evil.public_heat(w, t))
 				if not evil_override(w, n, "opinion", stakes, 0.5, "good self distrusts teammate %s (%.2f)" % [t.id, tl]):
 					level = tl
-		elif t.id == w.evil_plan["scapegoat"]:
+		elif Evil.EvilFrames.is_frame(w, t.id):
 			level = 0.85
 			why = Evil.bluff_reason(w, n, t)
 			lie = true
@@ -378,7 +380,7 @@ static func answer_opinion(w, n, t) -> Dictionary:
 	# the subject is evil (the suspicion level, which picks the line), how far they credit the
 	# subject's word (honesty, an optional clause), and their bond (friend or rival, said
 	# alongside, never instead). Bonds are stated truthfully by both alignments.
-	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and t.id == w.evil_plan["scapegoat"])
+	var close = n.npc_trust.get(t.id, 0.5) > 0.7 and not (n.is_evil() and Evil.EvilFrames.is_frame(w, t.id))
 	var bond: String = "friend" if (t.id in n.friends or close) else ("rival" if t.id in n.rivals else "")
 	var combined: bool = false   # the line itself states the bond
 	var agree: Dictionary = {}
@@ -690,10 +692,6 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 				var places: String = C.loc_list_or(card.get("locs", []))
 				var item_lbl: String = card.get("item_label", "that")
 				lines.append(say_voiced(n, "trace_fit_locations", "Plenty of us go by %s every week. Finding %s hardly pins a murder on me." % [places, item_lbl], {"places": places, "item": item_lbl}))
-			"quarter":
-				var hb_lbl: String = C.block_name(card.get("trace_home_block", "square"))
-				var eb_lbl: String = C.block_name(card.get("trace_evening_block", "square"))
-				lines.append(say_voiced(n, "trace_fit_quarter", "Half the village either lives on %s or walks %s by evening. That's thin ground to accuse me on." % [hb_lbl, eb_lbl], {"home_block": hb_lbl, "evening_block": eb_lbl}))
 			"connection":
 				var vname: String = w.by_id[card.get("victim", "")].name if w.by_id.has(card.get("victim", "")) else "them"
 				lines.append(say_voiced(n, "trace_fit_connection", "Knowing %s or living near their lane doesn't make me a killer." % vname, {"victim": vname}))
@@ -707,9 +705,6 @@ static func react_to_trace(w, n, card: Dictionary, known_haunts: Dictionary = {}
 		elif pointer_loc != "":
 			var w_loc_lbl: String = w.loc_name(pointer_loc)
 			lines.append(say_voiced(n, "trace_point_work", "%s works at %s; that fits this trace as well as anyone." % [pointer_target.name, w_loc_lbl], {"loc": w_loc_lbl, "target": pointer_target.name}))
-		elif card.get("trace_family", "") == "quarter" and pointer_target.home_block == card.get("trace_home_block", ""):
-			var q_blk_lbl: String = C.block_name(pointer_target.home_block)
-			lines.append(say_voiced(n, "trace_point_quarter", "%s lives over on %s, if you're following that trail." % [pointer_target.name, q_blk_lbl], {"block": q_blk_lbl, "target": pointer_target.name}))
 		elif card.get("trace_family", "") == "connection":
 			lines.append(say_voiced(n, "trace_point_connection", "%s had ties around that cottage as well, if you're asking around." % pointer_target.name, {"target": pointer_target.name}))
 	w.dlog.add("trace_reaction", n.id, pointer_target.id if pointer_target != null else "", {"card": card.get("n", 0), "fits_self": fits_me, "minion_guarded": is_minion, "haunt_shared": pointer_loc if pointer_is_haunt else ""})
@@ -726,3 +721,113 @@ static func _hidden_thing(w, n) -> String:
 	if n.secret.has("text"):
 		return "that %s %s" % [n.name, n.secret["text"]]
 	return "a secret"
+
+
+## "This case" (Michael, Dec 6): a vibe check. How they think the hangings have gone, whom
+## they most suspect and most trust of the living, and how they feel about you. Read-only
+## apart from the usual question fatigue. An evil speaker answers as its good self would
+## (the shadow mind), never names a teammate as its worst suspect, and points at the
+## scapegoat when there is one, logged as a lie.
+## The cut-offs are in sim/tuning.gd (Dialogue.CASE_*). An Unrequited under the spell keeps
+## its doubts of the beloved to itself here too (Michael, Nov 29; Codex on #810).
+const CASE_RIGHT_AT = Tuning.Dialogue.CASE_RIGHT_AT
+const CASE_WRONG_AT = Tuning.Dialogue.CASE_WRONG_AT
+const CASE_SUSPECT_AT = Tuning.Dialogue.CASE_SUSPECT_AT
+const CASE_TRUST_AT = Tuning.Dialogue.CASE_TRUST_AT
+
+static func answer_case(w, n) -> Dictionary:
+	on_question(w, n)
+	var evil: bool = n.is_evil() and C.SHADOW_SELF
+	var mind = n
+	if evil:
+		shadow_eval(w, n, func(sh): return true)   # make sure the shadow exists and is current
+		mind = n.shadow if n.shadow != null else n
+	var lines: Array = []
+	# The hangings.
+	var post: Dictionary = mind.workshop_state.get("action", {}).get("raw_posterior", {})
+	var right: int = 0
+	var wrong: int = 0
+	var hanged: int = 0
+	for e in w.executions:
+		if e.get("martyr", false):
+			continue
+		hanged += 1
+		var p = post.get(str(e.get("id", "")))
+		if p == null:
+			continue
+		if float(p) >= CASE_RIGHT_AT:
+			right += 1
+		elif float(p) <= CASE_WRONG_AT:
+			wrong += 1
+	var key: String
+	var text: String
+	if hanged == 0:
+		key = "case_none_hanged"
+		text = "No one's gone to the gallows yet, so it's hard to say how we're faring."
+	elif right == hanged:
+		key = "case_going_well"
+		text = "I believe we've hanged the right ones so far."
+	elif wrong == hanged:
+		key = "case_going_badly"
+		text = "I fear we've hanged nothing but innocents."
+	elif right > 0 and wrong > 0:
+		key = "case_going_mixed"
+		text = "Some we hanged were wicked, I think, and some weren't."
+	elif wrong > 0:
+		key = "case_going_doubtful"
+		text = "I fear at least one we hanged was innocent."
+	else:
+		key = "case_going_unsure"
+		text = "I can't yet say whether we've hanged the right ones."
+	lines.append(say_voiced(n, key, text))
+	# Whom they most suspect, and whom they most trust, of the living.
+	var top_s = null
+	var top_sv: float = CASE_SUSPECT_AT
+	var top_t = null
+	var top_tv: float = CASE_TRUST_AT
+	var lie: bool = false
+	for o in w.living():
+		if o == n:
+			continue
+		var sv: float = susp(mind, o.id)
+		if evil and Evil.is_teammate(w, n, o.id):
+			sv = 0.0
+		elif sv >= top_sv and Burdens.withholds_info_on_beloved(w, n, [o.id], "its doubts"):
+			sv = 0.0
+		if sv >= top_sv and (top_s == null or sv > top_sv):
+			top_s = o
+			top_sv = sv
+		var tv: float = float(mind.npc_trust.get(o.id, 0.5))
+		if evil and Evil.EvilFrames.is_frame(w, o.id):
+			tv = 0.0
+		if tv > top_tv:
+			top_t = o
+			top_tv = tv
+	if evil:
+		var sg: String = Evil.EvilFrames.push_target(w)
+		if sg != "" and w.by_id.has(sg) and w.by_id[sg].alive and sg != n.id and (top_s == null or top_s.id != sg):
+			top_s = w.by_id[sg]
+			lie = true
+	if top_s != null:
+		lines.append(say_voiced(n, "case_suspect", "If I had to name one, it'd be %s." % top_s.name, {"subject": top_s.name}))
+	else:
+		lines.append(say_voiced(n, "case_suspect_none", "No one stands out to me yet."))
+	if top_t != null and top_t != top_s:
+		lines.append(say_voiced(n, "case_trust", "%s I'd trust before anyone." % top_t.name, {"subject": top_t.name}))
+	else:
+		lines.append(say_voiced(n, "case_trust_none", "I can't say I'd vouch for anyone yet."))
+	# How they feel about you.
+	var t: float = n.trust
+	if t < 0.3:
+		lines.append(say_voiced(n, "case_you_cold", "As for you, I'd keep my distance."))
+	elif t < 0.5:
+		lines.append(say_voiced(n, "case_you_guarded", "As for you, I haven't made up my mind."))
+	elif t < 0.7:
+		lines.append(say_voiced(n, "case_you_civil", "As for you, you've given me no cause for complaint."))
+	else:
+		lines.append(say_voiced(n, "case_you_warm", "As for you, I'm glad you're looking into this."))
+	if lie:
+		w.dlog.think(n.id, "lie", "Named %s as their chief suspect, per the scapegoat plan." % top_s.name)
+	w.dlog.think(n.id, "case_view", "Case view: %d hanged (%d right, %d wrong by their reckoning); suspects %s; trusts %s; trust in you %.2f." %
+		[hanged, right, wrong, top_s.id if top_s != null else "no one", top_t.id if top_t != null else "no one", t])
+	return {"lines": lines, "facts": []}

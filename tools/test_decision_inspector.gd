@@ -189,7 +189,7 @@ func _passive(g) -> String:
 		"approach": return "decline"
 		"talk": return "bye"
 		"meeting": return "done" if g.town_quiet else "wait"
-		"nomination": return "vote no"
+		"nomination": return "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 		"night": return "sleep"
 	return "wait"
 
@@ -251,6 +251,7 @@ func _batch4_decisions() -> void:
 		n.history[w.time_key(2, C.NIGHT)] = "home:square"
 		n.traits.gossip = 0.0
 		n.traits.composure = 0.0
+		n.traits.privacy = 0.0  # no home refusal roll: this counts the willingness draw alone
 		n.npc_trust[t.id] = 0.95
 		n.beliefs = [{"kind": "saw", "who": t.id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
 	var probe = RandomNumberGenerator.new()

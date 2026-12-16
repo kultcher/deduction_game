@@ -5,6 +5,8 @@
 ##   - At most MAX_SUPPORTERS_SHOWN speak; never the nominee, the nominator or the silenced.
 ##   - Supporters speak once per nomination, before the player's statement or vote.
 ##   - Voices raised for someone take a little of the town's pressure back.
+##   - Plain trust speaks up for people on good terms, not only close friends; nobody adds plain
+##     distrust to an accusation they made at the same meeting (Michael, Dec 10).
 ##   - Evil supporters never come out with their real role.
 extends SceneTree
 
@@ -13,8 +15,10 @@ const GameBoard = preload("res://game/game_board.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Game = preload("res://game/game.gd")
+const Draw = preload("res://tools/fixtures/decision_draw.gd")
 const MindSupport = preload("res://sim/mind_support.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -33,6 +37,7 @@ func _init() -> void:
 	_test_flow()
 	_test_sample()
 	_test_consensus()
+	_test_vibes()
 	print("Meeting M2c: %d checks, %d failures" % [_checks, _fails])
 	quit(1 if _fails > 0 else 0)
 
@@ -116,6 +121,11 @@ func _test_flow() -> void:
 	_check(not g.w.meeting.pending.get("supporters_done", false), "supporters wait until the press is settled")
 	g.command("press skip")
 	_check(g.w.meeting.pending.get("supporters_done", false), "skipping the press hands the floor to the supporters")
+	var early: String = g.command("vote no")
+	_check("isn't open yet" in early and g.state == "nomination", "but the vote still waits for Proceed after the supporters have spoken")
+	g.command("hear")
+	g.command("vote no")
+	_check(g.state == "meeting", "Proceed opens the vote")
 	var g2 = _meeting_game(9202)
 	var t2 = _unclaimed(g2)[0]
 	var case2: int = GameBoard.file_deduction(g2, {"type": "evil", "a": t2.id}, [g2.board.filter(func(c): return c.get("kind", "") in ["sighting", "info", "claim"])[0].n])
@@ -179,3 +189,42 @@ func _test_consensus() -> void:
 	var with_defence: float = float(l.consensus_pressure.get(d.id, 0.0))
 	_check(against > 0.0 and with_defence < against and with_defence >= 0.0,
 		"a voice raised for them takes a little of the town's pressure back (%.3f -> %.3f)" % [against, with_defence])
+
+
+## Beliefs are set directly, as in _test_weighing: this checks who qualifies, not how a belief forms.
+func _test_vibes() -> void:
+	# Two good townsfolk, neither under the Unrequited's spell (it never speaks against its beloved).
+	var found: Dictionary = FixtureSeeds.search(2, func(fg):
+		var good: Array = fg.w.living().filter(func(n): return not n.is_evil() and n.secret_mod != "unrequited")
+		return {"s": good[0], "d": good[1]} if good.size() >= 2 else {})
+	_check(not found.is_empty(), "a day-2 meeting with two good townsfolk")
+	if found.is_empty():
+		return
+	var g = found["g"]
+	var s = found["s"]
+	var d = found["d"]
+	g.w.meeting["accusations"] = []
+	s.ledger.clear()
+	s.info_log = []
+	s.beliefs = []
+	s.known_claims = {}
+	var ctx: Dictionary = {"for_ids": [], "accused": 0, "spoken": [], "nominator": "player", "case_facts": []}
+	var warm_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "for")
+	s.suspicion[d.id] = 0.1
+	s.npc_trust[d.id] = 0.58
+	var warm: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(warm_draw.finish(g.w), "one roll for the nominee")
+	_check(warm.get("move", "") == "vibes" and warm.get("side", "") == "for", "someone on good terms with the nominee may speak up for them (%s)" % str(warm))
+	s.npc_trust[d.id] = 0.5
+	var indifferent := Draw.new(g.w, s.id, "support_vibes", null, d.id, "for", -1, false)
+	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "someone indifferent to them doesn't")
+	_check(indifferent.finish(g.w), "no support roll for indifferent")
+	s.suspicion[d.id] = 0.7
+	var cold_draw := Draw.new(g.w, s.id, "support_vibes", 0.0, d.id, "against")
+	var cold: Dictionary = MindSupport.choose(g.w, s, d, ctx)
+	_check(cold_draw.finish(g.w), "one roll against the nominee")
+	_check(cold.get("move", "") == "vibes" and cold.get("side", "") == "against", "someone who suspects them may say so (%s)" % str(cold))
+	g.w.meeting["accusations"] = [{"by": s.id, "target": d.id}]
+	var accuser := Draw.new(g.w, s.id, "support_vibes", null, d.id, "against", -1, false)
+	_check(MindSupport.choose(g.w, s, d, ctx).is_empty(), "but not after accusing them at this meeting")
+	_check(accuser.finish(g.w), "no support roll for accuser")

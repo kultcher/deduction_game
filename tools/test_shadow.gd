@@ -44,7 +44,7 @@ func _case(sd: int, size: int, to_day: int) -> void:
 			"night":
 				g.command("sleep")
 			"meeting", "nomination":
-				g.command("done" if g.state == "meeting" else "vote no")
+				g.command("done" if g.state == "meeting" else ("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"))
 				g.command("wait")
 			"approach":
 				g.command("decline")

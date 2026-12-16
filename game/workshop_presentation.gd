@@ -155,7 +155,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			state.disclosures[id].public = true
 	# What they say follows what the case did to their belief (see _belief_stance_text).
 	var stance_subject: String = headline.conclusion.get("a", "")
-	var stance_before: float = n.suspicion.get(stance_subject, 0.1)
+	var stance_before: float = bounded_suspicion(n, stance_subject)
+	# What they believed before this case, for its claims' credibility snapshot (Muse #6; Codex on #959).
+	var beliefs_then: Dictionary = preload("res://game/credibility.gd").beliefs_now(n)
 	var initial_span = Profiler.open("initial_refresh")
 	Mind.refresh_beliefs(g.w, n, " (interpreted presentation)")
 	Profiler.close(initial_span)
@@ -238,11 +240,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	for rc in assessment.get("reading_challenges", []):
 		var rc_src: String = str(rc.get("source", ""))
 		if str(rc.get("mode", "")) in ["impaired", "misled"] and rc_src != "" and g.w.by_id.has(rc_src) and rc_src not in stated:
-			preload("res://game/credibility.gd").record(n, "good", rc_src, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)
+			preload("res://game/credibility.gd").record(n, "good", rc_src, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL, int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0, true, beliefs_then)
 	if direction != "deduction":
+		var was_def_hear: bool = g.w.defer_beliefs
+		if targets.size() > 1:
+			g.w.defer_beliefs = true
 		for target in targets:
 			preload("res://game/credibility.gd").record(n, "good" if direction == "defend" else "evil", target, g.w.day, Tuning.Trust.CRED_WEIGHT_FORMAL,
-				int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0)  # a cited case owns the claim (Codex on #262)
+				int(card.get("n", 0)) if card.get("kind", "") == "deduction" else 0, true, beliefs_then)  # a cited case owns the claim (Codex on #262)
 			var eid = "workshop:tell:%s:%s" % [key, target]
 			var meta = {"kind": "tell", "workshop_card": Evidence.normalize_card(card), "text": card.get("text", ""), "conclusion": root.conclusion.duplicate(true)}
 			if card.get("kind") == "deduction":
@@ -251,12 +256,18 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			var scoped: Array = assessment.claims.filter(func(c): return c.conclusion.target == target and c.conclusion.type == root.conclusion.type)
 			var agreement: float = scoped[0].agreement if not scoped.is_empty() else assessment.agreement
 			Mind.ledger_hear(g.w, n, eid, [], maxf(0.0, agreement), Mind.support_ref(card), meta)
+		if targets.size() > 1:
+			g.w.defer_beliefs = was_def_hear
+			if not was_def_hear:
+				Mind.flush_beliefs(g.w, n)
 	var voiced_stance: String = assessment.stance
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
+	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
 	if not repeated and text == assessment.response and stance_subject != "" and g.w.by_id.has(stance_subject):
-		var after_susp: float = n.suspicion.get(stance_subject, 0.1)
-		already_aligned = stance_before <= 0.15 if headline.conclusion.type in ["good", "marked"] else stance_before >= 0.48
+		var after_susp: float = bounded_suspicion(n, stance_subject)
+		stance_after = after_susp
+		already_aligned = holds_claim(headline.conclusion.type, stance_before)
 		text = _belief_stance_text(g, n, headline.conclusion.type, stance_subject, stance_before, assessment.stance, text, fresh.is_empty())
 		if headline.conclusion.type in ["evil", "demon", "suspicious", "good", "marked"]:
 			var b_stance: String = belief_stance(headline.conclusion.type, stance_before, after_susp)
@@ -277,6 +288,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	var pressure_before: float = n.pressure
 	var self_support: bool = direction == "defend" and targets == [n.id] and venue == "private"
 	var self_support_variant: String = ""
+	var was_def_trust: bool = g.w.defer_beliefs
+	g.w.defer_beliefs = true
+	var trust_refresh_notes: Array = []
 	if self_support:
 		# Beliefs use the shared receipts; appreciation remains the original social
 		# response. Knowing oneself good supplies no evidential agreement bonus.
@@ -288,7 +302,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			text = "You've told me that already. Thank you."
 		elif Mind.card_clears(card, n.id, true):
 			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.SELF_SUPPORT_BONUS, "the Demonologist spoke up for me")
-			Mind.refresh_beliefs(g.w, n, " (self-support rapport)")
+			trust_refresh_notes.append("self-support rapport")
 			self_support_variant = "thanks"
 			text = "Thank you for believing me."
 		else:
@@ -301,24 +315,33 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		# Always judged on the narrower pass: the broader assessment's sign doesn't bound it
 		# (hearsay can lift a case its own cards and the listener's readings argue against;
 		# Codex review of PR #92).
-		var judged: float = _reward_agreement(plan, snapshot, state.outside, assessment)
+		var narrow_cache: Dictionary = {}
+		var judged: float = _reward_agreement(plan, snapshot, state.outside, assessment, narrow_cache)
 		if not fresh.is_empty() and judged >= 0.6:
 			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.PRESENTATION_REWARD, "the presented reports support the argument")
-			Mind.refresh_beliefs(g.w, n, " (presentation trust reward)")
+			trust_refresh_notes.append("presentation trust reward")
 		elif judged <= Tuning.Trust.PRESENTATION_WRONG_AGREEMENT:
 			Mind.set_trust(g.w, n, n.trust - Tuning.Trust.PRESENTATION_WRONG_COST, "the presented reports argue against the claim")
-			Mind.refresh_beliefs(g.w, n, " (presentation wrong-premise cost)")
-		if _challenge_backfired(plan, snapshot, state.outside, assessment):
+			trust_refresh_notes.append("presentation wrong-premise cost")
+		if _challenge_backfired(plan, snapshot, state.outside, assessment, narrow_cache):
 			# Premises step 3: doubting a reading the evidence backs up costs the same; a
 			# neutral challenge costs nothing. Judged on the case plus own readings.
 			Mind.set_trust(g.w, n, n.trust - Tuning.Trust.PRESENTATION_WRONG_COST, "the doubted reading holds up")
-			Mind.refresh_beliefs(g.w, n, " (challenge backfire cost)")
+			trust_refresh_notes.append("challenge backfire cost")
 		Profiler.close(reward_span)
 	# The premise's agreement gates its protect / believed-role preference (Mind).
 	if not state.has("presentation_agreement"):
 		state.presentation_agreement = {}
 	state.presentation_agreement[key] = float(assessment.agreement)
-	Mind._refresh_ledger_preferences(g.w, n)
+	g.w.defer_beliefs = was_def_trust
+	if not trust_refresh_notes.is_empty():
+		if not was_def_trust:
+			g.w.pending_beliefs = g.w.pending_beliefs.filter(func(p): return not is_same(p[0], n) and (n.shadow == null or not is_same(p[0], n.shadow)))
+		Mind.refresh_beliefs(g.w, n, " (%s)" % ", ".join(PackedStringArray(trust_refresh_notes)))
+		if n.is_evil() or was_def_trust:
+			Mind._refresh_ledger_preferences(g.w, n)
+	else:
+		Mind._refresh_ledger_preferences(g.w, n)
 	var presented_hubs: Array = root.get("workshop_case", {}).get("circumstantial", [])
 	var hub_canonical_tail: String = ""
 	var hub_voiced_tail: String = ""
@@ -342,7 +365,12 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 				state.smear_penalized = {}
 			if not state.smear_penalized.has(signature):
 				state.smear_penalized[signature] = true
+				var was_def_smear: bool = g.w.defer_beliefs
+				g.w.defer_beliefs = true
 				Mind.set_trust(g.w, n, n.trust - smear.penalty, "the Demonologist padded a case with thin circumstantial smears")
+				g.w.defer_beliefs = was_def_smear
+				if not was_def_smear:
+					g.w.pending_beliefs = g.w.pending_beliefs.filter(func(p): return not is_same(p[0], n) and (n.shadow == null or not is_same(p[0], n.shadow)))
 				Mind.refresh_beliefs(g.w, n, " (circumstantial smear backlash)")
 			var smear_fb: String = "Thin guilt-by-association doesn't make a case for me."
 			hub_canonical_tail = " " + smear_fb
@@ -378,7 +406,7 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 	elif repeated_same_audience:
 		spoken_line = Presentations.render_repeat(n, venue != "private", base_canonical, tic_mem)
 	else:
-		spoken_line = Presentations.render_workshop_reply(g.w, n, root.conclusion, targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem)
+		spoken_line = Presentations.render_workshop_reply(g.w, n, root.conclusion, targets, assessment, plan.prepared.view, snapshot, voiced_stance, already_aligned and not fell, fresh.is_empty() and not fell, base_canonical, tic_mem, _partial_vote_gap(g, n, root.conclusion, targets, voiced_stance))
 		if hub_voiced_tail != "":
 			spoken_line["text"] = str(spoken_line["text"]) + Mind.Dialogue.apply_tics(n.id, hub_voiced_tail, tic_mem)
 	var descriptor_special: String = text if trapped_out else base_canonical
@@ -405,8 +433,14 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"quoted": state.get("quoted", []), "trust_before": trust_before, "trust_after": n.trust,
 		"pressure_delta": n.pressure - pressure_before, "requested": state.requested,
 		"circumstantial_requested": state.get("circumstantial_requested", {})}, "One assessment controls supported presentation and shared belief ownership.")
-	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
-		"evil": false, "repeat": repeated, "model": "shared"})
+	var stance_data: Dictionary = {"key": signature, "stance": voiced_stance, "scoped_stance": assessment.stance,
+		"evil": false, "repeat": repeated, "model": "shared"}
+	if stance_after >= 0.0:
+		# The values the voiced stance was read from, before later refreshes in this command (the
+		# trust cost, a smear's backlash) move the belief again: the I2 probe's reject_reason reads
+		# them (Codex on #1036). Log only; nothing reads it back.
+		stance_data.merge({"belief_before": stance_before, "belief_after": stance_after, "nothing_new": fresh.is_empty()})
+	g.w.dlog.add("argument_stance", n.id, root.conclusion.get("a", ""), stance_data)
 	# A public case they said they accepted: if they then vote no on that person, they say
 	# why (meeting plan M2d, vote resistance lines).
 	var ctype: String = str(root.conclusion.get("type", ""))
@@ -428,6 +462,27 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		"dialogue": descriptor, "workshop": true, "assessment": assessment}
 	g._workshop_repeats[repeat_key] = {"input": state.discussion[signature], "result": result.duplicate(true)}
 	return result
+
+## For a listener the case moved only partway: how far its vote to hang the case's one subject
+## still falls short, right after the case (MindVote.dry_vote's margin, below zero), or null when
+## it would vote yes, the vote can't be read, or the case isn't an accusation of one person. Picks
+## the partial reply that says the vote hasn't moved (Michael, Dec 15). The dry vote reads beliefs
+## as they stand and restores the random stream, the log and the meeting, so nothing changes but
+## the words.
+static func _partial_vote_gap(g, n, conclusion: Dictionary, targets: Array, voiced_stance: String):
+	if voiced_stance != "partial" or targets.size() > 1 or n.is_shadow or n.is_evil():
+		return null
+	if str(conclusion.get("type", "")) not in Presentations.PARTIAL_VOTE_TYPES:
+		return null
+	# A filed case comes with no targets: its subject is the conclusion's.
+	var subject: String = str(targets[0]) if targets.size() == 1 else str(conclusion.get("a", conclusion.get("target", "")))
+	var t = g.w.by_id.get(subject)
+	if t == null or not t.alive or subject == n.id:
+		return null
+	var dv: Dictionary = preload("res://sim/mind_vote.gd").dry_vote(g.w, n, subject)
+	if dv.is_empty() or bool(dv.get("yes", false)) or dv.get("margin") == null:
+		return null
+	return float(dv.margin)
 
 ## The cards a listener weighed and believed: what they attended to, less the reports their
 ## own knowledge rejected (as the jury drops them; Codex P2 on #215).
@@ -538,9 +593,32 @@ static func held_back_chance(posterior: Dictionary, withheld: Dictionary, target
 	var shift: float = Connections.common_shift(scores, total)
 	return Connections.chance(scores[open.find(target_id)] + shift)
 
+## The belief a stance is read from: the listener's stored suspicion bounded as every consumer
+## sees it (Mind.susp). The stored vector is an exact, reversible sum and may sit below 0 when a
+## case's earlier effect is taken back (workshop/jury.gd), so a move from -0.11 to -0.05 read raw
+## would count as 6 points toward evil though the belief stayed at 0 (agency narrative check B5,
+## Coroner, Dec 15). Unlike Mind.susp, a Workshop "public good" listener's view isn't zeroed here:
+## the stance is about what the case did to their belief.
+static func bounded_suspicion(n, subject: String, missing: float = 0.1) -> float:
+	return clampf(float(n.suspicion.get(subject, missing)), 0.0, Tuning.Mind.MAX_SUSPICION)
+
 ## How far the belief moved toward the claim (negative: away from it).
 static func belief_toward(kind: String, before: float, after: float) -> float:
 	return (before - after) if kind in ["good", "marked"] else (after - before)
+
+## Whether someone with this suspicion of the subject already believes a claim of this kind.
+static func holds_claim(kind: String, suspicion: float) -> bool:
+	return suspicion <= 0.15 if kind in ["good", "marked"] else suspicion >= 0.48
+
+## Whether a listener already believed a case and believes it now, for the room strip. Only a
+## claim about someone's alignment can be read off their suspicion: "X is not the Demon" isn't
+## believed because X looks evil (Codex on #898). An evil listener whose public answer departs
+## from their good cover's stands where they said they stand, not where the cover does: their
+## rejection of a case against a teammate mustn't read as "I thought as much" (Codex on #898).
+static func room_standing(kind: String, before: float, after: float, masked: bool = false) -> Dictionary:
+	if masked or kind not in ["evil", "demon", "suspicious", "good", "marked"]:
+		return {"held": false, "holds": false}
+	return {"held": holds_claim(kind, before), "holds": holds_claim(kind, after)}
 
 static func belief_stance(kind: String, before: float, after: float) -> String:
 	var toward: float = belief_toward(kind, before, after)
@@ -551,7 +629,7 @@ static func belief_stance(kind: String, before: float, after: float) -> String:
 static func _belief_stance_text(g, n, kind: String, subject: String, before: float, scoped: String, text: String, nothing_new: bool = false) -> String:
 	if kind not in ["evil", "demon", "suspicious", "good", "marked"]:
 		return text  # lie calls and the like say nothing about one person's alignment
-	var after: float = n.suspicion.get(subject, 0.1)
+	var after: float = bounded_suspicion(n, subject)
 	var believed: String = belief_stance(kind, before, after)
 	g.w.dlog.trace_event("stance_from_belief", n.id, subject, {"kind": kind, "before": before, "after": after,
 		"scoped": scoped, "believed": believed}, "The voiced stance follows the belief refresh; the scoped reply gives the reasons.")
@@ -631,23 +709,27 @@ static func _snapshot(g, n, card: Dictionary, targets: Array, direction: String,
 
 ## Premises step 3: did a challenge in this case backfire for this listener, judged like the
 ## trust reward on the case cards plus their own readings?
-static func _challenge_backfired(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary) -> bool:
+static func _challenge_backfired(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary, narrow_cache: Dictionary = {}) -> bool:
 	var broad: Array = assessment.get("reading_challenges", [])
 	if broad.is_empty():
 		return false
 	# Always the narrower pass (as for the wrong-premise cost): hearsay can't decide it.
-	var narrow: Dictionary = Shared.response(plan, snapshot, outside, true)
+	if not narrow_cache.has("res"):
+		narrow_cache["res"] = Shared.response(plan, snapshot, outside, true)
+	var narrow: Dictionary = narrow_cache["res"]
 	var results: Array = narrow.get("reading_challenges", broad) if not narrow.is_empty() else broad
 	return results.any(func(r): return r.get("backfire", false))
 
 ## Agreement for the trust reward: the case cards plus the listener's own readings only, not
 ## hearsay the player may never have heard (premises pass, step 0b). A listener with no
 ## hearsay in view gets the same number as the reply, so skip the second pass then.
-static func _reward_agreement(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary) -> float:
+static func _reward_agreement(plan: Dictionary, snapshot: Dictionary, outside: Dictionary, assessment: Dictionary, narrow_cache: Dictionary = {}) -> float:
 	var me: String = str(plan.prepared.listener.get("id", ""))
 	var considered: Array = assessment.get("reasoning", {}).get("considered", [])
 	var extra: bool = plan.prepared.view.cards.any(func(c): return c.id in considered and c.id not in snapshot.selected and not (str(c.get("kind", "")) == "report" and str(c.get("source", "")) == me))
 	if not extra:
 		return float(assessment.agreement)
-	var narrow: Dictionary = Shared.response(plan, snapshot, outside, true)
+	if not narrow_cache.has("res"):
+		narrow_cache["res"] = Shared.response(plan, snapshot, outside, true)
+	var narrow: Dictionary = narrow_cache["res"]
 	return float(narrow.get("agreement", 0.0)) if not narrow.is_empty() else float(assessment.agreement)

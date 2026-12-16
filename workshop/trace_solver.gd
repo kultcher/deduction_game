@@ -93,33 +93,34 @@ static func _compute_scion_dividers(view: Dictionary, nights: Array) -> Array:
 	if events.is_empty():
 		return []
 	# In World._scion_rises, `alive_before` counts living NPCs right before execution (`>= 5`).
+	# Counted by time, not by list order: the view lists the town's deaths (every night's)
+	# before the board's execution cards, so a running count took later nights' deaths off
+	# the hanging's town and hid the divider (Michael, Dec 6). A hanging on day D is tick
+	# D*4+2; a Demon death on night N is N*4+3 (workshop/live_history.gd).
 	var npc_total: int = view.get("people", []).size()
-	var dead_ids: Dictionary = {}
+	var death_ticks: Dictionary = view.get("timeline", {}).get("death_ticks", {})
+	if death_ticks.is_empty():
+		death_ticks = load("res://workshop/live_history.gd").from_events(events).death_ticks
 	var potential_handoffs: Array = []
 	for ev in events:
-		var kind: String = str(ev.get("kind", ""))
 		var ev_day: int = int(ev.get("at", {}).get("day", -1))
-		if kind == "execution" and ev_day >= 1:
-			var alive_before: int = npc_total - dead_ids.size()
-			var subjs: Array = ev.get("subjects", [])
-			var who: String = str(subjs[0]) if not subjs.is_empty() else ""
-			if alive_before >= 5 and who != "":
-				potential_handoffs.append({
-					"exec_day": ev_day,
-					"executed_id": who,
-					"executed_name": Solver.person_name(view, who),
-					"alive_before": alive_before,
-				})
-			for s in subjs:
-				dead_ids[str(s)] = true
-		elif kind in ["demon_death", "martyr"]:
-			if kind == "martyr":
-				var by_id: String = str(ev.get("by", ""))
-				if by_id != "":
-					dead_ids[by_id] = true
-			else:
-				for s2 in ev.get("subjects", []):
-					dead_ids[str(s2)] = true
+		if str(ev.get("kind", "")) != "execution" or ev_day < 1:
+			continue
+		var subjs: Array = ev.get("subjects", [])
+		var who: String = str(subjs[0]) if not subjs.is_empty() else ""
+		var tick: int = ev_day * 4 + 2
+		var dead_before: int = 0
+		for p in death_ticks:
+			if int(death_ticks[p]) < tick:
+				dead_before += 1
+		var alive_before: int = npc_total - dead_before
+		if alive_before >= 5 and who != "" and not potential_handoffs.any(func(h): return h.exec_day == ev_day and h.executed_id == who):
+			potential_handoffs.append({
+				"exec_day": ev_day,
+				"executed_id": who,
+				"executed_name": Solver.person_name(view, who),
+				"alive_before": alive_before,
+			})
 	var dividers: Array = []
 	for i in range(nights.size() - 1):
 		var n_left: int = int(nights[i])

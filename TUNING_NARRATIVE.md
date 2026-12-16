@@ -265,6 +265,12 @@ Their credibility in you then moves halfway toward 0.5 + 0.4 × your average agr
 consistently right puts you near 0.9, consistently wrong near 0.1. Formal arguments (cases,
 nominations) count fully; casual meeting statements count about a third.
 
+Each conclusion's verdict is also scaled by how far that NPC disagreed with it when you
+argued it, from its own beliefs then (`CRED_AGREED_FLOOR`, 0.33, for full agreement, up to 1
+for full disagreement; Muse #6). Being proven wrong where the whole town was fooled with you
+costs little with each of them; the one who doubted you takes it in full. A scorched sigil
+counts as a conclusion proven right for every listener, in full.
+
 Credibility scales your vote, accusation and defence at the meeting (section 9) and how
 far your cards move them (as the "trust in the sources" for anything you told them). A
 player with high rapport and low credibility is liked and ignored.
@@ -591,7 +597,14 @@ own mistakes, so misdirecting the town can matter.
 
 One evil NPC a day may act as a **planter**, whispering to a gossip-prone NPC who trusts
 them (at most 2 direct plants a day). Fake sightings are cached, not rerolled, so evil's
-story stays consistent.
+story stays consistent. A sighting at the kill that someone could tell comes before one of the
+scapegoat leaving home (Dec 10).
+
+Evil also makes up sightings when asked, half the time. For the first two nights they can be
+anywhere the liar could have been: being out at all looks bad while the town still hunts Minions.
+From the morning after the third night evil invents one only at the kill or on the scapegoat's own
+block (`LOOSE_FRAME_NIGHTS`), since anywhere else says the scapegoat wasn't the killer. A night
+with no kill rules nowhere out. A story already made up stands.
 
 ### Bluffs
 
@@ -599,6 +612,14 @@ Every information gift has its own bluff rule built around the scapegoat and the
 fake Seer never clears the scapegoat and frames every night once five or fewer remain; a
 lone evil Seer never puts itself in its own pair. A fake Medium relays something useful to
 evil about half the time after its first frame.
+
+A made-up reading is judged against what's public twice: when it's made, and again just before
+it's first told if a death, a hanging or another reading has come out since. A liar notices a
+lie that would turn the town on its own side 30% of the time at the lowest Insight and 90% at
+the highest, and the roll is made once for each lie that turns bad, not each time the record
+moves: whoever misses it tells it, and whoever notices doesn't volunteer that one later. Asked for it,
+a liar still answers by the usual disclosure rules, and half the time adds that its gift may have
+been turned.
 
 ### The night
 
@@ -610,6 +631,14 @@ no longer count as implicating evil),
 Clemency, −10 after a failed attempt on them, −0.8 for a likely warded door, and −6 / −4
 for a vigil or ward **you promised** an evil NPC (the team shares it). Random noise only
 matters between close candidates, and 3% of nights the Demon skips its top three.
+
+Then it asks what each of its top three deaths would prove, leaving out any too far behind to
+win. A murder all but clears its victim,
+so the town believes that person's readings more. A victim whose readings point at evil costs
+the Demon, and one whose mistaken reading shields a Minion suits it. The kindest of those
+deaths loses nothing. Another loses up to 3 points, all of it when the town would think the
+Demon 30 points likelier to be evil (a Minion counts for half). A vengeful or hungry Demon
+weighs it by half. It knows only the readings the town has heard.
 
 **The Poisoner** skips gifts poisoning can't stop tonight (−3.5), favours a suspected
 Warden when the Demon is going for someone prominent (+2.5), and avoids a promised vigil
@@ -641,13 +670,18 @@ In the live sim, a walker on the street is seen by someone else out on their rou
 the time, from a home window 15%, and a neighbour notices someone stayed in 20% of the
 time (a weak, true alibi).
 
+On a script that can deal a Confessor, anyone may also be called out by its summons, the
+Demon and its Minions included (Dec 10). Whoever is called goes to their workplace or a haunt
+first, then on to whatever they were doing, so a killer can be seen on a third block.
+
 ### Why one sighting is so loud
 
 Being seen out on a kill night when you have no walking gift is a 5% event for the good and
 close to certain for the Demon, so one sighting is a large likelihood ratio. "Claimed a day
 gift, seen out at night" reads as open-and-shut, and that's on the balance watch list.
 Being seen on a block away from the murder argues strongly the other way: the Demon had
-somewhere to be.
+somewhere to be. A Confessor on the script softens that, if the block holds the person's
+workplace or a haunt.
 
 ### Vigils
 

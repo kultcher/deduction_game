@@ -13,7 +13,8 @@ const CardModel = preload("res://game/card_model.gd")
 
 
 ## Using a confidential card at the meeting breaks your word to whoever told you: a trust
-## blow (like a broken offer), unless they've since gone public themselves.
+## blow (like a broken offer), unless they've since gone public themselves. A second or later
+## break with the same person costs CONFIDENCE_BROKEN_REPEAT_MULT of it (Michael, Dec 12; D18).
 static func _break_confidences(g, nums: Array) -> void:
 	for num in nums:
 		if not g.confidences.has(num):
@@ -24,6 +25,8 @@ static func _break_confidences(g, nums: Array) -> void:
 			continue
 		# 0.05 for the open, 0.15 typical, 0.25 for the very private.
 		var loss: float = Tuning.Trust.CONFIDENCE_BROKEN_BASE + Tuning.Trust.CONFIDENCE_BROKEN_PRIVACY * n.traits.get("privacy", 0.5)
+		if g.w.dlog.entries.any(func(e): return e["type"] == "player_confidence_broken" and e["target"] == n.id):
+			loss *= Tuning.Trust.CONFIDENCE_BROKEN_REPEAT_MULT
 		Mind.set_trust(g.w, n, n.trust - loss, "the Demonologist broke my confidence (card #%d) at the meeting" % num)
 		g.w.dlog.add("player_confidence_broken", "player", n.id, {"card": num})
 		g._narr("%s stiffens. You promised to keep that between you." % n.name)
@@ -171,7 +174,7 @@ static func add_card(g, fact: Dictionary) -> int:
 			up["learned"] = learned
 			up["view"] = CardModel.view_of(up)
 			for k in old.keys():
-				if not up.has(k) and k not in ["anonymous", "via", "source", "text"]:
+				if not up.has(k) and k not in ["anonymous", "via", "source", "text", "tavern_gossip", "workshop_usable", "pressable"]:
 					up[k] = old[k]
 			# A case filed on the unnamed card still finds it (Codex on #613): its old evidence id
 			# stays an alias of the card (workshop_canvas.gd supports()).
@@ -419,75 +422,3 @@ static func delete_deduction(g, num: int) -> String:
 	g.board[num - 1]["deleted"] = true
 	g.w.dlog.add("deduction_deleted", "player", "", {"card": num})
 	return "Deduction #%d deleted." % num
-
-
-## Timeline: who was where, by phase, from your board. * = you saw it, ~ = heard.
-static func timeline_data(g, filter: String = "") -> Dictionary:
-	var cols: Array = [{"label": "N0", "day": 0, "phase": C.NIGHT}]
-	for d in range(1, g.w.day + 1):
-		for p in [C.MORNING, C.AFTERNOON, C.EVENING, C.NIGHT]:
-			if d == g.w.day and p > g.w.phase and g.state != "night":
-				break
-			cols.append({"label": ("N%d" % d) if p == C.NIGHT else "D%d%s" % [d, C.PHASES[p].substr(0, 1)], "day": d, "phase": p})
-	var cards: Array = filter_cards(g, filter) if filter != "" else g.board
-	var rows = {}
-	for n in g.w.npcs:
-		rows[n.id] = {}
-	for c in cards:
-		for a in Deduction.assertions(c):
-			var who: String = a.get("who", "")
-			if not rows.has(who):
-				continue
-			var key = ""
-			var val = ""
-			match a["t"]:
-				"at":
-					key = "%d:%d" % [a["day"], a["phase"]]
-					val = _abbr(a["block"])
-				"out":
-					key = "%d:%d" % [a["night"], C.NIGHT]
-					val = _abbr(a["block"])
-				"home":
-					key = "%d:%d" % [a["night"], C.NIGHT]
-					val = "hm"
-				"killed":
-					key = "%d:%d" % [a["night"], C.NIGHT]
-					val = "XX"
-				_:
-					continue
-			var confirmed: bool = a.get("src", "") == "player"
-			var rumour: bool = c.get("tavern_gossip", false) or a.get("src", "") == "rumour"
-			if not rows[who].has(key):
-				rows[who][key] = []
-			rows[who][key].append({"val": val, "confirmed": confirmed, "rumour": rumour, "card": c["n"]})
-	return {"cols": cols, "rows": rows}
-
-
-static func _abbr(b: String) -> String:
-	return {"square": "Sq", "market": "Mk", "docks": "Dk", "hill": "Hl"}.get(b, "??")
-
-
-static func _timeline(g, filter: String) -> String:
-	var td: Dictionary = timeline_data(g, filter)
-	var out = PackedStringArray()
-	var head = "%-12s" % ""
-	for col in td["cols"]:
-		head += "%-7s" % col["label"]
-	out.append(head)
-	for n in g.w.npcs:
-		var line = "%-12s" % (n.name if n.alive else n.name + "†")
-		for col in td["cols"]:
-			var key = "%d:%d" % [col["day"], col["phase"]]
-			var cell = ""
-			var vals: Array = td["rows"][n.id].get(key, [])
-			var shown = {}
-			for v in vals:
-				var suffix: String = "" if v["confirmed"] else ("?" if v.get("rumour", false) else "~")
-				var tag = v["val"] + suffix
-				if not shown.has(tag):
-					shown[tag] = true
-					cell += ("/" if cell != "" else "") + tag
-			line += "%-7s" % (cell if cell != "" else ".")
-		out.append(line)
-	out.append("Sq Square, Mk Market, Dk Docks, Hl Chapel Hill, hm home, XX killed. No mark = you saw it; ~ = someone told you; ? = tavern rumour.")
-	return "\n".join(out)

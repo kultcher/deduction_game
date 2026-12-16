@@ -15,7 +15,7 @@ extends "res://sim/social_tavern.gd"
 ## Does this NPC have something they'd want to tell someone today?
 static func has_news(w, n) -> bool:
 	if n.is_evil():
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = Evil.EvilFrames.plant_target(w)
 		if n.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and sg_id != "" and w.by_id.has(sg_id) and w.by_id[sg_id].alive:
 			return true
 		for mate in Evil.mates(w, n):
@@ -43,7 +43,7 @@ static func news_bonus(w, a, b) -> float:
 		if x.is_evil():
 			if y.is_evil():
 				bonus += Tuning.Social.NEWS_BONUS_EVIL
-			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != str(w.evil_plan.get("scapegoat", "")) and trait_of(y, "gossip") >= Tuning.Social.PLANTER_TARGET_GOSSIP_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
+			elif x.id == str(w.evil_plan.get("daily_planter", "")) and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS and y.id != Evil.EvilFrames.plant_target(w) and trait_of(y, "gossip") >= Tuning.Social.PLANTER_TARGET_GOSSIP_MIN and y.npc_trust.get(x.id, 0.5) >= Tuning.Social.PLANTER_TARGET_TRUST_MIN:
 				bonus += Tuning.Social.PLANTER_WHISPER_BONUS
 		elif x.npc_trust.get(y.id, 0.5) > Tuning.Social.GOOD_NEWS_TRUST_MIN:
 			bonus += Tuning.Social.NEWS_BONUS_GOOD
@@ -84,6 +84,13 @@ static func _reading_weight(s, priv: float, bond: float) -> float:
 		+ Tuning.Social.SHARE_READING_PRESSURE_SCALE * s.pressure \
 		+ Tuning.Social.SHARE_READING_TRUSTED_SLOPE * maxf(0.0, bond - Tuning.Social.SHARE_READING_TRUSTED_PIVOT)
 
+## The night the killer walked to a scene's door: under the delayed Demon (the Breathstealer) the
+## visit came the night before the death (#804's trace_day; Steward Dec 7 A3), so gossip weighs
+## the sightings of that night, not the death night's.
+static func scene_walk_night(scene: Dictionary) -> int:
+	return int(scene.get("trace_day", scene.get("day", -2)))
+
+
 static func _pick_item(w, s, l):
 	var cands: Array = []
 	var priv = trait_of(s, "privacy")
@@ -92,9 +99,18 @@ static func _pick_item(w, s, l):
 	# Unclaimed NPCs share their gift and readings privately a little more each day (Nov 19).
 	var unclaimed_mult: float = 1.0 if s.claim_public else 1.0 + Tuning.Social.SHARE_UNCLAIMED_DAY_BOOST * maxf(0.0, float(w.day - 1))
 	if s.is_evil():
-		var sg: String = w.evil_plan.get("scapegoat", "")
+		# Whispered sightings are the day's plant (the Demon frame's); opinions go to the frame evil is
+		# pushing (two frames, section 3).
+		var sg: String = Evil.EvilFrames.plant_target(w)
+		var sg_op: String = Evil.EvilFrames.push_target(w)
+		Evil.recheck_lies(w, s)
 		for e in s.info_log:
-			if e.get("fake", false) and not e["shared"] and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+			if e.get("fake", false) and not e["shared"] and not e.get("quiet", false) and not _told(s, l, "reading:%d:%s" % [e["day"], e["role"]]):
+				# On the gift's own timing, as a real holder would tell it (a faked Sexton toll waits
+				# for the bell to wear off; Codex on #741). Every other gift may tell at once.
+				var rr: String = str(e.get("role", ""))
+				if C.has_role_def(rr) and not C.role_def(rr).may_share_reading(w, s, e):
+					continue
 				# Same willingness formula as a good NPC sharing a real reading.
 				var wgt = _reading_weight(s, priv, bond) * unclaimed_mult
 				cands.append([wgt, {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": "reading:%d:%s" % [e["day"], e["role"]], "lie": true}])
@@ -102,15 +118,19 @@ static func _pick_item(w, s, l):
 		# With a planter today, only the planter frames the scapegoat (anti-collusion). With no
 		# planter (no murder scene, or no clean cover), the ordinary scapegoat whispers stand.
 		var can_plant_sg: bool = planter_id == "" or (s.id == planter_id and int(w.evil_plan.get("plants_today", 0)) < Tuning.Evil.MAX_DIRECT_PLANTS)
-		if sg != "" and sg != l.id and w.by_id[sg].alive and can_plant_sg:
+		if sg != "" and can_plant_sg:
 			var fs = Evil.fake_night_sighting(w, s, w.day - 1)
-			if fs != null and not _told(s, l, "sighting:%s:%d" % [sg, fs["day"]]):
+			# Whom the made-up sighting names: the plant, or whoever this liar's own made-up watch
+			# report already put out that night (one story per night; Codex on #955).
+			var who: String = str(fs.get("who", sg)) if fs != null else ""
+			if fs != null and who != "" and who != l.id and w.by_id.has(who) and w.by_id[who].alive and not _told(s, l, "sighting:%s:%d" % [who, fs["day"]]):
 				var p_scene: float = Tuning.Evil.PLANTER_SCENE_WEIGHT if s.id == planter_id else 0.0
-				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": sg, "block": fs["block"], "day": fs["day"],
-					"from": s.id, "key": "sighting:%s:%d" % [sg, fs["day"]], "lie": true}])
-			if not _told(s, l, "opinion:" + sg) and Evil.public_heat(w, w.by_id[sg]) >= 0.3:
-				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg, "why": Evil.bluff_reason(w, s, w.by_id[sg]), "from": s.id,
-					"key": "opinion:" + sg, "lie": true}])
+				cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + p_scene, {"kind": "sighting", "about": who, "block": fs["block"], "day": fs["day"],
+					"from": s.id, "key": "sighting:%s:%d" % [who, fs["day"]], "lie": true}])
+		if sg_op != "" and sg_op != l.id and w.by_id[sg_op].alive and can_plant_sg:
+			if not _told(s, l, "opinion:" + sg_op) and Evil.public_heat(w, w.by_id[sg_op]) >= 0.3:
+				cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": sg_op, "why": Evil.bluff_reason(w, s, w.by_id[sg_op]), "from": s.id,
+					"key": "opinion:" + sg_op, "lie": true}])
 	else:
 		for e in s.info_log:
 			var key = "reading:%d:%s" % [e["day"], e["role"]]
@@ -125,8 +145,9 @@ static func _pick_item(w, s, l):
 		var burden_w: float = Burdens.private_share_weight(w, s, bond)
 		if burden_w > 0.0 and not l.known_secrets.has(s.id):
 			cands.append([burden_w, {"kind": "secret", "about": s.id, "from": s.id, "key": "secret:" + s.id, "burden": s.secret_mod}])
-		# Its next suspect stands in for a beloved it won't speak against (Codex on #654).
-		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
+		# Its next suspect stands in for a beloved it won't speak against (Codex on #654), or for
+		# someone a Martyr would die for (Michael, Dec 10).
+		var ranked = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id) and not MartyrDeclare.spares(w, s, m.id))
 		if not ranked.is_empty() and Mind.susp(s, ranked[0].id) >= Tuning.Social.SHARE_OPINION_MIN_SUSP and not _told(s, l, "opinion:" + ranked[0].id):
 			var t = ranked[0]
 			cands.append([gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE, {"kind": "opinion", "about": t.id,
@@ -152,6 +173,28 @@ static func _pick_item(w, s, l):
 			var topic_w: float = (Tuning.Social.SHARE_GIFT_TOPIC_BASE + (1.0 - priv) * Tuning.Social.SHARE_GIFT_TOPIC_OPENNESS + gos * Tuning.Social.SHARE_GIFT_TOPIC_GOSSIP) * unclaimed_mult
 			cands.append([topic_w, {"kind": "gift_topic", "about": s.id, "from": s.id, "role": my_role, "package": pkg, "key": "gift_topic:" + s.id,
 				"can_hint": can_hint, "can_claim": can_claim, "lie": s.is_evil()}])
+	# Lied about to its face (lied_about_me.md §4): it tells those it trusts, in the kinds that
+	# already exist: its "home" for that night, and its distrust of the liar with the lie as the
+	# reason. The usual share weights; the listener weighs it by its trust in the teller.
+	if bond >= Tuning.Social.SEED_TRUST_MIN:
+		for r in s.dialogue_memory.get("lied_about_me", []):
+			var liar_id: String = str(r.get("liar", ""))
+			var nd_r: int = int(r.get("night", -1))
+			if liar_id == l.id or not w.by_id.has(liar_id) or not w.by_id[liar_id].alive or nd_r < 0:
+				continue
+			# Its cover first, as at the meeting (Codex on #762): evil whose account or claimed
+			# walking duty says it was out that night doesn't say home in private either.
+			if s.is_evil() and not load("res://sim/mind_meeting.gd").says_home(w, s, nd_r):
+				continue
+			var lw: float = gos * Tuning.Social.SHARE_OPINION_GOSSIP_SCALE + (trait_of(s, "confidence") - 0.5) * Tuning.Social.SHARE_OPINION_CONF_SCALE
+			var akey_r: String = "alibi:%s:%d" % [s.id, nd_r]
+			var of_reading: bool = str(r.get("kind", "night")) == "reading"
+			if not of_reading and not _told(s, l, akey_r):
+				cands.append([lw, {"kind": "alibi", "about": s.id, "block": s.home_block, "day": nd_r, "from": s.id, "key": akey_r, "lied_about_me": liar_id}])
+			if not _told(s, l, "opinion:" + liar_id):
+				var why_r: String = "claimed a reading about me that I know is false" if of_reading else "said I was out on night %d, and I was home" % nd_r
+				cands.append([lw, {"kind": "opinion", "about": liar_id, "why": why_r, "from": s.id,
+					"key": "opinion:" + liar_id, "lied_about_me": liar_id}])
 	# Things anyone might pass on: what they saw at night, what they've heard, others' secrets.
 	var has_recent_night_sighting: bool = false
 	for b in s.beliefs:
@@ -168,7 +211,7 @@ static func _pick_item(w, s, l):
 			has_recent_night_sighting = true
 			var scene = 0.0
 			for sid in w.scenes:
-				if w.scenes[sid]["day"] == b["day"] and w.scenes[sid]["block"] == b["block"]:
+				if scene_walk_night(w.scenes[sid]) == int(b["day"]) and w.scenes[sid]["block"] == b["block"]:
 					scene = Tuning.Social.SHARE_SIGHTING_SCENE_BONUS
 			cands.append([gos * Tuning.Social.SHARE_SIGHTING_GOSSIP_SCALE + scene, {"kind": "sighting", "about": b["who"], "block": b["block"], "day": b["day"], "from": s.id, "key": key2}])
 	# Peer night-home alibis: townsfolk (and evil bluffers) occasionally mention
@@ -210,7 +253,7 @@ static func _pick_item(w, s, l):
 		# With no eligible observation, there is no daytime sighting to share.
 		# Workplaces and haunts describe routines, not witnessed visits.
 		if not s.is_evil():
-			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id))
+			var uneasy_pool: Array = Mind.ranked_suspects(w, s).filter(func(m): return m != l and not Burdens.shields_beloved(s, m.id) and not MartyrDeclare.spares(w, s, m.id))
 			if not uneasy_pool.is_empty():
 				var ut = uneasy_pool[0]
 				var ususp: float = Mind.susp(s, ut.id)
@@ -282,13 +325,12 @@ static func _pick_item(w, s, l):
 		var relay_scene: float = 0.0
 		if not s.is_evil() and str(h.get("kind", "")) == "sighting":
 			for sid in w.scenes:
-				if int(w.scenes[sid].get("day", -2)) == int(h.get("day", -1)) and str(w.scenes[sid].get("block", "")) == str(h.get("block", "")):
+				if scene_walk_night(w.scenes[sid]) == int(h.get("day", -1)) and str(w.scenes[sid].get("block", "")) == str(h.get("block", "")):
 					relay_scene = Tuning.Social.MURDER_RELAY_BONUS
 					break
 		cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + relay_scene, r])
 	for owner in s.known_secrets:
-		# Not a secret that names the teller (see _gossip_items).
-		if owner == l.id or owner == s.id or l.known_secrets.has(owner) or str(w.by_id[owner].secret.get("with", "")) == s.id:
+		if owner == l.id or owner == s.id or l.known_secrets.has(owner):
 			continue
 		cands.append([gos * Tuning.Social.SHARE_RELAY_SECRET_GOSSIP_SCALE * (Tuning.Social.SHARE_RELAY_SECRET_COMPOSURE_BASE - trait_of(s, "composure")), {"kind": "secret", "about": owner, "from": owner, "key": "secret:" + owner, "relay": true}])
 	# Under the spell, nothing that tells against the beloved (Michael, Nov 29).
@@ -440,8 +482,16 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		w.dlog.think(s.id, "lie", "Told %s %s." % [l.name, desc], {"lie": true})
 		if not public and s.is_evil() and not l.is_evil() and item.get("kind", "") in ["sighting", "opinion"] and s.id == str(w.evil_plan.get("daily_planter", "")):
 			w.evil_plan["plants_today"] = int(w.evil_plan.get("plants_today", 0)) + 1
+	var trust_before: Dictionary = l.npc_trust.duplicate()
 	# An evil listener knows its own nights too (Codex on #506): checked before its branch below.
 	_check_caught_lying(w, l, item, s)
+	# A lie it knows is false costs the teller nearly all its trust (caught_lying, #760), but is
+	# heard as before #760: at most the old flat loss below the trust it held, so the collapse
+	# never discounts the lie as evidence of the teller's guilt (test_own_night_knowledge).
+	var heard_trust := func(id: String) -> float:
+		var was: float = float(trust_before.get(id, 0.5))
+		return maxf(float(l.npc_trust.get(id, 0.5)), was - Tuning.Social.TRUST_ACCUSED_ME)
+	var trust_heard: float = heard_trust.call(s.id)
 	if l.is_evil():
 		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
@@ -451,7 +501,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		return
 	# Repeats are handled by the listener's ledger (same reading never stacks).
 	# The teller's credibility is applied live by the listener's ledger (rel = the source).
-	var wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+	var wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 	var times: int = l.heard.get(item["key"].trim_prefix("relay:"), 0)
 	l.heard[item["key"].trim_prefix("relay:")] = times + 1
 	var hs = item.duplicate()
@@ -469,7 +519,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			# one its reader has told the town: those stay named.
 			if relay_hides_source(src, s, item):
 				hs["anon"] = true
-				var a_wgt: float = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+				var a_wgt: float = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 				Mind.apply_info(w, l, src, e, a_wgt, s.id, true, false, "private")
 			else:
 				Mind.apply_info(w, l, src, e, wgt, s.id)
@@ -498,9 +548,9 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 				sight_anon = false
 			if sight_anon:
 				hs["anon"] = true
-				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * l.npc_trust.get(s.id, 0.5), 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
+				sight_wgt = clampf(Tuning.Social.RELAY_PRIVATE_SCALE * trust_heard, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			if orig_src_id != s.id and not sight_anon:
-				var chain_trust: float = minf(l.npc_trust.get(s.id, 0.5), l.npc_trust.get(orig_src_id, 0.5))
+				var chain_trust: float = minf(trust_heard, heard_trust.call(orig_src_id))
 				sight_wgt = clampf(Tuning.Social.HEARSAY_TRUST_SCALE * chain_trust, 0.0, Tuning.Social.HEARSAY_WEIGHT_CAP)
 			if sight_anon:
 				card["source"] = ""  # the board's and Workshop's own reading of the card (Quill, #602)
@@ -511,12 +561,15 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			# Unnamed, one observation however many pass it on: kept under what was seen, never who.
 			var a_key: String = "heard:anon:%s:%s:%d" % [str(item["about"]), str(item.get("block", "")), int(item.get("day", -1))]
 			var s_eid: String = a_key if sight_anon else "heard:" + receipt.id
+			# From its witness, a sighting told in private is held at twice its hearsay weight. Passed on
+			# unnamed it isn't: at the same trust it counts for less than the witness's word (Michael, Dec 10).
+			var held_wgt: float = sight_wgt if sight_anon else sight_wgt * 2.0
 			if not sight_anon and l.ledger.has(a_key):
 				# Heard unnamed first, now from the one who saw it: one account, now named (as a
 				# reading folds, Mind.apply_info).
-				sight_wgt = maxf(sight_wgt, float(l.ledger[a_key].get("weight", 0.0)) / 2.0)
+				held_wgt = maxf(held_wgt, float(l.ledger[a_key].get("weight", 0.0)))
 				l.ledger.erase(a_key)
-			Mind.ledger_hear(w, l, s_eid, [], sight_wgt * 2.0, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
+			Mind.ledger_hear(w, l, s_eid, [], held_wgt, [s.id if sight_anon else orig_src_id, item.get("day", -1), "report"],
 				{"kind": "tell", "workshop_card": receipt, "workshop_teller": s.id, "workshop_origin": known_origin, "workshop_public": public})
 			l.hearsay.append(hs)
 		"role_hint":
@@ -592,10 +645,161 @@ static func _check_caught_lying(w, l, item: Dictionary, teller = null) -> void:
 	# was told of (Codex on #613): it never turns against the unnamed source.
 	if teller != null and relay_hides_source(w.by_id.get(str(item.get("from", ""))), teller, item):
 		return
+	var firsthand: bool = not item.get("relay", false)
 	if str(item.get("about", "")) == l.id and item.get("kind", "") == "sighting":
-		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1))})
+		caught_lying(w, l, str(item.get("from", "")), "sighting", {"day": int(item.get("day", -1)), "block": str(item.get("block", ""))}, firsthand)
+	elif item.get("kind", "") == "sighting" and str(item.get("about", "")) != "":
+		# About someone else that it saw elsewhere that night (Michael, Dec 12).
+		caught_lying_about_other(w, l, str(item.get("from", "")), str(item.get("about", "")), int(item.get("day", -1)), str(item.get("block", "")), firsthand)
 	elif item.get("kind", "") == "reading" and item.get("entry") is Dictionary:
-		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]})
+		caught_lying(w, l, str(item.get("from", "")), "reading", {"entry": item["entry"]}, firsthand)
+
+## Caught lying about someone else (BACKLOG Priority 4; Michael, Dec 11-12). `l` hears that
+## `subject_id` was out on `block` on night `nd`, and saw them somewhere else that night itself. A
+## night is one place, so one of the two is wrong; how sure it is that the teller lied, not erred,
+## is the judge's (SourceDoubt.sighting_false_share, Lantern), split by cause:
+## - a Lamplighter or Sexton (real or claimed) walks every block: no catch at all;
+## - a Changeling on the script could have worn the subject's face: the same roll as a lie about
+##   itself decides whether it sets the face aside (LieGuilt.sets_face_aside); if not, no catch;
+## - else the teller's own honest error: the cost scales by how sure it is, as "lied about me".
+## A catch costs what a lie about itself would. Evil doesn't catch a teammate, nor a lie about a
+## teammate it saw (its cover never saw them). Tests set `other_share_override`.
+static var other_share_override = null
+
+## Whether a walk from `subject_id`'s home could pass both blocks: one lies on the way from home to
+## the other (WorldNight._walk follows C.route), so both sightings can be true (Codex on #981).
+static func route_fits(w, subject_id: String, a: String, b: String) -> bool:
+	if not w.by_id.has(subject_id) or a == "" or b == "":
+		return false
+	var home: String = str(w.by_id[subject_id].home_block)
+	return a in C.route(home, b) or b in C.route(home, a)
+
+## What `l` saw of `subject_id` on night `nd` somewhere other than `block`: the belief, or {}.
+static func seen_elsewhere(l, subject_id: String, nd: int, block: String) -> Dictionary:
+	for b in l.beliefs:
+		if str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == subject_id and int(b.get("day", -1)) == nd \
+				and int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) != "" and str(b.get("block", "")) != block:
+			return b
+	return {}
+
+static func _other_share(w, l, teller_id: String, subject_id: String, nd: int, block: String, seen: Dictionary) -> Dictionary:
+	if other_share_override != null:
+		return other_share_override.call(w, l, teller_id, subject_id, nd, block, seen)
+	var SD = load("res://workshop/source_doubt.gd")
+	if not SD.get_script_method_list().any(func(m): return str(m.get("name", "")) == "sighting_false_share"):
+		return {}  # Lantern's entry point (#982) not yet on main: no catch
+	# Through the listener's own judge and plan, as "lied about me" asks it (Lantern, #982); evil
+	# through its cover mind, as its good self would (Codex on #981).
+	var judge = l.shadow if l.is_evil() and l.shadow != null else l
+	return load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, {"kind": "sighting", "day": nd, "block": block, "who": subject_id,
+		"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
+
+## How sure `l` is that the teller lied about `subject_id` ({"guilt", "seen_block"}), or {}.
+static func other_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int, block: String) -> Dictionary:
+	if l == null or not l.alive or teller_id in ["", "player", l.id] or subject_id in ["", l.id, teller_id] \
+			or not w.by_id.has(teller_id) or not w.by_id.has(subject_id) or nd < 0:
+		return {}
+	if l.is_evil() and (w.by_id[subject_id].is_evil() or w.by_id[teller_id].is_evil()):
+		return {}
+	# A real Lamplighter or Sexton walks every block, so it may truly have been both places: no
+	# catch (Michael, Dec 12). The judge's walker share covers a claimed one; the truth is the sim's.
+	if str(w.by_id[subject_id].role) in ["lamplighter", "sexton"]:
+		return {}
+	var seen: Dictionary = seen_elsewhere(l, subject_id, nd, block)
+	if seen.is_empty() or route_fits(w, subject_id, str(seen.get("block", "")), block):
+		return {}
+	var share: Dictionary = _other_share(w, l, teller_id, subject_id, nd, block, seen)
+	if share.is_empty() or float(share.get("walker_share", 0.0)) > 0.0:
+		return {}
+	return _guilt_from_share(w, l, teller_id, subject_id, nd, share, seen)
+
+## The vouch (Michael, Dec 12): `l` hears `teller_id` say `subject_id` stayed home on night `nd`,
+## and saw them out that night itself. The judge (SourceDoubt.sighting_false_share through
+## LieGuilt.reading_false, Lantern #993) says how sure it is the teller lied rather than erred; a
+## glimpse on the subject's own block may only have been them leaving home, and the judge finds
+## nothing then. Its face share is the chance its own glimpse was the Changeling in their face,
+## which would make the vouch true: the same seeded roll decides whether it sets that aside.
+## {"guilt", "seen_block", "seen"} or {}.
+static func vouch_lie_guilt(w, l, teller_id: String, subject_id: String, nd: int) -> Dictionary:
+	if l == null or not l.alive or teller_id in ["", "player", l.id] or subject_id in ["", l.id, teller_id] \
+			or not w.by_id.has(teller_id) or not w.by_id.has(subject_id) or nd < 0:
+		return {}
+	if l.is_evil() and (w.by_id[subject_id].is_evil() or w.by_id[teller_id].is_evil()):
+		return {}
+	var seen: Dictionary = seen_out(w, l, subject_id, nd)
+	if seen.is_empty():
+		return {}
+	var share: Dictionary
+	if other_share_override != null:
+		share = other_share_override.call(w, l, teller_id, subject_id, nd, "", seen)
+	else:
+		var judge = l.shadow if l.is_evil() and l.shadow != null else l
+		share = load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, {"kind": "alibi", "day": nd, "who": subject_id, "home": true,
+			"known": {"kind": "seen", "who": subject_id, "block": str(seen.get("block", ""))}})
+	if share.is_empty():
+		return {}
+	return _guilt_from_share(w, l, teller_id, subject_id, nd, share, seen)
+
+## What `l` saw of `subject_id` out on night `nd` (a glimpse with a block), preferring one off their
+## own block, which can't be them merely leaving home; {} if none.
+static func seen_out(w, l, subject_id: String, nd: int) -> Dictionary:
+	var home: String = str(w.by_id[subject_id].home_block) if w.by_id.has(subject_id) else ""
+	var best: Dictionary = {}
+	for b in l.beliefs:
+		if str(b.get("kind", "")) == "saw" and str(b.get("who", "")) == subject_id and int(b.get("day", -1)) == nd \
+				and int(b.get("phase", -1)) == C.NIGHT and str(b.get("block", "")) != "":
+			if best.is_empty() or (str(best.get("block", "")) == home and str(b.get("block", "")) != home):
+				best = b
+	return best
+
+## Guilt from the judge's split: the face share set aside or not by the seeded roll, then 1 - the
+## honest share. Shared by a sighting about someone else and a vouch.
+static func _guilt_from_share(w, l, teller_id: String, subject_id: String, nd: int, share: Dictionary, seen: Dictionary) -> Dictionary:
+	var honest: float = float(share.get("honest_share", 1.0))
+	if float(share.get("face_share", 0.0)) > 0.0:
+		# The roll a lie about itself uses (LieGuilt.face_aside_chance: Confidence and distrust of the
+		# teller), decided once per teller, subject and night, from its own seeded draw.
+		var fkey: String = "face_aside_other:%s:%s:%d" % [teller_id, subject_id, nd]
+		if not l.dialogue_memory.has(fkey):
+			var r := RandomNumberGenerator.new()
+			r.seed = hash([w.seed_value, l.id, teller_id, subject_id, nd, "face_aside_other"])
+			l.dialogue_memory[fkey] = load("res://sim/lie_guilt.gd").face_aside_chance(l, teller_id) > r.randf()
+		if not bool(l.dialogue_memory[fkey]):
+			return {}
+		honest -= float(share.get("face_share", 0.0))  # the stolen face set aside
+	var guilt: float = clampf(1.0 - honest, 0.0, 1.0)
+	if guilt <= 0.0:
+		return {}
+	return {"guilt": guilt, "seen_block": str(seen.get("block", "")), "seen": seen}
+
+## The catch itself: trust in the teller drops as for a lie about itself, once per teller, subject
+## and night (hearsay first, upgraded when heard firsthand), and it's remembered. Returns the
+## verdict, or {} when nothing was caught.
+static func caught_lying_about_other(w, l, teller_id: String, subject_id: String, nd: int, block: String, firsthand: bool = true, vouch: bool = false) -> Dictionary:
+	var v: Dictionary = vouch_lie_guilt(w, l, teller_id, subject_id, nd) if vouch else other_lie_guilt(w, l, teller_id, subject_id, nd, block)
+	if v.is_empty():
+		return {}
+	var key: String = "caught_other:%s:%s:%d" % [teller_id, subject_id, nd]
+	var prior = l.dialogue_memory.get(key, null)
+	var upgrade: bool = firsthand and str(prior) == "hearsay"
+	if prior != null and not upgrade:
+		return v
+	l.dialogue_memory[key] = "firsthand" if firsthand else "hearsay"
+	var before: float = float(l.npc_trust.get(teller_id, 0.5))
+	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
+	if firsthand:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * float(v.guilt)))
+		var lied: Array = l.dialogue_memory.get("lied_about_other", [])
+		lied.append({"liar": teller_id, "subject": subject_id, "night": nd, "day": int(w.day), "claim_block": block, "seen_block": str(v.seen_block), "vouch": vouch})
+		l.dialogue_memory["lied_about_other"] = lied
+	l.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	w.dlog.add("npc_trust", l.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(l.npc_trust[teller_id], 0.01), "why": "caught_lying_about_other",
+		"subject": subject_id, "night": nd, "guilt": snappedf(float(v.guilt), 0.001), "firsthand": firsthand, "vouch": vouch},
+		("%s trusts %s less: %s said %s stayed home on night %d, and %s saw them out by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
+		w.by_id[subject_id].name, nd, l.name, C.block_name(str(v.seen_block))]) if vouch else
+		("%s trusts %s less: %s put %s out by %s on night %d, and %s saw them by %s." % [l.name, w.by_id[teller_id].name, w.by_id[teller_id].name,
+		w.by_id[subject_id].name, C.block_name(block), nd, l.name, C.block_name(str(v.seen_block))]))
+	return v
 
 ## What `target` knows to be false about itself, said by `teller_id`:
 ## - "sighting": out on night `day`, when it spent that night at home;
@@ -619,11 +823,35 @@ static func _asserts_evil(e: Dictionary) -> bool:
 		return false
 	return shape in EVIL_ASSERTING_SHAPES
 
-static func caught_lying(w, target, teller_id: String, kind: String, data: Dictionary) -> bool:
+## How many times a listener's own knowledge lifts a reading's odds of being false over a blank
+## view's (LieGuilt.reading_false's p_false against its p_false_prior). 0 when there is no prior
+## to compare. A blank view that already finds it certainly false means no world it allows makes
+## the reading true, by what it knows of itself (a Registrar listing roles it doesn't hold) or by
+## the gift's own rule against what has happened (a Martyr's "evil" needs its target hanged, and
+## it lives): proof all the same (INF; Lantern).
+static func _proof_lift(rf: Dictionary) -> float:
+	if not rf.has("p_false_prior"):
+		return 0.0
+	var p: float = float(rf.get("p_false", 0.0))
+	var q: float = float(rf.get("p_false_prior", 1.0))
+	if q >= 1.0 or p >= 1.0:
+		return INF
+	if q <= 0.0:
+		return INF if p > 0.0 else 0.0
+	return (p / (1.0 - p)) / (q / (1.0 - q))
+
+
+## A firsthand lie (told to it directly, or a real receipt the player shows it) costs nearly all
+## its trust in the teller, as sure as it is that it wasn't an honest slip (LieGuilt; Michael,
+## Nov 30): trust *= 1 - TRUST_LIED_ABOUT_ME_SHARE * guilt, never less than the old flat
+## TRUST_ACCUSED_ME. Hearsay ("Agnes says Bart saw you out") keeps the flat loss: the relayer
+## could have made up "Bart said" (as the judge's knowledge.evil, Lantern).
+static func caught_lying(w, target, teller_id: String, kind: String, data: Dictionary, firsthand: bool = true) -> bool:
 	if target == null or not target.alive or teller_id == "" or teller_id == target.id or teller_id == "player" or not w.by_id.has(teller_id):
 		return false
 	var key: String = ""
 	var what: String = ""
+	var reading_guilt: float = -1.0
 	if kind == "sighting":
 		var nd: int = int(data.get("day", -1))
 		if nd < 0 or not str(target.history.get(w.time_key(nd, C.NIGHT), "")).begins_with("home:"):
@@ -638,26 +866,112 @@ static func caught_lying(w, target, teller_id: String, kind: String, data: Dicti
 		if rdef != null and str(rdef.get("shape")) == "NIGHT_ROUTE":
 			if not target.id in e.get("data", {}).get("seen", []):
 				return false
-			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1))})
+			return caught_lying(w, target, teller_id, "sighting", {"day": int(e.get("day", -1)), "block": str(e.get("data", {}).get("block", "")), "nightwatch_seen": e.get("data", {}).get("seen", []).duplicate()}, firsthand)
 		# Only a reading that asserts evil counts (Codex and Bailiff on #506): an allow-list of
 		# the shapes whose implicated() means "evil among these", plus the bespoke gifts that say
 		# so outright. A Medium relays what it heard; a Registrar's yes says it holds one of the
 		# listed roles, good ones included; any new gift stays out until it's added here.
-		if not _asserts_evil(e):
+		if not (target.id in Gifts.subjects(e)):
+			return _caught_reading_about_others(w, target, teller_id, e, firsthand)
+		if target.is_evil():
 			return false
-		if target.is_evil() or Gifts.implicated(e) != [target.id]:
+		# Heard firsthand, it asks its own judge (Michael, Dec 6; LieGuilt.reading_false, Lantern's
+		# #771): how likely the reading is false in the worlds it still believes, the reading left
+		# out, and how likely the teller is good all the same (a broken gift, a Marked name). It
+		# reacts only when the reading is all but proven false (LIE_PROVEN_MIN) and what it knows,
+		# not the base rate, made it so (LIE_PROVEN_LIFT, _proof_lift). With no judge to
+		# ask (hearsay, a sim-only world), the old rule: an evil-asserting reading naming it alone.
+		var rf: Dictionary = load("res://sim/lie_guilt.gd").reading_false(w, target, teller_id, e) if firsthand else {}
+		if not rf.is_empty():
+			if float(rf.get("p_false", 0.0)) < Tuning.Social.LIE_PROVEN_MIN:
+				return false
+			if _proof_lift(rf) < Tuning.Social.LIE_PROVEN_LIFT:
+				return false
+			reading_guilt = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+		elif not _asserts_evil(e) or Gifts.implicated(e) != [target.id]:
 			return false
 		key = "caught:%s:reading:%d:%s" % [teller_id, int(e.get("day", -1)), str(e.get("role", ""))]
-		what = "claimed a reading that names me evil, and I'm not"
+		what = "claimed a reading about me that I know is false"
 	else:
 		return false
-	if target.dialogue_memory.get(key, false):
+	# Once per teller and claim, at the strength it came: heard as hearsay first, the same lie
+	# shown firsthand later (the player's real receipt) still takes the full loss, without the
+	# hearsay's floor charged again (Codex on #760). An older record of `true` was firsthand.
+	var prior = target.dialogue_memory.get(key, null)
+	var upgrade: bool = firsthand and str(prior) == "hearsay"
+	if prior != null and not upgrade:
 		return false
-	target.dialogue_memory[key] = true
+	target.dialogue_memory[key] = "firsthand" if firsthand else "hearsay"
 	var before: float = float(target.npc_trust.get(teller_id, 0.5))
-	target.npc_trust[teller_id] = clampf(before - Tuning.Social.TRUST_ACCUSED_ME, 0.0, 1.0)
-	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind},
+	var guilt: float = -1.0
+	if firsthand and kind == "sighting":
+		# The block it named (a glimpse's, or the block the watch kept) places the teller there, so
+		# the judge weighs where an honest teller would have had to be (Codex on #780).
+		var claim: Dictionary = {"kind": "sighting", "night": int(data.get("day", -1)), "block": str(data.get("block", ""))}
+		if data.has("nightwatch_seen"):
+			claim = {"kind": "nightwatch", "night": int(data.get("day", -1)), "block": str(data.get("block", "")), "seen": data["nightwatch_seen"]}
+		guilt = load("res://sim/lie_guilt.gd").guilt(w, target, teller_id, claim)
+	elif kind == "reading":
+		guilt = reading_guilt
+	if upgrade and guilt <= 0.0:
+		return false  # nothing firsthand adds: the hearsay loss stands
+	var after: float = before if upgrade else before - Tuning.Social.TRUST_ACCUSED_ME
+	if guilt > 0.0:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
+	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	if guilt > 0.0:
+		# Remembered, to tell those it trusts (lied_about_me.md §4).
+		var lied: Array = target.dialogue_memory.get("lied_about_me", [])
+		var lie_kind: String = "reading" if kind == "reading" else "night"
+		var nd_l: int = int(data.get("entry", {}).get("day", -1)) if kind == "reading" else int(data.get("day", -1))
+		if not lied.any(func(r): return str(r.get("liar", "")) == teller_id and int(r.get("night", -1)) == nd_l and str(r.get("kind", "night")) == lie_kind):
+			lied.append({"liar": teller_id, "night": nd_l, "day": int(w.day), "kind": lie_kind})
+		target.dialogue_memory["lied_about_me"] = lied
+	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying", "claim": kind, "guilt": snappedf(guilt, 0.001), "firsthand": firsthand},
 		"%s trusts %s less: %s %s." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, what])
+	return true
+
+## Readings about others (BACKLOG Priority 4; Michael, Dec 12; Lantern's #985): a reading heard
+## firsthand that names only others is weighed only where the listener's own readings speak to
+## someone it names too (SourceDoubt.reading_clash_people); then the judge, as for a reading about
+## itself (LieGuilt.reading_false, which already holds its doubt in its own readings: a poisoned or
+## turned gift), with the same proof gates (LIE_PROVEN_MIN, LIE_PROVEN_LIFT). No extra discount.
+## Evil judges through its cover mind (its readings without the made-up ones), never a teammate's
+## reading. Trust only: no meeting rebuttal (none was approved for readings about others).
+static func _caught_reading_about_others(w, target, teller_id: String, e: Dictionary, firsthand: bool) -> bool:
+	if not firsthand:
+		return false
+	if target.is_evil() and w.by_id[teller_id].is_evil():
+		return false
+	var judge = target.shadow if target.is_evil() and target.shadow != null else target
+	if judge.is_evil() and not judge.is_shadow:
+		return false
+	# A real mind's own readings, its made-up ones left out; a cover mind's whole log, since the
+	# made-up readings it took as its own are its knowledge (Codex on #1000).
+	var own: Array = judge.info_log.filter(func(x): return x is Dictionary and (judge.is_shadow or not x.get("fake", false)))
+	var clash: Array = load("res://workshop/source_doubt.gd").reading_clash_people(own, e, target.id)
+	if clash.is_empty():
+		return false
+	var rf: Dictionary = load("res://sim/lie_guilt.gd").reading_false(w, judge, teller_id, e)
+	if rf.is_empty() or float(rf.get("p_false", 0.0)) < Tuning.Social.LIE_PROVEN_MIN or _proof_lift(rf) < Tuning.Social.LIE_PROVEN_LIFT:
+		return false
+	var guilt: float = clampf(float(rf.get("p_false", 0.0)) * (1.0 - float(rf.get("honest_share", 1.0))), 0.0, 1.0)
+	var key: String = "caught:%s:reading_other:%d:%s" % [teller_id, int(e.get("day", -1)), str(e.get("role", ""))]
+	if target.dialogue_memory.has(key):
+		return false
+	target.dialogue_memory[key] = "firsthand"
+	var before: float = float(target.npc_trust.get(teller_id, 0.5))
+	var after: float = before - Tuning.Social.TRUST_ACCUSED_ME
+	if guilt > 0.0:
+		after = minf(after, before * (1.0 - Tuning.Social.TRUST_LIED_ABOUT_ME_SHARE * guilt))
+		var lied: Array = target.dialogue_memory.get("lied_about_other", [])
+		lied.append({"liar": teller_id, "subjects": clash.duplicate(), "night": int(e.get("day", -1)), "day": int(w.day), "kind": "reading", "role": str(e.get("role", ""))})
+		target.dialogue_memory["lied_about_other"] = lied
+	target.npc_trust[teller_id] = clampf(after, 0.0, 1.0)
+	var names: String = ", ".join(PackedStringArray(clash.map(func(x): return w.by_id[x].name if w.by_id.has(x) else str(x))))
+	w.dlog.add("npc_trust", target.id, teller_id, {"from": snappedf(before, 0.01), "to": snappedf(target.npc_trust[teller_id], 0.01), "why": "caught_lying_reading_other",
+		"subjects": clash, "guilt": snappedf(guilt, 0.001), "p_false": snappedf(float(rf.get("p_false", 0.0)), 0.001)},
+		"%s trusts %s less: %s claimed a reading about %s that its own readings say is false." % [target.name, w.by_id[teller_id].name, w.by_id[teller_id].name, names])
 	return true
 
 static func gossip_bond(l, s, item: Dictionary) -> float:
@@ -725,6 +1039,8 @@ static func tavern_whispers(w) -> void:
 			var d = here[i]
 			var m = here[j]
 			if Evil.unshared_intel(d, m) + Evil.unshared_intel(m, d) > 0 and w.decision_roll(d, "whisper_intelligence", Tuning.Social.TAVERN_WHISPER_CHANCE, {}, m.id):
+				d.talked_with[m.id] = w.day
+				m.talked_with[d.id] = w.day
 				Evil.share_intel(w, d, m, "whisper in the crowded tavern")
 
 # ---------------------------------------------------------------- agreement
@@ -776,7 +1092,9 @@ static func vote_agreement_trust(w, nominee_id: String, yes: Array, no: Array) -
 ## Trust from a reading that confirms what I know or strongly believe (BACKLOG, Michael, Nov 19,
 ## set R3): each reading a good listener holds is judged once (ReadingConfirm.assess, on the
 ## listener's chances before it heard it), and a confirmation raises its trust in the teller by
-## the tier's size. The record (`workshop_state.confirmed_readings`: teller -> its best
+## the tier's size. A reading a Martyr's save later proves before the town is judged again, once,
+## since it was always heard before the save, and earns what's left up to that tier's size
+## (playtest 73881; Michael, Dec 10). The record (`workshop_state.confirmed_readings`: teller -> its best
 ## confirmation; kept with the NPC's beliefs, not `dialogue_memory`, which holds only speech) is kept for
 ## what the NPC says (MindDialogue / MindMeeting: "their readings agree with what I know"). An
 ## evil NPC's good self keeps the record too, so it can say so honestly; its own trust doesn't
@@ -786,6 +1104,8 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 	var moved: bool = false
 	var RC = load("res://workshop/reading_confirm.gd")
 	var seen: Dictionary = n.workshop_state.get("confirm_seen", {})
+	# Readings first judged after a save that proves them, which it never judges again.
+	var late: Dictionary = n.workshop_state.get("confirm_late", {})
 	var record: Dictionary = n.workshop_state.get("confirmed_readings", {})
 	var rank: Dictionary = {"small": 1, "moderate": 2, "known": 3}
 	var size: Dictionary = {"small": Tuning.Trust.READING_TRUST_SMALL, "moderate": Tuning.Trust.READING_TRUST_MODERATE, "known": Tuning.Trust.READING_TRUST_KNOWN}
@@ -795,11 +1115,27 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		# Once for each reading: a Medium's relay of a reading already heard is the same reading
 		# (its logical origin), though its receipt has an id of its own (Codex on #319).
 		var origin: String = str(c.get("logical_origin", cid))
-		if str(c.get("kind", "")) != "report" or src == n.id or seen.has(origin) or not w.by_id.has(src):
+		if str(c.get("kind", "")) != "report" or src == n.id or not w.by_id.has(src):
 			continue
-		seen[origin] = true
-		var r: Dictionary = RC.assess(view, c, listener, chances)
+		var before: String = str(seen.get(origin, ""))
+		if seen.has(origin) and (before == "known" or late.has(origin) or not RC.proved_in_public(c, listener)):
+			continue
+		# A reading first judged after the save that proves it repeats what the whole town already
+		# knows, which anyone could, evil too: it's judged as if there were no save (Lantern on #908).
+		var judge_as: Dictionary = listener
+		if not seen.has(origin) and RC.proved_in_public(c, listener):
+			late[origin] = true
+			judge_as = listener.duplicate()
+			var bare: Dictionary = listener.get("knowledge", {}).duplicate()
+			bare.erase("public_roles")
+			judge_as["knowledge"] = bare
+		var r: Dictionary = RC.assess(view, c, judge_as, chances)
 		var tier: String = str(r.get("tier", "none"))
+		# The highest tier reached stays: a later judgement lower than it changes nothing, so the
+		# step to a higher one is only what's left (Lantern on #908).
+		if seen.has(origin) and int(rank.get(tier, 0)) <= int(rank.get(before, 0)):
+			continue
+		seen[origin] = tier
 		if not rank.has(tier):
 			continue
 		var best: Dictionary = record.get(src, {})
@@ -811,11 +1147,14 @@ static func reading_confirm_trust(w, n, view: Dictionary, listener: Dictionary, 
 		if n.is_shadow or n.is_evil():
 			continue
 		var was: float = n.npc_trust.get(src, 0.5)
-		n.npc_trust[src] = clampf(was + float(size[tier]), 0.0, 1.0)
+		var step: float = float(size[tier]) - float(size.get(before, 0.0))
+		n.npc_trust[src] = clampf(was + step, 0.0, 1.0)
 		moved = moved or not is_equal_approx(was, n.npc_trust[src])
-		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": float(size[tier]), "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
+		w.dlog.add("npc_trust", n.id, src, {"to": snappedf(n.npc_trust[src], 0.001), "step": step, "confirmation": tier, "source": str(r.get("source", "")), "card": cid},
 			"%s's reading confirms what %s %s (%s)" % [src, n.id, "knows" if tier == "known" else "believes", tier])
 	n.workshop_state["confirm_seen"] = seen
+	if not late.is_empty():
+		n.workshop_state["confirm_late"] = late
 	n.workshop_state["confirmed_readings"] = record
 	return moved
 

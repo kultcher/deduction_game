@@ -17,6 +17,8 @@ developer; agents do the coding, testing and all of Git.
    leftovers from earlier purges.
 3. `BACKLOG.md` for what's next, `DESIGN.md` for how each system works and why,
    `docs/belief_model.md` for how NPCs form beliefs (the connections model),
+   `docs/workshop_reasoning_status.md` for the current status of premises, attention and
+   memory, card answers, solver assumptions, and interlinked premises,
    `TUNING_NARRATIVE.md` for how the systems push on each other. `README.md` has the code
    map and the dev-log format. The numbers all live in `sim/tuning.gd`.
 
@@ -35,7 +37,7 @@ handoff log and PRs are how they talk, not Michael relaying.
 | **Quill** | Evidence and challenges: reading challenges, the graded test, evidence types, the Test juror. |
 | **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and tutorials once mechanics settle. |
 | **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment (the line boil, `docs/line_boil.md`), animation, and the art pipeline and its tools. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
-| **Vicar** (design) | Design discussion, brainstorming and documentation, with Michael directly. **Writes no game code.** Owns `DESIGN.md` (its shape and design reasoning; leads still update docs for what they build) and design notes under `docs/design/` (proposals, explorations, options awaiting a decision). Records Michael's decisions, dated, and tells Seneschal which lead should build them. |
+| **Vicar** (design) | Design discussion, brainstorming and documentation, with Michael directly. **Writes no game code.** Owns `DESIGN.md` (its shape and design reasoning; leads still update docs for what they build) and design notes under `docs/design/` (proposals, explorations, options awaiting a decision). Records Michael's decisions, dated, and tells Seneschal which lead should build them. Keeps `CHANGELOG.md` (what changed, by day, in game terms) current from main's merges and the handoff entries. |
 | **Coroner** (per playtest) | Playtest review: one fresh session per playtest, started by Seneschal. Replays the log at its own build, explains the decisive moments, and writes `docs/playtests/<seed>.md`, following `docs/playtests/README.md`. Routes bugs and balance findings to the owning lead, proposals to Seneschal, design questions to Vicar. Changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. Run as a subagent or a fresh session when asked; not a standing session. |
 | **Steward** (scheduled) | Maintenance: a scheduled task, Monday and Thursday early morning (US Eastern). A STANDARD pass Monday, DEEP Thursday, following `docs/maintenance/README.md`. Opens a PR with `docs/maintenance/<date>.md` and any doc-only fixes; code findings go in the report for the owning lead. |
@@ -73,13 +75,26 @@ $GODOT --headless --path . --script res://tools/autoplay.gd -- --seed 1 --games 
 python3 tools/tuning_index.py                                     # after editing sim/tuning.gd comments
 ```
 
-`tools/ci_fast_suites.txt` is what CI runs on a PR, plus `tools/ci_slow_suites.txt` when the
-PR changes `sim/` or `workshop/`; main and the nightly run run everything. Run a suite by
-itself with `$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print
-failures and still exit 0, so use the runner, which checks the text.
+CI on a PR picks a lane from the files it changes (Michael, Dec 1; details in `ci.yml`'s header):
+- **docs:** only `.md` files. Nothing runs.
+- **presentation:** only `ui/`, `assets/`, `fonts/`, `addons/`, `.md` and test scripts. The fast
+  list runs, and golden is skipped.
+- **code:** anything else. The fast list and golden run.
+- **belief:** anything under `sim/`, `workshop/` or `game/`. The fast list, the slow list and
+  golden run.
+
+In every lane, the suites the PR adds or changes run too. The fast list
+(`tools/ci_fast_suites.txt`) holds suites of about 15 s or less. The slow list
+(`tools/ci_slow_suites.txt`) is kept to about 15 minutes. Shards are balanced by the times in
+`tools/ci_suite_times.txt`. Main and the nightly run run everything, and a red nightly is fixed
+the next day. Run a suite by itself with
+`$GODOT --headless --path . --script res://tools/<suite>.gd`. Some suites print failures and
+still exit 0, so use the runner, which checks the text.
 
 The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
-(`GODOT=godot`) and the .NET 8 SDK.
+(`GODOT=/usr/local/bin/godot`) and the .NET 8 SDK. Give `run_gd_tests.py` the full path: it
+resolves `--godot` against the working directory, so a bare `godot` fails every suite as
+"infrastructure".
 
 ## Rules
 
@@ -88,6 +103,9 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 
 - **`main` moves only when green:** the build, the suites, Codex's review, and a golden
   capture identical at `--tol 0` to `BASELINE` in `.github/workflows/ci.yml`.
+- **Workshop/reasoning status:** any PR that changes premises, NPC attention or memory,
+  card answers, solver assumptions, or interlinked premises updates
+  `docs/workshop_reasoning_status.md` in the same PR, following that file's update rule.
 - **Docs-only PRs** (only `.md` files, which the code doesn't read) skip CI; Bailiff still
   reviews and merges them, and they need no golden check. If you already have an open
   docs-only PR, add further docs changes to it (each with its own handoff file) rather than
@@ -96,7 +114,8 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
 - **A change that moves golden re-baselines in the same PR:** capture twice (the two must
   be identical), commit the capture as `tools/golden/baseline_<sha7>/`, set `BASELINE` in
   `ci.yml`, and update "Current baseline" in `docs/golden_baseline.md` (what diverged and
-  each seed's outcome). Golden-moving PRs merge one at a time. If a change shouldn't move
+  each seed's outcome). Delete the baseline folder the new one replaces, in the same PR
+  (Michael, Dec 7). Golden-moving PRs merge one at a time. If a change shouldn't move
   golden and does, that's a bug to explain before merging.
 - **Codex reviews every PR when it opens.** Answer each finding on its thread, fix or
   explain, resolve it, then comment `@codex review` (the one `@` mention allowed in
@@ -124,11 +143,34 @@ The cloud environment's setup script installs Godot at `/usr/local/bin/godot`
   on what. Never edit another PR's entry and never append to `docs/handoff_log.md`; a
   follow-up gets its own file. One file per entry is what keeps PRs from conflicting.
 - **Tests:** a suite that needs a particular deal finds a seed with `tools/fixture_seeds.gd`
-  rather than hard-coding one. New suites are `tools/test_*.gd`; add any that runs in
+  rather than hard-coding one. A test builds its situation the way the game could produce it
+  (Michael, Dec 7): a real deal found with `tools/fixture_seeds.gd`, and claims and readings
+  from someone who could really make them (the real holder, or an evil bluffer). Set claims
+  with `FixtureSeeds.inject_claim`, and give its `deliberate` argument a reason when a good
+  soul's claim is meant to be wrong. A test that must inject something the game can't produce
+  says so in a comment, with the reason. Seeds and outcomes (Michael, Dec 13):
+  - **Scenario tests** find their deal with `tools/fixture_seeds.gd`, using bounded, setup-only
+    searches: a search finds the right cast or conditions, never the outcome under test.
+  - **Behavioural outcomes** are exercised deterministically, through controlled inputs and the
+    scoped decision draws (#1016), not by searching for a game where the outcome happened.
+  - **Statistical tests** may use a documented, fixed seed cohort, so populations stay comparable
+    across changes. The suite states the cohort, its size, the expected rate and tolerance, and
+    asserts that the eligible count is non-zero.
+  - **Historical regression tests** may keep a specific seed when reproducing that recorded game
+    is the point. The test cites the playtest or PR, and fails loudly if the deal no longer
+    reproduces.
+
+  New suites are `tools/test_*.gd`; add any that runs in
   under about 15 seconds to `tools/ci_fast_suites.txt`, at its alphabetical place (the list
-  is kept sorted so that PRs don't all conflict on its last line). A slower suite that tests
-  what NPCs do or believe can go on `tools/ci_slow_suites.txt` instead; otherwise it runs
-  on main only.
+  is kept sorted so that PRs don't all conflict on its last line). A slower suite runs on main
+  and the nightly run only, unless it has caught PR breaks in what NPCs do or believe. Then it
+  can go on `tools/ci_slow_suites.txt`, which stays at about 15 minutes in all (Michael,
+  Dec 1). A PR always runs the suites it changes.
+- **Comment the decision behind a fix (Michael, Dec 9):** when a fix or deliberate behaviour
+  follows a decision, a playtest or a review, put a comment beside it saying what it does and
+  citing the source: `(Michael, Nov 22)`, `(playtest 73881, note 7)`, `(Codex on #806)`. Before
+  changing behaviour, read the comments there. If a change would undo a cited decision, flag it
+  to Michael and hold.
 - **Two failed attempts at the same problem:** stop and tell Michael, with the exact error.
 
 ## What you may decide, and what waits for Michael

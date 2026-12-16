@@ -1,0 +1,301 @@
+## Evil's frames (docs/design/two_frames.md; Michael, Dec 11): the people evil's story names as
+## the Demon ("demon") and as a Minion ("minion"), and which frame each kind of lie goes to
+## (section 3's table). The one place callers ask, so the Storyteller's evil-lean rules and evil's
+## own lies agree (Quill and Beadle, Dec 11).
+##
+## Step 1: the Minion frame is the scapegoat (`evil_plan["scapegoat"]`), and the Demon frame has its
+## own slot (`evil_plan["demon_frame"]`). A scripted case that fixes only the scapegoat (the
+## tutorial) keeps one frame (`evil_plan["one_frame"]`): both frames are the scapegoat, as before.
+##
+## A frame is someone living whom the town hasn't seen proven innocent (a Martyr's save, or a ward
+## announced to have stopped the Demon's attack on them); otherwise "" (no frame). Reads only.
+extends RefCounted
+
+const C = preload("res://sim/content.gd")
+const Gifts = preload("res://sim/gifts.gd")
+const Tuning = preload("res://sim/tuning.gd")
+
+## The Demon frame gets the full push at five alive (Michael, Dec 11), where a made-up Seer already
+## frames every night (roles/seer.gd).
+const FULL_PUSH_ALIVE: int = 5
+
+## Each lie kind and the frame it goes to. "either" goes to the frame evil is pushing (push_target:
+## the Minion frame until the full push, then the Demon frame); "neither" names no frame (the
+## Gravedigger reads whoever was hanged).
+const LIE_KINDS: Dictionary = {
+	"murder_block_sighting": "demon",  # a sighting on the murder block, the planted one and rumours too
+	"seer_yes": "demon",               # "one of these two reads as the Demon"
+	"augur_hot": "demon",              # puts the Demon where the frame was
+	"changeling_face": "demon",        # a walk past the victim's block looks like the killer's
+	"archivist": "minion",             # names a Minion's role
+	"leaving_home_sighting": "either", # anyone might walk at night
+	"evil_unspecified": "either",      # Dowser, Magistrate, Hearthwitch: evil, not which kind
+	"gravedigger": "neither",
+}
+
+## The lie kind of a made-up reading from each bluffed gift. Any gift not listed speaks of evil,
+## not which kind ("evil_unspecified").
+const BLUFF_KINDS: Dictionary = {
+	"seer": "seer_yes",
+	"augur": "augur_hot",
+	"archivist": "archivist",
+	"gravedigger": "gravedigger",
+}
+
+## Keeps one frame (a scripted case that fixes only the scapegoat): both frames are the scapegoat.
+static func one_frame(w) -> bool:
+	return bool(w.evil_plan.get("one_frame", false))
+
+## The Demon frame ("demon") or the Minion frame ("minion"), or "" if there is none.
+static func frame(w, kind: String) -> String:
+	if not kind in ["demon", "minion"]:
+		push_warning("EvilFrames.frame: unknown kind %s" % kind)
+		return ""
+	var key: String = "demon_frame" if kind == "demon" and not one_frame(w) else "scapegoat"
+	var id: String = str(w.evil_plan.get(key, ""))
+	if id == "" or not w.by_id.has(id) or not w.by_id[id].alive or proven_innocent(w, id):
+		return ""
+	return id
+
+## The brakes (section 6; Michael, Dec 12): the town's chance that a frame is evil, by what has
+## been told in public, cached while the public record stands. Not saved: worked out again from the
+## record, so it never moves a draw.
+static var _town_cache: Dictionary = {}
+## Tests only: {id: chance} to stand in for the town's chance.
+static var chance_override: Dictionary = {}
+
+## How likely the town would think `id` evil, from the readings shared so far (FabricationCheck's
+## neutral listener on the public cards), or -1 if the record can't be judged.
+static func town_chance(w, id: String) -> float:
+	if id == "" or not w.by_id.has(id):
+		return -1.0
+	if chance_override.has(id):
+		return float(chance_override[id])
+	var FC = load("res://sim/fabrication_check.gd")
+	# The public tellings of readings too: a dead soul's reading counts once told (heard_cards), which
+	# the record key alone doesn't see (Codex on #974).
+	var told: int = w.public_log.filter(func(ev): return str(ev.get("kind", "")) == "reading").size()
+	var key: String = "%d|%d|%s|%d|%s" % [w.get_instance_id(), w.day, FC.record_key(w), told, id]
+	if _town_cache.has(key):
+		return float(_town_cache[key])
+	if _town_cache.size() > 4096:
+		_town_cache.clear()
+	var RA = load("res://workshop/reason_attribution.gd")
+	var post: Dictionary = FC._posteriors(RA.public_view_from_world(w), heard_cards(w), [id])
+	var v: float = float(post.get(id, -1.0)) if not post.is_empty() else -1.0
+	_town_cache[key] = v
+	return v
+
+## The readings the town has heard, as public cards (Codex on #974). A dead holder's reading counts
+## once a public telling of it is logged (`Evil._heard_publicly`, the readings lean's test), whatever
+## its shared flag: a Medium's retrieval marks it shared before anyone is told, and a friend's relay
+## after the death leaves it unshared. A living holder's counts by its shared flag, as FabricationCheck reads it (a knell, a Sexton's toll
+## are public without a logged reading).
+static func heard_cards(w) -> Array:
+	var FC = load("res://sim/fabrication_check.gd")
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for p in w.npcs:
+		for i in range(p.info_log.size()):
+			var e: Dictionary = p.info_log[i]
+			if e.get("disowned", false) or str(e.get("role", "")) in FC.SKIP_ROLES:
+				continue
+			# A dead holder's by a public telling alone, whatever its shared flag says: a friend's relay
+			# leaves it unshared, a Medium's retrieval marks it shared untold (Codex on #974).
+			if p.alive and not e.get("shared", false):
+				continue
+			if not p.alive and not Evil._heard_publicly(w, p.id, e):
+				continue
+			out.append(FC._card(p.id, e, i))
+	return out
+
+## Whether evil has noticed that the town already suspects frame `id` plenty: the town's chance
+## reaches FRAME_PLENTY, and the Demon notices on an Insight roll, drawn once a day per frame from
+## its own seeded stream (as the readings lean is), so no other draw moves. Careless evil keeps
+## piling on: some obvious frames stay in the game for the player to catch (section 6).
+static func braked(w, id: String) -> bool:
+	if id == "" or not is_frame(w, id):
+		return false
+	if town_chance(w, id) < Tuning.Evil.FRAME_PLENTY:
+		return false
+	var d = w.demon()
+	var ins: float = clampf(float(d.traits.get("insight", 0.5)), 0.0, 1.0) if d != null else 0.5
+	var r := RandomNumberGenerator.new()
+	r.seed = hash([w.seed_value, "frame_plenty", w.day, id])
+	var noticed: bool = r.randf() < Tuning.Evil.FABRICATION_NOTICE_BASE + Tuning.Evil.FABRICATION_NOTICE_INSIGHT * ins
+	_log_brake(w, id, "noticed" if noticed else "missed")
+	return noticed
+
+## Whether every frame evil has is braked (and it has one).
+static func all_braked(w) -> bool:
+	var fs: Array = []
+	for k in ["demon", "minion"]:
+		var f: String = frame(w, k)
+		if f != "" and not (f in fs):
+			fs.append(f)
+	return not fs.is_empty() and fs.all(func(f): return braked(w, f))
+
+## The other frame from `id`, or "".
+static func other_frame(w, id: String) -> String:
+	var d: String = frame(w, "demon")
+	var m: String = frame(w, "minion")
+	if id == d:
+		return m if m != d else ""
+	if id == m:
+		return d if d != m else ""
+	return ""
+
+## A frame target with the brakes on: `id` itself unless evil has noticed the town suspects it
+## plenty; then the other frame, unless that one is braked too or there is none, when it's "".
+static func brake(w, id: String) -> String:
+	if not braked(w, id):
+		return id
+	var o: String = other_frame(w, id)
+	if o != "" and not braked(w, o):
+		_log_brake(w, id, "to:" + o)
+		return o
+	_log_brake(w, id, "spare")
+	return ""
+
+## One think a day per frame and outcome, from the Demon, so the reveal can say why a lie moved.
+static func _log_brake(w, id: String, what: String) -> void:
+	var logged: Dictionary = w.evil_plan.get("brake_logged", {})
+	var key: String = "%d:%s:%s" % [w.day, id, what]
+	if logged.has(key):
+		return
+	logged[key] = true
+	w.evil_plan["brake_logged"] = logged
+	var who: String = w.demon_id if w.by_id.has(w.demon_id) else id
+	var nm: String = w.by_id[id].name if w.by_id.has(id) else id
+	var pct: int = int(round(100.0 * town_chance(w, id)))
+	if what == "noticed":
+		w.dlog.think(who, "plan", "Evil: the town already suspects %s plenty (about %d%%); it lets up on them." % [nm, pct])
+	elif what == "missed":
+		w.dlog.think(who, "plan", "Evil: didn't notice the town already suspects %s plenty (about %d%%); it keeps on at them." % [nm, pct])
+	elif what.begins_with("to:"):
+		var o: String = what.substr(3)
+		w.dlog.think(who, "plan", "Evil: its next lies go to %s instead of %s." % [w.by_id[o].name if w.by_id.has(o) else o, nm])
+	else:
+		w.dlog.think(who, "plan", "Evil: the town suspects both its frames plenty; today its lies and accusations spare everyone.")
+
+## The full push on the Demon frame: five or fewer alive.
+static func full_push(w) -> bool:
+	return w.living().size() <= FULL_PUSH_ALIVE
+
+## Whom evil's voices push (accusations, nominations, "if I had to name one"): the Minion frame
+## early, the Demon frame from the full push (Michael, Dec 11). Either one when the other is gone.
+## Braked (section 6) unless `raw`.
+static func push_target(w, raw: bool = false) -> String:
+	var d: String = frame(w, "demon")
+	var m: String = frame(w, "minion")
+	var t: String = d if full_push(w) and d != "" else (m if m != "" else d)
+	return t if raw else brake(w, t)
+
+## Where the day's planted sighting and rumour go: the Demon frame, as a sighting on the murder
+## block does (section 3). The Minion frame when there's no Demon frame. Braked unless `raw`.
+static func plant_target(w, raw: bool = false) -> String:
+	var d: String = frame(w, "demon")
+	var t: String = d if d != "" else frame(w, "minion")
+	return t if raw else brake(w, t)
+
+## Whether `id` is either of evil's frames. Evil votes to hang either, and piles onto either
+## (if the town turns on the Demon frame early, evil joins in: Michael, Dec 11).
+static func is_frame(w, id: String) -> bool:
+	return id != "" and (id == frame(w, "demon") or id == frame(w, "minion"))
+
+## The frame a lie of `lie_kind` goes to (section 3), or "" for none or an unknown kind. Evil's
+## own lies are braked (section 6); `raw` is the frame itself, for the Storyteller's rules, which
+## aren't (Michael, Dec 11, settling question C).
+static func frame_for(w, lie_kind: String, raw: bool = false) -> String:
+	if not LIE_KINDS.has(lie_kind):
+		push_warning("EvilFrames.frame_for: unknown lie kind %s" % lie_kind)
+		return ""
+	var t: String = ""
+	match str(LIE_KINDS[lie_kind]):
+		"neither":
+			return ""
+		"either":
+			t = push_target(w, true)
+		var k:
+			t = frame(w, k)
+	return t if raw else brake(w, t)
+
+## The person a made-up reading of `role` should aim at: its lie kind's frame, or the scapegoat
+## when that gives none (a Gravedigger, or no frame of that kind left).
+static func bluff_target(w, role: String, raw: bool = false) -> String:
+	var t: String = frame_for(w, str(BLUFF_KINDS.get(role, "evil_unspecified")), raw)
+	return t if t != "" else str(w.evil_plan.get("scapegoat", ""))
+
+## Which frame a made-up reading speaks to: "demon", "minion" or "either" (by its gift's lie kind).
+## A Medium's relay of a reading speaks as the gift it relays (Codex on #955), as Gifts.implicated
+## reads it.
+static func entry_frame_kind(e: Dictionary) -> String:
+	var it: Dictionary = e.get("data", {}).get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return entry_frame_kind(it["entry"])
+	return str(LIE_KINDS.get(str(BLUFF_KINDS.get(str(e.get("role", "")), "evil_unspecified")), "either"))
+
+## What evil has already called `id` before anyone, by a gift that names the kind (section 5: the
+## swapping limit): "minion" for a told made-up Archivist reading naming them, "demon" for a told
+## made-up Seer "yes" or Augur reading, "" for neither (or both, which locks nothing). Told to
+## anyone counts, in private too (Codex on #955), as Evil._lie_committed has it.
+static func called_as(w, id: String) -> String:
+	var minion := false
+	var demon := false
+	var Evil = load("res://sim/evil.gd")
+	for m in w.evil_team():
+		for i in range(m.info_log.size()):
+			var e: Dictionary = m.info_log[i]
+			if not e.get("fake", false) or not id in Gifts.implicated(e):
+				continue
+			if not e.get("shared", false) and not Evil._lie_committed(m, i):
+				continue
+			match entry_frame_kind(e):
+				"minion":
+					minion = true
+				"demon":
+					demon = true
+	if minion == demon:
+		return ""
+	return "minion" if minion else "demon"
+
+## A plant that would clear the Demon frame (Michael, Dec 12): no evil plant does. Seer "no", a
+## Dowser's 0, a Clerk's or Archivist's word for them, anything the reading speaks for. A
+## Magistrate's parity reading clears them too when, by what evil knows of the other party, it
+## puts them on the good side: "same side" beside a good soul, or "different teams" beside one of
+## evil's own (Codex on #955: a good soul nominating the Demon frame is "different teams").
+static func clears_demon_frame(w, e: Dictionary) -> bool:
+	var d: String = frame(w, "demon")
+	if d == "":
+		return false
+	if d in Gifts.clears(e):
+		return true
+	var data: Dictionary = e.get("data", {})
+	# A Medium's relay of a reading clears whom the relayed reading would, read with its own day
+	# and data (Codex on #955: a relayed Augur Cold or Magistrate parity).
+	var it: Dictionary = data.get("item", {})
+	if str(e.get("role", "")) == "medium" and str(it.get("type", "")) == "reading" and it.get("entry", null) is Dictionary:
+		return clears_demon_frame(w, it["entry"])
+	# An Augur's Cold (or Warm) where the Demon frame spent that part of the day says the Demon
+	# wasn't with them (Codex on #955): Cold or Warm at the same place, Cold anywhere on its block.
+	if str(e.get("role", "")) == "augur" and data.has("level") and w.by_id.has(d):
+		var lvl: String = str(data["level"])
+		var at: String = str(w.by_id[d].history.get(w.time_key(int(e.get("day", -1)), int(data.get("phase", 0))), ""))
+		var loc: String = str(data.get("loc", ""))
+		if at != "" and loc != "" and C.LOCATIONS.has(at) and C.LOCATIONS.has(loc):
+			if at == loc and lvl != "hot":
+				return true
+			if lvl == "cold" and w.loc_block(at) == w.loc_block(loc):
+				return true
+	if str(e.get("role", "")) == "magistrate" and data.has("same"):
+		var pair: Array = [str(data.get("nominator", "")), str(data.get("nominee", ""))]
+		if d in pair:
+			var other: String = pair[1] if pair[0] == d else pair[0]
+			if w.by_id.has(other):
+				return bool(data["same"]) != bool(w.by_id[other].is_evil())
+	return false
+
+## Proven innocent before the town: a Martyr's save, or a ward announced to have stopped the
+## Demon's attack on them. As Evil.proven_innocent, kept here so this file stands alone.
+static func proven_innocent(w, id: String) -> bool:
+	return w.proven_good(id) or w.public_log.any(func(e): return e["kind"] == "ward_announced" and id in e["subjects"])

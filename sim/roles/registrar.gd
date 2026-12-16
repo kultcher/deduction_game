@@ -78,7 +78,7 @@ func on_reading_heard(listener, source, entry: Dictionary, fresh: bool) -> void:
 		listener.cleared[tgt] = true
 
 
-func draw_slate(w, broken: bool = false) -> Array:
+func draw_slate(w, _broken: bool = false) -> Array:
 	var sc = w.case_script
 	var town_pool: Array = sc.town.filter(func(r): return r != "registrar")
 	var minion_pool: Array = sc.minions.duplicate()
@@ -90,19 +90,8 @@ func draw_slate(w, broken: bool = false) -> Array:
 			var mr: String = "scion" if mid == w.scion_rose else str(w.by_id[mid].role)
 			if mr in minion_pool and not (mr in in_minions):
 				in_minions.append(mr)
-	var out_good: Array = town_pool.filter(func(r): return not (r in in_good))
-	var out_minions: Array = minion_pool.filter(func(r): return not (r in in_minions))
 	var use_minion: bool = not minion_pool.is_empty() and town_pool.size() >= 2 and w.chance(0.5)
 	var roles: Array = []
-	if broken:
-		# A Delusional Registrar draws an out-of-play slate whenever the script has enough
-		# spare roles, so the Night 0 reading is genuinely false.
-		if use_minion and not out_minions.is_empty() and out_good.size() >= 2:
-			roles.append(w.pick(out_minions))
-			roles.append_array(w.shuffled(out_good).slice(0, 2))
-			return w.shuffled(roles)
-		if out_good.size() >= 3:
-			return w.shuffled(out_good).slice(0, 3)
 	if use_minion:
 		var m_pick: String = w.pick(minion_pool)
 		roles.append(m_pick)
@@ -128,7 +117,7 @@ func draw_slate(w, broken: bool = false) -> Array:
 func _ensure_slate(w, n) -> Array:
 	if n.registrar_roles.size() == 3:
 		return n.registrar_roles
-	n.registrar_roles = draw_slate(w, n.secret_mod == "delusional")
+	n.registrar_roles = draw_slate(w)
 	return n.registrar_roles
 
 
@@ -191,19 +180,34 @@ func _slate_has_in_play(w, roles: Array) -> bool:
 	return false
 
 
+## A broken Registrar's answer leaning evil (Michael, Dec 7): incriminate a good claimant whenever
+## a reading can. A good soul whose public claim is on the register reads "no" (the claim looks
+## false); one whose claim isn't on it reads "yes" (a listed role, so not the one claimed, or a
+## Minion when one is listed); a good soul with no public claim reads "yes" only when a Minion is
+## listed. An evil soul whose bluff is on the register reads "yes" (its cover holds), even beside
+## its true Minion role; anyone else "no".
+func evil_answer(w, tgt, roles: Array, has_minion: bool) -> bool:
+	if not tgt.is_evil():
+		var claim: String = str(tgt.claimed_role) if tgt.claim_public else ""
+		if claim in ["", "none"]:
+			return has_minion
+		return not (claim in roles)
+	var bluff: String = str(w.evil_plan.get("bluffs", {}).get(tgt.id, ""))
+	if bluff == "" and tgt.claim_public:
+		bluff = str(tgt.claimed_role)
+	return bluff in roles
+
+
 func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
 	if w.day == 0:
-		# Like Executor's Night 0 charge, the Registrar's permanent 3-role register is only
-		# corrupted if the Registrar is permanently Delusional; a Night 0 blind poison cannot
-		# permanently brick Night 1+ checks or break the solver's >=1 in-play invariant on
-		# later healthy nights.
-		var slate_broken: bool = n.secret_mod == "delusional"
-		var roles: Array = draw_slate(w, slate_broken)
+		# Neither Poison nor Delusion corrupts the Registrar's permanent Night 0 slate:
+		# it always contains >= 1 in-play role, and only Night 1+ checks can be mistaken.
+		var roles: Array = draw_slate(w)
 		if roles.size() != 3:
 			return {}
 		n.registrar_roles = roles.duplicate()
-		var ok: bool = not slate_broken and _slate_has_in_play(w, roles)
+		var ok: bool = _slate_has_in_play(w, roles)
 		return {
 			"data": {"roles": roles.duplicate()},
 			"true": ok,
@@ -222,10 +226,37 @@ func generate_reading(w, n, _ctx: Dictionary, mind) -> Dictionary:
 	var has_minion: bool = roles_n.any(func(r): return C.is_minion(str(r)))
 	var yes: bool = true_yes
 	var swhy: String = ""
-	if not yes and has_minion and tgt.secret_mod == "marked" and w.chance(0.5):
-		yes = true
+	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate (0.5,
+	# MARKED_EVIL_CHANCE, with it off, as before).
+	var st = w.storyteller
+	var marked_yes: bool = false
+	if not yes and has_minion and tgt.secret_mod == "marked":
+		var reg: bool = st.marked_check(w, n, tgt, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE) if st != null else w.chance(Tuning.Setup.MARKED_EVIL_CHANCE)
+		if reg:
+			yes = true
+			marked_yes = true
+	var reported_yes: bool = yes
+	if broken and st != null and st.is_active():
+		# Wrong three times in four (Michael, Dec 7), and leaning evil, evil_answer: incriminate a
+		# good claimant whenever a reading can. Off: the old coin.
+		var ev_ans: bool = evil_answer(w, tgt, roles_n, has_minion)
+		reported_yes = st.broken_yes_no(w, "registrar_broken", n, true_yes, ev_ans, [tid], {"target": tid}, false)
+		# No broken reading clears evil's Demon frame (Michael, Dec 12): a "yes" on a register with
+		# no Minion speaks for its target, so on the frame a broken one reads "no" (which may be the
+		# truth: the fallback, as the Dowser's A1). The note is kept once the answer is final
+		# (Codex on #987).
+		if reported_yes and not has_minion and tid == load("res://sim/evil_frames.gd").frame(w, "demon"):
+			reported_yes = false
+		if reported_yes != true_yes:
+			st.note_reading(w, st.broken_cause(n), n, [tid], reported_yes, true_yes)
+	elif broken:
+		reported_yes = w.chance(0.5)
+	elif marked_yes:
+		# Only a reading heard as the Marked one is the Mark's: a broken gift's answer replaces it,
+		# and its note is the broken one (Codex on #849).
 		swhy = "a Marked soul reads as a Minion on the register"
-	var reported_yes: bool = w.chance(0.5) if broken else yes
+		if st != null:
+			st.note_reading(w, "marked", n, [tid], true, true_yes)
 	return {
 		"data": {"roles": roles_n.duplicate(), "target": tid, "yes": reported_yes},
 		"true": (reported_yes == true_yes) and _slate_has_in_play(w, roles_n),
@@ -295,8 +326,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 			yes = true
 			why = "backed the false claim of %s, a fellow evil, when asked to" % mate.id
 		elif not t_npc.is_evil() and t_npc.claim_public and t_npc.claimed_role in roles and tid != s:
-			yes = true
-			why = "confirmed %s's public claim to be the %s when asked" % [tid, content().role_name(t_npc.claimed_role)]
+			var inc: Dictionary = incriminate_case(w, n, t_npc)
+			yes = not inc["incriminate"]
+			why = ("called %s's claim to be the %s a lie when asked (%s)" if inc["incriminate"] else "confirmed %s's public claim to be the %s when asked (%s)") % [tid, content().role_name(t_npc.claimed_role), inc["why"]]
 		else:
 			yes = false
 			why = "cleared %s when asked to look at them" % tid
@@ -308,6 +340,12 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 		else:
 			yes = true
 			why = "named %s, evil's scapegoat, among the register's roles" % s
+	elif not _best_incrimination(w, n, roles, checked, s).is_empty():
+		# The aggressive option (Michael, Dec 7): a claimant on the register worth discrediting.
+		var best: Dictionary = _best_incrimination(w, n, roles, checked, s)
+		tid = best["id"]
+		yes = false
+		why = "called %s's claim to be the %s a lie (%s)" % [tid, content().role_name(w.by_id[tid].claimed_role), best["why"]]
 	elif mate != null and mate != n and mate.alive and not checked.has(mate.id) and str(plan.get("bluffs", {}).get(mate.id, "")) in roles and w.chance(0.45):
 		tid = mate.id
 		yes = true
@@ -322,6 +360,9 @@ func generate_bluff_reading(w, n, plan: Dictionary, s: String, mate, asked: Arra
 		tid = pick_m.id
 		yes = not pick_m.is_evil() and pick_m.claim_public and pick_m.claimed_role in roles and tid != s
 		why = "made up a reading that harmed nobody"
+		if yes and incriminate_case(w, n, pick_m)["incriminate"]:
+			yes = false
+			why = "called %s's claim a lie (%s)" % [tid, incriminate_case(w, n, pick_m)["why"]]
 	var tgt_name: String = w.by_id[tid].name
 	var entry: Dictionary = {
 		"data": {"roles": roles.duplicate(), "target": tid, "yes": yes},
@@ -366,3 +407,59 @@ func fake_medium_reading(w, _n, dd, s: String, _sg, _d, _goods: Array, _other: C
 		"they hold one of those roles" if yes else "they hold none of those roles",
 	]
 	return {"entry": e, "why": "made up a reading from the late Registrar %s that framed %s" % [dd.id, s], "frames": true}
+
+
+## Whether a bluffing Registrar, checking good `t` whose claimed gift is on its register, calls
+## the claim a lie rather than confirming it (Michael, Dec 7; Tuning.Roles.REGISTRAR
+## bluff_incriminate_min). {"incriminate": bool, "score": float, "why": String}.
+func incriminate_case(w, n, t) -> Dictionary:
+	var Evil = load("res://sim/evil.gd")
+	# Another claimed Registrar could check the claim and expose the lie.
+	for m in w.living():
+		if m != n and m.claim_public and m.claimed_role == "registrar":
+			return {"incriminate": false, "score": 0.0, "why": "another Registrar could check it"}
+	var known: float = Evil.intel_threat(n, t.id)
+	var names_us: float = 1.0 if _shared_reading_names(w, t, w.evil_team().map(func(x): return x.id)) else 0.0
+	var doubt: float = Evil.room_heat(w, t)
+	var bold: float = float(n.traits.get("confidence", 0.5)) - 0.5
+	var own: float = Evil.room_heat(w, n)
+	var score: float = known + names_us + doubt + bold - own
+	var parts: String = "score %.2f: threat %.2f, reading names us %.0f, town's doubt %.2f, boldness %+.2f, own heat %.2f" % [known + names_us + doubt + bold - own, known, names_us, doubt, bold, own]
+	return {"incriminate": score >= float(Tuning.Roles.REGISTRAR["bluff_incriminate_min"]), "score": score, "why": parts}
+
+
+## The good claimant on the register most worth calling a liar, if any clears the bar: {} or
+## {"id", "why"}. Skips the scapegoat (handled above) and anyone already checked.
+func _best_incrimination(w, n, roles: Array, checked: Dictionary, s: String) -> Dictionary:
+	var best: Dictionary = {}
+	var best_s: float = -INF
+	for m in w.living_good():
+		if m == n or m.id == s or checked.has(m.id) or not m.claim_public or not (m.claimed_role in roles):
+			continue
+		var c: Dictionary = incriminate_case(w, n, m)
+		if c["incriminate"] and (c["score"] > best_s or (is_equal_approx(c["score"], best_s) and m.id < str(best.get("id", "~")))):
+			best_s = c["score"]
+			best = {"id": m.id, "why": c["why"]}
+	return best
+
+
+## Whether `t` has shared a reading whose data names any of `ids`.
+static func _shared_reading_names(_w, t, ids: Array) -> bool:
+	for e in t.info_log:
+		if not e.get("shared", false):
+			continue
+		if _data_names(e.get("data", {}), ids, 0):
+			return true
+	return false
+
+
+static func _data_names(v, ids: Array, depth: int) -> bool:
+	if depth > 6:
+		return false
+	if v is String:
+		return v in ids
+	if v is Array:
+		return v.any(func(x): return _data_names(x, ids, depth + 1))
+	if v is Dictionary:
+		return v.values().any(func(x): return _data_names(x, ids, depth + 1))
+	return false

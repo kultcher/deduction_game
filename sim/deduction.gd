@@ -226,37 +226,6 @@ static func trace_fit_from_receipts(person_id: String, trace_card: Dictionary, r
 		if work_loc != "" and haunts.size() >= 2:
 			return "contradicts"
 		return "unknown"
-	elif fam == "quarter":
-		var hb: String = str(trace_card.get("trace_home_block", ""))
-		var eb: String = str(trace_card.get("trace_evening_block", ""))
-		var known_home: String = ""
-		var evening_blocks: Array = []
-		for r in receipts:
-			if r.get("deleted", false):
-				continue
-			var rkind: String = str(r.get("kind", ""))
-			var subjs: Array = r.get("subject", [])
-			if person_id in subjs:
-				if rkind == "home":
-					known_home = str(r.get("block", ""))
-				elif rkind == "work":
-					var phases: Array = r.get("work_phases", [])
-					var wloc: String = str(r.get("loc", ""))
-					if C.EVENING in phases and C.LOCATIONS.has(wloc):
-						var wb: String = str(C.LOCATIONS[wloc]["block"])
-						if wb not in evening_blocks:
-							evening_blocks.append(wb)
-				elif rkind in ["sighting", "conversation"] and int(r.get("day", -2)) == night and int(r.get("phase", -1)) == C.EVENING:
-					var sb: String = str(r.get("block", ""))
-					if sb != "" and sb not in evening_blocks:
-						evening_blocks.append(sb)
-		if known_home != "" and known_home == hb:
-			return "matches"
-		if eb != "" and eb in evening_blocks:
-			return "matches"
-		if known_home != "" and known_home != hb and not evening_blocks.is_empty() and eb not in evening_blocks:
-			return "contradicts"
-		return "unknown"
 	elif fam == "connection":
 		var victim: String = str(trace_card.get("victim", ""))
 		var vblock: String = str(trace_card.get("scene_block", ""))

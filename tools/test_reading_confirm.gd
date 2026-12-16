@@ -12,6 +12,7 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 const Jury = preload("res://workshop/jury.gd")
 const Confirm = preload("res://workshop/reading_confirm.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var checks: int = 0
 var fails: int = 0
@@ -80,15 +81,203 @@ func _init() -> void:
 	var corrob: Dictionary = _assess(g2, l2, t2, {"group": [other.id], "count": 1}, {})
 	print("agreement without / with its own matching reading: %.3f / %.3f" % [float(bare.agreement), float(corrob.agreement)])
 	check(not own_ids.is_empty() and float(corrob.agreement) > float(bare.agreement) + 0.2 and corrob.tier in ["moderate", "known"], "another's reading matching the listener's own confirms it (%s, against %s without)" % [str(corrob), str(bare)])
+	# 6. Role-naming good-info readings (Clerk, Registrar yes) do not confirm on coarse alignment
+	#    alone: only when the listener knows the named role holds in the pair or target.
+	var ScriptDef = preload("res://sim/script_def.gd")
+	var role_script = ScriptDef.new()
+	role_script.name = "Role confirm test"
+	role_script.town = ["archivist", "seer", "warden", "clerk", "registrar", "gravedigger", "lamplighter"]
+	role_script.minions = ["poisoner"]
+	role_script.demons = ["demon"]
+	role_script.secrets = []
+	role_script.secrets_in_play = 0
+	var make_role_game := func():
+		var gr = Game.new()
+		gr.log_dir = "user://test_logs"
+		gr.new_case(692, 7, role_script)
+		return gr
+	var gr1 = make_role_game.call()
+	var gr1_goods: Array = gr1.w.living_good()
+	var rl1 = gr1_goods[0]
+	var rt1 = gr1_goods[1]
+	var r_other = gr1.w.npcs.filter(func(m): return m != rl1 and m != rt1)[0]
+	var r_other2 = gr1.w.npcs.filter(func(m): return m != rl1 and m != rt1 and m != r_other)[0]
+	var clerk_other: Dictionary = _assess(gr1, rl1, rt1, {"pair": [r_other.id, r_other2.id], "role": "seer"}, {}, "clerk")
+	check(clerk_other.tier == "none", "a Clerk reading about others doesn't confirm on alignment alone (%s)" % str(clerk_other))
+	var gr2 = make_role_game.call()
+	var gr2_goods: Array = gr2.w.living_good()
+	var clerk_self: Dictionary = _assess(gr2, gr2_goods[0], gr2_goods[1], {"pair": [gr2_goods[0].id, gr2_goods[2].id], "role": gr2_goods[0].role}, {}, "clerk")
+	check(clerk_self.tier == "known" and clerk_self.source == "fact", "a Clerk reading naming the listener's own role confirms as fact (%s)" % str(clerk_self))
+	var gr3 = make_role_game.call()
+	gr3.w.day = 2
+	var gd_l = gr3.w.living_good()[0]
+	var gd_t = gr3.w.living_good()[1]
+	var gd_dead = gr3.w.npcs.filter(func(m): return m != gd_l and m != gd_t)[0]
+	var gd_other = gr3.w.npcs.filter(func(m): return m != gd_l and m != gd_t and m != gd_dead)[0]
+	gd_l.role = "gravedigger"
+	gd_dead.alive = false
+	gd_dead.death_cause = "executed"
+	gd_dead.death_day = 1
+	gr3.w.public_event("execution", [gd_dead.id], "", {"role": "seer"})
+	gd_l.info_log.append({"day": 1, "phase": 3, "role": "gravedigger", "shared": false, "true": true, "data": {"executed": gd_dead.id, "role": "seer"}, "text": "gd"})
+	var clerk_gd: Dictionary = _assess(gr3, gd_l, gd_t, {"pair": [gd_dead.id, gd_other.id], "role": "seer"}, {}, "clerk")
+	check(clerk_gd.tier == "moderate" and clerk_gd.source == "belief", "a Clerk reading backed by the listener's own Gravedigger reading confirms moderately (%s)" % str(clerk_gd))
+	var gr4 = make_role_game.call()
+	gr4.w.day = 2
+	var gr4_g: Array = gr4.w.living_good()
+	var reg_other: Dictionary = _assess(gr4, gr4_g[0], gr4_g[1], {"roles": ["seer", "warden", "lamplighter"], "target": gr4_g[2].id, "yes": true}, {}, "registrar")
+	check(reg_other.tier == "none", "a Registrar yes on someone the listener has no view of confirms nothing (%s)" % str(reg_other))
+	# About someone else it's a one-person reading, so it confirms by what the listener believes
+	# of them (Michael, Nov 19; Lantern on #877): a listener sure the target is good is confirmed.
+	var reg_believed: Dictionary = _assess(gr4, gr4_g[0], gr4_g[1], {"roles": ["seer", "warden", "lamplighter"], "target": gr4_g[2].id, "yes": true}, {gr4_g[2].id: 0.02}, "registrar")
+	check(reg_believed.tier == "moderate" and reg_believed.source == "belief", "a Registrar yes on someone the listener firmly believes good confirms it (%s)" % str(reg_believed))
+	var gr5 = make_role_game.call()
+	gr5.w.day = 2
+	var gr5_g: Array = gr5.w.living_good()
+	var hit_roles: Array = [gr5_g[0].role]
+	for r in ["seer", "warden", "lamplighter", "archivist"]:
+		if not (r in hit_roles) and hit_roles.size() < 3:
+			hit_roles.append(r)
+	var reg_self_hit: Dictionary = _assess(gr5, gr5_g[0], gr5_g[1], {"roles": hit_roles, "target": gr5_g[0].id, "yes": true}, {}, "registrar")
+	check(reg_self_hit.tier == "known" and reg_self_hit.source == "fact", "a Registrar yes putting the listener on the slate confirms its own role (%s)" % str(reg_self_hit))
+	var gr6 = make_role_game.call()
+	gr6.w.day = 2
+	var gr6_g: Array = gr6.w.living_good()
+	var non_self_roles: Array = ["seer", "warden", "lamplighter", "archivist", "clerk"].filter(func(r): return r != gr6_g[0].role).slice(0, 3)
+	var reg_self_miss: Dictionary = _assess(gr6, gr6_g[0], gr6_g[1], {"roles": non_self_roles, "target": gr6_g[0].id, "yes": true}, {}, "registrar")
+	check(reg_self_miss.tier == "none", "a Registrar yes omitting the listener's own role confirms nothing (%s)" % str(reg_self_miss))
+	# 6b. A Martyr's save proves its role before the whole town (playtest 73881; Michael, Dec 10):
+	#    a Clerk's pair naming it is a known fact, though it was heard, and judged, before the save.
+	_martyr_proof()
+	# 7. Tutorial regression: on day 1 of the tutorial deal, Agnes (Archivist) never confirms
+	#    Hollis's bluffed Clerk reading ("one of Dorian or Greta is Magistrate").
+	var TutorialCase = preload("res://sim/tutorial_case.gd")
+	var gt = Game.new()
+	gt.log_dir = "user://test_logs"
+	gt.new_case(TutorialCase.SEED, 7, TutorialCase.case_script(), TutorialCase.scripted())
+	gt.command("go agnes")
+	gt.command("talk agnes")
+	gt.command("ask gift")
+	gt.command("ask night")
+	gt.command("ask case")
+	if not gt.pending_request.is_empty():
+		gt.command("yes")
+	for _i in range(4):
+		if gt.w.phase == 2 or gt.state == "meeting":
+			break
+		gt.command("decline" if gt.state == "approach" else "wait")
+	gt.command("go tavern")
+	gt.command("gossip")
+	for _i in range(10):
+		if gt.state == "night":
+			break
+		if gt.state == "nomination":
+			gt.command("vote no" if gt.w.meeting.pending.get("proceeded", false) else "hear")
+		elif gt.town_quiet:
+			gt.command("done")
+		else:
+			gt.command("wait")
+	var agnes = gt.w.by_id["agnes"]
+	check(not agnes.workshop_state.get("confirmed_readings", {}).has("hollis"), "tutorial day 1: Agnes does not confirm Hollis's bluffed Clerk reading (%s)" % str(agnes.workshop_state.get("confirmed_readings", {})))
 	print("Reading confirm: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## A dealt Martyr `m`, a Clerk's teller, a listener and a fourth soul, on day 2.
+func _martyr_game() -> Dictionary:
+	var make_script := func():
+		var sc = preload("res://sim/script_def.gd").new()
+		sc.name = "Martyr confirm test"
+		sc.town = ["martyr", "seer", "warden", "clerk", "registrar", "gravedigger", "lamplighter"]
+		sc.minions = ["poisoner"]
+		sc.demons = ["demon"]
+		sc.secrets = []
+		sc.secrets_in_play = 0
+		return sc
+	var pick := func(g) -> Dictionary:
+		var ms: Array = g.w.npcs.filter(func(n): return n.role == "martyr")
+		var rest: Array = g.w.living_good().filter(func(n): return n.role != "martyr")
+		if ms.is_empty() or rest.size() < 3:
+			return {}
+		return {"m": ms[0], "l": rest[0], "t": rest[1], "o": rest[2]}
+	var found: Dictionary = FixtureSeeds.search_deal(pick, 7, FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_COUNT, make_script)
+	if not found.is_empty():
+		found.g.w.day = 2
+	return found
+
+
+## The public record of `m` hanging in `saved`'s place (roles/martyr.gd, on_substitute_execution).
+func _save(w, m, saved) -> void:
+	m.alive = false
+	m.death_cause = "martyr"
+	m.death_day = w.day
+	w.public_event("martyr_declared", [m.id, saved.id], m.id, {"saved": true})
+	w.public_event("martyr", [m.id, saved.id], m.id)
+
+
+func _judge(g, l) -> void:
+	var plan: Dictionary = _prepare(g, l)
+	var who: Dictionary = Jury._eval_listener(plan.prepared.listener, plan.prepared.listener.knowledge.get("own_reports", []))
+	preload("res://sim/social.gd").reading_confirm_trust(g.w, l, plan.prepared.view, who, {})
+
+
+func _martyr_proof() -> void:
+	var f: Dictionary = _martyr_game()
+	check(not f.is_empty(), "found a 7-NPC deal with a Martyr")
+	if f.is_empty():
+		return
+	var w = f.g.w
+	var pair: Dictionary = {"pair": [f.m.id, f.o.id], "role": "martyr"}
+	var early: Dictionary = _assess(f.g, f.l, f.t, pair, {}, "clerk")
+	check(early.tier == "none", "before the save, a Clerk's pair naming the Martyr confirms nothing (%s)" % str(early))
+	_judge(f.g, f.l)
+	f.l.npc_trust[f.t.id] = 0.5
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5), "judged once, it isn't judged again without proof")
+	_save(w, f.m, f.o)
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5 + Tuning.Trust.READING_TRUST_KNOWN), "after the save, the reading heard before it earns its teller trust (%.3f)" % f.l.npc_trust[f.t.id])
+	check(str(f.l.workshop_state.get("confirmed_readings", {}).get(f.t.id, {}).get("tier", "")) == "known", "and is kept as a known fact to speak of")
+	_judge(f.g, f.l)
+	check(is_equal_approx(f.l.npc_trust[f.t.id], 0.5 + Tuning.Trust.READING_TRUST_KNOWN), "only once")
+	# Heard only after the save; a pair naming another role, or without the Martyr, isn't proven.
+	var f2: Dictionary = _martyr_game()
+	var f3: Dictionary = _martyr_game()
+	var f4: Dictionary = _martyr_game()
+	var f5: Dictionary = _martyr_game()
+	check(not (f2.is_empty() or f3.is_empty() or f4.is_empty() or f5.is_empty()), "(fixture) the same deal again for each case")
+	if f2.is_empty() or f3.is_empty() or f4.is_empty() or f5.is_empty():
+		return
+	_save(f2.g.w, f2.m, f2.o)
+	var wrong: Dictionary = _assess(f2.g, f2.l, f2.t, {"pair": [f2.m.id, f2.o.id], "role": "seer"}, {}, "clerk")
+	check(wrong.tier == "none", "a pair with the Martyr in it naming another role isn't confirmed (%s)" % str(wrong))
+	_save(f3.g.w, f3.m, f3.o)
+	var reg: Dictionary = _assess(f3.g, f3.l, f3.t, {"roles": ["martyr", "seer", "warden"], "target": f3.m.id, "yes": true}, {}, "registrar")
+	check(reg.tier == "known", "a Registrar's yes on the Martyr, the Martyr among its roles, is a known fact (%s)" % str(reg))
+	# A declaration that failed proves nothing.
+	f4.g.w.public_event("martyr_declared", [f4.m.id, f4.o.id], f4.m.id, {"saved": false})
+	var failed: Dictionary = _assess(f4.g, f4.l, f4.t, {"pair": [f4.m.id, f4.o.id], "role": "martyr"}, {}, "clerk")
+	check(failed.tier == "none", "a declaration that failed proves nothing (%s)" % str(failed))
+	# A pair naming the Martyr's role without the Martyr in it isn't proven by the save.
+	var lst: Dictionary = {"knowledge": {"public_roles": {f2.m.id: "martyr"}}}
+	check(not Confirm.proved_in_public({"role": "clerk", "data": {"pair": [f2.o.id, f2.t.id], "role": "martyr"}}, lst), "a pair naming \"martyr\" without the Martyr in it isn't proven by the save")
+	check(Confirm.proved_in_public({"role": "clerk", "data": {"pair": [f2.o.id, f2.m.id], "role": "martyr"}}, lst), "(fixture) with the Martyr in it, it is")
+	# First heard only after the save: it repeats what the whole town knows, so it earns its
+	# teller nothing (Lantern on #908).
+	_save(f5.g.w, f5.m, f5.o)
+	f5.g.w.day = 3
+	_assess(f5.g, f5.l, f5.t, {"pair": [f5.m.id, f5.o.id], "role": "martyr"}, {}, "clerk")
+	f5.l.npc_trust[f5.t.id] = 0.5
+	_judge(f5.g, f5.l)
+	check(f5.l.npc_trust[f5.t.id] < 0.5 + Tuning.Trust.READING_TRUST_KNOWN - 1e-6, "a Clerk's pair naming the Martyr, first heard after the save, isn't a known fact of its teller (%.3f)" % f5.l.npc_trust[f5.t.id])
+	check(str(f5.l.workshop_state.get("confirmed_readings", {}).get(f5.t.id, {}).get("tier", "")) != "known", "nor kept as one to speak of")
 
 
 ## The listener hears `teller`'s Dowser reading `data`, then is asked whether it confirms what
 ## it holds, with its chances that some people are evil set to `chances`.
 func _assess(g, listener, teller, data: Dictionary, chances: Dictionary, role := "dowser") -> Dictionary:
 	var w = g.w
-	var entry: Dictionary = {"day": 1, "phase": 0, "role": role, "shared": true, "true": true, "data": data,
+	var entry: Dictionary = {"day": 0 if role == "clerk" else 1, "phase": 3 if role in ["clerk", "gravedigger", "registrar"] else 2, "role": role, "shared": true, "true": true, "data": data,
 		"text": "dowsing %s" % str(data)}
 	if teller == listener:
 		listener.info_log.append(entry)
@@ -100,7 +289,13 @@ func _assess(g, listener, teller, data: Dictionary, chances: Dictionary, role :=
 		return {"tier": "unprepared", "agreement": 0.0, "source": ""}
 	var view: Dictionary = plan.prepared.view
 	var who: Dictionary = Jury._eval_listener(plan.prepared.listener, plan.prepared.listener.knowledge.get("own_reports", []))
-	var cards: Array = view.cards.filter(func(c): return c.get("kind", "") == "report" and str(c.get("role", "")) == role and str(c.get("source", "")) == teller.id and c.get("data", {}).get("group", []) == data.get("group", []))
+	var cards: Array = view.cards.filter(func(c):
+		if c.get("kind", "") != "report" or str(c.get("role", "")) != role or str(c.get("source", "")) != teller.id:
+			return false
+		for k in ["group", "pair", "target"]:
+			if data.has(k) and c.get("data", {}).get(k) != data.get(k):
+				return false
+		return true)
 	if cards.is_empty():
 		return {"tier": "no card", "agreement": 0.0, "source": ""}
 	return Confirm.assess(view, cards[-1], who, chances)

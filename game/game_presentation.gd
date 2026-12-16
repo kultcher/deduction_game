@@ -346,6 +346,36 @@ static func _record_cites(real, number: int) -> bool:
 	return false
 
 
+## This case and its earlier versions, newest first.
+static func _case_versions(g, number: int) -> Array:
+	var versions: Array = []
+	var v: int = number
+	while v > 0 and v <= g.board.size() and not (v in versions):
+		versions.append(v)
+		v = int(g.board[v - 1].get("revises", 0))
+	return versions
+
+static func _heard_version(real, mind, ver: int) -> bool:
+	var st: Dictionary = mind.workshop_state
+	if st.get("presentations", {}).has(str(ver)) or mind.ledger.has("arg:workshop:%d" % ver) or _record_cites(real, ver):
+		return true
+	for key in st.get("presentations", {}):
+		if str(key).begins_with("direct:%d:" % ver):
+			return true
+	return false
+
+## Whether anyone has heard this case or an earlier version: there's nothing to take back
+## otherwise (Michael, playtest 73881, note 2).
+static func case_presented(g, number: int) -> bool:
+	for ver in _case_versions(g, number):
+		if g.public_presentations.has(ver):
+			return true
+		for real in g.w.npcs:
+			if _heard_version(real, real.shadow if real.is_evil() and real.shadow != null else real, ver):
+				return true
+	return false
+
+
 ## The player takes back case `number` in public ("I take back case #N"; BACKLOG "Believable
 ## public revisions", Michael, Nov 18). Everyone who heard it drops the argument (the same
 ## retraction as a private withdrawal) and keeps the cards it cited as their own items. The
@@ -364,25 +394,18 @@ static func workshop_withdraw_public(g, number: int) -> String:
 		return "Case #%d was replaced by case #%d. Take that one back instead." % [number, int(card.superseded_by)]
 	if card.get("withdrawn", false):
 		return "You've already taken back case #%d." % number
+	if not case_presented(g, number):
+		return "You haven't presented case #%d to anyone." % number
 	card["withdrawn"] = true
 	card["withdrawn_day"] = g.w.day
 	# The case and every earlier version of it: someone who missed a revision still holds
 	# the version they heard, and that is taken back too (Codex on #262).
-	var versions: Array = []
-	var v: int = number
-	while v > 0 and v <= g.board.size() and not (v in versions):
-		versions.append(v)
-		v = int(g.board[v - 1].get("revises", 0))
+	var versions: Array = _case_versions(g, number)
 	var heard: Array = []
 	for real in g.w.npcs:
 		var mind = real.shadow if real.is_evil() and real.shadow != null else real
-		var st: Dictionary = mind.workshop_state
 		for ver in versions:
-			var has_it: bool = st.get("presentations", {}).has(str(ver)) or mind.ledger.has("arg:workshop:%d" % ver) or _record_cites(real, ver)
-			for key in st.get("presentations", {}):
-				if str(key).begins_with("direct:%d:" % ver):
-					has_it = true
-			if has_it:
+			if _heard_version(real, mind, ver):
 				_keep_receipts(g, mind, ver)
 				_workshop_retract(g, ver, real.id, false)
 				if not (real.id in heard):
@@ -485,7 +508,7 @@ static func _secrets_used(g, ded: Dictionary, depth: int = 0) -> void:
 			_secrets_used(g, c, depth + 1)
 
 
-## Present a deduction to the whole meeting (once per meeting).
+## Present a case to the whole meeting (once per meeting).
 ## Context receipts are shown directly, without a shared-model adapter or numeric
 ## evidence effect. Claude owns that adapter; this only delivers the approved trust.
 static func _ward_context_card(g, rest: String) -> Dictionary:
@@ -512,8 +535,11 @@ static func _show_ward_context(g, card: Dictionary, listeners: Array) -> Diction
 				continue
 			heard.append(listener.id)
 			rewarded.append(listener.id)
-			var bonus: float = Tuning.Trust.WARD_SIGIL_BONUS + (Tuning.Trust.WARD_SIGIL_TARGET_BONUS if listener.id == card.target else 0.0)
-			Mind.set_trust(g.w, listener, listener.trust + bonus, "the Demonologist showed a scorched ward sigil")
+			# Trust for the warded one only; every listener takes it as a claim proven right
+			# (Michael, Dec 12; sim/ward_thanks.gd).
+			if listener.id == card.target:
+				Mind.set_trust(g.w, listener, listener.trust + Tuning.Trust.WARD_SIGIL_BONUS + Tuning.Trust.WARD_SIGIL_TARGET_BONUS, "the Demonologist showed a scorched ward sigil")
+			preload("res://game/credibility.gd").record_sigil(listener, str(card.target), g.w.day)
 		g.sigil_heard[card.n] = heard
 	var ward_night: int = int(card.get("night", card.get("day", -1)))
 	g.w.dlog.add("player_ward_context", "player", card.get("target", ""), {"card": card.n, "night": ward_night, "kind": str(card.get("kind", "")), "listeners": listeners.map(func(n): return n.id), "rewarded": rewarded, "public": public_show})
@@ -572,25 +598,38 @@ static func _present_deduction(g, rest: String, progress: Callable = Callable())
 	await hear_town(g, g.w.living(), ded, Tuning.Workshop.VENUE_MULTS.meeting, "meeting", progress)
 
 
+## What the room strip says the town is judging (Michael's wording, Dec 9).
+static func room_heading(g, target: String) -> String:
+	var who = g.w.by_id.get(target)
+	return "On the claim about %s:" % who.name if who != null else "On the claim:"
+
 ## Every listener weighs a case put to the whole town, then the town's answers are given
 ## summarised: those who answered alike speak as one, a representative in full and the rest in
 ## a word (Michael, Nov 19; game/response_bundles.gd). The log keeps every answer. Used at the
 ## meeting's floor and for a case laid before a nomination.
 static func hear_town(g, listeners: Array, ded: Dictionary, scale: float, venue: String, progress: Callable = Callable()) -> void:
 	var target: String = str(ded.get("conclusion", {}).get("a", ""))
+	var kind: String = str(ded.get("conclusion", {}).get("type", "evil"))
+	var WP = preload("res://game/workshop_presentation.gd")
 	var answers: Array = []
 	var seat: int = 0
 	for n in listeners:
 		if progress.is_valid():
 			await progress.call(n.name)
 		var mind = n.shadow if n.is_evil() and n.shadow != null else n
-		var before: float = float(mind.suspicion.get(target, 0.0))
+		# Bounded as the stance reads it (WP.bounded_suspicion; agency narrative check B5).
+		var before: float = WP.bounded_suspicion(mind, target, 0.0)
 		var r: Dictionary = _evaluate_deduction(g, n, ded, scale, true, venue)
+		var after: float = WP.bounded_suspicion(mind, target, 0.0)
+		var standing: Dictionary = WP.room_standing(kind, before, after, bool(r.get("masked", false)))
 		answers.append({"id": n.id, "name": n.name, "lines": r.get("lines", []), "facts": r.get("facts", []),
 			"agreement": float(r.get("agreement", 0.0)), "stance": str(r.get("dialogue", {}).get("stance", "")),
-			"delta": float(mind.suspicion.get(target, 0.0)) - before, "trust": float(n.trust), "seat": seat})
+			# Movement toward the case's claim: a clearing case (good, Marked) is persuasive when
+			# suspicion falls (Codex on #806), as WorkshopPresentation.belief_toward has it.
+			"delta": WP.belief_toward(kind, before, after), "held": standing.held, "holds": standing.holds,
+			"trust": float(n.trust), "seat": seat})
 		seat += 1
-	for said in ResponseBundles.arrange(answers, target):
+	for said in ResponseBundles.arrange(answers, target, room_heading(g, target)):
 		if said is Dictionary and said.has("facts") and not said.has("speaker"):
 			# What a listener told the town in answer (a caught alibi explained) goes on the
 			# board too (Codex on #261).

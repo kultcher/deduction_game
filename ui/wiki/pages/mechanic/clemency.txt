@@ -1,0 +1,3 @@
+Once per game, during the Meeting Phase, when someone is nominated but before the vote takes place, you can use Clemency to immediately cancel the nomination. That person still counts as having been nominated, and so cannot be nominated again that day. You cannot cancel your own nomination.
+
+When you grant Clemency, characters who believe that the nominee is Evil will lose some trust in you, while those who believe the nominee is Good will gain some trust.

@@ -371,7 +371,11 @@ static func contextualize(id: String, statement: String, cue: String, subject_na
 static func voice_line(id: String, key: String, fallback: String, slots: Dictionary = {}) -> String:
 	if not has_voice(id):
 		return fallback
-	var template: String = str(Voices.VOICES[id].get(key, ""))
+	var entry = Voices.VOICES[id].get(key, "")
+	# A key may hold variants: the slots pick one, the same way every time (deterministic).
+	if entry is Array:
+		entry = entry[hash(key + str(slots)) % entry.size()] if not entry.is_empty() else ""
+	var template: String = str(entry)
 	if template.is_empty():
 		return fallback
 	var out: String = template

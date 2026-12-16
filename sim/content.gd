@@ -49,6 +49,13 @@ static func spoken_night(nd: int, today: int) -> String:
 		return "last night"
 	return ("the %s night" % ORDINALS[nd - 1]) if nd <= ORDINALS.size() else "night %d" % nd
 
+## A night as an ordinal, never "last night": "the second night" (a voice slot that a line
+## frames itself, e.g. "on {night}"; Herald's rebut_lied_about_me lines).
+static func ordinal_night(nd: int) -> String:
+	if nd == 0:
+		return "the night before you arrived"
+	return ("the %s night" % ORDINALS[nd - 1]) if nd >= 1 and nd <= ORDINALS.size() else "night %d" % nd
+
 ## A day as an ordinal, for text that isn't tied to today: "the second day".
 static func spoken_day(d: int) -> String:
 	return ("the %s day" % ORDINALS[d - 1]) if d >= 1 and d <= ORDINALS.size() else "day %d" % d
@@ -242,14 +249,6 @@ const TRACE_SCENTS = {
 	"tavern:well:wharf": "pitched barrels, river-brine, and wet cork",
 }
 
-## Quarter-specific pocket/cloak items for `quarter` traces (distinct from street-drop mud/straw).
-const QUARTER_TOKENS = {
-	"square": "a brass hitching-ring clasp",
-	"market": "a stamped iron scale-weight",
-	"docks": "a tarred horn rope-toggle",
-	"hill": "a carved yew cloak-toggle",
-}
-
 const LOC_SCENT_NOTES = {
 	"bakery": "warm yeast",
 	"chapel": "beeswax incense",
@@ -386,7 +385,7 @@ const ROLES = {
 	"archivist": {"name": "Archivist", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing that one of two people is a particular minion."},
 	"augur": {"name": "Augur", "align": "good", "kind": "info", "day": true,
-		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither."},
+		"desc": "Each night, learns how close they came to evil that day. Hot: the Demon was at the same building as them. The Demon also learns this. Warm: the Demon was on their block, or a Minion was at the same building. Cold: Neither. Its reading of the day is broken if it was poisoned the night before."},
 	"chronicler": {"name": "Chronicler", "align": "good", "kind": "info",
 		"desc": "On night 2, learns three other people (living or dead): at case start, one was an ordinary townsfolk, one carried a secret, and one was a minion."},
 	"clerk": {"name": "Clerk", "align": "good", "kind": "info", "first_night": true,
@@ -424,7 +423,7 @@ const ROLES = {
 	"surveyor": {"name": "Surveyor", "align": "good", "kind": "info", "first_night": true,
 		"desc": "Starts knowing whether or not all the residents on a random block (not their own) share the same alignment."},
 	"veteran": {"name": "Veteran", "align": "good", "kind": "passive",
-		"desc": "The first time the Demon attacks the Veteran, they survive and learn the last block the attacker came through."},
+		"desc": "The first time the Demon attacks the Veteran, they survive. If they still live, they learn which block the attacker came from."},
 	"warden": {"name": "Warden", "align": "good", "kind": "protect", "night_walk": true,
 		"desc": "Each night, guards one other person's door against the Demon."},
 	"hearthwitch": {"name": "Hearthwitch", "align": "good", "kind": "info",
@@ -435,12 +434,14 @@ const ROLES = {
 		"desc": "Never walks by night. Once a day it hexes a public place it's in; that night one good soul who works or idles there dies."},
 	"poisoner": {"name": "Poisoner", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "Each night, poisons one person; their gift fails or lies until the next night."},
-	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil", "minion": true, "day": true,
-		"desc": "Once a day, silences someone on the same block, from that evening's meeting until the next evening. Silenced people can still vote."},
+	"breathstealer": {"name": "Breathstealer", "align": "evil", "kind": "evil",
+		"desc": "Each night, walks to a person's home. That person is silenced the next day and dies the following night."},
 	"revenant": {"name": "Revenant", "align": "evil", "kind": "evil", "minion": true, "day": true,
 		"desc": "Hides a totem somewhere each day it has none in play. If hanged while a totem is hidden, a good soul who voted for it turns evil until the totem is found (not while the Sexton's bell suppresses minions)."},
 	"brute": {"name": "Brute", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
 		"desc": "While you are alive, you hunt and kill in place of the Demon (dropping two traces); the Demon stays home. You register as a minion, not the Demon."},
+	"changeling": {"name": "Changeling", "align": "evil", "kind": "evil", "minion": true, "night_walk": true,
+		"desc": "Each night, walks every block wearing one person's face. Anyone who glimpses it sees that person."},
 	"scion": {"name": "Scion", "align": "evil", "kind": "evil", "minion": true,
 		"desc": "If the Demon is executed while five or more are alive, the Scion becomes the Demon."},
 }
@@ -448,8 +449,8 @@ const ROLES = {
 ## The script: what may be in play in a case. No duplicates.
 const GOOD_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "lamplighter",
 	"magistrate", "martyr", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
-const MINION_ROLES = ["breathstealer", "brute", "poisoner", "revenant", "scion"]
-const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "poisoner", "revenant", "scion"]
+const MINION_ROLES = ["brute", "changeling", "poisoner", "revenant", "scion"]
+const EVIL_ROLES = ["demon", "daykiller", "breathstealer", "brute", "changeling", "poisoner", "revenant", "scion"]
 ## Gifts that produce readings to share.
 const INFO_ROLES = ["archivist", "augur", "chronicler", "clerk", "confessor", "dowser", "executor", "gravedigger", "hearthwitch",
 	"lamplighter", "magistrate", "medium", "monitor", "nightwatch", "psychologist", "registrar", "rumormonger", "seer", "surveyor"]
@@ -473,13 +474,18 @@ static func has_readings(r: String) -> bool:
 ## night without walking) and isn't a dealable role yet.
 const DEMON_ROLES = ["demon"]
 const DAY_DEMONS = ["daykiller"]
+const DELAYED_DEMONS = ["breathstealer"]
 
 static func is_demon(r: String) -> bool:
-	return r in DEMON_ROLES or r in DAY_DEMONS
+	return r in DEMON_ROLES or r in DAY_DEMONS or r in DELAYED_DEMONS
 
 ## A demon type that never walks at night to kill.
 static func is_day_demon(r: String) -> bool:
 	return r in DAY_DEMONS
+
+## A demon type whose night visit silences the next day and kills the following night.
+static func is_delayed_demon(r: String) -> bool:
+	return r in DELAYED_DEMONS
 
 static func is_minion(r: String) -> bool:
 	var rdef = role_def(r)
@@ -583,12 +589,6 @@ const EVIL_CAUTION_DEMON = Tuning.Evil.EVIL_CAUTION_DEMON
 const EVIL_CAUTION_MINION = Tuning.Evil.EVIL_CAUTION_MINION
 const MINION_ID_DRIFT = Tuning.Evil.MINION_ID_DRIFT
 const MINION_CAUTION_FLOOR = Tuning.Evil.MINION_CAUTION_FLOOR
-const SECRETS = [
-	{"kind": "insomnia", "text": "cannot sleep and walks to the chapel to pray", "me": "can't sleep, so I walk to the chapel to pray", "dest": "hill"},
-	{"kind": "smuggling", "text": "trades contraband with river smugglers at the docks", "me": "trade contraband with the river smugglers at the docks", "dest": "docks"},
-	{"kind": "debt", "text": "sneaks to the market to pay off a gambling debt", "me": "sneak to the market to pay off a gambling debt", "dest": "market"},
-]
-
 static func block_name(b: String) -> String:
 	return BLOCKS[b]["name"]
 

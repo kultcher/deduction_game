@@ -92,6 +92,8 @@ func _init() -> void:
 	var lr_b: float = float(both.get("lr", 0.0))
 	var lr_c: float = float(cleared.get("lr", 0.0))
 	print("outcome x%.2f (%s), with the claim x%.2f (%s), with Y cleared x%.2f (%s)" % [lr_o, outcome.get("category", ""), lr_b, both.get("category", ""), lr_c, cleared.get("category", "")])
+	# At least Weak, short of Strong (Michael, Nov 30, after #676: a failed save alone sits about
+	# where the real probability is, which may be just over the Weak line).
 	check(lr_o >= Tuning.Workshop.LR_WEAK, "a failed save counts against the declarer (x%.2f)" % lr_o)
 	check(lr_b >= Tuning.Workshop.LR_WEAK, "and so does the claim with it (x%.2f)" % lr_b)
 	check(lr_c > lr_o, "evidence that the condemned was good makes it stronger (x%.2f > x%.2f)" % [lr_c, lr_o])

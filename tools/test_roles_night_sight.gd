@@ -152,7 +152,9 @@ func _test_lamplighter() -> void:
 
 func _test_seer_insight() -> void:
 	var hits = {"sharp": 0, "dull": 0}
-	for sd in range(9600, 9640):
+	# 80 deals: over 40 the margin swung by a few deals with the deal pool (the Breathstealer
+	# Demon PR moved it from 9 to 6).
+	for sd in range(9600, 9680):
 		for kind in ["sharp", "dull"]:
 			var w = _game(sd).w
 			var sr = w.living_good()[0]
@@ -163,8 +165,8 @@ func _test_seer_insight() -> void:
 			var top = C.role_def("seer").demon_ranked(w, sr, Mind)[0]
 			if top.id in Mind.seer_picks(w, sr):
 				hits[kind] += 1
-	print("Seer re-checks the top suspect: sharp %d/40, dull %d/40" % [hits["sharp"], hits["dull"]])
-	_check(hits["sharp"] > hits["dull"] + 8, "a sharp Seer drills into their top suspect more than a dull one")
+	print("Seer re-checks the top suspect: sharp %d/80, dull %d/80" % [hits["sharp"], hits["dull"]])
+	_check(hits["sharp"] > hits["dull"] + 12, "a sharp Seer drills into their top suspect more than a dull one (%d vs %d of 80)" % [hits["sharp"], hits["dull"]])
 
 
 # ---- test_workshop_lamplighter
@@ -630,12 +632,19 @@ func _test_maintenance_2026_11_05() -> void:
 	w.day = 2
 	var forgot: int = 0
 	var false_ok: bool = true
+	# The world's own roll (the Storyteller off): with it on, the rate is the lean's Marked rate
+	# (Storyteller batch 5; tools/test_storyteller_batch5.gd checks those).
+	var st_mode: String = w.storyteller.mode if w.storyteller != null else ""
+	if w.storyteller != null:
+		w.storyteller.mode = "off"
 	for i in range(400):
 		w.rng.seed = 90000 + i
 		var r: Dictionary = cdef.generate_reading(w, conf, {"confessor_t": tgt.id}, Mind)
 		if bool(r.data.get("forgot", false)):
 			forgot += 1
 			false_ok = false_ok and not bool(r["true"])
+	if w.storyteller != null:
+		w.storyteller.mode = st_mode
 	var rate: float = forgot / 400.0
 	_check(absf(rate - Tuning.Setup.MARKED_EVIL_CHANCE) < 0.08, "Confessor reads a Marked soul as evil at the Marked chance (%.2f vs %.2f)" % [rate, Tuning.Setup.MARKED_EVIL_CHANCE])
 	_check(false_ok, "a Marked misread is recorded as a false reading")

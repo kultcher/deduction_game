@@ -1,8 +1,55 @@
 # Balance sweep
 
-Large autoplay sweeps on **dynamic scripts**, run on GitHub Actions, then a report of win
-rates and what goes with them. The tooling reads finished games only: it draws nothing
+Large autoplay sweeps on **dynamic scripts** (or, cell by cell, on **The Usual Sinners**), run
+on GitHub Actions, then a report of win rates and what goes with them. The tooling reads finished games only: it draws nothing
 from the world RNG and changes no decision, so the golden capture is unaffected.
+
+**Schedule (Michael, Dec 11):** sweeps alternate days, the Dynamic script one day and The Usual
+Sinners the next, each split 1 Friendly : 2 Balanced : 1 Spiteful across its cells. The cell's
+`script` field makes that possible; the dispatch inputs are in "The alternating plan" below.
+Not yet run.
+
+## Watch in the next sweeps (Michael, Dec 13)
+
+Sweeps stay on hold until Michael says. When they run, check these, against the reference figure
+where there is one. Every item is now **[recorded]**: each game's record has a `watch` field
+(see the schema below), and the report has a "Watch list" section per cell (Beadle, Dec 13,
+after Bailiff's check of main `fd2f0f5`). Read the sections as follows:
+- **Claim worth** is the public record's (`Evil.public_claim_value`: the role and the night only),
+  since the finished game no longer holds the live state evil's own value reads. Strong is worth
+  4 or more (the identifying gifts and the Night Watch), mid 3, low 2. A spent first-night gift,
+  a Martyr or a Veteran is worth nothing. The Warden is counted apart.
+- **Kill picks** count the Demon's actual kills, on nights it killed someone, against everyone good
+  alive that night: the same measure as the reference. A kill the Warden stopped isn't a pick.
+
+**Spared suspicion** (#1012, #1014)
+- How often evil's Demon frame is a surviving strong good claimant, by kill nights survived since
+  the claim (0, 1, 2 or more): reference 36% of days after one, 49% after two.
+- The Demon's pick rate per kill night, by claim worth: reference strong 65%, mid 41%, never
+  claimed 8%. The Warden on its own: 3.0 on the kill list, picked 22% (a small sample).
+- Strong good claimants hanged: reference 3 of 67.
+
+**Two frames** (#955, #972, #974)
+- Wrongful hangings per game, and the frame evil held on each hanged soul that day (Demon, Minion,
+  both or neither): reference 0.87 → 1.07 a game, and the Demon frame hanged 11 → 17 times in 30
+  games, after #974.
+
+**Town health**
+- Good's win rate: reference 39% in Beadle's 120 passive games.
+- The share of "unanimous but the nominee" votes: reference 9.6%.
+
+**New behaviours: check that each fires and stays rare**
+- Lookout asks: target about one every 2.5 days across the town; good askers name evil 81% of the
+  time. Lookouts the player kept are listed beside them (bot cells).
+- Vouches for a claim, window alibis for a nominee, and vouches caught (#993, #997), with the
+  meeting's rebuttals of a lie about another. There's no separate "contested" event.
+- Readings about others doubted (#985, #1000).
+- Confronting a secret (#996). Its lies are shown apart from the lies total.
+- Evil's alibi lies (#1004).
+
+**Bluffs**
+- The Demon bluffing the only walking gift in the pool (the grimoire's dealt pool and the Demon's
+  opening bluff): target about 65% (#966). The bluff table also counts each bluff's Demon picks.
 
 ## Running it
 
@@ -14,11 +61,12 @@ repos/kultcher/deduction_game/actions/workflows/balance-sweep.yml/dispatches -f 
 |---|---|---|
 | `seed_start` | 100000 | First case seed. Every cell uses the same seeds, so a seed pairs across modes. |
 | `games_per_cell` | 2000 | Games per cell. |
-| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. |
+| `cells` | 7/10 NPCs × passive/bot | JSON list of `{"npcs", "mode", "insight"}`; `mode` is `passive`, `bot`, `bot_pre_m4` (`--pre-m4`), `no_present` (`--no-present`: files cases but never presents) or `present_vote` (`--present-and-vote`: no vigils, wards or searches); any mode but `passive` may end `_nocross` (`--no-crosscheck`) and/or `_nodeclare` (`--no-declare`). (The `_connections` and `_legacy` suffixes went with the belief-model switch in purge phase 3, Nov 18.) An optional `"force_demon"` (for example `"daykiller"`) passes `--force-demon` and keeps the cell's records apart. An optional `"storyteller"` (`off`, `neutral`, `evil` or `good`; play is `auto`) passes `--storyteller` for the Storyteller three-way test, and the mode then ends `_st_<mode>`, which keeps the cell apart and pairs it with the passive cell of the same setting. An optional `"script": "default"` deals The Usual Sinners instead of a dynamic script (`sweep_shard.py --script default`, autoplay without `--dynamic`); the mode then ends `_sinners` (after any `_st_`), which keeps those records apart and pairs them with the passive cell on the same script. An optional `"probe"` (comma-separated scripts, for example `"res://tools/probes/agency_judge.gd,res://tools/probes/agency_presentation.gd,res://tools/probes/agency_reply.gd"`) runs the read-only agency probes (`tools/probes/probe_out.gd`) in every game: each shard keeps their rows under `probe/`, and the collect job merges them into `probe_<name>.jsonl.gz`, one file per probe, in the report artifact and on the results branch. Cells share seeds, so each merged row gains `"cell"` (for example `10_bot_1`). Probes never change a game or its record, so the records keep their cell; only the shard job name gains `_probe`. |
 | `costs` | measured | Seconds per game per core, by `<npcs>_<mode>`. Only sizes the shards. |
 | `target_hours` | 3 | Planned hours per shard job (the hard cap is 6). |
 | `max_shards` | 200 | Safety bound on the number of jobs. |
 | `ref` | dispatched ref | What to sweep. |
+| `recollect_run` | blank | Re-collect only: the id of an earlier run whose collect job failed. Planning and shards are skipped; the collect job downloads that run's shard artifacts (they're kept 30 days) and runs the dispatched ref's collect step on them, then uploads the report and pushes `sweep-results/run-<this run>` as usual. A re-run of the failed job wouldn't help, since it keeps the workflow it was dispatched with. Dispatch from `main` with only this input set. |
 
 The **plan** job splits each cell into seed ranges sized to `target_hours`. Each
 **shard** job builds the game and runs `tools/sweep_shard.py`: four `autoplay.gd`
@@ -42,10 +90,33 @@ python3 tools/sweep_report.py /tmp/sweep/results_*.jsonl --md report.md --json s
 
 (`sweep_report.py` takes one file: `cat` the parts together first.)
 
+## The alternating plan (Michael, Dec 11)
+
+Sweeps alternate days: dynamic scripts one day, The Usual Sinners the next. Each covers the
+three Storyteller settings a player can pick, in the proportion 1 Friendly : 2 Balanced :
+1 Spiteful, with Balanced (the recommended difficulty) given the most games. A cell with no
+`storyteller` field runs Balanced: play's mode, `auto`, the nightly lean that reads the town.
+`games_per_cell` is one input for a whole dispatch, so each day is two dispatches, both from
+`seed_start` 100000, so the first 500 seeds pair across all three settings.
+
+| Dispatch | `games_per_cell` | `cells` |
+|---|---|---|
+| Balanced | 1000 | `[{"npcs":7,"mode":"passive"},{"npcs":10,"mode":"passive"},{"npcs":7,"mode":"bot","insight":1.0},{"npcs":10,"mode":"bot","insight":1.0}]` |
+| Friendly and Spiteful | 500 | `[{"npcs":7,"mode":"passive","storyteller":"good"},{"npcs":10,"mode":"passive","storyteller":"good"},{"npcs":7,"mode":"bot","insight":1.0,"storyteller":"good"},{"npcs":10,"mode":"bot","insight":1.0,"storyteller":"good"},{"npcs":7,"mode":"passive","storyteller":"evil"},{"npcs":10,"mode":"passive","storyteller":"evil"},{"npcs":7,"mode":"bot","insight":1.0,"storyteller":"evil"},{"npcs":10,"mode":"bot","insight":1.0,"storyteller":"evil"}]` |
+
+For The Usual Sinners' day, add `"script":"default"` to every cell of both dispatches.
+
+Each day is 8,000 games: Balanced cells come within about ±3 points (95%) and Friendly and
+Spiteful cells within about ±4.5. By the Nov 28 costs that's about 200 runner-hours, 36 + 38
+shard jobs, and roughly 11 to 15 hours from dispatch to the last report; the 10-NPC bot cells
+take three quarters of it.
+
 ## The pieces
 
 - `tools/autoplay.gd --dynamic` deals each case from `ScriptBuilder.dynamic({"seed": s})`,
-  seeded by the case seed, so a game is reproducible from its seed and size alone.
+  seeded by the case seed, so a game is reproducible from its seed and size alone. Without
+  `--dynamic` (a `"script": "default"` cell) it deals The Usual Sinners, and the record's mode
+  ends `_sinners`.
   Experimental roles (the Brute) aren't drawn. `--results-jsonl FILE` appends one record
   per finished game and flushes after each; `--sha` tags them. The game prints
   `SWEEP_BEGIN n` / `SWEEP_END n` around each case.
@@ -72,7 +143,8 @@ One JSON object per game. Flat fields:
   counters `exec_good`, `exec_evil`, `kills`, `lies`, `nominations`, `clemency`, `pairs`,
   `shares`, `evil_shares`, `approaches`, `deductions`, `arguments`, `workshop_cases`,
   `hub_cases`, `cross_cases`, `declarations`, `declarations_right` (the last three from the
-  Phase 5 bot, #137).
+  Phase 5 bot, #137), `vigils`, `vigils_seen`, `vigils_demon` (Lookouts the player kept, those
+  that saw someone, those that saw the Demon).
 - **From `case_summary`:** `demon_evidence_on_board`, `demon_evidence_reachable`
   (booleans), `nights`, `executions` (one row each), `demon_identified`,
   `both_identified`, `identified_but_lost`, `good_initial`, `good_surviving`,
@@ -97,6 +169,9 @@ One JSON object per game. Flat fields:
   or the Sexton's bell lifted it), and `breath_rank_after` / `breath_rank_living`: after each
   silencing that held, the Breathstealer's rank (1 = most suspected) by the good townsfolk's
   mean suspicion at the next snapshot, and how many were living.
+- **Storyteller** (`sim/storyteller.gd`, Phase 2): `storyteller` holds `mode`, `leans` (each
+  night's lean, night 0 first), `nights_by_lean`, `choices` (by kind: `made`, `favoured_evil`,
+  `favoured_good`, `even`) and `drama` (moments kept for the reveal). Missing before Dec 6.
 - **Night-walkers:** `good_gift_walkers_executed` (a good night-walking gift hanged),
   `good_secret_walkers_executed` (Lovers or Sleepwalker hanged).
 - **Information:** `impaired_readings` (good readings that were false: poison,
@@ -116,6 +191,61 @@ One JSON object per game. Flat fields:
     `first_nominated_after` (the first day it was nominated after the hanging, or -1),
     `hanged` (hanged after the holder) and `survived`. The dawn sample is the first look at a
     new day, before any conversation an NPC opens at dawn.
+- **The watch list** (Michael, Dec 13; read-only): `watch` holds raw tallies the report sums.
+  - `kill_pick`: `{bucket: [exposed, killed]}`, per kill night (a night the Demon killed someone),
+    for each soul good that night and alive (a soul the Revenant turned is left out while evil, from
+    the `turned` and `freed` log entries), bucketed by the worth of its latest public claim by then
+    (`strong`, `mid`, `low`, `zero`, `warden`, `unclaimed`).
+  - `strong_claimants`: `[strong public claimants good at case start, hanged while good]`, worth
+    taken at the first claim.
+  - `spared_frame`: `{"0"|"1"|"2": [claimant-days, Demon-framed]}`. For each day a good strong
+    claimant was alive and good that morning after its first public claim (not the unplayed day a
+    timeout ends on), the kill nights since the claim (capped at
+    2), and whether `evil_plan.frame_history` held it as the Demon frame that day.
+  - `wrongful_by_frame`: souls good when hanged (the Martyr who died in a substitution; not one
+    the Revenant turned, as `exec_good` counts), by the frame
+    held on them that day: `demon`, `minion`, `both`, `unframed`.
+  - `bluff_pool`: the grimoire's dealt bluff `pool`, `pool_walkers`, the Demon's opening
+    `demon_bluff`, and `demon_bluff_walks`.
+  - `counts`: `lookout_asks`, `lookout_asks_good`, `lookout_asks_good_on_evil` (asker and suspect
+    by alignment at case start), `vouches`, `exonerate_alibi`, `exonerate_other` (supporter moves),
+    `vouch_catches` (listeners who caught a window alibi), `vouches_caught` (distinct liar, subject
+    and night), `rebut_lie_other`, `readings_doubted`, `alibi_lies`, and `confronts`: every
+    confrontation answer, the sum of `confront_honest` (a good soul's denial or guess),
+    `confront_lies` (evil's denials, also in `lies`) and `confront_admissions` (the Mark owned to the
+    player, real or bluffed). A sighting answered with the older "the witness is lying" isn't
+    counted.
+- **How good votes were decided** (`tools/vote_attribution.gd`, read-only; the narrowing and agency
+  plan, I3, Michael, Dec 14): `vote_attribution`, raw tallies over every good vote actually cast, read
+  from each `vote_tally`'s own `voter_parts`. `votes`, `yes`, `close` (within 0.05 of the line),
+  `pivotal` (one vote either way would have changed the tally's outcome), `close_pivotal`,
+  `after_case` and `after_case_yes` (the voter heard a case about that nominee the same day), and
+  `flips_alone` / `pivotal_flips_alone`: per score term, the votes it flips on its own when removed.
+  The report's "How good votes were decided" section sums them per cell.
+- **Evidence impact** (`tools/evidence_stats.gd`, read-only): `evidence_kinds`, `evidence_combos`,
+  and `evidence_cases`, sampled after each meeting across good living NPCs for leans `|lean| >= 0.05`
+  (`n`, `sum_abs`, `max_abs`, `n_pos_evil`, `sum_pos_evil`, `n_pos_good`, `sum_pos_good`,
+  `n_neg_good`, `sum_neg_good`, `n_neg_evil`, `sum_neg_evil`, `n_dead`, `sum_chance_pos`,
+  `n_self_pos`, `sum_self_pos`, `n_self_neg`, `sum_self_neg`).
+  - **Two counts:** those sections are card-days (a card held for five days counts five times);
+    the `_once` sections (`evidence_kinds_once`, `evidence_combos_once`, `evidence_cases_once`)
+    count each listener, card set and target once, at its last lean.
+  - **By teller:** `evidence_kinds_by_teller` and `evidence_kinds_by_teller_once` split single
+    cards as `<kind>|<class>`, class `good`, `delusional`, `evil` or `public` (no teller). A good
+    teller's gift may still have been poisoned on a night.
+  - **Reading them:** leans about the dead are in `n_dead`, out of the precision tallies.
+    `n_neg_evil` is evidence that cleared someone evil. The report prints a chance line beside
+    each precision: the evil share among each listener's living others, leaving out the card's
+    own tellers (Dec 6), when the push was held
+    (about a third in a 10-NPC town), since precision near it means the kind doesn't point at
+    evil better than random.
+  - **A card's own teller** (Dec 6, Michael): a card's lean on whoever told it goes to the
+    `n_self_*` counts, out of every tally above, which then describe only the people the card
+    names. A plausible reading clears its teller a little, whoever the teller is, so counting
+    that as a clear made gifts that name nobody living (the Executor, the Psychologist) look like
+    evil clearing a teammate. The report shows it as "on itself". Records from before Dec 6 count
+    the teller among the named: their precision and clears aren't comparable to newer ones, and
+    "on itself" shows a dash.
 - **Bot:** `player_commands`, `player_nominations`, `player_nominations_executed_evil`,
   `player_nominations_executed_good`.
 - **Health:** `wall_s`, `guard` (commands issued), `stuck` (the 600-command guard ran

@@ -133,7 +133,7 @@ func _evidence() -> void:
 		for i in idx:
 			if (int(world.evil) >> i) & 1 == 1:
 				evil_n += 1
-		# A good Marked member registers evil half the time (Tuning.Setup.MARKED_EVIL_CHANCE).
+		# A good Marked member registers evil at the judge's Marked check chance (Tuning.Setup.MARKED_CHECK_CHANCE).
 		# With four burdens dealt (burdens prototype) the plain rule alone fell outside the
 		# tolerance, so the brute count takes the Marked member in too.
 		var m: int = int(world.get("marked", -1))
@@ -141,7 +141,7 @@ func _evidence() -> void:
 		if not marked_in:
 			holds += 1.0 if evil_n == 2 else 0.0
 		else:
-			var pm: float = Tuning.Setup.MARKED_EVIL_CHANCE
+			var pm: float = Tuning.Setup.MARKED_CHECK_CHANCE
 			holds += (pm if evil_n == 1 else 0.0) + ((1.0 - pm) if evil_n == 2 else 0.0)
 	var brute: float = holds / float(valid)
 	print("dowser 2-of-3: world share %.4f, brute count %.4f, q used %.4f" % [row.world_share, brute, row.q_used])

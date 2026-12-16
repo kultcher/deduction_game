@@ -11,16 +11,21 @@
 extends RefCounted
 
 const Game = preload("res://game/game.gd")
+const Evil = preload("res://sim/evil.gd")
+const Social = preload("res://sim/social.gd")
+const Mind = preload("res://sim/mind.gd")
+const C = preload("res://sim/content.gd")
 
 const SEEDS_FROM: int = 100000
 const SEEDS_COUNT: int = 60
 
 
-## A passive game at its day-`day` meeting, or null if it ended first.
-static func play_to_meeting(seed_v: int, day: int, npcs: int = 7):
+## A passive game at its day-`day` meeting, or null if it ended first. `case_script`, when given,
+## is the script it's dealt from (a forced role, an experimental one).
+static func play_to_meeting(seed_v: int, day: int, npcs: int = 7, case_script = null):
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_v, npcs)
+	g.new_case(seed_v, npcs, case_script)
 	var guard := 0
 	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= day):
 		guard += 1
@@ -29,18 +34,19 @@ static func play_to_meeting(seed_v: int, day: int, npcs: int = 7):
 			"day": g.command("wait")
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			"talk": g.command("bye")
-			"nomination": g.command("vote no")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 	return g if g.state == "meeting" and g.w.day >= day else null
 
 
 ## The first seed whose game, at the day-`day` meeting, `pick.call(g)` finds the scenario
-## in: {"seed", "g", ...what pick returned}, or {}.
-static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT) -> Dictionary:
+## in: {"seed", "g", ...what pick returned}, or {}. `case_script`, when given, is a Callable
+## that makes the script each seed is dealt from (a fresh one per game).
+static func search(day: int, pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null) -> Dictionary:
 	var found: Dictionary = {}
 	for seed_v in range(from, from + count):
-		var g = play_to_meeting(seed_v, day, npcs)
+		var g = play_to_meeting(seed_v, day, npcs, case_script.call() if case_script is Callable else case_script)
 		if g == null:
 			continue
 		found = pick.call(g)
@@ -95,8 +101,20 @@ static func was_out(w, n, nd: int) -> bool:
 ## `subject_trust`: the subject must trust the sighter at least this much, so it hears the
 ## sighting nearly in full (an unshared sighting is weighed by the hearer's trust in its teller).
 ## How far framed_sighting searches: a frame away from home that a bystander weighs against
-## the subject's own home alibi is rarer than the other cases (Nov 20), so 3× the usual.
-const FRAMED_SEEDS: int = 3 * SEEDS_COUNT
+## the subject's own home alibi is rarer than the other cases (Nov 20), so 5× the usual (Dec 12:
+## after #913 the first planter street frame told in full sat at 100183, and under Michael's Dec 12
+## bluff rule at 100257; a street sighting waits on a walking claim).
+const FRAMED_SEEDS: int = 5 * SEEDS_COUNT
+
+## `l`'s trust in `s` as a lie's hearing weight reads it (Social._deliver): never below the
+## first caught-lying drop's "from" less the old flat loss, else as it stands.
+static func _trust_before_lie(w, l, s) -> float:
+	var now: float = float(l.npc_trust.get(s.id, 0.5))
+	for e in w.dlog.entries:
+		if e.get("type", "") == "npc_trust" and e.get("actor", "") == l.id and e.get("target", "") == s.id and e.get("data", {}).get("why", "") == "caught_lying":
+			return maxf(now, float(e["data"].get("from", 0.5)) - preload("res://sim/tuning.gd").Social.TRUST_ACCUSED_ME)
+	return now
+
 
 static func framed_sighting(day: int, need_bystander: bool = false, how: String = "", bystander_doubt: float = 0.0, from: int = SEEDS_FROM, subject_trust: float = 0.0, bystander_alibi: bool = true) -> Dictionary:
 	return search(day, func(g):
@@ -111,7 +129,9 @@ static func framed_sighting(day: int, need_bystander: bool = false, how: String 
 				continue
 			if was_out(w, subject, int(fs.get("day", -1))) or (how != "" and str(fs.get("how", "")) != how):
 				continue
-			if float(subject.npc_trust.get(sighter.id, 0.5)) < subject_trust:
+			# Its trust in the sighter when it heard the sighting: being lied to cuts it after
+			# (Social.caught_lying, #760), which says nothing of how fully it was heard.
+			if _trust_before_lie(w, subject, sighter) < subject_trust:
 				continue
 			var about = func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sighter.id and subject.id in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
 			# A real frame puts them away from home: a sighting on their own block ("seen
@@ -138,6 +158,58 @@ static func framed_sighting(day: int, need_bystander: bool = false, how: String 
 				continue
 			return {"sighter": sighter.id, "subject": subject.id, "bystander": bystander, "night": night}
 		return {}, 7, from, SEEDS_FROM + FRAMED_SEEDS - from)
+
+
+## An evil member's made-up window sighting of a good person who was home, told to the town at
+## the day-`day` meeting of a real deal: {"seed", "g", "sighter", "subject", "night"}, or {}.
+## The sighter's claim lets it be home at its window on the first night, on a block other than
+## the subject's; the subject was home that night and trusted it enough to hear it nearly in full.
+## It's the planter's window frame (Evil.plan_daily_frame), the meeting's volunteered sighting
+## and its public delivery (Social.deliver_public_sighting), as the game does them. Only who it
+## names is chosen here, the subject who suspects the sighter least: under two frames the plant
+## goes to the Demon frame, often someone really out that night, and on #955 framed_sighting found
+## one such case in 600 seeds (Lantern, Dec 12).
+## `no_changeling`: only a deal with no Changeling dealt, and the script is then made to say so.
+## A Changeling the town only fears may have worn the subject's face, which leaves the sighter
+## honest and takes most of what the lie costs it (on #955, seeds 100000-100030: +0.3 to +1.2
+## log-odds with it on the script, +3 to +6 off it). The game deals no script without one: that
+## part is an injection, as test_poison_self_doubt takes an undealt Poisoner off the script.
+static func told_frame(day: int, from: int = SEEDS_FROM, no_changeling: bool = false) -> Dictionary:
+	var f: Dictionary = search(day, func(g):
+		var w = g.w
+		var nd: int = 1
+		if nd < Evil.first_walk_night(w) or (no_changeling and w.npcs.any(func(p): return str(p.role) == "changeling")):
+			return {}
+		var best: Dictionary = {}
+		var low: float = INF
+		for m in w.evil_team():
+			var bluff: String = str(w.evil_plan.get("bluffs", {}).get(m.id, ""))
+			if not m.alive or m.silenced or Evil.bluff_forbids_window(bluff, nd) or Evil.bluff_forbids_window(str(m.claimed_role), nd) or "monitor" in [bluff, str(m.claimed_role)]:
+				continue
+			# One story per night: a member with a made-up sighting or watch report for that night
+			# already has its account of it.
+			if w.evil_plan.get("fake_sightings", {}).get("%s:%d" % [m.id, nd]) is Dictionary or not Evil._own_fake_reading(m, nd, "nightwatch").is_empty():
+				continue
+			for t in w.living_good():
+				if t == m or was_out(w, t, nd) or str(t.home_block) == str(m.home_block) or float(t.npc_trust.get(m.id, 0.5)) < 0.5:
+					continue
+				var sus: float = float(t.suspicion.get(m.id, 0.0))
+				if sus < low:
+					low = sus
+					best = {"sighter": m.id, "subject": t.id, "night": nd}
+		return best, 7, from, SEEDS_COUNT)
+	if f.is_empty():
+		return f
+	var w = f.g.w
+	var m = w.by_id[f.sighter]
+	var sb: Dictionary = {"kind": "saw", "who": f.subject, "loc": "", "block": str(m.home_block), "day": int(f.night), "phase": C.NIGHT, "how": "window", "detail": "street"}
+	w.evil_plan["fake_sightings"]["%s:%d" % [m.id, int(f.night)]] = sb.duplicate(true)
+	var rep: Dictionary = Mind.sighting_report(w, m, sb, int(f.night))
+	m.told_to["town|sighting:%s:%s:%d:%d:%s" % [m.id, f.subject, int(f.night), C.NIGHT, str(sb.block)]] = true
+	Social.deliver_public_sighting(w, m, rep.fact)
+	if no_changeling:
+		w.case_script.minions = w.case_script.minions.filter(func(r): return r != "changeling")
+	return f
 
 
 ## A good person's honest sighting of a real Sleepwalker, out on a night they believe they
@@ -171,8 +243,27 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 				var item: Dictionary = c.data.item
 				if about_listener and not (str(item.get("who", "")) == l.id and not was_out(w, l, int(item.get("night", -1)))):
 					continue
+				# Seen on their own street fits being home (Nov 17), so such a relay contradicts
+				# nothing the listener knows: an evil Medium's harmless one is exactly that
+				# (Evil._fake_medium_item). Only a relay placing them away from home is the case.
+				if about_listener and str(item.get("block", "")) == l.home_block:
+					continue
 				return {"listener": l.id, "teller": teller.id}
 		return {}, 7, from)
+
+
+## Counterfactual only. This copy retains the original ID and must never enter a listener ledger.
+static func recast_firsthand(c: Dictionary, teller_id: String) -> void:
+	if str(c.get("kind", "")) != "sighting":
+		return
+	c.erase("relay_source")
+	c.erase("relay_role")
+	c.erase("relay_observed_at")
+	c["source"] = teller_id
+	# The relayer's word about the sighting alone: a relay says nothing of where the relayer
+	# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
+	# Nov 20; LiveActivity.teller_place_eligible).
+	c["places_teller"] = false
 
 
 ## What a teller's Medium relays do to the listener's chance of the teller being evil, under
@@ -188,17 +279,7 @@ static func relay(day: int, relayer_ok: Callable, about_listener: bool = false, 
 ## "doesn't clear its relayer". "sightings" and "readings" count each kind relayed.
 static func relay_effect(g, listener_id: String, teller_id: String) -> Dictionary:
 	var is_relay = func(c): return str(c.get("relay_source", "")) == teller_id
-	var recast = func(c: Dictionary) -> void:
-		if str(c.get("kind", "")) != "sighting":
-			return
-		c.erase("relay_source")
-		c.erase("relay_role")
-		c.erase("relay_observed_at")
-		c["source"] = teller_id
-		# The relayer's word about the sighting alone: a relay says nothing of where the relayer
-		# was, so its own-word yardstick doesn't place it either (a sighting places its teller,
-		# Nov 20; LiveActivity.teller_place_eligible).
-		c["places_teller"] = false
+	var recast := recast_firsthand.bind(teller_id)
 	var eff: Dictionary = cards_effect(g, listener_id, [teller_id], is_relay, recast)
 	if eff.is_empty():
 		return {}
@@ -276,7 +357,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 				recast.call(c)
 		recast_r = Connections.refresh(view, plan.prepared.case, weigher, held, state)
 	Connections.cache_enabled = was_cache
-	var out: Dictionary = {"with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
+	var out: Dictionary = {"item_recast": {}, "with": {}, "without": {}, "dropped": dropped.filter(func(id): return id in held).size(), "item_with": {}, "item_without": {}}
 	# The lean of the item (a night, say) that holds the dropped cards, with them and without:
 	# what the cards do inside the night they sit in, apart from how the core regroups.
 	var item_key: String = ""
@@ -284,7 +365,7 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 		if it.cards.any(func(id): return id in dropped):
 			item_key = str(it.key)
 	for id in ids:
-		for pair in [[with_, "item_with"], [without, "item_without"]]:
+		for pair in [[with_, "item_with"], [without, "item_without"], [recast_r, "item_recast"]]:
 			for it in pair[0].get("items", []):
 				if str(it.key) == item_key:
 					out[pair[1]][id] = float(it.get("lean", {}).get(id, 0.0))
@@ -296,3 +377,78 @@ static func cards_effect(g, listener_id: String, ids: Array, drop: Callable, rec
 		if recast.is_valid():
 			out.recast[id] = float(recast_r.posterior.get(id, -1.0))
 	return out
+
+
+## The first seed whose fresh deal (night 0, nothing played or public yet) `pick.call(g)` finds
+## the scenario in: {"seed", "g", ...what pick returned}, or {}. For checks that set up their own
+## cards on a bare deal and only need the right cast. `case_script`, when given, is a Callable
+## that makes the script each seed is dealt from, as in `search`.
+static func search_deal(pick: Callable, npcs: int = 7, from: int = SEEDS_FROM, count: int = SEEDS_COUNT, case_script = null) -> Dictionary:
+	var found: Dictionary = {}
+	for seed_v in range(from, from + count):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(seed_v, npcs, case_script.call() if case_script is Callable else case_script)
+		found = pick.call(g)
+		if not found.is_empty():
+			found["seed"] = seed_v
+			found["g"] = g
+			break
+	return found
+
+
+# ---------------------------------------------------------------- injected claims
+
+## A light check on hand-made claims (Michael, Dec 7; CLAUDE.md's fixture rule, Vicar's wording).
+## A good soul claims the gift it holds; only evil lies about its gift. A fixture that hands a
+## good soul another gift's claim builds a town the game never makes, so its result may say
+## nothing about play. inject_claim sets a claim and flags that case, unless the test says why
+## it's deliberate (`deliberate`: a reason, kept in the flag log). claim_issues finds the same in
+## a world whose claims were set by hand. Flags print; a suite asserts on them if it wants to.
+static var claim_flags: Array = []
+
+
+## Make `n` an Unrequited holder through the deal's own setup, the one burden that walks for a
+## secret reason, and return the beloved: someone living on `block` if there is anyone, for a
+## visit on that block, else on another block. Burdens go to good souls without a walking gift,
+## so pass one of those; a suite calls this when it also needs a particular mood or role.
+static func make_unrequited(w, n, block: String = ""):
+	var others: Array = w.living().filter(func(m): return m != n)
+	var near: Array = others.filter(func(m): return m.home_block == block)
+	var apart: Array = others.filter(func(m): return m.home_block != n.home_block)
+	var beloved = near[0] if not near.is_empty() else apart[0] if not apart.is_empty() else others[0]
+	n.secret_mod = "unrequited"
+	n.beloved = beloved.id
+	load("res://sim/burdens.gd").setup_unrequited(w)
+	return beloved
+
+
+## Set `n`'s claim of `role` (public by default). Returns the flag ("" if none).
+static func inject_claim(n, role: String, public: bool = true, deliberate: String = "") -> String:
+	n.claimed_role = role
+	n.claim_public = public
+	var flag: String = _claim_flag(n, role)
+	if flag != "" and deliberate == "":
+		claim_flags.append(flag)
+		printerr("FIXTURE CLAIM: " + flag + " (pass `deliberate` with a reason if the test means it)")
+		return flag
+	return ""
+
+
+## Every good soul in `w` claiming a gift it doesn't hold, except those `deliberate` names
+## ({id: reason}). Each entry is a sentence for a test's failure message.
+static func claim_issues(w, deliberate: Dictionary = {}) -> Array:
+	var out: Array = []
+	for n in w.npcs:
+		if deliberate.has(n.id):
+			continue
+		var flag: String = _claim_flag(n, str(n.claimed_role))
+		if flag != "":
+			out.append(flag)
+	return out
+
+
+static func _claim_flag(n, role: String) -> String:
+	if n.is_evil() or role in ["", "none"] or role == str(n.role):
+		return ""
+	return "%s, good, claims the %s but holds the %s" % [n.id, role, n.role]

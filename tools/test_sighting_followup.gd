@@ -8,6 +8,7 @@ const GameConversation = preload("res://game/game_conversation.gd")
 const Game = preload("res://game/game.gd")
 const Recent = preload("res://game/recent_sightings.gd")
 const C = preload("res://sim/content.gd")
+const Mind = preload("res://sim/mind.gd")
 const CardModel = preload("res://game/card_model.gd")
 var fails = 0
 
@@ -165,7 +166,11 @@ func _integration() -> void:
 	var speaker = g.w.living_good()[0]
 	var target = g.w.living_good()[1]
 	speaker.traits["gossip"] = 1.0
-	speaker.beliefs = [_belief(target, g.w.day, g.w.phase)]
+	# A block where the player didn't see the target themself this morning (that isn't worth
+	# telling them again), nor where the target stands now.
+	var seen: Array = g.board.filter(func(c): return c.get("kind", "") == "sighting" and c.get("source", "") == "player" and target.id in c.get("subject", [])).map(func(c): return str(c.get("block", "")))
+	var blocks: Array = C.BLOCKS.keys().filter(func(b): return not b in seen and not Mind.sighting_is_here(g.w, _belief(target, g.w.day, g.w.phase, b), target.id))
+	speaker.beliefs = [_belief(target, g.w.day, g.w.phase, blocks[0])]
 	g.state = "talk"
 	g.talk_with = speaker
 	g.questions_left = 3

@@ -1,4 +1,4 @@
-## Phase 3: real log/profile rendering and mouse interaction through nested role hints.
+## Render the live log, speech, profiles and cards, and exercise their click routes.
 ## godot --headless --path . --script res://tools/test_text_ui.gd
 extends SceneTree
 
@@ -60,7 +60,18 @@ func _run() -> void:
 		_check(preload("res://ui/column_menus.gd").is_open(scene.case_view.card_menu) and scene.case_view._context_card == number, "right-clicking the role text opens the enclosing card's actions")
 		preload("res://ui/column_menus.gd").close(scene.case_view.card_menu)
 		await _click(profile.body.global_position + seer_at, MOUSE_BUTTON_LEFT)
-		_check(scene.case_view.visible and scene.case_state.selected_card == number, "left-clicking role text still follows the enclosing card link")
+		_check(scene.case_view.visible and scene.case_state.selected_card == number
+			and scene.get_node_or_null("FieldManual") == null, "a plain term click opens and selects the profile card")
+		scene.case_view.hide()
+		var ctrl := InputEventKey.new()
+		ctrl.keycode = KEY_CTRL
+		ctrl.pressed = true
+		Input.parse_input_event(ctrl)
+		await process_frame
+		await _click(profile.body.global_position + seer_at, MOUSE_BUTTON_LEFT)
+		ctrl.pressed = false
+		Input.parse_input_event(ctrl)
+		await _expect_page(scene, "role:seer", "Ctrl-click on a profile card term opens its manual page")
 	var cv = scene.case_view
 	cv.visible = true
 	cv.set_panel_open("profile", true)
@@ -74,7 +85,78 @@ func _run() -> void:
 	cv.profile.refresh()
 	await _settle()
 	_check("#%d" % number in cv.profile.body.get_parsed_text() and _hint_point(cv.profile.body, C.ROLES["poisoner"]["desc"]).x >= 0, "About them also formats names and roles in relevant card entries")
-	_check(JSON.stringify(g.board) == original and g.w.rng.state == rng_state, "rendering and profile interactions do not modify evidence or simulation randomness")
+	cv.set_panel_open("profile", false)
+	cv.reveal(number)
+	cv.state.select_card(number)
+	cv.board.fit_selection()
+	await _settle()
+	var board_at := Vector2(-1, -1)
+	for item in cv.board._items:
+		if item.n == number and cv.board._hit(item.rect.get_center()).get("n") == number:
+			board_at = item.rect.get_center()
+			break
+	_check(board_at.x >= 0, "the board card has a click target")
+	if board_at.x >= 0:
+		var activated: Array = []
+		cv.board.card_activated.connect(func(n): activated.append(n))
+		var board_position: Vector2 = cv.board.global_position + board_at
+		await _click(board_position, MOUSE_BUTTON_LEFT)
+		_check(cv.state.selected_card == number and scene.get_node_or_null("FieldManual") == null,
+			"single click selects the board card")
+		await _click(board_position, MOUSE_BUTTON_LEFT, true)
+		_check(activated == [number] and scene.get_node_or_null("FieldManual") == null,
+			"double-click activates the board card for the Workshop")
+	cv.show_card_menu(number, Vector2i(300, 300))
+	var card_action := -1
+	for i in cv.card_menu.item_count:
+		if cv.card_menu.get_item_text(i) == "Diabologue: Poisoner":
+			card_action = cv.card_menu.get_item_id(i)
+			break
+	_check(card_action >= 0, "the shared card menu offers manual links for card lists")
+	if card_action >= 0:
+		cv.card_menu.id_pressed.emit(card_action)
+		await _expect_page(scene, "role:poisoner", "the card menu opens the selected term")
+
+	cv.visible = false
+	scene.out.clear()
+	const LINE = "The Seer spoke of a Trace."
+	scene.log_text.append_to(scene.out, LINE)
+	await _settle()
+	await _click_text(scene, scene.out, C.ROLES.seer.desc, "role:seer", "the game log")
+	_check(scene.out.get_parsed_text().contains("Seer spoke of a") and "manual_id" not in scene.out.get_parsed_text(),
+		"rendering leaves plain log wording intact")
+
+	var conversation = scene.conversation_view
+	conversation.show()
+	conversation.begin(person.id, person.name)
+	conversation.consume([{"k": "speech", "speaker": person.id, "name": person.name, "text": LINE}])
+	conversation.reveal_all()
+	await _settle()
+	await _click_text(scene, conversation.speech, C.ROLES.seer.desc, "role:seer", "daytime dialogue")
+	conversation.hide()
+
+	var meeting = scene.meeting_view
+	var stage = meeting.stage
+	meeting.show()
+	stage.push([{"k": "speech", "speaker": person.id, "name": person.name, "text": LINE}])
+	stage.advance()
+	await _settle()
+	await _click_text(scene, stage.speech, C.ROLES.seer.desc, "role:seer", "meeting dialogue")
+	_check(stage.current.get("text") == LINE, "following a meeting link keeps the current speech")
+	# Steward A16: replacing/hiding speech clears manual_under_pointer even without meta_hover_ended.
+	stage.speech.manual_under_pointer = true
+	stage.push([{"k": "speech", "speaker": person.id, "name": person.name, "text": "Another line."}])
+	stage.advance()
+	_check(not stage.speech.manual_under_pointer, "advancing courtroom speech clears stuck manual_under_pointer hover")
+	conversation.show()
+	conversation.speech.manual_under_pointer = true
+	conversation.hide()
+	_check(not conversation.speech.manual_under_pointer, "hiding a FormattedTextLabel clears stuck manual_under_pointer hover")
+	meeting.hide()
+
+	scene.more_popup.id_pressed.emit(scene.MoreItem.MANUAL)
+	await _expect_page(scene, "", "More opens the Diabologue landing page")
+	_check(JSON.stringify(g.board) == original and g.w.rng.state == rng_state, "rendering and navigation do not modify evidence or simulation randomness")
 	scene.free()
 	print("TEXT UI FAILURES: %d" % fails)
 	quit(1 if fails else 0)
@@ -97,10 +179,42 @@ func _log() -> void:
 	log_text.append_to(label, "> ask about Seer [case board: #999]")
 	await _settle()
 	_check("> ask about Seer [case board: #999]" in label.get_parsed_text() and _hint_point(label, C.ROLES["seer"]["desc"]).x < 0, "typed commands remain literal and do not acquire role hints or generated card links")
+	# The release build has no command line: the log drops what tells the player to type (Steward A14).
+	var rel = LogText.new()
+	rel.release = true
+	_check(rel.for_release("> go market") == null and rel.for_release("(3 questions: ask gift | ask night | bye)") == null, "release log drops echoed commands and the typed-question menu")
+	_check(rel.for_release("Arrived. Type 'roles' for the gifts that may be in play, 'help' for commands.") == "Arrived." and rel.for_release("You can't do that now. Type 'help'.") == "You can't do that now.", "release log cuts 'Type ...' sentences")
+	_check(rel.for_release("Where will you spend the morning? ('go <place | block | person>', e.g. 'go town hall', or a crime scene by the victim's name)") == "Where will you spend the morning?" and rel.for_release("First choose where to spend this phase ('go <place>').") == "First choose where to spend this phase.", "release log cuts typed-command hints")
+	_check(rel.for_release("('apologise <number>': 1: you accused her)") == "(1: you accused her)" and rel.for_release("Type 'grimoire lies' to see every lie.") == null, "release log keeps the apology list and drops hint-only lines")
+	# Every typed menu the game prints, as of Dec 7 (Steward A14, #833 A12; Michael Dec 7).
+	_check(rel.for_release("Nominations are open (6 votes needed of 11). 'present <deduction#>' to take the floor (once), 'nominate <name>', or 'wait' to let the town speak.") == "Nominations are open (6 votes needed of 11).", "release keeps a prompt's facts and cuts its commands")
+	_check(rel.for_release("Vote on Odette. 6 to put Odette on the block instead of Greta; 5 to tie (no one will be executed). Greta is on the block with 5 votes. 'case <case#>' to put a filed case about them to the town, press them before the town ('press role', 'press night [N]' or 'press card <#>', once), 'hear' the town, then vote, or 'clemency' to spare them.") == "Vote on Odette. 6 to put Odette on the block instead of Greta; 5 to tie (no one will be executed). Greta is on the block with 5 votes.", "release keeps the vote's numbers")
+	_check(rel.for_release("You draw Nisha aside. (3 questions: ask gift (their readings) | ask night | ask case | bye)") == "You draw Nisha aside.", "release cuts the conversation menu off its line")
+	_check(rel.for_release('Nisha: "I\'m not sure what you\'re trying to prove." (You can say \'present 1 for <name>\' or \'against <name>\'.)') == 'Nisha: "I\'m not sure what you\'re trying to prove."', "release cuts a command bracket after speech")
+	_check(rel.for_release("(That cost you nothing.) 'accept' to keep talking (uses this phase's action) or 'decline'.") == "(That cost you nothing.)", "release keeps a bracketed fact before a command sentence")
+	_check(rel.for_release("Cannot present. Card #12: the town can't weigh a 'secret_mod' conclusion. Present it as a case about who is good or evil instead.") == "Cannot present. Card #12: the town can't weigh a 'secret_mod' conclusion. Present it as a case about who is good or evil instead.", "a quoted word that isn't a command stays (Codex on #847)")
+	var menus: Array = ["Actions: talk <name> | search | wait", "Your turn: 'clemency', 'vote yes' or 'vote no'.", "Choose your night work: 'lookout <block>' (watch who goes out from a block at night), or 'sleep'.", "'yes' (promise it; free) or 'no'.", "In conversation: ask gift | ask night | bye"]
+	_check(menus.all(func(m): return rel.for_release(m) == null), "release drops menu-only lines")
+	_check(rel.for_release("You get the measure of Odette: Odette wants some reason before they're convinced. (Insight: mid)") == "You get the measure of Odette: Odette wants some reason before they're convinced. (Insight: mid)" and rel.for_release("Agnes is at home (on the Market) this evening. 'go agnes' to call on them.") == "Agnes is at home (on the Market) this evening.", "and leaves plain lines and apostrophes alone")
+	_check(rel.for_release('Agnes: "I\'d not say \'go\' so lightly."') == 'Agnes: "I\'d not say \'go\' so lightly."' and LogText.new().release == false, "speech is untouched, and debug builds keep the hints")
 	var normal = label.get_theme_font("normal_font") as SystemFont
 	var bold = label.get_theme_font("bold_font") as SystemFont
 	_check(normal != null and bold != null and normal.font_names == bold.font_names and bold.font_weight == 700, "bold rich-text faces keep the normal font family")
 	label.free()
+
+func _click_text(scene, label: RichTextLabel, definition: String, id: String, surface: String) -> void:
+	var at := _hint_point(label, definition)
+	_check(at.x >= 0, surface + " retains the tooltip")
+	if at.x >= 0:
+		await _click(label.global_position + at, MOUSE_BUTTON_LEFT)
+		await _expect_page(scene, id, surface + " opens the manual page")
+
+func _expect_page(scene, id: String, label: String) -> void:
+	var manual = scene.get_node_or_null("FieldManual")
+	_check(manual != null and manual.visible and manual.current_id == id, label)
+	if manual != null:
+		manual.queue_free()
+		await _settle()
 
 func _hint_point(label: RichTextLabel, description: String) -> Vector2:
 	for y in range(4, int(label.size.y), 5):
@@ -121,12 +235,13 @@ func _move(at: Vector2) -> void:
 	Input.parse_input_event(motion)
 	await _settle()
 
-func _click(at: Vector2, button: int) -> void:
+func _click(at: Vector2, button: int, double_click: bool = false) -> void:
 	await _move(at)
 	var event = InputEventMouseButton.new()
 	event.position = at
 	event.global_position = at
 	event.button_index = button
+	event.double_click = double_click
 	event.pressed = true
 	Input.parse_input_event(event)
 	await process_frame

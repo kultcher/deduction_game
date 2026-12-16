@@ -1,0 +1,1 @@
+Instead of talking, you can spend a phase searching a building on your block. Murder scenes are the obvious place to start, since searching one always turns up at least one [Trace](guide:traces). You can also search a location to learn someone who Haunts it, or go looking for a [Revenant](role:revenant)’s hidden totem.

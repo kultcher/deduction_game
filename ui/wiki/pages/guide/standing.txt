@@ -1,0 +1,5 @@
+The town keeps track of what you do. There are two things to watch: **Rapport**, how much a character likes and trusts you personally, and **Credibility**, how much the town trusts your judgement as a Demonologist. Credibility rests largely on whether your past cases proved right. You can check how the town feels about you at the [Tavern](guide:tavern).
+
+Nominating someone, voting to hang them, breaking a promise or presenting a case that proves wrong can all cost you trust. Word gets around, so a broken promise hurts you with more than just that one person. Defending the innocent, keeping promises, warding the right door and being right about the Demon can all earn it back.
+
+[Clemency](mechanic:clemency) is remembered most sharply by the person you spared and by the person whose nomination you canceled.

@@ -50,6 +50,9 @@ func _items_per_chat() -> void:
 		b.npc_trust[a.id] = bond
 		a.traits["gossip"] = 1.0
 		a.traits["privacy"] = 0.0
+		# Only the sightings below are on offer: a gift reading of its own (a Surveyor's, say)
+		# would be passed on as well.
+		a.info_log = []
 		w.day = 2
 		for i in range(4):
 			a.beliefs.append({"kind": "saw", "who": w.living()[2 + i].id, "loc": "", "block": "docks", "day": 1, "phase": 3, "how": "window"})

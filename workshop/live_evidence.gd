@@ -21,12 +21,12 @@ const REPORT_FIELDS = {
 	"confessor": ["target", "good", "forgot", "loc"],
 }
 const FIELDS = ["assigned", "block", "loc", "locs", "home", "night", "role", "secret_kind", "fear", "withheld", "package", "roles", "duty_claim", "duty", "vigil",
-	"nominee", "by", "yes", "no", "player_yes", "count", "threshold", "outcome", "alive_before", "owner", "material", "crime_night", "scene", "scene_block", "victim", "ward", "guard_claim", "save_claim", "watch_claim", "target",
+	"nominee", "by", "nominator", "yes", "no", "player_vote", "count", "threshold", "vote_outcome", "order", "alive_before", "owner", "material", "crime_night", "scene", "scene_block", "victim", "ward", "guard_claim", "save_claim", "watch_claim", "target",
 	"work_phases", "occupation", "trait", "tier", "withdrawn", "bond_kind", "tavern_gossip", "workshop_usable", "pressable",
 	"trace_family", "trace_subtype", "trace_slot", "trace_scene_count", "scene_trace_count", "trace_key", "trace_home_block", "trace_evening_block", "victim_block", "item_label", "walked", "good", "forgot", "watches", "crowd_unseen", "partner",
 	"excuse", "excuses_night", "duty_role", "beloved", "spell_broken", "hearing"]
 const KINDS = ["home", "work", "haunt", "trait", "bond", "info", "claim", "town_hall", "sighting", "conversation", "vigil", "alibi",
-	"trace", "totem", "death", "execution", "quiet", "vote", "martyr", "curse",
+	"trace", "totem", "death", "execution", "quiet", "nomination", "martyr", "curse",
 	"curse_lifted", "silenced", "knell", "secret", "hint", "refusal", "opinion", "accusation", "case", "ward", "scorched_sigil", "watch_log"]
 
 ## Raw public cards, including bounded Medium retellings. Hearing an opinion
@@ -62,7 +62,8 @@ static func normalize(input: Dictionary) -> Dictionary:
 		"arguments": [], "root": input.get("root", 0), "listener": input.get("listener", {}).duplicate(true),
 		"issues": input.get("issues", []).duplicate(true), "assessment_ready": false,
 		"watched": input.get("watched", []).duplicate(true), "regular_haunts": input.get("regular_haunts", {}).duplicate(true),
-		"own_home": input.get("own_home", {}).duplicate(true), "own_burden": input.get("own_burden", {}).duplicate(true)}
+		"own_home": input.get("own_home", {}).duplicate(true), "own_burden": input.get("own_burden", {}).duplicate(true),
+		"public_claim_events": input.get("public_claim_events", []).duplicate(true)}
 	var by_id = {}
 	for receipt in input.get("receipts", []):
 		var card = normalize_card(receipt.card)

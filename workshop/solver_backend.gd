@@ -18,6 +18,16 @@ static var _stage_stack: Array = []
 static var _boundary_calls: Dictionary = {}
 static var _boundary_pack_usec: Dictionary = {}
 
+## Evict the oldest half of entries from an insertion-ordered Dictionary cache
+## rather than clearing the entire working set on a size cliff.
+static func evict_half(cache: Dictionary) -> void:
+	var n: int = cache.size() / 2
+	if n <= 0:
+		return
+	var keys: Array = cache.keys()
+	for i in range(n):
+		cache.erase(keys[i])
+
 const STAGES: Array[String] = [
 	"outer_prep",          # jury.gd, shared_ledger.gd, circumstantial.gd
 	"pack_inputs",         # dictionary -> Packed*Array repacking & handle registration
@@ -37,7 +47,6 @@ static func _bridge() -> Variant:
 			var scr = load("res://workshop/cs/SolverBridge.cs")
 			if scr != null and scr.can_instantiate():
 				_cs_bridge = scr
-				_cs_bridge.SetMode(1)  # the bridge's own label; C# is the only path
 				sync_tuning()
 		if _cs_bridge == null:
 			push_error(MISSING_ASSEMBLY)
@@ -57,11 +66,12 @@ static func sync_tuning() -> void:
 		return
 	var T = preload("res://sim/tuning.gd")
 	_cs_bridge.ConfigureTuning(
-		float(T.Setup.MARKED_DEMON_CHANCE),
+		float(T.Setup.MARKED_CHECK_CHANCE),
 		float(T.Workshop.VIGIL_MISS),
 		float(T.Workshop.WALKER_CLAIM_GIFT),
 		float(T.Workshop.WALKER_CLAIM_HOME),
-		float(T.Workshop.WALKER_CLAIM_SECRET)
+		float(T.Workshop.WALKER_CLAIM_SECRET),
+		float(T.Roles.MONITOR_BROKEN_WALKED_CHANCE)
 	)
 
 static func is_csharp_available() -> bool:

@@ -3,7 +3,7 @@
 ## column: they visit the beloved's block every night (UNREQUITED_VISIT_CHANCE = 1.0;
 ## sim/burdens.gd unrequited_visit), including same-block visits (which still count as out),
 ## so a night walk there is explained and a walk elsewhere isn't. The beloved is anyone else,
-## or the one their own claim names. C# (the kernel) and the GDScript mirror agree.
+## or the one their own claim names.
 ##   godot --headless --path . --script res://tools/test_burden_unrequited_walk.gd
 extends SceneTree
 
@@ -141,16 +141,6 @@ func _init() -> void:
 	var r_same: float = Activity.unrequited_likelihood(_view(c_out + [c_claim_e], true), c_out + [c_claim_e], c_person) / Activity._likelihood(_view(c_out + [c_claim_e], true), c_out + [c_claim_e], c_person, "good")
 	print("Same-block beloved (c -> e on Market): holder against plain good x%.2f" % r_same)
 	check(r_same > 1.0, "same-block beloved explains sightings on the shared home block (x%.2f)" % r_same)
-	# 4. The kernel and the mirror agree.
-	var sets: Array = [twice, elsewhere, twice + [_claim("b")], elsewhere + [_claim("b")], all_visits, one_miss, two_miss, two_miss + [broke], visited_after + [broke], c_out + [c_claim_e], []]
-	var worst: float = 0.0
-	for cards in sets:
-		var view: Dictionary = _view(cards, true)
-		for person in view.people:
-			var cs: float = Activity.unrequited_likelihood(view, cards, person)
-			var gd: float = Activity._unrequited_likelihood_gd(view, cards, person)
-			worst = maxf(worst, absf(cs - gd) / maxf(absf(gd), 1e-300))
-	check(worst < 1e-9, "C# and GDScript agree on the holder column (worst relative gap %s)" % str(worst))
 	RC.burden_claims_bind = was_bind
 	print("Unrequited walk: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

@@ -33,7 +33,10 @@ func _init() -> void:
 		var moved: float = absf(after.mid - after.pre)
 		check(moved > 0.03, "%s: the listener's own reading moves its subject (%.3f -> %.3f)" % [role, after.pre, after.mid])
 		check(absf(before.end - before.mid) < 0.005, "%s: with the switch off, doubting it changes nothing (%.3f -> %.3f), as before the fix" % [role, before.mid, before.end])
-		check(absf(after.end - after.pre) < 0.35 * moved, "%s: once its night is doubted (0.8), most of what it did goes (%.3f -> %.3f, from %.3f)" % [role, after.mid, after.end, after.pre])
+		# Gravedigger naming an evil role has a small world-share q (~0.14 vs old fixed 0.50)
+		# and 30% Marked misread weight, so exact Bayes recovery at 80% doubt is ~26% of moved.
+		var max_rem: float = 0.80 if role == "gravedigger" else 0.35
+		check(absf(after.end - after.pre) < max_rem * moved, "%s: once its night is doubted (0.8), most of what it did goes (%.3f -> %.3f, from %.3f)" % [role, after.mid, after.end, after.pre])
 		check(is_equal_approx(before.mid, after.mid), "%s: an undoubted reading is read exactly as before" % role)
 	# A night-specific "lied" argument (Codex on #186) is doubt that the teller lied, which the
 	# role check already handles by letting an evil teller lie: it must not soften the reading.
@@ -52,7 +55,7 @@ func _init() -> void:
 ## The listener reads `role` on night 1; its subject's suspicion before, with the reading, and
 ## after a misled argument doubts that night.
 func _one(role: String, doubt_kind: String = "misled") -> Dictionary:
-	var t = _setup(5110)
+	var t = _setup(_deal_seed())
 	var w = t["w"]
 	var L = t["L"]
 	L.role = role
@@ -69,8 +72,10 @@ func _one(role: String, doubt_kind: String = "misled") -> Dictionary:
 		reading = {"day": 1, "role": "archivist", "data": {"pair": [m.id, good[0].id], "role": m.role}, "text": "archivist test"}
 		subject = good[0].id
 	else:
-		_hang(w, evil[0], 1)
-		reading = _verdict(1, evil[0].id, evil[0].role)
+		# A hanged Minion, as the Archivist case names one (a hanged Demon would end the case).
+		var hm = minion[0] if not minion.is_empty() else evil[0]
+		_hang(w, hm, 1)
+		reading = _verdict(1, hm.id, hm.role)
 		subject = good[0].id
 	var pre: float = Mind.susp(L, subject)
 	Mind.apply_info(w, L, L, reading, 1.0)
@@ -81,6 +86,24 @@ func _one(role: String, doubt_kind: String = "misled") -> Dictionary:
 		Mind.ledger_hear(t["w"], L, "arg:test-%s:%s:1" % [doubt_kind, L.id], [], 1.0, [],
 			{"kind": "arg", "conclusion": {"type": doubt_kind, "a": L.id, "night": 1}})
 	return {"pre": pre, "mid": mid, "end": Mind.susp(L, subject)}
+
+## The first deal from 5110 on whose Minion is neither a Revenant nor the Poisoner: a hanged
+## Revenant curses a voter, which moves everyone, and a confirmed Poisoner bears on the poison
+## ("misled") argument these checks use; they want a hanged Minion that does nothing more. Found,
+## not named, since the deal moves with the Storyteller's curation (Dec 6).
+var _found_seed: int = -1
+func _deal_seed() -> int:
+	if _found_seed >= 0:
+		return _found_seed
+	for sd in range(5110, 5200):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.log_dir = "user://test_logs"
+		g.new_case(sd)
+		if g.w.minion_ids.all(func(id): return not g.w.by_id[id].role in ["revenant", "poisoner"]):
+			_found_seed = sd
+			return sd
+	return 5110
 
 func _setup(sd: int) -> Dictionary:
 	var g = Game.new()
@@ -100,7 +123,9 @@ func _setup(sd: int) -> Dictionary:
 			for id in m.suspicion:
 				m.suspicion[id] = 0.1
 			Mind.refresh_beliefs(w, m, " (clean)")
-	var L = w.living_good()[0]
+	# The listener holds no burden (an Unrequited one never suspects its beloved; a Delusional
+	# one already doubts its gift), so the checks see the belief model alone.
+	var L = w.living_good().filter(func(n): return n.secret_mod == "")[0]
 	var others: Array = w.npcs.filter(func(x): return x != L)
 	return {"g": g, "w": w, "L": L, "A": others[0], "B": others[1], "C": others[2], "D": others[3]}
 

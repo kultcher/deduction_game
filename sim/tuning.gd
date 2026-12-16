@@ -28,7 +28,8 @@ class Setup:
 	## Marked registration probabilities
 	const MARKED_EVIL_CHANCE = 0.5
 	const MARKED_DEMON_CHANCE = 0.5
-	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3
+	const MARKED_CHECK_CHANCE = 0.65  # the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches)
+	const GRAVEDIGGER_MARKED_EVIL_CHANCE = 0.3  # the sim's own rate for the Gravedigger and Executor; the judge reads MARKED_CHECK_CHANCE (Michael, Dec 6)
 
 	## Schedule & relationship generation
 	const EXTRA_WORK_SHIFT_CHANCE = 0.0  # Nov 10: everyone works a single shift (was 0.3)
@@ -82,7 +83,6 @@ class Setup:
 	const TRACE_CAST_BAND_LO = 0.6
 	const TRACE_CAST_BAND_HI = 0.85
 	const TRACE_LOCATIONS_BASE_WEIGHT = 3.5
-	const TRACE_QUARTER_BASE_WEIGHT = 0.0
 	const TRACE_CONNECTION_BASE_WEIGHT = 0.0
 	const TRACE_FRESH_FAMILY_WEIGHT = 1.25
 	const EXTRA_TRACE_CHANCE = 0.45
@@ -95,6 +95,102 @@ class Setup:
 	const PSYCH_EVIL_TEAMMATE_TRUST_PROB = 0.75
 
 
+class Storyteller:
+	const BAG_CANDIDATES = 10
+	const BLUFF_CANDIDATES = 8
+	const SEATING_CANDIDATES = 8
+	const BASE_SCORE = 10.0
+	const SCORE_FLOOR = 0.5
+	const SOFTMAX_TEMP = 2.5
+
+	# Stage 2: Town Bag (conditioned on Challenge)
+	const ONGOING_INFO_BELOW_FLOOR = -3.0
+	const ONGOING_INFO_CRITICAL = -5.0
+	const EVIL_ID_EXCESS = -2.5
+	## Both posthumous evil-identifiers (Executor, Gravedigger) in one town: their own,
+	## much softer pool, apart from EVIL_ID_EXCESS (Michael, Dec 4).
+	const POSTHUMOUS_EVIL_ID_EXCESS = -1.0
+	const PASSIVE_EXCESS = -2.0
+	const SEXTON_NO_TARGET = -2.0
+	const MEDIUM_LOW_INFO = -1.5
+	const DELUSIONAL_THIN_TOWN = -3.5
+	const DELUSIONAL_POISONER_THIN = -1.0  # Dec 4: was -2.0 (Michael: hold the Poisoner back less)
+	const MARKED_ZERO_READERS = -6.0
+	const MARKED_ONE_READER = -4.0
+
+	# Stage 3: Evil Bluff Pool
+	const BLUFF_ACTIVE_INFO = 2.5
+	const BLUFF_NO_INFO = -3.0
+	const BLUFF_QUIET_PAIR = 1.5
+	const BLUFF_WALKER_COVER = 2.5
+	const BLUFF_NO_WALKER_COVER = -2.5
+	const BLUFF_BRICKED_EXCESS = -2.5
+
+	# Stage 4: Map Seating & Unrequited Beloved
+	const EVIL_CLUSTER_10 = -4.0
+	const EVIL_CLUSTER_7 = -2.5
+	const UNREQUITED_CROSS_BLOCK = 2.5
+	const UNREQUITED_SAME_BLOCK = -2.5
+
+	# Phase 2: the Storyteller's hand during play (sim/storyteller.gd; Michael, Dec 6).
+	## The last night the Storyteller leans: night 0 (setup and the first night) leans evil,
+	## nights 1 and 2 read the town, and from night 3 on it's neutral (Michael, Nov 29).
+	const LEAN_LAST_NIGHT = 2
+	## Lean evil when at least this many of the town's top three suspects are evil (or the
+	## Demon leads). A hanged evil counts as one of the three (Michael, Nov 29).
+	const LEAN_EVIL_TOP3 = 2
+	## While leaning, the share of choices made the lean's way; the rest are drawn evenly.
+	## "Default leans are modest" (Michael, Dec 4); 0.65 to "see how that feels" (Michael, Dec 6).
+	const LEAN_SHARE = 0.65
+	## The same for setup and first-night choices. They lean as often as choices in play (Michael,
+	## Dec 7: his Dec 6 "don't all lean" was miscommunicated; it was 0.36, about one per case). A
+	## 10-NPC case averages 2.8 setup choices (2.4 at 7 NPCs; tools/measure_storyteller_choices.gd),
+	## so about two per case lean.
+	const SETUP_LEAN_SHARE = 0.65
+	## A Marked soul's registration for each reader (batch 1: Seer, Gravedigger, Executor,
+	## Archivist): neutral draws at the
+	## judge's Setup.MARKED_CHECK_CHANCE (0.65); leaning evil and good set the rate directly
+	## (Michael, Dec 6: "an evil lean pushes above"; 0.65 / 0.80 / 0.50, his decision).
+	const MARKED_CHECK_EVIL = 0.8
+	const MARKED_CHECK_GOOD = 0.5
+	## A mistaken reading under a neutral lean is plausible (a plausible Minion, a real evil's
+	## bluff) about this share of the time, and wrong but not wildly so the rest (Michael, Dec 6:
+	## "about half"; confirmed Dec 8).
+	const MISTAKEN_PLAUSIBLE_SHARE = 0.5
+	## A broken Seer's yes-or-no comes out wrong this often under a neutral lean, so poison
+	## usually does something without making the answer simply invertible; leaning evil, it's
+	## always wrong (Michael, Dec 6).
+	## Also every other broken yes-or-no gift: the Surveyor, Magistrate and Registrar (Michael, Dec 7).
+	const SEER_BROKEN_WRONG = 0.75
+	## A broken Gravedigger or Executor reading a Martyr who died in someone's place (proven before
+	## the town) still names the Martyr, but this often names a wrong, good role instead (Michael,
+	## Dec 11: "Poison/Delusion should keep a small chance to show something incorrect"). Never
+	## under an evil lean, when it always names the Martyr (Michael, Dec 11: "don't use this chance
+	## during an evil lean").
+	const MARTYR_BROKEN_WRONG = 0.1
+	## A phantom Changeling (C16; Michael, Dec 12): a broken Night Watch away from the kill block
+	## names one face twice, as if a Changeling wore it, when the script has a Changeling and none
+	## is alive. This often under an evil lean ("rare enough as it is"); never leaning good.
+	const PHANTOM_CHANGELING_SHARE = 0.35
+	## The same under a neutral lean (Michael, Dec 12: "a small chance").
+	const PHANTOM_CHANGELING_NEUTRAL_SHARE = 0.1
+	## The same for a broken Augur's level (Michael, Dec 6: it mirrors the Seer).
+	const AUGUR_BROKEN_WRONG = 0.75
+	## The Storyteller names the Revenant as an Archivist's Minion this much as often as any other
+	## Minion, whatever the lean: named, it's rarely voted on and its curse never fires (Michael,
+	## Dec 7).
+	const ARCHIVIST_REVENANT_WEIGHT = 0.25
+	## A soul whose gift proves itself before the town (the Martyr) lands in a Clerk's, Archivist's
+	## or Chronicler's reading this much as often as it otherwise would, whatever the lean and
+	## whether the gift is whole or broken: one role shouldn't solve another. A Chronicler holds
+	## back anyone already proven good the same way. Rare, never barred, so a pair doesn't rule
+	## the Martyr out (Michael, Dec 10; playtest 73881, note 3).
+	const PROVES_ITSELF_WEIGHT = 0.1
+	## From this day on the Changeling isn't a plausible Minion for a mistaken Gravedigger: no
+	## odd night sightings by then has likely ruled it out (Michael, Dec 6). Proposed.
+	const CHANGELING_IMPLAUSIBLE_FROM_DAY = 3
+
+
 # ---------------------------------------------------------------- 2. Role Definitions & Per-Role Strengths
 class Roles:
 	## The Confessor's summons (docs/design/confessor_rework.md): the chance it meets the
@@ -102,6 +198,11 @@ class Roles:
 	## An even third each (Michael, Nov 28, after the measured table on #617; first "about
 	## half"). The sim and the judge read it.
 	const CONFESSOR_SUMMON_WORKPLACE = 1.0 / 3.0
+	## A broken Monitor reports "someone walked" this often when someone non-evil walked past
+	## (`sim/roles/monitor.gd` uses `1.0 - this` for "nobody walked"), also the evil/broken
+	## baseline numerator (`q = rate / S`) in `LiveActivity.cs` and `live_activity_profiles.gd`.
+	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
+	const MONITOR_BROKEN_WALKED_CHANCE = 0.6
 	## Default public-claim / reveal-cost / disclosure-tier modifiers (`sim/role_def.gd`)
 	const HIDE_FROM_DEMON_CLAIM = -0.5
 	const HIDE_FROM_DEMON_CLAIM_D2 = -0.3
@@ -143,7 +244,7 @@ class Roles:
 		"req_trust_scale": 1.0,
 		"req_susp_scale": 1.0,
 		# A save the Warden believes in, as a reason to claim at the meeting (Michael, Nov 20;
-		# proposed value, for him to confirm). It offsets most of the Warden's hiding floor.
+		# 0.3 approved Nov 20). It offsets most of the Warden's hiding floor.
 		"save_claim_bonus": 0.3,
 	}
 
@@ -161,6 +262,11 @@ class Roles:
 	}
 
 	const ARCHIVIST = {
+		# A healthy Archivist's pair can hold the Marked when it registers evil
+		# (Setup.MARKED_EVIL_CHANCE). Then it names a real in-play Minion's role this often, and
+		# otherwise any Minion role on the script. The judge prices a Marked-explained pair from
+		# the same two numbers (RoleConstraints, the Archivist's Marked weight) (Michael, Dec 4).
+		"marked_real_role_chance": 0.75,
 	}
 
 	const GRAVEDIGGER = {
@@ -192,20 +298,29 @@ class Roles:
 	}
 
 	## The Martyr's public declaration (docs/design/martyr_rework.md; Michael, Nov 22 and 28;
-	## thresholds approved by Michael Nov 29, via Seneschal). At the meeting's end, once
-	## a hanging is decided, a good Martyr declares for the condemned when it trusts them at least
-	## trust_min and believes them good at least the bar: sure_start with the whole town, falling
-	## in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
-	## condemned whose claimed gift was first-night-only, and falls by it for an ongoing reader.
+	## thresholds approved by Michael Nov 29, via Seneschal; retuned Dec 1). At the meeting's end,
+	## once a hanging is decided, a good Martyr declares for the condemned when it trusts them at
+	## least trust_min and believes them good at least the bar: sure_start with the whole town,
+	## falling in a line to sure_end as the living fall to four. The bar rises by spent_gift for a
+	## condemned whose claimed gift was first-night-only, falls by it for an ongoing reader, and
+	## falls by a player-credibility bump when the player votes no (player_no_base at starting
+	## credibility 0.5, scaling linearly to player_no_max at 0.9, clamped at 0 below).
+	## Never for one of its top_suspects most suspected, once it thinks them suspect_from or more likely
+	## evil (Michael, Dec 10): early on, with suspicion spread thin, it stays open to anyone it trusts;
+	## late, a near tie rules out both.
 	## An evil NPC given the Martyr as its bluff plans a declaration on a good nominee
 	## bluff_chance of the time (once per nominee and day), and votes no so it still can; one
 	## that has claimed nothing grabs the Martyr on the spot grab_chance of the time (Michael's
 	## lever (b), Nov 29: rare).
 	const MARTYR = {
-		"trust_min": 0.6,
-		"sure_start": 0.8,
-		"sure_end": 0.55,
+		"trust_min": 0.45,
+		"sure_start": 0.60,
+		"sure_end": 0.40,
 		"spent_gift": 0.1,
+		"top_suspects": 2,
+		"suspect_from": 0.5,
+		"player_no_base": 0.03,
+		"player_no_max": 0.12,
 		"bluff_chance": 0.3,
 		"grab_chance": 0.1,
 	}
@@ -227,6 +342,14 @@ class Roles:
 
 	const REGISTRAR = {
 		"public_threat_bonus": 0.75,  # the Demon's extra interest in a claimed Registrar (was the Seer's 1.0 x 0.75)
+		## A bluffing (evil) Registrar checking a good soul whose claimed gift is on its register
+		## calls the claim a lie ("they hold none of those roles") rather than confirming it when
+		## the case for it reaches this (Michael, Dec 7): how much the claimant threatens evil
+		## (what evil knows of them, and a shared reading of theirs naming one of evil), plus how
+		## much the town already doubts them (its heat), plus the Registrar's boldness (Confidence
+		## above even), less the Registrar's own heat. Never when another claimed Registrar could
+		## check the claim. Evil's scapegoat is always called a liar, as before.
+		"bluff_incriminate_min": 1.0,
 	}
 
 	const PSYCHOLOGIST = {
@@ -324,10 +447,19 @@ class Trust:
 	## Minimum independent posterior movement from baseline prior before an NPC scores
 	## a recorded player claim at Dawn (unless public alignment proof already exists).
 	const CRED_CORROBORATION_MIN = 0.06
+	## Neutral prior weight (Bayesian shrinkage) in the track-record denominator:
+	## agreement = total / (weight_sum + CRED_PRIOR_WEIGHT). Keeps a single early
+	## miss from cratering credibility to the floor while repeated misses still compound.
+	const CRED_PRIOR_WEIGHT = 1.5
 	## Track-record weights: formal deductions/nominations vs bare meeting statements.
 	const CRED_WEIGHT_FORMAL = 1.0
 	const CRED_WEIGHT_STATEMENT = 0.35
 	const CRED_WEIGHT_BARE_NOMINATION = 1.0
+	## Muse #6, playtest 73881 (Michael, Dec 11: credibility by view, with a one-third floor): how
+	## much a claim's verdict counts with a listener who fully agreed with it when the player made
+	## it, against 1 for one who fully disagreed. The player proven wrong costs about a third as
+	## much with those who believed the same, and proven right earns a third as much with them.
+	const CRED_AGREED_FLOOR = 0.33
 	## Changing the demon-type declaration (game/demon_declaration.gd): a straight cut to every
 	## NPC's credibility, kept in their track-record target. About one failed case among two
 	## claims: CRED_STEP * CRED_SPAN * 0.5.
@@ -362,11 +494,14 @@ class Trust:
 	## Broken confidence & spread secrets
 	const CONFIDENCE_BROKEN_BASE = 0.05
 	const CONFIDENCE_BROKEN_PRIVACY = 0.2
+	## A second or later broken confidence to the same person costs this share of the first
+	## (as SECRET_SPREAD_REPEAT_MULT does for a spread secret) (Michael, Dec 12; D18).
+	const CONFIDENCE_BROKEN_REPEAT_MULT = 0.4
 	const SECRET_SPREAD_BASE = 0.08
 	const SECRET_SPREAD_PRIVACY = 0.4
 	const SECRET_SPREAD_REPEAT_MULT = 0.4
-	const SECRET_CAP_HIGH_PRIVACY = 0.3
-	const SECRET_CAP_MID_PRIVACY = 0.6
+	const SECRET_CAP_HIGH_PRIVACY = 0.45
+	const SECRET_CAP_MID_PRIVACY = 0.7
 
 	## Conversation, pressing, promises, nominations, clemency & presentations
 	const CIVIL_TALK_BASE = 0.04
@@ -381,6 +516,10 @@ class Trust:
 	const SHARED_GIFT_FIRST_TIME_BONUS = 0.03
 	const PROMISE_OFFER_BONUS = 0.03
 	const PROMISE_KEPT_BONUS = 0.06
+	## A kept Lookout the NPC asked for or named (Michael, Dec 12): half a quiet ward's rapport,
+	## once per promise, to the asker only, with no credibility. A traded Lookout keeps
+	## PROMISE_KEPT_BONUS.
+	const LOOKOUT_KEPT_BONUS = 0.025
 	const PROMISE_BROKEN_DROP = 0.15
 	## A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign",
 	## Michael, Nov 29): about half the protection one, since nobody's safety was at stake.
@@ -558,6 +697,20 @@ class Social:
 	const TRUST_VOTED_AGAINST = 0.1
 	const TRUST_VOTED_FOR = 0.03
 	const TRUST_ACCUSED_ME = 0.1
+	## Lied about to its face, an NPC loses this share of its trust in the liar, scaled by how sure
+	## it is that it wasn't an honest slip (sim/lie_guilt.gd; Michael, Nov 30). TRUST_ACCUSED_ME
+	## stays the floor, so a likely honest slip still costs that much.
+	const TRUST_LIED_ABOUT_ME_SHARE = 0.95
+	## A reading about it that its own judge finds this likely false (the reading left out;
+	## LieGuilt.reading_false) counts as a lie told about it, scaled as above by how likely the
+	## teller is evil all the same (Michael, Dec 6). Below it, the reading may just be wrong.
+	const LIE_PROVEN_MIN = 0.9
+	## ...and only when what it knows lifts the reading's odds of being false at least this many
+	## times over a blank view's (the people, the script and its own self; no cards, deaths or
+	## events: SourceDoubt's p_false_prior). A Seer's "yes" on it and one other soul is false about
+	## 8 times in 9 on the base rate alone, so it is no proof; a pair with the Demon's victim, or a
+	## Martyr naming it alive, lifts the odds tenfold and more (Michael, Dec 6; Lantern, #778).
+	const LIE_PROVEN_LIFT = 3.0
 	const APPROACH_PHASE_CHANCE = 0.4
 	const APPROACH_SCORE_THRESHOLD = 0.35
 	const APPROACH_NOISE = 0.2
@@ -592,6 +745,10 @@ class Social:
 
 # ---------------------------------------------------------------- 6. Town Meeting: Claims, Consensus, Nominations & Votes
 class Meeting:
+	## Lied about to its face at today's meeting, an NPC nominates the liar the same day only if the
+	## town's mean suspicion of the liar is at least this; otherwise it waits for the next meeting
+	## (docs/design/lied_about_me.md §5; Michael, Nov 30).
+	const LIED_NOMINATE_TOWN_MIN = 0.35
 	## Meeting plan M2a: opening testimony reacts to what's said, and private townsfolk
 	## fade once a wagon is rolling (docs/meeting_flow_plan.md sections 2.2-2.3).
 	const REACTIVE_OPENNESS_BONUS = 0.35
@@ -618,9 +775,17 @@ class Meeting:
 	## trial, pushes toward an answer; a hint costs less than a claim; being seen out pushes
 	## a hidden walking gift to explain itself. A refusal raises pressure, and costs a little
 	## trust with the Demonologist when the press had no grounds or the nominee was safe.
-	const PODIUM_PRESS_URGENCY = 0.5
+	## Dec 9: was 0.5. With the two changes in MindPodium.press_role, a Seer pressed on the first day
+	## under Merrin's pressure in playtest 73881 claims at 75% if open, 37% if middling, 11% if
+	## private (was 98, 78, 20).
+	const PODIUM_PRESS_URGENCY = 0.25
+	## How much more a gift that keeps giving costs to claim when pressed than at a meeting.
+	const PODIUM_ONGOING_GIFT_SCALE = 1.5
 	const PODIUM_HINT_EASE = 0.6
-	const PODIUM_SEEN_OUT = 0.4
+	## Dec 9: was 0.4. Together with privacy counting once (MindPodium._add_outing_stakes), a Night
+	## Watch pressed on the second day admits a night out at 89% if open, 62% if middling, 25% if
+	## private (was 98, 81, 24): more room between open and middling, the private about the same.
+	const PODIUM_SEEN_OUT = 0.15
 	const PODIUM_PRESS_PRESSURE_GAIN = 0.1
 	const PODIUM_FRICTION_SAFETY = 0.5
 	## Supporters (Step 4, sim/mind_support.gd, meeting plan M2c): bystanders decide for
@@ -655,9 +820,11 @@ class Meeting:
 	const VOUCH_MAX_SUSP = 0.25
 	const VOUCH_BASE = -0.4
 	## Plain liking or distrust, said aloud; a small social nudge, not evidence.
-	const VIBES_TRUST_MIN = 0.62
+	## Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust
+	## was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway.
+	const VIBES_TRUST_MIN = 0.55
 	const VIBES_SUSP_MIN = 0.55
-	const VIBES_BASE = -0.9
+	const VIBES_BASE = -0.5
 	const VIBES_SWAY = 0.04
 	## Evil bystanders: the worth of defending a teammate in danger, or of piling onto the
 	## scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover,
@@ -694,6 +861,14 @@ class Meeting:
 	const PRESS_WITHHELD_CONFIDENCE_MIN = 0.6
 	const PRESS_WITHHELD_SCALE = 0.25
 	const PUBLIC_CLAIM_FEW_LEFT = 0.8
+	## A Seer telling a "yes" says what it makes of the pair (Michael, Dec 9; MindMeeting._seer_yes_aside):
+	## with each under the first as its own chance of being the Demon, "I'm not sure either of them
+	## is the Demon"; with one at the second or more, and at least twice the other, "I think it's
+	## them". On 16 "yes" readings in 21 passive ten-NPC games, about 3 in 10 draw the doubt and 3 in
+	## 10 name someone. A Seer bluffer who hasn't its scapegoat in the pair voices the doubt rarely.
+	const SEER_YES_DOUBT_BELOW = 0.2
+	const SEER_YES_NAME_FROM = 0.4
+	const SEER_YES_BLUFF_DOUBT = 0.15
 	const REVEAL_COST_PRIVACY_SLOPE = 0.8
 	const REVEAL_COST_BASE = 0.2
 	const REVEAL_COST_AFRAID = 0.35
@@ -740,6 +915,12 @@ class Meeting:
 	const NOMINATION_BASE = 0.65
 	const NOMINATION_DAY_SLOPE = 0.05
 	const NOMINATION_FLOOR = 0.40
+	## After a near-unanimous vote (Michael, Dec 6): once whoever is on the block had at least
+	## NOMINATION_SETTLED_SHARE of the voters (the living and the Demonologist), a rival
+	## nomination needs NOMINATION_SETTLED_DAMP more conviction than usual, since it would never
+	## pass. Evil rescuing its Demon isn't affected. Values approved by Michael (Dec 7).
+	const NOMINATION_SETTLED_SHARE = 0.8
+	const NOMINATION_SETTLED_DAMP = 0.3
 	const NOMINATION_CONFIDENCE_SCALE = 0.20
 	const NOMINATION_PARANOIA_SCALE = 0.5
 	const NOMINATION_OWN_CLEAR_RELIEF = 0.2
@@ -805,8 +986,10 @@ class Dialogue:
 	## Asking the player to keep a Lookout on a suspect (sim/vigil_suspect.gd; Michael, Nov 29).
 	## The daily chance an NPC with a suspect asks as a conversation opens, good and evil alike,
 	## and how suspicious it must be to name someone (where an opinion turns to doubt). When the
-	## player offers, a less confident NPC needs more than this.
-	const VIGIL_SUSPECT_ASK_CHANCE = 0.25
+	## player offers, a less confident NPC needs more than this. 0.12 (Michael, Dec 12, from 0.25):
+	## Lookout requests 2.5 times rarer. The daily draw is a fixed table by name and day, and on the
+	## days games run (1-7, the 15 names) 0.12 asks 12 times where 0.25 asked 31; 0.1 would ask 6.
+	const VIGIL_SUSPECT_ASK_CHANCE = 0.12
 	const VIGIL_SUSPECT_MIN_SUSP = 0.45
 	## From which day the Demon may throw a walking teammate under the bus with a Lookout ask
 	## (Michael, Nov 29): day 4 in a 10-NPC town, day 3 in a 7-NPC town (seven or fewer).
@@ -855,6 +1038,10 @@ class Dialogue:
 	## Night whereabouts, confession, stonewalling & slip rates
 	const CONFESS_TRUST_PIVOT = 0.6
 	const CONFESS_TRUST_SLOPE = 1.5
+	## Home refusals (Michael, Dec 4): an NPC who stayed home declines to say where it was this
+	## often at middling privacy, scaling with privacy (0 at none, twice this at the most). The
+	## same for good and evil at home, so the judge's "a refusal from home tells nothing" holds.
+	const HOME_REFUSAL_CHANCE = 0.08
 	const CONFESS_PRIVACY_PIVOT = 0.4
 	const CONFESS_PRIVACY_SLOPE = 1.0
 	const CONFESS_PRESSURE_SLOPE = 0.8
@@ -893,6 +1080,16 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
+	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging
+	## counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or
+	## more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from
+	## CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust
+	## most from CASE_TRUST_AT.
+	const CASE_RIGHT_AT = 0.7
+	const CASE_WRONG_AT = 0.3
+	const CASE_SUSPECT_AT = 0.45
+	const CASE_TRUST_AT = 0.6
+
 
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison
 class Evil:
@@ -919,6 +1116,10 @@ class Evil:
 	## The chance evil still claims a dead holder's Ill-Omened when a Rumormonger
 	## reading has shown it in play.
 	const OMEN_DEAD_BLUFF_RUMOR_CHANCE = 0.15
+	## When the evil bluff pool holds only one gift that walks at night, the chance the Demon bluffs
+	## it (Michael, Dec 12: "most of the time", about 65%, so it isn't too predictable): about two
+	## games in three.
+	const DEMON_LONE_WALK_BLUFF = 0.65
 	const DEMON_CAUTION_FLOOR = 0.45
 	const DEMON_CAUTION_DRIFT = 0.03
 	const HEAT_FADE = 0.75
@@ -969,13 +1170,19 @@ class Evil:
 	const MAX_DIRECT_PLANTS = 2
 	const PLANTER_SCENE_WEIGHT = 0.40
 	const FAKE_SIGHTING_INVENT_PROB = 0.5
+	# How many nights evil may invent a sighting of the scapegoat anywhere; once more have passed,
+	# only at the kill or the scapegoat's home (Evil.frame_fits_kill; Michael, Dec 10).
+	const LOOSE_FRAME_NIGHTS = 2
 	# A fabrication checked against the public readings (sim/fabrication_check.gd; 26532):
 	# a lift in the town's chance that the liar or a teammate is evil above this margin is
 	# self-incriminating; the liar notices with chance BASE + INSIGHT x Insight, then reworks
-	# it once or holds it back a day. Michael, Nov 16 (draft numbers).
+	# it, or keeps it quiet. Michael, Nov 16 (draft numbers).
 	const FABRICATION_CHECK_MARGIN = 0.10
 	const FABRICATION_NOTICE_BASE = 0.3
 	const FABRICATION_NOTICE_INSIGHT = 0.6
+	## Asked for a made-up reading it was keeping quiet, with nothing better to tell, the chance a liar
+	## tells it and says its gift may have been turned (Michael, Dec 11: "like a 50/50 chance").
+	const QUIET_LIE_BLAME_GIFT = 0.5
 	const FAKE_GOSSIP_PROB = 0.6
 	# A bluffer's frame memory (BACKLOG, Michael, Nov 17): a fresh made-up reading that would
 	# clear someone its own earlier ones implicated, under the same scapegoat, is swapped for
@@ -1027,13 +1234,42 @@ class Evil:
 	const KILL_CUNNING_BONUS = 1.5
 	const KILL_HUNGRY_MAX = 2.0
 	const KILL_KEEP_SCAPEGOAT = -4.0
+	## Two frames (Michael, Dec 12): the Demon frame is spared at night as the scapegoat was
+	## (KILL_KEEP_SCAPEGOAT); the Minion frame (the scapegoat) only this share of it, so it's
+	## killed about half as readily as anyone else rather than hardly ever.
+	const MINION_FRAME_KILL_SPARE = 0.5
+	## Spared suspicion, evil's half (docs/design/spared_suspicion.md; Michael, Dec 13): a living
+	## good soul whose claimed gift is worth killing (Evil.kill_claim_value), passed over on kill
+	## nights since the claim, starts to look evil to the town. Each morning evil's Demon-frame
+	## score for them gains LEAN x their worth / 3.0 x those nights (at most 2), and the night
+	## spare on its Demon frame grows by NIGHT_GROWTH of KILL_KEEP_SCAPEGOAT per such night (at
+	## most 2): a risk against a reward. Never a claimant whose reading named the Demon.
+	const SPARED_FRAME_LEAN = 0.15
+	const SPARED_FRAME_NIGHT_GROWTH = 0.25
+	## Two frames, step 2 (Michael, Dec 12): a reading the town has heard that could mean a good
+	## soul adds this much to their score for the frame its gift speaks to (a Seer "yes" the Demon
+	## frame, an Archivist pair the Minion frame, a Dowser's crowd either), fading as public clears
+	## do. Evil notices each such reading on an Insight roll each morning.
+	const FRAME_READING_LEAN = 0.3
+	## Two frames, step 3, the brakes (Michael, Dec 12): once the town's chance that a frame is
+	## evil, read from the public record as FabricationCheck reads it, reaches this, evil's next lie
+	## goes to the other frame; with both this suspected, its lies and accusations spare everyone.
+	## Noticed on the Demon's Insight roll (FABRICATION_NOTICE_BASE + _INSIGHT x Insight) each day.
+	const FRAME_PLENTY = 0.6
+	## Better hanged than killed (Michael, Dec 6): someone who has claimed a burden before the
+	## town, or whom a shared Rumormonger reading names, is worth less to the Demon's kill the
+	## more the town suspects them: KILL_BETTER_HANGED x the town's heat on them (so -1.5 at
+	## heat 0.5, like a known Ill-Omened holder), from KILL_BETTER_HANGED_MIN_HEAT up. Below it,
+	## no change: a trusted gift-holder stays a target. Values approved by Michael (Dec 7); he
+	## finds -3.0 a bit strong, so it is one to watch.
+	const KILL_BETTER_HANGED = -3.0
+	const KILL_BETTER_HANGED_MIN_HEAT = 0.35
 	const KILL_VETERAN_SPENT = 0.3
 	const KILL_VETERAN_WITH_POISON = 0.6
 	const KILL_VETERAN_UNPOISONED = -2.0
 	const KILL_FAILED_PENALTY = -10.0
 	const KILL_SPARED_KEEP = -1.5
 	const KILL_LIKELY_WARDED = -0.8
-	const KILL_PROMISED_VIGIL_PENALTY = -6.0
 	const KILL_PROMISED_WARD_PENALTY = -4.0
 	const KILL_CAUTION_PROFILE_CAP = 4.0
 	const KILL_CAUTION_SCALE = 0.7
@@ -1042,12 +1278,24 @@ class Evil:
 	const KILL_FAILED_CAUTION_CAP = 1.5
 	const KILL_NOISE = 0.8
 	const KILL_UNPREDICTABLE_CHANCE = 0.03
+	## What a kill would prove (Michael, Dec 10; playtest 73881, note 8). A murder all but proves
+	## its victim good, so the town trusts that person's readings more. Of its likeliest targets (the top three, within reach of the first),
+	## the Demon marks down those whose death would leave its side looking guiltier. The most it
+	## can take off: enough to cancel a claimed info gift (KILL_INFO_CLAIM), not much more.
+	const KILL_PROOF_MAX = 3.0
+	## How much likelier than under the kindest death the town must think the Demon is the Demon
+	## (its own neck only, Michael Dec 11; Minions count for nothing) to take the whole of
+	## KILL_PROOF_MAX off. 0.3 → 0.08 (Beadle, Dec 12): judged by the Demon alone the differences
+	## are a few points, and at 0.3 it changed the kill on 2 nights in 100; at 0.08, 9 in 119 (30
+	## passive games, seeds 100000-100029), about Michael's 1 in 10.
+	const KILL_PROOF_FULL = 0.08
+	## A cunning Demon weighs it in full; a vengeful or hungry one by this share.
+	const KILL_PROOF_HEEDLESS = 0.5
 
 	## Poisoner target scoring
 	const POISON_GIFT_SPENT = -3.5
 	const POISON_HOSTILITY_SCALE = 0.6
 	const POISON_WARDEN_INFO = 2.5
-	const POISON_PROMISED_VIGIL_PENALTY = -4.5
 	const POISON_WARDEN_OTHER = 1.2
 	const POISON_NOISE = 1.5
 
@@ -1083,6 +1331,13 @@ class Burden:
 class Workshop:
 	## CaseEval report error rates & likelihood-ratio cutoffs (`workshop/case_eval.gd`)
 	const DEFAULT_ERR = 0.01
+	## Psychologist F25 (Michael, Dec 12: 0.35): how often an evil speaker's statement turns out
+	## true anyway, in a world where the Psychologist's "one of these two was false" is sound.
+	## Per statement, and by the speaker's alignment alone, whatever kind of statement it is
+	## (evil's true statements include cover claims as well as readings; Quill on #961).
+	## The pair's chance there is 1 - (A true) x (B true). Michael's value; Quill measured evil's
+	## fake readings true 38% of the time (Nov 18).
+	const PSYCH_UNTRUSTED_TRUE = 0.35
 	const OWN_ERR = 0.002
 	const NIGHTWATCH_REPORT_ERROR = 0.08
 	## Daytime presence (`workshop/day_presence.gd`): how far an NPC's report of where someone
@@ -1164,17 +1419,23 @@ class Workshop:
 	const WITHHELD_DEFER_FACTOR = 1.15
 	const WITHHELD_DEFLECT_FACTOR = 1.6
 	const WITHHELD_DAY_STEP = 1.25
-	## Time a person spends at their own workplace, as a place they might have hexed: the
-	## Hexer's own-workplace wariness (about (0.4 - 0.25) / 0.4 at midday).
+	## Spared suspicion (docs/design/spared_suspicion.md; Michael, Dec 13): a living soul who
+	## claimed a gift the Demon wants dead, and whom it passed over on a night it killed someone
+	## else, looks a little more likely evil. Each such night, the judge reads how likely the
+	## Demon was to pick the victim with the claimant among its choices, against without them:
+	## the Demon picks in proportion to e^(BETA x the gift's kill value) (Evil.public_claim_value),
+	## and only the value above an ordinary soul's counts, so a spent first-night gift, the
+	## Martyr or no claim adds nothing. BETA is fitted to how the Demon really picks (Beadle,
+	## Dec 13: 54 passive 10-NPC games, about 0.7 from each value group against the unclaimed).
+	## An NPC credits CREDIT of what that says, and at most CAP in log-odds over all nights, so
+	## a surviving Seer grows from about 30% to 39%, 49%, then 54% over three kill nights.
+	const SPARED_THREAT_BETA = 0.7
+	const SPARED_CREDIT = 0.4
+	const SPARED_CAP = 1.0
+	## Time a person spends at their own workplace, as a place they might have hexed, counts
+	## for less: nobody fouls their own workplace. A person's guess, set by feel (Michael,
+	## Nov 30, kept when the Hexer's other game-derived rates went).
 	const HEX_OWN_WORK_WEIGHT = 0.4
-	## The share of a free phase a Hexer gives to seeking its target at the target's work
-	## (sim HEXER.seek_target_chance, Nov 10), as the solver models it.
-	const HEX_SEEK_SHARE = 0.25
-	## A hunting Breathstealer in a free phase: the chance it is on its victim's block, for
-	## the presence reasoning (workshop/day_presence.gd hunt_block; Nov 14). It seeks its
-	## preferred target's workplace (sim BREATHSTEALER.seek_target_chance 0.6) or goes where
-	## good people are working.
-	const BREATH_HUNT_REACH = 0.7
 	## The badge's cut points on a case's strength (the odds ratio on its premise), Michael Nov 19:
 	## from the case slate's vote measure (docs/case_slate/), a Weak case sways one or two good
 	## votes, a Moderate one about half, a Strong one most (it carries a nomination with the
@@ -1249,13 +1510,16 @@ class Workshop:
 
 	## Role constraints, movement & public/speech evidence (`workshop/*.gd`)
 	const BLUFF_WEIGHT = 0.92
+	## Soft likelihood weight when a world assigns the Revenant role to someone who was
+	## executed without triggering a Revenant curse. Not 0.0 because a Sexton's bell, a
+	## broken totem, or an evil-only vote can suppress a real Revenant's curse.
+	const REVENANT_NON_CURSE_WEIGHT = 0.05
 	## A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is
 	## to make the claim than a real holder, by whether it answers an evil reading of them
-	## (`RoleConstraints.burden_claim_factors`). Measured (Beadle, 277 passive 10-NPC games, seeds
-	## 7000-7276, 142 dealt Marked): read evil, evil bluffed Marked in 20 of 180 chances, and all
-	## 18 holders read evil claimed. Unprompted: below zero means the deal's own share (the chance
-	## a good claimant holds that burden), which leaves an unprompted claim neutral (Michael);
-	## measured, it was about 0.08 (27 claims from 831 evil players against 56 of 142 holders).
+	## (`RoleConstraints.burden_claim_factors`): a convenient excuse right after an accusation is
+	## a little suspicious, set by feel (Michael, Nov 30: what a person would reason, not the
+	## game's own rates). Unprompted: below zero means the deal's own share (the chance a good
+	## claimant holds that burden), which leaves an unprompted claim neutral (Michael).
 	const BURDEN_BLUFF_REACTIVE = 0.11
 	const BURDEN_BLUFF_UNPROMPTED = -1.0
 	## Softens the reactive ratio so a claim answering an evil reading leaves its claimant about
@@ -1284,20 +1548,28 @@ class Workshop:
 	## 10:1 against the claim (strong, not certain).
 	## Passed to `workshop/cs/LiveActivity.cs` via `SolverBackend.sync_tuning()`.
 	const VIGIL_MISS = 0.05
-	## A good person who was out at night still telling the town "I was home": hiding a
-	## night gift or a personal secret, or a Sleepwalker who believes it. Measured Nov 17
-	## (40 passive 10-NPC games, every NPC asked each morning): 26% of good people who were
-	## out said "home" to the player (51 of 199); good people at home always said so. Before
-	## Nov 17 the judge took a good person's own alibi as certain, so a caught "home" lie was
-	## proof of evil (Michael: "a caught lie from someone who could be good stops being
-	## proof"). Evil's own alibi stays 0.7 out / 0.9 home. A witness's alibi for someone else
-	## stays hard. Passed per card via `workshop/live_activity_pack.gd`.
+	## A good person who was out at night still telling the town "I was home": a person's
+	## guess that most honest people out admit it, and some are hiding a gift or a secret (or
+	## are a Sleepwalker who believes it). So a caught "home" lie from someone who could be
+	## good isn't proof (Michael, Nov 17). Anyone at home says "home", and so does an evil
+	## person out (Michael, Nov 30: what a person would reason, not the game's own rates). A
+	## witness's alibi for someone else stays hard. Passed per card via
+	## `workshop/live_activity_pack.gd`.
 	const GOOD_OWN_ALIBI_OUT = 0.2
 	## While an excuse for a caught "I was home" stands ("Fine, I was out", a walking duty that
 	## fits, "being out isn't wicked"; Beadle's caught-out ladder), that night's own "home"
 	## alibi reads as a good person's at this out-rate instead of GOOD_OWN_ALIBI_OUT (Michael,
 	## Nov 19, Quill's form): the lie softens a little.
 	const EXCUSED_OWN_ALIBI_OUT = 0.35
+	## A refusal to say where one was on a night (Michael, Nov 30, playtest 90470) reads as an
+	## answer about that night. When home, the good and the evil refuse alike, so it shows
+	## nothing; when out, it reads like that person's own "I was home", at this power of its
+	## likelihood (GOOD_OWN_ALIBI_OUT for the good, 0.7 for the evil). Refusing while a sighting
+	## places one out then costs about this share of a caught "home" lie, in log-odds; with
+	## nothing placing one out it costs little (the Stage 2 demeanor tell stays on top). A
+	## fearful refusal takes CIRCUMSTANTIAL_REFUSAL_FEAR_DISCOUNT on this weight. A refusal is
+	## still not an admission of an outing. Passed per card via `workshop/live_activity_pack.gd`.
+	const REFUSAL_ANSWER_WEIGHT = 0.85
 	## An excuse that something contradicts (a claimed watch with no watch report) counts as a
 	## second caught lie at this share of the first's doubt (Michael, Nov 19).
 	const CONTRADICTED_EXCUSE_WEIGHT = 0.5

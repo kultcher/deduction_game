@@ -12,6 +12,8 @@ static func approach_candidate(w, skip_id: String = ""):
 	var scripted: Dictionary = load("res://sim/scripted_case.gd").approach(w)
 	if not scripted.is_empty():
 		return scripted
+	if w.scripted.has("approaches"):
+		return null  # a scripted case with approaches has only those (the tutorial's forced beats)
 	if not w.decision_roll(null, "approach_this_phase", Tuning.Social.APPROACH_PHASE_CHANCE):
 		return null
 	var best = null
@@ -25,9 +27,10 @@ static func approach_candidate(w, skip_id: String = ""):
 		var gos = trait_of(n, "gossip")
 		if n.is_evil():
 			# Same conditions as a good NPC with news: unshared (fake) readings and some trust.
-			var sg: String = w.evil_plan.get("scapegoat", "")
+			var sg: String = Evil.EvilFrames.push_target(w)
 			var fresh = 0
-			for i in range(n.told_readings, n.info_log.size()):
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
 				if not n.info_log[i]["shared"] and not n.told_to.has("player|approached:%d" % i):
 					fresh += 1
 			if fresh > 0 and n.trust >= Tuning.Social.APPROACH_NEWS_MIN_TRUST and sg != "" and w.by_id[sg].alive:
@@ -99,15 +102,17 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 			# Never twice for the same reading (Michael, Nov 19): every reading this approach was
 			# about is marked, so a reading held back from the answer (the disclosure gate kept it,
 			# and told_readings didn't move) can't bring them back with the same news.
-			for i in range(n.told_readings, n.info_log.size()):
+			# One it's keeping quiet, and any past it, isn't what it came about.
+			Evil.recheck_lies(w, n)
+			for i in range(n.told_readings, Mind.volunteer_until(n)):
 				n.told_to["player|approached:%d" % i] = true
-			var r: Dictionary = Mind.answer_gift(w, n, 4)
+			var r: Dictionary = Mind.answer_gift(w, n, 4, true, true)
 			n.pressed_today -= 1
 			lines.append(Mind.say_voiced(n, "approach_open_gift", "I've been meaning to find you."))
 			lines += r["lines"]
 			facts += r["facts"]
-			if agenda == "frame":
-				var sg = w.by_id[w.evil_plan["scapegoat"]]
+			var sg = w.by_id.get(Evil.EvilFrames.push_target(w)) if agenda == "frame" else null
+			if sg != null:
 				var why = Evil.cite(w, n, Evil.bluff_reason(w, n, sg))
 				w.dlog.think(n.id, "lie", "Sought you out to push %s, evil's scapegoat." % sg.name)
 				var reason_s: String = ((why[0].to_upper() + why.substr(1)).trim_suffix(".") + ".") if why != "" else "Something's off about them."
@@ -126,10 +131,7 @@ static func approach_open(w, n, agenda: String) -> Dictionary:
 static func _gossip_items(w, n) -> Array:
 	var out: Array = []
 	for owner in n.known_secrets:
-		# A secret that names the teller (a Lover's "slips out to meet <teller>") isn't
-		# gossip: passing it on would out the teller too (playtest 97626, Agnes on Nisha).
-		if owner != n.id and w.by_id[owner].alive and not n.told_to.has("player|secret:" + owner) \
-				and str(w.by_id[owner].secret.get("with", "")) != n.id:
+		if owner != n.id and w.by_id[owner].alive and not n.told_to.has("player|secret:" + owner):
 			out.append(["secret", owner])
 	for i in range(n.hearsay.size() - 1, -1, -1):
 		var h: Dictionary = n.hearsay[i]
@@ -311,7 +313,6 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 	if (n.claim_public or n.max_tier >= 3) and n.claimed_role == role:
 		return Mind.answer_gift(w, n)
 	Mind.on_question(w, n)
-	var rn = C.role_name(role)
 	var mine: String = w.evil_plan["bluffs"][n.id] if n.is_evil() else n.role
 	var said: bool = n.claim_public or n.max_tier >= 3
 	if said:
@@ -336,17 +337,10 @@ static func answer_is_role(w, n, role: String) -> Dictionary:
 		var cost = Tuning.Trust.WRONG_ROLE_GUESS_STEP * n.role_guesses
 		Mind.set_trust(w, n, n.trust - cost, "the Demonologist guessed my gift wrong (%s; %d wrong so far)" % [role, n.role_guesses])
 		w.dlog.think(n.id, "about_role", "Asked if they are the %s (wrong): gives the usual non-answer." % role)
-		# Not theirs, and not a gift they claim: if word of it reached them, they say so, by the
-		# same tiers as "have you heard of a <gift>?" (Michael, Nov 28), after a lead-in sentence
-		# ("I'm not the <gift> myself."). A holder or a bluffer of that gift never gets here
-		# (`right` above).
-		var th: Dictionary = tiered_heard(w, n, role)
-		if th["told"]:
-			var lead: String = "I'm not the %s myself." % rn
-			var lead_v: String = Dialogue.voice_line(n.id, "role_query_not_me_leadin", lead, {"role": rn})
-			var ld: Dictionary = Mind.say(n, lead_v + " " + " ".join(PackedStringArray(th["voiced"])))
-			ld["statement"] = lead + " " + " ".join(PackedStringArray(th["parts"]))
-			return {"lines": [ld], "facts": th["facts"], "refusal_line": -1}
+		# A wrong guess gets the same plain deflection as a right one, even when word of that gift
+		# reached them: "I'm not the <gift> myself" and what they heard (Nov 28) set a wrong guess
+		# apart from a right one, which a closed NPC deflects. What they heard of a gift comes out
+		# only through "have you heard of a <gift>?" (Michael, Dec 12, option 2).
 	var line = "Why do you keep asking me that?" if n.role_guesses >= 3 else "What my gift is, I'll keep to myself."
 	var guess_key = "guess_3" if n.role_guesses >= 3 else "guess_1"
 	if n.role_guesses == 2:
@@ -476,7 +470,8 @@ static func _mark_told(n, key: String, level: int) -> void:
 
 ## What `n` passes on, asked about `role`, of what others told it, by tiers (Michael, Nov 28;
 ## see answer_about_role). Returns {parts, voiced, facts, told, heard_any, tier}; marks what it
-## told. Used for "have you heard of a <gift>?" and "are you the <gift>?" alike.
+## told. Used for "have you heard of a <gift>?" only; a wrong "are you the <gift>?" gets the
+## plain deflection (Michael, Dec 12).
 static func tiered_heard(w, n, role: String) -> Dictionary:
 	var rn: String = C.role_name(role)
 	var voiced_chunks: Array = []

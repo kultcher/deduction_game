@@ -44,13 +44,24 @@ func generate_reading(w, dw, ctx: Dictionary, _mind) -> Dictionary:
 		return {}
 	dw.dowsed_day = w.day
 	var ids: Array = others.map(func(m): return m.id)
-	var count: int = others.filter(func(m): return w.registers_evil(m)).size()
+	# Batch 3 (Michael, Dec 6): a Marked soul registers at the Storyteller's per-lean rate, and a
+	# broken count is a mistaken reading (sim/storyteller.gd registers_evil, mistaken_count).
+	var st = w.storyteller
+	var count: int = others.filter(func(m): return st.registers_evil(w, dw, m) if st != null else w.registers_evil(m)).size()
 	var truth: int = others.filter(func(m): return m.is_evil()).size()
 	var dwhy: String = ""
 	if dw.gift_broken():
-		count = w._other_than(truth, 0, others.size())
+		var size: int = others.size()
+		# A1 (Michael, Dec 12): never a 0 that clears evil's Demon frame, at any group size.
+		var demon_frame: String = load("res://sim/evil_frames.gd").frame(w, "demon")
+		var floor_count: int = 1 if demon_frame != "" and demon_frame in ids else 0
+		count = int(st.mistaken_count(w, "dowser_broken", dw, truth, size, w.evil_team().size(), func(): return w._other_than(truth, 0, size), floor_count)) if st != null else w._other_than(truth, 0, size)
+		if st != null and count != truth:  # A1's fallback may be the true count
+			st.note_reading(w, st.broken_cause(dw), dw, ids, count, truth)
 	elif count != truth:
 		dwhy = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", dw, ids, count, truth)
 	return {
 		"data": {"group": ids, "count": count, "block": b},
 		"true": count == truth,

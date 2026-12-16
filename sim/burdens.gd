@@ -16,6 +16,7 @@ extends RefCounted
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Gifts = preload("res://sim/gifts.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 static func _mind():
 	return load("res://sim/mind.gd")
@@ -107,6 +108,7 @@ static func claim(w, n, kind: String, public: bool, why: String, audience: Strin
 		w.burden_claims[kind + ":public"].append(n.id)
 	if public and not n.is_evil():
 		n.secret_known = true
+		n.secret_public = true
 	var line: Dictionary
 	var text: String
 	if kind == "ill_omened":
@@ -424,10 +426,12 @@ static func evil_known_omen(w) -> String:
 static func omen_push_target(w, n) -> String:
 	if not n.is_evil() or n.id == w.demon_id or C.is_demon(n.role) or n.role == "scion":
 		return ""
+	# A soul proven innocent before the town can't be pushed to the rope, omen or no (Michael, PR 896 review, Dec 10).
 	if w.evil_plan.has("omen_holder"):  # the known holder, claimed or not (Michael, Nov 22)
-		return evil_known_omen(w)
+		var holder: String = evil_known_omen(w)
+		return "" if _evil().proven_innocent(w, holder) else holder
 	for id in public_claimants(w, "ill_omened"):
-		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id):
+		if id != n.id and w.by_id.has(id) and w.by_id[id].alive and not _evil().is_teammate(w, n, id) and not _evil().proven_innocent(w, id):
 			return id
 	return ""
 
@@ -643,7 +647,7 @@ static func unrequited_bluff_beloved(w, n, nd: int, block: String, mine: String 
 ## does it mean to (evil's scapegoat)? Then claiming to love them can't be believed (playtest
 ## 90470: Lian named Kiran, whom it was accusing that day).
 static func _turned_on(w, n, m) -> bool:
-	if m.id == str(w.evil_plan.get("scapegoat", "")):
+	if EvilFrames.is_frame(w, m.id):
 		return true
 	return w.public_log.any(func(e): return str(e.get("by", "")) == n.id and str(e.get("kind", "")) in ["accusation", "nomination", "vote_yes"] and m.id in e.get("subjects", []))
 
@@ -688,7 +692,9 @@ static func spell_breaks(w, n) -> Dictionary:
 	if b == null or not b.alive or float(n.suspicion.get(b.id, 0.0)) < Tuning.Meeting.ACCUSE_SUSPICION_PIVOT:
 		return {}
 	n.dialogue_memory["unrequited_spell_broken"] = true
+	n.dialogue_memory["unrequited_spell_broken_day"] = w.day
 	n.secret_known = true
+	n.secret_public = true
 	w.dlog.think(n.id, "spell_breaks", "Can't keep believing %s is good: suspicion %.2f. Gives up the burden." % [b.name, float(n.suspicion[b.id])], {"burden": "unrequited", "beloved": b.id, "day": w.day})
 	var line: Dictionary = _mind().say_voiced(n, "burden_unrequited_spell_breaks", "I kept telling myself %s was good. I can't keep telling myself that, not after this." % b.name, {"beloved": b.name})
 	var fact: Dictionary = with_errand(w, n, {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "public": true})

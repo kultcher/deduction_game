@@ -6,6 +6,7 @@
 ## Keys, all optional:
 ##   cast:        [npc id, ...]                 who is in the town, in this order
 ##   homes:       {npc id: block}
+##   haunts:      {npc id: [loc, ...]}          guaranteed haunts for that NPC (padded to 2)
 ##   roles:       {npc id: role}                the whole deal (one Demon, its Minions, the town)
 ##   bluff_list:  [role, ...]                   the roles evil may bluff (w.bluffs)
 ##   bluffs:      {evil npc id: role}           who bluffs what (evil_plan.bluffs)
@@ -26,13 +27,20 @@
 ##                votes; the rest vote no. "*" covers any other nominee that day
 ##   claims:      {day: [npc id, ...]}          public claims at that day's meeting; with this key
 ##                set, nobody claims in public on a day that doesn't list them
+##   lies_home:   [npc id, ...]                 evil NPCs who, asked about a night they were out,
+##                always say they were home rather than refuse
 ##   hold_readings: {npc id: day}               shares no reading (privately or in public) before
 ##                that day; it may still say what its gift is
+##   places:      {"<day>:<phase>": {npc id: place}}  where that NPC is that phase (off work)
 ##   busy:        {"<day>:<phase>": [[a, b], ...]}  a and b are deep in talk that phase
-##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then
+##   approaches:  {"<day>:<phase>": {npc, agenda}}  that NPC waves the player down then; with this key
+##                set, no other NPC approaches the player
 ##   tavern_claims: {day: [npc id, ...]}        that evening's tavern talk names their claim
+##   tavern_haunts: {day: [{id, loc}, ...]}     that evening's tavern talk names their haunt
 ##   meeting_sightings: {day: {npc id: {who, block, night, how}}}  an evil NPC tells the town a
 ##                made-up sighting at that day's meeting
+##   town_hall:   [[role, role], ...]           each Town Hall consultation's pair, in order and
+##                as shown; one is in play, the other on the script but not
 ## Night and day numbers are the world's `day` when they happen (night 0 is setup).
 
 const C = preload("res://sim/content.gd")
@@ -64,6 +72,25 @@ static func apply_homes(w) -> void:
 			w.by_id[id].home_block = str(homes[id])
 
 
+static func apply_haunts(w) -> void:
+	var haunts: Dictionary = _val(w, "haunts", {})
+	for id in haunts:
+		if not w.by_id.has(id):
+			continue
+		var n = w.by_id[id]
+		var out: Array = []
+		for loc in haunts[id]:
+			var l: String = str(loc)
+			if l != "" and l != n.work and not (l in out):
+				out.append(l)
+		for loc in n.haunts:
+			if out.size() >= 2:
+				break
+			if loc != n.work and not (loc in out):
+				out.append(loc)
+		n.haunts = out
+
+
 ## The deal: roles, alignments, the evil team's ids and the bluff list. True if it applied.
 static func apply_roles(w) -> bool:
 	var roles: Dictionary = _val(w, "roles", {})
@@ -90,6 +117,13 @@ static func apply_roles(w) -> bool:
 	return true
 
 
+## The Town Hall's scripted pair for the next consultation, as shown ([first, second], one of them
+## in play), or [] to draw as usual. `index` counts consultations already made.
+static func town_hall_pair(w, index: int) -> Array:
+	var pairs: Array = _val(w, "town_hall", [])
+	return pairs[index].duplicate() if index < pairs.size() else []
+
+
 static func no_burdens(w) -> bool:
 	return bool(_val(w, "no_burdens", false))
 
@@ -104,6 +138,14 @@ static func apply_plan(w) -> void:
 	var sg: String = str(_val(w, "scapegoat", ""))
 	if sg != "":
 		w.evil_plan["scapegoat"] = sg
+		# Two frames: a script that fixes the Demon frame too keeps both; one that fixes only the
+		# scapegoat keeps one frame, as before (docs/design/two_frames.md, section 10).
+		var df: String = str(_val(w, "demon_frame", ""))
+		if df != "" and df != sg:
+			w.evil_plan["demon_frame"] = df
+		else:
+			w.evil_plan["demon_frame"] = ""
+			w.evil_plan["one_frame"] = true
 	var rh: Dictionary = _val(w, "red_herring", {})
 	for id in rh:
 		if w.by_id.has(id):
@@ -206,10 +248,30 @@ static func claims_today(w, n):
 	return n.id in _val(w, "claims", {}).get(str(w.day), [])
 
 
+## Whether evil n, asked about a night it was out, always says it was home (never stonewalls).
+static func lies_home(w, n) -> bool:
+	return n.id in _val(w, "lies_home", [])
+
+
 ## Whether n keeps its readings to itself today.
 static func holds_readings(w, n) -> bool:
 	var m: Dictionary = _val(w, "hold_readings", {})
 	return m.has(n.id) and int(w.day) < int(m[n.id])
+
+
+## This phase's scripted whereabouts: each NPC listed is at that place, off work and free to talk
+## (a chance conversation that drew it elsewhere is called off).
+static func apply_places(w) -> void:
+	var m: Dictionary = _val(w, "places", {}).get("%d:%d" % [w.day, w.phase], {})
+	for id in m:
+		var n = w.by_id.get(str(id))
+		if n == null or not n.alive:
+			continue
+		if n.busy_with != "" and w.by_id.has(n.busy_with):
+			w.by_id[n.busy_with].busy_with = ""
+		n.busy_with = ""
+		n.working = false
+		n.loc = str(m[id])
 
 
 ## This phase's scripted conversations: pairs them, freeing anyone either was talking with.
@@ -251,6 +313,17 @@ static func tavern_claims(w) -> Array:
 		var n = w.by_id.get(str(id))
 		if n != null:
 			out.append({"id": n.id, "role": w.evil_plan["bluffs"].get(n.id, n.role) if n.is_evil() else n.role})
+	return out
+
+
+## Tonight's tavern rumours of haunts: [{id, loc}].
+static func tavern_haunts(w) -> Array:
+	var out: Array = []
+	for entry in _val(w, "tavern_haunts", {}).get(str(w.day), []):
+		var id: String = str(entry.get("id", ""))
+		var loc: String = str(entry.get("loc", ""))
+		if w.by_id.has(id) and C.LOCATIONS.has(loc):
+			out.append({"id": id, "loc": loc})
 	return out
 
 

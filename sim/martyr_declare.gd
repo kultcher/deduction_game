@@ -9,11 +9,14 @@
 ##   - A good Martyr declares when it trusts the condemned and is sure enough they're good, the bar
 ##     falling as the town shrinks and moving with the worth of the condemned's gift (Tuning.Roles.
 ##     MARTYR, approved by Michael Nov 29).
+##   - Never for one of its top two suspects it thinks at least as likely evil as not (top_suspect;
+##     Michael, Dec 10).
 ##   - Evil may bluff it on a good condemned: nothing happens, and the town reads the condemned as
 ##     evil. Once per case for the team; never on a teammate. One given the Martyr as its bluff
 ##     plans it at the vote (bluff_chance per nominee and day) and votes no so it still can; one
 ##     that has claimed nothing grabs it on the spot, rarely (grab_chance).
 ##   - One that means to declare votes no (holds_vote; Michael's lever (b), Nov 29).
+##   - Nor does it speak against anyone it would die for (spares; Michael, Dec 10).
 ##   - Public: `martyr_declared` {by, condemned, saved} (Lantern's judge), and the meeting's
 ##     martyr_declared / martyr_failed with the spoken lines (Herald).
 const C = preload("res://sim/content.gd")
@@ -40,18 +43,41 @@ static func sure_bar(w, condemned) -> float:
 			bar -= float(T.spent_gift)
 	return bar
 
-static func _good_would(w, m, condemned) -> bool:
+## Bar reduction when the player voted no on the nomination, scaled to the Martyr's view of
+## player credibility: player_no_base (0.03) at starting credibility (0.5), rising linearly to
+## player_no_max (0.12) at max credibility (0.9), and clamped to 0 for a discredited player.
+static func player_no_bump(m) -> float:
+	if m == null:
+		return 0.0
+	var T: Dictionary = Tuning.Roles.MARTYR
+	var t_cred: float = (float(m.credibility) - float(Tuning.Trust.CREDIBILITY_START)) / float(Tuning.Trust.CRED_SPAN)
+	return clampf(lerpf(float(T.player_no_base), float(T.player_no_max), t_cred), 0.0, float(T.player_no_max))
+
+## Whether `id` is one of the `top_suspects` people `m` suspects most, and at least suspect_from likely
+## evil in its eyes (Michael, Dec 10): it won't die for them, whatever its bar has fallen to.
+static func top_suspect(w, m, id: String) -> bool:
+	var T: Dictionary = Tuning.Roles.MARTYR
+	var s: float = float(_mind().susp(m, id))
+	if s < float(T.suspect_from):
+		return false
+	var above: Array = w.living().filter(func(o): return o != m and o.id != id and float(_mind().susp(m, o.id)) > s)
+	return above.size() < int(T.top_suspects)
+
+static func _good_would(w, m, condemned, player_no: bool = false) -> bool:
 	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
 	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
-	return trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= sure_bar(w, condemned)
+	var bar: float = sure_bar(w, condemned) - (player_no_bump(m) if player_no else 0.0)
+	return trust >= float(Tuning.Roles.MARTYR.trust_min) and good >= bar and not top_suspect(w, m, condemned.id)
 
 ## Whether the good Martyr `m` declares for `condemned`, logged as a decision.
-static func good_declares(w, m, condemned) -> bool:
+static func good_declares(w, m, condemned, res: Dictionary = {}) -> bool:
 	var trust: float = float(m.npc_trust.get(condemned.id, 0.5))
 	var good: float = 1.0 - float(_mind().susp(m, condemned.id))
-	var bar: float = sure_bar(w, condemned)
-	var yes: bool = _good_would(w, m, condemned)
-	w.observe_decision(m, "martyr_declare", yes, {"trust": snappedf(trust, 0.01), "believes_good": snappedf(good, 0.01), "bar": snappedf(bar, 0.01), "trust_min": Tuning.Roles.MARTYR.trust_min}, condemned.id)
+	var player_no: bool = res.has("player_yes") and not bool(res.get("player_yes", false))
+	var bump: float = player_no_bump(m) if player_no else 0.0
+	var bar: float = sure_bar(w, condemned) - bump
+	var yes: bool = _good_would(w, m, condemned, player_no)
+	w.observe_decision(m, "martyr_declare", yes, {"trust": snappedf(trust, 0.01), "believes_good": snappedf(good, 0.01), "bar": snappedf(bar, 0.01), "player_no_bump": snappedf(bump, 0.001), "trust_min": Tuning.Roles.MARTYR.trust_min, "top_suspect": top_suspect(w, m, condemned.id)}, condemned.id)
 	return yes
 
 ## Lever (b) (Michael, Nov 29): one that means to declare for `nominee` votes no, so that it
@@ -65,7 +91,8 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> Stri
 	if not v.is_evil():
 		if v.role != "martyr" or w.living_with_role("martyr") != v:
 			return ""
-		return "good" if _good_would(w, v, nominee) else ""
+		var player_no: bool = bool(w.meeting.get("player_votes_no", false))
+		return "good" if _good_would(w, v, nominee, player_no) else ""
 	if nominee.is_evil() or w.evil_plan.get("martyr_bluffed", false):
 		return ""
 	if str(w.evil_plan.get("bluffs", {}).get(v.id, "")) != "martyr":
@@ -80,13 +107,24 @@ static func holds_vote(w, v, nominee_id: String, nominator: String = "") -> Stri
 	var it: Dictionary = intents[key]
 	return "bluff" if bool(it.yes) and str(it.by) == v.id else ""
 
+## Whether the good Martyr `n` would die for `id`, so it doesn't speak against them: no accusation,
+## nomination, speech against them at their trial or talk of distrusting them (Michael, Dec 10;
+## playtest 73881, where Agnes accused Odette, then voted no so as to be able to die for them).
+## Once its gift is used there's nothing to hold back for: it speaks, as it votes (holds_vote), like
+## anyone else. The bar is the one without the player's no, which can still change its mind.
+static func spares(w, n, id: String) -> bool:
+	# A silenced Martyr can't declare tonight's hanging, so it has nothing to hold back for (Argon on #913).
+	if n.role != "martyr" or n.gift_used or n.is_evil() or n.silenced or not w.by_id.has(id) or w.living_with_role("martyr") != n:
+		return false
+	return _good_would(w, n, w.by_id[id])
+
 ## Decide the declaration for this hanging. Returns {} when no one declares, else {by, condemned,
 ## saved, bluff, lines}; also sets w.meeting["martyr_declared"] (and ["martyr_failed"]).
 static func decide(w, condemned, res: Dictionary) -> Dictionary:
 	var by = null
 	var bluff: bool = false
 	var mart = w.living_with_role("martyr")
-	if mart != null and not mart.is_evil() and _can_declare(w, mart, condemned, res) and good_declares(w, mart, condemned):
+	if mart != null and not mart.is_evil() and _can_declare(w, mart, condemned, res) and good_declares(w, mart, condemned, res):
 		by = mart
 	elif not condemned.is_evil() and not w.evil_plan.get("martyr_bluffed", false):
 		# One given the Martyr as its bluff declares as it planned at the vote (holds_vote).
@@ -108,7 +146,11 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 			w.evil_plan["martyr_bluffed"] = true
 	if by == null:
 		return {}
-	var saved: bool = (not bluff) and not condemned.is_evil() and not w.registers_evil(condemned) and not by.gift_broken()
+	# A Marked condemned may read as evil: the Storyteller's per-lean rate (batch 5), or the world's
+	# own MARKED_EVIL_CHANCE with it off.
+	var st = w.storyteller
+	var saved: bool = (not bluff) and not condemned.is_evil() \
+		and not (st.registers_evil(w, by, condemned) if st != null else w.registers_evil(condemned)) and not by.gift_broken()
 	by.gift_used = true
 	var M = _mind()
 	var MM = load("res://sim/mind_meeting.gd")
@@ -128,11 +170,12 @@ static func decide(w, condemned, res: Dictionary) -> Dictionary:
 			for e in by.info_log:
 				if e.get("fake", false) and not e.get("shared", false) and str(e.get("role", "")) != "martyr":
 					e["disowned"] = true
-			by.held_fakes = by.held_fakes.filter(func(h): return str(h.get("entry", {}).get("role", "")) == "martyr")
 		w.evil_plan["bluffs"][by.id] = "martyr"
 	if not by.claim_public:
 		MM._go_public(w, by, [], facts, false)
 	w.public_event("martyr_declared", [by.id, condemned.id], by.id, {"saved": saved})
+	if saved:
+		load("res://sim/evil.gd").on_proven_innocent(w, condemned.id)
 	var rec: Dictionary = {"by": by.id, "condemned": condemned.id, "saved": saved, "lines": lines, "facts": facts}
 	w.meeting["martyr_declared"] = rec
 	if not saved:

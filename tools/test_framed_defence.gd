@@ -9,6 +9,7 @@ const Mind = preload("res://sim/mind.gd")
 const MindMeeting = preload("res://sim/mind_meeting.gd")
 const MindDefence = preload("res://sim/mind_defence.gd")
 const C = preload("res://sim/content.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 var checks = 0
 var fails = 0
 
@@ -20,10 +21,10 @@ func check(ok: bool, label: String) -> void:
 
 func _init() -> void:
 	for size in [7, 10]:
-		_case(size, "medium", {}, false)
-		_case(size, "medium", {}, true)
-		_case(size, "clerk", {"kind": "lover", "text": "was meeting someone", "me": "was meeting someone"}, false)
-		_case(size, "clerk", {"kind": "lover", "text": "was meeting someone", "me": "was meeting someone"}, true)
+		_case(size, "medium", false, false)
+		_case(size, "medium", false, true)
+		_case(size, "clerk", true, false)
+		_case(size, "clerk", true, true)
 	print("Framed defence: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -47,7 +48,7 @@ func _game(size: int):
 
 ## `role`: a night-walking gift (Medium) or not (Clerk, with a secret that could explain an
 ## outing). `was_out`: true = an honest sighting (they explain it as before), false = a frame.
-func _case(size: int, role: String, secret: Dictionary, was_out: bool) -> void:
+func _case(size: int, role: String, secret: bool, was_out: bool) -> void:
 	var g = _game(size)
 	var w = g.w
 	var goods: Array = w.living_good()
@@ -56,14 +57,16 @@ func _case(size: int, role: String, secret: Dictionary, was_out: bool) -> void:
 	d.role = role
 	d.claimed_role = role
 	d.claim_public = true
-	d.secret = secret.duplicate()
+	d.secret = {}
 	d.secret_mod = ""
+	if secret:
+		FixtureSeeds.make_unrequited(w, d, "hill")
 	d.secret_known = false
 	d.history[w.time_key(1, C.NIGHT)] = "night:hill" if was_out else "home:" + d.home_block
 	var spoken: Array = [{"kind": "sighting", "source": accuser.id, "subject": [d.id], "block": "hill", "day": 1, "phase": C.NIGHT}]
 	var items: Array = MindDefence._disclosed_items_against(w, d, accuser, spoken)
 	var out_items: Array = items.filter(func(x): return x.get("channel", "") == "movement_out")
-	var label: String = "%d NPCs, %s%s, %s:" % [size, role, " with a secret" if not secret.is_empty() else "", "really out" if was_out else "framed (home)"]
+	var label: String = "%d NPCs, %s%s, %s:" % [size, role, " with a secret" if secret else "", "really out" if was_out else "framed (home)"]
 	check(not out_items.is_empty(), label + " the spoken sighting reaches the defence")
 	check(MindDefence.framed_night_of(w, d, out_items) == (-1 if was_out else 1), label + " framed_night_of names night 1 only for a frame")
 	# Force the reveal and confession decisions to go ahead, so only the frame check can stop them.

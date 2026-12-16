@@ -252,7 +252,7 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ## "I was seen out, but no one died that night" / "the death was on another block" (BACKLOG
 ## "Explicit night-sighting rebuttals", Michael): an argument from the public death record,
 ## said in the defender's own words. Speech only: it carries no weight and changes no belief,
-## since the judge already reasons from the same record (LiveActivity._profile_paths sends the
+## since the judge already reasons from the same record (the movement kernel, BuildProfilePaths, sends the
 ## Demon straight to a victim's home on a death night, by `demon_routes`: from its home block to the victim's).
 ## Returns {} or {"variant": "other_block"|"no_death", "night": nd, "cites": {...}}.
 ##   other_block: a public Demon death on night nd, and `block` (where they were seen) is neither
@@ -261,7 +261,8 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ##     judge's outing for that person).
 ##   no_death: nobody died on night nd (the morning's public "quiet night"), and the defender
 ##     knows of nothing that could have turned the Demon away that night.
-## Night 0 never (the Demon doesn't kill then, so a quiet night 0 argues nothing). Only public
+## Never where the script may hold a delayed Demon (see below). Night 0 never (the Demon doesn't
+## kill then, so a quiet night 0 argues nothing). Only public
 ## or held knowledge: deaths and quiet nights are announced; a thwart counts only when the
 ## defender could know of it (a public Warden or Veteran claim, a ward the player showed them or
 ## the town, a Warden telling them of a save, or their own protective gift). It never says what
@@ -269,6 +270,11 @@ static func _disclosed_items_against(w, d, accuser, disclosed_facts: Array) -> A
 ## so evil only ever says it when it's true as stated.
 static func night_route_rebuttal(w, d, nd: int, block: String) -> Dictionary:
 	if nd < 1 or nd >= w.day:
+		return {}
+	# Not where the script may hold a delayed Demon (the Breathstealer; #804, Steward Dec 7 A1):
+	# it walks on night N to the door of its next mark, who dies the night after, and a quiet
+	# night can follow a visit that was turned away. Neither argument holds, so nobody makes it.
+	if w.case_script != null and w.case_script.demons.any(func(dm): return C.is_delayed_demon(str(dm))):
 		return {}
 	var deaths: Array = w.public_log.filter(func(e): return str(e.get("kind", "")) == "demon_death" and int(e.get("day", -1)) == nd and not e.get("subjects", []).is_empty())
 	if not deaths.is_empty():
@@ -481,6 +487,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			w.dlog.think(d.id, "defence", "Weighs holding back: %s is already on the block (%d votes)." % [str(w.meeting.get("block", "")), int(w.meeting.get("block_count", 0))])
 		if decide(w, d, "defence_confess", confess_parts, "Confess my secret to explain being out?"):
 			d.secret_known = true
+			d.secret_public = true
 			lines.append(say_voiced(d, "confess_secret_public", "I wasn't out for anything wicked. I %s." % d.secret.get("me", d.secret.get("text", "")), {"secret": d.secret.get("me", d.secret.get("text", ""))}))
 			Burdens.reveal_cost(w, d, w.living())
 			facts.append(Burdens.with_errand(w, d, {"kind": "secret", "subject": [d.id], "owner": d.id, "source": d.id,
@@ -523,13 +530,16 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			var xp: PackedStringArray = str(x.get("eid", "")).split(":")
 			if xp.size() < 5 or xp[0] != "sighting":
 				continue
-			var xloc: String = ConfessorExcuse.excuse_place(w, d, int(xp[3]), xp[4])
-			if xloc == "" or ConfessorExcuse.told_other_account(d, int(xp[3])):
+			var xnd: int = int(xp[3])
+			if not str(d.history.get(w.time_key(xnd, C.NIGHT), "")).begins_with("night:"):
 				continue
-			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, int(xp[3]), xloc)
+			var xloc: String = ConfessorExcuse.excuse_place(w, d, xnd, xp[4])
+			if xloc == "" or ConfessorExcuse.told_other_account(d, xnd):
+				continue
+			var ev_ex: Dictionary = ConfessorExcuse.evil_excuse(w, d, xnd, xloc)
 			lines.append_array(ev_ex["lines"])
 			facts.append_array(ev_ex["facts"])
-			excuse_night = int(xp[3])
+			excuse_night = xnd
 			excuse_block = xp[4]
 			moves.append("summons_excuse")
 			move_strengths["summons_excuse"] = 1.0
@@ -540,8 +550,18 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 	# or they were framed with one: they give their account of that night, before the town
 	# (the podium press's answer).
 	var hinge_night: bool = str(hinge.get("channel", "")) == "movement_out" and str(hinge.get("eid", "")).begins_with("sighting:")
-	if not day_first and moves.is_empty() and (hinge_night or framed_night >= 0):
-		var hnd: int = framed_night
+	var summoned_evil_night: int = -1
+	if not day_first and moves.is_empty() and not hinge_night and framed_night < 0 and d.is_evil():
+		for x in out_items:
+			var sp2: PackedStringArray = str(x.get("eid", "")).split(":")
+			if sp2.size() < 5 or sp2[0] != "sighting":
+				continue
+			var xnd2: int = int(sp2[3])
+			if not str(d.history.get(w.time_key(xnd2, C.NIGHT), "home:")).begins_with("night:"):
+				summoned_evil_night = xnd2
+				break
+	if not day_first and moves.is_empty() and (hinge_night or framed_night >= 0 or summoned_evil_night >= 0):
+		var hnd: int = framed_night if framed_night >= 0 else summoned_evil_night
 		if hinge_night:
 			var hp: PackedStringArray = str(hinge.eid).split(":")
 			hnd = int(hp[3]) if hp.size() >= 4 else -1
@@ -552,7 +572,7 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 			facts.append_array(acct.get("facts", []))
 			# Sure it was home yet seen out: perhaps the Confessor called it (an honest guess; no
 			# one remembers a summons).
-			if not d.is_evil() and str(acct.get("outcome", "")) == "home":
+			if str(acct.get("outcome", "")) == "home" and not str(d.history.get(w.time_key(hnd, C.NIGHT), "")).begins_with("night:"):
 				var sblk: String = _sighting_block(out_items, hinge, hnd)
 				var gloc: String = ConfessorExcuse.excuse_place(w, d, hnd, sblk)
 				if gloc != "":
@@ -637,6 +657,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 				if fits and w.by_id.has(other) and w.by_id[other].alive:
 					var other_name: String = w.by_id[other].name
 					lines.append(say_voiced(d, "defence_pair_other", "One of the two, %s said. It isn't me, so look at %s." % [src.name, other_name], {"source": src.name, "other": other_name}))
+					if d.is_evil():
+						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
+						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and %s is not." % [src.name, other_name, other_name],
+							{"lie": true, "move": "pair_other", "source": src_id, "pointed": [other]})
 					moves.append("pair_other")
 					move_strengths["pair_other"] = 1.0
 					move_scales["pair_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA
@@ -655,6 +679,10 @@ static func defend_self(w, d, nominator_id: String, disclosed_facts: Array = [])
 						lines.append(say_voiced(d, "defence_group_named", "%s's reading points at one of us. It isn't me, so look at %s." % [src.name, named_s], {"source": src.name, "others": named_s}))
 					else:
 						lines.append(say_voiced(d, "defence_group_others", "%s's reading points at one of several of us. It isn't me, so look among the rest." % src.name, {"source": src.name}))
+					if d.is_evil():
+						# Every lie has a logged reason (Michael, Dec 7; A7, seed 100041).
+						w.dlog.think(d.id, "lie", "Turned %s's reading from themselves onto %s, though they are evil and those named are not." % [src.name, w._names(pointed)],
+							{"lie": true, "move": "group_other", "source": src_id, "pointed": pointed})
 					moves.append("group_other")
 					move_strengths["group_other"] = 1.0
 					move_scales["group_other"] = Tuning.Meeting.DEFENCE_PAIR_OTHER_DELTA

@@ -65,9 +65,10 @@ var breath_day = -1          # Breathstealer: day they last silenced someone
 var breath_last = ""         # Breathstealer: whom they silenced last
 var hex_day = -1             # Hexer (day-killer): the day it last hexed a place
 var hex_loc = ""             # Hexer: the place it hexed that day
-var silenced = false         # can't speak (from a meeting until the next evening)
-var silence_day = -1         # day the silence began (at that evening's meeting)
+var silenced = false         # can't speak (from dawn or meeting until the next evening / death)
+var silence_day = -1         # day the silence began
 var silence_pending = -1     # day they were chosen (takes hold at that evening's meeting)
+var breath_doom_night = -1   # night a delayed Demon visited them (dies on night + 1)
 var turned = false           # turned evil by the Revenant's curse
 var confessor_visited: Array = []  # Confessor: people already visited (they visit new doors first)
 var confessor_last: String = ""     # Confessor: whom it summoned last night (never two nights running)
@@ -91,6 +92,7 @@ var credibility = Tuning.Trust.CREDIBILITY_START
 ## Conclusions the player argued to them: target id -> {type: "evil"|"good", day}.
 var claim_record = {}
 var trust_cap = 1.0
+var trust_caps: Dictionary = {}  # every cap set on trust, by its reason (the lowest per reason), lowering or not
 ## Trust in each other NPC, 0..1 (0.5 neutral). Replaces the old loyalty trait.
 var npc_trust = {}
 ## Scrutiny from accusations and nominations; decays each night.
@@ -107,9 +109,8 @@ var heard = {}           # card text -> times the player has used it on them (di
 var beliefs: Array = []
 ## Ability results: {day, role, data, text, true:bool, why, shared}
 var info_log: Array = []
-var held_fakes: Array = []  # evil fabrications held back a day (FabricationCheck): {"entry", "until"}
-var bluff_frame: Dictionary = {}  # a bluffer's frame memory: {"sg": scapegoat when told, "implicated": [ids its told readings implicated]}
-var gift_doubt: Dictionary = {}  # "my gift may have been turned", waiting to be said: {"day", "role", "why", "first"}; "said": the day it was
+var bluff_frame: Dictionary = {}  # a bluffer's frame memory, per frame: {frame id: [ids its told readings implicated]}
+var gift_doubt: Dictionary = {}  # "my gift may have been turned", waiting to be said: {"day", "role", "why", "first"}; "said": the day it was; "private": only to the player so far
 var warden_log = {}          # Warden only: "night" -> who they guarded
 var warden_saves = {}        # Warden only: "night" -> {target, belief}: quiet nights they take as their save
 
@@ -124,6 +125,7 @@ var revealed_traits = {}     # trait -> tier string
 var secret_known = false     # the player learned their secret from them
 var beloved: String = ""  # Unrequited (burdens prototype): the one they love, who doesn't know
 var burden_self_known: bool = false  # the holder knows its own burden (Marked); false for a hidden one (Delusional)
+var secret_public = false    # they told the town themselves, so there's nothing left to keep
 var secret_spread = false    # the player used it against them
 var secret_kept_nights = 0   # nights the player has kept it so far (the rapport bonus shrinks)
 

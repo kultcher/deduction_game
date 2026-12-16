@@ -34,9 +34,6 @@ func _view() -> Dictionary:
 func _sight(id: String, person: String, night: int, block: String, kind: String = "sighting") -> Dictionary:
 	return {"id": id, "fact_id": id, "kind": kind, "source": "player", "subject": person, "subjects": [person], "night": night, "block": block, "data": {}, "role": "", "observed_at": {"day": night, "phase": "evening" if kind == "evening" else "night"}}
 
-func _trace(night: int) -> Dictionary:
-	return {"id": "trace%d" % night, "kind": "trace", "source": "evidence", "night": night, "subject": "", "data": {"material": "market", "scene_block": "square", "scene": "scene%d" % night}, "observed_at": {"day": night, "phase": "evening"}}
-
 func _routes() -> void:
 	var view = _view()
 	var first = _sight("vigil", "a", 1, "market")
@@ -84,8 +81,7 @@ func _routes() -> void:
 func _patterns() -> void:
 	var view = _view()
 	var sight = _sight("sight", "a", 1, "square")
-	var evening = _sight("evening", "a", 1, "market", "evening")
-	var cards: Array = [sight, evening, _trace(1)]
+	var cards: Array = [sight]
 	var factors = Activity.factors(view, cards, {})
 	check(factors.size() == 1 and factors[0].joint_live, "all suspects share a single joint movement/trace factor")
 	var world = {"evil": 3, "demon": 0}
@@ -94,24 +90,16 @@ func _patterns() -> void:
 	duplicate.id = "different description"
 	var repeated = Activity.score(world, Activity.factors(view, cards + [duplicate], {})[0])
 	check(is_equal_approx(original, repeated), "two sightings of one crossing do not multiply an outing")
-	var duplicate_trace: Dictionary = cards[2].duplicate(true)
-	duplicate_trace.id = "copied soot"
-	check(is_equal_approx(original, Activity.score(world, Activity.factors(view, cards + [duplicate_trace], {})[0])), "duplicate physical scene sample does not multiply trace")
-	var second: Array = cards + [_sight("sight2", "a", 2, "square"), _sight("evening2", "a", 2, "market", "evening"), _trace(2)]
-	check(Activity.score(world, Activity.factors(view, second, {})[0]) > original, "matching a second night's movements and trace adds support")
-	var alternative = evening.duplicate(true)
-	alternative.block = "docks"
-	check(Activity.score(world, Activity.factors(view, [sight, alternative, cards[2]], {})[0]) < original, "incompatible evening material weakens the suspected killer explanation")
+	var second: Array = cards + [_sight("sight2", "a", 2, "square")]
+	check(Activity.score(world, Activity.factors(view, second, {})[0]) > original, "matching a second night's movements adds support")
 	var claim = {"id": "claim", "kind": "claim", "source": "a", "subject": "a", "role": "warden", "data": {}}
 	check(Activity.score(world, Activity.factors(view, cards + [claim], {})[0]) < original, "legitimate walking gift makes an outing less incriminating")
-	var bare = Activity.factors(view, [_trace(1), _trace(2)], {})[0]
-	check(is_equal_approx(bare.profiles[0].demon, bare.profiles[1].demon), "repeated material without candidate evening evidence does not identify a suspect")
 	view.cards = cards
 	var value = Solver.empty_case()
 	value.cards = cards.map(func(c): return c.id)
 	value.conclusion = {"type": "suspicious", "target": "a", "at": "Original alignment"}
 	var ghost = Ghost.evaluate(view, value)
-	check(ghost.ready and ghost.proposal.effects.a.requested > 0, "joint trace/movement comparison reaches suspicion effects")
+	check(ghost.ready and ghost.proposal.effects.a.requested > 0, "joint movement comparison reaches suspicion effects")
 	var clone = view.duplicate(true)
 	clone.timeline = {"events": []}
 	check(Activity.factors(view, cards, {}) != Activity.factors(clone, cards, {}), "activity cache includes public event changes")
@@ -124,16 +112,18 @@ func _live() -> void:
 	var victim = g.w.npcs[1]
 	GameBoard.add_card(g, {"kind": "death", "source": "player", "subject": [victim.id], "night": 1, "text": "Public victim"})
 	var number = GameBoard.add_card(g, {"kind": "trace", "source": "evidence", "subject": [], "day": 1, "phase": 2,
-		"material": "market", "block": "market", "scene": "scene_" + victim.id, "scene_block": victim.home_block, "victim": victim.id, "crime_night": 1, "text": "Structured scene trace"})
-	var evening = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [target.id], "day": 1, "phase": 2, "block": "market", "text": "Evening observation"})
+		"trace_family": "locations", "trace_subtype": "token", "trace_slot": 0, "scene_trace_count": 1,
+		"trace_key": "locations:bakery:tavern", "locs": ["bakery", "tavern"],
+		"block": victim.home_block, "scene": "scene_" + victim.id, "scene_block": victim.home_block, "victim": victim.id, "crime_night": 1, "text": "Structured scene trace"})
+	var sighting = GameBoard.add_card(g, {"kind": "sighting", "source": "player", "subject": [target.id], "day": 1, "phase": 3, "block": "market", "text": "Night observation"})
 	var board = Canvas.new(Live.view(g))
 	var root: String = board.selected
 	board.nodes[root].conclusion = {"type": "suspicious", "target": target.id, "at": "Original alignment"}
-	for n in [number, evening]:
+	for n in [number, sighting]:
 		var id: String = Live.Evidence.normalize_card(g.board[n - 1]).id
 		board.connect_cards("e:" + id, root)
 	var value = board.compile(root)
-	check(Live.status(g, value).ready, "live structured trace and evening evidence are supported")
+	check(Live.status(g, value).ready, "live structured trace and sighting evidence are supported")
 	var preview = Ghost.live(Live.snapshot(g, value))
 	check(preview.ready, "live trace receives neutral numeric preview")
 	var filed = Live.file(g, value)

@@ -23,7 +23,10 @@ static func summary(g, block: String) -> Dictionary:
 		if C.PLAYER_BUILDINGS.has(l):
 			# The player's own buildings (the Town Hall): no townsfolk, just what's left to do.
 			if l == "town_hall" and w.phase in [C.MORNING, C.AFTERNOON]:
-				lines.append("Town Hall: %d/%d Check Records uses remaining" % [w.town_hall_uses_left, Tuning.Setup.TOWN_HALL_USES_PER_CASE])
+				if w.town_hall_uses_left > 0 and not w.town_hall_open_today():
+					lines.append("Town Hall: You have already been through the Town Hall's records today. Come back tomorrow.")
+				else:
+					lines.append("Town Hall: %d/%d Check Records uses remaining" % [w.town_hall_uses_left, Tuning.Setup.TOWN_HALL_USES_PER_CASE])
 			continue
 		var place: String = _place_name(w, l)
 		var named: Array = []

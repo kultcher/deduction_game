@@ -1,6 +1,6 @@
 ## A case's script: the town roles, minions, demons and secrets that may be in play.
 ## Public, like a Clocktower script: everyone (player and NPCs) knows what is on it, and
-## evil never bluffs a role that isn't. The case deals its roles from it (World._assign_roles).
+## evil never bluffs a role that isn't. The case deals its roles from it (StorytellerDeal, sim/storyteller_deal.gd).
 ##
 ## Size: 15 town, 4 minions, 4 secrets, 1-4 demons (one Demon is always dealt). Smaller
 ## scripts are allowed (an exclusion drops a role) as long as every town size can be dealt;
@@ -14,7 +14,8 @@ const TOWN_SIZE = 15
 const MINION_SIZE = 4
 const SECRET_SIZE = 4
 const MAX_DEMONS = 4
-const DEFAULT_NAME = "Default"
+## The default script's name (Michael, Dec 7: was "Default").
+const DEFAULT_NAME = "The Usual Sinners"
 const DEFAULT_TOWN = ["archivist", "clerk", "dowser", "gravedigger", "lamplighter", "martyr", "medium", "nightwatch",
 	"psychologist", "rumormonger", "seer", "sexton", "surveyor", "veteran", "warden"]
 ## Burdens (Michael, Nov 20-22; docs/design/burdens.md): Delusional (hidden), Marked,
@@ -34,7 +35,7 @@ const SUGGESTED_TAGS = {
 	"protection": 1,
 	"night_walker": 1,
 }
-## What the deal guarantees in play (World._assign_roles retries until these hold), and
+## What the deal guarantees in play (the Storyteller's deal retries until these hold), and
 ## the spare roles a script should carry beyond each minimum so the guarantee doesn't give
 ## the dealt roles away: with exactly two start-knowledge gifts on a script, a player knows
 ## both are in play. `spare` is the ideal; one spare is the floor before the editor warns.
@@ -54,16 +55,17 @@ const SCRIPT_RULES = [
 	{"id": "night_walkers", "tag": "night_walker", "sides": ["town", "minions"], "plus_demon": true,
 		"min": 5, "max": 7, "target": 6, "why": "night-walkers, counting the Demon: about six on the script leaves the deal room to land near its target"},
 ]
-## Deal-level limits (World._assign_roles retries until they hold, like DRAW_RULES):
-## night-walkers in play, counting the Demon, by town size. Secrets that walk (Lovers,
-## Sleepwalker) are placed after the deal and aren't counted.
+## Deal-level limits (the Storyteller's deal retries until they hold, like DRAW_RULES):
+## night-walkers in play, counting the Demon and any dealt walking burden (Unrequited),
+## by town size.
+const WALKING_SECRETS: Array = ["unrequited"]
 const DEAL_RULES = [
 	{"id": "night_walkers_in_play", "tag": "night_walker", "plus_demon": true,
 		"by_size": {7: [2, 4], 10: [3, 5]}, "why": "about three night-walkers in a 7-person town and four in a 10-person one, counting the Demon"},
 ]
 ## Pairs that never share a script: {"roles": [a, b], "why": String}.
 const JINXES = []
-## Deal-level placement of the one secret (World._assign_secret_mod). `except` lists the
+## Deal-level placement of the one secret (the Storyteller's deal: placement_allows). `except` lists the
 ## secrets the rule skips; `not_on_flag` names a RoleDef flag the holder's role must not have.
 ## Burdens whose claim the design forces at a trigger (Michael, Nov 22): a real holder always
 ## claims then, so one who let the trigger pass in silence can't be a real holder when they
@@ -291,13 +293,15 @@ func rule_problems() -> Array:
 	return out
 
 
-## Whether a dealt set of roles (town + minions + the demon) keeps to DEAL_RULES at this size.
-static func deal_ok(roles: Array, count: int) -> bool:
+## Whether a dealt set of roles (town + minions + the demon) and optional burden keeps to DEAL_RULES at this size.
+static func deal_ok(roles: Array, count: int, secret: String = "") -> bool:
 	for rule in DEAL_RULES:
 		var band = rule.by_size.get(count, null)
 		if band == null:
 			continue
 		var n: int = roles.filter(func(r): return rule.tag in tags_of(r)).size() + (1 if rule.get("plus_demon", false) else 0)
+		if rule.id == "night_walkers_in_play" and secret in WALKING_SECRETS:
+			n += 1
 		if n < band[0] or n > band[1]:
 			return false
 	return true

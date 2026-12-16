@@ -2,7 +2,7 @@
 
 Generated with the built-in image generation tool using the approved large VN portraits and `docs/cast_expression_guide.md`. These are review sets, not integrated into gameplay.
 
-Each character folder contains neutral, warm, harsh, concerned, and sorrowful PNGs. Greta's concerned portrait is copied unchanged from `../portraits_vn_cast/greta-vn-v1.png`; Jory's and Merrin's warm portraits are copied unchanged from their corresponding approved large portraits. The other twelve images are new generations. All files use the original 1024 x 1536 framing. Source portraits are preserved.
+Each character folder contains warm, harsh, concerned, and sorrowful PNGs. (The neutral ones were deleted on Dec 6: the papercraft portraits in `../portraits_paper/` are everyone's neutral face now.) Greta's concerned portrait is copied unchanged from `../portraits_vn_cast/greta-vn-v1.png`; Jory's and Merrin's warm portraits are copied unchanged from their corresponding approved large portraits. The other twelve images are new generations. All files use the original 1024 x 1536 framing. Source portraits are preserved.
 
 ## Shared prompt
 

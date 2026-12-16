@@ -6,30 +6,13 @@ namespace Demonologist.Workshop;
 
 public partial class SolverBridge : RefCounted
 {
-    public const int ModeGdscript = 0;
-    public const int ModeCsharp = 1;
-    public const int ModeVerify = 2;
-
-    private static int _mode = ModeGdscript;
     private static long _contextEpoch = 0;
-    private static long _verifyCalls = 0;
-    private static long _verifyMismatches = 0;
 
     // Transient buffers for multi-array CompileOwnCounts unpack without extra allocations:
     private static int[] _lastOwnOf = Array.Empty<int>();
     private static byte[] _lastOwnFlatCodes = Array.Empty<byte>();
     private static double[] _lastOwnCounts = Array.Empty<double>();
     private static double[] _lastOwnWeights = Array.Empty<double>();
-
-    public static int GetMode() => _mode;
-    public static void SetMode(int mode) => _mode = Math.Clamp(mode, ModeGdscript, ModeVerify);
-
-    public static string GetModeName() => _mode switch
-    {
-        ModeCsharp => "CSHARP",
-        ModeVerify => "VERIFY",
-        _ => "GDSCRIPT"
-    };
 
     /// <summary>
     /// Called atomically from workshop/caches.gd :: WorkshopCaches.clear_all()
@@ -38,8 +21,6 @@ public partial class SolverBridge : RefCounted
     public static void ClearContext()
     {
         _contextEpoch++;
-        _verifyCalls = 0;
-        _verifyMismatches = 0;
         _lastOwnOf = Array.Empty<int>();
         _lastOwnFlatCodes = Array.Empty<byte>();
         _lastOwnCounts = Array.Empty<double>();
@@ -55,8 +36,6 @@ public partial class SolverBridge : RefCounted
     }
 
     public static long GetContextEpoch() => _contextEpoch;
-    public static long GetVerifyCalls() => _verifyCalls;
-    public static long GetVerifyMismatches() => _verifyMismatches;
     public static int GetCachedUniverseCount() => SolverContext.CachedUniverseCount;
     public static int GetRegisteredHandleCount() => SolverContext.RegisteredHandleCount;
     public static int GetRegisteredMovementFactorCount() => SolverContext.RegisteredMovementFactorCount;
@@ -152,14 +131,12 @@ public partial class SolverBridge : RefCounted
         return outBuf;
     }
 
-    // --- VERIFY Mode Buffer & Scalar Comparators ---
+    // --- 0-ULP Buffer Comparator (used by tools/test_csharp_slice_c0.gd math audit) ---
 
     public static int VerifyFloat64Buffer(string fnName, double[] gd, double[] cs, double tol = 0.0)
     {
-        _verifyCalls++;
         if (gd.Length != cs.Length)
         {
-            _verifyMismatches++;
             GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
             return 0;
         }
@@ -172,116 +149,12 @@ public partial class SolverBridge : RefCounted
                 : Math.Abs(a - b) <= tol;
             if (!match)
             {
-                _verifyMismatches++;
                 long ulp = Math.Abs(BitConverter.DoubleToInt64Bits(a) - BitConverter.DoubleToInt64Bits(b));
                 GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={a:G17} cs={b:G17} diff={Math.Abs(a - b):E3} ulp={ulp}");
                 return i;
             }
         }
         return -1;
-    }
-
-    public static int VerifyInt64Buffer(string fnName, long[] gd, long[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static int VerifyInt32Buffer(string fnName, int[] gd, int[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static int VerifyByteBuffer(string fnName, byte[] gd, byte[] cs)
-    {
-        _verifyCalls++;
-        if (gd.Length != cs.Length)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: length mismatch gd={gd.Length} cs={cs.Length}");
-            return 0;
-        }
-        for (int i = 0; i < gd.Length; i++)
-        {
-            if (gd[i] != cs[i])
-            {
-                _verifyMismatches++;
-                GD.PushError($"[SolverBridge.VERIFY] {fnName}[{i}]: gd={gd[i]} cs={cs[i]}");
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    public static bool VerifyScalarBool(string fnName, bool gd, bool cs)
-    {
-        _verifyCalls++;
-        if (gd != cs)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd} cs={cs}");
-            return false;
-        }
-        return true;
-    }
-
-    public static bool VerifyScalarInt64(string fnName, long gd, long cs)
-    {
-        _verifyCalls++;
-        if (gd != cs)
-        {
-            _verifyMismatches++;
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd} cs={cs}");
-            return false;
-        }
-        return true;
-    }
-
-    public static bool VerifyScalarFloat64(string fnName, double gd, double cs, double tol = 0.0)
-    {
-        _verifyCalls++;
-        bool match = tol == 0.0
-            ? BitConverter.DoubleToInt64Bits(gd) == BitConverter.DoubleToInt64Bits(cs)
-            : Math.Abs(gd - cs) <= tol;
-        if (!match)
-        {
-            _verifyMismatches++;
-            long ulp = Math.Abs(BitConverter.DoubleToInt64Bits(gd) - BitConverter.DoubleToInt64Bits(cs));
-            GD.PushError($"[SolverBridge.VERIFY] {fnName}: gd={gd:G17} cs={cs:G17} ulp={ulp}");
-            return false;
-        }
-        return true;
     }
 
     // --- Slice C1: WorldDomain Entry Points ---
@@ -376,21 +249,20 @@ public partial class SolverBridge : RefCounted
 
     public static void ActivitySetSecretErrand(bool on) => LiveActivityKernel.SecretErrand = on;
 
-    public static void RoleSetMarkedDemonChance(double chance) => RoleConstraintsKernel.MarkedDemonChance = chance;
-
     /// <summary>
     /// Injects every sim/tuning.gd constant used by C# kernels (single source of truth).
     /// Fails loudly on NaN/Infinity; kernels throw InvalidOperationException if read unconfigured.
     /// </summary>
     public static void ConfigureTuning(
-        double markedDemonChance,
+        double markedCheckChance,
         double vigilMiss,
         double walkerClaimGift,
         double walkerClaimHome,
-        double walkerClaimSecret)
+        double walkerClaimSecret,
+        double monitorBrokenWalkedChance)
     {
-        RoleConstraintsKernel.MarkedDemonChance = markedDemonChance;
-        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret);
+        RoleConstraintsKernel.MarkedCheckChance = markedCheckChance;
+        LiveActivityKernel.ConfigureTuning(vigilMiss, walkerClaimGift, walkerClaimHome, walkerClaimSecret, monitorBrokenWalkedChance);
     }
 
     public static bool IsTuningConfigured() =>
@@ -398,11 +270,12 @@ public partial class SolverBridge : RefCounted
 
     public static Godot.Collections.Dictionary GetConfiguredTuning() => new()
     {
-        ["marked_demon_chance"] = RoleConstraintsKernel.MarkedDemonChance,
+        ["marked_check_chance"] = RoleConstraintsKernel.MarkedCheckChance,
         ["vigil_miss"] = LiveActivityKernel.VigilMiss,
         ["walker_claim_gift"] = LiveActivityKernel.WalkerClaimGift,
         ["walker_claim_home"] = LiveActivityKernel.WalkerClaimHome,
         ["walker_claim_secret"] = LiveActivityKernel.WalkerClaimSecret,
+        ["monitor_broken_walked_chance"] = LiveActivityKernel.MonitorBrokenWalkedChance,
     };
 
     public static Godot.Collections.Dictionary GetModifierCodes() => new()
@@ -420,20 +293,21 @@ public partial class SolverBridge : RefCounted
     /// </summary>
     public static bool VerifyTuningFailLoud()
     {
-        double savedMarked = RoleConstraintsKernel.MarkedDemonChance;
+        double savedMarkedCheck = RoleConstraintsKernel.MarkedCheckChance;
         double savedVigil = LiveActivityKernel.VigilMiss;
         double savedGift = LiveActivityKernel.WalkerClaimGift;
         double savedHome = LiveActivityKernel.WalkerClaimHome;
         double savedSecret = LiveActivityKernel.WalkerClaimSecret;
+        double savedMonitorBroken = LiveActivityKernel.MonitorBrokenWalkedChance;
         try
         {
             RoleConstraintsKernel.ClearTuningForTest();
             LiveActivityKernel.ClearTuningForTest();
             if (IsTuningConfigured()) return false;
 
-            bool threwMarked = false;
-            try { _ = RoleConstraintsKernel.MarkedDemonChance; }
-            catch (InvalidOperationException) { threwMarked = true; }
+            bool threwMarkedCheck = false;
+            try { _ = RoleConstraintsKernel.MarkedCheckChance; }
+            catch (InvalidOperationException) { threwMarkedCheck = true; }
 
             bool threwVigil = false;
             try { _ = LiveActivityKernel.VigilMiss; }
@@ -443,19 +317,23 @@ public partial class SolverBridge : RefCounted
             try { _ = LiveActivityKernel.WalkerClaimGift; }
             catch (InvalidOperationException) { threwGift = true; }
 
+            bool threwMonitor = false;
+            try { _ = LiveActivityKernel.MonitorBrokenWalkedChance; }
+            catch (InvalidOperationException) { threwMonitor = true; }
+
             bool threwNan = false;
-            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(double.NaN, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwNan = true; }
 
             bool threwInf = false;
-            try { ConfigureTuning(savedMarked, double.PositiveInfinity, savedGift, savedHome, savedSecret); }
+            try { ConfigureTuning(savedMarkedCheck, double.PositiveInfinity, savedGift, savedHome, savedSecret, savedMonitorBroken); }
             catch (ArgumentOutOfRangeException) { threwInf = true; }
 
-            return threwMarked && threwVigil && threwGift && threwNan && threwInf;
+            return threwMarkedCheck && threwVigil && threwGift && threwMonitor && threwNan && threwInf;
         }
         finally
         {
-            ConfigureTuning(savedMarked, savedVigil, savedGift, savedHome, savedSecret);
+            ConfigureTuning(savedMarkedCheck, savedVigil, savedGift, savedHome, savedSecret, savedMonitorBroken);
         }
     }
 
@@ -514,6 +392,28 @@ public partial class SolverBridge : RefCounted
         RoleConstraintsKernel.MarkedCountWeights(
             SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
             cardSpecs, blockMasks, markedEvilChance);
+
+    public static double[] RoleConfessorForgotWeightsByHandle(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] cardSpecs,
+        double[] sharesBuf,
+        double markedEvilChance) =>
+        RoleConstraintsKernel.ConfessorForgotWeights(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            cardSpecs, sharesBuf, markedEvilChance);
+
+    public static double[] RoleRelayedSeerWeightsByHandle(
+        int universeHandle,
+        int[] subsetIndices,
+        long[] fallbackWorlds,
+        int[] cardSpecs,
+        int allMask,
+        double defaultErr) =>
+        RoleConstraintsKernel.RelayedSeerWeights(
+            SolverContext.ResolveWorlds(universeHandle, subsetIndices, fallbackWorlds),
+            cardSpecs, allMask, defaultErr);
 
     public static double[] RoleBluffWeightsSimple(long[] packedWorlds, int[] declaredBits, double bluffWeight) =>
         RoleConstraintsKernel.BluffWeightsSimple(packedWorlds, declaredBits, bluffWeight);
@@ -649,9 +549,6 @@ public partial class SolverBridge : RefCounted
     public static double CaseEvalAugurWorldProb(double[] blob, int srcIdx, int demon, int evil, int marked, int level) =>
         CaseEvalKernel.AugurWorldProb(blob, srcIdx, demon, evil, marked, level);
 
-    public static double CaseEvalPresenceScore(long packedWorld, int handle, double err) =>
-        CaseEvalKernel.PresenceScore(packedWorld, SolverContext.GetPresenceWeights(handle), err);
-
     public static double[] LiveUnrequitedProfiles(double visitChance, int[] personHomes, int[] personDeathBeforeNight,
         int[] demonAttackEvents, int[] cardInts, double[] cardDoubles) =>
         LiveActivityKernel.ComputeUnrequitedProfiles(visitChance, personHomes, personDeathBeforeNight, demonAttackEvents, cardInts, cardDoubles);
@@ -682,10 +579,11 @@ public partial class SolverBridge : RefCounted
         int curseFrom,
         int curseUntil,
         int[] cardInts,
-        double[] cardDoubles) =>
+        double[] cardDoubles,
+        int excludeNobodySrc) =>
         LiveActivityKernel.ComputeMonitorCrossings(
             night, blockCode, includeConverted, personHomes, personDeathBeforeNight,
-            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles);
+            demonAttackEvents, hasCurse, curseFrom, curseUntil, cardInts, cardDoubles, excludeNobodySrc);
 
     public static void LiveAttachMonitorTables(int factorHandle, int[] ints, double[] doubles) =>
         LiveActivityKernel.AttachMonitorTables(factorHandle, ints, doubles);
@@ -840,13 +738,14 @@ public partial class SolverBridge : RefCounted
         byte[] flatTables,
         byte[] flatValids,
         double[] q,
+        byte[] qDyn,
         int[] testTargetSpecs,
         int[] moveFactorSpecs,
         double[] moveFactorDoubles,
         int[] forbiddenSpecs) =>
         CaseEvalKernel.CompileEquivalenceClasses(
             universeHandle, fallbackWorlds, headerInts, dead, premise,
-            flatTables, flatValids, q, testTargetSpecs, moveFactorSpecs, moveFactorDoubles, forbiddenSpecs);
+            flatTables, flatValids, q, qDyn, testTargetSpecs, moveFactorSpecs, moveFactorDoubles, forbiddenSpecs);
 
     public static int[] CaseEvalGetCompiledInts(int ccHandle) =>
         CaseEvalKernel.GetCompiledCaseInts(ccHandle);
@@ -933,9 +832,25 @@ public partial class SolverBridge : RefCounted
         double[] routeCredits,
         double[] testLog2Ratios,
         double biasFactor,
-        double[] ownStateWeights) =>
+        double[] ownStateWeights,
+        int[] brokenPartIndices,
+        double[] brokenPartShares,
+        double[] postFitsMult) =>
         CaseEvalKernel.EvaluatePosterior(
             ccHandle, universeHandle, fallbackWorlds, evalInts, tuningDoubles,
             teamPrior, fits, fitsBefore, caseErrs, ownErrs, ownQs,
-            counts, ownOf, flatOwnCodes, routeCredits, testLog2Ratios, biasFactor, ownStateWeights);
+            counts, ownOf, flatOwnCodes, routeCredits, testLog2Ratios, biasFactor, ownStateWeights,
+            brokenPartIndices, brokenPartShares, postFitsMult);
+
+    public static double[] CaseEvalBlendDoubtedFits(
+        int ccHandle,
+        double[] fits,
+        double allSound,
+        double[] aloneBrokens,
+        double[] contentPs,
+        int[] rIndices,
+        double[] flatAlts,
+        double total) =>
+        CaseEvalKernel.BlendDoubtedFits(
+            ccHandle, fits, allSound, aloneBrokens, contentPs, rIndices, flatAlts, total);
 }

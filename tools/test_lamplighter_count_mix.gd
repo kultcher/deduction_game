@@ -152,7 +152,12 @@ func _deal() -> Dictionary:
 	for sd in range(1, 120):
 		var g = Game.new()
 		g.log_dir = "user://test_logs"
-		g.new_case(sd, 10)
+		# Off the Changeling: the witness's own sighting could otherwise be its stolen face, so
+		# it would never rule the count out, which isn't what this suite is about.
+		var sc = load("res://sim/script_def.gd").default_script()
+		sc.minions.erase("changeling")
+		sc.forced = sc.forced.filter(func(r): return r != "changeling")
+		g.new_case(sd, 10, sc)
 		var lamp = null
 		for n in g.w.living_good():
 			if n.role == "lamplighter":

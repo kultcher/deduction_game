@@ -54,6 +54,8 @@ func _init():
 	# raise it; claims against it lower it.
 	var g2 = _game(15)
 	var listener = g2.w.npc_with_role("seer")
+	if listener == null:
+		listener = g2.w.living_good()[0]  # the deal may have no Seer; the listener becomes a Dowser below anyway
 	# Give the listener a decisive independent reading, rather than relying on a
 	# seeded weak Seer result that may correctly abstain under the corroboration gate.
 	var pair: Array = g2.w.living_good().filter(func(p): return p != listener).slice(0, 2).map(func(p): return p.id)

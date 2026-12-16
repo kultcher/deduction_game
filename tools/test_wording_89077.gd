@@ -87,6 +87,9 @@ func _pressed_first() -> void:
 	n.max_tier = 0
 	n.history[w.time_key(1, C.NIGHT)] = "home:" + n.home_block
 	n.dialogue_memory = {}
+	# Private enough never to refuse outright (the home-refusal roll scales with privacy): this
+	# checks the wording of an account, not the refusal.
+	n.traits["privacy"] = 0.0
 	var first: String = _text(MindPress._answer_pressed_night(w, n, 1))
 	check("home" in first.to_lower() and not "stand by" in first and not "unchanged" in first and not "isn't changing" in first,
 		"pressed for the first time, a home alibi doesn't claim an earlier account: " + first)

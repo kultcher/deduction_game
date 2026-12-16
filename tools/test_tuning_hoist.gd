@@ -158,7 +158,7 @@ func _run_seed_signature(seed_val: int, npc_count: int) -> Dictionary:
 		elif g.state == "meeting":
 			g.command("pass")
 		elif g.state == "nomination":
-			g.command("vote no")
+			g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 		elif g.state == "night":
 			g.command("sleep")
 		else:

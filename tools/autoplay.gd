@@ -16,11 +16,18 @@
 ##
 ## --force-demon ID deals that demon type (the Demon stays on the script too, so the
 ## solver weighs both): e.g. --force-demon daykiller for the Hexer.
+## --storyteller MODE sets the Storyteller's hand during play (sim/storyteller.gd): auto (play's
+## default: it reads the town), off (no Storyteller), neutral (choices drawn evenly from its own
+## stream), evil or good (lean that way on every night and choice). Michael's three-way test
+## (Nov 29) plus the neutral arm. A mode other than auto is part of the sweep cell's name.
 ## Balance sweep (docs/balance_sweep.md): --dynamic deals each case from
 ## ScriptBuilder.dynamic seeded by the case seed, so a game is reproducible from its seed.
 ## --results-jsonl appends one flat `sweep_v1` record per finished game (tools/sweep_record.gd)
 ## and flushes after each, so a killed run keeps what it finished. --sha tags the records.
 ## Both read finished state only: no world RNG draws, no decisions changed.
+## --probe res://tools/probes/x.gd[,...] runs read-only probes around each command (the agency
+## review's instrumentation, Michael, Dec 14; tools/probes/probe_out.gd), writing JSONL rows to
+## --probe-out (default res://logs/probe). Probes never change the game.
 ##
 ## --passive: a control player who does nothing (waits every phase, declines approaches,
 ## never nominates, votes no, sleeps). The town's win rate on its own: the floor.
@@ -69,7 +76,10 @@ const ScriptDef = preload("res://sim/script_def.gd")
 const ScriptBuilder = preload("res://sim/script_builder.gd")
 const Declaration = preload("res://game/demon_declaration.gd")
 const SweepRecord = preload("res://tools/sweep_record.gd")
+const Storyteller = preload("res://sim/storyteller.gd")
 const VoteShape = preload("res://tools/vote_shape.gd")
+const EvidenceStats = preload("res://tools/evidence_stats.gd")
+const ProbeOut = preload("res://tools/probes/probe_out.gd")
 
 ## Analyst decision thresholds on the juror's posterior P(evil) (bot policy, not game tuning).
 const TELL_P = 0.55
@@ -99,6 +109,8 @@ var no_present = false       # --no-present (Phase 0 silent-bot cell)
 var present_and_vote = false # --present-and-vote (Phase 0 silent-bot cell)
 var _no_present_filed_day: int = -1
 var trace_enabled = false
+var probe_specs: String = ""  # --probe a.gd,b.gd: read-only agency probes (tools/probes/probe_out.gd)
+var probe_dir: String = ""    # --probe-out DIR (default res://logs/probe)
 var no_workshop_cases = false
 var no_hub = false
 var talked = {}
@@ -120,6 +132,8 @@ var analyst = {}
 var _belief_key = ""
 var _belief_cache = {}
 var dynamic_scripts = false
+var force_minion = ""         # --force-minion ID: deal this minion, adding it to the script
+var storyteller_mode = ""     # --storyteller MODE (sim/storyteller.gd); "" = play's default
 var force_demon = ""          # --force-demon ID: deal this demon type, with the Demon also on the script (demon types step 3)
 var m4 = true
 var _demon_key = ""
@@ -130,6 +144,7 @@ var last_guard: int = 0
 ## sampled at each dawn and after each meeting. Reads only.
 var mw_samples: Array = []
 var _mw_last_key: String = ""
+var ev_stats: Dictionary = {}
 
 func _init() -> void:
 	var args = _parse(OS.get_cmdline_user_args())
@@ -147,11 +162,20 @@ func _init() -> void:
 	trace_enabled = args.has("trace") and not args.has("no-trace")
 	dynamic_scripts = args.has("dynamic")
 	force_demon = str(args.get("force-demon", ""))
+	force_minion = str(args.get("force-minion", ""))
+	storyteller_mode = str(args.get("storyteller", ""))
+	if storyteller_mode != "" and not storyteller_mode in Storyteller.MODES:
+		push_error("--storyteller must be one of %s (got %s)" % [str(Storyteller.MODES), storyteller_mode])
+		quit(2)
+		return
+	Storyteller.mode_override = storyteller_mode
 	m4 = not args.has("pre-m4")
 	no_present = args.has("no-present")
 	present_and_vote = args.has("present-and-vote")
 	no_crosscheck = args.has("no-crosscheck")
 	no_declare = args.has("no-declare")
+	if args.has("curate-deal") or args.has("no-curate-deal"):
+		push_warning("autoplay: --curate-deal / --no-curate-deal are gone (Dec 6): every deal is the Storyteller's")
 	if args.has("legacy-model"):
 		push_error("autoplay: --legacy-model is gone (purge phase 3, Nov 18); the earlier belief model is on the branch archive/legacy-belief-final")
 		quit(1)
@@ -166,6 +190,10 @@ func _init() -> void:
 			quit(1)
 			return
 		jsonl.seek_end()
+	# Agency probes (tools/probes/probe_out.gd; Michael, Dec 14): read-only hooks around each command.
+	if args.has("probe"):
+		probe_specs = str(args["probe"])
+		probe_dir = str(args.get("probe-out", ""))
 	no_workshop_cases = args.has("no-workshop-cases")
 	no_hub = args.has("no-hub")
 	# The solver is C# only (Nov 4 cutover); --backend is accepted for old scripts and ignored.
@@ -190,7 +218,7 @@ func _init() -> void:
 		if jsonl != null:
 			var rec: Dictionary = SweepRecord.build(g, {"seed": seed_v, "mode": _mode_name(),
 				"insight": insight, "sha": str(args.get("sha", "")), "dynamic": dynamic_scripts, "metrics": r["metrics"], "r": r,
-				"commands": last_commands, "guard": last_guard, "marked_watch_samples": mw_samples, "stuck": r["metrics"].get("guard_exhausted", false),
+				"commands": last_commands, "guard": last_guard, "marked_watch_samples": mw_samples, "evidence_stats": ev_stats, "stuck": r["metrics"].get("guard_exhausted", false),
 				"wall_s": (Time.get_ticks_msec() - t0) / 1000.0})
 			jsonl.store_line(JSON.stringify(rec))
 			jsonl.flush()
@@ -273,6 +301,12 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 		if not force_demon in case_script.demons:
 			case_script.demons.append(force_demon)
 		case_script.forced = case_script.forced.filter(func(r): return not r in case_script.demons) + [force_demon]
+	if force_minion != "":
+		if case_script == null:
+			case_script = ScriptDef.default_script()
+		if not force_minion in case_script.minions:
+			case_script.minions.append(force_minion)
+		case_script.forced = case_script.forced + [force_minion]
 	_out(g.new_case(seed_v, npc_count, case_script))
 	if echo:
 		g.w.dlog.echo = true
@@ -281,7 +315,13 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 	var recorded_day = -1
 	mw_samples = []
 	_mw_last_key = ""
+	ev_stats = EvidenceStats.new_acc()
 	_mw_sample()
+	var probes: Array = ProbeOut.load_probes(probe_specs) if probe_specs != "" else []
+	var probe_writer = ProbeOut.new(probe_dir, seed_v) if not probes.is_empty() else null
+	for p in probes:
+		if p.has_method("begin"):
+			p.begin(g, seed_v, probe_writer)
 	while g.state != "over" and guard < 600:
 		guard += 1
 		if g.state == "night" and recorded_day != g.w.day:
@@ -294,13 +334,24 @@ func _play(seed_v: int, npc_count: int, log_dir: String, echo: bool) -> Dictiona
 			cmd = _unblocked(cmd)
 		_out("\n> " + cmd)
 		var action_kind = new_action_kind(g, cmd)
+		for p in probes:
+			if p.has_method("before"):
+				p.before(g, cmd, guard)
 		var reply: String = g.command(cmd)
+		for p in probes:
+			if p.has_method("after"):
+				p.after(g, cmd, reply, guard)
 		if action_kind != "" and not g.last_events.any(func(e): return e.k == "error"):
 			new_talk_counts[action_kind] += 1
 		_out(reply)
 		_mw_sample()
 		if "Cannot present" in reply:
 			blocked_cmds[cmd] = true # never retry a blocked presentation
+	for p in probes:
+		if p.has_method("finish"):
+			p.finish(g)
+	if probe_writer != null:
+		probe_writer.close()
 	last_commands = guard
 	last_guard = guard
 	var w = g.w
@@ -415,6 +466,8 @@ func _mw_sample() -> void:
 	for pid in sums:
 		mean[pid] = snappedf(float(sums[pid]) / float(counts[pid]), 0.0001)
 	mw_samples.append({"day": g.w.day, "phase": phase, "mean_evil": mean})
+	if phase == "after_meeting":
+		EvidenceStats.sample(ev_stats, g)
 
 func _scale_snapshot() -> Dictionary:
 	var w = g.w
@@ -552,8 +605,10 @@ func _print_scale(cases: Array) -> void:
 ## A safe substitute for a presentation the game already blocked.
 func _unblocked(cmd: String) -> String:
 	if cmd.begins_with("case"):
-		# The case was refused: vote as the bot would have without it.
+		# The case was refused: proceed, then vote as the bot would have without it.
 		var nm: Dictionary = g.w.meeting.get("pending", {})
+		if not nm.get("proceeded", false):
+			return "hear"
 		return "vote yes" if _scores().get(nm.get("nominee", ""), 0.0) >= VOTE_P else "vote no"
 	if cmd.begins_with("press"):
 		return "press skip"
@@ -680,6 +735,13 @@ func _mode_name() -> String:
 	# A forced demon type is part of the cell too, so sweep records of a forced cell never
 	# merge with the same mode and seed dealt normally (Codex, #138).
 	var forced: String = "_force_" + force_demon if force_demon != "" else ""
+	# So is a Storyteller mode other than play's (auto), for the three-way test.
+	if storyteller_mode != "" and storyteller_mode != "auto":
+		forced += "_st_" + storyteller_mode
+	# And the script: a sweep cell on The Usual Sinners (no --dynamic) stays apart from the
+	# dynamic-script cells (Michael, Dec 11: sweeps alternate the two).
+	if not dynamic_scripts:
+		forced += "_sinners"
 	if passive: return "passive" + forced
 	var base: String = "bot" if m4 else "bot_pre_m4"
 	if no_present: base = "no_present"
@@ -735,7 +797,7 @@ func _decide_inner() -> String:
 			"meeting":
 				return "done" if g.town_quiet else "wait"
 			"nomination":
-				return "vote no"
+				return "vote no" if w.meeting.pending.get("proceeded", false) else "hear"
 			"night":
 				return "sleep"
 		return "look"
@@ -834,6 +896,8 @@ func _decide_inner() -> String:
 					return "case %d" % int(cases[-1].n)
 			if w.tools["clemency"] > 0 and nm["by"] != "player" and s <= CLEMENCY_P and rng.randf() < 0.5:
 				return "clemency"
+			if not nm.get("proceeded", false):
+				return "hear"  # Proceed (Dec 1): the vote waits until the town has been heard
 			return "vote yes" if s >= VOTE_P else "vote no"
 		"night":
 			var promised = new_night_option(g)

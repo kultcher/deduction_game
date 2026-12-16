@@ -1,0 +1,5 @@
+Each day, once the meeting is settled and before the hanging is announced, the game asks who you think is Evil. The “Your suspicions” window has a circle for the Demon and one for each Minion in play. For each, pick a person and what Role you think they hold.
+
+Your first Demon pick is free, but after that you can only change it twice per case, and clearing it counts as a change. Minion picks and Role picks can change as often as you like. Anyone the Demon has killed is crossed out of the Demon’s circle. Picks you’ve made on portraits appear greyed out until you confirm them, and you can skip the window or turn it off for the case.
+
+Your guesses have no effect on the game. The town never sees them and they don’t change how the case ends. They’re there to keep you honest: when the case is over, the final reveal plays your last guesses against the truth.

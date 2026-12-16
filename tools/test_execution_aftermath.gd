@@ -5,6 +5,8 @@
 ## Gathered from the Legacy Purge phase 2b suite on 2026-11-04.
 extends SceneTree
 
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -31,6 +33,12 @@ func _init() -> void:
 	_test_freed_soul()
 	print("Execution aftermath: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)
+
+
+## Good townsfolk without a burden (an Unrequited victim never suspects its beloved), so the
+## cast is chosen by what the checks need rather than by seat.
+func _plain(w) -> Array:
+	return w.living_good().filter(func(n): return n.secret_mod == "")
 
 
 func _clean_game(seed_val: int, size: int = 10):
@@ -61,7 +69,7 @@ func _test_gravedigger_rapport() -> void:
 	var g = _clean_game(97930, 10)
 	var w = g.w
 	w.day = 2
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var listener = goods[0]
 	var gd_npc = goods[1]
 	var ex_friend = goods[2]
@@ -78,7 +86,7 @@ func _test_gravedigger_rapport() -> void:
 	listener.friends = [ex_friend.id]
 	listener.npc_trust[gd_npc.id] = 0.75
 	var t0: float = listener.trust
-	var gd_good_entry: Dictionary = {"day": 1, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_friend.id, "role": "surveyor"}, "true": true, "shared": true, "text": "Was Surveyor"}
+	var gd_good_entry: Dictionary = {"day": 1, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_friend.id, "role": ex_friend.role}, "true": true, "shared": true, "text": "Was " + C.role_name(ex_friend.role)}
 
 	# 2. Hearing the reading via Mind.apply_info updates shared beliefs first, then docks -0.06 rapport once.
 	Mind.apply_info(w, listener, gd_npc, gd_good_entry, 0.8)
@@ -95,7 +103,8 @@ func _test_gravedigger_rapport() -> void:
 	w.executions.append({"day": 2, "id": ex_minion.id, "nominator": "player", "yes": [gd_npc.id], "no": [], "player_yes": true, "player_nominated": true})
 	w.day = 3
 	var t1: float = listener.trust
-	var gd_evil_entry: Dictionary = {"day": 2, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_minion.id, "role": ex_minion.role if C.ROLES[ex_minion.role]["align"] == "evil" else "poisoner"}, "true": true, "shared": true, "text": "Was Poisoner"}
+	var ex_role: String = ex_minion.role if (C.ROLES[ex_minion.role]["align"] == "evil" and ex_minion.role != "revenant") else "poisoner"
+	var gd_evil_entry: Dictionary = {"day": 2, "phase": C.NIGHT, "role": "gravedigger", "data": {"executed": ex_minion.id, "role": ex_role}, "true": true, "shared": true, "text": "Was Poisoner"}
 	Mind.apply_info(w, listener, gd_npc, gd_evil_entry, 0.8)
 	var expected_boost: float = 0.08 + 0.06 * Mind.trait_of(listener, "insight")
 	_check(is_equal_approx(listener.trust, minf(listener.trust_cap, t1 + expected_boost)),
@@ -108,7 +117,7 @@ func _test_revenant_curse() -> void:
 	var rv = w.evil_team()[0]
 	rv.role = "revenant"
 	rv.alignment = "evil"
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var voters: Array = [goods[0].id, goods[1].id, goods[2].id]
 	var observer = goods[3]
 	w.day = 2
@@ -130,14 +139,26 @@ func _test_revenant_curse() -> void:
 		"shared chronology pins executed Revenant as evil and sets source_doubt[rv:*] = 1.0")
 
 
+## A 10-NPC deal with no Martyr (who could take the hanged one's place on the gallows) and
+## enough plain townsfolk for the cast: the first fixture seed that has both.
+func _grief_seed() -> int:
+	for seed_v in range(FixtureSeeds.SEEDS_FROM, FixtureSeeds.SEEDS_FROM + FixtureSeeds.SEEDS_COUNT):
+		var g = Game.new()
+		g.detailed_logging = false
+		g.new_case(seed_v, 10)
+		if not g.w.npcs.any(func(n): return n.role == "martyr") and _plain(g.w).size() >= 6:
+			return seed_v
+	return 61204
+
+
 func _test_grief_resentments() -> void:
-	var g = _clean_game(61204, 10)
+	var g = _clean_game(_grief_seed(), 10)
 	var w = g.w
 	w.detailed_logging = true
 	w.dlog.configure_trace(true)
 	w.day = 2
 	w.phase = C.EVENING
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var ex = goods[0]
 	var mourner_no = goods[1]
 	var mourner_yes = goods[2]
@@ -221,9 +242,10 @@ func _test_freed_soul() -> void:
 	var w = g.w
 	w.day = 2
 	w.phase = C.EVENING
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var victim = goods[0]
-	var suspect = w.evil_team()[0]
+	# A Minion: the Seer pairs below put it beside the Demon.
+	var suspect = w.evil_team().filter(func(n): return n.id != w.demon_id)[0]
 	var pub_ally = goods[1]
 	var priv_whisperer = goods[2]
 
@@ -239,7 +261,8 @@ func _test_freed_soul() -> void:
 	_check(pre_turn_susp > 0.12, "precondition: the victim's own readings raise the suspect before the turn (%.3f)" % pre_turn_susp)
 
 	# Turn `victim` evil via Revenant curse.
-	var rv = w.evil_team()[1] if w.evil_team().size() > 1 else suspect
+	var rv_pool: Array = w.evil_team().filter(func(n): return n.id != suspect.id)
+	var rv = rv_pool[0] if not rv_pool.is_empty() else suspect
 	w.public_event("vote", [rv.id], "town", {"nominee": rv.id, "nominator": "player", "yes": [victim.id, pub_ally.id], "no": [], "player_yes": true, "count": 3, "threshold": 3, "outcome": "on_block"})
 	w.public_event("execution", [rv.id], "town")
 	w.public_event("curse", [rv.id], rv.id)

@@ -99,6 +99,10 @@ func _real() -> void:
 	w.meeting["block_count"] = 0
 	_check(Evil.evil_vote(w, minions[0], o.id, 0), "a Minion's evil self wants the real claimant hanged")
 	_check(Tuning.Evil.OMEN_PUSH_STAKES > 0.0, "with extra stakes to break cover, weighed against its exposure")
+	# This checks the omen's fall, not the Martyr: since #707's retune a good Martyr in this deal
+	# (54875) declares for the holder and hangs in its place, so its one declaration is spent.
+	for m in w.npcs.filter(func(m): return m.role == "martyr"):
+		m.gift_used = true
 	w.execute(o.id, {})
 	var goods: Array = w.npcs.filter(func(m): return m.alive and not m.is_evil())
 	_check(goods.all(func(m): return m.omen_poisoned_day == 2 and m.gift_broken()), "hanged, every living good person's gift fails")

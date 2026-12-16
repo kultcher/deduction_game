@@ -1,0 +1,21 @@
+{{image:res://assets/ui/wiki/game_view.png}}
+
+- Map
+- Top Bar
+- Character List
+- Profile View
+- Action Buttons
+- Text Log
+- Evidence List
+
+The town screen is built around the map. Hollowmere's four blocks, its buildings, and the people currently visible in town occupy the center of the screen. Selecting a block or building shows the actions available there beneath the map. At night, the map shows every living character at home. That’s your planning view, not what really happened. Who actually went out is something you have to discover.
+
+The Character list runs beside the map. It shows who is alive, where each person is known to be, whether they are working or busy talking, and whether they are free to approach. Selecting a person opens their profile: their home, workplace, known Haunts, claims, readings, relationships, and your notes about them.
+
+The top bar has buttons to navigate between the main town view and the Case Board, as well as bringing up reference windows for the Script’s Roles, your Demonologist abilities (Apparatus) and any notes you wish to take. The More button holds the remaining screens and settings.
+
+Action Buttons show the contextual actions available at any given moment: traveling to other blocks at the start of each phase, asking questions to a character during a conversation and things like nomination and voting during the town meeting.
+
+The Text Log records what has happened and what people have said.
+
+The Evidence List tracks each individual piece of evidence for quick reference. The full details are in the Case Board.

@@ -261,7 +261,7 @@ func _play(g, day: int) -> void:
 			"day": g.command("wait")
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			"talk": g.command("bye")
-			"nomination": g.command("vote no")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 
@@ -389,9 +389,10 @@ func _states(seed_v: int, npcs: int, day: int, most: int, need_arrival: bool = t
 func _wrong_sighting() -> void:
 	LiveActivity.cache.clear()
 	Caches.clear_all()
-	# A planter's fake sighting of a good person, held by them (was seed 100034, Constance's
-	# of Odette; searched for so play changes don't break it, tools/fixture_seeds.gd).
-	var found: Dictionary = Seeds.framed_sighting(2, false, "street")
+	# An evil member's fake sighting of a good person who was home, held by them (was seed
+	# 100034, Constance's of Odette). Built at a real deal's meeting (Seeds.told_frame): under two
+	# frames the planter's own had all but gone from the search (Lantern, Dec 12, on #955).
+	var found: Dictionary = Seeds.told_frame(2)
 	if found.is_empty():
 		check(false, "a seed has a framed sighting held by its subject")
 		return
@@ -410,7 +411,10 @@ func _wrong_sighting() -> void:
 		Connections.seed_wrong_sightings = true
 		var holder: String = "movement" if row == "walker" else "night:%d" % int(st.by_id[wrong[0]].night)
 		check(wrong[0] in on.core.firsthand and holder in on.core.seed, "%s reading: the sighting is firsthand knowledge, and %s seeds her core" % [row, holder])
-		check(wrong[0] not in off.core.firsthand and holder not in off.core.seed, "%s reading, option off: it doesn't" % row)
+		# Off, the wrong sighting adds nothing to her seed: the same as not holding it at all (her
+		# own firsthand cards may seed the same holder; seed 100002's Edda saw Jory out on night 0).
+		var without_wrong: Dictionary = Connections.refresh(st.view, st.case, st.listener, st.held.filter(func(id): return id != wrong[0]), {})
+		check(wrong[0] not in off.core.firsthand and _sorted(off.core.seed) == _sorted(without_wrong.core.seed), "%s reading, option off: it doesn't" % row)
 		print("NOTE: the framed subject on its sighter, %s reading: %.2f with the wrong sighting in her core's seed, %.2f without (core members %d and %d)" % [row,
 			float(on.posterior.get(found.sighter, -1.0)), float(off.posterior.get(found.sighter, -1.0)), on.core.members.size(), off.core.members.size()])
 	Connections.force_row = ""
@@ -418,9 +422,10 @@ func _wrong_sighting() -> void:
 
 # ------------------------------------------------------------ in the game
 
-## The model's baseline is a judgement on no cards at all. In play a case with no cards reads
-## every day card on the view for "who was near each silencing" (DayPresence.bare_reads_view);
-## if the model's baseline did too, each item's value would carry the day cards' pull.
+## The model's baseline is a judgement on no cards at all, and so is a no-card case in play: no
+## factor reads the view's day cards for one. (The Minion Breathstealer's daytime presence factor
+## did, behind a switch the model turned off; as a Demon its silencing is read from the night
+## visit, and the factor and switch are gone.)
 func _baseline_has_no_cards() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
@@ -438,7 +443,6 @@ func _baseline_has_no_cards() -> void:
 	var seen: Dictionary = view.duplicate(true)
 	seen.cards.append({"id": "seen-near", "kind": "location", "source": "player", "subjects": [victim.id, near.id], "day": 1,
 		"loc": "tavern", "block": "square", "observed_at": {"day": 1, "phase": "evening"}})
-	check(not DayPresence.breath_factor(view, []).is_empty(), "baseline: the silencing builds its presence factor")
 	var chance := func(ev: Dictionary) -> Dictionary:
 		var out: Dictionary = {}
 		for p in ev.people:
@@ -450,10 +454,9 @@ func _baseline_has_no_cards() -> void:
 	var play_plain: Dictionary = chance.call(CaseEval.evaluate(view, bare, st.listener))
 	Caches.clear_all()
 	var play_seen: Dictionary = chance.call(CaseEval.evaluate(seen, bare, st.listener))
-	check(not _same(play_plain, play_seen), "baseline: in play, a case with no cards still reads the view's day cards (%s %.4f to %.4f)" % [near.id, play_plain[near.id], play_seen[near.id]])
+	check(_same(play_plain, play_seen), "baseline: in play, a case with no cards reads no day card either (%s %.4f to %.4f)" % [near.id, play_plain[near.id], play_seen[near.id]])
 	Caches.clear_all()
 	var model_seen: Dictionary = chance.call(Connections.judge(seen, template, st.listener, []))
-	check(DayPresence.bare_reads_view, "baseline: the switch is left on after the model's judgement")
 	Caches.clear_all()
 	var model_plain: Dictionary = chance.call(Connections.judge(view, template, st.listener, []))
 	check(_same(model_seen, model_plain), "baseline: the model's no-card judgement reads no day card (%s %.4f either way)" % [near.id, model_seen[near.id]])
@@ -512,3 +515,9 @@ func _in_game(seed_v: int, npcs: int, day: int) -> void:
 		check(not redone.get("cache_hit", true) and (core.get("seed", []).is_empty() or not again.get("rebuilt", true)) and again.get("members", ["?"]) == memory.members,
 			"%s %s: redone the same day, the core's members stay" % [tag, n.id])
 	check(remembered >= 2 and dated == remembered, "%s: every good NPC's core memory is dated today (%d of %d)" % [tag, dated, remembered])
+
+
+func _sorted(a: Array) -> Array:
+	var b: Array = a.duplicate()
+	b.sort()
+	return b

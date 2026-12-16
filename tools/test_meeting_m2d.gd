@@ -60,7 +60,7 @@ func _test_hear() -> void:
 	var out: String = g.command("hear")
 	_check(g.w.meeting.pending.get("supporters_done", false) and "Your turn" in out, "'hear' lets the town speak, then offers the player's turn")
 	var again: String = g.command("hear")
-	_check("had its say" in again, "the town speaks once per nomination")
+	_check("already proceeded" in again, "Proceed happens once per nomination")
 	_check(g.w.meeting.pending.get("press", "") != "open", "once the town has spoken, the press is behind you")
 
 
@@ -68,6 +68,7 @@ func _test_voter_parts() -> void:
 	var g = _meeting_game(9502)
 	var t = _nominee(g)
 	g.command("nominate %s raw" % t.name.to_lower())
+	g.command("hear")
 	g.command("vote no")
 	var res: Dictionary = g.w.meeting["results"].back()
 	var voters: Array = res.get("yes", []) + res.get("no", [])

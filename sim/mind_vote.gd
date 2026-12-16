@@ -6,15 +6,17 @@ extends "res://sim/mind_meeting_base.gd"
 ## One NPC's vote on a nomination. statement is always "" since Speak against / in defence
 ## was replaced by presenting a case (Michael, option (b), Nov 19): a case moves a voter through
 ## what it believes, not through a free nudge on the vote. Kept as a parameter for the callers.
-static func vote(w, v, nominee: String, nominator: String, player_yes: bool, statement: String, yes_so_far: int) -> bool:
+## `refresh` false is for dry runs only (dry_vote): no `reconsider` first and no shadow, so the
+## dry run leaves the voter as it found it. Play always refreshes.
+static func vote(w, v, nominee: String, nominator: String, player_yes: bool, statement: String, yes_so_far: int, refresh: bool = true) -> bool:
 	var id = w.dlog.decision(v.id, "vote", "start", null, {"nominator": nominator,
 		"player_yes": player_yes, "statement": statement, "yes_so_far": yes_so_far,
 		"route": "self" if v.id == nominee else "evil_strategy" if v.is_evil() else "good_threshold"}, nominee)
-	var result = _vote_impl(w, v, nominee, nominator, player_yes, statement, yes_so_far, id)
+	var result = _vote_impl(w, v, nominee, nominator, player_yes, statement, yes_so_far, id, refresh)
 	w.dlog.decision(v.id, "vote", "outcome", result, {}, nominee, id)
 	return result
 
-static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: bool, statement: String, yes_so_far: int, trace_id: int) -> bool:
+static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: bool, statement: String, yes_so_far: int, trace_id: int, refresh: bool = true) -> bool:
 	if v.id == nominee:
 		w.dlog.think(v.id, "vote", "Votes no on own execution.", {"nominee": nominee, "yes": false})
 		return false
@@ -59,7 +61,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 			w.dlog.think(v.id, "team_survival", "Demon on the block backs counter-nominee %s: survival overrides cover." % nominee)
 			return true
 		# Shadow self (step 2): vote as their good self would, unless breaking cover is worth it.
-		var sh_yes = shadow_eval(w, v, func(sh): return vote(w, sh, nominee, nominator, player_yes, statement, yes_so_far))
+		# A dry run (refresh false) doesn't wake the shadow, whose sync and creation would stay behind.
+		var sh_yes = shadow_eval(w, v, func(sh): return vote(w, sh, nominee, nominator, player_yes, statement, yes_so_far)) if refresh else null
 		if sh_yes == null or sh_yes == evil_yes:
 			return evil_yes
 		var projected: int = have + 1 + expected_later
@@ -82,10 +85,11 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 				stakes = 0.75
 		elif evil_yes:
 			var omen_push: float = Tuning.Evil.OMEN_PUSH_STAKES if Burdens.omen_push(w, v, nominee) else 0.0  # a real Ill-Omened (Michael, Nov 21)
-			stakes = (0.55 + (0.30 if nominee == w.evil_plan.get("scapegoat", "") else 0.0) + omen_push) * pivot + rescue
+			stakes = (0.55 + (0.30 if Evil.EvilFrames.is_frame(w, nominee) else 0.0) + omen_push) * pivot + rescue
 		var detail = "%s on %s (good self: %s)" % ["YES" if evil_yes else "no", nominee, "yes" if sh_yes else "no"]
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
-	reconsider(w, v, "thinking it over before the vote")
+	if refresh:
+		reconsider(w, v, "thinking it over before the vote")
 	var base = action_susp(v, nominee)
 	var v_resent: float = _mind().resentment_toward(w, v, nominee)
 	var s = base
@@ -103,7 +107,7 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if nominator != "player" and susp(v, nominator) > Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_MIN_SUSP:
 		parts["distrusts_nominator"] = Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_OFFSET
 	var block: String = w.meeting["block"]
-	if block != "" and block != nominee and (action_susp(v, block) + _mind().resentment_toward(w, v, block)) >= (base + v_resent):
+	if block != "" and block != nominee and (action_susp(v, block) + _mind().resentment_toward(w, v, block)) >= (base + v_resent) and not MartyrDeclare.spares(w, v, block):
 		parts["prefers_block"] = Tuning.Meeting.VOTE_PREFERS_BLOCK_OFFSET
 	C.role_def(v.role).score_vote_reluctance(w, v, nominee, base, paranoia(w, v), parts)
 	# Strong trust in the nominee blunts the social push to hang them (Michael, Nov 22): the
@@ -130,6 +134,12 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		parts["self_nomination"] = commit_gap
 		s += commit_gap
 	var yes = s >= need
+	# They'd hang them, but take them for the Revenant while its totem may stand (Michael, Dec 6):
+	# the rope would curse one of the town, so they hold back, and say why.
+	if yes and revenant_curse_feared(w, v, nominee):
+		parts["revenant_curse"] = -(s - need) - 0.01
+		s = need - 0.01
+		yes = false
 	var exact_parts: Dictionary = parts.duplicate()
 	exact_parts["suspicion"] = susp(v, nominee) # pressure is reported separately
 	w.dlog.decision(v.id, "vote", "evaluation", yes, {"parts": exact_parts,
@@ -149,6 +159,79 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if w.meeting.has("vote_parts"):
 		w.meeting["vote_parts"][v.id] = {"parts": exact_parts, "margin": s - need, "yes": yes}
 	return yes
+
+## Whether `v` holds back from hanging `nominee` for fear of the Revenant's curse (Michael, Dec 6):
+## the Revenant is on the script, `v` takes the nominee for it, and no totem has been burned today
+## (the town hears when the Demonologist burns one). Imperfect on purpose: a reading naming the
+## wrong pair, or a totem hidden again after the burning, still sways them.
+static func revenant_curse_feared(w, v, nominee: String) -> bool:
+	if w.case_script == null or not ("revenant" in w.case_script.minions):
+		return false
+	if int(w.totem_burned_day) == int(w.day):
+		return false
+	return takes_for_revenant(v, nominee, w)
+
+
+## Whether `v` takes `id` for the Revenant: it believes so (after a curse), or a reading it holds
+## names the Revenant among a group that includes them. A reading is held however it came:
+## its own, one told to it, one inside a case another NPC relayed in full, or one in a case the
+## Demonologist presented to it and hasn't withdrawn (Codex on #855).
+static func takes_for_revenant(v, id: String, _w = null) -> bool:
+	if str(v.believed_roles.get(id, "")) == "revenant":
+		return true
+	for e in v.info_log:
+		if _names_revenant(str(e.get("role", "")), e.get("data", {}), id):
+			return true
+	for le in v.ledger.values():
+		var meta: Dictionary = le.get("meta", {})
+		var kind: String = str(meta.get("kind", ""))
+		# A relayed case counts only when it arrived whole, as the shared ledger reads it.
+		if kind != "reading" and not (kind == "shared_case" and meta.get("workshop_complete", false)):
+			continue
+		for r in meta.get("workshop_receipts", {}).values():
+			if _receipt_names_revenant(r, id):
+				return true
+	# A presentation stores its own normalized cards (`evidence`), keyed by fact id; the cards it
+	# puts before the listener are those selected and, for a deduction, those its root endorses.
+	var st: Dictionary = v.workshop_state
+	var withdrawn: Dictionary = st.get("withdrawn", {})
+	for key in st.get("presentations", {}):
+		if withdrawn.has(key) or withdrawn.has(str(key)):
+			continue
+		var snap: Dictionary = st.presentations[key]
+		var ids: Array = snap.get("selected", []).duplicate()
+		if snap.has("board_map") and int(snap.get("root", 0)) != 0:
+			ids.append_array(WorkshopLedger.endorsed_facts(snap, int(snap.root)))
+		for card in snap.get("evidence", []):
+			if card is Dictionary and str(card.get("id", "")) in ids and _receipt_names_revenant(card, id):
+				return true
+	return false
+
+
+static func _receipt_names_revenant(r, id: String) -> bool:
+	if not (r is Dictionary):
+		return false
+	var content: Dictionary = r.get("content", r) if r.get("content", r) is Dictionary else r
+	return _names_revenant(str(content.get("role", "")), content.get("data", {}), id)
+
+
+static func _names_revenant(role: String, data: Dictionary, id: String, depth: int = 0) -> bool:
+	# A Medium passes on a dead soul's reading wrapped in its own (data.item.entry), as
+	# LiveEvidence.social_reading reads it: the reading inside counts (Codex on #855).
+	if role == "medium" and depth < 8:
+		var item = data.get("item", {})
+		if item is Dictionary and str(item.get("type", "")) == "reading" and item.get("entry") is Dictionary:
+			var inner: Dictionary = item.entry
+			return _names_revenant(str(inner.get("role", "")), inner.get("data", {}) if inner.get("data", {}) is Dictionary else {}, id, depth + 1)
+		return false
+	if role == "" or not C.has_role_def(role):
+		return false
+	var rdef = C.role_def(role)
+	if rdef.shape != "ROLE_IN_GROUP" or str(data.get("role", "")) != "revenant":
+		return false
+	var grp = data.get(rdef.role_group_key, [])
+	return (grp is Array and id in grp) or str(grp) == id
+
 
 ## Measurement only (Michael, Nov 19: how a case moves votes; Quill's case slate): how the
 ## good townsfolk would vote on `nominee` if it were nominated now, by `nominator` ("" for a
@@ -223,6 +306,57 @@ static func dry_margin(w, v, nominee: String, nominator: String = "") -> float:
 	w.dlog.echo = was_echo
 	return margin
 
+## One voter's vote on `nominee` right now, as a pure dry run (narrowing and agency plan, I3;
+## Michael, Dec 14): {yes, margin, parts, evil[, early]}. Unlike dry_margin and would_vote it
+## doesn't refresh the voter's beliefs first, so it leaves the voter, the world's random stream,
+## the log and the meeting exactly as it found them, and a probe can call it mid-game without
+## drift. It reads the voter's beliefs as they stand. An evil voter's `yes` is its evil strategy's
+## choice without the shadow override, and its margin is null. `early`: decided before any scoring
+## (a Martyr keeping its declaration open; margin null). `player_yes`: null leaves the player's
+## vote undeclared, as in dry_margin. {} for a dead voter or the nominee.
+static func dry_vote(w, v, nominee: String, nominator: String = "", player_yes = null) -> Dictionary:
+	if v == null or not v.alive or v.id == nominee:
+		return {}
+	var rng_state = w.rng.state
+	var meeting_was: Dictionary = w.meeting.duplicate(true)
+	# Evil's plan holds caches a vote can fill (a Martyr bluff's intent for the day and nominee,
+	# drawn once): restored in place, so a real vote that follows draws as it would have (Codex on #1031).
+	var plan_was: Dictionary = w.evil_plan.duplicate(true)
+	var log_size: int = w.dlog.entries.size()
+	var log_seq = w.dlog._seq
+	var was_detailed: bool = w.dlog.detailed
+	var was_feed = w.dlog.live_feed
+	var was_echo: bool = w.dlog.echo
+	w.dlog.detailed = false
+	w.dlog.live_feed = null
+	w.dlog.echo = false
+	if not w.meeting.has("block"):
+		w.meeting["block"] = ""
+	if not w.meeting.has("block_count"):
+		w.meeting["block_count"] = 0
+	if not w.meeting.has("vote_parts"):
+		w.meeting["vote_parts"] = {}
+	if player_yes == false:
+		w.meeting["player_votes_no"] = true
+	w.meeting["vote_parts"].erase(v.id)
+	var cast: bool = _vote_impl(w, v, nominee, nominator, player_yes == true, "", 0, 0, false)
+	var vp: Dictionary = w.meeting.get("vote_parts", {}).get(v.id, {}).duplicate(true)
+	var evil: bool = v.is_evil()
+	w.rng.state = rng_state
+	w.meeting = meeting_was
+	w.evil_plan.clear()
+	w.evil_plan.merge(plan_was)
+	w.dlog.entries.resize(log_size)
+	w.dlog._seq = log_seq
+	w.dlog.detailed = was_detailed
+	w.dlog.live_feed = was_feed
+	w.dlog.echo = was_echo
+	if evil:
+		return {"yes": cast, "margin": null, "parts": {}, "evil": true}
+	if vp.is_empty():
+		return {"yes": cast, "margin": null, "parts": {}, "evil": false, "early": true}
+	return {"yes": bool(vp.get("yes", false)), "margin": float(vp.get("margin", 0.0)), "parts": vp.get("parts", {}), "evil": false}
+
 ## Whether a case catches `target` in a home lie: among `ids`, their own "I was home"
 ## for a night and something that puts them out that night (a sighting, a Night Watch
 ## report, their own walking gift's reading). The judge's own dispute rule
@@ -275,6 +409,11 @@ static func vote_resistance_lines(w, res: Dictionary) -> Array:
 		var grant: Dictionary = v.dialogue_memory.get("granted_lies", {}).get(nominee, {})
 		var lie: bool = int(grant.get("day", -1)) == w.day and not mind.workshop_state.get("withdrawn", {}).has(str(grant.get("key", "")))
 		var agree: Dictionary = load("res://sim/social.gd").readings_agree_record(v, nominee)
+		var curse: bool = parts_map.get(vid, {}).get("parts", {}).has("revenant_curse")
+		if curse:
+			out.append(_resistance_line(w, v, t, "vote_no_revenant_curse", res))
+			picked.append(vid)
+			continue
 		if not accepted and not lie and agree.is_empty():
 			continue
 		var key: String = _resistance_key(w, v, parts_map.get(vid, {}), res, lie) if (accepted or lie) else ""
@@ -362,6 +501,9 @@ static func _resistance_line(w, v, t, key: String, res: Dictionary) -> Dictionar
 	var nom_id: String = str(res.get("by", ""))
 	var nom_name: String = "the Demonologist" if nom_id == "player" else (w.by_id[nom_id].name if w.by_id.has(nom_id) else "")
 	match key:
+		"vote_no_revenant_curse":
+			# Approved by Michael (Dec 7).
+			return say_voiced(v, key, "I'd hang %s if I could, but if they're the Revenant the rope curses one of us. Not while their totem may still be out there." % t.name, {"nominee": t.name})
 		"vote_resist_readings_agree":
 			return say_voiced(v, key, "I won't hang %s: their readings agree with what I know." % t.name, {"nominee": t.name})
 		"vote_no_prefers_block":

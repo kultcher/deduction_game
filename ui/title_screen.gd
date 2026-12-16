@@ -6,6 +6,10 @@ extends Control
 signal new_case_requested
 signal settings_requested
 signal quit_requested
+## How to play: the main scene opens the Diabologue (ui/wiki).
+signal how_to_play_requested
+## The guided first case (Michael, Dec 6: a main-menu option, no longer the first New case).
+signal tutorial_requested
 
 const UITheme = preload("res://ui/theme.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
@@ -13,9 +17,11 @@ const LOGO := "res://assets/ui/title_logo.webp"
 ## The background: warm near-black at the edges, a touch of ember light behind the logo.
 const BG_EDGE := Color(0.035, 0.02, 0.02)
 const BG_CENTRE := Color(0.13, 0.065, 0.05)
-## A stub until the tutorial (Vicar) lands.
-const HOW_TO_PLAY_STUB := "A guided first case is on its way. Until then, Help in the top bar lists what you can do, and the script shows which gifts may be in play."
 
+## DRAFT labels for Michael: the tutorial is recommended until it's been played or skipped.
+const TUTORIAL_LABEL := "Tutorial"
+const TUTORIAL_RECOMMENDED := "Tutorial (recommended)"
+var tutorial_button: Button
 var logo: TextureRect
 var buttons: VBoxContainer
 var version_label: Label
@@ -60,7 +66,8 @@ func _init() -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	center.add_child(buttons)
 	_button("New case", func(): new_case_requested.emit())
-	_button("How to play", _how_to_play)
+	_button("How to play", func(): how_to_play_requested.emit())
+	tutorial_button = _button(TUTORIAL_LABEL, func(): tutorial_requested.emit())
 	_button("Settings", func(): settings_requested.emit())
 	_button("Quit", func(): quit_requested.emit())
 
@@ -126,6 +133,8 @@ func _fit() -> void:
 
 
 func open() -> void:
+	if tutorial_button != null:
+		tutorial_button.text = TUTORIAL_LABEL if GameSettings.tutorial_seen() else TUTORIAL_RECOMMENDED
 	show()
 	_fit()
 	_wrap_focus()
@@ -147,31 +156,3 @@ func _wrap_focus() -> void:
 		b.focus_neighbor_top = b.get_path_to(prv)
 		b.focus_neighbor_left = b.get_path_to(b)
 		b.focus_neighbor_right = b.get_path_to(b)
-
-
-func _how_to_play() -> void:
-	var popup := PopupPanel.new()
-	popup.name = "HowToPlay"
-	popup.theme = theme if theme != null else get_parent().theme if get_parent() is Control else null
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	box.custom_minimum_size.x = 520
-	popup.add_child(box)
-	var text := Label.new()
-	text.text = HOW_TO_PLAY_STUB
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x = 520   # a set width, or the wrapped label measures one word per line
-	text.add_theme_font_size_override("font_size", 22)
-	box.add_child(text)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	box.add_child(row)
-	var back := Button.new()
-	back.text = "Back"
-	back.add_theme_font_size_override("font_size", 20)
-	back.pressed.connect(func(): popup.hide())
-	row.add_child(back)
-	add_child(popup)
-	popup.popup_hide.connect(popup.queue_free, CONNECT_ONE_SHOT)
-	popup.popup_centered()
-	back.grab_focus()

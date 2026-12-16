@@ -64,7 +64,7 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 		input.issues.append({"code": "invalid_venue", "fact": "", "detail": venue})
 	for n in g.w.npcs:
 		# Occupations are public (the town board), so day presence knows who works where.
-		input.people.append({"id": n.id, "name": n.name, "home": n.home_block, "alive": n.alive, "work": n.work, "work_phases": n.work_phases.duplicate()})
+		input.people.append({"id": n.id, "name": n.name, "home": n.home_block, "alive": n.alive, "work": n.work, "work_phases": n.work_phases.duplicate(), "haunt_count": n.haunts.size()})
 	for event in g.w.public_log:
 		input.public_events.append({"kind": event.kind, "subjects": event.get("subjects", []).duplicate(),
 			"by": event.get("by", ""), "at": {"day": event.day, "phase": "night" if event.kind == "demon_death" else ("evening" if event.kind in ["silenced", "vote", "nomination", "meeting"] else "unknown")}})
@@ -86,6 +86,10 @@ static func capture(g, selected: Array, listener_id: String = "", venue: String 
 				if event.get("data", {}).has(field):
 					var value = event.data[field]
 					input.public_events[-1].data[field] = value.duplicate(true) if value is Array else value
+	# Public role claims are public record for a presented case (Michael, Dec 7): each person's
+	# latest. Kept beside the public events, not among them: only a case put to a juror reads
+	# them (PublicEvidence.presented), never an NPC's own refresh.
+	input["public_claim_events"] = preload("res://workshop/public_evidence.gd").claim_events(g.w.public_claims)
 	# Native death announcements are player-observed process cards, not a query of
 	# the referee's death_cause field. A public death is strong, finite evidence.
 	for card in g.board:
@@ -208,6 +212,9 @@ static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 		if not n.is_evil():
 			input["own_burden"] = own_burden(n)
 			input.listener["withheld"] = withheld_seen(w, n)
+		# The Demon's kill nights as the town saw them, for spared suspicion (Connections.spared;
+		# Michael, Dec 13): public deaths and public claims only, the same for every listener.
+		input.listener["spared"] = spared_nights(w)
 	for belief in n.beliefs:
 		if belief.get("kind") != "saw":
 			continue
@@ -245,6 +252,33 @@ static func withheld_seen(w, n) -> Array:
 			shared_tick = int(r.shared_to[n.id])
 		out.append({"claimant": str(r.claimant), "role": str(claim.get("role", "")), "night": int(claim.get("day", -1)),
 			"day": int(r.get("day", 0)), "kind": str(r.get("kind", "")), "shared_day": shared_tick / 4 if shared_tick >= 0 else -1})
+	return out
+
+## The nights the Demon killed, each with what every soul alive that night was worth to its kill:
+## [{"night", "values": {id: value}}]. For Connections.spared (Michael, Dec 13). The worth is
+## Evil.public_claim_value of the gift the soul had claimed in public by that day (its latest
+## claim then; 0 without one): the role and the night only, so a past night never changes later
+## and no private state leaks in (Codex on #1012). A night with no Demon death (a ward, a failed
+## kill) says nothing about whom it chose, and is left out. Alive that night: still living, or
+## died later, or the night's own victim; a hanging on day n comes before night n.
+static func spared_nights(w) -> Array:
+	var Evil = load("res://sim/evil.gd")
+	var out: Array = []
+	for night in range(0, w.day + 1):
+		var victims: Array = w.npcs.filter(func(n): return not n.alive and str(n.death_cause) == "demon" and int(n.death_day) == night)
+		if victims.is_empty():
+			continue
+		var claimed: Dictionary = {}
+		for pc in w.public_claims:  # in the order made, so a later claim replaces an earlier one
+			if int(pc.get("day", 0)) <= night:
+				claimed[str(pc.get("who", ""))] = str(pc.get("role", ""))
+		var values: Dictionary = {}
+		for n in w.npcs:
+			var d: int = int(n.death_day)
+			if not (n.alive or d > night or (d == night and str(n.death_cause) == "demon")):
+				continue
+			values[n.id] = float(Evil.public_claim_value(claimed[n.id], night)) if claimed.has(n.id) else 0.0
+		out.append({"night": night, "values": values})
 	return out
 
 static func _reading(source: String, e: Dictionary) -> Dictionary:

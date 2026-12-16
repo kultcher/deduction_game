@@ -60,8 +60,9 @@ static func game_honest_causes(case_script) -> Array:
 		return HONEST_CAUSES.duplicate()
 	return script_honest_causes(case_script.minions, case_script.secrets, case_script.town)
 
-## Whether `cause` could have made this reading wrong. Poison and Delusion break any gift,
-## the Medium's passing-on included. A Red Herring fools only a gift that registers one, and
+## Whether `cause` could have made this reading wrong. Poison and Delusion break almost any
+## gift (except an unrelayed Registrar Night 0 register, which is always valid), the
+## Medium's passing-on included. A Red Herring fools only a gift that registers one, and
 ## a Marked soul only a gift that registers it, on any reading but one that only speaks for
 ## people (a Dowser's nought, a Seer's "no"): a soul registering as evil can't make those.
 ## A reading that names no one either way, such as a Surveyor's block parity, can come from
@@ -70,7 +71,7 @@ static func cause_reaches(cause: String, card: Dictionary, transmission: bool = 
 	if cause == "poison":
 		return poison_reaches(card, transmission)
 	if cause == "delusion":
-		return true
+		return poison_reaches(card, transmission)
 	if transmission:
 		return false
 	var rdef = Solver.C.role_def(str(card.get("role", "")))
@@ -85,9 +86,9 @@ static func cause_reaches(cause: String, card: Dictionary, transmission: bool = 
 		return rdef.marked_registers and (not rdef.implicated(data).is_empty() or rdef.clears(data).is_empty())
 	return false
 
-## Whether poison could have reached this reading (Steward A10): every gift but a Registrar's
-## night-0 register, which can't be poisoned (sim/roles/registrar.gd; the same rule as
-## SourceDoubt's). A Medium's transmission of it can be.
+## Whether poison or delusion could have reached this reading (Steward A10): every gift but a
+## Registrar's night-0 register, which is always a valid slate (sim/roles/registrar.gd; the same
+## rule as SourceDoubt's). A Medium's transmission of it can still be mistaken.
 static func poison_reaches(card: Dictionary, transmission: bool = false) -> bool:
 	if transmission:
 		return true
@@ -147,13 +148,15 @@ static func delusion_possible(view: Dictionary) -> bool:
 	return "delusional" in view.get("world_options", {}).get("modifiers", ["delusional"])
 
 ## The readings a "Delusional all along" call on `id` covers: every reading in `cards` the
-## same reader told themselves (relays aside), the called one first.
+## same reader told themselves (relays aside), the called one first. A reading Delusion can't
+## reach is left out: a Registrar's night-0 register is always a valid slate (#729), so the call
+## doesn't discount it (Michael, Dec 4).
 static func reader_group(cards: Array, id: String, teller: String) -> Array:
 	var out: Array = [id]
 	for c in cards:
 		if c.get("kind", "") != "report" or c.id == id or c.get("testimony_only", false):
 			continue
-		if str(c.get("source", "")) == teller and not c.has("relay_source"):
+		if str(c.get("source", "")) == teller and not c.has("relay_source") and cause_reaches("delusion", c):
 			out.append(c.id)
 	return out
 
@@ -198,7 +201,7 @@ static func assess(view: Dictionary, value: Dictionary, listener: Dictionary, ca
 	if selected.is_empty():
 		return {"reports": {}, "sources": {}, "results": []}
 	var input = [view.people, view.get("timeline", {}), view.get("live_activity", false), view.get("world_options", {}), view.evil_count, selected, cards, listener.knowledge, listener.suspicion, listener.npc_trust, listener.trust,
-		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement]
+		listener.get("reading_reliability", {}), view.get("script_minions", []), value.get("reasons", {}), listener.get("player_credibility", -1.0), player_judgement, preload("res://workshop/live_activity.gd").summon_reach(view)]
 	var key = hash(input)
 	if cache.has(key) and cache[key].input == input:
 		return cache[key].result

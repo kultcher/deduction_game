@@ -21,6 +21,7 @@
 const C = preload("res://sim/content.gd")
 const Burdens = preload("res://sim/burdens.gd")
 const Tuning = preload("res://sim/tuning.gd")
+const EvilFrames = preload("res://sim/evil_frames.gd")
 
 # Loaded lazily: mind.gd and evil.gd reach this module, so a preload would be a cycle.
 static func _mind():
@@ -74,11 +75,9 @@ static func _level(w, n, t) -> float:
 	return _mind().susp(n, t.id)
 
 
-## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
-## Evil asks only when its good self would (its shadow suspects a safe someone this much), so
-## asking isn't a tell; it then names the scapegoat if that's safe, else that suspect. (Five bot
-## games before this: 6 of 8 askers were evil, since the scapegoat was always to hand.)
-static func suspect_for(w, n, min_susp: float):
+## The one n suspects most (its cover mind's suspicion, for evil) among those it could name,
+## at least min_susp, or null: suspect_for's pick before evil swaps in the scapegoat.
+static func top_suspect(w, n, min_susp: float):
 	var best = null
 	var best_s: float = min_susp
 	for t in w.living():
@@ -88,13 +87,25 @@ static func suspect_for(w, n, min_susp: float):
 			continue
 		if Burdens.shields_beloved(n, t.id):
 			continue
+		# Nor someone a Martyr would die for: it doesn't ask the player to watch them (Argon on #913).
+		if load("res://sim/martyr_declare.gd").spares(w, n, t.id):
+			continue
 		var s: float = _level(w, n, t)
 		if s >= best_s and (best == null or s > _level(w, n, best)):
 			best = t
 			best_s = s
+	return best
+
+
+## Whom n would ask the player to watch, or null. min_susp: the threshold to use.
+## Evil asks only when its good self would (its shadow suspects a safe someone this much), so
+## asking isn't a tell; it then names the scapegoat if that's safe, else that suspect. (Five bot
+## games before this: 6 of 8 askers were evil, since the scapegoat was always to hand.)
+static func suspect_for(w, n, min_susp: float):
+	var best = top_suspect(w, n, min_susp)
 	# A teammate its good self suspects most is given up as it stands, not swapped for the scapegoat.
 	if best != null and n.is_evil() and not best.is_evil():
-		var sg_id: String = str(w.evil_plan.get("scapegoat", ""))
+		var sg_id: String = EvilFrames.push_target(w)
 		if sg_id != "" and w.by_id.has(sg_id):
 			var sg = w.by_id[sg_id]
 			if sg.alive and sg != n and not sg.is_evil() and block_safe_for_evil(w, sg.home_block):
@@ -106,7 +117,7 @@ static func suspect_for(w, n, min_susp: float):
 ## only what its bluff grounds.
 static func why_for(w, n, t) -> String:
 	if n.is_evil():
-		return _evil().bluff_reason(w, n, t)
+		return _evil().bluff_reason_deterministic(w, n, t)
 	var why: String = _mind().citable_reason(w, n, t.id, "player")
 	if why.begins_with("my own") and not n.claim_public:
 		return ""  # citing it would give away a gift they haven't claimed
@@ -125,10 +136,13 @@ static func ask_line(w, n, t, why: String, offered: bool = false) -> Dictionary:
 	return _mind().say_voiced(n, "request_vigil_suspect", fb, {"name": t.name, "block": blk, "why": why})
 
 
-## A scripted ask for n today, or "" (the scripted case's "lookouts": [{day, asker, suspect}]).
-static func scripted_suspect(w, n) -> String:
+## A scripted ask for n today at `timing` ("start" or "end"), or "" (the scripted case's
+## "lookouts": [{day, asker, suspect, when?}]).
+static func scripted_suspect(w, n, timing: String = "") -> String:
 	for s in w.scripted.get("lookouts", []):
 		if int(s.get("day", -1)) == int(w.day) and str(s.get("asker", "")) == n.id:
+			if timing != "" and str(s.get("when", "start")) != timing:
+				continue
 			var sid: String = str(s.get("suspect", ""))
 			if w.by_id.has(sid) and w.by_id[sid].alive:
 				return sid
@@ -137,22 +151,40 @@ static func scripted_suspect(w, n) -> String:
 
 static func _request(w, n, t, source: String) -> Dictionary:
 	var why: String = why_for(w, n, t)
-	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source],
-		{"suspect": t.id, "block": t.home_block, "source": source, "why": why})
+	var is_lie: bool = false
+	if n.is_evil() and not t.is_evil():
+		var shadow_top = top_suspect(w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var swapped: bool = shadow_top != null and shadow_top != t
+		is_lie = swapped or why != ""
+		if is_lie:
+			var lie_why: String = "swapped its real suspect (%s) for scapegoat %s%s" % [shadow_top.name, t.name, ("; cited fabricated reason: %s" % why) if why != "" else ""] if swapped else "cited fabricated reason (%s) to frame %s" % [why, t.name]
+			w.dlog.think(n.id, "lie", "Lookout ask on %s (%s): %s." % [t.name, source, lie_why],
+				{"lie": true, "why": lie_why, "suspect": t.id, "source": source})
+	var ask_data: Dictionary = {"suspect": t.id, "block": t.home_block, "source": source, "why": why}
+	if is_lie:
+		ask_data["lie"] = true
+	w.dlog.think(n.id, "lookout_ask", "Asks the Demonologist to keep a Lookout on %s (%s)." % [t.name, source], ask_data)
 	return {"kind": "lookout", "npc": n.id, "what": "vigil", "suspect": t.id, "block": t.home_block,
 		"line": ask_line(w, n, t, why, source == "offered"),
 		"decline": {"lines": [_mind().say_voiced(n, "lookout_declined", "As you like. Keep an eye on them all the same.")], "facts": []}}
 
 
-## The free ask as a conversation opens, or {}. One request a day per NPC; it needs the same
-## trust as the fear trade. A fixed daily sample (no game RNG), so it never moves the dice.
-static func ask(w, n) -> Dictionary:
+## The free ask as a conversation opens (or closes when scripted with `when = "end"`), or {}.
+## One request a day per NPC; it needs the same trust as the fear trade. A fixed daily sample
+## (no game RNG), so it never moves the dice.
+static func ask(w, n, timing: String = "start") -> Dictionary:
 	if n.silenced or not n.alive:
 		return {}
-	var sid: String = scripted_suspect(w, n)
+	var sid: String = scripted_suspect(w, n, timing)
 	if sid != "":
+		if int(n.dialogue_memory.get("lookout_day", -1)) == int(w.day):
+			return {}
 		n.dialogue_memory["lookout_day"] = w.day
 		return _request(w, n, w.by_id[sid], "scripted")
+	if timing != "start":
+		return {}
+	if w.scripted.has("lookouts"):
+		return {}  # a scripted case with lookout asks has only those (the tutorial)
 	# One request a day. A Lookout ask has its own record, not request_day: it offers no gift in
 	# trade, so it mustn't hold back their public claim as a disclosure deal would (Codex, #662).
 	if n.request_day == w.day or int(n.dialogue_memory.get("lookout_day", -1)) == w.day or n.trust < Tuning.Dialogue.PROTECTION_REQ_MIN_TRUST:

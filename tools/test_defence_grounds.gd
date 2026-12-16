@@ -37,7 +37,7 @@ func _seed(seed_v: int) -> int:
 			"day": g.command("wait")
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			"talk": g.command("bye")
-			"nomination": g.command("vote no")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 	var tested := 0

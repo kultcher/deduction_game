@@ -7,11 +7,11 @@ signal contents_changed
 signal trace_solver_requested(selected_by_night: Dictionary)
 signal location_solver_requested(question: Dictionary)
 signal fullscreen_toggled
+const GameSettings = preload("res://ui/game_settings.gd")
 const Fields = preload("res://ui/live_workshop_fields.gd")
 const UITheme = preload("res://ui/theme.gd")
 const Live = preload("res://game/workshop_canvas.gd")
 const WorkshopSolver = preload("res://workshop/solver.gd")
-const GameMeeting = preload("res://game/game_meeting.gd")
 var g
 var case_world
 var support_label: Label
@@ -22,6 +22,9 @@ var filed_row: HFlowContainer
 var undo_button: Button
 var _undo: Dictionary = {}
 var fullscreen_btn: Button
+var tools: VBoxContainer   # the left buttons column, floating over the canvas (Dec 7)
+var _initial_fit_running := false   # a first-open fit is already waiting (Dec 7)
+const TOOLS_INSET := 8.0   # px between the canvas edge and the floating tools column
 var _numbers_key = []
 var _numbers: Array = []
 var field_menu: PopupMenu
@@ -30,6 +33,7 @@ var juror_timer: Timer
 var bg_menu: PopupMenu
 var bg_from: PopupMenu
 var bg_about: PopupMenu
+var bg_votes: PopupMenu
 var _bg_people: Array = []
 var _last_juror: Dictionary = {}   # premise id -> {cards, lr}: to say why adding a card weakened it
 enum DebugItem { PREVIEW, SUPPORT, WITHDRAW, WHY, WHY_RECORD, WHY_SHOW }
@@ -39,13 +43,6 @@ var files: Dictionary = {}
 ## can name the answers it carries over from an earlier one.
 var filed_answers: Dictionary = {}
 
-## The last filing's carried-answers note, repeated in the presentation's result window
-## (presenting replaces the status line).
-var _carried_note: String = ""
-var execute: Callable
-var progress_window: Window
-var progress_label: Label
-var presenting = false
 var file_button: Button
 const FILE_NEEDS_CASE = "Select a case to file it."   # Approved by Michael (Nov 30)
 
@@ -92,9 +89,6 @@ func _marked_answers() -> bool:
 func _auto_claims() -> bool:
 	return true
 
-func _identity_hint() -> String:
-	return "Why did they register? Optional: assume someone Good or Evil under the premise's assumptions. To argue someone is Marked, link this reading to a premise that they hold a secret."
-
 func _ready() -> void:
 	_configure_subwindows()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -135,8 +129,24 @@ func _ready() -> void:
 	dp.add_item("Show recorded listener breakdowns", DebugItem.WHY_SHOW)
 	dp.id_pressed.connect(_debug_action)
 	title_row.add_child(debug_menu)
-	var tools = HFlowContainer.new()
-	page.add_child(tools)
+	# The toolbar floats over the canvas (Dec 7), it is not a column beside it:
+	# there is no solid background behind the buttons to remove — the "solid" was
+	# the screen navy plus the buttons' own opaque cream plaques. The column is a
+	# child of the editor (drawn over the canvas, which now spans the page), the
+	# container and its spacer are click-through so canvas drag-pan, box-select
+	# and card clicks still work underneath, and only the buttons take input.
+	# The add-things buttons run down from the top, the view/undo buttons anchor
+	# to the bottom, and a flexible spacer between the sections pushes the second
+	# group down. The Debug menu (title row), the filed-cases row and the bottom
+	# actions row stay where they were.
+	var body_row = HBoxContainer.new()
+	body_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	page.add_child(body_row)
+	tools = VBoxContainer.new()
+	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tools)
+	_layout_tools.call_deferred()
+	resized.connect(_layout_tools)
 	# Kept off-screen for callers that still set a person/type before _add_premise.
 	premise_person = OptionButton.new()
 	premise_type = OptionButton.new()
@@ -158,23 +168,33 @@ func _ready() -> void:
 	var trace_solver_btn = _button(tools, "Trace Solver", func(): trace_solver_requested.emit({}))
 	trace_solver_btn.name = "OpenTraceSolver"
 	trace_solver_btn.tooltip_text = "Opens the 2-row x N-night Trace Solver matrix to cross-reference crime-scene tokens and scents and commit a bundled Trace Chain node."
-	var loc_solver_btn = _button(tools, "Whereabouts", func(): location_solver_requested.emit({}))
+	var loc_solver_btn = _button(tools, "Whereabouts Solver", func(): location_solver_requested.emit({}))
 	loc_solver_btn.name = "OpenLocationSolver"
 	loc_solver_btn.tooltip_text = "Opens the Whereabouts panel to cross-reference who was where on a day and commit one Whereabouts card citing your record of that day."
+	var tools_spacer = Control.new()
+	tools_spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	tools_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_child(tools_spacer)
+	undo_button = _button(tools, "Undo remove", _undo_remove)
+	undo_button.disabled = true
+	_button(tools, "All cards", func(): canvas.fit_case(true))
+	_button(tools, "Fit case", func(): canvas.fit_case())
 	fullscreen_btn = _button(tools, "Fullscreen", func(): fullscreen_toggled.emit())
 	fullscreen_btn.name = "WorkshopFullscreen"
 	fullscreen_btn.tooltip_text = "Give the Workshop the whole window (and back). Drag on empty canvas to box-select cards (drag one to move them all, Delete to remove them); right-drag to pan."
-
-	_button(tools, "Fit case", func(): canvas.fit_case())
-	_button(tools, "All cards", func(): canvas.fit_case(true))
-	undo_button = _button(tools, "Undo remove", _undo_remove)
-	undo_button.disabled = true
-	context_label = _label(page, "", 16)
+	# Buttons expand to fill the column width, so the column is one even width.
+	for child in tools.get_children():
+		if child is Button:
+			child.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var right = VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body_row.add_child(right)
+	context_label = _label(right, "", 16)
 	filed_row = HFlowContainer.new()
-	page.add_child(filed_row)
+	right.add_child(filed_row)
 	canvas = CanvasView.new()
 	canvas.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	page.add_child(canvas)
+	right.add_child(canvas)
 	canvas.selected.connect(_select_card)
 	canvas.answer_requested.connect(_open_answer)
 	canvas.link_requested.connect(_begin_link)
@@ -186,6 +206,7 @@ func _ready() -> void:
 	canvas.field_requested.connect(func(id, field): Fields.field_popup(self, id, field))
 	canvas.detail_label = func(node): return Fields.detail_label(self, node)
 	canvas.tooltip_text = "Case Workshop"
+	canvas.resized.connect(_layout_tools)
 	field_menu = PopupMenu.new()
 	_add_subwindow(field_menu)
 	field_menu.id_pressed.connect(func(index): Fields.field_chosen(self, index))
@@ -197,7 +218,10 @@ func _ready() -> void:
 	bg_about = PopupMenu.new()
 	_add_subwindow(bg_from)
 	_add_subwindow(bg_about)
-	bg_menu.id_pressed.connect(func(i): _open_bg_list(bg_from if i == BG_FROM else bg_about))
+	bg_votes = PopupMenu.new()
+	_add_subwindow(bg_votes)
+	bg_menu.id_pressed.connect(func(i): _open_bg_list(bg_from if i == BG_FROM else (bg_about if i == BG_ABOUT else bg_votes)))
+	bg_votes.id_pressed.connect(func(i): _bg_add_votes(i))
 	bg_from.id_pressed.connect(func(i): _bg_add(i, true))
 	bg_about.id_pressed.connect(func(i): _bg_add(i, false))
 	canvas.background_context_requested.connect(_background_menu)
@@ -207,16 +231,14 @@ func _ready() -> void:
 	juror_timer.timeout.connect(_run_test_juror)
 	add_child(juror_timer)
 	var actions = HFlowContainer.new()
-	page.add_child(actions)
+	right.add_child(actions)
 	selection_label = _label(actions, "", 17)
-	present_button = _button(actions, "Present in current conversation", _present)
-	present_button.name = "PresentLiveCase"
 	file_button = _button(actions, "File / update case", _file)
 	file_button.name = "FileLiveCase"
-	support_label = _label(page, "", 15, "accent")
+	support_label = _label(right, "", 15, "accent")
 	support_label.name = "EvaluatorSupport"
 	support_label.custom_minimum_size.y = 24
-	status = _label(page, "", 15, "muted")
+	status = _label(right, "", 15, "muted")
 	context_menu = PopupMenu.new()
 	_add_subwindow(context_menu)
 	context_menu.id_pressed.connect(_context_action)
@@ -231,7 +253,7 @@ func _ready() -> void:
 	_add_subwindow(answer_window)
 	case_box = _window_body(answer_window)
 	preview_window = Window.new()
-	preview_window.title = "Live case · preview and presentation feedback"
+	preview_window.title = "Live case · preview"
 	preview_window.size = Vector2i(760, 720)
 	preview_window.visible = false
 	preview_window.close_requested.connect(func(): preview_window.hide())
@@ -240,13 +262,6 @@ func _ready() -> void:
 	result_output.custom_minimum_size = Vector2(660, 610)
 	result_output.selection_enabled = true
 	_window_body(preview_window).add_child(result_output)
-	progress_window = Window.new()
-	progress_window.title = "Presenting the case"
-	progress_window.size = Vector2i(600, 200)
-	progress_window.visible = false
-	progress_window.exclusive = true
-	_add_subwindow(progress_window)
-	progress_label = _label(_window_body(progress_window), "", 18)
 	refresh()
 
 func refresh() -> void:
@@ -320,7 +335,7 @@ func refresh() -> void:
 	premise_person.select(-1)
 	_session_changed()
 	if reset:
-		_fit_after_layout()
+		_fit_initial_view()
 
 func _open_add_profile_menu() -> void:
 	if board == null or board.view.people.is_empty():
@@ -328,7 +343,8 @@ func _open_add_profile_menu() -> void:
 	field_menu.clear()
 	var values: Array = []
 	for person in board.view.people:
-		var face = WorkshopSkin.tex("art/portraits/" + person.id, 0.08)
+		# Uniform portrait box, so every row in the picker is the same height.
+		var face = WorkshopSkin.tex("art/portraits/" + person.id, 0.08, WorkshopSkin.PORTRAIT_MENU_BOX)
 		var dead: bool = g != null and g.w.by_id.has(person.id) and not g.w.by_id[person.id].alive
 		var text: String = person.name + (" (dead)" if dead else "")
 		if face != null:
@@ -454,7 +470,7 @@ func _background_menu(_at: Vector2) -> void:
 	if g == null:
 		return
 	bg_menu.clear()
-	for sub in [bg_from, bg_about]:
+	for sub in [bg_from, bg_about, bg_votes]:
 		sub.clear()
 	var people: Array = g.w.npcs.duplicate()
 	people.sort_custom(func(a, b): return a.name < b.name)
@@ -467,14 +483,21 @@ func _background_menu(_at: Vector2) -> void:
 		bg_from.set_item_disabled(bg_from.get_item_index(i), given == 0)
 		bg_about.add_item("%s (%d)" % [n.name, named], i)
 		bg_about.set_item_disabled(bg_about.get_item_index(i), named == 0)
+		var voted: int = votes_for(n.id).size()
+		bg_votes.add_item("%s (%d)" % [n.name, voted], i)
+		bg_votes.set_item_disabled(bg_votes.get_item_index(i), voted == 0)
 	bg_menu.add_item("Add readings from", BG_FROM)
 	bg_menu.add_item("Add all readings about", BG_ABOUT)
+	bg_menu.add_item(BG_VOTES_LABEL, BG_VOTES)
 	_bg_at = Vector2i(get_viewport().get_mouse_position())
 	bg_menu.position = _bg_at
 	bg_menu.popup()
 
 const BG_FROM = 0
 const BG_ABOUT = 1
+const BG_VOTES = 2
+## DRAFT (Michael's): the voting-record entry; the names follow it.
+const BG_VOTES_LABEL = "Add voting and nomination record of"
 var _bg_at := Vector2i.ZERO
 
 ## One name list, sized to fit every name, scrolling if taller than the workshop.
@@ -495,10 +518,62 @@ func _bg_add(index: int, from: bool) -> void:
 	var ids: Array = add_evidence_many(readings_for(person, from))
 	status.text = "Added %d reading%s %s %s." % [ids.size(), "" if ids.size() == 1 else "s", "from" if from else "about", g.w.by_id[person].name]
 
-func _fit_after_layout() -> void:
-	await get_tree().process_frame
-	if is_instance_valid(canvas):
-		canvas.fit_case()
+## A person's voting and nomination record (Michael, Dec 7): every vote card where they voted
+## for or against, or made the nomination, in board order.
+func votes_for(person: String) -> Array:
+	var out: Array = []
+	if g == null:
+		return out
+	for c in g.board:
+		if c.get("kind", "") != "nomination" or not _usable(int(c.n)) or str(c.get("vote_outcome", "")) == "struck":
+			continue
+		if person in c.get("yes", []) or person in c.get("no", []) or str(c.get("nominator", "")) == person:
+			out.append(int(c.n))
+	return out
+
+func _bg_add_votes(index: int) -> void:
+	if index < 0 or index >= _bg_people.size():
+		return
+	var person: String = _bg_people[index]
+	var ids: Array = add_evidence_many(votes_for(person))
+	status.text = "Added %d vote%s from %s's record." % [ids.size(), "" if ids.size() == 1 else "s", g.w.by_id[person].name]
+
+## Keep the floating tools column over the canvas's top-left corner, sized to the
+## widest button and the canvas height, and tell the canvas where the column ends
+## (its drag-out-to-remove label is drawn clear of it). Runs on resize and after
+## layout; a no-op until the canvas has a size.
+func _layout_tools() -> void:
+	if tools == null or canvas == null or not is_inside_tree():
+		return
+	if canvas.size.x <= 0.0 or canvas.size.y <= 0.0:
+		return
+	var origin: Vector2 = canvas.get_global_position() - get_global_position()
+	tools.position = origin + Vector2(TOOLS_INSET, TOOLS_INSET)
+	tools.size = Vector2(tools.get_combined_minimum_size().x, canvas.size.y - TOOLS_INSET * 2.0)
+	canvas.overlay_width = TOOLS_INSET + tools.size.x
+
+## Fit the fresh case's first view. The fit needs the canvas laid out at its open
+## size, so it waits for the sheet to actually open: fitting one frame after refresh
+## used to land at the 0.35 minimum zoom, because the sheet was still collapsed and
+## the canvas 0x0 — and the fit ran once and never re-ran. The canvas can also pass
+## through a transient size while the sheet opens, so the fit happens on a frame
+## boundary, after the sheet is open and the canvas visible with a real size.
+func _fit_initial_view() -> void:
+	if canvas == null or _initial_fit_running:
+		return
+	_initial_fit_running = true
+	_wait_for_open_and_fit()
+
+func _wait_for_open_and_fit() -> void:
+	while is_instance_valid(canvas):
+		await get_tree().process_frame
+		if not is_instance_valid(canvas):
+			break
+		if canvas.visible and canvas.size.x > 0.0 and canvas.size.y > 0.0:
+			_layout_tools()
+			canvas.fit_case_initial()
+			break
+	_initial_fit_running = false
 
 func _store() -> void:
 	if board != null and case_world == g.w:
@@ -507,18 +582,20 @@ func _store() -> void:
 func _support_warning(check: Dictionary) -> String:
 	if not check.ready:
 		return "Unsupported evidence submissions are blocked in ordinary play; they are not silently judged by existing rules. Remove or replace unsupported links. Bare opinions and mercy/protection preferences remain social speech."
-	return "The shared evaluator checks this case. Answers and assumptions are hypotheses, not extra evidence."
+	return "The shared evaluator checks this case. Answers are hypotheses, not extra evidence."
 
 func _sync() -> void:
 	if board == null or not board.nodes.has(board.selected):
 		return
 	session.case_data = board.compile(case_root)
 	selection_label.text = "Selected: " + board.title(board.selected)
-	present_button.disabled = board.nodes[board.selected].kind != "premise" or board.nodes[board.selected].get("conclusion", {}).is_empty()
 	# Filing needs a case selected: greyed out until one is, and the tooltip says why (Nov 30).
-	file_button.disabled = present_button.disabled
+	# Presenting is by typed command now (Dec 1), so the File button reads the premise check
+	# directly instead of the old Present button's state.
+	var premise_ok: bool = board.nodes[board.selected].kind == "premise" and not board.nodes[board.selected].get("conclusion", {}).is_empty()
+	file_button.disabled = not premise_ok
 	file_button.tooltip_text = FILE_NEEDS_CASE if file_button.disabled else ""
-	if not present_button.disabled:
+	if premise_ok:
 		var compiled: Dictionary = board.compile(board.selected)
 		var check = Live.status(g, compiled)
 		var issues: Array = Live.player_issues(g, compiled, check.issues.duplicate(), files.get(board.selected, 0))
@@ -531,22 +608,20 @@ func _sync() -> void:
 		var reasons: String = "\n".join(PackedStringArray(issues.map(func(i): return "• " + i)))
 		support_label.tooltip_text = (reasons + "\n\n" if reasons != "" else "") + _support_warning(check)
 		support_label.mouse_filter = Control.MOUSE_FILTER_PASS
-		present_button.disabled = check.blocked or g.state not in ["talk", "meeting", "nomination"] or g.w.game_over or (g.state == "nomination" and g.statement_used)
 	else:
 		support_label.text = ""
 		support_label.tooltip_text = ""
 	context_label.text = "Context: " + g.state + (" · speaking with " + g.talk_with.name if g.state == "talk" and g.talk_with != null else "")
-	present_button.text = "Present privately" if g.state == "talk" else "Take meeting floor" if g.state == "meeting" else "Present on the nomination" if g.state == "nomination" else "Start a conversation or meeting to present"
-	# A changed version of a case the town has heard replaces it when presented (Michael, Nov 19).
-	var revising: int = revision_of()
-	if revising > 0 and g.state in ["talk", "meeting", "nomination"]:
-		present_button.text = "Present the revision (replaces case #%d)" % revising
 	debug_menu.visible = g.debug_overlay
 	var why_i: int = debug_menu.get_popup().get_item_index(DebugItem.WHY_RECORD)
 	if why_i >= 0:
 		debug_menu.get_popup().set_item_checked(why_i, g.workshop_why)
 	_refresh_filed()
 	_store()
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut):
+			tut.decorate_case_board()
 
 func _session_changed() -> void:
 	_sync()
@@ -644,7 +719,7 @@ func _refresh_case() -> void:
 	elif node.kind == "trace_chain":
 		_clear(case_box)
 		_label(case_box, board.title(answer_id), 22, "accent")
-		_label(case_box, "Bundles your selected physical trace chain together with discovered workplaces, haunts, and any sister scene traces (so linking a vigil or Night Watch sighting automatically separates a passing walker on 2-trace nights).", 16)
+		_label(case_box, "Bundles your selected physical trace chain together with discovered workplaces, haunts, and any sister scene traces (so linking a lookout or Night Watch sighting automatically separates a passing walker on 2-trace nights).", 16)
 		var TraceSolver = preload("res://workshop/trace_solver.gd")
 		var ev_tc: Dictionary = TraceSolver.evaluate_selection(board.view, node.get("selected_by_night", {}))
 		for tr in ev_tc.get("selected_traces", []):
@@ -714,38 +789,6 @@ func _refresh_case() -> void:
 				if why != "":
 					status.text = why)
 		_button(case_box, "Restore separate cards", func(): board.unmerge(answer_id); answer_window.hide(); _session_changed())
-	else:
-		# Reuse identity choices, but never display a fixture solver verdict for
-		# unsupported live evidence. The live gate below covers the entire case.
-		_clear(case_box)
-		_label(case_box, board.title(answer_id), 22)
-		_label(case_box, "Assumed identities in this line. These are hypotheses, not facts the jury must accept.", 16)
-		Fields.premise_details(self, node)
-		if not node.get("conclusion", {}).is_empty():
-			var compiled_prem: Dictionary = board.compile(answer_id)
-			var tsum: Dictionary = Live.trace_summary(g, compiled_prem)
-			if tsum.get("has_traces", false):
-				_label(case_box, tsum.text, 16, "accent")
-			var csum_p: Dictionary = Live.circumstantial_summary(g, compiled_prem)
-			if csum_p.get("has_hub", false):
-				_label(case_box, csum_p.text, 16, "accent")
-			var premise_id: String = answer_id
-			var found = VBoxContainer.new()
-			_button(case_box, "Connections: board cards that bear on this…", func(): _show_connections(premise_id, found))
-			case_box.add_child(found)
-		for person in board.view.people:
-			var row = HBoxContainer.new()
-			case_box.add_child(row)
-			_label(row, person.name, 17).custom_minimum_size.x = 170
-			# No "Good · Marked" here (premises pass step 2): Marked is a secret premise.
-			var option = _option(row, ["? Unresolved", "Good", "Evil"])
-			option.select(["", "good", "evil"].find(node.positions.get(person.id, "")))
-			option.item_selected.connect(func(i):
-				if i == 0:
-					node.positions.erase(person.id)
-				else:
-					node.positions[person.id] = ["", "good", "evil"][i]
-				_edit())
 
 func _file() -> int:
 	if g.w != case_world:
@@ -768,14 +811,11 @@ func _file() -> int:
 		status.text = "Filed / updated case #%d with originals %s. %d disconnected evidence cards are scratch work. Nobody's beliefs change until presentation." % [number, str(originals), board.nodes.values().filter(func(n): return n.kind == "evidence" and n.card not in value.cards).size()]
 		var carried: Array = board.carried_answers(value.get("answers", {}), filed_answers, revisions(g, number))
 		filed_answers[str(number)] = value.get("answers", {}).duplicate(true)
-		_carried_note = carried_note(carried) if not carried.is_empty() else ""
-		if _carried_note != "":
-			status.text += " " + _carried_note
+		var carried_note_text: String = carried_note(carried) if not carried.is_empty() else ""
+		if carried_note_text != "":
+			status.text += " " + carried_note_text
 		if not weakens.is_empty():
 			status.text = str(weakens.text) + ". " + status.text
-			# Presenting files first and then replaces the status line, so the warning also
-			# heads the presentation's feedback, like the carried-answers note (Codex on #285).
-			_carried_note = (str(weakens.text) + ". " + _carried_note).strip_edges()
 		_store()
 		filed.emit()
 	else:
@@ -818,51 +858,13 @@ func _preview_effectiveness() -> void:
 	var readiness = Live.status(g, board.compile(board.selected))
 	result_output.text += "\n\nEvery current listener can evaluate this case." if readiness.get("audience_ready", false) else "\n\nSome listeners cannot evaluate this case:\n• " + "\n• ".join(PackedStringArray(readiness.issues))
 
-func _present() -> void:
-	if present_button.disabled:
-		return
-	var number = _file()
-	if number < 1:
-		return
-	if g.state == "nomination":
-		# Option (b), Michael, Nov 19: the case itself is the player's one word on the nomination.
-		var why: String = GameMeeting.nomination_case_rejection(g, g.board[number - 1], g.w.meeting["pending"]["nominee"])
-		if why != "":
-			status.text = why
-			return
-		_send("case %d" % number)
-	else:
-		_send(("convince %d" if g.state == "talk" else "present %d") % number)
-
-func _send(command: String) -> void:
-	if presenting or not execute.is_valid():
-		return
-	presenting = true
-	g.workshop_deliveries.clear()
-	status.text = "Presenting case; calculating listener responses…"
-	progress_label.text = "Calculating listener responses; completed assessments are reused when possible."
-	progress_window.popup_centered_clamped()
-	await get_tree().process_frame
-	await execute.call(command, _progress)
-	progress_window.hide()
-	presenting = false
-	var lines: Array = []
-	for delivery in g.workshop_deliveries:
-		lines.append(delivery.name)
-		for issue in delivery.issues:
-			lines.append("  " + issue)
-	if lines.is_empty():
-		lines.append("No case assessment was delivered. Check the main conversation log for the current action limit or error.")
-	if _carried_note != "":
-		lines.push_front(_carried_note)
-		_carried_note = ""
-	result_output.text = "\n".join(PackedStringArray(lines))
-	preview_window.popup_centered_clamped()
-	refresh()
-
-func _progress(name_value: String) -> void:
-	progress_label.text = "Assessing %s's response…\n%d listener responses completed." % [name_value, g.workshop_deliveries.size()]
-	await get_tree().process_frame
+## Presenting is by typed command now (Dec 1): `present <n>` at the meeting,
+## `convince <n>` in conversation, `case <n>` at a nomination. The typed paths already
+## carry the old button's disable rules — filed deduction only, the presentation gate
+## (blocked/unjudgeable), state-routed commands, game-over rejection in Game.command,
+## and the nomination's one-statement check — so no gate was re-implemented here.
+## The advance revision warning went with the button; the typed path still narrates a
+## revision after presenting (GamePresentation._revision_narration).
 
 func _withdraw_window() -> void:
 	var number: int = files.get(board.selected, 0)
@@ -934,7 +936,8 @@ func _refresh_filed() -> void:
 		var b = _button(filed_row, "#%d %s" % [files[id], board.title(id)], func():
 			_select_card(key)
 			canvas.fit_case())
-		b.tooltip_text = "Case #%d. Present it from here, or with `present %d` at the meeting." % [files[id], files[id]]
+		# The release build has no command line (Steward #833 A12, Michael Dec 7).
+		b.tooltip_text = ("Case #%d." % files[id]) if GameSettings.release_ui() else "Case #%d. Present it with `present %d` at the meeting." % [files[id], files[id]]
 		if id == board.selected:
 			b.add_theme_color_override("font_color", WorkshopSkin.color("accent"))
 
@@ -942,6 +945,11 @@ func _refresh_filed() -> void:
 func remove_node(id: String) -> void:
 	if board == null or not board.nodes.has(id):
 		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			status.text = tut.reason(tut.current())
+			return
 	var title_text: String = board.title(id)
 	_undo = {"canvas": board.export_data(), "root": case_root, "files": files.duplicate(true)}
 	_remove_one(id)
@@ -955,6 +963,11 @@ func remove_node(id: String) -> void:
 func remove_nodes(ids: Array) -> void:
 	if board == null:
 		return
+	if g != null and g.has_meta("tutorial"):
+		var tut = g.get_meta("tutorial")
+		if tut != null and is_instance_valid(tut) and tut.board_gate().begins_with("workshop_"):
+			status.text = tut.reason(tut.current())
+			return
 	var present: Array = ids.filter(func(i): return board.nodes.has(i))
 	if present.is_empty():
 		return
@@ -1123,7 +1136,6 @@ func _run_test_juror() -> void:
 				badge["town_note"] = town.text
 				badge["town_note_kind"] = town.kind
 			_explain_change(id, value, badge)
-			_idle_assumptions(node, value, badge)
 			badge["guard_lines"] = Live.guard_reason_lines(g, badge, value)
 		badges[id] = badge
 	canvas.badges = badges
@@ -1185,15 +1197,3 @@ func _explain_change(id: String, value: Dictionary, badge: Dictionary) -> void:
 		var names: Array = others.map(func(who): return WorkshopSolver.person_name(board.view, who))
 		note += " It also involves %s, and nothing here explains their part; a gift claim or an alibi of theirs could." % " and ".join(PackedStringArray(names))
 	badge["change"] = note
-
-## Assumptions on this premise that change nothing in the test juror's view.
-func _idle_assumptions(node: Dictionary, value: Dictionary, badge: Dictionary) -> void:
-	var idle: Array = []
-	for person in node.get("positions", {}):
-		var without: Dictionary = value.duplicate(true)
-		without.positions.erase(person)
-		var r: Dictionary = Live.test_juror(g, without)
-		if r.get("ready", false) and absf(log(maxf(r.get("lr", 1.0), 0.000001)) - log(maxf(badge.get("lr", 1.0), 0.000001))) < 0.02:
-			idle.append(person)
-	if not idle.is_empty():
-		badge["idle"] = idle

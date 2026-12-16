@@ -1,0 +1,9 @@
+Most Roles do not leave their homes at night. Importantly, most types of Demons and some Minions do. Thus, being out at night is always viewed with some suspicion. However, there are several (very useful) Good Roles that do night-walk, so night-walking isn’t an immediate sign of guilt, either.
+
+# Night Sightings and Pathing
+
+Most of the time, when a character night-walks, they leave their home block and usually travel to another block to use their ability there. There are some Roles that instead walk every block at night.
+
+When someone night-walks, there are multiple ways for them to be spotted. Other night-walkers may see each other if they visit the same destination block. Any resident of a block has a small chance of seeing a night-walker who visits their block. Characters also sometimes see their neighbors going into their homes for the night, which may give them an alibi.
+
+Beware: Evil characters can make up night sightings to frame others, or provide alibis for their teammates.

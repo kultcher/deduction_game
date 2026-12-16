@@ -31,12 +31,24 @@ ERROR_RE = re.compile(r"(SCRIPT ERROR|^ERROR:|USER ERROR|Parse Error|Invalid cal
 def record_mode(a):
     """The mode a sweep record carries: autoplay's _mode_name, forced demon type included,
     so runner-written failure records fall in the same cell as the games (Codex, #138)."""
-    return a.mode + ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "")
+    st = getattr(a, "storyteller", "")
+    return a.mode + ("_force_" + a.force_demon if getattr(a, "force_demon", "") else "") + \
+        ("_st_" + st if st and st != "auto" else "") + script_suffix(a)
+
+
+def script_suffix(a):
+    """"_sinners" for a cell on The Usual Sinners (--script default), "" on dynamic scripts: as
+    autoplay's _mode_name names it, so the two scripts' records never share a cell."""
+    return "_sinners" if getattr(a, "script", "dynamic") == "default" else ""
 
 
 def cell_name(a):
     # The forced demon type is in the name, so a local run never reuses another setting's records.
     force = ("_force_" + a.force_demon) if getattr(a, "force_demon", "") else ""
+    st = getattr(a, "storyteller", "")
+    if st and st != "auto":
+        force += "_st_" + st
+    force += script_suffix(a)
     return "%d_%s_%s%s" % (a.npcs, a.mode, ("%.2f" % a.insight).rstrip("0").rstrip("."), force)
 
 
@@ -50,6 +62,7 @@ class Worker:
         self.results = os.path.join(out_dir, "results_%s_%d.jsonl" % (self.cell, first))
         self.errors_path = os.path.join(out_dir, "errors_%s_%d.jsonl" % (self.cell, first))
         self.flag_dir = os.path.join(out_dir, "flagged")
+        self.out_dir = out_dir
         self.log_root = tempfile.mkdtemp(prefix="sweep_logs_%d_" % idx)
         self.walls = []
         self.done = set()
@@ -118,8 +131,10 @@ class Worker:
                 games = min(games, self.a.games_per_proc)
             cmd = [self.a.godot, "--headless", "--path", self.a.project, "--script", "res://tools/autoplay.gd", "--",
                    "--seed", str(seed), "--games", str(games), "--npcs", str(self.a.npcs), "--no-trace",
-                   "--dynamic", "--results-jsonl", self.results, "--sha", self.a.sha,
+                   "--results-jsonl", self.results, "--sha", self.a.sha,
                    "--log-dir", self.log_root, "--insight", str(self.a.insight)]
+            if self.a.script == "dynamic":
+                cmd.append("--dynamic")  # each case dealt from ScriptBuilder.dynamic(seed); else The Usual Sinners
             base, flags = split_mode(self.a.mode)
             if base == "passive":
                 cmd.append("--passive")
@@ -135,6 +150,12 @@ class Worker:
                 cmd.append("--no-declare")  # Phase 5: never declares the demon type
             if self.a.force_demon:
                 cmd += ["--force-demon", self.a.force_demon]
+            if getattr(self.a, "storyteller", ""):
+                cmd += ["--storyteller", self.a.storyteller]
+            if getattr(self.a, "probe", ""):
+                # Read-only agency probes (tools/probes/probe_out.gd; Michael, Dec 14): rows go to
+                # <out>/probe/<probe>_<seed>.jsonl and never change the game or its record.
+                cmd += ["--probe", self.a.probe, "--probe-out", os.path.join(os.path.abspath(self.out_dir), "probe")]
             proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1,
                                     errors="replace")
             current = None
@@ -190,7 +211,7 @@ class Worker:
                                 fa.write("\n")
                 with open(self.results, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps({"schema": "sweep_v1", "seed": current, "npcs": self.a.npcs, "mode": record_mode(self.a),
-                                         "insight": self.a.insight, "sha": self.a.sha, "dynamic": True,
+                                         "insight": self.a.insight, "sha": self.a.sha, "dynamic": self.a.script == "dynamic",
                                          "failed": "timeout" if killed["flag"] else "crash", "complete": False}) + "\n")
                 for path in self._log_files(current):
                     os.makedirs(self.flag_dir, exist_ok=True)
@@ -208,7 +229,7 @@ class Worker:
                     with open(self.results, "a", encoding="utf-8") as fh:
                         for s_left in missing:
                             fh.write(json.dumps({"schema": "sweep_v1", "seed": s_left, "npcs": self.a.npcs, "mode": record_mode(self.a),
-                                                 "insight": self.a.insight, "sha": self.a.sha, "dynamic": True,
+                                                 "insight": self.a.insight, "sha": self.a.sha, "dynamic": self.a.script == "dynamic",
                                                  "failed": "startup", "complete": False}) + "\n")
                     break
                 seed = missing[0]
@@ -241,6 +262,13 @@ def main():
     ap.add_argument("--mode", required=True, help="passive, bot, bot_pre_m4, no_present or present_vote, "
                     "optionally with _nocross / _nodeclare (Phase 5)")
     ap.add_argument("--force-demon", default="", help="deal this demon type (autoplay --force-demon), e.g. daykiller")
+    ap.add_argument("--storyteller", default="", choices=["", "auto", "off", "neutral", "evil", "good"],
+                    help="the Storyteller's mode during play (autoplay --storyteller), for the three-way test")
+    ap.add_argument("--script", default="dynamic", choices=["dynamic", "default"],
+                    help="dynamic: deal each case from ScriptBuilder.dynamic (the sweep's usual); "
+                    "default: The Usual Sinners, the curated script; its records' mode ends _sinners")
+    ap.add_argument("--probe", default="",
+                    help="comma-separated read-only probe scripts (autoplay --probe), e.g. res://tools/probes/agency_reply.gd")
     ap.add_argument("--insight", type=float, default=1.0)
     ap.add_argument("--seeds", required=True, help="first:last (last exclusive)")
     ap.add_argument("--procs", type=int, default=4)

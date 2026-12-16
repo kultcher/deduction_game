@@ -32,6 +32,7 @@ func _init() -> void:
 	_test_on_deck_and_anchored_nomination()
 	_test_raw_nomination()
 	_test_repeat_notes()
+	_test_floor_case_leaves_statement_free()
 	_test_already_weighed_skip()
 	_test_block_safety()
 	_test_reactive_testimony()
@@ -145,6 +146,22 @@ func _test_repeat_notes() -> void:
 	g3.command("nominate %s raw" % t3.name.to_lower())
 	g3.command("case %d" % c3)
 	_check(g3.statement_used and not _notes(g3).any(func(e): return "already public" in str(e.text)), "a case put for the first time carries no note")
+
+
+func _test_floor_case_leaves_statement_free() -> void:
+	# Two separate budgets (Dec 1): a case presented from the floor spends the
+	# meeting's Present, not the nomination's one case — and the same case may be
+	# re-presented on the nomination.
+	var g = _meeting_game(8111)
+	var t = g.w.living_good()[0]
+	var case_n: int = _file_case(g, t.id, _evidence_cards(g, 2))
+	g.command("present %d" % case_n)
+	_check(g.presented_today and not g.statement_used, "a floor case spends the meeting's Present, not the nomination statement")
+	g.command("nominate %s raw" % t.name.to_lower())
+	_check(not g.statement_used, "so the nomination still has its case to put")
+	var out: String = g.command("case %d" % case_n)
+	_check(g.statement_used and "already put a case" not in out, "re-presenting the floor case on the nomination is allowed")
+	_check(g.presented_today, "and the nomination case doesn't spend the meeting's Present")
 
 
 func _test_already_weighed_skip() -> void:

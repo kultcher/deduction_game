@@ -38,6 +38,7 @@ static func clear_all() -> void:
 	CaseEval._team_prior_cache.clear()
 	CaseEval._fits_cache.clear()
 	CaseEval._bare_fits_cache.clear()
+	CaseEval._doubted_fits_cache.clear()
 	CaseEval._own_delusion_weight_cache.clear()
 	CaseWhy._mask_cache.clear()
 	Connections._kept.clear()
@@ -61,6 +62,7 @@ static func clear_all() -> void:
 	Reasoner.matches.clear()
 	Reasoner.preparations.clear()
 	RoleConstraints.cache.clear()
+	RoleConstraints._bluff_weights_cache.clear()
 	RoleConstraints._names_evil_cache.clear()
 	RoleConstraints._burden_share_cache.clear()
 	SharedLedger.last_reason_ctx = {}

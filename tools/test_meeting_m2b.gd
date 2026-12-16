@@ -13,6 +13,7 @@ const C = preload("res://sim/content.gd")
 const Game = preload("res://game/game.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
 const Mind = preload("res://sim/mind.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 
 var _checks: int = 0
 var _fails: int = 0
@@ -64,7 +65,7 @@ func _played_game(sd: int, day: int):
 			"meeting":
 				g.command("done" if g.town_quiet else "wait")
 			"nomination":
-				g.command("vote no")
+				g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"approach":
 				g.command("decline")
 			_:
@@ -99,8 +100,11 @@ func _test_flow() -> void:
 	_check(g.w.meeting.pending.get("press", "") == "done", "a press is spent once used")
 	var again: String = g.command("press role")
 	_check("already had your chance" in again and g.state == "nomination", "only one press per nomination")
+	var early: String = g.command("vote no")
+	_check("isn't open yet" in early and g.state == "nomination", "the vote waits for Proceed after a press")
+	g.command("hear")
 	g.command("vote no")
-	_check(g.state == "meeting", "voting after a press resolves the nomination as before")
+	_check(g.state == "meeting", "voting after Proceed resolves the nomination as before")
 	var g2 = _meeting_game(8402)
 	var t2 = _unclaimed(g2)[0]
 	var case2: int = GameBoard.file_deduction(g2, {"type": "evil", "a": t2.id}, [g2.board.filter(func(c): return c.get("kind", "") in ["sighting", "info", "claim"])[0].n])
@@ -111,13 +115,22 @@ func _test_flow() -> void:
 	var g3 = _meeting_game(8403)
 	var t3 = _unclaimed(g3)[0]
 	g3.command("nominate %s raw" % t3.name.to_lower())
+	var refused: String = g3.command("vote no")
+	_check("isn't open yet" in refused and g3.state == "nomination", "voting straight away is refused: the vote waits for Proceed")
+	g3.command("hear")
+	_check(g3.w.meeting.pending.get("press", "") == "closed", "Proceeding without pressing closes the press")
 	g3.command("vote no")
-	_check(g3.state == "meeting", "voting straight away skips the press")
+	_check(g3.state == "meeting", "Proceeding straight away skips the press, then the vote resolves")
 	var g4 = _meeting_game(8404)
 	var t4 = _unclaimed(g4)[0]
 	g4.command("nominate %s raw" % t4.name.to_lower())
 	g4.command("press skip")
-	_check(g4.w.meeting.pending.get("press", "") == "skipped" and g4.state == "nomination", "'press skip' holds your peace and keeps the vote open")
+	_check(g4.w.meeting.pending.get("press", "") == "skipped" and g4.state == "nomination", "'press skip' holds your peace and keeps the nomination open")
+	var gated: String = g4.command("vote no")
+	_check("isn't open yet" in gated and g4.state == "nomination", "a skipped press still waits for Proceed before the vote")
+	g4.command("hear")
+	g4.command("vote no")
+	_check(g4.state == "meeting", "and Proceed opens it")
 
 
 func _test_press_role() -> void:
@@ -239,6 +252,85 @@ func _test_cards() -> void:
 	g2.command("nominate %s raw" % t2.name.to_lower())
 	var out: String = g2.command("press card 1")
 	_check(g2.state == "nomination" and (g2.w.meeting.pending.press == "open" or g2.w.meeting.pending.press == "done"), "press card with an unfitting card is refused without spending the press (%s)" % out.substr(0, 60))
+
+	# Night Watch sighting (stored as kind "info", role "nightwatch") routes to night-account
+	# press rather than press_readings, even when the nominee is already out with nothing left.
+	# Built from what the game could produce (Dec 7 fixture rule): each reading comes from a
+	# real holder of its gift, the rival claim from an evil soul (only evil lies about a gift),
+	# and the nominee claims the gift it holds, one with nothing left to tell once shared.
+	var pick_nw: Callable = func(game):
+		var w = game.w
+		var arch: Array = w.npcs.filter(func(n): return n.role == "archivist")
+		var watch: Array = w.npcs.filter(func(n): return n.role == "nightwatch")
+		if arch.is_empty() or watch.is_empty():
+			return {}
+		for tgt in _unclaimed(game):
+			if tgt.is_evil() or tgt.claim_public or tgt == arch[0] or tgt == watch[0]:
+				continue
+			if MindPodium.options(w, tgt).gift == "":
+				continue
+			# A gift that runs dry once shared: no readings, or a start reading it holds.
+			if C.has_readings(tgt.role) and not (tgt.role in C.START_ROLES and tgt.info_log.any(func(e): return str(e.get("role", tgt.role)) == tgt.role)):
+				continue
+			var rivals: Array = w.npcs.filter(func(n): return n.is_evil() and n != tgt)
+			if rivals.is_empty():
+				continue
+			return {"target": tgt, "archivist": arch[0], "watch": watch[0], "rival": rivals[0]}
+		return {}
+	# Check the cast on the bare deal first (cheap), and play only those deals to the meeting:
+	# few deals hold both gifts, and playing every seed to Day 2 cost minutes.
+	var has_cast: Callable = func(game):
+		var roles: Array = game.w.npcs.map(func(n): return n.role)
+		return {"ok": true} if "archivist" in roles and "nightwatch" in roles else {}
+	var nw_fx: Dictionary = {}
+	for npcs in [7, 10]:
+		var from: int = FixtureSeeds.SEEDS_FROM
+		# Up to 12 cast-matching deals within 240 seeds: a deal's Day 2 shifts with every change to
+		# play, so a narrow window broke when main moved (#928's first CI run).
+		for attempt in 12:
+			var deal: Dictionary = FixtureSeeds.search_deal(has_cast, npcs, from, FixtureSeeds.SEEDS_FROM + 240 - from)
+			if deal.is_empty():
+				break
+			from = int(deal.seed) + 1
+			var game = FixtureSeeds.play_to_meeting(int(deal.seed), 2, npcs)
+			if game == null:
+				continue
+			var found: Dictionary = pick_nw.call(game)
+			if not found.is_empty():
+				found["g"] = game
+				nw_fx = found
+				break
+		if not nw_fx.is_empty():
+			break
+	_check(not nw_fx.is_empty(), "fixture found a Day 2 meeting with an Archivist, a Night Watch, an evil rival and an unclaimed good nominee")
+	if nw_fx.is_empty():
+		return
+	var g3 = nw_fx.g
+	g3.stream_meeting = false
+	var nw_target = nw_fx.target
+	var arch_n = nw_fx.archivist
+	var watch_n = nw_fx.watch
+	var rival_n = nw_fx.rival
+	var out1: bool = FixtureSeeds.was_out(g3.w, nw_target, 1)
+	var pair_reading: Dictionary = {"kind": "info", "role": "archivist", "source": arch_n.id, "day": 0, "subject": [nw_target.id, rival_n.id], "data": {"pair": [nw_target.id, rival_n.id], "role": str(rival_n.role)}, "text": "pair"}
+	var alibi_card: Dictionary = {"kind": "alibi", "source": nw_target.id, "subject": [nw_target.id], "day": 1, "phase": C.NIGHT, "home": not out1, "block": nw_target.home_block, "text": "account"}
+	var own_claim: Dictionary = {"kind": "claim", "source": nw_target.id, "subject": [nw_target.id], "role": str(nw_target.role), "text": "own claim"}
+	var rival_claim: Dictionary = {"kind": "claim", "source": rival_n.id, "subject": [rival_n.id], "role": str(nw_target.role), "text": "rival claim"}
+	var nw_seen: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [nw_target.id], "data": {"block": nw_target.home_block, "seen": [nw_target.id]}, "text": "nw saw"}
+	var nw_empty: Dictionary = {"kind": "info", "role": "nightwatch", "source": watch_n.id, "day": 1, "subject": [], "data": {"block": nw_target.home_block, "seen": []}, "text": "nw quiet"}
+	_check(MindPodium.card_fits(g3.w, nw_target, pair_reading) and MindPodium.card_category(g3.w, nw_target, pair_reading) == "gift", "unclaimed nominee can be pressed on an Archivist reading naming them")
+	_check(not MindPodium.card_fits(g3.w, nw_target, alibi_card) and not MindPodium.card_fits(g3.w, nw_target, own_claim) and not MindPodium.card_fits(g3.w, nw_target, nw_empty), "alibi, own claim, and empty Night Watch report have no set podium response")
+	FixtureSeeds.inject_claim(nw_target, str(nw_target.role))
+	for e in nw_target.info_log:
+		e["shared"] = true
+	_check(FixtureSeeds.claim_issues(g3.w).is_empty(), "fixture claims are ones the game could make (%s)" % str(FixtureSeeds.claim_issues(g3.w)))
+	_check(MindPodium.options(g3.w, nw_target).gift == "", "test fixture has no remaining gift/readings press (%s)" % nw_target.role)
+	_check(not MindPodium.card_fits(g3.w, nw_target, pair_reading), "non-Night-Watch reading no longer fits once nominee has told town everything")
+	_check(MindPodium.card_fits(g3.w, nw_target, rival_claim) and MindPodium.card_category(g3.w, nw_target, rival_claim) == "claim", "rival public claim still fits as counter-claim")
+	_check(MindPodium.card_fits(g3.w, nw_target, nw_seen) and MindPodium.card_category(g3.w, nw_target, nw_seen) == "night", "Night Watch report seeing them fits as a night press even after a public claim with nothing left to tell")
+	g3.command("nominate %s raw" % nw_target.name.to_lower())
+	var nw_res: Dictionary = MindPodium.press_card(g3.w, nw_target, nw_seen, true)
+	_check(nw_res.get("mode", "") == "night" and int(nw_res.get("night", -1)) == 1 and nw_res.get("outcome", "") != "nothing_new", "press_card routes Night Watch report to night account (%s)" % str(nw_res.get("outcome", "")))
 
 
 func _test_silenced() -> void:

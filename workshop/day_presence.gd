@@ -25,7 +25,6 @@ const SLOTS: int = 9
 const TRUST: float = Tuning.Workshop.PRESENCE_TESTIMONY_TRUST
 ## How likely a hunting Breathstealer with a free phase is on its victim's block (Nov 14;
 ## sim BREATHSTEALER.seek_target_chance and its going out to where good people work).
-const HUNT_REACH: float = Tuning.Workshop.BREATH_HUNT_REACH
 
 ## The sim's idle odds by phase (World._choose_idle_location): fixed places first, and the
 ## rest goes to "social" picks (a haunt with IDLE_HAUNT_CHANCE, else any of the 8 places).
@@ -342,143 +341,15 @@ static func at_any(table: Dictionary, pid: String, day: int, locs: Array, phases
 
 
 ## The chance a Breathstealer `m` was out on the victim's block in a phase, if `m` is the
-## Breathstealer (Nov 14: it hunts). Tied to a place that phase (on shift, or seen there for
-## certain), it is wherever that is. Free, it goes after a target, so it could be on any block
-## its record doesn't rule out, with HUNT_REACH; where the victim was comes from the table.
-## `prior` (build_prior): with it, reported whereabouts move a free person's reach by how far
-## they moved their chance of being on that block (an NPC's sighting near the victim raises
-## it, one elsewhere lowers it; Codex on #157). Without it, any block not ruled out counts.
-static func hunt_block(table: Dictionary, m: String, victim: String, day: int, phase: int, prior: Dictionary = {}) -> float:
+## Breathstealer: where `m`'s ordinary day put them (schedule, known haunts, sightings, the
+## watch record), against where the victim was. No assumption that a free person went hunting
+## (Michael, Nov 30: what a person would reason, not the game's own rates). `prior` is kept
+## for the callers; the table already carries the evidence.
+static func hunt_block(table: Dictionary, m: String, victim: String, day: int, phase: int, _prior: Dictionary = {}) -> float:
 	var key: String = "%d:%d" % [day, phase]
 	var dist: PackedFloat64Array = table.get(m, {}).get(key, PackedFloat64Array())
 	if dist.size() < SLOTS or _total(dist) <= 0.0:
 		return 0.0
-	var top: float = 0.0
-	for x in dist:
-		top = maxf(top, x)
-	if top >= 0.999:
-		return same_block(table, m, victim, day, phase)
-	var before: PackedFloat64Array = prior.get(m, {}).get(key, PackedFloat64Array())
-	# How much the evidence changed their chance of each block (and of home), against the
-	# schedule-only prior: a likelihood up to a constant, which cancels below.
-	var blocks: Array = C.BLOCKS.keys()
-	var like: Dictionary = {}
-	for blk in blocks + ["home"]:
-		var now_on: float = 0.0
-		var was_on: float = 0.0
-		for i in range(SLOTS):
-			if (blk == "home" and i == HOME) or (blk != "home" and i < HOME and place_block(i) == blk):
-				now_on += dist[i]
-				if before.size() >= SLOTS:
-					was_on += before[i]
-		like[blk] = (now_on / was_on) if was_on > 1e-9 else (1.0 if now_on > 1e-9 else 0.0)
-	# The hunter's own prior: HUNT_REACH on the victim's block, the rest spread over the other
-	# blocks and home; then the evidence (Codex on #157: ruling one block out mustn't make the
-	# others certain).
-	var s: float = 0.0
-	for blk in blocks:
-		var pv: float = on_block(table, victim, day, phase, blk)
-		if pv <= 0.0:
-			continue
-		var rest: float = (1.0 - HUNT_REACH) / float(blocks.size())
-		var other: float = 0.0
-		for o in blocks + ["home"]:
-			if o != blk:
-				other += rest * float(like[o])
-		var here: float = HUNT_REACH * float(like[blk])
-		if here + other > 0.0:
-			s += pv * here / (here + other)
-	return s
+	return same_block(table, m, victim, day, phase)
 
 
-# --- Breathstealer by presence ---
-
-## The Breathstealer silences someone out on its own block, in one of the day phases
-## (sim/roles/breathstealer.gd), so for each silencing the silencer was out on the victim's
-## block in the same phase. For each person m, A_m = product over silencings of
-##     sum over phases p of  P(not yet, before p) * h_p * c_p,
-## where c_p = P(m, as the hunting Breathstealer, was out on the victim's block in p)
-## (hunt_block: free phases reach any block not ruled out) and h_p is the sim's
-## per-phase chance of acting (the mean of its low and high odds). The per-world factor is
-## the mean of A_m over the world's minions (each equally likely to hold the role), mixed with
-## DEFAULT_ERR. Returns {} when nobody was silenced or no Breathstealer can be in play.
-## A case with no cards reads the whole view's cards for the presence table (in play, always).
-## The connections model (workshop/connections.gd) switches this off for its judgements: its
-## baseline is "no cards at all", and with the fallback a no-card judgement would read every
-## day card on the view while each one-card judgement read only its own, so every item's
-## value carried the difference. CaseEval's compile key covers the switch.
-static var bare_reads_view: bool = true
-
-
-static func breath_factor(view: Dictionary, cards: Array = []) -> Dictionary:
-	var minions: Array = view.get("script_minions", [])
-	if not minions.is_empty() and "breathstealer" not in minions:
-		return {}
-	var silencings: Array = []
-	var seen: Dictionary = {}
-	for e in view.get("timeline", {}).get("events", []):
-		if e.get("kind", "") == "silenced" and int(e.get("at", {}).get("day", -1)) >= 1:
-			for v in e.get("subjects", []):
-				if seen.has("%d:%s" % [int(e.at.day), v]):
-					continue  # (the timeline can carry an event twice)
-				seen["%d:%s" % [int(e.at.day), v]] = true
-				silencings.append({"day": int(e.at.day), "victim": str(v)})
-	if silencings.is_empty():
-		return {}
-	var all_cards: Array = cards if not cards.is_empty() or not bare_reads_view else view.get("cards", [])
-	var table: Dictionary = build(view, all_cards)
-	var prior: Dictionary = build_prior(view, all_cards)
-	var ids: Array = view.get("people", []).map(func(p): return p.id)
-	var bs: Dictionary = Tuning.Roles.BREATHSTEALER
-	var h: Array = []
-	for p in range(3):
-		h.append(0.5 * (float(bs.phase_probs_low[p]) + float(bs.phase_probs_high[p])))
-	var weights := PackedFloat64Array()
-	weights.resize(ids.size())
-	var total: float = 0.0
-	var counted: int = 0
-	for i in range(ids.size()):
-		var m: String = ids[i]
-		var a: float = 1.0
-		for s in silencings:
-			if s.victim == m:
-				a = 0.0
-				break
-			var not_yet: float = 1.0
-			var like: float = 0.0
-			for p in range(3):
-				var c: float = hunt_block(table, m, s.victim, s.day, p, prior)
-				like += not_yet * float(h[p]) * c
-				not_yet *= 1.0 - float(h[p]) * c
-			a *= like
-		weights[i] = a
-		if a > 0.0:
-			total += a
-			counted += 1
-	if counted == 0 or total <= 0.0:
-		return {}
-	var mean: float = total / float(counted)
-	for i in range(weights.size()):
-		weights[i] /= mean
-	var days: Array = []
-	for s in silencings:
-		if s.day not in days:
-			days.append(s.day)
-	return {"origin": "breath_presence", "breath_presence": true, "target": "", "log2_ratio": 1.0,
-		"label": "Who was near each silencing (day %s)" % ", ".join(PackedStringArray(days.map(func(d): return str(d)))),
-		"cards": [], "weights": weights, "silencings": silencings}
-
-
-## The factor's per-world value (GDScript reference for the C# kernel): the mean weight of the
-## world's minions (evil, not the Demon), mixed with `err`.
-static func breath_score(world: Dictionary, factor: Dictionary, err: float) -> float:
-	var evil: int = int(world.get("evil", 0))
-	var demon: int = int(world.get("demon", -1))
-	var w: PackedFloat64Array = factor.weights
-	var s: float = 0.0
-	var k: int = 0
-	for j in range(w.size()):
-		if (evil >> j) & 1 and j != demon:
-			s += w[j]
-			k += 1
-	return (1.0 - err) * (s / float(k) if k > 0 else 0.0) + err

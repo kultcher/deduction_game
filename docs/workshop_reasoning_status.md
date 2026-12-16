@@ -1,0 +1,471 @@
+# Case Workshop and NPC reasoning: current status
+
+This is the running answer to “did we change this already?” for the Workshop and NPC
+reasoning systems that are easy to lose track of: premises, attention and memory, card
+answers, what the solver assumes, and interlinked premises.
+
+It records **current behaviour**, not proposals. Design intent and history live in
+`docs/belief_model.md`, `docs/premises_plan.md`, `DESIGN.md`, and `BACKLOG.md`; where those
+disagree with this file, check the code anchors named here and fix whichever is stale.
+
+**Last verified:** 8 December 2026, against `main` at `fab62b4a`. Reading confirmations (section 2,
+“Memory that persists”) and the Confessor's summons (section 4): 10 December 2026, against `main`
+at `4810f503`. The stolen face (section 4): 10 December 2026, against `4810f503`. Evil's frame
+memory: 12 December 2026, against `5676c2d3` (two frames). Lies caught about someone else, with
+the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2`. A Warden's saves (section 2): 12 December
+2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
+The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
+(section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`.
+
+## Keeping this current
+
+Any PR that changes one of the systems below updates this file in the same PR:
+
+- change the relevant status text, not just the change log;
+- add one dated line to the change log at the end, with the PR number and the old → new
+  behaviour in game terms;
+- update “Last verified” to the base the change was checked against;
+- if a slated change lands, move it out of “Slated / not built” and say what it does now.
+
+This applies to behaviour changes and to tuning changes that alter the answer a reader
+would give. A pure refactor with identical behaviour needs no entry.
+
+## Quick answers
+
+1. **Premises matter unevenly.** Alignment premises centre a case on their subject.
+   “Suspicious” also halves the stored case's joint weight and adds pressure. “Marked” and
+   “carries a hidden burden” add the player's word as a secret claim. “Readings don't fit
+   together” creates a group reading challenge. “Was turned” mainly changes the scoped
+   question the listener answers.
+2. **Attention is not belief.** Every held card counts in standing belief. Insight,
+   salience, and recency limit what a bounded listener attends to when explaining or
+   judging a presented case; they do not remove cards from belief.
+3. **Card answers are mostly the player's theory.** They affect theory fit and whether a
+   reply is conditional. They do not add evidence or condition standing suspicion. The
+   Psychologist false-statement answer and outing explanations are exceptions because they
+   compile into challenges or movement citations.
+4. **Public role claims are assumed only for a presented case.** The latest public claim
+   per person is background for the Test juror and a case put to an NPC. It is not a known
+   role, earns the case no evidence credit, and does not change an NPC's own refresh.
+5. **Interlinked premises are not conditional logic.** Their cards enter the root case,
+   and the link can affect grouping, attention, and the scoped claim assessment. It does
+   not discount the root case by how well the supporting premise itself is established.
+
+## 1. Premises: which ones matter?
+
+The player-facing premise menu is `LIVE_TYPES` in `ui/live_case_workshop.gd`: evil,
+suspicious, good, Demon, not Demon, hidden burden, inconsistent readings, turned, and
+Marked, plus supporting evidence with no claim. Other conclusion types still exist
+internally for direct claims, challenges, and saved cases; they are not all Workshop
+premises.
+
+A premise does not condition the solver's worlds on the conclusion being true. The cards
+are weighed, then the premise names the question, the person the case is centred on (where
+applicable), and the claim recorded against the player's track record.
+
+| Premise | Standing-belief effect | Other effect |
+| --- | --- | --- |
+| **Is evil** | Centres brought cards and the stored case's joint value on the subject: full weight there, one third on everyone else. | Evil-leaning track-record claim; scoped agreement can earn or cost rapport. |
+| **Is suspicious** | Centres like “evil”, but the stored case's joint value counts at half weight. Individual brought cards still count. | Adds pressure to explain, scaled by how far the cards lift the subject and by venue; evil-leaning track-record claim. |
+| **Is good** | Centres on the subject. | Good track-record claim. If agreement is at least 0.5, it can steer protection preference toward the subject. |
+| **Is the Demon** | Centres on the subject, like “evil”. | Asks the narrower Demon question in the scoped assessment; evil-leaning track-record claim. It does not make the same cards weigh more than under “evil”. |
+| **Is not the Demon** | Centres on the subject. | Asks the narrower clearing question. No protection preference and no alignment track-record entry. |
+| **Is Marked** | No centring. Adds a “player's word” secret claim at the player's credibility, and that claim sits as context beside readings naming the subject. | Secret track-record claim. If the subject already claimed Marked, the player's word is scaled by 0.70 so endorsement is not an independent witness. |
+| **Carries a hidden burden** | Same player-word mechanism as Marked. The menu currently offers the hidden burden Delusional. | Secret track-record claim; no centring. |
+| **Readings don't fit together** | No centring. Compiles into a group reading challenge over the subject's linked readings. | The chosen cause routes blame: lying toward the reader, impairment toward Poisoner candidates, Delusional toward clearing the reader. A challenge the evidence rejects can cost rapport. |
+| **Was turned** | No centring, player-word card, protection preference, or track-record entry. | Changes the scoped historical question, reply, and presentation rapport check. |
+| **Supporting evidence** | No claim and no centring target of its own. Its linked cards enter the root case. | Organisation only. |
+
+Anchors: `Tuning.Workshop.PREMISE_ALIGNMENT_TYPES`,
+`Tuning.Workshop.PREMISE_BYSTANDER_SHARE`, and `Tuning.Workshop.SUSPICIOUS_HEARING` in
+`sim/tuning.gd`; `SharedLedger.premise_targets` and `SharedLedger._add_player_words` in
+`workshop/shared_ledger.gd`; `LiveAssessment.prepare` for the inconsistent-readings
+challenge; `Credibility.record` and `Credibility.record_case_secrets` in
+`game/credibility.gd`.
+
+### Redundancy, plainly
+
+- **Marked is not redundant with good.** “Good” centres the case and can protect the
+  subject. “Marked” tells the listener how to read evil-registering evidence about them.
+  A player can need either statement without the other.
+- **Demon is mostly a narrower question, not a stronger case.** Against the same cards,
+  its standing-belief mechanics match “evil” apart from the scoped assessment and wording.
+- **Not Demon is narrower than good**, and lacks good's protection and track-record
+  effects.
+- **Turned is the thinnest premise.** It is currently a scoped claim, not a separate belief
+  mechanism.
+- **A Marked or hidden-burden case can undo centring.** A brought card stays centred only
+  while every presented case owning it argues an alignment premise. Adding a secret-premise
+  case over the same cards can therefore make them count in full on bystanders again. This
+  is current behaviour, recorded here because it is surprising; it is not a recommendation
+  to keep it.
+
+Presentation rapport is separate from credibility. A non-repeated case with fresh facts
+and judged agreement at least 0.6 earns +0.02 rapport; agreement at or below −0.25 costs
+0.02. Credibility is the dawn track-record check in `game/credibility.gd`.
+
+## 2. NPC attention, memory, and salience
+
+### Belief: the connections model
+
+Standing suspicion comes from `workshop/connections.gd`:
+
+- Every held card counts at its single-card value. Nothing expires from the held set.
+- Built-in pairings are weighed together: a night's movement cards, an Augur day, a
+  Psychologist reading with its statements, a trace with profile context, one teller's
+  readings of one gift, and a double claim.
+- Each NPC has a **core**: its firsthand readings and sightings, plus items worth enough
+  more beside that seed than apart from it. Insight sets the joining bar, from 0.8
+  log-odds for the dullest NPC to 0.1 for the sharpest.
+- A presented case is stored as a connection. Its joint value is scaled by trust in the
+  presenter, or the player's credibility for the player's cases. It fades by 0.5 to 0.9
+  per day depending on buy-in, and stops counting below 0.05. Presenting it again restores
+  its day. Cards the case brought remain held after the joint value fades.
+- A presenter's reused cards do not stack. A later case citing every card of an earlier
+  one replaces it; otherwise the shared part adds nothing new.
+- Role claims, confessed secrets, and profile cards are **context**. They explain other
+  cards without joining sets together, and their own standalone lean is subtracted.
+- One normalising shift keeps total evil probability in line with the script's evil count.
+  A person settled by the public record or the listener's own knowledge stays settled.
+- Source doubt, hearing route, relay weight, and trust in a teller change a card's value
+  before connections combine it. Those are evidence weights, not attention.
+- **Spared suspicion** (Michael, Dec 13): a living soul with a public claim the Demon wants dead,
+  passed over on a night it killed someone else, leans a little toward evil for every listener
+  (`Connections.spared`). The size follows the gift's worth on the Demon's own kill list
+  (`Evil.public_claim_value`, from the claimed gift and the night alone: Seer 4.0, Night Watch 4.5, ongoing info 3.0, Lamplighter 2.0, a spent
+  first-night gift or the Martyr 0), shrinks while other strong claimants are alive, skips nights
+  with no Demon death, and is credited at 0.4 and capped at 1.0 log-odds. In a typical 10-NPC
+  night a surviving Seer goes from about 30% to 39%, 49%, then 54%.
+
+The Demon-type declaration changes movement grouping: Walker reads nights and traces
+together; Hexer reads nights separately and day evidence together; no declaration reads
+each night separately with the mixed Demon model.
+
+### Attention: what gets explained or judged in the scoped pass
+
+`workshop/reasoner.gd` bounds the scoped reasoning pass by Insight:
+
+| Profile | Insight | Cards | Lines | Support budget | Rival budget |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Low | under 0.34 | 4 | 2 | 12 | 3 |
+| Medium | 0.34 to under 0.67 | 8 | 3 | 24 | 9 |
+| High | 0.67 and over | 12 | 4 | 48 | 27 |
+
+Presented cards are read. In a focused presentation pass, the listener's own gift readings
+are pinned outside the card budget. Cards linked as challenge grounds, disputed alibis, or
+outing explanations are kept with the card they bear on.
+
+Remaining cards compete by salience (`Reasoner._salience`):
+
+- base 1.0;
+- +2.0 for a gift reading;
+- +4.0 if it names the premise target, otherwise +2.0 if it names someone in the presented
+  cards;
+- +1.0 for a counted-group reading that leaves the target out;
+- +0.1 × trust in the source;
+- plus recency, below.
+
+### Recency
+
+Recency is attention-only (`sim/recency.gd`):
+
+- A card loses salience by age since it was learned or last brought up: 0.5 per day at
+  Insight 0, falling to 0.1 per day at Insight 1, capped at 3.0.
+- Presenting or citing a card refreshes its age for that listener.
+- The town topic adds salience to cards naming or coming from that person. Nomination adds
+  1.0, accusation or argument 0.6, defence 0.3; the total caps at 1 and halves each
+  following day. The salience bonus is 1.5 × topic weight.
+- Recency can change what an NPC cites, explains, or says in the scoped reply. It does not
+  change the card's standing-belief weight.
+
+### Memory that persists
+
+- Held cards persist.
+- Stored-case joint weight fades; brought cards and the premise-centring lens persist
+  until the listener holds the card another way.
+- Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
+  change; newly held cards are tested when they arrive.
+- Card-refresh days and the town topic persist as attention memory.
+- Alignment and secret claims made by the player persist in the credibility record until
+  retired or revised. Each alignment claim also keeps what the listener believed of its
+  subject when the player made it: its connections chance that they're evil, from before a
+  presented case was taken in (`p_then`, `Credibility._snapshot`). A restated claim keeps the
+  first one. At dawn the claim's verdict is scaled by how far the listener disagreed then
+  (`Credibility.disagreement_factor`, from `CRED_AGREED_FLOOR` for full agreement to 1 for full
+  disagreement). An evil NPC's shadow keeps the snapshot its good self took, never its real
+  mind's (`MindShadow._shadow_sync`). A scorched sigil is recorded for every listener as a claim
+  proven right with no snapshot, so it counts in full (`Credibility.record_sigil`).
+- Each reading heard from someone else is judged once, for whether it confirms what the
+  listener knows or strongly believes, and how well it did is remembered. A confirmation
+  raises trust in its teller. When a Martyr's save later proves the reading before the town (a
+  Clerk's pair naming the Martyr, or a Registrar's “yes” on them), it is judged once more and
+  earns only the trust still missing. Nothing else reopens it
+  (`Social.reading_confirm_trust`, `ReadingConfirm.proved_in_public`).
+- Rapport, credibility, trust in tellers, source doubt, and believed roles are separate
+  memories; none is a substitute for held evidence.
+- **A Warden's saves** (`warden_saves`): after a quiet night, a good Warden remembers a save at
+  the door it guarded, with a belief discounted by other explanations it knows of, and trusts
+  the protectee more for it (`World._warden_credit`). On a night the player's ward stopped the
+  Demon at that same door, the save is the ward's and the Warden remembers none, whether or not
+  it hears of the ward (Player Ward > Warden > Veteran; Michael, Dec 12).
+
+- **Lies caught about someone else** (`lied_about_other`; Michael, Dec 12): an NPC that saw Y
+  somewhere on a night and heard Y placed elsewhere that night remembers the teller, Y, the night,
+  both blocks and the day, with how sure it was per teller, Y and night (`caught_other:*`,
+  firsthand or hearsay) and its face-aside decision (`face_aside_other:*`). Built, but nothing is
+  caught until Lantern's `SourceDoubt.sighting_false_share` is on main (`Social._other_share`
+  returns {} without it).
+  **The vouch** (Michael, Dec 12): a supporter's window alibi at a defence ("Y went in and never
+  came out") against the listener's own glimpse of Y out that night is caught the same way
+  (`Social.vouch_lie_guilt`, the judge's alibi entry from Lantern's #993; a glimpse on Y's own
+  block may only have been Y leaving home), remembered in `lied_about_other` with `vouch: true`,
+  under the same `caught_other:*` and `face_aside_other:*` keys, and answered on the spot
+  (`MindSupport._vouch_caught`, `rebut_seen_out`).
+
+- **A made-up alibi for the Demon** (`Evil.alibi_lies`; Michael, Dec 12): a Minion home on its
+  Demon's block, on a night the Demon went out, may hold a `stayed_in` belief about the Demon that
+  never happened (`fake: true`, a window glimpse), on a roll of its Insight times the pressure on the
+  Demon. Only where its bluffed or claimed gift leaves it home and at its window, and not when it
+  glimpsed the Demon out itself. Its cover mind syncs beliefs from nights it was home, so the shadow
+  holds the made-up alibi as its own and tells it as a firsthand window alibi (a defence, an answer
+  about the night). Logged as a lie (`alibi_lie`).
+- **Readings caught about others** (`lied_about_other`, `kind: "reading"`; Michael, Dec 12): a
+  reading heard firsthand that names only others is weighed only where the listener's own readings
+  (its info_log without made-up entries; evil's cover mind's) speak to someone it names
+  (`SourceDoubt.reading_clash_people`, Lantern #985), then by the judge with the "lied about me"
+  proof gates (`LIE_PROVEN_MIN`, `LIE_PROVEN_LIFT`). Caught, it remembers the teller, the people
+  both speak to, the night and the gift, once per teller and reading (`caught:*:reading_other:*`).
+  Trust only: no meeting rebuttal. Hearsay is never caught (`Social._caught_reading_about_others`).
+
+- **A liar's frame memory** (`bluff_frame`): who its made-up readings have pointed at, kept per
+  frame (evil's scapegoat, its Minion frame, and its Demon frame; two frames, Dec 12), so a new
+  one doesn't clear them. A frame's memory drops when that frame changes (the other keeps its
+  own), and
+  ignores anyone since proven innocent (saved by a Martyr, or killed by the Demon). If a liar
+  changes a reading nobody has heard (`Evil.recheck_lies`), people only the old version pointed at
+  are forgotten, and its good self's evidence is replaced to match.
+
+## 3. Card answers and selected options
+
+Most on-card answers are the player's theory, not evidence:
+
+- who registers in a pair or group;
+- which blocks or residents a counting reading names;
+- who registered as Marked;
+- a Seer registration cause;
+- which Town Hall role the player believes is in play;
+- assumed alignments or Marked identity in `positions`.
+
+These affect `CaseEval._theory_fit`, validation, the case signature, and whether the
+scoped reply says the conclusion follows only if the player's choices are granted. They do
+not change the evidence posterior or standing suspicion. In particular, the Town Hall
+`in_play_role` answer does not condition the shared belief refresh.
+
+Exceptions, because they compile into another mechanism:
+
+- A Psychologist `false_slot` plus `false_reason` answer becomes a reading challenge or
+  test factor in `CaseGraph.compile_case`. It can therefore affect a presented case.
+- Without any answer, a Psychologist pair is weighed per world by every listener, NPCs included
+  (F25; Michael, Dec 12; `case_eval_classes.gd _psych_factors`, kernel kind 3). Where the
+  Psychologist reads soundly, the pair's chance is 1 − tA × tB: a good speaker's statement holds
+  but for the usual error, an evil one's only `PSYCH_UNTRUSTED_TRUE` (0.35) of the time. So
+  suspicion goes to whichever of the two likelier told it, and a pair naming two souls known good
+  doubts the Psychologist instead. A good speaker's gift reading can also be false at the deal's
+  broken-gift chance (poisoned or Delusional; option (b), Michael, Dec 12), so a pair of two
+  readings blames its speakers less than a pair of sightings. Speakers' alignment is read per
+  world; their broken gift by that deal-wide chance, not per world. The old rule, which ruled out every sound-Psychologist
+  world once both statements were cited, is gone.
+- An outing reason and citation (“out on their gift”, “for love”, “evil errand”) are not
+  mere answers. A valid citation can pull the cited claim into the case and change how the
+  movement model reads the outing.
+- A reading-challenge modifier is separate from an answer. It acts inside its stored case:
+  mistaken or impaired readings are discounted there, a lying challenge can put a floor
+  under the teller, and the player's failed-gift call also counts as honest-doubt testimony.
+
+Answers are carried across case revisions for the player's convenience. That carry-over is
+not NPC memory of the answer as a fact.
+
+## 4. What the solver assumes, and what must be explicit
+
+### Assumed or background
+
+- The script and setup: town size, evil count, possible gifts and burdens, alignment
+  epochs, and whether role or identity worlds are needed for the judgement.
+- The public record: deaths, executions, silencings, Martyr substitutions, Demon victims,
+  announced ward attacks, and other public events in the timeline.
+- The listener's own alignment, gift, readings, outings, and proven knowledge. A Martyr
+  substitution also gives a public known role.
+- **Latest public role claims, only when a case is put to a juror.** They are background on
+  both sides of the case, read by the role check and movement model. Citing the same claim
+  does not double-count it. An older superseded claim is not background. A public claim is
+  never treated as a known role. An NPC's own refresh does not read this background layer;
+  NPCs already receive public claims through their ledgers.
+- Held claims, confessed secrets, and profile cards as context for the pairings above.
+- A report's source may be evil, bluffing, impaired, Delusional, or otherwise wrong. The
+  solver weighs those explanations; the player does not have to premise them one by one.
+- **A witness's word on someone else's night may be a lie.** A sighting ("I saw Y out") and,
+  since #993, a vouch ("Y was home", "I saw Y go in and never come out") are each weighed against
+  their teller in the sighter contest: where the teller is evil, the card says nothing about Y.
+  Before, a vouch held as hard fact whoever told it, so a vouch the listener's own glimpse
+  contradicted could only mean the glimpse was wrong. A person's own word about its own night is
+  still priced by its alignment (`_sighting_contests` in `workshop/live_activity_factors.gd`).
+- The current Demon-type declaration, or the mixed model before one is made.
+- **The Confessor's summons**, on a script that can deal one. From the first night, any living
+  person but the Confessor may have been called to their workplace or a haunt, the Demon and its
+  Minions included. Someone staying in is taken there and sincerely believes they were home;
+  someone with a walk of their own goes there first, then on, and remembers only their own walk.
+  So a sighting on a third block doesn't by itself rule someone out as the killer. Nobody has to
+  premise the summons (`AddSummons` in `workshop/cs/LiveActivity.cs`).
+- **With a Changeling on the script, any glimpse may be its stolen face, and it wears one a
+  night.** When someone publicly proven innocent was glimpsed that night, the others glimpsed
+  that night are more likely to have really been there, unless the listener believes the innocent was
+  out anyway (their own word, or a summons). The player doesn't have to premise it,
+  but the glimpse of the innocent has to be in the case or known to the listener.
+  The Changeling never walks as itself, so a glimpse that may be a stolen face sees a Minion out
+  in its own face only at the script's other walking Minions' rate (`minion_walk_rate_as_itself`);
+  Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). A claim of a gift
+  that keeps its holder home is already weighed by the movement model: an honest holder is out
+  1 night in 20, against about 1 in 5 for someone with no claim.
+
+Anchors: `face_used` in `workshop/live_activity_profiles.gd`, `workshop/public_evidence.gd`, `WorkshopBridge.capture` in
+`game/workshop_bridge.gd`, `LiveAssessment.prepare`, and `CaseEval.evaluate`.
+
+### Must be explicit
+
+- Private claims, readings, sightings, and profile facts: the listener must hold them, and
+  the case must cite them to make them part of its joint argument.
+- A superseded public claim, if the older statement itself matters.
+- A Town Hall record. Its either/or is evidence only when cited; the player's chosen role
+  remains an answer, as above.
+- An outing explanation citation. Public-claim background helps the movement model, but an
+  explicit “out on their gift” citation still needs the included walking-role or applicable
+  secret claim card.
+- Reading challenges and their grounds.
+- Card answers and assumed positions, if the player wants the conditional theory stated.
+- The Demon-type declaration. It is the player's call, not inferred from the cards.
+- Circumstantial-evidence hubs and interlinked premises, if the player wants that grouping
+  or label. Neither creates conditional logic by itself.
+
+Tavern gossip remains unattributed and cannot be used in the Workshop. A relay keeps its
+original source and transmission route; presenting a copy does not replace trust in the
+teller.
+
+## 5. Interlinked premises
+
+There are two link shapes that get called interlinking:
+
+- **Supporting premise → root premise.** The supporting branch's cards are endorsed and
+  enter the root case. The supporting conclusion is assessed as a scoped claim, and the
+  branch forms a reasoning line for attention. The root case is not weighted by the
+  supporting premise's agreement, and only the root alignment premise supplies centring
+  targets.
+- **Premise → card (“given <premise>”).** The premise's evidence and the card both enter
+  the root case, and the canvas labels the link. The card is not judged conditionally on
+  the premise, and the Test juror does not report “strong if the premise holds; the premise
+  is moderate” as separate quantities.
+
+So interlinking is not wholly inert: it changes which cards are in the case, how they are
+grouped for bounded attention, and which scoped claims are assessed. As conditional
+reasoning, it is cosmetic.
+
+Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
+`workshop/canvas_model.gd`; `Consequences._arguments` in `workshop/consequences.gd`;
+`Reasoner._prepare` for line budgets.
+
+## Adjacent distinctions worth keeping straight
+
+- **Voiced stance is not scoped stance.** Voiced stance measures how far suspicion moved
+  during presentation. Scoped stance judges agreement with the case's contents and supplies
+  spoken reasons. A case everyone already believed can therefore voice “reject” while its
+  scoped stance accepts.
+- **Rapport is not credibility.** Rapport is how the NPC feels about the player.
+  Credibility is the player's track record and scales the player's word and stored cases.
+- **A stored case is not the cards.** The joint connection fades and can be replaced; the
+  cards it brought remain held at their single-card values.
+- **Context is not evidence for the case.** Public claims and held claim/profile context can
+  change how cited evidence reads without earning the case evidence credit.
+
+## Slated / not built
+
+- **Helper text for interlinked premises:** slated as a clarity change only. As of the
+  verified base, the canvas has the “given <premise>” link label, but no extra helper text
+  on the cards explaining that the link is organisational rather than conditional.
+- **Full conditional Test-juror reporting** for a premise → card link remains later work in
+  `BACKLOG.md`. It would need new juror machinery.
+
+## Change log
+
+- **2026-12-13 (spared suspicion, Michael, Dec 13):** The judge read a Demon victim as proven
+  good and nothing more. → It also reads "the Demon killed V, not X": a surviving claimant of a gift
+  the Demon wants dead looks a little more likely evil each kill night, by the gift's kill-list
+  worth (a Seer about +0.35 to +0.5 log-odds a night, capped at 1.0). Verified with
+  `test_spared_suspicion` against `1d3e1a3c`.
+- **2026-12-13 (#1004, evil's alibi lie):** Evil only left a teammate out of its own night account.
+  → A Minion on its Demon's block may make up seeing the Demon go in and never come out, on nights
+  the Demon was out; its cover mind holds it as a real window glimpse. Verified against `main` after
+  #992 with `test_alibi_lie`.
+- **2026-12-13 (readings about others):** A heard reading about others never cost its teller
+  anything, however plainly the listener's own readings contradicted it. → Where its own readings
+  speak to someone the reading names, the judge weighs it with the "lied about me" proof gates, and
+  a reading proven false costs the teller trust. Verified against `main` `ac27148` with
+  `test_reading_about_others` and `test_reading_clash_gate`.
+
+- **2026-12-12 (#997, the vouch):** A supporter's "Y went in and never came out" was taken as
+  given by anyone who had seen Y out that night. → It's a lie about someone else they can catch,
+  judged through Lantern's alibi entry (#993, which weighs the vouch against its teller), remembered
+  with `vouch: true` and answered on the spot. Verified against `main` `17bfb47` with #993 at
+  `d90e3e2`, with `test_vouch_caught` and `test_sighting_false_share`.
+- **2026-12-12 (#993, Codex on #993):** Another person's "Y was home" or "I saw Y go in" held as
+  hard fact whoever said it, so an evil witness could vouch for a teammate at no risk, and a
+  listener who saw Y out could only doubt its own eyes. → The vouch is weighed against its teller,
+  as a witness sighting already was: a contradicted vouch now falls on the witness (seed 100001: the
+  vouching teller from 1.2% honest to 0.3%), and with a Changeling on the script, part of what's
+  left is the chance the listener's glimpse was its face.
+
+- **2026-12-12 (Changeling walk rate, Muse #7):** On a Changeling script, a glimpse of someone
+  counted the Changeling as a Minion who might be out walking as itself. → It counts only the
+  script's other walking Minions; the Changeling's share stays in the stolen-face explanation.
+  Being seen out while claiming a stay-home gift gets no extra weight, as the claim already
+  had it.
+- **2026-12-12 (F25, Psychologist pair):** A Psychologist's "one of these two was false" moved no
+  one's belief unless the player answered which one, and with both statements cited it simply
+  ruled the Psychologist out. → Every listener weighs it: suspicion goes to whichever named
+  speaker likelier lied (an evil speaker's statement holds 35% of the time), bystanders are
+  cleared a little, and a pair naming two souls known good casts doubt on the Psychologist.
+- **2026-12-12 (#959):** A player's claim proven wrong cost every listener the same credibility,
+  even one who had doubted it all along. → Each claim remembers what that listener believed when
+  it was made; proven wrong, it costs about a third as much with those who believed the same,
+  and proven right earns about a third as much with those who already did. A scorched sigil is
+  now a claim proven right for every listener, in full; its trust goes to the warded one only.
+- **2026-12-10 (#914):** On a script that can deal a Confessor, the solver lets anyone be summoned,
+  not only a good person with nothing else to do that night. A Demon or Minion goes to the
+  summons first and then acts, and so does a good person on a gift or an errand. Before, seeing
+  the Demon at a summons away from the kill all but cleared it. Two sightings on two far blocks
+  the same night no longer conflict there. Other scripts are unchanged.
+- **2026-12-10 (#911):** With a Changeling on the script, a glimpse of someone proven
+  innocent now makes it likelier that the others seen that night were really there. Before, each
+  person's glimpse had the same separate chance of being the stolen face.
+- **2026-12-08:** Created from a code check against `main` `fab62b4a`. No behaviour changed.
+- **2026-12-10 (#908):** A reading was judged once and never again, so a Clerk's pair naming the
+  Martyr earned its teller nothing when the Martyr's save later proved it. → It is judged again
+  after the save and earns the trust still missing, once.
+- **2026-12-11 (#916):** A liar's frame memory ignores anyone since proven innocent, and follows a
+  reading it changed before telling it. Before, it kept its story straight about people the town
+  already knew were innocent.
+- **2026-12-12 (Night Watch same face):** A Night Watch list could name each face only once, so a
+  Changeling wearing someone also out on the block looked like that one person, and a list naming a
+  face twice was rejected outright. → The list names it twice, and the role check reads a repeated
+  face as a living Changeling out there that night: with none possible (not on the script, or no
+  living soul to hold it), a good watcher with a sound gift can't have told it.
+- **2026-12-12 (#952):** On a night the player's ward stopped the Demon at the door a good Warden
+  guarded, the Warden took the quiet night as its own save, trusted the protectee more and could
+  tell them. → It remembers no save and earns nothing; the save is the ward's.
+- **2026-12-12 (two frames, step 1):** A liar's frame memory was one list under the scapegoat of
+  the time, dropped whenever the scapegoat changed. → It's kept per frame (Minion and Demon), and
+  changing one frame drops only that frame's memory.
+- **2026-12-12 (#981, caught lying about others):** An NPC caught a lie only about itself. → A
+  sighting that puts someone it saw elsewhere that night out somewhere else is a lie it can catch,
+  remembered (`lied_about_other`) and answered at the meeting, judged by Lantern's
+  `sighting_false_share` (pending on main: until it lands nothing is caught). Verified against
+  `main` `77d9930` with `test_lied_about_other`.

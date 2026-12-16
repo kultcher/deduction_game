@@ -93,11 +93,25 @@ static func _chance_chronicler(view: Dictionary) -> float:
 ##   about roles (the role constraints) and night sightings (the movement model: a Night
 ##   Watch's list, a Warden's door, a Veteran's road), and the Seer (its red herring is a
 ##   weight in the role constraints, so the table holds wherever any good soul is in the
-##   pair), so the table can't say how often a bluff fits. The Lamplighter's count isn't
-##   checked anywhere, so it takes the share.
+##   pair), so the table can't say how often a bluff fits. Monitor sits outside
+##   ROLE_CONTENT_FIXED so "nobody walked" keeps q = 1.0 (scored via alignment-contested
+##   movement) while MonitorScoreWorld scores "walked" tables in LiveActivity. The
+##   Lamplighter's count isn't checked anywhere, so it takes the share.
 ## - cards with no report table.
-const ROLE_CONTENT_FIXED = ["archivist", "clerk", "executor", "gravedigger", "registrar", "martyr",
-	"nightwatch", "warden", "veteran", "seer"]
+const ROLE_CONTENT_FIXED = ["nightwatch", "warden", "veteran", "seer", "martyr"]
+
+## Whether `card` computes its bluff-fit chance `q` from the world-share of its report table
+## (weighted by the listener's class weights in `CaseEval.evaluate`), rather than a fixed rule.
+static func uses_table_chance_content(card: Dictionary) -> bool:
+	if card.get("player_word", false):
+		return false
+	var role_id: String = str(card.get("role", ""))
+	if role_id in ROLE_CONTENT_FIXED or role_id == "chronicler":
+		return false
+	var rdef = Solver.C.role_def(role_id)
+	if rdef != null and rdef.shape == "SECRET_PAIR":
+		return false
+	return card.get("kind", "") == "report"
 
 static func chance_content(view: Dictionary, card: Dictionary) -> float:
 	# The player's own word "X holds secret S" (SharedLedger._add_player_words) names X
@@ -137,8 +151,17 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 		return _chance_chronicler(view)
 	if role_id in ["augur", "magistrate", "confessor"]:
 		return 0.5
-	if role_id == "monitor":
+	if role_id in ["monitor", "martyr", "nightwatch"]:
+		# Night Watch's list is checked in LiveActivity while its report_table holds in every
+		# valid world (when all seen were alive), so q = 1.0 avoids double-counting / free
+		# honesty credit (just like Monitor and Martyr).
 		return 1.0
+	if role_id == "warden":
+		# Ordinary door reports hold in all valid worlds (guard physics live in LiveActivity /
+		# RoleConstraints), so q = 1.0 avoids free honesty credit. Quiet-night save claims
+		# (`data.saved == true`) constrain the saved target to be good in Solver.report_table,
+		# so they keep q = 0.5 (Codex P2 on #726).
+		return 0.5 if bool(d.get("saved", false)) else 1.0
 	var rdef = Solver.C.role_def(role_id)
 	if rdef != null:
 		if rdef.shape == "SECRET_PAIR":
@@ -156,7 +179,7 @@ static func _chance_content_fixed(view: Dictionary, card: Dictionary) -> float:
 			if rdef.count_mode == "walkers":
 				return 1.0 / float(view.people.size())
 		if rdef.shape == "NIGHT_ROUTE":
-			return 0.25
+			return 1.0
 	return 0.5
 
 static var _valid_cache: Dictionary = {}
@@ -287,6 +310,35 @@ static func _build_premise_mask_cs(view: Dictionary, u_key: String, universe: Ar
 	var pack_u: int = (Time.get_ticks_usec() - t0) if SolverBackend.profiling_enabled else 0
 	SolverBackend.record_boundary_call("Solver.premise_mask", pack_u)
 	return SolverBackend._bridge().SolverPremiseMask(u_handle, fallback, is_live, c_code, target_idx, sec_mod, conv_evil)
+
+## How far this listener credits hearing a reading as it was told: the route it came by and
+## the trust it puts in its teller and relayers (the shared ledger's reliability), without
+## the gift's own doubt (poison, Delusion: `accuracy_origin`) or an accepted challenge. In
+## [0, 1]; 1 when nothing is doubted. Its doubt (1 - this) fades the whole reading toward
+## saying nothing: the role check too, not only the honest error (Michael, Dec 4, the Test
+## juror fix), so a doubted hearing never counts against its teller.
+static func reading_hearing(card: Dictionary, listener: Dictionary) -> float:
+	var rel: Dictionary = listener.get("reading_reliability", {})
+	var acc: String = str(card.get("accuracy_origin", ""))
+	var h: float = 1.0
+	if acc == "" or not rel.has(acc):
+		for key in [Solver.semantic_key(card), card.get("fact_id", ""), card.id]:
+			if key != "" and rel.has(key):
+				h = float(rel[key])
+				break
+	if (card.has("relay_source") or card.has("route_origin")) and rel.has(card.id) and acc != card.id:
+		h *= float(rel[card.id])
+	return clampf(h, 0.0, 1.0)
+
+## reading_error without the listener's doubt of the reading itself (its hearing and route,
+## poison or Delusion), which goes to the role check instead (CaseEval._with_reading_doubt)
+## so it isn't charged twice: the trust in its teller ("reading_teller_rel") and an accepted
+## challenge, from DEFAULT_ERR (OWN_ERR for its own).
+static func reading_error_gift(card: Dictionary, listener: Dictionary, own_ids: Array = []) -> float:
+	var r: float = float(listener.get("reading_teller_rel", {}).get(card.id, 1.0))
+	r *= float(listener.get("challenge_reports", {}).get(card.id, 1.0)) * float(listener.get("challenge_sources", {}).get(card.get("source", ""), 1.0))
+	var base_err: float = OWN_ERR if card.id in own_ids else DEFAULT_ERR
+	return clampf(1.0 - clampf(r, 0.0, 1.0) * (1.0 - base_err), OWN_ERR, 1.0)
 
 ## The chance a reading is wrong despite a good, healthy source, for this listener:
 ## their reliability for it (impairment, a doubted route, a challenge they accept),

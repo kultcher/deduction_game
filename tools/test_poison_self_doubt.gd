@@ -25,7 +25,7 @@ func check(ok: bool, label: String) -> void:
 	print(("PASS: " if ok else "FAIL: ") + label)
 
 
-## Constance (a Dowser here) read "none of Hollis and Merrin is evil" on day 1. `told`: the
+## The listener (a Dowser here) read "none of Hollis and Merrin is evil" on day 1. `told`: the
 ## other cards she hears, [teller, role, day, phase, data].
 func _game(own: Array, told: Array, poisoner: bool = true):
 	Caches.clear_all()
@@ -44,7 +44,7 @@ func _game(own: Array, told: Array, poisoner: bool = true):
 			p.npc_trust[id] = 1.0
 	if not poisoner:
 		g.w.case_script.minions = g.w.case_script.minions.filter(func(m): return m != "poisoner")
-	var n = g.w.npcs[0]
+	var n = _listener(g)
 	n.role = "dowser"
 	n.workshop_state["reasoning_mode"] = "full"
 	for o in own:
@@ -55,9 +55,19 @@ func _game(own: Array, told: Array, poisoner: bool = true):
 	return g
 
 
+## The listener: a good soul none of the cards are about or from. It used to be the first NPC
+## (Constance), until #804's deal pool made her the Demon on this seed, so it is found, not named.
+const NAMED = ["hollis", "merrin", "nisha", "odette", "agnes"]
+func _listener(g):
+	for p in g.w.npcs:
+		if not p.is_evil() and not (p.id in NAMED):
+			return p
+	return null
+
+
 ## Two refreshes: the chances and the stored doubt after each.
 func _run(g) -> Dictionary:
-	var n = g.w.npcs[0]
+	var n = _listener(g)
 	g.w.defer_beliefs = false
 	var out: Dictionary = {}
 	for i in [1, 2]:
@@ -138,7 +148,7 @@ func _init() -> void:
 	#    night-0 register, against the same reading as a night-0 Dowser's.
 	var g8 = _game(OWN, [CLASH])
 	_run(g8)
-	var n8 = g8.w.npcs[0]
+	var n8 = _listener(g8)
 	var plan8: Dictionary = g8._workshop_plans.get(n8.id + ":good", {})
 	var doubt_as: Dictionary = {}
 	for role in ["registrar", "dowser"]:

@@ -10,6 +10,9 @@ const SourceDoubt = preload("res://workshop/source_doubt.gd")
 const Connections = preload("res://workshop/connections.gd")
 const Jury = preload("res://workshop/jury.gd")
 const OwnGiftDoubt = preload("res://workshop/own_gift_doubt.gd")
+const Gifts = preload("res://sim/gifts.gd")
+const Chronology = preload("res://workshop/chronology.gd")
+const Tuning = preload("res://sim/tuning.gd")
 
 ## One shared belief refresh: prepare the plan ("before"), then re-prepare with its source
 ## doubt if that changed and apply it ("after"). One call since meeting plan M2's cleanup.
@@ -365,3 +368,117 @@ static func _stage_own_gift_doubt(n, proposal: Dictionary, adjusted: Dictionary)
 	else:
 		n.workshop_state.erase("own_delusion")
 	n.workshop_state["delusion_of"] = dl.of
+
+
+## A heard reading `n` may know is false (LieGuilt.reading_false; SourceDoubt.reading_false_share),
+## judged on n's latest plan with its source doubt applied, as its belief refresh judges: the plan's own copy of the reading when it holds one (heard before
+## this refresh), else a card built from the entry as a reading told directly is (a report in the
+## teller's name). {} for an evil mind, before its first plan, or when it can't be scored. Cached
+## on the plan, which a refresh replaces.
+static func reading_false(g, n, teller_id: String, entry: Dictionary) -> Dictionary:
+	# Evil asks through its cover mind (its shadow's ":cover" plan), as its good self would; never
+	# its real mind (Codex on #981: an evil observer of a lie about someone else).
+	if n == null or (n.is_evil() and not n.is_shadow):
+		return {}
+	var plan: Dictionary = g._workshop_plans.get(n.id + (":cover" if n.is_shadow else ":good"), {})
+	if plan.is_empty() or not plan.get("ready", false) or plan.get("empty", false):
+		return {}
+	var role: String = str(entry.get("role", ""))
+	var day: int = int(entry.get("day", -1))
+	var phase: String = ["morning", "afternoon", "evening", "night"][clampi(int(entry.get("phase", 3)), 0, 3)]
+	var data: Dictionary = entry.get("data", {}) if entry.get("data") is Dictionary else {}
+	# A sighting of someone else (entry.who) the listener's own knowledge contradicts (entry.known,
+	# SourceDoubt.sighting_false_share: Beadle's "caught lying about others"; Michael, Dec 12).
+	var who: String = str(entry.get("who", n.id))
+	var known: Dictionary = entry.get("known", {}) if entry.get("known") is Dictionary else {}
+	var key: String = "%s:%s:%s:%d:%s:%s" % [str(entry.get("kind", "reading")), teller_id, role, day, phase, str(data) + str(entry.get("block", "")) + ("" if known.is_empty() else who + str(known))]
+	if not plan.has("reading_false"):
+		plan["reading_false"] = {}
+	if plan.reading_false.has(key):
+		return plan.reading_false[key]
+	# The plan's own copy of the reading, or a card built from the entry and added to a copy of
+	# the plan before its doubt is applied, so the listener's doubt about that teller reaches a
+	# new reading too (Codex on #771); heard straight from its teller, its route is whole.
+	var judged: Dictionary = plan
+	var card: Dictionary = {}
+	# A sighting of `n` ({"kind": "sighting", "day": night, "block"}): the Changeling's face and
+	# the summons are in the judge's own honest share (SourceDoubt._sighting_false_share).
+	var sighting: bool = str(entry.get("kind", "")) in ["sighting", "alibi"]
+	# A vouch about someone else ({"kind": "alibi", "who": Y, "known": ...}: Y was home that night),
+	# scored as a sighting the listener's own glimpse contradicts (Beadle's vouch; Michael, Dec 12).
+	var vouch: bool = str(entry.get("kind", "")) == "alibi"
+	for c in plan.prepared.view.get("cards", []):
+		var same: bool = (str(c.get("kind", "")) == ("alibi" if vouch else "sighting") and who in c.get("subjects", [c.get("subject", "")]) and int(c.get("night", -1)) == day and (vouch or known.is_empty() or str(c.get("block", "")) == str(entry.get("block", "")))) if sighting \
+			else (str(c.get("kind", "")) == "report" and str(c.get("role", "")) == role and int(c.get("observed_at", {}).get("day", -1)) == day and SourceDoubt.same_content(c.get("data", {}), data))
+		if same and str(c.get("source", "")) == teller_id and not c.has("relay_source") and not bool(c.get("quoted", false)):
+			card = c
+			break
+	if card.is_empty() and sighting:
+		var at_block: String = str(entry.get("block", ""))
+		if vouch:
+			for p in plan.prepared.view.get("people", []):
+				if str(p.get("id", "")) == who:
+					at_block = str(p.get("home", ""))
+		card = {"id": "heard-sighting:" + key, "fact_id": "heard-sighting:" + key, "kind": "alibi" if vouch else "sighting", "source": teller_id, "subject": who, "subjects": [who],
+			"block": at_block, "night": day, "observed_at": {"day": day, "phase": "night"},
+			"hearing_weight": 1.0, "base_hearing_weight": 1.0, "known_lie": true}
+		judged = plan.duplicate()
+		judged["prepared"] = plan.prepared.duplicate()
+		judged.prepared["view"] = plan.prepared.view.duplicate()
+		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
+	elif card.is_empty():
+		card = {"id": "heard-reading:" + key, "fact_id": "heard-reading:" + key, "kind": "report", "source": teller_id, "role": role,
+			"data": data.duplicate(true), "subject": "", "subjects": Gifts.implicated(entry),
+			"night": day if phase == "night" or role in ["martyr", "sexton"] else -1,
+			"observed_at": {"day": day, "phase": phase}, "reported_at": {"day": g.w.day, "phase": ["morning", "afternoon", "evening", "night"][clampi(int(g.w.phase), 0, 3)]}}
+		# A Warden's guard walks to its target's home block, as LiveAssessment gives its reports
+		# (Codex on #771): the movement model reads the guard route from it.
+		if role == "warden":
+			for p in plan.prepared.view.get("people", []):
+				if str(p.get("id", "")) == str(data.get("target", "")):
+					card["block"] = str(p.get("home", ""))
+		# A reading observed inside a fallen Ill-Omened window carries the claimants it could
+		# have fallen under, as LiveAssessment.prepare marks them (Codex on #771), so the role
+		# check reads its poisoning in the worlds where one of them held the burden.
+		var t: int = Chronology.tick(card.observed_at)
+		var under: Array = plan.prepared.view.get("omen_windows", []).filter(func(o): return t >= int(o.from) and t < int(o.until)).map(func(o): return o.claimant)
+		if not under.is_empty():
+			card["omen_claimants"] = under
+		judged = plan.duplicate()
+		judged["prepared"] = plan.prepared.duplicate()
+		judged.prepared["view"] = plan.prepared.view.duplicate()
+		judged.prepared.view["cards"] = plan.prepared.view.get("cards", []) + [card]
+		# The worlds a reading needs, as LiveAssessment.prepare opens them for the plan's own: a
+		# role reading needs roles, and one that names a Demon, a Minion's role or a whole team
+		# needs identities, or a Seer's "the Demon is in the pair" holds in no world at all
+		# (Beadle on #782: seed 2's first meeting, before anyone told a Seer reading).
+		var opts: Dictionary = plan.prepared.view.get("world_options", {}).duplicate()
+		opts["roles"] = true
+		if role in ["archivist", "seer", "gravedigger", "chronicler", "augur", "executor", "registrar"]:
+			opts["identities"] = true
+		judged.prepared.view["world_options"] = opts
+		judged.prepared["listener"] = plan.prepared.listener.duplicate()
+		judged.prepared.listener["reading_reliability"] = plan.prepared.listener.get("reading_reliability", {}).duplicate()
+		# Heard straight from its teller, its route is whole; the plan's existing source doubt
+		# about that teller is already folded in, as LiveAssessment folds it into the plan's own
+		# reports, so _doubt_adjusted's swap of the old doubt for the new one keeps it (Codex on #771).
+		var prev_doubt: Dictionary = plan.input.listener.get("source_doubt", plan.input.listener.get("discounted", {}))
+		var previous: float = maxf(float(prev_doubt.get("%s:%d" % [teller_id, day], 0.0)), float(prev_doubt.get(teller_id + ":*", 0.0)))
+		judged.prepared.listener.reading_reliability[card.id] = 1.0 - previous
+		if role == "warden" and bool(data.get("saved", false)):
+			judged.prepared.listener.reading_reliability[card.id] *= Tuning.Roles.WARDEN_SAVE_RELIABILITY
+	# Judged as the belief refresh judges: with the listener's source doubt applied, so its
+	# honest doubt about a reading (poison, Delusion argued) reaches the role check, from the
+	# refresh's independent suspicion baseline, without its own effects (Codex on #771).
+	var bundle: Dictionary = SourceDoubt.derive(judged, n.ledger, n.workshop_state.get("manual_source_doubt", {}))
+	var baseline: Dictionary = _candidate_outside(n, n.workshop_state)
+	var adjusted: Dictionary = Shared._doubt_adjusted(judged, baseline, bundle.pre_eval, bundle.full, bundle.get("honest", {}), bundle.get("dishonest", null))
+	var view: Dictionary = adjusted.view
+	for c in view.get("cards", []):
+		if str(c.get("id", "")) == str(card.get("id", "")):
+			card = c
+			break
+	var out: Dictionary = SourceDoubt.sighting_false_share(view, card, adjusted.listener, known) if sighting and not known.is_empty() \
+		else SourceDoubt.reading_false_share(view, card, adjusted.listener)
+	plan.reading_false[key] = out
+	return out

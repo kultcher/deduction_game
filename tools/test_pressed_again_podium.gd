@@ -115,6 +115,18 @@ func _init() -> void:
 	var p3: float = float(told[3]) / maxf(1, tries[3])
 	print("confessed before the town: no earlier presses %d/%d (%.2f), three earlier %d/%d (%.2f)" % [told[0], tries[0], p0, told[3], tries[3], p3])
 	_check(tries[0] >= 30 and p3 > p0, "after earlier presses about the night, the walk is confessed more often")
+	# Admitting a night out on a hidden gift: privacy counts once, as openness (Michael, Dec 9).
+	var outing: Array = []
+	for sd in range(7300, 7400):
+		var w = _world(sd)
+		for m in w.living_good():
+			if outing.is_empty() and C.ROLES[m.role].get("night_walk", false) and m.secret.is_empty() and C.role_def(m.role).honest_outing(w, m, 1, load("res://sim/mind.gd"), true) == "":
+				m.claim_public = false
+				m.claimed_role = ""
+				m.history[w.time_key(1, C.NIGHT)] = "night:" + m.home_block
+				Podium.press_night(w, m, 1, true)
+				outing = w.dlog.entries.filter(func(x): return x.get("actor", "") == m.id and str(x.get("data", {}).get("topic", "")) == "podium_gift_outing")
+	_check(not outing.is_empty() and outing.back().data.has("openness") and not outing.back().data.has("cost_privacy") and outing.back().data.has("seen_out"), "admitting a night out on a gift, privacy counts once")
 	# Evil that owned the night, pressed again: may back into a spare walking gift, claimed publicly.
 	var backed := 0
 	var cases := 0

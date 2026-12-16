@@ -66,6 +66,14 @@ static func _maybe_approach(g, skip_id: String = "") -> void:
 	var n = c["npc"]
 	if c["agenda"] == "protect" and _promised_to(g, n):
 		return
+	if c["agenda"] == "protect":
+		var pk: String = Mind.protection_kind(g.w, n)
+		c["what"] = pk
+		if pk == "vigil":
+			var pt = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+			if pt != null:
+				c["suspect"] = pt.id
+				c["block"] = pt.home_block
 	g.approach = c
 	g.approached_id = n.id
 	g.approached_loc = n.loc
@@ -148,7 +156,8 @@ static func _approach_command(g, verb: String, rest: String) -> void:
 			n.pressed_today = 0  # A new conversation they chose to initiate.
 			g.state = "talk"
 			g.moved = true
-			g.loc = n.loc
+			# An NPC at home is at the bare "home"; the player calls at that NPC's own door.
+			g.loc = "home_" + n.id if n.loc == "home" else n.loc
 			g.w.player_loc = g.loc
 			g.talk_with = n
 			Mind.Dialogue.begin_conversation(n.dialogue_memory)
@@ -186,7 +195,8 @@ static func _protect_approach_answer(g, n, verb: String, rest: String) -> void:
 		"yes", "y", "accept", "promise", "agree":
 			n.pressed_today = 0  # Includes protection requests and their free disclosure.
 			g.state = "day"
-			_grant_protection(g, n, g.approach["what"] if g.approach.has("what") else Mind.protection_kind(g.w, n))
+			# The suspect this approach named, if any; a later request recomputes its own (Codex on #822).
+			_grant_protection(g, n, g.approach["what"] if g.approach.has("what") else Mind.protection_kind(g.w, n), str(g.approach.get("suspect", "")))
 			g._prompt("Where will you spend the %s? ('go <place | block | person>', e.g. 'go town hall', or a crime scene by the victim's name)" % g.w.phase_name().to_lower())
 		"no", "n", "decline", "refuse":
 			g.state = "day"
@@ -199,22 +209,26 @@ static func _protect_approach_answer(g, n, verb: String, rest: String) -> void:
 
 ## Yes to a request for protection: the usual promise, then either they tell you now (a
 ## trust x Composure roll) or once you've kept your word.
-static func _grant_protection(g, n, what: String) -> void:
+## `named_suspect`: the suspect the asking line named (the approach caches it); empty means
+## work it out now, as an in-conversation request does.
+static func _grant_protection(g, n, what: String, named_suspect: String = "") -> void:
 	if what == "ward" and (g.w.tools["ward"] <= 0 or g.offer.has("ward")):
 		what = "vigil" if Mind.protection_kind(g.w, n) == "vigil" else ""
 	var block: String = ""
+	var suspect_id: String = ""
 	if what == "vigil":
 		# The trade's Lookout is on the suspect they name (Michael, Nov 29), not their own block.
-		var t = VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
+		var t = g.w.by_id[named_suspect] if named_suspect != "" and g.w.by_id.has(named_suspect) else VigilSuspect.suspect_for(g.w, n, Tuning.Dialogue.VIGIL_SUSPECT_MIN_SUSP)
 		if t == null:
 			what = ""
 		else:
+			suspect_id = t.id
 			block = t.home_block
 	if what == "":
 		g._narr("You've nothing left to promise %s tonight." % n.name)
 		return
 	if not _promised_to(g, n):
-		_offer_command(g, n, what, true, block, "trade")
+		_offer_command(g, n, what, true, block, "trade", suspect_id)
 	var p: float = clampf(n.trust * n.traits.get("composure", 0.5) * Tuning.Dialogue.PROTECTION_DISCLOSE_MULT, Tuning.Dialogue.PROTECTION_DISCLOSE_MIN, Tuning.Dialogue.PROTECTION_DISCLOSE_MAX)
 	var now: bool = g.w.decision_roll(n, "protection_disclosure", p, {"trust": n.trust, "composure": n.traits.get("composure", 0.5)})
 	g.w.dlog.decision(n.id, "protection_disclosure", "outcome", now, {"trust": n.trust,
@@ -300,12 +314,12 @@ static func greeting_context(g, n) -> Dictionary:
 static func _talk_options(g, n) -> String:
 	if n.silenced:
 		# They can't answer (playtest 52102, seq 747): only what doesn't need their voice.
-		return "(silenced: present <card#> [for|against <name>] | offer ward|vigil (free) | bye)"
+		return "(silenced: present <card#> [for|against <name>] | offer ward|lookout (free) | bye)"
 	var why = " | ask why" if Mind.has_live_hint(g.w, n) else ""
 	# Michael, Nov 27: approved wording (playtest 52102).
 	var gift: String = "ask gift (their readings)" if n.claim_public or n.max_tier >= 3 else "ask gift"
 	var seen: String = "ask seen today" if g.w.day <= 1 else "ask seen today | ask seen yesterday [morning|afternoon|evening]"
-	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift>%s | present <card#> [for|against <name>] | offer ward|vigil (free) | bye)" % [gift, seen, why]
+	return "(3 questions: %s | ask night | %s | ask are <gift> | ask about <name or gift> | ask case%s | present <card#> [for|against <name>] | offer ward|lookout (free) | bye)" % [gift, seen, why]
 
 
 ## A repeated refusal only saves a player question slot. Keep the original NPC
@@ -467,8 +481,11 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 					var already_told = (n.max_tier >= 3 or n.claim_public) and n.claimed_role == grole
 					r = Social.answer_is_role(g.w, n, grole)
 					r["refusal_ask"] = "gift" if already_told else "are:" + grole
+				"case":
+					# "This case" (Michael, Dec 6): how they think it's going.
+					r = Mind.answer_case(g.w, n)
 				_:
-					g._err("Ask: gift | night | today | are <gift> | about <name or gift>")
+					g._err("Ask: gift | night | today | are <gift> | about <name or gift> | case")
 					return
 		"present", "show", "case":
 			var pr = GamePresentation._route_present(g, n, rest)
@@ -564,7 +581,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 					return
 				r = Mind.hear_accusation(g.w, n, s, g.board[num - 1])
 		"offer", "promise":
-			_offer_command(g, n, rest.strip_edges().to_lower())
+			var offered: String = rest.strip_edges().to_lower()
+			_offer_command(g, n, "vigil" if offered == "lookout" else offered)   # the player-facing name (Michael, Nov 29)
 			return
 		"apologise":
 			pass  # answered above
@@ -581,7 +599,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 			_close_conversation(g)
 			return
 		_:
-			g._err("In conversation: ask gift | ask night | ask today | ask seen <morning|afternoon|evening|yesterday [phase]> | ask are <gift> | ask about <name or gift> | present <card#> [for|against <name>] | bye")
+			g._err("In conversation: ask gift | ask night | ask today | ask seen <morning|afternoon|evening|yesterday [phase]> | ask are <gift> | ask about <name or gift> | ask case | present <card#> [for|against <name>] | bye")
 			return
 	if n.silenced and verb in ["tell", "accuse", "convince", "argue", "defend", "vouch", "trace_ask", "ward_context"]:
 		# They take it in (their beliefs move as usual) but can't say a word about it, so no
@@ -609,7 +627,7 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	if r.has("request") and not (r["request"]["kind"] == "protect" and _promised_to(g, n)):
 		g.pending_request = r["request"]
 		g.w.dlog.add("npc_request", n.id, "player", {"kind": g.pending_request["kind"]})
-		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a vigil on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
+		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a lookout on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
 		g._prompt("(They ask you to %s. 'yes' or 'no': answering is free.)" % what)
 		if g.questions_left <= 0:
 			return  # the answer closes the conversation
@@ -617,6 +635,8 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 		return
 	if g.questions_left <= 0:
+		if _maybe_lookout_ask(g, n, "end"):
+			return  # the answer closes the conversation
 		g._narr("%s has other things to do." % n.name)
 		_close_conversation(g)
 	else:
@@ -676,7 +696,7 @@ static func _answer_request_now(g, n, rq: Dictionary, verb: String, rest: String
 			return true  # _offer_command already showed the question count
 		"lookout":
 			if _promised_to(g, n):
-				g._err("You've already promised %s a vigil tonight." % n.name)
+				g._err("You've already promised %s a lookout tonight." % n.name)
 				return true
 			_offer_command(g, n, "vigil", true, str(rq["block"]), "suspect", str(rq.get("suspect", "")))
 			return true
@@ -759,7 +779,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 		"vigil":
 			var vg: Dictionary = g.offer.get("vigil", {})
 			if vg.has(n.id):
-				g._err("You've already promised %s a vigil tonight." % n.name)
+				g._err("You've already promised %s a lookout tonight." % n.name)
 				return
 			if block == "":
 				_offer_lookout(g, n)
@@ -775,7 +795,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 			else:
 				g._narr("You promise %s you'll keep watch over %s tonight." % [n.name, C.block_name(block)])
 		_:
-			g._err("Offer what? ('offer ward' or 'offer vigil')")
+			g._err("Offer what? ('offer ward' or 'offer lookout')")
 			return
 	g.talk_offered = g.talk_offered or g.state == "talk"
 	if not requested:
@@ -786,7 +806,7 @@ static func _offer_command(g, n, what: String, requested: bool = false, block: S
 	g.w.dlog.add("player_offer", "player", n.id, {"what": what, "block": watched, "requested": requested, "kind": kind, "suspect": suspect})
 	if n.is_evil():
 		Mind.Evil.note_player_offer(g.w, n, what, watched if what == "vigil" else n.id)
-	if g.state == "talk":
+	if g.state == "talk" and g.questions_left > 0:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 
 
@@ -803,7 +823,7 @@ static func _offer_lookout(g, n) -> void:
 		else:
 			_put_request(g, n, rq)
 			return
-	if g.state == "talk":
+	if g.state == "talk" and g.questions_left > 0:
 		g._prompt("(No question used. %d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
 
 
@@ -813,17 +833,20 @@ static func _put_request(g, n, rq: Dictionary) -> void:
 	g.pending_request = rq
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": rq["kind"], "suspect": rq.get("suspect", "")})
 	var t = g.w.by_id[rq["suspect"]]
-	g._prompt("(They ask you to keep a vigil on %s, to see if %s goes out. 'yes' or 'no': answering is free. %d question%s left)" % [C.block_name(rq["block"]), t.name, g.questions_left, "" if g.questions_left == 1 else "s"])
+	var rem: String = (" %d question%s left" % [g.questions_left, "" if g.questions_left == 1 else "s"]) if g.questions_left > 0 else ""
+	g._prompt("(They ask you to keep a lookout on %s, to see if %s goes out. 'yes' or 'no': answering is free.%s)" % [C.block_name(rq["block"]), t.name, rem])
 
 
-## As a conversation opens, they may ask you to keep a Lookout on someone they suspect
-## (sim/vigil_suspect.gd), or a scripted case makes them.
-static func _maybe_lookout_ask(g, n) -> void:
+## As a conversation opens (or closes when scripted with `when = "end"`), they may ask you to
+## keep a Lookout on someone they suspect (sim/vigil_suspect.gd), or a scripted case makes them.
+static func _maybe_lookout_ask(g, n, timing: String = "start") -> bool:
 	if n.silenced or not g.pending_request.is_empty() or _promised_to(g, n):
-		return
-	var rq: Dictionary = VigilSuspect.ask(g.w, n)
+		return false
+	var rq: Dictionary = VigilSuspect.ask(g.w, n, timing)
 	if not rq.is_empty():
 		_put_request(g, n, rq)
+		return true
+	return false
 
 
 ## What you've promised tonight, for the menus.
@@ -832,7 +855,7 @@ static func offer_text(g) -> String:
 	if g.offer.has("ward"):
 		parts.append("your ward to %s" % g.w.by_id[g.offer["ward"]].name)
 	for id in g.offer.get("vigil", {}):
-		parts.append("a vigil on %s to %s" % [C.block_name(g.offer["vigil"][id]), g.w.by_id[id].name])
+		parts.append("a lookout on %s to %s" % [C.block_name(g.offer["vigil"][id]), g.w.by_id[id].name])
 	return ", ".join(PackedStringArray(parts))
 
 
@@ -844,7 +867,7 @@ static func _settle_offers(g) -> void:
 	for id in g.offer.get("vigil", {}):
 		# A Lookout is on someone else's block now (Michael, Nov 29), so a ward on their door
 		# no longer keeps it: only a vigil on that block does.
-		promised.append([id, g.w.player_vigil == g.offer["vigil"][id], "vigil", g.offer.get("vigil_kind", {}).get(id, "trade")])
+		promised.append([id, g.w.player_vigil == g.offer["vigil"][id], "vigil", g.offer.get("vigil_kind", {}).get(id, "trade"), g.offer["vigil"][id]])
 	for p in promised:
 		var n = g.w.by_id[p[0]]
 		if not n.alive:
@@ -852,7 +875,9 @@ static func _settle_offers(g) -> void:
 		# A Lookout they asked for or named, not traded for: nobody's safety was at stake.
 		var lookout: bool = p.size() > 3 and p[3] == "suspect"
 		if p[1]:
-			Mind.set_trust(g.w, n, n.trust + Tuning.Trust.PROMISE_KEPT_BONUS, "the Demonologist kept their word (%s)" % p[2])
+			# A Lookout it asked for or named earns less than a ward (Michael, Dec 12): rapport only.
+			var bonus: float = Tuning.Trust.LOOKOUT_KEPT_BONUS if lookout else Tuning.Trust.PROMISE_KEPT_BONUS
+			Mind.set_trust(g.w, n, n.trust + bonus, "the Demonologist kept their word (%s)" % p[2])
 			g._narr("You keep your word to %s." % n.name)
 			if not lookout:
 				n.fear_eased = true  # less afraid to say what they are, from now on
@@ -860,7 +885,12 @@ static func _settle_offers(g) -> void:
 				g.divulge_due.append(n.id)
 		else:
 			var drop: float = Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP if lookout else Tuning.Trust.PROMISE_BROKEN_DROP
-			Mind.set_trust(g.w, n, n.trust - drop, "the Demonologist broke their word (%s)" % p[2])
+			var why: String = "the Demonologist broke their word (%s)" % p[2]
+			Mind.set_trust(g.w, n, n.trust - drop, why)
+			# The grievance remembers which block the Lookout was promised on, so the anger line
+			# can name it: "You promised to watch the Mill, and you didn't" (Michael, Dec 12).
+			if p[2] == "vigil":
+				Mind.tag_grievance(g.w, n, why, {"block": p[4]})
 			g._narr("You break your word to %s. They'll know by morning." % n.name)
 			if not lookout:
 				n.fear_eased = false  # and the fear comes back

@@ -2,6 +2,8 @@
 
 One file per entry, so no two PRs edit the same file. This replaced the single
 `docs/handoff_log.md` on Nov 17, 2026; that file is frozen and keeps the history before then.
+Entries from Nov 16 – Dec 5, 2026 have been moved to `docs/archive/handoff/` to keep this
+directory fast to scan.
 
 ## Naming
 

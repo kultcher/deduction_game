@@ -4,6 +4,8 @@
 ## uses, so the typed prompt still works as a fallback.
 extends Control
 
+## The Town Hall refusal (Michael, Dec 6; approved Dec 7), reused on the greyed button and marker.
+const TOWN_HALL_READ_TODAY = "You have already been through the Town Hall's records today. Come back tomorrow."
 const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const TermDefs = preload("res://ui/term_defs.gd")
@@ -18,6 +20,7 @@ const TraceArt = preload("res://ui/trace_art.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const LogText = preload("res://ui/log_text.gd")
 const Layout = preload("res://ui/main_layout.gd")
+const CaseNotesStore = preload("res://ui/case_notes_store.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 const SettingsPanel = preload("res://ui/settings_panel.gd")
 const QuitConfirm = preload("res://ui/quit_confirm.gd")
@@ -27,13 +30,22 @@ const DailyGuess = preload("res://ui/daily_guess.gd")
 const RevealOverlay = preload("res://ui/reveal/reveal_overlay.gd")
 const PacingOverlay = preload("res://ui/pacing/pacing_overlay.gd")
 const PacingPlans = preload("res://ui/pacing/pacing_plans.gd")
+const DeliberatingOverlay = preload("res://ui/deliberating_overlay.gd")
 
 var g
 ## The tutorial controller (ui/tutorial.gd), while one runs; null in every other case.
 var tutorial = null
+var _case_override: Dictionary = {}   # the tutorial's fixed case, while one runs
 var out: RichTextLabel
+var log_panel: PanelContainer
+var cmd_blocker: Control
+var deliberating
+var defer_deliberating: bool = true
+var _cmd_busy: bool = false
+var _est_deliberation_sec: float = 0.0
 var input: LineEdit
 var seed_box: SpinBox
+var tutorial_skip_button: Button
 var size_opt: OptionButton       # hidden: the New Case screen sets it (tests still drive it)
 var new_case_screen
 ## The script for the next case (sim/script_def.gd); null deals the Default script.
@@ -54,7 +66,8 @@ var case_state = CaseState.new()   # view, filters and selection shared by every
 var map
 var map_stage: Control
 var travel_button: Button   # "Travel to <block>" at the foot of a block's close-up (Michael, Nov 28)
-var gossip_button: Button   # "Listen to the gossip" in its place on the whole-town view, evenings (Nov 29)
+var gossip_button: Button   # "Listen to the gossip" once committed to the Square, evenings (Dec 1)
+var town_hall_button: Button   # "Check the Town Hall Records (n/3)" once committed to the Square, morning/afternoon (Dec 1)
 var conversation_view
 var conversation_show_map = false
 var _deferred_log_events: Array = []  # the phase change after a conversation that ran out of questions (see _run)
@@ -102,7 +115,13 @@ var _last_state = ""
 var _ward_target = ""       # choosing a night action does not own map highlighting
 var notes_win: Window
 var notes_edit: TextEdit
+var notes_dir: String = CaseNotesStore.NOTES_DIR
+## The running case's notes key, fixed when it starts; "" for the tutorial's case, whose notes
+## are never kept (not even after the tutorial ends mid-case).
+var _notes_key: String = ""
 var roles_win: Window
+var toolkit_win: Window   # ui/main_toolkit.gd
+var toolkit_box: VBoxContainer
 var roles_box: VBoxContainer
 var roles_scroll_cue: Control   # the script window's more-above/below cues
 var roles_pinned = false # Session preference; never saved with game/settings.
@@ -118,10 +137,12 @@ var headlines
 
 ## The screen is built in ui/main_layout.gd; this script keeps the state and the command flow.
 func _ready() -> void:
+	defer_deliberating = DisplayServer.get_name() != "headless"
 	reduced_motion = GameSettings.reduced_motion()
 	if DisplayServer.get_name() != "headless":
 		get_tree().auto_accept_quit = false   # the window's close button asks first (Nov 29)
-		GameSettings.apply_window_mode()
+		GameSettings.apply_window_mode(true)
+		GameSettings.apply_ui_scale(get_window())
 	Layout.build(self)
 
 func _consume_headlines() -> void:
@@ -140,6 +161,8 @@ func _consume_headlines() -> void:
 			headlines.enqueue(event)
 		return
 	pacing_open = true
+	if tutorial != null:
+		tutorial.sync_visibility()
 	# The courtroom may still be showing the condemned's last words: the sequence waits for
 	# them (Codex on #537). Deferred, so the meeting view has the events first.
 	call_deferred("_open_pacing_when_settled", plan, rest)
@@ -154,6 +177,8 @@ func _open_pacing_when_settled(plan: Array, rest: Array) -> void:
 		headlines.modulate.a = 0.0
 	PacingOverlay.open(self, g.w, plan, reduced_motion, func():
 		pacing_open = false
+		if tutorial != null:
+			tutorial.sync_visibility()
 		if headlines != null:
 			headlines.modulate.a = 1.0
 		for event in rest:
@@ -193,7 +218,7 @@ func _pacing_plan(events: Array) -> Array:
 			return []
 		if card.kind == "martyr":
 			return PacingPlans.execution(g.w, str(card.get("saved", "")), {"martyr": card.get("martyr", ""), "saved": card.get("saved", "")})
-		return PacingPlans.execution(g.w, str(card.subject[0]))
+		return PacingPlans.execution(g.w, str(card.subject[0]), {}, str(card.get("martyr_failed", "")))
 	# A night: the next dawn, or a night whose kill ended the game (no dawn comes then: the
 	# night returns before the morning report; Codex on #537).
 	var dawned: bool = "dawn" in kinds and g.w.day >= 2
@@ -236,7 +261,7 @@ func _on_side_activated(num) -> void:
 	input.caret_column = input.text.length()
 ## New case from the button: a fresh seed, unless you've typed one in since this case began.
 func _open_new_case_screen() -> void:
-	if g != null and (g.workshop_presenting or g.meeting_streaming()):
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
 	new_case_screen.count = int(size_opt.get_item_metadata(size_opt.selected))
 	new_case_screen.case_seed = _next_case_seed()
@@ -251,16 +276,29 @@ func _on_new_case_start(count: int, script_def, case_seed: int) -> void:
 			size_opt.select(i)
 	current_script = script_def
 	seed_box.value = case_seed
+	_end_tutorial()
 	_new_case()
 func _new_case_button() -> void:
 	seed_box.value = _next_case_seed()
+	_end_tutorial()
 	_new_case()
+## A new case the player asks for ends any tutorial and its fixed case (Codex on #693).
+func _end_tutorial() -> void:
+	_case_override = {}
+	if tutorial != null:
+		if tutorial.skipped.is_connected(_on_tutorial_skipped):
+			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
+		tutorial.skip()
+		tutorial.queue_free()
+		tutorial = null
 func _new_case() -> void:
-	if g != null and (g.workshop_presenting or g.meeting_streaming()):
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
 		return
 	conversation_finished = false
 	_phase_held = false
 	pacing_open = false
+	if tutorial != null:
+		tutorial.sync_visibility()
 	# Nothing from the last case carries over: its overlays, the meeting's held events, the
 	# approach, the reveal and the guess window (release audit, Nov 27).
 	for overlay in ["Pacing", "GrimReveal", "DailyGuess"]:
@@ -272,6 +310,7 @@ func _new_case() -> void:
 	daily_guess_open = false
 	daily_guess_off_for = null
 	reveal_seen_for = null
+	_est_deliberation_sec = 0.0
 	_deferred_meeting_events = []
 	meeting_show_map = false
 	approach_stage = ""
@@ -293,14 +332,25 @@ func _new_case() -> void:
 	headlines.clear()
 	g.stream_meeting = true
 	out.clear()
-	_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
-		current_script.duplicate_script() if current_script != null else null))
+	if not _case_override.is_empty():
+		# The tutorial's fixed case (sim/tutorial_case.gd): its seed, town, script and beats.
+		_print(g.new_case(int(_case_override["seed"]), int(_case_override["size"]), _case_override["script"], _case_override["scripted"]))
+	else:
+		# The player's Storyteller setting from the New Case screen (Michael, Dec 7). The
+		# tutorial's fixed case keeps the game's own.
+		if new_case_screen != null:
+			g.storyteller_setting = new_case_screen.storyteller
+		_print(g.new_case(int(seed_box.value), int(size_opt.get_item_metadata(size_opt.selected)),
+			current_script.duplicate_script() if current_script != null else null))
 	_consume_headlines()
 	# The Mistaken term's tooltip names only the causes this case's script allows.
 	TextTerms.set_honest_causes(preload("res://workshop/reading_challenges.gd").game_honest_causes(g.w.case_script))
 	case_view.set_game(g)
 	profile.setup(g, case_state)
 	cast_list.setup(g)
+	_notes_key = CaseNotesStore.case_key(g.w) if _case_override.is_empty() else ""
+	if _notes_key != "":
+		g.case_notes = CaseNotesStore.load_notes(_notes_key, notes_dir, g.w.seed_value)
 	notes_edit.text = g.case_notes
 	map.set_game(g)
 	_ward_target = ""
@@ -313,6 +363,9 @@ func _new_case() -> void:
 	if is_inside_tree() and show_script_at_start:
 		Roles.open(self)
 func _input(ev: InputEvent) -> void:
+	if _cmd_busy:
+		get_viewport().set_input_as_handled()
+		return
 	# Esc focuses the command line, but not under an overlay that owns the screen (the pacing
 	# sequence, the New Case screen, the grim reveal, the guess window) (release audit, Nov 27).
 	if ev is InputEventKey and ev.pressed and ev.keycode == KEY_ESCAPE and not case_view.visible and not daily_guess_open \
@@ -323,16 +376,13 @@ func _open_case_view() -> void:
 	case_view.refresh()
 	case_view.visible = true
 
-enum MoreItem { CAST, TIMELINE, SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION }
+enum MoreItem { SIDEBAR, LOG, WORKSHOP, NEW_CASE, SUSPICIONS, REDUCED_MOTION, EXIT, SETTINGS, SAVE_LOG, VERSION, MANUAL, TUTORIAL, MAIN_MENU }
 ## The More menu's last entry (Michael, Nov 22).
 const EXIT_GAME = "Exit Game"
+const MAIN_MENU = "Main Menu"   # DRAFT (Michael, Dec 6)
 
 func _on_more(i: int) -> void:
 	match i:
-		MoreItem.CAST:
-			_run("cast")
-		MoreItem.TIMELINE:
-			_run("timeline")
 		MoreItem.SIDEBAR:
 			side.visible = not side.visible
 		MoreItem.LOG:
@@ -346,18 +396,26 @@ func _on_more(i: int) -> void:
 		MoreItem.REDUCED_MOTION:
 			_set_reduced_motion(not reduced_motion)
 			GameSettings.set_reduced_motion(reduced_motion)
+		MoreItem.MANUAL:
+			open_field_manual()
+		MoreItem.TUTORIAL:
+			start_tutorial()
 		MoreItem.SETTINGS:
 			_open_settings()
 		MoreItem.SAVE_LOG:
 			_save_tester_log()
 		MoreItem.EXIT:
 			_request_quit()
+		MoreItem.MAIN_MENU:
+			_request_main_menu()
 
 ## Reduced motion, from More or Settings: the map follows at once, the overlays when they open.
 func _set_reduced_motion(on: bool) -> void:
 	reduced_motion = on
 	if map != null:
 		map.reduced_motion = on
+	if conversation_view != null:
+		conversation_view.set_reduced_motion(on)   # a paper puppet showing now (Codex on #784)
 	if more_popup != null:
 		more_popup.set_item_checked(more_popup.get_item_index(MoreItem.REDUCED_MOTION), on)
 
@@ -373,22 +431,28 @@ func open_field_manual(page_id: String = "") -> bool:
 	if g != null and g.w.case_script != null:
 		var sheet = g.w.case_script
 		script_roles = sheet.town + sheet.minions + sheet.demons
-	return FieldManual.open(self, script_roles, release_help(), page_id, not GameSettings.release_ui())
+	return FieldManual.open(self, script_roles, page_id, not GameSettings.release_ui())
 
-func release_help() -> String:
-	var w = g.w if g != null else null
-	return """How to play
-  Day: each morning, afternoon and evening allows one action. Choose a place on the map or a
-    button below: talk to someone, search, gossip at the tavern in the evening, check the Town
-    Hall's records, or wait.
-  Talking: a conversation allows three questions, from the buttons below it: ask about their
-    gift, where they were, or someone else; offer help; or present a card from your board.
-  Case board: everything you learn becomes a card. Build cases in the Case Workshop (More) and
-    present them at the meeting. Click a portrait to record what you think someone is.
-  Meeting: present a case, nominate someone, call on someone to speak, then vote.
-  Night: ward someone's door, keep a vigil on a block, or sleep.
-Your vote counts too. You win when the Demon is executed. You lose if you haven't executed the
-Demon's host by the end of Day %s, or if the Demon's host is one of two people left alive.""" % (str(w.max_days) if w != null else "6 (7 townsfolk) or the end of Day 8 (10 townsfolk)")
+## Back to the title screen (Michael, Dec 6). Mid-case it asks first, as leaving does; the case
+## stays behind the title until a new one is dealt, and any tutorial ends.
+func _request_main_menu() -> void:
+	# Not while testimony streams or a case is being put: the title's own actions couldn't
+	# replace the case then (Codex on #809), as with New case.
+	if title_screen == null or _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return
+	if g != null and not g.w.game_over:
+		QuitConfirm.request(self, true, "main_menu", show_main_menu)
+	else:
+		show_main_menu()
+
+func show_main_menu() -> void:
+	_end_tutorial()
+	# The case's own windows (the script, Case notes, any picker or popup) close, so none sits
+	# over the title or its New Case screen (Codex on #809).
+	for win in find_children("*", "Window", true, false):
+		if win.visible:
+			win.hide()
+	title_screen.open()
 
 ## Asks first (playtest release, Nov 29); mid-case it says the case isn't saved.
 func _request_quit() -> void:
@@ -447,7 +511,7 @@ func _open_live_workshop(number: int = 0) -> void:
 	case_view.refresh()
 	case_view.open_workshop(number)
 func _run_workshop(cmd: String, progress: Callable) -> void:
-	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
+	if _cmd_busy or conversation_finished or _phase_held or pacing_open or daily_guess_open:
 		return
 	if _tutorial_refuses(cmd):
 		return
@@ -455,7 +519,7 @@ func _run_workshop(cmd: String, progress: Callable) -> void:
 	_print("\n> " + cmd)
 	cast_list.prime()
 	_print(await g.workshop_command(cmd, progress))
-	if tutorial != null and tutorial.after_command(cmd, true):
+	if tutorial != null and await tutorial.after_command(cmd, true):
 		return   # a failure sent the tutorial back to its checkpoint
 	_capture_conversation(previous_state, cmd)
 	if not conversation_finished:
@@ -468,7 +532,19 @@ func _open_notes() -> void:
 	if g == null:
 		return   # no case yet (the title screen)
 	notes_edit.text = g.case_notes
-	notes_win.popup_centered()
+	Layout.popup_fitted(notes_win)
+func _on_notes_changed() -> void:
+	if g == null:
+		return
+	g.case_notes = notes_edit.text
+	if _notes_key != "":
+		CaseNotesStore.save_notes(_notes_key, g.case_notes, notes_dir)
+## The Notes button: a second click while the window is open puts it away again.
+func _toggle_notes() -> void:
+	if notes_win.visible:
+		notes_win.hide()
+	else:
+		_open_notes()
 func _open_theory() -> void:
 	_open_case_view()
 	case_view.open_theory()
@@ -490,14 +566,71 @@ func _tutorial_refuses(cmd: String) -> bool:
 	_print("\n> " + cmd + "\n" + why)
 	return true
 
+## Starts the guided first case (tutorial_beats.md): Beadle's fixed case, run by the step list
+## in ui/tutorial_steps.gd. `steps` overrides the list (tests). Replaying starts it afresh.
+func start_tutorial(steps: Array = []) -> void:
+	if _cmd_busy or (g != null and (g.workshop_presenting or g.meeting_streaming())):
+		return   # the case can't be replaced mid-presentation, as for New case (Codex on #693)
+	if tutorial != null:
+		if tutorial.skipped.is_connected(_on_tutorial_skipped):
+			tutorial.skipped.disconnect(_on_tutorial_skipped)   # replaced, not skipped by the player
+		tutorial.skip()
+		tutorial.queue_free()
+	var TutorialCase = preload("res://sim/tutorial_case.gd")
+	_case_override = {"seed": TutorialCase.SEED, "size": 7, "script": TutorialCase.case_script(), "scripted": TutorialCase.scripted()}
+	var deal := func():
+		var keep: Dictionary = _case_override
+		_new_case()
+		_case_override = keep
+		daily_guess_off_for = g   # no daily guess in the tutorial (tutorial_beats.md §1)
+	deal.call()
+	var Steps = preload("res://ui/tutorial_steps.gd")
+	tutorial = preload("res://ui/tutorial.gd").new(steps if not steps.is_empty() else Steps.STEPS)
+	if steps.is_empty():
+		tutorial.off_commands = Steps.OFF_COMMANDS
+		tutorial.off_buttons = Steps.OFF_BUTTONS
+	tutorial.restart = deal
+	tutorial.finished.connect(func():
+		_case_override = {}
+		GameSettings.set_tutorial_seen(true))
+	tutorial.skipped.connect(_on_tutorial_skipped)
+	add_child(tutorial)
+	tutorial.start(self)
+	refresh_actions()
+
+## Skip tutorial: before the player has done anything, it offers a case of their own (the New
+## Case screen); later, the tutorial case carries on without the narrator.
+func _on_tutorial_skipped() -> void:
+	if tutorial != null and tutorial.history.is_empty() and new_case_screen != null:
+		new_case_screen.case_seed = int(seed_box.value)
+		new_case_screen.open(false, debug_check.button_pressed, true)
+
 ## Rebuilds the action buttons (the tutorial, after its narrator's Continue).
 func refresh_actions() -> void:
 	Actions.refresh(self)
 
+const DELIBERATION_VERBS = ["wait", "sleep", "ward", "lookout", "bye", "leave", "done", "gossip", "vote", "nominate", "call", "present", "accuse"]
+
+func _is_deliberation_cmd(cmd: String) -> bool:
+	var verb0: String = cmd.strip_edges().get_slice(" ", 0).to_lower()
+	if verb0 in DELIBERATION_VERBS or verb0 in READING_VERBS:
+		return true
+	return g != null and g.state == "talk" and int(g.questions_left) <= 1
+
+func _should_show_deliberating(cmd: String) -> bool:
+	if not _is_deliberation_cmd(cmd):
+		return false
+	if _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY:
+		return true
+	return _est_deliberation_sec <= 0.0 and g != null and g.w != null and g.w.day >= 2 and g.w.living().size() >= 8
+
+func _record_deliberation_time(sec: float) -> void:
+	_est_deliberation_sec = sec if _est_deliberation_sec <= 0.0 else (0.6 * sec + 0.4 * _est_deliberation_sec)
+
 func _run(cmd: String) -> void:
 	# While a finished conversation or a reading holds the old phase, nothing runs until the
 	# player leaves or presses Done: a command would clear the page and strand the hold (Codex, #369).
-	if conversation_finished or _phase_held or pacing_open or daily_guess_open:
+	if _cmd_busy or conversation_finished or _phase_held or pacing_open or daily_guess_open:
 		return
 	if _tutorial_refuses(cmd):
 		return
@@ -508,8 +641,54 @@ func _run(cmd: String) -> void:
 		return
 	var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
 	cast_list.prime()
+	if defer_deliberating and _should_show_deliberating(cmd):
+		_run_deferred(cmd, previous_state, phase_before)
+		return
+	var t0: int = Time.get_ticks_msec()
 	var out: String = g.command(cmd)
-	if tutorial != null and tutorial.after_command(cmd):
+	if _is_deliberation_cmd(cmd):
+		_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+	await _after_run(cmd, previous_state, phase_before, out)
+
+func _run_deferred(cmd: String, previous_state: String, phase_before: Array) -> void:
+	var game = g
+	var raw = await _run_with_overlay(func(): return game.command(cmd) if game == g else "", true, 0.0, true)
+	if game != g or not is_inside_tree() or raw == null:
+		return
+	await _after_run(cmd, previous_state, phase_before, str(raw))
+
+## Shows the overlay (waiting one frame so it draws) and blocks input while running `work`
+## synchronously on the main thread.
+func _run_with_overlay(work: Callable, show_overlay: bool, ratio: float = 0.0, track_time: bool = false) -> Variant:
+	_cmd_busy = true
+	if input != null:
+		input.editable = false
+	if cmd_blocker != null:
+		cmd_blocker.visible = true
+	if show_overlay and deliberating != null:
+		deliberating.show_progress(ratio)
+		_place_deliberating()
+		await get_tree().process_frame
+		if not is_inside_tree():
+			deliberating.finish()
+			if cmd_blocker != null:
+				cmd_blocker.visible = false
+			_cmd_busy = false
+			return null
+	var t0: int = Time.get_ticks_msec()
+	var result = work.call()
+	var elapsed: float = float(Time.get_ticks_msec() - t0) / 1000.0
+	if track_time:
+		_record_deliberation_time(elapsed)
+	if deliberating != null:
+		deliberating.finish()
+	if cmd_blocker != null:
+		cmd_blocker.visible = false
+	_cmd_busy = false
+	return result
+
+func _after_run(cmd: String, previous_state: String, phase_before: Array, out: String) -> void:
+	if tutorial != null and await tutorial.after_command(cmd):
 		return   # a failure sent the tutorial back to its checkpoint
 	# A conversation that ran out of questions ended the phase too: what comes after it (the
 	# next phase's header, the meeting's headline, who was silenced) waits in the log until
@@ -593,6 +772,8 @@ func _log_events(evs: Array) -> void:
 ## Something is still being shown (a speaker, a vote count, a trace, the town still
 ## speaking): nothing moves on until it's done (Nov 7). The action pane offers Continue.
 func _presenting() -> bool:
+	if _cmd_busy:
+		return true
 	if g == null:
 		return false
 	return meeting_view.presenting() or g.meeting_streaming() or g.workshop_presenting or not inspect_pages.is_empty() or daily_guess_open
@@ -714,6 +895,8 @@ func _inspect_next() -> void:
 		_release_deferred_meeting()
 		if _phase_held:
 			_release_phase()
+		if tutorial != null:
+			tutorial.after_reading_closed()
 		# A search that ended the evening: the meeting waited for you to finish reading.
 		if g.meeting_streaming() and not conversation_finished:
 			_stream_meeting()
@@ -737,11 +920,49 @@ func _leave_finished_conversation() -> void:
 		_stream_meeting()
 	else:
 		_refresh_all()
+## A shortcut that walks somewhere and acts there: no walk when the player is already there,
+## since "go" to where you stand is refused and would stop the action (Codex on #715).
+func go_then(loc: String, cmd: String) -> void:
+	if g != null and str(g.loc) == loc:
+		_run(cmd)
+	else:
+		_run_seq(["go " + loc, cmd])
 ## Several commands from one click (e.g. walk to someone, then talk to them).
 func _run_seq(cmds: Array) -> void:
+	if _cmd_busy:
+		return
+	if defer_deliberating:
+		_run_seq_deferred(cmds)
+		return
 	for c in cmds:
 		var before = g.state
 		_run(c)
+		if g.meeting_streaming() or g.state == "approach" or _presenting():
+			break
+		if g.state == "over" or (before == g.state and g.last_events.any(func(e): return e.get("k", "") == "error")):
+			break
+
+func _run_seq_deferred(cmds: Array) -> void:
+	for c in cmds:
+		if _cmd_busy or conversation_finished or _phase_held or pacing_open or daily_guess_open:
+			break
+		if _tutorial_refuses(c):
+			break
+		var before = g.state
+		_print("\n> " + c)
+		if g.meeting_streaming() or g.workshop_presenting:
+			_print(g.command(c))
+			break
+		var phase_before: Array = [g.w.day, g.w.phase, g.state in ["meeting", "nomination"]]
+		cast_list.prime()
+		if _should_show_deliberating(c):
+			await _run_deferred(c, before, phase_before)
+		else:
+			var t0: int = Time.get_ticks_msec()
+			var res: String = g.command(c)
+			if _is_deliberation_cmd(c):
+				_record_deliberation_time(float(Time.get_ticks_msec() - t0) / 1000.0)
+			await _after_run(c, before, phase_before, res)
 		if g.meeting_streaming() or g.state == "approach" or _presenting():
 			break
 		if g.state == "over" or (before == g.state and g.last_events.any(func(e): return e.get("k", "") == "error")):
@@ -754,22 +975,47 @@ const STREAM_GAP = 0.15   # seconds between speakers, at least (the work itself 
 func _stream_meeting() -> void:
 	_refresh_all()
 	var game = g
+	var stream_elapsed: float = 0.0
+	var step_i: int = 0
+	var total_est: int = maxi(1, g.w.living().size()) if g != null and g.w != null else 1
 	while game == g and g.meeting_streaming():
 		await get_tree().process_frame
+		if game != g or not is_inside_tree():
+			break
 		if meeting_view.stage.waiting() > 0:
+			if deliberating != null and deliberating.visible:
+				deliberating.finish()
+			if cmd_blocker != null:
+				cmd_blocker.visible = false
 			continue
+		var show_now: bool = defer_deliberating and (stream_elapsed >= DeliberatingOverlay.SHOW_DELAY or _est_deliberation_sec >= DeliberatingOverlay.SHOW_DELAY)
 		var started: int = Time.get_ticks_msec()
-		g.testimony_step()
+		if show_now:
+			var ratio: float = clampf(float(step_i) / float(total_est), 0.0, 0.99)
+			await _run_with_overlay(func(): if game == g: game.testimony_step(); return null, true, ratio, false)
+			if game != g or not is_inside_tree():
+				break
+		else:
+			g.testimony_step()
+		var step_sec: float = float(Time.get_ticks_msec() - started) / 1000.0
+		stream_elapsed += step_sec
+		step_i += 1
 		meeting_view.consume(g.last_events)
 		_consume_headlines()
 		meeting_view.refresh()
 		Actions.refresh(self)   # Continue appears as soon as someone's on the stage
-		var left: float = STREAM_GAP - (Time.get_ticks_msec() - started) / 1000.0
+		var left: float = STREAM_GAP - step_sec
 		if left > 0.0:
 			await get_tree().create_timer(left).timeout
-	_refresh_all()
-	if case_view.visible and case_view.workshop != null:
-		case_view.workshop.refresh()
+	if deliberating != null:
+		deliberating.finish()
+	if cmd_blocker != null:
+		cmd_blocker.visible = false
+	_cmd_busy = false
+	if game == g and is_inside_tree():
+		_refresh_all()
+		if case_view.visible and case_view.workshop != null:
+			case_view.workshop.refresh()
 ## Finish a streamed meeting at once (tests and scripted clicks that can't wait).
 func finish_streaming() -> void:
 	while g != null and g.meeting_streaming():
@@ -857,13 +1103,26 @@ func _refresh_all() -> void:
 ## conversation over it), the meeting circle's top-left corner, or beside the Case board's
 ## "Back to town".
 func _process(_delta: float) -> void:
+	if _cmd_busy:
+		_place_deliberating()
+		return
 	_place_day_panel()
 	_sync_travel_button()
 	_place_nav_crumbs()
+	_place_deliberating()
+
+func _place_deliberating() -> void:
+	if deliberating == null or not deliberating.visible or log_panel == null:
+		return
+	deliberating.size = deliberating.get_combined_minimum_size()
+	var lr: Rect2 = log_panel.get_global_rect()
+	deliberating.global_position = Vector2(
+		round(lr.position.x + (lr.size.x - deliberating.size.x) * 0.5),
+		maxf(8.0, round(lr.position.y - deliberating.size.y - 12.0)))
 
 ## Shown on a block's close-up while the player hasn't chosen where to spend the phase.
 func _sync_travel_button() -> void:
-	if travel_button == null:
+	if _cmd_busy or travel_button == null:
 		return
 	var zb: String = map.zoom_block if map != null else ""
 	var show: bool = g != null and g.state == "day" and not g.moved and zb != "" and C.BLOCKS.has(zb) \
@@ -871,9 +1130,25 @@ func _sync_travel_button() -> void:
 		and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
 	travel_button.visible = show
 	if gossip_button != null:
-		gossip_button.visible = g != null and g.state == "day" and not g.moved and zb == "" and g.w.phase == C.EVENING \
+		gossip_button.visible = g != null and g.state == "day" and g.moved and g.w.loc_block(g.loc) == "square" and g.w.phase == C.EVENING \
 			and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
 			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
+	# Beside the gossip button, in the Travel button's slot: the Town Hall records, once
+	# committed to the Square in the morning/afternoon. Greyed out at 0/3, never hidden,
+	# so the budget stays visible (Michael, Dec 1).
+	if town_hall_button != null:
+		var th_show: bool = g != null and g.state == "day" and g.moved and g.w.loc_block(g.loc) == "square" and g.w.phase in [C.MORNING, C.AFTERNOON] \
+			and map_stage.visible and not conversation_view.visible and not pacing_open and not conversation_finished \
+			and (new_case_screen == null or not new_case_screen.visible) and not daily_guess_open
+		town_hall_button.visible = th_show
+		if th_show:
+			var th_label: String = "Check the Town Hall Records (%d/3)" % g.w.town_hall_uses_left
+			if town_hall_button.text != th_label:
+				town_hall_button.text = th_label
+		# Greyed out once read today, as well as at 0/3 (Michael, Dec 7): the sim refuses a second
+		# read the same day, and the tooltip says so in his approved words.
+		town_hall_button.disabled = g == null or not g.w.town_hall_open_today()
+		town_hall_button.tooltip_text = TOWN_HALL_READ_TODAY if g != null and g.w.town_hall_uses_left > 0 and not g.w.town_hall_open_today() else ""
 	if show:
 		var label: String = "Travel to %s" % C.block_name(zb)
 		if travel_button.text != label:
@@ -881,13 +1156,13 @@ func _sync_travel_button() -> void:
 		travel_button.set_meta("block", zb)
 
 func _on_travel_pressed() -> void:
-	if g == null or not travel_button.has_meta("block"):
+	if _cmd_busy or g == null or not travel_button.has_meta("block"):
 		return
 	var zb: String = str(travel_button.get_meta("block"))
 	preload("res://ui/travel_confirm.gd").request(self, g, zb, func(): _run("go " + zb))
 
 func _place_nav_crumbs() -> void:
-	if nav_crumbs == null:
+	if _cmd_busy or nav_crumbs == null:
 		return
 	var blocked: bool = g == null or (new_case_screen != null and new_case_screen.visible) or (case_view != null and case_view.visible) \
 		or pacing_open or conversation_finished or daily_guess_open
@@ -941,6 +1216,8 @@ func _select_person(id: String) -> void:
 	case_view.show_profile(id)
 	_refresh_profile()
 func _on_town_person_clicked(id: String) -> void:
+	if _cmd_busy:
+		return
 	var selected: String = "" if cast_list.selected == id else id
 	_day_pick = id   # their profile stays up either way
 	cast_list.selected = selected
@@ -965,12 +1242,14 @@ func _swatch(c: Color) -> ImageTexture:
 # ---------------------------------------------------------------- map clicks
 
 func _on_map_clicked(kind: String, id: String) -> void:
-	if _presenting() and kind != "npc":
+	if _cmd_busy or (_presenting() and kind != "npc"):
 		return
-	# By day, a block's people and buildings answer only once you've committed to that block;
-	# before, a click on them looks closer at the block (Michael, Nov 29). Travelling goes
+	# By day, a block's buildings answer only once you've committed to that block;
+	# before, a click on them looks closer at the block (Michael, Nov 29). People are
+	# exempt: clicking an NPC on a zoomed-in block opens their profile, committed or
+	# not (Michael, Dec 1) — profile viewing is free/read-only. Travelling goes
 	# through "Travel to <block>" and its question.
-	if g != null and g.state == "day" and kind in ["npc", "location", "scene", "home"]:
+	if g != null and g.state == "day" and kind in ["location", "scene", "home"]:
 		var target_block: String = _clicked_block(kind, id)
 		if target_block != "" and (not g.moved or target_block != g.w.loc_block(g.loc)):
 			if not g.moved and C.BLOCKS.has(target_block) and map.zoom_block != target_block:

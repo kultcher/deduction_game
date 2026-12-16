@@ -1,0 +1,30 @@
+**Alignment:** Whether a character is Good or Evil. The [Revenant](role:revenant)’s curse can turn a Good character Evil.
+**Bluff:** A Gifted Role that an Evil character pretends to hold, taken from Roles on the Script that weren’t dealt to Good characters.
+**Burden:** A modifier held by one Good character on top of their Gift. The holder of a Hidden Burden doesn’t know they have it.
+**Call On:** At a meeting, ask one person to share what they haven’t said yet. They may still hold back.
+**Case:** An argument built in the Case Workshop from a Premise and evidence cards, then filed and presented to the town or to one person. (Also used for a single game: “a 10-person case.”)
+**Circumstantial evidence:** What others report having seen or read, and Traces found at a scene.
+**Claim:** Anything a character states: a Gift, a reading, a sighting, an alibi, an accusation or a Burden.
+**Clemency:** Once per case, cancel another person’s nomination before the vote.
+**Concrete evidence:** What you witnessed yourself, items that name their owner, and Town Hall records.
+**Credibility:** How much the town trusts your judgement as a Demonologist, based largely on whether your past cases proved right.
+**Declaration:** Your public statement of whether the Demon is a night-walking kind or a Hexer, when the Script allows both. The town weighs evidence as if your Declaration were true.
+**Gift:** The special ability of a Good character’s Role. Evil Roles have abilities too, but “Gift” usually means the Good side.
+**Haunt:** A favorite place a character frequents when not working.
+**Lookout:** Your nightly watch on one block. You see residents leave home, not visitors arrive.
+**Mistaken:** A reading that was wrong but honestly reported, because something fooled the Gift.
+**Night order:** Night-walkers set out, Gifts give their readings, then the Demon kills.
+**Night-walking:** Leaving home at night to use an ability, visit someone, hunt or kill.
+**On the Block:** The person currently slated to hang at the end of the meeting.
+**Poisoned:** A Good character whose ability doesn’t work correctly, without them knowing. Poison can come from the Poisoner or the Ill-Omened.
+**Premise:** The claim a case argues, such as that someone is Evil, Good, the Demon or Marked.
+**Pressure:** The push a suspicious case puts on its subject to explain themselves, even if it doesn’t convince the town to hang them.
+**Rapport:** How much a person likes and trusts you personally, separate from whether they believe your latest case.
+**Reading:** Information produced by a Gift.
+**Registration:** How a character appears to a Gift that reads alignment, Role or Demonhood. A Marked character may register as Evil or as the Demon.
+**Script:** The list of Roles and Burdens that may be in play in a case. Being on the Script doesn’t mean a Role was dealt.
+**Silenced:** Unable to speak, share information, nominate or defend oneself, but still able to vote.
+**Speech evidence:** What someone said. It’s easy to say anything, so this generally weighs least.
+**Trace:** Something left at a murder scene that points to whoever frequents the places it names. A token names two places and a scent names three.
+**Turned:** A Good character made Evil by the Revenant’s curse until the curse is lifted.
+**Ward:** Once per case, a protective sigil on a door that prevents that night’s Demon kill there.

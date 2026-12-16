@@ -1,0 +1,5 @@
+The Demon is the primary antagonist of each case. They must be executed in order for Good to win. Demons generally attempt to kill someone each night, hoping to whittle the town down until no Good souls remain. This starts the night after you arrive, except for the [Breathstealer](role:breathstealer), which is already at work on Night 0. Different Demons have different methods of killing, but most of them involve night-walking. (See the [Hexer](role:daykiller) for an example of a non-night-walking Demon.)
+
+Demons behave similarly to Minions, but tend to be a little more cautious so as not to attract attention.
+
+Kills can fail, too: a [Ward](mechanic:ward) on the victim’s door or another protective Gift can stop one. When a Script allows more than one kind of Demon, telling them apart matters because they leave different evidence behind. You can tell the town which kind you believe it is with a [Declaration](guide:meeting_phase).

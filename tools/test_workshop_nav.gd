@@ -58,6 +58,22 @@ func _run() -> void:
 	await process_frame
 	var ed = scene.case_view.workshop.editor
 	var canvas = ed.canvas
+	# The tools column floats over the canvas (Dec 7): it reserves no layout width,
+	# the canvas spans the page, and clicks pass through except on the buttons.
+	check(ed.tools != null and ed.tools.get_parent() == ed, "the tools column floats over the editor, not beside the canvas")
+	check(ed.tools.mouse_filter == Control.MOUSE_FILTER_IGNORE, "the tools column itself is click-through")
+	var tools_buttons: Array = ed.tools.get_children().filter(func(c): return c is Button)
+	check(not tools_buttons.is_empty() and tools_buttons.all(func(b): return b.mouse_filter == Control.MOUSE_FILTER_STOP), "its buttons still take clicks (%d)" % tools_buttons.size())
+	check(absf(canvas.size.x - (ed.size.x - 32.0)) < 2.0, "the canvas spans the page (%s of %s)" % [str(canvas.size.x), str(ed.size.x)])
+	check(absf(canvas.overlay_width - (8.0 + ed.tools.size.x)) < 2.0, "the canvas knows where the floating column ends (%.1f)" % canvas.overlay_width)
+	# The fresh-case first open fits the premise at up to 1.25x (Dec 7): readable,
+	# not the old ~0.73 fit on the half-width sheet — and centred clear of the
+	# floating tools column, not parked underneath it.
+	var fit: float = minf((canvas.size.x - canvas.overlay_width - 100.0) / 300.0, (canvas.size.y - 60.0) / 236.0)
+	check(absf(canvas.zoom - clampf(minf(fit, 1.25), 0.35, 1.5)) < 0.01, "the first open zooms to %.2f (fit %.2f)" % [canvas.zoom, fit])
+	var premise_at: Vector2 = canvas._screen(canvas.world_rect(ed.board.selected)).get_center()
+	var visible_centre := Vector2((canvas.size.x + canvas.overlay_width) / 2.0, canvas.size.y / 2.0)
+	check(premise_at.distance_to(visible_centre) < 2.0, "and the premise is centred clear of the tools column (%s vs %s)" % [str(premise_at), str(visible_centre)])
 	var reader: String = str(reading.source)
 	var named: String = str(reading.subject[0])
 	check(int(reading.n) in ed.readings_for(reader, true), "FROM the reader includes their reading")
@@ -73,7 +89,17 @@ func _run() -> void:
 	var id: String = ed.add_evidence(int(reading.n))
 	check(id != "" and canvas.fresh.has(id), "the added card glows")
 	var at: Vector2 = canvas._screen(canvas.world_rect(id)).get_center()
-	check(at.distance_to(canvas.size / 2.0) < 2.0, "and the view centres on it (%s vs %s)" % [str(at), str(canvas.size / 2.0)])
+	# Centred clear of the tools column, not under it (Michael, Dec 12).
+	check(at.distance_to(canvas.view_centre()) < 2.0, "and the view centres on it, clear of the tools (%s vs %s)" % [str(at), str(canvas.view_centre())])
+	var card_rect: Rect2 = canvas._screen(canvas.world_rect(id))
+	check(canvas.overlay_width <= 0.0 or card_rect.position.x >= canvas.overlay_width, "the centred card isn't under the tools column (left %.0f, column %.0f)" % [card_rect.position.x, canvas.overlay_width])
+	canvas.pan = Vector2(-5000, -5000)
+	canvas.fit_case(true)
+	var all_left: float = INF
+	for cid in canvas.model.nodes:
+		if not canvas.model.nodes[cid].has("merged"):
+			all_left = minf(all_left, canvas._screen(canvas.world_rect(cid)).position.x)
+	check(canvas.overlay_width <= 0.0 or all_left >= canvas.overlay_width - 1.0, "All cards leaves every card clear of the tools column (left %.0f, column %.0f)" % [all_left, canvas.overlay_width])
 	# Moving it ends the glow.
 	canvas.drag = id
 	var mv = InputEventMouseMotion.new()
@@ -83,7 +109,7 @@ func _run() -> void:
 	check(not canvas.fresh.has(id), "moving the card ends its glow")
 
 	# Off-screen cards: one marker per direction, with the cards it covers.
-	canvas.pan = canvas.size / 2.0 - canvas.world_rect(id).get_center() * canvas.zoom + Vector2(canvas.size.x * 3.0, 0)
+	canvas.pan = canvas.view_centre() - canvas.world_rect(id).get_center() * canvas.zoom + Vector2(canvas.size.x * 3.0, 0)
 	canvas.queue_redraw()
 	await process_frame
 	await process_frame
@@ -105,6 +131,22 @@ func _run() -> void:
 	ed._bg_add(ri, false)
 	var have: int = want.filter(func(n): return ed.board.nodes.has("e:" + ed.Live.Evidence.normalize_card(g.board[n - 1]).id)).size()
 	check(have == want.size() and ed.board.nodes.size() >= before, "\"Add all readings about\" puts each of them on the canvas (%d of %d)" % [have, want.size()])
+	ed.bg_menu.hide()
+	# A person's voting and nomination record (Michael, Dec 7): a vote card counts when they
+	# voted for, voted against, or nominated.
+	var ppl: Array = g.w.living()
+	var GB = preload("res://game/game_board.gd")
+	GB._facts(g, [{"kind": "nomination", "subject": [ppl[0].id, ppl[2].id, ppl[1].id, ppl[3].id], "source": "player", "day": g.w.day, "phase": 3,
+		"nominee": ppl[0].id, "nominator": ppl[2].id, "yes": [ppl[1].id], "no": [ppl[3].id], "player_vote": "no",
+		"vote_outcome": "fails", "count": 1, "threshold": 4, "text": "Day %d vote on %s." % [g.w.day, ppl[0].name]}])
+	var vote_n: int = int(g.board.back().n)
+	check(vote_n in ed.votes_for(ppl[1].id) and vote_n in ed.votes_for(ppl[3].id) and vote_n in ed.votes_for(ppl[2].id),
+		"a vote is on the record of those for, those against, and the nominator")
+	check(not (vote_n in ed.votes_for(ppl[0].id)), "but not the nominee's own")
+	ed._background_menu(Vector2.ZERO)
+	check(ed.bg_votes.item_count == g.w.npcs.size() and ed.bg_menu.get_item_text(2) == ed.BG_VOTES_LABEL, "the menu offers everyone's record")
+	ed._bg_add_votes(ed._bg_people.find(ppl[3].id))
+	check(ed.board.nodes.has("e:" + ed.Live.Evidence.normalize_card(g.board[vote_n - 1]).id), "adding a record puts its votes on the canvas")
 	ed.bg_menu.hide()
 	# Several cards dropped at once come into view together (Codex, #323).
 	var several: Array = g.board.filter(func(c): return ed._usable(int(c.n))).map(func(c): return int(c.n)).slice(0, 4)

@@ -310,6 +310,15 @@ static func tavern_evening_gossip(g) -> Dictionary:
 			"fact": {"kind": "claim", "role": str(sc["role"]), "subject": [who.id], "source": "rumour",
 				"tavern_gossip": true, "workshop_usable": false, "pressable": false, "class": "speech",
 				"text": "Tavern rumour: %s claims to be the %s." % [who.name, rn]}})
+	for sh in load("res://sim/scripted_case.gd").tavern_haunts(w):
+		var h_who = w.by_id[sh["id"]]
+		var h_loc: String = str(sh["loc"])
+		var h_gkey: String = "haunt:%s:%s" % [h_who.id, h_loc]
+		if chosen.any(func(c): return str(c.get("gkey", "")) == h_gkey):
+			continue
+		chosen.insert(0, {"gkey": h_gkey, "tier": 3, "group": "scripted_haunt",
+			"body": "%s likes to hang out at %s." % [h_who.name, w.loc_name(h_loc)],
+			"profile_haunt": {"id": h_who.id, "loc": h_loc}})
 	if chosen.is_empty():
 		var quiet_lines: Array = ["You spend the evening nursing a cup in the corner, but the taproom talk turns up nothing beyond the weather."]
 		var quiet_vibe: Dictionary = town_vibe(g)

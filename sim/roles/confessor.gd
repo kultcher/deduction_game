@@ -106,8 +106,10 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 	var reg_evil: bool = is_evil
 	var marked_triggered: bool = false
 
-	# One roll, as everywhere else (World.registers_evil already rolls the Marked chance).
-	if target.secret_mod == "marked" and not is_evil and w.registers_evil(target):
+	# One roll, as everywhere else: the Storyteller's per-lean Marked rate (batch 5), or the world's
+	# own MARKED_EVIL_CHANCE with it off.
+	var st = w.storyteller
+	if target.secret_mod == "marked" and not is_evil and (st.registers_evil(w, n, target) if st != null else w.registers_evil(target)):
 		reg_evil = true
 		marked_triggered = true
 
@@ -118,13 +120,22 @@ func generate_reading(w, n, ctx: Dictionary, _mind) -> Dictionary:
 		why = "poisoned" if n.poisoned else "delusional"
 		if not is_evil:
 			forgot = true
+		elif st != null and st.is_active():
+			# Leaning evil (batch 5; Michael, Dec 7: "basically invert the readings"), an evil soul
+			# is remembered as good; otherwise as before, when it has a claim to hide behind.
+			var p: float = 0.6 if target.claimed_role != "" else 0.0
+			forgot = not st.choose_chance(w, "confessor_broken", p, true, {"for": n.id, "subject": target.id}, false, true, 1.0)
 		else:
 			if target.claimed_role != "" and not w.chance(0.4):
 				forgot = false
 			else:
 				forgot = true
+		if st != null and forgot != is_evil:
+			st.note_reading(w, st.broken_cause(n), n, [target.id], "forgot" if forgot else "good", "forgot" if is_evil else "good")
 	elif marked_triggered:
 		why = "a Marked soul reads as evil"
+		if st != null:
+			st.note_reading(w, "marked", n, [target.id], "forgot", "good")
 
 	var data: Dictionary = {}
 	if forgot:

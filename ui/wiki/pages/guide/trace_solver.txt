@@ -1,0 +1,5 @@
+To help you with the cross-referencing, you can use the Trace Solver by clicking its button at the bottom of the Case Board. In the Trace Solver, you can click one Trace for each day, and the Solver will automatically tell you: who fits all of the Traces, who is ruled out, and potential maybes. Since you start each case not knowing each character’s Haunts, learning as many of them as you can lets the Trace Solver provide a more accurate picture.
+
+# Traces and the Scion
+
+There are some special cases that change how you might interpret the Trace Solver’s result. The [Scion](role:scion) is a Minion type that may be “promoted” to become a new Demon if the original Demon is hanged. In that case, Traces left before and after the original Demon was hanged may point to different people. The Trace Solver includes a visual aid for a possible Scion promotion, but it only represents the possibility that it happened, not a guarantee.

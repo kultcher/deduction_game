@@ -10,6 +10,7 @@ const Evil = preload("res://sim/evil.gd")
 const Dialogue = preload("res://sim/dialogue.gd")
 const PsychologistRole = preload("res://sim/roles/psychologist.gd")
 const Burdens = preload("res://sim/burdens.gd")
+const MartyrDeclare = preload("res://sim/martyr_declare.gd")
 const MindWithheld = preload("res://sim/mind_withheld.gd")
 const SocialSeed = preload("res://sim/social_seed.gd")
 

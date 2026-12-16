@@ -23,7 +23,7 @@ func _init() -> void:
 	for want in ["mechanic:on_the_block", "mechanic:vigil", "mechanic:ward", "mechanic:clemency"]:
 		check(want in ids, "%s is marked in prose (got %s)" % [want, str(ids)])
 	check(not terms.find_matches("a ward of the parish").any(func(r): return r.get("id", "") == "mechanic:ward"), "a lower-case 'ward' in ordinary prose isn't marked")
-	check(TermDefs.control_tip("Ward Agnes's door (1 left)") != "" and TermDefs.control_tip("Keep vigil on the Docks") != "", "action buttons find their tooltips by label")
+	check(TermDefs.control_tip("Ward Agnes's door (1 left)") != "" and TermDefs.control_tip("Keep a lookout on the Docks") != "", "action buttons find their tooltips by label")
 	check(TermDefs.control_tip("Talk to Agnes") == "", "a button with no entry gets none")
 	# Mistaken: its tooltip names only the causes the case in play allows (Michael, Nov 19).
 	Terms.set_honest_causes(null)

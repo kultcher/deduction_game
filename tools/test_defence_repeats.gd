@@ -5,6 +5,11 @@ const Shared = preload("res://workshop/shared_ledger.gd")
 var checks = 0
 var fails = 0
 
+## Good townsfolk without a burden (an Ill-Omened or Unrequited defender reads otherwise), so
+## the cast is chosen by what the checks need rather than by seat.
+func _plain(w) -> Array:
+	return w.living_good().filter(func(n): return n.secret_mod == "")
+
 func _init() -> void:
 	for size in [7, 10]:
 		_reveal(size)
@@ -36,7 +41,7 @@ func _game(size: int):
 func _reveal(size: int) -> void:
 	var g = _game(size)
 	var w = g.w
-	var goods: Array = w.living_good()
+	var goods: Array = _plain(w)
 	var d = goods[0]
 	var accuser = goods[1]
 	var listener = goods[2]
@@ -81,10 +86,10 @@ func _reveal(size: int) -> void:
 func _challenges(size: int) -> void:
 	var g = _game(size)
 	var w = g.w
-	var source = w.living_good()[0]
-	var d = w.living_good()[1]
-	var observer = w.living_good()[2]
-	var other = w.living_good()[3]
+	var source = _plain(w)[0]
+	var d = _plain(w)[1]
+	var observer = _plain(w)[2]
+	var other = _plain(w)[3]
 	d.role = "surveyor"
 	d.secret = {}
 	d.traits.confidence = 0.7
@@ -105,10 +110,10 @@ func _challenges(size: int) -> void:
 	check(observer.suspicion == once and _defences(observer).size() == 1, "the same rival does not stack on the next day")
 	var g2 = _game(size)
 	var w2 = g2.w
-	var source2 = w2.living_good()[0]
-	var d2 = w2.living_good()[1]
-	var observer2 = w2.living_good()[2]
-	var other2 = w2.living_good()[3]
+	var source2 = _plain(w2)[0]
+	var d2 = _plain(w2)[1]
+	var observer2 = _plain(w2)[2]
+	var other2 = _plain(w2)[3]
 	d2.role = "surveyor"
 	d2.secret = {}
 	d2.traits.confidence = 0.7
@@ -142,8 +147,8 @@ func _challenges(size: int) -> void:
 func _plea(size: int) -> void:
 	var g = _game(size)
 	var w = g.w
-	var d = w.living_good()[0]
-	var observer = w.living_good()[1]
+	var d = _plain(w)[0]
+	var observer = _plain(w)[1]
 	d.role = "surveyor"
 	d.secret = {}
 	d.claim_public = false

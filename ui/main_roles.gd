@@ -15,10 +15,12 @@ static var _icon_shader: Shader = null
 
 ## The roles list (the script, as in Clocktower): the town's gifts on the left; the demon's
 ## side and the secrets on the right. Each with its icon, what it does, and who has claimed it.
-static func setup_summary(count: int) -> String:
+## `no_burdens`: a script with no burdens (the tutorial) leaves the burden count out.
+static func setup_summary(count: int, no_burdens: bool = false) -> String:
 	# Setup rules count burdens (code: secrets), not holders.
 	var rules: Dictionary = C.SETUPS.get(count, {"town": count - 2, "minions": 1, "secrets": 1})
-	return "Good: %d gifted townsfolk / %d burden%s · Evil: %d minion%s / 1 demon" % [rules.town, rules.secrets, "" if rules.secrets == 1 else "s", rules.minions, "" if rules.minions == 1 else "s"]
+	var burdens: String = "" if no_burdens else " / %d burden%s" % [rules.secrets, "" if rules.secrets == 1 else "s"]
+	return "Good: %d gifted townsfolk%s · Evil: %d minion%s / 1 demon" % [rules.town, burdens, rules.minions, "" if rules.minions == 1 else "s"]
 
 static func set_pinned(m, on: bool) -> void:
 	m.roles_pinned = on
@@ -33,9 +35,16 @@ static func hide(m) -> void:
 		build(m, true)
 	m.roles_dock.hide()
 
+## The Roles button: a second click while Roles is showing puts it away again.
+static func toggle(m) -> void:
+	if m.roles_showing and (m.roles_win.visible or m.roles_dock.visible):
+		hide(m)
+	else:
+		open(m)
+
 static func open(m) -> void:
 	m.roles_showing = true
-	var embedded: bool = m.roles_pinned and not m.case_view.visible
+	var embedded: bool = m.roles_pinned and not m.case_view.visible and dock_fits(m)
 	var host = m.roles_dock if embedded else m.roles_window_box
 	if m.roles_content.get_parent() != host: m.roles_content.reparent(host)
 	build(m, embedded)
@@ -43,7 +52,7 @@ static func open(m) -> void:
 	if embedded:
 		m.roles_win.hide()
 	elif not m.roles_win.visible:
-		m.roles_win.popup_centered()
+		load("res://ui/main_layout.gd").popup_fitted(m.roles_win)
 
 static func state_key(m) -> String:
 	return JSON.stringify([m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w.npcs.map(func(n): return [n.id, n.claimed_role, n.max_tier >= 3, n.claim_public]),
@@ -54,19 +63,39 @@ static func build(m, embedded: bool) -> void:
 	for ch in m.roles_box.get_children():
 		m.roles_box.remove_child(ch)
 		ch.queue_free()
+	build_sheet(m.roles_box, m.g.w.case_script, m.g.w.n_npcs, m.g.w.minion_ids.size(), m.g.w, embedded)
+
+## The script sheet for any script, in play or not (the New Case screen's Preview, Michael,
+## Dec 7). `w` is the case in play, for who has claimed what; null before a case is dealt.
+static func build_sheet(box: Container, sc, n_npcs: int, minions: int, w, embedded: bool) -> void:
+	# Every script sheet opens with the script's name in the headline face (Michael, Dec 7).
+	var title = Label.new()
+	title.name = "ScriptName"
+	title.text = str(sc.name)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	UITheme.set_headline(title, 26)
+	title.add_theme_color_override("font_color", UITheme.color("red"))
+	box.add_child(title)
 	# Four stacked sections, as on a Clocktower script sheet: gifts, secrets, minions, demons.
 	# Each lays its roles out in two columns in the window, one when pinned beside the profile.
 	var sections = VBoxContainer.new()
 	sections.name = "ScriptSections"
 	sections.add_theme_constant_override("separation", 14)
 	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.roles_box.add_child(sections)
-	var sc = m.g.w.case_script
-	var minions: int = m.g.w.minion_ids.size()
-	group(m, sections, "Gifts of the town", sc.town, "good", embedded)
-	group(m, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
-	group(m, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
-	var demon_box = group(m, sections, "Demon" if sc.demons.size() == 1 else "Demons: one in play", sc.demons, "evil", embedded)
+	box.add_child(sections)
+	# The gifted-townsfolk count comes from the same setup table as setup_summary
+	# (C.SETUPS): 5 in a 7-person town, 7 in a 10-person one. The fallback is the
+	# same count as n_npcs - minions - 1, so it holds at both call sites, in play
+	# and in the New Case preview (where w is null).
+	var gifts: int = int(C.SETUPS.get(n_npcs, {"town": n_npcs - minions - 1}).town)
+	group(w, sections, "Gifts of the town: %d in play" % gifts, sc.town, "good", embedded)
+	if not sc.secrets.is_empty():
+		group(w, sections, burden_heading(sc.secrets_in_play), sc.secrets, "secret", embedded)
+	group(w, sections, "Minions: %d in play" % minions, sc.minions, "evil", embedded)
+	# Exactly one Demon is in play in every game; sc.demons lists the possible
+	# demons on the script, not the count in play, so it is never counted here.
+	var demon_box = group(w, sections, "Demon: 1 in play", sc.demons, "evil", embedded)
 	var night_rule = Label.new()
 	night_rule.name = "DemonNightRule"
 	night_rule.text = C.DEMON_NIGHT_RULE
@@ -75,19 +104,21 @@ static func build(m, embedded: bool) -> void:
 	demon_box.add_child(night_rule)
 	var summary = Label.new()
 	summary.name = "SetupSummary"
-	summary.text = setup_summary(m.g.w.n_npcs)
+	summary.text = setup_summary(n_npcs, sc.secrets.is_empty())
 	summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary.add_theme_color_override("font_color", UITheme.color("ink"))
-	m.roles_box.add_child(summary)
+	box.add_child(summary)
 	var bottom_pad = Control.new()
 	bottom_pad.custom_minimum_size = Vector2(0, 12)
-	m.roles_box.add_child(bottom_pad)
+	box.add_child(bottom_pad)
 
 ## The burdens section's heading (Michael, Nov 21: "secret" becomes "burden" on the sheet).
 const BURDEN_TIP = "Burden: something that weighs on a townsperson, on top of their gift. The script lists the possible burdens and how many are in play. A hidden burden's holder doesn't know they carry it."
 
 static func burden_heading(in_play: int) -> String:
-	return "Burdens: %s in play, on top of a gift" % ("one" if in_play == 1 else str(in_play))
+	# Numeral, like the Minions heading ("Minions: %d in play"): the word form
+	# ("one") was the odd one out once every heading carries its count (Dec 7).
+	return "Burdens: %d in play, on top of a gift" % in_play
 
 ## Who the player knows has claimed burden `kind`: before the town, or to the player alone
 ## (as gifts are shown, so a double claim stands out; Michael, Q21).
@@ -118,7 +149,7 @@ void fragment() {
 	return mat
 
 ## One section: its heading, then its roles in a grid. Returns the section box.
-static func group(m, parent: Container, title: String, roles: Array, team: String, embedded: bool) -> VBoxContainer:
+static func group(w, parent: Container, title: String, roles: Array, team: String, embedded: bool) -> VBoxContainer:
 	var team_color: Color = UITheme.color(ROLE_TEAM_COLOR[team])
 	var box = VBoxContainer.new()
 	box.name = "Section_" + team
@@ -178,10 +209,12 @@ static func group(m, parent: Container, title: String, roles: Array, team: Strin
 		d.add_theme_color_override("font_color", UITheme.color("ink_soft"))
 		col.add_child(d)
 		var who: Array = []
-		if team == "secret":
-			who = burden_claimers(m.g.w, r)
+		if w == null:
+			pass   # no case yet: nobody has claimed anything
+		elif team == "secret":
+			who = burden_claimers(w, r)
 		else:
-			for n in m.g.w.npcs:
+			for n in w.npcs:
 				if n.claimed_role == r and (n.claim_public or n.max_tier >= 3):
 					who.append("%s (%s)" % [n.name, "to the town" if n.claim_public else "told you"])
 		if not who.is_empty():
@@ -193,3 +226,15 @@ static func group(m, parent: Container, title: String, roles: Array, team: Strin
 			c2.add_theme_color_override("font_color", UITheme.color("red").darkened(0.2))
 			col.add_child(c2)
 	return box
+
+## Whether the pinned side panel fits beside the map, the townsfolk and the profile. At a larger
+## UI scale the logical screen can be too narrow (1808 px wanted, 1536 at 125%), and the script
+## shows as its window instead, though it stays pinned (Michael, Dec 11, larger UI scales).
+static func dock_fits(m) -> bool:
+	var upper: Control = m.roles_dock.get_parent()
+	var sep: int = upper.get_theme_constant("separation")
+	var need: float = m.roles_dock.get_combined_minimum_size().x
+	for c in upper.get_children():
+		if c is Control and c != m.roles_dock and c.visible:
+			need += c.get_combined_minimum_size().x + sep
+	return need + 16.0 <= m.get_viewport_rect().size.x

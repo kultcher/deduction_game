@@ -1,6 +1,7 @@
 name: Balance sweep
 
-# Overnight autoplay sweep on dynamic scripts (docs/balance_sweep.md). Manual only.
+# Overnight autoplay sweep, on dynamic scripts unless a cell asks for The Usual Sinners
+# (docs/balance_sweep.md). Manual only.
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,7 @@ on:
         description: "Games per cell"
         default: "2000"
       cells:
-        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7)}'
+        description: 'JSON list of cells: {"npcs": 7|10, "mode": "passive"|"bot"|"bot_pre_m4"|"no_present"|"present_vote" (bot modes may end _nocross / _nodeclare), "insight": 1.0, "force_demon": "daykiller" (optional), "storyteller": "off"|"neutral"|"evil"|"good" (optional; play is auto), "script": "default" (optional: The Usual Sinners instead of dynamic scripts), "procs": autoplay processes per shard (default 2 for 10 NPCs, 4 for 7), "games_per_proc": restart autoplay after this many games (default 2 for 10 NPCs, 0 = never for 7), "probe": comma-separated read-only probes (optional, e.g. "res://tools/probes/agency_reply.gd")}'
         default: '[{"npcs":7,"mode":"passive"},{"npcs":10,"mode":"passive"},{"npcs":7,"mode":"bot","insight":1.0},{"npcs":10,"mode":"bot","insight":1.0}]'
       costs:
         description: 'Seconds per game per core on a runner, by "<npcs>_<mode>" (sizes the shards)'
@@ -25,6 +26,9 @@ on:
       ref:
         description: "Branch, tag or sha to sweep (blank: the dispatched ref)"
         default: ""
+      recollect_run:
+        description: "Re-collect only: the run id of an earlier sweep whose collect failed. Skips planning and shards, downloads that run's shard artifacts and runs this ref's collect step on them (the other inputs are ignored)"
+        default: ""
 
 permissions:
   contents: read
@@ -36,6 +40,7 @@ env:
 
 jobs:
   plan:
+    if: inputs.recollect_run == ''
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
@@ -68,6 +73,13 @@ jobs:
               if base not in ("passive", "bot", "bot_pre_m4", "no_present", "present_vote") or npcs not in (7, 10):
                   raise SystemExit("bad cell %r: mode must be passive, bot, bot_pre_m4, no_present or present_vote (bot modes may end _nocross / _nodeclare; the _connections and _legacy suffixes went with the belief-model switch, purge phase 3), npcs 7 or 10" % (c,))
               force = str(c.get("force_demon", ""))
+              probe = str(c.get("probe", ""))
+              st = str(c.get("storyteller", ""))
+              if st not in ("", "auto", "off", "neutral", "evil", "good"):
+                  raise SystemExit("bad cell %r: storyteller must be auto, off, neutral, evil or good" % (c,))
+              script = str(c.get("script", "dynamic")) or "dynamic"
+              if script not in ("dynamic", "default"):
+                  raise SystemExit("bad cell %r: script must be dynamic or default (The Usual Sinners)" % (c,))
               cost = float(costs.get("%d_%s" % (npcs, mode), costs.get("%d_bot" % npcs, 220)))
               procs = int(c.get("procs", 2 if npcs == 10 else 4))
               gpp = int(c.get("games_per_proc", 2 if npcs == 10 else 0))
@@ -77,8 +89,8 @@ jobs:
               for i in range(k):
                   a = seed0 + i * size; b = min(seed0 + games, a + size)
                   if a < b:
-                      name = "%d_%s_%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), a)
-                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "first": a, "last": b, "procs": procs, "games_per_proc": gpp})
+                      name = "%d_%s_%s%s%s%s%s_%d" % (npcs, mode, ("%g" % ins), ("_" + force if force else ""), ("_st_" + st if st else ""), ("_sinners" if script == "default" else ""), ("_probe" if probe else ""), a)
+                      shards.append({"name": name, "npcs": npcs, "mode": mode, "insight": ins, "force_demon": force, "storyteller": st, "script": script, "first": a, "last": b, "procs": procs, "games_per_proc": gpp, "probe": probe})
           if len(shards) > int(os.environ["MAX_SHARDS"]):
               raise SystemExit("%d shards exceed max_shards; raise target_hours or lower games" % len(shards))
           print("%d shards" % len(shards))
@@ -119,12 +131,26 @@ jobs:
           FIRST: ${{ matrix.first }}
           LAST: ${{ matrix.last }}
           FORCE_DEMON: ${{ matrix.force_demon }}
+          STORYTELLER: ${{ matrix.storyteller }}
+          SCRIPT: ${{ matrix.script }}
           PROCS: ${{ matrix.procs }}
           GAMES_PER_PROC: ${{ matrix.games_per_proc }}
+          PROBE: ${{ matrix.probe }}
         run: |
           # Only pass --force-demon when a cell asks for it, so refs from before the flag still run.
           FORCE_ARGS=()
           if [ -n "$FORCE_DEMON" ]; then FORCE_ARGS=(--force-demon "$FORCE_DEMON"); fi
+          # The same for --storyteller (Phase 2): only when a cell asks for it.
+          if [ -n "$STORYTELLER" ]; then FORCE_ARGS+=(--storyteller "$STORYTELLER"); fi
+          # And --script, only for a cell on The Usual Sinners. A ref whose sweep_shard.py lacks it
+          # would quietly deal dynamic scripts instead, so that shard fails rather than mislabel.
+          if [ "$SCRIPT" = "default" ]; then
+            if python3 tools/sweep_shard.py --help 2>/dev/null | grep -q -- "--script"; then
+              FORCE_ARGS+=(--script default)
+            else
+              echo "::error::this ref's sweep_shard.py has no --script; it can't sweep The Usual Sinners"; exit 1
+            fi
+          fi
           # The same for --games-per-proc, which refs from before Nov 28 lack: pass it only when the
           # checked-out sweep_shard.py supports it (Codex, #585), else run those shards unrestarted.
           if [ "${GAMES_PER_PROC:-0}" -gt 0 ]; then
@@ -132,6 +158,15 @@ jobs:
               FORCE_ARGS+=(--games-per-proc "$GAMES_PER_PROC")
             else
               echo "::warning::this ref's sweep_shard.py has no --games-per-proc; running without restarts"
+            fi
+          fi
+          # Read-only agency probes (Michael, Dec 14), only when a cell asks for them; a ref whose
+          # sweep_shard.py lacks --probe fails the shard rather than sweep without them.
+          if [ -n "$PROBE" ]; then
+            if python3 tools/sweep_shard.py --help 2>/dev/null | grep -q -- "--probe"; then
+              FORCE_ARGS+=(--probe "$PROBE")
+            else
+              echo "::error::this ref's sweep_shard.py has no --probe; it can't run the agency probes"; exit 1
             fi
           fi
           python3 tools/sweep_shard.py --godot "$GODOT_BIN" \
@@ -153,14 +188,21 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # pushes the results to sweep-results/run-<id> (artifact storage can be unreachable)
+      actions: read     # a re-collect reads another run's artifacts
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.ref }}
+      # A re-collect (recollect_run) downloads an earlier run's shard artifacts: run 49431041463's
+      # collect failed on a half-written probe row before #1035's fix, and a re-run of the job
+      # keeps the workflow it was dispatched with (Seneschal, Dec 15). With no token the action
+      # reads the current run, as before.
       - uses: actions/download-artifact@v4
         with:
           pattern: sweep-*
           path: parts
+          run-id: ${{ inputs.recollect_run || github.run_id }}
+          github-token: ${{ inputs.recollect_run != '' && github.token || '' }}
       - name: Merge and report
         run: |
           mkdir -p report
@@ -172,6 +214,39 @@ jobs:
           cat report/sweep_report.md >> "$GITHUB_STEP_SUMMARY"
           echo "===== sweep_report.md ====="; cat report/sweep_report.md
           gzip -k report/sweep_merged.jsonl
+          # Agency probe rows (cells with "probe"): one gzipped file per probe, every shard's seeds.
+          # Cells share seeds, so each row gains "cell": the shard's name without its first seed
+          # (and without "_probe"), as the artifact directory sweep-<name> carries it.
+          python3 - <<'PY'
+          import glob, gzip, json, os, re
+          files = {}
+          for p in sorted(glob.glob("parts/*/probe/*.jsonl")):
+              m = re.match(r"(.+)_(\d+)\.jsonl$", os.path.basename(p))
+              if m:
+                  shard = os.path.basename(os.path.dirname(os.path.dirname(p)))
+                  cell = re.sub(r"(_probe)?_\d+$", "", shard[len("sweep-"):] if shard.startswith("sweep-") else shard)
+                  files.setdefault(m.group(1), []).append((cell, p))
+          # A game the shard killed for time can leave a half-written last row: skip and count it
+          # rather than lose the whole report (Codex on #1035).
+          bad = 0
+          for name, paths in files.items():
+              with gzip.open("report/probe_%s.jsonl.gz" % name, "wt", encoding="utf-8") as out:
+                  for cell, p in paths:
+                      with open(p, encoding="utf-8", errors="replace") as fh:
+                          for n, line in enumerate(fh, 1):
+                              if not line.strip():
+                                  continue
+                              try:
+                                  row = json.loads(line)
+                              except ValueError:
+                                  bad += 1
+                                  print("probe %s: unreadable row %d in %s (%s), skipped" % (name, n, os.path.basename(p), cell))
+                                  continue
+                              row["cell"] = cell
+                              out.write(json.dumps(row) + "\n")
+              print("probe %s: %d games, cells %s" % (name, len(paths), sorted({c for c, _ in paths})))
+          print("probe rows skipped as unreadable: %d" % bad)
+          PY
       # Upload before the push: the push step empties the checkout (report/ included).
       - name: Upload report
         uses: actions/upload-artifact@v4
@@ -182,12 +257,16 @@ jobs:
             report/sweep_summary.json
             report/sweep_merged.jsonl.gz
             report/sweep_errors.jsonl
+            report/probe_*.jsonl.gz
           retention-days: 90
       - name: Push results branch
+        env:
+          RECOLLECT: ${{ inputs.recollect_run }}
         run: |
           branch="sweep-results/run-${{ github.run_id }}"
           sha="$(git rev-parse HEAD)"
           mkdir -p "$RUNNER_TEMP/res" && cp report/sweep_report.md report/sweep_summary.json report/sweep_merged.jsonl.gz report/sweep_errors.jsonl "$RUNNER_TEMP/res/"
+          cp report/probe_*.jsonl.gz "$RUNNER_TEMP/res/" 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan "$branch"
@@ -195,6 +274,7 @@ jobs:
           find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           cp "$RUNNER_TEMP"/res/* .
           printf 'Balance sweep run %s on %s. See docs/balance_sweep.md on main.\n' "${{ github.run_id }}" "$sha" > README.md
+          if [ -n "$RECOLLECT" ]; then printf 'Re-collected from the shard artifacts of run %s.\n' "$RECOLLECT" >> README.md; fi
           git add -A
           git commit -qm "Balance sweep results, run ${{ github.run_id }} ($sha)"
           git push -q origin "$branch"

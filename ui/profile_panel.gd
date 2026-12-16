@@ -7,6 +7,7 @@
 extends VBoxContainer
 
 signal changed                # guess or notes saved
+signal manual_requested(id: String)
 signal card_clicked(num)
 signal card_context_requested(num, at)
 signal profile_workshop_requested(person_id: String, facet: String)
@@ -38,7 +39,7 @@ var conf_opt: OptionButton      # confidence in the role guess: Flimsy, Maybe, L
 var secret_opt: OptionButton
 var secret_conf_opt: OptionButton
 var tab_buttons: Array = []
-var body: RichTextLabel
+var body: FormattedTextLabel
 var _page: PanelContainer
 var _shown: Array = []   # everything below the name list: hidden until someone is chosen
 var bars
@@ -109,6 +110,7 @@ func build() -> void:
 	claim_icon.custom_minimum_size = Vector2(22, 22)
 	crow.add_child(claim_icon)
 	claim_label = FormattedTextLabel.new()
+	claim_label.connect("manual_requested", manual_requested.emit)
 	claim_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	claim_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	claim_label.fit_content = true
@@ -208,13 +210,16 @@ func build() -> void:
 			profile_workshop_requested.emit(current(), "personality"))
 	pv.add_child(bars)
 	body = FormattedTextLabel.new()
+	body.card_links_require_modifier = true
+	body.connect("manual_requested", manual_requested.emit)
 	body.bbcode_enabled = true
 	body.hint_underlined = false
 	UITheme.rich_text_fonts(body, UITheme.serif())
 	body.context_menu_enabled = false
 	body.meta_hover_started.connect(func(meta):
 		var value = str(meta)
-		_hovered_card = value.substr(5).to_int() if value.begins_with("card:") else 0
+		_hovered_card = int(meta.get("card", 0)) if meta is Dictionary else (
+			value.substr(5).to_int() if value.begins_with("card:") else 0)
 		if value.begins_with("profile:"):
 			var parts = value.split(":")
 			if parts.size() >= 3:
@@ -241,8 +246,9 @@ func build() -> void:
 	body.add_theme_color_override("default_color", UITheme.color("ink"))
 	body.meta_clicked.connect(func(meta):
 		var s = str(meta)
-		if s.begins_with("card:"):
-			var n = s.substr(5).to_int()
+		var n := int(meta.get("card", 0)) if meta is Dictionary else (
+			s.substr(5).to_int() if s.begins_with("card:") else 0)
+		if n > 0 and not body.opens_manual(meta):
 			if state != null:
 				state.select_card(n)
 			card_clicked.emit(n))
@@ -408,6 +414,7 @@ func refresh() -> void:
 	bars.show_traits(p["traits"], id)
 	if tab == 0:
 		_hold_page_size.call_deferred()
+	_hold_panel_size.call_deferred()
 
 ## The page keeps at least the size it has on the About tab (the traits view), so switching to
 ## "Their claims" or "About them" doesn't shrink it and shift the screen (Michael, Nov 29).
@@ -416,10 +423,20 @@ func _hold_page_size() -> void:
 		return
 	_page.custom_minimum_size = _page.custom_minimum_size.max(_page.get_combined_minimum_size())
 
-func _append_profile(text: String, context: Dictionary = {}) -> void:
+## The panel keeps at least the size it has once someone is shown, so the empty "Choose
+## someone" state reserves the same footprint and the column doesn't jump when a person is
+## clicked (Michael, Dec 1). Town screen only (compact): the case-board instance is
+## untouched. Mirrors _hold_page_size, one level up; the layout floor in main_layout.gd
+## covers the first paint, before anyone has been viewed.
+func _hold_panel_size() -> void:
+	if not compact or not is_inside_tree():
+		return
+	custom_minimum_size = custom_minimum_size.max(get_combined_minimum_size())
+
+func _append_profile(text: String, context: Dictionary = {}, card_number: int = 0) -> void:
 	var style = {"surface": "paper", "icon_size": 18}
 	style.merge(context, true)
-	renderer.append_to(body, formatter.format_text(text, style))
+	renderer.append_to(body, formatter.format_text(text, style), card_number)
 
 func _render_page(id: String, p: Dictionary) -> void:
 	body.clear()
@@ -483,6 +500,6 @@ func _render_entries(cards: Array, id: String) -> void:
 		_append_profile("\n%s " % CardModel.time_label(t), {"base_color": Color("8a7a5a"), "opacity": opacity})
 		body.push_meta("card:%d" % c["n"])
 		_append_profile("#%d %s" % [c["n"], c.get("text", "")], {"base_color": Color("7a1f1a") if c.get("kind", "") == "deduction" else UITheme.color("ink"),
-			"opacity": opacity, "role_context": c.get("kind", "") == "claim"})
+			"opacity": opacity, "role_context": c.get("kind", "") == "claim"}, c["n"])
 		body.pop()
 		_append_profile(" (%s)" % ", ".join(PackedStringArray(heard)), {"base_color": Color("8a7a5a"), "font_size": 14, "opacity": opacity})

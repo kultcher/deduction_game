@@ -3,6 +3,7 @@
 ## a refusal or a home lie after owning it. After a confession before the town, the private
 ## retelling uses the podium's words, with no plea to keep it quiet.
 extends SceneTree
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Game = preload("res://game/game.gd")
 const MindDialogue = preload("res://sim/mind_dialogue.gd")
 const MindAnswers = preload("res://sim/mind_answers.gd")
@@ -42,21 +43,20 @@ func _setup(g):
 	n.claimed_role = ""
 	n.claim_public = false
 	n.max_tier = 0
-	n.secret = {"kind": "errand", "text": "was fetching a tonic for a sick aunt", "me": "was fetching a tonic for my sick aunt"}
-	n.secret_mod = ""
+	FixtureSeeds.make_unrequited(g.w, n)
 	n.secret_known = false
 	n.lied_nights = []
 	n.trust = 0.0
 	n.pressure = 0.0
 	n.traits["privacy"] = 1.0
-	n.history[g.w.time_key(1, C.NIGHT)] = "night:market"
+	n.history[g.w.time_key(1, C.NIGHT)] = "night:" + str(n.secret["dest"])
 	n.dialogue_memory["night_accounts"] = {}
 	return n
 
 func _confessed(n, public: bool) -> void:
 	n.secret_known = true
-	n.dialogue_memory["night_accounts"] = {"1": {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "block": "market",
-		"day": 1, "phase": C.NIGHT, "secret_kind": "errand", "public": public}}
+	n.dialogue_memory["night_accounts"] = {"1": {"kind": "secret", "subject": [n.id], "owner": n.id, "source": n.id, "block": str(n.secret["dest"]),
+		"day": 1, "phase": C.NIGHT, "secret_kind": "unrequited", "public": public}}
 
 func _kinds(facts: Array) -> Array:
 	return facts.map(func(f): return str(f.get("kind", "")))

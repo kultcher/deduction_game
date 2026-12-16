@@ -2,7 +2,7 @@
 ##   1. Sum-to-1 invariant over all script roles + "nobody walked" (GD & C#).
 ##   2. C# kernel vs GDScript mirror parity (exact < 1e-12) across alignments, Marked, Hexer.
 ##   3. Crowded-night dilution (E[1/(1+K)] vs naive 1 - prod(1 - P)).
-##   4. Marked matching: MARKED_EVIL_CHANCE / E for evil roles, (1 - MARKED_EVIL_CHANCE) * g for good.
+##   4. Marked matching: MARKED_CHECK_CHANCE / E for evil roles, (1 - MARKED_CHECK_CHANCE) * g for good.
 ##   5. End-to-end CaseEval: honest Monitor points at evil/Marked crosser; impossible claim catches liar.
 ##   6. Smarter evil Monitor bluffs: no sg.role leak, no dead/non-walking/teammate-bluff roles, seen-walker handling.
 extends SceneTree
@@ -146,6 +146,22 @@ func _test_sum_to_one_and_parity() -> void:
 			var s_cs: float = float(bridge.LiveMonitorWalkedScore(pw, fh_s, dt))
 			max_score_err = maxf(max_score_err, absf(s_gd - s_cs))
 	_check(max_score_err < 1e-12, "C# MonitorScoreWorld matches GDScript mirror across sound/Delusional/evil worlds (max err=%s)" % str(max_score_err))
+	# A8 (Michael, Dec 7): a "no one walked" table, scored by pNobody / 0.4, matches too.
+	var mon_n: Dictionary = mon_p.duplicate(true)
+	mon_n["id"] = "mon_nob"
+	mon_n["fact_id"] = "mon_nob"
+	mon_n["data"] = {"block": "square", "walked": false}
+	var cards_n: Array = [claim_p1, mon_n]
+	var view_n: Dictionary = _make_view(cards_n, town, minions, demons)
+	var f_n: Dictionary = LiveActivity.factors(view_n, cards_n, {})[0]
+	var fh_n: int = LiveActivity._ensure_factor_handle(f_n)
+	var mt_n: Dictionary = f_n.monitor_tables[0]
+	var max_nob_err: float = 0.0
+	for sw in score_worlds:
+		var pw: int = SolverBackend.pack_world(sw)
+		for dt in [false, true]:
+			max_nob_err = maxf(max_nob_err, absf(LiveActivity.monitor_walked_score_gd(mt_n, sw, dt) - float(bridge.LiveMonitorWalkedScore(pw, fh_n, dt))))
+	_check(bool(mt_n.get("nobody", false)) and max_nob_err < 1e-12, "a 'no one walked' table: C# matches the GDScript mirror (max err=%s)" % str(max_nob_err))
 
 
 func _test_broken_monitor_closed_form() -> void:
@@ -155,7 +171,7 @@ func _test_broken_monitor_closed_form() -> void:
 		"source_idx": 0, "night": 1, "role_kind": 0, "target_good_idx": 1, "monitor_good_idx": 0,
 		"town_count": 7, "minion_count": 2, "demon_count": 1, "omen_mask": 0,
 		"told_cursed": false, "night_cursed": false, "broken_chance": 0.1,
-		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,
 		"claimed_good_idx": [-1, 1, -1, -1, -1, -1, -1],
 		"cross_good": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 		"cross_minion": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -164,16 +180,17 @@ func _test_broken_monitor_closed_form() -> void:
 	}
 	var w_del: Dictionary = {"evil": (1 << 5) | (1 << 6), "demon": 5, "marked": -1, "modifier": "delusional", "holders": (1 << 0), "converted": -1}
 	var sc_quiet_del: float = LiveActivity.monitor_walked_score_gd(mt_quiet, w_del, false)
-	_check(absf(sc_quiet_del - (1.0 / 0.6)) < 1e-12,
-		"Broken/Delusional Monitor on quiet block scores (1/S)/(0.6/S) = 1/0.6 (got %.6f)" % sc_quiet_del)
+	# A broken Monitor says anything plausible (Michael, Nov 30): its branch is neutral.
+	_check(absf(sc_quiet_del - 1.0) < 1e-12,
+		"Broken/Delusional Monitor on a quiet block is neutral (got %.6f)" % sc_quiet_del)
 
-	# Certain named-role crosser (P_nobody = 0, P_walk = 1): broken Monitor NEVER names the
-	# true crosser's role, so brokenRatio == 0 (floored at 1e-30).
+	# Certain named-role crosser: a broken Monitor's word is still neutral, not read by the
+	# sim's exact pattern of mistakes.
 	var mt_certain: Dictionary = mt_quiet.duplicate(true)
 	mt_certain["cross_good"][1] = 1.0
 	var sc_certain_del: float = LiveActivity.monitor_walked_score_gd(mt_certain, w_del, false)
-	_check(sc_certain_del <= 1e-29,
-		"Broken/Delusional Monitor when named role is certain to cross scores ~0 (got %s)" % str(sc_certain_del))
+	_check(absf(sc_certain_del - 1.0) < 1e-12,
+		"Broken/Delusional Monitor when the named role is certain to cross is neutral too (got %s)" % str(sc_certain_del))
 
 
 func _test_declared_demon_and_scion_split() -> void:
@@ -231,7 +248,7 @@ func _test_crowded_dilution_and_marked() -> void:
 		"source_idx": 0, "role_kind": 0, "target_good_idx": 1, "monitor_good_idx": 0,
 		"town_count": 7, "minion_count": 2, "demon_count": 1, "omen_mask": 0,
 		"told_cursed": false, "night_cursed": false, "broken_chance": 0.05,
-		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_EVIL_CHANCE,
+		"hearing_weight": 1.0, "marked_evil_chance": Tuning.Setup.MARKED_CHECK_CHANCE,
 		"claimed_good_idx": [-1, 1, 2, -1, -1, -1, -1],
 		"cross_good": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
 		"cross_minion": [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0],
@@ -257,10 +274,10 @@ func _test_crowded_dilution_and_marked() -> void:
 	mt_demon["role_kind"] = 2  # demon role
 	mt_demon["target_good_idx"] = -1
 	var p_demon_m: float = LiveActivity.monitor_walked_prob_gd(mt_demon, w_marked, false)
-	var exp_evil: float = Tuning.Setup.MARKED_EVIL_CHANCE / 3.0  # 2 minions + 1 demon
-	var exp_good: float = 1.0 - Tuning.Setup.MARKED_EVIL_CHANCE
+	var exp_evil: float = Tuning.Setup.MARKED_CHECK_CHANCE / 3.0  # 2 minions + 1 demon
+	var exp_good: float = 1.0 - Tuning.Setup.MARKED_CHECK_CHANCE
 	_check(absf(p_good_m - exp_good) < 1e-12 and absf(p_minion_m - exp_evil) < 1e-12 and absf(p_demon_m - exp_evil) < 1e-12,
-		"Marked crosser matches evil roles at MARKED_EVIL_CHANCE/E (%.4f) and own good role at 1-MARKED_EVIL_CHANCE (%.4f)" % [p_minion_m, p_good_m])
+		"Marked crosser matches evil roles at MARKED_CHECK_CHANCE/E (%.4f) and own good role at 1-MARKED_CHECK_CHANCE (%.4f)" % [p_minion_m, p_good_m])
 
 
 func _test_case_eval_end_to_end() -> void:

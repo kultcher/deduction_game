@@ -46,6 +46,8 @@ static func show(m, content: Control, anchor: Control) -> void:
 		# Embedded popup positions are in logical viewport units, not screen pixels.
 		var origin = anchor.global_position if anchor.get_window().gui_embed_subwindows else anchor.get_screen_position()
 		pos = Vector2i(origin) + Vector2i(0, int(anchor.size.y))
+	if m.get("tutorial") != null and m.tutorial.active():
+		m.tutorial.decorate_popup(content)
 	preload("res://ui/column_menus.gd").fit_picker(m.popup, content, pos)
 
 ## Meeting plan M2a: nominate on the case on deck (your latest case naming them), update it
@@ -105,9 +107,12 @@ static func press_menu(m, anchor: Control, id: String) -> void:
 		m._button(v, "Press a card from case #%d…" % case_n, func():
 			m.popup.hide()
 			card(m, "Press %s with which card from the case?" % t.name, func(c): return int(c.n) in case_cards and fits.call(c), func(num, _x): m._run("press card %d" % num), false))
-	m._button(v, "Press them with a card…", func():
+	var press_card_btn = m._button(v, "Press them with a card…", func():
 		m.popup.hide()
 		card(m, "Press %s with which card?" % t.name, fits, func(num, _x): m._run("press card %d" % num), false))
+	if not m.g.board.any(fits):
+		press_card_btn.disabled = true
+		press_card_btn.tooltip_text = "No cards on the board give %s something specific to answer." % t.name
 	show(m, v, anchor)
 
 static func column(title: String) -> VBoxContainer:
@@ -139,6 +144,10 @@ static func ask_gift(m, anchor: Control) -> void:
 ## A filed case that can still be taken back: live, not replaced, not already withdrawn.
 static func withdrawable(c: Dictionary) -> bool:
 	return c.get("kind", "") == "deduction" and not c.get("deleted", false) and not c.get("withdrawn", false) and int(c.get("superseded_by", 0)) == 0
+
+## A case the Take back button offers: one anyone has heard (Michael, playtest 73881, note 2).
+static func can_take_back(g, c: Dictionary) -> bool:
+	return withdrawable(c) and load("res://game/game_presentation.gd").case_presented(g, int(c.get("n", 0)))
 
 static func confirm_withdraw(m, num: int) -> ConfirmationDialog:
 	var dialog = ConfirmationDialog.new()
@@ -172,10 +181,12 @@ static func offer(m, anchor: Control) -> void:
 	wb.disabled = m.g.w.tools["ward"] <= 0 or m.g.offer.has("ward")
 	if m.g.w.tools["ward"] <= 0:
 		wb.tooltip_text = "Your ward is spent (once per case)."
-	var vb = m._button(v, "a vigil on %s tonight" % C.block_name(n.home_block), func():
+	# They name someone they suspect, or no one (Michael, Nov 29: "Offer to keep a Lookout on
+	# someone they suspect", the Lookout rename applied).
+	var vb = m._button(v, "a lookout on someone you suspect", func():
 		m.popup.hide()
-		m._run("offer vigil"))
-	vb.disabled = m.g.offer.has("vigil")
+		m._run("offer lookout"))
+	vb.disabled = m.g.offer.get("vigil", {}).has(n.id)
 	if not m.g.offer.is_empty():
 		hint_into(v, "You've promised tonight: %s." % m.g.offer_text())
 	var open: Array = Mind.open_grievances(n)
@@ -245,11 +256,18 @@ static func hint_into(box: Control, t: String) -> void:
 	l.add_theme_color_override("font_color", Color(0.75, 0.75, 0.8))
 	box.add_child(l)
 
+## DRAFT (Michael's): the vibe-check button.
+const THIS_CASE := "This case"
+
 ## "Ask about others…": opinion on a person, or whether they've heard of anyone holding a gift.
 static func ask_about(m, anchor: Control) -> void:
 	var h = HBoxContainer.new()
 	h.add_theme_constant_override("separation", 16)
 	var people = column("Opinion on…")
+	# "This case" (Michael, Dec 6): how they think it's going, at the top of the column.
+	m._button(people, THIS_CASE, func():
+		m.popup.hide()
+		m._run("ask case"))
 	for n in m.g.w.npcs:
 		if n == m.g.talk_with:
 			continue
@@ -287,13 +305,20 @@ static func list(m, anchor: Control, title: String, items: Array) -> void:
 
 ## Pick a card from the board. allow_none: offer "without a card". with_target: offer the
 ## optional for/against override for 'present'.
-static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false) -> void:
+## `note`: a line under the title, such as why the list is empty.
+static func card(m, title: String, keep: Callable, cb: Callable, allow_none: bool, with_target: bool = false, note: String = "") -> void:
 	var v = VBoxContainer.new()
 	v.custom_minimum_size = Vector2(560, 420)
 	var t = Label.new()
 	t.text = title
 	t.add_theme_color_override("font_color", Color(0.95, 0.88, 0.6))
 	v.add_child(t)
+	if note != "":
+		var note_label = Label.new()
+		note_label.name = "PickerNote"
+		note_label.text = note
+		note_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(note_label)
 	var f = LineEdit.new()
 	f.placeholder_text = "filter: person, place, kind, d2, n1, text; join with + (greta+night)"
 	v.add_child(f)
@@ -362,3 +387,39 @@ static func card(m, title: String, keep: Callable, cb: Callable, allow_none: boo
 ## How much of the ward is left, for the buttons that promise or spend it.
 static func ward_remaining(m) -> String:
 	return "%d left, once per case" % m.g.w.tools["ward"]
+
+## Presenting to one person (Michael, Dec 6): every case, and otherwise only the cards that are
+## about them and get a set reaction (Beadle, Dec 6, sim/mind_press.gd). Those are:
+## - a night sighting or secret of them from someone else (they account for the night);
+## - a reading that names them, pairs them, or reads their home block (about their gift);
+## - someone else's claim to the gift they've publicly claimed (a counter-claim);
+## - a crime-scene trace (whether it fits them is the sim's to say, so all are offered).
+## Day sightings, alibis, votes, rumours and deaths naming them get only the generic answer, so
+## they're left out; tavern gossip and unpressable cards were already.
+static func reacts_to(n, c: Dictionary) -> bool:
+	if c.get("tavern_gossip", false) or not c.get("pressable", true) or not c.get("workshop_usable", true):
+		return false
+	var kind: String = str(c.get("kind", ""))
+	# Deductions, and a ward or scorched-sigil receipt, which has its own effect when shown
+	# (GamePresentation._show_ward_context; Codex on #807).
+	if kind in ["deduction", "ward", "scorched_sigil"]:
+		return true
+	var subj: Array = c.get("subject", [])
+	match kind:
+		"sighting", "secret":
+			return n.id in subj and int(c.get("phase", -1)) == C.NIGHT and str(c.get("source", "")) != n.id
+		"info", "report":
+			var d: Dictionary = c.get("data", {})
+			if n.id in subj or n.id in Array(d.get("pair", [])):
+				return true
+			var role: String = str(c.get("role", ""))
+			if C.has_role_def(role):
+				var blk: String = C.role_def(role).residents_block(d)
+				return blk != "" and blk == n.home_block
+			return false
+		"claim":
+			return str(c.get("source", "")) != n.id and n.claim_public and str(c.get("role", "")) == str(n.claimed_role)
+		"trace":
+			return str(c.get("trace_family", "")) != ""
+	return false
+

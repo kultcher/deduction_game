@@ -48,15 +48,128 @@ func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var ex = w.by_id[w.executed_today]
 	var role: String = ex.role
 	var entry: Dictionary = {}
-	if ex.secret_mod == "marked" and w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance):
-		role = w.pick(w.case_script.demons + w.case_script.minions)
-		entry["why"] = "a Marked soul reads as evil"
+	var st = w.storyteller
+	var marked_reg: bool = false
+	if ex.secret_mod == "marked":
+		# The Storyteller's call (Phase 2): the judge's rate under a neutral lean.
+		var reg: bool = st.marked_check(w, n, ex, "evil", Tuning.Roles.GRAVEDIGGER.marked_evil_chance) if st != null else w.chance(Tuning.Roles.GRAVEDIGGER.marked_evil_chance)
+		if reg:
+			marked_reg = true
+			var evil_roles: Array = w.case_script.demons + w.case_script.minions
+			# Leaning evil, a Minion role that's really in play fits what the town may know.
+			role = st.choose(w, "gravedigger_marked_role", evil_roles, func(r): return 1.0 if r in minion_roles_in_play(w) else 0.0,
+				{"for": n.id, "subject": ex.id}) if st != null else w.pick(evil_roles)
+			entry["why"] = "a Marked soul reads as evil"
 	if broken:
-		role = w.pick(C.ROLES.keys().filter(func(x): return x != ex.role and not C.is_demon(x) and x != "hearthwitch"))
+		var pool: Array = (w.case_script.town + w.case_script.minions).filter(func(x): return x != ex.role and x != "hearthwitch")
+		if pool.is_empty():
+			pool = (w.case_script.town + w.case_script.minions + w.case_script.demons).filter(func(x): return x != ex.role)
+		# One the town saw proven good never reads as evil (Michael, Dec 11): the pool and the options
+		# keep to good roles.
+		if never_reads_evil(w, ex):
+			pool = pool.filter(func(x): return not (x in w.case_script.minions or x in w.case_script.demons))
+			if pool.is_empty():
+				pool = w.case_script.town.filter(func(x): return x != ex.role)
+		# A Martyr who died in someone's place reads as the Martyr, mostly, even to a broken gift
+		# (Michael, Dec 11); else a wrong, good role.
+		if proven_martyr(ex) and not martyr_reads_wrong(w, n, ex):
+			role = str(ex.role)
+		# Off: the old draw among every other role (Steward A18, Michael Dec 7).
+		elif st != null and st.is_active():
+			var opts: Dictionary = good_only(w, ex, mistaken_options(w, ex)) if never_reads_evil(w, ex) else mistaken_options(w, ex)
+			var pick = st.choose_mistaken(w, "gravedigger_mistaken", opts.plausible, opts.arbitrary, {"for": n.id, "subject": ex.id})
+			role = str(pick) if pick != null else w.pick(pool)
+			st.note_reading(w, st.broken_cause(n), n, [ex.id], role, ex.role)
+		else:
+			role = w.pick(pool)
+	elif marked_reg and st != null:
+		# Kept for the reveal only when the reading heard is the Marked one (Codex on #799).
+		st.note_reading(w, "marked", n, [ex.id], role, ex.role)
 	entry["data"] = {"executed": ex.id, "role": role}
 	entry["true"] = role == ex.role
 	entry["text"] = "I learned that %s, whom we hanged, was the %s" % [ex.name, C.role_name(role)]
 	return entry
+
+
+## The Minion roles dealt this case.
+static func minion_roles_in_play(w) -> Array:
+	return w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
+
+
+## A mistaken reading of the hanged `ex` (Michael, Dec 6). Plausible: for a hanged evil soul,
+## the good role it claimed or was to bluff (what evil's world says); for a good soul, a
+## plausible Minion: on the script, rarely the Revenant, never the Changeling once the lack of
+## odd night sightings has likely ruled it out, never a Breathstealer that isn't in play (its
+## silences would be missing). Arbitrary, wrong but not wildly so: another evil role for an
+## evil soul (the wrong Minion, or the Demon, as if a Scion had risen); another good role, or
+## the Revenant, for a good one. Never the true role.
+static func mistaken_options(w, ex) -> Dictionary:
+	var sc = w.case_script
+	var truth: String = str(ex.role)
+	var in_play: Array = minion_roles_in_play(w)
+	var ok := func(r): return r != truth and r != "hearthwitch" and (r != "breathstealer" or "breathstealer" in in_play)
+	var plausible: Array = []
+	var arbitrary: Array = []
+	if ex.id in w.initial_evil_ids:
+		var claim: String = str(ex.claimed_role)
+		if claim == "" or claim == "none":
+			claim = str(w.evil_plan.get("bluffs", {}).get(ex.id, ""))
+		if claim != "" and claim in sc.town and ok.call(claim):
+			plausible.append(claim)
+		for r in sc.minions + sc.demons:
+			if ok.call(r) and not r in arbitrary:
+				arbitrary.append(r)
+	else:
+		for r in sc.minions:
+			if not ok.call(r):
+				continue
+			if r == "changeling" and w.day >= Tuning.Storyteller.CHANGELING_IMPLAUSIBLE_FROM_DAY:
+				continue
+			if r == "revenant":
+				arbitrary.append(r)
+			else:
+				plausible.append(r)
+		for r in sc.town:
+			if ok.call(r) and not r in arbitrary:
+				arbitrary.append(r)
+	return {"plausible": plausible, "arbitrary": arbitrary}
+
+
+## Whether `ex` must never read as evil to a mistaken or lying reader (Michael, Dec 11): killed by
+## the Demon (it doesn't kill its own), or proven good before the town by a Martyr's save,
+## the Martyr itself among them.
+static func never_reads_evil(w, ex) -> bool:
+	return str(ex.death_cause) in ["demon", "martyr"] or w.proven_good(ex.id)
+
+
+## A Martyr who died in someone's place: proven before the whole town.
+static func proven_martyr(ex) -> bool:
+	return str(ex.role) == "martyr" and str(ex.death_cause) == "martyr"
+
+
+## Whether a broken reader reads a proven Martyr wrongly: MARTYR_BROKEN_WRONG under a neutral or
+## good lean (the Storyteller's draw, kept for the reveal), or the Storyteller off (the world's own);
+## never under an evil lean, and no draw then (Michael, Dec 11).
+static func martyr_reads_wrong(w, reader, ex) -> bool:
+	var p: float = Tuning.Storyteller.MARTYR_BROKEN_WRONG
+	var st = w.storyteller
+	if st == null or not st.is_active():
+		return w.chance(p)
+	if st.lean == st.EVIL:
+		return false
+	return st.choose_chance(w, "martyr_broken_wrong", p, true, {"for": reader.id, "subject": ex.id}, false, true, p)
+
+
+## `opts` (mistaken_options) without an evil role, with the script's other good roles to fall back
+## on: for one who must never read as evil.
+static func good_only(w, ex, opts: Dictionary) -> Dictionary:
+	var evil: Array = w.case_script.minions + w.case_script.demons
+	var plaus: Array = opts.plausible.filter(func(r): return not (r in evil))
+	var arb: Array = opts.arbitrary.filter(func(r): return not (r in evil))
+	for r in w.case_script.town:
+		if r != str(ex.role) and r != "hearthwitch" and not (r in plaus) and not (r in arb):
+			arb.append(r)
+	return {"plausible": plaus, "arbitrary": arb}
 
 
 ## How sure the town was that `id` was evil, from the vote that hanged them: 0 at a bare
@@ -95,13 +208,18 @@ func generate_bluff_reading(w, _n, plan: Dictionary, _s: String, _mate, _asked: 
 		else:
 			role = plan["bluffs"][ex.id]
 			why = "covered for their hanged fellow evil as the %s they had claimed" % content().role_name(role)
+	elif proven_martyr(ex):
+		# A Martyr who died in someone's place: every evil reader names it truly (Michael, Dec 11).
+		role = str(ex.role)
+		why = "named the hanged %s the Martyr, as the whole town saw" % ex.id
 	else:
 		# What the town believed of them, from the vote that hanged them (public).
 		var sure: float = town_certainty(w, ex.id)
 		var conf: float = _n.traits.get("confidence", 0.5)
 		var p_frame: float = clampf(Tuning.Evil.GRAVEDIGGER_FRAME_BASE + Tuning.Evil.GRAVEDIGGER_FRAME_CONF * conf + Tuning.Evil.GRAVEDIGGER_FRAME_SURE * sure, 0.0, 1.0)
 		var minions: Array = w.case_script.minions
-		if not minions.is_empty() and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
+		# No frame on one the town saw proven good (Michael, Dec 11): it would give the lie away.
+		if not minions.is_empty() and not never_reads_evil(w, ex) and w.decision_roll(_n, "gravedigger_frame", p_frame, {"town_certainty": sure, "confidence": conf}, ex.id):
 			role = w.pick(minions)
 			why = "named %s, hanged and good, as a Minion" % ex.id
 		elif ex.claimed_role != "" and ex.claimed_role != "none":

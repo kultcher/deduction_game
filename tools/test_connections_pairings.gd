@@ -12,12 +12,13 @@
 extends SceneTree
 
 const Seeds = preload("res://tools/fixture_seeds.gd")
-const Tuning = preload("res://sim/tuning.gd")
-
-const Game = preload("res://game/game.gd")
+const SightingCase = preload("res://tools/fixtures/sighting_case.gd")
+const GameBoard = preload("res://game/game_board.gd")
 const GameMeeting = preload("res://game/game_meeting.gd")
+const GamePresentation = preload("res://game/game_presentation.gd")
 const ScriptDef = preload("res://sim/script_def.gd")
 const Mind = preload("res://sim/mind.gd")
+const MindLedger = preload("res://sim/mind_ledger.gd")
 const C = preload("res://sim/content.gd")
 const Connections = preload("res://workshop/connections.gd")
 const LiveActivity = preload("res://workshop/live_activity.gd")
@@ -35,10 +36,20 @@ func check(ok: bool, label: String) -> void:
 
 
 func _init() -> void:
+	var original_row := Connections.force_row
+	var original_type := LiveActivity.declared_demon_type
+	var original_contests := LiveActivity.sighter_contests_enabled
+	Connections.force_row = ""
+	LiveActivity.declared_demon_type = ""
 	_grouping()
+	_town_hall_pairing()
 	_rows_in_game()
 	_fixes_inside_a_night()
-	Connections.force_row = ""
+	Connections.force_row = original_row
+	LiveActivity.declared_demon_type = original_type
+	LiveActivity.sighter_contests_enabled = original_contests
+	Caches.clear_all()
+	LiveActivity.cache.clear()
 	print("Connections pairings: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -66,6 +77,13 @@ func _once(items: Array, held: Array) -> bool:
 
 
 ## The grouping itself, on a hand-made set of cards.
+func _partners(cards: Dictionary, people: Array, a: String, b: String, wrong: String) -> void:
+	for held in [[a], [b], [a, b], [a, wrong]]:
+		var items := Connections.items(cards, held, people, "none")
+		var joined := items.any(func(it): return held[0] in it.ids and it.ids.size() == 2)
+		check(_once(items, held) and joined == (held == [a, b]), "%s: only its partner joins it in %s" % [a, held])
+
+
 func _grouping() -> void:
 	var cards: Array = [
 		{"id": "s1", "kind": "sighting", "source": "c", "subject": "a", "subjects": ["a"], "night": 1},
@@ -93,15 +111,24 @@ func _grouping() -> void:
 	var held: Array = cards.map(func(c): return c.id)
 	var people: Array = ["a", "b", "c", "d", "e", "f", "g"]
 
+	_partners(by_id, people, "s1", "al1", "s2")
+	_partners(by_id, people, "aug", "loc2", "loc3")
+	_partners(by_id, people, "psy", "st1", "read")
 	var none: Array = Connections.items(by_id, held, people, "none")
 	check(_once(none, held), "no declaration: every held card is in exactly one item")
 	var n1: Dictionary = _item(none, "night:1")
 	# A Warden's guard too: on a quiet night it says the Demon came to that door, which means
 	# something only beside who was seen near it (Quill, Nov 19: weighed alone it moved no one).
-	check(n1.get("kind", "") == "unit" and n1.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "ev1"], "a night's sighting, alibi, Lamplighter count, Warden guard and evening card are one item (%s)" % str(n1.get("ids", [])))
+	# An evening card isn't night evidence since the quarter-trace purge (#725): it stays out
+	# of the night's item and the movement connection, and joins the day connection under a Hexer.
+	check(n1.get("kind", "") == "unit" and n1.get("ids", []) == ["s1", "al1", "lamp1", "guard1"], "a night's sighting, alibi, Lamplighter count and Warden guard are one item, without the evening card (%s)" % str(n1.get("ids", [])))
 	check(n1.get("ctx", []) == ["claim_a"], "its context is the named people's claims, not everyone's (%s)" % str(n1.get("ctx", [])))
 	var n2: Dictionary = _item(none, "night:2")
 	check(n2.get("ids", []) == ["s2"] and n2.get("ctx", []) == ["secret_e"], "another night is its own item, with a named person's confessed secret as context")
+	for context in [[], ["home_a"], ["claim_a"]]:
+		var trace_items := Connections.items(by_id, ["tr"] + context, people, "none")
+		var expected: Array = ["home_a"] if "home_a" in context else []
+		check(_item(trace_items, "trace:tr").get("ctx", null) == expected, "trace uses only profiles from %s" % [context])
 	var tr: Dictionary = _item(none, "trace:tr")
 	check(tr.get("kind", "") == "unit" and tr.get("ctx", []) == ["home_a"], "a trace is read with the profile cards")
 	var aug: Dictionary = _item(none, "augur:2")
@@ -128,7 +155,7 @@ func _grouping() -> void:
 	var walker: Array = Connections.items(by_id, held, people, "walker")
 	var mv: Dictionary = _item(walker, "movement")
 	check(_once(walker, held), "walker: every held card is in exactly one item")
-	check(mv.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "ev1", "s2", "tr"], "walker: every night and the trace are one movement connection (%s)" % str(mv.get("ids", [])))
+	check(mv.get("ids", []) == ["s1", "al1", "lamp1", "guard1", "s2", "tr"], "walker: every night and the trace are one movement connection (%s)" % str(mv.get("ids", [])))
 	check(not walker.any(func(it): return it.key.begins_with("night:") or it.key.begins_with("trace:")), "walker: no night or trace stands alone")
 	check("home_a" in mv.get("ctx", []) and "claim_a" in mv.get("ctx", []) and "secret_e" in mv.get("ctx", []), "walker: profiles and the named people's claims and secrets are its context")
 
@@ -141,18 +168,66 @@ func _grouping() -> void:
 	check(Connections.items(by_id, held.filter(func(id): return by_id[id].kind not in Connections.DAY_KINDS), people, "hexer").all(func(it): return it.kind != "day"), "hexer: no day cards, no day connection")
 
 
-func _play(g, day: int) -> void:
-	var guard := 0
-	while g.state != "over" and guard < 600 and not (g.state == "meeting" and g.w.day >= day):
-		guard += 1
-		match g.state:
-			"approach": g.command("decline")
-			"day": g.command("wait")
-			"meeting": g.command("done" if g.town_quiet else "wait")
-			"talk": g.command("bye")
-			"nomination": g.command("vote no")
-			"night": g.command("sleep")
-			_: break
+func _town_hall_pairing() -> void:
+	var people: Array = ["a", "b", "c", "d"]
+	var cards: Array = [
+		{"id": "th1", "kind": "town_hall", "data": {"roles": ["medium", "psychologist"]}},
+		{"id": "cl_a", "kind": "claim", "source": "a", "role": "medium"},
+		{"id": "cl_b", "kind": "claim", "source": "b", "role": "psychologist"},
+		{"id": "cl_c", "kind": "claim", "source": "c", "role": "seer"},
+		{"id": "rd_d", "kind": "report", "role": "dowser", "source": "d", "data": {"group": ["a", "c"], "count": 0}},
+	]
+	var by_id: Dictionary = {}
+	var held: Array = []
+	for c in cards:
+		by_id[c.id] = c
+		held.append(c.id)
+	held.sort()
+	_partners(by_id, people, "th1", "cl_a", "cl_c")
+	var its: Array = Connections.items(by_id, held, people, "none")
+	check(_once(its, held), "town_hall: every held card sits in exactly one item")
+	var th_it: Dictionary = _item(its, "town_hall:th1")
+	check(not th_it.is_empty() and th_it.get("kind", "") == "unit", "town_hall: forms a built-in unit item")
+	check("th1" in th_it.get("ids", []) and "cl_a" in th_it.get("ids", []) and "cl_b" in th_it.get("ids", []), "town_hall: pairs the record with both matching claims (%s)" % str(th_it.get("ids", [])))
+	check(not ("cl_c" in th_it.get("ids", [])), "town_hall: leaves unrelated claims out of the unit")
+	check("rd_d" in th_it.get("ctx", []), "town_hall: includes other non-night readings naming a claimant as context")
+	# End-to-end: a listener holding both claims who receives only the Town Hall record
+	# falsifies the surviving claimant when the other claimant is a Demon victim.
+	# Both claims are legal. Give the victim the actual Medium gift and
+	# the Demon an out-of-play Psychologist bluff (Michael, Dec 13).
+	var sc = ScriptDef.default_script()
+	sc.forced = ["warden", "medium"]
+	sc.forced_bluffs = ["psychologist"]
+	var pick := func(game) -> Dictionary:
+		var listener = game.w.living_with_role("warden")
+		var victim = game.w.living_with_role("medium")
+		if listener == null or victim == null or not listener.info_log.is_empty():
+			return {}
+		return {"listener": listener, "victim": victim}
+	if not sc.ok(10):
+		check(false, str(sc.check(10).errors))
+		return
+	var deal := Seeds.search_deal(pick, 10, Seeds.SEEDS_FROM, 12, sc)
+	if deal.is_empty():
+		check(false, "no Warden and Medium on a Psychologist bluff script in 12 deals")
+		return
+	var g = deal.g
+	var w = g.w
+	var listener = deal.listener
+	var victim = deal.victim
+	var faker = w.demon()
+	victim.alive = false
+	victim.death_day = 1
+	w.public_event("demon_death", [victim.id], "town")
+	MindLedger.hear_claim(w, listener, victim.id, "medium", 1.0, "public")
+	MindLedger.hear_claim(w, listener, faker.id, "psychologist", 1.0, "public")
+	Mind.refresh_beliefs(w, listener, "baseline before town hall")
+	var before_susp: float = float(listener.suspicion[faker.id])
+	var c_th: int = GameBoard.add_card(g, {"kind": "town_hall", "subject": [], "roles": ["medium", "psychologist"], "source": "player", "day": 2, "phase": C.MORNING, "text": "Town Hall: one of Medium or Psychologist is in play."})
+	var ded_n: int = GameBoard.file_deduction(g, {"type": "evil", "a": faker.id}, [c_th])
+	GamePresentation._evaluate_deduction(g, listener, g.board[ded_n - 1], 1.0, false)
+	var after_susp: float = float(listener.suspicion[faker.id])
+	check(after_susp > before_susp + 0.35, "town_hall: presenting a Town Hall card against pre-held claims sharply raises standing suspicion of the falsified claimant (%.3f -> %.3f)" % [before_susp, after_susp])
 
 
 ## A belief refresh for one NPC, from scratch (the switches below are test statics, which
@@ -177,6 +252,8 @@ func _adds_up(c: Dictionary) -> bool:
 		total += float(c.get("cases", {}).get("lean", {}).get(id, 0.0))
 		# And the cost of a reading withheld when asked (Connections.withheld).
 		total += float(c.get("withheld", {}).get("lean", {}).get(id, 0.0))
+		# And a claimant the Demon passed over (Connections.spared; Michael, Dec 13).
+		total += float(c.get("spared", {}).get("lean", {}).get(id, 0.0))
 		var settled: bool = c.baseline[id] <= Connections.FIXED or c.baseline[id] >= 1.0 - Connections.FIXED
 		var want: float = c.baseline[id] if settled else Connections.chance(Connections.logit(c.baseline[id]) + total + float(c.shift))
 		if c.core.proved.has(id):
@@ -192,18 +269,14 @@ func _rows_in_game() -> void:
 	var sc = ScriptDef.default_script()
 	sc.demons = ["demon", "daykiller"]
 	sc.forced = sc.forced.filter(func(r): return not r in sc.demons) + ["daykiller"]
-	# The first deal from 12 that's still going at the day-3 meeting.
-	var g = null
-	for sd in range(12, 42):
-		g = Game.new()
-		g.detailed_logging = false
-		g.new_case(sd, 7, sc)
-		_play(g, 3)
-		if g.state == "meeting":
-			break
-	if g.state != "meeting":
-		check(false, "the two-kind game reaches the day-3 meeting")
+	if not sc.ok(7):
+		check(false, str(sc.check(7).errors))
 		return
+	var deal := Seeds.search(3, func(_g): return {"meeting": true}, 7, Seeds.SEEDS_FROM, 12, sc)
+	if deal.is_empty():
+		check(false, "no day-three meeting on the two-kind script within 12 deals")
+		return
+	var g = deal.g
 	var listeners: Array = g.w.living().filter(func(n): return not n.is_evil())
 	var nights := 0
 	var movement := 0
@@ -218,6 +291,7 @@ func _rows_in_game() -> void:
 		for n in listeners:
 			var p: Dictionary = _proposal(g, n)
 			if not p.has("connections"):
+				check(false, "%s: missing %s judgement" % [n.id, stage])
 				continue
 			var c: Dictionary = p.connections
 			var tag: String = "%s, %s" % [stage, n.id]
@@ -247,125 +321,113 @@ func _rows_in_game() -> void:
 			check(_adds_up(c), "%s: each chance is the baseline plus every item's lean and the core's, plus the common shift" % tag)
 	LiveActivity.declared_demon_type = ""
 	check(LiveActivity.hex_factor_enabled, "the Hexer factor is left on after the model's judgements")
-	check(nights > 0 and movement > 0, "the game exercises nights (%d) and the movement connection (%d); day connections: %d" % [nights, movement, day_items])
+	check(nights > 0 and movement > 0 and day_items > 0, "the game exercises nights (%d) and the movement connection (%d); day connections: %d" % [nights, movement, day_items])
 
 
-## A passive game, read night by night (the movement rows forced off).
-func _known_game(seed_v: int, day: int):
-	Connections.force_row = ""
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(seed_v, 7)
-	_play(g, day)
-	Connections.force_row = "none"
-	return g
+func _lift(effect: Dictionary, person: String) -> float:
+	return float(effect.with[person]) - float(effect.without[person])
 
 
-## The first framed-sighting fixture whose subject, without the fake card, isn't already near
-## sure the sighter is evil (below 0.9): near that ceiling the town's fixed evil count lets
-## the card lift the other evil person instead (seed 100022 with #292: the Demon sighter at
-## 0.97 for her subject, and the subject's Revenant teammate rose), so its own direction
-## can't show. {} if no seed searched has one.
-func _framed_case() -> Dictionary:
-	var from: int = Seeds.SEEDS_FROM
-	while from < Seeds.SEEDS_FROM + Seeds.FRAMED_SEEDS:
-		var fc: Dictionary = Seeds.framed_sighting(2, true, "street", 0.1, from, 0.0, false)
-		if fc.is_empty():
+func _contest(fc: Dictionary, by, enabled: bool) -> Dictionary:
+	LiveActivity.sighter_contests_enabled = enabled
+	var sg: String = fc.teller.id
+	var sub: String = fc.listener.id
+	var result := {}
+	for listener in [sub, by.id]:
+		Caches.clear_all()
+		LiveActivity.cache.clear()
+		var eff := Seeds.cards_effect(fc.g, listener, [sg, sub], fc.match_card)
+		if eff.get("dropped", 0) != 1 or not eff.item_with.has(sg):
+			check(false, "%s: %s must weigh exactly one frame" % [fc.label, listener])
 			return {}
-		_hear_home_alibi(fc.g, fc.bystander, fc.subject, int(fc.night))
-		Connections.force_row = "none"
-		var sg: String = fc.sighter
-		var sub: String = fc.subject
-		var eff: Dictionary = Seeds.cards_effect(fc.g, sub, [sg], func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source"))
-		Connections.force_row = ""
-		if not eff.is_empty() and float(eff.without[sg]) < 0.9:
-			return fc
-		print("NOTE: seed %d skipped for the framed-sighting checks: %s already holds %s at %.2f without the fake card" % [int(fc.seed), sub, sg, float(eff.get("without", {}).get(sg, -1.0))])
-		from = int(fc.seed) + 1
-	return {}
+		if eff.with[sg] < 0.0 or eff.without[sg] < 0.0:
+			check(false, "%s: %s missing teller posterior" % [fc.label, listener])
+			return {}
+		result[listener] = eff
+	return result
 
-## The bystander hears the subject's own "I was home" for the framed night, so the sighter
-## contest has the subject's account to weigh the sighting against (Lantern, Nov 20). Handed
-## to them rather than searched for: gossip rarely brings it to a bystander of a frame.
-func _hear_home_alibi(g, by_id: String, sub_id: String, night: int) -> void:
-	var w = g.w
-	var by = w.by_id[by_id]
-	var sub = w.by_id[sub_id]
-	if not Seeds.held_cards(by, func(c):
-		var ct: Dictionary = c.get("content", {}) if c.get("content") is Dictionary else {}
-		var at = c.get("observed_at", ct.get("observed_at", {}))
-		return str(c.get("kind", "")) == "alibi" and str(c.get("source", ct.get("source", ""))) == sub_id and bool(c.get("home", ct.get("home", false))) and at is Dictionary and int(at.get("day", -1)) == night).is_empty():
+
+func _frame() -> void:
+	var fc := SightingCase.build("street", check)
+	if fc.is_empty():
 		return
-	var card: Dictionary = {"kind": "alibi", "source": sub_id, "via": sub_id, "subject": [sub_id], "home": true, "block": sub.home_block, "day": night, "phase": C.NIGHT,
-		"learned": [{"day": w.day, "phase": w.phase, "via": sub_id}], "text": "test home alibi"}
-	var receipt: Dictionary = Mind.WorkshopLedger.Evidence.normalize_card(card)
-	Mind.ledger_hear(w, by, "heard:" + receipt.id, [], 1.0, [sub_id, night, "alibi"],
-		{"kind": "tell", "workshop_card": receipt, "workshop_teller": sub_id, "workshop_origin": sub_id, "workshop_public": false})
-
-func _chance(g, listener: String, person: String) -> Dictionary:
-	var n = g.w.by_id.get(listener)
-	if n == null or not n.alive:
-		return {}
-	var p: Dictionary = _proposal(g, n)
-	var out: Dictionary = {"chance": float(p.get("effects", {}).get(person, {}).get("posterior", -1.0)), "night": 0.0}
-	for it in p.get("connections", {}).get("items", []):
-		if it.key.begins_with("night:") and absf(float(it.lean.get(person, 0.0))) > absf(out.night):
-			out.night = float(it.lean.get(person, 0.0))
-	return out
-
-
-## #139 and #135 inside a night, on the real games the two fixes were tested on
-## (test_self_sighting): passive play, walker-only scripts, read night by night.
-func _fixes_inside_a_night() -> void:
-	# Each a kind of case first found on one seed (100034, 100031, 100020), now searched for
-	# so play changes don't break them (tools/fixture_seeds.gd). Read as _known_game.
-	Connections.force_row = ""
-	# (A "street" sighting, as 100034's: a "window" sighting of someone leaving home argues
-	# less. The bystander holds the sighter at least 0.1, so it isn't one that already clears
-	# them outright and so believes the sighting.)
-	var framed_case: Dictionary = _framed_case()
-	var relay_case: Dictionary = Seeds.relay(3, func(t): return t.is_evil(), true)
+	var sg: String = fc.teller.id
+	var sub: String = fc.listener.id
+	var witnesses: Array = fc.g.w.living_good().filter(func(n): return n.id != sub)
+	if witnesses.is_empty():
+		check(false, "missing independent witness")
+		return
+	var by = witnesses[0]
+	SightingCase.hear_home_alibi(fc.g, by.id, sub, 1)
 	Connections.force_row = "none"
-	if framed_case.is_empty():
-		check(false, "a seed has a planter's fake sighting held by its subject and a bystander")
-	else:
-		# The evil sighter says they saw the subject out; the subject was home. Each check reads
-		# what the fake sighting itself does (Seeds.cards_effect: the listener's chances with it
-		# held and with it left out), not where the night ends up: that depends on the game's
-		# other cards (seed 100037, Nov 18: the subject's own true sighting of the Demon at the
-		# night's kill pulled the whole night off the sighter).
-		var g = framed_case.g
-		var sg: String = framed_case.sighter
-		var sub: String = framed_case.subject
-		var by: String = framed_case.bystander
-		var fake := func(c): return str(c.get("kind", "")) == "sighting" and str(c.get("source", "")) == sg and sub in c.get("subjects", [c.get("subject", "")]) and not c.has("relay_source")
-		var lift := func(eff: Dictionary, id: String) -> float: return float(eff.get("with", {}).get(id, 0.0)) - float(eff.get("without", {}).get(id, 0.0))
-		var framed: Dictionary = Seeds.cards_effect(g, sub, [sg], fake)
-		var watcher: Dictionary = Seeds.cards_effect(g, by, [sg, sub], fake)
-		LiveActivity.sighter_contests_enabled = false
-		var framed_off: Dictionary = Seeds.cards_effect(g, sub, [sg], fake)
-		var watcher_off: Dictionary = Seeds.cards_effect(g, by, [sg, sub], fake)
-		LiveActivity.sighter_contests_enabled = true
-		var tag: String = "seed %d, %s framed by %s, bystander %s" % [int(framed_case.seed), sub, sg, by]
-		# Inside its own night, not overall: as firsthand knowledge (Michael, Nov 12) the card
-		# also reseeds the subject's core, which can pull in other cards that clear the sighter
-		# (seed 100002 on #454: a "one of Bart and Jory is Delusional" rumour undercuts Jory's
-		# watch of Hollis, so overall Hollis falls 0.78 -> 0.71). Interim, Michael Nov 20: the
-		# overall change is printed, not checked, until BACKLOG "Being lied about can pull in
-		# evidence that clears the liar" (Lantern) is settled, after "A sighting places its
-		# teller" lands.
-		var night_lift: float = float(framed.get("item_with", {}).get(sg, 0.0)) - float(framed.get("item_without", {}).get(sg, 0.0))
-		print("NOTE: #139 overall, the fake sighting moves the subject's chance its sighter is evil by %+.3f (%s)" % [lift.call(framed, sg), tag])
-		check(not framed.is_empty() and int(framed.dropped) > 0 and night_lift > 0.0, "#139: the fake sighting counts against its sighter in its night, for the subject, who knows they were home (%+.3f log-odds; %s)" % [night_lift, tag])
-		check(lift.call(framed, sg) > lift.call(framed_off, sg), "#139 works through #135: more with the sighter contest than without (%+.3f against %+.3f)" % [lift.call(framed, sg), lift.call(framed_off, sg)])
-		check(not watcher.is_empty() and lift.call(watcher, sg) > lift.call(watcher_off, sg), "#135: a bystander weighs the sighter too (%+.3f with the contest, %+.3f without)" % [lift.call(watcher, sg), lift.call(watcher_off, sg)])
-		check(lift.call(watcher, sub) < lift.call(watcher_off, sub), "#135: and holds the sighting less against its subject (%+.3f with the contest, %+.3f without)" % [lift.call(watcher, sub), lift.call(watcher_off, sub)])
-	# (The Sleepwalker's home-night doubt check retired with the Sleepwalker: burdens rework.
-	# No deal holds one, so Seeds.sleepwalker_sighting finds none.)
-	# What the relay itself does to its relayer (Seeds.relay_effect: with it held, and left
-	# out), not where the relayer ends up: that depends on the game's other cards, which any
-	# change to play reshuffles (the Delusional self-doubt, Nov 17, moved this game's ending
-	# so the relayer sat at 0.53 although the relay still counted against them).
-	var relay: Dictionary = {} if relay_case.is_empty() else Seeds.relay_effect(relay_case.g, str(relay_case.listener), str(relay_case.teller))
-	check(not relay.is_empty() and float(relay.with) >= float(relay.without) - 0.01, "an evil Medium's invented relay doesn't clear them for its subject (%.2f with it, %.2f without; seed %d)" % [float(relay.get("with", -1.0)), float(relay.get("without", -1.0)), int(relay_case.get("seed", -1))])
+	var on := _contest(fc, by, true)
+	var off := _contest(fc, by, false)
+	LiveActivity.sighter_contests_enabled = true
+	if on.is_empty() or off.is_empty():
+		return
+	# The core can regroup. Check direction within the night for #139, and
+	# compare lifts across contest settings. The bystander directions follow below.
+	var night := float(on[sub].item_with[sg]) - float(on[sub].item_without.get(sg, 0.0))
+	check(night > 0.0, "#139: home subject weighs the false sighting against the teller (%+.4f)" % night)
+	check(_lift(on[sub], sg) > _lift(off[sub], sg), "#139: contest raises subject's lift on teller")
+	check(on[by.id].item_with.has(sub) and off[by.id].item_with.has(sub), "a real bystander weighs the delivered street frame in both modes")
+
+
+# A bystander with unrelated knowledge can shift suspicion to a third person.
+# Isolate #135 on the public facts from test_sighter_contest, through the full
+# Connections refresh, including the common shift. No private role information.
+func _bystander() -> void:
+	var view := SightingCase.bystander_view()
+	var listener := {"id": "b", "knowledge": {"self": "b", "good": ["b"], "own_reports": [], "own_outings": {"1": false}}}
+	var question := {"id": "contest", "cards": [], "conclusion": {"type": "evil", "target": "c", "at": "Original alignment"},
+		"positions": {}, "answers": {}, "temporal_positions": []}
+	var lifts := []
+	for enabled in [true, false]:
+		LiveActivity.sighter_contests_enabled = enabled
+		Caches.clear_all()
+		LiveActivity.cache.clear()
+		var alone := Connections.refresh(view, question, listener, ["home"])
+		var both := Connections.refresh(view, question, listener, ["home", "seen"])
+		if alone.impossible or both.impossible or both.items.size() != 1 or both.items[0].cards.size() != 2:
+			check(false, "the bystander must weigh a possible pair in one night")
+			return
+		lifts.append({"teller": both.posterior.c - alone.posterior.c, "subject": both.posterior.a - alone.posterior.a})
+		if enabled:
+			var seen := Connections.refresh(view, question, listener, ["seen"])
+			var mismatch := Connections.refresh(view, question, listener, ["seen", "earlier"])
+			# Follow the report itself across regrouping. Item keys can change.
+			var matched: Array = mismatch.items.filter(func(it): return "seen" in it.cards)
+			if seen.impossible or mismatch.impossible or seen.items.size() != 1 or alone.items.size() != 1 or matched.size() != 1:
+				check(false, "each isolated card and mismatched pair must be judged")
+				return
+			var single: Dictionary = seen.items[0].lean
+			check(mismatch.items.size() == 2 and matched[0].cards == ["seen"] and matched[0].lean == single,
+				"another night's account leaves the sighting's own lean unchanged")
+			for id in ["a", "c"]:
+				var joint := float(both.items[0].lean.get(id, 0.0))
+				var separate := float(single.get(id, 0.0)) + float(alone.items[0].lean.get(id, 0.0))
+				check(absf(joint - separate) > 0.000001, "%s: paired night lean differs from adding isolated leans (%+.5f)" % [id, joint - separate])
+	check(lifts[0].teller > lifts[1].teller, "#135: bystander blames teller more with contest (%+.5f vs %+.5f)" % [lifts[0].teller, lifts[1].teller])
+	check(lifts[0].subject < lifts[1].subject, "#135: bystander blames subject less with contest (%+.5f vs %+.5f)" % [lifts[0].subject, lifts[1].subject])
+
+
+func _fixes_inside_a_night() -> void:
+	_frame()
+	Connections.force_row = "none"
+	_bystander()
+	LiveActivity.sighter_contests_enabled = true
+	Caches.clear_all()
+	LiveActivity.cache.clear()
 	Connections.force_row = ""
+	var fc := SightingCase.build("relay", check)
+	if fc.is_empty():
+		return
+	Connections.force_row = "none"
+	var sg: String = fc.teller.id
+	var eff := Seeds.cards_effect(fc.g, fc.listener.id, [sg], fc.match_card, Seeds.recast_firsthand.bind(sg))
+	if eff.get("dropped", 0) != 1 or not eff.item_with.has(sg) or not eff.item_recast.has(sg):
+		check(false, "expected a weighed Medium relay and its firsthand control")
+		return
+	check(eff.item_with[sg] > eff.item_without.get(sg, 0.0), "invented relay raises the relayer's night lean")
+	check(eff.without[sg] >= 0.0 and _lift(eff, sg) > 0.0, "invented relay raises overall suspicion")
+	check(eff.item_with[sg] >= eff.item_recast[sg] - 0.000001, "relay carries at least the firsthand lean without an honest broken-gift route")

@@ -1,163 +1,251 @@
-## Deliberate seeding (Michael, Nov 28; reading_interpretation.md section 1.7):
-##   - a good holder, unclaimed before the town, seeds an unshared reading with someone it trusts
-##     at least SEED_TRUST_MIN, about SEED_CHANCE of the time, x SEED_DEMON_BOOST when the reading
-##     points at the one it most suspects of being the Demon; one roll per reading and listener;
-##   - never below that trust, never once claimed publicly, never for an evil holder;
-##   - the one seeded passes it on about SEED_RELAY_CHANCE of the time, its source hidden.
-##   godot --headless --path . --script res://tools/test_seeding.gd
+## Deliberate seeding (reading_interpretation.md §1.7). Exercise actual decisions on a
+## setup-only fixture and a separate fixed rate cohort. #799 and #913 changed which readings reached the boosted sample.
+## Never choose a deal by the outcome, or infer the boost from a handful of successes.
+## #913 moved the sample. Exact probability, draw and outcome checks cover the rule.
+## Four fault probes verified boost, trust equality, retry and source stripping (PR #1013).
 extends SceneTree
 
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const DEAL_LIMIT = 12
 const Game = preload("res://game/game.gd")
 const Gifts = preload("res://sim/gifts.gd")
 const Mind = preload("res://sim/mind.gd")
-const SocialSeed = preload("res://sim/social_seed.gd")
-const Tuning = preload("res://sim/tuning.gd")
+const Meeting = preload("res://sim/mind_meeting.gd")
+const Social = preload("res://sim/social.gd")
+const Seed = preload("res://sim/social_seed.gd")
+const Rules = preload("res://sim/tuning.gd").Social
+const ScriptDef = preload("res://sim/script_def.gd")
+const READERS = ["clerk", "seer", "archivist"]
 
-var checks = 0
-var fails = 0
+var checks := 0
+var fails := 0
+var attempts := {"plain": 0, "boost": 0, "relay": 0}
+var hits := {"plain": 0, "boost": 0, "relay": 0}
+var boost_only := 0
+var excluded := 0
+
 
 func _check(ok: bool, label: String) -> void:
 	checks += 1
-	print(("PASS: " if ok else "FAIL: ") + label)
 	if not ok:
 		fails += 1
-		push_error(label)
+		print("FAIL: " + label)
 
-func _world(sd: int):
-	var g = Game.new()
-	g.detailed_logging = false
-	g.new_case(sd, 10)
-	g.w.day = 2
-	return g.w
-
-## Good holders with an unshared reading of their own, and the others.
-func _holders(w) -> Array:
-	var out: Array = []
-	for n in w.living_good():
-		if n.info_log.any(func(e): return not e.get("shared", false) and not e.get("fake", false)):
-			out.append(n)
-	return out
 
 func _init() -> void:
-	_rates()
-	_gates()
-	_pass_on()
+	var sc = ScriptDef.default_script()
+	sc.forced = READERS.duplicate()
+	sc.secrets.erase("unrequited")
+	if not sc.ok(7):
+		_check(false, "invalid seeding script: %s" % sc.check(7).errors)
+		quit(1)
+		return
+	_scenarios(sc)
+	# Michael, Dec 13 (#1020). Fixed cohort only for rates. All 16 seven-person
+	# deals 9500–9515, all fresh good pairs, then eligible second listeners.
+	# No replacements. Each bucket needs n > 0 and both outcomes. Expected
+	# plain .35, boosted .525, relay .40 at current tuning. The two-sided
+	# Hoeffding tolerance is sqrt(log(2000)/(2*n)) per bucket (alpha .001).
+	for sd in range(9500, 9516):
+		var g = Game.new()
+		g.new_case(sd, 7, sc)
+		_sample(g.w)
+	_rate("plain", Rules.SEED_CHANCE)
+	_rate("boost", Rules.SEED_CHANCE * Rules.SEED_DEMON_BOOST)
+	_rate("relay", Rules.SEED_RELAY_CHANCE)
+	_check(boost_only > 0, "exercise a roll that succeeds only with the Demon boost")
+	print("Cohort excluded pairs: ", excluded)
 	print("Seeding: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
-func _rates() -> void:
-	var plain := [0, 0]
-	var at_demon := [0, 0]
-	var once := true
-	for sd in range(9500, 9620):
-		var w = _world(sd)
-		var hs: Array = _holders(w)
-		if hs.is_empty():
-			continue
-		var s = hs[0]
-		s.claim_public = false
-		var others: Array = w.living().filter(func(m): return m != s)
-		var l = others[sd % others.size()]
-		s.npc_trust[l.id] = 0.8
-		var demon: String = SocialSeed.suspected_demon(w, s)
-		var e: Dictionary = s.info_log.filter(func(x): return not x.get("shared", false) and not x.get("fake", false))[0]
-		var hit: bool = demon != "" and demon in Gifts.implicated(e)
-		var did: bool = SocialSeed.maybe_seed(w, s, l)
-		var bucket: Array = at_demon if hit else plain
-		bucket[0] += 1
-		bucket[1] += 1 if did else 0
-		# Asked again, the same reading and listener are never rolled twice.
-		if not did:
-			var again: bool = SocialSeed.maybe_seed(w, s, l)
-			once = once and (not again or s.info_log.filter(func(x): return not x.get("shared", false) and not x.get("fake", false)).size() > 1)
-	var pp: float = float(plain[1]) / maxf(1.0, float(plain[0]))
-	print("seeding: %d of %d plain (%.2f); %d of %d at the suspected Demon" % [plain[1], plain[0], pp, at_demon[1], at_demon[0]])
-	_check(plain[0] >= 40 and absf(pp - Tuning.Social.SEED_CHANCE) < 0.15, "a trusted listener is seeded about SEED_CHANCE of the time")
-	if at_demon[0] >= 10:
-		var pd: float = float(at_demon[1]) / float(at_demon[0])
-		_check(absf(pd - Tuning.Social.SEED_CHANCE * Tuning.Social.SEED_DEMON_BOOST) < 0.2, "more often when the reading points at its suspected Demon (%.2f)" % pd)
-	_check(once, "one roll per reading and listener")
 
-func _gates() -> void:
-	var cases := 0
-	var low_never := true
-	var claimed_never := true
-	var evil_never := true
-	for sd in range(9700, 9760):
-		var w = _world(sd)
-		var hs: Array = _holders(w)
-		if hs.is_empty():
-			continue
-		cases += 1
-		var s = hs[0]
-		var others: Array = w.living().filter(func(m): return m != s)
-		var l = others[0]
-		s.claim_public = false
-		s.npc_trust[l.id] = Tuning.Social.SEED_TRUST_MIN - 0.05
-		low_never = low_never and not SocialSeed.maybe_seed(w, s, l)
-		var l2 = others[1]
-		s.npc_trust[l2.id] = 1.0
-		s.claim_public = true
-		claimed_never = claimed_never and not SocialSeed.maybe_seed(w, s, l2)
-		var ev: Array = w.living().filter(func(m): return m.is_evil())
-		if not ev.is_empty():
-			var x = ev[0]
-			x.npc_trust[l2.id] = 1.0
-			evil_never = evil_never and not SocialSeed.maybe_seed(w, x, l2)
-	_check(cases >= 20 and low_never, "never to someone trusted below SEED_TRUST_MIN")
-	_check(claimed_never, "never once the holder has claimed before the town")
-	_check(evil_never, "never by an evil holder")
+func _fresh(s, l, key: String) -> bool:
+	return not Social._told(s, l, key) and not Social._told(s, l, "seed:" + key)
 
-func _pass_on() -> void:
-	var tries := 0
-	var passed := 0
-	var hidden := true
-	var marked := true
-	var second_hand_plain := true
-	for sd in range(9800, 9980):
-		var w = _world(sd)
-		var hs: Array = _holders(w)
-		if hs.is_empty():
+
+# Only inspect the opening state. Reserve separate listeners for the trust
+# boundary, ordinary relay, already-told and public-holder checks.
+func _cast(g) -> Dictionary:
+	var w = g.w
+	var s = w.living_with_role("clerk")
+	if s == null or s.claim_public or s.info_log.size() != 1:
+		return {}
+	var e: Dictionary = s.info_log[0]
+	if e.role != s.role or e.get("shared", false) or e.get("fake", false):
+		return {}
+	var key := "reading:%d:%s" % [e.day, e.role]
+	var listeners := []
+	for n in w.living_good():
+		if n == s or not _fresh(s, n, key) or n.known_claims.has(s.id):
 			continue
-		var s = hs[0]
-		s.claim_public = false
-		var goods: Array = w.living_good().filter(func(m): return m != s)
-		if goods.size() < 2:
+		if n.ledger.has(Mind.info_eid(s.id, e)) or n.ledger.has(Mind.anon_reading_eid(e)):
 			continue
-		var l = goods[0]
-		var m = goods[1]
-		s.npc_trust[l.id] = 1.0
-		# Force the seed by retrying the roll on other readings is not possible; take the seeded cases.
-		if not SocialSeed.maybe_seed(w, s, l):
+		if n.hearsay.any(func(h): return h.get("seed", false)):
 			continue
-		marked = marked and l.hearsay.any(func(h): return h.get("seed", false) and str(h.get("from", "")) == s.id)
-		l.npc_trust[m.id] = 0.6
-		m.npc_trust[l.id] = 0.6
-		tries += 1
-		var e: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0]["entry"]
-		var before_claim: bool = m.known_claims.has(s.id)
-		var before_named: bool = m.ledger.has(Mind.info_eid(s.id, e))
-		# An ordinary relay of the seeded reading carries no seed mark either (Codex on #622).
-		var copy: Dictionary = l.hearsay.filter(func(h): return h.get("seed", false))[0].duplicate()
-		copy["key"] = "relay:" + str(copy["key"])
-		copy["relay"] = true
-		var third = goods[2] if goods.size() > 2 else null
-		var seeds_in = func(x) -> int: return x.hearsay.filter(func(h): return h.get("seed", false)).size()
-		if third != null:
-			var t0: int = seeds_in.call(third)
-			load("res://sim/social.gd")._deliver(w, l, third, copy)
-			second_hand_plain = second_hand_plain and seeds_in.call(third) == t0
-		var m0: int = seeds_in.call(m)
-		if SocialSeed.maybe_pass_seed(w, l, m):
-			passed += 1
-			second_hand_plain = second_hand_plain and seeds_in.call(m) == m0
-			# One who already held the reading by name merges it there (as #613 intends); the rest
-			# hear it unnamed.
-			if not before_named:
-				hidden = hidden and (before_claim or not m.known_claims.has(s.id)) and m.ledger.has(Mind.anon_reading_eid(e)) and not m.ledger.has(Mind.info_eid(s.id, e))
-	var p: float = float(passed) / maxf(1.0, float(tries))
-	print("passed on: %d of %d (%.2f)" % [passed, tries, p])
-	_check(marked, "the one seeded remembers the reading as seeded")
-	_check(second_hand_plain, "one who hears it passed on, by either route, isn't seeded in turn")
-	_check(tries >= 30 and absf(p - Tuning.Social.SEED_RELAY_CHANCE) < 0.17, "and passes it on about SEED_RELAY_CHANCE of the time")
-	_check(passed >= 8 and hidden, "passed on, the holder stays unnamed: no claim recorded, kept without its id")
+		listeners.append(n)
+	if listeners.size() < 4 or not _fresh(s, w.demon(), key):
+		return {}
+	var via = listeners[1]
+	for recipient in listeners.slice(2):
+		if Social._told(via, recipient, "relay:" + key) or Social._told(via, recipient, "seedpass:" + key):
+			return {}
+	return {"holder": s, "listeners": listeners, "entry": e, "key": key}
+
+
+func _scenarios(sc) -> void:
+	var deal := FixtureSeeds.search_deal(_cast, 7, FixtureSeeds.SEEDS_FROM, DEAL_LIMIT, sc)
+	if deal.is_empty():
+		_check(false, "no private Clerk and four fresh listeners in %d deals" % DEAL_LIMIT)
+		return
+	print("Seeding scenario deal ", deal.seed)
+	var w = deal.g.w
+	w.defer_beliefs = true
+	var s = deal.holder
+	var l = deal.listeners[0]
+	var via = deal.listeners[1]
+	var to = deal.listeners[2]
+	var next_listener = deal.listeners[3]
+	var evil = w.demon()
+	var e: Dictionary = deal.entry
+	evil.npc_trust[l.id] = 1.0
+	_blocked(w, evil, l, "evil holder")
+	s.npc_trust[l.id] = Rules.SEED_TRUST_MIN - 0.001
+	_blocked(w, s, l, "below trust")
+	s.npc_trust[l.id] = Rules.SEED_TRUST_MIN
+	_seed(w, s, l, e, [], false)
+	# #622. Hand the relay a marked copy of a real reading. Its ordinary
+	# delivery must strip that marker regardless of the first listener's draw.
+	var item := {"kind": "reading", "entry": e, "about": "", "from": s.id, "key": deal.key}
+	Social._deliver(w, s, via, item)
+	if via.hearsay.is_empty() or via.hearsay.back().get("entry") != e:
+		_check(false, "expected a direct reading before relay")
+		return
+	var marked: Dictionary = via.hearsay.back()
+	marked.seed = true
+	s.npc_trust[via.id] = 1.0
+	_blocked(w, s, via, "already told")
+	_relay(w, s, via, next_listener, marked, false)
+	var copy: Dictionary = marked.duplicate()
+	copy.relay = true
+	copy.key = "relay:" + deal.key
+	var before: int = to.hearsay.size()
+	Social._deliver(w, via, to, copy)
+	_check(to.hearsay.size() == before + 1 and not to.hearsay.back().get("seed", false)
+		and to.ledger.has(Mind.anon_reading_eid(e)) and not to.ledger.has(Mind.info_eid(s.id, e))
+		and not to.known_claims.has(s.id), "ordinary relay strips marker and hides source (#622)")
+	s.npc_trust[evil.id] = 1.0
+	e.shared = true
+	_blocked(w, s, evil, "already shared")
+	e.shared = false
+	Meeting._go_public(w, s, [], [], false)
+	_check(s.claim_public and not e.shared and _fresh(s, evil, deal.key), "public claim with a fresh listener")
+	_blocked(w, s, evil, "public holder")
+
+
+func _sample(w) -> void:
+	# Keep the opening belief snapshot. Delivery still uses the real ledger.
+	w.defer_beliefs = true
+	var good: Array = w.living_good()
+	for role in READERS:
+		var s = w.living_with_role(role)
+		if s == null or s.info_log.size() != 1 or s.claim_public:
+			excluded += good.size() - 1
+			continue
+		var e: Dictionary = s.info_log[0]
+		var key := "reading:%d:%s" % [e.day, e.role]
+		for l in good:
+			if l == s:
+				continue
+			# Opening conversations can consume a pair (#913). Never refill it.
+			if e.get("shared", false) or e.get("fake", false) or not _fresh(s, l, key):
+				excluded += 1
+				continue
+			s.npc_trust[l.id] = 1.0
+			_seed(w, s, l, e, good, true)
+
+
+func _decisions(w, kind: String) -> Array:
+	return w.dlog.trace_events().filter(func(ev): return ev.type == "decision" and ev.data.kind == kind)
+
+
+func _blocked(w, s, l, reason: String) -> void:
+	w.dlog.configure_trace(true)
+	var did := Seed.maybe_seed(w, s, l)
+	_check(not did and _decisions(w, "seed_reading").is_empty(),
+		"%d %s to %s: rolled despite %s" % [w.seed_value, s.id, l.id, reason])
+
+
+func _seed(w, s, l, e: Dictionary, good: Array, sample: bool) -> void:
+	var label := "%d %s to %s (%s)" % [w.seed_value, s.id, l.id, e.role]
+	var suspect := Seed.suspected_demon(w, s)
+	var boosted := suspect != "" and suspect in Gifts.implicated(e)
+	var p: float = Rules.SEED_CHANCE * (Rules.SEED_DEMON_BOOST if boosted else 1.0)
+	w.dlog.configure_trace(true)
+	var did := Seed.maybe_seed(w, s, l)
+	var again := Seed.maybe_seed(w, s, l)
+	var rolls := _decisions(w, "seed_reading")
+	_check(not again and rolls.size() == 1, label + ": exactly one attempt, including on a miss")
+	if rolls.size() != 1:
+		return
+	var d: Dictionary = rolls[0].data.details
+	_check(d.at_demon == boosted and d.to == l.id, label + ": correct listener and suspect")
+	_record("boost" if boosted else "plain", p, d, did, label, sample)
+	if sample and boosted and d.draw >= Rules.SEED_CHANCE and did:
+		boost_only += 1
+	var marked: Array = l.hearsay.filter(func(h): return h.get("seed", false))
+	var received: Array = marked.filter(func(h): return h.get("from") == s.id and h.get("entry") == e)
+	_check(received.size() == int(did), label + ": only the seeded reading is marked")
+	if not did or received.size() != 1 or marked.size() != 1:
+		return
+	# One seed in hand, so a second reading cannot account for a successful retry.
+	for m in good:
+		if m != s and m != l and not m.ledger.has(Mind.info_eid(s.id, e)) and not m.ledger.has(Mind.anon_reading_eid(e)):
+			_relay(w, s, l, m, received[0])
+
+
+func _relay(w, s, l, m, h: Dictionary, sample := true) -> void:
+	var label := "%d %s via %s to %s" % [w.seed_value, s.id, l.id, m.id]
+	var e: Dictionary = h.entry
+	var before: int = m.hearsay.size()
+	var knew: bool = m.known_claims.has(s.id)
+	w.dlog.configure_trace(true)
+	var did := Seed.maybe_pass_seed(w, l, m)
+	var again := Seed.maybe_pass_seed(w, l, m)
+	var rolls := _decisions(w, "seed_relay")
+	_check(not again and rolls.size() == 1, label + ": one pass attempt per recipient")
+	if rolls.size() != 1:
+		return
+	_record("relay", Rules.SEED_RELAY_CHANCE, rolls[0].data.details, did, label, sample)
+	if not did:
+		_check(m.hearsay.size() == before, label + ": failed roll delivered nothing")
+		if not sample:
+			return
+		# Preserve #1013's cohort protocol. An ordinary telling after a miss
+		# gives the recipient the reading, excluding later duplicate trials.
+		var copy := h.duplicate()
+		copy.key = "relay:" + str(h.key)
+		copy.relay = true
+		Social._deliver(w, l, m, copy)
+	_check(m.hearsay.size() == before + 1 and not m.hearsay.back().get("seed", false),
+		label + ": second-hand recipient was not seeded")
+	_check(m.ledger.has(Mind.anon_reading_eid(e)) and not m.ledger.has(Mind.info_eid(s.id, e))
+		and m.known_claims.has(s.id) == knew, label + ": exact reading kept without naming its holder")
+
+
+func _record(bucket: String, p: float, d: Dictionary, did: bool, label: String, sample := true) -> void:
+	_check(is_equal_approx(d.p, p) and did == (d.draw < p),
+		"%s: expected chance %.3f, got %s" % [label, p, d])
+	if not sample:
+		return
+	attempts[bucket] += 1
+	hits[bucket] += int(did)
+
+
+func _rate(bucket: String, p: float) -> void:
+	var n: int = attempts[bucket]
+	print("%s: %d/%d, expected %.3f" % [bucket, hits[bucket], n, p])
+	# Secondary smoke check on distinct keyed draws, not an estimate of town balance.
+	# Two-sided Hoeffding margin at 0.001 per bucket. Exact checks above catch tuning errors.
+	_check(n > 0 and hits[bucket] > 0 and hits[bucket] < n and
+		absf(float(hits[bucket]) / n - p) <= sqrt(log(2000.0) / (2.0 * n)),
+		bucket + ": expected both outcomes and a plausible rate")

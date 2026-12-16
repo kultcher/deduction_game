@@ -1,7 +1,7 @@
 ## Archivist role definition and simulation hooks.
 ##
 ## Shape: ROLE_IN_GROUP ({pair, role}) — starts knowing that one of two people is a
-## particular minion.
+## particular minion. Marked may register as a minion for this reading.
 extends "res://sim/role_def.gd"
 
 
@@ -16,6 +16,7 @@ func _init() -> void:
 	shape = "ROLE_IN_GROUP"
 	role_group_key = "pair"
 	role_target_pool = "minion"
+	marked_registers = true
 
 
 func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
@@ -24,22 +25,51 @@ func short_text(d: Dictionary, _src: String, nm: Callable) -> String:
 
 func generate_reading(w, n, _ctx: Dictionary, _mind) -> Dictionary:
 	var broken: bool = n.gift_broken()
-	var mid: String = w.pick(w.minion_ids)
-	var mrole: String = w.by_id[mid].role
-	var other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
-	var pair: Array = w.shuffled([mid, other.id])
-	var ok = true
 	var C = content()
+	var st = w.storyteller
+	if st != null and st.is_active():
+		return _storyteller_reading(w, n, broken, st)
+	var mid: String = ""
+	var mrole: String = ""
+	var other = null
+	var pair: Array = []
+	var ok: bool = true
+	var why: String = ""
+
 	if broken:
 		var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
 		pair = w.shuffled(goods).slice(0, 2).map(func(m): return m.id)
 		mrole = w.pick(w.case_script.minions)
 		ok = false
-	return {
+	else:
+		var marked_npc = null
+		for m in w.npcs:
+			if m != n and not m.is_evil() and m.secret_mod == "marked":
+				marked_npc = m
+				break
+		var pool: Array = w.minion_ids.duplicate()
+		if marked_npc != null and w.registers_evil(marked_npc):
+			pool.append(marked_npc.id)
+		mid = w.pick(pool) if not pool.is_empty() else ""
+		other = w.pick(w.npcs.filter(func(m): return m != n and m.id != mid))
+		pair = w.shuffled([mid, other.id])
+		if marked_npc != null and mid == marked_npc.id:
+			if not w.minion_ids.is_empty() and w.chance(Tuning.Roles.ARCHIVIST.marked_real_role_chance):
+				mrole = w.by_id[w.pick(w.minion_ids)].role
+			else:
+				mrole = w.pick(w.case_script.minions)
+			ok = false
+			why = "a Marked soul reads as a Minion"
+		else:
+			mrole = w.by_id[mid].role
+	var out: Dictionary = {
 		"data": {"pair": pair, "role": mrole},
 		"true": ok,
 		"text": "I learned that one of %s is the %s" % [w._names(pair), C.role_name(mrole)],
 	}
+	if why != "":
+		out["why"] = why
+	return out
 
 
 func generate_bluff_reading(w, _n, _plan: Dictionary, s: String, _mate, _asked: Array) -> Dictionary:
@@ -83,3 +113,104 @@ func bluff_alternatives(w, n, _plan: Dictionary, _s: String, _mate, entry: Dicti
 			p2[i] = b
 			out.append({"entry": {"data": {"pair": p2, "role": role}, "text": "I learned that one of %s is the %s" % [w._names(p2), content().role_name(role)]}, "why": "names %s instead" % str(p2)})
 	return cap_alternatives(w, out)
+
+
+## Whether `m` goes out at night: a walking gift or the Unrequited.
+static func walks(m) -> bool:
+	var rd = content().role_def(str(m.role))
+	return m.secret_mod == "unrequited" or (rd != null and rd.night_walk)
+
+
+## Whether a night-walking Minion was dealt.
+static func walking_minion_dealt(w) -> bool:
+	return w.npcs.any(func(m): return m.id in w.initial_minion_ids and content().role_def(str(m.role)) != null and content().role_def(str(m.role)).night_walk)
+
+
+## How much naming good `m` in the pair helps evil: a night-walker when a night-walking Minion
+## was dealt (sightings can't settle it), and a gift the Demon would want to know of.
+static func decoy_value(w, m) -> float:
+	if m.is_evil():
+		return -1.0
+	var v: float = 0.0
+	if walking_minion_dealt(w) and walks(m):
+		v += 2.0
+	var rd = content().role_def(str(m.role))
+	if rd != null and rd.kind == "info" and not rd.first_night:
+		v += 1.0
+	return v
+
+
+## How often the Storyteller names a Minion role, relative to the others: the Revenant a quarter
+## as often (Michael, Dec 7), since named it's rarely voted on and its curse never fires.
+static func role_weight(r) -> float:
+	return Tuning.Storyteller.ARCHIVIST_REVENANT_WEIGHT if str(r) == "revenant" else 1.0
+
+
+## The Storyteller's Archivist reading (Phase 2). Leaning evil, the pair holds no evil at all
+## where it can (a Marked soul registering as the Minion, or a mistaken reading), with a
+## night-walking townsfolk when a night-walking Minion was dealt (Michael, Dec 6). Otherwise
+## its choices are drawn evenly. A Marked soul registers as for every reader (marked_check).
+## The Martyr is rare in either seat, whole or broken: proven good, it would leave the other as
+## the Minion (Michael, Dec 10).
+func _storyteller_reading(w, n, broken: bool, st) -> Dictionary:
+	var C = content()
+	var pair: Array = []
+	var mrole: String = ""
+	var ok: bool = true
+	var why: String = ""
+	var goods: Array = w.npcs.filter(func(m): return m != n and not m.is_evil())
+	var rare := func(m): return st.soul_proves_itself(m)
+	var in_play: Array = w.npcs.filter(func(m): return m.id in w.initial_minion_ids).map(func(m): return str(m.role))
+	if broken:
+		ok = false
+		var pick = st.choose_mistaken(w, "archivist_mistaken", [{"plausible": true}], [{"arbitrary": true}], {"for": n.id})
+		if pick.has("plausible") and not in_play.is_empty():
+			mrole = str(st.choose(w, "archivist_mistaken_role", in_play, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
+			# Poison and Delusion are evil's ability: never steered good's way (Codex on #799).
+			var first = st.choose(w, "archivist_mistaken_named", st.hold_back(goods, rare), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
+			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), func(m): return decoy_value(w, m), {"for": n.id}, false, true)
+			pair = [first.id, second.id]
+		else:
+			var first = st.choose(w, "archivist_mistaken_named", st.hold_back(goods, rare), Callable(), {"for": n.id})
+			var second = st.choose(w, "archivist_mistaken_partner", st.hold_back(goods.filter(func(m): return m != first), rare), Callable(), {"for": n.id})
+			pair = [first.id, second.id]
+			mrole = str(st.choose(w, "archivist_mistaken_role", w.case_script.minions, Callable(), {"for": n.id}, false, false, func(r): return role_weight(r)))
+		st.note_reading(w, st.broken_cause(n), n, pair, mrole, "neither is that Minion")
+	else:
+		var marked_npc = null
+		for m in w.npcs:
+			if m != n and not m.is_evil() and m.secret_mod == "marked":
+				marked_npc = m
+				break
+		var pool: Array = w.minion_ids.map(func(id): return w.by_id[id])
+		# Every reader's Marked check is the judge's rate under a neutral lean (Michael, Dec 6).
+		if marked_npc != null and st.marked_check(w, n, marked_npc, "a Minion", Tuning.Setup.MARKED_EVIL_CHANCE):
+			pool.append(marked_npc)
+		if pool.is_empty():
+			return {}
+		var mid = st.choose(w, "archivist_named", st.hold_back(pool, rare), func(m): return 1.0 if m == marked_npc else 0.0, {"for": n.id}, true, false,
+			func(m): return 1.0 if m == marked_npc else role_weight(m.role))
+		var others: Array = w.npcs.filter(func(m): return m != n and m != mid)
+		var other = st.choose(w, "archivist_partner", st.hold_back(others, rare), func(m): return decoy_value(w, m), {"for": n.id}, true)
+		pair = [mid.id, other.id]
+		if mid == marked_npc:
+			var real_roles: Array = w.minion_ids.map(func(id): return str(w.by_id[id].role))
+			if not real_roles.is_empty() and w.chance(Tuning.Roles.ARCHIVIST.marked_real_role_chance):
+				mrole = str(st.choose(w, "archivist_marked_role", real_roles, Callable(), {"for": n.id}, true, false, func(r): return role_weight(r)))
+			else:
+				mrole = str(st.choose(w, "archivist_marked_role", w.case_script.minions, Callable(), {"for": n.id}, true, false, func(r): return role_weight(r)))
+			ok = false
+			why = "a Marked soul reads as a Minion"
+			st.note_reading(w, "marked", n, pair, mrole, str(mid.role))
+		else:
+			mrole = str(mid.role)
+	if st.rng.randf() < 0.5:
+		pair = [pair[1], pair[0]]
+	var out: Dictionary = {
+		"data": {"pair": pair, "role": mrole},
+		"true": ok,
+		"text": "I learned that one of %s is the %s" % [w._names(pair), C.role_name(mrole)],
+	}
+	if why != "":
+		out["why"] = why
+	return out

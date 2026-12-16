@@ -336,7 +336,7 @@ internal static class SolverContext
 
     private static readonly List<double[]> PresenceWeights = new(16);
 
-    /// <summary>Per-person weights for a Breathstealer-by-presence factor (CaseEval kind 3).</summary>
+    /// <summary>A registered array of doubles for a CaseEval movement factor (the Augur's crossing blob).</summary>
     public static int RegisterPresenceWeights(double[] weights)
     {
         int handle = PresenceWeights.Count;

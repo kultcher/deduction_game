@@ -12,7 +12,14 @@ const ScrollCue = preload("res://ui/scroll_cue.gd")
 const NewCaseScreen = preload("res://ui/new_case_screen.gd")
 const ProfilePanel = preload("res://ui/profile_panel.gd")
 const CastList = preload("res://ui/cast_list.gd")
+## The town profile column's floor once it scrolls: about a third of the full panel (BACKLOG
+## "Larger UI scales", Michael, Dec 11).
+const PROFILE_MIN_HEIGHT := 300
+## What the log keeps above its own floor before the profile gives way to it: 40 leaves the
+## 100% layout at 1920x1080 exactly as it was (profile 721, log 201).
+const LOG_SPARE := 40
 const FormattedTextLabel = preload("res://ui/formatted_text_label.gd")
+const Toolkit = preload("res://ui/main_toolkit.gd")
 const Roles = preload("res://ui/main_roles.gd")
 const GameSettings = preload("res://ui/game_settings.gd")
 
@@ -47,8 +54,9 @@ static func build(m) -> void:
 	town_tab.toggle_mode = true
 	town_tab.button_pressed = true
 	m._button(top, "Case board", m._open_case_view)
-	m._button(top, "Notes", m._open_notes)
-	m._button(top, "Roles", func(): Roles.open(m))
+	m._button(top, Toolkit.TITLE, func(): Toolkit.toggle(m))   # the player's own abilities (Michael, Dec 6)
+	m._button(top, "Notes", m._toggle_notes)
+	m._button(top, "Roles", func(): Roles.toggle(m))
 	m._button(top, "Help", m._show_help)
 	var spacer = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -75,11 +83,13 @@ static func build(m) -> void:
 	more.flat = false
 	var mp: PopupMenu = more.get_popup()
 	# Ids are fixed per entry so reordering the menu never changes what an id does.
-	for it in [["New case…", m.MoreItem.NEW_CASE], ["Cast (text)", m.MoreItem.CAST], ["Timeline (text)", m.MoreItem.TIMELINE],
+	for it in [["New case…", m.MoreItem.NEW_CASE],
 			["Card list sidebar", m.MoreItem.SIDEBAR], ["Case Workshop", m.MoreItem.WORKSHOP], [m.DailyGuess.MENU_ENTRY, m.MoreItem.SUSPICIONS]]:
 		mp.add_item(it[0], it[1])
 	mp.add_check_item("Reduced motion", m.MoreItem.REDUCED_MOTION)
 	mp.set_item_checked(mp.get_item_index(m.MoreItem.REDUCED_MOTION), m.reduced_motion)
+	mp.add_item("Diabologue", m.MoreItem.MANUAL)
+	mp.add_item("Replay tutorial", m.MoreItem.TUTORIAL)   # tutorial_beats.md §1
 	mp.add_item("Settings…", m.MoreItem.SETTINGS)
 	# The dev tool and leaving sit apart from the everyday entries (Limner, Nov 28). A release
 	# build hides the dev log (playtest release, Nov 29); testers save theirs instead.
@@ -92,10 +102,16 @@ static func build(m) -> void:
 		mp.add_item(GameSettings.version_label(), m.MoreItem.VERSION)
 		mp.set_item_disabled(mp.get_item_index(m.MoreItem.VERSION), true)
 	mp.add_separator()
+	mp.add_item(m.MAIN_MENU, m.MoreItem.MAIN_MENU)   # Michael, Dec 6
 	mp.add_item(m.EXIT_GAME, m.MoreItem.EXIT)
 	m.more_popup = mp
 	mp.id_pressed.connect(func(i):
 		m._on_more(i))
+	m.tutorial_skip_button = Button.new()
+	m.tutorial_skip_button.name = "TutorialSkip"
+	m.tutorial_skip_button.text = preload("res://ui/tutorial_text.gd").SKIP_LABEL
+	m.tutorial_skip_button.visible = false
+	top.add_child(m.tutorial_skip_button)
 	top.add_child(more)
 	m.debug_check = CheckBox.new()
 	m.debug_check.text = "Debug"
@@ -116,7 +132,9 @@ static func build(m) -> void:
 	m.roll_button.tooltip_text = "Live NPC decisions: stats, sampled draws, thresholds and chance estimates"
 	m.roll_button.visible = false
 	m.roll_button.pressed.connect(func():
-		if m.g.debug_overlay:
+		if m.roll_window.visible:
+			m.roll_window.hide()
+		elif m.g.debug_overlay:
 			m.roll_window._refresh()
 			m.roll_window.popup_centered())
 	top.add_child(m.roll_button)
@@ -146,6 +164,7 @@ static func build(m) -> void:
 	m.conversation_view = preload("res://ui/day_conversation_view.gd").new()
 	m.conversation_view.visible = false
 	m.map_stage.add_child(m.conversation_view)
+	m.conversation_view.speech.manual_requested.connect(m.open_field_manual)
 	m.travel_button = Button.new()
 	m.travel_button.name = "TravelButton"
 	m.travel_button.visible = false
@@ -156,8 +175,8 @@ static func build(m) -> void:
 	m.travel_button.offset_bottom = -14
 	m.travel_button.add_theme_font_size_override("font_size", 19)
 	m.travel_button.pressed.connect(m._on_travel_pressed)
-	# On the whole-town view in the evening, before you've chosen where to go: straight to the
-	# tavern's gossip, in the Travel button's place (Michael, Nov 29).
+	# Once committed to the Square in the evening: straight to the tavern's gossip, in
+	# the Travel button's place (Michael, Nov 29; Square-committed, Dec 1).
 	m.gossip_button = Button.new()
 	m.gossip_button.name = "GossipButton"
 	m.gossip_button.text = "Listen to the gossip"
@@ -168,9 +187,23 @@ static func build(m) -> void:
 	m.gossip_button.offset_top = -14
 	m.gossip_button.offset_bottom = -14
 	m.gossip_button.add_theme_font_size_override("font_size", 19)
-	m.gossip_button.pressed.connect(func(): m._run_seq(["go tavern", "gossip"]))
+	m.gossip_button.pressed.connect(func(): m.go_then("tavern", "gossip"))
+	# The same slot, morning/afternoon: the Town Hall records (Michael, Dec 1). The two
+	# never show in the same phase, so they share the Travel button's place.
+	m.town_hall_button = Button.new()
+	m.town_hall_button.name = "TownHallButton"
+	m.town_hall_button.text = "Check the Town Hall Records (3/3)"
+	m.town_hall_button.visible = false
+	m.town_hall_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	m.town_hall_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	m.town_hall_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	m.town_hall_button.offset_top = -14
+	m.town_hall_button.offset_bottom = -14
+	m.town_hall_button.add_theme_font_size_override("font_size", 19)
+	m.town_hall_button.pressed.connect(func(): m.go_then("town_hall", "records"))
 	m.map_stage.add_child(m.travel_button)
 	m.map_stage.add_child(m.gossip_button)
+	m.map_stage.add_child(m.town_hall_button)
 	# While the town meets, the meeting circle takes the map's place.
 	m.meeting_view = MeetingView.new()
 	m.meeting_view.custom_minimum_size = Vector2(500, 300)
@@ -182,6 +215,7 @@ static func build(m) -> void:
 	m.meeting_view.stage.logged.connect(m._log_events)
 	m.meeting_view.settled.connect(func(): if m.g != null: m._refresh_all())
 	upper.add_child(m.meeting_view)
+	m.meeting_view.stage.speech.manual_requested.connect(m.open_field_manual)
 	var castbox = VBoxContainer.new()
 	castbox.custom_minimum_size = Vector2(330, 0)
 	upper.add_child(castbox)
@@ -201,7 +235,13 @@ static func build(m) -> void:
 	csc.add_child(m.cast_list)
 	m.profile = ProfilePanel.new(true)
 	m.profile.build()
-	m.profile.custom_minimum_size = Vector2(360, 0)
+	m.profile.manual_requested.connect(m.open_field_manual)
+	# Full-size from the first paint: the filled panel measures 580x721 (guesses grid
+	# wide, header + tabs + 140px page tall — same for every NPC, measured headless),
+	# so the empty "Choose someone" state reserves that footprint instead of one
+	# dropdown row, and clicking a person doesn't shove the map over (Michael, Dec 1).
+	# _hold_panel_size() in profile_panel.gd keeps it held (and grows it) from there.
+	m.profile.custom_minimum_size = Vector2(580, 721)
 	m.profile.person_changed.connect(func(id): m.case_view.show_profile(id))
 	m.profile.changed.connect(func():
 		m.theory_label.text = m.g.theory_status()
@@ -215,7 +255,24 @@ static func build(m) -> void:
 	m.profile.profile_workshop_requested.connect(func(pid: String, facet: String):
 		m._open_case_view()
 		m.case_view.open_workshop_profile(pid, facet))
-	upper.add_child(m.profile)
+	# The profile scrolls rather than holding the screen's height, so larger UI scales fit
+	# a shorter logical screen (Michael, Dec 11; BACKLOG "Larger UI scales"). The panel
+	# keeps its held 580x721 footprint inside; only the column can be shorter than it.
+	var pscroll = ScrollContainer.new()
+	pscroll.name = "ProfileScroll"
+	pscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pscroll.custom_minimum_size = Vector2(0, PROFILE_MIN_HEIGHT)
+	m.profile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	m.profile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pscroll.add_child(m.profile)
+	upper.add_child(pscroll)
+	var fit := func(): _fit_profile(root, upper, pscroll, m.profile)
+	root.resized.connect(fit)
+	# A pinned script panel that no longer fits (the UI scale went up) moves to its window.
+	root.resized.connect(func():
+		if m.roles_showing and m.roles_dock.visible and not Roles.dock_fits(m):
+			Roles.open(m))
+	m.profile.minimum_size_changed.connect(fit)
 	m.roles_dock = PanelContainer.new()
 	m.roles_dock.custom_minimum_size.x = 360
 	m.roles_dock.add_theme_stylebox_override("panel", UITheme.panel("paper"))
@@ -249,7 +306,9 @@ static func build(m) -> void:
 	logpanel.add_theme_stylebox_override("panel", UITheme.panel("inset"))
 	logpanel.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	logbox.add_child(logpanel)
+	m.log_panel = logpanel
 	m.out = FormattedTextLabel.new()
+	m.out.manual_requested.connect(m.open_field_manual)
 	m.out.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.out.custom_minimum_size = Vector2(0, 160)
 	m.out.scroll_following = true
@@ -318,9 +377,7 @@ static func build(m) -> void:
 	m.notes_edit = TextEdit.new()
 	m.notes_edit.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	m.notes_edit.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
-	m.notes_edit.text_changed.connect(func():
-		if m.g != null:
-			m.g.case_notes = m.notes_edit.text)
+	m.notes_edit.text_changed.connect(m._on_notes_changed)
 	nv.add_child(m.notes_edit)
 	var rwin = make_window(m, "The script: what may be in play", Vector2i(1160, 960), [22, 4, 18, 12])
 	m.roles_win = rwin[0]
@@ -362,6 +419,7 @@ static func build(m) -> void:
 	m.case_view.visible = false
 	m.add_child(m.case_view)
 	m.case_view.workshop_execute = m._run_workshop
+	m.case_view.manual_requested.connect(m.open_field_manual)
 	m.case_view.build(m.mono)
 	m.case_view.changed.connect(m._refresh_side)
 
@@ -384,9 +442,17 @@ static func build(m) -> void:
 	# stage's top corner opposite the day plaque (main.gd).
 	m.nav_crumbs = preload("res://ui/nav_crumbs.gd").new()
 	m.add_child(m.nav_crumbs)
+	m.cmd_blocker = Control.new()
+	m.cmd_blocker.name = "CommandInputBlocker"
+	m.cmd_blocker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	m.cmd_blocker.mouse_filter = Control.MOUSE_FILTER_STOP
+	m.cmd_blocker.visible = false
+	m.add_child(m.cmd_blocker)
+	m.deliberating = preload("res://ui/deliberating_overlay.gd").new()
+	m.add_child(m.deliberating)
 	m.map.show_back_sign = false   # the Town crumb takes its place
-	m.case_view.notes_requested.connect(m._open_notes)
-	m.case_view.roles_requested.connect(func(): Roles.open(m))
+	m.case_view.notes_requested.connect(m._toggle_notes)
+	m.case_view.roles_requested.connect(func(): Roles.toggle(m))
 	m.case_view.visibility_changed.connect(func():
 		if not m.case_view.visible and m.roles_pinned and m.roles_showing:
 			Roles.open(m))
@@ -396,21 +462,29 @@ static func build(m) -> void:
 	headline_layer.layer = 30
 	m.add_child(headline_layer)
 	m.headlines = preload("res://ui/headline_overlay.gd").new()
+	m.headlines.center_rect_provider = func():
+		return m.map_stage.get_global_rect() if m.map_stage.visible and m.map_stage.is_visible_in_tree() and not m.case_view.visible else Rect2()
 	headline_layer.add_child(m.headlines)
 	m.new_case_screen = NewCaseScreen.new()
 	m.new_case_screen.hide()
 	m.new_case_screen.start_requested.connect(m._on_new_case_start)
 	m.add_child(m.new_case_screen)
 	m.new_case_screen.cancelled.connect(func():
-		if m.g == null:
+		if m.g == null or m.new_case_screen.opened_from_title:
 			m.title_screen.open())
 	m.title_screen = preload("res://ui/title_screen.gd").new()
 	m.title_screen.hide()
 	m.title_screen.new_case_requested.connect(func():
 		m.title_screen.hide()
-		m.new_case_screen.case_seed = int(m.seed_box.value)
+		# A fresh seed after a case, as New case in play gives, so the title doesn't deal the
+		# same case again (Codex on #809).
+		m.new_case_screen.case_seed = m._next_case_seed()
 		m.new_case_screen.open(false, m.debug_check.button_pressed, true))
 	m.title_screen.settings_requested.connect(m._open_settings)
+	m.title_screen.how_to_play_requested.connect(func(): m.open_field_manual())
+	m.title_screen.tutorial_requested.connect(func():
+		m.title_screen.hide()
+		m.start_tutorial())
 	m.title_screen.quit_requested.connect(m._request_quit)
 	m.add_child(m.title_screen)
 	# Headless runs (tests, tools) and --quick-start skip the title and deal a Default case.
@@ -426,6 +500,7 @@ static func make_window(m, title: String, sz: Vector2i, inset: Array = []) -> Ar
 	var win = Window.new()
 	win.title = title
 	win.size = sz
+	win.set_meta("design_size", sz)   # popup_fitted() shrinks from this, and grows back to it
 	win.visible = false
 	win.close_requested.connect(func(): win.hide())
 	var panel = PanelContainer.new()
@@ -443,3 +518,22 @@ static func make_window(m, title: String, sz: Vector2i, inset: Array = []) -> Ar
 		panel.add_child(v)
 	m.add_child(win)
 	return [win, v]
+
+## The profile column is as tall as the full panel when the screen has room, so the default
+## layout doesn't scroll; on a shorter logical screen (a larger UI scale) it gives way down to
+## PROFILE_MIN_HEIGHT and scrolls, leaving the log LOG_SPARE above its floor (Michael, Dec 11).
+static func _fit_profile(root: Control, upper: Control, pscroll: ScrollContainer, profile: Control) -> void:
+	var others: float = root.get_combined_minimum_size().y - upper.get_combined_minimum_size().y
+	var room: float = root.size.y - others - LOG_SPARE
+	var want: float = clampf(room, PROFILE_MIN_HEIGHT, maxf(PROFILE_MIN_HEIGHT, profile.get_combined_minimum_size().y))
+	if not is_equal_approx(pscroll.custom_minimum_size.y, want):
+		pscroll.custom_minimum_size.y = want
+
+## Shows a make_window() window centred, shrunk to fit the logical screen when a larger UI
+## scale leaves less room than its designed size (the script window is 1160x960; Michael, Dec 11).
+static func popup_fitted(win: Window) -> void:
+	var sz: Vector2i = win.get_meta("design_size", win.size)
+	var room: Vector2 = win.get_parent().get_viewport().get_visible_rect().size
+	var title_h: int = win.get_theme_constant("title_height")
+	win.size = Vector2i(mini(sz.x, int(room.x) - 32), mini(sz.y, int(room.y) - 32 - title_h))
+	win.popup_centered()

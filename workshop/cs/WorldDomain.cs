@@ -39,6 +39,13 @@ internal static class WorldDomainKernel
             {
                 continue;
             }
+            if (modLen == 0)
+            {
+                // A script that deals no secret (the tutorial's): one world per evil set,
+                // with no burden, no holder and no Marked person. Mod slot -1.
+                baseWorlds.Add((WorldEntry.Pack(evil, 0, -1, WorldEntry.ModUnknownExplicit, -2, -2), -1));
+                continue;
+            }
             for (int m = 0; m < modLen; m++)
             {
                 string kind = modifiers[m];

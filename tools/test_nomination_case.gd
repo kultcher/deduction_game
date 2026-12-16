@@ -54,14 +54,12 @@ func _init() -> void:
 	var ids: Array = said.map(func(e): return str(e.speaker))
 	var hearers: Array = g.w.living().filter(func(v): return v != t and not v.silenced).map(func(v): return v.id)
 	_check(not hearers.is_empty() and hearers.all(func(id): return ids.has(id)), "every listener's answer to the case is said (%d answers for %d listeners)" % [said.size(), hearers.size()])
-	var reps: Array = said.filter(func(e): return not e.get("agree", []).is_empty())
+	var reps: Array = said.filter(func(e): return e.has("room"))
 	var agreed: Array = []
-	var more: int = 0
 	for rp in reps:
-		agreed.append_array(rp.agree.map(func(a): return a.speaker))
-		more += int(rp.get("agree_more", 0))
+		agreed.append_array(rp.room.people.map(func(a): return a.speaker))
 	var bundled: Array = said.filter(func(e): return e.get("bundled", false)).map(func(e): return e.speaker)
-	_check(agreed.all(func(id): return bundled.has(id)) and agreed.size() + more == bundled.size(), "those shown agreeing are exactly the bundled lines (%s, +%d)" % [str(agreed), more])
+	_check(reps.size() <= 1 and agreed.all(func(id): return bundled.has(id)) and agreed.size() == bundled.size(), "the room strip shows exactly the bundled lines (%s)" % str(agreed))
 	_check(not reps.is_empty() and not bundled.is_empty(), "(fixture) some answered alike, so the answers were summarised (%d rows)" % (said.size() - bundled.size()))
 	_check(not g.presented_today, "it doesn't spend the meeting's Present")
 	_check(g.public_presentations.has(against), "the case is now public")
@@ -85,8 +83,45 @@ func _init() -> void:
 	g2.command("case %d" % clears)
 	var logged2: Array = g2.w.dlog.entries.filter(func(e): return e.get("type", "") == "player_statement")
 	_check(g2.statement_used and logged2.size() == 1 and logged2[0].data.statement == "defend", "and is logged as a defence")
+	_test_vote_waits_for_proceed()
 	print("Nomination case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
+
+
+## A nominee the player can press: living, not silenced, nominable.
+func _pressable(g) -> Array:
+	return g.w.living().filter(func(n): return not n.silenced and g.w.can_nominate("player", n.id) == "")
+
+
+func _test_vote_waits_for_proceed() -> void:
+	# The vote waits for Proceed (Dec 1): 'hear', a case, or auto-Proceed.
+	var g3 = _meeting_game(8107)
+	var t3 = g3.w.living_good()[0]
+	g3.command("nominate %s raw" % t3.name.to_lower())
+	var early: String = g3.command("vote no")
+	_check("isn't open yet" in early and g3.state == "nomination", "voting before Proceed is refused (%s)" % early)
+	g3.command("hear")
+	_check(g3.w.meeting.pending.get("proceeded", false), "Proceed opens the vote")
+	g3.command("vote no")
+	_check(g3.state == "meeting", "and the vote follows")
+	var g4 = _meeting_game(8108)
+	var t4 = _pressable(g4)[0]
+	g4.command("nominate %s raw" % t4.name.to_lower())
+	g4.command("press skip")
+	_check(not g4.w.meeting.pending.get("proceeded", false), "a skipped press with no case on the nomination does not proceed")
+	_check("isn't open yet" in g4.command("vote no"), "so the vote still waits")
+	g4.command("hear")
+	g4.command("vote no")
+	_check(g4.state == "meeting", "until Proceed")
+	var g5 = _meeting_game(8109)
+	var t5 = _pressable(g5)[0]
+	_file_case(g5, t5.id, "evil", _evidence_cards(g5, 2))
+	g5.command("nominate %s" % t5.name.to_lower())
+	_check(g5.statement_used, "nominating on a case spends the statement")
+	g5.command("press skip")
+	_check(g5.w.meeting.pending.get("proceeded", false), "pressing with a case already on the nomination auto-Proceeds")
+	g5.command("vote no")
+	_check(g5.state == "meeting", "straight to the vote")
 
 func _meeting_game(sd: int):
 	var g = Game.new()

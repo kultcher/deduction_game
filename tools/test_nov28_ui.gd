@@ -82,7 +82,7 @@ func _run() -> void:
 			"day": g.command("wait")
 			"meeting": g.command("done" if g.town_quiet else "wait")
 			"talk": g.command("bye")
-			"nomination": g.command("vote no")
+			"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 	_check(g.w.day >= 2, "the game reaches a later day (day %d, %s)" % [g.w.day, g.state])

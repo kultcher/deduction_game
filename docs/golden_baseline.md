@@ -44,7 +44,613 @@ only by two intended 2c fixes:
 - 692: role beliefs were derived from the previous refresh's source doubt. Greta kept
   believing Constance's Clerk claim after catching her lying; now she doesn't.
 
-### Current baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
+**Re-baselining** (CLAUDE.md's rule): capture twice, identical; commit the capture as
+`tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
+delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
+
+### Current baseline (Dec 13, spared suspicion): `baseline_c1ff768`
+
+`tools/golden/baseline_c1ff768/` is a local Linux capture of `claude/spared-suspicion` at `c1ff768` (main `1d3e1a3c`), captured twice and identical at `--tol 0`. It is `baseline_3c34b80` plus spared suspicion (Michael, Dec 13): a living soul who claimed a gift the Demon wants dead, passed over on a night it killed someone else, leans toward evil for every listener, by the gift's worth on the Demon's own kill list (`Connections.spared`). It replaces `baseline_3c34b80`. Codex's fixes on #1012 (the judge values a claim from public facts and per night) left both fresh captures identical to it.
+- **What diverged from `baseline_3c34b80`:** all five seeds, from the first refresh after the first Demon kill.
+  - **42 (7 NPCs):** beliefs move from the first night on; still no hangings, still running on day 4.
+  - **54875 (10 NPCs):** the Changeling Isolde still hangs on day 2. On day 3 the town hangs Agnes (the Revenant, evil, claiming the Gravedigger) instead of Hollis (`medium`, good); still running on day 4.
+  - **692 (10 NPCs):** Hollis (the Demon) still hangs on day 2. On day 3 the town hangs Constance (the Poisoner, claiming the Archivist) instead of Odette (`sexton`, good); still running on day 4.
+  - **900 (7 NPCs):** beliefs move; the same hanging of Constance and good win on day 3.
+  - **98933 (10 NPCs):** before, no one hanged. Now Agnes (the Poisoner, claiming the Dowser) hangs on day 2 and Merrin (`psychologist`, good) on day 3; still running on day 4.
+
+### Earlier baseline (Dec 13, readings caught about others, #1000): `baseline_3c34b80`
+
+`tools/golden/baseline_3c34b80/` is a local Linux capture of `claude/beadle-readings-about-others` at `3c34b80` (main `9bf6a16`, after #992 and #996, merged in), captured twice and identical at `--tol 0`. It is `baseline_b42fa7d` plus readings about others: a reading heard firsthand (in private, or told at the meeting) that names only others, and that the listener's own readings prove false by the "lied about me" gates, costs the teller trust. No rebuttal. It replaces `baseline_b42fa7d` (and #1000's earlier capture, `34a344a`).
+- **What diverged from `baseline_b42fa7d`:** one seed, with the same hangings and outcome.
+  - **54875 (10 NPCs), from day 3's meeting:** a reading told at the meeting is caught by a listener whose own readings speak to it; trust moves from there. The Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+- **Identical to `baseline_b42fa7d`:** 42, 692, 900, 98933.
+
+### Earlier baseline (Dec 13, the reveal's frames and Changeling faces, #992): `baseline_b42fa7d`
+
+`tools/golden/baseline_b42fa7d/` is a local Linux capture of `claude/reveal-frames` at `b42fa7d` (main `66636b7`, with #987 and #997, merged in), captured twice and identical at `--tol 0`. It is `baseline_fde8ca0` plus the reveal's frame history: the text grimoire at a case's end now says "framed as a Minion from day 1" and the like, where it said "evil's scapegoat" or "evil's demon frame", and the Changeling's line lists the faces it wore (Michael, Dec 12). The simulation's new records (`evil_plan["frame_history"]`, written at setup, whenever a frame is picked and after each morning review; `evil_plan["faces_worn"]`) aren't captured and change nothing else. It replaces `baseline_fde8ca0` (and #992's earlier captures `8df049c`, `b922880`, `255b914` and `c91cc31`).
+- **What diverged from `baseline_fde8ca0`:** one seed, only in the end-of-game grimoire text.
+  - **900 (7 NPCs), record 191 (the game-over screen):** Odette "framed as a Minion on day 2", Lian "framed as a Minion from day 1", Greta "framed as a Minion on day 1", Jory "framed as the Demon from day 1", and the Changeling Kiran's "faces worn: Jory (night before you arrived through the second night)"; the same good win on day 3.
+- **Identical to `baseline_fde8ca0`:** 42, 54875, 692, 98933.
+
+### Earlier baseline (Dec 12, no broken reading clears the Demon frame: Augur, Registrar, Rumormonger, Medium, #987): `baseline_fde8ca0`
+
+`tools/golden/baseline_fde8ca0/` is a local Linux capture of `claude/storyteller-demon-frame-rest` at `fde8ca0` (main `ac27148`, after #986, merged in), captured twice and identical at `--tol 0`. It is `baseline_40c774c` plus the rest of Michael's Dec 12 rule: with the Storyteller at work, a broken Augur, Registrar, Rumormonger or Medium reading never clears evil's Demon frame. It replaces `baseline_40c774c`.
+- **What diverged from `baseline_40c774c`:** seed 692 only.
+  - **692 (10 NPCs), from the first night:** Lian's broken Rumormonger said "one of Constance and Odette is Delusional", and Odette (`sexton`, good) is the Demon frame. It now names Agnes. Before, Hollis (the Demon) hanged on day 3. Now Hollis hangs on day 2, and Fenwick, the Scion, takes over as the Demon (the expected succession, as in earlier baselines for this seed). Odette hangs on day 3; still running on day 4.
+- **Identical to `baseline_40c774c`:** 42, 54875, 900, 98933.
+
+### Earlier baseline (Dec 12, pair readings answered with a Demon death or a proven-innocent partner): `baseline_40c774c`
+
+`tools/golden/baseline_40c774c/` is a local Linux capture of `claude/beadle-pair-reading-rebuttal` at `40c774c` (main `ee093ed`; the docs-only #983 and #984 since merged in), with Herald's voiced `rebut_reading_*` lines, and only readings that point toward evil at both of the pair answered (not a "no", not a Night Watch's passers-by; Codex on #986). Captured twice and identical at `--tol 0`. It replaces #986's first capture, `baseline_3c6172b`. It is `baseline_6ea5186` plus pair-reading rebuttals: a soul named in a public two-person reading, whose partner died to the Demon or is proven innocent, says so at the meeting, once per reading; evil answers too as cover, except against a teammate's reading. Spoken only: no new fact or case-board card. It replaces `baseline_6ea5186`.
+- **What diverged from `baseline_6ea5186`:** all five seeds, each where a rebuttal is first spoken, with the same hangings and outcome.
+  - **42 (7 NPCs), from day 3's meeting:** Agnes and Dorian each answer one of Merrin's two Seer readings (Nisha died to the Demon); no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2's meeting:** the Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+  - **692 (10 NPCs), from day 3:** Merrin and Odette answer Constance's and Fenwick's readings (Agnes died to the Demon); Hollis hangs on day 3; still running on day 4.
+  - **900 (7 NPCs), from day 3's meeting:** Jory answers Constance's reading (Odette died to the Demon); Constance hangs, a good win on day 3.
+  - **98933 (10 NPCs), from day 3's meeting:** no hangings; still running on day 4.
+
+### Earlier baseline (Dec 12, caught lying about someone else, #981): `baseline_6ea5186`
+
+`tools/golden/baseline_6ea5186/` is a local Linux capture of `claude/beadle-caught-lying-others` at `6ea5186` (main `ba1817b`, with Lantern's #982, merged in), captured twice and identical at `--tol 0`. It is `baseline_e4af915` plus caught lying about someone else: an NPC that saw Y elsewhere on a night trusts a teller who placed Y out somewhere no walk of Y's could also pass less, and answers at the meeting; evil judges through its cover mind. It replaces `baseline_e4af915` (and #981's earlier captures `ad66cba` and `07f3bcd`).
+- **What diverged from `baseline_e4af915`:** two seeds, each with the same hangings and outcome: beliefs and trust move after a caught lie.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde on day 2, Hollis (`medium`, good) on day 3; still running on day 4.
+  - **98933 (10 NPCs), from day 2's meeting:** no hangings; still running on day 4.
+- **Identical to `baseline_e4af915`:** 42, 692, 900.
+
+### Earlier baseline (Dec 12, the Changeling never walks as itself, Muse #7, #963): `baseline_e4af915`
+
+`tools/golden/baseline_e4af915/` is a local Linux capture of `claude/changeling-walk-rate` at `e4af915` (main `77d9930`, after #971 and #974, merged in), captured twice and identical at `--tol 0`. It is `baseline_57817fe` plus the Changeling walk-rate split: on a Changeling script, a glimpse that may be a stolen face can't see a Minion's disguised walks as the person; Vigils, traces and toll nights still see every walk (Michael, Dec 12, option (a)). It replaces `baseline_f24b74e`, #963's earlier capture.
+- **What diverged:** every seed, from record 1 (an evil shadow's first-day beliefs read the movement model).
+  - **98933 (10 NPCs):** before, Isolde (`surveyor`, good) hanged on day 2. Now no one hangs by day 4.
+  - **42, 54875, 692 and 900:** beliefs shift, with the same hangings and outcomes (42: no hanging by day 4; 54875: Isolde on day 2 and Hollis on day 3; 692: Hollis on day 3; 900: Constance, a good win on day 3).
+
+### Earlier baseline (Dec 12, two frames step 3: the brakes): `baseline_57817fe`
+
+`tools/golden/baseline_57817fe/` is a local Linux capture of `claude/beadle-frames-brakes` at `57817fe` (on main `4c9ec3e`; #973 since merged in, a test-only change), captured twice and identical at `--tol 0`. It is `baseline_ff89437` plus the brakes: once evil notices the town already suspects a frame plenty (`FRAME_PLENTY` 0.6, on the Demon's Insight roll), its lies, plants and accusations go to the other frame, or spare everyone when both are; and two evil members don't publicly accuse the same frame on the same day. It replaces `baseline_ff89437`.
+- **What diverged:** four seeds.
+  - **42 (7 NPCs), from day 3:** the same outcome: no hanging; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde still hangs on day 2, but on day 3 the town hangs Hollis (`medium`, good) instead of Jory (`demon`); still running on day 4, where it was a good win on day 3.
+  - **692 (10 NPCs), from day 2:** nobody hangs on day 2 (it was Merrin, `veteran`, good), and on day 3 Hollis (`demon`) hangs instead of Constance (`poisoner`); still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Isolde (`surveyor`, good) still hangs on day 2; the same deaths.
+- **Identical to `baseline_ff89437`:** 900.
+
+### Earlier baseline (Dec 12, two frames step 2: a reading's identity includes what it says): `baseline_ff89437`
+
+`tools/golden/baseline_ff89437/` is a local Linux capture of `claude/beadle-frames-readings` at `ff89437`, captured twice and identical at `--tol 0`. It is `baseline_dc3dba3` plus whom each public reading points toward evil and speaks for, added to its identity, so a Medium's made-up relay credited to a dead teller isn't taken for the teller's real reading. It replaces `baseline_dc3dba3`.
+- **What diverged:** all five seeds, from day 1's meeting, only in the identity data on public reading events. With that field ignored all five are identical to `baseline_dc3dba3`.
+
+### Earlier baseline (Dec 12, two frames step 2: readings matched by identity): `baseline_dc3dba3`
+
+`tools/golden/baseline_dc3dba3/` is a local Linux capture of `claude/beadle-frames-readings` at `dc3dba3`, captured twice and identical at `--tol 0`. It is `baseline_e3a2712` plus one change: a public reading event now carries the reading's identity (its gift, teller and the night it was made; a Medium's relay carries the relayed reading's), and the frame choice counts a reading as heard only when that same reading was told, not another telling that names the same pair. It replaces `baseline_e3a2712`.
+- **What diverged:** all five seeds, from day 1's meeting, because the public reading events now carry the identity data. Ignoring that field, 42, 54875 and 900 move from day 2, 692 from day 2's meeting and 98933 from day 4. Every seed keeps the same winner, the same hangings and the same votes as `baseline_e3a2712`.
+
+### Earlier baseline (Dec 12, two frames step 2: choosing from readings): `baseline_e3a2712`
+
+`tools/golden/baseline_e3a2712/` is a local Linux capture of `claude/beadle-frames-readings` at `e3a2712` (main after #971 merged in), captured twice and identical at `--tol 0`. It is `baseline_4bd56d3` plus two frames, step 2: a true reading the town has heard (from its teller, a Medium, or a friend relaying it after a death) leans the good souls it could mean toward the frame its gift speaks to (`FRAME_READING_LEAN` 0.3), noticed on the Demon's Insight roll; a Medium's copy isn't counted again. It replaces `baseline_80ecad2`, #972's earlier capture.
+- **What diverged:** four seeds, each with the same outcome. Evil weighs its frames differently, so beliefs and later choices move.
+  - **42 (7 NPCs), from day 2:** no hanging; Nisha and Dorian die in the night; still running on day 4.
+  - **54875 (10 NPCs), from day 2:** the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win.
+  - **900 (7 NPCs), from day 2:** Constance (`demon`) hangs on day 3, a good win.
+  - **98933 (10 NPCs), from day 4:** Isolde (`surveyor`, good) hangs on day 2; the same deaths.
+- **Identical to `baseline_4bd56d3`:** 692.
+
+### Earlier baseline (Dec 12, C14: the Changeling walks as itself on its own block): `baseline_4bd56d3`
+
+`tools/golden/baseline_4bd56d3/` is a local Linux capture of `claude/beadle-changeling-own-block` at `4bd56d3` (main `f2d81ba`, after #961 and #970, merged in), captured twice and identical at `--tol 0`. It is `baseline_e61290b` plus C14 (Michael, Dec 12): the Changeling walks in its own face on its own block and puts on the stolen face as it leaves its street; the owner of the stolen face can see it leave home there (Codex on #971).
+- **What diverged:** two seeds, with the same outcomes.
+  - **54875 (10 NPCs), from the meta record** (the night-0 sightings draw differently): the Changeling Isolde hangs on day 2 and Jory (`demon`) on day 3, a good win, as before; the night kills swap order (Dorian night 1, Edda night 2).
+  - **98933 (10 NPCs), from record 256 (day 4, Bart's refresh):** beliefs move late; the same hanging (Isolde, `surveyor`, day 2) and the same deaths.
+- **Identical to `baseline_e61290b`:** 42, 692 and 900.
+
+### Earlier baseline (Dec 12, the Psychologist pair weighed per world, F25, #961): `baseline_e61290b`
+
+`tools/golden/baseline_e61290b/` is a local Linux capture of `claude/psychologist-pair` at `e61290b` (main `586d12b`, after #955, merged in), captured twice and identical at `--tol 0`. It is `baseline_0ae6a47` plus F25: every listener weighs a Psychologist's "one of these two statements was false" per world, with no answer needed. It replaces `baseline_e0a2f83`, #961's earlier capture.
+- **What diverged:** three seeds, each from its first refresh that reads a Psychologist's pair.
+  - **54875 (10 NPCs), from record 32 (day 1, Isolde's covered refresh):** the same hangings, Isolde (`changeling`, evil) on day 2 and Jory (`demon`) on day 3, a good win on day 3. Jory now votes against Isolde's hanging; the capture is 25 records longer.
+  - **900 (7 NPCs), from record 22 (day 1, Lian's refresh; Lian is the Psychologist):** before, no one hanged and the game was still running on day 4. Now Constance (`demon`) hangs on day 3, nominated by Lian: a good win on day 3.
+  - **98933 (10 NPCs), from record 56 (day 1, Merrin's refresh; Merrin is the Psychologist):** the same day-2 hanging of Isolde (`surveyor`, good). Merrin is no longer hanged on day 3; no one hangs on day 3, and the game is still running on day 4.
+- **Identical to `baseline_0ae6a47`:** 42 and 692.
+
+### Earlier baseline (Dec 12, two frames step 1): `baseline_0ae6a47`
+
+`tools/golden/baseline_0ae6a47/` is a local Linux capture of `claude/beadle-two-frames` at `0ae6a47` (main `7c748c5`, after #966, #958, #967 and #959, merged in), captured twice and identical at `--tol 0`; a capture before #959 was merged in (main `4a47f62`) was identical too. It is `baseline_7892b03` plus two frames, step 1, with every Codex fix on #955: evil keeps a Demon frame beside its scapegoat (the Minion frame), each lie and voice goes to its frame, the Minion frame is spared at night only half as much, the Changeling wears the Demon frame, and no evil plant clears the Demon frame. It replaces `baseline_4caecac`, #955's earlier capture.
+- **What diverged:** every seed, from record 1 (the plan names a Demon frame, and the made-up first readings aim at the frames).
+  - **42 (7 NPCs):** before, Isolde (`poisoner`, evil) hanged on day 3. Now no one hangs; the night deaths are Nisha (night 2) and Dorian (night 3), and the game is still running on day 4.
+  - **54875 (10 NPCs):** before, Lian (`martyr`, good) hanged on day 3. Now Isolde (`changeling`, evil) hangs on day 2 and Jory (`demon`) on day 3: a good win on day 3.
+  - **692 (10 NPCs):** the same day-2 hanging of Merrin (`veteran`, good), then Constance (`poisoner`, evil) hangs on day 3; Agnes dies on night 2 instead of Odette.
+  - **900 (7 NPCs):** before, Greta (`dowser`, good) hanged on day 2. Now no one hangs and Greta dies on night 1 instead of Jory.
+  - **98933 (10 NPCs):** the same day-2 hanging of Isolde (`surveyor`, good); Merrin (`psychologist`, good) hangs on day 3 instead of Nisha (`seer`, good), and the night kills change (Lian, Bart, Hollis).
+
+### Earlier baseline (Dec 12, Michael's bluff rule after Codex): `baseline_7892b03`
+
+`tools/golden/baseline_7892b03/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `7892b03` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_a0a642d` plus the Codex fix on #966: the two-games-in-three roll for the lone walking gift now applies even when the deal hands the Demon that gift first (before, it kept it every time); when the roll fails it bluffs the first gift that stays at home. The extra roll shifts the dice from setup on. The same commit places the player at an NPC's door when an NPC at home approaches them (no golden seed reaches that).
+- **What diverged:** **42 (7 NPCs), from the meta record.** Before, Merrin (the Demon) bluffed the Medium and hanged on day 3, a good win. Now the roll fails: Merrin bluffs the Seer and Isolde (the Poisoner) the Medium; Isolde hangs on day 3, and the game is still running on day 4 when the capture ends.
+- **Identical to `baseline_a0a642d`:** 54875, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, Michael's bluff rule): `baseline_a0a642d`
+
+`tools/golden/baseline_a0a642d/` is a local Linux capture of `claude/beadle-demon-walk-bluff` at `a0a642d` (on #964, main `6b330bb`), captured twice and identical at `--tol 0`. It is `baseline_5b4582b` plus Michael's Dec 12 bluff rule: the Changeling's bluff has no lean (his Dec 10 stay-at-home preference is gone), and when the bluff pool holds only one gift that walks at night the Demon takes it about two games in three (`DEMON_LONE_WALK_BLUFF` 0.65).
+- **What diverged:** two seeds, from the meta record (the bluffs are dealt differently).
+  - **54875 (10 NPCs):** main hanged Edda (`archivist`, good) on day 2. Now no one hangs, and the night kills change (Edda, Dorian, then Greta and Lian on night 3).
+  - **900 (7 NPCs):** main hanged Kiran (`changeling`, evil) on day 3. Now Greta (`dowser`, good) hangs on day 2, and the night kills change (Jory, Odette, Lian).
+- **Identical to `baseline_5b4582b`:** 42, 692 and 98933.
+
+### Earlier baseline (Dec 12, rechecking evil's lies, PR #916): `baseline_5b4582b`
+
+`tools/golden/baseline_5b4582b/` is a local Linux capture of `claude/vagabond-lie-recheck` at `5b4582b` (main merged in after #913), captured twice and identical at `--tol 0`. It is `baseline_3de2bf2` plus #916: evil rechecks a fabricated reading it hasn't told yet (a ward announcement now counts as proving someone innocent), and a reading it holds back is marked unlisted and logged.
+- **What diverged:** every seed from record 1, but only by a new field: each vetted fabricated reading now records which deal it was checked against (`vet/record`). Ignoring that field (`--ignore vet`), only **54875 (10 NPCs), from record 147 (day 3)** differs: Agnes (`revenant`, evil, bluffing Gravedigger) now keeps a made-up reading back, unlisted ("Edda, whom we hanged, was the Revenant"), and the capture is one record shorter. Every seed's deaths and hangings are unchanged.
+- **Identical to `baseline_3de2bf2` apart from `vet/record`:** 42, 692, 900 and 98933.
+
+### Earlier baseline (Dec 12, #913 with #917 merged in): `baseline_3de2bf2`
+
+`tools/golden/baseline_3de2bf2/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `3de2bf2`, which is `972dfb8` with main merged in after #917 (the Demon-first kill-proof rule), captured twice and identical at `--tol 0`. #917 alone left golden unchanged, but together with #913 one seed moves.
+- **What diverged:** **98933 (10 NPCs), from record 22 (day 1):** the first night's kill moves to Bartholomew (`rumormonger`). Isolde (`surveyor`, good) hangs on day 2, as on main before #913, and Nisha (`seer`, good) hangs on day 3; Merrin and Odette die in the night.
+- **Identical to `baseline_972dfb8`:** 42, 54875, 692 and 900.
+
+### Earlier baseline (Dec 12, the Martyr's protection and the bluff review, PR #913): `baseline_972dfb8`
+
+`tools/golden/baseline_972dfb8/` is a local Linux capture of `claude/vagabond-bluff-and-martyr` at `972dfb8` (main merged in), captured twice and identical at `--tol 0`. It is `baseline_433df08` plus #913: a declared Martyr the speaker spares is no longer the Lookout's top suspect, nor the block a voter falls back on, and a silenced Martyr spares no one.
+- **What diverged:**
+  - **900 (7 NPCs), from record 1:** the first night's kill moves (Lian, `psychologist`, instead of Jory). Main hanged Greta (`dowser`, good) on day 2; now no one hangs on day 2, Greta dies in the night, and Kiran (`changeling`, evil, bluffing Martyr) hangs on day 3.
+  - **54875 (10 NPCs):** the same day-2 hanging of Edda (`archivist`, good); main then hanged Isolde (`changeling`, evil) on day 3, and now no one hangs on day 3 and Hollis (`medium`) dies in the night instead of Lian (`martyr`).
+  - **98933 (10 NPCs):** main hanged Isolde (`surveyor`, good) on day 2; now no one hangs, and the night kills change (Merrin on night 2, Nisha on night 3).
+- **Identical to `baseline_433df08`:** 42 and 692.
+
+### Earlier baseline (Dec 12, one stolen face a night, PR #911, with Codex's fixes): `baseline_433df08`
+
+`tools/golden/baseline_433df08/` is a local Linux capture of `claude/vagabond-one-face` at `433df08`, captured twice and identical at `--tol 0`. It is `baseline_ff01c4c` plus the review fixes: a doubted admission, Unrequited claim or walking-gift claim explains a glimpse only as far as it's believed; only an innocent glimpsed that night keeps the whole face chance in source doubt.
+- **What diverged:** **692 (10 NPCs), from day 2:** suspicion shifts under 0.001 (the Poisoner reasoning now weighs a doubted walking-gift claim). The same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_ff01c4c`:** 42, 54875, 900 and 98933.
+
+### Earlier baseline (Dec 11, one stolen face a night, PR #911): `baseline_ff01c4c`
+
+`tools/golden/baseline_ff01c4c/` is a local Linux capture of `claude/vagabond-one-face` at `ff01c4c`, with main at `2e71358` merged in (#907 and everything before it), captured twice and identical at `--tol 0`. It adds PR #911: with a Changeling on the script, a glimpse of someone publicly proven innocent uses up most of that night's stolen face for everyone else seen that night (with Lantern's fixes from Argon's review).
+- **What diverged** (each from the first night a Changeling's face could be read):
+  - **42 (7 NPCs), from the first night:** small suspicion shifts. The same outcome: Merrin, the Demon, hanged 3–2 on day 3 and good won.
+  - **54875 (10 NPCs), from the first night:** the same outcome: Edda, the Archivist (good), hanged on day 2 and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10 NPCs), from the second night:** the same outcome: Merrin (`veteran`, good) hanged 7–2 on day 2; still running on day 4.
+- **Identical to `baseline_25dd816`:** 900 and 98933.
+- **Stability:** two local Linux captures were identical at `--tol 0`; this PR's CI run compares another.
+
+### Earlier baseline (Dec 11, support speeches, PR #907): `baseline_25dd816`
+
+`tools/golden/baseline_25dd816/` is a Linux capture of `claude/vagabond-support-voices` at `25dd816`, with main at `37f7ad8` merged in (#908 and everything before it). It is `baseline_2c07151` plus #907: bystanders speak up at nominations about twice as often, nobody repeats their own accusation as a speech, and every voice has its own support lines (Michael's wording for Lian's and Edda's, Dec 11).
+- **What diverged** (each at the first nomination where someone newly speaks, or only draws for it):
+  - **42 (7 NPCs), from day 2:** the same outcome: Merrin, the Demon, hanged 3-2 on day 3 and good won.
+  - **54875 (10 NPCs), from day 1:** the same outcome: Edda, the Archivist (good), hanged on day 2 and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10 NPCs), from day 1:** a different game. Merrin (`veteran`, good) is hanged 7-2 on day 2, nominated by Hollis (the Demon), and nobody hangs on day 3; still running on day 4. Before, Hollis was hanged on day 3 and good won.
+  - **900 (7 NPCs), from day 1:** the same outcome: Greta, the Dowser (good), hanged on day 2; still running on day 4.
+  - **98933 (10 NPCs), from day 2:** Isolde, the Surveyor (good), is still hanged on day 2, but Agnes, the Poisoner, isn't hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 11, the Martyr rare in readings, PR #908): `baseline_2c07151`
+
+`tools/golden/baseline_2c07151/` is a Linux capture of `claude/vagabond-martyr-readings` at `2c07151`, with main at `346a79d` merged in (#909, #910, #914, #915 and #922). It replaces `baseline_07c3418`, which captured the branch before those merges: on main they moved only seed 54875, from day 4 (a few listeners' suspicion by a hair), with the same outcome. Lantern's belief fixes (`4113450`) moved nothing. It is `baseline_3e82111` plus #908 (Michael, Dec 10; playtest 73881, note 3), with Quill's `hold_back` fix. The Martyr, and for the Chronicler anyone a Martyr's save proved good, is rare in the Clerk's, Archivist's and Chronicler's readings, whatever the lean. A Martyr's save proves a Clerk's reading. The new draws shift the Storyteller's stream, so every seed diverges from its first day, but only one outcome changes.
+- **What diverged:** all five seeds, from day 1.
+  - **54875 (10 NPCs):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4. It was Edda on day 3 alone.
+  - **42 (7 NPCs):** the same outcome: Merrin, the Demon, hanged on day 3 and good won.
+  - **692 (10 NPCs):** the same outcome: Hollis, the Demon, hanged on day 3 and good won.
+  - **900 (7 NPCs):** the same outcome: Greta, the Dowser (good), hanged on day 2; still running on day 4.
+  - **98933 (10 NPCs):** the same outcome: Isolde, the Surveyor (good), on day 2 and Agnes, the Poisoner, on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 10, Seer doubted yes & pressing, PR #899): `baseline_3e82111`
+
+`tools/golden/baseline_3e82111/` is a Linux capture of `claude/vagabond-seer-reveal` at `3e82111` (main at `b8d7b44`), taken from CI run `48472497958`. It adds PR #899 (Seer doubted "yes" caveats/naming, podium press & outing privacy fix, plus the Codex ordinary-testimony late-doubt fix) on top of `#902`, `#898`, `#900`.
+- **What diverged** (passive players never press, so only the Seer `"yes"` caveat/call-out changes fire):
+  - **42 (7 NPCs), from day 2:** Isolde (`poisoner` bluffing `seer`) tells a `"yes"` on Nisha & Agnes and names her scapegoat Nisha with `seer_yes_names`, spending her accusation there (`called_out`) and shifting day 2 accusations (Fenwick accuses Merrin earlier). On day 3, Kiran (`clerk`) nominates Merrin (`demon`), who is hanged 3–2 (`good` wins on day 3); under `baseline_746342d`, Isolde nominated Kiran (`clerk`), Kiran hanged on day 3, and the game reached day 4.
+  - **692 (10 NPCs), from day 2:** Fenwick (`scion` bluffing `seer`) tells two `"yes"` readings on Agnes & Merrin and names his scapegoat Merrin with `seer_yes_names`, shifting who leads the Merrin accusation (Fenwick before Agnes). Hollis (`demon`) is still hanged on day 3 (5–3) and `good` wins on day 3.
+  - **900 (7 NPCs), from day 2:** Constance (`demon` bluffing `seer`) tells a `"yes"` on Odette & Greta and names her scapegoat Greta with `seer_yes_names`, pulling Odette & Isolde onto Greta on day 2. Greta (`dowser`) is now hanged on day 2 (nominated by Isolde, 4–2), instead of day 3 (nominated by Constance); still running on day 4.
+- **Identical to `baseline_746342d`:** 54875 and 98933.
+- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 9, playtest 73881 fixes): `baseline_746342d`
+
+`tools/golden/baseline_746342d/` is a Linux capture of `claude/vagabond-73881-fixes` at `746342d` (main at `41e0535`), taken by CI. It is `baseline_1861169` plus eleven fixes from playtest 73881 and their review round.
+- **What diverged:**
+  - **900 (7 NPCs), from day 2:** glimpses of Kiran, the Changeling, carry `really` on the belief. On the second night Constance, the Demon, kills Lian, the Psychologist, rather than Greta, the Dowser; a lower threat on Greta from the stolen face is the likely reason, not isolated. Greta is now hanged on day 3, where nobody was before; still running on day 4.
+  - **692 (10 NPCs), from day 1:** Merrin's trust in the Demonologist falls from 0.52 to 0.48 at the first night, as no secret-keeping trust follows a secret told to the town (the likely cause, not traced). Hollis is still hanged on day 3 and good wins.
+  - **54875 and 98933 (10 NPCs), from the first record:** only `really` on the belief of a glimpsed Changeling; the same hangings and day 4 as before.
+- **Identical to `baseline_1861169`:** 42.
+- **Stability:** this PR's next CI run compares a second Linux capture at `--tol 0`.
+
+### Earlier baseline (Dec 8, reading confirmation by role facts): `baseline_1861169`
+
+`tools/golden/baseline_1861169/` is a Linux capture of `claude/reading-confirm-role-facts` at `1861169` (main at `aa46659`). It is `baseline_edac8bf` plus Argon's #877, with Lantern's review change. A Clerk reading, whose pair nearly always "holds" on alignment alone, now confirms only when the listener knows the named role holds: its own role in the pair, or its own Gravedigger or unassigned Executor reading naming that role. A Registrar "yes" about the listener confirms only on its own role. A Registrar "yes" about someone else still confirms by what the listener believes of that person, as any one-person reading does (Michael, Nov 19).
+- **What diverged** (no NPC now gains trust in a Clerk teller from a pair that merely contains someone good):
+  - **42 (7 NPCs), from day 1:** Nisha's trust in Kiran falls from 0.86 to 0.74. Kiran, the Clerk (good), is still hanged on day 3; still running on day 4.
+  - **900 (7 NPCs), from day 1:** Odette's trust in Jory, the real Clerk, stays at 0.27; it was 0.39, from his reading on Constance and Lian, which held only because Lian is good. His case against Kiran, the Changeling (evil), so weighs less, and on day 3 Odette votes no: Kiran's nomination fails 2 to 3. No one is hanged through day 3; still running on day 4. It was Kiran on day 3.
+  - **98933 (10 NPCs), from day 1:** small trust drops; Isolde, the Surveyor (good), hanged on day 2 and Agnes, the Poisoner, on day 3, as before; still running on day 4.
+- **Identical to `baseline_edac8bf`:** 54875 and 692.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 8, Storyteller batch 5): `baseline_edac8bf`
+
+`tools/golden/baseline_edac8bf/` is a Linux capture of `claude/storyteller-batch5` at `edac8bf` (main at `98f73f8`). It is `baseline_7f772c1` plus Storyteller batch 5 (Michael, Dec 7). Leaning evil, the Burdens are placed where they help evil, and a broken Chronicler, Confessor, Psychologist or Executor gives Michael's reading. The Revenant's curse picks its victim. The Confessor's and Martyr's Marked checks use the per-lean rates.
+- **What diverged:**
+  - **54875 (10 NPCs), from the deal:** Dorian, the Unrequited Dowser, now loves Isolde, the Changeling (evil), not Greta, the Seer. Edda, the Archivist (good), hanged on day 3; still running on day 4. It was Edda on day 2 and Isolde on day 3.
+  - **98933 (10 NPCs), from the second night:** Merrin, the Psychologist, was broken by the Poisoner and now hears two true statements. Isolde, the Surveyor (good), hanged on day 2, and Agnes, the Poisoner, on day 3; still running on day 4. It was Isolde on day 2 and Bart, the Rumormonger (good), on day 3.
+- **Identical to `baseline_7f772c1`:** 42, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 3): `baseline_7f772c1`
+
+`tools/golden/baseline_7f772c1/` is a Linux capture of `claude/storyteller-batch3` at `7f772c1` (main at `6bcb054`, with #851 and #842, merged in). It is `baseline_1b60fa1` plus Storyteller batch 3 (Michael, Dec 6–7): for the Dowser, Surveyor, Magistrate, Monitor and Registrar, Marked registrations and broken readings are now the Storyteller's.
+- **What diverged:** seed 900 only (7 NPCs; its deal has a Dowser and a Surveyor), from day 2. Kiran, the Changeling, hanged on day 3; still running on day 4. It was Greta, the Dowser (good), on day 3.
+- **Identical to `baseline_1b60fa1`:** 42, 54875, 692 and 98933.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, meeting silence-breaking): `baseline_1b60fa1`
+
+`tools/golden/baseline_1b60fa1/` is a Linux capture of `claude/beadle-silence-breaking` at `1b60fa1` (main at `5293be8`, with #837, merged in). It is `baseline_5ac0af2` plus the meeting's second pass changes (Michael, Dec 6): "someone ought to say something" opens only the first speaker's turn, and the pass stops once the meeting has `SILENCE_USEFUL_MIN` useful items. Fewer speeches at a meeting can shift what the town hears and how it votes. Reactions still come (a rebuttal owed, a rival claim to answer), including those to the turn that reached the quota.
+- **What diverged:** only 98933 (10 NPCs), from day 1. Isolde, the Surveyor (good), hanged on day 2, and Bartholomew, the Rumormonger (good), on day 3; still running on day 4. Under `baseline_5ac0af2`, Agnes, the Poisoner, hanged on day 2 and the game was still running on day 4.
+- **Identical to `baseline_5ac0af2`:** 42, 54875, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, setup choices lean as often as play): `baseline_5ac0af2`
+
+`tools/golden/baseline_5ac0af2/` is a Linux capture of `claude/setup-lean-share` at `5ac0af2` (main at `442cc7c`): `baseline_9a3980d` with `Tuning.Storyteller.SETUP_LEAN_SHARE` raised from 0.36 to 0.65, the same as `LEAN_SHARE` (Michael, Dec 7). The Storyteller's setup and first-night choices now lean its way as often as its choices in play. Golden plays the default Balanced setting, which leans evil at the start, so seeds whose deal has a setup choice that now leans take a different branch from day 1.
+- **What diverged:**
+  - **900 (7 NPCs):** from day 1. Greta, the Dowser (good), hanged on day 3; still running on day 4. It was: Greta hanged on day 2 and Isolde (Surveyor) on day 3, and evil won on day 3.
+  - **98933 (10):** from day 1. Agnes, the Poisoner, hanged on day 2; still running on day 4. It was: Agnes on day 2 and Isolde (Surveyor) on day 3.
+- **Identical to `baseline_9a3980d`:** 42, 54875 and 692.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, lied about me scaled by Confidence): `baseline_9a3980d`
+
+`tools/golden/baseline_9a3980d/` is a Linux capture of `claude/beadle-face-confidence` at `9a3980d` (main at `49237f9`, with #828 and #830, merged in): `baseline_2386ac5` plus the lied-about-me Confidence roll (Michael, Dec 6–7). A listener told it was out on a night it spent at home now sets the Changeling's stolen face aside by a roll on its Confidence and its trust in the teller. Set aside, the lie weighs on the teller almost as it did before the Changeling; kept, the teller keeps the benefit of the doubt. The roll is drawn from its own hash, not the world's stream.
+- **What diverged:** two seeds, in a listener's beliefs only. Every hanging and every outcome is the same as `baseline_2386ac5`.
+  - **54875 (10 NPCs):** from day 2 (Edda's refresh). Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **98933 (10):** from day 3 (Isolde's refresh). Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Identical to `baseline_2386ac5`:** 42, 692 and 900.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Argon's judge fixes A10–A12, #824): `baseline_2386ac5`
+
+`tools/golden/baseline_2386ac5/` is a Linux capture of `claude/pr824-landing` at `2386ac5`: Argon's
+`argon/pr695-lantern-judge-fixes` (#824) with main `fac061a` merged in. It is `baseline_a480b77`
+plus #824: the Monitor's broken-walked chance named once (A10, no change), a person with no haunts
+summoned at their workplace or home (A11, no golden seed has one), and the script's town, Minions
+and Demons in the NPC-side public view (A12), which moves the drift below.
+- **What diverged:**
+  - **42 and 98933:** identical.
+  - **54875 (10 NPCs) and 692 (10):** from day 1's meeting, in a public vote's weights (0.5120 to
+    0.5115). The NPC-side public view now knows the script's roles.
+  - **900 (7):** from day 3's dawn, in Constance's Veteran reading's lift (0.001 to 0.023).
+- **Unchanged:** every hanging and outcome. 42: Kiran on day 3. 54875: Edda on day 2 and Isolde
+  on day 3. 692: Hollis on day 3; good wins. 900: Greta on day 2 and Isolde on day 3; evil wins.
+  98933: Agnes on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the Breathstealer Demon, #804): `baseline_a480b77`
+
+`tools/golden/baseline_a480b77/` is a Linux capture of `claude/breathstealer-demon` at `a480b77` (main at `b9fe7ee`, with #814, #818 and #819, merged in). It is `baseline_d1a4bf4` plus #804. The Breathstealer leaves the Minions to become an experimental Demon (not dealt in normal games), and the Changeling is now a ready Minion, so the Default script deals from a different Minion pool and every seed's deal changes. The Night Watch now names each face once: a Changeling wearing the face of someone also out on the block made it report that name twice, which the judge rejected.
+- **What diverged:** every seed, from its first records (a different deal).
+  - **42 (7 NPCs):** Kiran, the Clerk (good), hanged on day 3; still running on day 4.
+  - **54875 (10):** Edda, the Archivist (good), hanged on day 2, and Isolde, the Changeling, on day 3; still running on day 4.
+  - **692 (10):** Hollis, the Demon, hanged on day 3; good wins on day 3.
+  - **900 (7):** Greta, the Dowser (good), hanged on day 2, and Isolde, the Surveyor (good), on day 3; evil wins on day 3.
+  - **98933 (10):** Agnes, the Poisoner, hanged on day 2, and Isolde, the Surveyor (good), on day 3; still running on day 4.
+- **Against #804's own pre-#818 capture (`baseline_66f5ef7`, an interim capture on this branch, now removed):** identical on every seed when the board is ignored. #814 and #819 move nothing here, and #818 moves only the board, from the first vote.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, the nomination card): `baseline_d1a4bf4`
+
+`tools/golden/baseline_d1a4bf4/` is a Linux capture of `claude/nomination-vote-card` at `d1a4bf4` (main at `0aa091b`, with #817, merged in): `baseline_fb9179f` plus one board card per nomination in place of the vote card (Michael, Dec 7; BACKLOG "Show the no votes on the vote card"). The card's kind, fields, subjects and text change. Nothing the simulation does changes.
+- **What diverged:** on every seed, only the board, from the first vote on.
+  - **42 (7 NPCs):** from day 1's vote.
+  - **54875 (10):** from day 1's vote.
+  - **692 (10):** from day 1's vote.
+  - **900 (7):** from day 1's vote.
+  - **98933 (10):** from day 2's vote.
+- **Unchanged:** every NPC's state, the public log, every hanging and every outcome.
+  - 42: Nisha hanged on day 3.
+  - 54875: Agnes on day 2.
+  - 692: Fenwick on day 3.
+  - 900: Kiran on day 3; good wins.
+  - 98933: Nisha on day 2 and Isolde on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 7, Storyteller batch 2): `baseline_fb9179f`
+
+`tools/golden/baseline_fb9179f/` is a Linux capture of `claude/storyteller-batch2` at `fb9179f` (main at `c8ddde5` merged in): `baseline_236c3a8` plus the Storyteller's second batch (Michael, Dec 6-7). The Augur now learns at the start of the night and mirrors the Seer. The Archivist's Marked-soul role is now a Storyteller draw, weighted so the Revenant comes up a quarter as often; it was a world draw. So seeds whose deal has an Archivist take one fewer world draw at setup, and everything after shifts. No golden seed deals an Augur, so golden doesn't exercise the Augur change; `test_storyteller_batch2` and the Augur suites do.
+- **What diverged:** only the two seeds that deal an Archivist.
+  - **54875 (10 NPCs):** from day 1. Agnes, the Revenant, hanged on day 2; still running on day 4.
+  - **900 (7):** from its first record (the world's random state after setup). Kiran, the Demon, hanged on day 3; good wins on day 3.
+- **Identical to `baseline_236c3a8`:** 42, 692 and 98933 (no Archivist or Augur in their deals).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, Storyteller batch 1): `baseline_236c3a8`
+
+`tools/golden/baseline_236c3a8/` is a Linux capture of `claude/storyteller-batch1` at `236c3a8` (main with #797 merged in): `baseline_5c08724` plus the Storyteller's first batch of roles (Michael, Dec 6). The Seer's Red Herring (chosen once the deal is done), Marked registrations for the Seer, Gravedigger, Executor and Archivist, a broken Seer's answer, and the Clerk's and Archivist's readings are now the Storyteller's choices, drawn from its own random stream, so seeds whose deal has one of those roles take fewer world draws at setup and everything after shifts. It also carries a judge cache fix: the listener's own burden is in CaseEval's compile key (found by `test_connections_cache`), which moves no golden seed by itself.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** from their first record (the world's random state after setup).
+    - **42 (7 NPCs):** Nisha, the Dowser (good), hanged on day 3; still running on day 4.
+    - **54875 (10):** Agnes, the Revenant, hanged on day 2, and Isolde, the Breathstealer, on day 3; still running on day 4.
+    - **900 (7):** Jory, the Breathstealer, hanged on day 3; still running on day 4.
+    - **98933 (10):** Nisha, the Surveyor (good), hanged on day 2, and Isolde, the Gravedigger (good), on day 3; still running on day 4.
+  - **692:** identical to `baseline_5c08724` (none of batch 1's choices arise): Fenwick, the Scion, hanged on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's false reading at 65%): `baseline_5c08724`
+
+`tools/golden/baseline_5c08724/` is a Linux capture of `claude/seer-marked-demon` at `5c08724` (main `6952ff6` merged in): `baseline_5b73813` plus
+Michael's Dec 6 decision. Every gift whose reading of a Marked soul the judge weighs reads it at `MARKED_CHECK_CHANCE` (0.65): the Seer, Augur,
+Gravedigger, Executor, Archivist, Monitor and the counting gifts. Before, it was the even chance. The sim's draws are unchanged.
+- **What diverged:** every seed, from its first record. The first refreshes weigh Marked explanations differently, so suspicions move by up to a
+  few hundredths.
+  - **42, 54875, 692:** the same hangings and the same outcome as `baseline_5b73813`.
+  - **900 (7 NPCs):** the same hangings (Jory on day 2, Kiran on day 3), and good wins on day 3. The game ends 7 records sooner (155, not 162).
+  - **98933:** the same hangings (Isolde on day 2, Bart on day 3). Bart is nominated by Hollis, not Dorian. Still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+- **The Martyr and Registrar** (added later in the same PR, at the same 65%): two captures at `04af67d` (main `ead045c` merged in) are identical to `baseline_5c08724`. No golden seed weighs a Martyr's or Registrar's Marked registration.
+
+### Earlier baseline (Dec 6, the judge reads a Marked soul's role reading at even odds): `baseline_5b73813`
+
+`tools/golden/baseline_5b73813/` is a Linux capture of `claude/gravedigger-marked-even` at `5b73813` (main `afa163f` merged in): `baseline_ab305a9` plus
+Michael's option 1 (Dec 6). When a Gravedigger or Executor names a Marked soul's role, the judge allows for it registering evil at
+the rules' even chance (`MARKED_EVIL_CHANCE`, as every other gift), not the sim's own 30%. The sim is unchanged.
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_ab305a9`.
+  - **692:** diverges at record 330 (day 3 evening, Nisha's refresh). Her suspicions move by under a ten-thousandth. The same hanging (Fenwick, day 3, 6 yes); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a reading proven false by what I know): `baseline_ab305a9`
+
+`tools/golden/baseline_ab305a9/` is a Linux capture of `claude/beadle-reading-lie` at `ab305a9` (main `cc8e68c`, with #781 and #784, merged in): `baseline_6c7d913` plus caught lying about me, by a reading (#778; Michael, Dec 6). A good NPC told firsthand a reading that names it trusts the teller less when its judge finds the reading at least 90% likely false (`LIE_PROVEN_MIN`) and what it knows makes that at least 3 times likelier, in odds, than a blank view would (`LIE_PROVEN_LIFT`, new; Lantern's `p_false_prior`, #782).
+- **What diverged:**
+  - **42, 54875, 900, 98933:** identical to `baseline_6c7d913`.
+  - **692:** diverges at record 85 (day 2, Agnes's refresh): trust and suspicion move a little. The same hanging (Fenwick, the Scion, day 3, nominated by Merrin); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, the Storyteller deals every case): `baseline_6c7d913`
+
+`tools/golden/baseline_6c7d913/` is a Linux capture of `claude/storyteller-only-deal` at `6c7d913` (main `7d6883d` merged in): `baseline_503a0aa` with the Storyteller's deal as the only deal path (Michael, Dec 6). The pre-Storyteller dealer and the `STORYTELLER_CURATE_DEAL` toggle are gone, and the deal draws from its own random stream, so every seed deals a different town.
+- **What diverged:** every seed, from its first record (a different deal):
+  - **42 (7 NPCs):** Merrin, the Demon, hanged on day 3: good wins on day 3, as before (on the old deal it was Agnes).
+  - **54875:** Constance (good, the Rumormonger) hanged on day 2. On day 3, Lian, the Martyr, takes Dorian's place on the gallows. Still running on day 4.
+  - **692:** Fenwick, the Scion, hanged on day 3; still running on day 4.
+  - **900 (7 NPCs):** Jory, the Breathstealer, hanged on day 2, and Kiran, the Demon, on day 3: good wins on day 3.
+  - **98933:** Isolde (good, the Gravedigger) hanged on day 2, and Bart, the Poisoner, on day 3; still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, evil truly seen out can call the sighting a lie): `baseline_503a0aa`
+
+`tools/golden/baseline_503a0aa/` is a Linux capture of `claude/beadle-evil-rebut-fresh` at `503a0aa` (main `8cc457c` merged in): `baseline_0980f4b` plus
+the rebuttal gap closed (Michael, Dec 6). Evil truly seen out on a night it has given no account of decides on the spot,
+with the usual lie-or-stonewall weights, whether to call the sighting a lie; if it does, it rebuts publicly and says it
+was home.
+- **What diverged:**
+  - **42, 54875:** identical to `baseline_0980f4b`.
+  - **98933:** diverges at record 8 (day 1). The same two good people are hanged, in the other order: Dorian on day 2, then Bart on day 3 (before: Bart, then Dorian). Still running on day 4.
+  - **692:** diverges at record 53 (day 2). The same hangings (Constance day 2, Merrin day 3), one fewer yes for Merrin; still running on day 4.
+  - **900:** diverges at record 139 (day 3). The same hanging (Odette, day 3) and a good win on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a known lie is heard at full weight): `baseline_0980f4b`
+
+`tools/golden/baseline_0980f4b/` is a Linux capture of `claude/lie-full-weight` at `0980f4b` (on main `585cff28`): `baseline_26135ee` plus
+Lantern's full-weight lie (Michael, Dec 6). A sighting an NPC heard firsthand and knows is false (it was home that night) is weighed in full, not by the trust it was taken in with, and a later doubt about the teller doesn't fade it.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_26135ee`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh): Fenwick, lied about by Agnes, is surer she is evil. Fenwick now nominates Agnes on day 3 (Dorian did before). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh): Merrin is surer Hollis, who lied about it, is evil. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 6, a lie told the town is answered on the spot): `baseline_26135ee`
+
+`tools/golden/baseline_26135ee/` is a Linux capture of `claude/beadle-lied-rebut` at `26135ee` (main `bfe60e3` merged in): `baseline_3a91dac` plus
+lie-about-me part 3 (§3a). When a sighting or Night Watch report told at the meeting puts someone out on a night it spent at home, that person gets a turn to say the teller lied, and its home alibi for that night goes public.
+- **What diverged:**
+  - **54875, 900:** identical to `baseline_3a91dac`.
+  - **42:** diverges at record 45 (day 2). Fenwick rebuts Agnes's sighting of it on night 1. The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 147 (day 3). Merrin rebuts Hollis's sighting of it on night 2. The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+  - **98933:** diverges at record 225 (day 3, Hollis's refresh): a Night Watch report naming someone out on a night it spent home is rebutted too. The same hangings (Bart day 2, Dorian day 3), still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a known lie is still heard as evidence against its teller): `baseline_3a91dac`
+
+`tools/golden/baseline_3a91dac/` is a Linux capture of `claude/beadle-lie-hearing-weight` at `3a91dac`: `baseline_b4c6d93`
+plus a fix to #760. An NPC told a lie about its own night still loses nearly all its trust in the teller, but the lie
+itself is weighed at no less than the trust it held less the old flat drop, as before #760, so the steep cut no longer
+hides the lie as evidence of the teller's guilt.
+- **What diverged:**
+  - **54875, 900, 98933:** identical to `baseline_b4c6d93`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh). The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+  - **Either way:** suspicion values move a little; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a firsthand lie costs nearly all trust in the liar): `baseline_b4c6d93`
+
+`tools/golden/baseline_b4c6d93/` is a Linux capture of `claude/beadle-lied-trust` at `b4c6d93`: `baseline_33ee926` plus
+lie-about-me part 2 (Michael, Nov 30), on Lantern's part 1 (#758, zero drift). Told directly that it was out on a
+night it spent at home, an NPC keeps only 5% of its trust in the teller, scaled by how sure it is
+that it wasn't an honest slip. The old 0.1 drop is the floor, and hearsay and readings keep the old drop.
+- **What diverged:**
+  - **54875, 900:** identical to `baseline_33ee926`.
+  - **42:** diverges at record 44 (day 2, Fenwick's refresh). The same hanging (Agnes, day 3) and a good win on day 3.
+  - **692:** diverges at record 146 (day 3, Merrin's refresh). The same hangings (Constance day 2, Merrin day 3), still running on day 4.
+  - **98933:** diverges at record 165 (day 2, Dorian's refresh). The same hangings (Bart day 2, Dorian day 3), still running on day 4.
+  - **Either way:** only NPCs' trust in each other moves on these seeds; no hanging or outcome changes.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, a doubted reading fades as a whole): `baseline_33ee926`
+
+`tools/golden/baseline_33ee926/` is a Linux capture of `claude/heard-reliability-split` at `33ee926` (main `6361072` merged in): `baseline_f39e641` plus the Test juror fix. A listener's doubt in a reading (its hearing, route and trust in its tellers, poison or Delusion) goes to the role check once, and a doubted reading fades toward saying nothing rather than counting against its teller. A known lie still counts.
+- **What diverged:** every seed, from record 1 (day 1 suspicion: a heard reading's teller is credited a little less).
+  - **42, 692, 900:** the same hangings and outcomes.
+  - **54875:** the game turns. Before: Greta (the Poisoner) on day 2, then Constance (the Demon) on day 3, a good win. After: no hanging on day 2, then Edda (the Revenant) on day 3; still running on day 4.
+  - **98933:** the same two good people hanged in the other order: Bart on day 2, then Dorian on day 3 (before: Dorian, then Bart); still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 5, no secret-walker allowance in the judge): `baseline_f39e641`
+
+`tools/golden/baseline_f39e641/` is a Linux capture of `claude/no-secret-allowance` at `f39e641` (main `2027e5f` merged in): `baseline_0053875` plus `good_walk_chance` keeping the retired secret errand's share at home, as the movement model already does (no generic "secret walker" allowance).
+- **What diverged:** suspicion values only, first at record 3 (98933) to record 51 (692). Every hanging, outcome and day count is unchanged on all five seeds.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the Unrequited spell blocks nominating the beloved): `baseline_0053875`
+
+`tools/golden/baseline_0053875/` is a Linux capture of `claude/beadle-spell-nominate` at `0053875` (main `2040d06` merged in): `baseline_1b3e149` plus
+the Unrequited spell gap closed (Michael, Dec 4; Steward #695 A1). Under the spell an Unrequited
+neither nominates its beloved nor speaks against them from the podium; votes stay exempt.
+- **What diverged:**
+  - **42, 54875, 692, 900:** identical to `baseline_1b3e149`.
+  - **98933:** diverges at record 22 (day 1 meeting, Merrin's refresh). Merrin is the Unrequited, in love with Edda.
+    - **Before:** Nisha (good, the Martyr) was hanged on day 2, sparing Dorian.
+    - **Now:** Dorian (good) is hanged on day 2, nominated by Merrin, then Bart (good) on day 3.
+    - **Either way:** the game is still running on day 4.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the game-knowledge rates): `baseline_1b3e149`
+
+`tools/golden/baseline_1b3e149/` is a Linux capture of `claude/game-knowledge-rates` at `1b3e149`: `baseline_8965700` plus Michael's Nov 30 rule that NPCs reason from their own town, not the game's own rates (items 1–6 and 1b; one commit each).
+- **What diverged, item by item** (a capture after each golden-moving item):
+  - **1 (an own "home" at human rates) and 1b (only on a contested night):** suspicion values move on every seed (from record 1 on 54875, 900 and 98933), but every hanging and outcome is unchanged.
+  - **3 (the Hexer and Breathstealer read from presence):** identical; no golden seed has a hex or a silencing.
+  - **5 (a minion's night-walk rate from the script, 0.25 to 0.288):** every seed diverges at record 1.
+    - **42, 54875 and 900:** the same hangings and outcomes.
+    - **692:** the same hangings, still running on day 4 (225 records, from 200).
+    - **98933:** Nisha (good) is hanged on day 2 instead of Dorian then Bart (both good), still running on day 4.
+  - **6 (a broken Monitor's word is neutral):** identical; no golden seed deals the Monitor.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 4, the Archivist's Marked weight): `baseline_8965700`
+
+`tools/golden/baseline_8965700/` is a Linux capture of `claude/archivist-marked-weight` at `8965700`: `baseline_5ebaada5` plus
+pricing an Archivist pair explained only by a Marked villager from the sim's own numbers
+(`MARKED_EVIL_CHANCE` and the new `ARCHIVIST.marked_real_role_chance`), in place of a flat ×0.50.
+- **What diverged:**
+  - **42, 692, 900:** identical to `baseline_5ebaada5`.
+  - **98933:** diverges at record 1 (Odette's first Archivist reading lifts its pair a little less); the same hangings (Dorian day 2, Bart day 3) and the same day-4 state.
+  - **54875:** diverges at record 15 (day 1, Lian's refresh); the game turns. Greta is hanged on day 2 instead of day 3, then Constance on day 3, and good wins on day 3 (it had been still running on day 4).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 3, Archivist Marked + Registrar Night 0 slate): `baseline_5ebaada5`
+
+`tools/golden/baseline_5ebaada5/` is the Linux CI capture (`run 47226523689`) of PR #729 (`argon/archivist-marked-registrar-slate` at `5ebaada5`). It is `baseline_86fb658` plus enabling `marked_registers = true` on Archivist (with in-play bias and Marked pair fallback in the solver) and removing the Delusional all-out-of-play Night 0 slate exception on Registrar.
+- **What diverged:**
+  - **42, 692, 900:** identical to `baseline_86fb658`.
+  - **54875:** diverges at record 1 (`dorian`, Day 1 phase 0) because `dorian` is Archivist and `archivist.marked_registers = true` lowers initial belief on his pair (`greta`, `edda`), shifting Greta's execution from Day 2 to Day 3 (`greta` hanged; Day 4 phase 0 `over=false`, 358 records, 307 refreshes vs Day 3 good win in `baseline_86fb658`).
+  - **98933:** diverges at record 1 (`odette`, Day 1 phase 0) because Demon `odette` bluffs Archivist and `vet/lift` moves `-0.016 -> -0.008`; same 355 records, 307 refreshes, Day 4 in-progress, and same executions (`[(2, dorian), (3, bart)]`).
+
+### Earlier baseline (Dec 2, purge retired quarter and evening traces): `baseline_86fb658`
+
+`tools/golden/baseline_86fb658/` is a Linux CI capture (`run 46998688996`) of PR #725 (`argon/purge-quarter-evening-traces` merged with `main` at `86fb658`). It is `baseline_e5076d2` plus purging retired `quarter` traces and removing `"evening"` / legacy `"material"` entries from `NIGHT_KINDS` and `LiveActivity` (keeping `"evening"` in `DAY_KINDS` for `DayPresence`).
+- **What diverged:** all 5 seeds diverge on Day 1 phase 2 (night 0 `"evening"` trace removal):
+  - **42:** diverges at record 10, refresh #5 (Dorian, day 1 phase 2); same outcome — Day 3 good wins (`[agnes]`), nominator shifts `fenwick` → `dorian`, 171 records (vs 124), 134 refreshes (vs 94), 34 steps (vs 27).
+  - **54875:** diverges at record 9, refresh #5 (Hollis, day 1 phase 2); Day 2 hanging shifts `edda` → `greta`, Day 3 `constance`, still Day 3 good wins, 371 records (vs 350), 321 refreshes (vs 297), 47 steps (vs 50).
+  - **692:** diverges at record 9, refresh #5 (Odette, day 1 phase 2); same 200 records, 165 refreshes, 32 steps, Day 4 in-progress, same executions (`[(2, constance), (3, merrin)]`).
+  - **900:** diverges at record 7, refresh #3 (Kiran, day 1 phase 2); same 189 records, 148 refreshes, 38 steps, Day 3 good wins (`[odette]`).
+  - **98933:** diverges at record 6, refresh #2 (Hollis, day 1 phase 2); same 355 records, 307 refreshes, 45 steps, Day 4 in-progress, same executions (`[(2, dorian), (3, bart)]`).
+
+### Earlier baseline (Dec 2, Warden chance_content fix): `baseline_e5076d2`
+
+`tools/golden/baseline_e5076d2/` is a Linux CI capture (`run 46969952613`) of PR #726 (`argon/warden-chance-content` at `e5076d2`). It is `baseline_9d29353` plus removing the free honesty bonus (`q = 0.5 → 1.0`) from ordinary Warden door reports in `CaseEval._chance_content_fixed` while keeping `q = 0.5` for quiet-night `saved == true` claims.
+- **What diverged:**
+  - **42, 900, 54875, 98933:** identical to `baseline_9d29353`.
+  - **692:** diverges at record 52, refresh #41 (Nisha, day 2 phase 2) at float rounding (~1e-16), and >1e-12 at record 56, refresh #45 (Nisha, day 2 phase 2); same 200 records, 165 refreshes, 32 steps, same executions (`[(2, constance), (3, merrin)]`), and same Day 4 outcome.
+
+### Earlier baseline (Dec 2, the nomination flow): `baseline_9d29353`
+
+`tools/golden/baseline_9d29353/` is a Linux capture of #718 (Muse's nomination flow) merged with main,
+taken by Bailiff at `9d29353` on `claude/nice-mayer-naok85`. It is `baseline_5d9a9c0` plus the
+player's new meeting order: Present, Press and Proceed are open from the start, and the vote comes
+after Proceed. Each nomination also logs `proceeded`.
+- **What diverged:** every seed, at its first nomination. The capture's passive player now takes
+  extra `hear` steps (42: 25 → 28 steps; 54875: 41 → 51; 692: 29 → 33; 900: 32 → 39;
+  98933: 37 → 46), and each nomination carries `proceeded`.
+- **What didn't change:** every NPC belief refresh is identical, in the same count on every seed,
+  and so are every hanging, its yes-voters and the outcome.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, Item 8b: fixed-membership counterfactual in `drop_card_posterior`): `baseline_5d9a9c0`
+
+`tools/golden/baseline_5d9a9c0/` is a Linux CI capture (`run 46747654003`) of PR #717 (`argon/perf-8b-fixed-core-drop` at `5d9a9c0`). It is `baseline_83b84fb` plus replacing the full-rebuild `Connections.refresh` fallback in `Connections.drop_card_posterior` (`workshop/connections.gd`) with the speech-only fixed-membership counterfactual `_drop_card_fixed_core` and sharing `cx_run_memo` across drops in `ReasonAttribution._connections_drop`.
+- **What diverged:**
+  - **42:** diverges at record 41 (day 2 phase 1 `wait`, Dorian's spoken reasons for Agnes/Merrin); same outcome — Day 3 good wins (`[agnes]`), 0 fallbacks, 94 refreshes.
+  - **54875:** diverges at record 163 (day 2 phase 2 `vote no`, Edda's cover spoken reason for Constance); same outcome — Day 3 good wins (`[(2, edda), (3, constance)]`), 0 fallbacks, 297 refreshes (vs 306).
+  - **692:** diverges at record 140 (day 3 phase 2, Lian cover refresh #118); same outcome — Day 4 in-progress (`[(2, constance), (3, merrin)]`), 0 fallbacks, 165 refreshes (vs 175).
+  - **900:** diverges at record 105 (day 2 phase 2, Isolde cover refresh #88); same outcome — Day 3 good wins (`[odette]`), 0 fallbacks, 148 refreshes (vs 143).
+  - **98933:** diverges at record 97 (day 2 phase 2, Bart refresh #83); Day 4 in-progress, same two executions in reversed order (`[(2, dorian), (3, bart)]` vs `[(2, bart), (3, dorian)]`), 0 fallbacks, 307 refreshes (vs 297).
+
+### Earlier baseline (Dec 1, walker self-conviction: Night Watch + q=1.0): `baseline_83b84fb`
+
+`tools/golden/baseline_83b84fb/` is a Linux CI capture (`run 46714605216`) of PR #713 (`argon/nightwatch-self-conviction` at `83b84fb`). It is `baseline_ac353cb` plus conditioning an honest Night Watch's own destination on its watched block (`LiveActivity.BuildProfilePaths`, `_profile_paths`), setting Night Watch's fixed `chance_content` (`q`) to `1.0` (`CaseEval._chance_content_fixed`), and wiring `listener.challenge_reports` into `CaseEval._list_broken` for `"misled"` Night Watch challenges.
+- **What diverged:**
+  - **900:** identical to `baseline_ac353cb` (177 records, Day 3 good wins, `[odette]`).
+  - **42, 54875, 692, 98933:** diverge at record 1 (day 1 phase 0); every seed reaches the exact same day, hangings, and outcome with 0 fallbacks (`42`: Day 3 good wins, `[agnes]`; `54875`: Day 3 good wins, `[edda, constance]`; `692`: Day 4, `[constance, merrin]`; `98933`: Day 4, `[bart, dorian]`).
+
+### Earlier baseline (Dec 1, walker self-conviction: Warden, Medium, Confessor): `baseline_ac353cb`
+
+`tools/golden/baseline_ac353cb/` is a Linux capture of `claude/walker-self-conviction` (#709: Argon's #706 commit,
+narrowed by Lantern) merged with main at `a6eb7df`, taken at `ac353cb`. It is `baseline_9da0533` plus conditioning an
+honest Warden's, Medium's or Confessor's own gift destination on its own report (`LiveActivity.BuildProfilePaths`,
+`_profile_paths`), so a walker's honest report no longer counts against them. The Night Watch is left
+unconditioned, as before (follow-up).
+- **What diverged:**
+  - **42, 900, 54875, 98933:** identical to `baseline_9da0533`.
+  - **692:** diverges at record 52 (day 2, refresh #41) in suspicion values only (under 1e-4 until record 217);
+    same votes, hangings (Constance day 2, Merrin day 3) and outcome (day 4, 230 records).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, the Revenant non-curse penalty): `baseline_9da0533`
+
+`tools/golden/baseline_9da0533/` is a Linux capture of #705 (Argon's `argon/revenant-non-curse-rule`)
+merged with main, taken by Bailiff at `9da0533` on `claude/nice-mayer-naok85`. It replaces
+Argon's `baseline_06a028a`, which was cut from CI on the older main (before #707). It is
+`baseline_e666d19` plus a soft penalty in the case judge (`RoleConstraints`) against
+assigning the Revenant to someone executed without the curse firing.
+- **What diverged:** 42, 692, 900 and 98933 are identical. 54875 parts at record 258, at the
+  day 3 meeting, where Edda's weight after a non-curse execution drops from about 0.70 to
+  0.25. Its hangings and outcome are the same: good wins on day 3.
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Dec 1, Martyr declaration thresholds & player-no bump): `baseline_e666d19`
+
+`tools/golden/baseline_e666d19/` is a Linux capture of #698 (`argon/tune-martyr-declare`) merged with
+main, taken by Bailiff at `e666d19` on `claude/nice-mayer-naok85` (replacing Argon's Windows capture
+`baseline_6c23e1f`, which it matches within 1e-9). Approved by Michael on Dec 1, via Seneschal. It is
+`baseline_1e87f66` plus lower good-Martyr declaration thresholds in `Tuning.Roles.MARTYR`
+(`trust_min` 0.60 → 0.45, `sure_start` 0.80 → 0.60, `sure_end` 0.55 → 0.40) and a player-no
+credibility bump (`player_no_base = 0.03` at 0.5 credibility, scaling linearly to
+`player_no_max = 0.12` at 0.9 credibility, clamped to 0 below).
+- **What diverged:**
+  - **42, 692, 900:** identical to `baseline_1e87f66`.
+  - **54875:** diverges at record 76 (day 1 evening, where the good Martyr holds its vote); same hangings (Edda day 2, Constance day 3) and outcome (good win day 3; 279 vs 280 refreshes).
+  - **98933:** diverges at record 33 (day 1 evening, where the good Martyr holds its vote); Bart now hangs on day 2 in addition to Dorian on day 3, still reaching day 4 (268 vs 314 refreshes).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, role-content world-share & listener-weighted q): `baseline_1e87f66`
+
+`tools/golden/baseline_1e87f66/` is a Linux capture of #676 (Argon's `argon/fix-role-content-free-credit`)
+merged with main, taken by Bailiff at `1e87f66` on `claude/nice-mayer-naok85`. Argon's own
+`baseline_b89e4d7` was captured on another platform and differed from Linux in the last digits
+of floats on every seed (it matched this one within 1e-9), so it was replaced. It is
+`baseline_2435cc4` (the Lookout rename) plus PR #676 (removing free honesty credit from Executor, Clerk, Archivist,
+Gravedigger, Registrar, and Martyr; script-only broken readings; listener-weighted `q` in
+`CaseEval.evaluate`; Scion succession mask on `ContentRoleTarget`; 0.30 Marked misread weight and
+fallen Ill-Omened skip in `RoleConstraints` for Executor/Gravedigger/Martyr).
+- **What diverged:** all five seeds part at record 1 (day 1 morning, because starting readings now
+  score `q` by listener-weighted world share instead of fixed 0.5):
+  - **42:** same hanging (Agnes, day 3) and outcome (day 3).
+  - **900:** same hanging (Odette, day 3) and outcome (day 3).
+  - **54875:** hangings shift from Odette (day 2) and Agnes (day 3) to Edda (day 2) and Constance (day 3, game ends day 3).
+  - **692:** Constance (the Demon) is hanged on day 2 instead of day 3, and Merrin (good) is hanged on day 3 (day 4).
+  - **98933:** same hanging (Dorian, day 3) and outcome (day 4).
+- **Stability:** two Linux captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, the Lookout rename): `baseline_2435cc4`
+
+`tools/golden/baseline_2435cc4/` is the capture from `claude/herald-lookout` at `2435cc4`:
+`baseline_52ba47b` plus the player-facing rename of "Vigil" to "Lookout" (Michael, Nov 29).
+- **What diverged:** every seed, in text only. Each parts at its first night prompt
+  ("lookout <block> | sleep"). With "lookout" mapped back to "vigil", all five seeds match
+  `baseline_52ba47b` record for record: same record counts, and the same hangings and outcomes.
+- **Stability:** two captures were identical at `--tol 0`.
+
+### Earlier baseline (Nov 30, Lookouts on a suspect): `baseline_52ba47b`
 
 `tools/golden/baseline_52ba47b/` is the capture from `claude/beadle-vigil-suspect` at `52ba47b`:
 `baseline_35aee13` plus the Vigil redesign (#662, Michael, Nov 29). A frightened NPC's trade for its

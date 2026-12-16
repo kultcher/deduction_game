@@ -68,7 +68,14 @@ static func _shadow_sync(w, n, s) -> void:
 	for k in n.npc_trust:
 		s.npc_trust[k] = n.npc_trust[k]
 	for k in n.claim_record:
-		s.claim_record[k] = n.claim_record[k].duplicate(true)
+		# The claim-time belief snapshot (Muse #6) is each mind's own: an evil NPC's real one
+		# knows its team, so the shadow keeps the snapshot its good self took, or none.
+		var e: Dictionary = n.claim_record[k].duplicate(true)
+		var own: Dictionary = s.claim_record.get(k, {})
+		e.erase("p_then")
+		if own.has("p_then") and str(own.get("type", "")) == str(e.get("type", "")):
+			e["p_then"] = own.p_then
+		s.claim_record[k] = e
 	s.history = n.history.duplicate()
 	var seen: Dictionary = n.shadow_seen
 	while seen["beliefs"] < n.beliefs.size():
@@ -91,8 +98,8 @@ static func _shadow_own_info(w, n) -> void:
 		while seen["fake"] < n.info_log.size():
 			var e: Dictionary = n.info_log[seen["fake"]]
 			seen["fake"] += 1
-			if not e.get("fake", false):
-				continue
+			if not e.get("fake", false) or (e.get("quiet", false) and not e.get("heard", false)):
+				continue  # one it keeps quiet and nobody has heard is no part of its story yet
 			var mine = e.duplicate(true)
 			s.info_log.append(mine)
 			s.applied_info = s.info_log.size()
@@ -111,8 +118,63 @@ static func shadow_replace_own_info(w, n, old_entry: Dictionary, new_entry: Dict
 			s.ledger.erase(_mind().info_eid(s.id, e))
 			var mine: Dictionary = new_entry.duplicate(true)
 			s.info_log[i] = mine
+			_shadow_unclear(w, s, e)
 			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
 			return)
+
+## Whoever only `gone` cleared for good self `s` (a Seer's "no", a Registrar's match), now that the
+## reading is out of its log, isn't cleared any more. Another of its readings, or public proof, still
+## counts (Codex on #916).
+static func _shadow_unclear(w, s, gone: Dictionary) -> void:
+	var clears := func(entries: Array) -> Dictionary:
+		var kept: Dictionary = s.cleared
+		s.cleared = {}
+		for e in entries:
+			var rdef = C.role_def(str(e.get("role", "")))
+			if rdef != null:
+				rdef.on_reading_heard(s, s, e, true)
+		var out: Dictionary = s.cleared
+		s.cleared = kept
+		return out
+	var still: Dictionary = clears.call(s.info_log)
+	for id in clears.call([gone]):
+		if not still.has(id) and not w.proven_good(id):
+			s.cleared.erase(id)
+
+## A made-up reading n has begun keeping quiet, unheard (`hold` false), drops out of what its good
+## self goes by: it would turn that self on a teammate for a reading nobody knows of. One told
+## after all, or safe again (`hold` true), comes back. One _shadow_own_info hasn't reached yet is
+## its to copy.
+static func shadow_hold_own_info(w, n, entry: Dictionary, hold: bool) -> void:
+	var at: int = -1
+	for i in range(n.info_log.size()):
+		if is_same(n.info_log[i], entry):
+			at = i
+	if n.shadow == null or at < 0 or at >= int(n.shadow_seen.get("fake", 0)):
+		return
+	shadow_run(w, n, func(s):
+		var mine_at: int = -1
+		for i in range(s.info_log.size()):
+			var e: Dictionary = s.info_log[i]
+			if e.get("fake", false) and e.get("role", "") == entry.get("role", "") and e.get("day", -1) == entry.get("day", -1) and e.get("data", {}) == entry.get("data", {}):
+				mine_at = i
+		if hold and mine_at < 0:
+			var mine: Dictionary = entry.duplicate(true)
+			s.info_log.append(mine)
+			s.applied_info = s.info_log.size()
+			_mind().apply_info(w, s, s, mine, C.SHADOW_OWN_READING_WEIGHT)
+		elif not hold and mine_at >= 0:
+			var gone: Dictionary = s.info_log[mine_at]
+			s.ledger.erase(_mind().info_eid(s.id, gone))
+			s.info_log.remove_at(mine_at)
+			_shadow_unclear(w, s, gone)
+			s.applied_info = s.info_log.size()
+			_mind().refresh_beliefs(w, s, "no longer goes by a reading kept quiet")
+		else:
+			return
+		# Now, even where a meeting puts refreshes off: the choice it was looked at for reads this
+		# self's suspicions next (Codex on #916).
+		_mind().flush_beliefs(w, s))
 
 ## Step 2: should evil NPC n break cover, doing the evil choice instead of what its good
 ## self would? stakes: what the evil choice buys (a teammate saved, a frame pushed);
@@ -128,8 +190,9 @@ static func evil_override(w, n, act: String, stakes: float, deviation: float, de
 	w.dlog.decision(n.id, "evil_override", "evaluation", yes, {"act": act, "detail": detail,
 		"stakes": stakes, "deviation": deviation, "exposure": exposure, "exposure_parts": exp_parts,
 		"cost": cost, "caution": caution, "score": stakes - cost, "threshold": caution, "comparison": ">"})
-	w.dlog.think(n.id, "override", "%s %s: %s (stakes %.2f - exposure cost %.2f vs caution %.2f)." %
-		["Breaks cover on" if yes else "Keeps cover on", act, detail, stakes, cost, caution],
+	# "Passing up" so the rejected intent doesn't read as the ballot cast (playtest 73881).
+	w.dlog.think(n.id, "override", "%s %s%s %s (stakes %.2f - exposure cost %.2f vs caution %.2f)." %
+		["Breaks cover on" if yes else "Keeps cover on", act, ":" if yes else ", passing up", detail, stakes, cost, caution],
 		{"act": act, "stakes": snappedf(stakes, 0.01), "cost": snappedf(cost, 0.01), "caution": snappedf(caution, 0.01), "exposure": exp_parts, "override": yes})
 	return yes
 

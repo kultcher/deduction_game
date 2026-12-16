@@ -2,7 +2,7 @@
 ## everyone knows their own whereabouts). WorkshopBridge.own_home passes the blocks it walked
 ## (out_nights), the movement model reads them as a soft alibi of its own (FlagKnownRoute in
 ## C#), so a sighting of it on a block it never walked weighs against whoever told it, as a
-## sighting of it on a night at home already did. C# and the GDScript mirror agree.
+## sighting of it on a night at home already did.
 ##   godot --headless --path . --script res://tools/test_own_route_knowledge.gd
 extends SceneTree
 
@@ -64,12 +64,5 @@ func _init() -> void:
 	# (A true sighting still places its teller out on that block, which can raise them on its
 	# own: compare with the listener not knowing its route.)
 	check(on_route <= on_route_unknown + 0.02, "a true sighting on its route isn't held against its teller (%.3f against %.3f)" % [on_route, on_route_unknown])
-	# The two kernels agree on the listener's own column.
-	var view: Dictionary = _view([docks], walked)
-	var cards: Array = [docks] + Activity.own_home_cards(view)
-	var a: Dictionary = view.people[0]
-	var cs: float = Activity._likelihood(view, cards, a, "good")
-	var gd: float = Activity._likelihood_gd(view, cards, a, "good")
-	check(absf(cs - gd) <= 1e-9 * maxf(1.0, absf(gd)), "C# and GDScript agree on the walk's likelihood (%s against %s)" % [cs, gd])
 	print("Own route knowledge: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails > 0 else 0)

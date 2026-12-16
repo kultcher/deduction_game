@@ -98,7 +98,8 @@ func _run() -> void:
 	hv.people[1].work = "wharf"
 	_check(LocationSolver.evaluate(hv, kq).fits == ["b"], "a coworker at the victim's workplace fits")
 	# A silencing: the victim works the wharf all day. A coworker fits; someone working
-	# elsewhere all day is ruled out; someone free could have hunted the victim down.
+	# elsewhere all day is ruled out; someone free stays possible, as likely there as their
+	# ordinary day puts them (no assumed hunt since the game-knowledge rates, Michael Nov 30).
 	var sv: Dictionary = {"day": 1, "people": [
 		{"id": "co", "name": "Co", "home": "hill", "alive": true, "work": "mill", "work_phases": [0, 1, 2]},
 		{"id": "away", "name": "Away", "home": "hill", "alive": true, "work": "smithy", "work_phases": [0, 1, 2]},
@@ -117,7 +118,7 @@ func _run() -> void:
 		"day": 1, "observed_at": {"day": 1, "phase": "evening"}, "data": {}}]
 	var sr2: Dictionary = LocationSolver.evaluate(sv2, {"kind": "silence", "day": 1, "victim": "v"})
 	_check(not "away" in sr2.fits, "a report placing a suspect on another block doesn't make them fit (%s)" % str(sr2.fits))
-	_check(free_row.size() == 1 and free_row[0].p > 0.9, "someone free all day could have hunted the victim down (%.2f)" % (free_row[0].p if free_row.size() == 1 else -1.0))
+	_check(free_row.size() == 1 and free_row[0].p > 0.1 and free_row[0].p < 0.9, "someone free all day stays possible, by their ordinary day (%.2f)" % (free_row[0].p if free_row.size() == 1 else -1.0))
 
 	# The workshop node cites the log in one card.
 	var board = CanvasModel.new(WorkshopCanvas.view(g))

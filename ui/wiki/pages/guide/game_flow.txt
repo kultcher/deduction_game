@@ -1,0 +1,17 @@
+A case unfolds over the course of multiple days and nights. As the Demonologist, you arrive in town on the morning of the first day (Day 1).
+
+# Night 0
+
+However, there is a special setup phase that happens on the night before the Demonologist arrives in Hollowmere. Characters in the game refer to this as “The night before you/The Demonologist arrived,” but it is also referred to as Night 0 as shorthand.
+
+Some Roles’ abilities begin working on Night 0, including all of the characters who have an ability that says “starts knowing.” Importantly, if the **[Poisoner](role:poisoner)** Minion is in play, it acts on Night 0, meaning it can [Poison](guide:poisoned) even one-time-only “starts knowing” Roles. The Demon doesn’t kill on Night 0. The exception is the [Breathstealer](role:breathstealer), whose first victim is marked on Night 0, loses their voice on Day 1, and dies on Night 1.
+
+Characters generally refer to nights by ordinals: the first night, the second night, the third night. They can also refer to “last night” meaning the previous night.
+
+# Phases of Each Day
+
+Each day is divided up into 3 repeating phases: Day, Town Meeting and Night.
+
+- The Day Phase is split up into 3 subphases: morning, afternoon, and evening. During the day, you’ll talk to characters, investigate locations and gather information. Characters have their own schedules and goals which means that they aren’t always available to talk to.
+- During the Meeting Phase, you’ll present cases and participate in nominations and voting, usually ending up with one character being hanged at the end of the proceedings.
+- During the Night Phase, you can use certain special abilities like [Ward](mechanic:ward). You can also watch blocks with [Lookout](mechanic:vigil), which allows you to see if characters are out at night.

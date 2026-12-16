@@ -94,11 +94,18 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
 	for k in cost:
 		parts["cost_" + k] = -cost[k]
+	# Privacy is in the stakes already as openness, so it isn't counted again from the reveal's
+	# cost, and a gift that keeps giving weighs more with the whole town waiting on the answer
+	# (Michael, Dec 9, playtest 73881: Merrin came out at 98%). Only here: the same cost at a
+	# meeting was eased on purpose (Tuning.Roles.ONGOING_INFO_EARLY_CLAIM).
+	parts.erase("cost_privacy")
+	if parts.has("cost_gift_keeps_giving"):
+		parts["cost_gift_keeps_giving"] *= Tuning.Meeting.PODIUM_ONGOING_GIFT_SCALE
 	var why: String = ("Evil cover: pressed at the podium, claim bluff %s?" % role) if d.is_evil() else ("Pressed at the podium: claim %s before the town?" % role)
 	if _mind().decide(w, d, "podium_claim", parts, why):
 		if d.is_evil():
 			w.dlog.think(d.id, "lie", "Pressed before the town, claimed to be the %s, as cover." % C.role_name(role), {"bluff": role, "true_role": d.role})
-		MindMeeting._public_disclosure(w, d, lines, facts)
+		MindMeeting._public_disclosure(w, d, lines, facts, true, true, true)
 		return {"lines": lines, "facts": facts, "outcome": "claim"}
 	var pk: String = C.hint_package(w, role)
 	if pk != "":
@@ -125,7 +132,7 @@ static func press_role(w, d, grounds: bool) -> Dictionary:
 static func press_readings(w, d) -> Dictionary:
 	var lines: Array = []
 	var facts: Array = []
-	MindMeeting._go_public(w, d, lines, facts, true)
+	MindMeeting._go_public(w, d, lines, facts, true, true, true)
 	if facts.is_empty():
 		lines.append(_say(d, "podium_nothing_new", "I've told the town everything my gift has shown me."))
 		return {"lines": lines, "facts": facts, "outcome": "nothing_new"}
@@ -240,17 +247,14 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			outcome = "gift_outing"
 		elif outing == "withhold":
 			w.dlog.think(d.id, "stonewall", "Pressed at the podium: keeps the night's errand (%s gift) to themself for now." % C.role_name(d.role))
-			lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not answer for %s here." % C.spoken_when(nd, w.day),
+			lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not say where I was %s." % C.spoken_when(nd, w.day),
 				{"when": C.spoken_when(nd, w.day)}))
 			facts.append({"kind": "refusal", "subject": [d.id], "source": d.id, "day": nd, "phase": C.NIGHT, "public": true,
 				"text": "%s refused, before the town, to say where they were %s." % [d.name, C.spoken_when(nd, w.day)]})
 			_refused(w, d, grounds)
 			outcome = "refusal"
 		elif walking_gift:
-			var cost: Dictionary = MindMeeting.reveal_cost(w, d)
-			for k in cost:
-				parts["cost_" + k] = -cost[k]
-			parts["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+			_add_outing_stakes(w, d, parts)
 			if d.claim_public or _mind().decide(w, d, "podium_gift_outing", parts, "Pressed on night %d: admit I was out with my gift (%s)?" % [nd, d.role]):
 				MindMeeting._public_disclosure(w, d, lines, facts, false)
 				lines.append(_say(d, "podium_gift_outing", "So yes, I was out %s, on %s. That was my gift's work." % [C.spoken_when(nd, w.day), C.block_name(block)],
@@ -264,6 +268,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 			parts["privacy"] = (Tuning.Dialogue.CONFESS_PRIVACY_PIVOT - _trait(d, "privacy")) * Tuning.Dialogue.CONFESS_PRIVACY_SLOPE
 			if confessed_before(d, nd) or _mind().decide(w, d, "podium_confess", parts, "Pressed on night %d: confess my errand (%s) before the town?" % [nd, d.secret.get("kind", "?")]):
 				d.secret_known = true
+				d.secret_public = true
 				var me: String = d.secret.get("me", d.secret.get("text", ""))
 				lines.append(_say(d, "confess_secret_public", "I wasn't out for anything wicked. I %s." % me, {"secret": me}))
 				load("res://sim/burdens.gd").reveal_cost(w, d, w.living())
@@ -305,7 +310,7 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 				outcome = "lie"
 			else:
 				w.dlog.think(d.id, "stonewall", "Pressed at the podium: refuses to say where they were on night %d." % nd)
-				lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not answer for %s here." % C.spoken_when(nd, w.day),
+				lines.append(_say(d, "podium_whereabouts_refusal", "Where I spend my nights is my own affair, and I'll not say where I was %s." % C.spoken_when(nd, w.day),
 					{"when": C.spoken_when(nd, w.day)}))
 				facts.append({"kind": "refusal", "subject": [d.id], "source": d.id, "day": nd, "phase": C.NIGHT, "public": true,
 					"text": "%s refused, before the town, to say where they were %s." % [d.name, C.spoken_when(nd, w.day)]})
@@ -321,14 +326,23 @@ static func press_night(w, d, nd: int, grounds: bool, admitted: bool = false, pr
 		Press.note_press(d, nd)
 	return {"lines": lines, "facts": facts, "outcome": outcome, "night": nd, "presses": presses}
 
+## What weighs on admitting a night out on a hidden gift, on top of the stakes. Privacy is in the
+## stakes already as openness, so it isn't counted again from the reveal's cost: that spreads the
+## town out from open to middling, with PODIUM_SEEN_OUT lowered so the private stay where they were
+## (Michael, Dec 9).
+static func _add_outing_stakes(w, d, parts: Dictionary) -> void:
+	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
+	cost.erase("privacy")
+	for k in cost:
+		parts["cost_" + k] = -cost[k]
+	parts["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+
+
 ## A good walker that kept its gift's errand, pressed again before the town: does it give way?
 ## The podium's own gift-outing decision, with the press in its parts and the reveal's cost.
 static func _gives_way(w, d, nd: int, parts: Dictionary) -> bool:
 	var p2: Dictionary = parts.duplicate()
-	var cost: Dictionary = MindMeeting.reveal_cost(w, d)
-	for k in cost:
-		p2["cost_" + k] = -cost[k]
-	p2["seen_out"] = Tuning.Meeting.PODIUM_SEEN_OUT
+	_add_outing_stakes(w, d, p2)
 	return _mind().decide(w, d, "podium_gift_outing", p2, "Pressed again on night %d before the town: give my gift (%s)?" % [nd, d.role])
 
 
@@ -361,6 +375,7 @@ static func _night_sightings(w, d, nd: int, vantage: String, how: String, lines:
 		MindMeeting._add_observation(groups, report.observation)
 		facts.append(report.fact)
 	lines.append_array(MindMeeting._observation_lines(d, groups, "town", "answer", true))
+	lines.append_array(load("res://sim/borrowed_face.gd").after(w, d, reported))
 
 
 static func _home_alibi(w, d, nd: int) -> Dictionary:
@@ -377,20 +392,48 @@ static func _alibi_home(d, nd: int) -> Dictionary:
 
 # ---------------------------------------------------------------- press card
 
+## A Night Watch reading naming `d` as seen out (a night sighting stored as `info`).
+static func _is_nightwatch_sighting(d, card: Dictionary) -> bool:
+	return str(card.get("kind", "")) == "info" and str(card.get("role", "")) == "nightwatch" \
+		and str(card.get("source", "")) != d.id and d.id in Array(card.get("data", {}).get("seen", []))
+
+
+## Which podium response category `card` triggers for `d`: "claim" (counter-claim),
+## "night" (night sighting, Night Watch sighting, secret or vigil), "gift" (reading naming
+## them when a gift/readings press is still live), or "" (no set podium response).
+static func card_category(w, d, card: Dictionary) -> String:
+	if card.get("deleted", false) or card.get("tavern_gossip", false) or not card.get("pressable", true) or not card.get("workshop_usable", true):
+		return ""
+	var kind: String = str(card.get("kind", ""))
+	var src: String = str(card.get("source", ""))
+	var subj: Array = card.get("subject", [])
+	if kind == "claim":
+		return "claim" if src != d.id and d.claim_public and str(card.get("role", "")) == str(d.claimed_role) else ""
+	if _is_nightwatch_sighting(d, card):
+		var nd_nw: int = int(card.get("day", -1))
+		return "night" if nd_nw >= 0 and nd_nw < w.day else ""
+	if kind in ["sighting", "secret", "vigil"]:
+		var nd: int = int(card.get("day", -1))
+		if int(card.get("phase", -1)) != C.NIGHT or nd < 0 or nd >= w.day:
+			return ""
+		return "night" if src != d.id and d.id in subj else ""
+	if kind in ["info", "report"]:
+		if src == d.id:
+			return ""
+		var d_data: Dictionary = card.get("data", {})
+		var role: String = str(card.get("role", ""))
+		var rdef = C.role_def(role) if C.has_role_def(role) else null
+		var my_block: bool = rdef != null and rdef.residents_block(d_data) != "" and rdef.residents_block(d_data) == d.home_block
+		var about_d: bool = my_block or d.id in subj or d.id in Array(d_data.get("pair", []))
+		if not about_d:
+			return ""
+		return "gift" if options(w, d).gift != "" else ""
+	return ""
+
+
 ## Which board cards make sense to press this nominee with (the picker's filter).
 static func card_fits(w, d, card: Dictionary) -> bool:
-	if card.get("deleted", false) or card.get("tavern_gossip", false) or not card.get("pressable", true):
-		return false
-	var kind: String = card.get("kind", "")
-	if not (kind in ["sighting", "info", "trace", "claim", "alibi", "secret", "vigil"]):
-		return false
-	# Whereabouts cards press on a night account; a daytime sighting gives nothing to answer.
-	if kind in ["sighting", "alibi", "secret", "vigil"] and int(card.get("phase", -1)) != C.NIGHT:
-		return false
-	var subj: Array = card.get("subject", [])
-	if d.id in subj or d.id in card.get("data", {}).get("pair", []):
-		return true
-	return kind == "claim" and card.get("source", "") != d.id and d.claim_public and card.get("role", "") == d.claimed_role
+	return card_category(w, d, card) != ""
 
 
 ## Route a card to the answer it calls for. Returns {lines, facts, outcome, mode}.
@@ -404,14 +447,18 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 		line["expression"] = "harsh"
 		line["expression_strength"] = 2
 		return {"lines": [line], "facts": [], "outcome": "counter_claim", "mode": "claim"}
+	var is_nw: bool = _is_nightwatch_sighting(d, card)
+	var is_sighting: bool = kind == "sighting" or is_nw
 	var nd: int = -1
-	if kind in ["sighting", "alibi", "secret", "vigil", "trace"] and int(card.get("phase", C.NIGHT)) == C.NIGHT:
+	if is_nw:
+		nd = int(card.get("day", -1))
+	elif kind in ["sighting", "alibi", "secret", "vigil", "trace"] and int(card.get("phase", C.NIGHT)) == C.NIGHT:
 		nd = int(card.get("day", -1))
 	if nd >= 0 and nd < w.day:
-		if kind == "sighting" and d.is_evil():
+		var blk: String = str(card.get("data", {}).get("block", "")) if is_nw else str(card.get("block", ""))
+		if is_sighting and d.is_evil():
 			var bluff_role: String = str(w.evil_plan.get("bluffs", {}).get(d.id, ""))
 			if not C.ROLES.get(bluff_role, {}).get("night_walk", false):
-				var blk: String = str(card.get("block", ""))
 				var ub: Dictionary = Burdens.evil_unrequited_bluff(w, d, nd, blk, true, "town")
 				if not ub.is_empty():
 					load("res://sim/mind_press.gd")._own_night_account(w, d, nd, blk)
@@ -421,14 +468,13 @@ static func press_card(w, d, card: Dictionary, grounds: bool) -> Dictionary:
 		r["mode"] = "night"
 		# Shown a sighting, they may add what the death record says of that night (BACKLOG
 		# "Explicit night-sighting rebuttals"): after the account, speech only, no weight.
-		if kind == "sighting":
+		if is_sighting:
 			var defence = load("res://sim/mind_defence.gd")
-			var blk: String = str(card.get("block", ""))
 			var reb: Dictionary = defence.night_route_rebuttal(w, d, nd, blk)
 			if defence.rebuttal_fits_account(w, d, reb):
 				r.lines.append(defence.rebuttal_line(w, d, reb))
 				defence.note_rebuttal(w, d, reb, "At the podium")
-				var s_eid: String = "sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk]
+				var s_eid: String = ("info:%s:%d:nightwatch" % [str(card.get("source", "")), nd]) if is_nw else ("sighting:%s:%s:%d:%s" % [str(card.get("source", "")), d.id, nd, blk])
 				defence.hear_rebuttal(w, d, defence.rebuttal_scope(reb, s_eid))
 				r["rebuttal"] = reb
 		return r

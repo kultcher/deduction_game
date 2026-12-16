@@ -100,14 +100,10 @@ func _test_vote_shielding() -> void:
 		"ambient refresh does NOT auto-compute vote shielding without a player-presented Circumstantial hub")
 
 	# Add the vote card and present a Circumstantial hub targeting `shielder`!
-	var vote_card_num: int = GameBoard.add_card(g, {
-		"kind": "vote", "source": "player", "subject": tally["yes"] + [nom_evil.id],
-		"day": 2, "phase": C.EVENING, "nominee": nom_evil.id, "by": nominator.id,
-		"yes": tally["yes"].duplicate(), "no": tally["no"].duplicate(),
-		"player_yes": tally["player_yes"], "count": tally["count"],
-		"threshold": tally["threshold"], "outcome": tally["outcome"],
-		"text": "Day 2 vote on %s" % nom_evil.name,
-	})
+	# The nomination card the meeting files (game/game_meeting.gd nomination_card).
+	var vote_card_num: int = GameBoard.add_card(g, preload("res://game/game_meeting.gd").nomination_card(g,
+		nom_evil.id, nominator.id, tally["yes"], tally["no"], "yes" if tally["player_yes"] else "no",
+		tally["count"], tally["threshold"], tally["outcome"]))
 	var dowser_card_num: int = GameBoard.add_card(g, {
 		"kind": "info", "source": nominator.id, "subject": [shielder.id, nominator.id],
 		"day": 1, "phase": C.MORNING, "role": "dowser",
@@ -177,8 +173,9 @@ func _present_watch_vs_alibi(trust_w: float, trust_a: float, blame: String) -> D
 	else:
 		model.connect_cards(contradiction, premise)
 	var filed: int = WorkshopCanvas.file(g, model.compile(premise))
+	var w0: float = Mind.susp(listener, watcher.id)
 	GamePresentation._evaluate_deduction(g, listener, g.board[filed - 1], 1.0, false, "meeting")
-	return {"a": Mind.susp(listener, alibied.id), "w": Mind.susp(listener, watcher.id)}
+	return {"a": Mind.susp(listener, alibied.id), "w": Mind.susp(listener, watcher.id), "w0": w0}
 
 
 ## A Night Watch report can still break a third party's home alibi, and the listener's
@@ -199,7 +196,11 @@ func _test_nightwatch_against_third_party_alibi_both_ways() -> void:
 	# it: in a world where the subject is evil, they lie however trusted they are.
 	# The alibi-giver can now stay the likelier liar even when the report is blamed, so the
 	# watcher no longer has to end above them.
-	_check(report_false_trust_a.w > 0.1,
-		"the other world is open too: doubting the report raises the watcher (%.3f; alibi-giver %.3f)" % [report_false_trust_a.w, report_false_trust_a.a])
+	# Since the game-knowledge rates (Michael, Nov 30), an evil alibi-giver out always says
+	# "home" and an honest one out mostly admits it, so "the alibi-giver lied" is the likelier
+	# story: doubting the report leaves the watcher about where it was (0.100 -> 0.079 at
+	# 0.3 / 0.85 trust; it rose to about 0.12 before), and the alibi-giver stays the likelier liar.
+	_check(report_false_trust_a.a > report_false_trust_a.w and absf(report_false_trust_a.w - report_false_trust_a.w0) < 0.05,
+		"doubting the report: the alibi-giver stays the likelier liar, and the watcher barely moves (%.3f from %.3f; alibi-giver %.3f)" % [report_false_trust_a.w, report_false_trust_a.w0, report_false_trust_a.a])
 	_check(report_false_trust_a.w > report_false_trust_w.w,
 		"and the watcher falls further when the listener trusts the alibi-giver more (%.3f > %.3f)" % [report_false_trust_a.w, report_false_trust_w.w])

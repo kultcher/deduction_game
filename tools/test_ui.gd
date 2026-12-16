@@ -27,7 +27,7 @@ func _init() -> void:
 	var threshold: int = g.w.vote_threshold()
 	var nominee = g.w.npcs[0]
 	var previous = g.w.npcs[1]
-	g.w.meeting = {"pending": {"by": "player", "nominee": nominee.id}, "block": "", "block_count": 0, "results": []}
+	g.w.meeting = {"pending": {"by": "player", "nominee": nominee.id, "proceeded": true}, "block": "", "block_count": 0, "results": []}
 	_check(g.vote_requirement_text().begins_with("%d votes needed" % threshold), "first nomination text uses the normal minimum")
 	g.w.meeting.block = previous.id
 	g.w.meeting.block_count = threshold + 1
@@ -46,7 +46,7 @@ func _init() -> void:
 	g.state = old_state
 	g.w.meeting = original_meeting
 	scene.meeting_view.set_game(g)
-	for cmd in ["go tavern", "wait", "go well", "wait", "go tavern", "wait", "wait", "done", "vigil square", "board", "timeline"]:
+	for cmd in ["go tavern", "wait", "go well", "wait", "go tavern", "wait", "wait", "done", "vigil square", "board", "script"]:
 		scene._run(cmd)
 		scene.finish_streaming()
 	await process_frame
@@ -210,11 +210,11 @@ func _init() -> void:
 			t = n
 			break
 	var inspected_phase = g.w.phase
-	# On the map, a person isn't clickable until you've committed to their block (Michael, Nov 29):
-	# the click looks closer at their block and picks nobody.
+	# On the map, a click on a person before committing opens their profile without moving
+	# (Michael, Dec 1, #715; it used to only look at their block).
 	scene._on_map_clicked("npc", t.id)
 	await process_frame
-	_check(scene._day_pick == "" and scene.map.zoom_block == g.w.loc_block(t.loc) and not g.moved, "a map click on a person before committing only looks at their block")
+	_check(scene._day_pick == t.id and not g.moved, "a map click on a person before committing opens their profile without moving")
 	scene.map.zoom_to("")
 	# The townsfolk list still picks someone to talk to.
 	scene._on_town_person_clicked(t.id)
@@ -270,9 +270,9 @@ func _init() -> void:
 				var first = not meet_checked
 				if first:
 					_check(scene.meeting_view.visible and not scene.map.is_visible_in_tree(), "the meeting circle replaces the map")
-				scene._run("vote no")
+				scene._run("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 				scene.finish_streaming()
-				if first:
+				if first and g.state == "meeting":
 					meet_checked = true
 					var res: Dictionary = g.w.meeting["results"].back()
 					_check(res["order"].back() == res["nominee"] and g.w.seats().find(res["order"][0]) == (g.w.seats().find(res["nominee"]) + 1) % g.w.seats().size(), "votes go clockwise from the nominee's left; the nominee votes last")

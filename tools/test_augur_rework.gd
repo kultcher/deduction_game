@@ -2,7 +2,7 @@
 ## judge's level chances and the sim's reading.
 ##   - Hot: the Demon of that day at the Augur's place; Warm: the Demon elsewhere on the block,
 ##     or a Minion at the place; Cold: neither. A good Marked soul registers as the Demon at
-##     Setup.MARKED_DEMON_CHANCE. Chances by person from where they may have been.
+##     Setup.MARKED_CHECK_CHANCE. Chances by person from where they may have been.
 ##   - A Scion that rose after the reading was a Minion that day: the Demon of the day is the
 ##     hanged soul, at the Scion's odds (as the Seer's reading).
 ##   - The sim: the first free part of the day, at a town place; Hot/Warm/Cold from where
@@ -53,7 +53,7 @@ func _init() -> void:
 	var p4: Array = probs.call(4, 1 << 4, -1)
 	check(_near(p4[2], 0.5) and _near(p4[1], 0.25) and _near(p4[0], 0.25), "the Demon at the place half the time: Hot 0.5, Warm 0.25, Cold 0.25")
 	var mk: Array = probs.call(3, 1 << 3, 1)
-	var reg: float = Tuning.Setup.MARKED_DEMON_CHANCE
+	var reg: float = Tuning.Setup.MARKED_CHECK_CHANCE  # the judge's chance (Michael, Dec 6: the Augur mirrors the Seer)
 	check(_near(mk[2], reg) and _near(mk[0], 1.0 - reg), "a Marked soul at the place: a false Hot at the Marked chance (%.2f)" % mk[2])
 	check(_near(probs.call(3, 1 << 3, 2)[1], reg), "a Marked soul on the block: a false Warm at the Marked chance")
 	var sums_ok: bool = true
@@ -137,7 +137,7 @@ func _sim() -> void:
 	var a = w.living_good()[0]
 	var others: Array = w.npcs.filter(func(m): return m != a)
 	w.day = 2
-	w.phase = C.EVENING
+	w.phase = C.NIGHT  # the Augur learns at the start of the night (Michael, Dec 7)
 	a.work_phases = [C.MORNING]
 	var loc: String = "tavern"
 	var other_loc: String = "wharf"
@@ -173,7 +173,7 @@ func _sim() -> void:
 	var acc_ok: bool = true
 	var reg_seen: bool = false
 	for _t in range(40):
-		var r_acc: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_acc: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if a.gift_broken() or r_acc.is_empty():
 			continue
 		reg_seen = reg_seen or str(r_acc.get("why", "")) != ""
@@ -182,7 +182,7 @@ func _sim() -> void:
 	demon.history[w.time_key(2, C.AFTERNOON)] = other_loc
 	var false_ok: bool = true
 	for _t2 in range(40):
-		var r_mk: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_mk: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if a.gift_broken() or r_mk.is_empty():
 			continue
 		false_ok = false_ok and (bool(r_mk.get("true", true)) == (str(r_mk.data.level) == "cold"))
@@ -192,7 +192,7 @@ func _sim() -> void:
 	var broken_ok: bool = true
 	var landed: bool = false
 	for _t3 in range(40):
-		var r_b: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+		var r_b: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 		if r_b.is_empty():
 			continue
 		var lv: String = str(r_b.data.level)
@@ -202,11 +202,11 @@ func _sim() -> void:
 	check(broken_ok and landed, "a broken gift's Cold beside a registering Marked soul is accurate; any other level isn't")
 	mk_soul.secret_mod = mk_old
 	mk_soul.history[w.time_key(2, C.AFTERNOON)] = other_loc
-	var e: Dictionary = Augur.generate_reading(w, a, {"day_phase": true}, null)
+	var e: Dictionary = Augur.generate_reading(w, a, {"night_start": true}, null)
 	check(e.get("data", {}) == {"level": "cold", "phase": C.AFTERNOON, "loc": loc} or a.gift_broken(), "the reading names the level, the part of the day and the place (%s)" % [e.get("data", {})])
 	a.work_phases = []
 	a.history[w.time_key(2, C.MORNING)] = "home:" + a.home_block
-	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"day_phase": true}, null).is_empty(), "a first free part spent at home gives no reading")
+	check(Augur.first_free(w, a, 2).is_empty() and Augur.generate_reading(w, a, {"night_start": true}, null).is_empty(), "a first free part spent at home gives no reading")
 
 
 ## The GDScript content check (the live reasoner's _report_holds) takes a Hot's explanation

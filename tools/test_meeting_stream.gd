@@ -36,7 +36,7 @@ func _play(sd: int, stream: bool) -> Dictionary:
 			"approach": cmd = "decline"
 			"talk": cmd = "bye"
 			"meeting": cmd = "done" if g.town_quiet else "wait"
-			"nomination": cmd = "vote no"
+			"nomination": cmd = "vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"
 			"night": cmd = "sleep"
 		var out: String = g.command(cmd)
 		if g.meeting_streaming():

@@ -24,6 +24,7 @@ func _init() -> void:
 	_replay_deals_the_same()
 	_tavern_and_day_3_meeting()
 	_lookout_asks()
+	_walkthrough_fixes()
 	_ordinary_untouched()
 	print("Tutorial case: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
@@ -143,8 +144,15 @@ func _day_2(player_yes: bool) -> void:
 	_check(Mind.next_nomination(w) == null, "day 2: Hollis waits for the player's nomination")
 	w.open_nomination("player", "hollis")
 	var res: Dictionary = w.vote_pending(player_yes)
-	var pan: Dictionary = _npc_nominates(w, false)
+	var pan_nm = Mind.next_nomination(w)
+	var pan: Dictionary = {}
+	if pan_nm != null:
+		w.open_nomination(pan_nm["by"], pan_nm["nominee"], pan_nm["reason"])
+		load("res://sim/mind_support.gd").run(w, pan_nm["nominee"], pan_nm["by"])
+		pan = w.vote_pending(false)
+		pan["by"] = pan_nm["by"]
 	_check(pan.get("by", "") == "hollis" and pan.get("nominee", "") == "nisha" and pan.get("outcome", "") == "fails", "Hollis panics and nominates Nisha; it fails")
+	_check(not w.by_id["constance"].claim_public and w.by_id["constance"].info_log.all(func(e): return not e.get("shared", false)), "day 2: Constance keeps her Seer claim and readings held even during Nisha's nomination (%s)" % ("player yes" if player_yes else "player no"))
 	var hanged: String = w.end_meeting()
 	_check(hanged == "hollis", "Hollis hangs, the player voting %s" % ("yes" if player_yes else "no"))
 	_check(w.by_id["dorian"].claim_public and w.by_id["dorian"].info_log.any(func(e): return e.get("fake", false) and int(e.get("day", -1)) == 1 and e.get("shared", false)),
@@ -155,7 +163,7 @@ func _day_3_morning() -> void:
 	var w = _game().w
 	w.day = 2
 	var ans: Dictionary = Mind.answer_gift(w, w.by_id["constance"], 4)
-	_check(w.by_id["constance"].told_readings == 0, "before day 3, Constance shares no reading, even when she'd tell everything")
+	_check(ans.get("request", {}).is_empty() and w.by_id["constance"].claimed_role == "seer" and w.by_id["constance"].told_readings == 0, "before day 3, Constance may say she's the Seer privately, shares no reading, and asks no tier-4 promise")
 	# Codex on #673: nor through a public path (an accusation's reveal, the podium).
 	var pl: Array = []
 	var pf: Array = []
@@ -173,6 +181,65 @@ func _day_3_morning() -> void:
 	_check(c != null and c["npc"].id == "greta" and c["agenda"] == "news", "day 3 morning: Greta comes to the player with news")
 	var again = Social.approach_candidate(w)
 	_check(again == null or again["npc"].id != "greta" or again["agenda"] != "news", "only once")
+## Dec 4 (Herald's walkthrough, #747): the Town Hall's pair, Hollis's lie about night 1, Constance's
+## held reading kept from the tavern, and no approach but Greta's.
+func _walkthrough_fixes() -> void:
+	var w = _game().w
+	w.day = 2
+	w.phase = C.MORNING
+	# Only the scripted Lookout ask: nobody asks on day 2, however much they suspect someone.
+	var VS = load("res://sim/vigil_suspect.gd")
+	var none_day_2: bool = true
+	for n in w.living():
+		n.trust = 1.0
+		n.suspicion["constance"] = 1.0
+		none_day_2 = none_day_2 and VS.ask(w, n).is_empty()
+	_check(none_day_2, "nobody asks for a Lookout on day 2")
+	w = _game().w
+	w.day = 2
+	w.phase = C.MORNING
+	var th: Dictionary = w.consult_town_hall()
+	_check(th.get("roles", []) == ["warden", "lamplighter"] and th.get("in_play", "") == "warden", "the Town Hall shows the Warden or the Lamplighter (%s)" % str(th.get("roles", [])))
+	# Hollis, out on night 1, says he was home, whatever his traits.
+	var g = _game()
+	w = g.w
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.AFTERNOON
+	var hol = w.by_id["hollis"]
+	hol.traits["privacy"] = 1.0
+	hol.traits["confidence"] = 0.0
+	var ans: Dictionary = Mind.answer_night(w, hol, 1)
+	var home: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "alibi")
+	var refused: bool = ans.get("facts", []).any(func(f): return str(f.get("kind", "")) == "refusal")
+	_check(home and not refused, "asked about night 1, Hollis says he was home, never refuses (%s)" % " ".join(PackedStringArray(ans.get("lines", []))))
+	# No seeding of a held reading: Constance, trusting everyone, seeds nothing before day 3.
+	w = _game().w
+	var con = w.by_id["constance"]
+	var seeded: bool = false
+	for l in w.living():
+		if l != con:
+			con.npc_trust[l.id] = 1.0
+			seeded = load("res://sim/social_seed.gd").maybe_seed(w, con, l) or seeded
+	_check(not seeded, "Constance seeds no held reading before day 3, so the tavern can't repeat it")
+	# No approach but the scripted one.
+	var any_other: bool = false
+	for d in [1, 2]:
+		for ph in [C.MORNING, C.AFTERNOON, C.EVENING]:
+			w.day = d
+			w.phase = ph
+			for _i in range(5):
+				any_other = any_other or Social.approach_candidate(w) != null
+	_check(not any_other, "nobody approaches the player on days 1 and 2")
+	# Day 2 afternoon: Hollis is at the tavern, whatever he'd choose.
+	w = _game().w
+	w.resolve_night()
+	w.day = 2
+	w.phase = C.AFTERNOON
+	w.start_phase()
+	_check(w.by_id["hollis"].loc == "tavern" and not w.by_id["hollis"].working, "day 2 afternoon: Hollis is at the tavern (%s)" % w.by_id["hollis"].loc)
+
+
 ## Codex on #670: a replay of the log deals the case that was played.
 func _replay_deals_the_same() -> void:
 	var g = _game()
@@ -192,7 +259,9 @@ func _tavern_and_day_3_meeting() -> void:
 	var w = g.w
 	w.phase = C.EVENING
 	var tav: Dictionary = load("res://sim/social_tavern.gd").tavern_evening_gossip(g)
-	_check(" ".join(PackedStringArray(tav["lines"])).contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	var tav_text: String = " ".join(PackedStringArray(tav["lines"]))
+	_check(tav_text.contains("Bartholomew claims to be the Warden"), "day 1 evening: the tavern talk says Bartholomew claims Warden")
+	_check("tavern" in w.by_id["hollis"].haunts and tav_text.contains("Hollis likes to hang out at the Drowned Lamb") and tav.get("haunts", []).any(func(h): return h.get("id", "") == "hollis" and h.get("loc", "") == "tavern"), "day 1 evening: tavern gossip names Hollis's tavern haunt")
 	# Play on to day 3: day 1's tie, night 1, day 2's hanging, night 2.
 	w.begin_meeting()
 	_npc_nominates(w, false)
@@ -223,7 +292,8 @@ func _tavern_and_day_3_meeting() -> void:
 func _lookout_asks() -> void:
 	var w = _game().w
 	var VS = load("res://sim/vigil_suspect.gd")
-	var a1: Dictionary = VS.ask(w, w.by_id["agnes"])
+	var a1_start: Dictionary = VS.ask(w, w.by_id["agnes"], "start")
+	var a1: Dictionary = VS.ask(w, w.by_id["agnes"], "end")
 	w.day = 2
 	var a2: Dictionary = VS.ask(w, w.by_id["agnes"])
-	_check(a1.get("suspect", "") == "hollis" and a2.get("suspect", "") == "constance", "Agnes asks for a Lookout on Hollis on day 1, and on Constance on day 2")
+	_check(a1_start.is_empty() and a1.get("suspect", "") == "hollis" and a2.get("suspect", "") != "constance", "Agnes asks for a Lookout on Hollis at the end of her day 1 talk; night 2's on Constance is the narrator's (Michael, Dec 4)")

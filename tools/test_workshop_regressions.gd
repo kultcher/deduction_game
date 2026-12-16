@@ -358,11 +358,22 @@ func _test_warden_credit_leak_free_and_sigil_reweigh() -> void:
 func _test_case_against_skips_non_incriminating_sightings() -> void:
 	var g = Game.new()
 	g.detailed_logging = false
+	# The Storyteller off for this deal: leaning evil it places the Burden elsewhere (batch 5), and
+	# these checks need the cast they were written for, not the Storyteller's choices.
+	var ST = load("res://sim/storyteller.gd")
+	var st_override: String = ST.mode_override
+	ST.mode_override = "off"
 	g.new_case(92974, 7)
+	ST.mode_override = st_override
 	var w = g.w
-	var listener = w.living_good()[0]
-	var walker = w.living_good()[1]
-	var victim = w.living_good()[2]
+	# By what the checks need, not by seat (the deal moves with the Storyteller, Dec 6): good
+	# townsfolk without a burden, and a walker whose own gift doesn't take it out at night (so it
+	# has no credible walking claim).
+	var plain: Array = w.living_good().filter(func(n): return n.secret_mod == "")
+	var walker = plain.filter(func(n): return not ("night_walker" in C.role_def(n.role).tags))[0]
+	plain = plain.filter(func(n): return n != walker)
+	var listener = plain[0]
+	var victim = plain[1]
 	walker.home_block = "square"
 	victim.home_block = "docks"
 	victim.alive = false
@@ -375,7 +386,7 @@ func _test_case_against_skips_non_incriminating_sightings() -> void:
 
 	# Off-murder-block night sighting ("hill" while walker lives on "square" and victim died on "docks")
 	# has LR < 1.0 in LiveActivity even when another card raises walker's suspicion.
-	var other = w.living_good()[3]
+	var other = plain[2]
 	var dowse_entry: Dictionary = {"day": 1, "phase": C.MORNING, "role": "dowser", "data": {"group": [walker.id, other.id], "count": 1}, "shared": true, "text": "1 evil in pair"}
 	Mind.apply_info(w, listener, other, dowse_entry, 1.0)
 	var wcard_off = preload("res://workshop/live_evidence.gd").normalize_card({
@@ -743,10 +754,13 @@ func _workshop_merge_order_of_operations() -> void:
 # ---- test_workshop_slice5_voices_and_bot
 
 
-func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7):
+func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7, sc = null):
 	var g = Game.new()
 	g.detailed_logging = false
-	g.new_case(seed_val, size)
+	if sc == null:
+		g.new_case(seed_val, size)
+	else:
+		g.new_case(seed_val, size, sc)
 	for p in g.w.npcs:
 		for m in [p, p.shadow]:
 			if m == null:
@@ -764,7 +778,9 @@ func workshop_slice5_voices_a__game(seed_val: int = 2501, size: int = 7):
 
 
 func _test_live_voiced_trace_and_hub_delivery() -> void:
-	var g = workshop_slice5_voices_a__game(2502, 7)
+	# The hub's grounding rests on who could have been where; a Changeling on the script makes
+	# every glimpse a possible stolen face, which this voice check isn't about, so it's left off.
+	var g = workshop_slice5_voices_a__game(2502, 7, _no_changeling_script())
 	var listener = g.w.living_good()[0]
 	var target = g.w.living_good()[1]
 	var silenced_p = g.w.living_good()[2]
@@ -861,7 +877,7 @@ func _test_autoplay_workshop_and_hub_builder() -> void:
 
 	# Also add a public failed vote where suspect voted yes to hang cleared_other so adapted vote cards are tested too
 	g.w.public_event("vote", [cleared_other.id], "town", {"nominee": cleared_other.id, "nominator": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_yes": false, "count": 1, "threshold": 4, "outcome": "fails"})
-	GameBoard.add_card(g, {"kind": "vote", "source": "player", "subject": [suspect.id, cleared_other.id], "day": 2, "phase": C.EVENING, "nominee": cleared_other.id, "by": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_yes": false, "count": 1, "threshold": 4, "outcome": "fails", "text": "Vote tally"})
+	GameBoard.add_card(g, {"kind": "nomination", "source": "player", "subject": [cleared_other.id, suspect.id, silenced_p.id], "day": 2, "phase": C.EVENING, "nominee": cleared_other.id, "nominator": suspect.id, "yes": [suspect.id], "no": [silenced_p.id], "player_vote": "no", "count": 1, "threshold": 4, "vote_outcome": "fails", "text": "Vote tally"})
 
 	# Full mode (with Hub): files valid Workshop case attaching adapted silenced + conversation + vote cards in hub
 	var sigs_full: Dictionary = {}
@@ -916,6 +932,12 @@ func _test_bears_on_trace_no_hidden_truth_leak() -> void:
 ## These fixtures reproduce playtests dealt with Delusional and Marked only, and test other
 ## mechanics; the burdens prototype's four-burden deal moved them (Agnes Unrequited on 98933,
 ## a Delusional rumour's prior halved on 95955), so they're dealt the two-burden script.
+func _no_changeling_script():
+	var s = ScriptDef.default_script()
+	s.minions.erase("changeling")
+	s.forced = s.forced.filter(func(r): return r != "changeling")
+	return s
+
 func _two_burden_script():
 	var s = ScriptDef.default_script()
 	s.secrets = ["delusional", "marked"]

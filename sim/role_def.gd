@@ -30,6 +30,9 @@ var status: String = "ready"
 var first_night: bool = false
 var night_walk: bool = false
 var day: bool = false
+## A day gift learned at the start of the night (the Augur; Michael, Dec 7): its reading and
+## evil's made-up one come with the night, not the evening.
+var learns_at_night: bool = false
 var minion: bool = false
 
 # Reading shape & solver metadata
@@ -48,6 +51,9 @@ var min_gift_day: int = 0
 
 # World & evil AI declarative metadata
 var cannot_hold_solo_secret: bool = false
+## Its holder can prove itself before the whole town (the Martyr's save), so a reading that names
+## it all but solves itself. The Storyteller rarely puts it in one (Storyteller.hold_back).
+var proves_itself: bool = false
 var conversation_nudge: float = 0.0
 var hard_to_kill: bool = false
 var public_threat_bonus: float = 0.0
@@ -263,6 +269,12 @@ func score_protect_value(w, _holder, parts: Dictionary) -> void:
 
 
 ## Role-specific terms when `n` weighs the cost of revealing their gift (`Mind.reveal_cost`).
+## Whether this gift's holder says aloud that doubting its reading of `night` means its gift may
+## have been turned. Yes, unless the gift can mislead without being broken (the Seer).
+func doubt_means_turned(_n, _night: int) -> bool:
+	return true
+
+
 func score_reveal_cost(w, _n, parts: Dictionary) -> void:
 	var hide: float = hides_from_demon_claim_term(w.day)
 	if hide != 0.0:
@@ -318,6 +330,14 @@ func run_day_gift(_w, _holder, _mind, _evil) -> void:
 ## killing them for it (`Evil._public_threat`; Michael, Nov 20). First-night gifts are
 ## handled there; the Chronicler and Executor override this.
 func kill_claim_spent(_w, _n) -> bool:
+	return false
+
+
+## The same, as the town can tell it from the public record alone on night `night`: only rules
+## anyone knows, never the holder's private state (Codex on #1012). The judge's spared-suspicion
+## reading uses it (Evil.public_claim_value). The Chronicler overrides it; the Executor's spend
+## turns on its private assignment, so the town can't tell, and it stays false.
+func public_claim_spent(_night: int) -> bool:
 	return false
 
 
@@ -512,6 +532,12 @@ func on_public_claim(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 ## At a meeting, for someone already out with this (good) role: anything new to tell the
 ## town that isn't a reading (Sexton: a toll since the claim, once the bell has worn off).
 func on_public_update(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
+	pass
+
+
+## At a meeting, for an evil NPC out (or coming out) as this role's bluff: what a real holder
+## would tell the town that isn't a reading, on the same timing (Sexton: a faked toll).
+func on_bluff_public(_w, _n, _lines: Array, _facts: Array, _mind) -> void:
 	pass
 
 

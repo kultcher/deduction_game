@@ -356,7 +356,7 @@ func _card_id(g, n, number: int) -> String:
 ## common shift.
 func _adds_up(c: Dictionary) -> bool:
 	for id in c.posterior:
-		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0)) + float(c.get("withheld", {}).get("lean", {}).get(id, 0.0))
+		var total: float = float(c.core.lean.get(id, 0.0)) + float(c.cases.lean.get(id, 0.0)) + float(c.get("withheld", {}).get("lean", {}).get(id, 0.0)) + float(c.get("spared", {}).get("lean", {}).get(id, 0.0))  # spared: Michael, Dec 13
 		for it in c.items:
 			total += float(it.lean.get(id, 0.0))
 		var settled: bool = c.baseline[id] <= Connections.FIXED or c.baseline[id] >= 1.0 - Connections.FIXED
@@ -700,7 +700,7 @@ func _nominations(seed_v: int, npcs: int, day: int) -> Dictionary:
 				"day": g.command("wait")
 				"meeting": g.command("done" if g.town_quiet else "wait")
 				"talk": g.command("bye")
-				"nomination": g.command("vote no")
+				"nomination": g.command("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 				"night": g.command("sleep")
 				_: break
 		if g.state == "meeting":

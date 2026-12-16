@@ -28,7 +28,7 @@ func _play_one(seed_v: int) -> Dictionary:
 			"approach": g.command("decline")
 			"talk": g.command("bye")
 			"meeting": g.command("done" if g.town_quiet else "wait")
-			"nomination": g.command("no")
+			"nomination": g.command("no" if g.w.meeting.pending.get("proceeded", false) else "hear")
 			"night": g.command("sleep")
 			_: break
 	return {"state": g.state, "days": g.w.day, "commands": guard}

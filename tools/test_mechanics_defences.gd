@@ -14,12 +14,17 @@ func check(ok: bool, message: String) -> void:
 		fails += 1
 		print("FAIL: ", message)
 
+## Good townsfolk without a burden (an Ill-Omened or Unrequited defender reads otherwise), so
+## the cast is chosen by what the checks need rather than by seat.
+func _plain(w) -> Array:
+	return w.living_good().filter(func(n): return n.secret_mod == "")
+
 func _init() -> void:
 	var g = Game.new()
 	g.new_case(7350, 10)
 	g.w.dlog.detailed = false
 	g.w.day = 4
-	var goods: Array = g.w.living_good()
+	var goods: Array = _plain(g.w)
 	var d = goods[0]
 	var accuser = goods[1]
 	var listener = goods[2]

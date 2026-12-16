@@ -100,6 +100,7 @@ func compact_answers():
 	n.home_block = "square"
 	n.traits.gossip = 1.0
 	n.traits.insight = 1.0
+	n.traits.privacy = 0.0  # no home refusal roll: this counts the sighting draws alone
 	n.pressure = 0.0
 	w.day = 2
 	n.history[w.time_key(1, C.NIGHT)] = "home:square"
@@ -200,6 +201,7 @@ func direct_night_willingness():
 	n.home_block = "square"
 	n.history[w.time_key(2, C.NIGHT)] = "home:square"
 	n.traits.gossip = 0.0
+	n.traits.privacy = 0.0  # no home refusal roll: this counts the willingness draw alone
 	n.npc_trust[t.id] = 0.95
 	n.beliefs = [{"kind": "saw", "who": t.id, "block": "square", "day": 2, "phase": C.NIGHT, "how": "window"}]
 	var told = 0
@@ -263,7 +265,7 @@ func _where_were_you() -> void:
 				"night":
 					g.command("sleep")
 				"meeting", "nomination":
-					g.command("done" if g.state == "meeting" else "vote no")
+					g.command("done" if g.state == "meeting" else ("vote no" if g.w.meeting.pending.get("proceeded", false) else "hear"))
 					g.command("wait")
 				"approach":
 					g.command("decline")
@@ -393,6 +395,10 @@ func _watch_disclosure() -> void:
 		{"day": 2, "role": "nightwatch", "data": {"block": "hill", "seen": [target.id]}, "fake": true, "shared": false, "text": "I watched Chapel Hill"}]
 	n.told_readings = 1
 	w.evil_plan["fake_watch"]["2"] = "hill"
+	# Out on Chapel Hill that night, as its watch says: at home, the home-refusal roll comes first
+	# and can stonewall every answer about the night (it did once Storyteller batch 3 moved this
+	# pinned deal's draws and left the teller home).
+	n.history[w.time_key(2, C.NIGHT)] = "night:hill"
 	Mind.answer_gift(w, n, 3)
 	var r = Mind.answer_night(w, n, 2)
 	_check(not r["facts"].any(func(c): return target.id in c.get("subject", [])), "asking whereabouts cannot bypass a withheld Night Watch reading")
@@ -423,4 +429,7 @@ func _consistent_night_account_on_press() -> void:
 	evil_npc.traits["confidence"] = 1.0
 	evil_npc.traits["privacy"] = 0.0
 	var p2 = Mind.press(w, evil_npc, card)
-	_check(r2["facts"][0]["kind"] == "refusal" and p2["facts"][0]["kind"] == "refusal", "an NPC who refused whereabouts on ask night stands by the refusal when pressed instead of claiming a prior home account")
+	# Pressed after a refusal it may keep refusing or admit it was out (the caught-out ladder;
+	# which one depends on the deal), but never invent a home account it never gave.
+	var p2f: Dictionary = p2["facts"][0]
+	_check(r2["facts"][0]["kind"] == "refusal" and not (p2f["kind"] == "alibi" and bool(p2f.get("home", false))), "an NPC who refused whereabouts on ask night doesn't claim a prior home account when pressed (%s)" % p2f["kind"])

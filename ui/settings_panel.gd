@@ -27,9 +27,49 @@ static func open(host: Control, on_motion: Callable = Callable()) -> PopupPanel:
 	full.name = "Fullscreen"
 	full.text = "Fullscreen"
 	full.button_pressed = GameSettings.fullscreen()
-	full.toggled.connect(func(on): GameSettings.set_fullscreen(on))
 	box.add_child(full)
 	full.add_theme_font_size_override("font_size", 20)
+
+	var res_row := HBoxContainer.new()
+	res_row.add_theme_constant_override("separation", 10)
+	box.add_child(res_row)
+	var res_lbl := Label.new()
+	res_lbl.text = "Window resolution"
+	res_lbl.add_theme_font_size_override("font_size", 20)
+	res_row.add_child(res_lbl)
+	var res_opt := OptionButton.new()
+	res_opt.name = "Resolution"
+	res_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	res_opt.add_theme_font_size_override("font_size", 18)
+	for entry in GameSettings.RESOLUTIONS:
+		res_opt.add_item(str(entry.label))
+	res_opt.select(GameSettings.resolution_index())
+	res_opt.disabled = full.button_pressed
+	res_opt.item_selected.connect(func(idx: int):
+		GameSettings.set_resolution(str(GameSettings.RESOLUTIONS[idx].key)))
+	res_row.add_child(res_opt)
+	full.toggled.connect(func(on):
+		res_opt.disabled = on
+		GameSettings.set_fullscreen(on))
+
+	var scale_row := HBoxContainer.new()
+	scale_row.add_theme_constant_override("separation", 10)
+	box.add_child(scale_row)
+	var scale_lbl := Label.new()
+	scale_lbl.text = "UI scale"
+	scale_lbl.add_theme_font_size_override("font_size", 20)
+	scale_row.add_child(scale_lbl)
+	var scale_opt := OptionButton.new()
+	scale_opt.name = "UIScale"
+	scale_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scale_opt.add_theme_font_size_override("font_size", 18)
+	for entry in GameSettings.UI_SCALES:
+		scale_opt.add_item(str(entry.label))
+	scale_opt.select(GameSettings.ui_scale_index())
+	scale_opt.item_selected.connect(func(idx: int):
+		GameSettings.set_ui_scale(float(GameSettings.UI_SCALES[idx].value), host.get_window())
+		popup.popup_centered())
+	scale_row.add_child(scale_opt)
 
 	var music: Node = host.get_node_or_null("/root/Soundtrack")
 	var vol_row := HBoxContainer.new()
