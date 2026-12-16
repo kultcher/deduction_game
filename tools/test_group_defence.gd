@@ -50,7 +50,8 @@ func _game():
 			Mind.refresh_beliefs(g.w, listener, " (clean)")
 	return g
 
-## Only `people` live on `blk`.
+## Only `people` live on `blk`, one of the deal's real blocks (Content.BLOCKS): town cards are
+## built from current homes, so an unknown block breaks them (Bailiff, Dec 16).
 func _reside(g, people: Array, blk: String, src) -> void:
 	for x in g.w.npcs:
 		if x.home_block == blk and not (x in people):
@@ -88,8 +89,8 @@ func _named_small_group() -> void:
 	var d = goods[1]
 	var a = goods[2]
 	var b = goods[3]
-	_reside(g, [d, a, b], "chapel", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, a.id, b.id], "count": 1, "block": "chapel"})
+	_reside(g, [d, a, b], "hill", src)
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, a.id, b.id], "count": 1, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "a Dowser count over three: 'it's another of us' (%s)" % str(said))
 	_check(said.any(func(s): return a.name in s and b.name in s and "isn't me" in s), "naming the two others (%s)" % str(said))
@@ -100,9 +101,9 @@ func _unnamed_large_group() -> void:
 	var goods: Array = g.w.living_good()
 	var src = goods[0]
 	var d = goods[1]
-	_reside(g, [d, goods[2], goods[3], goods[4]], "chapel", src)
+	_reside(g, [d, goods[2], goods[3], goods[4]], "hill", src)
 	var grp: Array = [d.id, goods[2].id, goods[3].id, goods[4].id]
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": grp, "count": 1, "block": "chapel"})
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": grp, "count": 1, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "a count over four: still another of us (%s)" % str(said))
 	_check(said.any(func(s): return "among the rest" in s) and not said.any(func(s): return goods[2].name in s), "without naming three people (%s)" % str(said))
@@ -115,11 +116,11 @@ func _surveyor_block() -> void:
 	var d = goods[1]
 	var mate = goods[2]
 	for x in w.npcs:
-		if x != d and x != mate and x.home_block == "chapel":
+		if x != d and x != mate and x.home_block == "hill":
 			x.home_block = "docks" if src.home_block != "docks" else "market"
-	d.home_block = "chapel"
-	mate.home_block = "chapel"
-	var r: Dictionary = _defend(g, src, d, "surveyor", {"block": "chapel", "same": false})
+	d.home_block = "hill"
+	mate.home_block = "hill"
+	var r: Dictionary = _defend(g, src, d, "surveyor", {"block": "hill", "same": false})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "a Surveyor's mixed block of two: another of us (89077) (%s)" % str(said))
 	_check(said.any(func(s): return mate.name in s), "naming the other resident (%s)" % str(said))
@@ -136,8 +137,8 @@ func _evil_shields_no_teammate() -> void:
 	var goods: Array = w.living_good()
 	var src = goods[0]
 	var good_one = goods[1]
-	_reside(g, [d, mate, good_one], "chapel", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, mate.id, good_one.id], "count": 1, "block": "chapel"})
+	_reside(g, [d, mate, good_one], "hill", src)
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, mate.id, good_one.id], "count": 1, "block": "hill"})
 	var said: Array = _said(r)
 	_check("group_other" in r.get("moves", []), "an evil nominee also says another of us (%s)" % str(said))
 	_check(not said.any(func(s): return mate.name in s), "but never names its teammate (%s)" % str(said))
@@ -149,8 +150,8 @@ func _evil_shields_no_teammate() -> void:
 	var w2 = g2.w
 	var goods2: Array = w2.living_good()
 	var gd = goods2[1]
-	_reside(g2, [gd, goods2[2], goods2[3]], "chapel", goods2[0])
-	_defend(g2, goods2[0], gd, "dowser", {"group": [gd.id, goods2[2].id, goods2[3].id], "count": 1, "block": "chapel"})
+	_reside(g2, [gd, goods2[2], goods2[3]], "hill", goods2[0])
+	_defend(g2, goods2[0], gd, "dowser", {"group": [gd.id, goods2[2].id, goods2[3].id], "count": 1, "block": "hill"})
 	_check(not w2.dlog.entries.any(func(e): return str(e.get("actor", "")) == gd.id and e.get("data", {}).get("lie", false) and e.get("data", {}).get("move", "") == "group_other"), "a good defender's 'another of us' isn't logged as a lie")
 
 func _trusts_the_others() -> void:
@@ -158,8 +159,8 @@ func _trusts_the_others() -> void:
 	var goods: Array = g.w.living_good()
 	var src = goods[0]
 	var d = goods[1]
-	_reside(g, [d, goods[2], goods[3]], "chapel", src)
-	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, goods[2].id, goods[3].id], "count": 1, "block": "chapel"}, 0.05)
+	_reside(g, [d, goods[2], goods[3]], "hill", src)
+	var r: Dictionary = _defend(g, src, d, "dowser", {"group": [d.id, goods[2].id, goods[3].id], "count": 1, "block": "hill"}, 0.05)
 	_check(not ("group_other" in r.get("moves", [])), "suspecting the source more than anyone in the group: no 'another of us' (%s)" % str(_said(r)))
 
 
@@ -172,11 +173,11 @@ func _not_for_full_counts_or_relayed_lists() -> void:
 	var d = goods[1]
 	var a = goods[2]
 	var b = goods[3]
-	var full: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id], "count": 2, "block": "chapel"}}
+	var full: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id], "count": 2, "block": "hill"}}
 	_check(not (d.id in MindDefence._reading_group(w, full)), "two evil among two: no 'another of us'")
-	var part: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id, b.id], "count": 2, "block": "chapel"}}
+	var part: Dictionary = {"role": "dowser", "data": {"group": [d.id, a.id, b.id], "count": 2, "block": "hill"}}
 	_check(d.id in MindDefence._reading_group(w, part), "two evil among three: still a group")
-	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "chapel", "seen": [d.id, a.id]}}
+	var watch: Dictionary = {"role": "nightwatch", "day": 1, "data": {"block": "hill", "seen": [d.id, a.id]}}
 	var relayed: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": watch}}}
 	_check(MindDefence._reading_group(w, relayed).is_empty(), "a Medium's relayed Night Watch list isn't a group")
 	var relayed_count: Dictionary = {"role": "medium", "data": {"item": {"type": "reading", "entry": part}}}
