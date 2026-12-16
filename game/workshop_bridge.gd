@@ -177,10 +177,13 @@ static func _lean(n) -> Dictionary:
 ## so a reading about a block or a workplace can be paired with who lives or works there
 ## without a case bringing the card. Bonds are not included (who knows which relationships is
 ## still open).
+## Built from each person's home and workplace as they stand now, in the same form as the player's
+## setup receipts (so the two are one fact), not copied from those receipts: a home that changes
+## after setup must not leave a stale card the judge rejects.
 static func _town_profile(g, input: Dictionary) -> void:
-	for card in g.profile_receipts:
-		if str(card.get("source", "")) == "town" and str(card.get("kind", "")) in ["home", "work"]:
-			input.receipts.append({"card": card.duplicate(true), "private": true})
+	for p in g.w.npcs:
+		for card in GameBoard.town_profile_cards(g, p):
+			input.receipts.append({"card": card, "private": true})
 
 static func _listener(input: Dictionary, n, now: Dictionary, w = null) -> void:
 	# "trust" is how far the shared model takes the player's word: credibility, not rapport.

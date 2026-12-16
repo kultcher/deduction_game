@@ -50,7 +50,13 @@ static func _home_cards(g) -> void:
 	var people: Array = g.w.npcs.duplicate()
 	people.sort_custom(func(a, b): return a.name < b.name)
 	for n in people:
-		add_profile_receipt(g, {
+		for card in town_profile_cards(g, n):
+			add_profile_receipt(g, card)
+
+## The town's home and work cards for one person, as they stand now: the player's setup receipts,
+## and every mind's common knowledge (WorkshopBridge._town_profile; Michael, Dec 15).
+static func town_profile_cards(g, n) -> Array:
+	return [{
 			"kind": "home",
 			"subject": [n.id],
 			"block": n.home_block,
@@ -59,8 +65,7 @@ static func _home_cards(g) -> void:
 			"source": "town",
 			"class": "concrete",
 			"text": "%s lives on %s." % [n.name, C.block_name(n.home_block)],
-		})
-		add_profile_receipt(g, {
+		}, {
 			"kind": "work",
 			"subject": [n.id],
 			"loc": n.work,
@@ -72,7 +77,7 @@ static func _home_cards(g) -> void:
 			"source": "town",
 			"class": "concrete",
 			"text": "%s works %s at %s." % [n.name, C.phase_list(n.work_phases), g.w.loc_name(n.work)],
-		})
+		}]
 
 
 static func add_profile_receipt(g, fact: Dictionary) -> int:
