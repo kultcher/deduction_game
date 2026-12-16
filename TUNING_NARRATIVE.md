@@ -91,7 +91,7 @@ Rapport moves in small steps. The common ones:
 | --- | --- |
 | A civil conversation | +0.04, less for the private (down to +0.02 at full Privacy) |
 | First time they share their gift with you | +0.03 |
-| You offer a ward or vigil | +0.03 on the offer, +0.06 when kept, −0.15 when broken |
+| You offer a ward or Lookout | +0.03 on the offer, +0.06 when kept, −0.15 when broken |
 | Your ward saves someone (the sigil on the door) | +0.05 with the town, +0.15 with the one saved |
 | You keep a secret they confided | about +0.03 to +0.07 the first night (more for the private), halving each night after |
 | More than 3 questions in a day | up to −0.08 per extra question (more for the private, less for the composed) |
@@ -418,7 +418,7 @@ drops afterwards, they withhold *new* readings and say so.
 Some refusals come out as fear ("If I say what I am, I'll be dead by morning"), likelier as
 deaths mount and for the skittish, at the same odds for evil hiding behind a bluff, so it
 isn't a tell. A fearful NPC who trusts you at least 0.45 may instead ask for your ward or a
-vigil on their block in exchange for their gift. Once you've kept a promise to watch over
+Lookout on someone they suspect in exchange for their gift. Once you've kept a promise to watch over
 them, their fear is halved.
 
 ### Questions, fatigue and pressing

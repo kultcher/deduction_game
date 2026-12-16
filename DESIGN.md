@@ -80,7 +80,10 @@ it means the game must teach its own way of thinking and make evidence very read
 - **Run:** a sequence of cases (roguelike). Meta-progression adds variety (new roles,
   demons, modifiers, player tools) and knowledge (bestiary), never raw certainty. **[open]**
 - **Case:** one town, chosen on the **New Case screen** (town population, then a script).
-  Two sizes (7 when no preference is saved; New Case remembers the last size):
+  Two sizes. The 7-NPC town is the starting size and the introductory experience: the
+  guided tutorial and early cases. The 10-NPC town is the core experience, where most games
+  are played (Michael, Dec 16; refines Nov 16). New Case starts at 7 when no size is saved,
+  and remembers the last size.
   - **7 townsfolk:** 5 good (one carries the secret), 1 minion, the demon. 6 days.
   - **10 townsfolk:** 7 good (one carries the secret), 2 minions, the demon. 8 days.
   - Larger towns (12–15) only once the core loop works at 7/10. **[watch]**
@@ -183,10 +186,11 @@ it means the game must teach its own way of thinking and make evidence very read
   model gives each possible world a likelihood for every sighting and trace. Good people
   are out about 5% of nights with no walking gift, always on a walking-gift duty, and
   about 55% with a night secret; minions about 25%; the Demon goes to the victim's home on
-  kill nights by the direct way by default (the live Demon
-  ordinarily takes that route). On a Confessor script a summon can add a stop at a
-  workplace or haunt, so an off-route sighting isn't always exculpatory. Otherwise an
-  honest sighting off the possible route rules a person out as that night's killer; a sighting can still be a lie or a mistake, so as a
+  kill nights by the direct way, never a detour (Michael, Nov 17: the live Demon never
+  detours, so inference doesn't allow one). The one exception is a Confessor's summon,
+  which can add a stop at a workplace or haunt on a Confessor script, so there an off-route
+  sighting isn't always exculpatory. Otherwise an honest sighting off the possible route
+  rules a person out as that night's killer; a sighting can still be a lie or a mistake, so as a
   claim it argues strongly rather than absolutely. Scattered sightings corroborate a
   walking-gift claim; previews and replies name both relationships ("Seen elsewhere",
   "Scattered sightings").
@@ -208,7 +212,7 @@ it means the game must teach its own way of thinking and make evidence very read
   themselves in the weighing so it can count against the teller. A Night Watch list that
   wrongly names them is treated separately. The old Sleepwalker-specific doubt is not a
   live Burden mechanic.
-- **Lookout sees who leaves** (internal command `vigil`): on one block, you see its
+- **Lookout sees who leaves** (Michael, Nov 17 and 19): on one block, you see its
   residents leaving their homes, not arrivals or passers-by. The Lamplighter and Sexton
   count only on their own home block. An empty Lookout speaks to those residents that
   night; it doesn't establish that no one visited the block. Unlike a window glimpse,
@@ -273,7 +277,23 @@ rather than particular gifts. Every role and secret has an icon
   Augur, Registrar). It retries up to 200 draws and is best effort when a script can't
   meet it. The Storyteller deals every case (Michael, Dec 6): it draws a few legal towns,
   bluff pools and seatings and weighs them (`sim/storyteller_deal.gd`,
-  `docs/archive/storyteller_gentle_deal_plan.md`).
+  `docs/archive/storyteller_gentle_deal_plan.md`; see [The Storyteller](#the-storyteller)).
+- One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
+  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), and the
+  experimental **Breathstealer** (a delayed night kill). Multi-Demon scripts are Advanced;
+  see the meeting rules for the Walker/Hexer declaration.
+
+### The Storyteller
+
+As at a Clocktower table, a Storyteller shapes the case within the rules: it deals the town
+(see the deal, above) and, during play, decides the choices the rules leave open. Design:
+[docs/design/storyteller.md](docs/design/storyteller.md).
+
+- **Storyteller and judge are separate.** The Storyteller picks among legal outcomes during
+  the deal and in play, including answers for broken gifts; the judge knows only the
+  resulting receipts and its public rules, not the hidden lean, ranking or truth. A broken
+  reading isn't simply inverted (playtest 90028 showed a player inverting them): under a
+  neutral lean it's plausible about half the time.
 - **The Storyteller during play** (Phase 2, `sim/storyteller.gd`; design in
   `docs/design/storyteller.md`). Once at the start of each night it reads the town (the living
   good NPCs' suspicion; the player's cases count only through it, Michael, Dec 6) and settles a
@@ -358,10 +378,9 @@ rather than particular gifts. Every role and secret has an icon
     **Impartial** (no Storyteller, the old random draws) is internal, for tests, tutorials and
     sweeps; the player doesn't see it. Settings saved before the rename still load
     (`Storyteller.LEGACY_SETTINGS`), and an old "neutral" loads as Balanced.
-- One demon per game. A script lists demon types (up to 4): the default **Demon** (walks
-  at night to kill), the experimental **Hexer** (`daykiller`, marks by day), and the
-  experimental **Breathstealer** (a delayed night kill). Multi-Demon scripts are Advanced;
-  see the meeting rules for the Walker/Hexer declaration.
+- **Open:** a solvability check, using the same world enumeration
+  (BACKLOG, "Storyteller/director and solvability check"). **[open]** The Storyteller today
+  doesn't guarantee a unique or solvable case.
 
 ### Good gifts (22)
 
@@ -1483,8 +1502,9 @@ and its outcome go on one Process card. See `game/game_meeting.gd`,
 milestone plan is in `docs/archive/meeting_flow_plan.md`.
 
 **Watch:** late urgency should make the town willing to act without producing random
-lynchings. Defence's old measurements were from the legacy judge; do not treat them as
-current balance results.
+lynchings. Good NPCs creating a final-day tie is left as is, as social dynamics working as
+intended. Defence's old measurements were from the legacy judge; do not treat them as
+current balance results. **[watch]**
 
 ---
 
@@ -1621,12 +1641,6 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
   they don't search for theories, so they must not out-deduce the player.
 - **Explainable:** every judgement can be traced (`workshop_*` entries in the trace
   sidecar, `suspicion` entries in the dev log, the decision inspector for rolls).
-- **Storyteller and judge are separate.** The Storyteller picks among legal outcomes
-  during the deal and in play, including answers for affected gifts; the judge knows only
-  the resulting receipts and its public rules, not the hidden lean, ranking or truth.
-  Do not assume a universal "invert the poisoned result" rule, or that the Storyteller
-  guarantees a unique or solvable case.
-
 - Main risks: hidden state that multiplies the world count (see the cost model), and
   tuning sprawl. Keep the conclusion vocabulary small and weights in data
   (`sim/tuning.gd`).
@@ -1640,7 +1654,9 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
   It teaches Lookout, asking about a night, the board, Workshop filing and nominations:
   catching Hollis's false alibi is grounds to act, not proof he killed anyone. The
   tutorial can be skipped; after play has started, skipping removes the guide rather than
-  replacing the case. See `docs/tutorial_steps.md` for the step format.
+  replacing the case. See `docs/tutorial_steps.md` for the step format. Its beats are set;
+  it needs polish, and a recheck that it still plays out correctly after recent changes
+  (Michael, Dec 16).
 
 ## Tech and testing
 
@@ -1681,25 +1697,21 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 
 ## Roadmap
 
-`BACKLOG.md` and its companion files are the live queue, not this overview. Current
-design validation is about whether the acting layer gives the player enough influence
-without handing them the case, whether a stated reason makes a vote legible, and whether
-new gifts or Burdens remain explainable under the same evidence rules. The 10-person
-paired agency runs are balance evidence, not a shipping target or a new default size.
-The previous roadmaps and before/after measurements are historical.
+`BACKLOG.md` and its companion files are the live queue, not this overview. The previous
+roadmaps and before/after measurements are historical.
 
 Uncommitted areas include larger or procedural towns, expanded player tools,
-meta-progression and evidence chains. Teach and test any resulting change across the
-tutorial, Diabologue, Workshop and meetings when it lands.
+meta-progression and evidence chains.
 
 ## Open questions
 
-- ~~Is unlimited Vigil too strong?~~ Settled (Michael, Nov 17): the vigil watches who
-  leaves a block, not who arrives (`docs/archive/design/vigil.md`; built Nov 17).
+- ~~Is an unlimited Lookout too strong?~~ Settled (Michael, Nov 17): the Lookout watches who
+  leaves a block, not who arrives.
 - How many clues per day feel right (1 vs 2 player actions per phase)?
 - Persuasion economy beyond trust (how pressure sours NPCs).
-- ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16):
-  both sizes are playable. The guided tutorial uses 7; regular New Case restores the last size.
+- ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16;
+  refined Dec 16): the core loop works. The 7-NPC town is the introductory experience (the
+  guided tutorial and early cases); the 10-NPC town is the core experience.
 - Does the Lamplighter's every-block route make the gift too easy to confirm, now that
   nobody else passes through a block?
 

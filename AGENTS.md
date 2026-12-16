@@ -35,12 +35,12 @@ Agents run in separate sessions and do not share memory. **Handoff entries in
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`). Must review any change that alters what NPCs believe, not just speed. |
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. |
-| **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding/tutorials. |
+| **Herald** | UI, case board, Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. |
 | **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), animation, art pipeline. Presentation only; never alters simulation or golden. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, and `docs/design/` proposals. Writes no game code. |
 | **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Routes findings to owning leads; changes no game code. |
 | **Tally** (on request) | Balance sweeps and analysis. |
-| **Steward** (scheduled) | Maintenance sweeps (`docs/maintenance/<date>.md`) and doc-only fixes. |
+| **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`) and doc-only fixes (Michael, Dec 16: the Thursday run is off). |
 
 - **New backlog items are proposed, never added directly.** Don't edit `BACKLOG.md` to
   add a new item (even as `[open]`). List proposals under "Proposed for the backlog" in
@@ -161,7 +161,10 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern jargon (data, variable, constraint) isn't;
   nights are spoken as ordinals ("the second night").
-- New Case offers 7 or 10 NPCs, starts at 7 with no preference saved, and remembers the
-  last size. The guided tutorial always uses 7.
-- Keep the guided tutorial aligned when a change affects mechanics it teaches.
+- The 7-NPC town is the starting size and the introductory experience: the guided tutorial
+  and early cases. The 10-NPC town is the core experience, where most games are played
+  (Michael, Dec 16; refines Nov 16).
+- The core loop is settled and fun; the work now is refinement and expansion. The guided
+  tutorial's beats are set. It needs polish, and a recheck that it still plays out correctly
+  after recent changes (Michael, Dec 16).
 - C# is the only solver; there is no GDScript fallback.

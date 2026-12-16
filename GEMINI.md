@@ -37,12 +37,12 @@ review breaks their workflow.
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`). | **Must review** any Argon change that alters what NPCs believe (not just speed). Name Lantern as a next actor in the handoff entry. |
 | **Beadle** | NPC behaviour: nominations, votes, accusations, defences, disclosure, evil play, night movement (`sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). | Reviews Argon changes to NPC behaviour. |
 | **Quill** | Evidence and challenges: reading challenges, graded test, evidence types, Test juror. | Reviews Argon changes to evidence/challenge mechanics. |
-| **Herald** | UI, case board, Workshop UI, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding/tutorials. | Coordinates any player-facing strings or UI hooks. |
+| **Herald** | UI, case board, Workshop UI, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), onboarding and the guided tutorial. | Coordinates any player-facing strings or UI hooks. |
 | **Limner** (visuals) | Shaders, portrait art treatment (`docs/line_boil.md`), animation, art pipeline. Presentation only. | Keeps shaders cheap; performance belongs to Argon. |
 | **Vicar** (design) | Design discussion, `DESIGN.md`, `docs/design/` proposals. Writes no game code. | Records Michael's design decisions. |
 | **Coroner** (per playtest) | Playtest review (`docs/playtests/<seed>.md`). Changes no game code. | Routes bugs and balance findings. |
 | **Tally** (on request) | Balance sweeps and analysis. | Shares sweep analysis context. |
-| **Steward** (scheduled) | Maintenance sweeps (`docs/maintenance/<date>.md`). | Flags doc/code hygiene issues. |
+| **Steward** (scheduled) | Maintenance sweeps on Monday mornings (`docs/maintenance/<date>.md`; Michael, Dec 16: the Thursday run is off). | Flags doc/code hygiene issues. |
 
 - **Argon's lane:** performance work belongs to Argon (`argon/<topic>` branches); Claude
   sessions stay off performance work. Speed changes must be **zero drift** (golden
@@ -178,7 +178,10 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern ones (data, variable, constraint) aren't;
   nights are spoken as ordinals ("the second night").
-- New Case offers 7 or 10 NPCs, starts at 7 with no preference saved, and remembers the
-  last size. The guided tutorial always uses 7.
-- Keep the guided tutorial aligned when a change affects mechanics it teaches.
+- The 7-NPC town is the starting size and the introductory experience: the guided tutorial
+  and early cases. The 10-NPC town is the core experience, where most games are played
+  (Michael, Dec 16; refines Nov 16).
+- The core loop is settled and fun; the work now is refinement and expansion. The guided
+  tutorial's beats are set. It needs polish, and a recheck that it still plays out correctly
+  after recent changes (Michael, Dec 16).
 - C# is the only solver; there is no GDScript fallback.
