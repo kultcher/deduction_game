@@ -48,14 +48,13 @@ only by two intended 2c fixes:
 `tools/golden/baseline_<sha7>/`; set `BASELINE` in `ci.yml`; update "Current baseline" below; and
 delete the baseline folder the new one replaces, in the same PR (Michael, Dec 7).
 
-### Current baseline (Dec 16, common-knowledge homes and work): `baseline_880a4f9`
+### Current baseline (Dec 16, common-knowledge homes and work): `baseline_2d92814`
 
-`tools/golden/baseline_880a4f9/` is a local Linux capture of `claude/common-knowledge-homes` at `880a4f9` (main `fb20b592`), captured twice and identical at `--tol 0`. It is `baseline_c1ff768` plus common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): every mind holds the town's home and work cards from setup. It replaces `baseline_c1ff768`.
-- **Behaviour is identical on all five seeds.** Every belief refresh has the same suspicion for every listener and target, and the same nominations, votes, hangings and outcomes as `baseline_c1ff768`.
-- **What diverged:** only stored state and one line of dialogue.
-  - **Stored state, all seeds from the first refresh:** each mind's held facts, owners and the core's known facts now include the town's home and work cards.
-  - **98933, day 2:** Hollis questions Agnes by citing Isolde's Surveyor reading and where Agnes lives ("Isolde's reading says the people living on the Market aren't all on one side, and they live there.") instead of Lian's night sighting. The nomination and its outcome are the same.
-- **Outcomes, unchanged from `baseline_c1ff768`:** 42 no hangings, running on day 4; 54875 Isolde (day 2), Agnes (day 3); 692 Hollis (day 2), Constance (day 3); 900 Constance (day 3), good wins; 98933 Agnes (day 2), Merrin (day 3).
+`tools/golden/baseline_2d92814/` is a local Linux capture of `claude/common-knowledge-homes` at `2d92814` (main `fb20b592`), captured twice and identical at `--tol 0`. It is `baseline_c1ff768` plus common knowledge (Michael, Dec 15: NPCs know common knowledge from the start): every mind holds the town's home and work cards, built from each person's current home and workplace, and they sit outside a bounded listener's card budget (background, not evidence competing for attention). It replaces `baseline_c1ff768`.
+- **Behaviour is identical on all five seeds.** Every belief refresh has the same suspicion for every listener and target, every command the same reply text, and the same nominations, votes, hangings and outcomes as `baseline_c1ff768`.
+- **What diverged:** only stored state, from the first refresh on every seed: each mind's held facts, owners and the core's known facts now include the town's home and work cards.
+- **Outcomes, unchanged:** 42 no hangings, running on day 4; 54875 Isolde (day 2), Agnes (day 3); 692 Hollis (day 2), Constance (day 3); 900 Constance (day 3), good wins; 98933 Agnes (day 2), Merrin (day 3).
+- (An earlier capture on this PR, before the cards were kept out of the budget, also changed one line on 98933: Hollis cited the Surveyor's reading and where Agnes lives instead of Lian's sighting. With the cards outside the budget that line is back as it was.)
 
 ### Previous baseline (Dec 13, spared suspicion): `baseline_c1ff768` (replaced Dec 16)
 

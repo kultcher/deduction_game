@@ -184,7 +184,9 @@ Recency is attention-only (`sim/recency.gd`):
 - Held cards persist.
 - Every mind holds the town's home and work cards from setup (common knowledge;
   `WorkshopBridge._town_profile`), so a reading or trace about a block or workplace pairs with
-  who lives or works there without a case bringing the card. Bonds and haunts are not
+  who lives or works there without a case bringing the card. They are built from each person's
+  current home and workplace, and they sit outside a bounded listener's card budget (background,
+  not evidence competing for attention; `Reasoner.common_knowledge`). Bonds and haunts are not
   included. The player's own view still gets profile receipts only as it unlocks them.
 - Stored-case joint weight fades; brought cards and the premise-centring lens persist
   until the listener holds the card another way.
@@ -474,7 +476,6 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   `sighting_false_share` (pending on main: until it lands nothing is caught). Verified against
   `main` `77d9930` with `test_lied_about_other`.
 - **2026-12-16 (common knowledge, Michael, Dec 15):** A mind held a home or work card only once a
-  case or tell brought it. → Every mind holds the town's home and work cards from setup. On golden's
-  five seeds no suspicion, vote or hanging changes; one NPC line does (98933, day 2: Hollis
-  questions Agnes by the Surveyor's reading and where Agnes lives). Verified against `main`
-  `fb20b592` with `test_common_knowledge_homes`.
+  case or tell brought it. → Every mind holds the town's home and work cards from setup, outside the
+  attention budget. On golden's five seeds no suspicion, line, vote or hanging changes; only stored
+  facts do. Verified against `main` `fb20b592` with `test_common_knowledge_homes`.

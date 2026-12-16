@@ -1,7 +1,7 @@
 # Common knowledge: every mind holds the town's home and work cards (Claude-Lantern)
 
 - **Base:** `main` at `fb20b592`. Branch `claude/common-knowledge-homes`.
-- **Status:** PR open, golden-moving (re-baselined to `baseline_880a4f9`). Golden-moving PRs merge one
+- **Status:** PR open, golden-moving (re-baselined to `baseline_2d92814`). Golden-moving PRs merge one
   at a time; Beadle's Revenant PR is also queued, order to agree with Bailiff.
 - **Next actor:** Bailiff (review, merge order).
 
@@ -15,6 +15,16 @@ with the card that says who lives or works there.
 - `game/workshop_bridge.gd`: `_town_profile` adds the town's home and work receipts
   (`GameBoard._home_cards`, source "town") to every mind's own receipts at capture, good minds and
   evil cover minds alike. The player's own view is unchanged.
+- The cards are built from each person's current home and workplace (`GameBoard.town_profile_cards`,
+  shared with the player's setup receipts), not copied from the setup receipts: a home moved after
+  setup otherwise left a stale card the judge rejected, which blocked the whole solve
+  (`test_meeting_flow` caught it in CI).
+- `workshop/reasoner.gd`: the town cards are always in view and outside a bounded listener's card
+  budget (`Reasoner.common_knowledge`), so twenty background cards never push a reading or sighting
+  out of attention.
+- Two existing tests counted a mind's facts and now count the town cards too
+  (`test_workshop_public_evidence`); `test_execution_aftermath`'s exact-parity check is now net of
+  each target's acting suspicion, which the shared solve's execution priority moved by 0.005.
 - Bonds and haunts are not included. Bonds wait on Michael (who knows which relationships);
   haunts are local knowledge.
 - `tools/test_common_knowledge_homes.gd` (fast list): every mind holds both cards for every
@@ -25,9 +35,9 @@ with the card that says who lives or works there.
 ## What I measured, and on what
 
 - **Golden (5 seeds, every refresh paired):** suspicion identical for every listener and target in
-  every refresh; nominations, votes, hangings and winners identical. Stored facts differ, and one line:
-  98933 day 2, Hollis questions Agnes by Isolde's Surveyor reading and where Agnes lives instead of
-  Lian's night sighting. Captured twice, identical at `--tol 0`.
+  every refresh; every reply, nomination, vote, hanging and winner identical. Only stored facts differ.
+  Captured twice, identical at `--tol 0`. (The first capture, before the budget exemption, also changed
+  one Hollis line on 98933; that's gone.)
 - **Before building, on the mock branch (`MOCK_PROFILE_HELD`), against flags off:** 300 passive
   seeds from 100000 (run 49678941723): good wins 34.3% → 34.3%, no-hang meetings 45.8% → 45.8%,
   nominations 2.27 → 2.27, unanimous 8.9% → 8.9%, wrongful hangings 1.32 → 1.32. 50 bot seeds (run
@@ -36,9 +46,12 @@ with the card that says who lives or works there.
   listener already held, the trace's push rose by a mean of +0.02 log-odds. So common knowledge costs
   the player almost nothing on trace cases.
 - Suites run locally: `test_common_knowledge_homes`, `test_workshop_profile_receipts`,
-  `test_workshop_profile_traces`, `test_judge_for_profile`, `test_home_refusals`: all pass.
+  `test_workshop_profile_traces`, `test_judge_for_profile`, `test_home_refusals`,
+  `test_execution_aftermath`, `test_meeting_flow`, `test_workshop_public_evidence`: all pass.
 
 ## Small calls made on Michael's behalf
 
 - Home and work only, and for evil cover minds as well as good minds (it's common knowledge).
 - The cards enter as each mind's own held receipts, the same route a mind's own readings take.
+- Town home and work cards sit outside the attention budget for every case, including a player's case
+  that brings one.
