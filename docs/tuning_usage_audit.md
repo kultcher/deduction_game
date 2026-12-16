@@ -35,12 +35,12 @@ fingerprint change from actual behavior in a replay/golden comparison.
 - `Meeting.ALLOW_UNANCHORED_PLAYER_NOMINATION`
 - `Workshop.CHALLENGE_SOURCE_PENALTY_SCALE`
 
-## False unused labels corrected in the catalogue
+## Live constants that the generated catalogue can mislabel
 
 The generated index can miss references through a class assigned to a local name, or
 through another tuning constant. The 27 affected entries are live; don't remove them
-on the strength of the raw generator output. This audit remains valid for the stated
-snapshot even after regenerating the table.
+on the strength of the raw generator output. The catalogue is intentionally unchanged;
+this audit records the indirect call sites separately so regeneration cannot erase them.
 
 - `Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE`: `sim/roles/gravedigger.gd`, `sim/roles/executor.gd` (via `Roles.GRAVEDIGGER`)
 - `Storyteller.ONGOING_INFO_BELOW_FLOOR`: `sim/storyteller_deal.gd` (local Storyteller alias)

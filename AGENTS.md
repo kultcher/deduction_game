@@ -161,7 +161,11 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern jargon (data, variable, constraint) isn't;
   nights are spoken as ordinals ("the second night").
-- New Case offers 7 or 10 NPCs, starts at 7 with no preference saved, and remembers the
-  last size. The guided tutorial always uses 7.
-- Keep the guided tutorial aligned when a change affects mechanics it teaches.
+- The 10-NPC town is the default; the 7-NPC town is for tutorials and early games.
+- The core loop is settled and fun; work now is refinement and expansion. Onboarding and
+  tutorials come after mechanics settle.
+- Current New Case behavior: the selector starts at 7 with no saved preference and
+  remembers the last size. The guided tutorial always uses 7. This doesn't change the
+  design default above (Michael, Nov 16); flag the discrepancy rather than changing it.
+- Keep the existing guided tutorial aligned when a change affects mechanics it teaches.
 - C# is the only solver; there is no GDScript fallback.

@@ -23,7 +23,9 @@ agreed, not built yet. **[tentative]** = a proposal awaiting design or tuning re
   what's built, settled or closed.
 - `TUNING_NARRATIVE.md`: a plain-English account of how the social and evidence systems
   interact. `tuning_catalogue.md`: the code-level companion (where each number lives).
-  Shared gameplay tuning lives in `sim/tuning.gd`; the catalogue points to its consumers.
+  Shared gameplay tuning lives in `sim/tuning.gd`. The generated catalogue is a starting
+  point for finding consumers; see [the tuning usage audit](docs/tuning_usage_audit.md) for
+  the Dec 16 removal candidates and indirect usages the index misses.
 - `docs/belief_model.md`: the connections belief model (design, in-game spec, results).
 - `docs/archive/demon_types_plan.md`: the walking Demon and the Hexer, and the declaration.
 - `docs/archive/evidence_catalog.md` (and its `_code` and `_measured` companions): what every
@@ -80,10 +82,15 @@ it means the game must teach its own way of thinking and make evidence very read
 - **Run:** a sequence of cases (roguelike). Meta-progression adds variety (new roles,
   demons, modifiers, player tools) and knowledge (bestiary), never raw certainty. **[open]**
 - **Case:** one town, chosen on the **New Case screen** (town population, then a script).
-  Two sizes (7 when no preference is saved; New Case remembers the last size):
+  Two sizes:
   - **7 townsfolk:** 5 good (one carries the secret), 1 minion, the demon. 6 days.
   - **10 townsfolk:** 7 good (one carries the secret), 2 minions, the demon. 8 days.
   - Larger towns (12–15) only once the core loop works at 7/10. **[watch]**
+  - **Design default (Michael, Nov 16):** 10 townsfolk is the default; 7 is for tutorials
+    and early games. **Current implementation:** New Case initially selects 7 when no
+    size is saved and otherwise remembers the last choice. The guided tutorial always
+    uses 7. The discrepancy does not change the design decision; resolving it is
+    Michael's call.
 - **Win:** the demon's host is executed. **Lose:** only two townsfolk remain, or the last
   day ends.
 - **Cast pool (15):** persistent characters with fixed personalities (trait baselines in
@@ -183,11 +190,10 @@ it means the game must teach its own way of thinking and make evidence very read
   model gives each possible world a likelihood for every sighting and trace. Good people
   are out about 5% of nights with no walking gift, always on a walking-gift duty, and
   about 55% with a night secret; minions about 25%; the Demon goes to the victim's home on
-  kill nights by the direct way by default (the live Demon
-  ordinarily takes that route). On a Confessor script a summon can add a stop at a
-  workplace or haunt, so an off-route sighting isn't always exculpatory. Otherwise an
-  honest sighting off the possible route rules a person out as that night's killer; a sighting can still be a lie or a mistake, so as a
-  claim it argues strongly rather than absolutely. Scattered sightings corroborate a
+  kill nights by the direct way (Michael, Nov 17: no voluntary detours). The Confessor
+  summon (#914) is a later exception: it can add a stop at a workplace or haunt. An
+  honest sighting off a possible kill route rules a person out as that night's killer;
+  the sighting can still be a lie or a mistake, so the claim is strong, not proof. Scattered sightings corroborate a
   walking-gift claim; previews and replies name both relationships ("Seen elsewhere",
   "Scattered sightings").
 - **Sighter contests** (#135): in a world where a sighter is evil, their sighting (or a
@@ -208,10 +214,11 @@ it means the game must teach its own way of thinking and make evidence very read
   themselves in the weighing so it can count against the teller. A Night Watch list that
   wrongly names them is treated separately. The old Sleepwalker-specific doubt is not a
   live Burden mechanic.
-- **Lookout sees who leaves** (internal command `vigil`): on one block, you see its
-  residents leaving their homes, not arrivals or passers-by. The Lamplighter and Sexton
-  count only on their own home block. An empty Lookout speaks to those residents that
-  night; it doesn't establish that no one visited the block. Unlike a window glimpse,
+- **Lookout sees who leaves** (internal command `vigil`; Michael, Nov 17 and Nov 19):
+  on one block, you see its residents leaving their homes, not arrivals or passers-by.
+  The Lamplighter and Sexton count only on their own home block. An empty Lookout
+  clears that block's residents of leaving home that night; it doesn't establish that
+  no one visited the block. Unlike a window glimpse,
   a Lookout records the Changeling as the real walker, not the face it wore
   (`sim/content.gd`, `sim/roles/changeling.gd`).
 
@@ -541,6 +548,18 @@ about half the time. Both name the hearth ("Communing with the dead at Dorian's 
   **[open]**
 - **Revenant seeks execution** (draws suspicion on purpose), and **NPCs search for
   totems**. Today the Revenant is often invisible. **[decided]**
+
+- **Historical: “Breathstealer confirms the good.”** The issue was open when the
+  Breathstealer was a daytime silencing Minion. Beadle reworked it as the experimental
+  delayed-kill Demon (Dec 7, #804), superseding the old Minion problem. The proposals
+  below were not shipped as solutions to that problem.
+
+  it only silences the good, so a silence proves
+  innocence. Options: (a) it may silence a suspected teammate as cover; (b) silence goes
+  quiet (unannounced; the victim stonewalls with a small tell; evil can feign it); (c)
+  both; plus a good secret that inflicts the same silence, and an optional silence that
+  may skip days. Measured Nov 14–15: Breathstealer deals favour good by 18–32
+  points, and a Minion with no ability does better for evil than it does (BACKLOG).
 
 - **Demon types** with bestiary entries; exorcism / true-name alternate win. **[open]**
 
@@ -1474,17 +1493,39 @@ final-day **Séance** vote. **[watch]**
 
 ### The trial in practice
 
-The meeting is streamed rather than a single action: opening testimony, the floor, and
-then each nomination's reasons, defence, optional podium press, supporters, player's
-case or Clemency, and vote. Selected NPCs can explain why they still voted no or why they
-voted against their own lean. Those explanations are not a second vote. The nomination
-and its outcome go on one Process card. See `game/game_meeting.gd`,
-`sim/mind_podium.gd`, `sim/mind_support.gd` and `sim/mind_vote.gd`; the original
-milestone plan is in `docs/archive/meeting_flow_plan.md`.
+The decided trial structure (`docs/archive/meeting_flow_plan.md`, M2–M4) is in play:
+the nominator's case, defence, optional podium press, supporters, the player's case or
+Clemency, and the vote, with last words if the nominee hangs. The nomination and its
+outcome go on one Process card.
 
-**Watch:** late urgency should make the town willing to act without producing random
-lynchings. Defence's old measurements were from the legacy judge; do not treat them as
-current balance results.
+- **Supporters:** each bystander decides for themselves, in seat order, whether to speak,
+  weighing how sure they are the nominee is good, what the nominee's role is still worth,
+  what speaking costs them (exposure, the value of their own unspent gift) and how much
+  danger the nominee is actually in, re-read after every supporter. This includes
+  **outing yourself to defend someone** (a Seer "no", a Night Watch who saw them stay in).
+  A cap limits how many speak; there's no director picking a minimal set.
+- **Resistance lines:** a voter who accepted the case and still votes no says why
+  (preferring whoever is on the block, distrusting the nominator, reluctance, short of
+  rope); evil voters use the same phrasing.
+- **VN courtroom** (M3a, built): expression portraits staged over the seat ring
+  (`ui/courtroom_stage.gd`).
+- **Measurement** (M4): the bot drives the trial. The plan called for 150-seed sweeps
+  at both sizes (good win rate, hidden night-walker hang rate, pacing); do not confuse
+  that plan or the older results below with a new measurement on current main.
+- Earlier ruling: recaps do not count as another piece of evidence, and reveals go
+  through normal credibility. With the Dec 16 acting layer, citing old grounds can
+  still refresh attention, and a graded case can lift their acting weight without
+  supplying another receipt; see the shared judge.
+
+**Open issues from defence moves:** evil gains more from defences than good (its
+"misled"/"lying" answers to real readings and its bluff reveals cost good ~11 wins in 150
+at 10 townsfolk, measured Oct 19 on the legacy rules); the defence barely changes how
+often good night walkers hang, because their nominations mostly aren't built on
+sightings. Re-measure under the shared model.
+
+**Urgency and paranoia:** NPCs grow readier to execute late ("we must hang someone"); tune
+paranoia and urgency together so the last days don't become random lynchings. Good NPCs
+creating a final-day tie is left as is (social dynamics as intended). **[watch]**
 
 ---
 
@@ -1622,10 +1663,13 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 - **Explainable:** every judgement can be traced (`workshop_*` entries in the trace
   sidecar, `suspicion` entries in the dev log, the decision inspector for rolls).
 - **Storyteller and judge are separate.** The Storyteller picks among legal outcomes
-  during the deal and in play, including answers for affected gifts; the judge knows only
-  the resulting receipts and its public rules, not the hidden lean, ranking or truth.
-  Do not assume a universal "invert the poisoned result" rule, or that the Storyteller
-  guarantees a unique or solvable case.
+  during the deal and in play, including answers for affected gifts; the judge sees the
+  resulting receipts and weighs them against the rules, not the hidden lean or truth.
+- **Storyteller director and solvability check** **[open]**: the earlier proposal
+  called for plausible arbitrary information rather than a rule the player could invert
+  (playtest 90028), directed Medium visits, and a solvability check using the same
+  world enumeration. The role-specific Storyteller now changes some reading outcomes
+  (see Scripts); the broader design item remains open in `BACKLOG.md`.
 
 - Main risks: hidden state that multiplies the world count (see the cost model), and
   tuning sprawl. Keep the conclusion vocabulary small and weights in data
@@ -1681,16 +1725,7 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 
 ## Roadmap
 
-`BACKLOG.md` and its companion files are the live queue, not this overview. Current
-design validation is about whether the acting layer gives the player enough influence
-without handing them the case, whether a stated reason makes a vote legible, and whether
-new gifts or Burdens remain explainable under the same evidence rules. The 10-person
-paired agency runs are balance evidence, not a shipping target or a new default size.
-The previous roadmaps and before/after measurements are historical.
-
-Uncommitted areas include larger or procedural towns, expanded player tools,
-meta-progression and evidence chains. Teach and test any resulting change across the
-tutorial, Diabologue, Workshop and meetings when it lands.
+`BACKLOG.md` and its companion files carry the current roadmap and open design work.
 
 ## Open questions
 
@@ -1699,7 +1734,9 @@ tutorial, Diabologue, Workshop and meetings when it lands.
 - How many clues per day feel right (1 vs 2 player actions per phase)?
 - Persuasion economy beyond trust (how pressure sours NPCs).
 - ~~Keep the 7-person town until the core loop reliably works.~~ Settled (Michael, Nov 16):
-  both sizes are playable. The guided tutorial uses 7; regular New Case restores the last size.
+  the core loop works; the 10-person town is the default, the 7-person town is for
+  tutorials and early games (`docs/migration_notes.md`).
+  See Structure for the current New Case selector's different fresh-install value.
 - Does the Lamplighter's every-block route make the gift too easy to confirm, now that
   nobody else passes through a block?
 

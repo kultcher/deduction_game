@@ -37,7 +37,7 @@ take assigned work and coordinate with the listed owner when it crosses domains.
 | **Lantern** | The belief model (`workshop/connections.gd`, `docs/belief_model.md`), including the purge of what connections replaced. |
 | **Beadle** | NPC behaviour: how beliefs become what NPCs say, do, vote and lie about. Nominations and votes, accusations and defences, disclosure and hiding a gift, evil-team play (bluffs, fabricated readings, the scapegoat plan, evil meetings), night movement and searching (mostly `sim/mind*.gd`, `sim/evil.gd`, `sim/social.gd`). Lantern owns the beliefs; Herald owns the wording. |
 | **Quill** | Evidence and challenges: reading challenges, the graded test, evidence types, the Test juror. |
-| **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and the guided tutorial. |
+| **Herald** | What the player sees and reads: UI, the case board and Workshop UI, art integration, dialogue and voices (`docs/DIALOGUE_DESIGN.md`), and onboarding and tutorials once mechanics settle. |
 | **Limner** (visuals) | Visual art and effects: shaders, portrait art treatment (the line boil, `docs/line_boil.md`), animation, and the art pipeline and its tools. Presentation only: never touches the simulation, and golden stays identical. Herald keeps the UI, layout and wiring screens together; Limner coordinates with Herald wherever its work lands in a UI scene. Keeps shaders cheap and says what they cost (speed belongs to Argon). |
 | **Vicar** (design) | Design discussion, brainstorming and documentation, with Michael directly. **Writes no game code.** Owns `DESIGN.md` (its shape and design reasoning; leads still update docs for what they build) and design notes under `docs/design/` (proposals, explorations, options awaiting a decision). Records Michael's decisions, dated, and tells Seneschal which lead should build them. Keeps `CHANGELOG.md` (what changed, by day, in game terms) current from main's merges and the handoff entries. |
 | **Coroner** (per playtest) | Playtest review: one fresh session per playtest, started by Seneschal. Replays the log at its own build, explains the decisive moments, and writes `docs/playtests/<seed>.md`, following `docs/playtests/README.md`. Routes bugs and balance findings to the owning lead, proposals to Seneschal, design questions to Vicar. Changes no game code. |
@@ -228,7 +228,11 @@ reveal at the end is part of the payoff.
 - "Claim" means any stated information, not only a role claim.
 - Dialogue: refined words are fine, modern ones (data, variable, constraint) aren't;
   nights are spoken as ordinals ("the second night").
-- New Case offers 7 or 10 NPCs, starts at 7 with no preference saved, and remembers the
-  last size. The guided tutorial always uses 7.
-- Keep the guided tutorial aligned when a change affects mechanics it teaches.
+- The 10-NPC town is the default; the 7-NPC town is for tutorials and early games.
+- The core loop is settled and fun. The work now is refinement and expansion. Onboarding
+  and tutorials come after mechanics settle, so they aren't redone.
+- Current New Case behavior: the selector starts at 7 with no saved preference and
+  remembers the last size. The guided tutorial always uses 7. This doesn't change the
+  design default above (Michael, Nov 16); flag the discrepancy rather than changing it.
+- Keep the existing guided tutorial aligned when a change affects mechanics it teaches.
 - C# is the only solver; there is no GDScript fallback.
