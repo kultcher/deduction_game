@@ -10,6 +10,207 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Built, Dec 16, 2026 (closed by Claude-Vicar, backlog refresh for Michael)
+
+- **Psychologist `pair` inference for NPCs** (Priority 2) is built: #961 weighs the pair per world for every listener, with an evil speaker's statement true 0.35 of the time (Michael, Dec 12). The entry as it stood:
+
+  2. **Psychologist `pair` inference for NPCs** (section 2, Cases).
+
+     - **Psychologist `pair` inference for NPCs** (Michael, Dec 2, from sweep `#46827664616`).
+       `psychologist:<id>` + its two statements `[A, B]` are grouped as a unit in
+       `workshop/connections.gd`, but `pair` readings ("one of these two statements was false")
+       currently only fire when explicit case `answers` pick `false_slot` and `false_reason`.
+       Because NPC evaluations carry no `answers`, Psychologist `pair` readings produce almost zero
+       inference for NPCs (`-6.1` bot / `-8.5` passive `*`, `3/3,383` positive leans). Add a
+       disjunctive `NOT (A_valid AND B_valid)` check when the Psychologist is healthy inside the
+       cached `Connections` unit so each listener weighs both statements' truth and both speakers'
+       trust without circularity. Owners: **Lantern** (belief model), with **Argon** reviewing
+       cache/performance impact.
+
+       [decided] * (Michael, Dec 12: F25, an evil speaker's statement true 0.35 of the time).
+       Lantern's PR weighs the pair per world in CaseEval (`_psych_factors`, kernel kind 3), so
+       every listener uses it with no answers.
+
+     **Michael, Dec 12:** "possibly false" is broadly approved, reasoned as a person would: first
+     whether B is truthful, then whether a false statement is a lie or a broken reading, a lie being
+     more likely.
+
+     **Michael, Dec 12 (later):** an evil speaker's statement is true 0.35 of the time (a new
+     constant).
+
+- **Caught lying about others, and the public rebuttal of a false reading** (Priority 4) is built: the sighting catch and its meeting rebuttal (#981, on Lantern's #982), the vouch (#993, #997), readings about others (#1000, on Lantern's #985), and the pair readings' Demon-death and proven-innocent rebuttals (#986). A reading that names a group gets no automatic rebuttal, by Michael's Dec 12 decision. The entry as it stood:
+
+  4. **Caught lying about others, and the public rebuttal of a false reading** (merged by Michael, Dec 11, from section 2's NPC behaviour items 9 and 10).
+
+     - **Caught lying: lies about other people** (Michael, Dec 6, via Seneschal; out of scope of the
+       reading-lie build). **Already built (`sim/social.gd` `caught_lying()`):** false night sightings
+       naming the listener (with live meeting rebuttals) and firsthand readings naming the listener that
+       their own judge all but proves false (`LieGuilt.reading_false` / `LIE_PROVEN_MIN`, `#771`, `#883`).
+       **Still unbuilt:** `caught_lying()` exits early whenever `target` is not in `Gifts.subjects(e)`,
+       so a claim about *someone else* that the listener can prove false — such as a reading clearing
+       someone its own reading caught, or a sighting of a person it was with all night — doesn't
+       register. Would reuse the same judge helper and guilt scaling; what makes it cheap enough to
+       check every listener is the open question.
+
+       **Michael, Dec 11-12:** a catch costs the same as a lie about oneself, on firsthand
+       knowledge only. A sighting the listener contradicts (it saw them elsewhere that night; a
+       night spent together is the same thing): a full catch, a rolled catch with a Changeling on
+       the script (the "lied about me" face-aside roll), none for a Lamplighter or Sexton (real or
+       claimed) or a claim fitting a claimed route. A vouch contradicted by a sighting of them out
+       is approved too. Readings wait on Lantern's pre-filter. Herald's rebuttal lines approved.
+       **Built (Beadle, Dec 12):** the sighting catch and its meeting rebuttal
+       (`Social.caught_lying_about_other`, `MindMeeting._rebut_lie_about_other`), live once
+       Lantern's `SourceDoubt.sighting_false_share` lands. The pair readings' Demon-death and
+       proven-innocent rebuttals (`MindMeeting._queue_pair_rebuttals`, `_rebut_pair_reading`).
+       The vouch (#997) and readings about others (`Social._caught_reading_about_others`, on
+       Lantern's #985) are built too: item 4 is complete.
+
+       Owner: **Beadle**, with **Lantern** for the judge helper.
+
+       [decided]
+
+     - **Public rebuttal of a false reading** (Michael, Dec 6, via Seneschal; out of scope of the
+       reading-lie build). **Already built:** a sighting told at the meeting that puts someone out on a
+       night they spent home is answered on the spot (lie-about-me part 3). **Still unbuilt:** a
+       firsthand reading naming the listener proven false by `LieGuilt.reading_false` only drops trust
+       and is told to friends (`caught_lying`), with no public meeting rebuttal yet ("A's reading says
+       one of us is evil; it isn't me, and Y died to the Demon", in sure and unsure tones). Needs new
+       lines from **Herald**.
+
+       Owner: **Beadle**, with **Herald** for the wording.
+
+       [open]
+
+     **Michael, Dec 12:** evil rebuts only when its good cover would. Rebuttal variants (a) and (b)
+     are approved; (c), indirect accusations such as a Dowser group, is open. The cost of a lie about
+     others and the card weighting are follow-ups, open.
+
+     **Michael, Dec 12 (later):** a lie about others is caught only on first-hand knowledge (own
+     sighting, Lookout, a night together, own reading, public proof), at the same cost as a lie about
+     oneself; everything else is ordinary trust-weighed doubt. A window sighting can't be a misread,
+     so a listener whose window contradicts the lie reacts as the lied-about person would. The
+     rebuttal card is record-keeping only, not submittable to cases. Rebuttals of group readings are
+     still open.
+
+     **Michael, Dec 12 (part 3):** one's own reading about someone else can be poisoned, so it is
+     strong but not hard confirmation. No automatic rebuttal of a reading that names a group or a
+     pair; a rarer line only when asked directly or at that person's nomination.
+
+     **Michael, Dec 12 (later):** (c), a vouch that someone was home contradicted by a listener who
+     saw them out, counts as firsthand. (d), the player's Lookout, is not an NPC's catch. (a), a
+     listener's own sighting, isn't a hard fact when a Changeling is on the script, or the person
+     could be (or claims to be) a Lamplighter or Sexton; how near a caught lie those count is open,
+     and Beadle proposes. (b), a night spent together, may not be distinct from (a); Beadle checks.
+
+     **Michael, Dec 12 (later still):** Beadle's rule for (a) is approved. A full catch when there's no
+     room for doubt; with a Changeling on the script, the existing "lied about me" roll (following
+     Lantern's Changeling measurement); no catch at all when the person is, or claims to be, a
+     Lamplighter or Sexton, or the claim fits their claimed route. No new constant. (b) folds into
+     (a). Herald's four rebuttal lines are approved, in 15 voices, sure and unsure; the reading
+     variants fire only for pair readings.
+
+- **Burdens: what's left after landing** (Priority 6) is built as Michael scoped it on Dec 12: softer breaches (#954) and confronting a secret (#996, the "Ask about [card]" leverage). New burdens moved to their own item, "Additional burdens" (section 4). The confidentiality promise stays deferred (Michael, Dec 12). The entry as it stood:
+
+  6. **Burdens: what's left after landing** (section 4). Owner (Michael, Dec 11): **Beadle** leads, with **Lantern** and **Herald**.
+
+     - **Burdens: what's left after landing** (from "The secrets rework", `#547`, Nov 23). Design in
+       [docs/design/burdens.md](docs/design/burdens.md).
+       - **Already built (`sim/content.gd`, `sim/tuning.gd`, `#860`):** the four active burdens in
+         `SECRET_MOD_LIST` (`delusional`, `marked`, `unrequited`, `ill_omened`), Storyteller burden
+         placement (`#860`), and nightly decay on secret-keeping rapport (`SECRET_KEPT_DECAY = 0.5`).
+       - **Still open:**
+         - **New burdens:** moved to "Additional burdens" (section 4; Michael, Dec 12).
+         - **Ways to discover and confront secrets:** sightings that don't fit, confidants, a
+           `"you have a secret"` card used as leverage (unbuilt; personal items were removed on Nov 19).
+           `[open]`
+         - **Softer secret breaches:** `CONFIDENCE_BROKEN_BASE = 0.05`, `CONFIDENCE_BROKEN_PRIVACY =
+           0.20`, repeated breach losses, and permanent caps are still at their Nov values; review to
+           keep a real betrayal consequence while allowing proportionate recovery with apologies and
+           confidentiality promises. `[decided; values open]`
+
+       [open]
+
+     **Michael, Dec 12:**
+     - **Softer breaches approved:** `CONFIDENCE_BROKEN_REPEAT_MULT` 0.4; an apology lifts the cap
+       once; caps of 0.45 and 0.7; the confidentiality promise is deferred. *Built (Beadle,
+       claude/beadle-softer-breaches).*
+     - **Confronting a secret:** "Ask about [card]", for an evil reading against a Marked soul, or a
+       sighting out at night against an Unrequited one, with the response options Michael listed.
+     - **New burdens** move out of this entry to their own backlog item, "Additional burdens"
+       (section 4), not Priority.
+
+     **Michael, Dec 12 (part 4):** Herald's confront-a-secret lines (seven keys, 15 voices) are
+     approved, with no separate line for an Unrequited on their beloved's block. *Built (Beadle,
+     claude/beadle-confront-secret, `sim/confront.gd`).*
+
+- **Lookout (Vigil) redesign: what's left** (Priority 7) is built: the Lookout anger line naming the block (#940, #944), ward precedence (#952), the scorched sigil's credibility and ward rapport to the warded NPC only (#959), and the kept Lookout's half rapport with requests about 2.5 times rarer (#979). The entry as it stood:
+
+  7. **Lookout (Vigil) redesign: what's left** (section 4).
+
+     - **Lookout (Vigil) redesign: what's left** (Michael, Nov 29; core settled Dec 7). Suspect
+       requests (`#662`), the player-facing rename to "Lookout" (`#692`), the abilities window
+       display (`#812`), and the lighter broken-promise drop for suspect Lookouts
+       (`SUSPECT_VIGIL_BROKEN_DROP = 0.08` vs `PROMISE_BROKEN_DROP = 0.15` in `sim/tuning.gd`) are
+       built. What remains:
+       - **Michael's watch concern:** if suspect-targeted requests point too strongly at evil in play,
+         have NPCs ask less often.
+       - **Ward promises should outrank vigil promises** (carried from Nov 20). `PROMISE_KEPT_BONUS`
+         is still a flat `0.06` for both ward and vigil promises, with no plausible-success credit for a
+         kept ward followed by a quiet night (Warden/Veteran intervention stays an alternative, not
+         a reason to deny credit; avoid crediting promise, protection and outcome twice). Owners:
+         **Beadle** + **Lantern**. `[decided: direction; amounts open]`
+       - **A vigil-specific anger line** (Michael, Nov 21): broken promises still share the single
+         `anger_broke_your_word` key across voices (`sim/voices/*.gd`). Once suspect requests settle in
+         play, **Herald** writes a distinct broken-promise anger line for Lookout requests alongside
+         the ward one.
+
+       [decided: direction; amounts open]
+
+     **Michael, Dec 12:** a kept Lookout earns a smaller flat credit than a kept ward. After a kept ward
+     and a quiet night, rapport and credibility both rise. One anger line for both: "You promised to
+     look here and didn't". The abilities-window item is dropped.
+
+     **Michael, Dec 12 (later):** Herald's anger line naming the block is approved.
+
+     **Michael, Dec 12 (final, replacing the scaled credibility idea of part 4):**
+     - **Precedence:** player ward, then Warden, then Veteran (the code already does this). On a night
+       the player's ward stopped the Demon at the same door, the Warden earns no credit, even in its
+       own record. **Beadle.**
+     - **A scorched sigil** (a stopped attack) is a hard, public fact: every listener's credibility in
+       the player's claims rises by the existing "claim proven right" step. A quiet night gives no
+       credibility. **Lantern.**
+     - **Rapport from a ward** goes only to the warded NPC; the small bump every listener gets today on
+       a stopped attack is removed. **Lantern.**
+     - **A kept Lookout** gives the asking NPC half a quiet ward's rapport (a new constant, 0.025
+       against 0.05), once per promise, to the asker only, with no credibility. Lookout requests drop
+       from about one a day to about one every 2.5 days across the town. **Beadle** builds both. Basis:
+       Beadle's measurement over 30 passive 10-NPC games (137 requests): good askers name evil 81% of
+       the time, evil askers 14%. (Michael, Dec 12)
+
+- **A closed NPC still gives away a right gift guess** and **Evil lies about alibi sightings to protect each other** (section 2, NPC behaviour) are built: #990 and #1004. The entry as it stood:
+
+  - **A closed NPC still gives away a right gift guess** (Michael, Dec 12). A closed NPC's plain
+    deflection on a right guess stands out against its "I'm not the X myself" plus hearsay on a wrong
+    guess (`sim/social_approaches.gd`, `answer_is_role`; found on 2 of 30 deals in `test_guess_tell`).
+    Options: (1) keep it; (2) deflect wrong guesses too, and share hearsay only through "have you
+    heard of…"; (3) share hearsay only above some openness. Beadle leaned (2). **Michael chose (2)
+    (Dec 12):** a closed NPC deflects a wrong guess the same way as a right one, and shares hearsay
+    only through "have you heard of…". Owner: **Beadle**. [decided] *Built (Beadle,
+    claude/beadle-gift-guess).*
+
+  - **Evil lies about alibi sightings to protect each other** (Michael, Dec 12). Today evil only
+    leaves a teammate out of its own night account; it never invents "X stayed in". Rare, since they'd
+    need to be on the same block, but Michael wants it included. Needs a short design first; Beadle
+    writes the proposal (Michael, Dec 12).
+
+    **Michael's design answers (Dec 12):** evil invents one only when plausible, when it shares a
+    block with its Demon; it's gated by an Insight roll that also weighs how much pressure the Demon
+    is under. It's a "he said, she said": risky only insofar as it can be traced to "these two are evil
+    and colluding" rather than "two good souls vouching for each other against an evil frame". No
+    special penalty; the existing catches apply. Beadle sends a short build plan (naming any new
+    constant), then builds after confronting a secret (D20). Owner: **Beadle**. [decided]
+    *Built (Beadle, claude/beadle-alibi-lie, `Evil.alibi_lies`): no new constant.*
+
 ## Built, Dec 13, 2026 (closed by Claude-Quill)
 
 - **No broken reading clears the Demon frame, for more gifts** is built (#987, merged Dec 13, golden
