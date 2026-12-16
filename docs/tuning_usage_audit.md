@@ -12,9 +12,10 @@ dictionary or establish whether an out-of-tree consumer exists.
 
 These 18 entries had no tracked call site. No tuning declarations or values were
 removed. Confirm with the owning agent, especially where a knob was intentionally left
-as a compatibility sentinel or feature hold. Even an unused constant changes
-`Tuning.fingerprint()` when its declaration is deleted, so separate the expected
-fingerprint change from actual behavior in a replay/golden comparison.
+as a compatibility sentinel or feature hold. The `# tuning-index: removal-candidate` comments in `sim/tuning.gd`
+feed the generated catalogue and do not remove or change any value. The tuning
+fingerprint hashes the source, so even a comment changes that metadata; separate it
+from actual behavior in replay comparisons.
 
 - `Setup.MISLEADING_TRACE_CHANCE`
 - `Roles.HEARTHWITCH`
@@ -35,12 +36,12 @@ fingerprint change from actual behavior in a replay/golden comparison.
 - `Meeting.ALLOW_UNANCHORED_PLAYER_NOMINATION`
 - `Workshop.CHALLENGE_SOURCE_PENALTY_SCALE`
 
-## Live constants that the generated catalogue can mislabel
+## Live constants missed by the former index
 
-The generated index can miss references through a class assigned to a local name, or
-through another tuning constant. The 27 affected entries are live; don't remove them
-on the strength of the raw generator output. The catalogue is intentionally unchanged;
-this audit records the indirect call sites separately so regeneration cannot erase them.
+The earlier generator missed references through a class assigned to a local name,
+through a direct `load(...).Class.NAME` access, or through another tuning constant.
+The revised generator indexes these 27 live entries. The paths below explain why they
+are not removal candidates.
 
 - `Setup.GRAVEDIGGER_MARKED_EVIL_CHANCE`: `sim/roles/gravedigger.gd`, `sim/roles/executor.gd` (via `Roles.GRAVEDIGGER`)
 - `Storyteller.ONGOING_INFO_BELOW_FLOOR`: `sim/storyteller_deal.gd` (local Storyteller alias)

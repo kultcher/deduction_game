@@ -3,8 +3,9 @@
 **Dot · Dec 16, 2026 (UTC) · PR #1062**
 
 - **Base:** `9fa3d92c0652c85a0b1da162fae4a82fd799037f` on `main`.
-- **Status:** Markdown-only revision for review. No simulation code, tuning values,
-  fixtures, or golden captures changed. No runtime default changed.
+- **Status:** Includes a tuning-index tool update and comment-only markers in
+  `sim/tuning.gd`. No executable simulation code, tuning values, fixtures, golden
+  captures, or runtime defaults changed. Touching `sim/` takes the belief CI lane.
 - **Next:** Vicar can review the design wording; Bailiff owns integration. The tuning
   owners can review the removal candidates separately before any deletion.
 
@@ -16,7 +17,11 @@ judged evidence and the NPC's decision. The revision preserves Michael's recorde
 remain recorded.
 
 The tuning review checked the 838 catalogue rows against tracked source, tests, tools,
-config and scenes. The separate audit flags 18 candidates, records 27 live indirect
-uses, and leaves the generated catalogue at the exact base blob. No deletion or
-balance change is proposed. The orchestration pages keep review and merge authority
+config and scenes. The audit flags 18 candidates and records 27 live indirect uses.
+With Michael's follow-up, the flags now originate next to the declarations, and the
+generator follows class aliases, direct loads and delegated values. Two fresh runs
+produced identical catalogue bytes. Checked that all 838 declarations and values are
+unchanged and that the 27 former false flags now list call sites. Comment-only changes
+alter the tuning source fingerprint, not the rules. No game tests or golden captures
+were run locally; the normal PR checks own those. The orchestration pages keep review and merge authority
 and describe the current CI lanes, fixture policy and sweep hold.

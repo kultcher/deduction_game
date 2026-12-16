@@ -78,6 +78,7 @@ class Setup:
 	const NIGHT_SIGHTING_STREET_CHANCE = 0.5
 	const NIGHT_SIGHTING_WINDOW_CHANCE = 0.15
 	const NIGHT_NEIGHBOUR_ALIBI_CHANCE = 0.2
+	# tuning-index: removal-candidate
 	const MISLEADING_TRACE_CHANCE = 0.4  # retired structured-trace era constant (kept for compatibility)
 	const TRACE_TOKEN_PROB = 0.67
 	const TRACE_CAST_BAND_LO = 0.6
@@ -255,9 +256,11 @@ class Roles:
 		"ally_hot_heat": 0.35,        # an ally this hot (Evil.public_heat) isn't exposed in a pair
 	}
 
+	# tuning-index: removal-candidate
 	const HEARTHWITCH = {
 	}
 
+	# tuning-index: removal-candidate
 	const CLERK = {
 	}
 
@@ -284,6 +287,7 @@ class Roles:
 		"req_already_wondering": 0.3,
 	}
 
+	# tuning-index: removal-candidate
 	const RUMORMONGER = {
 	}
 
@@ -404,6 +408,7 @@ class Mind:
 	## Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained)
 	const HONESTY_K = 0.8
 	const HONESTY_CAP = 0.5
+	# tuning-index: removal-candidate
 	const NIGHT_DOUBT_CAP = 0.9
 
 	## Role-claim & sighting ledger weights
@@ -602,6 +607,7 @@ class Social:
 	const SEED_CHANCE = 0.35
 	const SEED_DEMON_BOOST = 1.5
 	const SEED_RELAY_CHANCE = 0.4
+	# tuning-index: removal-candidate
 	const SHARE_TRUST_BUMP = 0.02  # superseded Oct 30 by GOSSIP_BOND
 	const SHARE_READING_OPENNESS_SCALE = 1.2
 	const SHARE_READING_BOND_FLOOR = 0.3
@@ -628,15 +634,25 @@ class Social:
 	const SHARE_ALIBI_WEIGHT = 0.22
 	## Peer role hints and claims (meeting plan M1). A hint names only the gift's family
 	## (HINT_PACKAGES); a claim names the role, even for gifts with no readings to share.
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_HINT_BOND_MIN = 0.45  # was 0.55 (Nov 5: acquaintances, not only friends)
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_HINT_OPENNESS_SCALE = 0.9
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_HINT_BOND_OFFSET = 0.15
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_HINT_GOSSIP_SCALE = 0.35  # was 0.2 (Nov 8: 2-3 hints a game)
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_BOND_MIN = 0.58  # was 0.68 (Nov 5)
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_PRESSURED_BOND_MIN = 0.5  # was 0.55 (Nov 5)
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_PRESSURE_MIN = 0.55
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_SLOPE = 1.8
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_BOND_FLOOR = 0.45  # was 0.55 (Nov 5)
+	# tuning-index: removal-candidate
 	const SHARE_ROLE_CLAIM_MIN_WEIGHT = 0.05
 	## Day-1 confidant (Nov 8, BotC's "find one person to trust"): until they've told someone,
 	## and only on day 1, an NPC will tell a less-trusted listener their gift, and is likelier
@@ -842,6 +858,7 @@ class Meeting:
 	const VOTE_RESISTANCE_CLOSE_MARGIN = 0.35
 	## Player nominations: with a filed case (anchored) or without (raw). A raw nomination
 	## still counts at the formal track-record weight (unchanged; revisit in M4's sweep).
+	# tuning-index: removal-candidate
 	const ALLOW_UNANCHORED_PLAYER_NOMINATION = true
 	const VOLUNTEER_SIGHTING_BASE = 1.2
 	const PUBLIC_CLAIM_BASE = -0.35
@@ -1532,6 +1549,7 @@ class Workshop:
 	## among the grounds (that already counts at the player's credibility).
 	const PLAYER_JUDGEMENT_WEIGHT = 0.5
 	const PLAYER_EXPERTISE = 0.1
+	# tuning-index: removal-candidate
 	const CHALLENGE_SOURCE_PENALTY_SCALE = 0.3
 	## Premises step 3: a challenge backfires (and costs the presentation trust) when the rest
 	## of the evidence moves the reading's content this far toward certainly holding
