@@ -102,7 +102,12 @@ func _seed(seed_v: int) -> int:
 		_check(missing.is_empty(), "%s/%s: a full presentation keeps every own reading in view (missing %s)" % [seed_v, n.id, missing])
 		_check(presented.all(func(id): return id in res.considered), "%s/%s: the presented cards are all read" % [seed_v, n.id])
 		# The leftover budget is spent; only linked counterparts (disprovers) may ride along.
-		var hearsay: Array = res.considered.filter(func(id): return id not in own and id not in presented)
+		# The town's home and work cards are common knowledge, held outside the budget (Michael,
+		# Dec 15; Reasoner.common_knowledge), not hearsay.
+		var by_id: Dictionary = {}
+		for c in view.cards:
+			by_id[c.id] = c
+		var hearsay: Array = res.considered.filter(func(id): return id not in own and id not in presented and not Reasoner.common_knowledge(by_id.get(id, {})))
 		_check(hearsay.size() <= 2, "%s/%s: hearsay stays bounded (%d extra)" % [seed_v, n.id, hearsay.size()])
 		# Without a presentation, own readings still sit outside the budget as before.
 		var plain: Dictionary = listener.duplicate(true)

@@ -78,7 +78,7 @@ func _run() -> void:
 	var before = listener.suspicion.duplicate(true)
 	var result = GamePresentation._evaluate_deduction(g, listener, g.board[number - 1], 1.0)
 	check(result.get("workshop", false), "filed live canvas uses the new assessment path")
-	check(listener.workshop_state.facts.size() == 1, "two lines citing one reading share one original fact")
+	check(_without_town(g, listener.workshop_state.facts).size() == 1, "two lines citing one reading share one original fact")
 	check(g.workshop_deliveries[-1].listener == listener.id and g.workshop_deliveries[-1].issues.is_empty(), "the shared delivery is recorded")
 	var requested = listener.workshop_state.requested.duplicate(true)
 	result = GamePresentation._evaluate_deduction(g, listener, g.board[number - 1], 1.0)
@@ -111,9 +111,9 @@ func _run() -> void:
 	number = Live.file(g, board.compile(root_id), number)
 	result = GamePresentation._evaluate_deduction(g, listener, g.board[number - 1], 1.0)
 	check(result.get("workshop", false), "removing unsupported evidence allows supported interpretation again")
-	check(listener.workshop_state.facts.size() == 1, "fallback recovery retains a single original owner")
+	check(_without_town(g, listener.workshop_state.facts).size() == 1, "fallback recovery retains a single original owner")
 	g.workshop_retract(number, listener.id)
-	check(listener.workshop_state.facts.is_empty(), "withdrawal removes the canvas endorsement when it has no independent owner")
+	check(_without_town(g, listener.workshop_state.facts).is_empty(), "withdrawal removes the canvas endorsement when it has no independent owner")
 	check(g.board[read - 1].kind == "info" and not g.board[read - 1].get("deleted", false), "withdrawal retains the original evidence on the board")
 	var missing = board.compile(root_id)
 	g.board[read - 1].deleted = true
@@ -337,3 +337,13 @@ func check(ok: bool, label: String) -> void:
 	if not ok:
 		fails += 1
 		push_error("FAIL: " + label)
+
+
+## The listener's facts without the town's home and work cards, which every mind holds as common
+## knowledge (Michael, Dec 15; WorkshopBridge._town_profile).
+func _without_town(g, ids: Array) -> Array:
+	var town: Dictionary = {}
+	for p in g.w.npcs:
+		for c in GameBoard.town_profile_cards(g, p):
+			town[Live.Evidence.normalize_card(c).id] = true
+	return ids.filter(func(id): return not town.has(id))
