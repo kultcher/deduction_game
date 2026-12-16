@@ -22,7 +22,7 @@ const DryVote = preload("res://tools/dry_vote.gd")
 ## Whether the strength-scaled lift is switched on (mock flag; the suites' second set of
 ## expectations). Off on main today.
 static func lift_on() -> bool:
-	return OS.get_environment("ACT_CASE_CARDS") == "badge"
+	return OS.get_environment("ACT_LIFT") == "1"  # Lantern's strength-scaled lift (mock)
 
 
 ## File a case that `target` is `kind` from the board cards `ids`, through the Workshop canvas, as
@@ -186,7 +186,7 @@ static func held_by(g, lids: Array, cid: String) -> int:
 
 
 ## A good gift holder who hasn't gone public tells the player their readings in private, as a
-## trusted talk would: Mind.answer_gift at the full tier, then the facts onto the board
+## trusted talk would: Mind.answer_gift at tier 4 (readings open), then the facts onto the board
 ## (GameBoard._facts, as a conversation turn does). Inorganic: the forced tier stands in for the
 ## trust a private talk builds, which a passive game never does; the readings and the holder are
 ## the deal's own. Returns the new reading cards' ids ([] if the holder told none).
@@ -194,7 +194,7 @@ static func confide(g, holder) -> Array:
 	var Mind = load("res://sim/mind.gd")
 	var GameBoard = load("res://game/game_board.gd")
 	var before: Dictionary = board_ids(g)
-	var r: Dictionary = Mind.answer_gift(g.w, holder, 3, false)
+	var r: Dictionary = Mind.answer_gift(g.w, holder, 4, false)  # tier 4: readings open (disclosure_gate)
 	GameBoard._facts(g, r.get("facts", []))
 	return new_cards(g, before).filter(func(id): return _card(g, id).get("kind", "") == "report")
 
@@ -225,3 +225,29 @@ static func _card(g, cid: String) -> Dictionary:
 		if str(c.get("id", "")) == cid:
 			return c
 	return {}
+
+
+## A case built around cards the player was just told (`told`): the target is someone those cards
+## name and bear on, and the case leads with them, then adds the player's other board cards on the
+## same person (up to `most` in all). Strongest such target by the neutral juror. {} if none.
+static func told_case(g, told: Array, most: int = 4, exclude: Array = []) -> Dictionary:
+	var Analyst = load("res://tools/analyst.gd")
+	var view: Dictionary = WorkshopCanvas.view(g)
+	var cards: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in Analyst.EVIDENCE_KINDS and not c.get("profile_receipt", false))
+	var told_cards: Array = cards.filter(func(c): return str(c.id) in told)
+	var best: Dictionary = {}
+	for t in g.w.living():
+		if t.id in exclude:
+			continue
+		var lead: Array = told_cards.filter(func(c): return Analyst._bears_on(view, c, t.id)).map(func(c): return c.id)
+		if lead.is_empty():
+			continue
+		var rest: Array = cards.filter(func(c): return not (c.id in lead) and Analyst._bears_on(view, c, t.id)).map(func(c): return c.id)
+		var ids: Array = (lead + rest).slice(0, most)
+		var ev: Dictionary = Analyst.evaluate(g, view, ids, {}, t.id, Analyst.new_state(1.0))
+		# A case that supports its claim (the told reading points at them), not one it argues against.
+		if not ev.get("ready", false) or ev.get("impossible", true) or float(ev.lr) <= 1.0:
+			continue
+		if best.is_empty() or float(ev.lr) > float(best.lr):
+			best = {"target": t.id, "ids": ids, "lead": lead, "lr": float(ev.lr)}
+	return best

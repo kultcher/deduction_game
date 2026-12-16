@@ -1,5 +1,5 @@
 ## Agency scenario 6 (Michael, Dec 15): repeating an unchanged case can't be farmed. Organic: a
-## real deal played passively to its day-2 meeting (a bounded, setup-only search for a private gift
+## real deal played passively to its day-1 meeting (gift holders are mostly still private then) (a bounded, setup-only search for a private gift
 ## holder with an unshared reading). The holder confides it to the player (inorganic: a forced
 ## full-tier answer stands in for a trusted private talk), and the player files a case on someone
 ## the reading names, leading with it. The player presents it, then
@@ -40,7 +40,7 @@ func _init() -> void:
 
 
 func _deal(seed_v: int) -> bool:
-	var g = Seeds.play_to_meeting(seed_v, 2, NPCS)
+	var g = Seeds.play_to_meeting(seed_v, 1, NPCS)
 	if g == null:
 		return false
 	# Something to disclose: a private gift holder confides their readings to the player first
@@ -53,8 +53,8 @@ func _deal(seed_v: int) -> bool:
 	if told.is_empty():
 		_why(seed_v, "%s (%s) told no reading" % [holder.id, holder.role])
 		return false
-	var c: Dictionary = S.board_case(g, 4, [holder.id], true)
-	if c.is_empty() or not c.ids.any(func(id): return id in told):
+	var c: Dictionary = S.told_case(g, told, 4, [holder.id])
+	if c.is_empty():
 		_why(seed_v, "no case leading with the told reading (%s)" % str(c))
 		return false
 	var filed: Dictionary = S.file_case(g, c.ids, c.target)
@@ -67,7 +67,7 @@ func _deal(seed_v: int) -> bool:
 		return false
 	var again: Dictionary = S.present(g, filed.num, c.target, lids)
 	check(lids.all(func(l): return absf(again[l].shift) < 0.000001), "seed %d: the same-meeting repeat moves no one" % seed_v)
-	if not S.advance_to_meeting(g, 3):
+	if not S.advance_to_meeting(g, 2):
 		return true
 	lids = lids.filter(func(l): return g.w.by_id[l].alive)
 	var next: Dictionary = S.present(g, filed.num, c.target, lids)
