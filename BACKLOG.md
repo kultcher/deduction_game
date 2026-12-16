@@ -47,7 +47,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
     2. Evil seeds made-up information through a trusted townsperson `[tentative]`
     3. A gift-holder seeks protection before revealing `[decided: direction]`
     4. Good NPCs lie tactically `[open]`
-    5. \* Pointing the player to who knows more `[decided]`
+    5. Pointing the player to who knows more `[decided]`, not started (parked Dec 10)
     6. Augur bluff tuning `[open]`
     7. Augur chime-ins `[open]`
     8. A "your story changed" press at the podium `[open]`
@@ -464,6 +464,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   them." It builds on the friendship reports NPCs already give, and pairs with friends knowing
   each other's haunts (Lantern's `known_haunts` extension). Michael expects it to be mostly
   wording. Owners Beadle (when it's said) and Herald (the wording, for Michael). [decided]
+  **Not started:** parked on Dec 10, when the Priority and agency work took over. Nothing is built
+  and there's no branch (Beadle, Dec 16).
 
 - **Augur bluff tuning** (Michael, Dec 2, from sweep `#46827664616`). Augur bluffers were
   executed at roughly half the rate of other bluffs (`34.6%` bot / `31.6%` passive vs. `60–76%`
