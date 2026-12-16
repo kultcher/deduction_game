@@ -143,7 +143,10 @@ static func _compile_impl(view: Dictionary, cards: Array, case_data: Dictionary,
 	# (test_connections_cache on #799: the bare compile, cards none, cached vs fresh).
 	if not view.get("own_burden", {}).is_empty():
 		key_input.append(["own_burden", view.own_burden])
-	if cache_enabled:
+	# Flush any deferred movement-arena clear at compile entry, before any compiled-case
+	# or factor handles are taken (Bailiff on #1047).
+	var flushed: bool = Movement.Live.flush_pending_factor_clear()
+	if cache_enabled or flushed:
 		_ensure_cc_epoch()
 	var key: String = SolverBackend.cache_key(key_input)
 	if cache_enabled and _compiled.has(key):

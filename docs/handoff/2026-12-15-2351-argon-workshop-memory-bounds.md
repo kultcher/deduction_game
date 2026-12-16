@@ -42,3 +42,11 @@ Changes (all zero-drift):
 - **Golden verification (Windows, `tools/golden_capture.gd`):**
   - Two parallel captures (`g_mem_a` vs `g_mem_b`) identical at `--tol 0 --ignore engine` across all 5 seeds.
   - Matches CI `tools/golden/baseline_c1ff768` within `--tol 1e-12 --ignore engine` across all 5 seeds (`seed_42_7` and `seed_900_7` identical; `8`, `71`, `15` Windows vs Linux float rounding diffs `< 1e-12` on `seed_54875_10`, `seed_692_10`, `seed_98933_10`). Existing CI baseline untouched.
+
+## Follow-up (Bailiff on #1047)
+
+- **Deferred mid-case clear to compile entry:** moved `ClearMovementFactors()` out of `LiveActivity._ensure_factor_handle` (`workshop/live_activity_factors.gd`). When `_factor_handles.size() >= _factor_handle_cap` (`1024`) at `depth == 0`, `_ensure_factor_handle` now sets `_factor_clear_pending = true` instead of clearing `MovementFactors`, `PresenceWeights`, and `CompiledCases` mid-compile. `CaseEval._compile_impl` (`workshop/case_eval_classes.gd`) calls `Movement.Live.flush_pending_factor_clear()` right before `_ensure_cc_epoch()`, before any compiled-case or factor handles are acquired or looked up. `WorkshopCaches.clear_all()` (`workshop/caches.gd`) and epoch resets clear `_factor_clear_pending = false`.
+- **Regression test (`tools/test_factor_norm_handles.gd`):** added `_check_mid_compile_cap()` compiling 3 `joint_live` factors with `_factor_handle_cap = 1`; verified the arenas are not cleared mid-compile, all 3 movement factors and the compiled case match the uncapped baseline, and the next `CaseEval.compile(...)` flushes cleanly at compile entry (6 checks, 0 failures).
+- **Re-verified after fix:**
+  - 7/7 suites passed (`test_factor_norm_handles`, `test_case_eval`, `test_cache_clear_all`, `test_movement_cache_order`, `test_workshop_factor_cache`, `test_workshop_live_activity`, `test_connections_cache` in `224.0s`).
+  - Dual Windows golden captures identical at `--tol 0 --ignore engine`, matching `tools/golden/baseline_c1ff768` within `--tol 1e-12 --ignore engine` across all 5 seeds (`seed_42_7` and `seed_900_7` identical; 8/71/15 float diffs `< 1e-12`).

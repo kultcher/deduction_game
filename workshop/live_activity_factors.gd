@@ -3,6 +3,8 @@
 ## handles (split from `workshop/live_activity.gd`; part of LiveActivity's inheritance chain).
 extends "res://workshop/live_activity_pack.gd"
 static var _factor_handles: Dictionary = {}
+static var _factor_handle_cap: int = 1024
+static var _factor_clear_pending: bool = false
 static var _mru_factor = null
 static var _mru_handle: int = -1
 static var _mru_epoch: int = -1
@@ -643,6 +645,23 @@ static func _append_scene_packed(n: int, st: Dictionary, meta_ints: PackedInt32A
 			for v in cc:
 				meta_doubles.append(float(v))
 
+## Deferred mid-case clear for the C# movement/case arenas (Bailiff on #1047):
+## called only at a compile boundary where no compiled-case or factor handles are live.
+static func flush_pending_factor_clear() -> bool:
+	if not _factor_clear_pending:
+		return false
+	_factor_clear_pending = false
+	_factor_handles.clear()
+	_mru_factor = null
+	_mru_handle = -1
+	_mru_norm = 0
+	_mru_epoch = -1
+	var b = SolverBackend._bridge()
+	if b != null:
+		b.ClearMovementFactors()
+	return true
+
+
 ## `norm`: the scale the kernel scores this factor on, when it is the broken branch of a
 ## mixed list or count, or sits under one (0: its own). AttachListMix's SetListNorm writes the
 ## sound branch's scale into the broken branch's compiled factor and everything under it, so
@@ -661,6 +680,8 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		_factor_handles.clear()
 		_mru_factor = null
 		_mru_handle = -1
+		_mru_norm = 0
+		_factor_clear_pending = false
 		_mru_epoch = epoch
 	var day_share: float = float(factor.get("day_demon_share", 0.0))
 	var mix_key: String = str(factor.get("list_mix", {}).get("key", ""))
@@ -675,12 +696,6 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		_mru_handle = int(_factor_handles[hkey])
 		_mru_norm = norm
 		return _mru_handle
-	if depth == 0 and _factor_handles.size() >= 1024:
-		_factor_handles.clear()
-		_mru_factor = null
-		_mru_handle = -1
-		_mru_norm = 0
-		bridge.ClearMovementFactors()
 
 	var t0: int = Time.get_ticks_usec() if SolverBackend.profiling_enabled else 0
 	var profs: Array = factor.get("profiles", [])
@@ -865,6 +880,10 @@ static func _ensure_factor_handle(factor: Dictionary, norm: int = 0, depth: int 
 		else:
 			bridge.LiveAttachListMix(h, int(mix.watcher), float(mix.broken), float(mix.get("scale", 1.0)), bool(mix.get("cursed", false)), next_h, alt_h, int(mix.get("omen", 0)))
 	_factor_handles[hkey] = h
+	# Never clear C#'s movement/case arenas mid-compile: earlier factors or presence weights
+	# in the same compile loop would become stale (Bailiff on #1047). Defer to compile entry.
+	if depth == 0 and _factor_handles.size() >= _factor_handle_cap:
+		_factor_clear_pending = true
 	_mru_factor = factor
 	_mru_handle = h
 	_mru_norm = norm
