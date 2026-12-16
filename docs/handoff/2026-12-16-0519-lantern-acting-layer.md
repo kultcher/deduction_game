@@ -1,3 +1,26 @@
+- **Final gate** (Seneschal; 10 NPCs, seeds from 100000; main `505ddbb8` against this branch at
+  `8e4802c9`; everything after that is tests, docs and main's test-only and docs merges):
+
+  | | Passive, 294 paired seeds | Bot, 149 paired seeds |
+  |---|---|---|
+  | Good wins | 35.7% → 33.3% | 64.4% → 71.1% |
+  | Meetings with no hanging | 45.0% → 46.9% | 37.0% → 37.9% |
+  | Nominations per meeting | 2.24 → 2.22 | 2.11 → 2.07 |
+  | Unanimous votes | 9.4% → 10.6% | 12.2% → 12.8% |
+  | Wrongful hangings a game | 1.29 → 1.33 | 0.87 → 0.70 |
+
+  Runs: passive 49745927728 / 49745952627 (the branch run collected 294 of 300 games), bot with the
+  agency probes 49745940290 / 49745965604. Beadle's `momentum_gate.py` on the same pairs is the
+  official momentum read.
+- **Reach** (bot pair): a presented case carries a listener across the vote line from 0.05 to 0.15
+  below it 30% of the time (14% on main), from just under it 64% (44%), from 0.15 to 0.25 below 11%
+  (8%), and from further 2% (2%). The median move per listener a case reaches is 0.032 (0.004).
+  Quill's band table: Strong cases carry 68% of near-line listeners (63%), Moderate 70% (34%), Weak
+  43% (40%); voiced verdicts on Moderate cases now accept more than reject.
+- **Quill's scenario suite** (S1–S9, ten suites, both rules per run) passes; the one-deal cut-downs
+  of S1 and S6 are on the slow list, and both pass on this head.
+- **Not measured here:** the 7-NPC town.
+
 # The acting layer to main: attention, the squash and the lift by badge (Dec 16)
 
 **Agent:** Claude-Lantern · **Base:** main `505ddbb8` (after #1047, #1052, #1055, #1056) · **Branch:** `claude/agency-acting-layer`
