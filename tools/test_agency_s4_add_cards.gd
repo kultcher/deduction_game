@@ -74,7 +74,7 @@ func _arm(seed_v: int, arm: String):
 	var c: Dictionary = S.told_case(g, told, 2, [holder.id])
 	if c.is_empty() or c.ids.size() < 2:
 		return null
-	var four: Array = _strengthen(g, c.ids, c.target)
+	var four: Array = S.strengthen(g, c.ids, c.target)
 	if four.size() < 4:
 		return null
 	var ids: Array = {"two": c.ids, "four": four, "added": four.slice(2, 4)}[arm]
@@ -85,37 +85,3 @@ func _arm(seed_v: int, arm: String):
 	var r: Dictionary = S.present(g, filed.num, c.target, lids)
 	return {"mean": S.mean(lids.map(func(l): return float(r[l].shift))), "badge": S.badge(g, filed.compiled), "target": c.target}
 
-
-## The two-card case plus the two board cards that raise its strength most
-## (greedy, by the neutral juror's likelihood ratio). [] when no card raises it: a setup
-## condition on the cards, not on how anyone reacts.
-func _strengthen(g, ids: Array, target: String) -> Array:
-	var Analyst = load("res://tools/analyst.gd")
-	var view: Dictionary = S.WorkshopCanvas.view(g)
-	var pool: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in Analyst.EVIDENCE_KINDS \
-		and not c.get("profile_receipt", false) and not (c.id in ids)).map(func(c): return c.id)
-	var out: Array = ids.duplicate()
-	var lr: float = _lr(g, view, out, target)
-	for _i in 2:
-		var best: String = ""
-		var best_lr: float = lr
-		for cid in pool:
-			if cid in out:
-				continue
-			var v: float = _lr(g, view, out + [cid], target)
-			if v > best_lr * 1.02:
-				best = cid
-				best_lr = v
-		if best == "":
-			return []
-		out.append(best)
-		lr = best_lr
-	return out
-
-
-func _lr(g, view: Dictionary, ids: Array, target: String) -> float:
-	var Analyst = load("res://tools/analyst.gd")
-	var ev: Dictionary = Analyst.evaluate(g, view, ids, {}, target, Analyst.new_state(1.0))
-	if not ev.get("ready", false) or ev.get("impossible", true):
-		return 0.0
-	return float(ev.lr)

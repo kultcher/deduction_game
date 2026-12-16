@@ -251,3 +251,38 @@ static func told_case(g, told: Array, most: int = 4, exclude: Array = []) -> Dic
 		if best.is_empty() or float(ev.lr) > float(best.lr):
 			best = {"target": t.id, "ids": ids, "lead": lead, "lr": float(ev.lr)}
 	return best
+
+
+## A case's cards plus the two board cards that raise its strength most
+## (greedy, by the neutral juror's likelihood ratio). [] when no card raises it: a setup
+## condition on the cards, not on how anyone reacts.
+static func strengthen(g, ids: Array, target: String) -> Array:
+	var Analyst = load("res://tools/analyst.gd")
+	var view: Dictionary = WorkshopCanvas.view(g)
+	var pool: Array = view.get("cards", []).filter(func(c): return str(c.get("kind", "")) in Analyst.EVIDENCE_KINDS \
+		and not c.get("profile_receipt", false) and not (c.id in ids)).map(func(c): return c.id)
+	var out: Array = ids.duplicate()
+	var lr: float = _lr(g, view, out, target)
+	for _i in 2:
+		var best: String = ""
+		var best_lr: float = lr
+		for cid in pool:
+			if cid in out:
+				continue
+			var v: float = _lr(g, view, out + [cid], target)
+			if v > best_lr * 1.02:
+				best = cid
+				best_lr = v
+		if best == "":
+			return []
+		out.append(best)
+		lr = best_lr
+	return out
+
+
+static func _lr(g, view: Dictionary, ids: Array, target: String) -> float:
+	var Analyst = load("res://tools/analyst.gd")
+	var ev: Dictionary = Analyst.evaluate(g, view, ids, {}, target, Analyst.new_state(1.0))
+	if not ev.get("ready", false) or ev.get("impossible", true):
+		return 0.0
+	return float(ev.lr)
