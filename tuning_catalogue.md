@@ -841,7 +841,7 @@ it: a retired value kept for compatibility, or a candidate for deletion.
 | `REASON_LOO_MIN_SHIFT` | `0.08` |  | `workshop/reason_attribution.gd` |
 | `REASON_LOO_COVERED_SHARE` | `0.5` |  | `workshop/reason_attribution_base.gd` |
 | `REASON_LOO_MAX_OTHER_CARDS` | `6` |  | `workshop/reason_attribution_base.gd` |
-| `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.01` |  | `workshop/reason_attribution.gd` |
+| `REASON_CIRCUMSTANTIAL_MIN_APPLIED` | `0.007` | Was 0.01: scaled by the acting squash (0.7) with the acting layer, as REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on. | `workshop/reason_attribution.gd` |
 | `REASON_ELIMINATION_MIN_REQ` | `0.15` |  | `workshop/reason_attribution.gd` |
 | `DOUBT_FALSE_NW_GENERAL` | `0.5` | Shared-model source and interval doubt (`workshop/source_doubt.gd`) | `workshop/source_doubt.gd` |
 | `DOUBT_CAUGHT_ALIBI_NIGHT` | `0.75` |  | `workshop/source_doubt.gd` |

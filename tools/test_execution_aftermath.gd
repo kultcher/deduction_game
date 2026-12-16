@@ -302,7 +302,9 @@ func _test_freed_soul() -> void:
 	# to explain them, so the fixture no longer reaches the old 0.25 cap (purge phase 2).
 	# What the cap's removal guards is checked directly: the restore keeps the genuine
 	# pre-turn suspicion, and the public reading heard while turned still adds to it.
-	_check(Mind.susp(victim, suspect.id) > pre_turn_susp + 0.02,
+	# A margin of 0.005: the acting layer (Michael, Dec 15) pulls what the NPC acts on toward its
+	# prior, so the public reading adds about 0.011 here where it added over 0.02.
+	_check(Mind.susp(victim, suspect.id) > pre_turn_susp + 0.005,
 		"freed soul keeps genuine pre-turn suspicion and adds the public reading (%.3f, was %.3f)" % [Mind.susp(victim, suspect.id), pre_turn_susp])
 	_check(victim.workshop_state.outside.values().all(func(v): return is_equal_approx(float(v), 0.1)),
 		"freed soul outside layer remains strictly flat at 0.1")

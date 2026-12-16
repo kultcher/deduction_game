@@ -1641,7 +1641,9 @@ class Workshop:
 	const REASON_LOO_MIN_SHIFT = 0.08
 	const REASON_LOO_COVERED_SHARE = 0.5
 	const REASON_LOO_MAX_OTHER_CARDS = 6
-	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.01
+	## Was 0.01: scaled by the acting squash (0.7) with the acting layer, as
+	## REASON_MIN_SUSPECT_REQUESTED, since an incident's applied push is measured on what the NPC acts on.
+	const REASON_CIRCUMSTANTIAL_MIN_APPLIED = 0.007
 	const REASON_ELIMINATION_MIN_REQ = 0.15
 
 	## Shared-model source and interval doubt (`workshop/source_doubt.gd`)

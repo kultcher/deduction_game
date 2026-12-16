@@ -65,7 +65,9 @@ func _init() -> void:
 		if g.has_meta("good_pick") and g.w.by_id[g.get_meta("good_pick")].is_evil():
 			continue
 		if _ended_at_meeting(g):
-			if at_meeting == null:
+			# A game with a good soul who has room for a death line, for _check_martyr (the acting
+			# layer, Dec 16, moved which games end at a meeting and how full their souls' lines are).
+			if at_meeting == null and not _martyr_candidates(g).is_empty():
 				at_meeting = g
 		elif overnight == null:
 			overnight = g
@@ -128,14 +130,19 @@ func _check_plan(g: Game) -> void:
 	check(not wrong.is_empty() and wrong.all(func(s): return not s.get("guess_correct", true)), "%s: a wrong guess is marked wrong" % tag)
 	check(plan.steps.all(func(s): return s.align_text == (RevealPlan.ALIGN_EVIL if s.evil else RevealPlan.ALIGN_GOOD)), "%s: each card's alignment text matches" % tag)
 
+## Living good souls (never Marked) with room for a death line, fewest moments first.
+func _martyr_candidates(g: Game) -> Array:
+	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and x.secret_mod != "marked" and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
+	goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	return goods
+
 ## Codex on #499: a Martyr who died in another's place isn't reported as hanged.
 func _check_martyr(g: Game) -> void:
 	# Someone good with room for a death line: at most one key moment of their own while alive
 	# (a fixed seed's game moves as beliefs change; Lantern, Nov 21).
 	# The fewest moments first, and never a Marked soul (its burden is a moment of its own once
 	# it's dead), so the death line has room whatever the deal.
-	var goods: Array = g.w.npcs.filter(func(x): return not x.is_evil() and x.alive and x.secret_mod != "marked" and RevealPlan.key_moments(g, x).size() < RevealPlan.MAX_MOMENTS)
-	goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
+	var goods: Array = _martyr_candidates(g)
 	if goods.is_empty():
 		goods = g.w.npcs.filter(func(x): return not x.is_evil() and x.secret_mod != "marked")
 		goods.sort_custom(func(a, b): return RevealPlan.key_moments(g, a).size() < RevealPlan.key_moments(g, b).size())
@@ -154,18 +161,28 @@ func _check_martyr(g: Game) -> void:
 	n.death_cause = keep[1]
 	n.death_day = keep[2]
 	# Codex on #499: a made-up daytime reading (the Augur's, at evening) is dated by day.
-	var liar = g.w.npcs.filter(func(x): return x.is_evil())[0]
+	# The soul with the most room for the line once its own made-up readings are set aside: the
+	# dating is what's checked, and a Changeling's worn faces and a false claim can fill an evil
+	# soul's two (the acting layer, Dec 16, moved which game this is). The log's order is restored.
 	var entries: Array = g.w.dlog.entries
-	var saved: Array = entries.filter(func(e): return e["type"] == "fake_info" and e["actor"] == liar.id)
-	for e in saved:
+	var original: Array = entries.duplicate()
+	var fakes: Array = entries.filter(func(e): return e["type"] == "fake_info")
+	for e in fakes:
 		entries.erase(e)
+	var liar = null
+	var room: int = 1 << 20
+	for x in g.w.npcs:
+		var used: int = RevealPlan.key_moments(g, x).size()
+		if used < room:
+			room = used
+			liar = x
 	entries.append({"type": "fake_info", "actor": liar.id, "target": "", "day": 2, "phase": "Evening", "data": {}, "reason": ""})
 	check(RevealPlan.key_moments(g, liar).has(RevealPlan.MOMENT_FABRICATED % "second day"), "a made-up evening reading is dated by day (got %s)" % str(RevealPlan.key_moments(g, liar)))
 	entries.pop_back()
 	entries.append({"type": "fake_info", "actor": liar.id, "target": "", "day": 2, "phase": "Night", "data": {}, "reason": ""})
 	check(RevealPlan.key_moments(g, liar).has(RevealPlan.MOMENT_FABRICATED % "second night"), "a made-up night reading is dated by night")
-	entries.pop_back()
-	entries.append_array(saved)
+	entries.clear()
+	entries.append_array(original)
 	# Codex on #499: a poisoned reading is matched by its own recorded cause, not by day number,
 	# so a daytime gift poisoned the night before reads as poisoned; a Marked misread doesn't.
 	var reader = g.w.npcs.filter(func(x): return not x.is_evil() and x.secret_mod == "")[0]
