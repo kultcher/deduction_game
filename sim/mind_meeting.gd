@@ -1737,6 +1737,18 @@ static func _good_nomination_impl(w, n, m: Dictionary, block: String, trace_id: 
 			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "prefers_existing_block",
 				"block": block, "block_suspicion": block_s, "candidate_score": s}, t.id, trace_id)
 			return null  # content with who is already on the block
+		# It would nominate them, but fears they're the Revenant: the same cost its vote would weigh
+		# (Michael, Dec 15), so it never calls for a hanging it would then refuse. Too unsure to brave
+		# the curse, it looks to its next suspect, who must clear its bar on their own. It says so
+		# only when the curse alone held it back: after the lie and block gates, and not when the
+		# settled block would have stopped it anyway (Codex on #1052).
+		var curse_cost: float = _vote().revenant_fear_cost(w, n, t.id)
+		if curse_cost > 0.0 and s - curse_cost < thr:
+			w.dlog.decision(n.id, "nomination", "gate", false, {"gate": "revenant_curse_fear",
+				"score": s, "curse_cost": curse_cost, "threshold": thr}, t.id, trace_id)
+			if s >= settled_thr:
+				_note_curse_wish(m, n.id, t.id, block, s)
+			continue
 		# Held back only by the settled block, after every other gate: one who'd rather hang whoever
 		# is on the block, or who waits on a same-day lie, wouldn't have nominated anyway, so it
 		# mustn't say it wants someone else hanged (Codex on #854).
@@ -1766,6 +1778,58 @@ static func _note_settled_wish(m: Dictionary, by: String, want: String, block: S
 	if m["settled_wishes"].any(func(x): return x["by"] == by):
 		return
 	m["settled_wishes"].append({"by": by, "want": want, "block": block, "score": score})
+
+
+## A good nominator that would have named `want` but for fearing they're the Revenant (Michael,
+## Dec 15): kept so it can say so, once a meeting each (curse_remark). Tied to the block it was
+## weighed against: a new block means a new reckoning (Codex on #1052).
+static func _note_curse_wish(m: Dictionary, by: String, want: String, block: String, score: float) -> void:
+	if not m.has("curse_wishes"):
+		m["curse_wishes"] = []
+	for x in m["curse_wishes"]:
+		if x["by"] == by and x["want"] == want:
+			x["block"] = block
+			x["score"] = score
+			return
+	m["curse_wishes"].append({"by": by, "want": want, "block": block, "score": score, "said": false})
+
+
+## What a nominator held back by the Revenant's curse says (Michael, Dec 15), once a meeting each:
+## `by`'s own wish when it is about to nominate someone else, else (`by` "") the strongest unsaid
+## wish when nobody nominates. {} if none. An evil member's wish is its good self's, from the
+## shadow nomination: it never says it would nominate a teammate.
+static func curse_remark(w, by: String = "") -> Dictionary:
+	var m: Dictionary = w.meeting
+	var wishes: Array = []
+	for x in m.get("curse_wishes", []):
+		if x["said"] or (by != "" and x["by"] != by):
+			continue
+		var n = w.by_id.get(x["by"], null)
+		var wt = w.by_id.get(x["want"], null)
+		if n == null or not n.alive or n.silenced or wt == null or not wt.alive:
+			continue
+		# Someone else already named them: the curse no longer keeps them from a vote (Codex on #1052).
+		if wt.id in m.get("nominated", []) or wt.id == str(m.get("block", "")):
+			continue
+		# Weighed against an earlier block: whoever is on it now may be one it would rather see
+		# hanged, so the curse may no longer be what holds it back (Codex on #1052).
+		if str(x.get("block", "")) != str(m.get("block", "")):
+			continue
+		if n.is_evil() and Evil.is_teammate(w, n, wt.id):
+			continue
+		wishes.append(x)
+	if wishes.is_empty():
+		return {}
+	wishes.sort_custom(func(a, b): return a["score"] > b["score"] if not is_equal_approx(a["score"], b["score"]) else a["by"] < b["by"])
+	var x: Dictionary = wishes[0]
+	for y in m["curse_wishes"]:
+		if y["by"] == x["by"]:
+			y["said"] = true
+	var speaker = w.by_id[x["by"]]
+	var want_name: String = w.by_id[x["want"]].name
+	w.dlog.think(speaker.id, "curse_remark", "Would nominate %s, but fears they are the Revenant." % want_name, {"want": x["want"]})
+	# Approved wording (Michael, Dec 15: line A, softened to "could"); per-voice lines in sim/voices.
+	return say_voiced(speaker, "nominate_withheld_revenant", "I would name %s, but I fear they could be the Revenant, and their hanging would turn one of us." % want_name, {"want": want_name})
 
 
 ## Once a meeting, when nobody else nominates: one who wanted someone else hanged says so

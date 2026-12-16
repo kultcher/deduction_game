@@ -315,10 +315,18 @@ static func note_already_public(g, is_case: bool, with_voice: bool) -> void:
 static func _next_npc_nomination(g) -> bool:
 	var nm = Mind.next_nomination(g.w)
 	if nm == null:
+		# Held back by the Revenant's curse, with nobody else nominating (Michael, Dec 15).
+		var cursed: Dictionary = Mind.curse_remark(g.w)
+		if not cursed.is_empty():
+			g._line(cursed)
 		var settled: Dictionary = Mind.settled_remark(g.w)
 		if not settled.is_empty():
 			g._line(settled)
 		return false
+	# "I would nominate X, but I fear they are the Revenant", before naming its next suspect.
+	var cursed_by: Dictionary = Mind.curse_remark(g.w, str(nm["by"]))
+	if not cursed_by.is_empty():
+		g._line(cursed_by)
 	g.w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
 	g.w.meeting["pending"]["case_facts"] = nm.get("case_facts", []).duplicate(true)
 	if not nm.get("spoken_facts", []).is_empty():
