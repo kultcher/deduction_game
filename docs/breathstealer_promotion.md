@@ -5,6 +5,12 @@ Dec 1, 2026 - Michael
 ## The Problem
 - The Breathstealer has long been a weak point for evil and a boon for good. Silence just doesn't do much by itself, even when it's not tied to the Breathstealer's day movement, which was leading town to ID and execute the Breathstealer quickly every time it appeared. The Breathstealer was also loud, which closed off other minion worlds.
 
+## Decided (Michael, Dec 16)
+
+- **The Breathstealer will not be the default Demon.** It stays an experimental Demon, for its
+  own and mixed-Demon scripts. The promotion is built; what's left is the backlog item
+  "Breathstealer integration and support".
+
 ## Decided (Michael, Dec 6)
 
 - **The Breathstealer becomes an experimental Demon.** It leaves the Minion list, through

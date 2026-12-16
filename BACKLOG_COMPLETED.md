@@ -10,6 +10,41 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 16, 2026 (Michael; recorded by Claude-Vicar)
+
+- **The Breathstealer overhaul** closes as done: the Demon promotion is built. "Silence still
+  confirms the good" is dropped as stale. The Breathstealer will not be the default Demon. The rest
+  (mixed-Demon scripts, the four audit gaps, more sources of silence) moved to "Breathstealer
+  integration and support" (section 4). (Michael, Dec 16.) The entry as it stood:
+
+  - **The Breathstealer overhaul** (Michael, Nov 17; Demon promotion built `#804` / `#832` / `#840`
+    / `#874` / `#875`; notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md)). The
+    experimental delayed Demon (Night 0 visit -> Day 1 dawn silence -> Night 1 death, Warden walking
+    from Night 0, quiet-night support and delayed Warden save credits) is built. Still open:
+    - **Silence still confirms the good.** Unless evil gets cover, a silenced person is proven good.
+      Options: (a) silence a suspected teammate as cover; (b) silence goes quiet (no announcement,
+      stonewalling with a private tell, evil can feign it); (c) both; or a good secret / optional
+      silence. `[open]`
+    - **Experimental → default promotion:** decide whether the Demon version replaces an ordinary
+      script slot or stays on mixed-Demon scripts (`Mixed Demon scripts: evil coordinates the Demon's type`,
+      Priority item 3).
+    - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
+      - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
+        (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
+        known, so on a mixed Demon + Breathstealer script a quiet Night 1 immediately credits the
+        Night 0 guard (and logs `credits: 0` for evil bluffs) even before any silencing occurs.
+      - *Night 0 quiet guards skipped by the route model:* `LiveActivity.quiet_guard_cards`
+        (`workshop/live_activity_factors.gd`) still filters `night < 1`, so a Night 0 Warden guard
+        behind a quiet Night 1 never enters the `GuardedDemon` route check.
+      - *Mixed-script Night 0 Warden walk rate in C#:* `LiveActivity.cs` scales the Warden's Night 0
+        `ProfGift` walk rate by `delayedShare`, whereas the sim (`Warden.first_guard_night`) walks
+        the Warden on Night 0 100% of the time whenever Breathstealer is on the script.
+      - *Passer-by trace trade-off:* death-night passers-by no longer mix into delayed-kill scenes
+        (`sim/world_night.gd` skips passers when `tn != day`), which avoids cross-night mixing by
+        leaving Breathstealer scenes with zero passer-by traces (visit-night `night_walkers` aren't
+        archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
+        can still carry red-herring traces.
+
 ## Built, Dec 16, 2026 (closed by Claude-Vicar, backlog refresh for Michael)
 
 - **Psychologist `pair` inference for NPCs** (Priority 2) is built: #961 weighs the pair per world for every listener, with an evil speaker's statement true 0.35 of the time (Michael, Dec 12). The entry as it stood:

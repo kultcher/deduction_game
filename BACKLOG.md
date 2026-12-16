@@ -59,7 +59,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
   1. Expanded dialogue and trust management `[tentative]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
-  2. The Breathstealer overhaul `[open]`
+  2. Breathstealer integration and support `[open]`
   3. Additional burdens `[open]`
   4. New general roles `[open]`
   5. The "words matter" script `[open]`
@@ -162,12 +162,8 @@ as a sub-point. Owners are as before; where none was named, Michael set one (Dec
 
      [deferred]
 
-   - **Mixed Demon scripts: evil coordinates the Demon's type** (Michael, Dec 4, via Seneschal).
-     Once mixed-Demon scripts can include the Breathstealer (the solo-Breathstealer prototype is on
-     `argon/breathstealer-demon-proto`), the evil team should coordinate not only who to scapegoat
-     but whether to hide which kind of Demon theirs is. Owner: **Beadle**.
-
-     [open]
+   - **Mixed Demon scripts: evil coordinates the Demon's type:** moved into "Breathstealer
+     integration and support" (section 4; Michael, Dec 16). Still part of smarter evil.
 
    - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
      #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
@@ -596,18 +592,15 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   [deferred]
 
-- **The Breathstealer overhaul** (Michael, Nov 17; Demon promotion built `#804` / `#832` / `#840`
-  / `#874` / `#875`; notes in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md)). The
-  experimental delayed Demon (Night 0 visit -> Day 1 dawn silence -> Night 1 death, Warden walking
-  from Night 0, quiet-night support and delayed Warden save credits) is built. Still open:
-  - **Silence still confirms the good.** Unless evil gets cover, a silenced person is proven good.
-    Options: (a) silence a suspected teammate as cover; (b) silence goes quiet (no announcement,
-    stonewalling with a private tell, evil can feign it); (c) both; or a good secret / optional
-    silence. `[open]`
-  - **Experimental → default promotion:** decide whether the Demon version replaces an ordinary
-    script slot or stays on mixed-Demon scripts (`Mixed Demon scripts: evil coordinates the Demon's type`,
-    Priority item 3).
-  - **Remaining gaps after #804 / #840 / #874 / #875 (Argon audit, Dec 9):**
+- **Breathstealer integration and support** (Michael, Dec 16). Replaces "The Breathstealer
+  overhaul", whose Demon promotion is built (`#804` / `#832` / `#840` / `#874` / `#875`; closed Dec
+  16). **Settled (Michael, Dec 16): the Breathstealer will not be the default Demon;** it stays an
+  experimental Demon for its own and mixed-Demon scripts. Notes:
+  [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md). What's left, in one item:
+  - **Mixed-Demon scripts: evil coordinates the Demon's type** (moved from Priority 3, Michael,
+    Dec 4). On a script with more than one Demon type, the evil team coordinates not only whom to
+    scapegoat but whether to hide which kind of Demon theirs is. Owner: **Beadle**.
+  - **The four code gaps from Argon's audit (Dec 9):**
     - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
       (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
       known, so on a mixed Demon + Breathstealer script a quiet Night 1 immediately credits the
@@ -623,6 +616,14 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
       leaving Breathstealer scenes with zero passer-by traces (visit-night `night_walkers` aren't
       archived). Decide later if visit-night passers-by should be archived so Breathstealer scenes
       can still carry red-herring traces.
+  - **More silence-based roles and Burdens,** so a silence isn't a sure sign of the
+    Breathstealer, as listed in [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md),
+    "Silence Source Expansion": the Burden Hush-Fever, the Minion Anathema, the Townsfolk Anchorite,
+    and a Confessor silenced the next day instead of forgetting; also evil feigning silence, and
+    silence that comes on through the day. Each is still an idea, not a commitment.
+
+  Owners: **Beadle** (evil's play), **Lantern** (the route model and the C# walk rate), **Quill**
+  (traces), new roles through Michael. `[open]`
 
 - **Additional burdens** (Michael, Dec 12; moved out of the Priority entry on Burdens). `Carouser`
   and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector` and `Grudge` (none built yet;
