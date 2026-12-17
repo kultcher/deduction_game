@@ -696,7 +696,7 @@ func _answer_question(rq: Dictionary) -> String:
 			if str(rq.get("answers", "")) == "pair":
 				var o: String = str(rq.get("other", ""))
 				return "answer " + (t if sc.get(t, 0.0) <= sc.get(o, 0.0) else o)
-			return "yes" if sc.get(t, 0.0) < VOTE_P else "no"
+			return "yes" if sc.get(t, 0.0) <= DEFEND_P else ("no" if sc.get(t, 0.0) >= VOTE_P else "unsure")
 		"vote", "stock":
 			return "yes" if sc.get(t, 0.0) >= VOTE_P else "no"
 		"seen":

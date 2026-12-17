@@ -116,7 +116,6 @@ static func _testimony_turn(g) -> void:
 	_meeting_opened(g)
 
 
-<<<<<<< HEAD
 ## The player moved to hang t: each soul they told t was good holds them to it, as a broken promise
 ## (NPC questions stage 3; Michael, Dec 17).
 static func _held_to_word(g, t_id: String, how: String) -> void:
@@ -124,12 +123,8 @@ static func _held_to_word(g, t_id: String, how: String) -> void:
 		g._narr("%s remembers you vouched for %s." % [n.name, g.w.by_id[t_id].name])
 
 
-## DRAFT (Michael's): what the room strip says the town is judging at the stock-taking beat.
-const STOCK_HEADING = "On the claim that %s was one of the evil:"
-=======
 ## What the room strip says the town is weighing at the stock-taking beat (Michael, Dec 17).
 const STOCK_HEADING = "What the town makes of %s's hanging:"
->>>>>>> origin/claude/vagabond-stock-meeting
 
 ## Taking stock at the meeting (docs/design/npc_questions.md; Michael, Dec 11 and 17): after the
 ## testimony, before nominations, the town says what it makes of yesterday's hanging, from the second

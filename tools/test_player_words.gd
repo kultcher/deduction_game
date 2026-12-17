@@ -86,6 +86,29 @@ func _relay(g) -> void:
 	var direct: Dictionary = l2.player_words.get(t.id, {}).duplicate()
 	Social._deliver(w, s, l2, it)
 	_check(l2.player_words.get(t.id, {}) == direct, "%s, told directly that %s is good, keeps that over the hearsay" % [l2.name, t.name])
+	var cred_before_direct: Dictionary = l2.claim_record.get(t.id, {}).duplicate(true)
+	var before_direct_push: Dictionary = l2.player_words.get(t.id, {}).duplicate()
+	Social._deliver(w, s, l2, it)
+	_check(l2.player_words.get(t.id, {}) == before_direct_push and l2.claim_record.get(t.id, {}) == cred_before_direct,
+		"direct word stands and hearsay does not double-record credibility")
+	# 2nd-hop attenuation & no bounce-back to the original teller.
+	var bounce = Social._pick_item(w, l, s)
+	_check(PlayerWords.share_items(w, l, s, 1.0).is_empty() and s.hearsay.all(func(h): return str(h.get("kind", "")) != "player_word") and (bounce == null or str(bounce.get("kind", "")) != "player_word"),
+		"%s does not bounce a heard player_word back to %s" % [l.name, s.name])
+	var c_hop2 = good[4]
+	var hs_list: Array = l.hearsay.filter(func(h): return str(h.get("kind", "")) == "player_word" and str(h.get("about", "")) == t.id)
+	_check(not hs_list.is_empty() and is_equal_approx(float(hs_list[0].get("push", 0.0)), Tuning.Questions.WORD_SUSPECT * wgt),
+		"1st-hop hearsay stores the attenuated push (%.3f)" % [Tuning.Questions.WORD_SUSPECT * wgt])
+	if not hs_list.is_empty():
+		var wgt2: float = PlayerWords.relay_weight(c_hop2, l.id)
+		Social._deliver(w, l, c_hop2, hs_list[0])
+		_check(is_equal_approx(float(c_hop2.player_words.get(t.id, {}).get("push", 0.0)), Tuning.Questions.WORD_SUSPECT * wgt * wgt2),
+			"2nd-hop hearsay attenuates by both relay weights (%.3f)" % [Tuning.Questions.WORD_SUSPECT * wgt * wgt2])
+	# Same-day reversal gets a distinct share key so it isn't blocked by the morning's share.
+	_answer(g, s, "sure_good", {"id": t.id})
+	var rev_items: Array = PlayerWords.share_items(w, s, l, 1.0).filter(func(x): return str(x[1].about) == t.id)
+	_check(not rev_items.is_empty() and not Social._told(s, l, rev_items[0][1].key),
+		"same-day reversal uses a distinct key so %s can share it with %s" % [s.name, l.name])
 
 
 ## Evil passes on only the player's words that mislead.
@@ -124,7 +147,7 @@ func _went_back(g) -> void:
 	var before: float = s.trust
 	var r: Dictionary = _answer(g, s, "suspect", {"id": t.id})
 	_check(s.player_answers.back().get("went_back_on", []) == [t.id], "calling %s a suspect after vouching for them goes back on it" % t.name)
-	_check(r.lines.any(func(l): return str(l.get("statement", "")) == "That's not what you told me before."), "and %s says so" % s.name)
+	_check(r.lines.size() == 1 and str(r.lines[0].get("statement", "")) == "That's not what you told me before.", "and %s replies only that they went back on their word" % s.name)
 	_check(s.trust < before and s.grievances.any(func(x): return str(x.why).begins_with("the Demonologist broke their word (")),
 		"%s trusts the player less and holds it against them (%.2f -> %.2f)" % [s.name, before, s.trust])
 
