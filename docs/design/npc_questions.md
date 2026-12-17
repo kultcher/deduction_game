@@ -121,8 +121,12 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   who reads it the other way, then one more only if near certain; three at most. Those who can't say
   don't speak, nor do the silenced. Each says what they make of the hanged and the count; the first
   also says what it means. Evil speaks from its cover, by the 2a rule.
-- **The room strip** shows everyone else: "One of them, I'd say." / "I can't say." /
-  "Innocent, I fear.", under the heading "On the claim that X was one of the evil:" (draft).
+- **The room strip** shows everyone else: "One of them, I'd say." / "Hard to say." /
+  "Innocent, I fear.", under the heading "What the town makes of X's hanging:".
+- **Wording (Michael, Dec 17):** "The talk turns to X's hanging."; the prompt "Say where you stand:
+  'agree' if X was one of them, 'disagree' if X was innocent. Anything else, and you keep your
+  counsel."; the buttons "Say X was one of them" / "Say X was innocent"; and "You tell the town you
+  believe X was one of them / was innocent."
 - **Trust, as an accusation** (Michael, Dec 17): each listener who reads the hanged the same way as
   a speaker warms to that speaker (`Social.agreement_trust`, once a day per pair). No pressure on
   nominations: the dead can't be nominated.
@@ -162,9 +166,10 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   passed-on case of the player's), hearing them (`Social._deliver`), the citation and the "held to it"
   rules. The record goes through `w.player_statement` (set by the game), so the sim doesn't call the
   game.
-- Citations: an accusation with no reason of its own ("I don't trust X. The Demonologist told me they
-  suspect them too."), and a supporter at a trial, for or against. Drafts, with the "That's not what
-  you told me before." reply and the "X remembers you said Y was good." narration.
+- Citations: an accusation with no reason of its own ("I don't trust X. The Demonologist told me as
+  much, in private."), and a supporter at a trial ("The Demonologist told me, in private, that X is
+  good." / "...that they suspect X."). The reply "That's not what you told me before." and the
+  narration "N remembers you vouched for X." (wording approved by Michael, Dec 17).
 - `tools/autoplay.gd`: the active bot answers questions and the meeting beat from its own reading.
 
 ## Decided: answers draw out what the asker knows (Michael with Claude-Vagabond, Dec 17)

@@ -98,7 +98,7 @@ static func share_items(w, s, l, gos: float) -> Array:
 			if s.is_evil() and (dir == "evil") == w.by_id[about].is_evil():
 				continue  # the player is right about them: evil keeps it quiet
 			out.append([gos * Tuning.Social.SHARE_CASE_GOSSIP_SCALE, {"kind": "player_word", "about": about, "direction": dir, "q": kind,
-				"push": push_of(kind, dir), "day": int(rec.get("day", -1)), "from": "player", "key": "player_word:%s:%d" % [about, int(rec.get("day", -1))]}])
+				"push": push_of(kind, dir), "day": int(rec.get("day", -1)), "from": "player", "key": "player_word:%s:%s:%d" % [about, dir, int(rec.get("day", -1))]}])
 	return out
 
 
@@ -115,7 +115,7 @@ static func hear(w, s, l, item: Dictionary, wgt: float) -> void:
 		if absf(float(entry.push)) > 0.0 and prev != entry:
 			l.player_words[about] = entry
 			changed = true
-	if w.player_statement.is_valid():
+	if changed and w.player_statement.is_valid():
 		w.player_statement.call(l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * wgt)
 	if changed:
 		_mind().refresh_beliefs(w, l, " (word of what the Demonologist said)")
@@ -180,6 +180,7 @@ static func acted_against(w, t_id: String, how: String) -> Array:
 		if tw.is_empty() or str(tw.direction) != "good" or tw.rec.get("held", false):
 			continue
 		tw.rec["held"] = true
-		break_word(w, n, "told me %s was good, then %s them" % [t_id, how])
+		var t_name: String = w.by_id[t_id].name if w.by_id.has(t_id) else t_id
+		break_word(w, n, "told me %s was good, then %s them" % [t_name, how])
 		out.append(n)
 	return out

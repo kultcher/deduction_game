@@ -299,15 +299,17 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 		return {"lines": [], "facts": [], "claims": [], "promise": "", "error": "dead"}
 	var record: Dictionary = {"day": int(w.day), "kind": q, "target": target}
 	var changed: bool = false
+	var reply_how: String = ""
+	var reply_why: String = ""
+	var reply_line: Dictionary = {}
 	match q:
 		"suspect", "sure_good":
 			var direction: String = "evil" if q == "suspect" else "good"
-			var how: String = reception(w, n, target, direction)
+			reply_how = reception(w, n, target, direction)
+			reply_why = "%s %s" % [q, target]
 			changed = _word(w, n, target, Q.WORD_SUSPECT if q == "suspect" else -Q.WORD_SURE_GOOD)
-			if _rapport(w, n, how, "%s %s" % [q, target]):
-				record["rapport"] = true
 			claims_made.append([direction, target])
-			lines.append(_reply(w, n, q, how, target))
+			reply_line = _reply(w, n, q, reply_how, target)
 			if q == "sure_good" and n.is_evil() and C.is_demon(n.role) and target != n.id:
 				# The Demon already knows who's good; killing the one the player just named would tell
 				# the player who asked (Michael, Dec 16). It spares them tonight.
@@ -328,12 +330,11 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					record["doubted"] = doubted
 					changed = _word(w, n, target, -Q.WORD_CLAIM)
 					changed = _word(w, n, doubted, Q.WORD_CLAIM) or changed
-					var how: String = reception(w, n, target, "good")
-					if _rapport(w, n, how, "claim %s over %s" % [target, doubted]):
-						record["rapport"] = true
+					reply_how = reception(w, n, target, "good")
+					reply_why = "claim %s over %s" % [target, doubted]
 					claims_made.append(["good", target])
 					claims_made.append(["evil", doubted])
-					lines.append(_reply(w, n, "claim", how, target))
+					reply_line = _reply(w, n, "claim", reply_how, target)
 			else:
 				var yes: int = int(ans.get("yes", 0))
 				record["answer"] = yes
@@ -342,21 +343,20 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 				else:
 					var direction: String = "good" if yes > 0 else "evil"
 					changed = _word(w, n, target, -Q.WORD_CLAIM if yes > 0 else Q.WORD_CLAIM)
-					var how: String = reception(w, n, target, direction)
-					if _rapport(w, n, how, "claim %s" % target):
-						record["rapport"] = true
+					reply_how = reception(w, n, target, direction)
+					reply_why = "claim %s" % target
 					claims_made.append([direction, target])
-					lines.append(_reply(w, n, "claim", how, target))
+					reply_line = _reply(w, n, "claim", reply_how, target)
 		"vote":
 			var yes: int = int(ans.get("yes", 0))
 			record["answer"] = yes
 			if yes > 0:
 				changed = _word(w, n, target, Q.WORD_VOTE)
-				if _rapport(w, n, "agree", "vote %s" % target):
-					record["rapport"] = true
+				reply_how = "agree"
+				reply_why = "vote %s" % target
 				claims_made.append(["evil", target])
 				promise = target
-				lines.append(_mind().say_voiced(n, "question_reply_vote_yes", "Good. I'll hold you to that.", {"target": w.by_id[target].name}))
+				reply_line = _mind().say_voiced(n, "question_reply_vote_yes", "Good. I'll hold you to that.", {"target": w.by_id[target].name})
 			elif yes < 0:
 				if _rapport(w, n, "contradict", "vote %s" % target):
 					record["rapport"] = true
@@ -379,11 +379,10 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			else:
 				var direction: String = "evil" if yes > 0 else "good"
 				changed = _word(w, n, target, Tuning.TakingStock.WORD_STOCK if yes > 0 else -Tuning.TakingStock.WORD_STOCK)
-				var how: String = stock_reception(w, n, w.by_id[target], direction)
-				if _rapport(w, n, how, "stock %s" % target):
-					record["rapport"] = true
+				reply_how = stock_reception(w, n, w.by_id[target], direction)
+				reply_why = "stock %s" % target
 				claims_made.append([direction, target])
-				lines.append(_reply(w, n, "stock", how, target))
+				reply_line = _reply(w, n, "stock", reply_how, target)
 				if n.is_evil():
 					w.dlog.think(n.id, "evil_use", "The Demonologist thinks %s was %s. %s" % [w.by_id[target].name, "one of us" if yes > 0 else "innocent",
 						"They're wrong, and I'll let them be." if (yes > 0) != w.by_id[target].is_evil() else "They have it right."],
@@ -414,9 +413,15 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 	# Michael, Dec 17): the cost and grievance of a broken promise, and they say so.
 	var broken: Array = PlayerWords.contradicted(n, claims_made)
 	if not broken.is_empty():
-		PlayerWords.break_word(w, n, "told me otherwise of %s before" % ", ".join(PackedStringArray(broken)))
+		var broken_names: PackedStringArray = PackedStringArray(broken.map(func(id): return w.by_id[id].name if w.by_id.has(id) else id))
+		PlayerWords.break_word(w, n, "told me otherwise of %s before" % ", ".join(broken_names))
 		lines.append(_mind().say_voiced(n, "question_held_to_word", "That's not what you told me before."))
 		record["went_back_on"] = broken
+	else:
+		if reply_how != "" and _rapport(w, n, reply_how, reply_why):
+			record["rapport"] = true
+		if not reply_line.is_empty():
+			lines.append(reply_line)
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	# Naming someone the asker holds something about may draw it out (Michael, Dec 17).

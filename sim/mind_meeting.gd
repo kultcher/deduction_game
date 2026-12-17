@@ -1534,7 +1534,7 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 		elif not PlayerWords.citable(w, n, t.id, "evil").is_empty():
 			# No reason of its own to give, but the Demonologist told it the same: it says so before the
 			# town, and the player's word is on everyone's record (NPC questions stage 3; Michael, Dec 17).
-			line = say_voiced(n, "meeting_accuse_player_word", "I don't trust %s. The Demonologist told me they suspect them too." % t.name, {"target": t.name})
+			line = say_voiced(n, "meeting_accuse_player_word", "I don't trust %s. The Demonologist told me as much, in private." % t.name, {"target": t.name})
 			PlayerWords.cited(w, n, t.id, "evil")
 		else:
 			line = say_voiced(n, "meeting_accuse_vibes", canonical_accuse, {"target": t.name})

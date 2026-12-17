@@ -352,11 +352,11 @@ static func _speak(w, s, d, choice: Dictionary, ctx: Dictionary, out: Dictionary
 			var cite_dir: String = "good" if choice.get("side", "") == "for" else "evil"
 			if not PlayerWords.citable(w, s, d.id, cite_dir).is_empty():
 				if cite_dir == "good":
-					lines.append(_mind().say_voiced(s, "support_player_word_for", "The Demonologist told me they're sure %s is good." % d.name, {"target": d.name}))
+					lines.append(_mind().say_voiced(s, "support_player_word_for", "The Demonologist told me, in private, that %s is good." % d.name, {"target": d.name}))
 					facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "for", "day": w.day, "phase": w.phase, "text": "%s speaks up for %s, citing the Demonologist." % [s.name, d.name]})
 					_stance_for(w, s, d)
 				else:
-					lines.append(_mind().say_voiced(s, "support_player_word_against", "The Demonologist told me they suspect %s too." % d.name, {"target": d.name}))
+					lines.append(_mind().say_voiced(s, "support_player_word_against", "The Demonologist told me, in private, that they suspect %s." % d.name, {"target": d.name}))
 					facts.append({"kind": "opinion", "subject": [d.id], "source": s.id, "stance": "against", "day": w.day, "phase": w.phase, "text": "%s distrusts %s, citing the Demonologist." % [s.name, d.name]})
 					_stance_against(w, s, d)
 				PlayerWords.cited(w, s, d.id, cite_dir)

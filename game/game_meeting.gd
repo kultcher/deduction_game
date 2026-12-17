@@ -120,11 +120,11 @@ static func _testimony_turn(g) -> void:
 ## (NPC questions stage 3; Michael, Dec 17).
 static func _held_to_word(g, t_id: String, how: String) -> void:
 	for n in PlayerWords.acted_against(g.w, t_id, how):
-		g._narr("%s remembers you said %s was good." % [n.name, g.w.by_id[t_id].name])
+		g._narr("%s remembers you vouched for %s." % [n.name, g.w.by_id[t_id].name])
 
 
-## DRAFT (Michael's): what the room strip says the town is judging at the stock-taking beat.
-const STOCK_HEADING = "On the claim that %s was one of the evil:"
+## What the room strip says the town is weighing at the stock-taking beat (Michael, Dec 17).
+const STOCK_HEADING = "What the town makes of %s's hanging:"
 
 ## Taking stock at the meeting (docs/design/npc_questions.md; Michael, Dec 11 and 17): after the
 ## testimony, before nominations, the town says what it makes of yesterday's hanging, from the second
@@ -138,10 +138,10 @@ static func _stock_beat(g) -> void:
 	var r: Dictionary = Stock.beat(g.w, STOCK_HEADING % t.name)
 	if r.is_empty():
 		return
-	g._narr("The town takes stock of %s's hanging." % t.name)
+	g._narr("The talk turns to %s's hanging." % t.name)
 	g._lines(r["lines"])
 	g.stock_beat = {"target": t.id, "day": int(g.w.day)}
-	g._prompt("'agree' (%s was one of them) or 'disagree' (%s was innocent) to say so before the town; anything else keeps quiet." % [t.name, t.name])
+	g._prompt("Say where you stand: 'agree' if %s was one of them, 'disagree' if %s was innocent. Anything else, and you keep your counsel." % [t.name, t.name])
 
 
 ## The player answers the town's stock-taking: before every listener, a statement on the credibility
@@ -161,7 +161,7 @@ static func _stock_answer(g, agree: bool) -> void:
 		elif theirs != "":
 			Mind.set_trust(g.w, l, l.trust - Q.CONTRADICT_DROP, "the Demonologist took stock of %s otherwise" % t.id)
 	g.w.dlog.add("player_stock", "player", t.id, {"direction": direction})
-	g._narr("You tell the town you think %s %s." % [t.name, "was one of them" if agree else "was innocent"])
+	g._narr("You tell the town you believe %s %s." % [t.name, "was one of them" if agree else "was innocent"])
 
 
 static func _meeting_opened(g) -> void:
