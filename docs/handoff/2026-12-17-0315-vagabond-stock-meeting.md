@@ -30,15 +30,15 @@ The golden player is passive and never answers, but the beat itself moves trust,
 wherever a seed reaches a meeting the day after its second hanging. CI's capture decides; if it
 moves, the re-baseline comes from CI's Linux capture in a follow-up commit on this PR.
 
-## Draft wording (Michael's)
+## Wording (approved by Michael, Dec 17)
 
-- Room-strip heading: "On the claim that X was one of the evil:"
-- Room strip: "One of them, I'd say." / "I can't say." / "Innocent, I fear." (fallbacks; voiced
-  lines to follow once approved)
-- Narration: "The town takes stock of X's hanging." and "You tell the town you think X was one of
-  them / was innocent."
-- Prompt: "'agree' (X was one of them) or 'disagree' (X was innocent) to say so before the town;
-  anything else keeps quiet."
+- Room-strip heading: "What the town makes of X's hanging:"
+- Room strip: "One of them, I'd say." / "Hard to say." / "Innocent, I fear." (voiced lines to follow)
+- Narration: "The talk turns to X's hanging." and "You tell the town you believe X was one of them /
+  was innocent."
+- Prompt: "Say where you stand: 'agree' if X was one of them, 'disagree' if X was innocent. Anything
+  else, and you keep your counsel."
+- Buttons: "Say X was one of them" / "Say X was innocent"
 
 ## Small calls made on Michael's behalf
 
