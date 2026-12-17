@@ -137,10 +137,23 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		_decline(g, n, rq, true)
 		return false
 	var then_beliefs: Dictionary = Credibility.beliefs_now(n)  # pre-push snapshot so being persuaded doesn't count as agreeing (Codex on #1068)
+	# A pair can affect both names. Keep this separate from credibility's raw posterior.
+	var before: Dictionary = Mind.suspicion_view(n) if not n.is_evil() else {}
+	var rapport: float = n.trust
 	var r: Dictionary = NpcQuestions.answer(g.w, n, rq, ans)
 	if r.has("error"):
 		return _again(g, rq, "Name someone living. ('answer <name>' or 'decline')")
 	g.talk_answered = true
+	var moves := []
+	if not n.is_evil():
+		for claim in r.claims:
+			var subject: String = claim[1]
+			if subject != "" and subject != n.id:
+				moves.append({"subject": subject, "claim": claim[0], "before": before.get(subject, 0.0),
+					"after": Mind.susp(n, subject)})
+	g.influence.add(g.w, "answer", {"listener": n.id, "question": rq.get("q", ""),
+		"answer": ans, "target": rq.get("target", ""), "moves": moves,
+		"rapport_before": rapport, "rapport_after": n.trust})
 	_narrate(g, n, rq, ans)
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).
 	for cl in r["claims"]:
@@ -167,6 +180,7 @@ static func _again(g, rq: Dictionary, msg: String) -> bool:
 
 
 static func _decline(g, n, rq: Dictionary, implicit: bool) -> void:
+	g.influence.add(g.w, "decline", {"listener": n.id, "question": rq.get("q", ""), "implicit": implicit})
 	g.w.dlog.add("npc_question_answer", "player", n.id, {"day": int(g.w.day), "kind": rq.get("q", ""), "declined": true, "implicit": implicit})
 	n.player_answers.append({"day": int(g.w.day), "kind": str(rq.get("q", "")), "declined": true})
 	if not implicit:

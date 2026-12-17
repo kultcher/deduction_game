@@ -630,6 +630,7 @@ static func _fallbacks_text(g) -> String:
 
 
 static func _morning_report(g) -> void:
+	g.influence.snapshot(g.w, "dawn")
 	g._hdr("Day %d, Morning" % g.w.day)
 	if g.unprepared_refreshes.size() > g._unprepared_reported:
 		g._narr("[dev] %d refresh(es) the shared model couldn't prepare since the last report kept the last good beliefs. Type 'fallbacks' for details." % (g.unprepared_refreshes.size() - g._unprepared_reported))
