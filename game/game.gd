@@ -106,6 +106,8 @@ var cards_shown = {}
 ## The questions the town has put to the player: [{day, q}]. Two a day at most, and a kind already
 ## asked that day is less likely again (Michael, Dec 17).
 var questions_put = []
+## Taking stock at today's meeting, awaiting the player's word: {target, day}, or {} (game_meeting).
+var stock_beat = {}
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]
@@ -271,6 +273,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	talk_answered = false
 	cards_shown = {}
 	questions_put = []
+	stock_beat = {}
 	workshop_deliveries = []
 	workshop_comparisons = []
 	workshop_whys = []
@@ -409,6 +412,8 @@ func workshop_command(line: String, progress: Callable) -> String:
 	var parts = line.split(" ", false, 1)
 	if parts.size() != 2 or not ((state == "meeting" and parts[0] in ["present", "nominate"]) or (state == "nomination" and parts[0] == "case")):
 		return command(line)
+	if state == "meeting":
+		stock_beat = {}  # presenting or nominating keeps quiet on the stock-taking, as any meeting verb does
 	workshop_presenting = true
 	events = []
 	w.set_log_time()

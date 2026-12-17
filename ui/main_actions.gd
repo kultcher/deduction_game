@@ -138,6 +138,12 @@ static func _build(m) -> void:
 			m.action_title.text = "Day %d: the town meeting" % w.day
 			# No "Show the town" for wards and scorched sigils: the warded one announces it at the
 			# meeting and the trust follows from that (Beadle, #639; Michael, Nov 29).
+			if not m.g.stock_beat.is_empty():
+				# Taking stock of yesterday's hanging: say where you stand before the town, or carry on
+				# and keep quiet (docs/design/npc_questions.md, stage 2b). Wording is a DRAFT (Michael's).
+				var hanged: String = w.by_id[str(m.g.stock_beat["target"])].name
+				m._button(m.actions, "Agree: %s was one of them" % hanged, func(): m._run("agree"))
+				m._button(m.actions, "Disagree: %s was innocent" % hanged, func(): m._run("disagree"))
 			m._button(m.actions, "Let the town speak (wait)", func(): m._run("wait"))
 			if not m.g.presented_today:
 				m._button(m.actions, "Present a case…", func(): Pickers.card(m, "Present a case…",

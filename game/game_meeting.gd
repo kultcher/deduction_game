@@ -21,6 +21,7 @@ const MindSupport = preload("res://sim/mind_support.gd")
 const GamePresentation = preload("res://game/game_presentation.gd")
 const MindCallOn = preload("res://sim/mind_call_on.gd")
 const WardThanks = preload("res://sim/ward_thanks.gd")
+const Stock = preload("res://sim/taking_stock.gd")
 
 
 static func _start_meeting(g) -> void:
@@ -110,7 +111,49 @@ static func _testimony_turn(g) -> void:
 	g._testimony = {}
 	if spoken == 0:
 		g._narr("Nobody has much to say tonight.")
+	_stock_beat(g)
 	_meeting_opened(g)
+
+
+## DRAFT (Michael's): what the room strip says the town is judging at the stock-taking beat.
+const STOCK_HEADING = "On the claim that %s was one of the evil:"
+
+## Taking stock at the meeting (docs/design/npc_questions.md; Michael, Dec 11 and 17): after the
+## testimony, before nominations, the town says what it makes of yesterday's hanging, from the second
+## hanging on (sim/taking_stock.gd). The player may then agree or disagree before the town; anything
+## else keeps quiet.
+static func _stock_beat(g) -> void:
+	g.stock_beat = {}
+	var t = Stock.beat_target(g.w)
+	if t == null:
+		return
+	var r: Dictionary = Stock.beat(g.w, STOCK_HEADING % t.name)
+	if r.is_empty():
+		return
+	g._narr("The town takes stock of %s's hanging." % t.name)
+	g._lines(r["lines"])
+	g.stock_beat = {"target": t.id, "day": int(g.w.day)}
+	g._prompt("'agree' (%s was one of them) or 'disagree' (%s was innocent) to say so before the town; anything else keeps quiet." % [t.name, t.name])
+
+
+## The player answers the town's stock-taking: before every listener, a statement on the credibility
+## record, and rapport by whether it matches that listener's own reading (Michael, Dec 17: the shift
+## follows each listener's belief, not the truth, which nobody knows yet).
+static func _stock_answer(g, agree: bool) -> void:
+	var t = g.w.by_id[str(g.stock_beat["target"])]
+	g.stock_beat = {}
+	var direction: String = "evil" if agree else "good"
+	var Q = Tuning.Questions
+	for l in g.w.living():
+		Credibility.record(l, direction, t.id, g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT)
+		var b: String = str(Stock.stated(g.w, l, t).band)
+		var theirs: String = "evil" if Stock.is_evil_band(b) else ("good" if Stock.is_good_band(b) else "")
+		if theirs == direction:
+			Mind.set_trust(g.w, l, l.trust + Q.AGREE_BONUS, "the Demonologist took stock of %s as I do" % t.id)
+		elif theirs != "":
+			Mind.set_trust(g.w, l, l.trust - Q.CONTRADICT_DROP, "the Demonologist took stock of %s otherwise" % t.id)
+	g.w.dlog.add("player_stock", "player", t.id, {"direction": direction})
+	g._narr("You tell the town you think %s %s." % [t.name, "was one of them" if agree else "was innocent"])
 
 
 static func _meeting_opened(g) -> void:
@@ -125,6 +168,11 @@ static func _meeting_opened(g) -> void:
 
 
 static func _meeting_command(g, verb: String, rest: String) -> void:
+	if not g.stock_beat.is_empty():
+		if verb in ["agree", "disagree"]:
+			_stock_answer(g, verb == "agree")
+			return
+		g.stock_beat = {}  # anything else keeps quiet on it
 	match verb:
 		"present":
 			GamePresentation._present_deduction(g, rest)

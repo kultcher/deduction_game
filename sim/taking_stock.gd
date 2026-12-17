@@ -182,3 +182,120 @@ static func private_take(w, n, t) -> Dictionary:
 	if not n.is_evil():
 		w.dlog.think(n.id, "opinion", "Takes stock of %s: %s (%.2f)." % [t.id, st.band, _questions().level(w, n, t.id)])
 	return {"lines": lines, "facts": facts}
+
+
+# ------------------------------------------------------------------ the meeting beat (stage 2b)
+
+## The meeting beat (Michael, Dec 11 and 17): from the meeting after the second hanging, and after
+## each later one, the town takes stock of the latest hanged before nominations open. One to three
+## speak: the clearest views first, and a dissenting one when the town is split. It stands apart from
+## the meeting's flow of talk, so it doesn't count toward who fades into the background.
+
+## The hanged person the town takes stock of at today's meeting, or null: the latest hanging, if it
+## was yesterday's and at least the second.
+static func beat_target(w):
+	var ex: Array = executed(w)
+	if ex.size() < 2:
+		return null
+	var latest = ex[ex.size() - 1]
+	return latest if int(latest.death_day) == int(w.day) - 1 else null
+
+
+## How clear n's view of t is: 2 near certain either way, 1 leaning, 0 can't say.
+static func clarity(b: String) -> int:
+	return 2 if b in ["evil_sure", "good_sure"] else (1 if b in ["evil", "good"] else 0)
+
+
+## Who speaks: the clearest first (ties by a fixed draw), then the clearest who says the opposite, then
+## one more only if near certain. Those who can't say don't speak; nor do the silenced.
+static func beat_speakers(w, t) -> Array:
+	var cand: Array = []
+	for n in w.living():
+		if n.silenced:
+			continue
+		var b: String = str(stated(w, n, t).band)
+		var c: int = clarity(b)
+		if c == 0:
+			continue
+		cand.append({"n": n, "band": b, "c": c, "draw": _questions()._draw(w, n, "stock_beat_speaker", 0x5E21)})
+	cand.sort_custom(func(a, b): return a.c > b.c or (a.c == b.c and a.draw < b.draw))
+	if cand.is_empty():
+		return []
+	var out: Array = [cand[0]]
+	var first_evil: bool = is_evil_band(str(cand[0].band))
+	for e in cand:
+		if is_evil_band(str(e.band)) != first_evil:
+			out.append(e)
+			break
+	for e in cand:
+		if out.size() >= 3:
+			break
+		if not out.has(e) and int(e.c) == 2:
+			out.append(e)
+	return out
+
+
+## Where each listener stands on "t was one of them", for the room strip: "already" (agrees),
+## "partly" (can't say), "unconvinced" (thinks them innocent).
+static func room_kind(b: String) -> String:
+	return "already" if is_evil_band(b) else ("unconvinced" if is_good_band(b) else "partly")
+
+
+static func room_text(n, b: String) -> String:
+	match room_kind(b):
+		"already":
+			return str(_mind().say_voiced(n, "stock_room_evil", "One of them, I'd say.").get("text", ""))
+		"unconvinced":
+			return str(_mind().say_voiced(n, "stock_room_good", "Innocent, I fear.").get("text", ""))
+	return str(_mind().say_voiced(n, "stock_room_unsure", "I can't say.").get("text", ""))
+
+
+## The beat: {"target", "lines" (speech, the room strip on the first), "speakers"}, or {} when there's
+## nothing to take stock of. Saying it works as an accusation does on trust (Michael, Dec 17): a
+## listener who reads t the same way as a speaker warms to them (Social.agreement_trust).
+static func beat(w, heading: String) -> Dictionary:
+	var t = beat_target(w)
+	if t == null:
+		return {}
+	var speakers: Array = beat_speakers(w, t)
+	if speakers.is_empty():
+		return {}
+	var lines: Array = []
+	var spoken_by: Array = []
+	for i in speakers.size():
+		var s = speakers[i].n
+		spoken_by.append(s.id)
+		lines.append(verdict_line(w, s, t))
+		var cl: Array = count_lines(w, s)
+		lines.append(cl[0])
+		if i == 0:
+			lines.append(cl[1])  # what it means: the first speaker only, so the beat stays short
+	var people: Array = []
+	for n in w.living():
+		if n.id in spoken_by:
+			continue
+		var b: String = str(stated(w, n, t).band)
+		var said: String = room_text(n, b)
+		people.append({"speaker": n.id, "name": n.name, "text": said, "own": said, "kind": room_kind(b)})
+	var ordered: Array = []
+	for k in ["convinced", "already", "partly", "unconvinced"]:
+		ordered.append_array(people.filter(func(p): return p.kind == k))
+	if not ordered.is_empty():
+		for i in lines.size():
+			var line: Dictionary = lines[i].duplicate()
+			if i == 0:
+				line["room"] = {"heading": heading, "people": ordered}
+			else:
+				line["room_hold"] = true
+			lines[i] = line
+	var Social = load("res://sim/social.gd")
+	for sp in speakers:
+		var dir_evil: bool = is_evil_band(str(sp.band))
+		for l in w.living():
+			if l == sp.n:
+				continue
+			var lb: String = str(stated(w, l, t).band)
+			if (dir_evil and is_evil_band(lb)) or (not dir_evil and is_good_band(lb)):
+				Social.agreement_trust(w, l, sp.n.id, "took stock of %s as I do" % t.id)
+	w.dlog.add("stock_beat", "town", t.id, {"speakers": spoken_by, "bands": speakers.map(func(e): return e.band)})
+	return {"target": t.id, "lines": lines, "speakers": spoken_by}

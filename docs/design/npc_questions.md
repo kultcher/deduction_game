@@ -112,6 +112,27 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   full credibility, and goes on the credibility record) and **count** (a number up to the hangings;
   rapport only: agreeing with their count warms them, being two or more off cools them).
 
+### Built in 2b (Dec 17)
+
+- **When:** at the meeting, after the testimony and before the floor opens, from the second hanging
+  on, about yesterday's hanging only (`TakingStock.beat_target`). An earlier hanging isn't raised
+  again; nothing is said after a single hanging.
+- **Who speaks** (`beat_speakers`): the clearest view first (ties by a fixed draw), then the clearest
+  who reads it the other way, then one more only if near certain; three at most. Those who can't say
+  don't speak, nor do the silenced. Each says what they make of the hanged and the count; the first
+  also says what it means. Evil speaks from its cover, by the 2a rule.
+- **The room strip** shows everyone else: "One of them, I'd say." / "I can't say." /
+  "Innocent, I fear.", under the heading "On the claim that X was one of the evil:" (draft).
+- **Trust, as an accusation** (Michael, Dec 17): each listener who reads the hanged the same way as
+  a speaker warms to that speaker (`Social.agreement_trust`, once a day per pair). No pressure on
+  nominations: the dead can't be nominated.
+- **The player** may say "agree" (X was one of them) or "disagree" (X was innocent) before the town,
+  or carry on and keep quiet. Saying it is a statement on every listener's credibility record, and
+  moves rapport by each listener's own reading (`Questions.AGREE_BONUS` up, `CONTRADICT_DROP` down;
+  no change for a listener who can't say). It doesn't push anyone's view: that stays a private answer.
+- **For later:** voiced lines for the three room-strip keys (fallbacks only for now); feeding the
+  beat into the evil count, after a playtest.
+
 ## 1. Taking stock
 
 **What an NPC says** comes from its own beliefs about the dead, not the truth:
