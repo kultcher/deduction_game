@@ -53,3 +53,11 @@ lines can follow.
 
 `test_answer_disclosure`: 16 checks, 0 failures (21 s locally). Parse checks on every changed script.
 Nothing else run locally, as Michael asked: CI runs the suites.
+
+## Voiced lines (Dec 17, follow-up commit)
+
+Michael approved voiced lines for all nine keys from #1073, #1076 and this PR
+(`docs/design/npc_questions_meeting_voices_draft.md`, with Odette's "since you asked" changed). They
+are in all 15 voice files here, at the top of the chain, so the earlier PRs merge with their fallbacks
+and need no change. `test_dialogue_voices`' key count goes from 399 to 408.
+`test_dialogue_voices`: 7622 checks, 0 failures. `test_answer_disclosure`: passes.

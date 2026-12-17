@@ -434,4 +434,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be playing alone now. The last act, perhaps.",
 	"question_reply_count_agree": "Ha! That's my tally exactly.",
 	"question_reply_count_contradict": "Is it? My tally says {count}.",
+	"stock_room_evil": "One of the villains, mark my words!",
+	"stock_room_unsure": "That chapter's still unwritten!",
+	"stock_room_good": "Innocent! A tragedy, friends.",
+	"meeting_accuse_player_word": "Look closely at {target}, my friends! The Demonologist whispered as much to me, in private.",
+	"support_player_word_for": "Hear this, friends! The Demonologist told me, in private, that {target} is good!",
+	"support_player_word_against": "A twist, friends! The Demonologist told me in private that they suspect {target}!",
+	"question_held_to_word": "Ha! That's not the tune you sang before!",
+	"answer_evidence_backs": "And there's a tale behind it!",
+	"answer_evidence_against": "And yet, a twist you ought to hear!",
 }

@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon might be alone now. I don't want to sound too hopeful.",
 	"question_reply_count_agree": "Oh, that's my count too. Good. I mean, not good. You know what I mean.",
 	"question_reply_count_contradict": "Is it? I'd make it {count}. Sorry, I'm not saying you're wrong.",
+	"stock_room_evil": "One of them, I think. I hope.",
+	"stock_room_unsure": "I honestly don't know. Sorry.",
+	"stock_room_good": "Innocent, I think. I keep going over it.",
+	"meeting_accuse_player_word": "I don't trust {target}, and it's not just me—the Demonologist said so too, in private. Sorry, should I have said that?",
+	"support_player_word_for": "The Demonologist told me—in private, I mean—that {target} is good. That has to count for something?",
+	"support_player_word_against": "I wasn't going to say, but the Demonologist told me in private that they suspect {target}. Sorry.",
+	"question_held_to_word": "Wait—that's not what you told me before. Is it? No, it isn't.",
+	"answer_evidence_backs": "And it's not just a feeling, I promise.",
+	"answer_evidence_against": "But—sorry—there's something you should probably know.",
 }

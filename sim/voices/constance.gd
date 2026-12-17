@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I am right, the Demon may stand alone now. We must not grow careless.",
 	"question_reply_count_agree": "That accords with my own reckoning.",
 	"question_reply_count_contradict": "Is that so? I make it {count}.",
+	"stock_room_evil": "One of them, by my judgement.",
+	"stock_room_unsure": "I cannot say.",
+	"stock_room_good": "Innocent. We erred.",
+	"meeting_accuse_player_word": "I have doubts concerning {target}, and the Demonologist shared them with me in private.",
+	"support_player_word_for": "The Demonologist assured me, in private, that {target} is good. I give that weight.",
+	"support_player_word_against": "The Demonologist confided to me, in private, that they suspect {target}.",
+	"question_held_to_word": "That is not what you told me before.",
+	"answer_evidence_backs": "And I have grounds for it.",
+	"answer_evidence_against": "Nonetheless, there is something you should know.",
 }

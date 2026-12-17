@@ -416,4 +416,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be on its own now. Wouldn't that be a mercy.",
 	"question_reply_count_agree": "That's just how I'd count it too.",
 	"question_reply_count_contradict": "Is it? I'd have said {count}, myself.",
+	"stock_room_evil": "One of them, I'm sorry to say.",
+	"stock_room_unsure": "I couldn't tell you, neighbors.",
+	"stock_room_good": "Innocent, I fear, poor soul.",
+	"meeting_accuse_player_word": "It troubles me, neighbors, but I don't trust {target}. The Demonologist told me as much, in private.",
+	"support_player_word_for": "The Demonologist told me, in private, that {target} is good, neighbors. I believe them.",
+	"support_player_word_against": "It pains me, neighbors, but the Demonologist told me in private that they suspect {target}.",
+	"question_held_to_word": "That's not what you told me before, dear.",
+	"answer_evidence_backs": "And I can tell you why.",
+	"answer_evidence_against": "Still, there's something you ought to know.",
 }
