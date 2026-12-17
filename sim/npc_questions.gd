@@ -172,7 +172,8 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 	if not seen_cards.is_empty():
 		options.append("seen")
 	var hanged: Array = _stock().executed(w)
-	if not hanged.is_empty():
+	var stock_pool: Array = hanged.filter(func(d): return not w.proven_good(d.id))
+	if not stock_pool.is_empty():
 		options.append("stock")
 	if hanged.size() >= 2:
 		options.append("count")
@@ -214,11 +215,11 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 			rq["cards"] = seen_cards.duplicate(true)
 			rq["line"] = _mind().say_voiced(n, "question_seen", "You kept watch last night, didn't you? Did you see anyone out?")
 		"stock":
-			# The latest hanging, if it was yesterday's or today's; otherwise any of them.
-			var latest = hanged[hanged.size() - 1]
+			# The latest hanging, if it was yesterday's or today's; otherwise any unproved hanging.
+			var latest = stock_pool[stock_pool.size() - 1]
 			var t = latest
 			if int(latest.death_day) < int(w.day) - 1:
-				t = hanged[_pick(w, n, "npc_question_stock", 0x5A15, hanged.size())]
+				t = stock_pool[_pick(w, n, "npc_question_stock", 0x5A15, stock_pool.size())]
 			rq["target"] = t.id
 			rq["answers"] = "yesno"
 			if t == latest and int(latest.death_day) >= int(w.day) - 1:
@@ -227,7 +228,7 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 				rq["line"] = _mind().say_voiced(n, "question_stock", "%s, whom we hanged: were they one of them, do you think?" % t.name, {"target": t.name})
 		"count":
 			rq["answers"] = "number"
-			rq["most"] = mini(hanged.size(), _stock().evil_total(w))
+			rq["most"] = mini(hanged.size(), maxi(0, _stock().evil_total(w) - 1))
 			rq["line"] = _mind().say_voiced(n, "question_count", "How many of the evil do you think we've hanged so far?")
 	rq["decline"] = {"lines": [_mind().say_voiced(n, "question_declined", "Fair enough. Keep it to yourself, then.")], "facts": []}
 	w.dlog.think(n.id, "npc_question", "Asks the Demonologist: %s" % rq["line"]["statement"],
@@ -396,7 +397,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 				var how: String = "agree" if off == 0 else ("neutral" if off == 1 else "contradict")
 				if _rapport(w, n, how, "count %d" % k):
 					record["rapport"] = true
-				var theirs: String = _stock().number_word(int(c.low)) if int(c.low) == int(c.high) else "%s or %s" % [_stock().number_word(int(c.low)), _stock().number_word(int(c.high))]
+				var theirs: String = _stock().range_words(int(c.low), int(c.high))
 				if how == "agree":
 					lines.append(_mind().say_voiced(n, "question_reply_count_agree", "That's about my count too."))
 				elif how == "contradict":

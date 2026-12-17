@@ -126,11 +126,20 @@ static func count(w, n) -> Dictionary:
 		elif b == "unsure":
 			maybe += 1
 	var total: int = evil_total(w)
-	return {"low": mini(low, total), "high": mini(low + maybe, total), "total": total}
+	var cap: int = maxi(0, total - 1)  # at least one evil (the living Demon) is still alive while the game runs
+	return {"low": mini(low, cap), "high": mini(low + maybe, cap), "total": total}
 
 
 static func number_word(k: int) -> String:
 	return NUMBER_WORDS[k] if k >= 0 and k < NUMBER_WORDS.size() else str(k)
+
+
+static func range_words(low: int, high: int) -> String:
+	if low == high:
+		return number_word(low)
+	if high == low + 1:
+		return "%s or %s" % [number_word(low), number_word(high)]
+	return "%s to %s" % [number_word(low), number_word(high)]
 
 
 static func verdict_line(w, n, t) -> Dictionary:
@@ -159,7 +168,7 @@ static func count_lines(w, n) -> Array:
 	else:
 		lines.append(_mind().say_voiced(n, "stock_count_range", "By my count, we've hanged %s of the %s evil, maybe %s." % [number_word(int(c.low)), total, number_word(int(c.high))],
 			{"count": number_word(int(c.low)), "most": number_word(int(c.high)), "total": total}))
-	if int(c.high) == 0:
+	if int(c.low) == 0:
 		lines.append(_mind().say_voiced(n, "stock_meaning_full", "If that's so, evil is still at full strength."))
 	elif int(c.high) >= int(c.total) - 1:
 		lines.append(_mind().say_voiced(n, "stock_meaning_alone", "If I'm right, the Demon may be alone now."))
