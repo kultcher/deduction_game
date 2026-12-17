@@ -47,6 +47,7 @@ func _init() -> void:
 	_codex_1068(sd)
 	_daily_cap(sd)
 	_repeat_nudge(sd)
+	_minion_spares_demon(sd)
 	_done()
 
 func _done() -> void:
@@ -482,3 +483,35 @@ func _repeat_nudge(sd: int) -> void:
 			plain += 1 if NpcQuestions.choose(g.w, n, [], [])["q"] == "suspect" else 0
 			nudged += 1 if NpcQuestions.choose(g.w, n, [], ["suspect"])["q"] == "suspect" else 0
 	_check(plain > 0 and nudged < plain, "over a week of draws, a repeat is rarer (%d of %d plain, %d nudged)" % [plain, 7 * people.size(), nudged])
+
+
+## A Minion asked about its own Demon never agrees with or doubts the player about them (Michael,
+## Dec 15; #1045; Beadle on #1068). The Minion's cover mind is set to suspect its Demon hard, as a
+## good self that doesn't know its teammates can come to: the belief is placed directly, since the
+## point is the reply rule, not how the cover mind got there. A good asker with the same belief, the
+## control, does agree.
+func _minion_spares_demon(sd: int) -> void:
+	var g = _game(sd)
+	var d = g.w.demon()
+	var minion = null
+	for m in g.w.living():
+		if m.is_evil() and not C.is_demon(m.role) and m.shadow != null:
+			minion = m
+			break
+	_check(minion != null, "the deal has a living Minion with a cover mind")
+	if minion == null:
+		return
+	for t in g.w.living():
+		minion.shadow.suspicion[t.id] = 0.1
+	minion.shadow.suspicion[d.id] = 0.9
+	_check(NpcQuestions.reception(g.w, minion, d.id, "evil") == "neutral", "a Minion told its Demon is the top suspect doesn't agree")
+	_check(NpcQuestions.reception(g.w, minion, d.id, "good") == "neutral", "nor doubts the player calling its Demon good")
+	var good = _good(g)
+	for t in g.w.living():
+		good.suspicion[t.id] = 0.1
+	good.suspicion[d.id] = 0.9
+	_check(NpcQuestions.reception(g.w, good, d.id, "evil") == "agree", "a good asker with the same belief agrees (the control)")
+	# The reply it speaks, through the answer path the game uses.
+	var r: Dictionary = NpcQuestions.answer(g.w, minion, {"q": "suspect", "answers": "person", "target": ""}, {"id": d.id})
+	var said: String = " ".join(r.get("lines", []).map(func(l): return str(l.get("statement", ""))))
+	_check(said != "" and not ("thought the same of %s" % d.name in said), "and its spoken reply doesn't side with the player against its Demon (%s)" % said)
