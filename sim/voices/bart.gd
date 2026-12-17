@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. Didn't. I saw {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think I saw {subject} out at {seen_block} on {night}. Not home."],
 	"nominate_withheld_revenant": ["I'd name {want}. Could be the Revenant, though, and then the rope turns one of us."],   # Michael, Dec 15
+	"question_suspect": "You've watched this town. Who do you suspect?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Anyone you're sure of?",
+	"question_claim": "{target} says they're the {role}. Believe it?",
+	"question_claim_pair": "{target} and {other} both claim the {role}. Which one?",
+	"question_vote": "Say {target}'s nominated tonight. You voting to hang them?",
+	"question_seen": "You watched last night. See anyone?",
+	"question_declined": "Fair.",
+	"question_reply_agree": "Same as me.",
+	"question_reply_contradict": "{target}? Don't see it.",
+	"question_reply_neutral": "Hm.",
+	"question_reply_named_me": "Me? You're wrong.",
+	"question_reply_named_me_good": "…Thank you.",
+	"question_reply_vote_yes": "Good. Hold to it.",
+	"question_reply_vote_no": "Hm. Your call.",
+	"question_reply_unsure": "Nor me.",
 }

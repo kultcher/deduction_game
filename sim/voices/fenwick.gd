@@ -402,4 +402,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} has {subject} snug at home on {night}. But I saw {subject} abroad at {seen_block}, my friends!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Unless my eyes deceive me, and they rarely do, {subject} was out at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I'd cast {want} as our villain, but they could be the Revenant, and their hanging would turn one of us. A tragic finale I won't stage!"],   # Michael, Dec 15
+	"question_suspect": "Now then. You've been watching this town like a hawk. Surely you've a favourite villain by now. Who is it?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Tell me, is there anyone here you'd swear by? A fellow likes to know his friends before the tale turns dark.",
+	"question_claim": "{target} would have us believe they're the {role}. Do you buy it?",
+	"question_claim_pair": "Here's a pretty puzzle: {target} and {other} both claim the {role}. Which has the true tale, would you say?",
+	"question_vote": "Suppose {target} is put up tonight. Would you vote to hang them?",
+	"question_seen": "You kept watch last night, didn't you? Come on, then. Did anyone stir?",
+	"question_declined": "Ah, saving the best part for later. I respect that.",
+	"question_reply_agree": "Ha! Great minds. I'd thought the very same of {target}.",
+	"question_reply_contradict": "{target}? Now that's a twist I can't follow.",
+	"question_reply_neutral": "Hm! I'll mull that over.",
+	"question_reply_named_me": "Me? You wound me! You can't mean it.",
+	"question_reply_named_me_good": "Me? Well! That's a kindness I shan't forget.",
+	"question_reply_vote_yes": "Splendid. I'll hold you to it.",
+	"question_reply_vote_no": "Ah. You'd want a better story than mine, then.",
+	"question_reply_unsure": "No, nor I. The ending's not written yet.",
 }

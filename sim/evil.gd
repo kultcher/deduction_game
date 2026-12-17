@@ -1257,6 +1257,11 @@ static func choose_kill_target(w) -> String:
 			parts["likely_warded"] = Tuning.Evil.KILL_LIKELY_WARDED
 		if _knows_promised_ward_tonight(d, n.id, w.day):
 			parts["promised_ward"] = Tuning.Evil.KILL_PROMISED_WARD_PENALTY
+		# The Demon asked the player who they're sure is good: killing the one named would point
+		# back at the asker (Michael, Dec 16; sim/npc_questions.gd).
+		var named_good: float = load("res://sim/npc_questions.gd").kill_part(w, n)
+		if named_good != 0.0:
+			parts["player_named_good"] = named_good
 		var caution: float = plan.get("caution", 0.0)
 		if caution > 0.05:
 			var profile = 0.0

@@ -1306,6 +1306,35 @@ static func act_squash(others: Array, prior: Dictionary, settled: Dictionary, pr
 	return {"posterior": post, "shift": settled.shift, "judge_posterior": settled.posterior}
 
 
+## The player's word, from answering the listener's questions (docs/design/npc_questions.md;
+## Michael, Dec 16): each answer's push, in log-odds, on the acting value only, after the squash.
+## core_state.words is {person: {"push": signed log-odds at full credibility, "day": int}}; the
+## push counts at the listener's credibility in the player (presenter_trust) and fades by CASE_FADE
+## a day, as a stored case does. The judge's value is untouched: a word is never a witness. Proved
+## and settled people keep their value. No words, or no acting layer, changes nothing.
+static func words_push(others: Array, settled: Dictionary, proved: Dictionary, listener: Dictionary, core_state: Dictionary) -> Dictionary:
+	var words: Dictionary = core_state.get("words", {})
+	if words.is_empty() or not acting_layer:
+		return settled
+	var day: int = int(core_state.get("day", -1))
+	var trust: float = presenter_trust(listener, "player")
+	var post: Dictionary = settled.posterior.duplicate()
+	for p in others:
+		if not words.has(p):
+			continue
+		var v: float = float(post.get(p, 0.5))
+		if proved.has(p) or v <= FIXED or v >= 1.0 - FIXED:
+			continue
+		var wd: Dictionary = words[p]
+		var push: float = float(wd.get("push", 0.0)) * trust * pow(CASE_FADE, maxi(0, day - int(wd.get("day", day))))
+		if absf(push) < 0.001:
+			continue
+		post[p] = chance(logit(v) + push)
+	var out: Dictionary = settled.duplicate()
+	out["posterior"] = post
+	return out
+
+
 ## One belief refresh under connections: everyone's chance of being evil from the cards in
 ## `held` (ids, the listener's held cards with the ones it rejects from its own knowledge
 ## already taken out). `listener` is the evaluator's listener (Jury._eval_listener) with no
@@ -1425,6 +1454,7 @@ static func refresh(view: Dictionary, case_data: Dictionary, listener: Dictionar
 	for p in told.lean:
 		lifted[p] = float(lifted.get(p, 0.0)) + float(told.lean[p])
 	settled = act_squash(others, run.prior, settled, own.proved, lifted)
+	settled = words_push(others, settled, own.proved, listener, core_state)
 	Profiler.count("connections_judgements", int(run.judgements))
 	Profiler.count("connections_kept", int(cache_stats.hits) - kept_before)
 	Profiler.close(span)

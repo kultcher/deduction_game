@@ -90,6 +90,22 @@ var _testimony = {}   # streamed testimony in progress (Mind.testimony_start sta
 ## Something the person you're talking to asked of you (free to answer): {kind, npc, ...}
 ## kind "confidence" (keep it quiet) or "protect" (a ward or vigil tonight).
 var pending_request = {}
+## The town asks back (game/game_questions.gd): this conversation's NPC-initiated ask is used up,
+## how many questions the player has asked in it, and after how many the NPC asks its own (-1: none).
+var talk_npc_asked = false
+var talk_player_asks = 0
+var talk_ask_slot = -1
+## The player answered the NPC's question in this conversation: leaving now spends the phase, as any
+## exchange does (Codex on #1068: otherwise 'bye' cancels for free and the answer's rapport can be had again).
+var talk_answered = false
+## "Yes, I'd vote to hang them": asker id -> {target, day}, settled at that nominee's vote.
+var vote_promises = {}
+## Plain cards the player has shown each NPC in conversation: npc id -> {card number: true}. "Did you
+## see anyone?" doesn't ask for a Lookout card they've already been shown.
+var cards_shown = {}
+## The questions the town has put to the player: [{day, q}]. Two a day at most, and a kind already
+## asked that day is less likely again (Michael, Dec 17).
+var questions_put = []
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]
@@ -247,6 +263,14 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	public_presentations = {}
 	public_citations = {}
 	town_vibe_heard = {}
+	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
+	vote_promises = {}
+	talk_npc_asked = false
+	talk_player_asks = 0
+	talk_ask_slot = -1
+	talk_answered = false
+	cards_shown = {}
+	questions_put = []
 	workshop_deliveries = []
 	workshop_comparisons = []
 	workshop_whys = []

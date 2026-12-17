@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} stayed home on {night}. I saw {subject} out at {seen_block}. Someone's mistaken, and it isn't me."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I rather think I saw {subject} out at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and their hanging would turn one of us. Hardly worth the encore."],   # Michael, Dec 15
+	"question_suspect": "You've been watching us all. I'll indulge my curiosity: who do you suspect most?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you're sure is good? I'm keeping a very short list.",
+	"question_claim": "{target} says they're the {role}. Do you believe it? Idle curiosity, naturally.",
+	"question_claim_pair": "{target} and {other} both claim the {role}. One too many. Which do you believe?",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I like to know who I'll be standing beside.",
+	"question_seen": "You sat up keeping watch last night. Did anyone make it worth your while?",
+	"question_declined": "Fair enough. I'd have said the same.",
+	"question_reply_agree": "How reassuring. I thought the same of {target}.",
+	"question_reply_contradict": "{target}? Can't say I see it.",
+	"question_reply_neutral": "Hm. I'll add it to the pile of things I've been told.",
+	"question_reply_named_me": "Me? That's a bold choice. And a wrong one.",
+	"question_reply_named_me_good": "Me? How unexpectedly decent of you. I won't forget it.",
+	"question_reply_vote_yes": "Good. I'll hold you to that. I do keep track.",
+	"question_reply_vote_no": "I see. You'd want more than I've got.",
+	"question_reply_unsure": "No, nor can I. Not yet. We're in fine company, then.",
 }

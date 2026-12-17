@@ -384,4 +384,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I'm sorry, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I thought I saw {subject} out at {seen_block} on {night}, whatever {liar} says."],
 	"nominate_withheld_revenant": ["I'd name {want}, truly I would, but I fear they could be the Revenant, and hanging them would turn one of us."],   # Michael, Dec 15
+	"question_suspect": "You've been watching all of us closely, love. So tell me: who worries you most?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you'd vouch for, dear? I'd sleep easier knowing whom I can count on.",
+	"question_claim": "{target}'s telling everyone they're the {role}. Between us, do you believe it?",
+	"question_claim_pair": "{target} and {other} both say they're the {role}, and they can't both be. Which one do you believe, love?",
+	"question_vote": "If {target} is put up tonight, would you vote to hang them? I'd like to know where you stand.",
+	"question_seen": "You were keeping watch last night, weren't you? Did you see anybody about?",
+	"question_declined": "That's all right, love. You keep it close for now.",
+	"question_reply_agree": "I'd been thinking the same of {target}, love.",
+	"question_reply_contradict": "{target}? Oh, I don't know. I can't see it myself.",
+	"question_reply_neutral": "Well. I'll think on that.",
+	"question_reply_named_me": "Me? Oh, love. You can't mean that.",
+	"question_reply_named_me_good": "Me? Bless you. I won't forget that.",
+	"question_reply_vote_yes": "Good. I'll hold you to it, mind.",
+	"question_reply_vote_no": "I see. You'd want more than I've got, then.",
+	"question_reply_unsure": "No, nor me. Not yet.",
 }

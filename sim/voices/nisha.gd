@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe I saw {subject} out at {seen_block} on {night}, which doesn't fit {liar}'s claim."],
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant, and their hanging would turn one of us."],   # Michael, Dec 15
+	"question_suspect": "You've had a chance to observe us. If you had to name one suspect, who would it be?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you're sure is good? Sure enough that I could build on it?",
+	"question_claim": "{target} says they're the {role}. Do you believe it, or have you only found nothing against it yet?",
+	"question_claim_pair": "{target} and {other} both claim the {role}. If one is true, the other isn't. Which do you believe?",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I'm asking what you'd do, not what you suspect.",
+	"question_seen": "You kept watch last night. Did you see anyone out, and if so, where?",
+	"question_declined": "All right. I'll work it out another way.",
+	"question_reply_agree": "That's where I'd arrived with {target} as well.",
+	"question_reply_contradict": "{target}? That doesn't fit what I have.",
+	"question_reply_neutral": "All right. I'll weigh that against the rest.",
+	"question_reply_named_me": "Me? Then something in your reasoning has gone astray.",
+	"question_reply_named_me_good": "Me? Thank you. I'll remember you said so.",
+	"question_reply_vote_yes": "Good. I'll note that, and hold you to it.",
+	"question_reply_vote_no": "Understood. You'd want more than I have. That's a fair standard.",
+	"question_reply_unsure": "Nor can I. Not yet. There's a piece missing.",
 }

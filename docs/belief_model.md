@@ -890,6 +890,14 @@ How the acting value differs (constants in `sim/tuning.gd`):
    attention (Michael, Dec 16: "no lift for an ungraded citation"; Quill's scenario 8 found an
    exemption for every citation put Negligible cases at full strength).
 
+4. **The player's word** (`Connections.words_push`; stage 1 of `docs/design/npc_questions.md`,
+   Michael, Dec 16). When an NPC asks the player a question and the answer names someone ("my top
+   suspect is Hollis", "I believe Lian is the Seer"), the answer leaves a push on the asker's acting
+   value of that person, in log-odds: `Tuning.Questions.WORD_*` times the listener's credibility in
+   the player (`presenter_trust`), faded by `CASE_FADE` a day. It is added after the squash and never
+   enters the judge, so a word is never a witness and nothing proves it. Proved and settled people
+   keep their value. The latest word about a person replaces an earlier one.
+
 The vote side moved with it, since acting suspicion sits nearer the prior: `VOTE_BASE_NEED`
 0.52 → 0.45, `NOMINATION_BASE` 0.65 → 0.57, `NOMINATION_FLOOR` 0.40 → 0.32 (Beadle). Naming a
 companion in a day defence and warming to a nominator one already suspects (`backing_trust`)

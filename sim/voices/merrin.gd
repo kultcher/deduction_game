@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}! I saw {subject} out at {seen_block}, wandering in the dark!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm all but certain I saw {subject} out at {seen_block} on {night}!"],
 	"nominate_withheld_revenant": ["Oh, I'd name {want}, but I fear they could be the Revenant, and their hanging would turn one of us!"],   # Michael, Dec 15
+	"question_suspect": "You've watched this wretched town with your own eyes. Tell me whom you fear most. I'd rather know which shadow to watch!",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there a single soul here you're sure is good? Give me one name to cling to.",
+	"question_claim": "{target} swears they're the {role}. Do you believe it? So much may hang on it!",
+	"question_claim_pair": "{target} and {other} both claim the {role}! Two of them, for one gift! Which do you believe?",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I have to know before the rope comes out.",
+	"question_seen": "You kept watch through that dreadful night! Did you see anyone out there?",
+	"question_declined": "Secrets, secrets. Very well, I'll bear the suspense.",
+	"question_reply_agree": "So it isn't only me! I thought the very same of {target}.",
+	"question_reply_contradict": "{target}? No, no, I can't see it at all.",
+	"question_reply_neutral": "Oh, that'll keep me up tonight. I'll think on it.",
+	"question_reply_named_me": "Me?! Of all the souls in this town? You can't mean that!",
+	"question_reply_named_me_good": "Me? Oh, you've no idea what that means to me. I won't forget it.",
+	"question_reply_vote_yes": "Then I'll hold you to it, come what may.",
+	"question_reply_vote_no": "I see. You'd want more than I have, then. I pray we don't wait too long for it.",
+	"question_reply_unsure": "Nor can I! Not yet, and it's agony.",
 }

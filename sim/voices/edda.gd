@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} kept home on {night}. Not so. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I'm fairly sure that was {subject} out at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I'd put {want} forward, but they could be the Revenant, and hanging them would turn one of us. That's a batch I'll not spoil."],   # Michael, Dec 15
+	"question_suspect": "You've had a good look at us all by now. Who's worrying you most? No sense both of us guessing.",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Who here would you put your trust in? Good to know whose shoulder's sound.",
+	"question_claim": "{target} says they're the {role}. Do you believe it? A plain answer'll do.",
+	"question_claim_pair": "{target} and {other} both say they're the {role}. Only room for one. Which d'you believe?",
+	"question_vote": "If {target}'s nominated tonight, would you vote to hang them? Better I know now.",
+	"question_seen": "You were up keeping watch last night. See anyone stirring?",
+	"question_declined": "Suit yourself. No harm in asking.",
+	"question_reply_agree": "Thought as much of {target} myself.",
+	"question_reply_contradict": "{target}? Can't see it, myself.",
+	"question_reply_neutral": "Right. I'll chew on that.",
+	"question_reply_named_me": "Me? You'll want to look again.",
+	"question_reply_named_me_good": "Me? Well, that's good of you. I'll not forget it.",
+	"question_reply_vote_yes": "Good. That's settled, then. I'll hold you to it.",
+	"question_reply_vote_no": "Fair. You'd want more than I've got.",
+	"question_reply_unsure": "No, nor can I. Not yet. It'll come clear.",
 }
