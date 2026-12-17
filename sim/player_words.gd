@@ -118,7 +118,12 @@ static func hear(w, s, l, item: Dictionary, wgt: float) -> void:
 			l.player_words[about] = entry
 			changed = true
 	if changed and w.player_statement.is_valid():
-		w.player_statement.call(l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * wgt)
+		# On the record at the same weight the word carries on belief: every hop's attenuation, not only
+		# this last one (Codex on #1077). The push is already compounded hop by hop; its share of the
+		# word's own push is the cumulative weight.
+		var base: float = absf(push_of(str(item.get("q", "")), str(item.get("direction", ""))))
+		var cum: float = absf(float(l.player_words[about].push)) / base if base > 0.0 else wgt
+		w.player_statement.call(l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * cum)
 	if changed:
 		_mind().refresh_beliefs(w, l, " (word of what the Demonologist said)")
 

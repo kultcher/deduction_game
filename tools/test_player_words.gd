@@ -40,6 +40,7 @@ func _init() -> void:
 		_recency_limit(g)
 	_minion_never_cites_demon()
 	_late_relay_no_rollback()
+	_two_hop_record_weight()
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -231,4 +232,26 @@ func _late_relay_no_rollback() -> void:
 	var today: Dictionary = l.player_words.get(t.id, {})
 	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "evil", "push": 0.5, "day": w.day - 1, "q": "suspect"}, 0.5)
 	_check(not today.is_empty() and l.player_words.get(t.id, {}) == today, "%s keeps today's relayed word about %s over yesterday's arriving late" % [l.name, t.name])
+
+
+## Passed on twice, the player's word goes on the record at both hops' weight, as it does on belief
+## (Codex on #1077).
+func _two_hop_record_weight() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 3 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var s = good[0]
+	var l = good[1]
+	var t = good[2]
+	var weights: Array = []
+	var was = w.player_statement
+	w.player_statement = func(_n, _d, _t, _day, weight): weights.append(weight)
+	var first_hop: float = Tuning.Questions.WORD_SUSPECT * 0.5
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "evil", "push": first_hop, "day": w.day, "q": "suspect"}, 0.5)
+	w.player_statement = was
+	_check(weights.size() == 1 and is_equal_approx(float(weights[0]), Tuning.Trust.CRED_WEIGHT_STATEMENT * 0.25),
+		"a word passed on twice (0.5 then 0.5) goes on the record at a quarter weight (%s)" % str(weights))
 
