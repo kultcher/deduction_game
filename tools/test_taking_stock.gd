@@ -267,6 +267,14 @@ func _beat(g) -> void:
 	var ids: Array = room.get("people", []).map(func(p): return str(p.speaker))
 	_check(not room.is_empty() and r.lines.slice(1).all(func(l): return l.get("room_hold", false)), "the room strip rides on the first line and holds for the rest")
 	_check(not ids.any(func(id): return id in r.speakers) and ids.size() + r.speakers.size() == g.w.living().size(), "it shows every living listener but the speakers")
+	var listener_npc = g.w.by_id[str(ids[0])] if not ids.is_empty() else null
+	if listener_npc != null:
+		listener_npc.silenced = true
+		var rs: Dictionary = Stock.beat(g.w, "On %s:" % t.name)
+		var sil_ids: Array = rs.lines[0].get("room", {}).get("people", []).map(func(p): return str(p.speaker))
+		_check(not sil_ids.has(listener_npc.id) and not rs.speakers.has(listener_npc.id),
+			"silenced %s stays out of both speakers and the room strip" % listener_npc.name)
+		listener_npc.silenced = false
 	_check(room.get("people", []).all(func(p): return str(p.kind) == Stock.room_kind(str(Stock.stated(g.w, g.w.by_id[str(p.speaker)], t).band))),
 		"each stands where their own reading puts them")
 	# The player agrees before the town.

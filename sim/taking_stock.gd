@@ -281,7 +281,7 @@ static func beat(w, heading: String) -> Dictionary:
 			lines.append(cl[1])  # what it means: the first speaker only, so the beat stays short
 	var people: Array = []
 	for n in w.living():
-		if n.id in spoken_by:
+		if n.silenced or n.id in spoken_by:  # silenced folk have no voice in the room strip (Muse review on #1073)
 			continue
 		var b: String = str(stated(w, n, t).band)
 		var said: String = room_text(n, b)
