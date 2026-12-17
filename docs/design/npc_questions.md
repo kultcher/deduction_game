@@ -64,7 +64,9 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   This replaces "a target for tonight" in the table.
 - **Answers are recorded from stage 1,** so stage 3 only adds gossip and citation.
 - **One NPC-initiated ask per conversation,** the existing requests (confidence, protection, a Lookout)
-  included; those come first.
+  included; those come first. The confidence or protection request that comes with a disclosure the
+  player asked for is the terms of the NPC's answer, not an ask it volunteers, so it doesn't count and
+  can follow a question (Michael, Dec 17, on Codex's #1068 finding).
 - **Frequency: about 70% of conversations** (Michael), not half, because on some days the player has
   only one conversation.
 - **No questions on day 1** in stage 1. Each question also needs something to be about: a public claim,
