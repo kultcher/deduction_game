@@ -52,6 +52,7 @@ func _init() -> void:
 		_guards_and_reading(w, n, x, b)
 		_tells(w, n, x, b)
 		_evil_rule(w)
+		_lie_reason(w)
 	print("Answer disclosure: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -167,3 +168,27 @@ func _guards_and_reading(w, n, x, b: Dictionary) -> void:
 			h.dialogue_memory["told_player_readings"] = orig_mem
 			h.dialogue_memory.erase("answer_disclosed_day")
 			break
+
+
+## A made-up reading told this way is logged as a lie with its reason on the entry (every lie has a
+## logged reason; Beadle on #1077). Uses a made-up reading an evil soul in the deal already carries.
+func _lie_reason(w) -> void:
+	var teller = null
+	var idx: int = -1
+	for p in w.living().filter(func(q): return q.is_evil()):
+		for i in p.info_log.size():
+			if p.info_log[i].get("fake", false):
+				teller = p
+				idx = i
+				break
+		if teller != null:
+			break
+	if teller == null:
+		print("SKIP no evil soul in this deal carries a made-up reading yet")
+		return
+	var e: Dictionary = teller.info_log[idx]
+	var t = w.living_good()[0]
+	AnswerDisclosure.tell(w, teller, {"kind": "reading", "i": idx, "e": e, "direction": "evil", "target": t.id, "backs": false})
+	var lies: Array = w.dlog.entries.filter(func(x): return str(x).contains("made-up") and str(x).contains("Told the Demonologist"))
+	_check(not lies.is_empty() and str(lies.back()).contains("to mislead"), "the made-up reading is logged as a lie with its reason (%s)" % (str(lies.back()) if not lies.is_empty() else "none"))
+

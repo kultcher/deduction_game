@@ -172,7 +172,10 @@ static func tell(w, n, d: Dictionary) -> Dictionary:
 			facts.append(M.info_fact(w, n, e))
 			facts.append_array(preload("res://sim/roles/psychologist.gd").companion_facts(w, n, e))
 			if n.is_evil():
-				w.dlog.think(n.id, "lie", "Told the Demonologist its made-up %s reading about %s." % [C.role_name(str(e.role)), w.by_id[t_id].name], {"lie": true})
+				# Every lie has its reason on the entry (Beadle on #1077): to mislead, after the player named them.
+				var why: String = "to mislead: the Demonologist named %s, and this made-up reading %s them" % [w.by_id[t_id].name, "implicates" if str(d.direction) == "evil" else "clears"]
+				w.dlog.think(n.id, "lie", "Told the Demonologist its made-up %s reading about %s." % [C.role_name(str(e.role)), w.by_id[t_id].name],
+					{"lie": true, "why": why, "made_up": str(e.get("why", ""))})
 		"sighting":
 			var b: Dictionary = d.b
 			var r: Dictionary = M.sighting_report(w, n, b, int(b.day))
