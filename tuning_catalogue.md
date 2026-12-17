@@ -203,7 +203,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CRED_CORROBORATION_MIN` | `0.06` | Minimum independent posterior movement from baseline prior before an NPC scores a recorded player claim at Dawn (unless public alignment proof already exists). | `game/credibility.gd` |
 | `CRED_PRIOR_WEIGHT` | `1.5` | Neutral prior weight (Bayesian shrinkage) in the track-record denominator: agreement = total / (weight_sum + CRED_PRIOR_WEIGHT). Keeps a single early miss from cratering credibility to the floor while repeated misses still compound. | `game/credibility.gd` |
 | `CRED_WEIGHT_FORMAL` | `1.0` | Track-record weights: formal deductions/nominations vs bare meeting statements. | `game/credibility.gd`, `game/game_meeting.gd`, `game/game_presentation.gd`, `game/workshop_presentation.gd` |
-| `CRED_WEIGHT_STATEMENT` | `0.35` |  | `game/game_meeting.gd`, `game/game_questions.gd` |
+| `CRED_WEIGHT_STATEMENT` | `0.35` |  | `game/game_meeting.gd`, `game/game_questions.gd`, `sim/player_words.gd` |
 | `CRED_WEIGHT_BARE_NOMINATION` | `1.0` |  | `game/game_meeting.gd` |
 | `CRED_AGREED_FLOOR` | `0.33` | Muse #6, playtest 73881 (Michael, Dec 11: credibility by view, with a one-third floor): how much a claim's verdict counts with a listener who fully agreed with it when the player made it, against 1 for one who fully disagreed. The player proven wrong costs about a third as much with those who believed the same, and proven right earns a third as much with them. | `game/credibility.gd` |
 | `CRED_DECLARATION_CHANGE` | `0.1` | Changing the demon-type declaration (game/demon_declaration.gd): a straight cut to every NPC's credibility, kept in their track-record target. About one failed case among two claims: CRED_STEP * CRED_SPAN * 0.5. | `game/demon_declaration.gd` |
@@ -248,7 +248,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PROMISE_KEPT_BONUS` | `0.06` |  | `game/game_conversation.gd` |
 | `LOOKOUT_KEPT_BONUS` | `0.025` | A kept Lookout the NPC asked for or named (Michael, Dec 12): half a quiet ward's rapport, once per promise, to the asker only, with no credibility. A traded Lookout keeps PROMISE_KEPT_BONUS. | `game/game_conversation.gd`, `game/game_questions.gd` |
 | `PROMISE_BROKEN_DROP` | `0.15` |  | `game/game_conversation.gd` |
-| `SUSPECT_VIGIL_BROKEN_DROP` | `0.08` | A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign", Michael, Nov 29): about half the protection one, since nobody's safety was at stake. | `game/game_conversation.gd`, `game/game_questions.gd` |
+| `SUSPECT_VIGIL_BROKEN_DROP` | `0.08` | A broken promise to keep a Lookout on someone they suspect (BACKLOG "Vigil redesign", Michael, Nov 29): about half the protection one, since nobody's safety was at stake. | `game/game_conversation.gd`, `game/game_questions.gd`, `sim/player_words.gd` |
 | `WARD_SIGIL_BONUS` | `0.05` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `WARD_SIGIL_TARGET_BONUS` | `0.15` |  | `game/game_presentation.gd`, `sim/ward_thanks.gd` |
 | `SELF_SUPPORT_BONUS` | `0.03` |  | `game/workshop_presentation.gd`, `sim/mind_cases.gd` |
@@ -291,8 +291,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `ASK_PRIVATE_INSIGHT` | `0.10` |  | `sim/mind_withheld.gd` |
 | `DAY_RUMOR_WEIGHT` | `0.45` |  | `sim/social.gd` |
 | `UNEASE_SUSP_MIN` | `0.34` |  | `sim/social.gd` |
-| `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
-| `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/social.gd`, `tools/measure_evidence.gd` |
+| `HEARSAY_TRUST_SCALE` | `0.75` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
+| `HEARSAY_WEIGHT_CAP` | `0.55` |  | `sim/player_words.gd`, `sim/social.gd`, `tools/measure_evidence.gd` |
 | `RELAY_PRIVATE_SCALE` | `1.0` | A reading or night sighting passed on in private, its source unnamed (Michael, Nov 28): weighed as RELAY_PRIVATE_SCALE x trust in the teller (capped by HEARSAY_WEIGHT_CAP), about half a first-hand reading at ordinary trust. | `sim/social.gd` |
 | `SEED_TRUST_MIN` | `0.7` | Deliberate seeding (Michael, Nov 28; reading_interpretation.md 1.7): a good holder, not yet claimed before the town, passes an unshared reading of its own to someone it trusts at least SEED_TRUST_MIN, SEED_CHANCE of the time (x SEED_DEMON_BOOST when the reading points at the one it most suspects of being the Demon). The person seeded passes it on, its source hidden, SEED_RELAY_CHANCE of the time to each other person it talks with. | `sim/social.gd`, `sim/social_seed.gd` |
 | `SEED_CHANCE` | `0.35` |  | `sim/social_seed.gd` |
@@ -312,7 +312,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_OPINION_MIN_SUSP` | `0.5` |  | `sim/social.gd` |
 | `SHARE_OPINION_GOSSIP_SCALE` | `0.6` |  | `sim/social.gd` |
 | `SHARE_OPINION_CONF_SCALE` | `0.4` |  | `sim/social.gd` |
-| `SHARE_CASE_GOSSIP_SCALE` | `0.5` |  | `sim/social.gd` |
+| `SHARE_CASE_GOSSIP_SCALE` | `0.5` |  | `sim/player_words.gd`, `sim/social.gd` |
 | `SHARE_SIGHTING_GOSSIP_SCALE` | `0.8` |  | `sim/social.gd` |
 | `SHARE_SIGHTING_SCENE_BONUS` | `0.4` |  | `sim/social.gd` |
 | `SHARE_ALIBI_WEIGHT` | `0.22` |  | `sim/social.gd` |
@@ -618,17 +618,18 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `FIRST_DAY` | `2` | No questions before this day: on day 1 the player has too little to answer with (Michael, Dec 16). | (no indexed use) |
 | `MAX_PER_DAY` | `2` | The most questions the town asks the player in one day, so they don't become tiresome (Michael, Dec 17). | `game/game_questions.gd` |
 | `REPEAT_WEIGHT` | `0.25` | A kind of question the player has already been asked today is this many times as likely to be chosen again as one they haven't, so a day's questions vary (Michael, Dec 17). | (no indexed use) |
-| `WORD_SUSPECT` | `0.5` | "Who's your top suspect?": toward evil | (no indexed use) |
-| `WORD_SURE_GOOD` | `0.5` | "Anyone you're sure is good?": toward good | (no indexed use) |
+| `WORD_SUSPECT` | `0.5` | "Who's your top suspect?": toward evil | `sim/player_words.gd` |
+| `WORD_SURE_GOOD` | `0.5` | "Anyone you're sure is good?": toward good | `sim/player_words.gd` |
 | `WORD_CLAIM` | `0.35` | "Do you believe X's claim?": vouching (good) or doubting (evil) | (no indexed use) |
 | `WORD_VOTE` | `0.3` | "Would you vote for X?": a yes leans evil | (no indexed use) |
-| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | (no indexed use) |
-| `CONTRADICT_DROP` | `0.03` |  | (no indexed use) |
+| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | `game/game_meeting.gd` |
+| `CONTRADICT_DROP` | `0.03` |  | `game/game_meeting.gd` |
 | `AGREE_MIN_SUSP` | `0.35` | Agreeing: the named person is among the asker's two highest acting suspicions and at least this suspected. Contradicting: below CONTRADICT_BELOW, or someone the asker trusts at CONTRADICT_FRIEND or more. | (no indexed use) |
 | `CONTRADICT_BELOW` | `0.15` |  | (only inside `sim/tuning.gd`) |
 | `CONTRADICT_FRIEND` | `0.7` |  | (only inside `sim/tuning.gd`) |
 | `VOTE_MIN_SUSP` | `0.32` | "Would you vote for X?" is asked about the asker's top acting suspect, at least this suspected. | (no indexed use) |
 | `KILL_PLAYER_NAMED_GOOD` | `-1.5` | The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a kill there would tell the player who asked (Michael, Dec 16). A kill-score part. | (no indexed use) |
+| `ANSWER_DISCLOSURE_OPENNESS` | `0.15` | An answer naming someone the asker holds something about (its reading, its sighting, hearsay) lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17; sim/answer_disclosure.gd). | `sim/answer_disclosure.gd` |
 
 ## TakingStock
 
@@ -638,7 +639,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `EVIL` | `0.5` |  | (only inside `sim/tuning.gd`) |
 | `GOOD` | `0.3` |  | (only inside `sim/tuning.gd`) |
 | `SURE_GOOD` | `0.15` |  | (only inside `sim/tuning.gd`) |
-| `WORD_STOCK` | `0.35` | "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do. | `sim/npc_questions.gd` |
+| `WORD_STOCK` | `0.35` | "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do. | `sim/npc_questions.gd`, `sim/player_words.gd` |
 
 ## Evil
 

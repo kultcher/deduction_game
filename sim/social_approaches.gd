@@ -192,71 +192,80 @@ static func gossip_item(w, n) -> Dictionary:
 	for it in items:
 		if it[0] != "hearsay":
 			continue
-		var i: int = it[1]
-		var h: Dictionary = n.hearsay[i]
-		var src = w.by_id.get(h["from"])
-		n.told_to["player|hs:%d" % i] = true
-		if h["kind"] == "reading" and src != null and hides_source(w, n, h):
-			var ea: Dictionary = h["entry"]
-			var role_a: String = C.role_name(ea["role"])
-			var rd_a: String = reading_clause(ea)
-			return {"lines": [Mind.say_voiced(n, "gossip_reading_anon", "Word reached me of a %s's reading: %s." % [role_a, rd_a], {"role": role_a, "reading": rd_a})],
-				"facts": [anon_reading_fact(w, n, src, ea)]}
-		if h["kind"] == "reading" and src != null:
-			var e: Dictionary = h["entry"]
-			var f = Mind.info_fact(w, src, e)
-			f["via"] = n.id
-			f["text"] = "Via %s: " % n.name + f["text"]
-			var out_facts_r: Array = [f] + PsychologistRole.companion_facts(w, src, e, n.id)
-			var role_s: String = C.role_name(e["role"])
-			var report_s: String = C.third_person(e["text"])
-			var reading_fallback: String = "%s told me their gift is %s, and that %s." % [src.name, role_s, report_s]
-			return {"lines": [Mind.say_voiced(n, "gossip_reading", reading_fallback, {"source": src.name, "role": role_s, "report": report_s})], "facts": out_facts_r}
-		if h["kind"] in ["role_claim", "role_hint"] and src != null and hides_source(w, n, h):
-			# A private claim or hint is about its source: hidden, it names no one (Beadle's default,
-			# Nov 28): "Someone's told me they're the Seer. It isn't mine to say who."
-			if h["kind"] == "role_hint":
-				continue
-			n.told_to["player|role_claim:" + src.id] = true
-			var arn: String = C.role_name(h["role"])
-			return {"lines": [Mind.say_voiced(n, "role_query_claim_anon", "Someone's told me they're the %s. It isn't mine to say who." % arn, {"role": arn})],
-				"facts": [{"kind": "claim", "role": h["role"], "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
-					"text": "Via %s: someone privately claims to be the %s." % [n.name, arn]}]}
-		if h["kind"] == "role_claim" and src != null:
-			n.told_to["player|role_claim:" + src.id] = true
-			var crn: String = C.role_name(h["role"])
-			var claim_fb: String = "Between us, %s told me they're the %s." % [src.name, crn]
-			return {"lines": [Mind.say_voiced(n, "role_query_private_direct", claim_fb, {"who": src.name, "role": crn})],
-				"facts": [{"kind": "claim", "subject": [src.id], "role": h["role"], "source": src.id, "via": n.id, "private": true,
-					"text": "Via %s: %s privately claims to be the %s." % [n.name, src.name, crn]}]}
-		if h["kind"] == "role_hint" and src != null:
-			n.told_to["player|role_hint:" + src.id] = true
-			var hp: String = h["package"]
-			var hint_fb: String = "Between us, %s hinted their gift is %s." % [src.name, C.HINT_PACKAGES[hp]["name"]]
-			return {"lines": [Mind.say(n, hint_fb)],
-				"facts": [{"kind": "hint", "subject": [src.id], "source": src.id, "via": n.id, "private": true, "package": hp,
-					"roles": C.HINT_PACKAGES[hp]["roles"].duplicate(),
-					"text": "Via %s: %s hinted at %s (%s)." % [n.name, src.name, C.HINT_PACKAGES[hp]["name"],
-						C.package_roles_text(hp, w.case_script)]}]}
-		if h["kind"] == "sighting" and hides_source(w, n, h):
-			var who_a = w.by_id[h["about"]]
-			var blk_a: String = C.block_name(h["block"])
-			var when_a: String = C.spoken_when(int(h["day"]), w.day)
-			return {"lines": [Mind.say_voiced(n, "gossip_sighting_anon", "I heard %s was out on %s %s." % [who_a.name, blk_a, when_a], {"who": who_a.name, "block": blk_a, "when": when_a})],
-				"facts": [{"kind": "sighting", "subject": [who_a.id], "block": h["block"], "day": h["day"], "phase": C.NIGHT, "source": "", "anonymous": true, "via": n.id,
-					"text": "Via %s: someone saw %s on %s on night %d." % [n.name, who_a.name, blk_a, h["day"]]}]}
-		if h["kind"] == "sighting":
-			var mh_s: Dictionary = h  # (the item as heard; the Muddler hook is gone)
-			var who = w.by_id[mh_s["about"]]
-			var by = w.by_id[mh_s["from"]].name if w.by_id.has(mh_s["from"]) else "someone"
-			var block_s: String = C.block_name(mh_s["block"])
-			var night_s: String = C.spoken_when(int(mh_s["day"]), w.day)  # spoken: "last night", "on the second night"
-			var sighting_fallback: String = "%s says %s was out on %s %s." % [by, who.name, block_s, night_s]
-			var s_fact_out: Dictionary = {"kind": "sighting", "subject": [who.id], "block": mh_s["block"], "day": mh_s["day"], "phase": C.NIGHT, "source": mh_s["from"], "via": n.id,
-				"text": "Via %s: %s saw %s on %s on night %d." % [n.name, by, who.name, block_s, mh_s["day"]]}
-			return {"lines": [Mind.say_voiced(n, "gossip_sighting", sighting_fallback, {"source": by, "subject": who.name, "block": block_s, "night": night_s})],
-				"facts": [s_fact_out]}
+		var told: Dictionary = tell_hearsay(w, n, int(it[1]))
+		if not told.is_empty():
+			return told
 	return {"lines": [Mind.say_voiced(n, "gossip_empty", "...Well, I thought I had something. The price of bread, mostly.")], "facts": []}
+
+
+## Tells the player hearsay item i of n's ({lines, facts}), marking it told; {} when it isn't one to
+## tell (a hinted gift with its source hidden). Shared by gossip_item and the answer disclosures
+## (sim/answer_disclosure.gd).
+static func tell_hearsay(w, n, i: int) -> Dictionary:
+	var h: Dictionary = n.hearsay[i]
+	var src = w.by_id.get(h["from"])
+	n.told_to["player|hs:%d" % i] = true
+	if h["kind"] == "reading" and src != null and hides_source(w, n, h):
+		var ea: Dictionary = h["entry"]
+		var role_a: String = C.role_name(ea["role"])
+		var rd_a: String = reading_clause(ea)
+		return {"lines": [Mind.say_voiced(n, "gossip_reading_anon", "Word reached me of a %s's reading: %s." % [role_a, rd_a], {"role": role_a, "reading": rd_a})],
+			"facts": [anon_reading_fact(w, n, src, ea)]}
+	if h["kind"] == "reading" and src != null:
+		var e: Dictionary = h["entry"]
+		var f = Mind.info_fact(w, src, e)
+		f["via"] = n.id
+		f["text"] = "Via %s: " % n.name + f["text"]
+		var out_facts_r: Array = [f] + PsychologistRole.companion_facts(w, src, e, n.id)
+		var role_s: String = C.role_name(e["role"])
+		var report_s: String = C.third_person(e["text"])
+		var reading_fallback: String = "%s told me their gift is %s, and that %s." % [src.name, role_s, report_s]
+		return {"lines": [Mind.say_voiced(n, "gossip_reading", reading_fallback, {"source": src.name, "role": role_s, "report": report_s})], "facts": out_facts_r}
+	if h["kind"] in ["role_claim", "role_hint"] and src != null and hides_source(w, n, h):
+		# A private claim or hint is about its source: hidden, it names no one (Beadle's default,
+		# Nov 28): "Someone's told me they're the Seer. It isn't mine to say who."
+		if h["kind"] == "role_hint":
+			return {}
+		n.told_to["player|role_claim:" + src.id] = true
+		var arn: String = C.role_name(h["role"])
+		return {"lines": [Mind.say_voiced(n, "role_query_claim_anon", "Someone's told me they're the %s. It isn't mine to say who." % arn, {"role": arn})],
+			"facts": [{"kind": "claim", "role": h["role"], "subject": [], "source": "rumour", "anonymous": true, "via": n.id,
+				"text": "Via %s: someone privately claims to be the %s." % [n.name, arn]}]}
+	if h["kind"] == "role_claim" and src != null:
+		n.told_to["player|role_claim:" + src.id] = true
+		var crn: String = C.role_name(h["role"])
+		var claim_fb: String = "Between us, %s told me they're the %s." % [src.name, crn]
+		return {"lines": [Mind.say_voiced(n, "role_query_private_direct", claim_fb, {"who": src.name, "role": crn})],
+			"facts": [{"kind": "claim", "subject": [src.id], "role": h["role"], "source": src.id, "via": n.id, "private": true,
+				"text": "Via %s: %s privately claims to be the %s." % [n.name, src.name, crn]}]}
+	if h["kind"] == "role_hint" and src != null:
+		n.told_to["player|role_hint:" + src.id] = true
+		var hp: String = h["package"]
+		var hint_fb: String = "Between us, %s hinted their gift is %s." % [src.name, C.HINT_PACKAGES[hp]["name"]]
+		return {"lines": [Mind.say(n, hint_fb)],
+			"facts": [{"kind": "hint", "subject": [src.id], "source": src.id, "via": n.id, "private": true, "package": hp,
+				"roles": C.HINT_PACKAGES[hp]["roles"].duplicate(),
+				"text": "Via %s: %s hinted at %s (%s)." % [n.name, src.name, C.HINT_PACKAGES[hp]["name"],
+					C.package_roles_text(hp, w.case_script)]}]}
+	if h["kind"] == "sighting" and hides_source(w, n, h):
+		var who_a = w.by_id[h["about"]]
+		var blk_a: String = C.block_name(h["block"])
+		var when_a: String = C.spoken_when(int(h["day"]), w.day)
+		return {"lines": [Mind.say_voiced(n, "gossip_sighting_anon", "I heard %s was out on %s %s." % [who_a.name, blk_a, when_a], {"who": who_a.name, "block": blk_a, "when": when_a})],
+			"facts": [{"kind": "sighting", "subject": [who_a.id], "block": h["block"], "day": h["day"], "phase": C.NIGHT, "source": "", "anonymous": true, "via": n.id,
+				"text": "Via %s: someone saw %s on %s on night %d." % [n.name, who_a.name, blk_a, h["day"]]}]}
+	if h["kind"] == "sighting":
+		var mh_s: Dictionary = h  # (the item as heard; the Muddler hook is gone)
+		var who = w.by_id[mh_s["about"]]
+		var by = w.by_id[mh_s["from"]].name if w.by_id.has(mh_s["from"]) else "someone"
+		var block_s: String = C.block_name(mh_s["block"])
+		var night_s: String = C.spoken_when(int(mh_s["day"]), w.day)  # spoken: "last night", "on the second night"
+		var sighting_fallback: String = "%s says %s was out on %s %s." % [by, who.name, block_s, night_s]
+		var s_fact_out: Dictionary = {"kind": "sighting", "subject": [who.id], "block": mh_s["block"], "day": mh_s["day"], "phase": C.NIGHT, "source": mh_s["from"], "via": n.id,
+			"text": "Via %s: %s saw %s on %s on night %d." % [n.name, by, who.name, block_s, mh_s["day"]]}
+		return {"lines": [Mind.say_voiced(n, "gossip_sighting", sighting_fallback, {"source": by, "subject": who.name, "block": block_s, "night": night_s})],
+			"facts": [s_fact_out]}
+	return {}
 
 # ---------------------------------------------------------------- asking about a role
 

@@ -168,6 +168,8 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 	if str(r.get("promise", "")) != "":
 		g.vote_promises[n.id] = {"target": r["promise"], "day": int(g.w.day)}
 	g._lines(r["lines"])
+	if not r.get("facts", []).is_empty():
+		load("res://game/game_board.gd")._facts(g, r["facts"])  # what the answer drew out (sim/answer_disclosure.gd)
 	if ans.has("card"):
 		# The card is shown as any presentation is, but as the answer to their question: it uses no
 		# question, and the conversation's count is left exactly as it was (Codex on #1068).

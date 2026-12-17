@@ -1,0 +1,123 @@
+## The player's answer draws out what the asker holds about the person named (Michael, Dec 17;
+## sim/answer_disclosure.gd): its own sighting or reading, or hearsay, framed as backing the player's
+## word or cutting against it; never what the town or the player already has; once a day.
+##   godot --headless --path . --script res://tools/test_answer_disclosure.gd
+## One passive 7-NPC deal at its second meeting, found with FixtureSeeds (setup only: a good soul saw
+## someone out on the first night and hasn't told it). Openness is a controlled input: the asker's
+## trust in the player is raised with Mind.set_trust, as rapport would raise it. The answers go through
+## NpcQuestions.answer, the function the game's answer command calls.
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
+const Social = preload("res://sim/social.gd")
+const NpcQuestions = preload("res://sim/npc_questions.gd")
+const AnswerDisclosure = preload("res://sim/answer_disclosure.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var fails = 0
+var checks = 0
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+## An untold night sighting of someone living, from a good soul: {"n", "b"}.
+static func _untold_sighting(w) -> Dictionary:
+	for n in w.living_good():
+		for b in n.beliefs:
+			if str(b.get("kind", "")) == "saw" and int(b.get("phase", -1)) == C.NIGHT and int(b.get("day", -1)) < int(w.day) \
+					and w.by_id.has(str(b.get("who", ""))) and w.by_id[str(b.who)].alive and str(b.who) != n.id \
+					and not n.told_to.has("player|saw:%s:%d" % [b.who, int(b.day)]) and not n.told_to.has(Mind.MindMeeting._town_sighting_key(n, b)) \
+					and Mind.MindMeeting._public_sighting_allowed(w, n, b):
+				return {"n": n, "b": b}
+	return {}
+
+func _init() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var s: Dictionary = _untold_sighting(g.w)
+		return s if not s.is_empty() and g.w.living_good().size() >= 3 else {})
+	_check(not found.is_empty(), "a passive 7-NPC deal has a good soul with an untold night sighting at its second meeting")
+	if not found.is_empty():
+		var w = found.g.w
+		var n = found.n
+		var b: Dictionary = found.b
+		var x = w.by_id[str(b.who)]
+		_open(w, n)
+		_finds(w, n, x)
+		_hearsay(w, n, x, b)   # before the asker tells the player itself: then the player has it
+		_tells(w, n, x, b)
+		_evil_rule(w)
+	print("Answer disclosure: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+## Rapport raised: open enough to tell a sighting with the bonus.
+func _open(w, n) -> void:
+	Mind.set_trust(w, n, 1.0, "test: rapport built up")
+	var tier: int = Mind.MindDialogue._target_tier(w, n, 0, Tuning.Questions.ANSWER_DISCLOSURE_OPENNESS)
+	_check(tier >= 3, "%s, trusting the player, is open enough with the bonus (tier %d)" % [n.name, tier])
+
+
+## The framing follows the asker's own view, as its reply gave it: a sighting of someone out at night
+## backs a view that they're evil and cuts against one that they're good, or no view at all.
+func _finds(w, n, x) -> void:
+	var view: String = AnswerDisclosure._view(w, n, x.id, "evil")
+	var d: Dictionary = AnswerDisclosure.find(w, n, [["evil", x.id]])
+	_check(str(d.get("kind", "")) == "sighting", "naming %s a suspect draws out %s's sighting" % [x.name, n.name])
+	_check(bool(d.get("backs", false)) == (view == "evil"), "framed by %s's own view of %s (%s): %s" % [n.name, x.name, view if view != "" else "none", "why" if d.get("backs", false) else "still"])
+	var d2: Dictionary = AnswerDisclosure.find(w, n, [["good", x.id]])
+	_check(bool(d2.get("backs", false)) == (AnswerDisclosure._view(w, n, x.id, "good") == "evil"), "and the same view frames it whichever way the player named them")
+	var other = w.living().filter(func(p): return p != n and p != x)[0]
+	_check(AnswerDisclosure.find(w, n, [["evil", other.id]]).is_empty() or str(AnswerDisclosure.find(w, n, [["evil", other.id]]).get("target", "")) == other.id,
+		"naming someone else draws out only what it holds of them")
+
+
+## Told through the answer: the framing and the sighting, on the board, marked told; once a day.
+func _tells(w, n, x, b: Dictionary) -> void:
+	var r: Dictionary = NpcQuestions.answer(w, n, {"q": "suspect", "target": "", "answers": "person"}, {"id": x.id})
+	var said: String = " | ".join(PackedStringArray(r.lines.map(func(l): return str(l.get("statement", l.get("text", ""))))))
+	var frame: String = "And I'll tell you why." if AnswerDisclosure._view(w, n, x.id, "evil") == "evil" else "Still, there's something you should know."
+	_check(said.contains(frame) and said.contains(x.name), "answering that %s is the top suspect, %s tells what it saw (%s)" % [x.name, n.name, said])
+	_check(r.facts.any(func(f): return str(f.get("kind", "")) == "sighting" and x.id in f.get("subject", [])), "and it goes on the board")
+	_check(n.told_to.has("player|saw:%s:%d" % [x.id, int(b.day)]), "marked told to the player")
+	_check(w.dlog.entries.any(func(e): return str(e.get("type", "")) == "answer_disclosure" and str(e.get("actor", "")) == n.id), "and logged")
+	var again: Dictionary = NpcQuestions.answer(w, n, {"q": "sure_good", "target": "", "answers": "person"}, {"id": x.id})
+	_check(again.facts.is_empty(), "once a day: a second answer draws out nothing more")
+
+
+## Hearsay counts too: a listener told of the sighting may pass it to the player, by the same rule.
+func _hearsay(w, n, x, b: Dictionary) -> void:
+	var l = w.living_good().filter(func(p): return p != n and p != x)[0]
+	Social._deliver(w, n, l, {"kind": "sighting", "about": x.id, "block": b.block, "day": int(b.day), "from": n.id, "key": "sighting:%s:%d" % [x.id, int(b.day)]})
+	Mind.set_trust(w, l, 1.0, "test: rapport built up")
+	var tier: int = Mind.MindDialogue._target_tier(w, l, 0, Tuning.Questions.ANSWER_DISCLOSURE_OPENNESS)
+	var d: Dictionary = AnswerDisclosure.find(w, l, [["good", x.id]])
+	if tier < 3:
+		_check(d.is_empty(), "%s, not open enough (tier %d), keeps it" % [l.name, tier])
+		return
+	_check(str(d.get("kind", "")) == "hearsay", "%s, told of the sighting, may pass it to the player when they vouch for %s (%s)" % [l.name, x.name, d.get("kind", "")])
+	# Once the town has it, it isn't drawn out.
+	l.dialogue_memory["answer_disclosed_day"] = -1
+	for h in l.hearsay:
+		if str(h.get("about", "")) == x.id:
+			h["public"] = true
+	var d2: Dictionary = AnswerDisclosure.find(w, l, [["good", x.id]])
+	_check(str(d2.get("kind", "")) != "hearsay", "hearsay the town already heard isn't drawn out")
+
+
+## Evil tells only what misleads: a good soul made out evil, one of its own made out good.
+func _evil_rule(w) -> void:
+	var evil: Array = w.living().filter(func(p): return p.is_evil())
+	var ev = evil[0]
+	var good = w.living_good()[0]
+	_check(AnswerDisclosure._evil_tells(w, ev, good.id, "evil") and not AnswerDisclosure._evil_tells(w, ev, good.id, "good"),
+		"%s (evil) would tell what makes %s out evil, never what clears them" % [ev.name, good.name])
+	var mates: Array = evil.filter(func(p): return p != ev)
+	if not mates.is_empty():
+		_check(AnswerDisclosure._evil_tells(w, ev, mates[0].id, "good") and not AnswerDisclosure._evil_tells(w, ev, mates[0].id, "evil"),
+			"and what clears its teammate %s, never what tells against them" % mates[0].name)
+	_check(AnswerDisclosure._evil_tells(w, good, ev.id, "evil") and AnswerDisclosure._evil_tells(w, good, ev.id, "good"), "a good soul tells either way")

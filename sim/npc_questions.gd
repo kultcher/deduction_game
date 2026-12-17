@@ -34,6 +34,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const Q = Tuning.Questions
 const Burdens = preload("res://sim/burdens.gd")
 const PlayerWords = preload("res://sim/player_words.gd")
+const AnswerDisclosure = preload("res://sim/answer_disclosure.gd")
 
 const KINDS = ["suspect", "sure_good", "claim", "vote", "seen", "stock", "count"]
 
@@ -418,9 +419,16 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 		record["went_back_on"] = broken
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
+	# Naming someone the asker holds something about may draw it out (Michael, Dec 17).
+	var facts: Array = []
+	var disc: Dictionary = AnswerDisclosure.find(w, n, claims_made)
+	if not disc.is_empty():
+		var told: Dictionary = AnswerDisclosure.tell(w, n, disc)
+		lines.append_array(told.lines)
+		facts = told.facts
 	if changed:
 		_mind().refresh_beliefs(w, n, " (the Demonologist's answer)")
-	return {"lines": lines, "facts": [], "claims": claims_made, "promise": promise}
+	return {"lines": lines, "facts": facts, "claims": claims_made, "promise": promise}
 
 
 ## How the asker takes the player calling the hanged t `direction` ("evil": we got it right; "good":
