@@ -28,9 +28,11 @@ actually knows.
   checks for unknown-haunt withholding with workplace fallback, known-haunt
   preference, and the non-fitting Press pointer.
 
-Not in scope, noticed while here: `GameConversation._maybe_tell_haunts` (ask-about
-haunt sharing) still reveals a target's haunts without checking the speaker knows
-them. Proposed for the backlog for Seneschal/Michael rather than folded in.
+Follow-up at Michael's request the same evening: `GameConversation._maybe_tell_haunts`
+(ask-about haunt sharing) had the same hole — it revealed a target's haunts without
+checking the speaker knows them. It now filters through `Mind.known_haunts_of` too,
+with a test_evidence_cards check that a chatty, trusting stranger who doesn't know
+the haunts reveals none.
 
 Golden may move: spoken trace reactions in autoplay can change who is pointed at and
 which haunts the player learns. Any divergence is recorded in the PR body.

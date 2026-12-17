@@ -349,6 +349,22 @@ func _haunts() -> void:
 	var w = g.w
 	var t = w.npcs[1]
 	_check(g.profile_data(t.id)["haunts"] == "", "nobody's haunts are known at the start")
+	# A speaker who doesn't know the target's haunts never reveals them, however chatty
+	# and trusting (Michael, Dec 16): not a friend, no shared workplace or haunt.
+	t.work = "chapel"
+	t.haunts = ["tavern", "graveyard"]
+	var stranger = w.npcs[2]
+	stranger.work = "smithy"
+	stranger.haunts = ["mill", "well"]
+	stranger.friends = []
+	stranger.traits["gossip"] = 1.0
+	stranger.trust = 1.0
+	stranger.silenced = false
+	for k in range(6):
+		_talk_to(g, stranger)
+		g.command("ask about " + t.id)
+	_check(g.known_haunts.get(t.id, []).is_empty(), "asking someone who doesn't know their haunts reveals none")
+	w.npcs[3].friends = [t.id]   # a friend knows both haunts, so the loop below can land
 	var told = false
 	for n in w.npcs:
 		if n == t:
