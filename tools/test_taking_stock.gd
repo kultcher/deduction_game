@@ -182,7 +182,15 @@ func _evil_lull(g, hanged: String) -> void:
 	g.w.evil_plan["stock_said"].erase(ev.id)   # a fresh day for it: what it said is forgotten
 	blend_draw = 0.0
 	var st2: Dictionary = Stock.stated(g.w, ev, t)
-	_check(str(st2.band) == Stock.town_band(g.w, t.id), "blending, it says what the town's good souls mostly think (%s)" % st2.band)
+	_check(str(st2.band) == Stock.town_band(g.w, t.id), "blending, it follows the town's public view (%s)" % st2.band)
+	var good0 = g.w.living_good()[0]
+	var saved_words: Dictionary = good0.player_words.duplicate(true)
+	var band_before_private: String = Stock.town_band(g.w, t.id)
+	good0.player_words[t.id] = {"push": 4.0, "day": int(g.w.day)}
+	Mind.refresh_beliefs(g.w, good0, "")
+	_check(Stock.town_band(g.w, t.id) == band_before_private, "private player_words on a good NPC don't change evil's town_band blend")
+	good0.player_words = saved_words
+	Mind.refresh_beliefs(g.w, good0, "")
 	g.w.evil_plan["stock_said"].erase(ev.id)
 	blend_draw = -1.0
 
@@ -241,6 +249,18 @@ func _count_question(g) -> void:
 	_check(ok and g.talk_answered and int(n.player_answers.back().get("answer", -1)) == int(c.low), "answering their own count in words is taken (%s)" % Stock.number_word(int(c.low)))
 	_check(n.trust > trust_before, "and agreeing with their count warms them")
 	_check(n.player_words == words_before, "a count names nobody: no push")
+	# When low == 0 and high > 0 ("none, maybe ..."), meaning must stay tentative (not unconditional full strength).
+	var u = g.w.living_good()[3]
+	var saved_stock: Dictionary = g.w.evil_plan.get("stock_said", {}).duplicate(true)
+	var ev0 = g.w.living().filter(func(x): return x.is_evil())[0]
+	g.w.evil_plan["stock_said"] = {ev0.id: {}}
+	for d in Stock.executed(g.w):
+		g.w.evil_plan["stock_said"][ev0.id][d.id] = {"band": "unsure", "lie": false, "why": "test", "day": int(g.w.day)}
+	var uc: Dictionary = Stock.count(g.w, ev0)
+	var ulines: Array = Stock.count_lines(g.w, ev0)
+	_check(int(uc.low) == 0 and int(uc.high) > 0 and str(ulines[1].get("statement", "")).contains("may still"),
+		"zero low with nonzero high qualifies full-strength phrasing (%s)" % str(ulines[1].get("statement", "")))
+	g.w.evil_plan["stock_said"] = saved_stock
 
 
 ## Stage 2b: the meeting took stock of yesterday's hanging after the testimony. Speakers say what they
