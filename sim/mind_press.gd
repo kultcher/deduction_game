@@ -97,9 +97,8 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 		# and all, as showing it would (Michael, Dec 16) — no dismissal, no press costs.
 		if card.get("kind") == "trace" and card.get("trace_family", "") != "":
 			var tr_reply: Dictionary = _dialogue().react_to_trace(w, n, card, known_haunts)
-			var pressed_tr: Dictionary = _challenged(n, {"lines": tr_reply["lines"], "facts": tr_reply["facts"], "profile_haunts": tr_reply.get("profile_haunts", [])}, card)
-			pressed_tr["dialogue_exchange"] = {"action": "challenge_trace", "subject": n.id}
-			return pressed_tr
+			return {"lines": tr_reply["lines"], "facts": tr_reply["facts"], "profile_haunts": tr_reply.get("profile_haunts", []),
+				"dialogue_exchange": {"action": "challenge_trace", "subject": n.id}}
 		_dialogue().on_question(w, n)
 		lines.append(say_voiced(n, "press_not_about_me", "What has that to do with me?"))
 		return {"lines": lines, "facts": facts}
