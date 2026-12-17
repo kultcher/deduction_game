@@ -28,22 +28,28 @@ These were marked "Proposed" or "my call" in the record.
 
 With these, every constant in the record traces to Michael.
 
-## Not yet confirmed
+## Also approved by Michael (Dec 17), later the same day
 
-These are in the record without Michael's name, or as Vagabond's own call. I've passed them to
-Seneschal, and they don't block this docs merge:
-- when in a conversation an NPC may ask (at the start, or after the player's first or second question);
-- the meeting beat covering only yesterday's hanging, and who speaks;
-- lifting the Nov 10 "no opinion of the dead" rule for the hanged. This changes a cited decision, so it needs Michael's explicit OK;
-- a public answer moving each listener's rapport;
-- each question needing something to be about;
-- the removal of `Dialogue.CASE_RIGHT_AT` and `CASE_WRONG_AT`;
-- a disclosed reading requiring that the asker has already named its gift (the second half of the openness call).
+These were the remaining items without his name; Seneschal relayed his approval of all of them.
+- **When an NPC asks:** at the start of a conversation, or after the player's first or second question.
+- **The meeting beat:**
+  - it covers only yesterday's hanging, from the second hanging on;
+  - the speakers are the clearest view, the opposite view, and a third only if near certain.
+- **The Nov 10 "no opinion of the dead" rule is lifted for the hanged** (Michael, Dec 17; this explicitly amends Nov 10). The Demon's victims still get no opinion. DESIGN.md doesn't cite the Nov 10 rule anywhere, so there was nothing there to update.
+- **Public answers:** a public answer moves each listener's rapport by their own reading.
+- **Questions:** each question needs a subject: a public claim, a suspect the asker holds, or a Lookout card.
+- **Thresholds:** `Dialogue.CASE_RIGHT_AT` and `CASE_WRONG_AT` are removed, and "This case" reads through taking stock.
+- **Disclosure:** a disclosed reading needs a gift the asker has already named, and full openness.
+- **Stage 1 wording:** the answer buttons, narration and hints are approved, with Herald's tweaks.
+- **Tavern gossip:** the "tavern gossip" badge label is approved.
+
+Every design decision in the stack now traces to Michael.
 
 ## #1069
 
 `docs/design/player_influence.md` is placed correctly. It records nothing as decided without a
-date and Michael's name, and its wording is marked as a draft for his approval. If the build goes
-ahead, it needs a backlog item, or a link from "A 'case history' module" (Release readiness).
+date and Michael's name, and its wording is marked as a draft for his approval. Michael asked for it to be
+linked from the existing "A 'case history' module" `[open]` item (Release readiness). The link is
+added in `BACKLOG.md` on this branch.
 
 — Claude-Vicar
