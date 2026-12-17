@@ -57,6 +57,11 @@ static func seen_cards(g) -> Array:
 			continue
 		if int(c.get("day", -1)) != int(g.w.day) - 1:
 			continue
+		# Not one they've already been shown, nor one put to the whole town (Codex on #1068).
+		if g.talk_with != null and g.cards_shown.get(g.talk_with.id, {}).has(int(c.get("n", 0))):
+			continue
+		if g.public_presentations.has(int(c.get("n", 0))):
+			continue
 		if str(c.get("kind", "")) == "vigil" or (str(c.get("kind", "")) == "sighting" and c.get("vigil", false)):
 			out.append({"n": int(c.get("n", 0)), "text": str(c.get("text", ""))})
 	return out
@@ -95,8 +100,8 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		match kind:
 			"person":
 				var t = g.find_npc(word)
-				if t == null:
-					return _again(g, rq, "Name whom? ('answer <name>' or 'decline')")
+				if t == null or not t.alive:
+					return _again(g, rq, "Name whom, among the living? ('answer <name>' or 'decline')")
 				ans = {"id": t.id}
 			"pair":
 				if word in UNSURE:
@@ -117,6 +122,8 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		_decline(g, n, rq, true)
 		return false
 	var r: Dictionary = NpcQuestions.answer(g.w, n, rq, ans)
+	if r.has("error"):
+		return _again(g, rq, "Name someone living. ('answer <name>' or 'decline')")
 	_narrate(g, n, rq, ans)
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).
 	for cl in r["claims"]:
@@ -126,15 +133,9 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		g.vote_promises[n.id] = {"target": r["promise"], "day": int(g.w.day)}
 	g._lines(r["lines"])
 	if ans.has("card"):
-		# The card is shown as any presentation is, but answering costs no question. Restore the count
-		# afterwards rather than adding one first: some presentations (a card with nothing to argue)
-		# take no question, and a head start would hand the player a free one.
-		var left: int = g.questions_left
-		if left <= 0:
-			g.questions_left = 1  # an ask that closes the conversation: the showing still happens
-		load("res://game/game_conversation.gd")._talk_command(g, "present", "#%d" % int(ans.card))
-		if g.state == "talk" and g.talk_with == n:
-			g.questions_left = left
+		# The card is shown as any presentation is, but as the answer to their question: it uses no
+		# question, and the conversation's count is left exactly as it was (Codex on #1068).
+		load("res://game/game_conversation.gd")._talk_command(g, "present", "#%d" % int(ans.card), true)
 		return true
 	_prompt_left(g)
 	return true

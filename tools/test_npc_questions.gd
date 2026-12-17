@@ -44,6 +44,7 @@ func _init() -> void:
 	_demon_spares_named_good(sd)
 	_claim_question(sd)
 	_seen_question(sd)
+	_codex_1068(sd)
 	_done()
 
 func _done() -> void:
@@ -330,4 +331,49 @@ func _seen_question(sd: int) -> void:
 	_check(g.pending_request.get("q", "") == "seen", "with a Lookout card from last night, it can ask what the player saw")
 	g.command("answer #%d" % int(cards[0].n))
 	_check(n.player_answers.any(func(a): return a.get("kind", "") == "seen"), "showing the card answers it")
-	_check(g.questions_left == 3 or g.state != "talk", "and costs no question (%d left)" % g.questions_left)
+	_check(g.state == "talk" and g.questions_left == 3, "and costs no question, exactly (%d left)" % g.questions_left)
+	_check(GameQuestions.seen_cards(g).all(func(c): return int(c.n) != int(cards[0].n)), "a card they've been shown isn't asked for again")
+
+
+
+## Codex's findings on #1068.
+func _codex_1068(sd: int) -> void:
+	# Nothing from the questions carries into the next case.
+	var g = _game(sd)
+	g.vote_promises = {"x": {"target": "y", "day": 2}}
+	g.talk_npc_asked = true
+	g.talk_player_asks = 2
+	g.talk_ask_slot = 1
+	g.cards_shown = {"x": {3: true}}
+	g.new_case(sd + 1, 10)
+	_check(g.vote_promises.is_empty() and not g.talk_npc_asked and g.talk_player_asks == 0 and g.talk_ask_slot == -1 and g.cards_shown.is_empty(),
+		"a new case starts with no promises, asks or shown cards from the last")
+	# The case seed is in the draws: the same NPC, day and phase differs between cases.
+	var a = Game.new()
+	a.detailed_logging = false
+	a.new_case(FixtureSeeds.SEEDS_FROM, 10)
+	var plans: Dictionary = {}
+	var differ: bool = false
+	for seed_v in [11, 12]:
+		a.w.seed_value = seed_v
+		var row: Array = []
+		for day in range(2, 9):
+			a.w.day = day
+			for n in a.w.npcs:
+				row.append(NpcQuestions.plan(a.w, n))
+		plans[seed_v] = row
+	differ = plans[11] != plans[12]
+	_check(differ, "the case seed changes who asks when")
+	# The dead can't be named.
+	var g2 = _game(sd)
+	want_kind = "suspect"
+	var n = _good(g2)
+	var dead = _open_target(g2, n)
+	dead.alive = false
+	_talk(g2, n)
+	g2.command("answer " + dead.id)
+	_check(g2.pending_request.get("q", "") == "suspect" and not n.player_words.has(dead.id), "naming the dead is refused, and the question stays")
+	_check(NpcQuestions.answer(g2.w, n, g2.pending_request, {"id": dead.id}).has("error"), "nor does the sim take a dead name")
+	# Beliefs refresh only on news: the same word twice changes nothing.
+	var t = _open_target(g2, n, [dead.id])
+	_check(NpcQuestions._word(g2.w, n, t.id, 0.5) and not NpcQuestions._word(g2.w, n, t.id, 0.5), "the same answer again isn't news")

@@ -368,7 +368,9 @@ static func _repeat_refusal(n, response: Dictionary) -> void:
 		line["statement"] = rep_fb
 
 
-static func _talk_command(g, verb: String, rest: String) -> void:
+## `free`: this is the answer to the NPC's own question (a Lookout card shown for "Did you see
+## anyone?"), so it uses no question and isn't one of the player's (Codex on #1068).
+static func _talk_command(g, verb: String, rest: String, free: bool = false) -> void:
 	var n = g.talk_with
 	var r = {}
 	if not g.pending_request.is_empty():
@@ -495,11 +497,16 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 			if pr.has("error"):
 				g._err(pr["error"])
 				return
+			# Shown to them, even a card with nothing to argue ("nobody stirred"): it isn't asked for again.
+			var shown: int = rest.strip_edges().split(" ", false)[0].trim_prefix("#").to_int()
+			var seen_by: Dictionary = g.cards_shown.get(n.id, {})
+			seen_by[shown] = true
+			g.cards_shown[n.id] = seen_by
 			if pr.has("flat"):
 				g._narr(pr["flat"])
 				return
 			g._narr("(%s)" % pr["note"])
-			_talk_command(g, pr["verb"], pr["rest"])
+			_talk_command(g, pr["verb"], pr["rest"], free)
 			return
 		"convince", "argue":
 			var num0 = rest.strip_edges().trim_prefix("#").to_int()
@@ -617,7 +624,9 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 	var repeat: bool = r.get("repeated", false)
 	if repeat and g.free_repeats >= 1:
 		repeat = false  # once is a slip; after that it's wasting their time
-	if repeat:
+	if free:
+		pass  # the answer to their question: no question used, repeat or not
+	elif repeat:
 		g.free_repeats += 1
 	else:
 		g.questions_left -= 1
@@ -645,8 +654,9 @@ static func _talk_command(g, verb: String, rest: String) -> void:
 		_close_conversation(g)
 	else:
 		g._prompt("(%d question%s left)" % [g.questions_left, "" if g.questions_left == 1 else "s"])
-		g.talk_player_asks += 1
-		GameQuestions.maybe_ask(g, n)
+		if not free:
+			g.talk_player_asks += 1
+			GameQuestions.maybe_ask(g, n)
 
 
 ## Yes or no to what they just asked of you (free). Any other command is a no, and goes ahead.

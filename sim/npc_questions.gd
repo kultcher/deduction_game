@@ -20,8 +20,8 @@
 ## fading as a stored case does. It warms the asker when it agrees with what they think, cools them
 ## a little when it contradicts it, and is recorded (`player_answers`) for gossip and citation later.
 ##
-## Draws are fixed samples keyed by NPC, day and phase (no game RNG), so a question never moves the
-## dice. `w.decision_draw_override` can steer them, for tests (Michael, Dec 13).
+## Draws are fixed samples keyed by the case's seed, NPC, day and phase (no game RNG), so a question
+## never moves the dice, and the same NPC on the same day differs from case to case. `w.decision_draw_override` can steer them, for tests (Michael, Dec 13).
 
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -40,9 +40,10 @@ static func _evil():
 
 # ------------------------------------------------------------------ draws
 
-## A fixed sample in [0, 1) for this NPC, day, phase and topic; the test hook may replace it.
+## A fixed sample in [0, 1) for this case, NPC, day, phase and topic; the test hook may replace it.
+## The seed is in the key, so Agnes on the third day doesn't always ask (Codex on #1068).
 static func _draw(w, n, topic: String, salt: int) -> float:
-	var d: float = load("res://sim/mind_dialogue.gd")._day_roll(n.id, w.day, salt ^ (int(w.phase) * 0x1F1F))
+	var d: float = load("res://sim/mind_dialogue.gd")._day_roll("%d:%s" % [int(w.seed_value), n.id], w.day, salt ^ (int(w.phase) * 0x1F1F))
 	if w.decision_draw_override.is_valid():
 		d = float(w.decision_draw_override.call(w.day, w.phase, n.id, topic, "", "", d, 0))
 	return d
@@ -199,11 +200,16 @@ static func reception(w, n, t_id: String, direction: String) -> String:
 
 
 ## The push an answer leaves on n's acting suspicion of t (signed log-odds at full credibility).
-## The latest word about a person replaces an earlier one. None on the asker itself.
-static func _word(w, n, t_id: String, push: float) -> void:
+## The latest word about a person replaces an earlier one. None on the asker itself. True when it
+## changed what n holds, so the caller refreshes only on news (Codex on #1068).
+static func _word(w, n, t_id: String, push: float) -> bool:
 	if t_id == "" or t_id == n.id or push == 0.0:
-		return
-	n.player_words[t_id] = {"push": push, "day": int(w.day)}
+		return false
+	var entry: Dictionary = {"push": push, "day": int(w.day)}
+	if n.player_words.get(t_id, {}) == entry:
+		return false
+	n.player_words[t_id] = entry
+	return true
 
 
 static func _rapport(w, n, how: String, why: String) -> void:
@@ -223,12 +229,16 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 	var claims_made: Array = []
 	var promise: String = ""
 	var target: String = str(ans.get("id", rq.get("target", "")))
+	# Only the living can be named: the dead are for taking stock (stage 2), not these questions.
+	if target != "" and (not w.by_id.has(target) or not w.by_id[target].alive):
+		return {"lines": [], "facts": [], "claims": [], "promise": "", "error": "dead"}
 	var record: Dictionary = {"day": int(w.day), "kind": q, "target": target}
+	var changed: bool = false
 	match q:
 		"suspect", "sure_good":
 			var direction: String = "evil" if q == "suspect" else "good"
 			var how: String = reception(w, n, target, direction)
-			_word(w, n, target, Q.WORD_SUSPECT if q == "suspect" else -Q.WORD_SURE_GOOD)
+			changed = _word(w, n, target, Q.WORD_SUSPECT if q == "suspect" else -Q.WORD_SURE_GOOD)
 			_rapport(w, n, how, "%s %s" % [q, target])
 			claims_made.append([direction, target])
 			lines.append(_reply(w, n, q, how, target))
@@ -250,8 +260,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 				else:
 					var doubted: String = other if target == str(rq.get("target", "")) else str(rq.get("target", ""))
 					record["doubted"] = doubted
-					_word(w, n, target, -Q.WORD_CLAIM)
-					_word(w, n, doubted, Q.WORD_CLAIM)
+					changed = _word(w, n, target, -Q.WORD_CLAIM)
+					changed = _word(w, n, doubted, Q.WORD_CLAIM) or changed
 					var how: String = reception(w, n, target, "good")
 					_rapport(w, n, how, "claim %s over %s" % [target, doubted])
 					claims_made.append(["good", target])
@@ -264,7 +274,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
 				else:
 					var direction: String = "good" if yes > 0 else "evil"
-					_word(w, n, target, -Q.WORD_CLAIM if yes > 0 else Q.WORD_CLAIM)
+					changed = _word(w, n, target, -Q.WORD_CLAIM if yes > 0 else Q.WORD_CLAIM)
 					var how: String = reception(w, n, target, direction)
 					_rapport(w, n, how, "claim %s" % target)
 					claims_made.append([direction, target])
@@ -273,7 +283,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			var yes: int = int(ans.get("yes", 0))
 			record["answer"] = yes
 			if yes > 0:
-				_word(w, n, target, Q.WORD_VOTE)
+				changed = _word(w, n, target, Q.WORD_VOTE)
 				_rapport(w, n, "agree", "vote %s" % target)
 				claims_made.append(["evil", target])
 				promise = target
@@ -291,7 +301,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			_rapport(w, n, "agree", "shared a sighting")
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
-	if not n.player_words.is_empty():
+	if changed:
 		_mind().refresh_beliefs(w, n, " (the Demonologist's answer)")
 	return {"lines": lines, "facts": [], "claims": claims_made, "promise": promise}
 

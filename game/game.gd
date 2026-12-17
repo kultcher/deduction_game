@@ -97,6 +97,9 @@ var talk_player_asks = 0
 var talk_ask_slot = -1
 ## "Yes, I'd vote to hang them": asker id -> {target, day}, settled at that nominee's vote.
 var vote_promises = {}
+## Plain cards the player has shown each NPC in conversation: npc id -> {card number: true}. "Did you
+## see anyone?" doesn't ask for a Lookout card they've already been shown.
+var cards_shown = {}
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]
@@ -254,6 +257,12 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	public_presentations = {}
 	public_citations = {}
 	town_vibe_heard = {}
+	# The town asks back (game/game_questions.gd): nothing carries over from the last case (Codex on #1068).
+	vote_promises = {}
+	talk_npc_asked = false
+	talk_player_asks = 0
+	talk_ask_slot = -1
+	cards_shown = {}
 	workshop_deliveries = []
 	workshop_comparisons = []
 	workshop_whys = []
