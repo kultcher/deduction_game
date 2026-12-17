@@ -93,6 +93,13 @@ static func press(w, n, card: Dictionary, known_haunts: Dictionary = {}) -> Dict
 	var my_block: bool = rdef_p != null and rdef_p.residents_block(card.get("data", {})) != "" and rdef_p.residents_block(card.get("data", {})) == n.home_block
 	var about_me = my_block or trace_fits_me or n.id in subj or c.get("a", "") == n.id or n.id in pair or (card.get("kind") == "claim" and card.get("source") != n.id and n.claim_public and card.get("role") == n.claimed_role)
 	if not about_me:
+		# Pressing with a trace that doesn't fit them still gets the trace reaction, pointer
+		# and all, as showing it would (Michael, Dec 16) — no dismissal, no press costs.
+		if card.get("kind") == "trace" and card.get("trace_family", "") != "":
+			var tr_reply: Dictionary = _dialogue().react_to_trace(w, n, card, known_haunts)
+			var pressed_tr: Dictionary = _challenged(n, {"lines": tr_reply["lines"], "facts": tr_reply["facts"], "profile_haunts": tr_reply.get("profile_haunts", [])}, card)
+			pressed_tr["dialogue_exchange"] = {"action": "challenge_trace", "subject": n.id}
+			return pressed_tr
 		_dialogue().on_question(w, n)
 		lines.append(say_voiced(n, "press_not_about_me", "What has that to do with me?"))
 		return {"lines": lines, "facts": facts}

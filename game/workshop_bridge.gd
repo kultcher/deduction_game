@@ -351,12 +351,4 @@ static func own_home(_w, n, outings: Dictionary) -> Dictionary:
 ## It's knowledge for the trace and presence models (view.regular_haunts), not evidence: it
 ## never enters the ledger, ownership or citations.
 static func known_haunts(w, n) -> Dictionary:
-	var spots: Array = [n.work] + n.haunts
-	var out: Dictionary = {}
-	for o in w.npcs:
-		var friend: bool = o.id in n.friends
-		for h in o.haunts:
-			if o.id != n.id and not friend and not h in spots:
-				continue
-			out[o.id] = out.get(o.id, []) + [h]
-	return out
+	return preload("res://sim/mind.gd").known_haunts(w, n)
