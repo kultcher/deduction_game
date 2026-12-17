@@ -42,15 +42,15 @@ This should leave golden unchanged. The passive golden player answers nothing, s
 anything of the player's to pass on, cite or hold to, and the new share candidates never enter the
 draw. CI's diff decides.
 
-## Draft wording (Michael's)
+## Wording (approved by Michael, Dec 17)
 
-- Accusation: "I don't trust X. The Demonologist told me they suspect them too."
-- Trial support: "The Demonologist told me they're sure X is good." / "The Demonologist told me they
-  suspect X too."
+- Accusation: "I don't trust X. The Demonologist told me as much, in private."
+- Trial support: "The Demonologist told me, in private, that X is good." / "The Demonologist told me,
+  in private, that they suspect X."
 - Reply when contradicted: "That's not what you told me before."
-- Narration: "N remembers you said X was good."
+- Narration: "N remembers you vouched for X."
 
-All are fallbacks; voiced lines can follow once approved.
+Voiced lines to follow.
 
 ## Small calls made on Michael's behalf
 

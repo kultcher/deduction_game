@@ -256,7 +256,7 @@ static func room_text(n, b: String) -> String:
 			return str(_mind().say_voiced(n, "stock_room_evil", "One of them, I'd say.").get("text", ""))
 		"unconvinced":
 			return str(_mind().say_voiced(n, "stock_room_good", "Innocent, I fear.").get("text", ""))
-	return str(_mind().say_voiced(n, "stock_room_unsure", "I can't say.").get("text", ""))
+	return str(_mind().say_voiced(n, "stock_room_unsure", "Hard to say.").get("text", ""))
 
 
 ## The beat: {"target", "lines" (speech, the room strip on the first), "speakers"}, or {} when there's

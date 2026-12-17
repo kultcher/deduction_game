@@ -314,6 +314,8 @@ static func _pick_item(w, s, l):
 	for h in s.hearsay.slice(-4):
 		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
+		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
+			continue
 		if not s.is_evil() and not h.get("anon", false) and str(h.get("kind", "")) == "reading" and w.by_id.has(str(h.get("from", ""))) and not w.by_id[str(h["from"])].alive:
 			continue # offered above (an unnamed account isn't known to be the dead's)
 		if s.is_evil() and h.get("about", "") != "" and w.by_id[h["about"]].is_evil():
@@ -621,6 +623,7 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 			l.hearsay.append(hs)
 		"player_word":
 			PlayerWords.hear(w, s, l, item, wgt)
+			hs["push"] = float(item.get("push", 0.0)) * wgt
 			l.hearsay.append(hs)
 		"case":
 			var proof = w.workshop_roots.call(item["card"]) if w.workshop_roots.is_valid() else {"complete": false, "receipts": {}}
