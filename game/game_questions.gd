@@ -182,7 +182,8 @@ static func _narrate(g, n, rq: Dictionary, ans: Dictionary) -> void:
 		if who == "":
 			g._narr("You tell %s you can't say which." % n.name)
 		elif who == n.id:
-			g._narr("You name %s themself." % n.name)
+			# Wording approved (Michael, Dec 17), with Herald's "to their face".
+			g._narr("You name %s to their face." % n.name)
 		else:
 			g._narr("You name %s." % g.w.by_id[who].name)
 	elif ans.has("yes"):
