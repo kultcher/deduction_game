@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} asserts {subject} remained at home on {night}. I observed {subject} at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe, with fair confidence, that I saw {subject} at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I would name {want}; however, they could be the Revenant, in which case their hanging would turn one of us."],   # Michael, Dec 15
+	"question_suspect": "You have had some time to observe the folk of this town. I am curious, strictly as a matter of method, whom you suspect most.",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you are sure is good? Sure, mind, not merely inclined to think so. I should like to know on whom I can rely.",
+	"question_claim": "{target} states that they are the {role}. Do you accept the statement?",
+	"question_claim_pair": "{target} and {other} both claim the {role}. Both claims cannot stand. Which do you hold to be the true one?",
+	"question_vote": "Supposing {target} were nominated tonight: would you vote to hang them?",
+	"question_seen": "You kept watch last night, I gather. Did you observe anyone out of doors?",
+	"question_declined": "Quite so. A question may be declined as readily as asked.",
+	"question_reply_agree": "Then we concur regarding {target}.",
+	"question_reply_contradict": "{target}? I cannot follow you there.",
+	"question_reply_neutral": "Noted. I shall consider it.",
+	"question_reply_named_me": "Me? I must say I find that conclusion unsupported.",
+	"question_reply_named_me_good": "Me? I am grateful, and I shall remember it.",
+	"question_reply_vote_yes": "Good. I shall take that as a commitment.",
+	"question_reply_vote_no": "I see. The case against them does not yet satisfy you.",
+	"question_reply_unsure": "Nor can I, as yet. The question remains open.",
 }

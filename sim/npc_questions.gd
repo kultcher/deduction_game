@@ -146,7 +146,7 @@ static func choose(w, n, seen_cards: Array = []) -> Dictionary:
 	match kind:
 		"suspect":
 			rq["answers"] = "person"
-			rq["line"] = _mind().say_voiced(n, "question_suspect", "You've been asking about all of us. Who do you suspect most, if I may ask?")
+			rq["line"] = _mind().say_voiced(n, "question_suspect", "You've been watching the folk of this town. Who do you suspect most, if I may ask?")
 		"sure_good":
 			rq["answers"] = "person"
 			rq["line"] = _mind().say_voiced(n, "question_sure_good", "Is there anyone here you're sure is good? I'd like to know whom I can lean on.")

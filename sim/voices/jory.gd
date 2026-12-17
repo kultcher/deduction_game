@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["Home? No! Saw {subject} out at {seen_block} on {night}!"],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["Think {subject} was out at {seen_block} on {night}. Not home!"],
 	"nominate_withheld_revenant": ["I'd name {want}! Except they could be the Revenant, and then hanging them turns one of us. No thanks!"],   # Michael, Dec 15
+	"question_suspect": "Right, you've been watching. Who's top of your list?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Anyone you're sure about? Good, I mean. Need someone to back.",
+	"question_claim": "{target}. Says they're the {role}. Believe it?",
+	"question_claim_pair": "{target} and {other}. Both the {role}, they say. Can't both be. Which one?",
+	"question_vote": "If {target}'s nominated tonight, you vote to hang? Yes, no?",
+	"question_seen": "You watched last night! See anyone out?",
+	"question_declined": "Fine, fine. Later, then.",
+	"question_reply_agree": "Same! Thought so too.",
+	"question_reply_contradict": "{target}? Huh. Don't see it.",
+	"question_reply_neutral": "Huh. Noted.",
+	"question_reply_named_me": "Me? No. No! Wrong one.",
+	"question_reply_named_me_good": "Me? Ha! Thanks. Won't forget it.",
+	"question_reply_vote_yes": "Good. Holding you to it.",
+	"question_reply_vote_no": "Huh. Want more first. Fair.",
+	"question_reply_unsure": "Me neither. Not yet.",
 }

@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I hate to say it, but I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I might be muddled, but I think {subject} was out at {seen_block} on {night}."],
 	"nominate_withheld_revenant": ["I'd name {want}, honestly, but they could be the Revenant, and then hanging them would turn one of us. I can't risk that."],   # Michael, Dec 15
+	"question_suspect": "You've been watching all of us, haven't you? Sorry, that sounds like an accusation. Who do you suspect most? I'm not trying to trap you.",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Is there anyone you're sure of? I'd like to know whom I can lean on. That sounds needy. It is a bit needy.",
+	"question_claim": "{target} says they're the {role}. Do you believe them? I'm not saying I don't. I just… do you?",
+	"question_claim_pair": "{target} and {other} both say they're the {role}. Which of them do you believe? Sorry, I know that's not a small question.",
+	"question_vote": "If {target} is nominated tonight, would you vote to hang them? I'd rather know now than find out with everyone watching.",
+	"question_seen": "You kept watch last night, didn't you? Did you see anyone out? Sorry, that's probably what everyone asks.",
+	"question_declined": "No, of course. Sorry. I shouldn't have asked.",
+	"question_reply_agree": "Oh! I thought the same of {target}. Sorry, that sounds smug.",
+	"question_reply_contradict": "{target}? Really? I'm not saying you're wrong. I just can't see it.",
+	"question_reply_neutral": "Right. I'll think about that. Probably too much.",
+	"question_reply_named_me": "Me? I… I know how I must sound. But you can't mean that.",
+	"question_reply_named_me_good": "Me? Really? That's… thank you. I won't forget it.",
+	"question_reply_vote_yes": "Good. Sorry, I'll hold you to that. Is that all right?",
+	"question_reply_vote_no": "No, that's fair. You'd want more than I have.",
+	"question_reply_unsure": "No, me neither. Not yet. I keep going round on it.",
 }

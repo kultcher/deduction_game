@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} states that {subject} was at home on {night}. I saw {subject} abroad at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I believe I saw {subject} at {seen_block} on {night}, contrary to {liar}'s account."],
 	"nominate_withheld_revenant": ["I would name {want}, but I fear they could be the Revenant, and their hanging would turn one of our own."],   # Michael, Dec 15
+	"question_suspect": "You have taken the measure of this town. It is only proper that you tell me whom you suspect most.",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Whom here would you vouch for, in good conscience? I should like to know on whom I may rely.",
+	"question_claim": "{target} professes to be the {role}. Do you credit the claim?",
+	"question_claim_pair": "{target} and {other} each profess to be the {role}. They cannot both be right. Which do you believe?",
+	"question_vote": "Should {target} be nominated tonight, would you vote to hang them? Answer as you would before the town.",
+	"question_seen": "You kept watch last night, I understand. Did you observe anyone abroad?",
+	"question_declined": "Very well. I shan't press you; that is your right.",
+	"question_reply_agree": "Then we are of one mind about {target}.",
+	"question_reply_contradict": "{target}? I confess I cannot see it.",
+	"question_reply_neutral": "I shall weigh that.",
+	"question_reply_named_me": "Me? That is a grave thing to say, and I trust you do not say it lightly.",
+	"question_reply_named_me_good": "Me? I am obliged to you. I shall not forget it.",
+	"question_reply_vote_yes": "Good. I shall hold you to your word.",
+	"question_reply_vote_no": "I see. You would require more than I have, then.",
+	"question_reply_unsure": "Nor can I, in good conscience. Not yet.",
 }

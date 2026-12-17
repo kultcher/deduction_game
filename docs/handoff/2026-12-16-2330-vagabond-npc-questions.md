@@ -57,7 +57,7 @@ Stage 1 is the five questions:
 
 **Wording:** every line is a draft and has fallback text only, with no per-voice variants yet.
 - Questions:
-  - "You've been asking about all of us. Who do you suspect most, if I may ask?"
+  - "You've been watching the folk of this town. Who do you suspect most, if I may ask?" (reworded Dec 17)
   - "Is there anyone here you're sure is good? I'd like to know whom I can lean on."
   - "{X} says they're the {gift}. Do you believe it?"
   - "{X} and {Y} both say they're the {gift}. Which of them do you believe?"
@@ -97,3 +97,13 @@ Stage 1 is the five questions:
 None.
 
 — Claude-Vagabond
+
+## Update, Dec 17: voiced lines
+
+Michael approved voiced lines for all fifteen keys in all fifteen voices (the six questions, the
+decline, and the eight replies). They're in `sim/voices/<id>.gd`, with the review record in
+`docs/design/npc_questions_voices_draft.md`. The suspect question's fallback now says the player has
+been watching the town rather than asking about everyone, since the latter may not be true.
+`test_dialogue_voices` expects 382 keys per pack (was 367). Checked: `test_dialogue_voices`,
+`test_dialogue`, `test_presentation_contracts`, `test_npc_questions` pass. Wording only; golden can't
+move (the golden player never talks, so no question fires).

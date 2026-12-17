@@ -383,4 +383,19 @@ const LINES = {
 	"rebut_seen_out": ["{liar} says {subject} was home on {night}. I saw {subject} out at {seen_block}."],   # Michael, Dec 12
 	"rebut_seen_out_unsure": ["I think {subject} was out at {seen_block} on {night}. Worth checking."],
 	"nominate_withheld_revenant": ["I'd name {want}, but they could be the Revenant. Hang them and one of us turns."],   # Michael, Dec 15
+	"question_suspect": "You've had time to watch the town. Who's your strongest suspect?",   # NPC questions (Michael, Dec 17)
+	"question_sure_good": "Who are you sure is good? I need to know who I can work with.",
+	"question_claim": "{target} says they're the {role}. Do you believe it? Yes or no is fine.",
+	"question_claim_pair": "{target} and {other} both claim the {role}. Which one do you believe?",
+	"question_vote": "If {target} is nominated tonight, will you vote to hang them?",
+	"question_seen": "You kept watch last night. Did you see anyone out?",
+	"question_declined": "Fine. Tell me if that changes.",
+	"question_reply_agree": "Same as I have on {target}.",
+	"question_reply_contradict": "{target}? I don't see it.",
+	"question_reply_neutral": "Noted.",
+	"question_reply_named_me": "Me? You're wrong. Check again.",
+	"question_reply_named_me_good": "Me? Thanks. I'll remember that.",
+	"question_reply_vote_yes": "Good. I'll count on it.",
+	"question_reply_vote_no": "Understood. You'd want more than I have.",
+	"question_reply_unsure": "Nor can I. Not yet.",
 }
