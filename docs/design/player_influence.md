@@ -1,7 +1,7 @@
 # Your hand in it: the player's influence in the end-of-case breakdown
 
-**Status: direction decided by Michael (Dec 16); details below proposed by Claude-Vagabond, awaiting his
-review. Nothing built.** Presentation and post-case analysis only: nothing here is read by an NPC or the
+**Status: direction decided by Michael (Dec 16), and its open questions on Dec 17; details proposed by
+Claude-Vagabond. Nothing built.** Presentation and post-case analysis only: nothing here is read by an NPC or the
 bot, and golden stays identical.
 
 The grim reveal (`docs/design/grim_reveal.md`) shows what everyone was. This adds what the player did
@@ -110,13 +110,13 @@ Simple counts from what the game already logs:
 | Wards that turned a kill away | the night record (a kill on the warded) |
 | Questions the town asked you: answered, declined | `npc_question_answer` (NPC questions, stage 1) |
 
-## 6. Open questions for Michael
+## 6. Settled (Michael, Dec 17)
 
-1. **The decisive vote line.** Name only a hanging the player caused, or also one the player prevented
-   ("Without your defence, Agnes would have hanged")? Proposed: both, the latest one only.
-2. **The innocent line on the graph:** the most suspected innocent each day (it can change person from
-   day to day), or the average innocent? Proposed: the most suspected, since that's who was in danger.
-3. **The Minions' line:** one averaged line, or one per Minion? Proposed: averaged, to keep it small.
+1. **The decisive vote line** names a hanging the player caused or one the player prevented ("Without
+   your defence, Agnes would have hanged"), the latest one only.
+2. **The innocent line** follows the most suspected innocent each day, even when that's a different
+   person from the day before.
+3. **The Minions** get one line each, to start; averaged if it proves too busy.
 
 ## Who builds
 
