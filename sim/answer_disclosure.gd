@@ -86,6 +86,8 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 		if C.has_role_def(n.claimed_role) and C.role_def(n.claimed_role).withholds_night_sightings(n, nd, _mind()) != "":
 			continue
 		var dir: String = "evil" if str(b.kind) == "saw" else "good"
+		if dir == "evil" and Burdens.withholds_info_on_beloved(w, n, [t_id], "a sighting"):
+			continue
 		if _evil_tells(w, n, t_id, dir):
 			return {"kind": "sighting", "b": b, "direction": dir, "fake": c.fake}
 	return {}
@@ -110,7 +112,9 @@ static func _hearsay(w, n, t_id: String) -> Dictionary:
 
 ## The asker's own view of t, as its reply to the player's `direction` put it: "evil", "good", or ""
 ## when it had none (NpcQuestions.reception, or stock_reception for the hanged).
-static func _view(w, n, t_id: String, direction: String) -> String:
+static func _view(w, n, t_id: String, direction: String, q: String = "") -> String:
+	if q == "vote" and direction == "evil":
+		return "evil"
 	var NQ = load("res://sim/npc_questions.gd")
 	var t = w.by_id[t_id]
 	var how: String = NQ.reception(w, n, t_id, direction) if t.alive else NQ.stock_reception(w, n, t, direction)
@@ -124,7 +128,7 @@ static func _view(w, n, t_id: String, direction: String) -> String:
 ## What n would tell, on its openness today with the bonus: the first person among `claims` (the
 ## answer's [[direction, person]]) it holds something about, its own reading first, then its own
 ## sighting, then hearsay. {} when nothing, or not open enough.
-static func find(w, n, claims: Array) -> Dictionary:
+static func find(w, n, claims: Array, q: String = "") -> Dictionary:
 	if int(n.dialogue_memory.get("answer_disclosed_day", -1)) == int(w.day) or n.silenced:
 		return {}
 	var MD = _mind().MindDialogue
@@ -142,7 +146,7 @@ static func find(w, n, claims: Array) -> Dictionary:
 		if found.is_empty() and tier >= 3:
 			found = _hearsay(w, n, t_id)
 		if not found.is_empty():
-			var view: String = _view(w, n, t_id, str(cl[0]))
+			var view: String = _view(w, n, t_id, str(cl[0]), q)
 			found["target"] = t_id
 			found["backs"] = view != "" and str(found.direction) == view
 			return found
@@ -161,6 +165,9 @@ static func tell(w, n, d: Dictionary) -> Dictionary:
 			var told: Dictionary = n.dialogue_memory.get("told_player_readings", {})
 			told[str(int(d.i))] = true
 			n.dialogue_memory["told_player_readings"] = told
+			while n.told_readings < n.info_log.size() and told.has(str(n.told_readings)):
+				n.told_readings += 1
+			n.max_tier = maxi(n.max_tier, 4)
 			lines.append_array(M.info_lines(w, n, [e], "player", true))
 			facts.append(M.info_fact(w, n, e))
 			facts.append_array(preload("res://sim/roles/psychologist.gd").companion_facts(w, n, e))

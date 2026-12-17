@@ -49,6 +49,7 @@ func _init() -> void:
 		_open(w, n)
 		_finds(w, n, x)
 		_hearsay(w, n, x, b)   # before the asker tells the player itself: then the player has it
+		_guards_and_reading(w, n, x, b)
 		_tells(w, n, x, b)
 		_evil_rule(w)
 	print("Answer disclosure: %d checks, %d failures" % [checks, fails])
@@ -121,3 +122,48 @@ func _evil_rule(w) -> void:
 		_check(AnswerDisclosure._evil_tells(w, ev, mates[0].id, "good") and not AnswerDisclosure._evil_tells(w, ev, mates[0].id, "evil"),
 			"and what clears its teammate %s, never what tells against them" % mates[0].name)
 	_check(AnswerDisclosure._evil_tells(w, good, ev.id, "evil") and AnswerDisclosure._evil_tells(w, good, ev.id, "good"), "a good soul tells either way")
+
+
+## Review fixes: Unrequited withholding on sightings, contradiction gating, vote view, and told_readings sync.
+func _guards_and_reading(w, n, x, b: Dictionary) -> void:
+	# Unrequited under the spell never reveals a beloved's outing via answer disclosure.
+	var prev_mod = n.secret_mod
+	var prev_bel = n.beloved
+	n.secret_mod = "unrequited"
+	n.beloved = x.id
+	_check(AnswerDisclosure._sighting(w, n, x.id).is_empty(), "an Unrequited %s withholds a sighting of their beloved %s" % [n.name, x.name])
+	n.secret_mod = prev_mod
+	n.beloved = prev_bel
+	_check(not AnswerDisclosure._sighting(w, n, x.id).is_empty(), "and restores the sighting once outside the spell")
+	# Vote yes framing stays backing even below AGREE_MIN_SUSP.
+	_check(AnswerDisclosure._view(w, n, x.id, "evil", "vote") == "evil", "vote yes keeps backing view regardless of suspicion floor")
+	# Going back on an earlier word does not draw out private evidence.
+	var saver: Array = n.player_answers.duplicate(true)
+	var trust_save: float = n.trust
+	var grieves_save: Array = n.grievances.duplicate(true)
+	n.player_answers.append({"day": int(w.day), "kind": "sure_good", "target": x.id})
+	var r_contra: Dictionary = NpcQuestions.answer(w, n, {"q": "suspect", "target": "", "answers": "person"}, {"id": x.id})
+	_check(r_contra.facts.is_empty() and int(n.dialogue_memory.get("answer_disclosed_day", -1)) != int(w.day),
+		"contradicting %s on %s does not draw out a disclosure" % [n.name, x.name])
+	n.player_answers = saver
+	n.player_words.erase(x.id)
+	Mind.set_trust(w, n, trust_save, "test restore")
+	n.grievances = grieves_save
+	n.told_to.erase("player|saw:%s:%d" % [x.id, int(b.day)])
+	# Disclosing info_log[0] via AnswerDisclosure advances told_readings and max_tier.
+	for h in w.living_good():
+		if h != n and not h.info_log.is_empty():
+			var e: Dictionary = h.info_log[0]
+			var orig_tr: int = h.told_readings
+			var orig_mt: int = h.max_tier
+			var orig_mem: Dictionary = h.dialogue_memory.get("told_player_readings", {}).duplicate(true)
+			h.told_readings = 0
+			h.max_tier = 3
+			h.dialogue_memory["told_player_readings"] = {}
+			AnswerDisclosure.tell(w, h, {"kind": "reading", "i": 0, "e": e, "direction": "evil", "target": x.id, "backs": true})
+			_check(h.told_readings >= 1 and h.max_tier >= 4, "disclosing a reading advances told_readings (%d) and max_tier (%d)" % [h.told_readings, h.max_tier])
+			h.told_readings = orig_tr
+			h.max_tier = orig_mt
+			h.dialogue_memory["told_player_readings"] = orig_mem
+			h.dialogue_memory.erase("answer_disclosed_day")
+			break

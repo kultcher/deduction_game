@@ -426,7 +426,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	# Naming someone the asker holds something about may draw it out (Michael, Dec 17).
 	var facts: Array = []
-	var disc: Dictionary = AnswerDisclosure.find(w, n, claims_made)
+	var disc: Dictionary = AnswerDisclosure.find(w, n, claims_made, q) if broken.is_empty() else {}
 	if not disc.is_empty():
 		var told: Dictionary = AnswerDisclosure.tell(w, n, disc)
 		lines.append_array(told.lines)
