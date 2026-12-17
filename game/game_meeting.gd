@@ -217,7 +217,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 	if not card.is_empty() and not GamePresentation._presentation_gate(g, card, g.w.living().filter(func(v): return v != n), [n.id], "deduction", "nomination"):
 		return
 	g.w.open_nomination("player", n.id)
-	g.influence.nomination(g.w, "player", n.id)
+	g.influence.nomination(g.w, "player", n.id, [], [], int(card.get("n", 0)))
 	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION)
 	g.town_quiet = false
 	if card.is_empty():
@@ -501,8 +501,11 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 				return
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
-			var res: Dictionary = g.w.vote_pending(yes)
-			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id)
+			var comparisons := {}
+			var observe := func(v, nominee, by, actual):
+				comparisons[v.id] = g.influence.compare(g, v, nominee, by, actual)
+			var res: Dictionary = g.w.vote_pending(yes, observe)
+			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id, comparisons)
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":

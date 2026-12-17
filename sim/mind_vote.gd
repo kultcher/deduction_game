@@ -90,24 +90,60 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 		return evil_yes if evil_override(w, v, "vote", stakes, 0.6, detail) else sh_yes
 	if refresh:
 		reconsider(w, v, "thinking it over before the vote")
-	var base = action_susp(v, nominee)
+	var score := threshold_score(w, v, nominee, nominator, player_yes)
+	var parts: Dictionary = score.parts
+	var s: float = score.total
+	var need: float = score.need
+	var yes: bool = s >= need
+	var conf_need: float = score.confidence
+	var early_need: float = score.early
+	var para_need: float = score.paranoia
+	var urg_need: float = score.urgency
+	var block: String = w.meeting["block"]
+	var exact_parts: Dictionary = parts.duplicate()
+	exact_parts["suspicion"] = susp(v, nominee) # pressure is reported separately
+	w.dlog.decision(v.id, "vote", "evaluation", yes, {"parts": exact_parts,
+		"score": s, "threshold": need, "comparison": ">=", "margin": s - need,
+		"inputs": {"confidence": trait_of(v, "confidence"), "composure": trait_of(v, "composure"),
+			"paranoia": paranoia(w, v), "trust": v.trust, "credibility": v.credibility, "trust_in_nominee": v.npc_trust.get(nominee, 0.5), "suspicion": susp(v, nominee)},
+		"threshold_parts": {"base": Tuning.Meeting.VOTE_BASE_NEED,
+			"confidence": conf_need, "early_day": early_need, "paranoia": para_need, "urgency": urg_need},
+		"trust": v.trust, "block": block,
+		"shared_execution_priority": execution_priority(v, nominee), "shared_execution_weight": C.SHARED_EXECUTION_PRIORITY_WEIGHT,
+		"reluctance_rounding": "martyr contribution retains existing two-decimal rounding"}, nominee, trace_id)
+	parts["total"] = snappedf(s, 0.01)
+	parts["need"] = snappedf(need, 0.01)
+	w.dlog.think(v.id, "vote", "%s on %s (score %.2f vs %.2f)." % ["YES" if yes else "no", nominee, s, need], parts)
+	# The parts behind the vote, for the resistance lines (M2d). An evil voter's are its
+	# good self's: the shadow runs this same path under the same id.
+	if w.meeting.has("vote_parts"):
+		w.meeting["vote_parts"][v.id] = {"parts": exact_parts, "margin": s - need, "yes": yes}
+	return yes
+
+## Shared arithmetic for a normal good ballot and the post-case estimate (Michael, Dec 17).
+## The comparison keeps the actual meeting, removes the player's vote signal and supplies
+## alternate suspicion and priority. No reconsideration, decision draws or logging here.
+static func threshold_score(w, v, nominee: String, nominator: String, player_yes: bool, alternate: Dictionary = {}) -> Dictionary:
+	var base: float = alternate.get("action", {}).get(nominee, action_susp(v, nominee))
+	var nominee_susp: float = alternate.get("suspicion", {}).get(nominee, susp(v, nominee))
+	var priority: float = alternate.get("priority", {}).get(nominee, execution_priority_contribution(v, nominee))
 	var v_resent: float = _mind().resentment_toward(w, v, nominee)
 	var s = base
-	var parts = {"suspicion": snappedf(susp(v, nominee), 0.01), "town_pressure": base - execution_priority_contribution(v, nominee) - susp(v, nominee)}
+	var parts = {"suspicion": snappedf(nominee_susp, 0.01), "town_pressure": base - priority - nominee_susp}
 	if C.SHARED_EXECUTION_PRIORITY_WEIGHT != 0.0:
-		parts["shared_execution_priority"] = execution_priority_contribution(v, nominee)
+		parts["shared_execution_priority"] = priority
 	if v_resent > 0.0:
 		parts["resentment"] = v_resent
 	if player_yes:
 		parts["player_votes_yes"] = Tuning.Meeting.PLAYER_VOTE_YES_SLOPE * v.credibility + Tuning.Meeting.PLAYER_VOTE_YES_OFFSET
-	elif w.meeting.get("player_votes_no", false):
+	elif alternate.is_empty() and w.meeting.get("player_votes_no", false):
 		# The player's no, mirrored at about two-thirds of the yes (Michael, Nov 19). Only a
 		# real vote sets it, so would_vote and other dry runs stay neutral.
 		parts["player_votes_no"] = -(Tuning.Meeting.PLAYER_VOTE_NO_SLOPE * v.credibility + Tuning.Meeting.PLAYER_VOTE_NO_OFFSET)
-	if nominator != "player" and susp(v, nominator) > Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_MIN_SUSP:
+	if nominator != "player" and alternate.get("suspicion", {}).get(nominator, susp(v, nominator)) > Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_MIN_SUSP:
 		parts["distrusts_nominator"] = Tuning.Meeting.VOTE_DISTRUST_NOMINATOR_OFFSET
 	var block: String = w.meeting["block"]
-	if block != "" and block != nominee and (action_susp(v, block) + _mind().resentment_toward(w, v, block)) >= (base + v_resent) and not MartyrDeclare.spares(w, v, block):
+	if block != "" and block != nominee and (alternate.get("action", {}).get(block, action_susp(v, block)) + _mind().resentment_toward(w, v, block)) >= (base + v_resent) and not MartyrDeclare.spares(w, v, block):
 		parts["prefers_block"] = Tuning.Meeting.VOTE_PREFERS_BLOCK_OFFSET
 	C.role_def(v.role).score_vote_reluctance(w, v, nominee, base, paranoia(w, v), parts)
 	# Strong trust in the nominee blunts the social push to hang them (Michael, Nov 22): the
@@ -129,11 +165,10 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	var para_need: float = -Tuning.Meeting.VOTE_PARANOIA_WEIGHT * paranoia(w, v)
 	var urg_need: float = -Tuning.Meeting.VOTE_URGENCY_PER_DEATH * w.npcs.filter(func(m): return not m.alive).size()
 	var need: float = Tuning.Meeting.VOTE_BASE_NEED + conf_need + early_need + para_need + urg_need
-	if v.id == nominator and (block == "" or block == nominee or action_susp(v, nominee) > action_susp(v, block)) and s < need:
+	if v.id == nominator and (block == "" or block == nominee or base > alternate.get("action", {}).get(block, action_susp(v, block))) and s < need:
 		var commit_gap: float = (need - s) + Tuning.Meeting.VOTE_SELF_NOMINATION_MARGIN
 		parts["self_nomination"] = commit_gap
 		s += commit_gap
-	var yes = s >= need
 	# They take the nominee for the Revenant while its totem may stand: the rope would curse one
 	# of the town. A cost on the vote, not a veto (Michael, Dec 15: replaces the Dec 6 absolute
 	# veto): a voter only moderately sure holds back, and says why; a very sure one still votes yes.
@@ -141,26 +176,8 @@ static func _vote_impl(w, v, nominee: String, nominator: String, player_yes: boo
 	if curse_cost > 0.0:
 		parts["revenant_curse"] = -curse_cost
 		s -= curse_cost
-		yes = s >= need
-	var exact_parts: Dictionary = parts.duplicate()
-	exact_parts["suspicion"] = susp(v, nominee) # pressure is reported separately
-	w.dlog.decision(v.id, "vote", "evaluation", yes, {"parts": exact_parts,
-		"score": s, "threshold": need, "comparison": ">=", "margin": s - need,
-		"inputs": {"confidence": trait_of(v, "confidence"), "composure": trait_of(v, "composure"),
-			"paranoia": paranoia(w, v), "trust": v.trust, "credibility": v.credibility, "trust_in_nominee": v.npc_trust.get(nominee, 0.5), "suspicion": susp(v, nominee)},
-		"threshold_parts": {"base": Tuning.Meeting.VOTE_BASE_NEED,
-			"confidence": conf_need, "early_day": early_need, "paranoia": para_need, "urgency": urg_need},
-		"trust": v.trust, "block": block,
-		"shared_execution_priority": execution_priority(v, nominee), "shared_execution_weight": C.SHARED_EXECUTION_PRIORITY_WEIGHT,
-		"reluctance_rounding": "martyr contribution retains existing two-decimal rounding"}, nominee, trace_id)
-	parts["total"] = snappedf(s, 0.01)
-	parts["need"] = snappedf(need, 0.01)
-	w.dlog.think(v.id, "vote", "%s on %s (score %.2f vs %.2f)." % ["YES" if yes else "no", nominee, s, need], parts)
-	# The parts behind the vote, for the resistance lines (M2d). An evil voter's are its
-	# good self's: the shadow runs this same path under the same id.
-	if w.meeting.has("vote_parts"):
-		w.meeting["vote_parts"][v.id] = {"parts": exact_parts, "margin": s - need, "yes": yes}
-	return yes
+	return {"parts": parts, "total": s, "need": need, "confidence": conf_need,
+		"early": early_need, "paranoia": para_need, "urgency": urg_need}
 
 ## What fearing the Revenant's curse costs `v`'s case for hanging `nominee` (Michael, Dec 15:
 ## replaces the Dec 6 absolute veto): Meeting.REVENANT_CURSE_FEAR while `v` fears it, else 0. The

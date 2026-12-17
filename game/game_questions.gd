@@ -149,10 +149,11 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		for claim in r.claims:
 			var subject: String = claim[1]
 			if subject != "" and subject != n.id:
-				moves.append({"subject": subject, "claim": claim[0], "before": before.get(subject, 0.0),
+				moves.append({"subject": subject, "claim": claim[0], "evil": g.w.by_id[subject].is_evil(), "before": before.get(subject, 0.0),
 					"after": Mind.susp(n, subject)})
 	g.influence.add(g.w, "answer", {"listener": n.id, "question": rq.get("q", ""),
 		"answer": ans, "target": rq.get("target", ""), "moves": moves,
+		"disclosed": not r.get("facts", []).is_empty(),
 		"rapport_before": rapport, "rapport_after": n.trust})
 	_narrate(g, n, rq, ans)
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).

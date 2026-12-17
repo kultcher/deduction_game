@@ -4,7 +4,35 @@ extends RefCounted
 
 const Mind = preload("res://sim/mind.gd")
 
+const Attribution = preload("res://game/influence_attribution.gd")
 var events: Array = []
+
+
+func compare(g, voter, nominee: String, by: String, actual: Dictionary) -> Dictionary:
+	return Attribution.compare(g, voter, nominee, by, actual)
+
+
+func summarize() -> Dictionary:
+	return Attribution.summarize(events)
+
+
+func presentation(w, listener, claim: Dictionary, direct: Array, before: Dictionary, details: Dictionary) -> void:
+	var subjects := direct.duplicate()
+	var primary: String = str(claim.get("a", ""))
+	if primary.is_empty():
+		primary = str(claim.get("target", ""))
+	if primary != "":
+		subjects.append(primary)
+	var seen := {}
+	for subject in subjects:
+		if seen.has(subject) or not w.by_id.has(subject) or subject == listener.id:
+			continue
+		seen[subject] = true
+		var row := details.duplicate()
+		row.merge({"listener": listener.id, "subject": subject, "claim": claim.type,
+			"before": before.get(subject, 0.0), "after": Mind.susp(listener, subject),
+			"evil": w.by_id[subject].is_evil()})
+		add(w, "presentation", row)
 
 
 func add(w, kind: String, data: Dictionary) -> void:
@@ -30,7 +58,7 @@ func snapshot(w, kind: String, prediction_id: int = 0) -> void:
 
 
 ## The nominator's evidence is an observation, not proof of who persuaded them.
-func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_facts: Array = []) -> void:
+func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_facts: Array = [], card: int = 0) -> void:
 	# Recapping public reports creates no new board facts (100119, Fenwick on Dorian).
 	# Read the exact cards remember_nomination just distributed. Never regenerate reasons.
 	var cited: Array = []
@@ -46,16 +74,17 @@ func nomination(w, by: String, nominee: String, case_facts: Array = [], spoken_f
 			if not cited.is_empty():
 				break
 	add(w, "nomination", {"by": by, "nominee": nominee, "case_facts": case_facts,
-		"spoken_facts": spoken_facts, "cited": cited})
+		"spoken_facts": spoken_facts, "cited": cited, "card": card})
 
 
 ## Preserve actual votes separately from the available good-voter scores.
 ## A missing score (e.g. a scripted vote) must not imply a zero margin.
-func ballot(w, result: Dictionary, prediction_id: int) -> void:
-	var data := {"prediction_id": prediction_id}
+func ballot(w, result: Dictionary, prediction_id: int, comparisons: Dictionary = {}) -> void:
+	var data := {"prediction_id": prediction_id, "comparisons": comparisons, "evil": w.by_id[result.nominee].is_evil()}
 	for key in ["by", "nominee", "yes", "no", "player_yes", "count", "threshold", "outcome",
 			"prev_block", "prev_block_count", "block", "block_count", "voter_parts"]:
 		data[key] = result[key]
+	data["eligible"] = (result.yes + result.no).filter(func(id): return id != result.nominee and not w.by_id[id].is_evil())
 	add(w, "ballot", data)
 
 

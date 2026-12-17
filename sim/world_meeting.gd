@@ -96,7 +96,7 @@ func clemency() -> void:
 	meeting["pending"] = {}
 
 ## Count the votes on the pending nomination and update who is on the block.
-func vote_pending(player_yes: bool) -> Dictionary:
+func vote_pending(player_yes: bool, observe: Callable = Callable()) -> Dictionary:
 	set_log_time()
 	# Step 6 (meeting plan M2d): every reveal, press answer, supporter and player card so far
 	# is in each voter's beliefs before they decide.
@@ -126,7 +126,11 @@ func vote_pending(player_yes: bool) -> Dictionary:
 			else:
 				no.append(v.id)
 			continue
-		if Mind.vote(self, v, nid, nm["by"], player_yes, nm["statement"], yes.size()):
+		var cast: bool = Mind.vote(self, v, nid, nm["by"], player_yes, nm["statement"], yes.size())
+		# Read the exact refresh before the next vote or the nominee's trust changes.
+		if observe.is_valid() and not v.is_evil() and meeting.vote_parts.has(vid):
+			observe.call(v, nid, nm["by"], meeting.vote_parts[vid])
+		if cast:
 			yes.append(v.id)
 			public_event("vote_yes", [nid], v.id)
 		else:

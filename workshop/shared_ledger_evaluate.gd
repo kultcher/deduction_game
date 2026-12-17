@@ -202,11 +202,16 @@ static func _evaluate_adjusted(plan: Dictionary, prepared: Dictionary, suspicion
 		var pid: String = str(p.get("id", ""))
 		if pid != "" and pid != self_id and bool(p.get("alive", true)):
 			alive_other_ids[pid] = true
+	result["action"] = priority_for(result.effects, alive_other_ids)
+	return result
+
+
+static func priority_for(effects: Dictionary, alive_other_ids: Dictionary) -> Dictionary:
 	var raw_posteriors = {}
 	var sum_post: float = 0.0
 	var count_post: int = 0
-	for person in result.effects:
-		var effect: Dictionary = result.effects[person]
+	for person in effects:
+		var effect: Dictionary = effects[person]
 		if effect.has("posterior"):
 			var post_v: float = clampf(float(effect.posterior), 0.0, 1.0)
 			raw_posteriors[person] = post_v
@@ -235,11 +240,10 @@ static func _evaluate_adjusted(plan: Dictionary, prepared: Dictionary, suspicion
 		else:
 			var tb: float = top_bonus if post_v >= bonus_floor else 0.0
 			priorities[person] = clampf((post_v - listener_mean) + tb, 0.0, 1.0)
-	result["action"] = {
+	return {
 		"execution_priority": priorities,
 		"listener_mean": listener_mean,
 		"raw_posterior": raw_posteriors,
 		"basis": "listener_mean_centered",
 		"tuned": true,
 	}
-	return result

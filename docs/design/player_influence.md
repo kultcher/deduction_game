@@ -1,13 +1,13 @@
 # Your hand in it: the player's influence in the end-of-case breakdown
 
-**Michael, Dec 17.** Astra owns delivery. The first change records observations for later use.
-Scoring, highlights and UI remain planned. Nothing here feeds NPC decisions, the bot or the dice.
+**Michael, Dec 17.** Astra owns delivery. The recorder and ballot estimates are in place.
+Highlight selection and the player-facing screen remain planned. Nothing here feeds NPC decisions, the bot or the dice.
 
 The grim reveal (`docs/design/grim_reveal.md`) shows what everyone was. This adds what the player did
 about it: how far the town listened, which votes the player actually moved, and how the town's view of
 the player and of evil changed over the days.
 
-## Decisions (Michael, Dec 16–17)
+## Decisions (Michael, Dec 16â€“17)
 
 - **Where it goes:** on the reveal's final screen, beside the truth grid (about ten lines today), not on
   a tab of its own. Treat space as a constraint. Add a tab only if indispensable detail cannot fit.
@@ -112,8 +112,8 @@ credibility and bounded suspicion. The meeting_close and ballot events reference
 prediction snapshots. Use the final locked prediction even if an overnight ending follows.
 Read ward outcomes from `w.ward_saves`, which records actual saves.
 
-Presentation entries cover assessed Workshop claims with a named headline and a real good
-listener. They record the headline's before/after values at assessment, prior to subsequent
+Presentation entries cover the named headline of a filed case and each unique named target
+of a direct presentation to a good listener. They record before/after values at assessment, prior to subsequent
 backlash. Cached unchanged repeats skip assessment. Selected fact IDs and newly endorsed
 IDs are evidence references, not proof of first disclosure. NPC nominations retain both case
 and spoken facts plus the cited IDs distributed to listeners, even for public recaps. Ballots keep the game's existing voter breakdown and block context.
@@ -124,5 +124,46 @@ sides of a pair. A Lookout card goes through normal presentation after the answe
 distinguish explicit refusal from moving on. No attribution is inferred for evil listeners.
 
 This record stays in memory alongside the live game. No new developer-log events, save
-format or summary fields. Later attribution needs additional inputs at vote time. A matching
+format or changes to the logged case summary. A matching
 citation establishes reuse, not that the player's case caused a nomination.
+
+
+## 8. Attribution (Michael, Dec 17)
+
+Read `g.influence.summarize()` on demand. This is private end-of-case data, never an
+input for a decision. Event IDs link the result back to `g.influence.events`.
+
+- `people` counts unique listeners. `movements` retains the largest absolute move per
+  listener, subject and day, breaking ties in chronological order. Track direction relative
+  to the claim separately from truth at the time. A backfire can help the town. A bundled
+  answer and disclosure stays on the record but is omitted from the movement tally because
+  the effects may share a refresh. Direct presentations count each distinct subject once.
+  The nomination's `card` is the selected case number, or zero for a bare nomination.
+- `votes` contains good voters who crossed the line. Compare their actual vote with a
+  second score without the direct pull of the player's hand, then a third without that
+  pull or the player's stored case and answer contributions. If removing the hand alone
+  crosses the line, the source is `hand`. Otherwise the source is `belief`. This ordered
+  breakdown counts a joint crossing once. The player's own hand stays in both tallies.
+  `with_player` is independent of whether the earlier persuasion helped or hurt.
+- `unknown` counts eligible good voters lacking a supported comparison. A scripted hand,
+  a possible Martyr intervention or a failed reconstruction is never assumed to be a flip.
+  Self votes and evil strategy are outside the estimate.
+- `decisive` is the latest completed meeting with a different final block in the recount.
+  Apply majority, previous high count and ties in order. Suppress this claim if any eligible
+  vote was unknown or a Martyr substituted. Either name may be empty (no execution).
+  Present it as an estimate with the same nominations and other hands held fixed.
+
+### What the comparison holds fixed
+
+Observe a ballot after the real voter decides and before the next voter acts. Keep the
+evidence the town heard, its recency, the listener's commitments, existing NPC case interactions,
+social pressure, role reads, circumstantial effects and the actual block at the time of each
+vote. Do not simulate alternate conversations, nominations, disclosures or evil strategy.
+
+Recombine the cached item, core, withheld, spared and non-player case contributions. Remove
+player case weight and lift, player case challenge floors and the direct answer push. Reapply
+the common shift, acting squash, jury confidence, remaining floors, living-town priorities and
+the same threshold calculation, including block preference, social damping and nomination
+commitment. Verify the reconstruction against the actual posterior, requested suspicion and
+vote margin. No extra solver calls or random decisions. A case that taught a previously
+unknown fact can still matter in the comparison because the fact remains known.
