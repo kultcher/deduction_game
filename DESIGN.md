@@ -623,6 +623,17 @@ through progression.
 
 ### Talking
 
+**The town asks back (#1068).** Starting on day 2, an eligible NPC may ask one
+question when a private conversation opens or after one of your first two questions.
+You can answer or decline for free. They can ask whom you suspect or trust, whether
+you believe a gift claim (including competing claims), how you would vote, or what
+your Lookout saw. A yes to the vote question is a promise if the nomination comes
+up; showing a Lookout card presents that evidence without spending a question.
+Good and evil both ask; being asked is not an alignment tell. The guided tutorial
+uses its scripted conversations instead. See [NPC questions](docs/design/npc_questions.md)
+for subsequent stages; private and public stocktaking and the wider circulation of
+answers are not part of the initial live feature.
+
 A conversation opens with a voiced greeting in the daytime conversation view (portraits
 with expressions; the greeting changes after a murder, an execution, a friend's death,
 friction or protection). It has **3 questions**. The menu:
@@ -1566,6 +1577,11 @@ current balance results. **[watch]**
 
 ## Outcome tracking and scoring
 
+- **Player influence, recording only (#1081):** the case records what listeners
+  heard, how they reacted, what evidence was later cited, and how ballots and
+  executions resolved. This is groundwork for the end-of-case “Your hand in it”
+  breakdown, not a visible report, new scoring, or proof that the player caused an
+  NPC's decision. See [player influence](docs/design/player_influence.md).
 - **Private theory:** profile guesses form a timestamped revision history, with copies
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
   end; abandoned earlier guesses are kept but don't count. One candidate per evil identity.
@@ -1660,6 +1676,11 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 
 ## Tech and testing
 
+- **Offline Judge Inspector (#1071):** replay a logged Workshop case to inspect
+  listener beliefs, evidence and vote margins under the same case history. It can
+  compare a supported tuning change against an unchanged replay; it withholds
+  comparisons if the replay fails its checks. This is a developer tool, not a
+  live Workshop feature. See [Judge Inspector](docs/judge_inspector.md).
 - **Godot 4.7.2 (.NET).** The simulation core (`sim/`) is pure logic, separate from
   presentation, deterministic from a seed, runnable headless. `game/game.gd` is the command
   interpreter and state container; domain logic lives in `game/game_conversation.gd`,

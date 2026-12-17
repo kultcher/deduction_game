@@ -435,6 +435,18 @@ them, their fear is halved.
   **their gift** re-runs the disclosure decision (a true Clerk reading naming them opens
   them up); a **rival's claim** of their gift makes them restate it and turn on the rival.
 
+### When an NPC asks you a question
+
+From day 2, NPCs can ask back in private. An answer about a person can nudge the
+asker's **acting suspicion** after the squash, scaled by their credibility in you.
+The push fades with age and doesn't overturn settled proof or change the judge's
+evidence deduction. Agreement or disagreement can affect rapport; claim-like answers
+also go on your credibility record, judged against what the listener believed before
+the nudge. A vote promise is checked at the relevant ballot, and a shown Lookout card
+runs through the usual evidence presentation path instead of becoming a mere assertion.
+If the Demon asks whom you are sure is good, it can spare the person you name that
+night. Both alignments can ask. See [NPC questions](docs/design/npc_questions.md).
+
 ### Night accounts
 
 Asked where they were at night:
