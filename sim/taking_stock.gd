@@ -5,9 +5,9 @@
 ##
 ## A good soul says what it believes: its acting suspicion of the dead, so the town disagrees as its
 ## beliefs do. An evil soul speaks from its cover mind and chooses, by the blend-or-disrupt rule its
-## other lies follow (Evil.blend_chance; Michael, Nov 18 and Dec 17): to blend, it says what the town's
-## good souls mostly think; to disrupt, it calls a hanged innocent one of them (the lull) or a hanged
-## teammate innocent (doubt). Once said, its reading of that person holds for the day, so it doesn't
+## other lies follow (Evil.blend_chance; Michael, Nov 18 and Dec 17): to blend, it says what the town
+## publicly seems to think (Evil.town_view); to disrupt, it calls a hanged innocent one of them (the lull)
+## or a hanged teammate innocent (doubt). Once said, its reading of that person holds for the day, so it doesn't
 ## contradict itself, and every lie is logged with its reason.
 ##
 ## The dead killed by the Demon get no opinion here (the Nov 10 rule stands for them): only the
@@ -62,15 +62,12 @@ static func is_good_band(b: String) -> bool:
 	return b in ["good", "good_sure"]
 
 
-## What the town's living good souls make of t, on average: the view an evil soul blends into.
+## What the town publicly seems to think of t (Evil.town_view / public_heat): the view an evil soul
+## blends into, matching how evil gauges the town elsewhere without reading private minds (Muse review on #1072; Michael, Dec 17).
 static func town_band(w, t_id: String) -> String:
-	var good: Array = w.living_good()
-	if good.is_empty():
+	if not w.by_id.has(t_id):
 		return "unsure"
-	var sum: float = 0.0
-	for g in good:
-		sum += _mind().susp(g, t_id)
-	return band(sum / good.size())
+	return band(_evil().town_view(w, w.by_id[t_id]))
 
 
 ## What n says t was: {"band", "lie", "why"}. A good soul says what it believes; evil blends or
@@ -168,8 +165,10 @@ static func count_lines(w, n) -> Array:
 	else:
 		lines.append(_mind().say_voiced(n, "stock_count_range", "By my count, we've hanged %s of the %s evil, maybe %s." % [number_word(int(c.low)), total, number_word(int(c.high))],
 			{"count": number_word(int(c.low)), "most": number_word(int(c.high)), "total": total}))
-	if int(c.low) == 0:
+	if int(c.high) == 0:
 		lines.append(_mind().say_voiced(n, "stock_meaning_full", "If that's so, evil is still at full strength."))
+	elif int(c.low) == 0:
+		lines.append(_mind().say_voiced(n, "stock_meaning_uncertain", "If we've missed them, evil may still be at full strength."))
 	elif int(c.high) >= int(c.total) - 1:
 		lines.append(_mind().say_voiced(n, "stock_meaning_alone", "If I'm right, the Demon may be alone now."))
 	else:
