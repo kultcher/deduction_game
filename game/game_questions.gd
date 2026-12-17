@@ -136,6 +136,7 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 	else:
 		_decline(g, n, rq, true)
 		return false
+	var then_beliefs: Dictionary = Credibility.beliefs_now(n)  # pre-push snapshot so being persuaded doesn't count as agreeing (Codex on #1068)
 	var r: Dictionary = NpcQuestions.answer(g.w, n, rq, ans)
 	if r.has("error"):
 		return _again(g, rq, "Name someone living. ('answer <name>' or 'decline')")
@@ -144,9 +145,11 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).
 	for cl in r["claims"]:
 		if str(cl[1]) != "" and str(cl[1]) != n.id:
-			Credibility.record(n, str(cl[0]), str(cl[1]), g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT)
-	if str(r.get("promise", "")) != "":
-		g.vote_promises[n.id] = {"target": r["promise"], "day": int(g.w.day)}
+			Credibility.record(n, str(cl[0]), str(cl[1]), g.w.day, Tuning.Trust.CRED_WEIGHT_STATEMENT, 0, true, then_beliefs)
+	var prom_target: String = str(r.get("promise", ""))
+	if prom_target != "":
+		# Key per (asker, target) so a second promise the same day doesn't overwrite the first (Codex on #1068).
+		g.vote_promises[n.id + ":" + prom_target] = {"asker": n.id, "target": prom_target, "day": int(g.w.day)}
 	g._lines(r["lines"])
 	if ans.has("card"):
 		# The card is shown as any presentation is, but as the answer to their question: it uses no
@@ -205,12 +208,13 @@ static func _prompt_left(g) -> void:
 ## Kept, a little rapport, as a kept Lookout; broken, the drop and the grievance a broken Lookout
 ## costs, and the "you broke your word" line names it (sim/mind.gd ANGER_PREFIXES).
 static func settle_vote(g, nominee: String, player_yes: bool) -> void:
-	for id in g.vote_promises.keys():
-		var p: Dictionary = g.vote_promises[id]
+	for key in g.vote_promises.keys():
+		var p: Dictionary = g.vote_promises[key]
 		if str(p.get("target", "")) != nominee or int(p.get("day", -1)) != int(g.w.day):
 			continue
-		g.vote_promises.erase(id)
-		var n = g.w.by_id.get(id)
+		g.vote_promises.erase(key)
+		var asker_id: String = str(p.get("asker", key))
+		var n = g.w.by_id.get(asker_id)
 		if n == null or not n.alive:
 			continue
 		var tn: String = g.w.by_id[nominee].name
@@ -220,7 +224,7 @@ static func settle_vote(g, nominee: String, player_yes: bool) -> void:
 		else:
 			Mind.set_trust(g.w, n, n.trust - Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP, "the Demonologist broke their word (vote against %s)" % tn)
 			g._narr("You broke your word to %s. They'll remember it." % n.name)
-		g.w.dlog.add("player_offer_settled", "player", id, {"what": "vote", "target": nominee, "kept": player_yes})
+		g.w.dlog.add("player_offer_settled", "player", asker_id, {"what": "vote", "target": nominee, "kept": player_yes})
 
 
 ## Night falls: today's vote promises lapse, kept or not (nobody nominated them).
