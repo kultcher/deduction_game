@@ -94,6 +94,11 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   steers nominations and votes, so feeding stock-taking talk into the evil count is a later step,
   after a playtest.
 
+- **Approved (Michael, Dec 17):** the five reading cut-offs, `WORD_STOCK`, the count question's
+  rapport rule, and the draft wording and buttons.
+- **A hanged Demon whose game goes on (a Scion took over) stays "one of the evil".** NPCs don't
+  reason about how a Demon's power passes; the town shouldn't sound expert in Demons (Michael, Dec 17).
+
 ### Built in 2a (Dec 17)
 
 - `sim/taking_stock.gd`: each hanged person read in five bands from the NPC's acting suspicion
