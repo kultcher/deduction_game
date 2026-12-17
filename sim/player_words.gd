@@ -110,7 +110,9 @@ static func hear(w, s, l, item: Dictionary, wgt: float) -> void:
 		return
 	var prev: Dictionary = l.player_words.get(about, {})
 	var changed: bool = false
-	if prev.is_empty() or prev.has("via"):
+	# A relayed word replaces an earlier relayed one, never a newer one: yesterday's view passed on late
+	# doesn't roll back today's (Codex on #1076). A word told directly always stands.
+	if prev.is_empty() or (prev.has("via") and int(item.get("day", w.day)) >= int(prev.get("day", -1))):
 		var entry: Dictionary = {"push": float(item.get("push", 0.0)) * wgt, "day": int(item.get("day", w.day)), "via": s.id}
 		if absf(float(entry.push)) > 0.0 and prev != entry:
 			l.player_words[about] = entry

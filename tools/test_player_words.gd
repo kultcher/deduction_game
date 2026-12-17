@@ -39,6 +39,7 @@ func _init() -> void:
 		_nominated(g)
 		_recency_limit(g)
 	_minion_never_cites_demon()
+	_late_relay_no_rollback()
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -213,4 +214,21 @@ func _minion_never_cites_demon() -> void:
 	_check(PlayerWords.citable(w, m, d.id, "evil").is_empty(), "%s (a Minion) never cites the player's suspicion of its Demon %s" % [m.name, d.name])
 	_answer(g, d, "suspect", {"id": m.id})
 	_check(not PlayerWords.citable(w, d, m.id, "evil").is_empty(), "the Demon %s may cite it against its Minion %s" % [d.name, m.name])
+
+
+## A relay of yesterday's word that arrives after today's doesn't roll today's back (Codex on #1076).
+func _late_relay_no_rollback() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 3 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var s = good[0]
+	var l = good[1]
+	var t = good[2]
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "good", "push": -0.5, "day": w.day, "q": "sure_good"}, 0.5)
+	var today: Dictionary = l.player_words.get(t.id, {})
+	PlayerWords.hear(w, s, l, {"about": t.id, "direction": "evil", "push": 0.5, "day": w.day - 1, "q": "suspect"}, 0.5)
+	_check(not today.is_empty() and l.player_words.get(t.id, {}) == today, "%s keeps today's relayed word about %s over yesterday's arriving late" % [l.name, t.name])
 
