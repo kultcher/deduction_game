@@ -1111,13 +1111,10 @@ class Dialogue:
 	const SHARE_TRAIT_FRIEND_BONUS = 0.15
 	const SHARE_TRAIT_CAP = 0.6
 
-	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging
-	## counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or
-	## more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from
-	## CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust
-	## most from CASE_TRUST_AT.
-	const CASE_RIGHT_AT = 0.7
-	const CASE_WRONG_AT = 0.3
+	## "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call). Its hangings are
+	## tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and
+	## CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to
+	## "I have my doubts"), and someone they trust most from CASE_TRUST_AT.
 	const CASE_SUSPECT_AT = 0.45
 	const CASE_TRUST_AT = 0.6
 
@@ -1161,6 +1158,21 @@ class Questions:
 	## The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a
 	## kill there would tell the player who asked (Michael, Dec 16). A kill-score part.
 	const KILL_PLAYER_NAMED_GOOD = -1.5
+
+
+class TakingStock:
+	## How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd;
+	## Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of
+	## them"; below SURE_GOOD "innocent, I'm near certain"; below GOOD "I fear innocent"; between,
+	## "can't say". The count of the evil hanged counts the evil readings, plus the "can't say" ones
+	## as a maybe.
+	const SURE_EVIL = 0.7
+	const EVIL = 0.5
+	const GOOD = 0.3
+	const SURE_GOOD = 0.15
+	## "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's
+	## view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do.
+	const WORD_STOCK = 0.35
 
 
 # ---------------------------------------------------------------- 8. Evil AI: Bluffs, Scapegoats, Kills & Poison

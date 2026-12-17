@@ -14,7 +14,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 
 | Constant | Value | Note | Used in |
 | --- | --- | --- | --- |
-| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution_scoring.gd` |
+| `SETUPS` | `{ 7: {"town": 5, "minions": 1, "secrets": 1}, 10: {"town": 7, "minions": 2, "...` | Case sizes: townsfolk (one carries the secret), minions, demon. | `game/workshop_bridge.gd`, `sim/content.gd`, `sim/lie_guilt.gd`, `sim/script_def.gd`, `sim/storyteller_deal.gd`, `sim/taking_stock.gd`, `tools/autoplay.gd`, `ui/main_roles.gd`, `ui/new_case_screen.gd`, `workshop/reason_attribution_scoring.gd` |
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
@@ -607,9 +607,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_TRAIT_TRUST_SCALE` | `0.3` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_FRIEND_BONUS` | `0.15` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_CAP` | `0.6` |  | `game/game_conversation.gd` |
-| `CASE_RIGHT_AT` | `0.7` | "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call): a hanging counts as right when they put the hanged one's chance of being evil at CASE_RIGHT_AT or more, wrong at CASE_WRONG_AT or less, unsure between. They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
-| `CASE_WRONG_AT` | `0.3` |  | `sim/mind_dialogue.gd` |
-| `CASE_SUSPECT_AT` | `0.45` |  | `sim/mind_dialogue.gd` |
+| `CASE_SUSPECT_AT` | `0.45` | "This case", an NPC's vibe check (Michael, Dec 6; DRAFT values, his call). Its hangings are tallied as taking stock reads them (TakingStock; Dec 17, which replaced CASE_RIGHT_AT 0.7 and CASE_WRONG_AT 0.3). They name a chief suspect from CASE_SUSPECT_AT (where an opinion turns to "I have my doubts"), and someone they trust most from CASE_TRUST_AT. | `sim/mind_dialogue.gd` |
 | `CASE_TRUST_AT` | `0.6` |  | `sim/mind_dialogue.gd` |
 
 ## Questions
@@ -631,6 +629,16 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONTRADICT_FRIEND` | `0.7` |  | (only inside `sim/tuning.gd`) |
 | `VOTE_MIN_SUSP` | `0.32` | "Would you vote for X?" is asked about the asker's top acting suspect, at least this suspected. | (no indexed use) |
 | `KILL_PLAYER_NAMED_GOOD` | `-1.5` | The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a kill there would tell the player who asked (Michael, Dec 16). A kill-score part. | (no indexed use) |
+
+## TakingStock
+
+| Constant | Value | Note | Used in |
+| --- | --- | --- | --- |
+| `SURE_EVIL` | `0.7` | How an NPC reads someone the town hanged, from its acting suspicion of them (sim/taking_stock.gd; Michael, Dec 17): at SURE_EVIL or more "one of them, I'm near certain"; at EVIL "I think one of them"; below SURE_GOOD "innocent, I'm near certain"; below GOOD "I fear innocent"; between, "can't say". The count of the evil hanged counts the evil readings, plus the "can't say" ones as a maybe. | (only inside `sim/tuning.gd`) |
+| `EVIL` | `0.5` |  | (only inside `sim/tuning.gd`) |
+| `GOOD` | `0.3` |  | (only inside `sim/tuning.gd`) |
+| `SURE_GOOD` | `0.15` |  | (only inside `sim/tuning.gd`) |
+| `WORD_STOCK` | `0.35` | "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do. | `sim/npc_questions.gd` |
 
 ## Evil
 

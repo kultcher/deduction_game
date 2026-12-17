@@ -322,10 +322,16 @@ static func keep_request(w, n, tier: int) -> Dictionary:
 
 ## Asked about someone who has died: they say so, and offer no opinion of them (Nov 10). The
 ## haunt roll still follows, framed in the past tense (game_conversation._maybe_tell_haunts).
+## Someone the town hanged is the exception: they take stock of them, what they think they were and
+## how many of the evil that leaves (sim/taking_stock.gd; Michael, Dec 17).
 static func answer_about_dead(w, n, t) -> Dictionary:
 	on_question(w, n)
 	var lines: Array = [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
 	var facts: Array = []
+	if str(t.death_cause) == "executed":
+		var take: Dictionary = load("res://sim/taking_stock.gd").private_take(w, n, t)
+		lines.append_array(take.lines)
+		facts.append_array(take.facts)
 	# What the dead told them, or was heard of theirs, is no longer theirs to keep (Michael, Nov 28).
 	_second_hand_gift_note(w, n, t, lines, facts)
 	return {"lines": lines, "facts": facts}
@@ -701,8 +707,9 @@ static func _hidden_thing(w, n) -> String:
 ## scapegoat when there is one, logged as a lie.
 ## The cut-offs are in sim/tuning.gd (Dialogue.CASE_*). An Unrequited under the spell keeps
 ## its doubts of the beloved to itself here too (Michael, Nov 29; Codex on #810).
-const CASE_RIGHT_AT = Tuning.Dialogue.CASE_RIGHT_AT
-const CASE_WRONG_AT = Tuning.Dialogue.CASE_WRONG_AT
+## The hangings are tallied as taking stock reads them (sim/taking_stock.gd, Dec 17), so "This case"
+## and "Ask about" a hanged person never disagree, evil's blend-or-disrupt included; after the tally
+## comes the count of the evil hanged and what it means.
 const CASE_SUSPECT_AT = Tuning.Dialogue.CASE_SUSPECT_AT
 const CASE_TRUST_AT = Tuning.Dialogue.CASE_TRUST_AT
 
@@ -715,20 +722,16 @@ static func answer_case(w, n) -> Dictionary:
 		mind = n.shadow if n.shadow != null else n
 	var lines: Array = []
 	# The hangings.
-	var post: Dictionary = mind.workshop_state.get("action", {}).get("raw_posterior", {})
+	var Stock = load("res://sim/taking_stock.gd")
 	var right: int = 0
 	var wrong: int = 0
-	var hanged: int = 0
-	for e in w.executions:
-		if e.get("martyr", false):
-			continue
-		hanged += 1
-		var p = post.get(str(e.get("id", "")))
-		if p == null:
-			continue
-		if float(p) >= CASE_RIGHT_AT:
+	var dead: Array = Stock.executed(w)
+	var hanged: int = dead.size()
+	for d in dead:
+		var b: String = str(Stock.stated(w, n, d).band)
+		if Stock.is_evil_band(b):
 			right += 1
-		elif float(p) <= CASE_WRONG_AT:
+		elif Stock.is_good_band(b):
 			wrong += 1
 	var key: String
 	var text: String
@@ -751,6 +754,8 @@ static func answer_case(w, n) -> Dictionary:
 		key = "case_going_unsure"
 		text = "I can't yet say whether we've hanged the right ones."
 	lines.append(say_voiced(n, key, text))
+	if hanged > 0:
+		lines.append_array(Stock.count_lines(w, n))
 	# Whom they most suspect, and whom they most trust, of the living.
 	var top_s = null
 	var top_sv: float = CASE_SUSPECT_AT

@@ -232,6 +232,9 @@ Recency is attention-only (`sim/recency.gd`):
   not a proved or settled person. An evil asker's cover mind shares both (`MindShadow._shadow_sync`).
   Each answer is also a statement-weight claim on the credibility record. Stage 1 of
   `docs/design/npc_questions.md`; nothing relays or cites the answers yet.
+  Taking stock (stage 2a) adds "Did we get that right?" about someone hanged: its answer pushes the
+  asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
+  living: the acting value isn't what the judge counts the evil from.
 - Stored-case joint weight fades; brought cards and the premise-centring lens persist
   until the listener holds the card another way.
 - Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
@@ -536,3 +539,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   asker's acting suspicion of them a little (at most half a log-odds at full credibility, fading by
   half a day; the judge untouched) and goes on the credibility record as a statement. Golden unchanged:
   the passive player never talks. Verified against `main` `29b4c628` with `test_npc_questions`.
+- **2026-12-17 (taking stock in private, stage 2a; Claude-Vagabond):** NPCs gave no opinion of the
+  dead, and "This case" tallied the hangings from the raw posterior. → Asked about someone hanged,
+  an NPC says what it thinks they were (from its acting suspicion: five readings) and how many of
+  the deal's evil that leaves dead; "This case" tallies the same readings and adds the count. Evil
+  speaks from its cover and blends with the town or disrupts (calls a hanged innocent evil, a hanged
+  teammate innocent), logged as lies. Two new questions: "Did we get that right?" (a push on the
+  asker's acting view of the dead) and "How many have we hanged?" (rapport only). Golden unchanged:
+  the passive player never talks. Verified with `test_taking_stock` and `test_npc_questions` on
+  `claude/vagabond-npc-questions` at `1432161e`.

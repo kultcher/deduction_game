@@ -93,7 +93,19 @@ static func answer_hint(g, rq: Dictionary) -> String:
 			return "'answer %s', 'answer %s', 'answer neither' or 'decline'." % [g.w.by_id[rq["target"]].name.to_lower(), g.w.by_id[rq["other"]].name.to_lower()]
 		"card":
 			return "'answer #<card>' (%s) or 'decline'." % ", ".join(PackedStringArray(rq.get("cards", []).map(func(c): return "#%d" % int(c.n))))
+		"number":
+			return "'answer <0 to %d>', 'answer unsure' or 'decline'." % int(rq.get("most", 0))
 	return "'decline'."
+
+
+## A number typed as digits or a word ("two", "none"); -1 when it isn't one.
+static func _number(word: String) -> int:
+	if word.is_valid_int():
+		return word.to_int()
+	var i: int = ["none", "one", "two", "three", "four", "five", "six"].find(word)
+	if i >= 0:
+		return i
+	return 0 if word in ["zero", "nobody", "no one"] else -1
 
 
 ## The answer to a pending question (rq, already taken off g.pending_request). True when the command
@@ -126,6 +138,14 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 					if t == null or not (t.id in [str(rq.get("target", "")), str(rq.get("other", ""))]):
 						return _again(g, rq, "Which of them? (%s)" % answer_hint(g, rq))
 					ans = {"id": t.id}
+			"number":
+				if word in UNSURE:
+					ans = {"count": -1}
+				else:
+					var k: int = _number(word)
+					if k < 0 or k > int(rq.get("most", 0)):
+						return _again(g, rq, "How many? (%s)" % answer_hint(g, rq))
+					ans = {"count": k}
 			"card":
 				var num: int = word.trim_prefix("#").to_int()
 				if not rq.get("cards", []).any(func(c): return int(c.n) == num):
@@ -187,13 +207,22 @@ static func _narrate(g, n, rq: Dictionary, ans: Dictionary) -> void:
 		var tn: String = g.w.by_id[t].name if g.w.by_id.has(t) else ""
 		match int(ans.yes):
 			1:
-				g._narr("You tell %s you would." % n.name if q == "vote" else "You tell %s you believe %s." % [n.name, tn])
+				if q == "stock":
+					g._narr("You tell %s you think %s was one of them." % [n.name, tn])
+				else:
+					g._narr("You tell %s you would." % n.name if q == "vote" else "You tell %s you believe %s." % [n.name, tn])
 			-1:
-				g._narr("You tell %s you wouldn't." % n.name if q == "vote" else "You tell %s you doubt %s." % [n.name, tn])
+				if q == "stock":
+					g._narr("You tell %s you think %s was innocent." % [n.name, tn])
+				else:
+					g._narr("You tell %s you wouldn't." % n.name if q == "vote" else "You tell %s you doubt %s." % [n.name, tn])
 			_:
 				g._narr("You tell %s you're not sure." % n.name)
 	elif ans.has("card"):
 		g._narr("You tell %s what your Lookout saw." % n.name)
+	elif ans.has("count"):
+		var k: int = int(ans.count)
+		g._narr("You tell %s you're not sure." % n.name if k < 0 else "You tell %s you think we've hanged %s of them." % [n.name, NpcQuestions._stock().number_word(k)])
 
 
 static func _prompt_left(g) -> void:
