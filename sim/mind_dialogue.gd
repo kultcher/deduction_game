@@ -326,9 +326,13 @@ static func keep_request(w, n, tier: int) -> Dictionary:
 ## how many of the evil that leaves (sim/taking_stock.gd; Michael, Dec 17).
 static func answer_about_dead(w, n, t) -> Dictionary:
 	on_question(w, n)
-	var lines: Array = [say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
+	var hanged: bool = str(t.death_cause) == "executed"
+	# Someone hanged gets its own opening: several voices' line for the dead says their opinion no
+	# longer matters, which the stock-taking that follows would contradict.
+	var lines: Array = [say_voiced(n, "ask_about_hanged", "We hanged %s, God rest them." % t.name, {"subject": t.name}) if hanged
+		else say_voiced(n, "ask_about_dead", "%s is gone now, God rest them." % t.name, {"subject": t.name})]
 	var facts: Array = []
-	if str(t.death_cause) == "executed":
+	if hanged:
 		var take: Dictionary = load("res://sim/taking_stock.gd").private_take(w, n, t)
 		lines.append_array(take.lines)
 		facts.append_array(take.facts)
