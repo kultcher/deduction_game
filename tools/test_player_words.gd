@@ -37,6 +37,7 @@ func _init() -> void:
 		_cited(g)
 		_went_back(g)
 		_nominated(g)
+		_recency_limit(g)
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -172,3 +173,20 @@ func _nominated(g) -> void:
 	g.command("nominate %s raw" % t.id)
 	_check(s.trust < before and PlayerWords.told(s, t.id).rec.get("held", false), "%s, told %s was good, holds the nomination against the player (%.2f -> %.2f)" % [s.name, t.name, before, s.trust])
 	_check(PlayerWords.acted_against(w, t.id, "voted to hang").is_empty(), "once: voting for it too adds nothing")
+
+
+## A vouch older than yesterday (2-day recency window: today or yesterday) is not held against the player.
+func _recency_limit(g) -> void:
+	var w = g.w
+	var saved_day: int = int(w.day)
+	var good: Array = w.living_good()
+	var s = good[0]
+	var t = good[3]
+	w.day = 2
+	_answer(g, s, "sure_good", {"id": t.id})
+	w.day = 5
+	_check(PlayerWords.contradicted(s, [["evil", t.id]], int(w.day)).is_empty(), "after two days, a contradictory answer is not a broken promise")
+	_check(PlayerWords.acted_against(w, t.id, "nominated").is_empty(), "after two days, nominating a formerly vouched target is not held against the player")
+	w.day = 3
+	_check(PlayerWords.contradicted(s, [["evil", t.id]], int(w.day)) == [t.id], "within one day, a contradictory answer still holds")
+	w.day = saved_day

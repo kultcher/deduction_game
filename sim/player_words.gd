@@ -158,26 +158,27 @@ static func break_word(w, n, why: String) -> void:
 	_mind().set_trust(w, n, n.trust - Tuning.Trust.SUSPECT_VIGIL_BROKEN_DROP, "the Demonologist broke their word (%s)" % why)
 
 
-## The people a new answer's claims contradict, against what the player told n before.
-static func contradicted(n, claims: Array) -> Array:
+## The people a new answer's claims contradict, against what the player told n within the 2-day
+## recency window (today or yesterday when `day >= 0`; Michael, Dec 17).
+static func contradicted(n, claims: Array, day: int = -1) -> Array:
 	var out: Array = []
 	for cl in claims:
 		var t_id: String = str(cl[1])
 		var tw: Dictionary = told(n, t_id)
-		if t_id != "" and t_id != n.id and not tw.is_empty() and str(tw.direction) != str(cl[0]) and t_id not in out:
+		if t_id != "" and t_id != n.id and not tw.is_empty() and (day < 0 or int(tw.day) >= day - 1) and str(tw.direction) != str(cl[0]) and t_id not in out:
 			out.append(t_id)
 	return out
 
 
 ## The player moved to hang t (`how`: "nominated" or "voted to hang"): each living soul the player
-## told t was good holds them to it, once. Returns those who did.
+## told t was good within the last two days holds them to it, once (Michael, Dec 17). Returns those who did.
 static func acted_against(w, t_id: String, how: String) -> Array:
 	var out: Array = []
 	for n in w.living():
 		if n.id == t_id:
 			continue
 		var tw: Dictionary = told(n, t_id)
-		if tw.is_empty() or str(tw.direction) != "good" or tw.rec.get("held", false):
+		if tw.is_empty() or str(tw.direction) != "good" or tw.rec.get("held", false) or int(tw.day) < int(w.day) - 1:
 			continue
 		tw.rec["held"] = true
 		var t_name: String = w.by_id[t_id].name if w.by_id.has(t_id) else t_id

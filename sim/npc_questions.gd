@@ -410,7 +410,7 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 						{"use": "count_gauge", "count": k, "true": truly})
 	# Telling them the opposite of what you told them before is going back on your word (stage 3;
 	# Michael, Dec 17): the cost and grievance of a broken promise, and they say so.
-	var broken: Array = PlayerWords.contradicted(n, claims_made)
+	var broken: Array = PlayerWords.contradicted(n, claims_made, int(w.day))
 	if not broken.is_empty():
 		var broken_names: PackedStringArray = PackedStringArray(broken.map(func(id): return w.by_id[id].name if w.by_id.has(id) else id))
 		PlayerWords.break_word(w, n, "told me otherwise of %s before" % ", ".join(broken_names))
