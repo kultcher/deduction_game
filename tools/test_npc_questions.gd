@@ -174,6 +174,10 @@ func _suspect_answer(sd: int) -> void:
 	var before: float = Mind.susp(n, t.id)
 	var trust_before: float = n.trust
 	g.command("answer " + t.name.to_lower())
+	var receipt: Dictionary = g.influence.events[-1]
+	_check(receipt.kind == "answer" and receipt.data.listener == n.id and receipt.data.moves.size() == 1
+		and receipt.data.moves[0].before == before and receipt.data.moves[0].after == Mind.susp(n, t.id),
+		"answer records actual movement on the named person")
 	_check(g.pending_request.is_empty() and g.state == "talk", "the answer is taken, and the conversation goes on")
 	_check(float(n.player_words.get(t.id, {}).get("push", 0.0)) > 0.0, "the answer leaves a push toward evil on the one named")
 	_check(Mind.susp(n, t.id) > before, "and the asker suspects them more (%.3f -> %.3f)" % [before, Mind.susp(n, t.id)])
@@ -192,6 +196,8 @@ func _decline(sd: int) -> void:
 	var n = _good(g)
 	_talk(g, n)
 	g.command("decline")
+	_check(g.influence.events[-1].kind == "decline" and not g.influence.events[-1].data.implicit,
+		"explicit refusal recorded separately")
 	_check(g.pending_request.is_empty() and n.player_words.is_empty(), "declining leaves no word behind")
 	_check(n.player_answers.size() == 1 and n.player_answers[0].get("declined", false), "but the asker remembers the player wouldn't say")
 	var g2 = _game(sd)

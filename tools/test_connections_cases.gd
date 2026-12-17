@@ -387,6 +387,9 @@ func _presented() -> void:
 	var s: Dictionary = _seer_case("evil")
 	var c: Dictionary = s.proposal.get("connections", {})
 	check(s.filed > 0 and not c.is_empty(), "a filed case presented to a listener is assessed with the model on")
+	var seen: Array = s.g.influence.events.filter(func(e): return e.kind == "presentation" and e.data.listener == s.n.id)
+	check(seen.size() == 1 and seen[0].data.card == s.filed and seen[0].data.subject == s.p[3].id
+		and seen[0].data.selected.size() == 2, "the post-case record links the listener to both selected reports")
 	if c.is_empty():
 		return
 	var entries: Array = c.cases.entries
@@ -725,6 +728,9 @@ func _nominations(seed_v: int, npcs: int, day: int) -> Dictionary:
 		stored += store.size()
 		var seen: Dictionary = {}
 		for cs in store:
+			check(g.influence.events.any(func(e): return (e.kind == "nomination" and e.day == cs.day
+				and e.data.by == cs.presenter and e.data.nominee == cs.target and e.data.cited == cs.cards)),
+				"%s: the reveal retained the nomination cards heard by %s" % [tag, n.id])
 			if str(cs.presenter) == n.id:
 				own_kept = true
 			if cs.cards.is_empty() or int(cs.day) > int(g.w.day) or str(cs.type) != "evil" or not g.w.by_id.has(str(cs.target)) or not g.w.by_id.has(str(cs.presenter)):

@@ -1,19 +1,17 @@
 # Your hand in it: the player's influence in the end-of-case breakdown
 
-**Status: direction decided by Michael (Dec 16), and its open questions on Dec 17; details proposed by
-Claude-Vagabond. Nothing built.** Presentation and post-case analysis only: nothing here is read by an NPC or the
-bot, and golden stays identical.
+**Michael, Dec 17.** Astra owns delivery. The first change records observations for later use.
+Scoring, highlights and UI remain planned. Nothing here feeds NPC decisions, the bot or the dice.
 
 The grim reveal (`docs/design/grim_reveal.md`) shows what everyone was. This adds what the player did
 about it: how far the town listened, which votes the player actually moved, and how the town's view of
 the player and of evil changed over the days.
 
-## Decided (Michael, Dec 16)
+## Decisions (Michael, Dec 16–17)
 
 - **Where it goes:** on the reveal's final screen, beside the truth grid (about ten lines today), not on
-  a tab of its own. If it gets crowded in practice, it moves to its own tab.
-- **Votes changed** are counted with the method in section 3: recorded at each vote, from the player's
-  share of each voter's lean.
+  a tab of its own. Treat space as a constraint. Add a tab only if indispensable detail cannot fit.
+- **Votes changed** are counted with the method in section 3: estimated at the ballot with the voting rules reapplied.
 - **Counts of people and plain bands** ("won over", "nudged", "tipped"), never percentages or log-odds.
 - **Split by what was true,** always: the reveal has just said who was what.
 - **Small graphs by day** for what changes over time: the town's trust and credibility in the player, and
@@ -22,27 +20,21 @@ the player and of evil changed over the days.
 
 ## 1. What the final screen shows
 
-Three parts under the truth grid, in one band. The wording is a draft, for Michael's approval.
+Keep two headlines, around three short stories and the two graphs on the existing screen.
+Use links or expansion for the tally and detail. Player-facing examples are drafts.
 
-**Your hand in it** (a short paragraph of lines, the most important first):
-- "Your cases swayed 4 votes. Without them, Hollis wouldn't have hanged." (the decisive vote, when there
-  is one; section 3)
-- "Minds changed: 11. You won over 3 townsfolk and nudged 8 more: 7 toward the guilty, 4 against the
-  innocent." (section 4)
-- "Your most persuasive moment: your case against Hollis, the third day." (links to the card)
-- "You had the Demon from the third day." (from the frozen theory, when the player's locked guess was
-  right and stayed right; otherwise omitted)
-
-**Two small graphs** (section 2): *How the town took you* and *Whom the town suspected*.
-
-**The tally** (a compact two-column list, section 5): conversations, cards found, cases put to the town,
-nominations and votes (each split guilty and innocent), promises kept and broken, and the questions the
-town asked you.
+- **Votes swayed.** Separate pushes to hang and to spare, split by truth. Name the latest decisive intervention when supported.
+- **Minds changed.** "You changed six people's minds on eleven occasions. Eight changes brought them closer to the truth."
+- **Highlights.** Rank eligible moments by consequence. Prefer variety, suppress duplicate accounts of one event and leave slots empty when nothing merits them. A mistake competes equally with a success. No obligatory criticism or overall grade.
+- **Deduction milestones.** Use the existing frozen guesses. Recognize identifying the Demon early, holding the correct theory or abandoning it. Silence while gathering evidence is neutral. No daily guess table.
+- **Evidence.** Highlight a specific discovery only with a strong link to a later argument or nomination. A case can stand as a whole. Recognize allies through their support, without ranking informants by whose cards the player used.
 
 ## 2. The graphs
 
-One point per day, taken at each dawn and once at the end, over the living good townsfolk. Days along
-the bottom, each hanging marked on the axis in the hanged person's ink.
+Record dawn, meeting close before execution, and the end. Prefer one visible point per day,
+with details on demand. Mark executions and public cases. Use living good observers,
+excluding self from each target's mean. Keep missing values absent. Distinguish a change
+among surviving listeners from the death of an observer. Retain each day's target identity.
 
 - **How the town took you.** Two lines. *Liked*: the town's average rapport with you. *Believed*: its
   average credibility in you (how far it takes your word). The tavern's bands label the scale faintly
@@ -61,27 +53,17 @@ in words ("The fourth day: most suspected Hollis; the Demon was fourth in their 
 
 ## 3. Votes changed
 
-At each vote, for each voter, record the margin by which they cleared or missed the yes line, and the
-player's share of that voter's score on the nominee:
-- the stored cases the player presented: their push and their lift on the nominee (the acting layer);
-- the player's word from answers to the voter's questions (`Connections.words_push`);
-- the player's own vote's pull (`player_votes_yes` / `player_votes_no` in `MindVote`).
+Keep actual votes and unrounded good-voter margins. For attribution (PR 2), compare against
+a read-only evaluation at the same ballot without the player's case push and lift, answers
+and direct vote pull. Recompute dependent modifiers where possible, including block preference,
+trust damping and nominator commitment. A log-odds push cannot be subtracted from a vote margin.
+Treat missing inputs and unsupported special votes as unknown. Never reroll evil decisions.
 
-Taking the player's share away gives the vote that voter would have cast without the player. A voter
-counts as:
-- **Tipped:** voted with the player, and without the share would just have voted the other way (short of
-  the line by less than a band, about five points).
-- **Won over:** voted with the player, and without the share would have been well on the other side.
-- **Held back:** the same two for a no vote the player's defence produced.
-- **With you anyway:** the share didn't decide their vote. Not counted as swayed.
-
-**The decisive vote:** a hanging (or a hanging prevented) that wouldn't have happened with the swayed
-votes taken back. At most one is named, the latest.
-
-This is an approximation: taking the share away doesn't re-run the town's talk, and the share is read
-from the voter's last refresh before the vote. It must be recorded at the vote; afterwards the beliefs
-have moved on. Recording reads state and writes only to the post-case record (like the frozen theory in
-`GameScreens.capture_prediction`), so it never moves the dice.
+Count a crossing even if an earlier argument now opposes the player's vote. Count each voter
+once per ballot. Distinguish tipped (within about five points before the push), won over
+and held back. Exclude those who would vote the same way. Check the block, ties, later ballots
+and substitutions before naming decisive votes. Say "Your influence supplied the deciding votes"
+only when supported. Reconstructing a different conversation belongs in the Inspector.
 
 ## 4. Minds changed
 
@@ -89,9 +71,9 @@ Every time the player puts a case or a defence to someone (privately or to the t
 question that names someone, compare each listener's acting suspicion of the subject just before and just
 after, with the room strip's own bands (`ResponseBundles.movement_band`):
 - **won over:** moved 15 points or more toward the player's side;
-- **nudged:** moved 5 to 15 points.
+- **nudged:** moved 5 to under 15 points. Track movement against the claim separately.
 
-A listener counts once per subject per day, at their largest move, so a case shown twice isn't counted
+Count distinct listeners separately. For occasions a listener counts once per subject per day, at their largest move, so a case shown twice isn't counted
 twice. Each is split by what was true: toward the guilty (a case against evil, a defence of the innocent)
 or against the innocent (a case against the innocent, a defence of evil). "Most persuasive moment" is the
 single presentation with the most people won over and nudged.
@@ -111,20 +93,36 @@ Simple counts from what the game already logs:
 | Wards that turned a kill away | the night record (a kill on the warded) |
 | Questions the town asked you: answered, declined | `npc_question_answer` (NPC questions, stage 1) |
 
-## 6. Settled (Michael, Dec 17)
+## 6. Delivery order
 
-1. **The decisive vote line** names a hanging the player caused or one the player prevented ("Without
-   your defence, Agnes would have hanged"), the latest one only.
-2. **The innocent line** follows the most suspected innocent each day, even when that's a different
-   person from the day before.
-3. **The Minions** get one line each, to start; averaged if it proves too busy.
+- **P0.** Record events, then attribute influence, then build the constrained screen with Herald
+  and Limner. Include votes, belief shifts, highlights, both graphs, deduction milestones,
+  successful wards and Clemency. Include private answers and separate declines.
+- **P1.** Later adoption of arguments, answer propagation, a consequential piece of evidence
+  when warranted, supporters and skeptics, turning points, and the compact tally.
+- **P2.** How evil used the player (held), chains of lies and discoveries, unheard warnings,
+  close calls and information lost at death. The Grim Reveal can select from these same events
+  without depending on the Storyteller. Full alternate meetings remain Inspector work.
 
-## Who builds
+## 7. First implementation boundary
 
-Claude-Vagabond (Michael, Dec 16), checking the final screen's layout with Herald and Limner, who own the
-reveal overlay.
-- **Recording:** per-day snapshots at dawn, the vote attribution at each vote, and the per-presentation
-  moves, all in the game layer's post-case record, beside `prediction_snapshots`.
-- **Summary:** new fields in `CaseMetrics.summarize`.
-- **Screen:** the band on the final screen in `ui/reveal/reveal_overlay.gd`.
-- **Tests:** the attribution on a vote built from a real deal, and zero drift in golden.
+`Game.influence.events` is ordered per case. Each entry has an ID, day, kind and detached data.
+Dawn, meeting_close and final store the living cast and each living good listener's rapport,
+credibility and bounded suspicion. The meeting_close and ballot events reference the existing
+prediction snapshots. Use the final locked prediction even if an overnight ending follows.
+Read ward outcomes from `w.ward_saves`, which records actual saves.
+
+Presentation entries cover assessed Workshop claims with a named headline and a real good
+listener. They record the headline's before/after values at assessment, prior to subsequent
+backlash. Cached unchanged repeats skip assessment. Selected fact IDs and newly endorsed
+IDs are evidence references, not proof of first disclosure. NPC nominations retain both case
+and spoken facts plus the cited IDs distributed to listeners, even for public recaps. Ballots keep the game's existing voter breakdown and block context.
+Clemency, the condemned person and any Martyr substitution are distinct from voting.
+
+Answers keep the reply, rapport change and named good-listener belief moves, including both
+sides of a pair. A Lookout card goes through normal presentation after the answer. Declines
+distinguish explicit refusal from moving on. No attribution is inferred for evil listeners.
+
+This record stays in memory alongside the live game. No new developer-log events, save
+format or summary fields. Later attribution needs additional inputs at vote time. A matching
+citation establishes reuse, not that the player's case caused a nomination.
