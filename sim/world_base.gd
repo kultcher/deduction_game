@@ -26,6 +26,9 @@ var defer_beliefs = false
 var pending_beliefs: Array = []
 var workshop_present: Callable
 var workshop_roots: Callable # Read-only resolution of a relayed board case.
+## The player's word on the record (game/credibility.gd): func(listener, direction, target, day, weight).
+## Set by the game; the sim calls it when the player's answers are passed on or cited (sim/player_words.gd).
+var player_statement: Callable
 var workshop_reading_false: Callable # a heard reading the listener may know is false (LieGuilt.reading_false)
 var detailed_logging = false    # opt-in in-memory trace for tests/tools; off in normal play
 var trace_build = ""            # optional caller-supplied git/build identifier

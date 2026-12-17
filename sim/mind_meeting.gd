@@ -7,6 +7,8 @@
 ## `sim/mind_meeting_base.gd`. `Mind` keeps forwarding wrappers for the main entry points.
 extends "res://sim/mind_meeting_base.gd"
 
+const PlayerWords = preload("res://sim/player_words.gd")
+
 
 # ---------------------------------------------------------------- town meeting
 
@@ -1529,6 +1531,11 @@ static func _accusation_body(w, n, t, s2: float, why: String, lines: Array, fact
 				line = say_voiced(n, "meeting_accuse_reason", canonical_accuse, {"target": t.name, "reason": reason_s})
 				reasoned = true
 			_note_said(w, n, "reason:" + reason_s)
+		elif not PlayerWords.citable(w, n, t.id, "evil").is_empty():
+			# No reason of its own to give, but the Demonologist told it the same: it says so before the
+			# town, and the player's word is on everyone's record (NPC questions stage 3; Michael, Dec 17).
+			line = say_voiced(n, "meeting_accuse_player_word", "I don't trust %s. The Demonologist told me they suspect them too." % t.name, {"target": t.name})
+			PlayerWords.cited(w, n, t.id, "evil")
 		else:
 			line = say_voiced(n, "meeting_accuse_vibes", canonical_accuse, {"target": t.name})
 	if w.meeting.has("accusations"):

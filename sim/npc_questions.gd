@@ -33,6 +33,7 @@ const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Q = Tuning.Questions
 const Burdens = preload("res://sim/burdens.gd")
+const PlayerWords = preload("res://sim/player_words.gd")
 
 const KINDS = ["suspect", "sure_good", "claim", "vote", "seen", "stock", "count"]
 
@@ -407,6 +408,13 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					var truly: int = _stock().executed(w).filter(func(d): return d.is_evil()).size()
 					w.dlog.think(n.id, "evil_use", "The Demonologist counts %d of us hanged; it's %d." % [k, truly],
 						{"use": "count_gauge", "count": k, "true": truly})
+	# Telling them the opposite of what you told them before is going back on your word (stage 3;
+	# Michael, Dec 17): the cost and grievance of a broken promise, and they say so.
+	var broken: Array = PlayerWords.contradicted(n, claims_made)
+	if not broken.is_empty():
+		PlayerWords.break_word(w, n, "told me otherwise of %s before" % ", ".join(PackedStringArray(broken)))
+		lines.append(_mind().say_voiced(n, "question_held_to_word", "That's not what you told me before."))
+		record["went_back_on"] = broken
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	if changed:

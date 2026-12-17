@@ -92,7 +92,7 @@ static func tavern_evening_gossip(g) -> Dictionary:
 		var ik: String = str(it.get("kind", ""))
 		var share_group: String = "share:%d" % candidates.size()
 		group_mult[share_group] = 1.0 if rec_day == w.day else Tuning.Social.TAVERN_YESTERDAY_MULT
-		if ik in ["opinion", "unease", "case", ""]:
+		if ik in ["opinion", "unease", "case", "player_word", ""]:
 			continue
 		if ik == "reading":
 			var e: Dictionary = it.get("entry", {})

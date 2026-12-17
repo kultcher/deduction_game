@@ -1,0 +1,151 @@
+## The player's answers passed on, cited and held to (NPC questions, stage 3; sim/player_words.gd;
+## docs/design/npc_questions.md; Michael, Dec 17).
+##   godot --headless --path . --script res://tools/test_player_words.gd
+## One passive 7-NPC deal at its second meeting, found with FixtureSeeds (setup only: three good souls
+## and one of the evil still alive). The answers go through NpcQuestions.answer, the function the
+## game's answer command calls; which question is asked, and when, is test_npc_questions' business.
+extends SceneTree
+
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Mind = preload("res://sim/mind.gd")
+const Social = preload("res://sim/social.gd")
+const NpcQuestions = preload("res://sim/npc_questions.gd")
+const PlayerWords = preload("res://sim/player_words.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var fails = 0
+var checks = 0
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _init() -> void:
+	_claims_unit()
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var good: Array = g.w.living_good()
+		var evil: Array = g.w.living().filter(func(x): return x.is_evil())
+		return {"ok": true} if good.size() >= 5 and not evil.is_empty() else {})
+	_check(not found.is_empty(), "a passive 7-NPC deal has five good souls and one of the evil alive at its second meeting")
+	if not found.is_empty():
+		var g = found["g"]
+		_relay(g)
+		_evil_filter(g)
+		_cited(g)
+		_went_back(g)
+		_nominated(g)
+	print("Player words: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+## The player answers n's question q naming t, as the answer command does.
+func _answer(g, n, q: String, ans: Dictionary, target: String = "") -> Dictionary:
+	return NpcQuestions.answer(g.w, n, {"q": q, "target": target, "answers": "person" if q in ["suspect", "sure_good"] else "yesno"}, ans)
+
+
+func _claims_unit() -> void:
+	_check(PlayerWords.claims_of({"kind": "suspect", "target": "a"}) == [["evil", "a"]], "a top suspect says evil")
+	_check(PlayerWords.claims_of({"kind": "stock", "target": "a", "answer": -1}) == [["good", "a"]], "'no, they were innocent' says good")
+	_check(PlayerWords.claims_of({"kind": "count", "target": "", "answer": 2}).is_empty(), "a count names nobody")
+	_check(PlayerWords.claims_of({"kind": "claim", "target": "a", "other": "b", "doubted": "b"}) == [["good", "a"], ["evil", "b"]], "picking one of two claimants says both")
+
+
+## Told the player's top suspect, s passes it on; l takes it as hearsay, on its record too. A word the
+## player told l directly isn't replaced.
+func _relay(g) -> void:
+	var w = g.w
+	var good: Array = w.living_good()
+	var s = good[0]
+	var l = good[1]
+	var t = good[2]
+	_answer(g, s, "suspect", {"id": t.id})
+	var items: Array = PlayerWords.share_items(w, s, l, 1.0)
+	var it: Dictionary = {}
+	for x in items:
+		if str(x[1].about) == t.id:
+			it = x[1]
+	_check(not it.is_empty() and str(it.direction) == "evil" and float(it.push) == Tuning.Questions.WORD_SUSPECT, "%s may pass on that the player suspects %s" % [s.name, t.name])
+	if it.is_empty():
+		return
+	_check(PlayerWords.share_items(w, s, t, 1.0).all(func(x): return str(x[1].about) != t.id), "but never to %s" % t.name)
+	var wgt: float = PlayerWords.relay_weight(l, s.id)
+	Social._deliver(w, s, l, it)
+	var pw: Dictionary = l.player_words.get(t.id, {})
+	_check(str(pw.get("via", "")) == s.id and is_equal_approx(float(pw.get("push", 0.0)), Tuning.Questions.WORD_SUSPECT * wgt),
+		"%s holds it as hearsay: the push at the weight of passed-on word (%.3f of the asker's)" % [l.name, wgt])
+	_check(str(l.claim_record.get(t.id, {}).get("type", "")) == "evil", "and it's on %s's record of the player" % l.name)
+	_check(l.hearsay.any(func(h): return str(h.get("kind", "")) == "player_word"), "and among what %s heard" % l.name)
+	_check(Social._told(s, l, it.key) and PlayerWords.share_items(w, s, l, 1.0).filter(func(x): return not Social._told(s, l, x[1].key)).all(func(x): return str(x[1].about) != t.id),
+		"%s doesn't tell %s twice" % [s.name, l.name])
+	# Told directly, then by hearsay: the direct word stands.
+	var l2 = good[3]
+	_answer(g, l2, "sure_good", {"id": t.id})
+	var direct: Dictionary = l2.player_words.get(t.id, {}).duplicate()
+	Social._deliver(w, s, l2, it)
+	_check(l2.player_words.get(t.id, {}) == direct, "%s, told directly that %s is good, keeps that over the hearsay" % [l2.name, t.name])
+
+
+## Evil passes on only the player's words that mislead.
+func _evil_filter(g) -> void:
+	var w = g.w
+	var ev = w.living().filter(func(x): return x.is_evil())[0]
+	var innocent = w.living_good()[4]
+	var l = w.living_good()[3]
+	_answer(g, ev, "suspect", {"id": innocent.id})
+	_check(PlayerWords.share_items(w, ev, l, 1.0).any(func(x): return str(x[1].about) == innocent.id), "%s (evil) passes on that the player suspects the innocent %s" % [ev.name, innocent.name])
+	_answer(g, ev, "sure_good", {"id": innocent.id})
+	_check(PlayerWords.share_items(w, ev, l, 1.0).all(func(x): return str(x[1].about) != innocent.id), "but keeps quiet when the player calls them good")
+
+
+## Cited at the meeting: on every other listener's record.
+func _cited(g) -> void:
+	var w = g.w
+	var good: Array = w.living_good()
+	var s = good[4]
+	var t = good[3]
+	_answer(g, s, "suspect", {"id": t.id})
+	_check(not PlayerWords.citable(w, s, t.id, "evil").is_empty() and PlayerWords.citable(w, s, t.id, "good").is_empty(), "%s may cite the player's suspicion of %s, and only that way" % [s.name, t.name])
+	PlayerWords.cited(w, s, t.id, "evil")
+	var others: Array = w.living().filter(func(x): return x != s and x != t)
+	_check(others.all(func(x): return str(x.claim_record.get(t.id, {}).get("type", "")) == "evil"), "cited, it's on every other listener's record")
+	_check(not t.claim_record.has(t.id), "never on %s's own" % t.name)
+
+
+## Telling an asker the opposite of before: the cost of a broken promise, and they say so.
+func _went_back(g) -> void:
+	var w = g.w
+	var good: Array = w.living_good()
+	var s = good[1]
+	var t = good[4]
+	_answer(g, s, "sure_good", {"id": t.id})
+	var before: float = s.trust
+	var r: Dictionary = _answer(g, s, "suspect", {"id": t.id})
+	_check(s.player_answers.back().get("went_back_on", []) == [t.id], "calling %s a suspect after vouching for them goes back on it" % t.name)
+	_check(r.lines.any(func(l): return str(l.get("statement", "")) == "That's not what you told me before."), "and %s says so" % s.name)
+	_check(s.trust < before and s.grievances.any(func(x): return str(x.why).begins_with("the Demonologist broke their word (")),
+		"%s trusts the player less and holds it against them (%.2f -> %.2f)" % [s.name, before, s.trust])
+
+
+## Nominating someone the player told an NPC was good: held to it, once.
+func _nominated(g) -> void:
+	var w = g.w
+	var good: Array = w.living_good()
+	var s = good[2]
+	var t = null
+	for x in w.living():
+		if x != s and w.can_nominate("player", x.id) == "":
+			t = x
+			break
+	_check(t != null, "the player can nominate someone")
+	if t == null:
+		return
+	_answer(g, s, "sure_good", {"id": t.id})
+	var before: float = s.trust
+	g.state = "meeting"
+	g.stock_beat = {}
+	g.command("nominate %s raw" % t.id)
+	_check(s.trust < before and PlayerWords.told(s, t.id).rec.get("held", false), "%s, told %s was good, holds the nomination against the player (%.2f -> %.2f)" % [s.name, t.name, before, s.trust])
+	_check(PlayerWords.acted_against(w, t.id, "voted to hang").is_empty(), "once: voting for it too adds nothing")

@@ -133,6 +133,40 @@ Settled before stage 1 was built. Where these differ from the sections below, th
 - **For later:** voiced lines for the three room-strip keys (fallbacks only for now); feeding the
   beat into the evil count, after a playtest.
 
+## Decided for stage 3: passed on, cited, held to (Michael with Claude-Vagabond, Dec 17)
+
+- **What travels:** a top suspect, someone sure to be good, and a verdict on a hanging. Not the count
+  (names nobody), a vote promise (between the player and the asker) or a Lookout card (evidence
+  already).
+- **How much it counts:** as any passed-on opinion does (`Social.HEARSAY_TRUST_SCALE` x trust in the
+  teller, capped at `HEARSAY_WEIGHT_CAP`): about three-eighths of the asker's push at ordinary trust.
+  No new constant (Michael: reuse the existing relay weights). One hop from the asker; after that it
+  travels as any hearsay does.
+- **On the record:** the hearer's record of the player takes it at the same weight, so a later proof
+  counts for or against the player with everyone who heard it.
+- **No comparison of notes:** an NPC hearing that the player told someone else otherwise isn't built,
+  and needn't be (Michael).
+- **Evil** passes on only the player's words that mislead (a good soul suspected, one of its own
+  vouched for, a hanging misjudged), and keeps quiet on the rest. It never invents what the player said.
+- **Cited:** at the meeting, an NPC with no reason of its own may give the player's word as its reason,
+  when it agrees with what it's saying; that puts it on every listener's record.
+- **Held to it:** moving to hang someone the player told an NPC was good (nominating or voting yes),
+  or telling an asker the opposite of before, costs that NPC's trust as a broken promise does; a broken
+  vote promise already did (Michael).
+- **The bot:** the passive player answers nothing; the active one answers from its own reading of the
+  board, as it plays otherwise (Michael).
+
+### Built in stage 3 (Dec 17)
+
+- `sim/player_words.gd`: what an answer said, the share items (`Social._pick_item`, weighted as a
+  passed-on case of the player's), hearing them (`Social._deliver`), the citation and the "held to it"
+  rules. The record goes through `w.player_statement` (set by the game), so the sim doesn't call the
+  game.
+- Citations: an accusation with no reason of its own ("I don't trust X. The Demonologist told me they
+  suspect them too."), and a supporter at a trial, for or against. Drafts, with the "That's not what
+  you told me before." reply and the "X remembers you said Y was good." narration.
+- `tools/autoplay.gd`: the active bot answers questions and the meeting beat from its own reading.
+
 ## 1. Taking stock
 
 **What an NPC says** comes from its own beliefs about the dead, not the truth:

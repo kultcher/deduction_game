@@ -22,6 +22,7 @@ const GamePresentation = preload("res://game/game_presentation.gd")
 const MindCallOn = preload("res://sim/mind_call_on.gd")
 const WardThanks = preload("res://sim/ward_thanks.gd")
 const Stock = preload("res://sim/taking_stock.gd")
+const PlayerWords = preload("res://sim/player_words.gd")
 
 
 static func _start_meeting(g) -> void:
@@ -113,6 +114,13 @@ static func _testimony_turn(g) -> void:
 		g._narr("Nobody has much to say tonight.")
 	_stock_beat(g)
 	_meeting_opened(g)
+
+
+## The player moved to hang t: each soul they told t was good holds them to it, as a broken promise
+## (NPC questions stage 3; Michael, Dec 17).
+static func _held_to_word(g, t_id: String, how: String) -> void:
+	for n in PlayerWords.acted_against(g.w, t_id, how):
+		g._narr("%s remembers you said %s was good." % [n.name, g.w.by_id[t_id].name])
 
 
 ## DRAFT (Michael's): what the room strip says the town is judging at the stock-taking beat.
@@ -266,6 +274,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 		return
 	g.w.open_nomination("player", n.id)
 	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION)
+	_held_to_word(g, n.id, "nominated")
 	g.town_quiet = false
 	if card.is_empty():
 		g._narr("You stand and nominate %s." % n.name)
@@ -551,6 +560,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
 				Credibility.record_public(g, "evil", t.id, Tuning.Trust.CRED_WEIGHT_STATEMENT)
+				_held_to_word(g, t.id, "voted to hang")
 			# Promises to vote to hang them, made when someone asked (docs/design/npc_questions.md).
 			preload("res://game/game_questions.gd").settle_vote(g, t.id, res["player_yes"])
 			var yes_names: Array = res["yes"].map(func(i): return g.w.by_id[i].name)
