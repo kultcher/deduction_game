@@ -377,3 +377,18 @@ func _codex_1068(sd: int) -> void:
 	# Beliefs refresh only on news: the same word twice changes nothing.
 	var t = _open_target(g2, n, [dead.id])
 	_check(NpcQuestions._word(g2.w, n, t.id, 0.5) and not NpcQuestions._word(g2.w, n, t.id, 0.5), "the same answer again isn't news")
+	# Answering spends the conversation: 'bye' no longer cancels for free (Codex on #1068).
+	var g3 = _game(sd)
+	want_kind = "sure_good"
+	var n3 = _good(g3)
+	_talk(g3, n3)
+	g3.command("answer " + n3.id)
+	var cancels: int = g3.w.dlog.entries.filter(func(e): return e.type == "player_talk_cancel").size()
+	g3.command("bye")
+	_check(g3.w.dlog.entries.filter(func(e): return e.type == "player_talk_cancel").size() == cancels and g3.talk_with == null,
+		"after an answer, leaving spends the phase")
+	# An answer's rapport comes once per asker per day.
+	var trust_after_first: float = n3.trust
+	_talk(g3, n3)
+	g3.command("answer " + n3.id)
+	_check(is_equal_approx(n3.trust, trust_after_first), "the same day, a second answer brings no more rapport")

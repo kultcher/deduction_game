@@ -95,6 +95,9 @@ var pending_request = {}
 var talk_npc_asked = false
 var talk_player_asks = 0
 var talk_ask_slot = -1
+## The player answered the NPC's question in this conversation: leaving now spends the phase, as any
+## exchange does (Codex on #1068: otherwise 'bye' cancels for free and the answer's rapport can be had again).
+var talk_answered = false
 ## "Yes, I'd vote to hang them": asker id -> {target, day}, settled at that nominee's vote.
 var vote_promises = {}
 ## Plain cards the player has shown each NPC in conversation: npc id -> {card number: true}. "Did you
@@ -262,6 +265,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	talk_npc_asked = false
 	talk_player_asks = 0
 	talk_ask_slot = -1
+	talk_answered = false
 	cards_shown = {}
 	workshop_deliveries = []
 	workshop_comparisons = []

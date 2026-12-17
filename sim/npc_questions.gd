@@ -212,11 +212,19 @@ static func _word(w, n, t_id: String, push: float) -> bool:
 	return true
 
 
-static func _rapport(w, n, how: String, why: String) -> void:
+## Rapport from an answer comes once per asker per day, whichever question (Codex on #1068): a question
+## asked again in a later phase can't be answered the same way for more.
+## True when it moved rapport; the caller marks that answer's record ("rapport": true).
+static func _rapport(w, n, how: String, why: String) -> bool:
+	if how == "neutral":
+		return false
+	if n.player_answers.any(func(a): return int(a.get("day", -1)) == int(w.day) and a.get("rapport", false)):
+		return false
 	if how == "agree":
 		_mind().set_trust(w, n, n.trust + Q.AGREE_BONUS, "the Demonologist agreed with me (%s)" % why)
 	elif how == "contradict":
 		_mind().set_trust(w, n, n.trust - Q.CONTRADICT_DROP, "the Demonologist disagreed with me (%s)" % why)
+	return true
 
 
 ## The player's answer to rq. `answer`: {"id": person} (person and pair; "" for neither), {"yes": 1,
@@ -239,7 +247,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			var direction: String = "evil" if q == "suspect" else "good"
 			var how: String = reception(w, n, target, direction)
 			changed = _word(w, n, target, Q.WORD_SUSPECT if q == "suspect" else -Q.WORD_SURE_GOOD)
-			_rapport(w, n, how, "%s %s" % [q, target])
+			if _rapport(w, n, how, "%s %s" % [q, target]):
+				record["rapport"] = true
 			claims_made.append([direction, target])
 			lines.append(_reply(w, n, q, how, target))
 			if q == "sure_good" and n.is_evil() and C.is_demon(n.role) and target != n.id:
@@ -263,7 +272,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					changed = _word(w, n, target, -Q.WORD_CLAIM)
 					changed = _word(w, n, doubted, Q.WORD_CLAIM) or changed
 					var how: String = reception(w, n, target, "good")
-					_rapport(w, n, how, "claim %s over %s" % [target, doubted])
+					if _rapport(w, n, how, "claim %s over %s" % [target, doubted]):
+						record["rapport"] = true
 					claims_made.append(["good", target])
 					claims_made.append(["evil", doubted])
 					lines.append(_reply(w, n, "claim", how, target))
@@ -276,7 +286,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					var direction: String = "good" if yes > 0 else "evil"
 					changed = _word(w, n, target, -Q.WORD_CLAIM if yes > 0 else Q.WORD_CLAIM)
 					var how: String = reception(w, n, target, direction)
-					_rapport(w, n, how, "claim %s" % target)
+					if _rapport(w, n, how, "claim %s" % target):
+						record["rapport"] = true
 					claims_made.append([direction, target])
 					lines.append(_reply(w, n, "claim", how, target))
 		"vote":
@@ -284,12 +295,14 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			record["answer"] = yes
 			if yes > 0:
 				changed = _word(w, n, target, Q.WORD_VOTE)
-				_rapport(w, n, "agree", "vote %s" % target)
+				if _rapport(w, n, "agree", "vote %s" % target):
+					record["rapport"] = true
 				claims_made.append(["evil", target])
 				promise = target
 				lines.append(_mind().say_voiced(n, "question_reply_vote_yes", "Good. I'll hold you to that.", {"target": w.by_id[target].name}))
 			elif yes < 0:
-				_rapport(w, n, "contradict", "vote %s" % target)
+				if _rapport(w, n, "contradict", "vote %s" % target):
+					record["rapport"] = true
 				lines.append(_mind().say_voiced(n, "question_reply_vote_no", "I see. You'd want more than I have, then.", {"target": w.by_id[target].name}))
 			else:
 				lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
@@ -298,7 +311,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 					{"use": "vote_intent", "target": target, "yes": yes})
 		"seen":
 			record["card"] = int(ans.get("card", 0))
-			_rapport(w, n, "agree", "shared a sighting")
+			if _rapport(w, n, "agree", "shared a sighting"):
+				record["rapport"] = true
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	if changed:

@@ -24,6 +24,7 @@ const UNSURE = ["unsure", "neither", "dunno", "maybe"]
 ## A conversation opens: whether this NPC will ask, and when (sim/npc_questions.gd `plan`).
 static func begin(g, n) -> void:
 	g.talk_npc_asked = false
+	g.talk_answered = false
 	g.talk_player_asks = 0
 	g.talk_ask_slot = NpcQuestions.plan(g.w, n)
 
@@ -124,6 +125,7 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 	var r: Dictionary = NpcQuestions.answer(g.w, n, rq, ans)
 	if r.has("error"):
 		return _again(g, rq, "Name someone living. ('answer <name>' or 'decline')")
+	g.talk_answered = true
 	_narrate(g, n, rq, ans)
 	# On the player's track record, as a statement, checked against later proof (game/credibility.gd).
 	for cl in r["claims"]:

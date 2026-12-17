@@ -597,7 +597,7 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 		"apologise":
 			pass  # answered above
 		"bye", "leave", "done":
-			if g.questions_left == 3 and g.free_repeats == 0 and not g.talk_approached and not g.talk_offered:
+			if g.questions_left == 3 and g.free_repeats == 0 and not g.talk_approached and not g.talk_offered and not g.talk_answered:
 				# Nothing asked yet: you think better of it, and the phase isn't spent.
 				g._narr("You think better of it and leave %s be. (No time spent.)" % n.name)
 				g.w.dlog.add("player_talk_cancel", "player", n.id, {})
