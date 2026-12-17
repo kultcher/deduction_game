@@ -18,6 +18,7 @@ const NpcQuestions = preload("res://sim/npc_questions.gd")
 const GameQuestions = preload("res://game/game_questions.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
 const Credibility = preload("res://game/credibility.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 
 var fails = 0
 var checks = 0
@@ -30,31 +31,36 @@ func _check(ok: bool, label: String) -> void:
 	if not ok:
 		fails += 1
 
+func _hang(p, day: int) -> void:
+	p.alive = false
+	p.death_cause = "executed"
+	p.death_day = day
+	p.loc = "dead"
+
+
 func _init() -> void:
 	_bands_unit()
-	# One deal serves most checks (each uses its own NPCs, so they don't disturb each other): an
-	# innocent hanged among two or more hangings, the latest of them yesterday (so the meeting took
-	# stock of it), with the evil team still about. Setup only.
-	var main: Dictionary = FixtureSeeds.search(4, func(g):
-		var ex: Array = Stock.executed(g.w)
-		var d: Array = ex.filter(func(x): return not x.is_evil())
-		var ok: bool = ex.size() >= 2 and not d.is_empty() and Stock.beat_target(g.w) != null and g.w.living().any(func(x): return x.is_evil()) and g.w.living_good().size() >= 3
-		return {"hanged": d[0].id} if ok else {}, 10)
-	_check(not main.is_empty(), "a passive 10-NPC deal has hanged two, one of them innocent and one yesterday, by its fourth meeting")
-	if not main.is_empty():
-		var g = _steer_on(main["g"])
-		_good_reads(g, main["hanged"])
-		_evil_lull(g, main["hanged"])
-		_stock_question(g, main["hanged"])
+	# One Day-2 deal serves every check (each uses its own NPCs): find a living Demon, a living
+	# Minion, and four living good souls, then record one Minion hanging (day 1) and one innocent
+	# hanging (day 2) as test_this_case does (#1072 review).
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		var minions: Array = g.w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))
+		var ok: bool = Stock.executed(g.w).is_empty() and d != null and d.alive and not minions.is_empty() and g.w.living_good().size() >= 4
+		return {"minion": minions[0].id, "good": g.w.living_good().back().id} if ok else {}, 10)
+	_check(not found.is_empty(), "a passive 10-NPC deal reaches day-2 meeting with living Demon, Minion, and 4 good")
+	if not found.is_empty():
+		var g = _steer_on(found["g"])
+		var m_id: String = str(found["minion"])
+		var g_id: String = str(found["good"])
+		_hang(g.w.by_id[m_id], 1)
+		_hang(g.w.by_id[g_id], int(g.w.day))
+		_good_reads(g, g_id)
+		_evil_lull(g, g_id)
+		_stock_question(g, g_id)
 		_count_question(g)
-		_beat(g)   # last: the player's answer at the meeting moves trust and the record
-	# A hanged evil soul, with a teammate still about.
-	var guilty: Dictionary = FixtureSeeds.search(4, func(g):
-		var d: Array = Stock.executed(g.w).filter(func(x): return x.is_evil())
-		return {"hanged": d[0].id} if not d.is_empty() and g.w.living().any(func(x): return x.is_evil()) else {}, 10)
-	_check(not guilty.is_empty(), "a passive 10-NPC deal hangs one of the evil by its fourth meeting")
-	if not guilty.is_empty():
-		_evil_doubt(_steer_on(guilty["g"]), guilty["hanged"])
+		_evil_doubt(g, m_id)
+		_beat(g)   # last: it moves the clock to the next meeting, and the player's answer moves trust
 	_done()
 
 func _done() -> void:
@@ -85,7 +91,7 @@ func _options(g, n) -> Array:
 	if not GameQuestions.seen_cards(g).is_empty():
 		o.append("seen")
 	var hanged: Array = Stock.executed(g.w)
-	if not hanged.is_empty():
+	if not hanged.filter(func(d): return not g.w.proven_good(d.id)).is_empty():
 		o.append("stock")
 	if hanged.size() >= 2:
 		o.append("count")
@@ -137,6 +143,8 @@ func _bands_unit() -> void:
 	_check(Stock.band(T.SURE_EVIL) == "evil_sure" and Stock.band(T.EVIL) == "evil" and Stock.band(T.GOOD) == "unsure"
 		and Stock.band(T.SURE_GOOD) == "good" and Stock.band(0.0) == "good_sure", "the five readings split at the TakingStock cut-offs")
 	_check(Stock.number_word(2) == "two" and Stock.number_word(0) == "none", "counts are said in words")
+	_check(Stock.range_words(0, 0) == "none" and Stock.range_words(1, 2) == "one or two" and Stock.range_words(0, 2) == "none to two",
+		"count ranges format consecutive bounds as 'or' and wider gaps as 'to'")
 
 
 ## A good soul reads the hanged by its own belief, and "Ask about" and "This case" agree.
@@ -147,12 +155,13 @@ func _good_reads(g, hanged: String) -> void:
 	_check(str(st.band) == Stock.band(NpcQuestions.level(g.w, n, t.id)) and not st.lie, "a good soul says what it believes of the hanged %s (%s)" % [t.name, st.band])
 	var r: Dictionary = Mind.MindDialogue.answer_about_dead(g.w, n, t)
 	_check(r.lines.size() >= 3, "asked about the hanged %s, %s takes stock: who they were and the count (%s)" % [t.name, n.name, _texts(r)])
+	var count_stmt: String = Stock.count_lines(g.w, n)[0].statement
 	var killed: Array = g.w.npcs.filter(func(d): return not d.alive and str(d.death_cause) == "demon")
 	if not killed.is_empty():
 		var rk: Dictionary = Mind.MindDialogue.answer_about_dead(g.w, n, killed[0])
-		_check(not _texts(rk).contains("By my count"), "someone the Demon killed still gets no opinion (Nov 10)")
+		_check(not _texts(rk).contains(count_stmt), "someone the Demon killed still gets no opinion (Nov 10)")
 	var case_r: Dictionary = Mind.answer_case(g.w, n)
-	_check(_texts(case_r).contains("By my count"), "\"This case\" now gives the count after the hangings (%s)" % _texts(case_r))
+	_check(_texts(case_r).contains(count_stmt), "\"This case\" now gives the count after the hangings (%s)" % _texts(case_r))
 	var c: Dictionary = Stock.count(g.w, n)
 	_check(int(c.total) == 1 + int(C.SETUPS[10].minions), "the count is against the deal's public evil total (%d)" % int(c.total))
 
@@ -224,6 +233,8 @@ func _count_question(g) -> void:
 	var rq2: Dictionary = g.pending_request
 	g.pending_request = {}
 	var c: Dictionary = Stock.count(g.w, n)
+	_check(int(rq.get("most", 0)) <= Stock.evil_total(g.w) - 1 and int(c.high) <= int(c.total) - 1,
+		"evil hanged count caps below total evil (%d <= %d)" % [int(c.high), int(c.total) - 1])
 	var trust_before: float = n.trust
 	var words_before: Dictionary = n.player_words.duplicate(true)
 	var ok: bool = GameQuestions.answer(g, n, rq2, "answer", Stock.number_word(int(c.low)))
@@ -236,7 +247,15 @@ func _count_question(g) -> void:
 ## make of it and the count; the room strip shows where everyone else stands; the player may agree
 ## before the town (a statement on every record, rapport by each listener's own reading) or keep quiet.
 func _beat(g) -> void:
+	# The deal's hangings were recorded after its meeting opened, the latest today: take the clock to
+	# the next meeting, where that hanging is yesterday's, and open the beat as the meeting does.
+	g.w.day += 1
+	g.state = "meeting"
+	GameMeeting._stock_beat(g)
 	var t = Stock.beat_target(g.w)
+	_check(t != null, "two hangings, the latest yesterday: the meeting takes stock of it")
+	if t == null:
+		return
 	_check(str(g.stock_beat.get("target", "")) == t.id and int(g.stock_beat.get("day", -1)) == g.w.day, "the meeting took stock of yesterday's hanging of %s" % t.name)
 	_check(_logged(g, "stock_beat", t.id) == 1, "once, and logged")
 	var speakers: Array = Stock.beat_speakers(g.w, t)
