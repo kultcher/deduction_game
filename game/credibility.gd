@@ -200,6 +200,10 @@ static func _agreement(g, n):
 	var input = Bridge.capture(g, [], n.id, "private", n)
 	input.listener.suspicion = outside.duplicate(true)
 	input.listener.source_doubt = {}
+	# The player's answers to this mind's questions are the player's word too: like their ledger
+	# entries below, they're left out, so an answer can't corroborate itself (Codex on #1072).
+	if input.listener.has("connections"):
+		input.listener.connections.erase("words")
 	var ledger = {}
 	for eid in n.ledger:
 		if not players_word(str(eid)):
