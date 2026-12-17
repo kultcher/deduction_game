@@ -38,6 +38,7 @@ func _init() -> void:
 		_went_back(g)
 		_nominated(g)
 		_recency_limit(g)
+	_minion_never_cites_demon()
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -190,3 +191,26 @@ func _recency_limit(g) -> void:
 	w.day = 3
 	_check(PlayerWords.contradicted(s, [["evil", t.id]], int(w.day)) == [t.id], "within one day, a contradictory answer still holds")
 	w.day = saved_day
+
+
+## A Minion never cites the player against its own Demon (Michael, Dec 15 and Dec 17; #1045; Beadle on
+## #1076): told the player suspects its Demon, it has nothing to cite. A Demon told the player suspects
+## its Minion may cite it, as bussing a Minion is fine (Michael, Dec 15). Its own deal, found with
+## FixtureSeeds: one with a living Minion and Demon at the second meeting (setup only).
+func _minion_never_cites_demon() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		var ms: Array = g.w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))
+		return {"ok": true} if d != null and d.alive and not ms.is_empty() else {})
+	_check(not found.is_empty(), "a deal has a living Minion and Demon at its second meeting")
+	if found.is_empty():
+		return
+	var g = found["g"]
+	var w = g.w
+	var d = w.demon()
+	var m = w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))[0]
+	_answer(g, m, "suspect", {"id": d.id})
+	_check(PlayerWords.citable(w, m, d.id, "evil").is_empty(), "%s (a Minion) never cites the player's suspicion of its Demon %s" % [m.name, d.name])
+	_answer(g, d, "suspect", {"id": m.id})
+	_check(not PlayerWords.citable(w, d, m.id, "evil").is_empty(), "the Demon %s may cite it against its Minion %s" % [d.name, m.name])
+

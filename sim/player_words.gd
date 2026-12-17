@@ -135,6 +135,11 @@ static func describe(w, item: Dictionary) -> String:
 ## n's own word from the player about t, pointing `direction`, said today or yesterday: what n may cite
 ## at the meeting. {} if none.
 static func citable(w, n, t_id: String, direction: String) -> Dictionary:
+	# A Minion never cites the player against its own Demon, from the floor or in an accusation
+	# (Michael, Dec 15 and Dec 17; #1045; Beadle on #1076). A Demon citing against its Minion is left be.
+	if direction == "evil" and n.is_evil() and not C.is_demon(n.role) and w.by_id.has(t_id) \
+			and C.is_demon(w.by_id[t_id].role) and load("res://sim/evil.gd").is_teammate(w, n, t_id):
+		return {}
 	var tw: Dictionary = told(n, t_id)
 	if tw.is_empty() or str(tw.direction) != direction or str(tw.kind) not in CARRIED or int(tw.day) < int(w.day) - 1:
 		return {}
