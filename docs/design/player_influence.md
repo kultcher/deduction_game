@@ -49,8 +49,9 @@ the bottom, each hanging marked on the axis in the hanged person's ink.
   (`VIBE_RAPPORT`, `VIBE_COMPETENCE`: "folk are wary of you" up to "the town is fond of you"; "your word
   counts for little" up to "they reckon you're the real thing"), so the lines read in the words the player
   has heard all game.
-- **Whom the town suspected.** The town's average suspicion of the Demon (red), of the Minions (a paler
-  red, averaged), and of the most suspected innocent that day (blue, as a dashed line), on a 0-to-certain
+- **Whom the town suspected.** The town's average suspicion of the Demon (red), of each Minion (a paler
+  red, one line each; Michael, Dec 17), and of the most suspected innocent that day, whoever it is (blue,
+  as a dashed line), on a 0-to-certain
   scale with no numbers. The gap between the red and the blue is the story: when the town had the Demon in
   its sights, and when an innocent stood in front of them. Suspicion is the acting value
   (`docs/belief_model.md`), what the town actually acted on.
