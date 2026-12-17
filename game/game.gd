@@ -103,6 +103,9 @@ var vote_promises = {}
 ## Plain cards the player has shown each NPC in conversation: npc id -> {card number: true}. "Did you
 ## see anyone?" doesn't ask for a Lookout card they've already been shown.
 var cards_shown = {}
+## The questions the town has put to the player: [{day, q}]. Two a day at most, and a kind already
+## asked that day is less likely again (Michael, Dec 17).
+var questions_put = []
 ## Promised their gift once you'd kept a ward/vigil promise: id -> true until tonight settles.
 var protect_pending = {}
 ## Kept that promise: they come to tell you the next day, at no cost. [ids]
@@ -267,6 +270,7 @@ func new_case(seed_in: int, npc_count: int = 7, case_script = null, scripted: Di
 	talk_ask_slot = -1
 	talk_answered = false
 	cards_shown = {}
+	questions_put = []
 	workshop_deliveries = []
 	workshop_comparisons = []
 	workshop_whys = []

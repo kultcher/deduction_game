@@ -45,6 +45,8 @@ func _init() -> void:
 	_claim_question(sd)
 	_seen_question(sd)
 	_codex_1068(sd)
+	_daily_cap(sd)
+	_repeat_nudge(sd)
 	_done()
 
 func _done() -> void:
@@ -392,3 +394,56 @@ func _codex_1068(sd: int) -> void:
 	_talk(g3, n3)
 	g3.command("answer " + n3.id)
 	_check(is_equal_approx(n3.trust, trust_after_first), "the same day, a second answer brings no more rapport")
+
+
+## Two questions a day at most (Michael, Dec 17): with every draw steered to ask, the third
+## conversation of a day brings none, and the next day the town asks again.
+func _daily_cap(sd: int) -> void:
+	var g = _game(sd)
+	want_kind = "suspect"
+	var people: Array = g.w.living()
+	var asked: Array = []
+	for i in 3:
+		_talk(g, people[i])
+		asked.append(not g.pending_request.is_empty())
+		g.pending_request = {}
+	_check(asked == [true, true, false], "the first two conversations of a day ask, the third doesn't (%s)" % [asked])
+	_check(GameQuestions.asked_today(g).size() == Tuning.Questions.MAX_PER_DAY, "the day's questions are counted")
+	_check(NpcQuestions.plan(g.w, people[3], GameQuestions.asked_today(g)) == -1, "nor does a conversation plan one once the day's share is asked")
+	g.w.day += 1
+	_talk(g, people[3])
+	_check(not g.pending_request.is_empty(), "the next day, the town asks again")
+	g.new_case(sd + 1)
+	_check(g.questions_put.is_empty(), "a new case starts with no questions asked")
+
+
+## A kind already asked today is less likely again (Michael, Dec 17). The raw draw is pinned at 0.21:
+## with every option equally likely that picks the first ("Who do you suspect most?"); with that one
+## asked already it falls to another.
+func _steer_raw(day, phase, id, topic, target, event, draw, count, raw: float):
+	if topic == "npc_question_kind:raw":
+		return raw
+	return draw
+
+func _repeat_nudge(sd: int) -> void:
+	var g = _game(sd)
+	g.w.decision_draw_override = Callable(self, "_steer_raw").bind(0.21)
+	var fresh: int = 0
+	var again: int = 0
+	var people: Array = g.w.living()
+	for n in people:
+		fresh += 1 if NpcQuestions.choose(g.w, n, [], [])["q"] == "suspect" else 0
+		again += 1 if NpcQuestions.choose(g.w, n, [], ["suspect"])["q"] == "suspect" else 0
+	_check(fresh == people.size(), "with nothing asked today, the pinned draw asks who they suspect (%d of %d)" % [fresh, people.size()])
+	_check(again == 0, "once that's been asked today, the same draw asks something else (%d of %d repeat)" % [again, people.size()])
+	# Unpinned: across the town's real draws over a week, asking who they suspect comes up less often
+	# when it's already been asked that day. Fixed samples, so the counts are the same every run.
+	g.w.decision_draw_override = Callable()
+	var plain: int = 0
+	var nudged: int = 0
+	for day in range(2, 9):
+		g.w.day = day
+		for n in people:
+			plain += 1 if NpcQuestions.choose(g.w, n, [], [])["q"] == "suspect" else 0
+			nudged += 1 if NpcQuestions.choose(g.w, n, [], ["suspect"])["q"] == "suspect" else 0
+	_check(plain > 0 and nudged < plain, "over a week of draws, a repeat is rarer (%d of %d plain, %d nudged)" % [plain, 7 * people.size(), nudged])

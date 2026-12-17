@@ -55,14 +55,34 @@ static func _pick(w, n, topic: String, salt: int, count: int) -> int:
 		index = clampi(int(w.decision_draw_override.call(w.day, w.phase, n.id, topic, "", "", index, count)), 0, count - 1)
 	return index
 
+## A fixed choice of one of `weights.size()` options, each as likely as its weight; the test hook may
+## replace it, as for `_pick`. With equal weights it picks exactly as `_pick` does.
+static func _pick_weighted(w, n, topic: String, salt: int, weights: Array) -> int:
+	var total: float = 0.0
+	for x in weights:
+		total += float(x)
+	var d: float = _draw(w, n, topic + ":raw", salt) * total
+	var index: int = weights.size() - 1
+	for i in weights.size():
+		d -= float(weights[i])
+		if d < 0.0:
+			index = i
+			break
+	if w.decision_draw_override.is_valid():
+		index = clampi(int(w.decision_draw_override.call(w.day, w.phase, n.id, topic, "", "", index, weights.size())), 0, weights.size() - 1)
+	return index
+
 
 # ------------------------------------------------------------------ who asks, and when
 
 ## Will n ask the player something in this conversation, and after how many of the player's own
 ## questions (0: as it opens, 1 or 2: after the first or second)? -1: no question this time.
-static func plan(w, n) -> int:
+## `asked_today`: the kinds the town has already asked the player today, from the game.
+static func plan(w, n, asked_today: Array = []) -> int:
 	if n == null or not n.alive or n.silenced or w.day < Q.FIRST_DAY or not w.scripted.is_empty():
 		return -1  # nor in a scripted case: the tutorial asks its own questions
+	if asked_today.size() >= Q.MAX_PER_DAY:
+		return -1  # the town has asked its share today (Michael, Dec 17)
 	var draw: float = _draw(w, n, "npc_question", 0x5A11)
 	var asks: bool = draw < Q.ASK_CHANCE
 	w.observe_decision(n, "npc_question", asks, {"mechanism": "fixed sample per conversation (not a fresh RNG draw)",
@@ -131,7 +151,8 @@ static func vote_target(w, n):
 
 ## The question n asks now, as a pending request, or {} when it has none to ask.
 ## `seen_cards`: the player's Lookout cards from last night, [{n, text}], from the game.
-static func choose(w, n, seen_cards: Array = []) -> Dictionary:
+## `asked_today`: the kinds already asked of the player today; each is less likely to come again.
+static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dictionary:
 	var options: Array = ["suspect", "sure_good"]
 	var cl: Array = claims(w, n)
 	if not cl.is_empty():
@@ -141,7 +162,10 @@ static func choose(w, n, seen_cards: Array = []) -> Dictionary:
 		options.append("vote")
 	if not seen_cards.is_empty():
 		options.append("seen")
-	var kind: String = options[_pick(w, n, "npc_question_kind", 0x5A13, options.size())]
+	# A kind the player has already been asked today is less likely to come again, so the day's
+	# questions vary (Michael, Dec 17).
+	var weights: Array = options.map(func(k): return Q.REPEAT_WEIGHT if asked_today.has(k) else 1.0)
+	var kind: String = options[_pick_weighted(w, n, "npc_question_kind", 0x5A13, weights)]
 	var rq: Dictionary = {"kind": "question", "q": kind, "npc": n.id, "target": "", "other": "", "role": "", "cards": []}
 	match kind:
 		"suspect":

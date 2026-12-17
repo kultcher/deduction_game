@@ -1131,6 +1131,12 @@ class Questions:
 	const ASK_CHANCE = 0.70
 	## No questions before this day: on day 1 the player has too little to answer with (Michael, Dec 16).
 	const FIRST_DAY = 2
+	## The most questions the town asks the player in one day, so they don't become tiresome
+	## (Michael, Dec 17).
+	const MAX_PER_DAY = 2
+	## A kind of question the player has already been asked today is this many times as likely to
+	## be chosen again as one they haven't, so a day's questions vary (Michael, Dec 17).
+	const REPEAT_WEIGHT = 0.25
 	## How far an answer pushes the asker's acting suspicion of the person it names, in log-odds at
 	## full credibility in the player. It's scaled by that credibility and fades as a stored case does
 	## (Connections.words_push). The judge is untouched (Michael, Dec 16). Michael set the meeting's

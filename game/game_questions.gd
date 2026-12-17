@@ -26,7 +26,7 @@ static func begin(g, n) -> void:
 	g.talk_npc_asked = false
 	g.talk_answered = false
 	g.talk_player_asks = 0
-	g.talk_ask_slot = NpcQuestions.plan(g.w, n)
+	g.talk_ask_slot = NpcQuestions.plan(g.w, n, asked_today(g))
 
 
 ## The player has asked one more question (or the conversation just opened): the NPC asks its own
@@ -37,16 +37,30 @@ static func maybe_ask(g, n) -> bool:
 		return false
 	if not g.pending_request.is_empty() or n.silenced:
 		return false
-	var rq: Dictionary = NpcQuestions.choose(g.w, n, seen_cards(g))
+	var today: Array = asked_today(g)
+	if today.size() >= Tuning.Questions.MAX_PER_DAY:
+		g.talk_ask_slot = -1
+		return false  # two a day at most (Michael, Dec 17)
+	var rq: Dictionary = NpcQuestions.choose(g.w, n, seen_cards(g), today)
 	g.talk_ask_slot = -1
 	if rq.is_empty():
 		return false
 	g.talk_npc_asked = true
+	g.questions_put.append({"day": int(g.w.day), "q": str(rq["q"])})
 	g._line(rq["line"])
 	g.pending_request = rq
 	g.w.dlog.add("npc_request", n.id, "player", {"kind": "question", "q": rq["q"], "target": rq.get("target", "")})
 	g._prompt("(%s asks you a question. %s Answering is free; you can decline.)" % [n.name, answer_hint(g, rq)])
 	return true
+
+
+## The kinds of question the town has asked the player today, in order.
+static func asked_today(g) -> Array:
+	var out: Array = []
+	for e in g.questions_put:
+		if int(e.get("day", -1)) == int(g.w.day):
+			out.append(str(e.get("q", "")))
+	return out
 
 
 ## The player's Lookout cards from last night, [{n, text}]: what "Did you see anyone?" can be

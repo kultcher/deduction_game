@@ -107,3 +107,17 @@ been watching the town rather than asking about everyone, since the latter may n
 `test_dialogue_voices` expects 382 keys per pack (was 367). Checked: `test_dialogue_voices`,
 `test_dialogue`, `test_presentation_contracts`, `test_npc_questions` pass. Wording only; golden can't
 move (the golden player never talks, so no question fires).
+
+## Update, Dec 17: two a day, and variety
+
+Michael asked for a hard cap of two questions a day and a nudge away from repeats. The game now
+records each question put to the player (`g.questions_put`, reset by `new_case`). Once two have been
+asked that day, a conversation neither plans nor asks one. When an NPC picks a kind, one already
+asked that day weighs a quarter of a fresh one. Two new constants, `Questions.MAX_PER_DAY` (2) and
+`Questions.REPEAT_WEIGHT` (0.25); the weight is my call, for Michael to confirm.
+
+Measured on the suite's deal (seed found by FixtureSeeds, 9 living, days 2 to 8, 63 draws): "Who do
+you suspect most?" came up 24 times with nothing asked yet, and 13 times when it had already been
+asked that day. Checked: `test_npc_questions` passes (new `_daily_cap`, `_repeat_nudge`); golden is
+identical at `--tol 0` to a local capture of clean main on all five seeds (the golden player never
+talks).

@@ -69,6 +69,9 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   can follow a question (Michael, Dec 17, on Codex's #1068 finding).
 - **Frequency: about 70% of conversations** (Michael), not half, because on some days the player has
   only one conversation.
+- **Two questions a day at most, and variety (Michael, Dec 17).** Once the town has asked the player
+  two questions in a day, nobody asks again until the next day. A kind already asked that day is a
+  quarter as likely to be chosen again (`Questions.MAX_PER_DAY`, `Questions.REPEAT_WEIGHT`).
 - **No questions on day 1** in stage 1. Each question also needs something to be about: a public claim,
   a suspect the asker holds, a Lookout card from last night.
 - **Taking stock** (stage 2) lifts the Nov 10 "no opinion of the dead" for the executed only.

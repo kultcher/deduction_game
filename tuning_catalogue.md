@@ -618,6 +618,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | --- | --- | --- | --- |
 | `ASK_CHANCE` | `0.70` | The share of conversations in which the NPC asks the player one question (Michael, Dec 16: "around 70%", since on some days the player has only one conversation). One ask at most a conversation, the existing requests included. | (no indexed use) |
 | `FIRST_DAY` | `2` | No questions before this day: on day 1 the player has too little to answer with (Michael, Dec 16). | (no indexed use) |
+| `MAX_PER_DAY` | `2` | The most questions the town asks the player in one day, so they don't become tiresome (Michael, Dec 17). | `game/game_questions.gd` |
+| `REPEAT_WEIGHT` | `0.25` | A kind of question the player has already been asked today is this many times as likely to be chosen again as one they haven't, so a day's questions vary (Michael, Dec 17). | (no indexed use) |
 | `WORD_SUSPECT` | `0.5` | "Who's your top suspect?": toward evil | (no indexed use) |
 | `WORD_SURE_GOOD` | `0.5` | "Anyone you're sure is good?": toward good | (no indexed use) |
 | `WORD_CLAIM` | `0.35` | "Do you believe X's claim?": vouching (good) or doubting (evil) | (no indexed use) |
