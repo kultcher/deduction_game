@@ -50,6 +50,52 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **Two test fixes:** a defence test now uses a real block of the town (#1055); two suites that
   counted a mind's facts leave out the town's common knowledge, fixing main's red run after #1053
   (#1057). No change in play. #1055, #1057
+- **The agency probe records attention and a case's share:** for each presented card, whether it
+  had faded in the listener's mind; for each case, how much its argument added beyond its cards
+  alone. For the next agency gate. Tools only; golden identical. #1063
+
+### Docs and the design record (Dot, Vicar, Lantern, Beadle)
+- **The core design docs refreshed** (Dot's first PR, with Vicar's edits on Michael's rulings):
+  DESIGN.md and the tuning notes now match the game as built. Changes include the Burdens and
+  roster, the Lookout, the guided tutorial, and judging set apart from acting. DESIGN.md also
+  gains its own Storyteller section, and "Ongoing priorities" and "Roadmap" sections (below). The
+  tuning catalogue marks 18 settings with no tracked use as removal candidates; none are removed.
+  #1062
+- **Two briefs for agents finishing work:** the acting layer's loose ends and gotchas (#1064,
+  Lantern) and the Changeling's (#1065, Beadle). #1064, #1065
+- **The backlog:** the Breathstealer overhaul closes, and a new item, "Breathstealer integration
+  and support", gathers what's left. The Changeling's proven-good sighting is marked built.
+  #1066, #1067
+
+### Decided, not yet built
+- **Town size:** the 7-NPC town is the starting size and the introductory experience (the guided
+  tutorial and early cases); the 10-NPC town is the core experience, where most games are played.
+  This refines the Nov 16 call.
+- **The guided tutorial's beats are set;** it needs polish, and a recheck that it still plays out
+  correctly after recent changes. The core loop is settled; the work is refinement and expansion.
+- **Ongoing priorities**, to keep true:
+  - the player has enough influence without being handed the case;
+  - a stated reason makes a vote understandable;
+  - new gifts and Burdens stay explainable;
+  - speed and memory stay acceptable;
+  - NPCs don't out-deduce the player but act on their own;
+  - metagame thinking stays reasonable;
+  - the town works alone but can be steered;
+  - a loss is explainable at the reveal;
+  - what NPCs say matches what they believe and do.
+- **The roadmap, in order:**
+  1. live external playtesting
+  2. smarter evil
+  3. more roles
+  4. NPC questions
+  5. good NPCs' lies
+  6. full Storyteller integration
+  7. sound
+  8. portrait animations
+- **The Breathstealer will not be the default Demon;** it stays experimental, for its own and
+  mixed-Demon scripts.
+- **The Workshop badge stays as built,** grading how hard a case will land.
+- **Maintenance:** the Thursday deep pass is off; the Monday pass stays.
 
 ## Dec 15, 2026
 
