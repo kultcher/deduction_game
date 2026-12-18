@@ -1,0 +1,116 @@
+# Smarter evil (design note)
+
+**Status: held (Michael, Dec 15 and Dec 18). This collects the smarter-evil backlog item (Priority
+1 in `BACKLOG.md`) in one place: what's built, Michael's rulings of Dec 18 on the older ideas, and
+the five new ideas he added the same day. Nothing here is a go to build. Owner: Beadle (evil's
+choices), with Lantern and Quill where the judge or the evidence is involved.** Written by
+Claude-Vicar, Dec 18, from the backlog item and Michael's messages.
+
+Related notes: [two_frames.md](two_frames.md) (evil's Demon and Minion frames),
+[evil_truth_timing.md](evil_truth_timing.md) (when evil tells the truth),
+[evil_frames_questions.md](evil_frames_questions.md), and
+[docs/notes/changeling_loose_ends.md](../notes/changeling_loose_ends.md).
+
+---
+
+## 1. Already built
+
+From the Dec 11 Priority slate, under this item:
+
+- **Two frames:** a false Demon beside the scapegoat Minion, chosen from readings, with brakes.
+  Steps 0–3 are in #939, #941, #955, #972 and #974. The Dec 12 decisions are in
+  [two_frames.md](two_frames.md).
+- **No broken reading clears the Demon frame:** #953, #970 and #987.
+- **Frames and the Changeling's faces on the reveal:** #992.
+- **A surviving strong claimant as the Demon frame** (spared suspicion): #1014.
+- **Evil's alibi lie:** a Minion on its Demon's block may say it saw the Demon stay in. #1004.
+- **Bussing, one way only** (Michael, Dec 15): a Demon may name its own Minion in a reply, but a
+  Minion never names its own Demon (#1045), nor speaks against it from the floor (#1080).
+
+## 2. The older ideas, with Michael's rulings (Dec 18)
+
+| Idea | Ruling | Tag |
+|---|---|---|
+| **Evil sometimes tells the truth.** An evil source's made-up reading is true some share of the time, set from play; the real wish is evil smarter about *when* it lies ([evil_truth_timing.md](evil_truth_timing.md)). | Likely exists reasonably well already. Survey what's built and report the gaps. | `[decided: survey for gaps]` |
+| **Throw a teammate under the bus.** A pressured Minion distances itself from the Demon; the Demon goes along with the town to build trust. | Some of it is built. Run the survey (Michael, Nov 17) and check for gaps. | `[decided: survey first]` |
+| **The Revenant seeks execution, and NPCs search for totems.** The Revenant is often invisible (playtest 55774). | The simple way in: evil may pick the Revenant as its **Minion frame**. It will still need logic of its own. | `[decided]` |
+| **Evil's fake self-doubt and the Poisoner nudge.** A reader's self-doubt points the town at whoever was seen on its block that night as the Poisoner (Nov 20). Evil's fake doubt does the same, even toward its own team. | **Avoid only:** evil stays quiet about its fake doubt on a night a teammate was seen on its block. It doesn't time the doubt to frame an innocent. | `[decided]` |
+| **Fewer bare accusations.** Evil should make about 10% fewer accusations with no evidence behind them (Michael, Nov 22). | Measure first how often evil makes them, against good. | measure first |
+| **The Changeling wears the Demon's face on purpose,** when the Demon is under suspicion, to be "seen" far from the kill. Needs a rule for when it pays, and a logged reason. | Moved to tentative. | `[tentative]` |
+| **Evil coordinates the Demon's type** on scripts with more than one Demon type. | Moved to its own backlog item, "Multi-demon script buildout" (section 4). | `[open]` |
+
+## 3. New ideas (Michael, Dec 18)
+
+Not yet designed in detail. Each notes what already exists nearby.
+
+### 3.1 Spare the Delusional
+
+When evil works out that someone is likely Delusional, it avoids killing them. This is usually
+noticeable on gifts that track evil, because evil knows who else is evil, so a reading that names an
+innocent as evil, or clears a teammate, gives the Delusional soul away.
+
+- **Exists today:** evil already spares a soul who has *publicly claimed* a Burden, Delusional
+  included, because that soul helps evil while alive (`Evil._hangable_lead`, Michael, Dec 6).
+- **New:** extend it to Delusion evil infers, not only Delusion that has been claimed.
+- **To settle:** how sure evil must be, and whether a Poisoner in play muddies the inference, since a
+  poisoned reading looks the same.
+
+### 3.2 Poison rather than kill a strong ongoing gift
+
+With a Poisoner in play and a good soul who has revealed a strong ongoing gift, evil leans toward
+poisoning them night after night instead of killing them. A living Seer whose readings mislead is
+worth more to evil than a dead one, and a death would draw attention.
+
+- **Exists today:** the Poisoner poisons a suspected Warden on nights the Demon goes for someone
+  prominent, and can poison a claimed Veteran first so the kill lands.
+- **Interacts with:** spared suspicion (#1012, #1014). A claimant the Demon keeps sparing draws
+  suspicion, which a poisoned-not-killed strategy would feed.
+- **To settle:** how strongly to lean, and when evil switches to killing (for example, once the
+  claimant's readings start to hurt despite the poison).
+
+### 3.3 A reading invented for the dead
+
+When someone dies without having shared one or more of their readings, evil has a small chance to
+invent a reading it could plausibly have heard from them. It must really have talked with that
+person when they would have had the reading.
+
+- **Overlaps with the Medium:** a Medium relays what the dead would have said, and an evil Medium
+  bluff already invents relays. The two must not double up or contradict.
+- **To settle:** how the town weighs a dead person's reading heard second-hand from one teller, and
+  whether a real conversation in the log is enough of a check.
+
+### 3.4 A faked quiet night, behind a Warden or Veteran bluff
+
+When an evil soul is bluffing the Warden or the Veteran, the Demon has a small chance to fake a quiet
+night. As in Clocktower, it still uses its ability: it leaves home, chooses someone and visits their
+block, but "kills" someone already dead.
+
+- **The bluffs it backs:**
+  - a Veteran bluffer can claim the attack and point toward the Demon frame's block;
+  - a Warden bluffer can claim whom it guarded.
+- **Optional:**
+  - the visit leaves an extra trace at that place. Hold this if it needs major restructuring.
+  - A Warden bluffer names the Demon frame as a night sighting. A walker is seen by someone out
+    on its route about half the time, so this fits only when the guarded door lies on the frame's
+    plausible route.
+- **Interacts with:** the Warden's quiet-night credit and the delayed-kill logic of the
+  Breathstealer (see "Breathstealer integration and support"), and the judge's reading of quiet
+  nights.
+
+### 3.5 Reading an unclaimed walker
+
+When evil sees an unclaimed, non-evil soul out at night, in a street or window sighting, it narrows
+their likely gift and adjusts its kill and poison priorities. At least a Lamplighter; possibly a
+Night Watch, Confessor or Medium.
+
+- **To settle:** the weights for each candidate gift, and whether a secret that puts people out
+  (the Unrequited) is considered first.
+
+---
+
+## 4. Before any build
+
+- **The two surveys** (truth-telling, bussing) and **the bare-accusation measurement** come first;
+  they say what's already there.
+- **Michael is still sharing his thoughts** on this item (Dec 15, Dec 18). When he picks, Beadle
+  proposes a build plan naming any new constant, and each idea gets its own PR.
