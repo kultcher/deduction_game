@@ -447,6 +447,11 @@ runs through the usual evidence presentation path instead of becoming a mere ass
 If the Demon asks whom you are sure is good, it can spare the person you name that
 night. Both alignments can ask. See [NPC questions](docs/design/npc_questions.md).
 
+The two stocktaking questions have different effects. Calling a hanged person evil or
+innocent can nudge the asker's acting suspicion of that person and put the stance on
+your credibility record. Giving a count moves rapport only, based on how close it is
+to the asker's own range; it doesn't name anyone. Saying you're unsure takes no side.
+
 ### Night accounts
 
 Asked where they were at night:
@@ -493,6 +498,23 @@ Evil with nothing citable hints 30% of the time, so a hint isn't proof of good.
 clearing reading they hold, that person gets +0.35 openness and moves up the queue, once
 per meeting each. **Fading into the crowd:** once several substantive turns have been
 taken, private NPCs (Privacy above 0.45) are less inclined to add their own.
+
+### Taking stock of a hanging
+
+Good villagers read each execution through their own **acting suspicion**, from near
+certain innocent through unsure to near certain evil. Their lower estimate counts those
+they lean evil on or are sure about; the upper estimate also counts the unsure. The
+range is bounded by the public evil count minus one while the game is still going.
+Proved good stays clear. Evil can blend with the town's public view, call a hanged
+innocent evil to lull the town, or call a hanged teammate innocent to sow doubt. Its
+stated view of a person holds for the day.
+
+After yesterday's hanging, from the second execution on, the meeting can take stock
+in a separate beat after testimony. NPC listeners warm to speakers whose view they
+share. Your public stance goes on the credibility record, and each listener's rapport
+responds to their own view, not to whether you secretly got it right. Unlike the
+private answer about a person, this public response doesn't directly nudge acting
+suspicion or spend your case presentation.
 
 ### Defences
 
