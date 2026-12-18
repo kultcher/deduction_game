@@ -117,13 +117,13 @@ static func hear(w, s, l, item: Dictionary, wgt: float) -> void:
 		if absf(float(entry.push)) > 0.0 and prev != entry:
 			l.player_words[about] = entry
 			changed = true
-	if changed and w.player_statement.is_valid():
+	if changed:
 		# On the record at the same weight the word carries on belief: every hop's attenuation, not only
 		# this last one (Codex on #1077). The push is already compounded hop by hop; its share of the
 		# word's own push is the cumulative weight.
 		var base: float = absf(push_of(str(item.get("q", "")), str(item.get("direction", ""))))
 		var cum: float = absf(float(l.player_words[about].push)) / base if base > 0.0 else wgt
-		w.player_statement.call(l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * cum)
+		_record(w, l, str(item.get("direction", "")), about, int(item.get("day", w.day)), Tuning.Trust.CRED_WEIGHT_STATEMENT * cum)
 	if changed:
 		_mind().refresh_beliefs(w, l, " (word of what the Demonologist said)")
 
@@ -156,10 +156,12 @@ static func citable(w, n, t_id: String, direction: String) -> Dictionary:
 ## n cited the player's word about t before the town: it's on every listener's record, weighed as
 ## word from n is.
 static func cited(w, n, t_id: String, direction: String) -> void:
-	if w.player_statement.is_valid():
-		for l in w.living():
-			if l != n and l.id != t_id:
-				w.player_statement.call(l, direction, t_id, int(w.day), Tuning.Trust.CRED_WEIGHT_STATEMENT * relay_weight(l, n.id))
+	# The cited answer keeps the day the player gave it, and a listener's newer word from the player
+	# about t isn't overwritten by an older one cited aloud (Codex on #1076).
+	var said: int = int(told(n, t_id).get("day", w.day))
+	for l in w.living():
+		if l != n and l.id != t_id:
+			_record(w, l, direction, t_id, said, Tuning.Trust.CRED_WEIGHT_STATEMENT * relay_weight(l, n.id))
 	w.dlog.add("player_word_cited", n.id, t_id, {"direction": direction},
 		"%s tells the town what the Demonologist told them of %s." % [n.name, w.by_id[t_id].name])
 
@@ -197,3 +199,14 @@ static func acted_against(w, t_id: String, how: String) -> Array:
 		break_word(w, n, "told me %s was good, then %s them" % [t_name, how])
 		out.append(n)
 	return out
+
+
+## The player's word on l's credibility record, unless l already holds a newer statement from the
+## player about t (Codex on #1076): word passed on or cited late never rolls back a newer one.
+static func _record(w, l, direction: String, t_id: String, day: int, weight: float) -> void:
+	if not w.player_statement.is_valid():
+		return
+	if int(l.claim_record.get(t_id, {}).get("day", -1)) > day:
+		return
+	w.player_statement.call(l, direction, t_id, day, weight)
+

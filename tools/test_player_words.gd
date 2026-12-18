@@ -41,6 +41,7 @@ func _init() -> void:
 	_minion_never_cites_demon()
 	_late_relay_no_rollback()
 	_two_hop_record_weight()
+	_late_citation_keeps_newer()
 	print("Player words: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -254,4 +255,29 @@ func _two_hop_record_weight() -> void:
 	w.player_statement = was
 	_check(weights.size() == 1 and is_equal_approx(float(weights[0]), Tuning.Trust.CRED_WEIGHT_STATEMENT * 0.25),
 		"a word passed on twice (0.5 then 0.5) goes on the record at a quarter weight (%s)" % str(weights))
+
+
+## A citation of yesterday's answer keeps its day, and doesn't overwrite a listener's newer word from the
+## player about the same person (Codex on #1076).
+func _late_citation_keeps_newer() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		return {"ok": true} if g.w.living_good().size() >= 4 else {})
+	if found.is_empty():
+		return
+	var w = found["g"].w
+	var good: Array = w.living_good()
+	var n = good[0]
+	var t = good[1]
+	var fresh = good[2]
+	var stale = good[3]
+	n.player_answers.append({"day": w.day - 1, "kind": "suspect", "target": t.id})
+	fresh.claim_record[t.id] = {"type": "good", "day": w.day, "weight": 0.35}
+	stale.claim_record.erase(t.id)
+	var calls: Array = []
+	var was = w.player_statement
+	w.player_statement = func(l, dir, tid, day, _wt): calls.append([l.id, dir, tid, day])
+	PlayerWords.cited(w, n, t.id, "evil")
+	w.player_statement = was
+	_check(not calls.any(func(c): return c[0] == fresh.id), "%s, told today that %s is good, keeps that over yesterday's suspicion cited late" % [fresh.name, t.name])
+	_check(calls.any(func(c): return c[0] == stale.id and int(c[3]) == w.day - 1), "and the citation goes on other records under the day it was said (%s)" % str(calls.filter(func(c): return c[0] == stale.id)))
 
