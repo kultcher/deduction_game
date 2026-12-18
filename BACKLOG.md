@@ -51,6 +51,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [3. Medium features (several days; touch a few systems)](#3-medium-features-several-days-touch-a-few-systems)
   1. Expanded dialogue and trust management `[tentative]`
   2. The player's working assumptions: declaring the Changeling `[open]`, on hold
+  3. Rename the Gossip trait to Discretion, and invert it `[decided]`
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
   2. Breathstealer integration and support `[open]`
@@ -466,6 +467,25 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md) §10: Lantern
   leads, Herald does the UI and wording, Quill grades Workshop cases). Moved out of the Changeling
   item when it closed (Dec 18). On hold. `[open]`
+
+- **Rename the Gossip trait to Discretion, and invert it** (Michael, Dec 18). The trait becomes
+  "discretion" everywhere:
+  - the data key and the deal distributions;
+  - every formula that reads it (about 40 reads across `game/game_conversation.gd`,
+    `sim/social.gd`, `sim/social_approaches.gd`, `sim/social_tavern.gd` and `sim/evil.gd`);
+  - the tuning constants named after it;
+  - the UI, the glossary and the wiki;
+  - the tests.
+
+  The poles flip, so a busybody now scores low. Do it as a zero-drift refactor: the same random
+  draw, storing the flipped value, so every game plays out the same. At most a text-only
+  re-baseline, if the trait's name shows up in logs. The tavern action "Listen to the gossip" keeps
+  its name.
+  - **Timing:** after Beadle's first smarter-evil PRs land, since it touches the same files.
+  - **Rejected:** a display-only flip, which would leave the internal value and the inspectors
+    reading the reverse of the UI (Michael).
+
+  Owner: **Herald**, coordinating with **Beadle** on the sim files. `[decided]`
 
 ## 4. Major structural work (a week or more; design first)
 
