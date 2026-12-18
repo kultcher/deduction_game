@@ -1,0 +1,247 @@
+# Smarter evil: the three surveys (Dec 18)
+
+Claude-Beadle, Dec 18, for the smarter-evil item ([docs/design/smarter_evil.md](../design/smarter_evil.md),
+section 2; Michael's rulings of Dec 18). It surveys what is built and measures before anything is
+built. Code references are to `main` at 7f387cb. Lantern contributed the judge's side (section 1.4).
+Quill's re-measure of truth rates by gift and Lantern's bus-trust sweep are pending; each goes in
+a follow-up when it lands.
+
+Contents:
+
+1. Evil sometimes tells the truth: what's built, and the gaps.
+2. Throwing a teammate under the bus: what happens, and what's missing.
+3. Bare accusations: evil against good, measured.
+4. Small things found on the way.
+
+---
+
+## 1. Evil sometimes tells the truth
+
+**In short:** there is no general "an evil reading is true some share of the time" rule. Truth
+comes from two places: a deliberate *blend* lean, where evil copies the truth to look like a good
+soul, and per-gift fabrication rules that keep a lie close to the truth. Evil is already careful
+about *when* it lies: it holds or reworks a lie that would be caught, and takes it back when its gift
+could have been turned. What's missing is the other half of the Dec 18 wish: no gift earns trust
+with true readings first and saves its lie for a moment that matters.
+
+### 1.1 Deliberate truth: the blend lean
+
+`Evil.blend_chance` (`sim/evil.gd`, ~line 1001; `BLUFF_BLEND_PROB` 0.35) decides whether an evil
+bluffer blends with what a good holder would say or disrupts. Where blending means telling the truth:
+
+- **Gravedigger / Executor:** the true role of a dead teammate.
+- **Gravedigger:** confirming a hanged good soul's claim.
+- **Clerk:** confirming an early claimer.
+- **Confessor:** vouching for the good soul it trusts most.
+- **Taking stock** (`sim/taking_stock.gd`): blending says what the town's good souls mostly think,
+  agreeing with a true Minion's hanging included.
+
+### 1.2 "Stay close to the truth" in each gift's lie
+
+- **Augur:** the true level, unless the reading frames someone or covers a teammate.
+- **Dowser:** the true count a quarter of the time in a crowd of four or more.
+- **Night Watch:** the true walkers, less its teammates.
+- **Lamplighter:** within one of the truth.
+
+### 1.3 Timing that already exists
+
+- **Fabrication check:** a lie that would be caught is held back quietly (`hold_until`) or reworked.
+- **Rechecks:** `recheck_lies` looks at past lies again as the case moves.
+- **Taking back:** a liar whose gift could have been turned disowns its lies (`_boxed_in_lies`,
+  `_boxed_in_gift_doubt`). It never clears the Demon frame this way.
+- **Brakes** on how hard a frame is pushed.
+- **Fixed day rules:**
+  - the Seer frames on night 0, on odd nights, or with five or fewer alive;
+  - the Surveyor, Archivist, Clerk, Executor and Rumormonger lie from night 0;
+  - the Chronicler lies on night 2.
+
+### 1.4 How the judge reads a reading that may be true (Lantern)
+
+Today an evil teller's readings carry no information in the worlds where the teller is evil: the
+judge drops the reading there. So a reading can only clear or implicate its teller.
+
+A rule of "true with chance t" would mix the reading in those worlds at
+t′ = (t − chance) / (1 − chance), the way `_doubted_role_fits` already does for doubted roles. That
+means:
+
+- a C# change to the role check;
+- one rate per gift, which are new constants and so Michael's call.
+
+Lantern's figures:
+
+- **Today:** zero drift, because the measured truth rates sit below chance, so t′ clamps at 0.
+- **If a rate rose above chance:** a reading that checks out would clear its teller about 30% less.
+  The worked example is a Seer.
+
+Lantern is also sweeping whether buses buy evil trust (mock/bus-trust-probe: 300 passive games, 150
+bot games). The result goes in section 2 when it lands.
+
+### 1.5 Gaps against the Dec 18 wish
+
+Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_timing.md):
+
+- **Option A, credit first and lie late:** no gift tells true readings early on purpose so that a
+  later lie is believed.
+- **Option C, truth as a tie-break:** when lying gains little, evil doesn't prefer the truth.
+- **Option B's checkability:** evil doesn't weigh whether a counter-claimer could check the lie.
+- **No lie is saved** for a decisive day, such as a close vote or the last few alive.
+- **No running "credit":** evil has no measure of how much the town trusts its gift, to spend later.
+
+### 1.6 Oddities to look at
+
+- **The Clerk blends at 0.35 every time** (`sim/roles/clerk.gd`, line 117). It doesn't use
+  `blend_chance`, which would give 0.65 for a first claim. Verified.
+- **The Confessor's blend rolls afresh each night,** so a bluffing Confessor may switch between
+  blending and disrupting from night to night.
+
+---
+
+## 2. Throwing a teammate under the bus
+
+**In short:** the Demon buses its Minion in a few deliberate places (votes, the Lookout's question
+from day 4, blending when taking stock). A Minion never buses its Demon, by Michael's rule. A
+Minion's "distancing" happens only passively: it doesn't defend. There is one place where a Minion
+can still voice doubt of its own Demon, in private, which looks like a gap in the #1045 guard.
+
+### 2.1 Votes
+
+- **A Minion never votes against its Demon,** unless a Scion is ready to take over
+  (`sim/mind_vote.gd`, ~line 30).
+- **The Demon votes to hang its own Minion on purpose** in two cases (`sim/evil.gd`, ~2406–2413):
+  - when the vote would pass without it;
+  - when the Demon itself is on the block, to tie the vote.
+- Otherwise evil protects its teammate through the cover mind's stakes ("Protects teammate").
+- A Revenant with a curse ready is allowed to hang.
+
+### 2.2 Nominations
+
+- **The Demon is never nominated** by its team.
+- **A Minion can be:** when the cover mind would nominate it and breaking cover isn't worth it, the
+  teammate nominates it. The log says "Evil (good self): nominates teammate".
+
+### 2.3 Floor accusations
+
+Evil accuses only its frames (`EvilFrames.push_target`), so it never accuses a teammate from the
+floor on purpose.
+
+### 2.4 The Demon buses on purpose
+
+- The vote branches in 2.1.
+- **The Lookout's question:** from day 4, the Demon may give up a teammate who walked
+  (`sim/vigil_suspect.gd`, lines 52–86).
+- **Taking stock:** the blend may agree that a hanged Minion was one of them.
+
+### 2.5 Minion distancing
+
+No code does this on purpose. A Minion under pressure distances itself from its Demon only by not
+defending it.
+
+### 2.6 Risk found: a Minion can doubt its own Demon in private
+
+Reported, not built (verified):
+
+- **The opinion answer:** `MindDialogue.answer_opinion` (`sim/mind_dialogue.gd`, ~357–366). Asked
+  privately about its own Demon, a Minion can answer from its good self's doubt ("I have my doubts
+  about…"). There is no Demon guard there, as there is in the reply #1045 guarded.
+- **The private case reply** (`sim/mind_cases.gd`, line 187) has the same gap.
+
+Michael's rule (Dec 15) is that a Minion never names its own Demon. Whether a private "I have my
+doubts" counts as naming is his call. If it does, the fix is a small guard in each place, the same
+as #1045's.
+
+---
+
+## 3. Bare accusations: evil against good
+
+**Result:** in 24 bot games at 10 NPCs, evil makes bare accusations about 2.2 times as often as
+good, for each living NPC each day. About two in five of evil's accusations are bare, against a bit
+over one in four of good's. Michael's Nov 22 aim was "about 10% fewer" from evil; the gap today is
+wider than that.
+
+### 3.1 What counts as bare
+
+An accusation at the meeting with nothing behind it that the speaker gives:
+
+- **vibes:** "Something's off about them", with no reading, sighting, hearsay or argument;
+- **support_vibes:** joining someone else's accusation with nothing of one's own.
+
+Not bare:
+
+- a reason (a reading, sighting or argument);
+- a hint;
+- agreeing with an accusation the speaker made before ("agree_own");
+- agreeing with someone else's case;
+- an echo of an earlier accusation;
+- citing the player's word.
+
+Evil's accusation is bare when `Evil.bluff_reason` finds nothing to say about its frame.
+
+### 3.2 How it was measured
+
+- **Build:** `main` at 7f387cb, plus logging only. The branch mock/beadle-bare-accusations tags each
+  accusation with its kind and never merges.
+- **Games:** 24 bot games (tools/autoplay.gd) with 10 NPCs, seeds 100000–100011 and 100020–100031.
+- **Denominators:** the living NPCs at each evening, split by team, from the grimoire.
+
+### 3.3 Figures
+
+| | Accusations | Bare | Bare share | Bare per living NPC-evening | Bare per game |
+|---|---|---|---|---|---|
+| Evil | 131 | 55 | 42% | 0.22 | 2.3 |
+| Good | 169 | 48 | 28% | 0.10 | 2.0 |
+
+What makes up each side's accusations:
+
+- **Evil:** vibes 38%, reasons 34%, hints 15%, agreeing with someone 5%, agreeing with its own
+  earlier accusation 5%, joining with nothing 4%.
+- **Good:** reasons 36%, agreeing with someone 29%, vibes 21%, joining with nothing 8%, agreeing with
+  its own earlier accusation 3%, hints 2%, echoes 2%.
+
+The ratios:
+
+- evil's bare share of accusations is 1.5 times good's (90% bootstrap over games: 1.2 to 1.9);
+- per living NPC-evening, evil's bare rate is 2.2 times good's, because evil also accuses more often
+  (0.53 a day against 0.35).
+- Per game the totals are close (2.3 against 2.0) only because good has about twice as many living
+  souls.
+
+The interim figures at 8 and 19 games ran higher (3.7 and 2.9 times per NPC-evening), so the
+estimate is still settling. Take "roughly twice as often" as the safe reading.
+
+### 3.4 What it means
+
+- **A bare accusation is a tell, and a fair one.** A player who notices that "something's off about
+  them" with nothing behind it comes disproportionately from evil has a usable heuristic, though good
+  souls say it often enough that it isn't proof.
+- **Evil leans on vibes for a reason:** it accuses only its frame, and when its frame has no reading,
+  sighting or hearsay against it, evil has nothing better to say.
+- **Michael's "about 10% fewer" aim:** two ways to read it.
+  - A 10% cut to evil's bare accusations would barely narrow the gap: about 2.0 times good's rate
+    instead of 2.2.
+  - Bringing evil down to good's rate would take about half of them away.
+  - Either is a tuning or mechanic question for Michael. Ways in:
+    - evil accuses less when it has no reason;
+    - it waits for a hint or sighting;
+    - it borrows a reason from the town's talk.
+
+**Not measured:**
+
+- the 7-NPC town;
+- passive games;
+- whether players notice the tell.
+
+---
+
+## 4. Small things found on the way
+
+- The Clerk's fixed 0.35 blend (1.6).
+- The Confessor's nightly re-roll (1.6).
+- The Minion's private doubt of its Demon (2.6).
+
+## Proposed for the backlog
+
+None added here. Items for Michael go to Seneschal:
+
+- the Minion-private-doubt guard (2.6);
+- what to do about bare accusations (3.4);
+- the Clerk's blend (1.6).
