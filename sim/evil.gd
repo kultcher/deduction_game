@@ -1632,6 +1632,24 @@ static func _boxed_in_gift_doubt(w, m, entry: Dictionary) -> bool:
 	w.dlog.add("gift_doubt_planned", m.id, "", entry, "%s (evil, bluffing %s) drops a reading it can't tell safely and will claim its gift was turned [%s]" % [m.name, role, why])
 	return true
 
+## A teammate this liar's "my gift may have been turned" would point the town at (Michael, Dec 18:
+## avoid only). The town's Poisoner nudge from a self-doubt falls on whoever was seen arriving on the
+## reader's block on a night it read (ReadingChallenges.self_doubt_floors), so evil keeps quiet while
+## one of its own went there on such a night. Evil knows where its own team walked (its history),
+## not who saw them, so any such walk counts. The teammate's id, or "".
+static func doubt_points_at_team(w, n, role: String) -> String:
+	var nights: Dictionary = {}
+	for e in n.info_log:
+		if str(e.get("role", "")) == role and not e.get("disowned", false):
+			nights[int(e.get("day", -1))] = true
+	for m in w.npcs:
+		if m == n or not is_teammate(w, n, m.id):
+			continue
+		for nd in nights:
+			if str(m.history.get(w.time_key(int(nd), C.NIGHT), "")) == "night:" + n.home_block:
+				return m.id
+	return ""
+
 ## Whether a turned gift is possible in this case: a Poisoner among the script's minions or
 ## Delusional among its secrets (the Default script when there's none).
 static func gift_turn_possible(w) -> bool:
