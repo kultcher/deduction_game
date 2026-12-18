@@ -356,8 +356,14 @@ func _relationships() -> void:
 	probe.randf()
 	var board_before = JSON.stringify(g.board)
 	GameConversation._maybe_tell_relationships(g, source, a, r)
-	check(g.known_relationships.size() == 2 and w.rng.state == probe.state, "haunt-equivalent all-notes roll reveals both public bonds with one draw")
+	# One of the subject's ties per answer, whatever the roll (Michael, Dec 18).
+	check(g.known_relationships.size() == 1 and w.rng.state == probe.state, "a revealing roll names one public bond, with one draw")
 	check(r.facts.is_empty() and JSON.stringify(g.board) == board_before, "relationship learning creates profile notes and no evidence")
+	check(g.profile_data(b.id).relationships.size() + g.profile_data(c.id).relationships.size() == 1, "and only one of the subject's two bonds is named")
+	# Asked again, the other bond can come out.
+	w.rng.state = reveal_state
+	GameConversation._maybe_tell_relationships(g, source, a, r)
+	check(g.known_relationships.size() == 2, "a second question can name the other bond")
 	var notes: Array = g.profile_data(a.id).relationships
 	check(notes.size() == 2 and notes.all(func(text): return text.begins_with(source.name + " says ")), "profile notes retain their attributed source")
 	check(g.profile_data(b.id).relationships.size() == 1 and g.profile_data(c.id).relationships.size() == 1, "a learned bond appears on both participants' profiles")
