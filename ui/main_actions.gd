@@ -340,6 +340,10 @@ static func question_buttons(m, n, rq: Dictionary) -> void:
 		"yesno":
 			var yes_lbl: String = "Yes, I'd vote to hang %s" % by[tid].name if rq.get("q", "") == "vote" else "Yes, I believe %s" % by[tid].name
 			var no_lbl: String = "No, I wouldn't" if rq.get("q", "") == "vote" else "No, I doubt %s" % by[tid].name
+			if rq.get("q", "") == "stock":
+				# Taking stock of a hanging (Michael, Dec 17; wording a draft for his approval).
+				yes_lbl = "Yes, %s was one of them" % by[tid].name
+				no_lbl = "No, I think %s was innocent" % by[tid].name
 			m._button(m.actions, yes_lbl + " (free)", func(): m._run("answer yes"), C.npc_color(tid))
 			m._button(m.actions, no_lbl + " (free)", func(): m._run("answer no"))
 			m._button(m.actions, "I'm not sure (free)", func(): m._run("answer unsure"))
@@ -347,6 +351,11 @@ static func question_buttons(m, n, rq: Dictionary) -> void:
 			m._button(m.actions, "I believe %s (free)" % by[tid].name, func(): m._run("answer " + tid), C.npc_color(tid))
 			m._button(m.actions, "I believe %s (free)" % by[oid].name, func(): m._run("answer " + oid), C.npc_color(oid))
 			m._button(m.actions, "I can't say which (free)", func(): m._run("answer neither"))
+		"number":
+			for k in range(int(rq.get("most", 0)) + 1):
+				var lbl: String = "None of them" if k == 0 else ("%d of them" % k)
+				m._button(m.actions, lbl + " (free)", func(): m._run("answer %d" % k), C.npc_color(n.id))
+			m._button(m.actions, "I'm not sure (free)", func(): m._run("answer unsure"))
 		"card":
 			for c in rq.get("cards", []):
 				var num: int = int(c.n)

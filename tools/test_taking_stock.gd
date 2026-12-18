@@ -1,0 +1,247 @@
+## Taking stock, stage 2a (docs/design/npc_questions.md section 1; sim/taking_stock.gd; Michael,
+## Dec 11 and 17): what an NPC makes of the hanged, in private. A good soul's reading follows its own
+## belief; evil blends with the town or disrupts (the lull, doubt), holds to it for the day and logs
+## each lie; asking about a hanged person and "This case" agree; the two new questions ("Did we get
+## that right?", "How many have we hanged?") and their answers.
+##   godot --headless --path . --script res://tools/test_taking_stock.gd
+## Deals are passive 10-NPC games found with FixtureSeeds (setup only: a hanging of the needed kind
+## has happened). Which way evil leans, and which question is asked, is steered through
+## w.decision_draw_override (#1016).
+extends SceneTree
+
+const Mind = preload("res://sim/mind.gd")
+const C = preload("res://sim/content.gd")
+const Tuning = preload("res://sim/tuning.gd")
+const Stock = preload("res://sim/taking_stock.gd")
+const NpcQuestions = preload("res://sim/npc_questions.gd")
+const GameQuestions = preload("res://game/game_questions.gd")
+const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+
+var fails = 0
+var checks = 0
+var blend_draw: float = -1.0   # < 0: leave the blend draw alone
+var want_kind: String = ""     # "": leave the question kind alone
+
+func _check(ok: bool, label: String) -> void:
+	checks += 1
+	print(("PASS " if ok else "FAIL ") + label)
+	if not ok:
+		fails += 1
+
+func _hang(p, day: int) -> void:
+	p.alive = false
+	p.death_cause = "executed"
+	p.death_day = day
+	p.loc = "dead"
+
+
+func _init() -> void:
+	_bands_unit()
+	# One Day-2 deal serves every check (each uses its own NPCs): find a living Demon, a living
+	# Minion, and four living good souls, then record one Minion hanging (day 1) and one innocent
+	# hanging (day 2) as test_this_case does (#1072 review).
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		var minions: Array = g.w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))
+		var ok: bool = Stock.executed(g.w).is_empty() and d != null and d.alive and not minions.is_empty() and g.w.living_good().size() >= 4
+		return {"minion": minions[0].id, "good": g.w.living_good().back().id} if ok else {}, 10)
+	_check(not found.is_empty(), "a passive 10-NPC deal reaches day-2 meeting with living Demon, Minion, and 4 good")
+	if not found.is_empty():
+		var g = _steer_on(found["g"])
+		var m_id: String = str(found["minion"])
+		var g_id: String = str(found["good"])
+		_hang(g.w.by_id[m_id], 1)
+		_hang(g.w.by_id[g_id], int(g.w.day))
+		_good_reads(g, g_id)
+		_evil_lull(g, g_id)
+		_stock_question(g, g_id)
+		_count_question(g)
+		_evil_doubt(g, m_id)
+	_done()
+
+func _done() -> void:
+	print("Taking stock: %d checks, %d failures" % [checks, fails])
+	quit(1 if fails else 0)
+
+
+## The test hook: pin evil's blend draw and the question kind when asked to; leave every other draw.
+func _steer(day, phase, id, topic, target, event, draw, count, g):
+	if blend_draw >= 0.0 and topic.begins_with("stock_blend:"):
+		return blend_draw
+	if want_kind != "":
+		match topic:
+			"npc_question":
+				return 0.0
+			"npc_question_when":
+				return 0
+			"npc_question_kind":
+				return maxi(0, _options(g, g.w.by_id[id]).find(want_kind))
+	return draw
+
+func _options(g, n) -> Array:
+	var o: Array = ["suspect", "sure_good"]
+	if not NpcQuestions.claims(g.w, n).is_empty():
+		o.append("claim")
+	if NpcQuestions.vote_target(g.w, n) != null:
+		o.append("vote")
+	if not GameQuestions.seen_cards(g).is_empty():
+		o.append("seen")
+	var hanged: Array = Stock.executed(g.w)
+	if not hanged.filter(func(d): return not g.w.proven_good(d.id)).is_empty():
+		o.append("stock")
+	if hanged.size() >= 2:
+		o.append("count")
+	return o
+
+func _steer_on(g):
+	g.w.decision_draw_override = Callable(self, "_steer").bind(g)
+	blend_draw = -1.0
+	want_kind = ""
+	return g
+
+func _talk(g, n) -> void:
+	g.state = "talk"
+	g.talk_with = n
+	g.questions_left = 3
+	g.free_repeats = 0
+	g.talk_offered = false
+	g.talk_approached = false
+	g.pending_request = {}
+	g.loc = n.loc if C.LOCATIONS.has(n.loc) else "tavern"
+	GameQuestions.begin(g, n)
+	GameQuestions.maybe_ask(g, n)
+
+func _texts(r: Dictionary) -> String:
+	return " | ".join(PackedStringArray(r.get("lines", []).map(func(l): return str(l.get("statement", l.get("text", "")) if l is Dictionary else l))))
+
+func _lies(g, n_id: String, t_id: String) -> int:
+	var k: int = 0
+	for e in g.w.dlog.entries:
+		var d: Dictionary = e.get("data", {})
+		if str(e.get("type", "")) == "think" and str(e.get("actor", "")) == n_id and str(d.get("topic", "")) == "lie" and str(d.get("target", "")) == t_id:
+			k += 1
+	return k
+
+
+# ------------------------------------------------------------------ checks
+
+func _bands_unit() -> void:
+	var T = Tuning.TakingStock
+	_check(Stock.band(T.SURE_EVIL) == "evil_sure" and Stock.band(T.EVIL) == "evil" and Stock.band(T.GOOD) == "unsure"
+		and Stock.band(T.SURE_GOOD) == "good" and Stock.band(0.0) == "good_sure", "the five readings split at the TakingStock cut-offs")
+	_check(Stock.number_word(2) == "two" and Stock.number_word(0) == "none", "counts are said in words")
+	_check(Stock.range_words(0, 0) == "none" and Stock.range_words(1, 2) == "one or two" and Stock.range_words(0, 2) == "none to two",
+		"count ranges format consecutive bounds as 'or' and wider gaps as 'to'")
+
+
+## A good soul reads the hanged by its own belief, and "Ask about" and "This case" agree.
+func _good_reads(g, hanged: String) -> void:
+	var t = g.w.by_id[hanged]
+	var n = g.w.living_good()[0]
+	var st: Dictionary = Stock.stated(g.w, n, t)
+	_check(str(st.band) == Stock.band(NpcQuestions.level(g.w, n, t.id)) and not st.lie, "a good soul says what it believes of the hanged %s (%s)" % [t.name, st.band])
+	var r: Dictionary = Mind.MindDialogue.answer_about_dead(g.w, n, t)
+	_check(r.lines.size() >= 3, "asked about the hanged %s, %s takes stock: who they were and the count (%s)" % [t.name, n.name, _texts(r)])
+	var count_stmt: String = Stock.count_lines(g.w, n)[0].statement
+	var killed: Array = g.w.npcs.filter(func(d): return not d.alive and str(d.death_cause) == "demon")
+	if not killed.is_empty():
+		var rk: Dictionary = Mind.MindDialogue.answer_about_dead(g.w, n, killed[0])
+		_check(not _texts(rk).contains(count_stmt), "someone the Demon killed still gets no opinion (Nov 10)")
+	var case_r: Dictionary = Mind.answer_case(g.w, n)
+	_check(_texts(case_r).contains(count_stmt), "\"This case\" now gives the count after the hangings (%s)" % _texts(case_r))
+	var c: Dictionary = Stock.count(g.w, n)
+	_check(int(c.total) == 1 + int(C.SETUPS[10].minions), "the count is against the deal's public evil total (%d)" % int(c.total))
+
+
+## Evil disrupting over a hanged innocent: the lull, logged; held for the day.
+func _evil_lull(g, hanged: String) -> void:
+	var t = g.w.by_id[hanged]
+	var ev = g.w.living().filter(func(x): return x.is_evil())[0]
+	blend_draw = 0.999
+	var st: Dictionary = Stock.stated(g.w, ev, t)
+	_check(Stock.is_evil_band(str(st.band)) and st.lie, "disrupting, %s calls the hanged innocent %s one of them (%s)" % [ev.name, t.name, st.band])
+	_check(_lies(g, ev.id, t.id) == 1, "the lie is logged once, with its reason")
+	_check(g.w.evil_plan.get("stock_said", {}).get(ev.id, {}).has(t.id), "and what it said is kept")
+	blend_draw = 0.0
+	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "the same day, it holds to it whatever the draw")
+	g.w.evil_plan["stock_said"].erase(ev.id)   # a fresh day for it: what it said is forgotten
+	blend_draw = 0.0
+	var st2: Dictionary = Stock.stated(g.w, ev, t)
+	_check(str(st2.band) == Stock.town_band(g.w, t.id), "blending, it follows the town's public view (%s)" % st2.band)
+	var good0 = g.w.living_good()[0]
+	var saved_words: Dictionary = good0.player_words.duplicate(true)
+	var band_before_private: String = Stock.town_band(g.w, t.id)
+	good0.player_words[t.id] = {"push": 4.0, "day": int(g.w.day)}
+	Mind.refresh_beliefs(g.w, good0, "")
+	_check(Stock.town_band(g.w, t.id) == band_before_private, "private player_words on a good NPC don't change evil's town_band blend")
+	good0.player_words = saved_words
+	Mind.refresh_beliefs(g.w, good0, "")
+	g.w.evil_plan["stock_said"].erase(ev.id)
+	blend_draw = -1.0
+
+
+## Evil disrupting over a hanged teammate: doubt.
+func _evil_doubt(g, hanged: String) -> void:
+	var t = g.w.by_id[hanged]
+	var ev = g.w.living().filter(func(x): return x.is_evil())[0]
+	blend_draw = 0.999
+	var st: Dictionary = Stock.stated(g.w, ev, t)
+	_check(str(st.band) == "good" and st.lie, "disrupting, %s calls its hanged teammate %s innocent" % [ev.name, t.name])
+
+
+## "Did we get that right?" about the hanged, answered yes: a soft push, rapport by the asker's own
+## reading, and a statement on the player's record.
+func _stock_question(g, hanged: String) -> void:
+	var t = g.w.by_id[hanged]
+	var n = g.w.living_good()[1]
+	want_kind = "stock"
+	_talk(g, n)
+	var rq: Dictionary = g.pending_request
+	_check(str(rq.get("q", "")) == "stock" and str(rq.get("target", "")) == t.id, "%s asks about the hanged %s (%s)" % [n.name, t.name, rq.get("line", {}).get("statement", "")])
+	if str(rq.get("q", "")) != "stock":
+		return
+	g.pending_request = {}
+	var before: float = Mind.susp(n, t.id)
+	var ok: bool = GameQuestions.answer(g, n, rq, "yes", "")
+	_check(ok and g.talk_answered, "'yes' answers it")
+	_check(n.player_words.has(t.id) and float(n.player_words[t.id].push) > 0.0, "the answer leaves a push toward evil on the hanged")
+	_check(Mind.susp(n, t.id) >= before, "and their view of %s moves that way, or stays (%.2f -> %.2f)" % [t.name, before, Mind.susp(n, t.id)])
+	_check(n.claim_record.has(t.id), "the answer goes on the player's record, checked against later proof")
+	_check(n.player_answers.back().get("kind", "") == "stock", "and on what %s remembers the player told them" % n.name)
+
+
+## "How many of the evil have we hanged?" from the second hanging: a number, rapport only.
+func _count_question(g) -> void:
+	var n = g.w.living_good()[2]
+	want_kind = "count"
+	_talk(g, n)
+	var rq: Dictionary = g.pending_request
+	_check(str(rq.get("q", "")) == "count" and int(rq.get("most", 0)) >= 2, "%s asks how many of the evil are hanged, up to %d" % [n.name, int(rq.get("most", 0))])
+	if str(rq.get("q", "")) != "count":
+		return
+	g.pending_request = {}
+	var bad: bool = GameQuestions.answer(g, n, rq, "answer", "%d" % (int(rq.most) + 1))
+	_check(bad and not g.pending_request.is_empty() and not g.talk_answered, "a number past the hangings puts the question back")
+	var rq2: Dictionary = g.pending_request
+	g.pending_request = {}
+	var c: Dictionary = Stock.count(g.w, n)
+	_check(int(rq.get("most", 0)) <= Stock.evil_total(g.w) - 1 and int(c.high) <= int(c.total) - 1,
+		"evil hanged count caps below total evil (%d <= %d)" % [int(c.high), int(c.total) - 1])
+	var trust_before: float = n.trust
+	var words_before: Dictionary = n.player_words.duplicate(true)
+	var ok: bool = GameQuestions.answer(g, n, rq2, "answer", Stock.number_word(int(c.low)))
+	_check(ok and g.talk_answered and int(n.player_answers.back().get("answer", -1)) == int(c.low), "answering their own count in words is taken (%s)" % Stock.number_word(int(c.low)))
+	_check(n.trust > trust_before, "and agreeing with their count warms them")
+	_check(n.player_words == words_before, "a count names nobody: no push")
+	# When low == 0 and high > 0 ("none, maybe ..."), meaning must stay tentative (not unconditional full strength).
+	var u = g.w.living_good()[3]
+	var saved_stock: Dictionary = g.w.evil_plan.get("stock_said", {}).duplicate(true)
+	var ev0 = g.w.living().filter(func(x): return x.is_evil())[0]
+	g.w.evil_plan["stock_said"] = {ev0.id: {}}
+	for d in Stock.executed(g.w):
+		g.w.evil_plan["stock_said"][ev0.id][d.id] = {"band": "unsure", "lie": false, "why": "test", "day": int(g.w.day)}
+	var uc: Dictionary = Stock.count(g.w, ev0)
+	var ulines: Array = Stock.count_lines(g.w, ev0)
+	_check(int(uc.low) == 0 and int(uc.high) > 0 and str(ulines[1].get("statement", "")).contains("may still"),
+		"zero low with nonzero high qualifies full-strength phrasing (%s)" % str(ulines[1].get("statement", "")))
+	g.w.evil_plan["stock_said"] = saved_stock

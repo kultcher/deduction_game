@@ -23,14 +23,20 @@ func check(ok: bool, label: String) -> void:
 func _initialize() -> void:
 	call_deferred("_run")
 
-## What they'd reckon of the hanged, set fresh each ask (a question can refresh the
-## Workshop's state).
-var post: Dictionary = {}
-
 func _case(w, n) -> Array:
 	n.pressed_today = 0   # no question fatigue, which can refresh the Workshop
-	n.workshop_state["action"] = {"raw_posterior": post}
 	return _said(MD.answer_case(w, n))
+
+## The town hangs p on `day` (the record taking stock reads), or takes it back.
+func _hang(p, day: int) -> void:
+	p.alive = false
+	p.death_cause = "executed"
+	p.death_day = day
+
+func _unhang(p) -> void:
+	p.alive = true
+	p.death_cause = ""
+	p.death_day = -1
 
 func _said(r: Dictionary) -> Array:
 	return r["lines"].map(func(l): return Speech.said(l))
@@ -62,29 +68,30 @@ func _run() -> void:
 	check(spoken.size() == 4 and g.questions_left == 2, "'ask case' answers in four lines and costs a question (%s)" % str(spoken))
 	check(not spoken.is_empty() and spoken[0].begins_with("No one's gone to the gallows yet"), "before any hanging, they can't say how it's going")
 
-	# The hangings, by what they think of the hanged.
-	w.executions.append({"day": 1, "id": other.id})
-	post[other.id] = 0.9
-	check(_case(w, n)[0] == "I believe we've hanged the right ones so far.", "sure the hanged was evil: going well")
-	post[other.id] = 0.1
+	# The hangings, by what they think of the hanged: tallied as taking stock reads them
+	# (sim/taking_stock.gd, Dec 17), from their suspicion of each person the town hanged.
+	_hang(other, 1)
+	n.suspicion[other.id] = 0.9
+	var said: Array = _case(w, n)
+	check(said[0] == "I believe we've hanged the right ones so far.", "sure the hanged was evil: going well")
+	check(said[1].begins_with("By my count"), "then their count of the evil hanged (%s)" % said[1])
+	n.suspicion[other.id] = 0.1
 	check(_case(w, n)[0] == "I fear we've hanged nothing but innocents.", "sure they were innocent: going badly")
-	post[other.id] = 0.5
+	n.suspicion[other.id] = 0.4
 	check(_case(w, n)[0] == "I can't yet say whether we've hanged the right ones.", "in between: unsure")
-	post.erase(other.id)
-	check(_case(w, n)[0] == "I can't yet say whether we've hanged the right ones.", "no reckoning at all: unsure")
 	var second = w.living().filter(func(x): return x != n and x != other)[0]
-	w.executions.append({"day": 2, "id": second.id})
-	post[other.id] = 0.9
-	post[second.id] = 0.1
+	_hang(second, 2)
+	n.suspicion[other.id] = 0.9
+	n.suspicion[second.id] = 0.1
 	check(_case(w, n)[0] == "Some we hanged were wicked, I think, and some weren't.", "one right, one wrong: mixed")
-	post[second.id] = 0.5
+	n.suspicion[second.id] = 0.4
 	check(_case(w, n)[0] == "I can't yet say whether we've hanged the right ones.", "one right, one unsure: unsure")
-	post[other.id] = 0.2
+	n.suspicion[other.id] = 0.2
 	check(_case(w, n)[0] == "I fear at least one we hanged was innocent.", "one wrong, one unsure: doubtful")
-	w.executions.clear()
-	w.executions.append({"day": 1, "id": other.id, "martyr": true})
+	_unhang(second)
+	other.death_cause = "martyr"
 	check(_case(w, n)[0].begins_with("No one's gone to the gallows yet"), "a Martyr's death isn't a hanging the town chose")
-	w.executions.clear()
+	_unhang(other)
 
 	# Whom they suspect and trust, of the living, from beliefs set here.
 	for o in w.living():

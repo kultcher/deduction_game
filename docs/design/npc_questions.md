@@ -1,8 +1,9 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
 **Status: decided by Michael (Dec 11), including the proposals in section 3. Stage 1 (the five
-questions) built by Claude-Vagabond on `claude/vagabond-npc-questions` (Dec 16); taking stock and the
-later stages not built.**
+questions) built by Claude-Vagabond on `claude/vagabond-npc-questions` (Dec 16); taking stock in
+private (stage 2a) on `claude/vagabond-taking-stock` (Dec 17); the meeting beat (2b) and later stages
+not built.**
 Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
 
 Two features that strengthen each other:
@@ -76,6 +77,40 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   a suspect the asker holds, a Lookout card from last night.
 - **Taking stock** (stage 2) lifts the Nov 10 "no opinion of the dead" for the executed only.
 - **The autoplay bot declines** in stage 1; an answering policy comes later, for sweeps.
+
+## Decided for taking stock (Michael with Claude-Vagabond, Dec 17)
+
+- **Two PRs.** 2a, in private: the readout of the hanged, opinions of the executed, the two questions,
+  evil's lies. 2b, the meeting beat. 2a first.
+- **"Was X a Minion?"** is part of "Did we get that right?": that phrasing for the latest hanging,
+  "Was X one of them?" for an earlier one. Same answers and effects.
+- **The evil count is public** and comes from the deal (two or three Minions now, more in a larger
+  town later).
+- **Evil's choice** follows the existing blend-or-disrupt rule (`Evil.blend_chance`, Nov 18): blending,
+  it says what the town's good souls mostly think, agreeing with a true Minion's hanging included;
+  disrupting, it calls a hanged innocent one of them (the lull) or a hanged teammate innocent (doubt).
+- **"X was a Minion" said in public (2b) works as an accusation does:** the trust effects carry over
+  (those who agree warm to the speaker). Town pressure on the dead would do nothing, since it only
+  steers nominations and votes, so feeding stock-taking talk into the evil count is a later step,
+  after a playtest.
+
+- **Approved (Michael, Dec 17):** the five reading cut-offs, `WORD_STOCK`, the count question's
+  rapport rule, and the draft wording and buttons.
+- **A hanged Demon whose game goes on (a Scion took over) stays "one of the evil".** NPCs don't
+  reason about how a Demon's power passes; the town shouldn't sound expert in Demons (Michael, Dec 17).
+
+### Built in 2a (Dec 17)
+
+- `sim/taking_stock.gd`: each hanged person read in five bands from the NPC's acting suspicion
+  (`TakingStock.SURE_EVIL` 0.7, `EVIL` 0.5, `GOOD` 0.3, `SURE_GOOD` 0.15), the count against the
+  deal's evil total, and what it means ("full strength", "thinned", "the Demon may be alone").
+- Asked about someone hanged, an NPC takes stock of them; those the Demon killed still get no opinion.
+- "This case" tallies its hangings with the same readings, so the two never disagree, and adds the
+  count. (It used the raw posterior at 0.7 and 0.3 before; those two constants are gone.)
+- Evil holds to what it said of a hanged person for the day, and logs each lie with its reason.
+- Questions: **stock** (yes, no, unsure; pushes the asker's view of the dead by `WORD_STOCK` 0.35 at
+  full credibility, and goes on the credibility record) and **count** (a number up to the hangings;
+  rapport only: agreeing with their count warms them, being two or more off cools them).
 
 ## 1. Taking stock
 

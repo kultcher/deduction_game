@@ -12,6 +12,12 @@
 ## - **seen:** "Did you see anyone out last night?", only when the player kept a Lookout last night;
 ##   the answer is that Lookout card, shown as a free presentation.
 ##
+## Taking stock (stage 2a, Michael, Dec 17; sim/taking_stock.gd) adds two:
+## - **stock:** "Do you think we got that right?" of the latest hanging, or "Was X one of them?" of an
+##   earlier one (yes, no, unsure). The answer is a soft view of the dead, like a claim answer.
+## - **count:** "How many of the evil do you think we've hanged?", from the second hanging (a number).
+##   It moves rapport only: a count names nobody.
+##
 ## Every alignment asks every question at the same rate (Michael, Dec 16), so asking is never a tell;
 ## only what an evil asker does with the answer differs, and that is logged with its reason.
 ##
@@ -28,7 +34,7 @@ const Tuning = preload("res://sim/tuning.gd")
 const Q = Tuning.Questions
 const Burdens = preload("res://sim/burdens.gd")
 
-const KINDS = ["suspect", "sure_good", "claim", "vote", "seen"]
+const KINDS = ["suspect", "sure_good", "claim", "vote", "seen", "stock", "count"]
 
 # Loaded lazily: mind.gd reaches the game through modules that would make a preload a cycle.
 static func _mind():
@@ -36,6 +42,9 @@ static func _mind():
 
 static func _evil():
 	return load("res://sim/evil.gd")
+
+static func _stock():
+	return load("res://sim/taking_stock.gd")
 
 
 # ------------------------------------------------------------------ draws
@@ -162,6 +171,12 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 		options.append("vote")
 	if not seen_cards.is_empty():
 		options.append("seen")
+	var hanged: Array = _stock().executed(w)
+	var stock_pool: Array = hanged.filter(func(d): return not w.proven_good(d.id))
+	if not stock_pool.is_empty():
+		options.append("stock")
+	if hanged.size() >= 2:
+		options.append("count")
 	# A kind the player has already been asked today is less likely to come again, so the day's
 	# questions vary (Michael, Dec 17).
 	var weights: Array = options.map(func(k): return Q.REPEAT_WEIGHT if asked_today.has(k) else 1.0)
@@ -199,6 +214,22 @@ static func choose(w, n, seen_cards: Array = [], asked_today: Array = []) -> Dic
 			rq["answers"] = "card"
 			rq["cards"] = seen_cards.duplicate(true)
 			rq["line"] = _mind().say_voiced(n, "question_seen", "You kept watch last night, didn't you? Did you see anyone out?")
+		"stock":
+			# The latest hanging, if it was yesterday's or today's; otherwise any unproved hanging.
+			var latest = stock_pool[stock_pool.size() - 1]
+			var t = latest
+			if int(latest.death_day) < int(w.day) - 1:
+				t = stock_pool[_pick(w, n, "npc_question_stock", 0x5A15, stock_pool.size())]
+			rq["target"] = t.id
+			rq["answers"] = "yesno"
+			if t == latest and int(latest.death_day) >= int(w.day) - 1:
+				rq["line"] = _mind().say_voiced(n, "question_stock_latest", "Do you think we got that right, hanging %s?" % t.name, {"target": t.name})
+			else:
+				rq["line"] = _mind().say_voiced(n, "question_stock", "%s, whom we hanged: were they one of them, do you think?" % t.name, {"target": t.name})
+		"count":
+			rq["answers"] = "number"
+			rq["most"] = mini(hanged.size(), maxi(0, _stock().evil_total(w) - 1))
+			rq["line"] = _mind().say_voiced(n, "question_count", "How many of the evil do you think we've hanged so far?")
 	rq["decline"] = {"lines": [_mind().say_voiced(n, "question_declined", "Fair enough. Keep it to yourself, then.")], "facts": []}
 	w.dlog.think(n.id, "npc_question", "Asks the Demonologist: %s" % rq["line"]["statement"],
 		{"q": kind, "target": rq["target"], "other": rq["other"], "role": rq["role"]})
@@ -271,8 +302,8 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 	var claims_made: Array = []
 	var promise: String = ""
 	var target: String = str(ans.get("id", rq.get("target", "")))
-	# Only the living can be named: the dead are for taking stock (stage 2), not these questions.
-	if target != "" and (not w.by_id.has(target) or not w.by_id[target].alive):
+	# Only the living can be named: the dead are for taking stock, not these questions.
+	if q != "stock" and target != "" and (not w.by_id.has(target) or not w.by_id[target].alive):
 		return {"lines": [], "facts": [], "claims": [], "promise": "", "error": "dead"}
 	var record: Dictionary = {"day": int(w.day), "kind": q, "target": target}
 	var changed: bool = false
@@ -347,11 +378,61 @@ static func answer(w, n, rq: Dictionary, ans: Dictionary) -> Dictionary:
 			record["card"] = int(ans.get("card", 0))
 			if _rapport(w, n, "agree", "shared a sighting"):
 				record["rapport"] = true
+		"stock":
+			# Yes: they were one of the evil, we got it right. No: they were innocent.
+			var yes: int = int(ans.get("yes", 0))
+			record["answer"] = yes
+			if yes == 0:
+				lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
+			else:
+				var direction: String = "evil" if yes > 0 else "good"
+				changed = _word(w, n, target, Tuning.TakingStock.WORD_STOCK if yes > 0 else -Tuning.TakingStock.WORD_STOCK)
+				var how: String = stock_reception(w, n, w.by_id[target], direction)
+				if _rapport(w, n, how, "stock %s" % target):
+					record["rapport"] = true
+				claims_made.append([direction, target])
+				lines.append(_reply(w, n, "stock", how, target))
+				if n.is_evil():
+					w.dlog.think(n.id, "evil_use", "The Demonologist thinks %s was %s. %s" % [w.by_id[target].name, "one of us" if yes > 0 else "innocent",
+						"They're wrong, and I'll let them be." if (yes > 0) != w.by_id[target].is_evil() else "They have it right."],
+						{"use": "stock_gauge", "target": target, "yes": yes})
+		"count":
+			var k: int = int(ans.get("count", -1))
+			record["answer"] = k
+			if k < 0:
+				lines.append(_mind().say_voiced(n, "question_reply_unsure", "No, nor can I. Not yet."))
+			else:
+				var c: Dictionary = _stock().count(w, n)
+				var off: int = 0 if (k >= int(c.low) and k <= int(c.high)) else mini(absi(k - int(c.low)), absi(k - int(c.high)))
+				var how: String = "agree" if off == 0 else ("neutral" if off == 1 else "contradict")
+				if _rapport(w, n, how, "count %d" % k):
+					record["rapport"] = true
+				var theirs: String = _stock().range_words(int(c.low), int(c.high))
+				if how == "agree":
+					lines.append(_mind().say_voiced(n, "question_reply_count_agree", "That's about my count too."))
+				elif how == "contradict":
+					lines.append(_mind().say_voiced(n, "question_reply_count_contradict", "Is it? I make it %s myself." % theirs, {"count": theirs}))
+				else:
+					lines.append(_mind().say_voiced(n, "question_reply_neutral", "Hm. I'll bear that in mind."))
+				if n.is_evil():
+					var truly: int = _stock().executed(w).filter(func(d): return d.is_evil()).size()
+					w.dlog.think(n.id, "evil_use", "The Demonologist counts %d of us hanged; it's %d." % [k, truly],
+						{"use": "count_gauge", "count": k, "true": truly})
 	n.player_answers.append(record)
 	w.dlog.add("npc_question_answer", "player", n.id, record.duplicate(true))
 	if changed:
 		_mind().refresh_beliefs(w, n, " (the Demonologist's answer)")
 	return {"lines": lines, "facts": [], "claims": claims_made, "promise": promise}
+
+
+## How the asker takes the player calling the hanged t `direction` ("evil": we got it right; "good":
+## they were innocent), from what the asker itself says of t.
+static func stock_reception(w, n, t, direction: String) -> String:
+	var b: String = str(_stock().stated(w, n, t).band)
+	var mine: String = "evil" if _stock().is_evil_band(b) else ("good" if _stock().is_good_band(b) else "")
+	if mine == "":
+		return "neutral"
+	return "agree" if mine == direction else "contradict"
 
 
 ## The asker's reply to a named answer.
