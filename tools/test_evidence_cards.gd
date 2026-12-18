@@ -345,7 +345,11 @@ func _talk_to(g, n) -> void:
 
 
 func _haunts() -> void:
-	var g = _game(7111)
+	# Setup-only deal (CLAUDE.md's fixture rule): the scenario sets workplaces, haunts
+	# and friendships by hand, so the search only supplies a 10-NPC cast.
+	var found: Dictionary = FixtureSeeds.search_deal(func(gg): return {"cast": true} if gg.w.npcs.size() >= 4 else {}, 10)
+	_check(not found.is_empty(), "a 10-NPC deal for the haunt-sharing scenario exists")
+	var g = found.g
 	var w = g.w
 	var t = w.npcs[1]
 	_check(g.profile_data(t.id)["haunts"] == "", "nobody's haunts are known at the start")
