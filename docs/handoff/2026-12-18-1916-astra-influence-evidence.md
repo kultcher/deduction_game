@@ -59,3 +59,22 @@ circumstantial adjustments stay fixed. Unmarked retellings can undercount influe
   Windows captures exactly on all 1,183 records. Linux matched within 1e-9.
   The subsequent fact-set guard only runs for player disclosures, so the
   passive goldens do not exercise it. The active probe and tests cover that path.
+
+## Quill follow-up, Dec 18
+
+- Before removing exclusive facts, run the same detached assessment with the
+  original presentations, focus, withdrawals, nominations, answers and ledger.
+  Require matching posterior and requested suspicion for every subject (1e-6)
+  and identical execution priorities. A mismatch returns unknown. The existing
+  arithmetic and actual ballot checks still apply. Added a regression that
+  changes only the rebuild input while leaving the stored calculation intact.
+- Explicit relayed player cases count. Unmarked hearsay remains ambiguous and
+  can understate influence. Documented in docs/design/player_influence.md.
+- All four influence suites and test_connections_cases passed. The five-day
+  cache-verified probe retained 31 evidence comparisons and had zero mismatches
+  on 4,688 cache hits. All 899 log records matched the disabled control after
+  excluding the build ID. With verification off, the 31 comparison calls took
+  1.073 seconds total across 12 ballots on this machine (both passes included).
+- Historical replay 100119 still has the archived text warning. All influence
+  events and the summary matched the first Stage 2b run, including seven
+  estimated crossings and two unknowns.

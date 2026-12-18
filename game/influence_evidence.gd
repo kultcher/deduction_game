@@ -51,31 +51,58 @@ static func facts_match(original: Array, removed: Array, surviving: Array) -> bo
 	return expected.is_empty()
 
 
+## Both sides pass through the same preparation and evaluation. A no-removal
+## rebuild must reproduce every vote input before any difference earns credit.
+static func matches_control(control: Dictionary, proposal: Dictionary) -> bool:
+	if control.get("empty", true) or control.effects.size() != proposal.effects.size():
+		return false
+	if control.priority != proposal.get("action", {}).get("execution_priority", {}):
+		return false
+	for id in proposal.effects:
+		var actual: Dictionary = proposal.effects[id]
+		var rebuilt: Dictionary = control.effects.get(id, {})
+		for field in ["posterior", "requested"]:
+			if not rebuilt.has(field) or not actual.has(field):
+				return false
+			var delta: float = rebuilt[field] - actual[field]
+			if not is_finite(delta) or absf(delta) > 0.000001:
+				return false
+	return true
+
+
 static func reassess(g, plan: Dictionary, v, removed: Array) -> Dictionary:
 	if not plan.get("ready", false) or plan.owners != v.workshop_state.owners:
 		return {}
 	var state: Dictionary = v.workshop_state
 	var input: Dictionary = plan.input.duplicate(true)
-	var memory: Dictionary = input.listener.connections
-	memory.erase("words")
-	# NPC cases keep their independent grounds. Citing the player's fact does
-	# not establish another way of having heard it.
-	trim_nominations(g, memory, removed)
 	var ledger: Dictionary = v.ledger.duplicate(true)
-	for eid in ledger.keys():
-		var kind: String = ledger[eid].get("meta", {}).get("kind", "")
-		if eid.begins_with("workshop:tell:") or (kind == "shared_case" and eid.begins_with("relayed-case:")) \
-				or (kind == "arg" and eid.begins_with("arg:")):
-			ledger.erase(eid)
+	var presentations := {}
+	var withdrawn := {}
+	var focus: Array = []
+	if removed.is_empty():
+		presentations = state.get("presentations", {}).duplicate(true)
+		withdrawn = state.get("withdrawn", {}).duplicate(true)
+		focus = state.get("attention_focus", []).duplicate()
+	else:
+		var memory: Dictionary = input.listener.connections
+		memory.erase("words")
+		# NPC cases keep their independent grounds. Citing the player's fact does
+		# not establish another way of having heard it.
+		trim_nominations(g, memory, removed)
+		for eid in ledger.keys():
+			var kind: String = ledger[eid].get("meta", {}).get("kind", "")
+			if eid.begins_with("workshop:tell:") or (kind == "shared_case" and eid.begins_with("relayed-case:")) \
+					or (kind == "arg" and eid.begins_with("arg:")):
+				ledger.erase(eid)
 	var base: Dictionary = state.outside.duplicate(true)
 	var manual: Dictionary = state.get("manual_source_doubt", {})
-	var alt := Shared.prepare(input, {}, ledger)
+	var alt := Shared.prepare(input, presentations, ledger, withdrawn, focus)
 	if not alt.ready:
 		return {}
 	var doubt := Doubt.derive(alt, ledger, manual)
 	if input.listener.get("source_doubt", {}) != doubt.pre_eval:
 		input.listener.source_doubt = doubt.pre_eval
-		alt = Shared.prepare(input, {}, ledger)
+		alt = Shared.prepare(input, presentations, ledger, withdrawn, focus)
 		if not alt.ready:
 			return {}
 		doubt = Doubt.derive(alt, ledger, manual)
@@ -95,4 +122,4 @@ static func reassess(g, plan: Dictionary, v, removed: Array) -> Dictionary:
 	Shared.keep_adjusted = capture
 	if result.get("connections", {}).get("impossible", true):
 		return {}
-	return {"effects": result.effects, "empty": false}
+	return {"effects": result.effects, "empty": false, "priority": result.action.execution_priority}

@@ -167,7 +167,11 @@ Observe the vote after the voter decides and before the next voter acts. Reconst
 the actual posterior, requested suspicion and vote margin as a control. When no fact
 would disappear, recombine the cached contributions without player lift, case weight,
 challenge floors and the direct answer push. Otherwise, use the detached plan and
-ledger in game/influence_evidence.gd. Remove all player cases and their dependent
+ledger in game/influence_evidence.gd. First run that same assessment with all evidence,
+presentations, words, withdrawals and attention focus intact. Its probabilities, requested
+suspicion and execution priorities must reproduce the stored result. A mismatch marks
+the comparison unknown and prevents a decisive claim for that meeting. Only after
+this check passes, remove all player cases and their dependent
 routes together. Rebuild attention, source doubt, the joint assessment and the acting
 layer. Drop NPC nominations with no remaining grounds. Regrade a partially retained
 nomination on its surviving cards with the same test juror, leaving the live badge
@@ -182,4 +186,7 @@ evidence and argument. No individual card is declared decisive from this alone.
 Keep social history, prior memory, recency on surviving cards, role-specific voting
 rules, circumstantial adjustments, the nomination and the actual block fixed. Do not
 reroll decisions or simulate alternate testimony. An unmarked retelling that appears
-independent can still understate the player's influence. This is a local estimate.
+independent can still understate the player's influence. For example, a listener passing
+on your case explicitly retains its origin. Someone repeating a sighting as ordinary
+hearsay can lose that link. We keep the sighting when the route is ambiguous.
+This is a local estimate.

@@ -95,6 +95,8 @@ static func projection(g, cache: Dictionary, v, plan: Dictionary) -> Dictionary:
 	if removed.is_empty():
 		alt = posterior(cx, ctx.state, ctx.weigher, true)
 	else:
+		if not Evidence.matches_control(Evidence.reassess(g, plan, v, []), proposal):
+			return {}
 		reassessed = Evidence.reassess(g, plan, v, removed)
 		if reassessed.is_empty():
 			return {}

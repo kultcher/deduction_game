@@ -70,6 +70,21 @@ func _init() -> void:
 	check(alt == Attr.projection(g, cache, n, plan) and state == n.workshop_state and digest == g.w.state_digest()
 		and original == plan, "repeated comparison preserves the mind, plan and game")
 	check(Attr.projection(g, cache, n, {}).is_empty(), "missing evidence plan cannot silently fall back to persuasion alone")
+	# Change only the detached rebuild input. The cached proposal and its
+	# original arithmetic still agree, so only the new control catches this.
+	var stale := plan.duplicate(true)
+	var words := {}
+	for id in before:
+		words[id] = {"push": 1.0, "day": g.w.day}
+	stale.input.listener.connections.words = words
+	var control := Attr.Evidence.reassess(g, stale, n, [])
+	check(not control.is_empty() and not Attr.Evidence.matches_control(control, cache.proposal),
+		"a fresh assessment can disagree even when the cached arithmetic is sound")
+	var probe := {"_workshop_plans": {}, "_workshop_evaluations": {}}
+	probe._workshop_plans[key] = stale
+	probe._workshop_evaluations[key] = cache
+	check(Attr.compare(probe, n, pair[0], "player", {}) == {"known": false},
+		"a failed rebuild control suppresses the comparison before scoring the vote")
 	Mind._go_public(g.w, setup.seer, [], [], true)
 	Mind.refresh_beliefs(g.w, n, " (independent confirmation)")
 	var confirmed := Attr.projection(g, g._workshop_evaluations[key], n, g._workshop_plans[key])
