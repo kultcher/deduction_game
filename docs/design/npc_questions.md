@@ -1,10 +1,11 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
-**Status: decided by Michael (Dec 11), including the proposals in section 3. Stage 1 (the five
-questions) built by Claude-Vagabond on `claude/vagabond-npc-questions` (Dec 16); taking stock in
-private (stage 2a) on `claude/vagabond-taking-stock` (Dec 17); the meeting beat (2b) and later stages
-not built.**
-Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
+**Status: decided by Michael (Dec 11), including the proposals in section 3; the build decisions
+of Dec 16–17 are recorded below and in #1078. All planned stages are built (Claude-Vagabond):
+stage 1, the five questions (#1068); taking stock in private (#1072) and at the meeting (#1073);
+answers passed on, cited and held to (#1076); answers drawing out what the asker knows (#1077).
+The unbuilt questions are the backlog item "More NPC questions" (Dec 18).**
+Michael's idea, discussed with Claude-Vicar on Dec 11.
 
 Two features that strengthen each other:
 1. **Taking stock:** from the second execution, NPCs say in public what they think the dead were, how
@@ -134,8 +135,9 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   or carry on and keep quiet. Saying it is a statement on every listener's credibility record, and
   moves rapport by each listener's own reading (`Questions.AGREE_BONUS` up, `CONTRADICT_DROP` down;
   no change for a listener who can't say). It doesn't push anyone's view: that stays a private answer.
-- **For later:** voiced lines for the three room-strip keys (fallbacks only for now); feeding the
-  beat into the evil count, after a playtest.
+- **Voiced lines for the three room-strip keys:** built in all 15 voices (#1077; approved by
+  Michael, Dec 17).
+- **For later:** feeding the beat into the evil count, after a playtest.
 
 ## Decided for stage 3: passed on, cited, held to (Michael with Claude-Vagabond, Dec 17)
 
