@@ -105,7 +105,7 @@ step 4.
 BACKLOG_COMPLETED.md). What's left: smarter evil, held while Michael shares his thoughts, and the
 Brute, held. A combined entry keeps each source as a sub-point.
 
-1. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
+1. **Smarter evil, with the Demon's type and the Changeling wearing the Demon's face** (merged by Michael, Dec 11, from section 4, and section 2's NPC behaviour items 7 and 11). **Design note, with Michael's Dec 18 rulings and ideas in one place:** [docs/design/smarter_evil.md](docs/design/smarter_evil.md). **Overlaps the two-frames build:** [docs/design/two_frames.md](docs/design/two_frames.md) decided the Changeling wears the Demon frame's face (Dec 11), so the face rule below is settled there in part.
 
    - **Smarter evil** (Michael, Nov 20: three items folded into one, deferred with the bigger
      design features). Options note: [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md).
