@@ -1019,9 +1019,6 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	g.w.dlog.add("trait_reveal", n.id, t.id, {"trait": key, "tier": tier, "value": t.traits[key], "via": n.id, "friend": friend, "rival": rival})
 
 
-const MAX_BONDS_TOLD = 2
-
-
 ## Town bonds use the haunt disclosure chance, but remain attributed profile notes.
 ## No relationship card or hidden Lover/private trust information is generated.
 static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:

@@ -16,9 +16,10 @@ the speaker's own tie first. The roll is unchanged, so the random draws are too.
 longer lists an "all" outcome. A second question about the same person can still name another of
 their ties.
 
-**Left for Michael, not deleted** (constants are his):
-- `Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE` (0.4) is now unused.
-- `GameConversation.MAX_BONDS_TOLD` (2), and its alias `Game.MAX_BONDS_TOLD`, are now unused too.
+**Removed (Michael, Dec 18), since nothing reads them any more:**
+- `Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE` (0.4). `tuning_catalogue.md` is regenerated with
+  `tools/tuning_index.py`.
+- `GameConversation.MAX_BONDS_TOLD` (2), and its alias `Game.MAX_BONDS_TOLD`.
 
 ## Measured
 

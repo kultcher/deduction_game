@@ -600,7 +600,6 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHARE_HAUNTS_TRUST_SCALE` | `0.5` |  | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_CAP` | `0.9` |  | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_ALL_SHARE` | `0.0` |  | `game/game_conversation.gd` |
-| `SHARE_RELATIONSHIPS_ALL_SHARE` | `0.4` | (relationships kept the old share) | `game/game_conversation.gd` |
 | `SHARE_HAUNTS_NONE_KNOWN_BONUS` | `0.2` | Added to the haunt roll when you know none of that person's haunts yet (Nov 10). | `game/game_conversation.gd` |
 | `SHARE_TRAIT_BASE` | `0.1` |  | `game/game_conversation.gd` |
 | `SHARE_TRAIT_GOSSIP_SCALE` | `0.35` |  | `game/game_conversation.gd` |

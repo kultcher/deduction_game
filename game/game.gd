@@ -672,7 +672,6 @@ func can_see_ui(n) -> bool:
 
 const OBSERVABLE_TRAITS = GameConversation.OBSERVABLE_TRAITS
 const TRAIT_WORDS = GameConversation.TRAIT_WORDS
-const MAX_BONDS_TOLD = GameConversation.MAX_BONDS_TOLD
 
 
 func _repeat_refusal(n, response: Dictionary) -> void:
