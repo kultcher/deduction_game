@@ -640,6 +640,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `GOOD` | `0.3` |  | (only inside `sim/tuning.gd`) |
 | `SURE_GOOD` | `0.15` |  | (only inside `sim/tuning.gd`) |
 | `WORD_STOCK` | `0.35` | "Do you think we got that right?" / "Was X one of them?": how far the answer pushes the asker's view of the hanged, in log-odds at full credibility in the player, as the stage-1 answers do. | `sim/npc_questions.gd`, `sim/player_words.gd` |
+| `BEAT_CHANCE` | `0.5` | The meeting's stock-taking beat (2b) happens at most once a game: on each day it could (the day after the second or a later hanging), it does with this chance, until it has (Michael, Dec 18: less scripted than every such meeting). | (no indexed use) |
 
 ## Evil
 
