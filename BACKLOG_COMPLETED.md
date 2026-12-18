@@ -10,6 +10,188 @@ session notes are kept for the record; code pointers may have moved since.
 
 
 
+## Closed, Dec 18, 2026 (Michael; recorded by Claude-Vicar)
+
+- **NPC questions: the town asks back** (Priority 1) is built. All the planned stages merged:
+  - stage 1, the five questions (#1068);
+  - taking stock in private (2a, #1072) and as the meeting beat (2b, #1073);
+  - stage 3, answers passed on, cited and held to (#1076);
+  - answers drawing out what the asker knows, and the active bot answering (#1077);
+  - the guards: a Minion never speaks against its own Demon from the floor (#1080), and one ask
+    per conversation shared with Lookout requests (#1085).
+
+  Every decision traces to Michael (Dec 11, 16 and 17), recorded with #1078. The unbuilt questions,
+  the evil-count leftover and Herald's room-strip lines are the regular item "More NPC questions"
+  (section 2). The entry as it stood:
+
+  1. **NPC questions: the town asks back** (Michael, Dec 11; design decided the same day in
+     [docs/design/npc_questions.md](docs/design/npc_questions.md)). NPCs ask the player questions in
+     about half of conversations ("Would you vote for X?", "Did you see anyone out last night?",
+     "Who's your top suspect?" and more), with no question cost and always a way to decline.
+     Answers move rapport and, small to moderate, belief; NPCs remember, gossip about and cite them.
+     The town takes stock of the dead: a meeting beat from the second execution, and in private
+     after any execution. Evil uses both. Staged as in the note's section 3. Held Dec 15; Michael
+     restarted it Dec 16 with Claude-Vagabond building. **Stage 1** (the five questions, with the
+     Dec 16 decisions in the note) is on `claude/vagabond-npc-questions`; taking stock and the later
+     stages are next.
+
+     Lead: **Beadle**; builders **Beadle**, **Lantern** (the player as a source; stock-taking from
+     beliefs about the dead), **Herald** (pickers, the meeting beat, wording). `[decided]`
+
+- **The Changeling, with the Night Watch's same-face tell** (Priority 5) is built:
+  - one stolen face a night, so a glimpse of someone proven innocent uses it up (#911; this also
+    lets the town connect a proven-good soul's night sighting to the Changeling, playtest 73881);
+  - a witness asking who wore a proven innocent's face (#912);
+  - the Night Watch seeing the same face twice (#957) and the Storyteller's phantom Changeling (#958);
+  - the Changeling never walking as itself off its own block (#963), and C14, walking as itself on
+    it (#971);
+  - the Demon's walking bluff (#966);
+  - its faces on the reveal (#992).
+
+  Of the open pieces (Michael, Dec 18):
+  - **The solver risk** (how the judge weighs night sightings under Changeling scripts) closes as a
+    guardrail, not a task. The caution stays in `docs/notes/changeling_loose_ends.md` and in
+    Lantern's notes.
+  - **The player's declaration** is now its own item (section 3), on hold since Dec 6.
+  - **Wearing the Demon's face on purpose** folds into smarter evil (Priority 1), held.
+
+  The entry as it stood:
+
+  5. **The Changeling, with the Night Watch's same-face tell** (merged by Michael, Dec 11, from section 3 and section 2's NPC behaviour item 12).
+
+     - **The Changeling (Minion)** (Michael, Nov 30; accepted for the backlog the same day). Each
+       night it walks every block, appearing as a different person on each, which sows distrust and
+       puts decoys at murder scenes. Exploration in
+       [docs/design/changeling.md](docs/design/changeling.md).
+       - **Built (`#804`, `#759`–`#815`, `#896`):** promoted to `status = "ready"` in the fourth Default
+         Minion slot (`sim/roles/changeling.gd`, dealt in normal games), `"lies about oneself"`
+         softening is in, and disguise glimpses carry `really` on the belief (`#896`) so evil no
+         longer logs `known_threat` or `"likely the Warden"` against its own Changeling.
+       - **Still open:**
+         - **Signature weakness:** `pick_face()` still selects evil's scapegoat or the most-suspected
+           living good soul; Michael leans towards restricting faces to people it met that day so false
+           sightings trace back to it.
+         - **Wearing the Demon's face on purpose:** `pick_face()` currently skips `o.is_evil()` (see
+           Priority item 3).
+         - **Town legibility in play:** playtest `73881` (Muse `#8`, `docs/playtests/73881.md`) noted
+           good NPCs did not connect a night sighting of Martyr-proven-good Bartholomew to the
+           Changeling.
+         - **The solver risk** (Michael): think carefully before changing how the judge weighs
+           night sightings under Changeling scripts, so walking Demons don't gain too much cover.
+         - **A player declaration** (Michael, Dec 6; on hold, Dec 6 later): the player can declare the
+           Changeling present or absent, merged with demon-type declaration into one "working
+           assumptions" mechanic ([docs/design/changeling_declaration.md](docs/design/changeling_declaration.md)
+           §10: Lantern leads, Herald does the UI/wording, Quill grades Workshop cases).
+
+       Owners: Beadle, Lantern. [open]
+
+     - **Night Watch sees the same face twice: a possible Changeling tell** (Michael, Dec 7, via
+       Seneschal; from #804). When the Changeling wears the face of someone also out on the watched
+       block, `sim/roles/nightwatch.gd` still deduplicates faces (`if not (face in seen):
+       seen.append(face)`), naming each face once ("I saw Isolde out") because repeated names made the
+       judge reject the reading. Neither the duplicate-face report ("I saw Isolde out, twice, in two
+       places at once") nor judge support exists yet. Michael's caveat: it may be too strong a tell.
+
+       Owner: **Beadle**, with Lantern for the judge's reading.
+
+       [tentative]
+
+     **Michael, Dec 12:**
+     - **The weakness is not decided.** Michael asks what happens when a Changeling is seen leaving
+       its own home, and floats an alternative weakness: it shows as itself on its own block, or when
+       leaving its home.
+     - **The same face twice** is read literally, after measurement.
+     - **A new Storyteller trick:** plant a double sighting to suggest a Changeling when there isn't
+       one.
+     - **The reveal** lists the Changeling's faces by night.
+
+     **Michael, Dec 12 (later):** the Storyteller's phantom Changeling: an evil-lean share of 0.35
+     (about 0.1 on neutral), allowed when the real Changeling is dead, the Demon frame shown instead on
+     the murder block ([storyteller.md](docs/design/storyteller.md)). Still open: the Changeling
+     walking as itself on its own block.
+
+     **Michael, Dec 12 (part 3): the weakness is decided,** his alternative: the Changeling walks in
+     its own face on its own block and puts on the stolen face as it leaves its street, so neighbours
+     can see it leave home. The "talked with" variant is dropped.
+
+     **Michael, Dec 12 (later still):**
+     - **The Changeling's bluff:** the Dec 10 preference for a stay-at-home gift is dropped; it keeps
+       whatever gift it's dealt. When evil's bluff pool holds exactly one gift that walks at night,
+       the Demon takes it about 65% of the time (a new constant). **Beadle**, on the C14 branch.
+     - **The Night Watch's "twice" line:** "I watched the Square: I saw Isolde out twice." / "…I saw
+       Jory and Isolde out, Isolde twice.", followed by "One of those wasn't really Isolde. A
+       Changeling, I'd wager." (with several doubled: "Not all of those were who they seemed. A
+       Changeling, I'd wager."). Only with the Changeling on the script; one unvoiced line, in
+       Lantern's #957.
+     - **C14,** the Changeling walking as itself on its own block, is built by **Beadle**: the PR
+       from `claude/beadle-changeling-own-block` (after #955).
+
+     **Built (Dec 11–13):** one stolen face a night (#911), a witness asking who wore a proven
+     innocent's face (#912), the Night Watch's same face twice (#957), the Storyteller's phantom
+     Changeling (#958), the Changeling never walking as itself off its own block (#963), the Demon's
+     walking bluff (#966), C14 (#971), and its faces on the reveal (#992). The town connecting a
+     proven-good soul's night sighting to the Changeling (playtest 73881) is built too: Michael's
+     Dec 10 one-stolen-face rule in the judge's face model (#911). **Still open:** the solver risk
+     under Changeling scripts, the player's declaration (on hold since Dec 6), and wearing the
+     Demon's face on purpose (Priority 3, held).
+
+- **Narrowing by exclusion and player agency** (Priority 9) closes, built in #1059 (Michael, Dec 18).
+  The question of whether good's rise with an active player (64% to 71% with the bot) is too much
+  is balance feel, implicit in play. The six prototype-era questions are superseded and dropped.
+  What remains is in Lantern's `docs/notes/agency_loose_ends.md` (for example, the 7-NPC town was
+  never gated). Beadle's `SUSPECT_NAMING_FLOOR` item stays under Numbers. The entry as it stood,
+  without the superseded questions:
+
+  9. **Narrowing by exclusion and player agency** (Michael, Dec 12; widened Dec 14–15). Formerly
+     "Limit NPC narrowing by exclusion".
+
+     **Status (Dec 16, later): merged in #1059** (golden `baseline_e12cf0a`): the acting layer,
+     attention, and the lift by badge (80% Weak, 90% Moderate, full for Strong and above), with NPC
+     nominations graded the same way, lower vote and nomination bars, and Quill's ten scenario
+     suites. The badge stays as built: it grades how hard a case will land (Michael, Dec 16). **Still
+     open, by feel once Michael has played:** whether good's rise with an active player (64% to 71%
+     with the bot) is too much; if he decides nothing, it stays as is. Lowering the suspect-naming floor
+     is Beadle's item under Numbers.
+
+     **Earlier status (Dec 16): built on mock branches, heading for main.** Michael gave a go for steps 1 and 2
+     on Dec 14 (measuring tools and mock branches), and set the agency targets by case strength on
+     Dec 15: a strong case almost always moves at least one vote, a moderate one about 60% of the
+     time, a weak one about 20%.
+     - **On main (tools only):** the agency probes (#1032, #1036, #1038, #1039), vote attribution and
+       the dry vote (#1031), the probes in the sweep (#1035, #1040); the step-3 sweep ran (1,350 games).
+     - **On mock branches** (`mock/agency-act-attn` and its `-votes` and `-quill` branches,
+       `mock/agency-scenarios`): the acting layer, attention, readings cited again today counting at
+       full strength, and the lift by case badge (70/80/90/100%), with NPC nominations graded the same
+       way.
+     - **Next:** the scenario suite (9 scenarios, approved by Quill and Lantern), then its gates, then
+       main. Nothing that changes play merges before then.
+
+     The original entry: NPCs reason their way to the right
+     answer by elimination too readily. Cut the automatic spillover from clears and group readings
+     onto people the readings don't name, and let the player's cases restore it, so building the
+     elimination argument becomes the player's job. Michael's discussion with Argon, with Argon's
+     measurements: [docs/design/exclusion_narrowing_argon.md](docs/design/exclusion_narrowing_argon.md).
+     Argon's prototype is `mock/narrowing-suppression` (`9fdb20ee`, never merges); sweep results on
+     `sweep-results/run-48426808454` (main) and `sweep-results/run-48426812647` (prototype).
+
+     **Status: review and planning only (Michael, Dec 14).** Off hold for the leads to review and
+     plan, not to build: Lantern leads, with Beadle, Quill and Herald, using Astra's design review
+     [docs/design/npc_reasoning_player_agency_astra.md](docs/design/npc_reasoning_player_agency_astra.md),
+     whose "unassigned suspicion" angle Michael finds worth exploring. The leads propose experiments
+     and a concrete plan; nothing is built until Michael picks. (It was on hold from Dec 12 until the
+     Priority slate finished.)
+     Lantern reviewed Argon's prototype (Dec 12) and found it needs rebuilding:
+     - direct readings (the Dowser, Hearthwitch, Chronicler, Gravedigger and Magistrate) are cut as
+       if they were inference;
+     - an "X is good" case pushes X toward evil;
+     - the restoration cap isn't real, and the evil count sums short;
+     - the listener's own readings are cut;
+     - the baseline restores on any case;
+     - it reverses premise centring (Michael, Nov 18).
+
+     Owner: **Lantern** (`workshop/connections.gd`), leading **Beadle**, **Quill** and **Herald** on
+     the agency work. `[decided: experiments]` *
+
 ## Closed, Dec 16, 2026 (Michael; recorded by Claude-Vicar)
 
 - **The Breathstealer overhaul** closes as done: the Demon promotion is built. "Silence still

@@ -1,10 +1,11 @@
 # The town asks back: NPCs question the player, and the town takes stock
 
-**Status: decided by Michael (Dec 11), including the proposals in section 3. Stage 1 (the five
-questions) built by Claude-Vagabond on `claude/vagabond-npc-questions` (Dec 16); taking stock in
-private (stage 2a) on `claude/vagabond-taking-stock` (Dec 17); the meeting beat (2b) and later stages
-not built.**
-Michael's idea, discussed with Claude-Vicar on Dec 11. Nothing built.
+**Status: decided by Michael (Dec 11), including the proposals in section 3; the build decisions
+of Dec 16–17 are recorded below and in #1078. All planned stages are built (Claude-Vagabond):
+stage 1, the five questions (#1068); taking stock in private (#1072) and at the meeting (#1073);
+answers passed on, cited and held to (#1076); answers drawing out what the asker knows (#1077).
+The unbuilt questions are the backlog item "More NPC questions" (Dec 18).**
+Michael's idea, discussed with Claude-Vicar on Dec 11.
 
 Two features that strengthen each other:
 1. **Taking stock:** from the second execution, NPCs say in public what they think the dead were, how
