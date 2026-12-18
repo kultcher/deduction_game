@@ -623,6 +623,25 @@ through progression.
 
 ### Talking
 
+**The town asks back (#1068).** Starting on day 2, an eligible NPC may ask one
+question when a private conversation opens or after one of your first two questions.
+You can answer or decline for free. They can ask whom you suspect or trust, whether
+you believe a gift claim (including competing claims), how you would vote, or what
+your Lookout saw. A yes to the vote question is a promise if the nomination comes
+up; showing a Lookout card presents that evidence without spending a question.
+Good and evil both ask; being asked is not an alignment tell. The guided tutorial
+uses its scripted conversations instead. A request to keep Lookout and a question
+share the one unsolicited ask per conversation; terms on a disclosure you requested
+(such as keeping it quiet or warding a door) don't use that slot.
+
+**Taking stock in private (#1072).** Ask for an opinion of someone the town executed
+to hear how that villager reads the hanging and how many evil they think the town has
+hanged. This doesn't apply to the Demon's victims. NPCs can also ask whether you
+think an unproved execution was right, and from the second hanging they can ask for
+your count. These are opinions, not role reveals; even a hanged Demon is discussed
+as “one of them.” See [NPC questions](docs/design/npc_questions.md) for the shipped
+stages and the proposed wider circulation of answers.
+
 A conversation opens with a voiced greeting in the daytime conversation view (portraits
 with expressions; the greeting changes after a murder, an execution, a friend's death,
 friction or protection). It has **3 questions**. The menu:
@@ -1427,6 +1446,11 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
    their gift, or touches a clearing reading they hold, that person moves up the queue
    (once per meeting each). **Fading into the crowd:** once claims pile up, private people
    bide their time.
+   - **Taking stock (#1073):** after testimony and before nominations, if yesterday's
+     hanging was at least the second, up to three villagers say what they make of it.
+     Clear views go first, with dissent when available; silenced villagers don't speak
+     or appear in the reaction strip. The player can call the hanged person evil or
+     innocent, or let the meeting continue without taking a public position.
 2. **Floor:** the player may present one prepared case to everyone (once per meeting),
    judged by the shared model for each listener.
    - **Demon-type declaration** (`game/demon_declaration.gd`, #131): on a script that deals
@@ -1464,6 +1488,8 @@ log, never in `w.npcs`. Plan and history: `docs/archive/shadow_self_plan.md`.
      night or a specific card, or pass. A silenced nominee can't answer.
    - **Supporters:** bystanders can speak before the player's case or vote. They weigh what
      they know, what they risk exposing, and whether the nominee is in immediate danger.
+     A Minion won't speak against its own Demon in this floor exchange, even if its
+     good cover would; it may stay quiet instead. This isn't a rule about its ballot.
    - **The player's turn:** present one filed case about the nominee (it doesn't spend the
      meeting's Present, and it's judged as a case at the podium), or Clemency. There is no
      bare statement for or against: speaking without a case only nudged the town (Michael,
@@ -1566,6 +1592,11 @@ current balance results. **[watch]**
 
 ## Outcome tracking and scoring
 
+- **Player influence, recording only (#1081):** the case records what listeners
+  heard, how they reacted, what evidence was later cited, and how ballots and
+  executions resolved. This is groundwork for the end-of-case “Your hand in it”
+  breakdown, not a visible report, new scoring, or proof that the player caused an
+  NPC's decision. See [player influence](docs/design/player_influence.md).
 - **Private theory:** profile guesses form a timestamped revision history, with copies
   frozen before votes, executions and nights. The latest pre-outcome copy is scored at the
   end; abandoned earlier guesses are kept but don't count. One candidate per evil identity.
@@ -1660,6 +1691,11 @@ state changes (its viewer was retired Nov 19). Entry types and filters: README "
 
 ## Tech and testing
 
+- **Offline Judge Inspector (#1071):** replay a logged Workshop case to inspect
+  listener beliefs, evidence and vote margins under the same case history. It can
+  compare a supported tuning change against an unchanged replay; it withholds
+  comparisons if the replay fails its checks. This is a developer tool, not a
+  live Workshop feature. See [Judge Inspector](docs/judge_inspector.md).
 - **Godot 4.7.2 (.NET).** The simulation core (`sim/`) is pure logic, separate from
   presentation, deterministic from a seed, runnable headless. `game/game.gd` is the command
   interpreter and state container; domain logic lives in `game/game_conversation.gd`,
