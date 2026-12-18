@@ -54,6 +54,7 @@ func _init() -> void:
 		_tells(w, n, x, b)
 		_evil_rule(w)
 		_lie_reason(w)
+		_alibi_drawn_out()
 	print("Answer disclosure: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)
 
@@ -202,4 +203,32 @@ func _lie_reason(w) -> void:
 		_check(not MindAnswers.told_privately(teller, 0) or teller.dialogue_memory.get("told_player_readings", {}).has("0"), "while the readings ahead of it stay untold")
 	var lies: Array = w.dlog.entries.filter(func(x): return str(x).contains("made-up") and str(x).contains("Told the Demonologist"))
 	_check(not lies.is_empty() and str(lies.back()).contains("to mislead"), "the made-up reading is logged as a lie with its reason (%s)" % (str(lies.back()) if not lies.is_empty() else "none"))
+
+
+## A Minion's made-up window alibi for its Demon can come out through an answer, logged as the lie it
+## is (Codex on #1077). The belief is the one Evil.alibi_lies writes, placed directly: the point is the
+## drawing out, not the roll that makes it. Its own deal with a living Minion and Demon (FixtureSeeds).
+func _alibi_drawn_out() -> void:
+	var found: Dictionary = FixtureSeeds.search(2, func(g):
+		var d = g.w.demon()
+		var ms: Array = g.w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))
+		return {"ok": true} if d != null and d.alive and not ms.is_empty() else {})
+	_check(not found.is_empty(), "a deal with a living Minion and Demon")
+	if found.is_empty():
+		return
+	var w = found.g.w
+	var d = w.demon()
+	var m = w.living().filter(func(x): return x.is_evil() and not C.is_demon(x.role))[0]
+	var nd: int = w.day - 1
+	m.beliefs.append({"kind": "stayed_in", "who": d.id, "loc": "", "block": d.home_block, "day": nd, "phase": C.NIGHT, "how": "window", "fake": true})
+	var s: Dictionary = AnswerDisclosure._sighting(w, m, d.id)
+	_check(str(s.get("kind", "")) == "sighting" and str(s.get("direction", "")) == "good" and s.get("fake", false), "%s's made-up alibi for its Demon %s can be drawn out (%s)" % [m.name, d.name, str(s)])
+	if s.is_empty():
+		return
+	s["target"] = d.id
+	s["backs"] = false
+	var r: Dictionary = AnswerDisclosure.tell(w, m, s)
+	_check(not r.get("lines", []).is_empty(), "and it says it")
+	var lies: Array = w.dlog.entries.filter(func(x): return str(x).contains("never come out") and str(x).contains("cover for its Demon"))
+	_check(not lies.is_empty(), "logged as a lie with its reason")
 

@@ -67,7 +67,10 @@ static func _sighting(w, n, t_id: String) -> Dictionary:
 	var cands: Array = []
 	for b in n.beliefs:
 		if str(b.get("kind", "")) in ["saw", "stayed_in"] and int(b.get("phase", -1)) == C.NIGHT and str(b.get("who", "")) == t_id and int(b.get("day", -1)) < int(w.day):
-			cands.append({"b": b, "fake": false})
+			# An alibi evil made up for its Demon is a belief marked fake (Evil.alibi_lies): it may come
+			# out here like any lie it already holds, without the public-sighting rule that keeps a true
+			# sighting of a teammate quiet (Codex on #1077).
+			cands.append({"b": b, "fake": bool(b.get("fake", false))})
 	if n.is_evil():
 		for k in w.evil_plan.get("fake_sightings", {}):
 			var fs = w.evil_plan["fake_sightings"][k]
@@ -186,7 +189,10 @@ static func tell(w, n, d: Dictionary) -> Dictionary:
 			n.told_to["player|saw:%s:%d" % [t_id, int(b.day)]] = true
 			lines.append(r.line)
 			facts.append(r.fact)
-			if d.get("fake", false):
+			if d.get("fake", false) and str(b.get("kind", "")) == "stayed_in":
+				w.dlog.think(n.id, "lie", "Told the Demonologist it saw %s go in on %s and never come out." % [w.by_id[t_id].name, C.spoken_night(int(b.day), -1)],
+					{"lie": true, "why": "cover for its Demon: the alibi it made up, drawn out when the Demonologist named them", "subject": t_id, "night": int(b.day)})
+			elif d.get("fake", false):
 				_evil().note_told_sighting(w, n, b)
 		"hearsay":
 			var r: Dictionary = _social().tell_hearsay(w, n, int(d.i))
