@@ -135,13 +135,21 @@ Brute, held. A combined entry keeps each source as a sub-point.
        against a Minion), and report what happens and what's missing before building the gaps.
        **Michael, Dec 18:** some of this is already built; run the survey and check for gaps.
        Surveyed (#1098). **Michael, Dec 18:** a Minion voicing doubt about its own Demon in private
-       is left as is: it isn't naming its Demon, and needs no guard. Owner Beadle. [decided]
+       is left as is: it isn't naming its Demon, and needs no guard. Whether a bus should earn evil
+       trust is left for now: Lantern's sweep found it buys almost none. Revisit after Lantern's
+       bot-game half and a playtest (Michael, Dec 18). Owner Beadle. [decided]
 
      - **Revenant seeks execution** (draws suspicion on purpose) and **NPCs search for
        totems**. The Revenant is often invisible. (55774) **Michael, Dec 18:** the simple way in
        is for the evil team to be able to pick the Revenant as its Minion frame
        ([two_frames.md](docs/design/two_frames.md)); it will still need plenty of its own logic.
-       [decided]
+       **Michael, Dec 18 (later), Beadle building:**
+       - while the curse is ready, evil switches its Minion frame to the Revenant outright, every
+         time, with no new constant;
+       - no lie names it as the Revenant, and neither does the Archivist bluff;
+       - the Revenant behaves as now, still defending itself and giving alibis. "Stops defending"
+         and "provokes" aren't chosen yet, pending how the frame plays.
+       [decided] *
 
      - **Evil's fake self-doubt and the Poisoner nudge** (Beadle's proposal; Michael, Nov 20).
        Since "A reader's self-doubt points at the Poisoner", evil's fake gift self-doubt also
