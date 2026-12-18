@@ -1,6 +1,6 @@
 # Your hand in it: the player's influence in the end-of-case breakdown
 
-**Michael, Dec 17.** Astra owns delivery. The recorder and ballot estimates are in place.
+**Michael, Dec 18.** Astra owns delivery. The recorder and ballot estimates are in place.
 Highlight selection and the player-facing screen remain planned. Nothing here feeds NPC decisions, the bot or the dice.
 
 The grim reveal (`docs/design/grim_reveal.md`) shows what everyone was. This adds what the player did
@@ -53,9 +53,9 @@ in words ("The fourth day: most suspected Hollis; the Demon was fourth in their 
 
 ## 3. Votes changed
 
-Keep actual votes and unrounded good-voter margins. For attribution (PR 2), compare against
-a read-only evaluation at the same ballot without the player's case push and lift, answers
-and direct vote pull. Recompute dependent modifiers where possible, including block preference,
+Keep actual votes and unrounded good-voter margins. Compare with the same ballot
+without the player's case push and lift, answers, direct vote pull and facts supported
+solely by the player's cases. Recompute dependent modifiers where possible, including block preference,
 trust damping and nominator commitment. A log-odds push cannot be subtracted from a vote margin.
 Treat missing inputs and unsupported special votes as unknown. Never reroll evil decisions.
 
@@ -141,7 +141,7 @@ input for a decision. Event IDs link the result back to `g.influence.events`.
   The nomination's `card` is the selected case number, or zero for a bare nomination.
 - `votes` contains good voters who crossed the line. Compare their actual vote with a
   second score without the direct pull of the player's hand, then a third without that
-  pull or the player's stored case and answer contributions. If removing the hand alone
+  pull, the player's stored cases, exclusive evidence or answer contributions. If removing the hand alone
   crosses the line, the source is `hand`. Otherwise the source is `belief`. This ordered
   breakdown counts a joint crossing once. The player's own hand stays in both tallies.
   `with_player` is independent of whether the earlier persuasion helped or hurt.
@@ -153,17 +153,40 @@ input for a decision. Event IDs link the result back to `g.influence.events`.
   vote was unknown or a Martyr substituted. Either name may be empty (no execution).
   Present it as an estimate with the same nominations and other hands held fixed.
 
-### What the comparison holds fixed
+### Evidence credit (Michael, Dec 18)
 
-Observe a ballot after the real voter decides and before the next voter acts. Keep the
-evidence the town heard, its recency, the listener's commitments, existing NPC case interactions,
-social pressure, role reads, circumstantial effects and the actual block at the time of each
-vote. Do not simulate alternate conversations, nominations, disclosures or evil strategy.
+Consider the sources of each fact for each voter when they vote. A private Seer reading
+presented to Greta may already be familiar to Hollis. If the Seer later reports it
+independently to Greta, keep it in her next comparison. Do the same when another source
+corroborates it before this vote. Multiple cases, the per-subject copies of a group
+presentation and a townsperson explicitly relaying a player case all trace to the player.
+Unrecognized routes are retained. The reward system's newly endorsed list cannot
+establish whether a fact still depends on the player.
 
-Recombine the cached item, core, withheld, spared and non-player case contributions. Remove
-player case weight and lift, player case challenge floors and the direct answer push. Reapply
-the common shift, acting squash, jury confidence, remaining floors, living-town priorities and
-the same threshold calculation, including block preference, social damping and nomination
-commitment. Verify the reconstruction against the actual posterior, requested suspicion and
-vote margin. No extra solver calls or random decisions. A case that taught a previously
-unknown fact can still matter in the comparison because the fact remains known.
+Observe the vote after the voter decides and before the next voter acts. Reconstruct
+the actual posterior, requested suspicion and vote margin as a control. When no fact
+would disappear, recombine the cached contributions without player lift, case weight,
+challenge floors and the direct answer push. Otherwise, use the detached plan and
+ledger in game/influence_evidence.gd. First run that same assessment with all evidence,
+presentations, words, withdrawals and attention focus intact. Its probabilities, requested
+suspicion and execution priorities must reproduce the stored result. A mismatch marks
+the comparison unknown and prevents a decisive claim for that meeting. Only after
+this check passes, remove all player cases and their dependent
+routes together. Rebuild attention, source doubt, the joint assessment and the acting
+layer. Drop NPC nominations with no remaining grounds. Regrade a partially retained
+nomination on its surviving cards with the same test juror, leaving the live badge
+cache and unchanged nominations alone. Check the surviving fact IDs
+against the expected set. A missing or inconsistent reconstruction yields unknown.
+
+Reapply living-town priorities and the threshold calculation, including block
+preference, social damping and nomination commitment. The comparison's removed IDs
+record what was omitted. A crossing credited to belief can reflect the combination of
+evidence and argument. No individual card is declared decisive from this alone.
+
+Keep social history, prior memory, recency on surviving cards, role-specific voting
+rules, circumstantial adjustments, the nomination and the actual block fixed. Do not
+reroll decisions or simulate alternate testimony. An unmarked retelling that appears
+independent can still understate the player's influence. For example, a listener passing
+on your case explicitly retains its origin. Someone repeating a sighting as ordinary
+hearsay can lose that link. We keep the sighting when the route is ambiguous.
+This is a local estimate.

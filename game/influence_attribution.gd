@@ -1,11 +1,11 @@
-## Local counterfactual at the actual ballot (Michael, Dec 17). Hold disclosures,
-## memory, NPC case interactions, crowd pressure and the nomination order fixed.
-## Never refresh a mind, withdraw a live case or ask the solver for another world.
+## Local counterfactual at the actual ballot. Keep the meeting and social history
+## fixed. Assess exclusive disclosures on a detached plan (Michael, Dec 18).
 extends RefCounted
 
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Vote = preload("res://sim/mind_vote.gd")
+const Evidence = preload("res://game/influence_evidence.gd")
 const CX = preload("res://workshop/connections.gd")
 const Jury = preload("res://workshop/jury_consequences.gd")
 const Eval = preload("res://workshop/case_eval.gd")
@@ -78,7 +78,7 @@ static func request(id: String, effect: Dictionary, post: float, ctx: Dictionary
 
 ## Rebuild the full calculation as a control. Skip an unsupported route instead
 ## of attributing a discrepancy in the reconstruction to the player.
-static func projection(cache: Dictionary, v) -> Dictionary:
+static func projection(g, cache: Dictionary, v, plan: Dictionary) -> Dictionary:
 	var proposal: Dictionary = cache.get("proposal", {})
 	var cx: Dictionary = proposal.get("connections", {})
 	var inputs: Array = cache.get("reason_ctx", {}).get("inputs", [])
@@ -89,7 +89,17 @@ static func projection(cache: Dictionary, v) -> Dictionary:
 		return {}
 	var listener: Dictionary = inputs[5]
 	var full := posterior(cx, ctx.state, ctx.weigher, false)
-	var alt := posterior(cx, ctx.state, ctx.weigher, true)
+	var removed := Evidence.exclusive(v.workshop_state.get("owners", {}))
+	var reassessed := {}
+	var alt := {}
+	if removed.is_empty():
+		alt = posterior(cx, ctx.state, ctx.weigher, true)
+	else:
+		if not Evidence.matches_control(Evidence.reassess(g, plan, v, []), proposal):
+			return {}
+		reassessed = Evidence.reassess(g, plan, v, removed)
+		if reassessed.is_empty():
+			return {}
 	var player_keys := {}
 	for entry in cx.cases.entries:
 		if entry.presenter == "player":
@@ -112,15 +122,25 @@ static func projection(cache: Dictionary, v) -> Dictionary:
 		var control := request(id, e, full[id], data, listener, cx.cases.floors)
 		if absf(control - e.requested) > 0.000001:
 			return {}
-		effects[id].posterior = alt[id]
+		var desired := 0.0
+		if removed.is_empty():
+			effects[id].posterior = alt[id]
+			desired = request(id, e, alt[id], data, listener, floors)
+		elif reassessed.empty:
+			effects.erase(id)
+		else:
+			if not reassessed.effects.has(id):
+				return {}
+			effects[id].posterior = reassessed.effects[id].posterior
+			desired = reassessed.effects[id].requested
 		if raw.has(id):
-			raw[id] += request(id, e, alt[id], data, listener, floors) - e.requested
+			raw[id] += desired - e.requested
 	# A stale proposal or changed living set must never manufacture a crossing.
 	var original: Dictionary = Shared.priority_for(proposal.effects, living).execution_priority
 	if original != v.workshop_state.get("action", {}).get("execution_priority", {}):
 		return {}
 	var priorities: Dictionary = Shared.priority_for(effects, living).execution_priority
-	var out := {"action": {}, "priority": {}, "suspicion": {}}
+	var out := {"removed": removed, "action": {}, "priority": {}, "suspicion": {}}
 	for id in raw:
 		var priority: float = priorities.get(id, 0.0) * C.SHARED_EXECUTION_PRIORITY_WEIGHT
 		out.priority[id] = priority
@@ -132,7 +152,8 @@ static func projection(cache: Dictionary, v) -> Dictionary:
 static func compare(g, v, nominee: String, by: String, actual: Dictionary) -> Dictionary:
 	if v.is_evil() or v.is_shadow or v.id == nominee or (v.role == "martyr" and not v.gift_used):
 		return {"known": false}
-	var alt := projection(g._workshop_evaluations.get(v.id + ":good", {}), v)
+	var key: String = v.id + ":good"
+	var alt := projection(g, g._workshop_evaluations.get(key, {}), v, g._workshop_plans.get(key, {}))
 	if not alt.get("action", {}).has(nominee):
 		return {"known": false}
 	var control := Vote.threshold_score(g.w, v, nominee, by, actual.parts.has("player_votes_yes"))
@@ -143,7 +164,7 @@ static func compare(g, v, nominee: String, by: String, actual: Dictionary) -> Di
 	var neutral := Vote.threshold_score(g.w, v, nominee, by, false, {"neutral": true})
 	var score := Vote.threshold_score(g.w, v, nominee, by, false, alt)
 	var margin: float = score.total - score.need
-	return {"known": true, "without": margin >= 0.0, "margin": margin,
+	return {"known": true, "removed": alt.removed, "without": margin >= 0.0, "margin": margin,
 		"changed": actual.yes != (margin >= 0.0), "actual": actual.yes,
 		"actual_margin": actual.margin, "neutral_margin": neutral.total - neutral.need,
 		"commitment": score.parts.get("self_nomination", 0.0)}

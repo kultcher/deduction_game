@@ -2,6 +2,8 @@
 extends SceneTree
 
 const Fixtures = preload("res://tools/fixture_seeds.gd")
+const Lift = preload("res://game/case_lift.gd")
+const Evidence = preload("res://game/influence_evidence.gd")
 const Canvas = preload("res://game/workshop_canvas.gd")
 const Model = preload("res://workshop/canvas_model.gd")
 const Mind = preload("res://sim/mind.gd")
@@ -46,6 +48,7 @@ func _init() -> void:
 		quit(1)
 		return
 	_test_filed(setup)
+	_test_badges(setup)
 	_test_group(setup)
 	quit(1 if failures else 0)
 
@@ -74,6 +77,12 @@ func _test_filed(setup: Dictionary) -> void:
 	check(events.any(func(e): return e.kind == "nomination" and e.data.card == number and e.data.nominee == target),
 		"nomination identifies the same filed case")
 	_check_vote(g, n, target)
+	var rows: Array = events.filter(func(e): return e.kind == "ballot")
+	if rows.size() == 1:
+		var row: Dictionary = rows[0].data.comparisons.get(n.id, {})
+		var dropped: Array = row.get("removed", [])
+		check(setup.reading not in dropped and (setup.sighting in dropped) == (n.workshop_state.owners.get(setup.sighting, []).size() == 1),
+			"drop the sighting only while the player remains its sole source")
 	var owner := "case:" + str(number)
 	var owners: Dictionary = n.workshop_state.owners
 	check(owner in owners.get(setup.reading, []) and owners[setup.reading].size() > 1
@@ -99,6 +108,26 @@ func _check_vote(g, n, target: String) -> void:
 		"verified comparison for the listener who heard the case")
 	var credited: Array = g.influence.summarize().votes.filter(func(v): return v.listener == n.id)
 	check(credited.size() == int(row.get("changed", false)), "count a crossing at most once")
+
+
+## Isolate the nomination memory at the comparison boundary. Use real board
+## cards and a deliberately different original grade so a stale badge fails.
+func _test_badges(setup: Dictionary) -> void:
+	var single := {"key": "nomination:test", "target": setup.pair[0], "day": setup.g.w.day,
+		"type": "evil", "cards": [setup.reading]}
+	var mixed := single.duplicate(true)
+	mixed.cards.append(setup.sighting)
+	var expected := Lift.grade_nomination(setup.g, single)
+	check(expected.complete and expected.cat != "", "juror can grade the surviving report")
+	mixed["lift_cat"] = "weak" if expected.cat == "strong" else "strong"
+	var unchanged := {"cards": [setup.reading], "lift_cat": "moderate"}
+	var memory := {"nominations": [mixed, unchanged.duplicate(true), {"cards": [setup.sighting]}]}
+	var before := Lift._cache.duplicate(true)
+	Evidence.trim_nominations(setup.g, memory, [setup.sighting])
+	check(memory.nominations.size() == 2 and memory.nominations[1] == unchanged,
+		"drop empty nominations and preserve intact badges")
+	check(mixed.cards == single.cards and mixed.lift_cat == expected.cat and Lift._cache == before,
+		"regrade the surviving grounds without warming the live badge cache")
 
 
 func _test_group(setup: Dictionary) -> void:
