@@ -8,7 +8,8 @@
 ##
 ## Who speaks in full: answers are grouped by stance (accept, partial, reject). With room, each
 ## stance group has one full speaker; without, the lowest stance keeps its own and the rest
-## share one. A group's full speaker is its strongest agreer (Michael, Dec 6).
+## share one. A group's full speaker is its strongest agreer (Michael, Dec 6), from among those whose
+## vote the case changed when there are any (Michael, Dec 18).
 extends RefCounted
 
 const Dialogue = preload("res://sim/dialogue.gd")
@@ -174,6 +175,11 @@ static func _spoken(e: Dictionary) -> Array:
 ## group mixes accepting and partial answers, and an evil listener's agreement score needn't
 ## match its stance; Codex on #806), then agreement, then trust in the player, then seat order.
 static func _representative(b: Array) -> Dictionary:
+	# Someone whose vote the case changed speaks for their group first (Michael, Dec 18), so the
+	# answers shown in full include a changed mind whenever there is one.
+	var changed: Array = b.filter(func(e): return bool(e.get("vote_changed", false)))
+	if not changed.is_empty() and changed.size() < b.size():
+		b = changed
 	var best: Dictionary = b[0]
 	for e in b:
 		var sr: int = _rank(e) - _rank(best)
