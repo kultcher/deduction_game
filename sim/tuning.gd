@@ -1158,6 +1158,10 @@ class Questions:
 	## The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a
 	## kill there would tell the player who asked (Michael, Dec 16). A kill-score part.
 	const KILL_PLAYER_NAMED_GOOD = -1.5
+	## An answer naming someone the asker holds something about (its reading, its sighting, hearsay)
+	## lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17;
+	## sim/answer_disclosure.gd).
+	const ANSWER_DISCLOSURE_OPENNESS = 0.15
 
 
 class TakingStock:

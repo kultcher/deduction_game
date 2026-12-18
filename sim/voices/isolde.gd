@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be alone now. That's some comfort, isn't it?",
 	"question_reply_count_agree": "That's my count too. I'm glad we agree.",
 	"question_reply_count_contradict": "Is it? I'd have said {count}… but I could be wrong.",
+	"stock_room_evil": "One of them, I think. It's no comfort.",
+	"stock_room_unsure": "I don't know. I wish I did.",
+	"stock_room_good": "Innocent. I can hardly bear it.",
+	"meeting_accuse_player_word": "Forgive me, but I fear {target}. The Demonologist told me as much, in private.",
+	"support_player_word_for": "Please—the Demonologist told me, in private, that {target} is good.",
+	"support_player_word_against": "I'm sorry, {target}. The Demonologist told me in private that they suspect you.",
+	"question_held_to_word": "But you told me something else before.",
+	"answer_evidence_backs": "And I wish I didn't know why.",
+	"answer_evidence_against": "Still, I should tell you something.",
 }

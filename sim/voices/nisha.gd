@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be alone now. Then we're looking for one.",
 	"question_reply_count_agree": "That matches my count.",
 	"question_reply_count_contradict": "Is it? I make it {count}. We should compare how we got there.",
+	"stock_room_evil": "One of them, by everything I have.",
+	"stock_room_unsure": "It could go either way.",
+	"stock_room_good": "Innocent, if I'm reading it right.",
+	"meeting_accuse_player_word": "My read on {target} isn't clean, and the Demonologist told me, in private, that theirs isn't either.",
+	"support_player_word_for": "The Demonologist told me, in private, that {target} is good. Set that beside the rest.",
+	"support_player_word_against": "The Demonologist told me, in private, that they suspect {target}. That's worth weighing.",
+	"question_held_to_word": "That doesn't match what you told me before.",
+	"answer_evidence_backs": "And I can show you why.",
+	"answer_evidence_against": "Still, there's something you should weigh.",
 }

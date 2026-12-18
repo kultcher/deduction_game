@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be alone now. I'd almost pity it. Almost.",
 	"question_reply_count_agree": "Look at that, we count alike.",
 	"question_reply_count_contradict": "Is it? I make it {count}. One of us is generous.",
+	"stock_room_evil": "One of them. I'd put money on it.",
+	"stock_room_unsure": "Still a mystery.",
+	"stock_room_good": "Innocent, I'm afraid.",
+	"meeting_accuse_player_word": "{target} looks shaky to me, friends. The Demonologist thought so too, in private.",
+	"support_player_word_for": "For what it's worth, the Demonologist told me in private that {target} is good.",
+	"support_player_word_against": "Since we're sharing, the Demonologist told me in private that they suspect {target}.",
+	"question_held_to_word": "Interesting. You told me otherwise before.",
+	"answer_evidence_backs": "And I'm not guessing.",
+	"answer_evidence_against": "Still, here's something to chew on.",
 }

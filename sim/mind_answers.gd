@@ -8,7 +8,7 @@ extends "res://sim/mind_dialogue_base.gd"
 static func volunteer_until(n) -> int:
 	for i in range(n.told_readings, n.info_log.size()):
 		var e: Dictionary = n.info_log[i]
-		if e.get("quiet", false) and not e.get("shared", false) and not e.get("disowned", false):
+		if e.get("quiet", false) and not e.get("shared", false) and not e.get("disowned", false) and not told_privately(n, i):
 			return i
 	return n.info_log.size()
 
@@ -150,7 +150,7 @@ static func _answer_gift_impl(w, n, force_tier: int, trace_id: int, count_questi
 		var e: Dictionary = n.info_log[i]
 		if e.get("disowned", false):
 			continue
-		if e["shared"] or i < n.told_readings or tier >= 4 and not withholding and i < until:
+		if e["shared"] or told_privately(n, i) or tier >= 4 and not withholding and i < until:
 			readings.append(e)
 		elif i >= until:
 			left_out += 1  # passed over in silence, not refused
@@ -568,10 +568,15 @@ static func _quiet_lies_told(w, n, told: Array, lines: Array) -> void:
 			lines.append(load("res://sim/mind_meeting.gd").gift_doubt_line(n))
 			w.dlog.think(n.id, "lie", "Told you its gift as the %s might have been turned, to explain away a made-up reading." % C.role_name(str(e.get("role", ""))), {"lie": true})
 
+## Whether n has told the player its reading at index i in private: everything before told_readings,
+## or one told out of order (an answer that drew it out, sim/answer_disclosure.gd; Codex on #1077).
+static func told_privately(n, i: int) -> bool:
+	return i >= 0 and (i < n.told_readings or n.dialogue_memory.get("told_player_readings", {}).has(str(i)))
+
 ## A reading the player already heard, privately or at a meeting.
 static func reading_disclosed(n, entry: Dictionary) -> bool:
 	var index: int = n.info_log.find(entry)
-	return not entry.get("disowned", false) and (entry.get("shared", false) or (index >= 0 and index < n.told_readings))
+	return not entry.get("disowned", false) and (entry.get("shared", false) or told_privately(n, index))
 
 ## An evil member's made-up Night Watch report for night nd, or {}.
 static func _fake_watch_entry(n, nd: int) -> Dictionary:

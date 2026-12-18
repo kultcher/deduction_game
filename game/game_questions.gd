@@ -184,6 +184,8 @@ static func answer(g, n, rq: Dictionary, verb: String, rest: String) -> bool:
 		# Key per (asker, target) so a second promise the same day doesn't overwrite the first (Codex on #1068).
 		g.vote_promises[n.id + ":" + prom_target] = {"asker": n.id, "target": prom_target, "day": int(g.w.day)}
 	g._lines(r["lines"])
+	if not r.get("facts", []).is_empty():
+		load("res://game/game_board.gd")._facts(g, r["facts"])  # what the answer drew out (sim/answer_disclosure.gd)
 	if ans.has("card"):
 		# The card is shown as any presentation is, but as the answer to their question: it uses no
 		# question, and the conversation's count is left exactly as it was (Codex on #1068).

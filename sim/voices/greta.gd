@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon's on its own now. Doesn't make it less dangerous.",
 	"question_reply_count_agree": "Hm. That's my count too.",
 	"question_reply_count_contradict": "Is it? I make it {count}. Count again.",
+	"stock_room_evil": "One of them. I'd have barred my door to them.",
+	"stock_room_unsure": "Don't know. Won't pretend.",
+	"stock_room_good": "Innocent. We were all too quick.",
+	"meeting_accuse_player_word": "I don't trust {target}. Neither does the Demonologist—told me so in private.",
+	"support_player_word_for": "The Demonologist told me in private that {target}'s good. That's more than you lot have.",
+	"support_player_word_against": "The Demonologist suspects {target}. Told me so in private. Make of it what you like.",
+	"question_held_to_word": "Funny. You told me different before.",
+	"answer_evidence_backs": "And I've a reason.",
+	"answer_evidence_against": "Still. There's something you don't know.",
 }

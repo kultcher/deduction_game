@@ -629,6 +629,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `CONTRADICT_FRIEND` | `0.7` |  | (only inside `sim/tuning.gd`) |
 | `VOTE_MIN_SUSP` | `0.32` | "Would you vote for X?" is asked about the asker's top acting suspect, at least this suspected. | (no indexed use) |
 | `KILL_PLAYER_NAMED_GOOD` | `-1.5` | The Demon who asked "Anyone you're sure is good?" avoids killing the person named that night: a kill there would tell the player who asked (Michael, Dec 16). A kill-score part. | (no indexed use) |
+| `ANSWER_DISCLOSURE_OPENNESS` | `0.15` | An answer naming someone the asker holds something about (its reading, its sighting, hearsay) lifts its openness for telling it, by the "pressed again" bump (Michael, Dec 17; sim/answer_disclosure.gd). | `sim/answer_disclosure.gd` |
 
 ## TakingStock
 

@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, just the Demon left. Maybe.",
 	"question_reply_count_agree": "Same! That's my count.",
 	"question_reply_count_contradict": "Really? I've got {count}.",
+	"stock_room_evil": "One of them! Pretty sure!",
+	"stock_room_unsure": "No clue yet!",
+	"stock_room_good": "Innocent… I think.",
+	"meeting_accuse_player_word": "I don't trust {target}! And the Demonologist told me the same thing, in private!",
+	"support_player_word_for": "The Demonologist told me {target}'s good! In private! So, no.",
+	"support_player_word_against": "The Demonologist told me they suspect {target}! In private, but still!",
+	"question_held_to_word": "Hey, that's not what you said before!",
+	"answer_evidence_backs": "And I know why!",
+	"answer_evidence_against": "But okay, here's a thing you should know!",
 }

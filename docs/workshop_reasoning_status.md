@@ -16,7 +16,7 @@ the vouch (section 2): 12 December 2026, against `17bfb47` with #993 at `d90e3e2
 2026, against `761e4b84`. Credibility's claim-time beliefs (section 2): 12 December 2026, against `6b330bb4`.
 The Psychologist pair (section 3): 12 December 2026, against `c3da8175`. The Changeling's walk rate
 (section 4): 12 December 2026, against `4ad12dba`. A witness's vouch contested (section 4): 12 December
-2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`.
+2026, against `d7bb53f`. A made-up alibi for the Demon (section 2): 13 December 2026, against `main` after #992. Spared suspicion (section 2): 13 December 2026, against `1d3e1a3c`. Common-knowledge homes and work (section 2): 16 December 2026, against `fb20b592`. The acting layer (section 2, attention, the squash and the lift): 16 December 2026, against `505ddbb8` with `claude/agency-acting-layer` at `e12cf0a`. The player's answers to NPC questions (section 2, memory): 16 December 2026, against `29b4c628`. A reading drawn out by an answer, told out of order (section 2, memory): 18 December 2026, against `main` at `a11110ad` with #1077 at `fc81f72`.
 
 ## Keeping this current
 
@@ -238,6 +238,15 @@ Recency is attention-only (`sim/recency.gd`):
   Taking stock (stage 2a) adds "Did we get that right?" about someone hanged: its answer pushes the
   asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
   living: the acting value isn't what the judge counts the evil from.
+- What an NPC has told the player of its own readings persists as a told prefix (`told_readings`)
+  plus any reading told out of order (`dialogue_memory["told_player_readings"]`). Since #1077 an
+  answer that names someone can draw out one later reading ahead of earlier ones
+  (`sim/answer_disclosure.gd`). Every check of "already told the player" reads both, through
+  `MindAnswers.told_privately`: `reading_disclosed` ("ask night", the gift answer's list),
+  `volunteer_until`, the news an NPC offers on approaching (`social_approaches.gd`), and which of
+  its readings a nomination may cite as known to the player (`MindNomination._visibility_maps`). A
+  made-up reading evil was keeping quiet goes the way any told one does when drawn out
+  (`MindAnswers._quiet_lies_told`: marked heard, put on the reveal, back on the cover mind).
 - Stored-case joint weight fades; brought cards and the premise-centring lens persist
   until the listener holds the card another way.
 - Core membership is remembered within the day, rebuilt at dawn or when firsthand cards
@@ -452,6 +461,12 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
 
 ## Change log
 
+- **2026-12-18 (#1077, readings told out of order):** An NPC told the player its readings only
+  from the front, so "told" meant everything before a count. → An answer that names someone can
+  draw out one later reading first. That reading counts as told everywhere: it isn't held back on
+  "ask night", offered again as news, or treated as private when choosing a reason to cite, and a
+  quiet made-up one drawn out is marked heard and goes on the reveal. Verified against `main` at
+  `a11110ad` with #1077 at `fc81f72`, with `test_answer_disclosure`; golden identical.
 - **2026-12-13 (spared suspicion, Michael, Dec 13):** The judge read a Demon victim as proven
   good and nothing more. → It also reads "the Demon killed V, not X": a surviving claimant of a gift
   the Demon wants dead looks a little more likely evil each kill night, by the gift's kill-list

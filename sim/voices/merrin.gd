@@ -415,4 +415,13 @@ const LINES = {
 	"stock_meaning_alone": "If I'm right, the Demon may be alone now. Cornered things are the most dangerous!",
 	"question_reply_count_agree": "Yes! That's my count too.",
 	"question_reply_count_contradict": "Is it? I make it {count}! Oh, I hope one of us is right.",
+	"stock_room_evil": "One of them! I felt it in my bones!",
+	"stock_room_unsure": "The signs won't say!",
+	"stock_room_good": "Innocent! Oh, the weight of it!",
+	"meeting_accuse_player_word": "A chill follows {target}, neighbors, and the Demonologist felt it too—they told me so in private!",
+	"support_player_word_for": "The Demonologist told me in private that {target} is good, and I believe it in my bones!",
+	"support_player_word_against": "The Demonologist told me in private that they suspect {target}—and I felt it coming!",
+	"question_held_to_word": "But that's not what you told me before!",
+	"answer_evidence_backs": "And the signs aren't all I have!",
+	"answer_evidence_against": "And yet—something you must hear!",
 }

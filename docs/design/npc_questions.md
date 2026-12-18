@@ -172,6 +172,36 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   narration "N remembers you vouched for X." (wording approved by Michael, Dec 17).
 - `tools/autoplay.gd`: the active bot answers questions and the meeting beat from its own reading.
 
+## Decided: answers draw out what the asker knows (Michael with Claude-Vagabond, Dec 17)
+
+- **When:** the player's answer names someone (or the question's subject) that the asker holds
+  something about. The asker then has a better chance to tell it, once a day.
+- **The chance:** the asker's openness today plus `Questions.ANSWER_DISCLOSURE_OPENNESS`, the same
+  bump as being pressed again (0.15).
+- **What it can tell:**
+  - its own reading, which needs the full tier, as "ask gift" does;
+  - its own night sighting;
+  - hearsay it would pass on to the player anyway (Michael: gossip counts too, and it's rare enough
+    to feel like a treat).
+
+  Sightings and hearsay need the partial tier. Never what the town already has, nor what the player
+  already has.
+- **Two framings, not four (Michael).** The asker's reply already says whether it agrees. The framing
+  says whether what it tells fits its own view ("And I'll tell you why.") or cuts against it ("Still,
+  there's something you should know.").
+- **Evil uses it from what it already has:** a made-up reading of its bluffed gift, a sighting it
+  already made up, or something true. It tells only what misleads, and invents nothing on the spot.
+  With nothing that fits, it adds no reason, as a good soul with nothing adds none (Michael).
+
+### Built (Dec 17)
+
+- `sim/answer_disclosure.gd`, called from `NpcQuestions.answer`. Its facts go to the board.
+- `Social.tell_hearsay` is split out of `gossip_item`, which behaves as before, so both can tell
+  one item.
+- **Small call:** a reading is told this way only once the asker has named its gift to the player (or
+  to the town). A reading would name the gift, and naming it is a decision of its own (fear,
+  confidence requests).
+
 ## 1. Taking stock
 
 **What an NPC says** comes from its own beliefs about the dead, not the truth:
