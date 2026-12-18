@@ -74,6 +74,12 @@ func _test_filed(setup: Dictionary) -> void:
 	check(events.any(func(e): return e.kind == "nomination" and e.data.card == number and e.data.nominee == target),
 		"nomination identifies the same filed case")
 	_check_vote(g, n, target)
+	var rows: Array = events.filter(func(e): return e.kind == "ballot")
+	if rows.size() == 1:
+		var row: Dictionary = rows[0].data.comparisons.get(n.id, {})
+		var dropped: Array = row.get("removed", [])
+		check(setup.reading not in dropped and (setup.sighting in dropped) == (n.workshop_state.owners.get(setup.sighting, []).size() == 1),
+			"drop the sighting only while the player remains its sole source")
 	var owner := "case:" + str(number)
 	var owners: Dictionary = n.workshop_state.owners
 	check(owner in owners.get(setup.reading, []) and owners[setup.reading].size() > 1
