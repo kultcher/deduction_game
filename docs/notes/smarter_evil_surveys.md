@@ -361,4 +361,5 @@ None added here. Items for Michael go to Seneschal:
 
 - the Minion-private-doubt guard (2.6);
 - what to do about bare accusations (3.4);
-- the Clerk's blend (1.7).
+- the Clerk's blend (1.7);
+- whether a bus should earn evil trust, which today it barely does (2.7).
