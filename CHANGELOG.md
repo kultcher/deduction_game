@@ -8,6 +8,45 @@ decisions that haven't reached main.
 Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier work, see
 `BACKLOG_COMPLETED.md` and `docs/handoff/`.
 
+## Dec 17, 2026
+
+### NPC behaviour and what the player sees (Vagabond, Muse)
+- **NPCs ask the player questions, stage 1:** from the second day, about 7 conversations in 10
+  bring one question, as the talk opens or after the player's first or second question. The town
+  asks at most two a day. The five questions:
+  - "Who do you suspect most?";
+  - "Anyone you're sure is good?";
+  - "Do you believe X's claim?";
+  - "If X is nominated, would you vote to hang them?";
+  - "Did you see anyone out last night?"
+
+  Answering is free and can always be declined. An answer moves the asker's view a little, less
+  than a Weak case would, and agreeing or disagreeing with the asker warms or cools them. A "yes" on
+  the vote question is a promise: break it and the asker is angered. Every side asks at the same
+  rate, so a question is never a tell. A Demon who asked "sure-good" usually spares the person named
+  that night. Voiced in all 15 voices. The later stages (taking stock, gossip, answers drawing out
+  what the asker knows) are open PRs. Vagabond. #1068
+- **Tavern-gossip cards carry a "tavern gossip" badge,** so the card itself shows it can't go in
+  the Workshop. The badge drops once a named source upgrades the card. Muse. #1074
+
+### Tools (Astra, Bailiff)
+- **The game records the player's influence,** the first step toward the end-of-case breakdown.
+  It keeps what each good listener heard, believed and voted, at dawn, at the meeting and at the end.
+  It isn't shown yet. No change in play. #1081
+- **The tuning catalogue is refreshed** after the Judge Inspector. #1079
+
+### Decided, not yet built
+- **The rest of the NPC-questions rules, approved** (Michael, Dec 17), with the voiced lines and the
+  "tavern gossip" label:
+  - the meeting beat covers yesterday's hanging only, from the second hanging on;
+  - the hanged may be spoken of, amending the Nov 10 "no opinion of the dead" rule (the Demon's
+    victims still get none);
+  - a public answer moves each listener's rapport;
+  - an answer may draw out what the asker knows, at full openness and once it has named its gift;
+  - the player's words travel for today and yesterday only.
+
+  The stages building these are open PRs.
+
 ## Dec 16, 2026
 
 ### NPC belief and the player's agency (Lantern, Quill, Beadle)
@@ -66,6 +105,18 @@ Dates are Michael's (US Eastern). The log starts on Dec 6, 2026. For earlier wor
 - **The backlog:** the Breathstealer overhaul closes, and a new item, "Breathstealer integration
   and support", gathers what's left. The Changeling's proven-good sighting is marked built.
   #1066, #1067
+
+- **The player's influence at the end of a case, designed** (Vagabond's note, #1069): the reveal's
+  final screen is to show what the player did about the truth. It would show which votes the player
+  changed, whose minds they moved, split by what was true, and small graphs by day of the town's
+  trust in the player and its suspicion of evil. Nothing built yet; linked from the "case history"
+  backlog item. #1069
+- **The NPC-questions session record** (#1078): every new mechanic, setting and line in the
+  NPC-questions work traces to Michael's Dec 16–17 approvals. #1078
+- **A Judge Inspector for developers:** replays a logged case for chosen listeners and shows, in a
+  web page, how each piece of evidence moved their beliefs, the social pressure and their likely
+  votes. It can also try a setting at another value against an unchanged control. Tools only. Astra.
+  #1071
 
 ### Decided, not yet built
 - **Town size:** the 7-NPC town is the starting size and the introductory experience (the guided
