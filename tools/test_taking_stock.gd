@@ -1,8 +1,9 @@
-## Taking stock, stage 2a (docs/design/npc_questions.md section 1; sim/taking_stock.gd; Michael,
+## Taking stock, stages 2a and 2b (docs/design/npc_questions.md section 1; sim/taking_stock.gd; Michael,
 ## Dec 11 and 17): what an NPC makes of the hanged, in private. A good soul's reading follows its own
 ## belief; evil blends with the town or disrupts (the lull, doubt), holds to it for the day and logs
 ## each lie; asking about a hanged person and "This case" agree; the two new questions ("Did we get
-## that right?", "How many have we hanged?") and their answers.
+## that right?", "How many have we hanged?") and their answers. Stage 2b: the meeting beat over
+## yesterday's hanging (speakers, the room strip, the player agreeing or keeping quiet).
 ##   godot --headless --path . --script res://tools/test_taking_stock.gd
 ## Deals are passive 10-NPC games found with FixtureSeeds (setup only: a hanging of the needed kind
 ## has happened). Which way evil leans, and which question is asked, is steered through
@@ -16,6 +17,8 @@ const Stock = preload("res://sim/taking_stock.gd")
 const NpcQuestions = preload("res://sim/npc_questions.gd")
 const GameQuestions = preload("res://game/game_questions.gd")
 const FixtureSeeds = preload("res://tools/fixture_seeds.gd")
+const Credibility = preload("res://game/credibility.gd")
+const GameMeeting = preload("res://game/game_meeting.gd")
 
 var fails = 0
 var checks = 0
@@ -57,6 +60,7 @@ func _init() -> void:
 		_stock_question(g, g_id)
 		_count_question(g)
 		_evil_doubt(g, m_id)
+		_beat(g)   # last: it moves the clock to the next meeting, and the player's answer moves trust
 	_done()
 
 func _done() -> void:
@@ -122,6 +126,15 @@ func _lies(g, n_id: String, t_id: String) -> int:
 			k += 1
 	return k
 
+## The meeting's beat (2b) may already have fixed what this evil soul says of the hanged today; forget
+## it, so the check sees the draw it pins.
+func _fresh_day(g, ev) -> void:
+	if g.w.evil_plan.has("stock_said"):
+		g.w.evil_plan["stock_said"].erase(ev.id)
+
+func _logged(g, type: String, target: String) -> int:
+	return g.w.dlog.entries.filter(func(e): return str(e.get("type", "")) == type and str(e.get("target", "")) == target).size()
+
 
 # ------------------------------------------------------------------ checks
 
@@ -157,10 +170,12 @@ func _good_reads(g, hanged: String) -> void:
 func _evil_lull(g, hanged: String) -> void:
 	var t = g.w.by_id[hanged]
 	var ev = g.w.living().filter(func(x): return x.is_evil())[0]
+	_fresh_day(g, ev)
 	blend_draw = 0.999
+	var lies_before: int = _lies(g, ev.id, t.id)
 	var st: Dictionary = Stock.stated(g.w, ev, t)
 	_check(Stock.is_evil_band(str(st.band)) and st.lie, "disrupting, %s calls the hanged innocent %s one of them (%s)" % [ev.name, t.name, st.band])
-	_check(_lies(g, ev.id, t.id) == 1, "the lie is logged once, with its reason")
+	_check(_lies(g, ev.id, t.id) == lies_before + 1, "the lie is logged once, with its reason")
 	_check(g.w.evil_plan.get("stock_said", {}).get(ev.id, {}).has(t.id), "and what it said is kept")
 	blend_draw = 0.0
 	_check(str(Stock.stated(g.w, ev, t).band) == str(st.band), "the same day, it holds to it whatever the draw")
@@ -184,6 +199,7 @@ func _evil_lull(g, hanged: String) -> void:
 func _evil_doubt(g, hanged: String) -> void:
 	var t = g.w.by_id[hanged]
 	var ev = g.w.living().filter(func(x): return x.is_evil())[0]
+	_fresh_day(g, ev)
 	blend_draw = 0.999
 	var st: Dictionary = Stock.stated(g.w, ev, t)
 	_check(str(st.band) == "good" and st.lie, "disrupting, %s calls its hanged teammate %s innocent" % [ev.name, t.name])
@@ -245,3 +261,66 @@ func _count_question(g) -> void:
 	_check(int(uc.low) == 0 and int(uc.high) > 0 and str(ulines[1].get("statement", "")).contains("may still"),
 		"zero low with nonzero high qualifies full-strength phrasing (%s)" % str(ulines[1].get("statement", "")))
 	g.w.evil_plan["stock_said"] = saved_stock
+
+
+## Stage 2b: the meeting took stock of yesterday's hanging after the testimony. Speakers say what they
+## make of it and the count; the room strip shows where everyone else stands; the player may agree
+## before the town (a statement on every record, rapport by each listener's own reading) or keep quiet.
+func _beat(g) -> void:
+	# The deal's hangings were recorded after its meeting opened, the latest today: take the clock to
+	# the next meeting, where that hanging is yesterday's, and open the beat as the meeting does.
+	g.w.day += 1
+	g.state = "meeting"
+	GameMeeting._stock_beat(g)
+	var t = Stock.beat_target(g.w)
+	_check(t != null, "two hangings, the latest yesterday: the meeting takes stock of it")
+	if t == null:
+		return
+	_check(str(g.stock_beat.get("target", "")) == t.id and int(g.stock_beat.get("day", -1)) == g.w.day, "the meeting took stock of yesterday's hanging of %s" % t.name)
+	_check(_logged(g, "stock_beat", t.id) == 1, "once, and logged")
+	var speakers: Array = Stock.beat_speakers(g.w, t)
+	_check(speakers.size() >= 1 and speakers.size() <= 3 and speakers.all(func(e): return e.n.alive and Stock.clarity(str(e.band)) >= 1),
+		"one to three living souls with a view speak to it (%d)" % speakers.size())
+	var r: Dictionary = Stock.beat(g.w, "On %s:" % t.name)
+	var first: Dictionary = r.lines[0]
+	var room: Dictionary = first.get("room", {})
+	var ids: Array = room.get("people", []).map(func(p): return str(p.speaker))
+	_check(not room.is_empty() and r.lines.slice(1).all(func(l): return l.get("room_hold", false)), "the room strip rides on the first line and holds for the rest")
+	_check(not ids.any(func(id): return id in r.speakers) and ids.size() + r.speakers.size() == g.w.living().size(), "it shows every living listener but the speakers")
+	var listener_npc = g.w.by_id[str(ids[0])] if not ids.is_empty() else null
+	if listener_npc != null:
+		listener_npc.silenced = true
+		var rs: Dictionary = Stock.beat(g.w, "On %s:" % t.name)
+		var sil_ids: Array = rs.lines[0].get("room", {}).get("people", []).map(func(p): return str(p.speaker))
+		_check(not sil_ids.has(listener_npc.id) and not rs.speakers.has(listener_npc.id),
+			"silenced %s stays out of both speakers and the room strip" % listener_npc.name)
+		listener_npc.silenced = false
+	_check(room.get("people", []).all(func(p): return str(p.kind) == Stock.room_kind(str(Stock.stated(g.w, g.w.by_id[str(p.speaker)], t).band))),
+		"each stands where their own reading puts them")
+	# The player agrees before the town.
+	g.state = "meeting"
+	g.talk_with = null
+	var bands: Dictionary = {}
+	var trust: Dictionary = {}
+	for l in g.w.living():
+		bands[l.id] = str(Stock.stated(g.w, l, t).band)
+		trust[l.id] = float(l.trust)
+	g.command("agree")
+	_check(g.stock_beat.is_empty() and _logged(g, "player_stock", t.id) == 1, "'agree' answers it once")
+	var warmed: bool = true
+	var cooled: bool = true
+	var recorded: bool = true
+	for l in g.w.living():
+		if Stock.is_evil_band(bands[l.id]) and l.trust < trust[l.id]:
+			warmed = false
+		if Stock.is_good_band(bands[l.id]) and l.trust > trust[l.id]:
+			cooled = false
+		if not l.claim_record.has(t.id):
+			recorded = false
+	_check(warmed, "listeners who think %s was one of them don't think less of the player" % t.name)
+	_check(cooled, "listeners who think %s innocent don't think more of the player" % t.name)
+	_check(recorded, "and it's a statement on every listener's record of the player")
+	# Any other command keeps quiet.
+	g.stock_beat = {"target": t.id, "day": g.w.day}
+	g.command("wait")
+	_check(g.stock_beat.is_empty() and _logged(g, "player_stock", t.id) == 1, "carrying on keeps quiet on it")
