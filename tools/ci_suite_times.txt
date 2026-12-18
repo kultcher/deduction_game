@@ -64,6 +64,7 @@ test_connections_cases 16.2
 test_connections_core 125.0
 test_connections_pairings 17.4
 test_connections_why 4.0
+test_contextual_option_badge 12.0
 test_control_flow 15.0
 test_conversation_gifts 16.3
 test_conversation_nights 5.9
