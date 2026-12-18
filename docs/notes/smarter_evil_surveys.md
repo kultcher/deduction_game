@@ -3,7 +3,7 @@
 Claude-Beadle, Dec 18, for the smarter-evil item ([docs/design/smarter_evil.md](../design/smarter_evil.md),
 section 2; Michael's rulings of Dec 18). It surveys what is built and measures before anything is
 built. Code references are to `main` at 7f387cb. Lantern contributed the judge's side (section 1.4).
-Quill measured how often evil's made-up readings come out true (section 1.7). Lantern's
+Quill measured how often evil's made-up readings come out true (section 1.6). Lantern's
 bus-trust sweep is pending and goes in a follow-up when it lands.
 
 Contents:
@@ -87,7 +87,7 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
 - **No lie is saved** for a decisive day, such as a close vote or the last few alive.
 - **No running "credit":** evil has no measure of how much the town trusts its gift, to spend later.
 
-### 1.7 How often evil's made-up readings are true (Quill)
+### 1.6 How often evil's made-up readings are true (Quill)
 
 **Setup:**
 
@@ -100,7 +100,7 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
   Gravedigger, Clerk and Surveyor readings, and 14 of 15 for the Archivist.
 - **Not judged:** Medium, Psychologist, Rumormonger and Sexton. Their truth needs a bespoke check.
 - **Never bluffed in these games:** Augur, Confessor, Executor, Registrar, Magistrate and Chronicler.
-  - So the Augur's and Confessor's rules in 1.2 and 1.6 aren't measured here.
+  - So the Augur's and Confessor's rules in 1.2 and 1.7 aren't measured here.
 
 | Faked gift | Readings | True | A random answer would be |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
 - **Clerk:** 0 of 10. Every one vouched for a fellow evil.
   - No blend confirmation of an early claimer happened in 40 games. At a 0.35 roll that's about a
     1-in-75 chance for 10 readings.
-  - So the blend's other conditions rarely hold. See the 0.35 oddity in 1.6.
+  - So the blend's other conditions rarely hold. See the 0.35 oddity in 1.7.
 - **Reworking:** a reworked reading was never true (0 of 23). Reworking swaps one lie for a safer one.
 
 **What it means for the judge and for options A–C:**
@@ -154,7 +154,7 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
   by design, and see whether any change to evil's behaviour shifts these rates. Fitting the judge to
   evil's habits gift by gift would make it out-deduce the player.
 
-### 1.6 Oddities to look at
+### 1.7 Oddities to look at
 
 - **The Clerk blends at 0.35 every time** (`sim/roles/clerk.gd`, line 117). It doesn't use
   `blend_chance`, which would give 0.65 for a first claim. Verified.
@@ -301,8 +301,8 @@ estimate is still settling. Take "roughly twice as often" as the safe reading.
 
 ## 4. Small things found on the way
 
-- The Clerk's fixed 0.35 blend (1.6).
-- The Confessor's nightly re-roll (1.6).
+- The Clerk's fixed 0.35 blend (1.7).
+- The Confessor's nightly re-roll (1.7).
 - The Minion's private doubt of its Demon (2.6).
 
 ## Proposed for the backlog
@@ -311,4 +311,4 @@ None added here. Items for Michael go to Seneschal:
 
 - the Minion-private-doubt guard (2.6);
 - what to do about bare accusations (3.4);
-- the Clerk's blend (1.6).
+- the Clerk's blend (1.7).

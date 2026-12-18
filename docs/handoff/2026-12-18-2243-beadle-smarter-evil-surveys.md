@@ -54,7 +54,7 @@ Sent to Seneschal, not added:
 
 ### Truth rates (Quill)
 
-- Quill's measurement is folded in as section 1.7.
+- Quill's measurement is folded in as section 1.6.
 - Overall, 22% of evil's made-up readings are true, near what a random answer would give.
 - Gift by gift it varies:
   - Gravedigger and Lamplighter are true well above random;
