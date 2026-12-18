@@ -64,6 +64,7 @@ test_connections_cases 16.2
 test_connections_core 125.0
 test_connections_pairings 17.4
 test_connections_why 4.0
+test_contextual_option_badge 12.0
 test_control_flow 15.0
 test_conversation_gifts 16.3
 test_conversation_nights 5.9
@@ -342,6 +343,7 @@ test_tutorial_walkthrough 19.6
 test_ui 13.3
 test_ui_controls 13.8
 test_ui_nov30 8.2
+test_uncertain_yes 7.0
 test_unrequited_counterclaim 6.1
 test_unrequited_no_accuse 18.4
 test_unrequited_withhold 74.4

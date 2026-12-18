@@ -53,6 +53,8 @@ const LINES = {
 	"support_exonerate_recall": "Don't go forgetting what my gift told me: {reading}.",
 	"support_doubt_for": "I've known {target} since we were young, and they never had it in them... did they?",
 	"vote_yes_doubtful_friend": "Forgive me, {nominee}. I've known you since we were young, and it near breaks me to do this.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though it was a near thing: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though it was touch and go for me.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, dear, there's something I've not said yet:",
 	"call_on_nothing": "I've told the town all I know, and that's the honest truth.",
 	"withheld_defer_friend": "There's more, but it touches someone dear to me. Let me be sure before I say it.",

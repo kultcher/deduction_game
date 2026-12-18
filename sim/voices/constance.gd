@@ -53,6 +53,8 @@ const LINES = {
 	"support_exonerate_recall": "I would remind the town what my gift has shown me: {reading}.",
 	"support_doubt_for": "I have known {target} a long time, and I would not have thought them capable of this. I find I cannot say so with the certainty I would like.",
 	"vote_yes_doubtful_friend": "{nominee}, I take no pleasure in this. My regard for you has not changed; my judgement has.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though only narrowly: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though I confess it was a near thing.",   # Michael, Dec 18
 	"call_on_share": "Since you ask, there is a matter I have not yet put before the town:",
 	"call_on_nothing": "I have told the town everything I know.",
 	"withheld_defer_friend": "There is more, but it concerns someone close to me, and I will be certain before I speak.",

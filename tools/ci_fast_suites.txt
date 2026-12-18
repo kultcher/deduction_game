@@ -45,6 +45,7 @@ test_confessed_night
 test_confessor_rework
 test_connections_cases
 test_connections_why
+test_contextual_option_badge
 test_control_flow
 test_conversation_nights
 test_credibility_disagreement
@@ -261,6 +262,7 @@ test_tutorial_case
 test_tutorial_controller
 test_tutorial_kit
 test_ui_nov30
+test_uncertain_yes
 test_unrequited_counterclaim
 test_veteran_home_block
 test_vote_shape

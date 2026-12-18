@@ -10,6 +10,7 @@ const Mind = preload("res://sim/mind.gd")
 const MindPodium = preload("res://sim/mind_podium.gd")
 const CardList = preload("res://ui/card_list.gd")
 const EvidenceContext = preload("res://ui/evidence_context.gd")
+const OptionBadge = preload("res://ui/option_badge.gd")
 
 static func show(m, content: Control, anchor: Control) -> void:
 	# Clicking the same button again closes its menu.
@@ -194,9 +195,10 @@ static func offer(m, anchor: Control) -> void:
 		var col = column("Apologise for… (uses a question)")
 		for i in range(open.size()):
 			var idx: int = i + 1
-			m._button(col, Game.grievance_text(open[i]), func():
+			# Only there while an apology is owed (Michael, Dec 18: mark contextual options).
+			OptionBadge.mark(m._button(col, Game.grievance_text(open[i]), func():
 				m.popup.hide()
-				m._run("apologise %d" % idx))
+				m._run("apologise %d" % idx)))
 		var h = HBoxContainer.new()
 		h.add_theme_constant_override("separation", 16)
 		h.add_child(v)
