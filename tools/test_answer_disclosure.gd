@@ -7,6 +7,7 @@
 ## trust in the player is raised with Mind.set_trust, as rapport would raise it. The answers go through
 ## NpcQuestions.answer, the function the game's answer command calls.
 extends SceneTree
+const MindAnswers = preload("res://sim/mind_answers.gd")
 
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
@@ -175,20 +176,30 @@ func _guards_and_reading(w, n, x, b: Dictionary) -> void:
 func _lie_reason(w) -> void:
 	var teller = null
 	var idx: int = -1
+	# Prefer one past the first entry, so telling it is out of order (Codex on #1077).
 	for p in w.living().filter(func(q): return q.is_evil()):
 		for i in p.info_log.size():
-			if p.info_log[i].get("fake", false):
+			if p.info_log[i].get("fake", false) and (teller == null or (idx == 0 and i > 0)):
 				teller = p
 				idx = i
-				break
-		if teller != null:
-			break
 	if teller == null:
 		print("SKIP no evil soul in this deal carries a made-up reading yet")
 		return
 	var e: Dictionary = teller.info_log[idx]
 	var t = w.living_good()[0]
+	# Held back and off the reveal list, as a lie the liar was keeping quiet is (Evil.tell_quiet's
+	# states), and out of order: told before the readings ahead of it (Codex on #1077).
+	e["quiet"] = true
+	e["unlisted"] = true
+	e.erase("heard")
+	teller.told_readings = 0
+	var told_before: int = teller.told_readings
 	AnswerDisclosure.tell(w, teller, {"kind": "reading", "i": idx, "e": e, "direction": "evil", "target": t.id, "backs": false})
+	_check(e.get("heard", false) and not e.has("unlisted"), "a held-back made-up reading drawn out is marked heard and goes on the reveal")
+	_check(w.dlog.entries.any(func(x): return str(x).contains("fake_info") and str(x).contains(teller.id)), "with its fake_info event")
+	_check(MindAnswers.reading_disclosed(teller, e) and MindAnswers.told_privately(teller, idx), "told out of order (from index %d, none told before), it counts as told to the player" % idx)
+	if idx > 0:
+		_check(not MindAnswers.told_privately(teller, 0) or teller.dialogue_memory.get("told_player_readings", {}).has("0"), "while the readings ahead of it stay untold")
 	var lies: Array = w.dlog.entries.filter(func(x): return str(x).contains("made-up") and str(x).contains("Told the Demonologist"))
 	_check(not lies.is_empty() and str(lies.back()).contains("to mislead"), "the made-up reading is logged as a lie with its reason (%s)" % (str(lies.back()) if not lies.is_empty() else "none"))
 

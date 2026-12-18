@@ -42,7 +42,7 @@ static func _visibility_maps(w, mind, real_npc) -> Dictionary:
 		var rid: String = WorkshopLedger.reading(real_npc.id, en).id
 		if en.get("shared", false):
 			public_ids[rid] = true
-		if i < real_npc.told_readings:
+		if load("res://sim/mind_answers.gd").told_privately(real_npc, i):
 			player_ids[rid] = true
 	for p in w.npcs:
 		if p == real_npc:
@@ -162,7 +162,7 @@ static func _resolve_shared_reason(w, mind, real_npc, t_id: String, raw: Diction
 		var r_eid: String = info_eid(real_npc.id, en) if not en.is_empty() else ("info:%s:%d:%s" % [real_npc.id, cnight, crole])
 		var self_shared: bool = not en.is_empty() and bool(en.get("shared", false))
 		var board_pub: bool = public_ids.has(cid)
-		var told_direct: bool = idx >= 0 and idx < real_npc.told_readings
+		var told_direct: bool = load("res://sim/mind_answers.gd").told_privately(real_npc, idx)
 		var board_plr: bool = player_ids.has(cid)
 		# Whether an own reading is revealable is a matter of the reading itself: whether the town
 		# (or the Demonologist) has it and knows it's theirs (shared by them, the gift claimed, or

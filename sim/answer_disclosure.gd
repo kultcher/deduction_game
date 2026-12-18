@@ -169,6 +169,10 @@ static func tell(w, n, d: Dictionary) -> Dictionary:
 				n.told_readings += 1
 			n.max_tier = maxi(n.max_tier, 4)
 			lines.append_array(M.info_lines(w, n, [e], "player", true))
+			# A made-up reading it was keeping quiet goes the way any told one does: marked heard, its
+			# frame registered, back on the cover mind, and its gift-turned excuse if it has one (Codex
+			# on #1077; MindAnswers._quiet_lies_told).
+			load("res://sim/mind_answers.gd")._quiet_lies_told(w, n, [e], lines)
 			facts.append(M.info_fact(w, n, e))
 			facts.append_array(preload("res://sim/roles/psychologist.gd").companion_facts(w, n, e))
 			if n.is_evil():
