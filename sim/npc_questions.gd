@@ -249,9 +249,19 @@ static func reception(w, n, t_id: String, direction: String) -> String:
 	var top_two: bool = ranked.slice(0, 2).has(t_id)
 	var suspected: bool = s >= Q.AGREE_MIN_SUSP and top_two
 	var cleared: bool = s < Q.CONTRADICT_BELOW or float(n.npc_trust.get(t_id, 0.5)) >= Q.CONTRADICT_FRIEND
+	var how: String
 	if direction == "evil":
-		return "agree" if suspected else ("contradict" if cleared else "neutral")
-	return "agree" if cleared and not suspected else ("contradict" if suspected else "neutral")
+		how = "agree" if suspected else ("contradict" if cleared else "neutral")
+	else:
+		how = "agree" if cleared and not suspected else ("contradict" if suspected else "neutral")
+	# An evil asker reads its cover mind, which doesn't know its teammates: unchecked, a Minion would
+	# answer "I thought the same of" its own Demon, or doubt the player calling its Demon good. It never
+	# agrees with or doubts the player about its own Demon (Michael, Dec 15; #1045; Beadle on #1068).
+	# A Demon talking of its Minion is left as it is: bussing a Minion is fine (Michael, Dec 15).
+	if n.is_evil() and _evil().is_teammate(w, n, t_id) and w.by_id.has(t_id) and C.is_demon(w.by_id[t_id].role):
+		if (direction == "evil" and how == "agree") or (direction == "good" and how == "contradict"):
+			how = "neutral"
+	return how
 
 
 ## The push an answer leaves on n's acting suspicion of t (signed log-odds at full credibility).

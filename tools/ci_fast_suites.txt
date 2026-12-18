@@ -93,6 +93,7 @@ test_hint_families
 test_home_refusals
 test_honest_forgetting
 test_honest_mistake
+test_influence_record
 test_judge_for_profile
 test_judgement_boost
 test_juror_claims

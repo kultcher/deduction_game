@@ -312,6 +312,7 @@ func _test_gossip_upgrade_clears_rumour_flags() -> void:
 		"data": {"pair": [b.id, c.id], "role": "archivist"},
 		"text": "Rumour says the Clerk saw the Archivist among %s and %s." % [b.name, c.name],
 	})
+	_check("tavern_gossip" in CardModel.badges(g.board[gossip_n - 1]), "a tavern-gossip card carries the tavern gossip badge")
 	var upgraded_n: int = GameBoard.add_card(g, {
 		"kind": "info", "role": "clerk", "day": 0,
 		"source": a.id, "subject": [b.id, c.id],
@@ -325,6 +326,7 @@ func _test_gossip_upgrade_clears_rumour_flags() -> void:
 	_check(card.get("workshop_usable", true), "upgraded card is workshop_usable")
 	_check(card.get("pressable", true), "upgraded card is pressable")
 	_check(card.get("source", "") == a.id, "upgraded card attributes the named reader")
+	_check(not ("tavern_gossip" in CardModel.badges(card)), "and the badge goes with the rumour flags")
 
 func _test_psychologist_day_role_summary() -> void:
 	var g = _game(8107)

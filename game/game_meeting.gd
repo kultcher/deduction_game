@@ -265,6 +265,7 @@ static func _player_nomination(g, rest: String, progress: Callable = Callable())
 	if not card.is_empty() and not GamePresentation._presentation_gate(g, card, g.w.living().filter(func(v): return v != n), [n.id], "deduction", "nomination"):
 		return
 	g.w.open_nomination("player", n.id)
+	g.influence.nomination(g.w, "player", n.id)
 	Credibility.record_public(g, "evil", n.id, Tuning.Trust.CRED_WEIGHT_FORMAL if not card.is_empty() else Tuning.Trust.CRED_WEIGHT_BARE_NOMINATION)
 	g.town_quiet = false
 	if card.is_empty():
@@ -376,6 +377,7 @@ static func _next_npc_nomination(g) -> bool:
 	if not cursed_by.is_empty():
 		g._line(cursed_by)
 	g.w.open_nomination(nm["by"], nm["nominee"], nm["reason"])
+	g.influence.nomination(g.w, nm.by, nm.nominee, nm.get("case_facts", []), nm.get("spoken_facts", []))
 	g.w.meeting["pending"]["case_facts"] = nm.get("case_facts", []).duplicate(true)
 	if not nm.get("spoken_facts", []).is_empty():
 		g.w.meeting["pending"]["spoken_facts"] = nm.spoken_facts.duplicate(true)
@@ -521,6 +523,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			var by_c: String = str(nm["by"])
 			g.w.clemency()
+			g.influence.add(g.w, "clemency", {"by": by_c, "nominee": t.id})
 			g._narr("You raise your hand and invoke Clemency. %s is spared; the nomination is struck." % t.name)
 			var struck: Dictionary = nomination_card(g, t.id, by_c, [], [], "none", 0, 0, "struck")
 			struck["outcome"] = "spared"
@@ -547,6 +550,7 @@ static func _nomination_command(g, verb: String, rest: String, progress: Callabl
 			_run_supporters(g)
 			GameScreens.capture_prediction(g, "before_vote", {"nominee": t.id, "player_yes": yes})
 			var res: Dictionary = g.w.vote_pending(yes)
+			g.influence.ballot(g.w, res, g.prediction_snapshots[-1].id)
 			# A yes is a weak public claim that the nominee is evil, for the track record (Michael,
 			# Nov 19). A no claims nothing: it's the default. Your own nominee is already on record.
 			if res["player_yes"] and res["by"] != "player":
@@ -822,11 +826,13 @@ static func _show_martyr_declaration(g) -> void:
 static func _close_meeting(g) -> void:
 	if g.w.meeting.get("closed", false): return
 	var frozen = GameScreens.capture_prediction(g, "before_execution", {"on_block": g.w.meeting["block"]})
+	g.influence.snapshot(g.w, "meeting_close", frozen.id)
 	if g.w.meeting["block"] != "":
 		g.w.dlog.add("player_execution_context", "player", g.w.meeting["block"], {"prediction_id": frozen["id"],
 			"known_cards": g.board.filter(func(c): return not c.get("deleted", false)).map(func(c): return c["n"])},
 			"Evidence and private theory available before execution; no automatic judgement of whether a mistake was reasonable.")
 	var ex = g.w.end_meeting(func(n): _show_martyr_declaration(g); _last_words(g, n))
+	g.influence.resolution(g.w, ex, g.w.meeting.get("martyr", {}))
 	_show_martyr_declaration(g)
 	var martyred: bool = ex != "" and g.w.meeting.has("martyr")
 	_settle_nominations(g, "" if martyred else str(ex), str(g.w.meeting["martyr"]["saved"]) if martyred else "")

@@ -111,6 +111,9 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 		result.dialogue["voiced_text"] = rep_line["text"]
 		g.w.dlog.trace_event("workshop_repeat", n.id, "", {"card": card.get("n", 0), "venue": venue}, "Reuse an unchanged discussion without evaluating or rewarding it again.")
 		return result
+	# Keep the pre-refresh value even for responses that skip the voiced stance (Michael, Dec 17).
+	var headline: Dictionary = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)[0]
+	var influence_before: float = Mind.susp(n, headline.conclusion.get("a", ""))
 	var original_ids: Array = snapshot.selected.duplicate()
 	original_ids.sort()
 	var target_ids = targets.duplicate()
@@ -142,7 +145,6 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			return _unavailable(g, n, card, "proposals", proposed.issues)
 	var earlier: Array = state.get("facts", []).duplicate()
 	var novelty_ids = Shared.endorsed_facts(snapshot, snapshot.root)
-	var headline: Dictionary = snapshot.arguments.filter(func(a): return a.board_number == snapshot.root)[0]
 	var fresh: Array = novelty_ids.filter(func(id): return id not in earlier and not state.get("rewarded_facts", {}).has(id))
 	var previous_focus: Array = state.get("attention_focus", []).duplicate()
 	state["attention_focus"] = original_ids.duplicate()
@@ -263,6 +265,12 @@ static func _present(g, n, card: Dictionary, targets: Array, direction: String, 
 			if not was_def_hear:
 				Mind.flush_beliefs(g.w, n)
 	var voiced_stance: String = assessment.stance
+	if not n.is_shadow and g.w.by_id.has(stance_subject):
+		g.influence.add(g.w, "presentation", {
+			"listener": n.id, "subject": stance_subject, "claim": headline.conclusion.type,
+			"venue": venue, "card": card.get("n", 0), "key": key, "repeat": repeated,
+			"before": influence_before, "after": Mind.susp(n, stance_subject),
+			"selected": original_ids, "newly_endorsed": fresh})
 	var already_aligned: bool = false
 	var fell: bool = false  # the case moved their belief away from the claim
 	var stance_after: float = -1.0  # the belief the voiced stance was read from, for the log
