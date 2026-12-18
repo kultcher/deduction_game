@@ -1,4 +1,4 @@
-# Astra — Player influence 2, ballot and belief estimates
+# Astra â€” Player influence 2, ballot and belief estimates
 
 - **Base** main at cbec2a6f (same tree as #1081), branch codex/influence-attribution.
 - **Status** Attribution complete, screen still to come. No tuning or intended behaviour change.
@@ -38,3 +38,20 @@ and target-keyed claims). No screen or player-facing copy in this PR.
   exactly (1,183 records). Against baseline_e12cf0a, 900 identical and four seeds with
   the same small floating-point differences as stage one (all pass at 1e-9). Leave the
   zero-tolerance Linux check to CI. No rebaseline requested.
+
+## Quill follow-up (Dec 18)
+
+- Added test_influence_cases to fast CI. Both paths reach a real ballot and check the
+  comparison and summary for the listener. One files a Seer report and a new sighting
+  through the canvas and nominates on it. The other replays the deal, calls the private
+  group hearing for both names and then nominates without another case.
+- In the local deal the hearing of case #23 left the reading with two sources (Merrin
+  and the case) and the sighting with just the case. The test allows later corroboration.
+  The listener voted no. Neither test requires a flip or a particular deal.
+- No scoring change. For a future evidence-inclusive comparison, check listener-specific
+  owners at the ballot and remove exclusively player-supplied facts together. Trace
+  testimony and relays before assuming they supply independent support. Newly endorsed
+  is a reward filter and cannot establish sole ownership. The single-card explanation
+  helper returns judge probabilities, so it cannot directly stand in for a vote.
+- Windows rerun of test_influence_cases (15 checks, 9.9s), test_influence_record and
+  test_influence_attribution. Tests and handoff only, no golden changes.
