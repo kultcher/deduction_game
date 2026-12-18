@@ -135,8 +135,9 @@ Settled before stage 1 was built. Where these differ from the sections below, th
   or carry on and keep quiet. Saying it is a statement on every listener's credibility record, and
   moves rapport by each listener's own reading (`Questions.AGREE_BONUS` up, `CONTRADICT_DROP` down;
   no change for a listener who can't say). It doesn't push anyone's view: that stays a private answer.
-- **For later:** voiced lines for the three room-strip keys (fallbacks only for now); feeding the
-  beat into the evil count, after a playtest.
+- **Voiced lines for the three room-strip keys:** built in all 15 voices (#1077; approved by
+  Michael, Dec 17).
+- **For later:** feeding the beat into the evil count, after a playtest.
 
 ## Decided for stage 3: passed on, cited, held to (Michael with Claude-Vagabond, Dec 17)
 

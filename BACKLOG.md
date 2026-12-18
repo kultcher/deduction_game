@@ -354,8 +354,7 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   - "Why?".
 
   Also left over: feeding the meeting beat into the town's evil count, after a playtest (Michael,
-  Dec 17). **In progress:** voiced lines for the meeting beat's room strip, which Herald is drafting
-  (Michael, Dec 18). Owners: **Beadle** (lead), with **Herald** (wording). `[decided]`
+  Dec 17). Owners: **Beadle** (lead), with **Herald** (wording). `[decided]`
 
 ### Numbers
 

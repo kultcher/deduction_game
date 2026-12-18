@@ -18,10 +18,11 @@ session notes are kept for the record; code pointers may have moved since.
   - stage 3, answers passed on, cited and held to (#1076);
   - answers drawing out what the asker knows, and the active bot answering (#1077);
   - the guards: a Minion never speaks against its own Demon from the floor (#1080), and one ask
-    per conversation shared with Lookout requests (#1085).
+    per conversation shared with Lookout requests (#1085);
+  - the voiced lines for the meeting beat's room strip, in all 15 voices (#1077; Michael, Dec 17).
 
-  Every decision traces to Michael (Dec 11, 16 and 17), recorded with #1078. The unbuilt questions,
-  the evil-count leftover and Herald's room-strip lines are the regular item "More NPC questions"
+  Every decision traces to Michael (Dec 11, 16 and 17), recorded with #1078. The unbuilt questions
+  and the evil-count leftover are the regular item "More NPC questions"
   (section 2). The entry as it stood:
 
   1. **NPC questions: the town asks back** (Michael, Dec 11; design decided the same day in

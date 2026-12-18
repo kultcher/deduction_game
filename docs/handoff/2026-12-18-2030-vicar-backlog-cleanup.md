@@ -2,7 +2,7 @@
 
 - **Base:** main
 - **Status:** docs-only PR, ready for Bailiff
-- **Next actor:** Bailiff (merge); Herald for the room-strip lines (briefed by Seneschal)
+- **Next actor:** Bailiff (merge)
 
 Michael's decisions came through Seneschal on Dec 18. Michael asked for the finished material to be
 cleaned out rather than crossed out in place, so the Priority list no longer carries stubs, struck-out
@@ -20,7 +20,9 @@ their PR numbers.
   #1068, #1072, #1073, #1076, #1077, and the guards #1080 and #1085.
   - **New item, "More NPC questions"** (section 2, NPC behaviour, `[decided]`, under the Dec 11
     staging). It lists the unbuilt questions from the design note, plus the leftover of feeding the
-    meeting beat into the evil count after a playtest. Herald's room-strip lines are in progress.
+    meeting beat into the evil count after a playtest.
+  - The room strip's voiced lines are recorded as built (#1077, approved Dec 17), as Seneschal
+    corrected. The design note's "For later" line is fixed to match.
   - The design note's status line now says all planned stages are built.
 - **The Changeling (old Priority 5): closed.** The built work is recorded with #911, #912, #957,
   #958, #963, #966, #971 and #992. Of its open pieces:
