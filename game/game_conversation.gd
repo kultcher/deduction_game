@@ -1019,9 +1019,6 @@ static func _maybe_tell_trait(g, n, t, r: Dictionary) -> void:
 	g.w.dlog.add("trait_reveal", n.id, t.id, {"trait": key, "tier": tier, "value": t.traits[key], "via": n.id, "friend": friend, "rival": rival})
 
 
-const MAX_BONDS_TOLD = 2
-
-
 ## Town bonds use the haunt disclosure chance, but remain attributed profile notes.
 ## No relationship card or hidden Lover/private trust information is generated.
 static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
@@ -1041,19 +1038,26 @@ static func _maybe_tell_relationships(g, n, t, r: Dictionary) -> void:
 		return
 	var p = clampf(Tuning.Dialogue.SHARE_HAUNTS_BASE + Tuning.Dialogue.SHARE_HAUNTS_GOSSIP_SCALE * n.traits.get("gossip", 0.5) + Tuning.Dialogue.SHARE_HAUNTS_TRUST_SCALE * (n.trust - 0.5), 0.0, Tuning.Dialogue.SHARE_HAUNTS_CAP)
 	var roll = g.w.rng.randf()
-	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "thresholds": {"all": p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE, "one": p}, "outcome_chances": {"all": p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE, "one": p * (1.0 - Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE), "none": 1.0 - p}}, t.id)
+	g.w.observe_decision(n, "share_relationships", roll < p, {"inputs": {"gossip": n.traits.get("gossip", 0.5), "trust": n.trust}, "probability": p, "draw": roll, "threshold": p, "comparison": "<", "outcome_chances": {"one": p, "none": 1.0 - p}}, t.id)
 	if roll >= p:
+		return
+	# The opinion line already named the speaker's own tie to the subject: that is this answer's
+	# one relationship (Michael, Dec 18; Codex on #1094). Checked after the roll, so the decision
+	# draws are unchanged.
+	if not stated.is_empty():
 		return
 	# Filtered after the roll so the decision draws are unchanged. Ties to the dead belong to
 	# grief and gossip, not a "who are they close to" answer; the speaker's own ties come
-	# first; never more than two in one answer.
+	# first.
 	var living: Callable = func(e): return e.bond.people.all(func(id): return g.w.by_id[id].alive)
 	var said: Callable = func(e): return stated.any(func(sb): return sb.kind == e.bond.kind and e.bond.people.all(func(id): return id in sb.people))
 	unknown = unknown.filter(func(e): return living.call(e) and not said.call(e))
 	if unknown.is_empty():
 		return
 	unknown.sort_custom(func(a, b): return (n.id in a.bond.people) and not (n.id in b.bond.people))
-	var tell: Array = unknown.slice(0, MAX_BONDS_TOLD) if roll < p * Tuning.Dialogue.SHARE_RELATIONSHIPS_ALL_SHARE else [unknown[0]]
+	# At most one of the subject's ties per answer (Michael, Dec 18), the speaker's own first.
+	# The roll above is unchanged, so the decision draws are too.
+	var tell: Array = [unknown[0]]
 	var used_keys: Array = []
 	for entry in tell:
 		var bond: Dictionary = entry.bond

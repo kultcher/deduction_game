@@ -1102,7 +1102,6 @@ class Dialogue:
 	const SHARE_HAUNTS_CAP = 0.9
 	# One haunt at a time now that everyone has them (triage 3.5, Michael Nov 13): was 0.4.
 	const SHARE_HAUNTS_ALL_SHARE = 0.0
-	const SHARE_RELATIONSHIPS_ALL_SHARE = 0.4  # (relationships kept the old share)
 	## Added to the haunt roll when you know none of that person's haunts yet (Nov 10).
 	const SHARE_HAUNTS_NONE_KNOWN_BONUS = 0.2
 	const SHARE_TRAIT_BASE = 0.1

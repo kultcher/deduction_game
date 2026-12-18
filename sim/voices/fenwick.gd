@@ -72,6 +72,8 @@ const LINES = {
 	"support_exonerate_recall": "Cast your minds back, my friends, to what my gift told me: {reading}.",
 	"support_doubt_for": "I've known {target} an age, and in every tale I could tell of them, they would never stoop to this... would they?",
 	"vote_yes_doubtful_friend": "Of all the endings I'd have written for you, {nominee}, this was never one. Forgive me.",
+	"vote_yes_swing_close": "I voted to hang {nominee}, though by a whisker: {reason}.",   # Michael, Dec 18
+	"vote_yes_close": "Aye, though for me the tale nearly turned the other way!",   # Michael, Dec 18
 	"call_on_share": "Since you ask, a chapter I've not yet read aloud:",
 	"call_on_nothing": "The tale is told in full, my friend; there are no pages left.",
 	"withheld_defer_friend": "There's more, but it touches a dear friend, and I'll not misread the scene. Let me be sure.",
