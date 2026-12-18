@@ -938,6 +938,30 @@ static func citable_reason(w, n, t_id: String, audience: String = "town") -> Str
 		return rs["why"]
 	return ""
 
+## What evil can say against t: a lie of the team's already told (Evil.bluff_reason), or else a reason
+## borrowed from the town's talk, one its good self would give that the town already has (Michael,
+## Dec 18: "evil first borrows a reason from the town's talk about its frame"). "" for neither.
+static func _evil_reason(w, n, t) -> String:
+	var why: String = Evil.bluff_reason(w, n, t)
+	if why != "":
+		return why
+	why = citable_reason(w, n, t.id, "town")
+	if why != "":
+		w.dlog.think(n.id, "accuse", "Evil: borrows the town's own reason against %s: \"%s\"." % [t.name, why],
+			{"use": "borrowed_reason", "target": t.id})
+	return why
+
+## Whether evil, with no reason to give, would accuse t on nothing at all: nobody else has accused t at
+## this meeting (it would agree with them instead), it has no told-later reading on t to hint at, and
+## the player hasn't told it the same. The free hint (EVIL_HINT_CHANCE) still counts as bare here: it
+## stands on nothing either.
+static func _bare_for_evil(w, n, t) -> bool:
+	if w.meeting.get("accusations", []).any(func(a): return str(a.get("target", "")) == t.id and str(a.get("by", "")) != n.id):
+		return false
+	if not _unshared_fake_on(n, t.id).is_empty():
+		return false
+	return PlayerWords.citable(w, n, t.id, "evil").is_empty()
+
 ## Evil: an unshared fake reading of theirs that points at t, or {}.
 static func _unshared_fake_on(n, t_id: String) -> Dictionary:
 	for e in n.info_log:
@@ -1396,7 +1420,14 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 				return null
 		t = w.by_id[sg]
 		s2 = 0.8
-		why = Evil.bluff_reason(w, n, t)
+		why = _evil_reason(w, n, t)
+		if why == "" and _bare_for_evil(w, n, t) and w.decision_roll(n, "evil_bare_accuse_hold", Tuning.Evil.BARE_ACCUSE_HOLD, {}, t.id):
+			# With nothing to say against its frame, evil sometimes holds its tongue rather than
+			# accuse on "something's off" alone (Michael, Dec 18: evil at about 1.5 times good's
+			# rate of bare accusations, replacing the Nov 22 "about 10% fewer").
+			w.dlog.think(n.id, "accuse", "Evil: nothing to say against %s that the town would take; it holds its tongue today." % t.name,
+				{"use": "bare_accuse_held", "target": t.id})
+			return null
 	var acc_resent: float = 0.0
 	if not n.is_evil():
 		var ranked = ranked_suspects(w, n)
@@ -1442,7 +1473,7 @@ static func _public_accusation(w, n, lines: Array = [], facts: Array = []):
 ## A public accusation of a chosen target (a supporter piling on in Step 4): the same
 ## voice as `_public_accusation` without its own choice of target or decision to speak.
 static func accuse_named(w, n, t, lines: Array, facts: Array) -> Dictionary:
-	var why: String = Evil.bluff_reason(w, n, t) if n.is_evil() else ""
+	var why: String = _evil_reason(w, n, t) if n.is_evil() else ""
 	var s2: float = 0.8 if n.is_evil() else susp(n, t.id)
 	return _accusation_body(w, n, t, s2, why, lines, facts)
 
