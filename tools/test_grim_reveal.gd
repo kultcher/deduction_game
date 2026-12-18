@@ -95,6 +95,9 @@ func _check_plan(g: Game) -> void:
 	var plan: Dictionary = RevealPlan.build(g, verdict)
 	var ids: Array = plan.steps.map(func(s): return s.npc)
 	var tag: String = "seed %d" % w.seed_value
+	var history: Array = g.influence.events
+	check(history[-1].kind == "final" and history[-1].data.cast.size() == w.living().size()
+		and history.filter(func(e): return e.kind == "final").size() == 1, "%s: one final living cast after the outcome" % tag)
 	check(ids.size() == w.npcs.size() and ids.all(func(id): return ids.count(id) == 1), "%s: everyone is revealed once" % tag)
 	var dead_order: Array = []
 	for e in w.dlog.entries:

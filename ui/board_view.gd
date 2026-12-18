@@ -497,7 +497,8 @@ func _draw_card_face(it: Dictionary, card: Dictionary, n: int, r: Rect2, fade: C
 
 ## Badges a card carries (names approved by Michael, Nov 18): "private" (told to you
 ## privately), "in confidence" (you promised to keep it quiet), "context" (background that
-## can't establish guilt alone). [label, colour].
+## can't establish guilt alone), and "tavern gossip" (unattributed rumour, which can't go
+## in the Case Workshop; Michael, Dec 16). [label, colour].
 ## Where the player was (Nov 30): each day phase's block ("visit") and each lookout's block
 ## ("lookout"), as [{block, time: {day, phase}, kind}]. The phases they saw in full.
 static func presence(game) -> Array:
@@ -535,7 +536,13 @@ const RESIDENTS_PREFIX = "Residents: "   # Approved by Michael (Nov 30)
 func _badges(card: Dictionary, n: int) -> Array:
 	var out: Array = []
 	for b in CardModel.badges(card, g.confidences):
-		out.append(["private", Color(0.25, 0.42, 0.62)] if b == "private" else ["in confidence", UITheme.color("red").darkened(0.15)])
+		match b:
+			"tavern_gossip":
+				out.append(["tavern gossip", Color(0.55, 0.38, 0.16)])
+			"private":
+				out.append(["private", Color(0.25, 0.42, 0.62)])
+			_:
+				out.append(["in confidence", UITheme.color("red").darkened(0.15)])
 	if context_numbers.has(n):
 		out.append(["context", Color(0.42, 0.40, 0.36)])
 	if card.get("withdrawn", false):

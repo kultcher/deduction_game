@@ -48,10 +48,13 @@ static func disclosure_scope(card: Dictionary) -> String:
 static func shared_privately(card: Dictionary) -> bool:
 	return disclosure_scope(card) == "private"
 
-## Badge ids a card would carry, in display order. Scaffolding: the board doesn't draw
-## these yet. confidential: card numbers you promised to keep quiet (Game.confidences).
+## Badge ids a card would carry, in display order. confidential: card numbers you
+## promised to keep quiet (Game.confidences). Tavern gossip leads: it is the badge that
+## says the card can't go in the Case Workshop (Michael, Dec 16).
 static func badges(card: Dictionary, confidential: Dictionary = {}) -> Array:
 	var out: Array = []
+	if _rumour(card):
+		out.append("tavern_gossip")
 	if shared_privately(card):
 		out.append("private")
 	if confidential.has(card.get("n", 0)):

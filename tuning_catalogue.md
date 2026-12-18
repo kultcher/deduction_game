@@ -436,7 +436,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `VIBES_TRUST_MIN` | `0.55` | Plain liking or distrust, said aloud; a small social nudge, not evidence. Dec 10 (playtest 73881: 2 speeches in 46 offers; Michael asked for more without spam): trust was 0.62, so mostly close friends qualified; base was -0.9, so most of them stayed quiet anyway. | `sim/mind_support.gd` |
 | `VIBES_SUSP_MIN` | `0.55` |  | `sim/mind_support.gd` |
 | `VIBES_BASE` | `-0.5` |  | `sim/mind_support.gd` |
-| `VIBES_SWAY` | `0.04` |  | `sim/mind_meeting.gd` |
+| `VIBES_SWAY` | `0.04` |  | `sim/mind_meeting.gd`, `tools/judge_inspector.gd` |
 | `SUPPORT_EVIL_DEFEND_STAKES` | `0.3` | Evil bystanders: the worth of defending a teammate in danger, or of piling onto the scapegoat, before cover (Mind.evil_override). Words are the cheap place to keep cover, so speaking up for a teammate is rare until the team is desperate (a Demon's stakes 0.6 against caution 0.8 falling to 0.45). | `sim/mind_support.gd` |
 | `SUPPORT_EVIL_PILE_STAKES` | `0.6` |  | `sim/mind_support.gd` |
 | `LATE_RELAY_TELLER_MARK` | `0.02` | Vote resistance lines (Step 6, M2d): after the tally, at most this many voters say why. Someone who accepted the Demonologist's case and still voted no explains; failing that, the voter who swung a close count. A "short of rope" no needs a close margin. | `sim/mind_meeting.gd` |
@@ -478,10 +478,10 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `LATE_RELAY_TRUST_SLOPE` | `2.0` |  | `sim/mind_meeting.gd` |
 | `LATE_RELAY_OPENNESS_SLOPE` | `0.8` |  | `sim/mind_meeting.gd` |
 | `RELAY_CORROBORATE` | `0.05` |  | `sim/content.gd`, `sim/mind_meeting.gd` |
-| `CONSENSUS_BASE` | `0.09` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd` |
-| `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd` |
-| `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd` |
-| `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd` |
+| `CONSENSUS_BASE` | `0.09` | Social consensus bandwagon pressure | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_FADE` | `0.6` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_CAP` | `0.22` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
+| `CONSENSUS_HINT` | `1.15` |  | `sim/mind_meeting_base.gd`, `tools/judge_inspector.gd` |
 | `DEFENCE_ROPE` | `1.1` | Self-defence moves | `sim/confessor_excuse.gd`, `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_LIE_BLOWBACK` | `0.02` |  | `sim/content.gd`, `sim/mind_defence.gd` |
 | `DEFENCE_REVEAL_CAP` | `0.35` |  | `sim/mind_defence.gd` |
@@ -622,8 +622,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WORD_SURE_GOOD` | `0.5` | "Anyone you're sure is good?": toward good | (no indexed use) |
 | `WORD_CLAIM` | `0.35` | "Do you believe X's claim?": vouching (good) or doubting (evil) | (no indexed use) |
 | `WORD_VOTE` | `0.3` | "Would you vote for X?": a yes leans evil | (no indexed use) |
-| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | (no indexed use) |
-| `CONTRADICT_DROP` | `0.03` |  | (no indexed use) |
+| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | `game/game_meeting.gd` |
+| `CONTRADICT_DROP` | `0.03` |  | `game/game_meeting.gd` |
 | `AGREE_MIN_SUSP` | `0.35` | Agreeing: the named person is among the asker's two highest acting suspicions and at least this suspected. Contradicting: below CONTRADICT_BELOW, or someone the asker trusts at CONTRADICT_FRIEND or more. | (no indexed use) |
 | `CONTRADICT_BELOW` | `0.15` |  | (only inside `sim/tuning.gd`) |
 | `CONTRADICT_FRIEND` | `0.7` |  | (only inside `sim/tuning.gd`) |

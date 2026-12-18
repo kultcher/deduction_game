@@ -123,6 +123,12 @@ static func _choose(w, s, d, ctx: Dictionary) -> Dictionary:
 	var dang: float = danger(w, s, d, ctx)
 	if Evil.is_teammate(w, s, d.id):
 		var stakes: float = Tuning.Meeting.SUPPORT_EVIL_DEFEND_STAKES * Evil.teammate_value(w, d.id) * dang
+		if shadow_choice.get("side", "") == "against" and C.is_demon(d.role) and not C.is_demon(s.role):
+			# A Minion never speaks against its own Demon, whatever its good self would say (Michael,
+			# Dec 15 and Dec 17; #1045): it keeps quiet. A Demon speaking against its Minion stays as it was.
+			w.dlog.think(s.id, "support", "My good self would speak against %s, my Demon. I keep quiet." % d.name,
+				{"use": "spare_own_demon", "target": d.id})
+			return {}
 		if shadow_choice.get("side", "") == "against":
 			# Their good self would speak against a teammate: keep quiet instead, if it's worth it.
 			if _mind().evil_override(w, s, "support", stakes, 0.5, "stay quiet rather than speak against teammate %s" % d.id):

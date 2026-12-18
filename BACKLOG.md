@@ -743,7 +743,9 @@ aren't here. The UI ones are fixed (Herald, #579), and so is the Workshop cache 
   [decided: direction]
 - **A "case history" module** (Michael's idea, Nov 27): a post-game breakdown, possibly built on
   the logging (above). It's to shape with Vicar. Related: "A case archive" (section 4) and the
-  grim reveal. [open]
+  grim reveal. The player's influence in the end-of-case breakdown is designed in
+  [docs/design/player_influence.md](docs/design/player_influence.md) (#1069; Michael, Dec 17).
+  [open]
 - **Shrinking the assets** (audit P2 item 10). Compress and prune about 380 MB of lossless PNGs
   and unused prototype folders, likely much of it redundant. Do it late, and show Michael samples
   before any lossy step. It belongs to the final phases. Owner Limner. [decided: direction]
