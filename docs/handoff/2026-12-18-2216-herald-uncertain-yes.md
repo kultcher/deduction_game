@@ -35,5 +35,4 @@ word). The other voices are as drafted to Seneschal.
   (410 keys), test_dialogue_decisions (now "at most one yes voter speaks"), test_readings_agree
   (a non-friend's close yes now hedges), test_meeting_m2d, test_revenant_votes and
   test_lie_severity_votes.
-- **Not measured:** how often a hedge speaks across many games. In golden it was about one
-  ballot in two that had a yes vote.
+- **Not measured:** how often a hedge speaks across many games. Golden shows 2 or 3 per game.
