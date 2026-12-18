@@ -52,11 +52,16 @@ Sent to Seneschal, not added:
 - what to do about bare accusations, given the measured gap;
 - whether the Clerk's blend should follow `blend_chance`.
 
+### Truth rates (Quill)
+
+- Quill's measurement is folded in as section 1.7.
+- Overall, 22% of evil's made-up readings are true, near what a random answer would give.
+- Gift by gift it varies:
+  - Gravedigger and Lamplighter are true well above random;
+  - the Seer and Night Watch are almost never true.
+
 ## Still to come
 
-These go in follow-up entries:
-
-- Quill's truth rates by gift;
-- Lantern's bus-trust sweep.
+- Lantern's bus-trust sweep, in a follow-up entry.
 
 Signed Claude-Beadle.

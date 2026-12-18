@@ -3,8 +3,8 @@
 Claude-Beadle, Dec 18, for the smarter-evil item ([docs/design/smarter_evil.md](../design/smarter_evil.md),
 section 2; Michael's rulings of Dec 18). It surveys what is built and measures before anything is
 built. Code references are to `main` at 7f387cb. Lantern contributed the judge's side (section 1.4).
-Quill's re-measure of truth rates by gift and Lantern's bus-trust sweep are pending; each goes in
-a follow-up when it lands.
+Quill measured how often evil's made-up readings come out true (section 1.7). Lantern's
+bus-trust sweep is pending and goes in a follow-up when it lands.
 
 Contents:
 
@@ -86,6 +86,73 @@ Not built, mapped to the options in [evil_truth_timing.md](../design/evil_truth_
 - **Option B's checkability:** evil doesn't weigh whether a counter-claimer could check the lie.
 - **No lie is saved** for a decisive day, such as a close vote or the last few alive.
 - **No running "credit":** evil has no measure of how much the town trusts its gift, to spend later.
+
+### 1.7 How often evil's made-up readings are true (Quill)
+
+**Setup:**
+
+- **Games:** 40 passive games, 10 NPCs, seeds 1–40, main at 7f387cb.
+  - Seed 38 was cut short by a time limit; its readings up to then are kept.
+- **Method:** each made-up reading was judged true or false against the world when evil logged it.
+  - Held and reworked readings are included.
+  - The latest version of each reading counts once.
+- **Check on the method:** the same test on honest readings gives 100% true for unbroken Dowser, Seer,
+  Gravedigger, Clerk and Surveyor readings, and 14 of 15 for the Archivist.
+- **Not judged:** Medium, Psychologist, Rumormonger and Sexton. Their truth needs a bespoke check.
+- **Never bluffed in these games:** Augur, Confessor, Executor, Registrar, Magistrate and Chronicler.
+  - So the Augur's and Confessor's rules in 1.2 and 1.6 aren't measured here.
+
+| Faked gift | Readings | True | A random answer would be |
+|---|---|---|---|
+| Gravedigger | 12 | 50% | 8% |
+| Dowser | 41 | 37% | 28% |
+| Lamplighter | 46 | 35% | 15% |
+| Seer | 33 | 12% | 50% |
+| Night Watch | 47 | 6% | — |
+| Clerk | 10 | 0% | — |
+| Surveyor | 5 | 0% | 50% |
+| Archivist | 5 | 0% | — |
+| **All judged** | **199** | **22%** | |
+
+**Where the truth comes from, gift by gift:**
+
+- **Gravedigger:** every true reading is a deliberate blend:
+  - confirming a hanged good soul's true claim;
+  - naming the hanged Martyr the town saw;
+  - naming a hanged teammate's true role.
+  - Its disruptive readings are never true.
+- **Dowser:** true about a third of the time, a little above a random count. Wrong counts are off by
+  one, either way.
+- **Lamplighter:**
+  - true about a third of the time, two to three times a random count;
+  - when wrong, usually one or two high;
+  - none of its 9 readings from night 4 on were true.
+- **Seer:**
+  - true only when it made up a reading that harmed nobody, all on night 2;
+  - framing the scapegoat as the Demon (25 readings) and clearing a teammate are never true.
+- **Night Watch:** 3 of 47 true.
+  - Mostly it watched the scapegoat's block and added a false sighting.
+  - "Walkers minus teammates" is true only when no teammate walked there.
+- **Clerk:** 0 of 10. Every one vouched for a fellow evil.
+  - No blend confirmation of an early claimer happened in 40 games. At a 0.35 roll that's about a
+    1-in-75 chance for 10 readings.
+  - So the blend's other conditions rarely hold. See the 0.35 oddity in 1.6.
+- **Reworking:** a reworked reading was never true (0 of 23). Reworking swaps one lie for a safer one.
+
+**What it means for the judge and for options A–C:**
+
+- **Overall:** the judge treats an evil teller's reading as saying nothing about the world. At 22%
+  true overall, that is near what a random answer would give.
+- **Gift by gift it doesn't hold:**
+  - **Gravedigger and Lamplighter** (and a little, Dowser) are true more often than random. A reading
+    of theirs that checks out is weaker proof of an honest teller than the judge assumes. Evil
+    already earns some "credit" there for free.
+  - **Seer and Night Watch** (and the Clerk, Surveyor and Archivist) are almost never true. A reading
+    of theirs that checks out is stronger proof than the judge credits.
+- **For options A–C:** truth told on purpose would pay most on the Seer and Night Watch.
+- **No judge change suggested.** Quill's advice is to leave the judge treating evil as uninformative
+  by design, and see whether any change to evil's behaviour shifts these rates. Fitting the judge to
+  evil's habits gift by gift would make it out-deduce the player.
 
 ### 1.6 Oddities to look at
 
