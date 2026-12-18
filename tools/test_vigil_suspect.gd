@@ -452,8 +452,10 @@ func _evil_ask_deterministic_and_logged() -> void:
 	_check(has_lie and ask_lie and req.get("suspect", "") == sg.id, "evil Lookout scapegoat/bluff-reason ask logs a lie with its reason")
 
 
-func _always(_day, _phase, _id, _topic, _target, _event, _draw, _count):
-	return 0.0
+## "Yes" to setting terms on a disclosure (confidence_request) only; every other draw passes through
+## (Codex on #1085).
+func _always(_day, _phase, _id, topic, _target, _event, draw, _count):
+	return 0.0 if topic == "confidence_request" else draw
 
 ## The terms an NPC sets on a disclosure the player asked for aren't its ask (Michael, Dec 17; Codex
 ## on #1085): after a confidence request, an end-of-talk lookout can still come up. The player asks
