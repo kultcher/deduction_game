@@ -18,7 +18,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `SHADOW_SELF` | `true` | Rule & mechanic toggles | `sim/content.gd`, `sim/mind_cases.gd`, `sim/mind_dialogue.gd`, `sim/mind_meeting.gd`, `sim/mind_shadow.gd`, `sim/mind_vote.gd`, `sim/presentation_reply.gd`, `sim/world.gd` |
 | `INFO_BEFORE_KILL` | `true` |  | `sim/content.gd`, `sim/evil.gd`, `sim/world_night.gd` |
 | `DEFENCE_MOVES` | `true` |  | `game/game_meeting.gd`, `sim/content.gd` |
-| `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
+| `SHARED_EXECUTION_PRIORITY_WEIGHT` | `0.22` |  | `game/influence_attribution.gd`, `sim/content.gd`, `sim/mind.gd`, `sim/mind_meeting.gd`, `sim/mind_vote.gd`, `sim/world.gd` |
 | `MARKED_EVIL_CHANCE` | `0.5` | Marked registration probabilities | `sim/roles/archivist.gd`, `sim/roles/magistrate.gd`, `sim/roles/monitor.gd`, `sim/roles/registrar.gd`, `sim/storyteller.gd`, `sim/world_base.gd` |
 | `MARKED_DEMON_CHANCE` | `0.5` |  | `sim/roles/seer.gd`, `sim/world_base.gd` |
 | `MARKED_CHECK_CHANCE` | `0.65` | the judge: a gift that checks a Marked soul gets a false evil or Demon reading "more often than not, but by no means a guarantee" (Michael, Dec 6): the Seer, Augur, Gravedigger, Executor, Archivist, Monitor and the counting gifts; the sim draws the two above (Quill, Storyteller batches) | `sim/storyteller.gd`, `workshop/case_eval_classes.gd`, `workshop/cs/RoleConstraints.cs`, `workshop/live_activity_factors.gd`, `workshop/live_activity_profiles.gd`, `workshop/role_constraints.gd`, `workshop/solver.gd` |
@@ -165,7 +165,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PARANOIA_COMPOSURE_DAMP` | `0.6` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_BASE` | `1.4` |  | `sim/mind.gd` |
 | `CONFIDENCE_SCALE_SLOPE` | `0.8` |  | `sim/mind.gd` |
-| `MAX_SUSPICION` | `1.5` |  | `game/workshop_presentation.gd`, `sim/mind.gd` |
+| `MAX_SUSPICION` | `1.5` |  | `game/influence_attribution.gd`, `game/workshop_presentation.gd`, `sim/mind.gd` |
 | `HONESTY_K` | `0.8` | Credibility (honesty) discounting from evidence against a source (retired legacy aliases retained) | `game/game_screens.gd` |
 | `HONESTY_CAP` | `0.5` |  | `game/game_screens.gd` |
 | `NIGHT_DOUBT_CAP` | `0.9` |  | **Removal candidate:** no tracked call site in the audit |
@@ -814,9 +814,9 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PRIOR_K` | `1.5` | Listener prior (`CaseEval._team_prior`): odds of evil = exp(PRIOR_K * suspicion), a relative nudge from the suspicion the shared model doesn't own. Reading suspicion as a probability (pre Oct 30) let 0.0-vs-0.1 seeds outweigh a Seer reading (about 5x vs 3x). | `workshop/case_eval_classes.gd` |
 | `LEAN_MIN` | `0.05` | Directional Confidence: below this lean (suspicion minus the listener's average) there is no hunch to defend, so Confidence doesn't resist (Oct 30). | `workshop/jury_consequences.gd` |
 | `JURY_BELIEF_SCALE` | `1.35` | Calibrated outer belief scale when source reliability is applied per-card upstream. | `workshop/jury_consequences.gd`, `workshop/reason_attribution.gd`, `workshop/reason_attribution_scoring.gd` |
-| `JURY_ALIGNMENT_COEFF` | `0.45` |  | `workshop/jury_consequences.gd` |
-| `JURY_CHALLENGE_LYING_MIN_AGR` | `0.3` | A "lying" call on a reading (the floor it puts under its teller's suspicion, scaled by the listener's agreement and the case's weight), and the gate it must pass, shared with the honest mistake's small Poisoner nudge. Nov 18 (Quill, the three labels): 0.6 and 0.12 before. Listeners agree with a contested lie call at 0.30-0.44, so it never passed and a lie call moved no one. Now a lie call, contradicted by a Dowser, raises a good reader's suspicion about 3 points from a middling player and 11 from a trusted one. | `game/workshop_canvas.gd`, `workshop/jury_consequences.gd`, `workshop/reading_challenges.gd` |
-| `JURY_CHALLENGE_LYING_SCALE` | `0.4` |  | `workshop/jury_consequences.gd` |
+| `JURY_ALIGNMENT_COEFF` | `0.45` |  | `game/influence_attribution.gd`, `workshop/jury_consequences.gd` |
+| `JURY_CHALLENGE_LYING_MIN_AGR` | `0.3` | A "lying" call on a reading (the floor it puts under its teller's suspicion, scaled by the listener's agreement and the case's weight), and the gate it must pass, shared with the honest mistake's small Poisoner nudge. Nov 18 (Quill, the three labels): 0.6 and 0.12 before. Listeners agree with a contested lie call at 0.30-0.44, so it never passed and a lie call moved no one. Now a lie call, contradicted by a Dowser, raises a good reader's suspicion about 3 points from a middling player and 11 from a trusted one. | `game/influence_attribution.gd`, `game/workshop_canvas.gd`, `workshop/jury_consequences.gd`, `workshop/reading_challenges.gd` |
+| `JURY_CHALLENGE_LYING_SCALE` | `0.4` |  | `game/influence_attribution.gd`, `workshop/jury_consequences.gd` |
 | `SOURCE_REL_BASE` | `0.50` | Per-card epistemic reliability mapping for spoken reports (0.50 + 0.50 * trust in [0.50, 1.00]). | `workshop/shared_ledger.gd` |
 | `SOURCE_REL_SLOPE` | `0.50` |  | `workshop/shared_ledger.gd` |
 | `SIGHTING_TRUST_BASE` | `0.35` |  | `workshop/shared_ledger.gd` |
@@ -832,7 +832,7 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `PLAYER_EXPERTISE` | `0.1` |  | `workshop/reading_challenges.gd` |
 | `CHALLENGE_SOURCE_PENALTY_SCALE` | `0.3` |  | **Removal candidate:** no tracked call site in the audit |
 | `CHALLENGE_BACKFIRE_SHIFT` | `0.25` | Premises step 3: a challenge backfires (and costs the presentation trust) when the rest of the evidence moves the reading's content this far toward certainly holding (CaseEval.shift of its share of worlds; the mirror of PRESENTATION_WRONG_AGREEMENT). The plan's "0.1 below the prior" can't be reached: the chance a reading is wrong can only fall to (1 - r) q / ((1 - r) q + r), about 0.09 below the prior at default trust. | `workshop/reading_challenges.gd` |
-| `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `workshop/jury_consequences.gd` |
+| `CHALLENGE_POISONER_SCALE` | `0.12` | An accepted "the gift failed" challenge raises its Poisoner candidates by this share of its agreement, split among them. | `game/influence_attribution.gd`, `workshop/jury_consequences.gd` |
 | `BLUFF_WEIGHT` | `0.92` | Role constraints, movement & public/speech evidence (`workshop/*.gd`) | `workshop/role_constraints.gd` |
 | `REVENANT_NON_CURSE_WEIGHT` | `0.05` | Soft likelihood weight when a world assigns the Revenant role to someone who was executed without triggering a Revenant curse. Not 0.0 because a Sexton's bell, a broken totem, or an evil-only vote can suppress a real Revenant's curse. | `workshop/role_constraints.gd` |
 | `BURDEN_BLUFF_REACTIVE` | `0.11` | A claimed burden (burdens prototype; Michael, Nov 21): how much likelier an evil player is to make the claim than a real holder, by whether it answers an evil reading of them (`RoleConstraints.burden_claim_factors`): a convenient excuse right after an accusation is a little suspicious, set by feel (Michael, Nov 30: what a person would reason, not the game's own rates). Unprompted: below zero means the deal's own share (the chance a good claimant holds that burden), which leaves an unprompted claim neutral (Michael). | `workshop/role_constraints.gd` |
