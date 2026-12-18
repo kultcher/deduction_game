@@ -231,7 +231,10 @@ Recency is attention-only (`sim/recency.gd`):
   touches the acting value only, after the squash (`Connections.words_push`), never the judge, and
   not a proved or settled person. An evil asker's cover mind shares both (`MindShadow._shadow_sync`).
   Each answer is also a statement-weight claim on the credibility record. Stage 1 of
-  `docs/design/npc_questions.md`; nothing relays or cites the answers yet.
+  `docs/design/npc_questions.md`. Stage 3 (`sim/player_words.gd`) passes a top suspect, a sure-good
+  or a verdict on a hanging on as gossip: the hearer gets the same push, weighed as any passed-on
+  opinion (`Social.HEARSAY_TRUST_SCALE` x trust in the teller, capped at `HEARSAY_WEIGHT_CAP`), kept
+  with `via` so a word the player said to it directly is never replaced by hearsay.
   Taking stock (stage 2a) adds "Did we get that right?" about someone hanged: its answer pushes the
   asker's acting view of the dead the same way (`TakingStock.WORD_STOCK`). It doesn't reach the
   living: the acting value isn't what the judge counts the evil from.
@@ -548,3 +551,10 @@ Anchors: `CanvasModel.compile` and `CanvasModel.connect_cards` in
   asker's acting view of the dead) and "How many have we hanged?" (rapport only). Golden unchanged:
   the passive player never talks. Verified with `test_taking_stock` and `test_npc_questions` on
   `claude/vagabond-npc-questions` at `1432161e`.
+- **2026-12-17 (the player's answers passed on, stage 3; Claude-Vagabond):** only the asker held what
+  the player answered. → An NPC may pass on the player's top suspect, sure-good or verdict on a hanging
+  to others (evil only when it's wrong); the hearer takes the push at hearsay weight, and the statement
+  goes on its record at that weight. The asker may cite it at the meeting, which puts it on every
+  listener's record. Telling an asker the opposite of before, or moving to hang someone the player
+  called good to them, costs trust as a broken promise. Golden unchanged in principle: the passive
+  player never answers. Verified with `test_player_words` on `claude/vagabond-npc-gossip`.

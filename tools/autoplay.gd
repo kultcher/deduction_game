@@ -68,6 +68,7 @@ const Game = preload("res://game/game.gd")
 const C = preload("res://sim/content.gd")
 const Tuning = preload("res://sim/tuning.gd")
 const Mind = preload("res://sim/mind.gd")
+const Stock = preload("res://sim/taking_stock.gd")
 const Metrics = preload("res://game/case_metrics.gd")
 const BotWorkshop = preload("res://tools/autoplay_workshop.gd")
 const Analyst = preload("res://tools/analyst.gd")
@@ -675,6 +676,37 @@ func _top_suspect():
 			best = n
 	return [best, best_s]
 
+## The active bot's honest answer to an NPC's question, from its reading of the board (_scores): its
+## top suspect; someone proven good, or nobody; the likelier claimant; a vote it would cast; last
+## night's first Lookout card; a hanging judged as it reads them; the hanged it reads as evil.
+func _answer_question(rq: Dictionary) -> String:
+	var sc: Dictionary = _scores()
+	var w = g.w
+	var t: String = str(rq.get("target", ""))
+	match str(rq.get("q", "")):
+		"suspect":
+			var ts = _top_suspect()
+			return "answer " + ts[0].id if ts[0] != null else "decline"
+		"sure_good":
+			for n in w.living():
+				if w.proven_good(n.id):
+					return "answer " + n.id
+			return "decline"
+		"claim":
+			if str(rq.get("answers", "")) == "pair":
+				var o: String = str(rq.get("other", ""))
+				return "answer " + (t if sc.get(t, 0.0) <= sc.get(o, 0.0) else o)
+			return "yes" if sc.get(t, 0.0) <= DEFEND_P else ("no" if sc.get(t, 0.0) >= VOTE_P else "unsure")
+		"vote", "stock":
+			return "yes" if sc.get(t, 0.0) >= VOTE_P else "no"
+		"seen":
+			var cards: Array = rq.get("cards", [])
+			return "answer #%d" % int(cards[0].n) if not cards.is_empty() else "decline"
+		"count":
+			var k: int = Stock.executed(w).filter(func(d): return sc.get(d.id, 0.0) >= VOTE_P).size()
+			return "answer %d" % mini(k, int(rq.get("most", 0)))
+	return "decline"
+
 ## Public UI knowledge only. Deterministic simple rules avoid repeated free-action loops.
 static func new_talk_option(game, used: Dictionary) -> String:
 	if game.state == "approach" and game.approach.get("agenda", "") == "protect":
@@ -805,6 +837,10 @@ func _decide_inner() -> String:
 			"night":
 				return "sleep"
 		return "look"
+	# NPC questions (docs/design/npc_questions.md, stage 3): the active bot answers from its own reading,
+	# as a player would; the passive one declines (Michael, Dec 17).
+	if g.state == "talk" and not g.pending_request.is_empty() and str(g.pending_request.get("kind", "")) == "question":
+		return _answer_question(g.pending_request)
 	var new_option = new_talk_option(g, talk_policy_used)
 	if new_option != "": return new_option
 	match g.state:
@@ -868,6 +904,9 @@ func _decide_inner() -> String:
 			var others: Array = w.living().filter(func(m): return m != n)
 			return "ask about " + others[rng.randi_range(0, others.size() - 1)].id
 		"meeting":
+			if not g.stock_beat.is_empty():
+				# Taking stock of yesterday's hanging (2b): it says where its own reading puts them.
+				return "agree" if _scores().get(str(g.stock_beat["target"]), 0.0) >= VOTE_P else "disagree"
 			var decl: String = _declaration_command()
 			if decl != "":
 				return decl

@@ -565,6 +565,10 @@ static func gossip_against_beloved(w, n, item: Dictionary) -> bool:
 			who = [str(item.get("about", ""))]
 		"meeting":
 			who = [str(item.get("about", "")), str(item.get("with", ""))]
+		"player_word":
+			if str(item.get("direction", "")) != "evil":
+				return false
+			who = [str(item.get("about", ""))]
 		"reading":
 			if item.get("relay", false) or str(item.get("from", "")) != n.id:
 				var entry: Dictionary = item.get("entry", {}) if item.get("entry") is Dictionary else {}

@@ -9,6 +9,8 @@
 ## is unchanged for callers.
 extends "res://sim/social_tavern.gd"
 
+const PlayerWords = preload("res://sim/player_words.gd")
+
 
 # ---------------------------------------------------------------- news (drives who seeks whom out)
 
@@ -312,6 +314,8 @@ static func _pick_item(w, s, l):
 	for h in s.hearsay.slice(-4):
 		if h.get("public", false) or h["from"] == l.id or h.get("about", "") in [s.id, l.id] or h["kind"] in ["secret", "day_sighting", "meeting", "unease", "role_hint", "role_claim"]:
 			continue
+		if str(h.get("kind", "")) == "player_word" and str(h.get("via", "")) == l.id:
+			continue
 		if not s.is_evil() and not h.get("anon", false) and str(h.get("kind", "")) == "reading" and w.by_id.has(str(h.get("from", ""))) and not w.by_id[str(h["from"])].alive:
 			continue # offered above (an unnamed account isn't known to be the dead's)
 		if s.is_evil() and h.get("about", "") != "" and w.by_id[h["about"]].is_evil():
@@ -329,6 +333,10 @@ static func _pick_item(w, s, l):
 					relay_scene = Tuning.Social.MURDER_RELAY_BONUS
 					break
 		cands.append([gos * Tuning.Social.SHARE_RELAY_GOSSIP_SCALE + relay_scene, r])
+	# What the player told them, passed on (NPC questions stage 3, sim/player_words.gd; Michael, Dec 17).
+	for pw in PlayerWords.share_items(w, s, l, gos):
+		if not _told(s, l, pw[1]["key"]):
+			cands.append(pw)
 	for owner in s.known_secrets:
 		if owner == l.id or owner == s.id or l.known_secrets.has(owner):
 			continue
@@ -492,7 +500,11 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		var was: float = float(trust_before.get(id, 0.5))
 		return maxf(float(l.npc_trust.get(id, 0.5)), was - Tuning.Social.TRUST_ACCUSED_ME)
 	var trust_heard: float = heard_trust.call(s.id)
+	if s.is_evil() and item["kind"] == "player_word" and not item.get("relay", false):
+		w.dlog.think(s.id, "evil_use", "Told %s %s: it helps us." % [l.name, desc], {"use": "player_word", "target": item.get("about", "")})
 	if l.is_evil():
+		if item["kind"] == "player_word":
+			PlayerWords.hear(w, s, l, item, PlayerWords.relay_weight(l, s.id))  # its good self heard it too
 		Evil.intel_from_share(w, l, s, item)
 		if item["kind"] == "secret":
 			l.known_secrets[item["about"]] = s.id
@@ -608,6 +620,10 @@ static func _deliver(w, s, l, item: Dictionary, public: bool = false, original: 
 		"meeting":
 			# Who was talking with whom: remembered, to pass on when asked about either of
 			# them (MindDialogue._meeting_note). Not evidence in the listener's ledger.
+			l.hearsay.append(hs)
+		"player_word":
+			PlayerWords.hear(w, s, l, item, wgt)
+			hs["push"] = float(item.get("push", 0.0)) * wgt
 			l.hearsay.append(hs)
 		"case":
 			var proof = w.workshop_roots.call(item["card"]) if w.workshop_roots.is_valid() else {"complete": false, "receipts": {}}
@@ -1018,6 +1034,8 @@ static func _describe(w, s, item: Dictionary) -> String:
 			return "%s was seen on %s during the day%s" % [dname, C.block_name(str(item.get("block", ""))), via]
 		"case":
 			return "the Demonologist's case against %s" % w.by_id[item["about"]].name
+		"player_word":
+			return PlayerWords.describe(w, item)
 		"role_hint":
 			return "their gift is %s" % C.HINT_PACKAGES[item["package"]]["name"]
 		"role_claim":
