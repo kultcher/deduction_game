@@ -622,8 +622,8 @@ reads through another tuning constant. An unindexed value is not necessarily unu
 | `WORD_SURE_GOOD` | `0.5` | "Anyone you're sure is good?": toward good | (no indexed use) |
 | `WORD_CLAIM` | `0.35` | "Do you believe X's claim?": vouching (good) or doubting (evil) | (no indexed use) |
 | `WORD_VOTE` | `0.3` | "Would you vote for X?": a yes leans evil | (no indexed use) |
-| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | (no indexed use) |
-| `CONTRADICT_DROP` | `0.03` |  | (no indexed use) |
+| `AGREE_BONUS` | `0.02` | Rapport: an answer that agrees with what the asker already thinks warms them; one that contradicts it costs a little. Being named as someone the player is sure of counts as agreeing. | `game/game_meeting.gd` |
+| `CONTRADICT_DROP` | `0.03` |  | `game/game_meeting.gd` |
 | `AGREE_MIN_SUSP` | `0.35` | Agreeing: the named person is among the asker's two highest acting suspicions and at least this suspected. Contradicting: below CONTRADICT_BELOW, or someone the asker trusts at CONTRADICT_FRIEND or more. | (no indexed use) |
 | `CONTRADICT_BELOW` | `0.15` |  | (only inside `sim/tuning.gd`) |
 | `CONTRADICT_FRIEND` | `0.7` |  | (only inside `sim/tuning.gd`) |
