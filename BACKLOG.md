@@ -54,15 +54,16 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 - [4. Major structural work (a week or more; design first)](#4-major-structural-work-a-week-or-more-design-first)
   1. What does Insight do now? `[deferred]`
   2. Breathstealer integration and support `[open]`
-  3. Additional burdens `[open]`
-  4. New general roles `[open]`
-  5. The "words matter" script `[open]`
-  6. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
-  7. Player toolbox `[open]`
-  8. A case archive `[decided: direction]`
-  9. Scoring system `[open]`
-  10. Storyteller/director and solvability check `[open]`
-  11. Reasoning styles `[open]`
+  3. Multi-demon script buildout `[open]`
+  4. Additional burdens `[open]`
+  5. New general roles `[open]`
+  6. The "words matter" script `[open]`
+  7. Learning resources: Diabologue polish and later tutorials `[decided: direction]`
+  8. Player toolbox `[open]`
+  9. A case archive `[decided: direction]`
+  10. Scoring system `[open]`
+  11. Storyteller/director and solvability check `[open]`
+  12. Reasoning styles `[open]`
 - [Release readiness](#release-readiness)
   1. Platforms and resolution `[decided: direction]`
   2. Credits, licences and a visible version `[decided: direction]`
@@ -119,17 +120,22 @@ Brute, held. A combined entry keeps each source as a sub-point.
        time against 45% by chance, so the judge's side changes nothing today. Michael (Nov 18)
        wants evil smarter about *when* it lies; options in
        [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md), awaiting his call.
-       [decided: add; t measured]
+       **Michael, Dec 18:** this likely exists reasonably well already; check what's built and
+       report the gaps. [decided: survey for gaps]
 
      - **Throw a teammate under the bus:** a pressured minion distances themselves from the
        Demon; the Demon goes along with town conclusions to build trust. Michael (Nov 17):
        decided, but survey what's already built first (he believes a fair amount exists: a
        Minion distancing itself under pressure, the Demon going along with the town even
        against a Minion), and report what happens and what's missing before building the gaps.
+       **Michael, Dec 18:** some of this is already built; run the survey and check for gaps.
        Owner Beadle. [decided: survey first]
 
      - **Revenant seeks execution** (draws suspicion on purpose) and **NPCs search for
-       totems**. The Revenant is often invisible. (55774) [decided]
+       totems**. The Revenant is often invisible. (55774) **Michael, Dec 18:** the simple way in
+       is for the evil team to be able to pick the Revenant as its Minion frame
+       ([two_frames.md](docs/design/two_frames.md)); it will still need plenty of its own logic.
+       [decided]
 
      - **Evil's fake self-doubt and the Poisoner nudge** (Beadle's proposal; Michael, Nov 20).
        Since "A reader's self-doubt points at the Poisoner", evil's fake gift self-doubt also
@@ -138,7 +144,8 @@ Brute, held. A combined entry keeps each source as a sub-point.
        it (stay quiet when a teammate was). Owner Beadle.
 
      - **Fewer bare accusations** (Michael, Nov 22): evil should make roughly 10% fewer accusations
-       with no evidence behind them, since they still read a little obvious.
+       with no evidence behind them, since they still read a little obvious. **Michael, Dec 18:**
+       measure first how often evil makes them against good.
 
      [deferred]
 
@@ -171,8 +178,8 @@ Brute, held. A combined entry keeps each source as a sub-point.
 
      Owner: **Beadle**.
 
-   - **Mixed Demon scripts: evil coordinates the Demon's type:** moved into "Breathstealer
-     integration and support" (section 4; Michael, Dec 16). Still part of smarter evil.
+   - **Mixed Demon scripts: evil coordinates the Demon's type:** moved to its own item,
+     "Multi-demon script buildout" (section 4; Michael, Dec 18).
 
    - **The Changeling wears the Demon's face on purpose** (Michael, Dec 6, via Seneschal; from the
      #769 review). Today `Changeling.pick_face()` (`sim/roles/changeling.gd`) picks the living
@@ -184,7 +191,7 @@ Brute, held. A combined entry keeps each source as a sub-point.
 
      Owner: **Beadle**.
 
-     [open]
+     [tentative] (Michael, Dec 18)
 
    **Michael, Dec 12:** the two-frames answers (evil's plants never clear the Demon frame, which is
    used opportunistically; the Demon frame a real claimed walker where possible; a known
@@ -486,9 +493,8 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
   16). **Settled (Michael, Dec 16): the Breathstealer will not be the default Demon;** it stays an
   experimental Demon for its own and mixed-Demon scripts. Notes:
   [docs/breathstealer_promotion.md](docs/breathstealer_promotion.md). What's left, in one item:
-  - **Mixed-Demon scripts: evil coordinates the Demon's type** (moved from smarter evil, Priority 1, Michael,
-    Dec 4). On a script with more than one Demon type, the evil team coordinates not only whom to
-    scapegoat but whether to hide which kind of Demon theirs is. Owner: **Beadle**.
+  - **Mixed-Demon scripts:** evil coordinating the Demon's type moved to "Multi-demon script
+    buildout" (Michael, Dec 18).
   - **The four code gaps from Argon's audit (Dec 9):**
     - *Sim Warden peeks at the dealt Demon on mixed scripts:* `World._resolve_night`
       (`sim/world_night.gd`) keys `delayed_demon` off `demon().role` rather than what's publicly
@@ -513,6 +519,14 @@ Lantern); an honest Monitor's "nobody walked" earning almost no credit (A8, #829
 
   Owners: **Beadle** (evil's play), **Lantern** (the route model and the C# walk rate), **Quill**
   (traces), new roles through Michael. `[open]`
+
+- **Multi-demon script buildout** (Michael, Dec 18). Scripts with more than one Demon type.
+  - **Evil coordinates the Demon's type** (Michael, Dec 4; moved from smarter evil and from
+    "Breathstealer integration and support", Dec 18). On a script with more than one Demon type,
+    the evil team coordinates not only whom to scapegoat but whether to hide which kind of Demon
+    theirs is. Owner: **Beadle**.
+
+  `[open]`
 
 - **Additional burdens** (Michael, Dec 12; moved out of the Priority entry on Burdens). `Carouser`
   and `Sleepwalker 2.0` on deck; later `Night Caller`, `Objector` and `Grudge` (none built yet;
