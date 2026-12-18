@@ -9,7 +9,8 @@ only if needed (`[watch]`, `[knob]`), live in [BACKLOG_WATCH.md](BACKLOG_WATCH.m
 in the Tabled section at the bottom.
 
 **Priority (Michael, Dec 11):** the items in the [Priority section](#priority-michael-dec-11)
-come first. What's left after the Dec 18 cleanup: smarter evil and the Brute, both held.
+come first. What's left after the Dec 18 cleanup: smarter evil (hold lifted Dec 18, being built)
+and the Brute (held).
 
 **Priorities (Michael, Nov 20 reprioritization):** clear section 2 (small features and
 tuning) as far as possible, plus "Graded gossip". The rest of sections 3 and 4 waits.
@@ -27,7 +28,7 @@ record is `docs/archive/playtest_triage_2026-11-13.md`.
 **Contents** (every open item, by section; closed ones are in BACKLOG_COMPLETED.md; `*` = in progress: a lead is building it or its PR is open)
 
 - [Priority (Michael, Dec 11)](#priority-michael-dec-11): cleaned Dec 18; both held
-  1. Smarter evil, with the Demon's type and the Changeling wearing the Demon's face `[deferred]` / `[open]`, held
+  1. Smarter evil `[decided]` in part *: hold lifted Dec 18, decided pieces being built
   2. The Brute: hexes, hunts and two killer traces `[later]` / `[open]`, held
 - [1. Bugs and quick fixes (hours, low risk)](#1-bugs-and-quick-fixes-hours-low-risk)
 - [2. Small features and tuning (a day or so each)](#2-small-features-and-tuning-a-day-or-so-each)
@@ -122,7 +123,10 @@ Brute, held. A combined entry keeps each source as a sub-point.
        wants evil smarter about *when* it lies; options in
        [docs/design/evil_truth_timing.md](docs/design/evil_truth_timing.md), awaiting his call.
        **Michael, Dec 18:** this likely exists reasonably well already; check what's built and
-       report the gaps. [decided: survey for gaps]
+       report the gaps. Surveyed (#1098). **Michael, Dec 18, after the survey:** build "tell the
+       truth when the lie gains little" (option C). Considered and not chosen: weighing whether a
+       counter-claimer could check the lie, and "earn trust first, lie later". Also: the Clerk's
+       evil blend follows `blend_chance` instead of a fixed 0.35. [decided]
 
      - **Throw a teammate under the bus:** a pressured minion distances themselves from the
        Demon; the Demon goes along with town conclusions to build trust. Michael (Nov 17):
@@ -130,7 +134,8 @@ Brute, held. A combined entry keeps each source as a sub-point.
        Minion distancing itself under pressure, the Demon going along with the town even
        against a Minion), and report what happens and what's missing before building the gaps.
        **Michael, Dec 18:** some of this is already built; run the survey and check for gaps.
-       Owner Beadle. [decided: survey first]
+       Surveyed (#1098). **Michael, Dec 18:** a Minion voicing doubt about its own Demon in private
+       is left as is: it isn't naming its Demon, and needs no guard. Owner Beadle. [decided]
 
      - **Revenant seeks execution** (draws suspicion on purpose) and **NPCs search for
        totems**. The Revenant is often invisible. (55774) **Michael, Dec 18:** the simple way in
@@ -146,8 +151,11 @@ Brute, held. A combined entry keeps each source as a sub-point.
        doesn't time the doubt to frame an innocent. Owner Beadle. [decided]
 
      - **Fewer bare accusations** (Michael, Nov 22): evil should make roughly 10% fewer accusations
-       with no evidence behind them, since they still read a little obvious. **Michael, Dec 18:**
-       measure first how often evil makes them against good.
+       with no evidence behind them, since they still read a little obvious. Measured (#1098): evil
+       makes bare accusations about 2.2 times as often as good (42% of its accusations against 28%).
+       **Michael, Dec 18:** evil first borrows a reason from the town's talk about its frame;
+       otherwise it accuses less, aiming for about 1.5 times good's rate. This replaces the Nov 22
+       "about 10% fewer". [decided]
 
      [deferred]
 
@@ -208,7 +216,10 @@ Brute, held. A combined entry keeps each source as a sub-point.
    reading clears the Demon frame (#953, #970, #987); frames and the Changeling's faces on the reveal
    (#992); a surviving strong claimant as the Demon frame (#1014); evil's alibi lie (#1004). On
    bussing (Michael, Dec 15): a Demon naming its own Minion in a reply is fine; a Minion never names
-   its own Demon (#1045). **The rest of this item is held while Michael shares his thoughts (Dec 15; Dec 18),** now including the Changeling wearing the Demon's face on purpose.
+   its own Demon (#1045). **The hold is lifted (Michael, Dec 18):** Beadle's surveys are done
+   (`docs/notes/smarter_evil_surveys.md`, #1098), so the `[decided]` pieces are being built, by
+   **Beadle** with **Lantern** and **Quill**. The Dec 18 ideas and the `[tentative]` Changeling
+   face are not yet designed.
 
 2. **The Brute, merged** (merged by Michael, Dec 11, from section 6 items 1 and 2 and section 2's Cases item 4). Brute kill scoring (hexes): **Lantern** (Michael, Dec 11), with the hunts. **Held, unchanged (Michael, Dec 15).**
 
