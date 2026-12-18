@@ -169,7 +169,9 @@ would disappear, recombine the cached contributions without player lift, case we
 challenge floors and the direct answer push. Otherwise, use the detached plan and
 ledger in game/influence_evidence.gd. Remove all player cases and their dependent
 routes together. Rebuild attention, source doubt, the joint assessment and the acting
-layer, including the remaining grounds of NPC cases. Check the surviving fact IDs
+layer. Drop NPC nominations with no remaining grounds. Regrade a partially retained
+nomination on its surviving cards with the same test juror, leaving the live badge
+cache and unchanged nominations alone. Check the surviving fact IDs
 against the expected set. A missing or inconsistent reconstruction yields unknown.
 
 Reapply living-town priorities and the threshold calculation, including block

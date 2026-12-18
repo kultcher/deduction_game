@@ -4,6 +4,7 @@ extends SceneTree
 const Fixtures = preload("res://tools/fixture_seeds.gd")
 const Attr = preload("res://game/influence_attribution.gd")
 const Mind = preload("res://sim/mind.gd")
+const CX = preload("res://workshop/connections.gd")
 const Board = preload("res://game/game_board.gd")
 
 
@@ -59,16 +60,22 @@ func _init() -> void:
 	var plan: Dictionary = g._workshop_plans[key]
 	var original := plan.duplicate(true)
 	var cache: Dictionary = g._workshop_evaluations[key]
-	var alt := Attr.projection(cache, n, plan)
+	var previous := CX.cache_verify
+	CX.cache_verify = true
+	var stats := CX.cache_stats.duplicate()
+	var alt := Attr.projection(g, cache, n, plan)
 	check(alt.get("removed", []) == [fact], "both direct routes and the case supply just one fact")
 	check(not alt.is_empty() and before.keys().all(func(id): return is_equal_approx(before[id], alt.suspicion.get(id, 0.0))),
 		"removing the private reading restores the control suspicion across the cast")
-	check(alt == Attr.projection(cache, n, plan) and state == n.workshop_state and digest == g.w.state_digest()
+	check(alt == Attr.projection(g, cache, n, plan) and state == n.workshop_state and digest == g.w.state_digest()
 		and original == plan, "repeated comparison preserves the mind, plan and game")
-	check(Attr.projection(cache, n, {}).is_empty(), "missing evidence plan cannot silently fall back to persuasion alone")
+	check(Attr.projection(g, cache, n, {}).is_empty(), "missing evidence plan cannot silently fall back to persuasion alone")
 	Mind._go_public(g.w, setup.seer, [], [], true)
 	Mind.refresh_beliefs(g.w, n, " (independent confirmation)")
-	var confirmed := Attr.projection(g._workshop_evaluations[key], n, g._workshop_plans[key])
+	var confirmed := Attr.projection(g, g._workshop_evaluations[key], n, g._workshop_plans[key])
 	check(confirmed.has("removed") and fact not in confirmed.removed and n.workshop_state.owners.has(fact),
 		"when the Seer speaks independently, the report survives removing the player")
+	CX.cache_verify = previous
+	check(CX.cache_stats.hits > stats.hits and CX.cache_stats.wrong == stats.wrong,
+		"cached judgements match fresh solves through reassessment and the next real refresh")
 	quit(1 if failures else 0)

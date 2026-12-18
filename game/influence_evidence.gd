@@ -23,7 +23,35 @@ static func exclusive(owners: Dictionary) -> Array:
 	return ids
 
 
-static func reassess(plan: Dictionary, v, removed: Array) -> Dictionary:
+## A badge grades the whole argument. Keep it only if the grounds are
+## unchanged. The caller owns a detached copy of the nomination memory.
+static func trim_nominations(g, memory: Dictionary, removed: Array) -> void:
+	for cs in memory.nominations:
+		var kept: Array = cs.cards.filter(func(id): return id not in removed)
+		if kept.size() == cs.cards.size():
+			continue
+		cs.cards = kept
+		if not kept.is_empty():
+			cs.lift_cat = preload("res://game/case_lift.gd").grade_nomination(g, cs).cat
+	memory.nominations = memory.nominations.filter(func(cs): return not cs.cards.is_empty())
+
+
+## A hidden-burden claim adds a synthetic player word to owners and the
+## prepared case only. Check the exact surviving ledger facts independently
+## of those words (Codex on #1086).
+static func facts_match(original: Array, removed: Array, surviving: Array) -> bool:
+	var expected := {}
+	for id in original:
+		expected[id] = true
+	for id in removed:
+		expected.erase(id)
+	for id in surviving:
+		if not expected.erase(id):
+			return false
+	return expected.is_empty()
+
+
+static func reassess(g, plan: Dictionary, v, removed: Array) -> Dictionary:
 	if not plan.get("ready", false) or plan.owners != v.workshop_state.owners:
 		return {}
 	var state: Dictionary = v.workshop_state
@@ -32,9 +60,7 @@ static func reassess(plan: Dictionary, v, removed: Array) -> Dictionary:
 	memory.erase("words")
 	# NPC cases keep their independent grounds. Citing the player's fact does
 	# not establish another way of having heard it.
-	for cs in memory.nominations:
-		cs.cards = cs.cards.filter(func(id): return id not in removed)
-	memory.nominations = memory.nominations.filter(func(cs): return not cs.cards.is_empty())
+	trim_nominations(g, memory, removed)
 	var ledger: Dictionary = v.ledger.duplicate(true)
 	for eid in ledger.keys():
 		var kind: String = ledger[eid].get("meta", {}).get("kind", "")
@@ -55,11 +81,8 @@ static func reassess(plan: Dictionary, v, removed: Array) -> Dictionary:
 		doubt = Doubt.derive(alt, ledger, manual)
 	# Refuse stale inputs or an unexpected change of ownership. In particular,
 	# the empty union is valid and contributes zero suspicion and priority.
-	if alt.facts.size() + removed.size() != plan.facts.size():
+	if not facts_match(plan.facts, removed, alt.facts):
 		return {}
-	for id in alt.facts:
-		if id in removed or not plan.owners.has(id):
-			return {}
 	if alt.empty:
 		return {"effects": {}, "empty": true}
 	# Shared.evaluate leaves scratch results for its caller. Preserve the live

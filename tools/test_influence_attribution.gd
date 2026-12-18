@@ -31,6 +31,15 @@ func _init() -> void:
 		"player routes count together, independent or unknown routes keep the fact")
 	routes.gossip.append("testimony:heard:report")
 	check("gossip" not in Attr.Evidence.exclusive(routes), "later independent testimony keeps a relayed card")
+	var word := Attr.Evidence.Shared.player_word_id("a", "marked")
+	var original := ["reading", "sighting"]
+	check(Attr.Evidence.facts_match(original, [word], original)
+		and Attr.Evidence.facts_match(original, [word, "sighting"], ["reading"]),
+		"synthetic Marked words are removed separately from ledger facts")
+	check(not Attr.Evidence.facts_match(original, [word], ["reading"])
+		and not Attr.Evidence.facts_match(original, ["sighting"], [word])
+		and not Attr.Evidence.facts_match(original, [word], ["reading", "reading"]),
+		"missing, substituted and duplicate facts still invalidate the comparison")
 	var w := {"day": 1}
 	var log := Record.new()
 	var yes := {"known": true, "changed": true, "actual": true, "without": false, "margin": -0.025, "neutral_margin": 0.01}

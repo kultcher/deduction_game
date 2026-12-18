@@ -78,7 +78,7 @@ static func request(id: String, effect: Dictionary, post: float, ctx: Dictionary
 
 ## Rebuild the full calculation as a control. Skip an unsupported route instead
 ## of attributing a discrepancy in the reconstruction to the player.
-static func projection(cache: Dictionary, v, plan: Dictionary = {}) -> Dictionary:
+static func projection(g, cache: Dictionary, v, plan: Dictionary) -> Dictionary:
 	var proposal: Dictionary = cache.get("proposal", {})
 	var cx: Dictionary = proposal.get("connections", {})
 	var inputs: Array = cache.get("reason_ctx", {}).get("inputs", [])
@@ -95,7 +95,7 @@ static func projection(cache: Dictionary, v, plan: Dictionary = {}) -> Dictionar
 	if removed.is_empty():
 		alt = posterior(cx, ctx.state, ctx.weigher, true)
 	else:
-		reassessed = Evidence.reassess(plan, v, removed)
+		reassessed = Evidence.reassess(g, plan, v, removed)
 		if reassessed.is_empty():
 			return {}
 	var player_keys := {}
@@ -151,7 +151,7 @@ static func compare(g, v, nominee: String, by: String, actual: Dictionary) -> Di
 	if v.is_evil() or v.is_shadow or v.id == nominee or (v.role == "martyr" and not v.gift_used):
 		return {"known": false}
 	var key: String = v.id + ":good"
-	var alt := projection(g._workshop_evaluations.get(key, {}), v, g._workshop_plans.get(key, {}))
+	var alt := projection(g, g._workshop_evaluations.get(key, {}), v, g._workshop_plans.get(key, {}))
 	if not alt.get("action", {}).has(nominee):
 		return {"known": false}
 	var control := Vote.threshold_score(g.w, v, nominee, by, actual.parts.has("player_votes_yes"))

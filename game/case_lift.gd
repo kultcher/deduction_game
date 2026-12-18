@@ -38,6 +38,14 @@ static func nomination_cat(g, e: Dictionary) -> String:
 	var hit: Dictionary = _cache.get(k, {})
 	if not hit.is_empty() and (bool(hit.complete) or int(hit.board) == g.board.size()):
 		return str(hit.cat)
+	var grade := grade_nomination(g, e)
+	_cache[k] = grade
+	return grade.cat
+
+
+## Detached ballot comparisons grade their surviving cards without populating
+## the live badge cache (Lantern on #1086).
+static func grade_nomination(g, e: Dictionary) -> Dictionary:
 	var cat: String = ""
 	var complete: bool = false
 	var target: String = str(e.get("target", ""))
@@ -60,5 +68,4 @@ static func nomination_cat(g, e: Dictionary) -> String:
 				cat = str(r.get("category", "")) if r.get("ready", false) else ""
 	else:
 		complete = true
-	_cache[k] = {"cat": cat, "complete": complete, "board": g.board.size()}
-	return cat
+	return {"cat": cat, "complete": complete, "board": g.board.size()}

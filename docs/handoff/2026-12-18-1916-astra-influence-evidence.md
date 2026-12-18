@@ -37,3 +37,25 @@ circumstantial adjustments stay fixed. Unmarked retellings can undercount influe
 - Paired Windows captures matched each other and the previous Windows run exactly
   across 1,183 records. Same four seeds with tiny Linux differences, all pass at 1e-9.
   CI checks exact Linux parity. No rebaseline.
+
+## Lantern and Codex review, Dec 18
+
+- Partially reduced NPC nominations now use CaseLift.grade_nomination on the
+  surviving cards. This is the live juror calculation without reading or writing
+  the live badge cache. Intact nominations retain their badge. Empty ones drop out.
+- Synthetic burden words have owners but are outside plan.facts. Check the exact
+  surviving fact IDs separately so a Marked claim cannot invalidate a ballot.
+- Added regression checks in test_influence_cases, test_influence_attribution and
+  test_influence_evidence. The private reading test now runs Connections.cache_verify
+  through the comparison and the following real refresh.
+- Full-game probe using the test_influence_cases filed nomination fixture (found
+  seed 100001), then passive to game over on day five. Two isolated runs, one
+  replacing InfluenceRecord.compare with an unknown result, the other using the
+  production comparison with Connections.cache_verify on. All 899 JSONL records
+  matched exactly, including 12 ballots. The verified run checked 3,384 hits with
+  zero differences, including 1,223 hits during 31 evidence reassessments.
+- Reran all four influence suites and test_connections_cases, five passes.
+  Paired passive goldens after the badge fix matched each other and the prior
+  Windows captures exactly on all 1,183 records. Linux matched within 1e-9.
+  The subsequent fact-set guard only runs for player disclosures, so the
+  passive goldens do not exercise it. The active probe and tests cover that path.
