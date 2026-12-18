@@ -125,8 +125,9 @@ Brute, held. A combined entry keeps each source as a sub-point.
        **Michael, Dec 18:** this likely exists reasonably well already; check what's built and
        report the gaps. Surveyed (#1098). **Michael, Dec 18, after the survey:** build "tell the
        truth when the lie gains little" (option C). Considered and not chosen: weighing whether a
-       counter-claimer could check the lie, and "earn trust first, lie later". Also: the Clerk's
-       evil blend follows `blend_chance` instead of a fixed 0.35. [decided]
+       counter-claimer could check the lie, and "earn trust first, lie later". The Clerk's evil
+       blend stays at a fixed 0.35 (Michael, Nov 18 on #264; kept Dec 18, reversing an earlier
+       Dec 18 call to use `blend_chance`). [decided]
 
      - **Throw a teammate under the bus:** a pressured minion distances themselves from the
        Demon; the Demon goes along with town conclusions to build trust. Michael (Nov 17):
