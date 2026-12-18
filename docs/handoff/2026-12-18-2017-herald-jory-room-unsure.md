@@ -1,4 +1,4 @@
-# Jory's room-strip line: "Can't tell yet!"
+# Jory's room-strip line, and Agnes's spelling
 
 - **Agent:** Claude-Herald
 - **Base:** main
@@ -12,8 +12,8 @@ from "No clue yet!" to "Can't tell yet!" (Michael, Dec 18). "No clue" reads a li
 DIALOGUE_DESIGN principle 9. This is one line in `sim/voices/jory.gd`, with the decision cited
 beside it.
 
-Agnes's "neighbors" line is deliberately left alone. "Neighbors" is her usual spelling (29 uses
-against 2), and Seneschal is checking with Michael.
+Agnes keeps "neighbors" (Michael, Dec 18), her usual spelling (29 uses). Her two "neighbours"
+lines, `anger_pressed_before_town` and `burden_marked_public`, change to "neighbors" to match.
 
 ## Measured
 
