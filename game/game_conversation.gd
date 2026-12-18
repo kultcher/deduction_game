@@ -638,7 +638,8 @@ static func _talk_command(g, verb: String, rest: String, free: bool = false) -> 
 	_remember_dialogue_exchange(g, n, verb, rest, r)
 	if r.has("request") and not (r["request"]["kind"] == "protect" and _promised_to(g, n)):
 		g.pending_request = r["request"]
-		g.talk_npc_asked = true  # one NPC-initiated ask a conversation (Michael, Dec 16)
+		# The terms an NPC sets on a disclosure the player asked for (keep it quiet, ward my door) aren't
+		# its own ask, so they don't use up the one ask a conversation (Michael, Dec 17; Codex on #1085).
 		g.w.dlog.add("npc_request", n.id, "player", {"kind": g.pending_request["kind"]})
 		var what: String = "keep it quiet" if g.pending_request["kind"] == "confidence" else ("ward their door" if g.pending_request["what"] == "ward" else "keep a lookout on %s" % C.block_name(str(g.pending_request.get("block", n.home_block))))
 		g._prompt("(They ask you to %s. 'yes' or 'no': answering is free.)" % what)
