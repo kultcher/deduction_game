@@ -142,6 +142,35 @@ Brute, held. A combined entry keeps each source as a sub-point.
 
      [deferred]
 
+   - **More ideas (Michael, Dec 18).** Not yet designed in detail; held with the rest of this item.
+     - **Spare the Delusional.** When evil works out that someone is likely Delusional, it avoids
+       killing them. This is usually noticeable on gifts that track evil, since evil knows who else is
+       evil. Today evil already spares a soul who has *publicly claimed* a Burden, Delusional
+       included (`Evil._hangable_lead`, Michael, Dec 6); this extends it to Delusion evil infers.
+     - **Poison rather than kill a strong ongoing gift.** With a Poisoner in play and a good soul who
+       has revealed a strong ongoing gift, evil leans toward poisoning them night after night
+       instead of killing them. Today the Poisoner already poisons a suspected Warden when the Demon
+       goes for someone prominent, and can poison a claimed Veteran first so the kill lands.
+     - **A reading invented for the dead.** When someone dies without having shared one or more of
+       their readings, evil has a small chance to invent a reading it could plausibly have heard
+       from them. It must really have talked with that person when they would have had the reading.
+       This overlaps with, and needs checking against, the Medium's relays of the dead.
+     - **A faked quiet night, behind a Warden or Veteran bluff.** When an evil soul is bluffing the
+       Warden or the Veteran, the Demon has a small chance to fake a quiet night, as in Clocktower:
+       it still uses its ability, so it still leaves home, chooses someone and visits their block,
+       but "kills" someone already dead. A Veteran bluffer can then claim the save and point toward
+       the Demon frame's block; a Warden bluffer can claim whom they guarded. Optional:
+       - the visit leaves an extra trace at that place, if it needs no major restructuring (held
+         otherwise);
+       - a Warden bluffer also names the Demon frame as a night sighting. A walker is seen by
+         someone out on its route about half the time, so this fits only when the guarded door is
+         on the frame's plausible route.
+     - **Reading an unclaimed walker.** When evil sees an unclaimed, non-evil soul out at night (a
+       street or window sighting), it narrows their likely gift (at least a Lamplighter, possibly a
+       Night Watch, Confessor or Medium) and adjusts its kill and poison priorities to match.
+
+     Owner: **Beadle**.
+
    - **Mixed Demon scripts: evil coordinates the Demon's type:** moved into "Breathstealer
      integration and support" (section 4; Michael, Dec 16). Still part of smarter evil.
 
